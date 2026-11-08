@@ -21,11 +21,12 @@ workflow falhar de forma estranha.
 
 ## Perímetro do GitHub — estado canônico
 
-Lido da API em 2026-11-08. Qualquer mudança nesses campos atualiza **esta tabela no mesmo PR**.
+Lido da API em 2026-11-08 (atualizado no mesmo dia: `Agents Docs Integrity` passou a required check após o
+merge da #110). Qualquer mudança nesses campos atualiza **esta tabela no mesmo PR**.
 
 | Campo | Estado canônico |
 |---|---|
-| Branch protection — required checks | **8**: `Security Scan` · `Lint` · `Type Check` · `Warning Budget Gate` · `Unit & Integration Tests` · `Build Artifact` · `quality-gate` · `Security Audits` |
+| Branch protection — required checks | **9**: `Security Scan` · `Lint` · `Type Check` · `Warning Budget Gate` · `Unit & Integration Tests` · `Build Artifact` · `quality-gate` · `Security Audits` · `Agents Docs Integrity` |
 | Branch protection — `strict` (branch atualizada) | **`false`** — PR atrasada da `main` mergeia sem atualizar |
 | Branch protection — `enforce_admins` | `false` |
 | Branch protection — histórico linear | `false` |
@@ -41,11 +42,13 @@ Consequências práticas:
 - **Padronize squash.** Os três métodos de merge estão habilitados; merge commit e rebase sujam o histórico
   que o `strict=false` já deixa frouxo.
 - **Apague a branch à mão depois do merge** — `delete_branch_on_merge` está desligado.
-- **Sem auto-merge**: não existe fila. Mergeie só com os 8 checks verdes na sua PR.
+- **Sem auto-merge**: não existe fila. Mergeie só com os 9 checks verdes na sua PR.
 - **`Build Artifact` depende de todos os outros** (`needs: [security, lint, typecheck, warning-budget, test]`
   em `ci.yml`): se qualquer um falhar, ele sai `skipped` — e check obrigatório `skipped` conta como
   **sucesso** para o GitHub. Aqui isso não abre brecha porque os cinco também são obrigatórios; não remova
   nenhum deles da lista sem criar um gate agregador (`if: always()`) no lugar.
+- **`Agents Docs Integrity` não está no `needs` do `build`** — roda em paralelo, como job independente; ele
+  bloqueia o merge por ser required check, não por dependência de pipeline.
 - **`enforce_admins=false`** significa que o dono pode mergear com check vermelho. Você não: vermelho é
   vermelho.
 
