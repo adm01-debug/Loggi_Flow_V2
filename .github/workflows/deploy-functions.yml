@@ -1,14 +1,14 @@
-# Deploy manual das Edge Functions no projeto jvfhclubfpxrtrrazrgr.
+﻿# Deploy manual das Edge Functions no projeto jvfhclubfpxrtrrazrgr.
 # Requer o secret SUPABASE_ACCESS_TOKEN (token pessoal sbp_... da conta dona do projeto,
-# criado em https://supabase.com/dashboard/account/tokens e salvo em Settings → Secrets → Actions).
-# Sem trigger de push de propósito: enquanto o secret não existir, nada roda nem fica vermelho.
+# criado em https://supabase.com/dashboard/account/tokens e salvo em Settings â†’ Secrets â†’ Actions).
+# Sem trigger de push de propÃ³sito: enquanto o secret nÃ£o existir, nada roda nem fica vermelho.
 name: Deploy Edge Functions
 
 on:
   workflow_dispatch:
     inputs:
       only:
-        description: "Nome de uma function específica (vazio = todas)"
+        description: "Nome de uma function especÃ­fica (vazio = todas)"
         required: false
         default: ""
 
@@ -26,7 +26,7 @@ jobs:
       - name: Verificar credencial
         run: |
           if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
-            echo "::error::SUPABASE_ACCESS_TOKEN não configurado (Settings → Secrets and variables → Actions)."
+            echo "::error::SUPABASE_ACCESS_TOKEN nÃ£o configurado (Settings â†’ Secrets and variables â†’ Actions)."
             exit 1
           fi
       - uses: supabase/setup-cli@v3
@@ -35,7 +35,8 @@ jobs:
       - name: Deploy
         run: |
           if [ -n "${{ github.event.inputs.only }}" ]; then
-            supabase functions deploy "${{ github.event.inputs.only }}" --project-ref "$PROJECT_REF"
+            supabase functions deploy "${{ github.event.inputs.only }}" --project-ref "$PROJECT_REF" --yes
           else
-            supabase functions deploy --project-ref "$PROJECT_REF"
+            supabase functions deploy --project-ref "$PROJECT_REF" --yes
           fi
+
