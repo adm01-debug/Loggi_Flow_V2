@@ -836,6 +836,17 @@ Deno.serve(async (req) => {
     let result: unknown;
     const cnpjDefault = Deno.env.get("RODONAVES_CNPJ_REMETENTE") || "";
 
+// Fallback para RODONAVES_CNPJ_REMETENTE quando o cliente nao envia cnpjRemetente.
+// Valida so quando nem o parametro nem o default existem (2.15).
+function resolveCnpj(params: Record<string, unknown>): string {
+  const val = params.cnpjRemetente;
+  const resolved = typeof val === "string" && val.trim() ? val.trim() : cnpjDefault;
+  if (resolved.length < 11) {
+    throw new ValidationError("cnpjRemetente", "cnpjRemetente is required and must have at least 11 characters");
+  }
+  return resolved;
+}
+
     switch (action) {
       // ===== TRACKING =====
       case "track": {
@@ -850,7 +861,7 @@ Deno.serve(async (req) => {
       }
 
       case "track-batch": {
-        const taxId = requireString(params, "cnpjRemetente", { minLength: 11 });
+        const taxId = resolveCnpj(params);
         const startDate = requireString(params, "startDate");
         const endDate = requireString(params, "endDate");
         result = await trackBatch({
@@ -862,7 +873,7 @@ Deno.serve(async (req) => {
       }
 
       case "track-batch-paginated": {
-        const taxId = requireString(params, "cnpjRemetente", { minLength: 11 });
+        const taxId = resolveCnpj(params);
         const startDate = requireString(params, "startDate");
         const endDate = requireString(params, "endDate");
         result = await trackBatchPagination({
@@ -875,7 +886,7 @@ Deno.serve(async (req) => {
       }
 
       case "track-batch-by-params": {
-        const taxId = requireString(params, "cnpjRemetente", { minLength: 11 });
+        const taxId = resolveCnpj(params);
         result = await trackBatchByParams({
           taxIdRegistration: taxId || cnpjDefault,
           cTeNumber: params.cTeNumber,
@@ -897,7 +908,7 @@ Deno.serve(async (req) => {
       }
 
       case "track-batch-by-occurrence": {
-        const taxId = requireString(params, "cnpjRemetente", { minLength: 11 });
+        const taxId = resolveCnpj(params);
         const startDate = requireString(params, "startDate");
         const endDate = requireString(params, "endDate");
         result = await trackBatchByOccurrenceDate({
@@ -973,7 +984,7 @@ Deno.serve(async (req) => {
 
       // ===== ORDERS =====
       case "orders": {
-        const taxId = requireString(params, "cnpjRemetente", { minLength: 11 });
+        const taxId = resolveCnpj(params);
         const startDate = requireString(params, "startDate");
         const endDate = requireString(params, "endDate");
         result = await getOrders({
@@ -1049,7 +1060,7 @@ Deno.serve(async (req) => {
       }
 
       case "cubage-factor": {
-        const taxId = requireString(params, "cnpjRemetente", { minLength: 11 });
+        const taxId = resolveCnpj(params);
         result = await getCubageFactor(taxId || cnpjDefault, params.companyId);
         break;
       }
