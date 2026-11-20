@@ -170,7 +170,6 @@ export default function FretesInternos() {
       const { data, error } = await supabase
         .from("fretes_internos")
         .select("*")
-        .is("deleted_at", null)
         .order("created_at", { ascending: false })
         .limit(500);
       if (error) throw error;
