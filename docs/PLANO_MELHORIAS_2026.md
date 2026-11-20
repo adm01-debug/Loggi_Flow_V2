@@ -1,4 +1,5 @@
 # 📋 PLANO EXAUSTIVO DE MELHORIAS — LogiFlow 2026
+> **ATENCAO**: este documento pode descrever funcionalidades NAO implementadas. Fonte autoritativa do estado real: docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (item 13). Consulte-a antes de procurar hooks/tabelas/funcoes citados aqui.
 
 > Última atualização: 2026-03-14 (Sprint 7 — FINALIZADO)
 > Status: 39/39 itens concluídos ✅
