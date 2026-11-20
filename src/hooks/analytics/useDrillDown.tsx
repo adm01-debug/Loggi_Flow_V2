@@ -97,8 +97,7 @@ export function useDrillDown() {
       } else {
         let query = supabase
           .from("fretes_internos")
-          .select("*")
-          .is("deleted_at", null);
+          .select("*");
         if (dateStart) query = query.gte("created_at", dateStart);
         if (dateEnd) query = query.lte("created_at", dateEnd);
         const { data: result, error } = await query
