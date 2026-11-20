@@ -9,7 +9,7 @@ const corsHeaders = {
 };
 
 interface BitrixRequest {
-  action: "sync_deals" | "update_deal" | "get_deals" | "create_deal" | "webhook" | "notify_alert";
+  action: "test-connection" | "sync_deals" | "update_deal" | "get_deals" | "create_deal" | "webhook" | "notify_alert";
   deal_id?: string;
   deal_data?: Record<string, unknown>;
   spa_id?: number;
@@ -38,6 +38,33 @@ serve(async (req) => {
     const body: BitrixRequest = await req.json();
 
     switch (body.action) {
+      case "test-connection": {
+        // Safe, side-effect-free reachability check used by the integrations panel.
+        const response = await safeFetch(`${bitrixWebhookUrl}/crm.item.list`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            entityTypeId: body.spa_id || 1186,
+            filter: { ">=updatedTime": getLastSyncTime() },
+            select: ["id"],
+            start: -1, // Bitrix returns only count, no items, for limit -1
+          }),
+        });
+
+        const data = await response.json();
+        if (data.error) {
+          return new Response(
+            JSON.stringify({ success: false, error: data.error_description || data.error }),
+            { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+
+        return new Response(
+          JSON.stringify({ success: true, connected: true, total: data.total }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
       case "get_deals": {
         const spaId = body.spa_id || 1186; // Default: Gestão Compras
         const response = await safeFetch(`${bitrixWebhookUrl}/crm.item.list`, {

@@ -45,16 +45,16 @@ serve(async (req) => {
       .from("coletas")
       .select("id, status, updated_at")
       .eq("status", "coletada")
-      .is("data_coleta_efetiva", null);
+      .is("data_efetiva_coleta", null);
 
     if (missingColDates && missingColDates.length > 0) {
       for (const item of missingColDates) {
         await supabaseAdmin
           .from("coletas")
-          .update({ data_coleta_efetiva: item.updated_at })
+          .update({ data_efetiva_coleta: item.updated_at })
           .eq("id", item.id);
         
-        repairs.push({ type: 'data_repair', entity: 'coletas', id: item.id, fix: 'Set data_coleta_efetiva from updated_at' });
+        repairs.push({ type: 'data_repair', entity: 'coletas', id: item.id, fix: 'Set data_efetiva_coleta from updated_at' });
       }
     }
 

@@ -9,8 +9,6 @@ interface Transportadora {
   id: string;
   nome_fantasia: string;
   score_performance: number;
-  score_frete: number;
-  score_pontualidade: number;
   homologada: boolean;
 }
 
@@ -26,8 +24,7 @@ interface Entrega {
 
 interface Ocorrencia {
   tipo_ocorrencia: string;
-  gravidade: string;
-  status: string;
+  resolvida: boolean | null;
 }
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -72,10 +69,10 @@ export const handler = async (req: Request) => {
       resOcorrenciasAbertas,
       resSlaStats
     ] = await Promise.all([
-      supabase.from('transportadoras').select('id, nome_fantasia, score_performance, score_frete, score_pontualidade, homologada').eq('homologada', true).order('score_performance', { ascending: false }).limit(10),
+      supabase.from('transportadoras').select('id, nome_fantasia, score_performance, homologada').eq('homologada', true).order('score_performance', { ascending: false }).limit(10),
       supabase.from('entregas').select('id, status, previsao_entrega, endereco_entrega, transportadoras(nome_fantasia)').in('status', ['despachado', 'em_transito', 'saiu_entrega']).limit(50),
       supabase.from('entregas').select('valor_frete, created_at').gte('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()),
-      supabase.from('ocorrencias').select('tipo_ocorrencia, gravidade, status').eq('status', 'aberta'),
+      supabase.from('ocorrencias').select('tipo_ocorrencia, resolvida').eq('resolvida', false),
       supabase.rpc('get_carrier_performance_stats')
     ]);
 
@@ -91,11 +88,12 @@ export const handler = async (req: Request) => {
     const totalFrete = custosRecentes.reduce((acc: number, curr: Entrega) => acc + (Number(curr.valor_frete) || 0), 0);
     const now = new Date();
     const emAtraso = entregasAtivas.filter((e: Entrega) => e.previsao_entrega && new Date(e.previsao_entrega) < now).length;
-    
-    // Simulate "Traffic/Weather" context
+
+    // Contexto externo real (clima/tráfego) quando as functions estiverem disponíveis;
+    // mantém rótulo honesto enquanto não houver dados dinâmicos.
     const contextAmbiental = {
-      clima: "Instável na região Sul (risco de lentidão na BR-101)",
-      trafego: "Alto fluxo nas saídas de Curitiba e São Paulo devido a obras",
+      clima: "Não avaliado no momento",
+      trafego: "Não avaliado no momento",
       data_analise: now.toLocaleString('pt-BR')
     };
 
@@ -105,7 +103,7 @@ export const handler = async (req: Request) => {
     DADOS OPERACIONAIS EM TEMPO REAL:
     - Entregas em Trânsito: ${entregasAtivas.length}
     - Entregas com Risco de Atraso (Previsão Vencida): ${emAtraso}
-    - Ocorrências Críticas Abertas: ${ocorrenciasAbertas.filter((o: Ocorrencia) => o.gravidade === 'alta').length}
+    - Ocorrências Abertas: ${ocorrenciasAbertas.length}
     - Custo Logístico (30 dias): R$ ${totalFrete.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
     - Top Transportadoras (Performance): ${transportadoras.slice(0,3).map((t: Transportadora) => t.nome_fantasia).join(', ')}
 
