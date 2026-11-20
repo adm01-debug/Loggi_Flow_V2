@@ -81,8 +81,7 @@ export function LogisticsMapWidget() {
   >("all");
   const [showMission, setShowMission] = React.useState(false);
   const [showHeatmap] = React.useState(false);
-  const [isOptimizing, setIsOptimizing] = React.useState(false);
-  const [showPerformance, setShowPerformance] = React.useState(false);
+    const [showPerformance, setShowPerformance] = React.useState(false);
   const [isExporting, setIsExporting] = React.useState(false);
   const [showAnomalies, setShowAnomalies] = React.useState(false);
   const [timeTravelRange, setTimeTravelRange] = React.useState<
@@ -96,6 +95,29 @@ export function LogisticsMapWidget() {
   });
 
   const [mapStyle, setMapStyle] = React.useState<"dark" | "satellite">("dark");
+
+  const performanceData = React.useMemo(() => {
+    const bins = [
+      { name: "00h", v: 0, c: 0 },
+      { name: "04h", v: 0, c: 0 },
+      { name: "08h", v: 0, c: 0 },
+      { name: "12h", v: 0, c: 0 },
+      { name: "16h", v: 0, c: 0 },
+      { name: "20h", v: 0, c: 0 },
+      { name: "23h", v: 0, c: 0 },
+    ];
+    for (const s of shipments) {
+      const hour = s.previsao ? new Date(s.previsao).getHours() : 12;
+      let bin = bins.find((b) => {
+        const [hb] = b.name.replace("h", "").split(":").map(Number);
+        return hb === hour;
+      });
+      if (!bin) bin = bins[bins.length - 1];
+      bin.v += 1;
+      if (s.atrasado) bin.c += 1;
+    }
+    return bins;
+  }, [shipments]);
 
   const filteredShipments = React.useMemo(() => {
     return shipments.filter((s) => {
@@ -241,25 +263,15 @@ export function LogisticsMapWidget() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => {
-                  setIsOptimizing(true);
-                  toast.promise(new Promise((r) => setTimeout(r, 2000)), {
-                    loading: "Calculando rotas neurais...",
-                    success: "Logística otimizada via IA!",
-                    error: "Falha na otimização",
-                  });
-                  setTimeout(() => setIsOptimizing(false), 2000);
-                }}
-                disabled={isOptimizing}
-                className={cn(
-                  "h-9 rounded-full bg-primary/10 border-primary/20 text-primary gap-2 font-black text-[10px] uppercase tracking-widest px-4 border-2 transition-all",
-                  isOptimizing && "animate-pulse",
-                )}
+                onClick={() =>
+                  toast.info(
+                    "Otimização automática de rotas requer integração com provedor de roteirização.",
+                  )
+                }
+                className="h-9 rounded-full bg-primary/10 border-primary/20 text-primary gap-2 font-black text-[10px] uppercase tracking-widest px-4 border-2 transition-all"
               >
-                <Zap
-                  className={cn("w-3 h-3", isOptimizing && "fill-current")}
-                />
-                {isOptimizing ? "Otimizando..." : "Auto-Otimizar"}
+                <Zap className="w-3 h-3" />
+                Auto-Otimizar
               </Button>
 
               <Button
@@ -414,14 +426,14 @@ export function LogisticsMapWidget() {
                     <div className="flex items-center gap-3 mb-4 text-primary">
                       <Zap className="w-5 h-5" />
                       <span className="text-[10px] font-black uppercase tracking-widest">
-                        Velocidade de Fluxo
+                        Operações no Paniel
                       </span>
                     </div>
                     <p className="text-4xl font-black text-white italic tracking-tighter">
-                      94.2%
+                      {shipments.length}
                     </p>
                     <p className="text-[10px] font-bold text-success uppercase mt-2">
-                      ↑ 2.4% vs ontem
+                      carregamentos reais
                     </p>
                   </div>
                   <div className="bg-white/5 p-6 rounded-3xl border border-white/10">
@@ -432,24 +444,35 @@ export function LogisticsMapWidget() {
                       </span>
                     </div>
                     <p className="text-4xl font-black text-white italic tracking-tighter">
-                      98.8%
+                      {shipments.length > 0
+                        ? `${Math.round(
+                            (shipments.filter((s) =>
+                              ["entregue", "finalizado", "recebido", "coletado"].includes(s.status),
+                            ).length /
+                              shipments.length) *
+                              100,
+                          )}%`
+                        : "—"}
                     </p>
                     <p className="text-[10px] font-bold text-success uppercase mt-2">
-                      Nominal
+                      {shipments.filter((s) =>
+                        ["entregue", "finalizado", "recebido", "coletado"].includes(s.status),
+                      ).length}{" "}
+                      concluídos de {shipments.length}
                     </p>
                   </div>
                   <div className="bg-white/5 p-6 rounded-3xl border border-white/10">
                     <div className="flex items-center gap-3 mb-4 text-primary">
                       <Clock className="w-5 h-5" />
                       <span className="text-[10px] font-black uppercase tracking-widest">
-                        SLA Médio
+                        Atrasos
                       </span>
                     </div>
                     <p className="text-4xl font-black text-white italic tracking-tighter">
-                      1.4d
+                      {shipments.filter((s) => s.atrasado).length}
                     </p>
                     <p className="text-[10px] font-bold text-white/40 uppercase mt-2">
-                      Meta: 2.0d
+                      operações fora do prazo
                     </p>
                   </div>
                 </div>
@@ -457,16 +480,8 @@ export function LogisticsMapWidget() {
                 <div className="h-[300px] w-full bg-white/5 rounded-[2rem] border border-white/10 p-6">
                   <PerformanceChart
                     title="Análise de Vazão Logística"
-                    subtitle="Volume de remessas vs Capacidade de processamento"
-                    data={[
-                      { name: "00h", v: 12, c: 80 },
-                      { name: "04h", v: 8, c: 80 },
-                      { name: "08h", v: 45, c: 90 },
-                      { name: "12h", v: 82, c: 95 },
-                      { name: "16h", v: 65, c: 90 },
-                      { name: "20h", v: 30, c: 85 },
-                      { name: "23h", v: 15, c: 80 },
-                    ]}
+                    subtitle="Operações reais no período selecionado"
+                    data={performanceData}
                     dataKey="v"
                     secondaryDataKey="c"
                     xAxisKey="name"
