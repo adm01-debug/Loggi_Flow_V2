@@ -347,8 +347,9 @@ export default function CotacaoMultiCanal() {
         : undefined,
       valor_cotado: valorCalculado,
       prazo_dias: carrier.prazo_dias,
-      observacoes: "Cotação via Nexus Blast (API)",
-      status: "respondido",
+      observacoes:
+        "Cotação via Nexus Blast (API) — aguardando resposta da transportadora",
+      status: "pendente",
     });
     addCotacao({
       id: crypto.randomUUID(),
@@ -357,8 +358,8 @@ export default function CotacaoMultiCanal() {
       canal: "api",
       valor: valorCalculado,
       prazo_dias: carrier.prazo_dias,
-      status: "respondido",
-      observacoes: "Nexus Blast API",
+      status: "pendente",
+      observacoes: "Nexus Blast API — aguardando resposta",
       created_at: new Date().toISOString(),
     });
   };
