@@ -4,6 +4,8 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useToast } from "@/hooks/ui/use-toast";
 import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
+import { MFAVerify } from "@/components/security/MFAVerify";
 import { AnimatedBackground, AuthHeroSection } from "./auth/AuthHeroSection";
 import { AuthFormPanel } from "./auth/AuthFormPanel";
 import { AuthForgotPassword } from "./auth/AuthForgotPassword";
@@ -26,6 +28,7 @@ export default function Auth() {
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [activeTab, setActiveTab] = useState("login");
+  const [pendingMfa, setPendingMfa] = useState<{ factorId: string } | null>(null);
 
   const { signIn, signUp, user, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
@@ -72,12 +75,44 @@ export default function Auth() {
       await logLoginAttempt(loginEmail, clientIP, false, error.message);
       setIsLoading(false);
       toast({ title: "Credenciais inválidas", description: "Email ou senha incorretos.", variant: "destructive" });
-    } else {
+      return;
+    }
+
+    // Exige o segundo fator (TOTP) quando a conta tem 2FA configurado.
+    // O supabase-js retorna o login do password de primeira etapa sem a
+    // sessão completa (AAL1); só avançamos após verificar o código no
+    // MFAVerify. Contas sem fator verified seguem direto.
+    let mfaFactorId: string | null = null;
+    try {
+      const level = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (level.data?.currentLevel === "aal1") {
+        const { data: factors } = await supabase.auth.mfa.listFactors();
+        const verified = factors?.totp.find((f) => f.status === "verified");
+        mfaFactorId = verified?.id ?? null;
+      }
+    } catch {
+      // Se a consulta de MFA falhar, preservamos o comportamento atual
+      // (login sem 2FA) em vez de travar o usuário fora.
+      mfaFactorId = null;
+    }
+
+    if (mfaFactorId) {
       await logLoginAttempt(loginEmail, clientIP, true);
       setIsLoading(false);
-      toast({ title: "Login realizado com sucesso!" });
-      navigate("/");
+      setPendingMfa({ factorId: mfaFactorId });
+      return;
     }
+
+    await logLoginAttempt(loginEmail, clientIP, true);
+    setIsLoading(false);
+    toast({ title: "Login realizado com sucesso!" });
+    navigate("/");
+  };
+
+  const handleLoginMfaSuccess = () => {
+    setPendingMfa(null);
+    toast({ title: "Login realizado com sucesso!" });
+    navigate("/");
   };
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -121,6 +156,22 @@ export default function Auth() {
 
   if (showForgotPassword) {
     return <AuthForgotPassword onBack={() => setShowForgotPassword(false)} />;
+  }
+
+  if (pendingMfa) {
+    return (
+      <div className="min-h-[100dvh] flex flex-col lg:flex-row bg-background relative overflow-hidden">
+        <AnimatedBackground />
+        <AuthHeroSection />
+        <div className="w-full lg:w-1/2 xl:w-[45%] flex flex-col items-center justify-center gap-4 p-4 sm:p-6 md:p-8 relative z-10 min-h-[100dvh]">
+          <MFAVerify
+            factorId={pendingMfa.factorId}
+            onSuccess={handleLoginMfaSuccess}
+            onCancel={() => setPendingMfa(null)}
+          />
+        </div>
+      </div>
+    );
   }
 
   return (
