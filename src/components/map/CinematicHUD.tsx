@@ -25,12 +25,12 @@ export function CinematicHUD({ isLiveData, lastSync }: { isLiveData?: boolean; l
       >
         <div className="flex items-center gap-2">
           <Satellite className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-cyan-500 animate-pulse" />
-          <span className="text-[8px] sm:text-[9px] font-black text-white uppercase tracking-[0.1em] sm:tracking-[0.2em]">{(() => { if (!isLiveData) { return "RESTORED"; } return isMobile ? "SAT_LOCK" : "SAT_LOCK: 14_FIXED"; })()}</span>
+          <span className="text-[8px] sm:text-[9px] font-black text-white uppercase tracking-[0.1em] sm:tracking-[0.2em]">{(() => { if (!isLiveData) { return "RESTORED"; } return "GPS_ATIVO"; })()}</span>
         </div>
         <div className="w-px h-3 sm:h-4 bg-white/10" />
         <div className="flex items-center gap-2">
           <Navigation className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-amber-500" />
-          <span className="text-[8px] sm:text-[9px] font-black text-white uppercase tracking-[0.1em] sm:tracking-[0.2em]">{(() => { if (!isLiveData) { return lastSync?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } return isMobile ? "HDOP_OK" : "HDOP: 0.82"; })()}</span>
+          <span className="text-[8px] sm:text-[9px] font-black text-white uppercase tracking-[0.1em] sm:tracking-[0.2em]">{(() => { if (!isLiveData) { return lastSync?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } return "SINAL_OK"; })()}</span>
         </div>
         {!isMobile && (
           <>
@@ -48,11 +48,10 @@ export function CinematicHUD({ isLiveData, lastSync }: { isLiveData?: boolean; l
         <div className="absolute bottom-32 left-12 flex flex-col gap-1">
           <div className="flex items-center gap-3">
             <Crosshair className="w-4 h-4 text-cyan-500" />
-            <span className="text-[10px] font-black text-white/40 uppercase tracking-[0.3em]">Grid_Reference_X_245</span>
+            <span className="text-[10px] font-black text-white/40 uppercase tracking-[0.3em]">POSIÇÃO_ATUAL</span>
           </div>
           <div className="font-mono text-[14px] font-black text-cyan-500/50 flex flex-col">
-            <span>LAT: -23.550523</span>
-            <span>LNG: -46.633308</span>
+            <span>Coordenadas exibidas no mapa</span>
           </div>
         </div>
       )}
