@@ -22,7 +22,8 @@ interface AnomalyListProps {
   onAction: (id: string) => void;
 }
 
-const cn = (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(" ");
+const cn = (...classes: Array<string | false | null | undefined>) =>
+  classes.filter(Boolean).join(" ");
 
 export function AnomalyList({
   anomalies,
