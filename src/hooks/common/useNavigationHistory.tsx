@@ -41,7 +41,7 @@ export const routeLabels: Record<string, string> = {
   "/seguranca": "Segurança",
   "/configuracoes": "Configurações",
   "/perfil": "Perfil",
-  "/gestao-melhor-envio": "Melhor Envio",
+  "/melhor-envio": "Melhor Envio",
   "/gestao-rodonaves": "Rodonaves",
   "/dashboard-executivo": "Dashboard Executivo",
   "/inteligencia-frete": "Inteligência de Frete",
