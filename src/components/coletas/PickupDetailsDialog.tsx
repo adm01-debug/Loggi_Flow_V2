@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Truck, Package, MapPin, Calendar, Clock, CheckCircle2, 
   History, Info, Zap, MessageSquare, Phone, FileText, 
-  ExternalLink, CreditCard, DollarSign, Navigation, Plus
+  ExternalLink, CreditCard, DollarSign, Navigation
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -158,8 +158,10 @@ export function PickupDetailsDialog({ open, onOpenChange, pickup, statusConfig, 
     toast.success("Manifesto de Coleta gerado com sucesso!");
   };
 
-  // Simulação de custos (Etapa 7)
-  const estimatedCost = (pickup.peso_estimado_kg || 0) * 1.5 + (pickup.tipo_coleta === 'lalamove' ? 25 : 15);
+  // Custos reais persistidos na coleta (sem fórmula simulada)
+  const custoEstimado = pickup.custo_estimado ?? null;
+  const custoReal = pickup.custo_real ?? null;
+  const custoExibido = custoReal ?? custoEstimado;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -307,25 +309,12 @@ export function PickupDetailsDialog({ open, onOpenChange, pickup, statusConfig, 
                     <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-primary flex items-center gap-2">
                       <FileText className="w-4 h-4" /> GED_Nexus Documentos
                     </h3>
-                    <Button variant="ghost" size="sm" className="h-7 px-3 rounded-lg text-[8px] font-black uppercase tracking-widest text-primary hover:bg-primary/10">
-                      <Plus className="w-3 h-3 mr-1" /> Anexar_Doc
-                    </Button>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-black/40 border border-white/5 hover:border-primary/30 transition-all cursor-pointer group">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-primary/10 text-primary"><FileText className="w-3.5 h-3.5" /></div>
-                        <span className="text-[9px] font-black uppercase tracking-widest text-white/60">Nota_Fiscal.pdf</span>
-                      </div>
-                      <ExternalLink className="w-3 h-3 text-white/20 group-hover:text-primary transition-colors" />
-                    </div>
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-black/40 border border-white/5 hover:border-warning/30 transition-all cursor-pointer group">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-warning/10 text-warning"><Package className="w-3.5 h-3.5" /></div>
-                        <span className="text-[9px] font-black uppercase tracking-widest text-white/60">Romaneio_Grid.xlsx</span>
-                      </div>
-                      <ExternalLink className="w-3 h-3 text-white/20 group-hover:text-warning transition-colors" />
-                    </div>
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-black/40 border border-dashed border-white/10">
+                    <div className="p-2 rounded-lg bg-white/5 text-white/30"><FileText className="w-3.5 h-3.5" /></div>
+                    <p className="text-[9px] font-black uppercase tracking-widest text-white/30">
+                      Nenhum documento anexado a esta coleta
+                    </p>
                   </div>
                 </div>
 
@@ -381,22 +370,24 @@ export function PickupDetailsDialog({ open, onOpenChange, pickup, statusConfig, 
                         <DollarSign className="w-6 h-6" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">Custo Estimado Coleta</p>
-                        <p className="text-3xl font-black italic tracking-tighter text-white">R$ {estimatedCost.toFixed(2)}</p>
+                        <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">Custo {custoReal != null ? 'Real' : 'Estimado'}</p>
+                        <p className="text-3xl font-black italic tracking-tighter text-white">
+                          {custoExibido != null ? `R$ ${custoExibido.toFixed(2)}` : '—'}
+                        </p>
                       </div>
                     </div>
                     <div className="space-y-4">
                       <div className="flex justify-between text-[11px] font-bold uppercase tracking-widest text-white/40 border-b border-white/5 pb-2">
-                        <span>Taxa Base</span>
-                        <span className="text-white">R$ {pickup.tipo_coleta === 'lalamove' ? '25,00' : '15,00'}</span>
+                        <span>Custo Estimado</span>
+                        <span className="text-white">{custoEstimado != null ? `R$ ${custoEstimado.toFixed(2)}` : '—'}</span>
                       </div>
                       <div className="flex justify-between text-[11px] font-bold uppercase tracking-widest text-white/40 border-b border-white/5 pb-2">
-                        <span>Peso Variável</span>
-                        <span className="text-white">R$ {((pickup.peso_estimado_kg || 0) * 1.5).toFixed(2)}</span>
+                        <span>Custo Real</span>
+                        <span className="text-white">{custoReal != null ? `R$ ${custoReal.toFixed(2)}` : '—'}</span>
                       </div>
                       <div className="flex justify-between text-[11px] font-black uppercase tracking-[0.2em] pt-2 text-primary">
-                        <span>TOTAL_PREDICT</span>
-                        <span>R$ {estimatedCost.toFixed(2)}</span>
+                        <span>TOTAL</span>
+                        <span>{custoExibido != null ? `R$ ${custoExibido.toFixed(2)}` : '—'}</span>
                       </div>
                     </div>
                   </Card>
