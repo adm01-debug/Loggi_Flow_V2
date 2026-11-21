@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -38,6 +38,7 @@ import {
 import { cn } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 
 const FILTER_TABS: {
@@ -63,6 +64,7 @@ function formatDate(date: string | null): string {
 
 export default function CentralRastreamento() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     shipments,
     summary,
@@ -85,6 +87,20 @@ export default function CentralRastreamento() {
   const openDetail = (s: UnifiedShipment) => {
     navigate(`/rastreamento/${s.id}`);
   };
+
+  // Deep-link: notificações de predição gravam /central-rastreamento?entrega=<id> ou ?coleta=<id>.
+  useEffect(() => {
+    const targetId =
+      searchParams.get("entrega") ?? searchParams.get("coleta");
+    if (!targetId) return;
+    const target = shipments.find(
+      (s) => s.id === targetId || s.numero === targetId,
+    );
+    if (target) {
+      setSearchParams({}, { replace: true });
+      navigate(`/rastreamento/${target.id}`);
+    }
+  }, [searchParams, shipments, navigate, setSearchParams]);
 
   return (
     <MainLayout>
