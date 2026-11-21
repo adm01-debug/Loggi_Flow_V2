@@ -3613,7 +3613,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 53,
+   "usado_por": 54,
    "orfao": false
   },
   {
@@ -5522,7 +5522,7 @@
     "FreightConfig"
    ],
    "export_default": "FreightConfig",
-   "linhas": 1126,
+   "linhas": 1376,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [

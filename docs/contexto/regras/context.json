@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "b95d8f4b83aee817edc0c73f103f47fcc33e2a19",
+  "sha": "e6c13742a54807dd9916b27b6c782eb3c278f2c9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-21 20:13 UTC",
+  "generated_at": "2026-11-21 20:37 UTC",
   "files_total": 1483,
   "code_files": 1141,
-  "code_lines": 189897,
+  "code_lines": 190147,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "b5ce3bbaeff4b5a9",
+ "facts_hash": "f94c9c042c358115",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -29894,7 +29894,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33295,
+   "lines": 33545,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -30962,6 +30962,12 @@
    "freight_integration_mappings": {
     "select": [
      "src/pages/ConfiguracoesFrete.tsx"
+    ],
+    "update": [
+     "src/pages/ConfiguracoesFrete.tsx"
+    ],
+    "insert": [
+     "src/pages/ConfiguracoesFrete.tsx"
     ]
    },
    "freight_selection_rules": {
@@ -31906,6 +31912,9 @@
     "id",
     "nome_fantasia",
     "razao_social"
+   ],
+   "freight_integration_mappings": [
+    "id"
    ],
    "freight_selection_rules": [
     "event_type",
@@ -34965,6 +34974,18 @@
    {
     "file": "src/pages/Configuracoes.tsx",
     "msg": "Erro ao salvar configurações"
+   },
+   {
+    "file": "src/pages/ConfiguracoesFrete.tsx",
+    "msg": "Falha ao criar gateway (permissão de admin necessária): ${e.message}"
+   },
+   {
+    "file": "src/pages/ConfiguracoesFrete.tsx",
+    "msg": "Não foi possível atualizar o gateway: ${e.message}"
+   },
+   {
+    "file": "src/pages/ConfiguracoesFrete.tsx",
+    "msg": "Selecione uma transportadora"
    },
    {
     "file": "src/pages/CotacaoMultiCanal.tsx",
@@ -44871,30 +44892,6 @@
     "field": "status",
     "value": "error",
     "kind": "compara"
-   },
-   {
-    "file": "src/pages/ConfiguracoesFrete.tsx",
-    "field": "type",
-    "value": "decimal",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/ConfiguracoesFrete.tsx",
-    "field": "type",
-    "value": "integer",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/ConfiguracoesFrete.tsx",
-    "field": "type",
-    "value": "text",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/ConfiguracoesFrete.tsx",
-    "field": "type",
-    "value": "text",
-    "kind": "escreve"
    },
    {
     "file": "src/pages/CotacaoMultiCanal.tsx",
@@ -56412,8 +56409,7 @@
       "escreve:src/hooks/logistics/useBusinessRules.tsx"
      ],
      "text": [
-      "escreve:src/hooks/logistics/useBusinessRules.tsx",
-      "escreve:src/pages/ConfiguracoesFrete.tsx"
+      "escreve:src/hooks/logistics/useBusinessRules.tsx"
      ],
      "boolean": [
       "escreve:src/hooks/logistics/useBusinessRules.tsx"
@@ -56470,12 +56466,6 @@
      ],
      "Urgente": [
       "escreve:src/pages/Coletas.tsx"
-     ],
-     "decimal": [
-      "escreve:src/pages/ConfiguracoesFrete.tsx"
-     ],
-     "integer": [
-      "escreve:src/pages/ConfiguracoesFrete.tsx"
      ],
      "warn": [
       "compara:src/pages/MapaRotas.tsx"
@@ -81006,7 +80996,7 @@
   },
   "src/pages/ConfiguracoesFrete.tsx": {
    "path": "src/pages/ConfiguracoesFrete.tsx",
-   "lines": 1126,
+   "lines": 1376,
    "exports": [
     "function FreightConfig"
    ],
@@ -81034,6 +81024,14 @@
     {
      "table": "transportadoras",
      "op": "update"
+    },
+    {
+     "table": "freight_integration_mappings",
+     "op": "update"
+    },
+    {
+     "table": "freight_integration_mappings",
+     "op": "insert,select"
     }
    ],
    "table_cols": {
@@ -81043,32 +81041,18 @@
     "transportadoras": [
      "deleted_at",
      "id"
+    ],
+    "freight_integration_mappings": [
+     "id"
     ]
    },
    "env": [
     "VITE_SUPABASE_URL"
    ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "decimal",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "integer",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "text",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "text",
-     "kind": "escreve"
-    }
+   "errors": [
+    "Falha ao criar gateway (permissão de admin necessária): ${e.message}",
+    "Não foi possível atualizar o gateway: ${e.message}",
+    "Selecione uma transportadora"
    ],
    "doc": "eslint-disable max-lines",
    "pagination": [
@@ -88219,10 +88203,19 @@
   }
  },
  "git": {
-  "sha": "b95d8f4b83aee817edc0c73f103f47fcc33e2a19",
+  "sha": "e6c13742a54807dd9916b27b6c782eb3c278f2c9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "e6c1374",
+    "date": "2026-11-21",
+    "author": "adm01-debug",
+    "subject": "fix: conecta aba malha/integracoes/automacao de config de frete a dados reais (04-01) (#262)",
+    "files": [
+     "src/pages/ConfiguracoesFrete.tsx"
+    ]
+   },
    {
     "sha": "b95d8f4",
     "date": "2026-11-21",
@@ -88587,16 +88580,6 @@
      "docs/pendencias/03-07-biometric-scan.md",
      "docs/pendencias/_ordem.md"
     ]
-   },
-   {
-    "sha": "24dbf91",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "feat: (#231)",
-    "files": [
-     "src/components/dashboard/BiometricConsentModal.tsx",
-     "src/components/dashboard/MissionDetail.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -88615,6 +88598,10 @@
    [
     "src/pages/RastreamentoRealTime.tsx",
     3
+   ],
+   [
+    "src/pages/ConfiguracoesFrete.tsx",
+    2
    ],
    [
     "src/pages/CentralRastreamento.tsx",
@@ -88674,10 +88661,6 @@
    ],
    [
     "src/hooks/logistics/useConciliacao.tsx",
-    1
-   ],
-   [
-    "src/hooks/logistics/useCostAlerts.tsx",
     1
    ]
   ]

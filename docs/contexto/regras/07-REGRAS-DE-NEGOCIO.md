@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b95d8f4b83` · branch `main` · 2026-11-21 20:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e6c13742a5` · branch `main` · 2026-11-21 20:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -839,7 +839,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `custos` | escreve | `supabase/functions/scheduled-reports/index.ts` |
 | `type` | `danger` | escreve | `src/components/common/ConfirmProvider.tsx` |
 | `type` | `data_repair` | escreve | `supabase/functions/nexus-auto-healing/index.ts` |
-| `type` | `decimal` | escreve | `src/pages/ConfiguracoesFrete.tsx` |
 | `type` | `delivery` | compara, escreve | `src/components/analytics/OperationalPulse.tsx`<br>`src/pages/RastreamentoRealTime.tsx` |
 | `type` | `device` | escreve | `src/components/security/SecurityOverviewPanel.tsx` |
 | `type` | `divergencia` | compara, escreve | `src/components/dashboard/AlertsPanel.tsx`<br>`src/components/notifications/NotificationCenter.tsx`<br>`src/hooks/analytics/useDashboardMetrics.tsx` |
@@ -853,7 +852,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `geojson` | escreve | `src/components/map/MapboxMap.tsx` |
 | `type` | `ia_previsao` | compara, escreve | `src/components/dashboard/AlertsPanel.tsx`<br>`src/hooks/analytics/useDashboardMetrics.tsx` |
 | `type` | `info` | escreve | `src/components/common/ConfirmProvider.tsx`<br>`src/hooks/notifications/useNotifications.tsx`<br>`src/lib/freightForecast.ts`<br>`src/pages/MapaRotas.tsx`<br>`supabase/functions/accuracy-weekly-digest/index.ts` |
-| `type` | `integer` | escreve | `src/pages/ConfiguracoesFrete.tsx` |
 | `type` | `json_object` | escreve | `supabase/functions/normalize-freight-response/index.ts` |
 | `type` | `largest-contentful-paint` | escreve | `src/hooks/analytics/usePerformanceMonitor.ts` |
 | `type` | `layout-shift` | escreve | `src/hooks/analytics/usePerformanceMonitor.ts` |
@@ -888,7 +886,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `success` | compara, escreve | `src/components/notifications/UserNotificationCenter.tsx`<br>`src/lib/freightForecast.ts` |
 | `type` | `symbol` | escreve | `src/components/map/MapboxMap.tsx` |
 | `type` | `system` | escreve | `src/components/analytics/OperationalPulse.tsx` |
-| `type` | `text` | escreve | `src/hooks/logistics/useBusinessRules.tsx`<br>`src/pages/ConfiguracoesFrete.tsx` |
+| `type` | `text` | escreve | `src/hooks/logistics/useBusinessRules.tsx` |
 | `type` | `transportadora` | compara, escreve | `src/components/melhorenvio/METransportadorasPanel.tsx`<br>`src/hooks/common/useGlobalSearch.tsx` |
 | `type` | `truck` | compara, escreve | `src/components/map/MapboxMap.tsx`<br>`src/pages/RastreamentoRealTime.tsx` |
 | `type` | `warn` | compara | `src/pages/MapaRotas.tsx` |
@@ -2114,6 +2112,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Erro na conciliação automática | `src/pages/ConciliacaoAutomatica.tsx` |
 | Nome é obrigatório | `src/pages/ConciliacaoFinanceira.tsx` |
 | Erro ao salvar configurações | `src/pages/Configuracoes.tsx` |
+| Falha ao criar gateway (permissão de admin necessária): ${e.message} | `src/pages/ConfiguracoesFrete.tsx` |
+| Não foi possível atualizar o gateway: ${e.message} | `src/pages/ConfiguracoesFrete.tsx` |
+| Selecione uma transportadora | `src/pages/ConfiguracoesFrete.tsx` |
 | ; import { Card, CardContent, CardHeader, CardTitle } from  | `src/pages/CotacaoMultiCanal.tsx` |
 | Busque transportadoras primeiro | `src/pages/CotacaoMultiCanal.tsx` |
 | Erro ao buscar transportadoras | `src/pages/CotacaoMultiCanal.tsx` |
@@ -2154,10 +2155,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Circuit Breaker is OPEN. Request rejected to prevent overload. | `src/services/resilience/CircuitBreaker.ts` |
 | Auditoria: ${failures.length} falhas críticas detectadas. | `src/utils/systemTester.ts` |
 | Circuit Breaker [${name}] is OPEN. Refusing request. | `supabase/functions/_shared/circuitBreaker.ts` |
-| FIELD_ENCRYPTION_KEY missing or too short (fail-closed) | `supabase/functions/_shared/crypto.ts` |
-| Request timed out after ${timeout}ms | `supabase/functions/_shared/fetch-with-timeout.ts` |
-| host ${host} | `supabase/functions/_shared/safeFetch.ts` |
-| … +154 linhas — lista completa em `context.json` | |
+| … +157 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

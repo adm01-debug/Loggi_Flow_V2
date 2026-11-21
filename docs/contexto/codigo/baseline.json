@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b95d8f4b83aee817edc0c73f103f47fcc33e2a19",
+  "commit": "e6c13742a54807dd9916b27b6c782eb3c278f2c9",
   "branch": "main",
-  "data_commit": "2026-11-21T17:01:07-03:00",
+  "data_commit": "2026-11-21T17:36:45-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "e6c1374",
+    "data": "2026-11-21",
+    "assunto": "fix: conecta aba malha/integracoes/automacao de config de frete a dados reais (04-01) (#262)"
+   },
    {
     "sha": "b95d8f4",
     "data": "2026-11-21",
@@ -126,11 +131,6 @@
     "sha": "df04cb6",
     "data": "2026-11-21",
     "assunto": "fix: dados reais em custos/docs da coleta e QR real no PDF de etiquetas (#237)"
-   },
-   {
-    "sha": "546b1cc",
-    "data": "2026-11-21",
-    "assunto": "docs: marca 03-10 e 03-11 (Fase B) como concluidos via PR #235 (#236)"
    }
   ],
   "arquivos_mudados_7d": 375,
@@ -238,6 +238,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/pages/ConfiguracoesFrete.tsx",
+    "mudancas": 6
+   },
+   {
     "arquivo": "supabase/functions/ai-logistics-assistant/index.ts",
     "mudancas": 6
    },
@@ -255,10 +259,6 @@
    },
    {
     "arquivo": "scripts/audit-gate.mjs",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/ConfiguracoesFrete.tsx",
     "mudancas": 5
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 188
+    "commits": 189
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1473,
   "arquivos_codigo": 879,
-  "linhas_codigo": 173385,
+  "linhas_codigo": 173635,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -476,7 +476,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 33295
+   "linhas": 33545
   },
   "src/services": {
    "arquivos": 5,
@@ -553,6 +553,10 @@
    "linhas": 1745
   },
   {
+   "arquivo": "src/pages/ConfiguracoesFrete.tsx",
+   "linhas": 1376
+  },
+  {
    "arquivo": "src/pages/Transportadoras.tsx",
    "linhas": 1258
   },
@@ -571,10 +575,6 @@
   {
    "arquivo": "src/components/dashboard/LogisticsMapWidget.tsx",
    "linhas": 1137
-  },
-  {
-   "arquivo": "src/pages/ConfiguracoesFrete.tsx",
-   "linhas": 1126
   },
   {
    "arquivo": "src/pages/Clientes.tsx",
