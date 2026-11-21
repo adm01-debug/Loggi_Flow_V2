@@ -188,16 +188,40 @@ export function RotaResultsList({ rotas, isLoading, onSelectRota }: RotaResultsL
                     </div>
                   )}
 
-                  {/* Contact info - placeholder since we don't have email/phone in joined data */}
+                  {/* Contact info from transportadora data */}
                   <div className="mt-4 pt-4 border-t flex items-center gap-4">
-                    <Button variant="outline" size="sm" className="gap-2">
-                      <Phone className="h-4 w-4" />
-                      Contato
-                    </Button>
-                    <Button variant="outline" size="sm" className="gap-2">
-                      <Mail className="h-4 w-4" />
-                      Email
-                    </Button>
+                    {group.transportadora?.contato_comercial && (
+                      <span className="text-sm text-muted-foreground flex items-center gap-2">
+                        <Phone className="h-4 w-4" />
+                        {group.transportadora.contato_comercial}
+                      </span>
+                    )}
+                    {group.transportadora?.whatsapp_operacional && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-2"
+                        onClick={() => window.open(`https://wa.me/55${group.transportadora?.whatsapp_operacional?.replace(/\D/g, "")}`, "_blank")}
+                      >
+                        <Phone className="h-4 w-4" />
+                        WhatsApp
+                      </Button>
+                    )}
+                    {group.transportadora?.email_comercial ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-2"
+                        onClick={() => { window.location.href = `mailto:${group.transportadora?.email_comercial}`; }}
+                      >
+                        <Mail className="h-4 w-4" />
+                        {group.transportadora.email_comercial}
+                      </Button>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">
+                        Contato comercial indisponível
+                      </span>
+                    )}
                     {onSelectRota && (
                       <Button size="sm" className="ml-auto" onClick={() => onSelectRota(bestRota)}>
                         Selecionar esta transportadora

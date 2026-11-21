@@ -264,7 +264,14 @@ export default function RastreamentoPublico() {
                     </h3>
                     <p className="text-xs font-medium opacity-80 mb-6">Precisa de ajuda com sua entrega? Nossos especialistas estão prontos.</p>
                     <div className="flex gap-2">
-                      <Button className="flex-1 bg-white text-primary hover:bg-slate-50 font-bold rounded-xl h-12">
+                      <Button
+                        className="flex-1 bg-white text-primary hover:bg-slate-50 font-bold rounded-xl h-12"
+                        onClick={() => {
+                          const codigo = tracking?.codigo_rastreamento ? ` (código: ${tracking.codigo_rastreamento})` : "";
+                          const msg = `Olá! Preciso de ajuda com minha entrega${codigo}.`;
+                          window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+                        }}
+                      >
                         <Phone className="w-4 h-4 mr-2" /> CENTRAL
                       </Button>
                     </div>

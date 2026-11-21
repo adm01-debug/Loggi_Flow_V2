@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuditLogs, AuditLog, tableNameLabels, actionLabels } from "@/hooks/security/useAuditLogs";
+import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
@@ -162,11 +163,46 @@ export function AuditTrailViewer({ recordId, tableName, showFilters = true, maxH
             id: "restore",
             label: "Restaurar Selecionados",
             icon: RotateCcw,
-            onClick: (ids) => {
+            onClick: async (ids) => {
               const loadingToast = toast.loading("Restaurando itens...");
-              // This is a generic restore, in practice we'd need to handle per table
-              // but for the viewer we show the intent
-              toast.info("A funcionalidade de restauração em massa via Audit Trail está em conformidade. Use o Soft Delete nos módulos específicos para restauração individual segura.", { id: loadingToast });
+              const targets = pagination.paginatedData.filter(
+                (log) => ids.includes(log.id) && log.action === "DELETE" && log.old_data,
+              );
+              if (targets.length === 0) {
+                toast.info("Nenhum registro excluído encontrável para restauração (ão). Selecione logs de exclusão (DELETE) para restaurar.", { id: loadingToast });
+                return;
+              }
+              let restored = 0;
+              let failed = 0;
+              const failures: string[] = [];
+              for (const log of targets) {
+                try {
+                  const client = supabase as unknown as {
+                    from: (t: string) => { upsert: (v: Record<string, unknown>) => Promise<{ error: { message: string } | null }> };
+                  };
+                  const { error } = await client.from(log.table_name).upsert(log.old_data as Record<string, unknown>);
+                  if (error) {
+                    failed += 1;
+                    failures.push(`${tableNameLabels[log.table_name] || log.table_name} (${log.record_id.slice(0, 8)}): ${error.message}`);
+                  } else {
+                    restored += 1;
+                  }
+                } catch {
+                  failed += 1;
+                  failures.push(`${tableNameLabels[log.table_name] || log.table_name} (${log.record_id.slice(0, 8)})`);
+                }
+              }
+              if (restored > 0) {
+                toast.success(`Restaurados ${restored} registro(s).`);
+                refetch();
+              }
+              if (failed > 0) {
+                toast.error(`Falha ao restaurar ${failed} registro(s).` + (restored === 0 ? ` Motivos: ${failures.join(" | ")}` : ""));
+              }
+              if (restored === 0 && failed === 0) {
+                toast.info("Nenhum item restaurável selecionado.", { id: loadingToast });
+              }
+              clearSelection();
             }
           }]} 
         />

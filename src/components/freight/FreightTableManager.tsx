@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +16,7 @@ import { usePagination } from "@/hooks/common/usePagination";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 const ESTADOS_BRASIL = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 
@@ -87,6 +88,57 @@ export function FreightTableManager({ tabelasList, transportadoras, isLoading, o
     setNewForm({ transportadora_id: '', estado_destino: '', peso_min: 0, peso_max: 100, valor_kg: 0, prazo_dias: 5 });
   }, [newForm, onAdd]);
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isImporting, setIsImporting] = useState(false);
+
+  const handleImportCSV = useCallback((file: File) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = String(e.target?.result ?? "");
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) {
+        toast.error("Arquivo CSV vazio.");
+        return;
+      }
+      const rows = lines.slice(1); // skip header
+      let imported = 0;
+      let skipped = 0;
+      for (const line of rows) {
+        const cols = line.split(",").map(c => c.trim());
+        const [transportadora_id, estado_destino, pesoMin, pesoMax, valorKg, prazo] = cols;
+        const pMin = Number(pesoMin);
+        const pMax = Number(pesoMax);
+        const vKg = Number(valorKg);
+        const prazoDias = Number(prazo);
+        if (!transportadora_id || !estado_destino || Number.isNaN(pMin) || Number.isNaN(pMax) || Number.isNaN(vKg) || Number.isNaN(prazoDias)) {
+          skipped += 1;
+          continue;
+        }
+        onAdd({
+          transportadora_id,
+          estado_destino,
+          regiao_destino: estado_destino,
+          peso_min_kg: pMin,
+          peso_max_kg: pMax,
+          preco_por_kg: vKg,
+          prazo_dias: prazoDias,
+          taxa_fixa: 0,
+          ativo: true,
+        });
+        imported += 1;
+      }
+      const skippedNote = skipped > 0 ? ` (${skipped} ignorados)` : "";
+      toast.success(`Importados ${imported} registros${skippedNote}.`);
+      setIsImporting(false);
+    };
+    reader.onerror = () => {
+      setIsImporting(false);
+      toast.error("Falha ao ler o arquivo CSV.");
+    };
+    setIsImporting(true);
+    reader.readAsText(file);
+  }, [onAdd]);
+
   const handleClearFilters = useCallback(() => {
     clearFilters();
     setEstadoFilter('all');
@@ -124,9 +176,25 @@ export function FreightTableManager({ tabelasList, transportadoras, isLoading, o
           }}>
             <Download className="w-4 h-4 mr-2" /> Exportar CSV
           </Button>
-          <Button variant="outline" size="sm">
-            <Upload className="w-4 h-4 mr-2" /> Importar CSV
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isImporting}
+          >
+            {isImporting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Upload className="w-4 h-4 mr-2" />} Importar CSV
           </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) handleImportCSV(file);
+              e.target.value = "";
+            }}
+          />
         </div>
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
           <DialogTrigger asChild>

@@ -34,7 +34,10 @@ import { BusinessRulesManager } from "@/components/automation/BusinessRulesManag
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
+import { useSearchParams } from "react-router-dom";
+
 export default function Configuracoes() {
+  const [searchParams] = useSearchParams();
   const integrationValidation = useIntegrationValidation();
   const notificationPrefs = useNotificationPreferences();
   const [saving, setSaving] = useState(false);
@@ -169,8 +172,12 @@ export default function Configuracoes() {
           description="Configure integrações com serviços externos, personalize notificações e ajuste as configurações de segurança."
           position="bottom"
         >
-          <Tabs defaultValue="integrations">
-            <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
+          {(() => {
+            const tabFromUrl = searchParams.get("tab");
+            const validTab: string = ["integrations", "preferences", "automation", "notifications", "security"].includes(tabFromUrl || "") ? (tabFromUrl ?? "integrations") : "integrations";
+            return (
+              <Tabs key={validTab} defaultValue={validTab}>
+                <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
               <TabsTrigger
                 value="integrations"
                 className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
@@ -376,7 +383,9 @@ export default function Configuracoes() {
                 </div>
               </div>
             </TabsContent>
-          </Tabs>
+              </Tabs>
+            );
+          })()}
         </OnboardingTooltip>
       </div>
     </MainLayout>

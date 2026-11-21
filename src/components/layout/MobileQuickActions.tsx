@@ -1,15 +1,28 @@
-import { Plus, QrCode, Truck, Package, X, Sparkles } from "lucide-react";
+import { Plus, QrCode, Truck, Package, X, Sparkles, Bot } from "lucide-react";
+import { lazy, Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { QRScannerModal } from "@/components/scanner/QRScannerModal";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
+const AIAssistant = lazy(() =>
+  import("@/components/ai/AIAssistant").then((m) => ({
+    default: m.AIAssistant,
+  })),
+);
+
 export const MobileQuickActions = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [isAiOpen, setIsAiOpen] = useState(false);
   const navigate = useNavigate();
 
   const actions = [
@@ -34,7 +47,7 @@ export const MobileQuickActions = () => {
     { 
       icon: <Sparkles className="w-5 h-5 text-xp" />, 
       label: "AIAssistant", 
-      onClick: () => { navigate("/configuracoes"); setIsOpen(false); }, // Placeholder or trigger sheet
+      onClick: () => { setIsOpen(false); setIsAiOpen(true); },
       color: "bg-xp/10"
     },
   ];
@@ -128,6 +141,30 @@ export const MobileQuickActions = () => {
           });
         }}
       />
+
+      <Sheet open={isAiOpen} onOpenChange={setIsAiOpen}>
+        <SheetContent side="right" className="w-[400px] sm:w-[540px] p-0">
+          <SheetHeader className="p-4 border-b bg-gradient-to-r from-primary/5 to-transparent">
+            <SheetTitle className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-primary/10">
+                <Bot className="h-5 w-5 text-primary" />
+              </div>
+              Assistente de Logística
+            </SheetTitle>
+          </SheetHeader>
+          <div className="p-4 h-[calc(100vh-80px)]">
+            <Suspense
+              fallback={
+                <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
+                  Carregando assistente...
+                </div>
+              }
+            >
+              <AIAssistant />
+            </Suspense>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };
