@@ -410,12 +410,13 @@ export default function FreightConfig() {
                             </div>
                             <div className="space-y-2">
                               <Label className="text-[10px] uppercase font-bold">
-                                Eficiência Malha
+                                Regiões na Malha
                               </Label>
                               <div className="h-8 flex items-center gap-2 bg-muted/40 px-3 rounded">
                                 <Zap className="h-3 w-3 text-warning" />
                                 <span className="text-xs font-black">
-                                  94.8% OPTIMIZED
+                                  {(selectedCarrier.regioes_atendidas?.length ?? 0)}{" "}
+                                  regiões configuradas
                                 </span>
                               </div>
                             </div>
