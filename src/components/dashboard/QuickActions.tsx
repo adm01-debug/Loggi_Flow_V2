@@ -44,7 +44,7 @@ const actions = [
     icon: Scan,
     color: "from-[#F59E0B] via-[#F59E0B]/80 to-[#F59E0B]/40",
     glow: "shadow-[#F59E0B]/40",
-    path: "/rastreamento-publico",
+    path: "/rastrear",
     description: "QR Code scanner",
     accent: "border-[#F59E0B]/50",
     shimmer: "bg-[#F59E0B]/20",
@@ -198,7 +198,7 @@ const QuickActions = React.forwardRef<HTMLDivElement, QuickActionsProps>(
               <div className="flex items-center gap-4 lg:self-end">
                 <Button 
                   variant="ghost" 
-                  onClick={() => navigate('/historico')}
+                  onClick={() => navigate('/audit-trail')}
                   className="h-12 sm:h-14 px-6 sm:px-10 text-[10px] sm:text-[12px] font-black uppercase tracking-[0.4em] text-white/60 hover:text-primary gap-4 bg-white/5 hover:bg-primary/10 rounded-2xl transition-all border border-white/5 hover:border-primary/40 group/hist font-mono"
                 >
                   <History className="w-5 h-5 group-hover/hist:rotate-[-45deg] transition-transform" />

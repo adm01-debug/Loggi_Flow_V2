@@ -7,7 +7,7 @@ import {
   Shield, Target, CalendarDays, Calculator, DollarSign, AlertTriangle,
   Map, Navigation, Users, Bell, FileCheck, Route, Bot, ChevronDown,
   Sparkles, TrendingUp, Gamepad2, Cog, KeyRound, Award, Upload, Zap as ZapIcon, Webhook,
-  Code, Star, Coins, RotateCcw, Database, Download
+  Code, Star, Coins, RotateCcw, Database, Download, Activity, Gauge
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -122,6 +122,10 @@ const adminItems = [
   { title: "Audit Trail", url: "/audit-trail", icon: History },
   { title: "Saúde do Banco", url: "/admin/db-health", icon: Database },
   { title: "Documentação API", url: "/api-docs", icon: Code },
+  { title: "Telemetria", url: "/admin/telemetria", icon: Activity },
+  { title: "Rate Limit", url: "/rate-limit", icon: Gauge },
+  { title: "ADR", url: "/admin/adr", icon: Database },
+  { title: "Quality Gate", url: "/admin/quality-gate", icon: Shield },
 ];
 export const AppSidebar = memo(function AppSidebar() {
   const [collapsed, setCollapsed] = useState(false);
