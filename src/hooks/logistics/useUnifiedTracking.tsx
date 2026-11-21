@@ -133,6 +133,7 @@ export function useUnifiedTracking() {
   const {
     data: entregas,
     isLoading: loadingEntregas,
+    isError: isErrorEntregas,
     refetch: refetchEntregas,
   } = useQuery({
     queryKey: ["unified-tracking-entregas"],
@@ -161,6 +162,7 @@ export function useUnifiedTracking() {
   const {
     data: coletas,
     isLoading: loadingColetas,
+    isError: isErrorColetas,
     refetch: refetchColetas,
   } = useQuery({
     queryKey: ["unified-tracking-coletas"],
@@ -399,6 +401,7 @@ export function useUnifiedTracking() {
     allShipments: shipments,
     summary,
     isLoading: loadingEntregas || loadingColetas,
+    isError: isErrorEntregas || isErrorColetas,
     filter,
     setFilter,
     searchTerm,

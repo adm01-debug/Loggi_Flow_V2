@@ -48,7 +48,11 @@ export const useCostAlerts = () => {
   const [costCheckResults, setCostCheckResults] = useState<CostCheckResult[]>([]);
 
   // Fetch all cost alerts
-  const { data: alertas, isLoading: isLoadingAlertas } = useQuery({
+  const {
+    data: alertas,
+    isLoading: isLoadingAlertas,
+    isError: isErrorAlertas,
+  } = useQuery({
     queryKey: ['alertas-custo'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -343,6 +347,7 @@ export const useCostAlerts = () => {
     transportadoras,
     costCheckResults,
     isLoadingAlertas,
+    isErrorAlertas,
     checkCosts,
     createAlerta,
     updateAlerta,

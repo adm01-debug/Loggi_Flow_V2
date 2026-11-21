@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { differenceInHours, parseISO, isPast, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { AlertTriangle, Clock, Package, Truck, Target, Settings2, CheckCircle2 } from "lucide-react";
+import { EmptyState } from "@/components/common/EmptyState";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -131,7 +132,7 @@ export default function PainelSLA() {
     };
   }, []);
 
-  const { data: entregas, isLoading: loadingEntregas } = useQuery({
+  const { data: entregas, isLoading: loadingEntregas, isError: isErrorEntregas, error: errorEntregas } = useQuery({
     queryKey: ["painel-sla-entregas"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -153,7 +154,7 @@ export default function PainelSLA() {
     refetchInterval: 5 * 60 * 1000,
   });
 
-  const { data: coletas, isLoading: loadingColetas } = useQuery({
+  const { data: coletas, isLoading: loadingColetas, isError: isErrorColetas, error: errorColetas } = useQuery({
     queryKey: ["painel-sla-coletas"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -241,6 +242,21 @@ export default function PainelSLA() {
   };
 
   const isLoading = loadingEntregas || loadingColetas;
+  const isError = isErrorEntregas || isErrorColetas;
+  const errorMessage = errorEntregas?.message || errorColetas?.message;
+
+  if (isError) {
+    return (
+      <div className="container mx-auto p-6 space-y-6">
+        <EmptyState
+          variant="error"
+          title="Erro ao carregar o Painel de SLA"
+          description={errorMessage || "Não foi possível carregar os itens de SLA. Tente novamente."}
+          action={{ label: "Tentar novamente", onClick: () => window.location.reload() }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto p-6 space-y-6">
