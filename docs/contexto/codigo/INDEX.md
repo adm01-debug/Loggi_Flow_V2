@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e6c13742a54807dd9916b27b6c782eb3c278f2c9` (2026-11-21T17:36:45-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `288ccc5d2e0690994c6097f56d406c3fe5462d81` (2026-11-21T17:44:13-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -274,7 +274,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 8564 nós · 21155 arestas · 863 comunidades · grafo do commit `e6c13742`
+- 8564 nós · 21156 arestas · 863 comunidades · grafo do commit `288ccc5d`
 - comunidades maiores: react (237), lucide-react (225), Button (203), Envios.tsx (167), button.tsx (139), client.ts (120), ref_node_path (111), cn (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ui/index.ts (100), celebrationSounds.ts (85), Index.tsx (83)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -282,8 +282,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Hotspots (arquivos mais alterados, 90 dias)
 - package-lock.json (52)
 - package.json (51)
-- docs/pendencias/_ordem.md (15)
-- docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (12)
+- docs/pendencias/_ordem.md (16)
+- docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (13)
 - .github/workflows/contexto-ia.yml (8)
 - .github/workflows/ci-nexus.yml (7)
 - .github/workflows/ci.yml (7)
@@ -400,6 +400,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-21 `288ccc5` docs: registra 04-01 config de frete como concluído (PR #262) (#263)
 - 2026-11-21 `e6c1374` fix: conecta aba malha/integracoes/automacao de config de frete a dados reais (04-01) (#262)
 - 2026-11-21 `b95d8f4` chore: registra 04-09 estados de erro como concluído (PR #260) (#261)
 - 2026-11-21 `c3c72a9` fix: adiciona estados de erro em todas as telas com fetch (04-09) (#260)
@@ -414,7 +415,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-21 `a33c675` fix: clima real OpenWeather nas functions de IA (03-24/03-25) (#251)
 - 2026-11-21 `2c38634` fix: remove fallback zerado do AnalyticsCharts (03-30) (#250)
 - 2026-11-21 `f8c8fad` chore: regenera quality-gate-report com dados reais (03-29) (#249)
-- 2026-11-21 `bf72eb8` fix: torna AuthHeroSection honesta (03-27) (#247)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

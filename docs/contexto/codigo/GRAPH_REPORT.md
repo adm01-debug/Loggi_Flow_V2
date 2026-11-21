@@ -1,17 +1,17 @@
 # Graph Report - Loggi_Flow_V2  (2026-11-21)
 
 ## Corpus Check
-- 1439 files · ~809,018 words
+- 1439 files · ~809,063 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: .toml 6, (none) 6, .example 1)
 
 ## Summary
-- 8564 nodes · 21155 edges · 863 communities (381 shown, 482 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 352 edges (avg confidence: 0.92)
+- 8564 nodes · 21156 edges · 863 communities (381 shown, 482 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 353 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e6c13742`
+- Built from commit: `288ccc5d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

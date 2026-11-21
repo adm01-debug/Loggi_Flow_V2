@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e6c13742a54807dd9916b27b6c782eb3c278f2c9",
+  "commit": "288ccc5d2e0690994c6097f56d406c3fe5462d81",
   "branch": "main",
-  "data_commit": "2026-11-21T17:36:45-03:00",
+  "data_commit": "2026-11-21T17:44:13-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "288ccc5",
+    "data": "2026-11-21",
+    "assunto": "docs: registra 04-01 config de frete como concluído (PR #262) (#263)"
+   },
    {
     "sha": "e6c1374",
     "data": "2026-11-21",
@@ -126,11 +131,6 @@
     "sha": "81e9459",
     "data": "2026-11-21",
     "assunto": "docs: marca 03-12, 03-13 e 03-14 (Fase B) como concluidos (#238)"
-   },
-   {
-    "sha": "df04cb6",
-    "data": "2026-11-21",
-    "assunto": "fix: dados reais em custos/docs da coleta e QR real no PDF de etiquetas (#237)"
    }
   ],
   "arquivos_mudados_7d": 375,
@@ -141,11 +141,15 @@
    },
    {
     "pasta": "docs/pendencias/_ordem.md",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "pasta": "src/components/dashboard",
     "mudancas": 14
+   },
+   {
+    "pasta": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
+    "mudancas": 13
    },
    {
     "pasta": "package-lock.json",
@@ -154,10 +158,6 @@
    {
     "pasta": "package.json",
     "mudancas": 13
-   },
-   {
-    "pasta": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    "mudancas": 12
    },
    {
     "pasta": ".github/workflows/contexto-ia.yml",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 189
+    "commits": 190
    },
    {
     "autor": "dependabot[bot]",

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "e6c13742a54807dd9916b27b6c782eb3c278f2c9",
+  "sha": "288ccc5d2e0690994c6097f56d406c3fe5462d81",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-21 20:37 UTC",
+  "generated_at": "2026-11-21 21:12 UTC",
   "files_total": 1483,
   "code_files": 1141,
   "code_lines": 190147,
@@ -88203,10 +88203,20 @@
   }
  },
  "git": {
-  "sha": "e6c13742a54807dd9916b27b6c782eb3c278f2c9",
+  "sha": "288ccc5d2e0690994c6097f56d406c3fe5462d81",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "288ccc5",
+    "date": "2026-11-21",
+    "author": "adm01-debug",
+    "subject": "docs: registra 04-01 config de frete como concluído (PR #262) (#263)",
+    "files": [
+     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
+     "docs/pendencias/_ordem.md"
+    ]
+   },
    {
     "sha": "e6c1374",
     "date": "2026-11-21",
@@ -88569,27 +88579,16 @@
      "src/components/dashboard/AlertsPanel.tsx",
      "src/components/freight/NexusCoverageMap.tsx"
     ]
-   },
-   {
-    "sha": "bdbad76",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "docs: marca 03-06 e 03-07 (Fase B) como concluidos via PR #231 (#232)",
-    "files": [
-     "docs/pendencias/03-06-missiondetail-timeline.md",
-     "docs/pendencias/03-07-biometric-scan.md",
-     "docs/pendencias/_ordem.md"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/pendencias/_ordem.md",
+    "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
     9
    ],
    [
-    "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    8
+    "docs/pendencias/_ordem.md",
+    9
    ],
    [
     "src/pages/MapaRotas.tsx",

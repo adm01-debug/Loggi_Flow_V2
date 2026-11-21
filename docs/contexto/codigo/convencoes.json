@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs: registra 04-01 config de frete como concluído (PR #262) (#263)",
    "fix: conecta aba malha/integracoes/automacao de config de frete a dados reais (04-01) (#262)",
    "chore: registra 04-09 estados de erro como concluído (PR #260) (#261)",
    "fix: adiciona estados de erro em todas as telas com fetch (04-09) (#260)",
-   "fix: lê deep-link de predição no central de rastreamento (04-08) (#259)",
-   "fix: liga onMarkerClick no mapa de rotas e rastreamento em tempo real (04-07) (#258)"
+   "fix: lê deep-link de predição no central de rastreamento (04-08) (#259)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
