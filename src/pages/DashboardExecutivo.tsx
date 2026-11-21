@@ -20,6 +20,7 @@ import {
   Sparkles,
   X,
   LayoutGrid,
+  Loader2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,7 @@ import {
 } from "@/components/analytics/AnalyticsCharts";
 import { OperationalPulse } from "@/components/analytics/OperationalPulse";
 import { useAnalytics } from "@/hooks/analytics/useAnalytics";
+import { useRecentAlerts } from "@/hooks/analytics/useDashboardMetrics";
 
 export default function DashboardExecutivo() {
   const [showAI, setShowAI] = useState(false);
@@ -262,6 +264,7 @@ export default function DashboardExecutivo() {
   const trendData = trends.data || [];
   const carrierData = carrierOtif.data || [];
   const avgColTime = avgCollectionTime.data || 0;
+  const { data: alertas, isLoading: alertasLoading } = useRecentAlerts();
 
   return (
     <MainLayout>
@@ -337,24 +340,45 @@ export default function DashboardExecutivo() {
                   Alertas Preditos (IA)
                 </h3>
                 <div className="mt-3 space-y-3">
-                  <div className="p-3 bg-background rounded-lg border text-xs">
-                    <p className="font-semibold text-destructive">
-                      ⚠️ Risco Alto: Rota Curitiba → SP
-                    </p>
-                    <p className="text-muted-foreground mt-1">
-                      Obras na BR-116 podem causar atrasos de até 4h em 12
-                      entregas.
-                    </p>
-                  </div>
-                  <div className="p-3 bg-background rounded-lg border text-xs">
-                    <p className="font-semibold text-warning">
-                      ⚡ Oportunidade: Consolidação
-                    </p>
-                    <p className="text-muted-foreground mt-1">
-                      8 encomendas para Campinas podem ser consolidadas na
-                      Rodonaves para economia de 12%.
-                    </p>
-                  </div>
+                  {alertasLoading ? (
+                    <div className="p-3 bg-background rounded-lg border text-xs flex items-center gap-2">
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      Carregando alertas preditivos...
+                    </div>
+                  ) : alertas && alertas.length > 0 ? (
+                    alertas.slice(0, 3).map((a) => (
+                      <div
+                        key={a.id}
+                        className={cn(
+                          "p-3 bg-background rounded-lg border text-xs",
+                          a.severity === "error"
+                            ? "border-destructive/30"
+                            : "border-warning/30",
+                        )}
+                      >
+                        <p
+                          className={cn(
+                            "font-semibold",
+                            a.severity === "error"
+                              ? "text-destructive"
+                              : "text-warning",
+                          )}
+                        >
+                          {a.severity === "error" ? "⚠️" : "⚡"} {a.message}
+                        </p>
+                        <p className="text-muted-foreground mt-1 text-[10px]">
+                          {format(new Date(a.createdAt), "dd/MM HH:mm")}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="p-3 bg-background rounded-lg border text-xs">
+                      <p className="font-semibold text-success flex items-center gap-1">
+                        <CheckCircle2 className="w-3 h-3" />
+                        Sem alertas preditivos no momento
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="card-base p-4 border-primary/30 bg-primary/5">
@@ -364,17 +388,23 @@ export default function DashboardExecutivo() {
                 </h3>
                 <div className="mt-3 space-y-2">
                   <div className="flex justify-between text-xs mb-1">
-                    <span>Meta OTIF (95%)</span>
-                    <span className="font-bold">92.4%</span>
+                    <span>Meta OTIF ({kpis.targetOtif}%)</span>
+                    <span className="font-bold">
+                      {kpis.otifRate.toFixed(1)}%
+                    </span>
                   </div>
                   <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
                     <div
                       className="h-full bg-primary"
-                      style={{ width: "92.4%" }}
+                      style={{
+                        width: `${Math.min(kpis.otifRate, 100)}%`,
+                      }}
                     />
                   </div>
                   <p className="text-[10px] text-muted-foreground italic">
-                    "IA sugere priorizar coletas pendentes para subir 1.5%."
+                    {kpis.otifRate >= kpis.targetOtif
+                      ? "Operação dentro da meta de OTIF no mês corrente."
+                      : `Faltam ${(kpis.targetOtif - kpis.otifRate).toFixed(1)} p.p. para atingir a meta de OTIF.`}
                   </p>
                 </div>
               </div>
