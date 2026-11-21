@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { EmptyState } from "@/components/common/EmptyState";
 import { Download, FileSpreadsheet, FileText, Filter, Loader2 } from "lucide-react";
 import { format, parseISO, startOfMonth, endOfMonth } from "date-fns";
 import { toast } from "sonner";
@@ -85,7 +86,7 @@ export default function ExportacaoDados() {
     enabled: !!user?.id,
   });
 
-  const { data: rows, isLoading, refetch, isFetching } = useQuery({
+  const { data: rows, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["export-rows", entidade, dataInicio, dataFim, transportadoraId],
     queryFn: async (): Promise<Row[]> => {
       const inicioIso = new Date(`${dataInicio}T00:00:00`).toISOString();
@@ -241,6 +242,19 @@ export default function ExportacaoDados() {
       setExporting(null);
     }
   };
+
+  if (isError) {
+    return (
+      <div className="container mx-auto p-6 space-y-6">
+        <EmptyState
+          variant="error"
+          title="Erro ao carregar dados"
+          description={error?.message || "Não foi possível carregar os dados para exportação. Tente novamente."}
+          action={{ label: "Tentar novamente", onClick: () => window.location.reload() }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto p-6 space-y-6">
