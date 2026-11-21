@@ -9,6 +9,7 @@ import { useKPIBenchmark } from "@/hooks/analytics/useKPIBenchmark";
 import { useTrackingAnalytics } from "@/hooks/logistics/useTrackingAnalytics";
 import { DateRangePicker } from "@/components/common/DateRangePicker";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/common/EmptyState";
 import { subDays } from "date-fns";
 import { DateRange as DayPickerDateRange } from "react-day-picker";
 import { PerformanceChart, DistributionChart } from "@/components/analytics/AnalyticsCharts";
@@ -23,9 +24,11 @@ export default function Analytics() {
   const kpiBenchmarkResult = useKPIBenchmark();
   const trackingResult = useTrackingAnalytics();
 
-  const { summaryMetrics, monthlyData, isLoading } = analyticsResult;
+  const { summaryMetrics, monthlyData, isLoading, isError, error } = analyticsResult;
   const benchmarkData = kpiBenchmarkResult.data;
   const trackingData = trackingResult.data;
+  const isErrorBenchmark = kpiBenchmarkResult.isError;
+  const isErrorTracking = trackingResult.isError;
 
   const stats = useMemo(() => ({
     totalDeliveries: summaryMetrics?.totalEntregas || 0,
@@ -39,6 +42,23 @@ export default function Analytics() {
   const handleDateRangeChange = (range: DayPickerDateRange | undefined) => {
     setDateRange(range);
   };
+
+  if (isError || isErrorBenchmark || isErrorTracking) {
+    return (
+      <MainLayout>
+        <div className="px-2">
+          <EmptyState
+            variant="error"
+            icon={BarChart3}
+            title="Erro ao carregar Analytics"
+            description={String(
+              error?.message ?? "Falha na consulta de métricas",
+            )}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>

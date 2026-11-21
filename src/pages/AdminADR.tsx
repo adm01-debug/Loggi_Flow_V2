@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, BookOpen, CheckCircle2, Clock, AlertCircle, Trash2, Save } from "lucide-react";
+import { Plus, BookOpen, CheckCircle2, Clock, AlertCircle, Trash2, Save, Loader2 } from "lucide-react";
+import { EmptyState } from "@/components/common/EmptyState";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/ui/use-toast";
 import { format } from "date-fns";
@@ -35,7 +36,7 @@ export default function AdminADR() {
   const [isAdding, setIsAdding] = useState(false);
   const [newAdr, setNewAdr] = useState<Partial<ADR>>({ status: 'proposed' });
 
-  const { data: adrs = [], isLoading } = useQuery({
+  const { data: adrs = [], isLoading, isError, error } = useQuery({
     queryKey: ["architecture-decisions"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -82,6 +83,31 @@ export default function AdminADR() {
       toast({ title: "Sucesso", description: "ADR removida." });
     },
   });
+
+  if (isLoading) {
+    return (
+      <MainLayout>
+        <div className="flex min-h-[50vh] items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <MainLayout>
+        <div className="flex min-h-[50vh] items-center justify-center">
+          <EmptyState
+            variant="error"
+            title="Erro ao carregar ADRs"
+            description={error?.message || "Não foi possível carregar as decisões de arquitetura. Tente novamente."}
+            action={{ label: "Tentar novamente", onClick: () => window.location.reload() }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
