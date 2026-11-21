@@ -10,6 +10,7 @@ import {
   Filter,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -33,6 +34,7 @@ import {
 } from "@/components/ui/tooltip";
 
 export function UserNotificationCenter() {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const {
     notifications,
@@ -383,6 +385,7 @@ export function UserNotificationCenter() {
             variant="ghost"
             size="sm"
             className="w-full text-[10px] font-black uppercase tracking-widest h-8 hover:bg-background/50"
+            onClick={() => navigate("/configuracoes?tab=notifications")}
           >
             <Filter className="w-3 h-3 mr-2" />
             Preferências de Email

@@ -13,6 +13,7 @@ import {
   Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -27,6 +28,7 @@ import { ptBR } from "date-fns/locale";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function NotificationCenter() {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const { 
     alerts, 
@@ -305,6 +307,7 @@ export function NotificationCenter() {
             variant="ghost"
             size="sm"
             className="text-[10px] font-bold uppercase tracking-wider hover:bg-background/50 h-8 gap-2"
+            onClick={() => navigate("/configuracoes?tab=notifications")}
           >
             <Settings className="w-3 h-3" />
             Configurações
