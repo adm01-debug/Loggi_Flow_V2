@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { EmptyState } from "@/components/common/EmptyState";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -193,7 +194,7 @@ export default function Transportadoras() {
   const [estadoFilter, setEstadoFilter] = useState("");
   const [ativaFilter, setAtivaFilter] = useState("");
 
-  const { data: list = [], isLoading: loading } = useQuery({
+  const { data: list = [], isLoading: loading, isError, error } = useQuery({
     queryKey: ["transportadoras-list"],
     queryFn: async () => {
       // Parallel fetch for transportadoras and their performance stats
@@ -739,6 +740,31 @@ export default function Transportadoras() {
       </TabsContent>
     </Tabs>
   );
+
+  if (loading) {
+    return (
+      <MainLayout>
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <MainLayout>
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <EmptyState
+            variant="error"
+            title="Erro ao carregar transportadoras"
+            description={error?.message || "Não foi possível carregar as transportadoras. Tente novamente."}
+            action={{ label: "Tentar novamente", onClick: () => window.location.reload() }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <>
