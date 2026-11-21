@@ -84,7 +84,11 @@ export function useGamification() {
   const queryClient = useQueryClient();
 
   // Fetch user level data
-  const { data: userLevel, isLoading: isLoadingLevel } = useQuery({
+  const {
+    data: userLevel,
+    isLoading: isLoadingLevel,
+    isError: isErrorLevel,
+  } = useQuery({
     queryKey: ["userLevel", user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
@@ -121,8 +125,11 @@ export function useGamification() {
   });
 
   // Fetch all achievements
-  const { data: achievements = [], isLoading: isLoadingAchievements } =
-    useQuery({
+  const {
+    data: achievements = [],
+    isLoading: isLoadingAchievements,
+    isError: isErrorAchievements,
+  } = useQuery({
       queryKey: ["achievements"],
       queryFn: async () => {
         const { data, error } = await supabase
@@ -137,8 +144,11 @@ export function useGamification() {
     });
 
   // Fetch user's unlocked achievements
-  const { data: userAchievements = [], isLoading: isLoadingUserAchievements } =
-    useQuery({
+  const {
+    data: userAchievements = [],
+    isLoading: isLoadingUserAchievements,
+    isError: isErrorUserAchievements,
+  } = useQuery({
       queryKey: ["userAchievements", user?.id],
       queryFn: async () => {
         if (!user?.id) return [];
@@ -324,6 +334,7 @@ export function useGamification() {
     // Loading states
     isLoading:
       isLoadingLevel || isLoadingAchievements || isLoadingUserAchievements,
+    isError: isErrorLevel || isErrorAchievements || isErrorUserAchievements,
 
     // Actions
     addXP: addXPMutation.mutate,
