@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c3c72a955afb63004bacb19df45ef459bb194c86",
+  "commit": "b95d8f4b83aee817edc0c73f103f47fcc33e2a19",
   "branch": "main",
-  "data_commit": "2026-11-21T16:49:01-03:00",
+  "data_commit": "2026-11-21T17:01:07-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "b95d8f4",
+    "data": "2026-11-21",
+    "assunto": "chore: registra 04-09 estados de erro como concluído (PR #260) (#261)"
+   },
    {
     "sha": "c3c72a9",
     "data": "2026-11-21",
@@ -126,11 +131,6 @@
     "sha": "546b1cc",
     "data": "2026-11-21",
     "assunto": "docs: marca 03-10 e 03-11 (Fase B) como concluidos via PR #235 (#236)"
-   },
-   {
-    "sha": "e7cd1b4",
-    "data": "2026-11-21",
-    "assunto": "fix: dados reais em NegotiationAssistant e conferencia honesta sem OCR simulado (#235)"
    }
   ],
   "arquivos_mudados_7d": 375,
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "docs/pendencias/_ordem.md",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "pasta": "src/components/dashboard",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "pasta": ".github/workflows/contexto-ia.yml",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 187
+    "commits": 188
    },
    {
     "autor": "dependabot[bot]",

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "c3c72a955afb63004bacb19df45ef459bb194c86",
+  "sha": "b95d8f4b83aee817edc0c73f103f47fcc33e2a19",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-21 19:49 UTC",
+  "generated_at": "2026-11-21 20:13 UTC",
   "files_total": 1483,
   "code_files": 1141,
   "code_lines": 189897,
@@ -88219,10 +88219,20 @@
   }
  },
  "git": {
-  "sha": "c3c72a955afb63004bacb19df45ef459bb194c86",
+  "sha": "b95d8f4b83aee817edc0c73f103f47fcc33e2a19",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "b95d8f4",
+    "date": "2026-11-21",
+    "author": "adm01-debug",
+    "subject": "chore: registra 04-09 estados de erro como concluído (PR #260) (#261)",
+    "files": [
+     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
+     "docs/pendencias/_ordem.md"
+    ]
+   },
    {
     "sha": "c3c72a9",
     "date": "2026-11-21",
@@ -88587,20 +88597,6 @@
      "src/components/dashboard/BiometricConsentModal.tsx",
      "src/components/dashboard/MissionDetail.tsx"
     ]
-   },
-   {
-    "sha": "3d7affa",
-    "date": "2026-11-20",
-    "author": "adm01-debug",
-    "subject": "docs: marca 03-01 a 03-05 (Fase B) como concluidos via PR #229 (#230)",
-    "files": [
-     "docs/pendencias/03-01-dora-metrics-literal.md",
-     "docs/pendencias/03-02-postmortem-literal.md",
-     "docs/pendencias/03-03-systempulse-fixo.md",
-     "docs/pendencias/03-04-livestatusbar-ping.md",
-     "docs/pendencias/03-05-logisticsmapwidget-kpis.md",
-     "docs/pendencias/_ordem.md"
-    ]
    }
   ],
   "hot_files": [
@@ -88610,7 +88606,7 @@
    ],
    [
     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    7
+    8
    ],
    [
     "src/pages/MapaRotas.tsx",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c3c72a955afb63004bacb19df45ef459bb194c86` (2026-11-21T16:49:01-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b95d8f4b83aee817edc0c73f103f47fcc33e2a19` (2026-11-21T17:01:07-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -274,16 +274,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 8564 nós · 21152 arestas · 872 comunidades · grafo do commit `c3c72a95`
-- comunidades maiores: Envios.tsx (237), Button (190), lucide-react (152), badge.tsx (134), react (122), useAuth (111), ref_node_path (111), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), button.tsx (102), cn (95), ui/index.ts (93), gerar.mjs (81)
+- 8564 nós · 21146 arestas · 872 comunidades · grafo do commit `b95d8f4b`
+- comunidades maiores: lucide-react (228), Envios.tsx (203), sonner (142), date-fns (140), ref_node_fs (123), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ui/index.ts (103), react (102), cn (98), client.ts (98), gerar.mjs (81), Index.tsx (79)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - package-lock.json (52)
 - package.json (51)
-- docs/pendencias/_ordem.md (14)
-- docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (11)
+- docs/pendencias/_ordem.md (15)
+- docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (12)
 - .github/workflows/contexto-ia.yml (8)
 - .github/workflows/ci-nexus.yml (7)
 - .github/workflows/ci.yml (7)
@@ -400,6 +400,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-21 `b95d8f4` chore: registra 04-09 estados de erro como concluído (PR #260) (#261)
 - 2026-11-21 `c3c72a9` fix: adiciona estados de erro em todas as telas com fetch (04-09) (#260)
 - 2026-11-21 `bff564f` fix: lê deep-link de predição no central de rastreamento (04-08) (#259)
 - 2026-11-21 `fa1afdb` fix: liga onMarkerClick no mapa de rotas e rastreamento em tempo real (04-07) (#258)
@@ -414,7 +415,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-21 `f8c8fad` chore: regenera quality-gate-report com dados reais (03-29) (#249)
 - 2026-11-21 `bf72eb8` fix: torna AuthHeroSection honesta (03-27) (#247)
 - 2026-11-21 `9b6b9c9` docs: reconcilia 03-26 (Fase B) como concluido via PR #245 (#246)
-- 2026-11-21 `ba49b7b` fix: substitui estatisticas fixas por dados reais (03-26) (#245)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
