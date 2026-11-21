@@ -142,60 +142,54 @@ export default function RastreamentoRealTime() {
       });
     }
 
-    // Add truck/driver simulated marker if in transit
+    // Marker do veículo só quando há coordenada GPS real (lat/lng do despacho).
+    // Sem telemetria, não se inventa posição, velocidade ou sinal GPS.
     if (
-      shipment?.status === "em_transito" ||
-      shipment?.status === "saiu_entrega"
+      (shipment?.status === "em_transito" ||
+        shipment?.status === "saiu_entrega") &&
+      shipment.coordinates
     ) {
-      // Simulate truck position between origin and destination
-      if (originCoords && destCoords) {
-        const factor = shipment?.status === "saiu_entrega" ? 0.85 : 0.45;
-        const truckLat =
-          originCoords.lat + (destCoords.lat - originCoords.lat) * factor;
-        const truckLng =
-          originCoords.lng + (destCoords.lng - originCoords.lng) * factor;
-
-        markers.push({
-          id: "truck",
-          lat: truckLat,
-          lng: truckLng,
-          label: "Veículo em Movimento",
-          type: "truck",
-          color: "#06b6d4",
-          heading: 45,
-          popupHTML: `
-            <div class="p-4 bg-black/95 border-2 border-primary/20 rounded-[1.5rem] shadow-2xl min-w-[240px]">
-              <div class="flex items-center gap-3 mb-3">
-                <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.5"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-5l-4-4h-3v10a1 1 0 0 0 1 1Z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
-                </div>
-                <div>
-                  <div class="text-[10px] font-black text-primary uppercase tracking-widest">Veículo_Nexus</div>
-                  <div class="text-sm font-black text-white italic">EM DESLOCAMENTO</div>
-                </div>
+      const gps = shipment.coordinates;
+      markers.push({
+        id: "truck",
+        lat: gps.lat,
+        lng: gps.lng,
+        label: "Última posição GPS",
+        type: "truck",
+        color: "#06b6d4",
+        heading: 45,
+        popupHTML: `
+          <div class="p-4 bg-black/95 border-2 border-primary/20 rounded-[1.5rem] shadow-2xl min-w-[240px]">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.5"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-5l-4-4h-3v10a1 1 0 0 0 1 1Z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
               </div>
-              <div class="space-y-2">
-                <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase">
-                  <span>Velocidade</span>
-                  <span class="text-primary font-black">48 km/h</span>
-                </div>
-                <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase">
-                  <span>Sinal GPS</span>
-                  <span class="text-success font-black">EXCELENTE</span>
-                </div>
-                <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase pt-2 border-t border-white/5">
-                  <span>Próximo Checkpoint</span>
-                  <span class="text-white">Unidade Santana</span>
-                </div>
+              <div>
+                <div class="text-[10px] font-black text-primary uppercase tracking-widest">Veículo_${shipment.numero}</div>
+                <div class="text-sm font-black text-white italic">ÚLTIMA POSIÇÃO GPS</div>
               </div>
             </div>
-          `,
-        });
-      }
+            <div class="space-y-2">
+              <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase">
+                <span>Status</span>
+                <span class="text-primary font-black">${shipment?.statusLabel}</span>
+              </div>
+              <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase">
+                <span>Previsão</span>
+                <span class="text-white">${formatDate(shipment?.previsao)}</span>
+              </div>
+              <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase pt-2 border-t border-white/5">
+                <span>Telemetria GPS</span>
+                <span class="text-white/60">Somente posição de despacho</span>
+              </div>
+            </div>
+          </div>
+        `,
+      });
     }
 
     return markers;
-  }, [destCoords, originCoords, shipment]);
+  }, [destCoords, shipment]);
 
   if (isLoadingTracking) {
     return (
