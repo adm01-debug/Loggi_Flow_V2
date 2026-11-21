@@ -50,7 +50,11 @@ export const useFreightQuotation = () => {
   const { user } = useAuth();
 
   // Fetch all freight tables
-  const { data: tabelasFrete, isLoading: isLoadingTabelas } = useQuery({
+  const {
+    data: tabelasFrete,
+    isLoading: isLoadingTabelas,
+    isError: isErrorTabelas,
+  } = useQuery({
     queryKey: ['tabelas-frete'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -255,6 +259,7 @@ export const useFreightQuotation = () => {
     tabelasFrete,
     transportadoras,
     isLoadingTabelas,
+    isErrorTabelas,
     availableStates,
     calculateQuotations,
     addTabelaFrete,

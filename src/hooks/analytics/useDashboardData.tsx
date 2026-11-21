@@ -12,6 +12,7 @@ export function useDashboardData(dateRange: DateRange) {
   const {
     data: combinedData,
     isLoading,
+    isError,
     refetch,
   } = useQuery({
     queryKey: ["dashboard-data-combined", dateRange.from, dateRange.to, user?.id],
@@ -104,5 +105,5 @@ export function useDashboardData(dateRange: DateRange) {
     return { pendentes, transito, finalizadas, problemas };
   }, [combinedData]);
 
-  return { chartData, statusStats, isLoading, refetch };
+  return { chartData, statusStats, isLoading, isError, refetch };
 }

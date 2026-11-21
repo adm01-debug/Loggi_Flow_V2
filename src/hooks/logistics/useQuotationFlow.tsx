@@ -43,6 +43,7 @@ export function useQuotationFlow() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const transportadoras = freightQuotation?.transportadoras || [];
   const isLoadingTabelas = freightQuotation?.isLoadingTabelas || false;
+  const isErrorTabelas = freightQuotation?.isErrorTabelas || false;
   const calculateQuotations = freightQuotation?.calculateQuotations;
   const addTabelaFrete = freightQuotation?.addTabelaFrete;
   const deleteTabelaFrete = freightQuotation?.deleteTabelaFrete;
@@ -178,7 +179,7 @@ export function useQuotationFlow() {
     // History
     history,
     // Data
-    tabelasList, transportadoras, isLoadingTabelas, stats,
+    tabelasList, transportadoras, isLoadingTabelas, isErrorTabelas, stats,
     addTabelaFrete, deleteTabelaFrete,
     // Smart carrier
     smartCarrier,
