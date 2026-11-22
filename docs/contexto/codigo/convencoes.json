@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs: incorpora achados verificados de UX ao plano de 200 etapas (#284)",
    "fix: bitrix24-integration usa webhook_url salvo na config quando env ausente (#282)",
    "docs: plano de 200 etapas — UX de navegação (#281)",
    "feat: carrier-webhook atualiza entrega/ocorrencia e mapeia status (5.11) (#280)",
-   "docs: plano de 190 etapas — front-end sênior e contratos de API (#278)",
-   "fix(rodonaves): adota tracking v3, corrige gateway de autoatendimento, TTL do token e extravio (#277)"
+   "docs: plano de 190 etapas — front-end sênior e contratos de API (#278)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

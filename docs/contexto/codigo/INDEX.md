@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a121398bd16879be66954f0124df817efb5134b8` (2026-11-22T12:40:01-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `be6a60f13c1c535668b631d26b50e63e87d3135c` (2026-11-22T12:55:50-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -274,8 +274,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9037 nós · 21815 arestas · 898 comunidades · grafo do commit `a121398b`
-- comunidades maiores: cn (242), lucide-react (190), react (167), Envios.tsx (154), db-observability/index.ts (147), dialog.tsx (135), button.tsx (129), input.tsx (118), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ref_node_path (102), client.ts (95), date-fns (93)
+- 9040 nós · 21819 arestas · 905 comunidades · grafo do commit `be6a60f1`
+- comunidades maiores: Transportadoras.tsx (167), button.tsx (134), client.ts (130), sonner (127), ref_node_path (109), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), lucide-react (96), db-observability/index.ts (94), ui/index.ts (83), App.tsx (82), gerar.mjs (81), cn (80)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -389,7 +389,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md` — Plano Google Maps Platform — 150 etapas (1380 linhas)
 - `docs/PLANO_MELHORIAS_2026.md` — 📋 PLANO EXAUSTIVO DE MELHORIAS — LogiFlow 2026 (116 linhas)
 - `docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md` — Plano Transportadoras — 200 etapas (Rodonaves a fundo + multitransportadora) (1785 linhas)
-- `docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md` — Plano de UX de navegação — 200 etapas (464 linhas)
+- `docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md` — Plano de UX de navegação — 200 etapas (508 linhas)
 - `docs/POSTMORTEM_TEMPLATE.md` — 📓 Post-Mortem de Incidentes (31 linhas)
 - `docs/README-CRUD.md` — 📚 Documentação CRUD - Loggi-Flow (120 linhas)
 - `docs/RELATORIO_PERFEICAO_FINAL.md` — 🏆 RELATÓRIO DE PERFEIÇÃO 10/10 — LogiFlow (38 linhas)
@@ -405,6 +405,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-22 `be6a60f` docs: incorpora achados verificados de UX ao plano de 200 etapas (#284)
 - 2026-11-22 `a121398` fix: bitrix24-integration usa webhook_url salvo na config quando env ausente (#282)
 - 2026-11-22 `ea33d95` docs: plano de 200 etapas — UX de navegação (#281)
 - 2026-11-22 `00ef638` feat: carrier-webhook atualiza entrega/ocorrencia e mapeia status (5.11) (#280)
@@ -419,7 +420,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-22 `1e7410e` docs: registra conclusao do 04-04 api-documentation e encerra Fase C (#270)
 - 2026-11-22 `1e567d5` feat: reconcilia APIDocumentation com edge functions reais do Supabase (#269)
 - 2026-11-22 `e57a3c3` docs: registra conclusao do 04-03 profile security (PR 266) (#268)
-- 2026-11-22 `5557598` chore: adiciona plano de 150 etapas para Google Maps Platform com Mapbox alternável (#267)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

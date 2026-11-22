@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "a121398bd16879be66954f0124df817efb5134b8",
+  "sha": "be6a60f13c1c535668b631d26b50e63e87d3135c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 15:40 UTC",
+  "generated_at": "2026-11-22 16:14 UTC",
   "files_total": 1490,
   "code_files": 1143,
   "code_lines": 190775,
@@ -88256,10 +88256,19 @@
   }
  },
  "git": {
-  "sha": "a121398bd16879be66954f0124df817efb5134b8",
+  "sha": "be6a60f13c1c535668b631d26b50e63e87d3135c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "be6a60f",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "docs: incorpora achados verificados de UX ao plano de 200 etapas (#284)",
+    "files": [
+     "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md"
+    ]
+   },
    {
     "sha": "a121398",
     "date": "2026-11-22",
@@ -88609,15 +88618,6 @@
      "docs/pendencias/03-29-qualitygate-estatico.md",
      "docs/pendencias/03-30-analyticscharts-fallback.md"
     ]
-   },
-   {
-    "sha": "97192d5",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "fix: estrategia Nexus com pesos reais e select funcional (3.19) (#252)",
-    "files": [
-     "src/pages/CotacaoMultiCanal.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -88628,6 +88628,10 @@
    [
     "docs/pendencias/_ordem.md",
     8
+   ],
+   [
+    "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md",
+    2
    ],
    [
     "src/pages/Configuracoes.tsx",
@@ -88651,10 +88655,6 @@
    ],
    [
     "supabase/functions/bitrix24-integration/index.ts",
-    1
-   ],
-   [
-    "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md",
     1
    ],
    [

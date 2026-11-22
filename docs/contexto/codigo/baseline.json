@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a121398bd16879be66954f0124df817efb5134b8",
+  "commit": "be6a60f13c1c535668b631d26b50e63e87d3135c",
   "branch": "main",
-  "data_commit": "2026-11-22T12:40:01-03:00",
+  "data_commit": "2026-11-22T12:55:50-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "be6a60f",
+    "data": "2026-11-22",
+    "assunto": "docs: incorpora achados verificados de UX ao plano de 200 etapas (#284)"
+   },
    {
     "sha": "a121398",
     "data": "2026-11-22",
@@ -126,11 +131,6 @@
     "sha": "fa1afdb",
     "data": "2026-11-21",
     "assunto": "fix: liga onMarkerClick no mapa de rotas e rastreamento em tempo real (04-07) (#258)"
-   },
-   {
-    "sha": "3a4e455",
-    "data": "2026-11-21",
-    "assunto": "chore: reconcilia docs da Fase C (04-05/04-06 concluídos) (#257)"
    }
   ],
   "arquivos_mudados_7d": 396,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 208
+    "commits": 209
    },
    {
     "autor": "dependabot[bot]",
