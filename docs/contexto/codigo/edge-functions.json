@@ -801,7 +801,7 @@
    "nome": "lalamove-webhook",
    "entrada": "supabase/functions/lalamove-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 243,
+   "linhas": 207,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -816,7 +816,6 @@
    "rpcs": [],
    "env": [
     "ALLOW_TEST_MODE",
-    "LALAMOVE_API_SECRET",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -831,7 +830,8 @@
     "cors.ts",
     "logger.ts",
     "rateLimiter.ts",
-    "validate.ts"
+    "validate.ts",
+    "webhookSignature.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],

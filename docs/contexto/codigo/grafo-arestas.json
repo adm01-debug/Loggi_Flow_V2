@@ -4308,7 +4308,8 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
-   "supabase/functions/_shared/validate.ts"
+   "supabase/functions/_shared/validate.ts",
+   "supabase/functions/_shared/webhookSignature.ts"
   ],
   "supabase/functions/lgpd-erase-user/index.ts": [
    "supabase/functions/_shared/cors.ts"

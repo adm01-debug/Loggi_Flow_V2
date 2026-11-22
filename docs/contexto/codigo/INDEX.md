@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c342a9d081eeec918aa65aba8176cb072602176c` (2026-11-22T14:13:20-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1857f7c3d39f6771a32c8aa04dd67345a5855793` (2026-11-22T14:24:05-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1480 |
 | arquivos_codigo | 881 |
-| linhas_codigo | 174392 |
+| linhas_codigo | 174356 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -274,8 +274,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9040 nós · 21822 arestas · 904 comunidades · grafo do commit `c342a9d0`
-- comunidades maiores: Transportadoras.tsx (167), button.tsx (134), client.ts (130), sonner (127), ref_node_path (109), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), lucide-react (96), db-observability/index.ts (94), ui/index.ts (83), App.tsx (82), gerar.mjs (81), cn (80)
+- 9039 nós · 21823 arestas · 887 comunidades · grafo do commit `1857f7c3`
+- comunidades maiores: lucide-react (253), cn (232), utils.ts (175), react (155), db-observability/index.ts (151), EmptyState.tsx (141), client.ts (106), button.tsx (104), ref_node_path (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), AuditTrailViewer.tsx (85), rodonaves-api/index.ts (81)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -405,6 +405,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-22 `1857f7c` fix: valida HMAC antes do contrato no lalamove-webhook (etapa 009) (#288)
 - 2026-11-22 `c342a9d` fix: valida JWT real no assistente de IA (etapa 006) (#287)
 - 2026-11-22 `625fd16` fix: index.html e send-password-reset apontavam para projeto Supabase morto (#286)
 - 2026-11-22 `be6a60f` docs: incorpora achados verificados de UX ao plano de 200 etapas (#284)
@@ -419,7 +420,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-22 `330b0ab` docs: plano de 200 etapas Braspress e multitransportadora (#273)
 - 2026-11-22 `8ce8813` chore: adiciona plano de 200 etapas de integracao com transportadoras (#272)
 - 2026-11-22 `0f06ccc` fix: aponta link de rastreamento do whatsapp para dominio real (#271)
-- 2026-11-22 `1e7410e` docs: registra conclusao do 04-04 api-documentation e encerra Fase C (#270)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

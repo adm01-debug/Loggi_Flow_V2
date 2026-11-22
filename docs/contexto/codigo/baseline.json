@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c342a9d081eeec918aa65aba8176cb072602176c",
+  "commit": "1857f7c3d39f6771a32c8aa04dd67345a5855793",
   "branch": "main",
-  "data_commit": "2026-11-22T14:13:20-03:00",
+  "data_commit": "2026-11-22T14:24:05-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "1857f7c",
+    "data": "2026-11-22",
+    "assunto": "fix: valida HMAC antes do contrato no lalamove-webhook (etapa 009) (#288)"
+   },
    {
     "sha": "c342a9d",
     "data": "2026-11-22",
@@ -126,14 +131,9 @@
     "sha": "b95d8f4",
     "data": "2026-11-21",
     "assunto": "chore: registra 04-09 estados de erro como concluído (PR #260) (#261)"
-   },
-   {
-    "sha": "c3c72a9",
-    "data": "2026-11-21",
-    "assunto": "fix: adiciona estados de erro em todas as telas com fetch (04-09) (#260)"
    }
   ],
-  "arquivos_mudados_7d": 397,
+  "arquivos_mudados_7d": 398,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 211
+    "commits": 212
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1480,
   "arquivos_codigo": 881,
-  "linhas_codigo": 174392,
+  "linhas_codigo": 174356,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 111,
-   "linhas": 13441
+   "linhas": 13405
   },
   "tailwind.config.ts": {
    "arquivos": 1,
