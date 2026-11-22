@@ -167,13 +167,14 @@
    "nome": "bitrix24-integration",
    "entrada": "supabase/functions/bitrix24-integration/index.ts",
    "arquivos": 1,
-   "linhas": 400,
+   "linhas": 413,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
-    "audit_logs"
+    "audit_logs",
+    "bitrix_sync_config"
    ],
    "rpcs": [],
    "env": [

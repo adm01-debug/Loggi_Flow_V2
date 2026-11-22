@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "00ef63894dac46f10112d62b49e8105d740447c5",
+  "commit": "a121398bd16879be66954f0124df817efb5134b8",
   "branch": "main",
-  "data_commit": "2026-11-22T12:32:22-03:00",
+  "data_commit": "2026-11-22T12:40:01-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "a121398",
+    "data": "2026-11-22",
+    "assunto": "fix: bitrix24-integration usa webhook_url salvo na config quando env ausente (#282)"
+   },
+   {
+    "sha": "ea33d95",
+    "data": "2026-11-22",
+    "assunto": "docs: plano de 200 etapas — UX de navegação (#281)"
+   },
    {
     "sha": "00ef638",
     "data": "2026-11-22",
@@ -121,19 +131,9 @@
     "sha": "3a4e455",
     "data": "2026-11-21",
     "assunto": "chore: reconcilia docs da Fase C (04-05/04-06 concluídos) (#257)"
-   },
-   {
-    "sha": "daa5f48",
-    "data": "2026-11-21",
-    "assunto": "fix: liga botões sem handler na Fase C (04-05) (#256)"
-   },
-   {
-    "sha": "e271db7",
-    "data": "2026-11-21",
-    "assunto": "fix: corrige links para rotas inexistentes e adiciona rotas admin sem entrada (04-06) (#255)"
    }
   ],
-  "arquivos_mudados_7d": 395,
+  "arquivos_mudados_7d": 396,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 206
+    "commits": 208
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1479,
+  "arquivos_total": 1480,
   "arquivos_codigo": 881,
-  "linhas_codigo": 174250,
+  "linhas_codigo": 174263,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -331,7 +331,7 @@
   "testes": 130,
   "workflows": 17,
   "scripts": 62,
-  "docs_md": 255
+  "docs_md": 256
  },
  "por_pasta": {
   "eslint.config.js": {
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 111,
-   "linhas": 13363
+   "linhas": 13376
   },
   "tailwind.config.ts": {
    "arquivos": 1,

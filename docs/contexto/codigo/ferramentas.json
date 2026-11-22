@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (794)",
    "SQL (261)",
-   "Markdown (255)",
+   "Markdown (256)",
    "JavaScript (80)",
    "JSON (33)",
    "YAML (21)",
@@ -867,6 +867,11 @@
    "arquivo": "docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md",
    "titulo": "Plano Transportadoras — 200 etapas (Rodonaves a fundo + multitransportadora)",
    "linhas": 1785
+  },
+  {
+   "arquivo": "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md",
+   "titulo": "Plano de UX de navegação — 200 etapas",
+   "linhas": 464
   },
   {
    "arquivo": "docs/POSTMORTEM_TEMPLATE.md",

@@ -33,7 +33,7 @@
    "scripts/audit (5)"
   ],
   "docs": [
-   "docs (33)",
+   "docs (34)",
    "(raiz) (9)",
    ".github (1)"
   ]
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: bitrix24-integration usa webhook_url salvo na config quando env ausente (#282)",
+   "docs: plano de 200 etapas — UX de navegação (#281)",
    "feat: carrier-webhook atualiza entrega/ocorrencia e mapeia status (5.11) (#280)",
    "docs: plano de 190 etapas — front-end sênior e contratos de API (#278)",
-   "fix(rodonaves): adota tracking v3, corrige gateway de autoatendimento, TTL do token e extravio (#277)",
-   "feat: integra notificacoes push reais na tela de Notificacoes (5.6) (#276)",
-   "fix: converte fetch externos restantes (predict-delays e scheduled-reports) para safeFetch (#275)"
+   "fix(rodonaves): adota tracking v3, corrige gateway de autoatendimento, TTL do token e extravio (#277)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
