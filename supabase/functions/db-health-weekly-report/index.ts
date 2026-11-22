@@ -1,5 +1,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { safeFetch } from '../_shared/safeFetch.ts';
 
 // Sprint 43 — Envia um relatório semanal (HTML) de saúde do banco para todos os admins.
 // Consolida: SLO diário (últimos 7d), anomalias, sugestões de remediação e forecast.
@@ -185,7 +186,7 @@ Deno.serve(async (req) => {
 
     const subject = `📊 Saúde do Banco — Relatório Semanal (${new Date().toISOString().slice(0, 10)})`;
 
-    const response = await fetch('https://api.resend.com/emails', {
+    const response = await safeFetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

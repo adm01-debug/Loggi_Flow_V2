@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log } from "../_shared/logger.ts";
 import { requireUser } from "../_shared/auth.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { safeFetch } from "../_shared/safeFetch.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -112,7 +113,7 @@ serve(async (req: Request) => {
 
       const tasks: Promise<Response>[] = [];
       if (resendKey && alertEmail) {
-        tasks.push(fetch("https://api.resend.com/emails", {
+        tasks.push(safeFetch("https://api.resend.com/emails", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${resendKey}`,
@@ -127,7 +128,7 @@ serve(async (req: Request) => {
         }));
       }
       if (slackWebhook) {
-        tasks.push(fetch(slackWebhook, {
+        tasks.push(safeFetch(slackWebhook, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: `${alertPayload.subject}\n\`\`\`${alertPayload.body}\`\`\`` }),
