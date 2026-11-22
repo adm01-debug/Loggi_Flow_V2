@@ -3846,6 +3846,7 @@
   ],
   "src/pages/Profile.tsx": [
    "src/components/layout/MainLayout.tsx",
+   "src/components/security/TwoFactorSetup.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",

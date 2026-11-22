@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0a1f2b593e3439f8017e67404f04db2cde5b9d1d",
+  "commit": "bca38e8eaf3f9922672d3cc99749c44b7f80367c",
   "branch": "main",
-  "data_commit": "2026-11-22T08:40:51-03:00",
+  "data_commit": "2026-11-22T08:52:50-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "bca38e8",
+    "data": "2026-11-22",
+    "assunto": "fix: conecta aba security de Perfil ao Supabase real (04-03) (#266)"
+   },
+   {
+    "sha": "a1d5fb3",
+    "data": "2026-11-22",
+    "assunto": "docs: registra 04-02 config security como concluído (PR #264) (#265)"
+   },
    {
     "sha": "0a1f2b5",
     "data": "2026-11-22",
@@ -121,19 +131,9 @@
     "sha": "c517e6c",
     "data": "2026-11-21",
     "assunto": "docs: marca 03-15 a 03-18 (Fase B) como concluidos via PRs #239 e #240 (#241)"
-   },
-   {
-    "sha": "d15ef79",
-    "data": "2026-11-21",
-    "assunto": "fix: substitui simulacoes de lead time, divergencia semanal e acoes corretivas por dados reais (#240)"
-   },
-   {
-    "sha": "73b5d8c",
-    "data": "2026-11-21",
-    "assunto": "fix: substitui simulacoes de Alertas Preditos e Economia Garantida por dados reais (#239)"
    }
   ],
-  "arquivos_mudados_7d": 375,
+  "arquivos_mudados_7d": 376,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -141,15 +141,15 @@
    },
    {
     "pasta": "docs/pendencias/_ordem.md",
-    "mudancas": 16
+    "mudancas": 17
+   },
+   {
+    "pasta": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
+    "mudancas": 14
    },
    {
     "pasta": "src/components/dashboard",
     "mudancas": 14
-   },
-   {
-    "pasta": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    "mudancas": 13
    },
    {
     "pasta": "package-lock.json",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 191
+    "commits": 193
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1473,
   "arquivos_codigo": 879,
-  "linhas_codigo": 173636,
+  "linhas_codigo": 173677,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -476,7 +476,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 33546
+   "linhas": 33587
   },
   "src/services": {
    "arquivos": 5,

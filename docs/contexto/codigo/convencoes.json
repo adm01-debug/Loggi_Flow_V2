@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: conecta aba security de Perfil ao Supabase real (04-03) (#266)",
+   "docs: registra 04-02 config security como concluído (PR #264) (#265)",
    "fix: conecta aba security de Configurações ao Supabase real (04-02) (#264)",
    "docs: registra 04-01 config de frete como concluído (PR #262) (#263)",
-   "fix: conecta aba malha/integracoes/automacao de config de frete a dados reais (04-01) (#262)",
-   "chore: registra 04-09 estados de erro como concluído (PR #260) (#261)",
-   "fix: adiciona estados de erro em todas as telas com fetch (04-09) (#260)"
+   "fix: conecta aba malha/integracoes/automacao de config de frete a dados reais (04-01) (#262)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

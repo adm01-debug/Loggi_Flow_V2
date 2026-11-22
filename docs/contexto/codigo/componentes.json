@@ -3187,7 +3187,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "orfao": false
   },
   {
@@ -6162,7 +6162,7 @@
     "Profile"
    ],
    "export_default": "Profile",
-   "linhas": 265,
+   "linhas": 306,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

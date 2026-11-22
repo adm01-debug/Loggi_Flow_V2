@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "0a1f2b593e3439f8017e67404f04db2cde5b9d1d",
+  "sha": "bca38e8eaf3f9922672d3cc99749c44b7f80367c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 11:41 UTC",
+  "generated_at": "2026-11-22 11:53 UTC",
   "files_total": 1483,
   "code_files": 1141,
-  "code_lines": 190148,
+  "code_lines": 190189,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "bb7bae36eff9ff6c",
+ "facts_hash": "e8e67f7e57b439ab",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -25184,7 +25184,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 61
+    "deps_count": 67
    },
    {
     "path": "/ranking",
@@ -29894,7 +29894,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33546,
+   "lines": 33587,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -35098,6 +35098,10 @@
    {
     "file": "src/pages/Ocorrencias.tsx",
     "msg": "Erro: "
+   },
+   {
+    "file": "src/pages/Profile.tsx",
+    "msg": "A nova senha precisa ter pelo menos 8 caracteres"
    },
    {
     "file": "src/pages/Profile.tsx",
@@ -82423,7 +82427,7 @@
   },
   "src/pages/Profile.tsx": {
    "path": "src/pages/Profile.tsx",
-   "lines": 265,
+   "lines": 306,
    "exports": [
     "function Profile"
    ],
@@ -82443,6 +82447,7 @@
     ]
    },
    "errors": [
+    "A nova senha precisa ter pelo menos 8 caracteres",
     "Erro: "
    ]
   },
@@ -88206,10 +88211,29 @@
   }
  },
  "git": {
-  "sha": "0a1f2b593e3439f8017e67404f04db2cde5b9d1d",
+  "sha": "bca38e8eaf3f9922672d3cc99749c44b7f80367c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "bca38e8",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: conecta aba security de Perfil ao Supabase real (04-03) (#266)",
+    "files": [
+     "src/pages/Profile.tsx"
+    ]
+   },
+   {
+    "sha": "a1d5fb3",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "docs: registra 04-02 config security como concluído (PR #264) (#265)",
+    "files": [
+     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
+     "docs/pendencias/_ordem.md"
+    ]
+   },
    {
     "sha": "0a1f2b5",
     "date": "2026-11-22",
@@ -88559,34 +88583,12 @@
      "docs/pendencias/03-11-pickupconference-ocr.md",
      "docs/pendencias/_ordem.md"
     ]
-   },
-   {
-    "sha": "e7cd1b4",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "fix: dados reais em NegotiationAssistant e conferencia honesta sem OCR simulado (#235)",
-    "files": [
-     "src/components/coletas/PickupConference.tsx",
-     "src/components/freight/NegotiationAssistant.tsx",
-     "src/pages/CotacaoMultiCanal.tsx"
-    ]
-   },
-   {
-    "sha": "dda0a82",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "docs: marca 03-08 e 03-09 (Fase B) como concluidos via PR #233 (#234)",
-    "files": [
-     "docs/pendencias/03-08-alertspanel-latencia.md",
-     "docs/pendencias/03-09-nexuscoverage-fixo.md",
-     "docs/pendencias/_ordem.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    9
+    10
    ],
    [
     "docs/pendencias/_ordem.md",
@@ -88641,8 +88643,8 @@
     2
    ],
    [
-    "src/pages/CotacaoMultiCanal.tsx",
-    2
+    "src/pages/Profile.tsx",
+    1
    ],
    [
     "src/hooks/analytics/useAnalytics.tsx",

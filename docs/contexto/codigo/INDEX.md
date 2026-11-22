@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0a1f2b593e3439f8017e67404f04db2cde5b9d1d` (2026-11-22T08:40:51-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bca38e8eaf3f9922672d3cc99749c44b7f80367c` (2026-11-22T08:52:50-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1473 |
 | arquivos_codigo | 879 |
-| linhas_codigo | 173636 |
+| linhas_codigo | 173677 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -274,16 +274,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 8564 nós · 21157 arestas · 872 comunidades · grafo do commit `0a1f2b59`
-- comunidades maiores: Envios.tsx (214), lucide-react (186), input.tsx (131), react (122), ui/index.ts (111), ref_node_path (111), button.tsx (111), cn (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), useAuth (96), client.ts (95), label.tsx (86)
+- 8562 nós · 21159 arestas · 870 comunidades · grafo do commit `bca38e8e`
+- comunidades maiores: client.ts (246), cn (215), button.tsx (206), react (197), lucide-react (150), Ocorrencias.tsx (141), db-observability/index.ts (128), utils.ts (109), ref_node_fs (107), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), date-fns (87), rodonaves-api/index.ts (82)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - package-lock.json (52)
 - package.json (51)
-- docs/pendencias/_ordem.md (16)
-- docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (13)
+- docs/pendencias/_ordem.md (17)
+- docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (14)
 - .github/workflows/contexto-ia.yml (8)
 - .github/workflows/ci-nexus.yml (7)
 - .github/workflows/ci.yml (7)
@@ -400,6 +400,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-22 `bca38e8` fix: conecta aba security de Perfil ao Supabase real (04-03) (#266)
+- 2026-11-22 `a1d5fb3` docs: registra 04-02 config security como concluído (PR #264) (#265)
 - 2026-11-22 `0a1f2b5` fix: conecta aba security de Configurações ao Supabase real (04-02) (#264)
 - 2026-11-21 `288ccc5` docs: registra 04-01 config de frete como concluído (PR #262) (#263)
 - 2026-11-21 `e6c1374` fix: conecta aba malha/integracoes/automacao de config de frete a dados reais (04-01) (#262)
@@ -413,8 +415,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-21 `560f85e` chore: encerra Fase B no _ordem.md com PRs reais (#242-#253) (#254)
 - 2026-11-21 `cb197d6` chore: reconcilia audit Fase B (3.19-3.20, 3.27, 3.29-3.30) com as PRs mergeadas (#253)
 - 2026-11-21 `97192d5` fix: estrategia Nexus com pesos reais e select funcional (3.19) (#252)
-- 2026-11-21 `a33c675` fix: clima real OpenWeather nas functions de IA (03-24/03-25) (#251)
-- 2026-11-21 `2c38634` fix: remove fallback zerado do AnalyticsCharts (03-30) (#250)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

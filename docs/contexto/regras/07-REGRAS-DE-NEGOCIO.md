@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0a1f2b593e` · branch `main` · 2026-11-22 11:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bca38e8eaf` · branch `main` · 2026-11-22 11:53 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2143,6 +2143,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Não autenticado | `src/pages/LojaRecompensas.tsx` |
 | BIOSYNC_CRITICAL: Limite excedido! | `src/pages/MapaRotas.tsx` |
 | Erro:  | `src/pages/Ocorrencias.tsx` |
+| A nova senha precisa ter pelo menos 8 caracteres | `src/pages/Profile.tsx` |
 | Erro:  | `src/pages/Profile.tsx` |
 | Erro ao gerar PDF | `src/pages/RelatorioPDF.tsx` |
 | Sem dados de performance para exportar | `src/pages/Relatorios.tsx` |
@@ -2154,8 +2155,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Erro ao entrar com Google | `src/pages/auth/SocialLoginButtons.tsx` |
 | Circuit Breaker is OPEN. Request rejected to prevent overload. | `src/services/resilience/CircuitBreaker.ts` |
 | Auditoria: ${failures.length} falhas críticas detectadas. | `src/utils/systemTester.ts` |
-| Circuit Breaker [${name}] is OPEN. Refusing request. | `supabase/functions/_shared/circuitBreaker.ts` |
-| … +157 linhas — lista completa em `context.json` | |
+| … +158 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
