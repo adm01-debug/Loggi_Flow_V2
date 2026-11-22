@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bca38e8eaf3f9922672d3cc99749c44b7f80367c` (2026-11-22T08:52:50-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1e567d50968c57de9c3a52bc3331b796e06b6db8` (2026-11-22T09:12:58-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (793), SQL (261), Markdown (251), JavaScript (79), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (793), SQL (261), Markdown (252), JavaScript (79), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1473 |
+| arquivos_total | 1474 |
 | arquivos_codigo | 879 |
-| linhas_codigo | 173677 |
+| linhas_codigo | 173900 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 130 |
 | workflows | 17 |
 | scripts | 62 |
-| docs_md | 251 |
+| docs_md | 252 |
 
 ## Onde ficam as coisas
 - telas: src/pages (61)
@@ -62,7 +62,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
-- docs: docs (29), (raiz) (9), .github (1)
+- docs: docs (30), (raiz) (9), .github (1)
 - nomenclatura: {"componentes":"PascalCase (86%)","hooks":"use + PascalCase","servicos":"camelCase (94%)","edge_functions":"kebab-case (98%)","tabelas":"snake_case (89%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
@@ -95,7 +95,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib | 0 | 0 | 16 | 0 | 0 | 0 |
 | lib/predictions | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/rodonaves | 0 | 0 | 8 | 0 | 0 | 0 |
-| pages | 79 | 59 | 59 | 134 | 29 | 81 |
+| pages | 79 | 59 | 59 | 134 | 35 | 81 |
 | pages/admin | 2 | 2 | 2 | 68 | 3 | 20 |
 | pages/auth | 0 | 0 | 5 | 2 | 3 | 1 |
 | utils | 0 | 0 | 6 | 0 | 1 | 3 |
@@ -172,10 +172,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Edge functions
 - `accuracy-meta-monitor` — tabelas: notifications, prediction_accuracy_settings; chamada por 0 arquivo(s) do front, por SQL/cron
 - `accuracy-weekly-digest` — tabelas: notifications, prediction_accuracy_settings; chamada por 1 arquivo(s) do front, por SQL/cron
-- `ai-logistics-assistant` — tabelas: entregas, ocorrencias, transportadoras; chamada por 1 arquivo(s) do front
+- `ai-logistics-assistant` — tabelas: entregas, ocorrencias, transportadoras; chamada por 2 arquivo(s) do front
 - `bitrix24-integration` — tabelas: audit_logs; chamada por 3 arquivo(s) do front
-- `carrier-webhook-receiver` (verify_jwt=false) — tabelas: automation_audit_logs; chamada por 0 arquivo(s) do front
-- `check-password-breach` — tabelas: -; chamada por 1 arquivo(s) do front
+- `carrier-webhook-receiver` (verify_jwt=false) — tabelas: automation_audit_logs; chamada por 1 arquivo(s) do front
+- `check-password-breach` — tabelas: -; chamada por 2 arquivo(s) do front
 - `check-rate-limit` — tabelas: rate_limit_logs, security_events; chamada por 1 arquivo(s) do front
 - `db-health-snapshot` — tabelas: db_health_snapshots; chamada por 0 arquivo(s) do front, por SQL/cron
 - `db-health-weekly-report` — tabelas: db_slo_daily, profiles, user_roles; chamada por 0 arquivo(s) do front, por SQL/cron
@@ -183,35 +183,35 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `evolution-whatsapp` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
 - `execute-protocol` — tabelas: -; chamada por 1 arquivo(s) do front
 - `external-db-bridge` — tabelas: query_telemetry; chamada por 1 arquivo(s) do front
-- `geocode-address` — tabelas: -; chamada por 3 arquivo(s) do front
-- `get-mapbox-token` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `get-weather-data` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `geocode-address` — tabelas: -; chamada por 4 arquivo(s) do front
+- `get-mapbox-token` — tabelas: -; chamada por 1 arquivo(s) do front
+- `get-weather-data` — tabelas: -; chamada por 1 arquivo(s) do front
 - `health` (verify_jwt=false) — tabelas: profiles; chamada por 0 arquivo(s) do front
 - `health-check` (verify_jwt=false) — tabelas: profiles; chamada por 1 arquivo(s) do front
 - `ingest-biosync` — tabelas: bio_sync_alert_rules, bio_sync_telemetry, nexus_tactical_logs; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `lalamove-api` — tabelas: -; chamada por 1 arquivo(s) do front
+- `lalamove-api` — tabelas: -; chamada por 2 arquivo(s) do front
 - `lalamove-tracking` — tabelas: -; chamada por 2 arquivo(s) do front
 - `lalamove-webhook` (verify_jwt=false) — tabelas: coletas, rastreamento_alertas, rastreamento_historico, webhook_events_processed; chamada por 0 arquivo(s) do front
-- `lgpd-erase-user` — tabelas: audit_logs, profiles, user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `lgpd-erase-user` — tabelas: audit_logs, profiles, user_roles; chamada por 1 arquivo(s) do front
 - `log-login-attempt` — tabelas: login_attempts; chamada por 1 arquivo(s) do front
 - `log-security-event` (verify_jwt=false) — tabelas: security_events; chamada por 1 arquivo(s) do front
-- `melhor-envio-api` (verify_jwt=false) — tabelas: -; chamada por 2 arquivo(s) do front
+- `melhor-envio-api` (verify_jwt=false) — tabelas: -; chamada por 3 arquivo(s) do front
 - `new-device-alert` — tabelas: security_events; chamada por 1 arquivo(s) do front
 - `nexus-auto-healing` — tabelas: coletas, entregas, system_heartbeat, system_integrity_logs; chamada por 1 arquivo(s) do front
 - `nexus-webhook-receiver` (verify_jwt=false) — tabelas: cotacoes_multicanal, transportadoras; chamada por 1 arquivo(s) do front
-- `normalize-freight-response` — tabelas: cotacoes_multicanal, prediction_accuracy_settings, transportadoras, user_notification_preferences; chamada por 2 arquivo(s) do front
+- `normalize-freight-response` — tabelas: cotacoes_multicanal, prediction_accuracy_settings, transportadoras, user_notification_preferences; chamada por 3 arquivo(s) do front
 - `ocr-receipt-processor` — tabelas: delivery_receipt_audit; chamada por 1 arquivo(s) do front
-- `predict-delays` — tabelas: ai_delay_predictions, coletas, delay_predictions_history, entregas, ocorrencias, prediction_accuracy_settings, user_notification_preferences; chamada por 1 arquivo(s) do front, por SQL/cron
+- `predict-delays` — tabelas: ai_delay_predictions, coletas, delay_predictions_history, entregas, ocorrencias, prediction_accuracy_settings, user_notification_preferences; chamada por 2 arquivo(s) do front, por SQL/cron
 - `predict-delays-scheduled` (verify_jwt=false) — tabelas: delay_predictions_history, notifications, user_roles; chamada por 0 arquivo(s) do front, por SQL/cron
-- `resend-email` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
-- `rodonaves-api` — tabelas: entregas, ocorrencias, rte_gateway_health; chamada por 4 arquivo(s) do front, por SQL/cron
+- `resend-email` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
+- `rodonaves-api` — tabelas: entregas, ocorrencias, rte_gateway_health; chamada por 5 arquivo(s) do front, por SQL/cron
 - `rodonaves-webhook` (verify_jwt=false) — tabelas: entregas, ocorrencias, webhook_events_processed; chamada por 1 arquivo(s) do front
 - `scheduled-reports` — tabelas: coletas, entregas, scheduled_reports; chamada por 1 arquivo(s) do front
-- `secure-store` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `send-password-reset` — tabelas: password_reset_requests, user_roles; chamada por 1 arquivo(s) do front
-- `smart-carrier-selection` — tabelas: entregas, freight_decisions, freight_selection_rules, tabelas_frete; chamada por 1 arquivo(s) do front
+- `secure-store` — tabelas: -; chamada por 1 arquivo(s) do front
+- `send-password-reset` — tabelas: password_reset_requests, user_roles; chamada por 2 arquivo(s) do front
+- `smart-carrier-selection` — tabelas: entregas, freight_decisions, freight_selection_rules, tabelas_frete; chamada por 2 arquivo(s) do front
 - `validate-login` — tabelas: geo_access_rules, geo_blocked_attempts, ip_access_rules, login_attempts; chamada por 1 arquivo(s) do front
-- `webhook-status` (verify_jwt=false) — tabelas: client_webhooks, webhook_deliveries; chamada por 1 arquivo(s) do front
+- `webhook-status` (verify_jwt=false) — tabelas: client_webhooks, webhook_deliveries; chamada por 2 arquivo(s) do front
 - `whatsapp-notification` — tabelas: audit_logs, coletas, entregas; chamada por 1 arquivo(s) do front
 
 ## Cron jobs (pg_cron / vercel)
@@ -246,7 +246,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: Sentry, Supabase, Upstash, i18next, react-query, zod
-- hosts mais citados: api.resend.com, viacep.com.br, wa.me, api.ipify.org, generativelanguage.googleapis.com, rest.lalamove.com, s3.amazonaws.com, 01wapi.rte.com.br, api.a-ticket.com.br, api.loggi-flow.com, api.openai.com, api.openweathermap.org, api.pwnedpasswords.com, api.transportadora.com, basemaps.cartocdn.com
+- hosts mais citados: api.resend.com, viacep.com.br, wa.me, api.ipify.org, generativelanguage.googleapis.com, rest.lalamove.com, s3.amazonaws.com, 01wapi.rte.com.br, api.a-ticket.com.br, api.openai.com, api.openweathermap.org, api.pwnedpasswords.com, api.transportadora.com, basemaps.cartocdn.com, bitrix24.com
 - webhooks recebidos: carrier-webhook-receiver, evolution-whatsapp, health, health-check, lalamove-webhook, log-security-event, melhor-envio-api, nexus-webhook-receiver, predict-delays-scheduled, resend-email, rodonaves-webhook, webhook-status
 - env de integração (só nomes): ATICKET_API_KEY, BITRIX24_WEBHOOK_URL, EVOLUTION_API_KEY, EVOLUTION_API_URL, GOOGLE_API_KEY, INTERNAL_FN_SECRET, LALAMOVE_API_KEY, LALAMOVE_API_SECRET, MAPBOX_PUBLIC_TOKEN, MELHOR_ENVIO_TOKEN, NEXUS_WEBHOOK_SECRET, OPENAI_API_KEY, OPENWEATHER_API_KEY, RESEND_API_KEY, SECURITY_SLACK_WEBHOOK_URL, UPSTASH_REDIS_REST_TOKEN, UPSTASH_REDIS_REST_URL, VITE_BITRIX24_WEBHOOK, VITE_GOOGLE_MAPS_API_KEY, VITE_MAPBOX_TOKEN, VITE_N8N_WEBHOOK_URL, VITE_SENTRY_DSN
 
@@ -260,7 +260,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - rotas_sem_arquivo: 0
 - componentes_ambiguos: 0
 - menu_sem_destino: 0
-- edges_orfas: 5 — ex.: get-mapbox-token, get-weather-data, ingest-biosync
+- edges_orfas: 1 — ex.: ingest-biosync
 - edges_chamadas_sem_pasta: 0
 - tabelas_sem_rls: 12 — ex.: audit_logs_y2026m01, audit_logs_y2026m02, audit_logs_y2026m03
 - tabelas_usadas_sem_definicao: 0
@@ -274,16 +274,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 8562 nós · 21159 arestas · 870 comunidades · grafo do commit `bca38e8e`
-- comunidades maiores: client.ts (246), cn (215), button.tsx (206), react (197), lucide-react (150), Ocorrencias.tsx (141), db-observability/index.ts (128), utils.ts (109), ref_node_fs (107), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), date-fns (87), rodonaves-api/index.ts (82)
+- 8737 nós · 21352 arestas · 880 comunidades · grafo do commit `1e567d50`
+- comunidades maiores: lucide-react (197), react (195), db-observability/index.ts (171), button.tsx (142), ref_node_path (137), date-fns (111), ui/index.ts (108), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), cn (100), client.ts (87), rodonaves-api/index.ts (82), celebrationSounds.ts (82)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - package-lock.json (52)
 - package.json (51)
-- docs/pendencias/_ordem.md (17)
-- docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (14)
+- docs/pendencias/_ordem.md (18)
+- docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (15)
 - .github/workflows/contexto-ia.yml (8)
 - .github/workflows/ci-nexus.yml (7)
 - .github/workflows/ci.yml (7)
@@ -384,6 +384,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/MIGRATION-GUIDE.md` — 🚀 Guia de Migração Mock → Produção (139 linhas)
 - `docs/ONBOARDING.md` — Onboarding do Desenvolvedor (LogiFlow 10/10) (15 linhas)
 - `docs/PERFEICAO_10_10.md` — CERTIFICADO DE PERFEIÇÃO 10/10 — LOGIFLOW (45 linhas)
+- `docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md` — Plano Google Maps Platform — 150 etapas (1380 linhas)
 - `docs/PLANO_MELHORIAS_2026.md` — 📋 PLANO EXAUSTIVO DE MELHORIAS — LogiFlow 2026 (116 linhas)
 - `docs/POSTMORTEM_TEMPLATE.md` — 📓 Post-Mortem de Incidentes (31 linhas)
 - `docs/README-CRUD.md` — 📚 Documentação CRUD - Loggi-Flow (120 linhas)
@@ -400,6 +401,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-22 `1e567d5` feat: reconcilia APIDocumentation com edge functions reais do Supabase (#269)
+- 2026-11-22 `e57a3c3` docs: registra conclusao do 04-03 profile security (PR 266) (#268)
+- 2026-11-22 `5557598` chore: adiciona plano de 150 etapas para Google Maps Platform com Mapbox alternável (#267)
 - 2026-11-22 `bca38e8` fix: conecta aba security de Perfil ao Supabase real (04-03) (#266)
 - 2026-11-22 `a1d5fb3` docs: registra 04-02 config security como concluído (PR #264) (#265)
 - 2026-11-22 `0a1f2b5` fix: conecta aba security de Configurações ao Supabase real (04-02) (#264)
@@ -412,9 +416,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-21 `3a4e455` chore: reconcilia docs da Fase C (04-05/04-06 concluídos) (#257)
 - 2026-11-21 `daa5f48` fix: liga botões sem handler na Fase C (04-05) (#256)
 - 2026-11-21 `e271db7` fix: corrige links para rotas inexistentes e adiciona rotas admin sem entrada (04-06) (#255)
-- 2026-11-21 `560f85e` chore: encerra Fase B no _ordem.md com PRs reais (#242-#253) (#254)
-- 2026-11-21 `cb197d6` chore: reconcilia audit Fase B (3.19-3.20, 3.27, 3.29-3.30) com as PRs mergeadas (#253)
-- 2026-11-21 `97192d5` fix: estrategia Nexus com pesos reais e select funcional (3.19) (#252)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

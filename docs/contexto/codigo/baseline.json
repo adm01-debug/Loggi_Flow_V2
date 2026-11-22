@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bca38e8eaf3f9922672d3cc99749c44b7f80367c",
+  "commit": "1e567d50968c57de9c3a52bc3331b796e06b6db8",
   "branch": "main",
-  "data_commit": "2026-11-22T08:52:50-03:00",
+  "data_commit": "2026-11-22T09:12:58-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "1e567d5",
+    "data": "2026-11-22",
+    "assunto": "feat: reconcilia APIDocumentation com edge functions reais do Supabase (#269)"
+   },
+   {
+    "sha": "e57a3c3",
+    "data": "2026-11-22",
+    "assunto": "docs: registra conclusao do 04-03 profile security (PR 266) (#268)"
+   },
+   {
+    "sha": "5557598",
+    "data": "2026-11-22",
+    "assunto": "chore: adiciona plano de 150 etapas para Google Maps Platform com Mapbox alternável (#267)"
+   },
    {
     "sha": "bca38e8",
     "data": "2026-11-22",
@@ -116,24 +131,9 @@
     "sha": "ae881a3",
     "data": "2026-11-21",
     "assunto": "docs: reconcilia 03-21/03-22/03-23 (Fase B) como concluidos (#244)"
-   },
-   {
-    "sha": "13c9e3f",
-    "data": "2026-11-21",
-    "assunto": "fix: torna inteligencia logistica honesta (#243)"
-   },
-   {
-    "sha": "0f32426",
-    "data": "2026-11-21",
-    "assunto": "fix: torna mapa de rotas e rastreamento em tempo real honestos (03-21/03-22) (#242)"
-   },
-   {
-    "sha": "c517e6c",
-    "data": "2026-11-21",
-    "assunto": "docs: marca 03-15 a 03-18 (Fase B) como concluidos via PRs #239 e #240 (#241)"
    }
   ],
-  "arquivos_mudados_7d": 376,
+  "arquivos_mudados_7d": 378,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -141,11 +141,11 @@
    },
    {
     "pasta": "docs/pendencias/_ordem.md",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "pasta": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "pasta": "src/components/dashboard",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 193
+    "commits": 196
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1473,
+  "arquivos_total": 1474,
   "arquivos_codigo": 879,
-  "linhas_codigo": 173677,
+  "linhas_codigo": 173900,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -331,7 +331,7 @@
   "testes": 130,
   "workflows": 17,
   "scripts": 62,
-  "docs_md": 251
+  "docs_md": 252
  },
  "por_pasta": {
   "eslint.config.js": {
@@ -476,7 +476,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 33587
+   "linhas": 33810
   },
   "src/services": {
    "arquivos": 5,
@@ -664,11 +664,7 @@
   "componentes_ambiguos": [],
   "menu_sem_destino": [],
   "edges_orfas": [
-   "get-mapbox-token",
-   "get-weather-data",
-   "ingest-biosync",
-   "lgpd-erase-user",
-   "secure-store"
+   "ingest-biosync"
   ],
   "edges_chamadas_sem_pasta": [],
   "tabelas_sem_rls": [

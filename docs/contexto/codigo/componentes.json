@@ -5182,13 +5182,31 @@
     "APIDocumentation"
    ],
    "export_default": "APIDocumentation",
-   "linhas": 178,
+   "linhas": 401,
    "dominio": "pages",
    "hooks_locais": [
     "useFilters"
    ],
    "tabelas": [],
-   "edges": [],
+   "edges": [
+    "ai-logistics-assistant",
+    "carrier-webhook-receiver",
+    "check-password-breach",
+    "geocode-address",
+    "get-mapbox-token",
+    "get-weather-data",
+    "lalamove-api",
+    "lgpd-erase-user",
+    "melhor-envio-api",
+    "normalize-freight-response",
+    "predict-delays",
+    "resend-email",
+    "rodonaves-api",
+    "secure-store",
+    "send-password-reset",
+    "smart-carrier-selection",
+    "webhook-status"
+   ],
    "usado_por": 1,
    "orfao": false
   },

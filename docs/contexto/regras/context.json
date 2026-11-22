@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "bca38e8eaf3f9922672d3cc99749c44b7f80367c",
+  "sha": "1e567d50968c57de9c3a52bc3331b796e06b6db8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 11:53 UTC",
-  "files_total": 1483,
+  "generated_at": "2026-11-22 12:13 UTC",
+  "files_total": 1484,
   "code_files": 1141,
-  "code_lines": 190189,
+  "code_lines": 190412,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "e8e67f7e57b439ab",
+ "facts_hash": "abde9f90bc2df4f8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -29894,7 +29894,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33587,
+   "lines": 33810,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -32705,6 +32705,7 @@
     "src/components/ai/AIAssistant.tsx",
     "src/hooks/auth/useAuth.tsx",
     "src/integrations/supabase/client.ts",
+    "src/pages/APIDocumentation.tsx",
     "src/pages/ConfiguracoesFrete.tsx",
     "supabase/functions/bitrix24-integration/index_test.ts",
     "supabase/functions/carrier-webhook-receiver/index_test.ts",
@@ -80369,9 +80370,12 @@
   },
   "src/pages/APIDocumentation.tsx": {
    "path": "src/pages/APIDocumentation.tsx",
-   "lines": 178,
+   "lines": 401,
    "exports": [
     "function APIDocumentation"
+   ],
+   "env": [
+    "VITE_SUPABASE_URL"
    ],
    "temporal": [
     "setTimeout(() => setCopied(null), 2000);"
@@ -88211,10 +88215,38 @@
   }
  },
  "git": {
-  "sha": "bca38e8eaf3f9922672d3cc99749c44b7f80367c",
+  "sha": "1e567d50968c57de9c3a52bc3331b796e06b6db8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "1e567d5",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "feat: reconcilia APIDocumentation com edge functions reais do Supabase (#269)",
+    "files": [
+     "src/pages/APIDocumentation.tsx"
+    ]
+   },
+   {
+    "sha": "e57a3c3",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "docs: registra conclusao do 04-03 profile security (PR 266) (#268)",
+    "files": [
+     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
+     "docs/pendencias/_ordem.md"
+    ]
+   },
+   {
+    "sha": "5557598",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "chore: adiciona plano de 150 etapas para Google Maps Platform com Mapbox alternável (#267)",
+    "files": [
+     "docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md"
+    ]
+   },
    {
     "sha": "bca38e8",
     "date": "2026-11-22",
@@ -88550,49 +88582,16 @@
      "src/pages/CotacaoFrete.tsx",
      "src/pages/DashboardExecutivo.tsx"
     ]
-   },
-   {
-    "sha": "81e9459",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "docs: marca 03-12, 03-13 e 03-14 (Fase B) como concluidos (#238)",
-    "files": [
-     "docs/pendencias/03-12-pickupdetails-custo.md",
-     "docs/pendencias/03-13-cinemathic-hud.md",
-     "docs/pendencias/03-14-label-qrcode.md",
-     "docs/pendencias/_ordem.md"
-    ]
-   },
-   {
-    "sha": "df04cb6",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "fix: dados reais em custos/docs da coleta e QR real no PDF de etiquetas (#237)",
-    "files": [
-     "src/components/coletas/PickupDetailsDialog.tsx",
-     "src/components/labels/MaterialLabelPrinter.tsx"
-    ]
-   },
-   {
-    "sha": "546b1cc",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "docs: marca 03-10 e 03-11 (Fase B) como concluidos via PR #235 (#236)",
-    "files": [
-     "docs/pendencias/03-10-negotiation-fixo.md",
-     "docs/pendencias/03-11-pickupconference-ocr.md",
-     "docs/pendencias/_ordem.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    10
+    11
    ],
    [
     "docs/pendencias/_ordem.md",
-    9
+    8
    ],
    [
     "src/pages/MapaRotas.tsx",
@@ -88643,6 +88642,14 @@
     2
    ],
    [
+    "src/pages/APIDocumentation.tsx",
+    1
+   ],
+   [
+    "docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md",
+    1
+   ],
+   [
     "src/pages/Profile.tsx",
     1
    ],
@@ -88656,14 +88663,6 @@
    ],
    [
     "src/hooks/gamification/useGamification.ts",
-    1
-   ],
-   [
-    "src/hooks/gamification/useGamification.tsx",
-    1
-   ],
-   [
-    "src/hooks/logistics/useConciliacao.tsx",
     1
    ]
   ]

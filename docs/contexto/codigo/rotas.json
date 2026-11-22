@@ -1194,8 +1194,24 @@
    ],
    "edges": [
     "ai-logistics-assistant",
+    "carrier-webhook-receiver",
+    "check-password-breach",
+    "geocode-address",
+    "get-mapbox-token",
+    "get-weather-data",
     "health-check",
-    "nexus-auto-healing"
+    "lalamove-api",
+    "lgpd-erase-user",
+    "melhor-envio-api",
+    "nexus-auto-healing",
+    "normalize-freight-response",
+    "predict-delays",
+    "resend-email",
+    "rodonaves-api",
+    "secure-store",
+    "send-password-reset",
+    "smart-carrier-selection",
+    "webhook-status"
    ],
    "canais_realtime": [
     "health-ping",

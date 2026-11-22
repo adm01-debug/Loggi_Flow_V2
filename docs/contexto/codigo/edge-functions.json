@@ -154,7 +154,8 @@
     "weather.ts"
    ],
    "chamada_pelo_front": [
-    "src/components/ai/AIAssistant.tsx"
+    "src/components/ai/AIAssistant.tsx",
+    "src/pages/APIDocumentation.tsx"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
@@ -228,7 +229,9 @@
     "validate.ts",
     "webhookSignature.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/pages/APIDocumentation.tsx"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
@@ -256,7 +259,8 @@
     "logger.ts"
    ],
    "chamada_pelo_front": [
-    "src/components/auth/PasswordStrengthIndicator.tsx"
+    "src/components/auth/PasswordStrengthIndicator.tsx",
+    "src/pages/APIDocumentation.tsx"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
@@ -535,7 +539,8 @@
    "chamada_pelo_front": [
     "src/hooks/integrations/useGeocoding.tsx",
     "src/hooks/logistics/useDeliveryRoutes.tsx",
-    "src/hooks/security/useIntegrationValidation.tsx"
+    "src/hooks/security/useIntegrationValidation.tsx",
+    "src/pages/APIDocumentation.tsx"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
@@ -561,10 +566,12 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/pages/APIDocumentation.tsx"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 1
   },
   {
@@ -592,10 +599,12 @@
    "usa_shared": [
     "safeFetch.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/pages/APIDocumentation.tsx"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 1
   },
   {
@@ -731,7 +740,8 @@
     "safeFetch.ts"
    ],
    "chamada_pelo_front": [
-    "src/hooks/logistics/useLalamoveOrders.tsx"
+    "src/hooks/logistics/useLalamoveOrders.tsx",
+    "src/pages/APIDocumentation.tsx"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
@@ -847,10 +857,12 @@
    "usa_shared": [
     "cors.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/pages/APIDocumentation.tsx"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 1
   },
   {
@@ -967,7 +979,8 @@
    ],
    "chamada_pelo_front": [
     "src/hooks/logistics/useMelhorEnvio.tsx",
-    "src/hooks/security/useIntegrationValidation.tsx"
+    "src/hooks/security/useIntegrationValidation.tsx",
+    "src/pages/APIDocumentation.tsx"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
@@ -1122,7 +1135,8 @@
    ],
    "chamada_pelo_front": [
     "src/components/freight/ResponseConsole.tsx",
-    "src/components/transportadoras/NormalizationMapping.tsx"
+    "src/components/transportadoras/NormalizationMapping.tsx",
+    "src/pages/APIDocumentation.tsx"
    ],
    "chamada_por_edges": [
     "nexus-webhook-receiver"
@@ -1210,7 +1224,8 @@
     "weather.ts"
    ],
    "chamada_pelo_front": [
-    "src/hooks/logistics/useDelayPrediction.tsx"
+    "src/hooks/logistics/useDelayPrediction.tsx",
+    "src/pages/APIDocumentation.tsx"
    ],
    "chamada_por_edges": [
     "predict-delays-scheduled"
@@ -1287,7 +1302,9 @@
    "usa_shared": [
     "auth.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/pages/APIDocumentation.tsx"
+   ],
    "chamada_por_edges": [
     "accuracy-meta-monitor",
     "accuracy-weekly-digest",
@@ -1351,7 +1368,8 @@
     "src/components/rodonaves/RTECustomerManager.tsx",
     "src/hooks/logistics/useRodonavesTracking.tsx",
     "src/hooks/rodonaves/useGatewayHealth.ts",
-    "src/hooks/security/useIntegrationValidation.tsx"
+    "src/hooks/security/useIntegrationValidation.tsx",
+    "src/pages/APIDocumentation.tsx"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
@@ -1465,10 +1483,12 @@
     "logger.ts",
     "rateLimiter.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/pages/APIDocumentation.tsx"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 1
   },
   {
@@ -1501,6 +1521,7 @@
     "logger.ts"
    ],
    "chamada_pelo_front": [
+    "src/pages/APIDocumentation.tsx",
     "src/pages/AprovacaoResetSenha.tsx"
    ],
    "chamada_por_edges": [],
@@ -1539,7 +1560,8 @@
     "logger.ts"
    ],
    "chamada_pelo_front": [
-    "src/hooks/logistics/useSmartCarrierSelection.tsx"
+    "src/hooks/logistics/useSmartCarrierSelection.tsx",
+    "src/pages/APIDocumentation.tsx"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
@@ -1609,7 +1631,8 @@
     "logger.ts"
    ],
    "chamada_pelo_front": [
-    "src/hooks/integrations/useClientWebhooks.tsx"
+    "src/hooks/integrations/useClientWebhooks.tsx",
+    "src/pages/APIDocumentation.tsx"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
