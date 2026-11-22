@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
+import { requireUser } from "../_shared/auth.ts";
 import { log } from "../_shared/logger.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { getWeatherForRoutes } from "../_shared/weather.ts";
@@ -55,6 +56,16 @@ export const handler = async (req: Request) => {
         },
       );
     }
+
+    const auth = await requireUser(req);
+    if (!auth.ok) {
+      return new Response(
+        JSON.stringify({ success: false, message: "Não autorizado." }),
+        { status: auth.status, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+    // O usuário é identificado pelas claims do JWT, nunca por um campo do body.
+    const userId = auth.claims.sub;
 
     const body = await req.json();
     const message = body.message || body.prompt;
