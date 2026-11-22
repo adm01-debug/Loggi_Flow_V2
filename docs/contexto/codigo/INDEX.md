@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e4b78440b6362064161737ac4332e3d5ea96fceb` (2026-11-22T10:45:10-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5b12b3b358e5f60cb7e52f46c7fa9f74213d8e9f` (2026-11-22T11:07:52-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1478 |
 | arquivos_codigo | 881 |
-| linhas_codigo | 174114 |
+| linhas_codigo | 174103 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -274,7 +274,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 8989 nós · 21661 arestas · 889 comunidades · grafo do commit `e4b78440`
+- 8989 nós · 21661 arestas · 889 comunidades · grafo do commit `5b12b3b3`
 - comunidades maiores: lucide-react (200), button.tsx (142), react (135), dialog.tsx (135), input.tsx (127), db-observability/index.ts (127), ref_node_child_process (125), ui/index.ts (108), useAuth (106), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), cn (99), client.ts (98)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -403,6 +403,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-22 `5b12b3b` fix(rodonaves): adota tracking v3, corrige gateway de autoatendimento, TTL do token e extravio (#277)
 - 2026-11-22 `e4b7844` feat: integra notificacoes push reais na tela de Notificacoes (5.6) (#276)
 - 2026-11-22 `b9ee6d1` fix: converte fetch externos restantes (predict-delays e scheduled-reports) para safeFetch (#275)
 - 2026-11-22 `1a4c05a` fix: integra circuit breaker 7.10 no safeFetch e converte 9 functions para safeFetch (#274)
@@ -417,7 +418,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-22 `a1d5fb3` docs: registra 04-02 config security como concluído (PR #264) (#265)
 - 2026-11-22 `0a1f2b5` fix: conecta aba security de Configurações ao Supabase real (04-02) (#264)
 - 2026-11-21 `288ccc5` docs: registra 04-01 config de frete como concluído (PR #262) (#263)
-- 2026-11-21 `e6c1374` fix: conecta aba malha/integracoes/automacao de config de frete a dados reais (04-01) (#262)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

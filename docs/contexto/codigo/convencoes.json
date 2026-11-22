@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(rodonaves): adota tracking v3, corrige gateway de autoatendimento, TTL do token e extravio (#277)",
    "feat: integra notificacoes push reais na tela de Notificacoes (5.6) (#276)",
    "fix: converte fetch externos restantes (predict-delays e scheduled-reports) para safeFetch (#275)",
    "fix: integra circuit breaker 7.10 no safeFetch e converte 9 functions para safeFetch (#274)",
-   "docs: plano de 200 etapas Braspress e multitransportadora (#273)",
-   "chore: adiciona plano de 200 etapas de integracao com transportadoras (#272)"
+   "docs: plano de 200 etapas Braspress e multitransportadora (#273)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

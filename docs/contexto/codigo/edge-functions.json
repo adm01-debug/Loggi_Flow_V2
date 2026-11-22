@@ -1327,7 +1327,7 @@
    "nome": "rodonaves-api",
    "entrada": "supabase/functions/rodonaves-api/index.ts",
    "arquivos": 1,
-   "linhas": 1745,
+   "linhas": 1730,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1360,6 +1360,7 @@
     "payments-apigateway.rte.com.br",
     "pickup-apigateway.rte.com.br",
     "quotation-apigateway.rte.com.br",
+    "selfattendance-apigateway.rte.com.br",
     "tracking-apigateway.rte.com.br",
     "unittocity-apigateway.rte.com.br",
     "viacep.com.br"
@@ -1389,7 +1390,7 @@
    "nome": "rodonaves-webhook",
    "entrada": "supabase/functions/rodonaves-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 233,
+   "linhas": 237,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"

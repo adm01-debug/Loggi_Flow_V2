@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "e4b78440b6362064161737ac4332e3d5ea96fceb",
+  "sha": "5b12b3b358e5f60cb7e52f46c7fa9f74213d8e9f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 13:45 UTC",
+  "generated_at": "2026-11-22 14:15 UTC",
   "files_total": 1488,
   "code_files": 1143,
-  "code_lines": 190626,
+  "code_lines": 190615,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "c0f5b8ae494c925d",
+ "facts_hash": "2fae240d0a669dec",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30184,7 +30184,7 @@
   {
    "module": "supabase/functions",
    "files": 111,
-   "lines": 13227,
+   "lines": 13216,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -36134,6 +36134,14 @@
    },
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
+    "text": "NÃO VERIFICADO: URL correta do gateway de prazo é desconhecida. Todos os"
+   },
+   {
+    "file": "supabase/functions/rodonaves-api/index.ts",
+    "text": "candidatos (deadlinesla-/deadline-/sla-/delivery-apigateway.rte.com.br)"
+   },
+   {
+    "file": "supabase/functions/rodonaves-api/index.ts",
     "text": "Malha indisponível não deve impedir a cotação — retorna indeterminado."
    },
    {
@@ -41259,7 +41267,7 @@
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
     "name": "SELFATTENDANCE_GATEWAY",
-    "value": "\"https://01wapi.rte.com.br\""
+    "value": "\"https://selfattendance-apigateway.rte.com.br\""
    },
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
@@ -86120,7 +86128,7 @@
   },
   "supabase/functions/rodonaves-api/index.ts": {
    "path": "supabase/functions/rodonaves-api/index.ts",
-   "lines": 1745,
+   "lines": 1730,
    "tables": [
     {
      "table": "rte_gateway_health",
@@ -86192,7 +86200,7 @@
     },
     {
      "name": "SELFATTENDANCE_GATEWAY",
-     "value": "\"https://01wapi.rte.com.br\""
+     "value": "\"https://selfattendance-apigateway.rte.com.br\""
     },
     {
      "name": "UNITTOCITY_GATEWAY",
@@ -86212,6 +86220,8 @@
     }
    ],
    "rule_comments": [
+    "NÃO VERIFICADO: URL correta do gateway de prazo é desconhecida. Todos os",
+    "candidatos (deadlinesla-/deadline-/sla-/delivery-apigateway.rte.com.br)",
     "Malha indisponível não deve impedir a cotação — retorna indeterminado.",
     "derrubar o health-check em si — são apenas logadas.",
     "NEW: Batch by params (no date required)"
@@ -86260,7 +86270,7 @@
   },
   "supabase/functions/rodonaves-webhook/index.ts": {
    "path": "supabase/functions/rodonaves-webhook/index.ts",
-   "lines": 233,
+   "lines": 237,
    "tables": [
     {
      "table": "webhook_events_processed",
@@ -88195,10 +88205,20 @@
   }
  },
  "git": {
-  "sha": "e4b78440b6362064161737ac4332e3d5ea96fceb",
+  "sha": "5b12b3b358e5f60cb7e52f46c7fa9f74213d8e9f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "5b12b3b",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix(rodonaves): adota tracking v3, corrige gateway de autoatendimento, TTL do token e extravio (#277)",
+    "files": [
+     "supabase/functions/rodonaves-api/index.ts",
+     "supabase/functions/rodonaves-webhook/index.ts"
+    ]
+   },
    {
     "sha": "e4b7844",
     "date": "2026-11-22",
@@ -88551,22 +88571,12 @@
     "files": [
      "src/pages/auth/AuthHeroSection.tsx"
     ]
-   },
-   {
-    "sha": "9b6b9c9",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "docs: reconcilia 03-26 (Fase B) como concluido via PR #245 (#246)",
-    "files": [
-     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-     "docs/pendencias/03-26-estatisticas-fixas.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    10
+    9
    ],
    [
     "docs/pendencias/_ordem.md",
@@ -88599,6 +88609,14 @@
    [
     "src/pages/RastreamentoRealTime.tsx",
     2
+   ],
+   [
+    "supabase/functions/rodonaves-api/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/rodonaves-webhook/index.ts",
+    1
    ],
    [
     "public/sw.js",
@@ -88634,14 +88652,6 @@
    ],
    [
     "supabase/functions/new-device-alert/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/normalize-freight-response/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/resend-email/index.ts",
     1
    ]
   ]

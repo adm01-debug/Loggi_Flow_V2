@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e4b78440b6` · branch `main` · 2026-11-22 13:45 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5b12b3b358` · branch `main` · 2026-11-22 14:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1584,7 +1584,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `DEADLINE_GATEWAY` | `"https://01wapi.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
 | `PICKUP_GATEWAY` | `"https://pickup-apigateway.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
 | `CUSTOMER_GATEWAY` | `"https://customer-apigateway.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
-| `SELFATTENDANCE_GATEWAY` | `"https://01wapi.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
+| `SELFATTENDANCE_GATEWAY` | `"https://selfattendance-apigateway.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
 | `UNITTOCITY_GATEWAY` | `"https://unittocity-apigateway.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
 | `PAYMENTS_GATEWAY` | `"https://payments-apigateway.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
 | `DNE_GATEWAY` | `"https://dne-apigateway.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
@@ -2454,6 +2454,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Update audit record apenas — não altera o status da entrega a partir | `supabase/functions/ocr-receipt-processor/index.ts` |
 | Limit to 10 requests per minute | `supabase/functions/predict-delays/index.ts` |
 | P15: smoke test — resend-email must never leak API key | `supabase/functions/resend-email/index_test.ts` |
+| NÃO VERIFICADO: URL correta do gateway de prazo é desconhecida. Todos os | `supabase/functions/rodonaves-api/index.ts` |
+| candidatos (deadlinesla-/deadline-/sla-/delivery-apigateway.rte.com.br) | `supabase/functions/rodonaves-api/index.ts` |
 | Malha indisponível não deve impedir a cotação — retorna indeterminado. | `supabase/functions/rodonaves-api/index.ts` |
 | derrubar o health-check em si — são apenas logadas. | `supabase/functions/rodonaves-api/index.ts` |
 | NEW: Batch by params (no date required) | `supabase/functions/rodonaves-api/index.ts` |

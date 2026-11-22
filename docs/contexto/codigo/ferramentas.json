@@ -1221,6 +1221,10 @@
     "arquivos": 1
    },
    {
+    "host": "selfattendance-apigateway.rte.com.br",
+    "arquivos": 1
+   },
+   {
     "host": "server.arcgisonline.com",
     "arquivos": 1
    },

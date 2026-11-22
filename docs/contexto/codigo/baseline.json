@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e4b78440b6362064161737ac4332e3d5ea96fceb",
+  "commit": "5b12b3b358e5f60cb7e52f46c7fa9f74213d8e9f",
   "branch": "main",
-  "data_commit": "2026-11-22T10:45:10-03:00",
+  "data_commit": "2026-11-22T11:07:52-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "5b12b3b",
+    "data": "2026-11-22",
+    "assunto": "fix(rodonaves): adota tracking v3, corrige gateway de autoatendimento, TTL do token e extravio (#277)"
+   },
    {
     "sha": "e4b7844",
     "data": "2026-11-22",
@@ -126,14 +131,9 @@
     "sha": "cb197d6",
     "data": "2026-11-21",
     "assunto": "chore: reconcilia audit Fase B (3.19-3.20, 3.27, 3.29-3.30) com as PRs mergeadas (#253)"
-   },
-   {
-    "sha": "97192d5",
-    "data": "2026-11-21",
-    "assunto": "fix: estrategia Nexus com pesos reais e select funcional (3.19) (#252)"
    }
   ],
-  "arquivos_mudados_7d": 391,
+  "arquivos_mudados_7d": 392,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 203
+    "commits": 204
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1478,
   "arquivos_codigo": 881,
-  "linhas_codigo": 174114,
+  "linhas_codigo": 174103,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 111,
-   "linhas": 13227
+   "linhas": 13216
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -554,7 +554,7 @@
   },
   {
    "arquivo": "supabase/functions/rodonaves-api/index.ts",
-   "linhas": 1745
+   "linhas": 1730
   },
   {
    "arquivo": "src/pages/ConfiguracoesFrete.tsx",
