@@ -1,4 +1,4 @@
-# Auditoria: funcionalidades planejadas × implementadas — Loggi Flow V2 — 2026-11-20
+﻿# Auditoria: funcionalidades planejadas × implementadas — Loggi Flow V2 — 2026-11-20
 
 > **Escopo:** tudo que a documentação do repositório (`docs/`, `docs/adr/`, `docs/agentes/`, `README.md`,
 > `DOCUMENTATION.md`, `TEMPLATE_STRUCTURE.md`, `CHANGELOG.md`, `ESTADO_ATUAL*.md`, `AGENTS.md`,
@@ -146,7 +146,7 @@
 
 | Onde                                                   | O que                                                                                                                           |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/Configuracoes.tsx:343-378` (aba "security") | API Key/Webhook Secret mascarados fixos, "Regenerar" sem `onClick`, switches não controlados, "Salvar" não persiste (`:54-60`). |
+| ~~`src/pages/Configuracoes.tsx:343-378` (aba "security")~~ | ~~API Key/Webhook Secret mascarados fixos, "Regenerar" sem `onClick`, switches não controlados, "Salvar" não persiste~~. — CONCLUÍDO via PR #264: 2FA real via `TwoFactorSetup` (MFA TOTP), "Sessão atual" com `useSessionTimeout` (expiração real + botão Estender via `refreshSession`), chaves de API/Webhooks apontando para `/seguranca`. |
 | `src/pages/Profile.tsx:240-256` (aba "security")       | Input de senha sem estado; "Alterar" e "Configurar" (2FA) sem `onClick`.                                                        |
 | `src/pages/APIDocumentation.tsx`                       | Página inteira estática (ver 1.7).                                                                                              |
 
