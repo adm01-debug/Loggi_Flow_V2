@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "1e567d50968c57de9c3a52bc3331b796e06b6db8",
+  "sha": "0f06ccc61c370fef267e7f1140769c8c5ff6f460",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 12:13 UTC",
+  "generated_at": "2026-11-22 12:51 UTC",
   "files_total": 1484,
   "code_files": 1141,
   "code_lines": 190412,
@@ -88215,10 +88215,29 @@
   }
  },
  "git": {
-  "sha": "1e567d50968c57de9c3a52bc3331b796e06b6db8",
+  "sha": "0f06ccc61c370fef267e7f1140769c8c5ff6f460",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "0f06ccc",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: aponta link de rastreamento do whatsapp para dominio real (#271)",
+    "files": [
+     "supabase/functions/whatsapp-notification/index.ts"
+    ]
+   },
+   {
+    "sha": "1e7410e",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "docs: registra conclusao do 04-04 api-documentation e encerra Fase C (#270)",
+    "files": [
+     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
+     "docs/pendencias/_ordem.md"
+    ]
+   },
    {
     "sha": "1e567d5",
     "date": "2026-11-22",
@@ -88561,37 +88580,16 @@
      "docs/pendencias/03-18-inteligenciafrete-acoes.md",
      "docs/pendencias/_ordem.md"
     ]
-   },
-   {
-    "sha": "d15ef79",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "fix: substitui simulacoes de lead time, divergencia semanal e acoes corretivas por dados reais (#240)",
-    "files": [
-     "src/components/coletas/types.ts",
-     "src/pages/Coletas.tsx",
-     "src/pages/InteligenciaFrete.tsx"
-    ]
-   },
-   {
-    "sha": "73b5d8c",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "fix: substitui simulacoes de Alertas Preditos e Economia Garantida por dados reais (#239)",
-    "files": [
-     "src/pages/CotacaoFrete.tsx",
-     "src/pages/DashboardExecutivo.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    11
+    12
    ],
    [
     "docs/pendencias/_ordem.md",
-    8
+    9
    ],
    [
     "src/pages/MapaRotas.tsx",
@@ -88614,23 +88612,7 @@
     2
    ],
    [
-    "src/pages/Coletas.tsx",
-    2
-   ],
-   [
     "src/pages/ConciliacaoAutomatica.tsx",
-    2
-   ],
-   [
-    "src/pages/CotacaoFrete.tsx",
-    2
-   ],
-   [
-    "src/pages/DashboardExecutivo.tsx",
-    2
-   ],
-   [
-    "src/pages/InteligenciaFrete.tsx",
     2
    ],
    [
@@ -88640,6 +88622,10 @@
    [
     "src/pages/IntegracaoBitrix.tsx",
     2
+   ],
+   [
+    "supabase/functions/whatsapp-notification/index.ts",
+    1
    ],
    [
     "src/pages/APIDocumentation.tsx",
@@ -88663,6 +88649,18 @@
    ],
    [
     "src/hooks/gamification/useGamification.ts",
+    1
+   ],
+   [
+    "src/hooks/gamification/useGamification.tsx",
+    1
+   ],
+   [
+    "src/hooks/logistics/useConciliacao.tsx",
+    1
+   ],
+   [
+    "src/hooks/logistics/useCostAlerts.tsx",
     1
    ]
   ]

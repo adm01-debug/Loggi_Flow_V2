@@ -1115,6 +1115,10 @@
     "arquivos": 2
    },
    {
+    "host": "loggi-flow-v2.vercel.app",
+    "arquivos": 2
+   },
+   {
     "host": "rest.lalamove.com",
     "arquivos": 2
    },
@@ -1172,14 +1176,6 @@
    },
    {
     "host": "ipapi.co",
-    "arquivos": 1
-   },
-   {
-    "host": "loggi-flow-v2.vercel.app",
-    "arquivos": 1
-   },
-   {
-    "host": "logiflow-nexus.lovable.app",
     "arquivos": 1
    },
    {

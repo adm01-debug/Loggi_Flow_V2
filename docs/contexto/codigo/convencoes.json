@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: aponta link de rastreamento do whatsapp para dominio real (#271)",
+   "docs: registra conclusao do 04-04 api-documentation e encerra Fase C (#270)",
    "feat: reconcilia APIDocumentation com edge functions reais do Supabase (#269)",
    "docs: registra conclusao do 04-03 profile security (PR 266) (#268)",
-   "chore: adiciona plano de 150 etapas para Google Maps Platform com Mapbox alternável (#267)",
-   "fix: conecta aba security de Perfil ao Supabase real (04-03) (#266)",
-   "docs: registra 04-02 config security como concluído (PR #264) (#265)"
+   "chore: adiciona plano de 150 etapas para Google Maps Platform com Mapbox alternável (#267)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

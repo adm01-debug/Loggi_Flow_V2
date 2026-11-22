@@ -1665,7 +1665,7 @@
    "chama_edges": [],
    "hosts_externos": [
     "api.a-ticket.com.br",
-    "logiflow-nexus.lovable.app"
+    "loggi-flow-v2.vercel.app"
    ],
    "usa_shared": [
     "logger.ts",
