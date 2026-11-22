@@ -30,6 +30,7 @@ import { useSelection } from "@/hooks/common/useSelection";
 import { usePagination } from "@/hooks/common/usePagination";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { useRealtime } from "@/hooks/data/useRealtime";
+import { usePushNotifications } from "@/hooks/notifications/usePushNotifications";
 
 interface Notification {
   id: string;
@@ -90,6 +91,15 @@ export default function Notificacoes() {
     onUpdate: () => refetch(),
     onDelete: () => refetch(),
   });
+
+  const {
+    isSupported: pushSupported,
+    permission,
+    isSubscribed,
+    isLoading: pushLoading,
+    subscribe,
+    unsubscribe,
+  } = usePushNotifications();
 
   // Apply custom filters
   const customFiltered = list.filter((n) => {
@@ -211,9 +221,37 @@ export default function Notificacoes() {
               </div>
               Notificações
             </h1>
+
             <p className="text-muted-foreground mt-1">
               {stats.unread} não lida(s) de {stats.total}
             </p>
+
+            {pushSupported && (
+              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3">
+                <div className="flex items-center gap-2 text-sm">
+                  <span className={cn("h-2 w-2 rounded-full", isSubscribed ? "bg-emerald-500" : "bg-muted-foreground/40")} />
+                  <span className="text-muted-foreground">
+                    Notificações do navegador:{" "}
+                    <span className="font-medium text-foreground">
+                      {isSubscribed ? "Ativas" : permission === "denied" ? "Bloqueadas pelo navegador" : "Desativadas"}
+                    </span>
+                  </span>
+                </div>
+                <Button
+                  variant={isSubscribed ? "outline" : "default"}
+                  size="sm"
+                  onClick={() => (isSubscribed ? unsubscribe() : subscribe())}
+                  disabled={pushLoading || permission === "denied"}
+                >
+                  {pushLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  ) : (
+                    <Bell className="w-4 h-4 mr-2" />
+                  )}
+                  {isSubscribed ? "Desativar" : "Ativar notificações"}
+                </Button>
+              </div>
+            )}
           </div>
           <Button
             variant="outline"
