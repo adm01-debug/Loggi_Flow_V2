@@ -33,7 +33,7 @@
    "scripts/audit (5)"
   ],
   "docs": [
-   "docs (30)",
+   "docs (32)",
    "(raiz) (9)",
    ".github (1)"
   ]
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs: plano de 200 etapas Braspress e multitransportadora (#273)",
+   "chore: adiciona plano de 200 etapas de integracao com transportadoras (#272)",
    "fix: aponta link de rastreamento do whatsapp para dominio real (#271)",
    "docs: registra conclusao do 04-04 api-documentation e encerra Fase C (#270)",
-   "feat: reconcilia APIDocumentation com edge functions reais do Supabase (#269)",
-   "docs: registra conclusao do 04-03 profile security (PR 266) (#268)",
-   "chore: adiciona plano de 150 etapas para Google Maps Platform com Mapbox alternável (#267)"
+   "feat: reconcilia APIDocumentation com edge functions reais do Supabase (#269)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

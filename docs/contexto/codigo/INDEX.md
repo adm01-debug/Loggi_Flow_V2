@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0f06ccc61c370fef267e7f1140769c8c5ff6f460` (2026-11-22T09:51:02-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `330b0ab396adb5e1231cee227326a5b03f3224e3` (2026-11-22T10:09:49-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (793), SQL (261), Markdown (252), JavaScript (79), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (793), SQL (261), Markdown (254), JavaScript (79), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1474 |
+| arquivos_total | 1476 |
 | arquivos_codigo | 879 |
 | linhas_codigo | 173900 |
 | rotas | 61 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 130 |
 | workflows | 17 |
 | scripts | 62 |
-| docs_md | 252 |
+| docs_md | 254 |
 
 ## Onde ficam as coisas
 - telas: src/pages (61)
@@ -62,7 +62,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
-- docs: docs (30), (raiz) (9), .github (1)
+- docs: docs (32), (raiz) (9), .github (1)
 - nomenclatura: {"componentes":"PascalCase (86%)","hooks":"use + PascalCase","servicos":"camelCase (94%)","edge_functions":"kebab-case (98%)","tabelas":"snake_case (89%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
@@ -274,8 +274,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 8737 nós · 21352 arestas · 880 comunidades · grafo do commit `0f06ccc6`
-- comunidades maiores: lucide-react (197), react (195), db-observability/index.ts (171), button.tsx (142), ref_node_path (137), date-fns (111), ui/index.ts (108), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), cn (100), client.ts (87), rodonaves-api/index.ts (82), celebrationSounds.ts (82)
+- 8986 nós · 21618 arestas · 892 comunidades · grafo do commit `330b0ab3`
+- comunidades maiores: lucide-react (219), react (191), db-observability/index.ts (151), button.tsx (143), Envios.tsx (126), ref_node_path (120), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), cn (101), client.ts (95), useAuth (94), ref_node_fs (94), ui/index.ts (94)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -384,8 +384,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/MIGRATION-GUIDE.md` — 🚀 Guia de Migração Mock → Produção (139 linhas)
 - `docs/ONBOARDING.md` — Onboarding do Desenvolvedor (LogiFlow 10/10) (15 linhas)
 - `docs/PERFEICAO_10_10.md` — CERTIFICADO DE PERFEIÇÃO 10/10 — LOGIFLOW (45 linhas)
+- `docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md` — Plano Braspress + Multitransportadora — 200 etapas (425 linhas)
 - `docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md` — Plano Google Maps Platform — 150 etapas (1380 linhas)
 - `docs/PLANO_MELHORIAS_2026.md` — 📋 PLANO EXAUSTIVO DE MELHORIAS — LogiFlow 2026 (116 linhas)
+- `docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md` — Plano Transportadoras — 200 etapas (Rodonaves a fundo + multitransportadora) (1785 linhas)
 - `docs/POSTMORTEM_TEMPLATE.md` — 📓 Post-Mortem de Incidentes (31 linhas)
 - `docs/README-CRUD.md` — 📚 Documentação CRUD - Loggi-Flow (120 linhas)
 - `docs/RELATORIO_PERFEICAO_FINAL.md` — 🏆 RELATÓRIO DE PERFEIÇÃO 10/10 — LogiFlow (38 linhas)
@@ -401,6 +403,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-22 `330b0ab` docs: plano de 200 etapas Braspress e multitransportadora (#273)
+- 2026-11-22 `8ce8813` chore: adiciona plano de 200 etapas de integracao com transportadoras (#272)
 - 2026-11-22 `0f06ccc` fix: aponta link de rastreamento do whatsapp para dominio real (#271)
 - 2026-11-22 `1e7410e` docs: registra conclusao do 04-04 api-documentation e encerra Fase C (#270)
 - 2026-11-22 `1e567d5` feat: reconcilia APIDocumentation com edge functions reais do Supabase (#269)
@@ -414,8 +418,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-21 `b95d8f4` chore: registra 04-09 estados de erro como concluído (PR #260) (#261)
 - 2026-11-21 `c3c72a9` fix: adiciona estados de erro em todas as telas com fetch (04-09) (#260)
 - 2026-11-21 `bff564f` fix: lê deep-link de predição no central de rastreamento (04-08) (#259)
-- 2026-11-21 `fa1afdb` fix: liga onMarkerClick no mapa de rotas e rastreamento em tempo real (04-07) (#258)
-- 2026-11-21 `3a4e455` chore: reconcilia docs da Fase C (04-05/04-06 concluídos) (#257)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

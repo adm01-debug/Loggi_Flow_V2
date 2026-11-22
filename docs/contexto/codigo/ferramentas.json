@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (793)",
    "SQL (261)",
-   "Markdown (252)",
+   "Markdown (254)",
    "JavaScript (79)",
    "JSON (33)",
    "YAML (21)",
@@ -844,6 +844,11 @@
    "linhas": 45
   },
   {
+   "arquivo": "docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md",
+   "titulo": "Plano Braspress + Multitransportadora — 200 etapas",
+   "linhas": 425
+  },
+  {
    "arquivo": "docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md",
    "titulo": "Plano Google Maps Platform — 150 etapas",
    "linhas": 1380
@@ -852,6 +857,11 @@
    "arquivo": "docs/PLANO_MELHORIAS_2026.md",
    "titulo": "📋 PLANO EXAUSTIVO DE MELHORIAS — LogiFlow 2026",
    "linhas": 116
+  },
+  {
+   "arquivo": "docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md",
+   "titulo": "Plano Transportadoras — 200 etapas (Rodonaves a fundo + multitransportadora)",
+   "linhas": 1785
   },
   {
    "arquivo": "docs/POSTMORTEM_TEMPLATE.md",

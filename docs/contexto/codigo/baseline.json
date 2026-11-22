@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0f06ccc61c370fef267e7f1140769c8c5ff6f460",
+  "commit": "330b0ab396adb5e1231cee227326a5b03f3224e3",
   "branch": "main",
-  "data_commit": "2026-11-22T09:51:02-03:00",
+  "data_commit": "2026-11-22T10:09:49-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "330b0ab",
+    "data": "2026-11-22",
+    "assunto": "docs: plano de 200 etapas Braspress e multitransportadora (#273)"
+   },
+   {
+    "sha": "8ce8813",
+    "data": "2026-11-22",
+    "assunto": "chore: adiciona plano de 200 etapas de integracao com transportadoras (#272)"
+   },
    {
     "sha": "0f06ccc",
     "data": "2026-11-22",
@@ -121,19 +131,9 @@
     "sha": "f8c8fad",
     "data": "2026-11-21",
     "assunto": "chore: regenera quality-gate-report com dados reais (03-29) (#249)"
-   },
-   {
-    "sha": "bf72eb8",
-    "data": "2026-11-21",
-    "assunto": "fix: torna AuthHeroSection honesta (03-27) (#247)"
-   },
-   {
-    "sha": "9b6b9c9",
-    "data": "2026-11-21",
-    "assunto": "docs: reconcilia 03-26 (Fase B) como concluido via PR #245 (#246)"
    }
   ],
-  "arquivos_mudados_7d": 379,
+  "arquivos_mudados_7d": 381,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 198
+    "commits": 200
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1474,
+  "arquivos_total": 1476,
   "arquivos_codigo": 879,
   "linhas_codigo": 173900,
   "rotas": 61,
@@ -331,7 +331,7 @@
   "testes": 130,
   "workflows": 17,
   "scripts": 62,
-  "docs_md": 252
+  "docs_md": 254
  },
  "por_pasta": {
   "eslint.config.js": {

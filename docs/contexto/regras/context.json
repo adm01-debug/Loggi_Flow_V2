@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "0f06ccc61c370fef267e7f1140769c8c5ff6f460",
+  "sha": "330b0ab396adb5e1231cee227326a5b03f3224e3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 12:51 UTC",
-  "files_total": 1484,
+  "generated_at": "2026-11-22 13:13 UTC",
+  "files_total": 1486,
   "code_files": 1141,
   "code_lines": 190412,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
@@ -88215,10 +88215,28 @@
   }
  },
  "git": {
-  "sha": "0f06ccc61c370fef267e7f1140769c8c5ff6f460",
+  "sha": "330b0ab396adb5e1231cee227326a5b03f3224e3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "330b0ab",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "docs: plano de 200 etapas Braspress e multitransportadora (#273)",
+    "files": [
+     "docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md"
+    ]
+   },
+   {
+    "sha": "8ce8813",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "chore: adiciona plano de 200 etapas de integracao com transportadoras (#272)",
+    "files": [
+     "docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md"
+    ]
+   },
    {
     "sha": "0f06ccc",
     "date": "2026-11-22",
@@ -88556,48 +88574,16 @@
     "files": [
      "src/hooks/logistics/useLogisticsIntelligence.tsx"
     ]
-   },
-   {
-    "sha": "0f32426",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "fix: torna mapa de rotas e rastreamento em tempo real honestos (03-21/03-22) (#242)",
-    "files": [
-     "src/pages/MapaRotas.tsx",
-     "src/pages/RastreamentoRealTime.tsx"
-    ]
-   },
-   {
-    "sha": "c517e6c",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "docs: marca 03-15 a 03-18 (Fase B) como concluidos via PRs #239 e #240 (#241)",
-    "files": [
-     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-     "docs/pendencias/03-15-dashboard-executivo.md",
-     "docs/pendencias/03-16-cotacaofrete-economia.md",
-     "docs/pendencias/03-17-coletas-otif.md",
-     "docs/pendencias/03-18-inteligenciafrete-acoes.md",
-     "docs/pendencias/_ordem.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    12
+    11
    ],
    [
     "docs/pendencias/_ordem.md",
-    9
-   ],
-   [
-    "src/pages/MapaRotas.tsx",
-    3
-   ],
-   [
-    "src/pages/RastreamentoRealTime.tsx",
-    3
+    8
    ],
    [
     "src/pages/Configuracoes.tsx",
@@ -88620,8 +88606,24 @@
     2
    ],
    [
+    "src/pages/MapaRotas.tsx",
+    2
+   ],
+   [
+    "src/pages/RastreamentoRealTime.tsx",
+    2
+   ],
+   [
     "src/pages/IntegracaoBitrix.tsx",
     2
+   ],
+   [
+    "docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md",
+    1
+   ],
+   [
+    "docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md",
+    1
    ],
    [
     "supabase/functions/whatsapp-notification/index.ts",
@@ -88653,14 +88655,6 @@
    ],
    [
     "src/hooks/gamification/useGamification.tsx",
-    1
-   ],
-   [
-    "src/hooks/logistics/useConciliacao.tsx",
-    1
-   ],
-   [
-    "src/hooks/logistics/useCostAlerts.tsx",
     1
    ]
   ]
