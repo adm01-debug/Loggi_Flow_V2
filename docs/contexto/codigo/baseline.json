@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "625fd1651f0887b357f80d648636c97eb66579a3",
+  "commit": "c342a9d081eeec918aa65aba8176cb072602176c",
   "branch": "main",
-  "data_commit": "2026-11-22T13:44:17-03:00",
+  "data_commit": "2026-11-22T14:13:20-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "c342a9d",
+    "data": "2026-11-22",
+    "assunto": "fix: valida JWT real no assistente de IA (etapa 006) (#287)"
+   },
    {
     "sha": "625fd16",
     "data": "2026-11-22",
@@ -126,14 +131,9 @@
     "sha": "c3c72a9",
     "data": "2026-11-21",
     "assunto": "fix: adiciona estados de erro em todas as telas com fetch (04-09) (#260)"
-   },
-   {
-    "sha": "bff564f",
-    "data": "2026-11-21",
-    "assunto": "fix: lê deep-link de predição no central de rastreamento (04-08) (#259)"
    }
   ],
-  "arquivos_mudados_7d": 396,
+  "arquivos_mudados_7d": 397,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -218,15 +218,15 @@
     "mudancas": 8
    },
    {
+    "arquivo": "supabase/functions/ai-logistics-assistant/index.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": ".github/workflows/ci-nexus.yml",
     "mudancas": 7
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/ai-logistics-assistant/index.ts",
     "mudancas": 7
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 210
+    "commits": 211
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1480,
   "arquivos_codigo": 881,
-  "linhas_codigo": 174261,
+  "linhas_codigo": 174392,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -452,7 +452,7 @@
   },
   "src/components": {
    "arquivos": 298,
-   "linhas": 50973
+   "linhas": 51037
   },
   "src/features": {
    "arquivos": 90,
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 111,
-   "linhas": 13374
+   "linhas": 13441
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -710,8 +710,7 @@
   "env_usadas_nao_declaradas": [
    "DEV",
    "MODE",
-   "NODE_ENV",
-   "VITE_SUPABASE_ANON_KEY"
+   "NODE_ENV"
   ],
   "ciclos_de_import": 3,
   "possiveis_segredos_no_codigo": [

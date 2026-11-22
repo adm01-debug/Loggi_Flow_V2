@@ -728,11 +728,11 @@
   {
    "arquivo": "supabase/functions/ai-logistics-assistant/index.test.ts",
    "tipo": "unit",
-   "linhas": 73,
+   "linhas": 120,
    "testa": [
     "supabase/functions/ai-logistics-assistant/index.ts"
    ],
-   "casos": 2
+   "casos": 3
   },
   {
    "arquivo": "supabase/functions/bitrix24-integration/index_test.ts",

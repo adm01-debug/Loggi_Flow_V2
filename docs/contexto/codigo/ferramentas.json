@@ -984,7 +984,6 @@
    "VITE_CD_ORIGEM_LAT",
    "VITE_CD_ORIGEM_LNG",
    "VITE_SENTRY_DSN",
-   "VITE_SUPABASE_ANON_KEY",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_URL"
   ],
@@ -1046,8 +1045,7 @@
   "usadas_mas_nao_declaradas": [
    "DEV",
    "MODE",
-   "NODE_ENV",
-   "VITE_SUPABASE_ANON_KEY"
+   "NODE_ENV"
   ],
   "secrets_em_workflows": [
    "DESTINO_URL",

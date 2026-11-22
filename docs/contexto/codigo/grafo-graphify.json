@@ -4,13 +4,13 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: npm run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "625fd1651f0887b357f80d648636c97eb66579a3",
+ "commit_do_grafo": "c342a9d081eeec918aa65aba8176cb072602176c",
  "grafo_atual": true,
  "nos": 9040,
- "arestas": 21819,
- "comunidades_total": 905,
+ "arestas": 21822,
+ "comunidades_total": 904,
  "relacoes": {
-  "calls": 2883,
+  "calls": 2884,
   "case_of": 7,
   "cites": 2,
   "contains": 6530,
@@ -18,8 +18,8 @@
   "dynamic_import": 113,
   "extends": 1,
   "implements": 1,
-  "imports": 4927,
-  "imports_from": 4692,
+  "imports": 4928,
+  "imports_from": 4693,
   "indexes": 351,
   "indirect_call": 104,
   "inherits": 25,
@@ -31,7 +31,7 @@
   "triggers": 101
  },
  "origem": {
-  "EXTRACTED": 21321,
+  "EXTRACTED": 21324,
   "INFERRED": 498
  },
  "comunidades": [
@@ -773,6 +773,23 @@
   },
   {
    "id": 49,
+   "nome": "ai-logistics-assistant/index.ts",
+   "nos": 42,
+   "callables": 21,
+   "arquivos": 12,
+   "exemplos_arquivos": [
+    "docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md",
+    "docs/agentes/integracoes.md",
+    "supabase/functions/_shared/auth.ts",
+    "supabase/functions/_shared/rateLimiter.ts",
+    "supabase/functions/_shared/weather.ts",
+    "supabase/functions/ai-logistics-assistant/index.test.ts",
+    "supabase/functions/ai-logistics-assistant/index.ts",
+    "supabase/functions/evolution-whatsapp/index.ts"
+   ]
+  },
+  {
+   "id": 50,
    "nome": "ref_https",
    "nos": 42,
    "callables": 0,
@@ -789,7 +806,7 @@
    ]
   },
   {
-   "id": 50,
+   "id": 51,
    "nome": "devDependencies",
    "nos": 40,
    "callables": 0,
@@ -799,7 +816,7 @@
    ]
   },
   {
-   "id": 51,
+   "id": 52,
    "nome": "scripts",
    "nos": 40,
    "callables": 0,
@@ -809,7 +826,7 @@
    ]
   },
   {
-   "id": 52,
+   "id": 53,
    "nome": "PredictionAccuracyTimeline.tsx",
    "nos": 40,
    "callables": 22,
@@ -826,7 +843,7 @@
    ]
   },
   {
-   "id": 53,
+   "id": 54,
    "nome": "20260711183937_7adf3502-c7f0-4ada-9709-d2e23efebb5b.sql",
    "nos": 39,
    "callables": 0,
@@ -836,7 +853,7 @@
    ]
   },
   {
-   "id": 54,
+   "id": 55,
    "nome": "adr/README.md",
    "nos": 38,
    "callables": 0,
@@ -853,7 +870,7 @@
    ]
   },
   {
-   "id": 55,
+   "id": 56,
    "nome": "useToast",
    "nos": 38,
    "callables": 18,
@@ -870,7 +887,7 @@
    ]
   },
   {
-   "id": 56,
+   "id": 57,
    "nome": "20260711194640_5e12417b-ead1-4fa9-b0e2-7d6942c6132b.sql",
    "nos": 36,
    "callables": 0,
@@ -880,7 +897,7 @@
    ]
   },
   {
-   "id": 57,
+   "id": 58,
    "nome": "test_indice.py",
    "nos": 35,
    "callables": 8,
@@ -894,7 +911,7 @@
    ]
   },
   {
-   "id": 58,
+   "id": 59,
    "nome": "useAuth.tsx",
    "nos": 35,
    "callables": 23,
@@ -911,7 +928,7 @@
    ]
   },
   {
-   "id": 59,
+   "id": 60,
    "nome": "CSVImporter.tsx",
    "nos": 35,
    "callables": 16,
@@ -928,7 +945,7 @@
    ]
   },
   {
-   "id": 60,
+   "id": 61,
    "nome": "lib/index.ts",
    "nos": 35,
    "callables": 9,
@@ -941,7 +958,7 @@
    ]
   },
   {
-   "id": 61,
+   "id": 62,
    "nome": "actions-kpi.unit.mjs",
    "nos": 35,
    "callables": 26,
@@ -952,7 +969,7 @@
    ]
   },
   {
-   "id": 62,
+   "id": 63,
    "nome": "test_snapshot.py",
    "nos": 34,
    "callables": 29,
@@ -962,7 +979,7 @@
    ]
   },
   {
-   "id": 63,
+   "id": 64,
    "nome": "13. Código morto (MORTO)",
    "nos": 33,
    "callables": 25,
@@ -979,7 +996,7 @@
    ]
   },
   {
-   "id": 64,
+   "id": 65,
    "nome": "security/index.ts",
    "nos": 33,
    "callables": 24,
@@ -996,7 +1013,7 @@
    ]
   },
   {
-   "id": 65,
+   "id": 66,
    "nome": "supabase-usage-guard.mjs",
    "nos": 33,
    "callables": 17,
@@ -1009,7 +1026,7 @@
    ]
   },
   {
-   "id": 66,
+   "id": 67,
    "nome": "2. Detalhamento por Categoria",
    "nos": 32,
    "callables": 0,
@@ -1019,7 +1036,7 @@
    ]
   },
   {
-   "id": 67,
+   "id": 68,
    "nome": "useUnifiedTracking.tsx",
    "nos": 32,
    "callables": 22,
@@ -1034,7 +1051,7 @@
    ]
   },
   {
-   "id": 68,
+   "id": 69,
    "nome": "Documentação de Hooks e Componentes Reutilizáveis",
    "nos": 31,
    "callables": 0,
@@ -1044,7 +1061,7 @@
    ]
   },
   {
-   "id": 69,
+   "id": 70,
    "nome": "typecheck-ratchet.mjs",
    "nos": 30,
    "callables": 25,
@@ -1055,7 +1072,7 @@
    ]
   },
   {
-   "id": 70,
+   "id": 71,
    "nome": "Changelog",
    "nos": 29,
    "callables": 0,
@@ -1065,7 +1082,7 @@
    ]
   },
   {
-   "id": 71,
+   "id": 72,
    "nome": "branch-podaveis.unit.mjs",
    "nos": 29,
    "callables": 18,
@@ -1076,7 +1093,7 @@
    ]
   },
   {
-   "id": 72,
+   "id": 73,
    "nome": "sidebar.tsx",
    "nos": 29,
    "callables": 3,
@@ -1087,7 +1104,7 @@
    ]
   },
   {
-   "id": 73,
+   "id": 74,
    "nome": "2. AS 20 DIMENSÕES",
    "nos": 28,
    "callables": 2,
@@ -1100,7 +1117,7 @@
    ]
   },
   {
-   "id": 74,
+   "id": 75,
    "nome": "freightForecast.ts",
    "nos": 28,
    "callables": 17,
@@ -1113,7 +1130,7 @@
    ]
   },
   {
-   "id": 75,
+   "id": 76,
    "nome": "AppSidebar.tsx",
    "nos": 28,
    "callables": 6,
@@ -1130,7 +1147,7 @@
    ]
   },
   {
-   "id": 76,
+   "id": 77,
    "nome": "cenarios.mjs",
    "nos": 28,
    "callables": 10,
@@ -1147,7 +1164,7 @@
    ]
   },
   {
-   "id": 77,
+   "id": 78,
    "nome": ".estado",
    "nos": 28,
    "callables": 28,
@@ -1157,29 +1174,13 @@
    ]
   },
   {
-   "id": 78,
+   "id": 79,
    "nome": "Any",
    "nos": 27,
    "callables": 23,
    "arquivos": 1,
    "exemplos_arquivos": [
     "scripts/supabase_snapshot/snapshot.py"
-   ]
-  },
-  {
-   "id": 79,
-   "nome": "RTEGatewaySLOPanel.tsx",
-   "nos": 27,
-   "callables": 16,
-   "arquivos": 7,
-   "exemplos_arquivos": [
-    "src/components/rodonaves/RTEGatewayHealthPanel.tsx",
-    "src/components/rodonaves/RTEGatewaySLOPanel.tsx",
-    "src/components/rodonaves/RTESLOAlertsPanel.tsx",
-    "src/components/rodonaves/RTESLOHistoryPanel.tsx",
-    "src/components/rodonaves/RTESLOReportPanel.tsx",
-    "src/lib/rodonaves/gatewaySLO.ts",
-    "src/lib/rodonaves/sloReport.ts"
    ]
   }
  ],
@@ -2084,7 +2085,7 @@
   "docs/agentes/contexto-ia.md": "Contexto para agentes de IA — como ler o estado real do projeto",
   "docs/agentes/deploy.md": "Vercel e deploy — referência para agentes",
   "docs/agentes/github-ci.md": "SnapshotCallerFreshnessTests",
-  "docs/agentes/integracoes.md": "evolution-whatsapp/index.ts",
+  "docs/agentes/integracoes.md": "ai-logistics-assistant/index.ts",
   "docs/agentes/mapa-integracao-20261112.md": "Loggi_Flow_V2 — mapa de integração (12/11/2026)",
   "docs/agentes/mapa-repo.md": "Mapa do repositório — referência para agentes",
   "docs/agentes/regras-dominio.md": "Regras de domínio que o código não deixa óbvio — referência para agentes",
@@ -2940,7 +2941,7 @@
   "src/lib/conciliacaoImport.ts": "formatters.ts",
   "src/lib/constants.ts": "lib/index.ts",
   "src/lib/csvImporter.ts": "CSVImporter.tsx",
-  "src/lib/excelImporter.ts": "CSVImporter.tsx",
+  "src/lib/excelImporter.ts": "lucide-react",
   "src/lib/exportUtils.ts": "sonner",
   "src/lib/formatters.parse.test.ts": "formatters.ts",
   "src/lib/formatters.ts": "formatters.ts",
@@ -3085,7 +3086,7 @@
   "src/utils/systemTester.ts": "client.ts",
   "src/views/Home.vue": "cenarios.mjs",
   "src/vite-env.d.ts": "vite-env.d.ts",
-  "supabase/functions/_shared/auth.ts": "evolution-whatsapp/index.ts",
+  "supabase/functions/_shared/auth.ts": "ai-logistics-assistant/index.ts",
   "supabase/functions/_shared/circuitBreaker.test.ts": "log",
   "supabase/functions/_shared/circuitBreaker.ts": "log",
   "supabase/functions/_shared/contract-validator.ts": "Plano Front‑End Sênior + Contratos de API — 190 etapas",
@@ -3130,7 +3131,7 @@
   "supabase/functions/db-health-weekly-report/index.ts": "db-health-weekly-report/index.ts",
   "supabase/functions/db-health-weekly-report/index_test.ts": "db-health-weekly-report/index.ts",
   "supabase/functions/db-regression-monitor/index.ts": "db-health-weekly-report/index.ts",
-  "supabase/functions/evolution-whatsapp/index.ts": "evolution-whatsapp/index.ts",
+  "supabase/functions/evolution-whatsapp/index.ts": "ai-logistics-assistant/index.ts",
   "supabase/functions/evolution-whatsapp/index_test.ts": "ref_https",
   "supabase/functions/execute-protocol/index.ts": "ref_https",
   "supabase/functions/execute-protocol/index_test.ts": "ref_https",
@@ -3158,7 +3159,7 @@
   "supabase/functions/lgpd-erase-user/index_test.ts": "ref_https",
   "supabase/functions/log-login-attempt/index.ts": "log",
   "supabase/functions/log-login-attempt/index_test.ts": "ref_https",
-  "supabase/functions/log-security-event/index.ts": "evolution-whatsapp/index.ts",
+  "supabase/functions/log-security-event/index.ts": "ai-logistics-assistant/index.ts",
   "supabase/functions/log-security-event/index_test.ts": "ref_https",
   "supabase/functions/melhor-envio-api/index.ts": "log",
   "supabase/functions/melhor-envio-api/index_test.ts": "ref_https",
@@ -3172,11 +3173,11 @@
   "supabase/functions/normalize-freight-response/index_test.ts": "ref_https",
   "supabase/functions/ocr-receipt-processor/index.ts": "Plano Front‑End Sênior + Contratos de API — 190 etapas",
   "supabase/functions/ocr-receipt-processor/index_test.ts": "ref_https",
-  "supabase/functions/predict-delays-scheduled/index.ts": "evolution-whatsapp/index.ts",
+  "supabase/functions/predict-delays-scheduled/index.ts": "ai-logistics-assistant/index.ts",
   "supabase/functions/predict-delays-scheduled/index_test.ts": "ref_https",
   "supabase/functions/predict-delays/index.ts": "ai-logistics-assistant/index.ts",
   "supabase/functions/predict-delays/index_test.ts": "ref_https",
-  "supabase/functions/resend-email/index.ts": "evolution-whatsapp/index.ts",
+  "supabase/functions/resend-email/index.ts": "ai-logistics-assistant/index.ts",
   "supabase/functions/resend-email/index_test.ts": "ref_https",
   "supabase/functions/rodonaves-api/index.ts": "rodonaves-api/index.ts",
   "supabase/functions/rodonaves-api/index_test.ts": "ref_https",

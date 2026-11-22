@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "625fd1651f0887b357f80d648636c97eb66579a3",
+  "sha": "c342a9d081eeec918aa65aba8176cb072602176c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 16:44 UTC",
+  "generated_at": "2026-11-22 17:13 UTC",
   "files_total": 1490,
   "code_files": 1143,
-  "code_lines": 190773,
+  "code_lines": 190904,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "2927f3891cfb32c4",
+ "facts_hash": "48b6d9707ff7f8b7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -29081,7 +29081,7 @@
   {
    "module": "src/components",
    "files": 298,
-   "lines": 50973,
+   "lines": 51037,
    "tables": [
     "audit_logs",
     "bio_sync_alert_rules",
@@ -30187,7 +30187,7 @@
   {
    "module": "supabase/functions",
    "files": 111,
-   "lines": 13374,
+   "lines": 13441,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -32658,9 +32658,6 @@
    ],
    "VITE_SENTRY_DSN": [
     "src/main.tsx"
-   ],
-   "VITE_SUPABASE_ANON_KEY": [
-    "src/components/ai/AIAssistant.tsx"
    ],
    "VITE_SUPABASE_PROJECT_ID": [
     "scripts/maintenance/maintenance.unit.mjs"
@@ -68122,12 +68119,11 @@
   },
   "src/components/ai/AIAssistant.tsx": {
    "path": "src/components/ai/AIAssistant.tsx",
-   "lines": 310,
+   "lines": 374,
    "exports": [
     "function AIAssistant"
    ],
    "env": [
-    "VITE_SUPABASE_ANON_KEY",
     "VITE_SUPABASE_URL"
    ],
    "errors": [
@@ -84481,13 +84477,19 @@
   },
   "supabase/functions/ai-logistics-assistant/index.test.ts": {
    "path": "supabase/functions/ai-logistics-assistant/index.test.ts",
-   "lines": 73,
+   "lines": 120,
    "is_test": true,
+   "params": [
+    {
+     "name": "AUTH",
+     "value": "\"Authorization: Bearer test-service-key\""
+    }
+   ],
    "uses_service_role": true
   },
   "supabase/functions/ai-logistics-assistant/index.ts": {
    "path": "supabase/functions/ai-logistics-assistant/index.ts",
-   "lines": 247,
+   "lines": 267,
    "exports": [
     "const handler"
    ],
@@ -88256,10 +88258,21 @@
   }
  },
  "git": {
-  "sha": "625fd1651f0887b357f80d648636c97eb66579a3",
+  "sha": "c342a9d081eeec918aa65aba8176cb072602176c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "c342a9d",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: valida JWT real no assistente de IA (etapa 006) (#287)",
+    "files": [
+     "src/components/ai/AIAssistant.tsx",
+     "supabase/functions/ai-logistics-assistant/index.test.ts",
+     "supabase/functions/ai-logistics-assistant/index.ts"
+    ]
+   },
    {
     "sha": "625fd16",
     "date": "2026-11-22",
@@ -88606,25 +88619,20 @@
      "src/components/search/GlobalSearch.tsx",
      "src/hooks/common/useNavigationHistory.tsx"
     ]
-   },
-   {
-    "sha": "560f85e",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "chore: encerra Fase B no _ordem.md com PRs reais (#242-#253) (#254)",
-    "files": [
-     "docs/pendencias/_ordem.md"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/pendencias/_ordem.md",
-    8
-   ],
-   [
     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
     7
+   ],
+   [
+    "docs/pendencias/_ordem.md",
+    7
+   ],
+   [
+    "supabase/functions/ai-logistics-assistant/index.ts",
+    2
    ],
    [
     "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md",
@@ -88649,6 +88657,14 @@
    [
     "src/pages/RastreamentoRealTime.tsx",
     2
+   ],
+   [
+    "src/components/ai/AIAssistant.tsx",
+    1
+   ],
+   [
+    "supabase/functions/ai-logistics-assistant/index.test.ts",
+    1
    ],
    [
     "index.html",
@@ -88684,18 +88700,6 @@
    ],
    [
     "public/sw.js",
-    1
-   ],
-   [
-    "src/components/notifications/PushNotificationCard.tsx",
-    1
-   ],
-   [
-    "src/pages/Notificacoes.tsx",
-    1
-   ],
-   [
-    "supabase/functions/predict-delays/index.ts",
     1
    ]
   ]

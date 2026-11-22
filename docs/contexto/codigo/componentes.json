@@ -217,7 +217,7 @@
     "AIAssistant"
    ],
    "export_default": null,
-   "linhas": 310,
+   "linhas": 374,
    "dominio": "components/ai",
    "hooks_locais": [
     "useAuth"
