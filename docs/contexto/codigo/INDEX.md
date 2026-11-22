@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5bfd6967550b5d53a97e07403775c27550e3b8a3` (2026-11-22T15:02:45-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `128141e91f39e012462b3d3f3f5490632ab28654` (2026-11-22T15:21:42-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1480 |
 | arquivos_codigo | 881 |
-| linhas_codigo | 174391 |
+| linhas_codigo | 174446 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -274,8 +274,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9040 nós · 21831 arestas · 910 comunidades · grafo do commit `5bfd6967`
-- comunidades maiores: lucide-react (213), client.ts (184), Envios.tsx (168), react (160), db-observability/index.ts (160), ui/index.ts (112), sonner (105), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), CotacaoMultiCanal.tsx (98), ref_node_path (97), rodonaves-api/index.ts (83), useAuth (83)
+- 9044 nós · 21840 arestas · 902 comunidades · grafo do commit `128141e9`
+- comunidades maiores: lucide-react (246), Envios.tsx (201), badge.tsx (168), db-observability/index.ts (160), react (157), client.ts (157), ref_node_path (113), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), IPAccessControl.tsx (97), useAuth (95), cn (92), ui/index.ts (85)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -405,6 +405,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-22 `128141e` fix: allowlist e filtros seguros em external-db-bridge e nexus-webhook-receiver (013+014) (#291)
 - 2026-11-22 `5bfd696` fix: protege scheduled-reports e new-device-alert contra IDOR (etapas 011+012) (#290)
 - 2026-11-22 `3373d66` fix: senha nunca sai do navegador na checagem de breach (etapa 007) (#289)
 - 2026-11-22 `1857f7c` fix: valida HMAC antes do contrato no lalamove-webhook (etapa 009) (#288)
@@ -419,7 +420,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-22 `e4b7844` feat: integra notificacoes push reais na tela de Notificacoes (5.6) (#276)
 - 2026-11-22 `b9ee6d1` fix: converte fetch externos restantes (predict-delays e scheduled-reports) para safeFetch (#275)
 - 2026-11-22 `1a4c05a` fix: integra circuit breaker 7.10 no safeFetch e converte 9 functions para safeFetch (#274)
-- 2026-11-22 `330b0ab` docs: plano de 200 etapas Braspress e multitransportadora (#273)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

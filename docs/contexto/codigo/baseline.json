@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5bfd6967550b5d53a97e07403775c27550e3b8a3",
+  "commit": "128141e91f39e012462b3d3f3f5490632ab28654",
   "branch": "main",
-  "data_commit": "2026-11-22T15:02:45-03:00",
+  "data_commit": "2026-11-22T15:21:42-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "128141e",
+    "data": "2026-11-22",
+    "assunto": "fix: allowlist e filtros seguros em external-db-bridge e nexus-webhook-receiver (013+014) (#291)"
+   },
    {
     "sha": "5bfd696",
     "data": "2026-11-22",
@@ -126,14 +131,9 @@
     "sha": "0a1f2b5",
     "data": "2026-11-22",
     "assunto": "fix: conecta aba security de Configurações ao Supabase real (04-02) (#264)"
-   },
-   {
-    "sha": "288ccc5",
-    "data": "2026-11-21",
-    "assunto": "docs: registra 04-01 config de frete como concluído (PR #262) (#263)"
    }
   ],
-  "arquivos_mudados_7d": 401,
+  "arquivos_mudados_7d": 403,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 214
+    "commits": 215
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1480,
   "arquivos_codigo": 881,
-  "linhas_codigo": 174391,
+  "linhas_codigo": 174446,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 111,
-   "linhas": 13410
+   "linhas": 13465
   },
   "tailwind.config.ts": {
    "arquivos": 1,

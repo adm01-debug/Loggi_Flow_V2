@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "5bfd6967550b5d53a97e07403775c27550e3b8a3",
+  "sha": "128141e91f39e012462b3d3f3f5490632ab28654",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 18:03 UTC",
+  "generated_at": "2026-11-22 18:22 UTC",
   "files_total": 1490,
   "code_files": 1143,
-  "code_lines": 190903,
+  "code_lines": 190958,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "e9ff848f601fc13d",
+ "facts_hash": "ba09c3400462ba1a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -25864,6 +25864,8 @@
      "query_telemetry"
     ],
     "env": [
+     "EXTERNAL_DB_ALLOWED_RPCS",
+     "EXTERNAL_DB_ALLOWED_TABLES",
      "EXTERNAL_SUPABASE_SERVICE_KEY",
      "EXTERNAL_SUPABASE_URL",
      "SUPABASE_ANON_KEY",
@@ -25873,7 +25875,10 @@
     "external": [],
     "invokes": [],
     "doc": "",
-    "errors": [],
+    "errors": [
+     "filters",
+     "rpcName"
+    ],
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
@@ -30184,7 +30189,7 @@
   {
    "module": "supabase/functions",
    "files": 111,
-   "lines": 13410,
+   "lines": 13465,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -32106,6 +32111,7 @@
    ],
    "transportadoras": [
     "cnpj",
+    "contato_whatsapp",
     "deleted_at",
     "homologada",
     "id",
@@ -32255,6 +32261,12 @@
    ],
    "EVOLUTION_API_URL": [
     "supabase/functions/evolution-whatsapp/index.ts"
+   ],
+   "EXTERNAL_DB_ALLOWED_RPCS": [
+    "supabase/functions/external-db-bridge/index.ts"
+   ],
+   "EXTERNAL_DB_ALLOWED_TABLES": [
+    "supabase/functions/external-db-bridge/index.ts"
    ],
    "EXTERNAL_SUPABASE_SERVICE_KEY": [
     "supabase/functions/external-db-bridge/index.ts"
@@ -33382,7 +33394,12 @@
    "v_prediction_accuracy_daily",
    "v_prediction_accuracy_daily_carrier"
   ],
-  "columns_unknown": []
+  "columns_unknown": [
+   {
+    "table": "transportadoras",
+    "column": "contato_whatsapp"
+   }
+  ]
  },
  "rules": {
   "validation_schemas": [
@@ -35219,6 +35236,14 @@
     "msg": "vehicle_id and protocol_name are required"
    },
    {
+    "file": "supabase/functions/external-db-bridge/index.ts",
+    "msg": "filters"
+   },
+   {
+    "file": "supabase/functions/external-db-bridge/index.ts",
+    "msg": "rpcName"
+   },
+   {
     "file": "supabase/functions/get-weather-data/index.ts",
     "msg": "Missing OPENWEATHER_API_KEY"
    },
@@ -36117,6 +36142,10 @@
    {
     "file": "supabase/functions/nexus-webhook-receiver/index.ts",
     "text": "Contract Validation"
+   },
+   {
+    "file": "supabase/functions/nexus-webhook-receiver/index.ts",
+    "text": "E.164 validation (014) — digits only, no PostgREST interpolation"
    },
    {
     "file": "supabase/functions/nexus-webhook-receiver/index_test.ts",
@@ -64179,6 +64208,11 @@
     ]
    },
    {
+    "kind": "coluna",
+    "msg": "coluna `contato_whatsapp` usada no código não existe no schema de `transportadoras`",
+    "where": []
+   },
+   {
     "kind": "rls",
     "msg": "`geo_blocking_rules`: acessada do front (1 arquivo(s)) sem RLS (não encontrado)",
     "where": [
@@ -84981,7 +85015,7 @@
   },
   "supabase/functions/external-db-bridge/index.ts": {
    "path": "supabase/functions/external-db-bridge/index.ts",
-   "lines": 337,
+   "lines": 378,
    "tables": [
     {
      "table": "query_telemetry",
@@ -84990,11 +85024,17 @@
    ],
    "dyn_from": 4,
    "env": [
+    "EXTERNAL_DB_ALLOWED_RPCS",
+    "EXTERNAL_DB_ALLOWED_TABLES",
     "EXTERNAL_SUPABASE_SERVICE_KEY",
     "EXTERNAL_SUPABASE_URL",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
+   ],
+   "errors": [
+    "filters",
+    "rpcName"
    ],
    "status_values": [
     {
@@ -85692,8 +85732,12 @@
   },
   "supabase/functions/nexus-webhook-receiver/index.ts": {
    "path": "supabase/functions/nexus-webhook-receiver/index.ts",
-   "lines": 156,
+   "lines": 170,
    "tables": [
+    {
+     "table": "transportadoras",
+     "op": "select"
+    },
     {
      "table": "transportadoras",
      "op": "select"
@@ -85705,6 +85749,7 @@
    ],
    "table_cols": {
     "transportadoras": [
+     "contato_whatsapp",
      "id",
      "nome_fantasia"
     ],
@@ -85734,7 +85779,8 @@
     }
    ],
    "rule_comments": [
-    "Contract Validation"
+    "Contract Validation",
+    "E.164 validation (014) — digits only, no PostgREST interpolation"
    ],
    "webhook_events": [
     "messages.upsert"
@@ -88267,10 +88313,20 @@
   }
  },
  "git": {
-  "sha": "5bfd6967550b5d53a97e07403775c27550e3b8a3",
+  "sha": "128141e91f39e012462b3d3f3f5490632ab28654",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "128141e",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: allowlist e filtros seguros em external-db-bridge e nexus-webhook-receiver (013+014) (#291)",
+    "files": [
+     "supabase/functions/external-db-bridge/index.ts",
+     "supabase/functions/nexus-webhook-receiver/index.ts"
+    ]
+   },
    {
     "sha": "5bfd696",
     "date": "2026-11-22",
@@ -88602,16 +88658,6 @@
      "docs/pendencias/_ordem.md",
      "src/pages/CentralRastreamento.tsx"
     ]
-   },
-   {
-    "sha": "fa1afdb",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "fix: liga onMarkerClick no mapa de rotas e rastreamento em tempo real (04-07) (#258)",
-    "files": [
-     "src/pages/MapaRotas.tsx",
-     "src/pages/RastreamentoRealTime.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -88648,12 +88694,12 @@
     2
    ],
    [
-    "src/pages/MapaRotas.tsx",
-    2
+    "supabase/functions/external-db-bridge/index.ts",
+    1
    ],
    [
-    "src/pages/RastreamentoRealTime.tsx",
-    2
+    "supabase/functions/nexus-webhook-receiver/index.ts",
+    1
    ],
    [
     "src/hooks/analytics/useScheduledReports.tsx",

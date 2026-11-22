@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5bfd696755` · branch `main` · 2026-11-22 18:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `128141e91f` · branch `main` · 2026-11-22 18:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2157,7 +2157,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ; import { PasswordStrengthIndicator } from  | `src/pages/auth/AuthFormPanel.tsx` |
 | Erro ao entrar com Google | `src/pages/auth/SocialLoginButtons.tsx` |
 | Circuit Breaker is OPEN. Request rejected to prevent overload. | `src/services/resilience/CircuitBreaker.ts` |
-| … +158 linhas — lista completa em `context.json` | |
+| … +160 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -2450,6 +2450,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Contract Validation | `supabase/functions/lalamove-webhook/index.ts` |
 | P15: smoke test — lgpd-erase-user must require auth | `supabase/functions/lgpd-erase-user/index_test.ts` |
 | Contract Validation | `supabase/functions/nexus-webhook-receiver/index.ts` |
+| E.164 validation (014) — digits only, no PostgREST interpolation | `supabase/functions/nexus-webhook-receiver/index.ts` |
 | P15: Deno test — nexus-webhook-receiver rate limit + HMAC (when secret set) | `supabase/functions/nexus-webhook-receiver/index_test.ts` |
 | 400 (contract), 401 (invalid sig if secret set), or 429 (rate limit) — never 5xx | `supabase/functions/nexus-webhook-receiver/index_test.ts` |
 | Contract Validation — transportadora_id is optional (omitted for new/unsaved carriers) | `supabase/functions/normalize-freight-response/index.ts` |

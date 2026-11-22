@@ -488,7 +488,7 @@
    "nome": "external-db-bridge",
    "entrada": "supabase/functions/external-db-bridge/index.ts",
    "arquivos": 1,
-   "linhas": 337,
+   "linhas": 378,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -498,6 +498,8 @@
    ],
    "rpcs": [],
    "env": [
+    "EXTERNAL_DB_ALLOWED_RPCS",
+    "EXTERNAL_DB_ALLOWED_TABLES",
     "EXTERNAL_SUPABASE_SERVICE_KEY",
     "EXTERNAL_SUPABASE_URL",
     "SUPABASE_ANON_KEY",
@@ -512,7 +514,8 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
-    "logger.ts"
+    "logger.ts",
+    "validate.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/integrations/useExternalDbBridge.tsx"
@@ -1077,7 +1080,7 @@
    "nome": "nexus-webhook-receiver",
    "entrada": "supabase/functions/nexus-webhook-receiver/index.ts",
    "arquivos": 1,
-   "linhas": 156,
+   "linhas": 170,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"

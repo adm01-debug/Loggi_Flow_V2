@@ -4272,7 +4272,8 @@
   ],
   "supabase/functions/external-db-bridge/index.ts": [
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/validate.ts"
   ],
   "supabase/functions/geocode-address/index.ts": [
    "supabase/functions/_shared/logger.ts",
