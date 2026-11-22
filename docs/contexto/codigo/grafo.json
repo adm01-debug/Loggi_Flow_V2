@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 749,
- "arestas": 3146,
+ "nos": 751,
+ "arestas": 3150,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 216
+   "importado_por": 217
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 168
+   "importado_por": 169
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -192,6 +192,7 @@
   ]
  },
  "orfaos": [
+  "public/sw.js",
   "src/components/accessibility/index.ts",
   "src/components/achievements/index.ts",
   "src/components/ai/index.ts",
@@ -233,7 +234,7 @@
  "modulos_mais_acoplados": [
   {
    "modulo": "pages",
-   "depende_de": 48,
+   "depende_de": 49,
    "importado_por": 0
   },
   {

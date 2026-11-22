@@ -1568,17 +1568,18 @@
   },
   {
    "modulo": "components/notifications",
-   "arquivos": 5,
+   "arquivos": 6,
    "testes": 0,
-   "linhas": 1103,
+   "linhas": 1165,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 4,
+   "componentes": 5,
    "hooks_locais": [
     "useAuth",
     "useNotificationBadge",
     "useNotifications",
+    "usePushNotifications",
     "useSLANotifications",
     "useSmartAlerts",
     "useToast"
@@ -1590,6 +1591,7 @@
     "entregas",
     "notifications",
     "profiles",
+    "push_subscriptions",
     "user_levels",
     "user_roles"
    ],
@@ -1612,7 +1614,8 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
-    "components/layout"
+    "components/layout",
+    "pages"
    ],
    "depende_de_modulos": [
     "components/ui",
@@ -4709,7 +4712,7 @@
    "modulo": "pages",
    "arquivos": 59,
    "testes": 0,
-   "linhas": 30899,
+   "linhas": 30901,
    "itens_menu": [
     "Administração",
     "Administração",
@@ -4947,6 +4950,7 @@
     "usePrefersDarkMode",
     "usePrefersReducedMotion",
     "usePrefetch",
+    "usePushNotifications",
     "useQRScanner",
     "useQuotationFlow",
     "useRateLimitLogs",
@@ -5229,6 +5233,7 @@
     "components/logistics",
     "components/map",
     "components/melhorenvio",
+    "components/notifications",
     "components/onboarding",
     "components/predictions",
     "components/reports",

@@ -1184,6 +1184,11 @@
    "src/hooks/logistics/useSmartAlerts.tsx",
    "src/lib/utils.ts"
   ],
+  "src/components/notifications/PushNotificationCard.tsx": [
+   "src/components/ui/button.tsx",
+   "src/hooks/notifications/usePushNotifications.tsx",
+   "src/lib/utils.ts"
+  ],
   "src/components/notifications/SLANotificationSettings.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -3775,6 +3780,7 @@
    "src/components/common/FilterBar.tsx",
    "src/components/common/Pagination.tsx",
    "src/components/layout/MainLayout.tsx",
+   "src/components/notifications/PushNotificationCard.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/checkbox.tsx",

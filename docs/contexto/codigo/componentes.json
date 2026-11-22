@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 380,
+ "total": 381,
  "orfaos": 2,
  "nomes_duplicados": {
   "ConfirmProvider": [
@@ -2157,6 +2157,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/notifications/PushNotificationCard.tsx",
+   "exports": [
+    "PushNotificationCard"
+   ],
+   "export_default": null,
+   "linhas": 62,
+   "dominio": "components/notifications",
+   "hooks_locais": [
+    "usePushNotifications"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/notifications/SLANotificationSettings.tsx",
    "exports": [
     "SLANotificationSettings"
@@ -3449,7 +3465,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 215,
+   "usado_por": 216,
    "orfao": false
   },
   {
@@ -6096,7 +6112,7 @@
     "Notificacoes"
    ],
    "export_default": "Notificacoes",
-   "linhas": 391,
+   "linhas": 393,
    "dominio": "pages",
    "hooks_locais": [
     "useFilters",

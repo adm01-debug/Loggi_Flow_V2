@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b9ee6d13d6747d14822d2c196b252e8cee952e7c",
+  "commit": "e4b78440b6362064161737ac4332e3d5ea96fceb",
   "branch": "main",
-  "data_commit": "2026-11-22T10:28:41-03:00",
+  "data_commit": "2026-11-22T10:45:10-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "e4b7844",
+    "data": "2026-11-22",
+    "assunto": "feat: integra notificacoes push reais na tela de Notificacoes (5.6) (#276)"
+   },
    {
     "sha": "b9ee6d1",
     "data": "2026-11-22",
@@ -126,14 +131,9 @@
     "sha": "97192d5",
     "data": "2026-11-21",
     "assunto": "fix: estrategia Nexus com pesos reais e select funcional (3.19) (#252)"
-   },
-   {
-    "sha": "a33c675",
-    "data": "2026-11-21",
-    "assunto": "fix: clima real OpenWeather nas functions de IA (03-24/03-25) (#251)"
    }
   ],
-  "arquivos_mudados_7d": 389,
+  "arquivos_mudados_7d": 391,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 202
+    "commits": 203
    },
    {
     "autor": "dependabot[bot]",
@@ -314,15 +314,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1476,
-  "arquivos_codigo": 879,
-  "linhas_codigo": 174018,
+  "arquivos_total": 1478,
+  "arquivos_codigo": 881,
+  "linhas_codigo": 174114,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 81,
   "modulos": 75,
-  "componentes": 380,
+  "componentes": 381,
   "hooks": 178,
   "edge_functions": 43,
   "tabelas": 142,
@@ -345,6 +345,10 @@
   "postcss.config.js": {
    "arquivos": 1,
    "linhas": 7
+  },
+  "public/sw.js": {
+   "arquivos": 1,
+   "linhas": 32
   },
   "scripts/ai-context": {
    "arquivos": 3,
@@ -447,8 +451,8 @@
    "linhas": 211
   },
   "src/components": {
-   "arquivos": 297,
-   "linhas": 50911
+   "arquivos": 298,
+   "linhas": 50973
   },
   "src/features": {
    "arquivos": 90,
@@ -476,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 33810
+   "linhas": 33812
   },
   "src/services": {
    "arquivos": 5,

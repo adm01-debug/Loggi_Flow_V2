@@ -6942,6 +6942,7 @@
     "usePagination",
     "usePerformanceMonitor",
     "usePrefetch",
+    "usePushNotifications",
     "useQRScanner",
     "useQuery",
     "useQueryClient",
@@ -6978,6 +6979,7 @@
     "usePagination",
     "usePerformanceMonitor",
     "usePrefetch",
+    "usePushNotifications",
     "useQRScanner",
     "useRealtime",
     "useSLANotifications",
@@ -6998,6 +7000,7 @@
     "fornecedores",
     "notifications",
     "profiles",
+    "push_subscriptions",
     "reward_items",
     "security_events",
     "telemetry_logs",
@@ -7028,7 +7031,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 92
+   "arquivos_puxados": 94
   },
   {
    "protegida": true,

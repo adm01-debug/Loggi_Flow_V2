@@ -6,7 +6,7 @@
    "src/pages (61)"
   ],
   "componentes": [
-   "src/components (256)",
+   "src/components (257)",
    "src/pages (77)",
    "src/features (41)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 25,
  "extensao_componentes": [
-  ".tsx (380)"
+  ".tsx (381)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: integra notificacoes push reais na tela de Notificacoes (5.6) (#276)",
    "fix: converte fetch externos restantes (predict-delays e scheduled-reports) para safeFetch (#275)",
    "fix: integra circuit breaker 7.10 no safeFetch e converte 9 functions para safeFetch (#274)",
    "docs: plano de 200 etapas Braspress e multitransportadora (#273)",
-   "chore: adiciona plano de 200 etapas de integracao com transportadoras (#272)",
-   "fix: aponta link de rastreamento do whatsapp para dominio real (#271)"
+   "chore: adiciona plano de 200 etapas de integracao com transportadoras (#272)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

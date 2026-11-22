@@ -3986,8 +3986,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/components/notifications/PushNotificationCard.tsx",
     "src/hooks/index.ts"
    ],
    "coberto_por_testes": 0
