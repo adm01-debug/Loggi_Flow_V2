@@ -25,12 +25,13 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const aTicketApiKey = Deno.env.get("ATICKET_API_KEY");
-    const aTicketApiUrl = Deno.env.get("ATICKET_API_URL") || "https://api.a-ticket.com.br/v1";
+    const evolutionApiUrl = Deno.env.get("EVOLUTION_API_URL");
+    const evolutionApiKey = Deno.env.get("EVOLUTION_API_KEY");
+    const evolutionInstance = Deno.env.get("EVOLUTION_INSTANCE_NAME") || "PRINCIPAL";
 
-    if (!aTicketApiKey) {
+    if (!evolutionApiUrl || !evolutionApiKey) {
       return new Response(
-        JSON.stringify({ success: false, error: "ATICKET_API_KEY not configured" }),
+        JSON.stringify({ success: false, error: "EVOLUTION_API_URL/EVOLUTION_API_KEY not configured" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -194,27 +195,28 @@ serve(async (req) => {
         );
     }
 
-    // Send via A-Ticket WhatsApp API
-    const aTicketResponse = await safeFetch(`${aTicketApiUrl}/messages/send`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${aTicketApiKey}`,
+    // Send via Evolution API (EVO) — nosso próprio sistema WhatsApp
+    const evolutionResponse = await safeFetch(
+      `${evolutionApiUrl}/message/sendText/${evolutionInstance}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: evolutionApiKey,
+        },
+        body: JSON.stringify({
+          number: normalizedPhone,
+          text: message,
+        }),
       },
-      body: JSON.stringify({
-        phone: normalizedPhone,
-        message,
-        template: templateName,
-        variables: body.variables || {},
-      }),
-    });
+    );
 
-    const aTicketData = await aTicketResponse.json();
+    const evolutionData = await evolutionResponse.json();
 
-    if (!aTicketResponse.ok) {
-      log.error("A-Ticket API error:", aTicketData);
+    if (!evolutionResponse.ok) {
+      log.error("Evolution API error:", evolutionData);
       return new Response(
-        JSON.stringify({ success: false, error: "Failed to send WhatsApp message", details: aTicketData }),
+        JSON.stringify({ success: false, error: "Failed to send WhatsApp message", details: evolutionData }),
         { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -228,7 +230,7 @@ serve(async (req) => {
     });
 
     return new Response(
-      JSON.stringify({ success: true, messageId: aTicketData.id || aTicketData.messageId }),
+      JSON.stringify({ success: true, messageId: evolutionData.key?.id || evolutionData.key?.remoteJid }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
