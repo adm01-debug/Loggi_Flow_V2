@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "288ccc5d2e0690994c6097f56d406c3fe5462d81",
+  "sha": "0a1f2b593e3439f8017e67404f04db2cde5b9d1d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-21 21:12 UTC",
+  "generated_at": "2026-11-22 11:41 UTC",
   "files_total": 1483,
   "code_files": 1141,
-  "code_lines": 190147,
+  "code_lines": 190148,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "f94c9c042c358115",
+ "facts_hash": "bb7bae36eff9ff6c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -24196,7 +24196,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 148
+    "deps_count": 151
    },
    {
     "path": "/conquistas",
@@ -29894,7 +29894,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33545,
+   "lines": 33546,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -80968,9 +80968,12 @@
   },
   "src/pages/Configuracoes.tsx": {
    "path": "src/pages/Configuracoes.tsx",
-   "lines": 464,
+   "lines": 465,
    "exports": [
     "function Configuracoes"
+   ],
+   "navigates": [
+    "/seguranca"
    ],
    "errors": [
     "Erro ao salvar configurações"
@@ -88203,10 +88206,19 @@
   }
  },
  "git": {
-  "sha": "288ccc5d2e0690994c6097f56d406c3fe5462d81",
+  "sha": "0a1f2b593e3439f8017e67404f04db2cde5b9d1d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "0a1f2b5",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: conecta aba security de Configurações ao Supabase real (04-02) (#264)",
+    "files": [
+     "src/pages/Configuracoes.tsx"
+    ]
+   },
    {
     "sha": "288ccc5",
     "date": "2026-11-21",
@@ -88569,16 +88581,6 @@
      "docs/pendencias/03-09-nexuscoverage-fixo.md",
      "docs/pendencias/_ordem.md"
     ]
-   },
-   {
-    "sha": "a1e670f",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "fix: dados reais de latência e cobertura no AlertsPanel e NexusCoverageMap (#233)",
-    "files": [
-     "src/components/dashboard/AlertsPanel.tsx",
-     "src/components/freight/NexusCoverageMap.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -88597,6 +88599,10 @@
    [
     "src/pages/RastreamentoRealTime.tsx",
     3
+   ],
+   [
+    "src/pages/Configuracoes.tsx",
+    2
    ],
    [
     "src/pages/ConfiguracoesFrete.tsx",
@@ -88628,10 +88634,6 @@
    ],
    [
     "src/pages/LogisticaReversa.tsx",
-    2
-   ],
-   [
-    "src/components/dashboard/AlertsPanel.tsx",
     2
    ],
    [

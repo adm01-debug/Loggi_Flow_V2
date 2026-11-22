@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 90
+   "importado_por": 89
   },
   {
    "arquivo": "src/hooks/auth/useAuth.tsx",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 72
+   "importado_por": 71
   },
   {
    "arquivo": "src/components/layout/MainLayout.tsx",

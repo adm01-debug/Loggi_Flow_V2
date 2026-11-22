@@ -3187,7 +3187,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -3735,7 +3735,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 90,
+   "usado_por": 89,
    "orfao": false
   },
   {
@@ -3749,7 +3749,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 72,
+   "usado_por": 71,
    "orfao": false
   },
   {
@@ -5504,12 +5504,13 @@
     "Configuracoes"
    ],
    "export_default": "Configuracoes",
-   "linhas": 464,
+   "linhas": 465,
    "dominio": "pages",
    "hooks_locais": [
     "useConfirmExit",
     "useIntegrationValidation",
-    "useNotificationPreferences"
+    "useNotificationPreferences",
+    "useSessionTimeout"
    ],
    "tabelas": [],
    "edges": [],

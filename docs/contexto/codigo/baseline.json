@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "288ccc5d2e0690994c6097f56d406c3fe5462d81",
+  "commit": "0a1f2b593e3439f8017e67404f04db2cde5b9d1d",
   "branch": "main",
-  "data_commit": "2026-11-21T17:44:13-03:00",
+  "data_commit": "2026-11-22T08:40:51-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "0a1f2b5",
+    "data": "2026-11-22",
+    "assunto": "fix: conecta aba security de Configurações ao Supabase real (04-02) (#264)"
+   },
    {
     "sha": "288ccc5",
     "data": "2026-11-21",
@@ -126,11 +131,6 @@
     "sha": "73b5d8c",
     "data": "2026-11-21",
     "assunto": "fix: substitui simulacoes de Alertas Preditos e Economia Garantida por dados reais (#239)"
-   },
-   {
-    "sha": "81e9459",
-    "data": "2026-11-21",
-    "assunto": "docs: marca 03-12, 03-13 e 03-14 (Fase B) como concluidos (#238)"
    }
   ],
   "arquivos_mudados_7d": 375,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 190
+    "commits": 191
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1473,
   "arquivos_codigo": 879,
-  "linhas_codigo": 173635,
+  "linhas_codigo": 173636,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -476,7 +476,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 33545
+   "linhas": 33546
   },
   "src/services": {
    "arquivos": 5,
