@@ -19,7 +19,7 @@ interface Message {
 const CHAT_URL = `${sanitizarUrlSupabase(import.meta.env.VITE_SUPABASE_URL) ?? ""}/functions/v1/ai-logistics-assistant`;
 
 export function AIAssistant() {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -63,11 +63,10 @@ export function AIAssistant() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+        "Authorization": `Bearer ${session?.access_token}`,
       },
       body: JSON.stringify({
         message: userMessage,
-        userId: user?.id,
         conversationHistory: conversationHistory.slice(-10),
         stream: true,
       }),
@@ -93,7 +92,7 @@ export function AIAssistant() {
     }
 
     return assistantContent;
-  }, [user?.id, handleStreamData]);
+  }, [session?.access_token, handleStreamData]);
 
   const sendMessage = async (text?: string) => {
     const userMessage = text || input.trim();
