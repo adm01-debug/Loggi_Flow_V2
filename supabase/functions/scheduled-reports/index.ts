@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
+import { safeFetch } from "../_shared/safeFetch.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -239,7 +240,8 @@ async function sendReportEmail(recipients: string[], report: any, apiKey: string
   `;
 
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await safeFetch("https://api.resend.com/emails", {
+      circuitBreakerName: null, // breaker "resend-api" ja aplicado no withCircuitBreaker (se usado no envio)
       method: "POST",
       headers: {
         "Content-Type": "application/json",
