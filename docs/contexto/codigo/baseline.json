@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "128141e91f39e012462b3d3f3f5490632ab28654",
+  "commit": "a8aabb967d7a55779c04ee8bf8354064875689c6",
   "branch": "main",
-  "data_commit": "2026-11-22T15:21:42-03:00",
+  "data_commit": "2026-11-22T16:08:34-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "a8aabb9",
+    "data": "2026-11-22",
+    "assunto": "fix: mascara PII nos logs das edges e adiciona helper redact() (016) (#292)"
+   },
    {
     "sha": "128141e",
     "data": "2026-11-22",
@@ -126,14 +131,9 @@
     "sha": "a1d5fb3",
     "data": "2026-11-22",
     "assunto": "docs: registra 04-02 config security como concluído (PR #264) (#265)"
-   },
-   {
-    "sha": "0a1f2b5",
-    "data": "2026-11-22",
-    "assunto": "fix: conecta aba security de Configurações ao Supabase real (04-02) (#264)"
    }
   ],
-  "arquivos_mudados_7d": 403,
+  "arquivos_mudados_7d": 405,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -286,22 +286,22 @@
     "mudancas": 5
    },
    {
+    "arquivo": "supabase/functions/new-device-alert/index.ts",
+    "mudancas": 5
+   },
+   {
     "arquivo": "supabase/schema-manifest.json",
     "mudancas": 5
    },
    {
     "arquivo": "tests/security/integrations-access.spec.ts",
     "mudancas": 5
-   },
-   {
-    "arquivo": "tests/security/rls-access.spec.ts",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 215
+    "commits": 216
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1480,
   "arquivos_codigo": 881,
-  "linhas_codigo": 174446,
+  "linhas_codigo": 174470,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 111,
-   "linhas": 13465
+   "linhas": 13489
   },
   "tailwind.config.ts": {
    "arquivos": 1,

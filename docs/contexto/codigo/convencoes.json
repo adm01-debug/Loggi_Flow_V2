@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: mascara PII nos logs das edges e adiciona helper redact() (016) (#292)",
    "fix: allowlist e filtros seguros em external-db-bridge e nexus-webhook-receiver (013+014) (#291)",
    "fix: protege scheduled-reports e new-device-alert contra IDOR (etapas 011+012) (#290)",
    "fix: senha nunca sai do navegador na checagem de breach (etapa 007) (#289)",
-   "fix: valida HMAC antes do contrato no lalamove-webhook (etapa 009) (#288)",
-   "fix: valida JWT real no assistente de IA (etapa 006) (#287)"
+   "fix: valida HMAC antes do contrato no lalamove-webhook (etapa 009) (#288)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

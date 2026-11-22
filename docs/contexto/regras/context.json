@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "128141e91f39e012462b3d3f3f5490632ab28654",
+  "sha": "a8aabb967d7a55779c04ee8bf8354064875689c6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 18:22 UTC",
+  "generated_at": "2026-11-22 19:09 UTC",
   "files_total": 1490,
   "code_files": 1143,
-  "code_lines": 190958,
+  "code_lines": 190982,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "ba09c3400462ba1a",
+ "facts_hash": "457f33111f4e4efd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30189,7 +30189,7 @@
   {
    "module": "supabase/functions",
    "files": 111,
-   "lines": 13465,
+   "lines": 13489,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30244,7 +30244,7 @@
     "crypto.ts: encryptField, decryptField",
     "fetch-with-timeout.ts: fetchWithTimeout",
     "idempotency.ts: IdempotencyResult, claimIdempotencyKey",
-    "logger.ts: LogLevel, log",
+    "logger.ts: LogLevel, log, redact",
     "number.ts: parseLocaleNumber",
     "rateLimiter.ts: checkRateLimit",
     "redis.ts: getRedisClient",
@@ -41231,6 +41231,11 @@
     "file": "src/lib/rodonaves/sloAlerts.ts",
     "name": "DEFAULT_COOLDOWN_MS",
     "value": "60 * 60 * 1000"
+   },
+   {
+    "file": "supabase/functions/_shared/logger.ts",
+    "name": "MASK",
+    "value": "\"***\""
    },
    {
     "file": "supabase/functions/_shared/weather.ts",
@@ -83919,15 +83924,22 @@
   },
   "supabase/functions/_shared/logger.ts": {
    "path": "supabase/functions/_shared/logger.ts",
-   "lines": 50,
+   "lines": 74,
    "exports": [
     "enum LogLevel",
-    "const log"
+    "const log",
+    "function redact"
    ],
    "enums": [
     {
      "name": "LogLevel",
      "values": "INFO = 'INFO', WARN = 'WARN', ERROR = 'ERROR', DEBUG = 'DEBUG'"
+    }
+   ],
+   "params": [
+    {
+     "name": "MASK",
+     "value": "\"***\""
     }
    ]
   },
@@ -88313,10 +88325,26 @@
   }
  },
  "git": {
-  "sha": "128141e91f39e012462b3d3f3f5490632ab28654",
+  "sha": "a8aabb967d7a55779c04ee8bf8354064875689c6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "a8aabb9",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: mascara PII nos logs das edges e adiciona helper redact() (016) (#292)",
+    "files": [
+     "supabase/functions/_shared/logger.ts",
+     "supabase/functions/carrier-webhook-receiver/index.ts",
+     "supabase/functions/log-login-attempt/index.ts",
+     "supabase/functions/new-device-alert/index.ts",
+     "supabase/functions/nexus-webhook-receiver/index.ts",
+     "supabase/functions/rodonaves-webhook/index.ts",
+     "supabase/functions/send-password-reset/index.ts",
+     "supabase/functions/validate-login/index.ts"
+    ]
+   },
    {
     "sha": "128141e",
     "date": "2026-11-22",
@@ -88645,32 +88673,39 @@
      "src/pages/SLADashboard.tsx",
      "src/pages/Transportadoras.tsx"
     ]
-   },
-   {
-    "sha": "bff564f",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "fix: lê deep-link de predição no central de rastreamento (04-08) (#259)",
-    "files": [
-     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-     "docs/pendencias/04-07-mapas-sem-markers.md",
-     "docs/pendencias/04-08-deep-link.md",
-     "docs/pendencias/_ordem.md",
-     "src/pages/CentralRastreamento.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    6
+    5
    ],
    [
     "docs/pendencias/_ordem.md",
-    6
+    5
    ],
    [
     "supabase/functions/new-device-alert/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/carrier-webhook-receiver/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/nexus-webhook-receiver/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/rodonaves-webhook/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/send-password-reset/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/validate-login/index.ts",
     2
    ],
    [
@@ -88690,15 +88725,15 @@
     2
    ],
    [
-    "src/pages/CentralRastreamento.tsx",
-    2
-   ],
-   [
-    "supabase/functions/external-db-bridge/index.ts",
+    "supabase/functions/_shared/logger.ts",
     1
    ],
    [
-    "supabase/functions/nexus-webhook-receiver/index.ts",
+    "supabase/functions/log-login-attempt/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/external-db-bridge/index.ts",
     1
    ],
    [
@@ -88719,26 +88754,6 @@
    ],
    [
     "supabase/functions/lalamove-webhook/index.ts",
-    1
-   ],
-   [
-    "src/components/ai/AIAssistant.tsx",
-    1
-   ],
-   [
-    "supabase/functions/ai-logistics-assistant/index.test.ts",
-    1
-   ],
-   [
-    "index.html",
-    1
-   ],
-   [
-    "supabase/functions/send-password-reset/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/bitrix24-integration/index.ts",
     1
    ]
   ]

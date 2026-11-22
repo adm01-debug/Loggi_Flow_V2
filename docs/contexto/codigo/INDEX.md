@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `128141e91f39e012462b3d3f3f5490632ab28654` (2026-11-22T15:21:42-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a8aabb967d7a55779c04ee8bf8354064875689c6` (2026-11-22T16:08:34-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1480 |
 | arquivos_codigo | 881 |
-| linhas_codigo | 174446 |
+| linhas_codigo | 174470 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -274,8 +274,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9044 nós · 21840 arestas · 902 comunidades · grafo do commit `128141e9`
-- comunidades maiores: lucide-react (246), Envios.tsx (201), badge.tsx (168), db-observability/index.ts (160), react (157), client.ts (157), ref_node_path (113), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), IPAccessControl.tsx (97), useAuth (95), cn (92), ui/index.ts (85)
+- 9046 nós · 21852 arestas · 898 comunidades · grafo do commit `a8aabb96`
+- comunidades maiores: cn (226), Envios.tsx (183), db-observability/index.ts (142), card.tsx (136), lucide-react (119), ref_node_path (113), ui/index.ts (110), CotacaoMultiCanal.tsx (107), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), react (95), badge.tsx (91), App.tsx (90)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -405,6 +405,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-22 `a8aabb9` fix: mascara PII nos logs das edges e adiciona helper redact() (016) (#292)
 - 2026-11-22 `128141e` fix: allowlist e filtros seguros em external-db-bridge e nexus-webhook-receiver (013+014) (#291)
 - 2026-11-22 `5bfd696` fix: protege scheduled-reports e new-device-alert contra IDOR (etapas 011+012) (#290)
 - 2026-11-22 `3373d66` fix: senha nunca sai do navegador na checagem de breach (etapa 007) (#289)
@@ -419,7 +420,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-22 `5b12b3b` fix(rodonaves): adota tracking v3, corrige gateway de autoatendimento, TTL do token e extravio (#277)
 - 2026-11-22 `e4b7844` feat: integra notificacoes push reais na tela de Notificacoes (5.6) (#276)
 - 2026-11-22 `b9ee6d1` fix: converte fetch externos restantes (predict-delays e scheduled-reports) para safeFetch (#275)
-- 2026-11-22 `1a4c05a` fix: integra circuit breaker 7.10 no safeFetch e converte 9 functions para safeFetch (#274)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
