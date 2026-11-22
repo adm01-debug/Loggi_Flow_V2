@@ -991,11 +991,10 @@
    "ALLOWED_ORIGINS",
    "ALLOW_TEST_MODE",
    "APP_URL",
-   "ATICKET_API_KEY",
-   "ATICKET_API_URL",
    "BITRIX24_WEBHOOK_URL",
    "EVOLUTION_API_KEY",
    "EVOLUTION_API_URL",
+   "EVOLUTION_INSTANCE_NAME",
    "EXTERNAL_DB_ALLOWED_RPCS",
    "EXTERNAL_DB_ALLOWED_TABLES",
    "EXTERNAL_SUPABASE_SERVICE_KEY",
@@ -1151,10 +1150,6 @@
     "arquivos": 1
    },
    {
-    "host": "api.a-ticket.com.br",
-    "arquivos": 1
-   },
-   {
     "host": "api.openai.com",
     "arquivos": 1
    },
@@ -1260,10 +1255,10 @@
    }
   ],
   "env_de_integracao": [
-   "ATICKET_API_KEY",
    "BITRIX24_WEBHOOK_URL",
    "EVOLUTION_API_KEY",
    "EVOLUTION_API_URL",
+   "EVOLUTION_INSTANCE_NAME",
    "GOOGLE_API_KEY",
    "INTERNAL_FN_SECRET",
    "LALAMOVE_API_KEY",

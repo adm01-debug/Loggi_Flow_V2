@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "a8aabb967d7a55779c04ee8bf8354064875689c6",
+  "sha": "78e287fe75974c604da7a4696866eea501b3b835",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 19:09 UTC",
+  "generated_at": "2026-11-22 19:17 UTC",
   "files_total": 1490,
   "code_files": 1143,
-  "code_lines": 190982,
+  "code_lines": 191071,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "457f33111f4e4efd",
+ "facts_hash": "c55c2bb159dfc9eb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -26638,15 +26638,16 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "audit_logs",
      "coletas",
      "entregas"
     ],
     "env": [
-     "ATICKET_API_KEY",
-     "ATICKET_API_URL",
+     "EVOLUTION_API_KEY",
+     "EVOLUTION_API_URL",
+     "EVOLUTION_INSTANCE_NAME",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -26654,8 +26655,9 @@
     "invokes": [],
     "doc": "",
     "errors": [
+     "\n    | ",
      ": {\n        templateName = ",
-     ";\n        message = "
+     ";\n        message =\n          "
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -30189,7 +30191,7 @@
   {
    "module": "supabase/functions",
    "files": 111,
-   "lines": 13489,
+   "lines": 13578,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -32200,12 +32202,6 @@
    "APP_URL": [
     "supabase/functions/accuracy-meta-monitor/index.ts"
    ],
-   "ATICKET_API_KEY": [
-    "supabase/functions/whatsapp-notification/index.ts"
-   ],
-   "ATICKET_API_URL": [
-    "supabase/functions/whatsapp-notification/index.ts"
-   ],
    "AUDIT_TEST_PG_URL": [
     "scripts/audit/manifest-summary-content-hash.unit.mjs",
     "scripts/audit/sql.unit.mjs"
@@ -32257,10 +32253,15 @@
     "scripts/db-audit/gen-types.unit.mjs"
    ],
    "EVOLUTION_API_KEY": [
-    "supabase/functions/evolution-whatsapp/index.ts"
+    "supabase/functions/evolution-whatsapp/index.ts",
+    "supabase/functions/whatsapp-notification/index.ts"
    ],
    "EVOLUTION_API_URL": [
-    "supabase/functions/evolution-whatsapp/index.ts"
+    "supabase/functions/evolution-whatsapp/index.ts",
+    "supabase/functions/whatsapp-notification/index.ts"
+   ],
+   "EVOLUTION_INSTANCE_NAME": [
+    "supabase/functions/whatsapp-notification/index.ts"
    ],
    "EXTERNAL_DB_ALLOWED_RPCS": [
     "supabase/functions/external-db-bridge/index.ts"
@@ -35357,11 +35358,15 @@
    },
    {
     "file": "supabase/functions/whatsapp-notification/index.ts",
+    "msg": "\n    | "
+   },
+   {
+    "file": "supabase/functions/whatsapp-notification/index.ts",
     "msg": ": {\n        templateName = "
    },
    {
     "file": "supabase/functions/whatsapp-notification/index.ts",
-    "msg": ";\n        message = "
+    "msg": ";\n        message =\n          "
    },
    {
     "file": "scripts/automation.unit.mjs",
@@ -86887,7 +86892,7 @@
   },
   "supabase/functions/whatsapp-notification/index.ts": {
    "path": "supabase/functions/whatsapp-notification/index.ts",
-   "lines": 259,
+   "lines": 348,
    "tables": [
     {
      "table": "entregas",
@@ -86926,14 +86931,16 @@
     ]
    },
    "env": [
-    "ATICKET_API_KEY",
-    "ATICKET_API_URL",
+    "EVOLUTION_API_KEY",
+    "EVOLUTION_API_URL",
+    "EVOLUTION_INSTANCE_NAME",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "errors": [
+    "\n    | ",
     ": {\n        templateName = ",
-    ";\n        message = "
+    ";\n        message =\n          "
    ],
    "uses_service_role": true
   },
@@ -88325,10 +88332,19 @@
   }
  },
  "git": {
-  "sha": "a8aabb967d7a55779c04ee8bf8354064875689c6",
+  "sha": "78e287fe75974c604da7a4696866eea501b3b835",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "78e287f",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: whatsapp-notification usa Evolution API (EVO) em vez de A-Ticket (#285)",
+    "files": [
+     "supabase/functions/whatsapp-notification/index.ts"
+    ]
+   },
    {
     "sha": "a8aabb9",
     "date": "2026-11-22",
@@ -88624,55 +88640,6 @@
      "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
      "docs/pendencias/_ordem.md"
     ]
-   },
-   {
-    "sha": "c3c72a9",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "fix: adiciona estados de erro em todas as telas com fetch (04-09) (#260)",
-    "files": [
-     "src/hooks/analytics/useAnalytics.tsx",
-     "src/hooks/analytics/useDashboardData.tsx",
-     "src/hooks/gamification/useGamification.ts",
-     "src/hooks/gamification/useGamification.tsx",
-     "src/hooks/logistics/useConciliacao.tsx",
-     "src/hooks/logistics/useCostAlerts.tsx",
-     "src/hooks/logistics/useFreightIntelligence.tsx",
-     "src/hooks/logistics/useFreightQuotation.tsx",
-     "src/hooks/logistics/useLogisticsCosts.tsx",
-     "src/hooks/logistics/useQuotationFlow.tsx",
-     "src/hooks/logistics/useUnifiedTracking.tsx",
-     "src/pages/AdminADR.tsx",
-     "src/pages/AlertasCusto.tsx",
-     "src/pages/Analytics.tsx",
-     "src/pages/CalendarioLogistico.tsx",
-     "src/pages/CentralRastreamento.tsx",
-     "src/pages/Coletas.tsx",
-     "src/pages/ConciliacaoAutomatica.tsx",
-     "src/pages/ConciliacaoFinanceira.tsx",
-     "src/pages/Conquistas.tsx",
-     "src/pages/CotacaoFrete.tsx",
-     "src/pages/CustosDashboard.tsx",
-     "src/pages/DashboardCotacoes.tsx",
-     "src/pages/DashboardExecutivo.tsx",
-     "src/pages/ExportacaoDados.tsx",
-     "src/pages/GerenciamentoUsuarios.tsx",
-     "src/pages/Index.tsx",
-     "src/pages/InteligenciaFrete.tsx",
-     "src/pages/KanbanEntregas.tsx",
-     "src/pages/LogisticaReversa.tsx",
-     "src/pages/LojaRecompensas.tsx",
-     "src/pages/MapaRotas.tsx",
-     "src/pages/PainelOTIF.tsx",
-     "src/pages/PainelSLA.tsx",
-     "src/pages/Ranking.tsx",
-     "src/pages/RastreamentoRealTime.tsx",
-     "src/pages/RelatorioPDF.tsx",
-     "src/pages/Relatorios.tsx",
-     "src/pages/RotasTransportadoras.tsx",
-     "src/pages/SLADashboard.tsx",
-     "src/pages/Transportadoras.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -88687,6 +88654,10 @@
    [
     "supabase/functions/new-device-alert/index.ts",
     3
+   ],
+   [
+    "supabase/functions/whatsapp-notification/index.ts",
+    2
    ],
    [
     "supabase/functions/carrier-webhook-receiver/index.ts",
@@ -88750,10 +88721,6 @@
    ],
    [
     "src/components/auth/PasswordStrengthIndicator.tsx",
-    1
-   ],
-   [
-    "supabase/functions/lalamove-webhook/index.ts",
     1
    ]
   ]

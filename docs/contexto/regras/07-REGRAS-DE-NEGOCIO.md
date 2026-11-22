@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a8aabb967d` · branch `main` · 2026-11-22 19:09 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `78e287fe75` · branch `main` · 2026-11-22 19:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2158,7 +2158,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ; import { PasswordStrengthIndicator } from  | `src/pages/auth/AuthFormPanel.tsx` |
 | Erro ao entrar com Google | `src/pages/auth/SocialLoginButtons.tsx` |
 | Circuit Breaker is OPEN. Request rejected to prevent overload. | `src/services/resilience/CircuitBreaker.ts` |
-| … +160 linhas — lista completa em `context.json` | |
+| … +161 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

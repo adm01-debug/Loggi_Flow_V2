@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a8aabb967d7a55779c04ee8bf8354064875689c6",
+  "commit": "78e287fe75974c604da7a4696866eea501b3b835",
   "branch": "main",
-  "data_commit": "2026-11-22T16:08:34-03:00",
+  "data_commit": "2026-11-22T16:14:53-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "78e287f",
+    "data": "2026-11-22",
+    "assunto": "fix: whatsapp-notification usa Evolution API (EVO) em vez de A-Ticket (#285)"
+   },
    {
     "sha": "a8aabb9",
     "data": "2026-11-22",
@@ -126,11 +131,6 @@
     "sha": "bca38e8",
     "data": "2026-11-22",
     "assunto": "fix: conecta aba security de Perfil ao Supabase real (04-03) (#266)"
-   },
-   {
-    "sha": "a1d5fb3",
-    "data": "2026-11-22",
-    "assunto": "docs: registra 04-02 config security como concluído (PR #264) (#265)"
    }
   ],
   "arquivos_mudados_7d": 405,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 216
+    "commits": 217
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1480,
   "arquivos_codigo": 881,
-  "linhas_codigo": 174470,
+  "linhas_codigo": 174559,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 111,
-   "linhas": 13489
+   "linhas": 13578
   },
   "tailwind.config.ts": {
    "arquivos": 1,

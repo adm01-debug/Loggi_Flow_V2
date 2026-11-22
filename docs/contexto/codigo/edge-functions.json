@@ -1672,7 +1672,7 @@
    "nome": "whatsapp-notification",
    "entrada": "supabase/functions/whatsapp-notification/index.ts",
    "arquivos": 1,
-   "linhas": 259,
+   "linhas": 348,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1684,8 +1684,9 @@
    ],
    "rpcs": [],
    "env": [
-    "ATICKET_API_KEY",
-    "ATICKET_API_URL",
+    "EVOLUTION_API_KEY",
+    "EVOLUTION_API_URL",
+    "EVOLUTION_INSTANCE_NAME",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -1693,7 +1694,6 @@
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [
-    "api.a-ticket.com.br",
     "loggi-flow-v2.vercel.app"
    ],
    "usa_shared": [
