@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `78e287fe75974c604da7a4696866eea501b3b835` (2026-11-22T16:14:53-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d37ba3027f8a9b2ad8bb126ba80706b6c62d230f` (2026-11-22T16:15:03-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (794), SQL (261), Markdown (256), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (795), SQL (261), Markdown (256), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1480 |
-| arquivos_codigo | 881 |
-| linhas_codigo | 174559 |
+| arquivos_total | 1481 |
+| arquivos_codigo | 882 |
+| linhas_codigo | 174769 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -44,7 +44,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | modulos | 75 |
 | componentes | 381 |
 | hooks | 178 |
-| edge_functions | 43 |
+| edge_functions | 44 |
 | tabelas | 142 |
 | migrations | 248 |
 | cron_jobs | 28 |
@@ -203,6 +203,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `ocr-receipt-processor` — tabelas: delivery_receipt_audit; chamada por 1 arquivo(s) do front
 - `predict-delays` — tabelas: ai_delay_predictions, coletas, delay_predictions_history, entregas, ocorrencias, prediction_accuracy_settings, user_notification_preferences; chamada por 2 arquivo(s) do front, por SQL/cron
 - `predict-delays-scheduled` (verify_jwt=false) — tabelas: delay_predictions_history, notifications, user_roles; chamada por 0 arquivo(s) do front, por SQL/cron
+- `push-send` — tabelas: push_subscriptions; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `resend-email` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
 - `rodonaves-api` — tabelas: entregas, ocorrencias, rte_gateway_health; chamada por 5 arquivo(s) do front, por SQL/cron
 - `rodonaves-webhook` (verify_jwt=false) — tabelas: entregas, ocorrencias, webhook_events_processed; chamada por 1 arquivo(s) do front
@@ -248,7 +249,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - SDKs: Sentry, Supabase, Upstash, i18next, react-query, zod
 - hosts mais citados: api.resend.com, viacep.com.br, wa.me, api.ipify.org, generativelanguage.googleapis.com, loggi-flow-v2.vercel.app, rest.lalamove.com, s3.amazonaws.com, 01wapi.rte.com.br, api.openai.com, api.openweathermap.org, api.pwnedpasswords.com, api.transportadora.com, basemaps.cartocdn.com, bitrix24.com
 - webhooks recebidos: carrier-webhook-receiver, evolution-whatsapp, health, health-check, lalamove-webhook, log-security-event, melhor-envio-api, nexus-webhook-receiver, predict-delays-scheduled, resend-email, rodonaves-webhook, webhook-status
-- env de integração (só nomes): BITRIX24_WEBHOOK_URL, EVOLUTION_API_KEY, EVOLUTION_API_URL, EVOLUTION_INSTANCE_NAME, GOOGLE_API_KEY, INTERNAL_FN_SECRET, LALAMOVE_API_KEY, LALAMOVE_API_SECRET, MAPBOX_PUBLIC_TOKEN, MELHOR_ENVIO_TOKEN, NEXUS_WEBHOOK_SECRET, OPENAI_API_KEY, OPENWEATHER_API_KEY, RESEND_API_KEY, SECURITY_SLACK_WEBHOOK_URL, UPSTASH_REDIS_REST_TOKEN, UPSTASH_REDIS_REST_URL, VITE_BITRIX24_WEBHOOK, VITE_GOOGLE_MAPS_API_KEY, VITE_MAPBOX_TOKEN, VITE_N8N_WEBHOOK_URL, VITE_SENTRY_DSN
+- env de integração (só nomes): BITRIX24_WEBHOOK_URL, EVOLUTION_API_KEY, EVOLUTION_API_URL, EVOLUTION_INSTANCE_NAME, GOOGLE_API_KEY, INTERNAL_FN_SECRET, LALAMOVE_API_KEY, LALAMOVE_API_SECRET, MAPBOX_PUBLIC_TOKEN, MELHOR_ENVIO_TOKEN, NEXUS_WEBHOOK_SECRET, OPENAI_API_KEY, OPENWEATHER_API_KEY, RESEND_API_KEY, SECURITY_SLACK_WEBHOOK_URL, UPSTASH_REDIS_REST_TOKEN, UPSTASH_REDIS_REST_URL, VITE_GOOGLE_MAPS_API_KEY, VITE_MAPBOX_TOKEN, VITE_N8N_WEBHOOK_URL, VITE_SENTRY_DSN
 
 ## Permissões / papéis
 - papéis no código: admin (5), user (4), service_role (3), system (3), authenticated (2), assistant (1)
@@ -260,7 +261,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - rotas_sem_arquivo: 0
 - componentes_ambiguos: 0
 - menu_sem_destino: 0
-- edges_orfas: 1 — ex.: ingest-biosync
+- edges_orfas: 2 — ex.: ingest-biosync, push-send
 - edges_chamadas_sem_pasta: 0
 - tabelas_sem_rls: 12 — ex.: audit_logs_y2026m01, audit_logs_y2026m02, audit_logs_y2026m03
 - tabelas_usadas_sem_definicao: 0
@@ -274,8 +275,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9046 nós · 21852 arestas · 898 comunidades · grafo do commit `78e287fe`
-- comunidades maiores: cn (226), Envios.tsx (183), db-observability/index.ts (142), card.tsx (136), lucide-react (119), ref_node_path (113), ui/index.ts (110), CotacaoMultiCanal.tsx (107), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), react (95), badge.tsx (91), App.tsx (90)
+- 9050 nós · 21860 arestas · 900 comunidades · grafo do commit `d37ba302`
+- comunidades maiores: lucide-react (200), db-observability/index.ts (146), Envios.tsx (144), Button (142), react (132), date-fns (110), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), App.tsx (96), cn (93), ui/index.ts (91), @tanstack/react-query (87), gerar.mjs (81)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -405,6 +406,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-22 `d37ba30` feat: edge push-send para envio web-push real (5.6) (#279)
+- 2026-11-22 `f7f08af` chore: remove VITE_BITRIX24_WEBHOOK orfao do .env.example (#283)
 - 2026-11-22 `78e287f` fix: whatsapp-notification usa Evolution API (EVO) em vez de A-Ticket (#285)
 - 2026-11-22 `a8aabb9` fix: mascara PII nos logs das edges e adiciona helper redact() (016) (#292)
 - 2026-11-22 `128141e` fix: allowlist e filtros seguros em external-db-bridge e nexus-webhook-receiver (013+014) (#291)
@@ -418,8 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-22 `ea33d95` docs: plano de 200 etapas — UX de navegação (#281)
 - 2026-11-22 `00ef638` feat: carrier-webhook atualiza entrega/ocorrencia e mapeia status (5.11) (#280)
 - 2026-11-22 `87fd515` docs: plano de 190 etapas — front-end sênior e contratos de API (#278)
-- 2026-11-22 `5b12b3b` fix(rodonaves): adota tracking v3, corrige gateway de autoatendimento, TTL do token e extravio (#277)
-- 2026-11-22 `e4b7844` feat: integra notificacoes push reais na tela de Notificacoes (5.6) (#276)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

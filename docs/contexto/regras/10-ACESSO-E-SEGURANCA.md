@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `78e287fe75` · branch `main` · 2026-11-22 19:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d37ba3027f` · branch `main` · 2026-11-22 19:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -158,7 +158,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 130 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 131 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -231,6 +231,7 @@
 - `supabase/functions/predict-delays-scheduled/index_test.ts`
 - `supabase/functions/predict-delays/index.ts`
 - `supabase/functions/predict-delays/index_test.ts`
+- `supabase/functions/push-send/index.ts`
 - `supabase/functions/resend-email/index.ts`
 - `supabase/functions/rodonaves-api/index.ts`
 - `supabase/functions/rodonaves-api/index_test.ts`

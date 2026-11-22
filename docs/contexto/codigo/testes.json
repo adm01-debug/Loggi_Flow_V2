@@ -1398,7 +1398,8 @@
   ],
   "edges": [
    "db-health-snapshot",
-   "db-regression-monitor"
+   "db-regression-monitor",
+   "push-send"
   ],
   "servicos": [
    "src/services/api/authService.ts",

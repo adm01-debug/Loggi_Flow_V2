@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "78e287fe75974c604da7a4696866eea501b3b835",
+  "sha": "d37ba3027f8a9b2ad8bb126ba80706b6c62d230f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 19:17 UTC",
-  "files_total": 1490,
-  "code_files": 1143,
-  "code_lines": 191071,
+  "generated_at": "2026-11-22 19:19 UTC",
+  "files_total": 1491,
+  "code_files": 1144,
+  "code_lines": 191281,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "c55c2bb159dfc9eb",
+ "facts_hash": "bbc33ee2fdb7f27b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 455,
-   ".ts": 339,
+   ".ts": 340,
    ".sql": 261,
    ".mjs": 77,
    ".py": 8,
@@ -26396,6 +26396,34 @@
     "idempotency": false
    },
    {
+    "name": "push-send",
+    "file": "supabase/functions/push-send/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "tables": [
+     "push_subscriptions",
+     "rate_limit_logs"
+    ],
+    "env": [
+     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_URL",
+     "VAPID_PRIVATE_KEY",
+     "VAPID_PUBLIC_KEY",
+     "VAPID_SUBJECT"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "push-send: envia notificação web-push (VAPID) para as inscrições de um usuário (ou de todos os usuários quando topic == \"all\"). Requer segredos VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY no runtime. Limita a lote por minuto via rate limiter; falha por inscrição não derruba o lote.",
+    "errors": [],
+    "side_effects": [
+     "sendNotification"
+    ],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
     "name": "resend-email",
     "file": "supabase/functions/resend-email/index.ts",
     "methods": [
@@ -30190,8 +30218,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 111,
-   "lines": 13578,
+   "files": 112,
+   "lines": 13788,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30222,6 +30250,7 @@
     "password_reset_requests",
     "prediction_accuracy_settings",
     "profiles",
+    "push_subscriptions",
     "query_telemetry",
     "rastreamento_alertas",
     "rastreamento_historico",
@@ -31314,13 +31343,15 @@
    },
    "push_subscriptions": {
     "select": [
-     "src/hooks/notifications/usePushNotifications.tsx"
+     "src/hooks/notifications/usePushNotifications.tsx",
+     "supabase/functions/push-send/index.ts"
     ],
     "upsert": [
      "src/hooks/notifications/usePushNotifications.tsx"
     ],
     "delete": [
-     "src/hooks/notifications/usePushNotifications.tsx"
+     "src/hooks/notifications/usePushNotifications.tsx",
+     "supabase/functions/push-send/index.ts"
     ]
    },
    "query_telemetry": {
@@ -32580,6 +32611,7 @@
     "supabase/functions/ocr-receipt-processor/index.ts",
     "supabase/functions/predict-delays-scheduled/index.ts",
     "supabase/functions/predict-delays/index.ts",
+    "supabase/functions/push-send/index.ts",
     "supabase/functions/rodonaves-api/index.ts",
     "supabase/functions/rodonaves-webhook/index.ts",
     "supabase/functions/scheduled-reports/index.ts",
@@ -32625,6 +32657,7 @@
     "supabase/functions/ocr-receipt-processor/index.ts",
     "supabase/functions/predict-delays-scheduled/index.ts",
     "supabase/functions/predict-delays/index.ts",
+    "supabase/functions/push-send/index.ts",
     "supabase/functions/rodonaves-api/index.ts",
     "supabase/functions/rodonaves-webhook/index.ts",
     "supabase/functions/scheduled-reports/index.ts",
@@ -32646,6 +32679,15 @@
    ],
    "UPSTASH_URL": [
     "scripts/ai-context/gerar.unit.mjs"
+   ],
+   "VAPID_PRIVATE_KEY": [
+    "supabase/functions/push-send/index.ts"
+   ],
+   "VAPID_PUBLIC_KEY": [
+    "supabase/functions/push-send/index.ts"
+   ],
+   "VAPID_SUBJECT": [
+    "supabase/functions/push-send/index.ts"
    ],
    "VITE_A": [
     "scripts/ai-context/cenarios.mjs"
@@ -36175,6 +36217,10 @@
    {
     "file": "supabase/functions/predict-delays/index.ts",
     "text": "Limit to 10 requests per minute"
+   },
+   {
+    "file": "supabase/functions/push-send/index.ts",
+    "text": "Validação se as credenciais VAPID existem sem quebrar import em ambiente sem secret."
    },
    {
     "file": "supabase/functions/resend-email/index_test.ts",
@@ -41291,6 +41337,11 @@
     "file": "supabase/functions/check-rate-limit/index.ts",
     "name": "BLOCK_DURATION_MS",
     "value": "15 * 60 * 1000"
+   },
+   {
+    "file": "supabase/functions/push-send/index.ts",
+    "name": "MAX_BATCH",
+    "value": "100"
    },
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
@@ -49380,6 +49431,10 @@
    {
     "file": "supabase/functions/predict-delays-scheduled/index.ts",
     "call": "invoke("
+   },
+   {
+    "file": "supabase/functions/push-send/index.ts",
+    "call": "sendNotification"
    },
    {
     "file": "supabase/functions/send-password-reset/index.ts",
@@ -59131,6 +59186,7 @@
    "supabase/functions/predict-delays-scheduled/index_test.ts",
    "supabase/functions/predict-delays/index.ts",
    "supabase/functions/predict-delays/index_test.ts",
+   "supabase/functions/push-send/index.ts",
    "supabase/functions/resend-email/index.ts",
    "supabase/functions/rodonaves-api/index.ts",
    "supabase/functions/rodonaves-api/index_test.ts",
@@ -86221,6 +86277,46 @@
    "doc": "Smoke test — predict-delays-scheduled",
    "uses_service_role": true
   },
+  "supabase/functions/push-send/index.ts": {
+   "path": "supabase/functions/push-send/index.ts",
+   "lines": 210,
+   "tables": [
+    {
+     "table": "push_subscriptions",
+     "op": "select"
+    },
+    {
+     "table": "push_subscriptions",
+     "op": "delete"
+    }
+   ],
+   "table_cols": {
+    "push_subscriptions": [
+     "endpoint"
+    ]
+   },
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL",
+    "VAPID_PRIVATE_KEY",
+    "VAPID_PUBLIC_KEY",
+    "VAPID_SUBJECT"
+   ],
+   "params": [
+    {
+     "name": "MAX_BATCH",
+     "value": "100"
+    }
+   ],
+   "rule_comments": [
+    "Validação se as credenciais VAPID existem sem quebrar import em ambiente sem secret."
+   ],
+   "doc": "push-send: envia notificação web-push (VAPID) para as inscrições de um usuário (ou de todos os usuários quando topic == \"all\"). Requer segredos VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY no runtime. Limita a lote por minuto via rate limiter; falha por inscrição não derruba o lote.",
+   "side_effects": [
+    "sendNotification"
+   ],
+   "uses_service_role": true
+  },
   "supabase/functions/resend-email/index.ts": {
    "path": "supabase/functions/resend-email/index.ts",
    "lines": 77,
@@ -88332,10 +88428,28 @@
   }
  },
  "git": {
-  "sha": "78e287fe75974c604da7a4696866eea501b3b835",
+  "sha": "d37ba3027f8a9b2ad8bb126ba80706b6c62d230f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "d37ba30",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "feat: edge push-send para envio web-push real (5.6) (#279)",
+    "files": [
+     "supabase/functions/push-send/index.ts"
+    ]
+   },
+   {
+    "sha": "f7f08af",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "chore: remove VITE_BITRIX24_WEBHOOK orfao do .env.example (#283)",
+    "files": [
+     ".env.example"
+    ]
+   },
    {
     "sha": "78e287f",
     "date": "2026-11-22",
@@ -88621,35 +88735,16 @@
      "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
      "docs/pendencias/_ordem.md"
     ]
-   },
-   {
-    "sha": "e6c1374",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "fix: conecta aba malha/integracoes/automacao de config de frete a dados reais (04-01) (#262)",
-    "files": [
-     "src/pages/ConfiguracoesFrete.tsx"
-    ]
-   },
-   {
-    "sha": "b95d8f4",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "chore: registra 04-09 estados de erro como concluído (PR #260) (#261)",
-    "files": [
-     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-     "docs/pendencias/_ordem.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    5
+    4
    ],
    [
     "docs/pendencias/_ordem.md",
-    5
+    4
    ],
    [
     "supabase/functions/new-device-alert/index.ts",
@@ -88696,6 +88791,14 @@
     2
    ],
    [
+    "supabase/functions/push-send/index.ts",
+    1
+   ],
+   [
+    ".env.example",
+    1
+   ],
+   [
     "supabase/functions/_shared/logger.ts",
     1
    ],
@@ -88713,14 +88816,6 @@
    ],
    [
     "src/hooks/auth/useNewDeviceDetection.tsx",
-    1
-   ],
-   [
-    "supabase/functions/scheduled-reports/index.test.ts",
-    1
-   ],
-   [
-    "src/components/auth/PasswordStrengthIndicator.tsx",
     1
    ]
   ]

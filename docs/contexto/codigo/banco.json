@@ -10270,7 +10270,9 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "push-send"
+   ],
    "triggers": [
     "update_push_subscriptions_updated_at"
    ],

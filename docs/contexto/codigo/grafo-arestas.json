@@ -4374,6 +4374,10 @@
    "supabase/functions/_shared/safeFetch.ts",
    "supabase/functions/_shared/weather.ts"
   ],
+  "supabase/functions/push-send/index.ts": [
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/rateLimiter.ts"
+  ],
   "supabase/functions/resend-email/index.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/safeFetch.ts"

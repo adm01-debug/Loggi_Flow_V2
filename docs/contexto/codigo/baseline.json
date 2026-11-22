@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "78e287fe75974c604da7a4696866eea501b3b835",
+  "commit": "d37ba3027f8a9b2ad8bb126ba80706b6c62d230f",
   "branch": "main",
-  "data_commit": "2026-11-22T16:14:53-03:00",
+  "data_commit": "2026-11-22T16:15:03-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "d37ba30",
+    "data": "2026-11-22",
+    "assunto": "feat: edge push-send para envio web-push real (5.6) (#279)"
+   },
+   {
+    "sha": "f7f08af",
+    "data": "2026-11-22",
+    "assunto": "chore: remove VITE_BITRIX24_WEBHOOK orfao do .env.example (#283)"
+   },
    {
     "sha": "78e287f",
     "data": "2026-11-22",
@@ -121,19 +131,9 @@
     "sha": "e57a3c3",
     "data": "2026-11-22",
     "assunto": "docs: registra conclusao do 04-03 profile security (PR 266) (#268)"
-   },
-   {
-    "sha": "5557598",
-    "data": "2026-11-22",
-    "assunto": "chore: adiciona plano de 150 etapas para Google Maps Platform com Mapbox alternável (#267)"
-   },
-   {
-    "sha": "bca38e8",
-    "data": "2026-11-22",
-    "assunto": "fix: conecta aba security de Perfil ao Supabase real (04-03) (#266)"
    }
   ],
-  "arquivos_mudados_7d": 405,
+  "arquivos_mudados_7d": 406,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 217
+    "commits": 219
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1480,
-  "arquivos_codigo": 881,
-  "linhas_codigo": 174559,
+  "arquivos_total": 1481,
+  "arquivos_codigo": 882,
+  "linhas_codigo": 174769,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "modulos": 75,
   "componentes": 381,
   "hooks": 178,
-  "edge_functions": 43,
+  "edge_functions": 44,
   "tabelas": 142,
   "migrations": 248,
   "cron_jobs": 28,
@@ -495,8 +495,8 @@
    "linhas": 713
   },
   "supabase/functions": {
-   "arquivos": 111,
-   "linhas": 13578
+   "arquivos": 112,
+   "linhas": 13788
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -668,7 +668,8 @@
   "componentes_ambiguos": [],
   "menu_sem_destino": [],
   "edges_orfas": [
-   "ingest-biosync"
+   "ingest-biosync",
+   "push-send"
   ],
   "edges_chamadas_sem_pasta": [],
   "tabelas_sem_rls": [

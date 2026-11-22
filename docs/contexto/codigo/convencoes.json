@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: edge push-send para envio web-push real (5.6) (#279)",
+   "chore: remove VITE_BITRIX24_WEBHOOK orfao do .env.example (#283)",
    "fix: whatsapp-notification usa Evolution API (EVO) em vez de A-Ticket (#285)",
    "fix: mascara PII nos logs das edges e adiciona helper redact() (016) (#292)",
-   "fix: allowlist e filtros seguros em external-db-bridge e nexus-webhook-receiver (013+014) (#291)",
-   "fix: protege scheduled-reports e new-device-alert contra IDOR (etapas 011+012) (#290)",
-   "fix: senha nunca sai do navegador na checagem de breach (etapa 007) (#289)"
+   "fix: allowlist e filtros seguros em external-db-bridge e nexus-webhook-receiver (013+014) (#291)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

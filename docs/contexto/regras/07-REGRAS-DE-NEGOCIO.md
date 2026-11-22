@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `78e287fe75` · branch `main` · 2026-11-22 19:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d37ba3027f` · branch `main` · 2026-11-22 19:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1580,6 +1580,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `RATE_LIMIT_WINDOW_MS` | `60 * 1000` | `supabase/functions/check-rate-limit/index.ts` |
 | `MAX_REQUESTS_PER_WINDOW` | `100` | `supabase/functions/check-rate-limit/index.ts` |
 | `BLOCK_DURATION_MS` | `15 * 60 * 1000` | `supabase/functions/check-rate-limit/index.ts` |
+| `MAX_BATCH` | `100` | `supabase/functions/push-send/index.ts` |
 | `TRACKING_GATEWAY` | `"https://tracking-apigateway.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
 | `QUOTATION_GATEWAY` | `"https://quotation-apigateway.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
 | `DEADLINE_GATEWAY` | `"https://01wapi.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
@@ -2314,6 +2315,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `invoke(` | `supabase/functions/predict-delays/index.ts` |
 | `notify_whatsapp` | `supabase/functions/predict-delays/index.ts` |
 | `invoke(` | `supabase/functions/predict-delays-scheduled/index.ts` |
+| `sendNotification` | `supabase/functions/push-send/index.ts` |
 | `invoke(` | `supabase/functions/send-password-reset/index.ts` |
 | `notify_status_change` | `supabase/functions/webhook-status/index.ts` |
 | `notifying` | `supabase/functions/webhook-status/index.ts` |
@@ -2458,6 +2460,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Contract Validation | `supabase/functions/ocr-receipt-processor/index.ts` |
 | Update audit record apenas — não altera o status da entrega a partir | `supabase/functions/ocr-receipt-processor/index.ts` |
 | Limit to 10 requests per minute | `supabase/functions/predict-delays/index.ts` |
+| Validação se as credenciais VAPID existem sem quebrar import em ambiente sem secret. | `supabase/functions/push-send/index.ts` |
 | P15: smoke test — resend-email must never leak API key | `supabase/functions/resend-email/index_test.ts` |
 | NÃO VERIFICADO: URL correta do gateway de prazo é desconhecida. Todos os | `supabase/functions/rodonaves-api/index.ts` |
 | candidatos (deadlinesla-/deadline-/sla-/delivery-apigateway.rte.com.br) | `supabase/functions/rodonaves-api/index.ts` |

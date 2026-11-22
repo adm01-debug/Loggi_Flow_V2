@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (794)",
+   "TypeScript (795)",
    "SQL (261)",
    "Markdown (256)",
    "JavaScript (80)",
@@ -964,7 +964,6 @@
    "SUPABASE_SERVICE_ROLE_KEY",
    "VITE_APP_ENV",
    "VITE_APP_NAME",
-   "VITE_BITRIX24_WEBHOOK",
    "VITE_CD_ORIGEM_LAT",
    "VITE_CD_ORIGEM_LNG",
    "VITE_ENABLE_BITRIX24_SYNC",
@@ -1020,7 +1019,10 @@
    "SUPABASE_SERVICE_ROLE_KEY",
    "SUPABASE_URL",
    "UPSTASH_REDIS_REST_TOKEN",
-   "UPSTASH_REDIS_REST_URL"
+   "UPSTASH_REDIS_REST_URL",
+   "VAPID_PRIVATE_KEY",
+   "VAPID_PUBLIC_KEY",
+   "VAPID_SUBJECT"
   ],
   "usadas_no_python": [
    "AI_CONTEXT_INDEX",
@@ -1272,7 +1274,6 @@
    "SECURITY_SLACK_WEBHOOK_URL",
    "UPSTASH_REDIS_REST_TOKEN",
    "UPSTASH_REDIS_REST_URL",
-   "VITE_BITRIX24_WEBHOOK",
    "VITE_GOOGLE_MAPS_API_KEY",
    "VITE_MAPBOX_TOKEN",
    "VITE_N8N_WEBHOOK_URL",
