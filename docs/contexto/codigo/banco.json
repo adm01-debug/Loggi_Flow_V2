@@ -6249,6 +6249,7 @@
    "usada_no_front": 38,
    "usada_em_edges": [
     "ai-logistics-assistant",
+    "carrier-webhook-receiver",
     "nexus-auto-healing",
     "predict-delays",
     "rodonaves-api",
@@ -9491,6 +9492,7 @@
    "usada_no_front": 6,
    "usada_em_edges": [
     "ai-logistics-assistant",
+    "carrier-webhook-receiver",
     "predict-delays",
     "rodonaves-api",
     "rodonaves-webhook"

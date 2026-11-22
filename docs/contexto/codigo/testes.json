@@ -744,9 +744,11 @@
   {
    "arquivo": "supabase/functions/carrier-webhook-receiver/index_test.ts",
    "tipo": "unit",
-   "linhas": 38,
-   "testa": [],
-   "casos": 3
+   "linhas": 62,
+   "testa": [
+    "supabase/functions/carrier-webhook-receiver/index.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "supabase/functions/check-password-breach/index_test.ts",
@@ -1152,6 +1154,7 @@
   "supabase/functions/accuracy-meta-monitor/simulator.ts": 1,
   "supabase/functions/accuracy-weekly-digest/digest.ts": 1,
   "supabase/functions/ai-logistics-assistant/index.ts": 1,
+  "supabase/functions/carrier-webhook-receiver/index.ts": 1,
   "supabase/functions/db-health-weekly-report/index.ts": 1,
   "supabase/functions/scheduled-reports/index.ts": 1
  },

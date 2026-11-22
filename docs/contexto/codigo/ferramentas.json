@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (794)",
    "SQL (261)",
-   "Markdown (254)",
+   "Markdown (255)",
    "JavaScript (80)",
    "JSON (33)",
    "YAML (21)",
@@ -847,6 +847,11 @@
    "arquivo": "docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md",
    "titulo": "Plano Braspress + Multitransportadora — 200 etapas",
    "linhas": 425
+  },
+  {
+   "arquivo": "docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md",
+   "titulo": "Plano Front‑End Sênior + Contratos de API — 190 etapas",
+   "linhas": 424
   },
   {
    "arquivo": "docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5b12b3b358` · branch `main` · 2026-11-22 14:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `00ef63894d` · branch `main` · 2026-11-22 15:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1841,6 +1841,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | 500 | `supabase/functions/accuracy-weekly-digest/index.ts` |
 | 10 | `supabase/functions/ai-logistics-assistant/index.ts` |
 | 50 | `supabase/functions/ai-logistics-assistant/index.ts` |
+| 1 | `supabase/functions/carrier-webhook-receiver/index.ts` |
 | 1 | `supabase/functions/check-rate-limit/index.ts` |
 | 1 | `supabase/functions/db-health-snapshot/index.ts` |
 | 1 | `supabase/functions/health/index.ts` |

@@ -205,13 +205,15 @@
    "nome": "carrier-webhook-receiver",
    "entrada": "supabase/functions/carrier-webhook-receiver/index.ts",
    "arquivos": 1,
-   "linhas": 106,
+   "linhas": 229,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
-    "automation_audit_logs"
+    "automation_audit_logs",
+    "entregas",
+    "ocorrencias"
    ],
    "rpcs": [],
    "env": [

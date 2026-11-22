@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5b12b3b358e5f60cb7e52f46c7fa9f74213d8e9f",
+  "commit": "00ef63894dac46f10112d62b49e8105d740447c5",
   "branch": "main",
-  "data_commit": "2026-11-22T11:07:52-03:00",
+  "data_commit": "2026-11-22T12:32:22-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "00ef638",
+    "data": "2026-11-22",
+    "assunto": "feat: carrier-webhook atualiza entrega/ocorrencia e mapeia status (5.11) (#280)"
+   },
+   {
+    "sha": "87fd515",
+    "data": "2026-11-22",
+    "assunto": "docs: plano de 190 etapas — front-end sênior e contratos de API (#278)"
+   },
    {
     "sha": "5b12b3b",
     "data": "2026-11-22",
@@ -121,19 +131,9 @@
     "sha": "e271db7",
     "data": "2026-11-21",
     "assunto": "fix: corrige links para rotas inexistentes e adiciona rotas admin sem entrada (04-06) (#255)"
-   },
-   {
-    "sha": "560f85e",
-    "data": "2026-11-21",
-    "assunto": "chore: encerra Fase B no _ordem.md com PRs reais (#242-#253) (#254)"
-   },
-   {
-    "sha": "cb197d6",
-    "data": "2026-11-21",
-    "assunto": "chore: reconcilia audit Fase B (3.19-3.20, 3.27, 3.29-3.30) com as PRs mergeadas (#253)"
    }
   ],
-  "arquivos_mudados_7d": 392,
+  "arquivos_mudados_7d": 395,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 204
+    "commits": 206
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1478,
+  "arquivos_total": 1479,
   "arquivos_codigo": 881,
-  "linhas_codigo": 174103,
+  "linhas_codigo": 174250,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -331,7 +331,7 @@
   "testes": 130,
   "workflows": 17,
   "scripts": 62,
-  "docs_md": 254
+  "docs_md": 255
  },
  "por_pasta": {
   "eslint.config.js": {
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 111,
-   "linhas": 13216
+   "linhas": 13363
   },
   "tailwind.config.ts": {
    "arquivos": 1,
