@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1857f7c3d39f6771a32c8aa04dd67345a5855793` (2026-11-22T14:24:05-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3373d66e176fe235329bff95b7bf3d7eeaeb9077` (2026-11-22T14:33:44-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1480 |
 | arquivos_codigo | 881 |
-| linhas_codigo | 174356 |
+| linhas_codigo | 174343 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -274,8 +274,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9039 nós · 21823 arestas · 887 comunidades · grafo do commit `1857f7c3`
-- comunidades maiores: lucide-react (253), cn (232), utils.ts (175), react (155), db-observability/index.ts (151), EmptyState.tsx (141), client.ts (106), button.tsx (104), ref_node_path (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), AuditTrailViewer.tsx (85), rodonaves-api/index.ts (81)
+- 9039 nós · 21824 arestas · 901 comunidades · grafo do commit `3373d66e`
+- comunidades maiores: lucide-react (237), utils.ts (200), cn (199), input.tsx (172), Clientes.tsx (149), db-observability/index.ts (130), ref_node_path (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), button.tsx (102), client.ts (87), rodonaves-api/index.ts (82), gerar.mjs (81)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -405,6 +405,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-22 `3373d66` fix: senha nunca sai do navegador na checagem de breach (etapa 007) (#289)
 - 2026-11-22 `1857f7c` fix: valida HMAC antes do contrato no lalamove-webhook (etapa 009) (#288)
 - 2026-11-22 `c342a9d` fix: valida JWT real no assistente de IA (etapa 006) (#287)
 - 2026-11-22 `625fd16` fix: index.html e send-password-reset apontavam para projeto Supabase morto (#286)
@@ -419,7 +420,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-22 `1a4c05a` fix: integra circuit breaker 7.10 no safeFetch e converte 9 functions para safeFetch (#274)
 - 2026-11-22 `330b0ab` docs: plano de 200 etapas Braspress e multitransportadora (#273)
 - 2026-11-22 `8ce8813` chore: adiciona plano de 200 etapas de integracao com transportadoras (#272)
-- 2026-11-22 `0f06ccc` fix: aponta link de rastreamento do whatsapp para dominio real (#271)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

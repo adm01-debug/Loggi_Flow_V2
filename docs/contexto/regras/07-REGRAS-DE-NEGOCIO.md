@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1857f7c3d3` · branch `main` · 2026-11-22 17:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3373d66e17` · branch `main` · 2026-11-22 17:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2390,6 +2390,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Comentário | Arquivo |
 |---|---|
 | A regra só protege o fast-refresh do dev server; não se aplica a esta pasta. | `eslint.config.js` |
+| envio apenas do prefixo de 5 hex. A senha nunca sai do navegador. | `src/components/auth/PasswordStrengthIndicator.tsx` |
 | Show prompt after a short delay if permission not granted and not dismissed | `src/components/notifications/BrowserNotificationPrompt.tsx` |
 | apenas por administradores) e consumo de error budget por gateway. | `src/components/rodonaves/RTEGatewaySLOPanel.tsx` |
 | Check single permission | `src/components/security/PermissionGate.tsx` |
@@ -2436,6 +2437,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | - Email exige formato mínimo `x@y.z`. | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
 | Bitrix returns only count, no items, for limit -1 | `supabase/functions/bitrix24-integration/index.ts` |
 | Contract Validation | `supabase/functions/carrier-webhook-receiver/index.ts` |
+| k-anonymity: o cliente envia apenas o prefixo de 5 hex do SHA-1 (etapa 007). | `supabase/functions/check-password-breach/index.ts` |
 | Rate limit configuration | `supabase/functions/check-rate-limit/index.ts` |
 | P15: smoke test — check-rate-limit | `supabase/functions/check-rate-limit/index_test.ts` |
 | Persiste quando ?persist=true (cron horário) OU retorna somente snapshot atual (painel admin). | `supabase/functions/db-health-snapshot/index.ts` |

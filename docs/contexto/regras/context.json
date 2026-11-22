@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "1857f7c3d39f6771a32c8aa04dd67345a5855793",
+  "sha": "3373d66e176fe235329bff95b7bf3d7eeaeb9077",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 17:24 UTC",
+  "generated_at": "2026-11-22 17:34 UTC",
   "files_total": 1490,
   "code_files": 1143,
-  "code_lines": 190868,
+  "code_lines": 190855,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "644eb3829874e11c",
+ "facts_hash": "61b1cdb5d2674732",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -29080,7 +29080,7 @@
   {
    "module": "src/components",
    "files": 298,
-   "lines": 51037,
+   "lines": 51060,
    "tables": [
     "audit_logs",
     "bio_sync_alert_rules",
@@ -30186,7 +30186,7 @@
   {
    "module": "supabase/functions",
    "files": 111,
-   "lines": 13405,
+   "lines": 13369,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -35881,6 +35881,10 @@
     "text": "A regra só protege o fast-refresh do dev server; não se aplica a esta pasta."
    },
    {
+    "file": "src/components/auth/PasswordStrengthIndicator.tsx",
+    "text": "envio apenas do prefixo de 5 hex. A senha nunca sai do navegador."
+   },
+   {
     "file": "src/components/notifications/BrowserNotificationPrompt.tsx",
     "text": "Show prompt after a short delay if permission not granted and not dismissed"
    },
@@ -36063,6 +36067,10 @@
    {
     "file": "supabase/functions/carrier-webhook-receiver/index.ts",
     "text": "Contract Validation"
+   },
+   {
+    "file": "supabase/functions/check-password-breach/index.ts",
+    "text": "k-anonymity: o cliente envia apenas o prefixo de 5 hex do SHA-1 (etapa 007)."
    },
    {
     "file": "supabase/functions/check-rate-limit/index.ts",
@@ -68337,12 +68345,15 @@
   },
   "src/components/auth/PasswordStrengthIndicator.tsx": {
    "path": "src/components/auth/PasswordStrengthIndicator.tsx",
-   "lines": 232,
+   "lines": 255,
    "exports": [
     "function PasswordStrengthIndicator"
    ],
    "invokes": [
     "check-password-breach"
+   ],
+   "rule_comments": [
+    "envio apenas do prefixo de 5 hex. A senha nunca sai do navegador."
    ],
    "side_effects": [
     "invoke("
@@ -84678,7 +84689,10 @@
   },
   "supabase/functions/check-password-breach/index.ts": {
    "path": "supabase/functions/check-password-breach/index.ts",
-   "lines": 108
+   "lines": 72,
+   "rule_comments": [
+    "k-anonymity: o cliente envia apenas o prefixo de 5 hex do SHA-1 (etapa 007)."
+   ]
   },
   "supabase/functions/check-password-breach/index_test.ts": {
    "path": "supabase/functions/check-password-breach/index_test.ts",
@@ -88255,10 +88269,20 @@
   }
  },
  "git": {
-  "sha": "1857f7c3d39f6771a32c8aa04dd67345a5855793",
+  "sha": "3373d66e176fe235329bff95b7bf3d7eeaeb9077",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "3373d66",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: senha nunca sai do navegador na checagem de breach (etapa 007) (#289)",
+    "files": [
+     "src/components/auth/PasswordStrengthIndicator.tsx",
+     "supabase/functions/check-password-breach/index.ts"
+    ]
+   },
    {
     "sha": "1857f7c",
     "date": "2026-11-22",
@@ -88589,29 +88613,6 @@
      "docs/pendencias/04-06-rotas-404.md",
      "docs/pendencias/_ordem.md"
     ]
-   },
-   {
-    "sha": "daa5f48",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "fix: liga botões sem handler na Fase C (04-05) (#256)",
-    "files": [
-     "src/components/admin/TelemetryViewer.tsx",
-     "src/components/audit/AuditTrailViewer.tsx",
-     "src/components/dashboard/AlertsPanel.tsx",
-     "src/components/dashboard/PerformanceChart.tsx",
-     "src/components/freight/FreightTableManager.tsx",
-     "src/components/layout/MobileQuickActions.tsx",
-     "src/components/notifications/NotificationCenter.tsx",
-     "src/components/notifications/UserNotificationCenter.tsx",
-     "src/components/shipping/ExpeditionDetailsDialog.tsx",
-     "src/components/transportadoras/RotaResultsList.tsx",
-     "src/hooks/logistics/useTransportadoraRotas.tsx",
-     "src/pages/Configuracoes.tsx",
-     "src/pages/IntegracaoBitrix.tsx",
-     "src/pages/LogisticaReversa.tsx",
-     "src/pages/RastreamentoPublico.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -88624,6 +88625,10 @@
     7
    ],
    [
+    "supabase/functions/check-password-breach/index.ts",
+    2
+   ],
+   [
     "supabase/functions/ai-logistics-assistant/index.ts",
     2
    ],
@@ -88632,15 +88637,7 @@
     2
    ],
    [
-    "src/pages/Configuracoes.tsx",
-    2
-   ],
-   [
     "src/pages/CentralRastreamento.tsx",
-    2
-   ],
-   [
-    "src/pages/LogisticaReversa.tsx",
     2
    ],
    [
@@ -88650,6 +88647,10 @@
    [
     "src/pages/RastreamentoRealTime.tsx",
     2
+   ],
+   [
+    "src/components/auth/PasswordStrengthIndicator.tsx",
+    1
    ],
    [
     "supabase/functions/lalamove-webhook/index.ts",

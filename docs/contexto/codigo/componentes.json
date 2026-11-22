@@ -306,7 +306,7 @@
     "PasswordStrengthIndicator"
    ],
    "export_default": null,
-   "linhas": 232,
+   "linhas": 255,
    "dominio": "components/auth",
    "hooks_locais": [
     "useDebounce"

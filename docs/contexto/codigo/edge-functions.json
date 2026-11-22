@@ -248,7 +248,7 @@
    "nome": "check-password-breach",
    "entrada": "supabase/functions/check-password-breach/index.ts",
    "arquivos": 1,
-   "linhas": 108,
+   "linhas": 72,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

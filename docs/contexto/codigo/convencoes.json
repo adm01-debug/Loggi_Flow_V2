@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: senha nunca sai do navegador na checagem de breach (etapa 007) (#289)",
    "fix: valida HMAC antes do contrato no lalamove-webhook (etapa 009) (#288)",
    "fix: valida JWT real no assistente de IA (etapa 006) (#287)",
    "fix: index.html e send-password-reset apontavam para projeto Supabase morto (#286)",
-   "docs: incorpora achados verificados de UX ao plano de 200 etapas (#284)",
-   "fix: bitrix24-integration usa webhook_url salvo na config quando env ausente (#282)"
+   "docs: incorpora achados verificados de UX ao plano de 200 etapas (#284)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

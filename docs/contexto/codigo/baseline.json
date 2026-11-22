@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1857f7c3d39f6771a32c8aa04dd67345a5855793",
+  "commit": "3373d66e176fe235329bff95b7bf3d7eeaeb9077",
   "branch": "main",
-  "data_commit": "2026-11-22T14:24:05-03:00",
+  "data_commit": "2026-11-22T14:33:44-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "3373d66",
+    "data": "2026-11-22",
+    "assunto": "fix: senha nunca sai do navegador na checagem de breach (etapa 007) (#289)"
+   },
    {
     "sha": "1857f7c",
     "data": "2026-11-22",
@@ -126,11 +131,6 @@
     "sha": "e6c1374",
     "data": "2026-11-21",
     "assunto": "fix: conecta aba malha/integracoes/automacao de config de frete a dados reais (04-01) (#262)"
-   },
-   {
-    "sha": "b95d8f4",
-    "data": "2026-11-21",
-    "assunto": "chore: registra 04-09 estados de erro como concluído (PR #260) (#261)"
    }
   ],
   "arquivos_mudados_7d": 398,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 212
+    "commits": 213
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1480,
   "arquivos_codigo": 881,
-  "linhas_codigo": 174356,
+  "linhas_codigo": 174343,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -452,7 +452,7 @@
   },
   "src/components": {
    "arquivos": 298,
-   "linhas": 51037
+   "linhas": 51060
   },
   "src/features": {
    "arquivos": 90,
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 111,
-   "linhas": 13405
+   "linhas": 13369
   },
   "tailwind.config.ts": {
    "arquivos": 1,
