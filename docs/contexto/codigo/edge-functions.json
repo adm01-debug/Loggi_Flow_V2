@@ -1509,7 +1509,7 @@
    "nome": "send-password-reset",
    "entrada": "supabase/functions/send-password-reset/index.ts",
    "arquivos": 1,
-   "linhas": 214,
+   "linhas": 212,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

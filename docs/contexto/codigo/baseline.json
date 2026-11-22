@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "be6a60f13c1c535668b631d26b50e63e87d3135c",
+  "commit": "625fd1651f0887b357f80d648636c97eb66579a3",
   "branch": "main",
-  "data_commit": "2026-11-22T12:55:50-03:00",
+  "data_commit": "2026-11-22T13:44:17-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "625fd16",
+    "data": "2026-11-22",
+    "assunto": "fix: index.html e send-password-reset apontavam para projeto Supabase morto (#286)"
+   },
    {
     "sha": "be6a60f",
     "data": "2026-11-22",
@@ -126,11 +131,6 @@
     "sha": "bff564f",
     "data": "2026-11-21",
     "assunto": "fix: lê deep-link de predição no central de rastreamento (04-08) (#259)"
-   },
-   {
-    "sha": "fa1afdb",
-    "data": "2026-11-21",
-    "assunto": "fix: liga onMarkerClick no mapa de rotas e rastreamento em tempo real (04-07) (#258)"
    }
   ],
   "arquivos_mudados_7d": 396,
@@ -262,6 +262,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "index.html",
+    "mudancas": 5
+   },
+   {
     "arquivo": "scripts/audit-gate.mjs",
     "mudancas": 5
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "tests/security/rls-access.spec.ts",
     "mudancas": 5
-   },
-   {
-    "arquivo": ".github/workflows/security.yml",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 209
+    "commits": 210
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1480,
   "arquivos_codigo": 881,
-  "linhas_codigo": 174263,
+  "linhas_codigo": 174261,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 111,
-   "linhas": 13376
+   "linhas": 13374
   },
   "tailwind.config.ts": {
    "arquivos": 1,

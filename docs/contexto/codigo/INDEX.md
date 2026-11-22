@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `be6a60f13c1c535668b631d26b50e63e87d3135c` (2026-11-22T12:55:50-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `625fd1651f0887b357f80d648636c97eb66579a3` (2026-11-22T13:44:17-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1480 |
 | arquivos_codigo | 881 |
-| linhas_codigo | 174263 |
+| linhas_codigo | 174261 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -274,7 +274,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9040 nós · 21819 arestas · 905 comunidades · grafo do commit `be6a60f1`
+- 9040 nós · 21819 arestas · 905 comunidades · grafo do commit `625fd165`
 - comunidades maiores: Transportadoras.tsx (167), button.tsx (134), client.ts (130), sonner (127), ref_node_path (109), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), lucide-react (96), db-observability/index.ts (94), ui/index.ts (83), App.tsx (82), gerar.mjs (81), cn (80)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -405,6 +405,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-22 `625fd16` fix: index.html e send-password-reset apontavam para projeto Supabase morto (#286)
 - 2026-11-22 `be6a60f` docs: incorpora achados verificados de UX ao plano de 200 etapas (#284)
 - 2026-11-22 `a121398` fix: bitrix24-integration usa webhook_url salvo na config quando env ausente (#282)
 - 2026-11-22 `ea33d95` docs: plano de 200 etapas — UX de navegação (#281)
@@ -419,7 +420,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-22 `0f06ccc` fix: aponta link de rastreamento do whatsapp para dominio real (#271)
 - 2026-11-22 `1e7410e` docs: registra conclusao do 04-04 api-documentation e encerra Fase C (#270)
 - 2026-11-22 `1e567d5` feat: reconcilia APIDocumentation com edge functions reais do Supabase (#269)
-- 2026-11-22 `e57a3c3` docs: registra conclusao do 04-03 profile security (PR 266) (#268)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

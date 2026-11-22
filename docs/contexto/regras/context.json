@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "be6a60f13c1c535668b631d26b50e63e87d3135c",
+  "sha": "625fd1651f0887b357f80d648636c97eb66579a3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 16:14 UTC",
+  "generated_at": "2026-11-22 16:44 UTC",
   "files_total": 1490,
   "code_files": 1143,
-  "code_lines": 190775,
+  "code_lines": 190773,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "b66783e0a8824bae",
+ "facts_hash": "2927f3891cfb32c4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30187,7 +30187,7 @@
   {
    "module": "supabase/functions",
    "files": 111,
-   "lines": 13376,
+   "lines": 13374,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -86526,7 +86526,7 @@
   },
   "supabase/functions/send-password-reset/index.ts": {
    "path": "supabase/functions/send-password-reset/index.ts",
-   "lines": 214,
+   "lines": 212,
    "tables": [
     {
      "table": "user_roles",
@@ -88256,10 +88256,20 @@
   }
  },
  "git": {
-  "sha": "be6a60f13c1c535668b631d26b50e63e87d3135c",
+  "sha": "625fd1651f0887b357f80d648636c97eb66579a3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "625fd16",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: index.html e send-password-reset apontavam para projeto Supabase morto (#286)",
+    "files": [
+     "index.html",
+     "supabase/functions/send-password-reset/index.ts"
+    ]
+   },
    {
     "sha": "be6a60f",
     "date": "2026-11-22",
@@ -88605,29 +88615,16 @@
     "files": [
      "docs/pendencias/_ordem.md"
     ]
-   },
-   {
-    "sha": "cb197d6",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "chore: reconcilia audit Fase B (3.19-3.20, 3.27, 3.29-3.30) com as PRs mergeadas (#253)",
-    "files": [
-     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-     "docs/pendencias/03-19-cotacao-api-simulada.md",
-     "docs/pendencias/03-27-authhero-depoimentos.md",
-     "docs/pendencias/03-29-qualitygate-estatico.md",
-     "docs/pendencias/03-30-analyticscharts-fallback.md"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
+    "docs/pendencias/_ordem.md",
     8
    ],
    [
-    "docs/pendencias/_ordem.md",
-    8
+    "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
+    7
    ],
    [
     "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md",
@@ -88652,6 +88649,14 @@
    [
     "src/pages/RastreamentoRealTime.tsx",
     2
+   ],
+   [
+    "index.html",
+    1
+   ],
+   [
+    "supabase/functions/send-password-reset/index.ts",
+    1
    ],
    [
     "supabase/functions/bitrix24-integration/index.ts",
@@ -88691,14 +88696,6 @@
    ],
    [
     "supabase/functions/predict-delays/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/scheduled-reports/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/safeFetch.ts",
     1
    ]
   ]
