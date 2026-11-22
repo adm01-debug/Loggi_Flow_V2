@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3373d66e176fe235329bff95b7bf3d7eeaeb9077",
+  "commit": "5bfd6967550b5d53a97e07403775c27550e3b8a3",
   "branch": "main",
-  "data_commit": "2026-11-22T14:33:44-03:00",
+  "data_commit": "2026-11-22T15:02:45-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "5bfd696",
+    "data": "2026-11-22",
+    "assunto": "fix: protege scheduled-reports e new-device-alert contra IDOR (etapas 011+012) (#290)"
+   },
    {
     "sha": "3373d66",
     "data": "2026-11-22",
@@ -126,14 +131,9 @@
     "sha": "288ccc5",
     "data": "2026-11-21",
     "assunto": "docs: registra 04-01 config de frete como concluído (PR #262) (#263)"
-   },
-   {
-    "sha": "e6c1374",
-    "data": "2026-11-21",
-    "assunto": "fix: conecta aba malha/integracoes/automacao de config de frete a dados reais (04-01) (#262)"
    }
   ],
-  "arquivos_mudados_7d": 398,
+  "arquivos_mudados_7d": 401,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 213
+    "commits": 214
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1480,
   "arquivos_codigo": 881,
-  "linhas_codigo": 174343,
+  "linhas_codigo": 174391,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -460,7 +460,7 @@
   },
   "src/hooks": {
    "arquivos": 126,
-   "linhas": 19583
+   "linhas": 19590
   },
   "src/i18n.ts": {
    "arquivos": 1,
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 111,
-   "linhas": 13369
+   "linhas": 13410
   },
   "tailwind.config.ts": {
    "arquivos": 1,

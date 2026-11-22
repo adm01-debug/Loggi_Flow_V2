@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3373d66e17` · branch `main` · 2026-11-22 17:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5bfd696755` · branch `main` · 2026-11-22 18:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1968,6 +1968,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Erro ao criar desafio de verificação | `src/hooks/auth/useMFA.ts` |
 | Erro ao desativar 2FA | `src/hooks/auth/useMFA.ts` |
 | Erro ao iniciar configuração do 2FA | `src/hooks/auth/useMFA.ts` |
+| , {           headers: { Authorization:  | `src/hooks/auth/useNewDeviceDetection.tsx` |
 | Erro ao atribuir role | `src/hooks/auth/useRole.ts` |
 | Erro ao remover role | `src/hooks/auth/useRole.ts` |
 | Autenticação cancelada | `src/hooks/auth/useWebAuthn.tsx` |
@@ -2156,7 +2157,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ; import { PasswordStrengthIndicator } from  | `src/pages/auth/AuthFormPanel.tsx` |
 | Erro ao entrar com Google | `src/pages/auth/SocialLoginButtons.tsx` |
 | Circuit Breaker is OPEN. Request rejected to prevent overload. | `src/services/resilience/CircuitBreaker.ts` |
-| Auditoria: ${failures.length} falhas críticas detectadas. | `src/utils/systemTester.ts` |
 | … +158 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)

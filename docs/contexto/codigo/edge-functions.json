@@ -1002,7 +1002,7 @@
    "nome": "new-device-alert",
    "entrada": "supabase/functions/new-device-alert/index.ts",
    "arquivos": 1,
-   "linhas": 201,
+   "linhas": 210,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1016,13 +1016,17 @@
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
-   "env_via_shared": [],
+   "env_via_shared": [
+    "INTERNAL_FN_SECRET",
+    "SUPABASE_ANON_KEY"
+   ],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [
     "api.resend.com"
    ],
    "usa_shared": [
+    "auth.ts",
     "logger.ts",
     "safeFetch.ts"
    ],
@@ -1435,7 +1439,7 @@
    "nome": "scheduled-reports",
    "entrada": "supabase/functions/scheduled-reports/index.ts",
    "arquivos": 1,
-   "linhas": 322,
+   "linhas": 336,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1452,7 +1456,9 @@
     "SUPABASE_URL"
    ],
    "env_via_shared": [
-    "ALLOWED_ORIGINS"
+    "ALLOWED_ORIGINS",
+    "INTERNAL_FN_SECRET",
+    "SUPABASE_ANON_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -1460,6 +1466,7 @@
     "api.resend.com"
    ],
    "usa_shared": [
+    "auth.ts",
     "circuitBreaker.ts",
     "cors.ts",
     "logger.ts",

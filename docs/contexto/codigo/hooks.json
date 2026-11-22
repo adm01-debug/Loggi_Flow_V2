@@ -1533,7 +1533,7 @@
    "hooks_exportados": [
     "useScheduledReports"
    ],
-   "linhas": 151,
+   "linhas": 159,
    "dominio": "hooks/analytics",
    "tabelas": [],
    "rpcs": [],
@@ -1690,7 +1690,7 @@
    "hooks_exportados": [
     "useNewDeviceDetection"
    ],
-   "linhas": 167,
+   "linhas": 166,
    "dominio": "hooks/auth",
    "tabelas": [
     "known_devices"

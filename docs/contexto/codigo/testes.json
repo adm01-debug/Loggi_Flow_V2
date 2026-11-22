@@ -958,11 +958,11 @@
   {
    "arquivo": "supabase/functions/scheduled-reports/index.test.ts",
    "tipo": "unit",
-   "linhas": 97,
+   "linhas": 115,
    "testa": [
     "supabase/functions/scheduled-reports/index.ts"
    ],
-   "casos": 3
+   "casos": 4
   },
   {
    "arquivo": "supabase/functions/secure-store/index_test.ts",

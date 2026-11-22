@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "3373d66e176fe235329bff95b7bf3d7eeaeb9077",
+  "sha": "5bfd6967550b5d53a97e07403775c27550e3b8a3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 17:34 UTC",
+  "generated_at": "2026-11-22 18:03 UTC",
   "files_total": 1490,
   "code_files": 1143,
-  "code_lines": 190855,
+  "code_lines": 190903,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "61b1cdb5d2674732",
+ "facts_hash": "e9ff848f601fc13d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -26497,9 +26497,7 @@
     "external": [],
     "invokes": [],
     "doc": "",
-    "errors": [
-     "Unknown action: ${action}"
-    ],
+    "errors": [],
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
@@ -29526,7 +29524,7 @@
   {
    "module": "src/hooks",
    "files": 126,
-   "lines": 19583,
+   "lines": 19590,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -30186,7 +30184,7 @@
   {
    "module": "supabase/functions",
    "files": 111,
-   "lines": 13369,
+   "lines": 13410,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -34377,6 +34375,10 @@
     "msg": "Erro ao iniciar configuração do 2FA"
    },
    {
+    "file": "src/hooks/auth/useNewDeviceDetection.tsx",
+    "msg": ", {\n          headers: { Authorization: "
+   },
+   {
     "file": "src/hooks/auth/useRole.ts",
     "msg": "Erro ao atribuir role"
    },
@@ -35327,10 +35329,6 @@
    {
     "file": "supabase/functions/rodonaves-webhook/index.ts",
     "msg": "nf_numero or codigo_rastreamento is required"
-   },
-   {
-    "file": "supabase/functions/scheduled-reports/index.ts",
-    "msg": "Unknown action: ${action}"
    },
    {
     "file": "supabase/functions/whatsapp-notification/index.ts",
@@ -74010,7 +74008,7 @@
   },
   "src/hooks/analytics/useScheduledReports.tsx": {
    "path": "src/hooks/analytics/useScheduledReports.tsx",
-   "lines": 151,
+   "lines": 159,
    "exports": [
     "interface ScheduledReport",
     "interface ScheduledReportFormData",
@@ -74175,7 +74173,7 @@
   },
   "src/hooks/auth/useNewDeviceDetection.tsx": {
    "path": "src/hooks/auth/useNewDeviceDetection.tsx",
-   "lines": 167,
+   "lines": 166,
    "exports": [
     "function useNewDeviceDetection"
    ],
@@ -74209,6 +74207,9 @@
    ],
    "external_urls": [
     "https://api.ipify.org"
+   ],
+   "errors": [
+    ", {\n          headers: { Authorization: "
    ],
    "hooks": [
     "useNewDeviceDetection"
@@ -85573,7 +85574,7 @@
   },
   "supabase/functions/new-device-alert/index.ts": {
    "path": "supabase/functions/new-device-alert/index.ts",
-   "lines": 201,
+   "lines": 210,
    "tables": [
     {
      "table": "security_events",
@@ -86397,13 +86398,13 @@
   },
   "supabase/functions/scheduled-reports/index.test.ts": {
    "path": "supabase/functions/scheduled-reports/index.test.ts",
-   "lines": 97,
+   "lines": 115,
    "is_test": true,
    "uses_service_role": true
   },
   "supabase/functions/scheduled-reports/index.ts": {
    "path": "supabase/functions/scheduled-reports/index.ts",
-   "lines": 322,
+   "lines": 336,
    "exports": [
     "const handler"
    ],
@@ -86461,9 +86462,6 @@
     "RESEND_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
-   ],
-   "errors": [
-    "Unknown action: ${action}"
    ],
    "status_values": [
     {
@@ -88269,10 +88267,23 @@
   }
  },
  "git": {
-  "sha": "3373d66e176fe235329bff95b7bf3d7eeaeb9077",
+  "sha": "5bfd6967550b5d53a97e07403775c27550e3b8a3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "5bfd696",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: protege scheduled-reports e new-device-alert contra IDOR (etapas 011+012) (#290)",
+    "files": [
+     "src/hooks/analytics/useScheduledReports.tsx",
+     "src/hooks/auth/useNewDeviceDetection.tsx",
+     "supabase/functions/new-device-alert/index.ts",
+     "supabase/functions/scheduled-reports/index.test.ts",
+     "supabase/functions/scheduled-reports/index.ts"
+    ]
+   },
    {
     "sha": "3373d66",
     "date": "2026-11-22",
@@ -88601,28 +88612,24 @@
      "src/pages/MapaRotas.tsx",
      "src/pages/RastreamentoRealTime.tsx"
     ]
-   },
-   {
-    "sha": "3a4e455",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "chore: reconcilia docs da Fase C (04-05/04-06 concluídos) (#257)",
-    "files": [
-     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-     "docs/pendencias/04-05-botoes-sem-handler.md",
-     "docs/pendencias/04-06-rotas-404.md",
-     "docs/pendencias/_ordem.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    7
+    6
    ],
    [
     "docs/pendencias/_ordem.md",
-    7
+    6
+   ],
+   [
+    "supabase/functions/new-device-alert/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/scheduled-reports/index.ts",
+    2
    ],
    [
     "supabase/functions/check-password-breach/index.ts",
@@ -88647,6 +88654,18 @@
    [
     "src/pages/RastreamentoRealTime.tsx",
     2
+   ],
+   [
+    "src/hooks/analytics/useScheduledReports.tsx",
+    1
+   ],
+   [
+    "src/hooks/auth/useNewDeviceDetection.tsx",
+    1
+   ],
+   [
+    "supabase/functions/scheduled-reports/index.test.ts",
+    1
    ],
    [
     "src/components/auth/PasswordStrengthIndicator.tsx",
@@ -88674,26 +88693,6 @@
    ],
    [
     "supabase/functions/bitrix24-integration/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/carrier-webhook-receiver/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/carrier-webhook-receiver/index_test.ts",
-    1
-   ],
-   [
-    "docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md",
-    1
-   ],
-   [
-    "supabase/functions/rodonaves-api/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/rodonaves-webhook/index.ts",
     1
    ]
   ]

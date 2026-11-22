@@ -4333,6 +4333,7 @@
    "supabase/functions/_shared/safeFetch.ts"
   ],
   "supabase/functions/new-device-alert/index.ts": [
+   "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/safeFetch.ts"
   ],
@@ -4393,6 +4394,7 @@
    "supabase/functions/_shared/webhookSignature.ts"
   ],
   "supabase/functions/scheduled-reports/index.ts": [
+   "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/circuitBreaker.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts",
