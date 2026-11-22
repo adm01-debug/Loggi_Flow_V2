@@ -120,7 +120,7 @@
    "nome": "ai-logistics-assistant",
    "entrada": "supabase/functions/ai-logistics-assistant/index.ts",
    "arquivos": 1,
-   "linhas": 246,
+   "linhas": 247,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -151,6 +151,7 @@
     "cors.ts",
     "logger.ts",
     "rateLimiter.ts",
+    "safeFetch.ts",
     "weather.ts"
    ],
    "chamada_pelo_front": [
@@ -241,7 +242,7 @@
    "nome": "check-password-breach",
    "entrada": "supabase/functions/check-password-breach/index.ts",
    "arquivos": 1,
-   "linhas": 107,
+   "linhas": 108,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -256,7 +257,8 @@
     "api.pwnedpasswords.com"
    ],
    "usa_shared": [
-    "logger.ts"
+    "logger.ts",
+    "safeFetch.ts"
    ],
    "chamada_pelo_front": [
     "src/components/auth/PasswordStrengthIndicator.tsx",
@@ -337,7 +339,7 @@
    "nome": "db-health-weekly-report",
    "entrada": "supabase/functions/db-health-weekly-report/index.ts",
    "arquivos": 1,
-   "linhas": 220,
+   "linhas": 242,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -363,7 +365,9 @@
    "hosts_externos": [
     "api.resend.com"
    ],
-   "usa_shared": [],
+   "usa_shared": [
+    "safeFetch.ts"
+   ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
@@ -901,7 +905,7 @@
    "nome": "log-security-event",
    "entrada": "supabase/functions/log-security-event/index.ts",
    "arquivos": 1,
-   "linhas": 160,
+   "linhas": 177,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -929,7 +933,8 @@
    "usa_shared": [
     "auth.ts",
     "logger.ts",
-    "rateLimiter.ts"
+    "rateLimiter.ts",
+    "safeFetch.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/security/useSecurityEvents.ts"
@@ -991,7 +996,7 @@
    "nome": "new-device-alert",
    "entrada": "supabase/functions/new-device-alert/index.ts",
    "arquivos": 1,
-   "linhas": 200,
+   "linhas": 201,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1012,7 +1017,8 @@
     "api.resend.com"
    ],
    "usa_shared": [
-    "logger.ts"
+    "logger.ts",
+    "safeFetch.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/auth/useNewDeviceDetection.tsx"
@@ -1102,7 +1108,7 @@
    "nome": "normalize-freight-response",
    "entrada": "supabase/functions/normalize-freight-response/index.ts",
    "arquivos": 1,
-   "linhas": 222,
+   "linhas": 223,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1131,6 +1137,7 @@
     "contract-validator.ts",
     "logger.ts",
     "number.ts",
+    "safeFetch.ts",
     "validate.ts"
    ],
    "chamada_pelo_front": [
@@ -1278,7 +1285,7 @@
    "nome": "resend-email",
    "entrada": "supabase/functions/resend-email/index.ts",
    "arquivos": 1,
-   "linhas": 69,
+   "linhas": 77,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1300,7 +1307,8 @@
     "api.resend.com"
    ],
    "usa_shared": [
-    "auth.ts"
+    "auth.ts",
+    "safeFetch.ts"
    ],
    "chamada_pelo_front": [
     "src/pages/APIDocumentation.tsx"
@@ -1572,7 +1580,7 @@
    "nome": "validate-login",
    "entrada": "supabase/functions/validate-login/index.ts",
    "arquivos": 1,
-   "linhas": 349,
+   "linhas": 350,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1595,7 +1603,8 @@
     "ip-api.com"
    ],
    "usa_shared": [
-    "logger.ts"
+    "logger.ts",
+    "safeFetch.ts"
    ],
    "chamada_pelo_front": [
     "src/pages/auth/authUtils.ts"
@@ -1609,7 +1618,7 @@
    "nome": "webhook-status",
    "entrada": "supabase/functions/webhook-status/index.ts",
    "arquivos": 1,
-   "linhas": 211,
+   "linhas": 212,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1628,7 +1637,8 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
-    "logger.ts"
+    "logger.ts",
+    "safeFetch.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/integrations/useClientWebhooks.tsx",

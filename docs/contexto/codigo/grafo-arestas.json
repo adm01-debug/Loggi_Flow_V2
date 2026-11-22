@@ -4199,6 +4199,7 @@
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/_shared/safeFetch.ts": [
+   "supabase/functions/_shared/circuitBreaker.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts"
   ],
   "supabase/functions/_shared/security.ts": [
@@ -4228,6 +4229,7 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
+   "supabase/functions/_shared/safeFetch.ts",
    "supabase/functions/_shared/weather.ts"
   ],
   "supabase/functions/bitrix24-integration/index.ts": [
@@ -4243,11 +4245,15 @@
    "supabase/functions/_shared/webhookSignature.ts"
   ],
   "supabase/functions/check-password-breach/index.ts": [
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/safeFetch.ts"
   ],
   "supabase/functions/check-rate-limit/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts"
+  ],
+  "supabase/functions/db-health-weekly-report/index.ts": [
+   "supabase/functions/_shared/safeFetch.ts"
   ],
   "supabase/functions/evolution-whatsapp/index.ts": [
    "supabase/functions/_shared/auth.ts",
@@ -4306,7 +4312,8 @@
   "supabase/functions/log-security-event/index.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/logger.ts",
-   "supabase/functions/_shared/rateLimiter.ts"
+   "supabase/functions/_shared/rateLimiter.ts",
+   "supabase/functions/_shared/safeFetch.ts"
   ],
   "supabase/functions/melhor-envio-api/index.ts": [
    "supabase/functions/_shared/auth.ts",
@@ -4318,7 +4325,8 @@
    "supabase/functions/_shared/safeFetch.ts"
   ],
   "supabase/functions/new-device-alert/index.ts": [
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/safeFetch.ts"
   ],
   "supabase/functions/nexus-auto-healing/index.ts": [
    "supabase/functions/_shared/logger.ts"
@@ -4335,6 +4343,7 @@
    "supabase/functions/_shared/contract-validator.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/number.ts",
+   "supabase/functions/_shared/safeFetch.ts",
    "supabase/functions/_shared/validate.ts"
   ],
   "supabase/functions/ocr-receipt-processor/index.ts": [
@@ -4355,7 +4364,8 @@
    "supabase/functions/_shared/weather.ts"
   ],
   "supabase/functions/resend-email/index.ts": [
-   "supabase/functions/_shared/auth.ts"
+   "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/safeFetch.ts"
   ],
   "supabase/functions/rodonaves-api/index.ts": [
    "supabase/functions/_shared/circuitBreaker.ts",
@@ -4391,10 +4401,12 @@
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/validate-login/index.ts": [
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/safeFetch.ts"
   ],
   "supabase/functions/webhook-status/index.ts": [
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/safeFetch.ts"
   ],
   "supabase/functions/whatsapp-notification/index.ts": [
    "supabase/functions/_shared/logger.ts",

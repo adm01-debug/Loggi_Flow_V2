@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "330b0ab396adb5e1231cee227326a5b03f3224e3",
+  "sha": "1a4c05ae5cbaba7298a2af1adea86fc1fe028451",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 13:13 UTC",
+  "generated_at": "2026-11-22 13:22 UTC",
   "files_total": 1486,
   "code_files": 1141,
-  "code_lines": 190412,
+  "code_lines": 190475,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "abde9f90bc2df4f8",
+ "facts_hash": "e9b778b046629b5d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -25624,9 +25624,7 @@
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
-    "external": [
-     "https://generativelanguage.googleapis.com/v1beta/openai/chat/…"
-    ],
+    "external": [],
     "invokes": [],
     "doc": "",
     "errors": [
@@ -25698,9 +25696,7 @@
     "auth": "n/d",
     "tables": [],
     "env": [],
-    "external": [
-     "https://api.pwnedpasswords.com/range/…"
-    ],
+    "external": [],
     "invokes": [],
     "doc": "",
     "errors": [],
@@ -25770,9 +25766,7 @@
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
-    "external": [
-     "https://api.resend.com/emails"
-    ],
+    "external": [],
     "invokes": [],
     "doc": "",
     "errors": [
@@ -26156,9 +26150,7 @@
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
-    "external": [
-     "https://api.resend.com/emails"
-    ],
+    "external": [],
     "invokes": [],
     "doc": "",
     "errors": [],
@@ -26204,9 +26196,7 @@
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
-    "external": [
-     "https://api.resend.com/emails"
-    ],
+    "external": [],
     "invokes": [],
     "doc": "",
     "errors": [
@@ -26296,9 +26286,7 @@
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
-    "external": [
-     "https://api.openai.com/v1/chat/…"
-    ],
+    "external": [],
     "invokes": [],
     "doc": "",
     "errors": [
@@ -26412,9 +26400,7 @@
     "env": [
      "RESEND_API_KEY"
     ],
-    "external": [
-     "https://api.resend.com/emails"
-    ],
+    "external": [],
     "invokes": [],
     "doc": "",
     "errors": [
@@ -26610,9 +26596,7 @@
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
-    "external": [
-     "http://ip-api.com/json/…"
-    ],
+    "external": [],
     "invokes": [],
     "doc": "",
     "errors": [],
@@ -30190,7 +30174,7 @@
   {
    "module": "supabase/functions",
    "files": 111,
-   "lines": 13109,
+   "lines": 13172,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -33141,9 +33125,6 @@
    "http://192.0.2.1:9": [
     "scripts/maintenance/maintenance.unit.mjs"
    ],
-   "http://ip-api.com": [
-    "supabase/functions/validate-login/index.ts"
-   ],
    "https://api.github.com${path}": [
     "scripts/ci/github-settings-guard.mjs"
    ],
@@ -33152,28 +33133,17 @@
     "src/hooks/auth/useNewDeviceDetection.tsx",
     "src/pages/auth/authUtils.ts"
    ],
-   "https://api.openai.com": [
-    "supabase/functions/normalize-freight-response/index.ts"
-   ],
-   "https://api.pwnedpasswords.com": [
-    "supabase/functions/check-password-breach/index.ts"
-   ],
    "https://api.real.dev": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
    "https://api.resend.com": [
     "scripts/ai-context/gerar.unit.mjs",
-    "supabase/functions/db-health-weekly-report/index.ts",
-    "supabase/functions/log-security-event/index.ts",
-    "supabase/functions/new-device-alert/index.ts",
-    "supabase/functions/resend-email/index.ts",
     "supabase/functions/scheduled-reports/index.ts"
    ],
    "https://api.x.com": [
     "scripts/ai-context/cenarios.mjs"
    ],
    "https://generativelanguage.googleapis.com": [
-    "supabase/functions/ai-logistics-assistant/index.ts",
     "supabase/functions/predict-delays/index.ts"
    ],
    "https://host-falso.example.net": [
@@ -83915,7 +83885,7 @@
   },
   "supabase/functions/_shared/safeFetch.ts": {
    "path": "supabase/functions/_shared/safeFetch.ts",
-   "lines": 104,
+   "lines": 114,
    "exports": [
     "class SSRFBlockedError",
     "interface SafeFetchOptions",
@@ -84452,7 +84422,7 @@
   },
   "supabase/functions/ai-logistics-assistant/index.ts": {
    "path": "supabase/functions/ai-logistics-assistant/index.ts",
-   "lines": 246,
+   "lines": 247,
    "exports": [
     "const handler"
    ],
@@ -84498,9 +84468,6 @@
    },
    "rpc": [
     "get_carrier_performance_stats"
-   ],
-   "external_urls": [
-    "https://generativelanguage.googleapis.com/v1beta/openai/chat/…"
    ],
    "env": [
     "GOOGLE_API_KEY",
@@ -84612,10 +84579,7 @@
   },
   "supabase/functions/check-password-breach/index.ts": {
    "path": "supabase/functions/check-password-breach/index.ts",
-   "lines": 107,
-   "external_urls": [
-    "https://api.pwnedpasswords.com/range/…"
-   ]
+   "lines": 108
   },
   "supabase/functions/check-password-breach/index_test.ts": {
    "path": "supabase/functions/check-password-breach/index_test.ts",
@@ -84742,7 +84706,7 @@
   },
   "supabase/functions/db-health-weekly-report/index.ts": {
    "path": "supabase/functions/db-health-weekly-report/index.ts",
-   "lines": 220,
+   "lines": 242,
    "tables": [
     {
      "table": "db_slo_daily",
@@ -84779,9 +84743,6 @@
     "get_capacity_forecast_fast",
     "get_health_anomalies_fast",
     "get_remediation_suggestions_fast"
-   ],
-   "external_urls": [
-    "https://api.resend.com/emails"
    ],
    "env": [
     "RESEND_API_KEY",
@@ -85437,15 +85398,12 @@
   },
   "supabase/functions/log-security-event/index.ts": {
    "path": "supabase/functions/log-security-event/index.ts",
-   "lines": 160,
+   "lines": 177,
    "tables": [
     {
      "table": "security_events",
      "op": "insert,select"
     }
-   ],
-   "external_urls": [
-    "https://api.resend.com/emails"
    ],
    "env": [
     "RESEND_API_KEY",
@@ -85503,15 +85461,12 @@
   },
   "supabase/functions/new-device-alert/index.ts": {
    "path": "supabase/functions/new-device-alert/index.ts",
-   "lines": 200,
+   "lines": 201,
    "tables": [
     {
      "table": "security_events",
      "op": "insert"
     }
-   ],
-   "external_urls": [
-    "https://api.resend.com/emails"
    ],
    "env": [
     "RESEND_API_KEY",
@@ -85694,7 +85649,7 @@
   },
   "supabase/functions/normalize-freight-response/index.ts": {
    "path": "supabase/functions/normalize-freight-response/index.ts",
-   "lines": 222,
+   "lines": 223,
    "tables": [
     {
      "table": "transportadoras",
@@ -85731,9 +85686,6 @@
      "whatsapp_phone"
     ]
    },
-   "external_urls": [
-    "https://api.openai.com/v1/chat/…"
-   ],
    "env": [
     "OPENAI_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -86098,10 +86050,7 @@
   },
   "supabase/functions/resend-email/index.ts": {
    "path": "supabase/functions/resend-email/index.ts",
-   "lines": 69,
-   "external_urls": [
-    "https://api.resend.com/emails"
-   ],
+   "lines": 77,
    "env": [
     "RESEND_API_KEY"
    ],
@@ -86632,7 +86581,7 @@
   },
   "supabase/functions/validate-login/index.ts": {
    "path": "supabase/functions/validate-login/index.ts",
-   "lines": 349,
+   "lines": 350,
    "tables": [
     {
      "table": "ip_access_rules",
@@ -86687,9 +86636,6 @@
      "success"
     ]
    },
-   "external_urls": [
-    "http://ip-api.com/json/…"
-   ],
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -86721,7 +86667,7 @@
   },
   "supabase/functions/webhook-status/index.ts": {
    "path": "supabase/functions/webhook-status/index.ts",
-   "lines": 211,
+   "lines": 212,
    "tables": [
     {
      "table": "client_webhooks",
@@ -88215,10 +88161,28 @@
   }
  },
  "git": {
-  "sha": "330b0ab396adb5e1231cee227326a5b03f3224e3",
+  "sha": "1a4c05ae5cbaba7298a2af1adea86fc1fe028451",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "1a4c05a",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: integra circuit breaker 7.10 no safeFetch e converte 9 functions para safeFetch (#274)",
+    "files": [
+     "supabase/functions/_shared/safeFetch.ts",
+     "supabase/functions/ai-logistics-assistant/index.ts",
+     "supabase/functions/check-password-breach/index.ts",
+     "supabase/functions/db-health-weekly-report/index.ts",
+     "supabase/functions/log-security-event/index.ts",
+     "supabase/functions/new-device-alert/index.ts",
+     "supabase/functions/normalize-freight-response/index.ts",
+     "supabase/functions/resend-email/index.ts",
+     "supabase/functions/validate-login/index.ts",
+     "supabase/functions/webhook-status/index.ts"
+    ]
+   },
    {
     "sha": "330b0ab",
     "date": "2026-11-22",
@@ -88565,15 +88529,6 @@
      "docs/pendencias/03-22-mapa-rotas-time-travel.md",
      "docs/pendencias/03-23-uselogisticsintelligence.md"
     ]
-   },
-   {
-    "sha": "13c9e3f",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "fix: torna inteligencia logistica honesta (#243)",
-    "files": [
-     "src/hooks/logistics/useLogisticsIntelligence.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -88584,6 +88539,10 @@
    [
     "docs/pendencias/_ordem.md",
     8
+   ],
+   [
+    "supabase/functions/ai-logistics-assistant/index.ts",
+    2
    ],
    [
     "src/pages/Configuracoes.tsx",
@@ -88618,43 +88577,39 @@
     2
    ],
    [
-    "docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md",
+    "supabase/functions/_shared/safeFetch.ts",
     1
    ],
    [
-    "docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md",
+    "supabase/functions/check-password-breach/index.ts",
     1
    ],
    [
-    "supabase/functions/whatsapp-notification/index.ts",
+    "supabase/functions/db-health-weekly-report/index.ts",
     1
    ],
    [
-    "src/pages/APIDocumentation.tsx",
+    "supabase/functions/log-security-event/index.ts",
     1
    ],
    [
-    "docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md",
+    "supabase/functions/new-device-alert/index.ts",
     1
    ],
    [
-    "src/pages/Profile.tsx",
+    "supabase/functions/normalize-freight-response/index.ts",
     1
    ],
    [
-    "src/hooks/analytics/useAnalytics.tsx",
+    "supabase/functions/resend-email/index.ts",
     1
    ],
    [
-    "src/hooks/analytics/useDashboardData.tsx",
+    "supabase/functions/validate-login/index.ts",
     1
    ],
    [
-    "src/hooks/gamification/useGamification.ts",
-    1
-   ],
-   [
-    "src/hooks/gamification/useGamification.tsx",
+    "supabase/functions/webhook-status/index.ts",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "330b0ab396adb5e1231cee227326a5b03f3224e3",
+  "commit": "1a4c05ae5cbaba7298a2af1adea86fc1fe028451",
   "branch": "main",
-  "data_commit": "2026-11-22T10:09:49-03:00",
+  "data_commit": "2026-11-22T10:21:53-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "1a4c05a",
+    "data": "2026-11-22",
+    "assunto": "fix: integra circuit breaker 7.10 no safeFetch e converte 9 functions para safeFetch (#274)"
+   },
    {
     "sha": "330b0ab",
     "data": "2026-11-22",
@@ -126,14 +131,9 @@
     "sha": "2c38634",
     "data": "2026-11-21",
     "assunto": "fix: remove fallback zerado do AnalyticsCharts (03-30) (#250)"
-   },
-   {
-    "sha": "f8c8fad",
-    "data": "2026-11-21",
-    "assunto": "chore: regenera quality-gate-report com dados reais (03-29) (#249)"
    }
   ],
-  "arquivos_mudados_7d": 381,
+  "arquivos_mudados_7d": 388,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -226,6 +226,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "supabase/functions/ai-logistics-assistant/index.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": ".github/workflows/deploy-functions.yml",
     "mudancas": 6
    },
@@ -239,10 +243,6 @@
    },
    {
     "arquivo": "src/pages/ConfiguracoesFrete.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/ai-logistics-assistant/index.ts",
     "mudancas": 6
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 200
+    "commits": 201
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1476,
   "arquivos_codigo": 879,
-  "linhas_codigo": 173900,
+  "linhas_codigo": 173963,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -492,7 +492,7 @@
   },
   "supabase/functions": {
    "arquivos": 111,
-   "linhas": 13109
+   "linhas": 13172
   },
   "tailwind.config.ts": {
    "arquivos": 1,

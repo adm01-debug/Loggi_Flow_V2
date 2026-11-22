@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 749,
- "arestas": 3134,
+ "arestas": 3144,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -105,6 +105,10 @@
    "importado_por": 19
   },
   {
+   "arquivo": "supabase/functions/_shared/safeFetch.ts",
+   "importado_por": 19
+  },
+  {
    "arquivo": "src/components/common/FilterBar.tsx",
    "importado_por": 18
   },
@@ -158,10 +162,6 @@
   },
   {
    "arquivo": "src/hooks/data/useRealtime.tsx",
-   "importado_por": 13
-  },
-  {
-   "arquivo": "src/hooks/gamification/useGamification.ts",
    "importado_por": 13
   }
  ],
