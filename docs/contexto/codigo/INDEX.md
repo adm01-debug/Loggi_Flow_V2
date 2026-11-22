@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1a4c05ae5cbaba7298a2af1adea86fc1fe028451` (2026-11-22T10:21:53-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b9ee6d13d6747d14822d2c196b252e8cee952e7c` (2026-11-22T10:28:41-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1476 |
 | arquivos_codigo | 879 |
-| linhas_codigo | 173963 |
+| linhas_codigo | 174018 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -274,8 +274,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 8986 nós · 21642 arestas · 886 comunidades · grafo do commit `1a4c05ae`
-- comunidades maiores: lucide-react (247), input.tsx (210), react (200), db-observability/index.ts (154), ref_node_path (120), cn (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ref_node_fs (94), useAuth (92), ui/index.ts (90), celebrationSounds.ts (85), Clientes.tsx (85)
+- 8986 nós · 21648 arestas · 884 comunidades · grafo do commit `b9ee6d13`
+- comunidades maiores: lucide-react (222), sonner (194), db-observability/index.ts (154), react (145), ref_node_path (120), cn (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), utils.ts (95), ref_node_fs (94), useAuth (92), ui/index.ts (90), celebrationSounds.ts (85)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -292,9 +292,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/types-sync.yml (6)
 - scripts/validate-csp.mjs (6)
 - src/pages/ConfiguracoesFrete.tsx (6)
+- supabase/functions/predict-delays/index.ts (6)
 - .github/workflows/inventario-estado-semanal.yml (5)
 - docs/agentes/github-ci.md (5)
-- docs/auditoria-recuperacao-branches.md (5)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -403,6 +403,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-22 `b9ee6d1` fix: converte fetch externos restantes (predict-delays e scheduled-reports) para safeFetch (#275)
 - 2026-11-22 `1a4c05a` fix: integra circuit breaker 7.10 no safeFetch e converte 9 functions para safeFetch (#274)
 - 2026-11-22 `330b0ab` docs: plano de 200 etapas Braspress e multitransportadora (#273)
 - 2026-11-22 `8ce8813` chore: adiciona plano de 200 etapas de integracao com transportadoras (#272)
@@ -417,7 +418,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-21 `288ccc5` docs: registra 04-01 config de frete como concluído (PR #262) (#263)
 - 2026-11-21 `e6c1374` fix: conecta aba malha/integracoes/automacao de config de frete a dados reais (04-01) (#262)
 - 2026-11-21 `b95d8f4` chore: registra 04-09 estados de erro como concluído (PR #260) (#261)
-- 2026-11-21 `c3c72a9` fix: adiciona estados de erro em todas as telas com fetch (04-09) (#260)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1192,7 +1192,7 @@
    "nome": "predict-delays",
    "entrada": "supabase/functions/predict-delays/index.ts",
    "arquivos": 1,
-   "linhas": 397,
+   "linhas": 399,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1228,6 +1228,7 @@
     "cors.ts",
     "logger.ts",
     "rateLimiter.ts",
+    "safeFetch.ts",
     "weather.ts"
    ],
    "chamada_pelo_front": [
@@ -1427,7 +1428,7 @@
    "nome": "scheduled-reports",
    "entrada": "supabase/functions/scheduled-reports/index.ts",
    "arquivos": 1,
-   "linhas": 269,
+   "linhas": 322,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1454,7 +1455,8 @@
    "usa_shared": [
     "circuitBreaker.ts",
     "cors.ts",
-    "logger.ts"
+    "logger.ts",
+    "safeFetch.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/analytics/useScheduledReports.tsx"

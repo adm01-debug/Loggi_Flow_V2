@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1a4c05ae5c` · branch `main` · 2026-11-22 13:22 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b9ee6d13d6` · branch `main` · 2026-11-22 13:29 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1449,9 +1449,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   return apiGet(SELFATTENDANCE_GATEWAY, "/webapi/customer/byvalidquotation", { TaxId: p.taxId as string, Origin: p.origin as string, });
   ```
-- **generateReportData(supabase: any, reportType: string, filters: any)** — `supabase/functions/scheduled-reports/index.ts`
+- **generateReportData(supabase: any, reportType: string, filters: any,)** — `supabase/functions/scheduled-reports/index.ts`
   ```
-  const now = new Date(); const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1); switch (reportType) { case 'entregas': { const { data } = await supabase .from('entregas') .select('*, transportadora:transportadoras(nome_fantasia), cliente:clientes(nome_fantasia)') .gte('created_at', startOfMonth.toISOString()) .order('created_at', { ascending: false }); const deliveries = data || []; const total = deliveries.length; const entregues = deliveries.filter((e: any) => e.status === 'entreg …
+  const now = new Date(); const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1); switch (reportType) { case "entregas": { const { data } = await supabase .from("entregas") .select( "*, transportadora:transportadoras(nome_fantasia), cliente:clientes(nome_fantasia)", ) .gte("created_at", startOfMonth.toISOString()) .order("created_at", { ascending: false }); const deliveries = data || []; const total = deliveries.length; const entregues = deliveries.filter( (e: any) => e.status === "en …
   ```
 
 ### G.4 Percentuais e multiplicadores no código

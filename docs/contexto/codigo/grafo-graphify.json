@@ -4,13 +4,13 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: npm run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "1a4c05ae5cbaba7298a2af1adea86fc1fe028451",
+ "commit_do_grafo": "b9ee6d13d6747d14822d2c196b252e8cee952e7c",
  "grafo_atual": true,
  "nos": 8986,
- "arestas": 21642,
- "comunidades_total": 886,
+ "arestas": 21648,
+ "comunidades_total": 884,
  "relacoes": {
-  "calls": 2879,
+  "calls": 2881,
   "case_of": 7,
   "cites": 2,
   "contains": 6480,
@@ -18,8 +18,8 @@
   "dynamic_import": 113,
   "extends": 1,
   "implements": 1,
-  "imports": 4920,
-  "imports_from": 4684,
+  "imports": 4922,
+  "imports_from": 4686,
   "indexes": 351,
   "indirect_call": 103,
   "inherits": 25,
@@ -31,63 +31,46 @@
   "triggers": 101
  },
  "origem": {
-  "EXTRACTED": 21252,
+  "EXTRACTED": 21258,
   "INFERRED": 390
  },
  "comunidades": [
   {
    "id": 0,
    "nome": "lucide-react",
-   "nos": 247,
-   "callables": 96,
-   "arquivos": 99,
+   "nos": 222,
+   "callables": 80,
+   "arquivos": 93,
    "exemplos_arquivos": [
     "package.json",
     "src/components/admin/TelemetryViewer.tsx",
-    "src/components/analytics/AnalyticsCharts.tsx",
+    "src/components/admin/telemetry/BioSyncConfig.tsx",
     "src/components/analytics/DrillDownModal.tsx",
     "src/components/analytics/index.ts",
+    "src/components/automation/BusinessRulesManager.tsx",
     "src/components/common/ResponsiveTable.tsx",
-    "src/components/dashboard/IntelligentLogisticsWidget.tsx",
-    "src/components/dashboard/SystemHealthWidget.tsx"
+    "src/components/dashboard/IntelligentLogisticsWidget.tsx"
    ]
   },
   {
    "id": 1,
-   "nome": "input.tsx",
-   "nos": 210,
-   "callables": 79,
-   "arquivos": 71,
+   "nome": "sonner",
+   "nos": 194,
+   "callables": 78,
+   "arquivos": 69,
    "exemplos_arquivos": [
     "package.json",
     "qrcode.react",
     "react-dom",
     "react-dom/client",
     "src/components/box/BoxDetailModal.tsx",
-    "src/components/coletas/PickupConference.tsx",
-    "src/components/coletas/PickupDetailsDialog.tsx",
-    "src/components/coletas/PickupDialog.tsx"
+    "src/components/coletas/PickupDialog.tsx",
+    "src/components/common/ConfirmDialog.tsx",
+    "src/components/common/EmptyState.tsx"
    ]
   },
   {
    "id": 2,
-   "nome": "react",
-   "nos": 200,
-   "callables": 77,
-   "arquivos": 79,
-   "exemplos_arquivos": [
-    "package.json",
-    "src/App.tsx",
-    "src/components/admin/TelemetryViewer.tsx",
-    "src/components/admin/telemetry/BioSyncConfig.tsx",
-    "src/components/ai/AIAssistant.tsx",
-    "src/components/analytics/AnalyticsCharts.tsx",
-    "src/components/automation/BusinessRulesManager.tsx",
-    "src/components/coletas/PickupDetailsDialog.tsx"
-   ]
-  },
-  {
-   "id": 3,
    "nome": "db-observability/index.ts",
    "nos": 154,
    "callables": 125,
@@ -101,6 +84,23 @@
     "src/features/db-observability/components/CronJobsCard.tsx",
     "src/features/db-observability/components/DuplicateIndexesCard.tsx",
     "src/features/db-observability/components/ExtensionsAuditCard.tsx"
+   ]
+  },
+  {
+   "id": 3,
+   "nome": "react",
+   "nos": 145,
+   "callables": 64,
+   "arquivos": 56,
+   "exemplos_arquivos": [
+    "package.json",
+    "src/App.tsx",
+    "src/components/analytics/AnalyticsCharts.tsx",
+    "src/components/common/DateRangePicker.tsx",
+    "src/components/common/GlobalLoadingBar.tsx",
+    "src/components/common/InlineConfirm.tsx",
+    "src/components/common/PageBackButton.tsx",
+    "src/components/common/ScrollRestoration.tsx"
    ]
   },
   {
@@ -149,6 +149,23 @@
   },
   {
    "id": 7,
+   "nome": "utils.ts",
+   "nos": 95,
+   "callables": 42,
+   "arquivos": 37,
+   "exemplos_arquivos": [
+    "package.json",
+    "src/App.tsx",
+    "src/components/ai/AIAssistant.tsx",
+    "src/components/box/BoxDetailModal.tsx",
+    "src/components/box/BoxGrid.tsx",
+    "src/components/common/DocumentUploadField.tsx",
+    "src/components/common/TiltCard.tsx",
+    "src/components/dashboard/AlertsPanel.tsx"
+   ]
+  },
+  {
+   "id": 8,
    "nome": "ref_node_fs",
    "nos": 94,
    "callables": 43,
@@ -165,7 +182,7 @@
    ]
   },
   {
-   "id": 8,
+   "id": 9,
    "nome": "useAuth",
    "nos": 92,
    "callables": 60,
@@ -182,7 +199,7 @@
    ]
   },
   {
-   "id": 9,
+   "id": 10,
    "nome": "ui/index.ts",
    "nos": 90,
    "callables": 31,
@@ -199,7 +216,7 @@
    ]
   },
   {
-   "id": 10,
+   "id": 11,
    "nome": "celebrationSounds.ts",
    "nos": 85,
    "callables": 60,
@@ -216,7 +233,7 @@
    ]
   },
   {
-   "id": 11,
+   "id": 12,
    "nome": "Clientes.tsx",
    "nos": 85,
    "callables": 41,
@@ -233,7 +250,24 @@
    ]
   },
   {
-   "id": 12,
+   "id": 13,
+   "nome": "App.tsx",
+   "nos": 84,
+   "callables": 13,
+   "arquivos": 13,
+   "exemplos_arquivos": [
+    "package.json",
+    "src/App.tsx",
+    "src/components/common/NavigationProgressBar.tsx",
+    "src/components/integrations/WebhookManager.tsx",
+    "src/components/ui/stepper.tsx",
+    "src/pages/AdminADR.tsx",
+    "src/pages/AutomacaoRegras.tsx",
+    "src/pages/GestaoWebhooks.tsx"
+   ]
+  },
+  {
+   "id": 14,
    "nome": "hooks/index.ts",
    "nos": 81,
    "callables": 56,
@@ -250,7 +284,7 @@
    ]
   },
   {
-   "id": 13,
+   "id": 15,
    "nome": "gerar.mjs",
    "nos": 81,
    "callables": 14,
@@ -260,47 +294,13 @@
    ]
   },
   {
-   "id": 14,
-   "nome": "EmptyState.tsx",
-   "nos": 80,
-   "callables": 49,
-   "arquivos": 23,
-   "exemplos_arquivos": [
-    "src/App.tsx",
-    "src/components/common/ConfirmDialog.tsx",
-    "src/components/common/EmptyState.tsx",
-    "src/components/map/AnomalyList.tsx",
-    "src/components/melhorenvio/MECarrinhoPanel.tsx",
-    "src/components/melhorenvio/MECepAutoFill.tsx",
-    "src/components/melhorenvio/MECotacaoPanel.tsx",
-    "src/components/melhorenvio/MEDetailDialog.tsx"
-   ]
-  },
-  {
-   "id": 15,
+   "id": 16,
    "nome": "generate.py",
    "nos": 79,
    "callables": 66,
    "arquivos": 1,
    "exemplos_arquivos": [
     "scripts/regras_negocio/generate.py"
-   ]
-  },
-  {
-   "id": 16,
-   "nome": "App.tsx",
-   "nos": 79,
-   "callables": 11,
-   "arquivos": 13,
-   "exemplos_arquivos": [
-    "jspdf",
-    "jspdf-autotable",
-    "package.json",
-    "src/App.tsx",
-    "src/components/common/NavigationProgressBar.tsx",
-    "src/components/integrations/WebhookManager.tsx",
-    "src/pages/AutomacaoRegras.tsx",
-    "src/pages/ExportacaoDados.tsx"
    ]
   },
   {
@@ -340,6 +340,23 @@
   },
   {
    "id": 20,
+   "nome": "GeoBlockingPanel.tsx",
+   "nos": 66,
+   "callables": 33,
+   "arquivos": 27,
+   "exemplos_arquivos": [
+    "src/App.tsx",
+    "src/components/common/ConfirmDialog.tsx",
+    "src/components/common/ConfirmProvider.tsx",
+    "src/components/common/DeleteButton.tsx",
+    "src/components/common/InlineConfirm.tsx",
+    "src/components/security/DeviceManagement.tsx",
+    "src/components/security/GeoBlockingAttemptsLog.tsx",
+    "src/components/security/GeoBlockingPanel.tsx"
+   ]
+  },
+  {
+   "id": 21,
    "nome": "client.ts",
    "nos": 66,
    "callables": 42,
@@ -356,7 +373,24 @@
    ]
   },
   {
-   "id": 21,
+   "id": 22,
+   "nome": "log",
+   "nos": 64,
+   "callables": 27,
+   "arquivos": 23,
+   "exemplos_arquivos": [
+    "supabase/functions/_shared/contract-validator.ts",
+    "supabase/functions/_shared/cors.ts",
+    "supabase/functions/_shared/idempotency.ts",
+    "supabase/functions/_shared/logger.ts",
+    "supabase/functions/_shared/rateLimiter.ts",
+    "supabase/functions/_shared/weather.ts",
+    "supabase/functions/_shared/webhookSignature.ts",
+    "supabase/functions/ai-logistics-assistant/index.test.ts"
+   ]
+  },
+  {
+   "id": 23,
    "nome": "Index.tsx",
    "nos": 61,
    "callables": 36,
@@ -373,7 +407,7 @@
    ]
   },
   {
-   "id": 22,
+   "id": 24,
    "nome": "github-settings-guard.mjs",
    "nos": 58,
    "callables": 29,
@@ -385,7 +419,7 @@
    ]
   },
   {
-   "id": 23,
+   "id": 25,
    "nome": "@tanstack/react-query",
    "nos": 56,
    "callables": 34,
@@ -402,7 +436,7 @@
    ]
   },
   {
-   "id": 24,
+   "id": 26,
    "nome": "automation.mjs",
    "nos": 55,
    "callables": 36,
@@ -416,7 +450,7 @@
    ]
   },
   {
-   "id": 25,
+   "id": 27,
    "nome": "lib.mjs",
    "nos": 55,
    "callables": 45,
@@ -428,7 +462,7 @@
    ]
   },
   {
-   "id": 26,
+   "id": 28,
    "nome": "Coletas.tsx",
    "nos": 54,
    "callables": 25,
@@ -445,7 +479,7 @@
    ]
   },
   {
-   "id": 27,
+   "id": 29,
    "nome": "ref_node_assert",
    "nos": 53,
    "callables": 28,
@@ -461,24 +495,7 @@
    ]
   },
   {
-   "id": 28,
-   "nome": "log",
-   "nos": 52,
-   "callables": 18,
-   "arquivos": 20,
-   "exemplos_arquivos": [
-    "supabase/functions/_shared/contract-validator.ts",
-    "supabase/functions/_shared/cors.ts",
-    "supabase/functions/_shared/idempotency.ts",
-    "supabase/functions/_shared/logger.ts",
-    "supabase/functions/_shared/rateLimiter.ts",
-    "supabase/functions/_shared/webhookSignature.ts",
-    "supabase/functions/carrier-webhook-receiver/index.ts",
-    "supabase/functions/check-rate-limit/index.ts"
-   ]
-  },
-  {
-   "id": 29,
+   "id": 30,
    "nome": "useToast",
    "nos": 50,
    "callables": 28,
@@ -495,7 +512,7 @@
    ]
   },
   {
-   "id": 30,
+   "id": 31,
    "nome": ".write",
    "nos": 49,
    "callables": 45,
@@ -505,7 +522,7 @@
    ]
   },
   {
-   "id": 31,
+   "id": 32,
    "nome": "safeFetch",
    "nos": 49,
    "callables": 27,
@@ -522,7 +539,7 @@
    ]
   },
   {
-   "id": 32,
+   "id": 33,
    "nome": "seed-database.ts",
    "nos": 48,
    "callables": 31,
@@ -533,7 +550,24 @@
    ]
   },
   {
-   "id": 33,
+   "id": 34,
+   "nome": "GestaoMelhorEnvio.tsx",
+   "nos": 48,
+   "callables": 35,
+   "arquivos": 16,
+   "exemplos_arquivos": [
+    "docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md",
+    "src/App.tsx",
+    "src/components/melhorenvio/MECarrinhoPanel.tsx",
+    "src/components/melhorenvio/MECartDialog.tsx",
+    "src/components/melhorenvio/MECepAutoFill.tsx",
+    "src/components/melhorenvio/MECotacaoPanel.tsx",
+    "src/components/melhorenvio/MEEtiquetasPanel.tsx",
+    "src/components/melhorenvio/MELojasPanel.tsx"
+   ]
+  },
+  {
+   "id": 35,
    "nome": "📋 Documentação Técnica - Loggi-Flow",
    "nos": 47,
    "callables": 0,
@@ -543,7 +577,7 @@
    ]
   },
   {
-   "id": 34,
+   "id": 36,
    "nome": "snapshot.py",
    "nos": 46,
    "callables": 35,
@@ -553,7 +587,7 @@
    ]
   },
   {
-   "id": 35,
+   "id": 37,
    "nome": "seed-database.unit.mjs",
    "nos": 46,
    "callables": 13,
@@ -567,7 +601,7 @@
    ]
   },
   {
-   "id": 36,
+   "id": 38,
    "nome": "gerar-rotas.unit.mjs",
    "nos": 46,
    "callables": 24,
@@ -584,7 +618,7 @@
    ]
   },
   {
-   "id": 37,
+   "id": 39,
    "nome": ".publish",
    "nos": 46,
    "callables": 42,
@@ -594,7 +628,7 @@
    ]
   },
   {
-   "id": 38,
+   "id": 40,
    "nome": "graphify-local.mjs",
    "nos": 44,
    "callables": 36,
@@ -606,7 +640,7 @@
    ]
   },
   {
-   "id": 39,
+   "id": 41,
    "nome": "gerar-banco.mjs",
    "nos": 44,
    "callables": 24,
@@ -617,7 +651,7 @@
    ]
   },
   {
-   "id": 40,
+   "id": 42,
    "nome": "cors.ts",
    "nos": 44,
    "callables": 21,
@@ -634,7 +668,7 @@
    ]
   },
   {
-   "id": 41,
+   "id": 43,
    "nome": "ref_https",
    "nos": 43,
    "callables": 0,
@@ -651,7 +685,7 @@
    ]
   },
   {
-   "id": 42,
+   "id": 44,
    "nome": "Header.tsx",
    "nos": 43,
    "callables": 20,
@@ -668,7 +702,24 @@
    ]
   },
   {
-   "id": 43,
+   "id": 45,
+   "nome": "CotacaoFrete.tsx",
+   "nos": 42,
+   "callables": 26,
+   "arquivos": 21,
+   "exemplos_arquivos": [
+    "docs/pendencias/03-16-cotacaofrete-economia.md",
+    "package.json",
+    "src/App.tsx",
+    "src/components/freight/CargoTemplates.tsx",
+    "src/components/freight/CotacoesFreteManager.tsx",
+    "src/components/freight/DecisionAudit.tsx",
+    "src/components/freight/FreightAudit.tsx",
+    "src/components/freight/NegotiationAssistant.tsx"
+   ]
+  },
+  {
+   "id": 46,
    "nome": "Fase 3 — Modelo de dados geográfico (021–030)",
    "nos": 41,
    "callables": 6,
@@ -683,7 +734,7 @@
    ]
   },
   {
-   "id": 44,
+   "id": 47,
    "nome": "test_snapshot.py",
    "nos": 40,
    "callables": 9,
@@ -698,7 +749,7 @@
    ]
   },
   {
-   "id": 45,
+   "id": 48,
    "nome": "devDependencies",
    "nos": 40,
    "callables": 0,
@@ -708,7 +759,7 @@
    ]
   },
   {
-   "id": 46,
+   "id": 49,
    "nome": "scripts",
    "nos": 40,
    "callables": 0,
@@ -718,7 +769,7 @@
    ]
   },
   {
-   "id": 47,
+   "id": 50,
    "nome": ".collect",
    "nos": 39,
    "callables": 36,
@@ -729,7 +780,7 @@
    ]
   },
   {
-   "id": 48,
+   "id": 51,
    "nome": "20260711183937_7adf3502-c7f0-4ada-9709-d2e23efebb5b.sql",
    "nos": 39,
    "callables": 0,
@@ -739,7 +790,7 @@
    ]
   },
   {
-   "id": 49,
+   "id": 52,
    "nome": "adr/README.md",
    "nos": 38,
    "callables": 0,
@@ -756,7 +807,7 @@
    ]
   },
   {
-   "id": 50,
+   "id": 53,
    "nome": "usePagination",
    "nos": 38,
    "callables": 29,
@@ -773,24 +824,24 @@
    ]
   },
   {
-   "id": 51,
-   "nome": "CotacaoFrete.tsx",
-   "nos": 37,
-   "callables": 25,
-   "arquivos": 19,
+   "id": 54,
+   "nome": "AdminTelemetria.tsx",
+   "nos": 38,
+   "callables": 23,
+   "arquivos": 12,
    "exemplos_arquivos": [
-    "docs/pendencias/03-16-cotacaofrete-economia.md",
+    "jspdf",
+    "jspdf-autotable",
     "src/App.tsx",
-    "src/components/freight/CargoTemplates.tsx",
-    "src/components/freight/CotacoesFreteManager.tsx",
-    "src/components/freight/DecisionAudit.tsx",
-    "src/components/freight/FreightAudit.tsx",
-    "src/components/freight/NegotiationAssistant.tsx",
-    "src/components/freight/QuotationForm.tsx"
+    "src/components/admin/TelemetryViewer.tsx",
+    "src/components/admin/telemetry/BioSyncConfig.tsx",
+    "src/components/admin/telemetry/TelemetryCharts.tsx",
+    "src/features/incidents/components/PostMortemDashboard.tsx",
+    "src/pages/AdminTelemetria.tsx"
    ]
   },
   {
-   "id": 52,
+   "id": 55,
    "nome": "vitest",
    "nos": 36,
    "callables": 10,
@@ -807,7 +858,7 @@
    ]
   },
   {
-   "id": 53,
+   "id": 56,
    "nome": "20260711194640_5e12417b-ead1-4fa9-b0e2-7d6942c6132b.sql",
    "nos": 36,
    "callables": 0,
@@ -817,7 +868,7 @@
    ]
   },
   {
-   "id": 54,
+   "id": 57,
    "nome": "DashboardExecutivo.tsx",
    "nos": 35,
    "callables": 24,
@@ -834,7 +885,7 @@
    ]
   },
   {
-   "id": 55,
+   "id": 58,
    "nome": "actions-kpi.unit.mjs",
    "nos": 35,
    "callables": 26,
@@ -845,7 +896,7 @@
    ]
   },
   {
-   "id": 56,
+   "id": 59,
    "nome": "lib/index.ts",
    "nos": 34,
    "callables": 9,
@@ -857,7 +908,7 @@
    ]
   },
   {
-   "id": 57,
+   "id": 60,
    "nome": "supabase-usage-guard.mjs",
    "nos": 33,
    "callables": 17,
@@ -870,7 +921,7 @@
    ]
   },
   {
-   "id": 58,
+   "id": 61,
    "nome": "RootCausePanel.tsx",
    "nos": 33,
    "callables": 22,
@@ -887,7 +938,7 @@
    ]
   },
   {
-   "id": 59,
+   "id": 62,
    "nome": "db-observability/types/index.ts",
    "nos": 33,
    "callables": 22,
@@ -904,7 +955,7 @@
    ]
   },
   {
-   "id": 60,
+   "id": 63,
    "nome": "main",
    "nos": 32,
    "callables": 28,
@@ -914,7 +965,7 @@
    ]
   },
   {
-   "id": 61,
+   "id": 64,
    "nome": "2. Detalhamento por Categoria",
    "nos": 32,
    "callables": 0,
@@ -924,7 +975,7 @@
    ]
   },
   {
-   "id": 62,
+   "id": 65,
    "nome": "AppSidebar.tsx",
    "nos": 32,
    "callables": 7,
@@ -939,7 +990,7 @@
    ]
   },
   {
-   "id": 63,
+   "id": 66,
    "nome": "WhatIfPanel.tsx",
    "nos": 32,
    "callables": 24,
@@ -956,24 +1007,7 @@
    ]
   },
   {
-   "id": 64,
-   "nome": "CSVImporter.tsx",
-   "nos": 31,
-   "callables": 16,
-   "arquivos": 9,
-   "exemplos_arquivos": [
-    "docs/audit/2026-09-02_auditoria_tecnica_22_dimensoes.md",
-    "package.json",
-    "src/components/common/CSVImporter.tsx",
-    "src/components/common/ExcelImporter.tsx",
-    "src/hooks/common/useImportData.ts",
-    "src/lib/csvImporter.ts",
-    "src/lib/excelImporter.ts",
-    "src/lib/schemas/common.ts"
-   ]
-  },
-  {
-   "id": 65,
+   "id": 67,
    "nome": "Documentação de Hooks e Componentes Reutilizáveis",
    "nos": 31,
    "callables": 0,
@@ -983,7 +1017,7 @@
    ]
   },
   {
-   "id": 66,
+   "id": 68,
    "nome": "OfflineConnection",
    "nos": 31,
    "callables": 26,
@@ -994,7 +1028,7 @@
    ]
   },
   {
-   "id": 67,
+   "id": 69,
    "nome": "typecheck-ratchet.mjs",
    "nos": 30,
    "callables": 25,
@@ -1005,7 +1039,7 @@
    ]
   },
   {
-   "id": 68,
+   "id": 70,
    "nome": "Changelog",
    "nos": 29,
    "callables": 0,
@@ -1015,7 +1049,7 @@
    ]
   },
   {
-   "id": 69,
+   "id": 71,
    "nome": "PasswordStrengthIndicator.tsx",
    "nos": 29,
    "callables": 15,
@@ -1032,24 +1066,7 @@
    ]
   },
   {
-   "id": 70,
-   "nome": "GestaoRodonaves.tsx",
-   "nos": 29,
-   "callables": 21,
-   "arquivos": 16,
-   "exemplos_arquivos": [
-    "docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md",
-    "src/App.tsx",
-    "src/components/rodonaves/RTEAdvancedPickup.tsx",
-    "src/components/rodonaves/RTEAdvancedQuotation.tsx",
-    "src/components/rodonaves/RTECepAutoFill.tsx",
-    "src/components/rodonaves/RTECustomerSync.tsx",
-    "src/components/rodonaves/RTEDeliveryReceipts.tsx",
-    "src/components/rodonaves/RTEGatewayHealthPanel.tsx"
-   ]
-  },
-  {
-   "id": 71,
+   "id": 72,
    "nome": "branch-podaveis.unit.mjs",
    "nos": 29,
    "callables": 18,
@@ -1060,7 +1077,7 @@
    ]
   },
   {
-   "id": 72,
+   "id": 73,
    "nome": ".estado",
    "nos": 29,
    "callables": 29,
@@ -1070,7 +1087,7 @@
    ]
   },
   {
-   "id": 73,
+   "id": 74,
    "nome": "sidebar.tsx",
    "nos": 29,
    "callables": 3,
@@ -1081,7 +1098,7 @@
    ]
   },
   {
-   "id": 74,
+   "id": 75,
    "nome": "2. AS 20 DIMENSÕES",
    "nos": 28,
    "callables": 2,
@@ -1094,7 +1111,7 @@
    ]
   },
   {
-   "id": 75,
+   "id": 76,
    "nome": "cenarios.mjs",
    "nos": 28,
    "callables": 10,
@@ -1111,7 +1128,7 @@
    ]
   },
   {
-   "id": 76,
+   "id": 77,
    "nome": "fila-merge.unit.mjs",
    "nos": 28,
    "callables": 18,
@@ -1123,7 +1140,7 @@
    ]
   },
   {
-   "id": 77,
+   "id": 78,
    "nome": "ConciliacaoFinanceira.tsx",
    "nos": 27,
    "callables": 17,
@@ -1140,7 +1157,7 @@
    ]
   },
   {
-   "id": 78,
+   "id": 79,
    "nome": "WidgetErrorBoundary.tsx",
    "nos": 27,
    "callables": 13,
@@ -1153,23 +1170,6 @@
     "src/hooks/data/useDocumentUpload.ts",
     "src/hooks/data/usePrefetch.ts",
     "src/hooks/ui/useVirtualTable.ts"
-   ]
-  },
-  {
-   "id": 79,
-   "nome": "Despachos.tsx",
-   "nos": 27,
-   "callables": 19,
-   "arquivos": 9,
-   "exemplos_arquivos": [
-    "src/App.tsx",
-    "src/components/coletas/PickupConference.tsx",
-    "src/components/coletas/PickupDetailsDialog.tsx",
-    "src/components/coletas/PickupDialog.tsx",
-    "src/hooks/data/useRealtime.tsx",
-    "src/hooks/logistics/useRuleTriggers.ts",
-    "src/pages/Despachos.tsx",
-    "src/pages/RastreamentoMotorista.tsx"
    ]
   }
  ],
@@ -1249,7 +1249,7 @@
    "rotulo": "utils.ts",
    "arquivo": "src/lib/utils.ts",
    "grau": 171,
-   "comunidade": "react"
+   "comunidade": "utils.ts"
   },
   {
    "id": "src_components_ui_card",
@@ -1312,7 +1312,7 @@
    "rotulo": "sonner",
    "arquivo": "package.json",
    "grau": 134,
-   "comunidade": "react"
+   "comunidade": "sonner"
   },
   {
    "id": "src_components_ui_card_cardheader",
@@ -1361,14 +1361,14 @@
    "rotulo": "input.tsx",
    "arquivo": "src/components/ui/input.tsx",
    "grau": 100,
-   "comunidade": "input.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "src_pages_envios",
    "rotulo": "Envios.tsx",
    "arquivo": "src/pages/Envios.tsx",
    "grau": 99,
-   "comunidade": "input.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "scripts_supabase_snapshot_snapshot",
@@ -1382,7 +1382,7 @@
    "rotulo": "Transportadoras.tsx",
    "arquivo": "src/pages/Transportadoras.tsx",
    "grau": 96,
-   "comunidade": "input.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "supabase_functions_rodonaves_api_index",
@@ -1403,7 +1403,7 @@
    "rotulo": "Input",
    "arquivo": "src/components/ui/input.tsx",
    "grau": 92,
-   "comunidade": "input.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "ref_https",
@@ -1417,7 +1417,7 @@
    "rotulo": "framer-motion",
    "arquivo": "package.json",
    "grau": 88,
-   "comunidade": "react"
+   "comunidade": "utils.ts"
   },
   {
    "id": "src_pages_clientes",
@@ -1445,14 +1445,14 @@
    "rotulo": "Ocorrencias.tsx",
    "arquivo": "src/pages/Ocorrencias.tsx",
    "grau": 79,
-   "comunidade": "input.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "src_components_ui_label",
    "rotulo": "label.tsx",
    "arquivo": "src/components/ui/label.tsx",
    "grau": 78,
-   "comunidade": "input.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "package_dependencies",
@@ -1473,14 +1473,14 @@
    "rotulo": "Fornecedores.tsx",
    "arquivo": "src/pages/Fornecedores.tsx",
    "grau": 75,
-   "comunidade": "input.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "src_components_ui_label_label",
    "rotulo": "Label",
    "arquivo": "src/components/ui/label.tsx",
    "grau": 74,
-   "comunidade": "input.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "scripts_regras_negocio_generate",
@@ -1494,7 +1494,7 @@
    "rotulo": "dialog.tsx",
    "arquivo": "src/components/ui/dialog.tsx",
    "grau": 71,
-   "comunidade": "input.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "src_pages_painelsla",
@@ -1508,7 +1508,7 @@
    "rotulo": "CotacaoMultiCanal.tsx",
    "arquivo": "src/pages/CotacaoMultiCanal.tsx",
    "grau": 67,
-   "comunidade": "input.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "src_components_common_index",
@@ -1529,7 +1529,7 @@
    "rotulo": "GeoBlockingPanel.tsx",
    "arquivo": "src/components/security/GeoBlockingPanel.tsx",
    "grau": 65,
-   "comunidade": "input.tsx"
+   "comunidade": "GeoBlockingPanel.tsx"
   },
   {
    "id": "src_lib_index",
@@ -1550,21 +1550,21 @@
    "rotulo": "DashboardCotacoes.tsx",
    "arquivo": "src/pages/DashboardCotacoes.tsx",
    "grau": 62,
-   "comunidade": "input.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "src_components_dashboard_logisticsmapwidget",
    "rotulo": "LogisticsMapWidget.tsx",
    "arquivo": "src/components/dashboard/LogisticsMapWidget.tsx",
    "grau": 61,
-   "comunidade": "react"
+   "comunidade": "utils.ts"
   },
   {
    "id": "src_pages_configuracoesfrete",
    "rotulo": "ConfiguracoesFrete.tsx",
    "arquivo": "src/pages/ConfiguracoesFrete.tsx",
    "grau": 61,
-   "comunidade": "input.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "src_components_layout_mainlayout_mainlayout",
@@ -1578,14 +1578,14 @@
    "rotulo": "EmptyState.tsx",
    "arquivo": "src/components/common/EmptyState.tsx",
    "grau": 59,
-   "comunidade": "EmptyState.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "src_components_melhorenvio_meetiquetaspanel",
    "rotulo": "MEEtiquetasPanel.tsx",
    "arquivo": "src/components/melhorenvio/MEEtiquetasPanel.tsx",
    "grau": 59,
-   "comunidade": "EmptyState.tsx"
+   "comunidade": "sonner"
   },
   {
    "id": "supabase_migrations_20260711194400_061dbcee_f05a_40a7_9170_a84b97569707",
@@ -1689,6 +1689,10 @@
    "chamadas": 14
   },
   {
+   "simbolo": "safeFetch() (supabase/functions/_shared/safeFetch.ts)",
+   "chamadas": 14
+  },
+  {
    "simbolo": ".write() (scripts/regras_negocio/test_publish.py)",
    "chamadas": 13
   },
@@ -1726,10 +1730,6 @@
   },
   {
    "simbolo": "inserirFaltantes() (scripts/seed-database.ts)",
-   "chamadas": 12
-  },
-  {
-   "simbolo": "safeFetch() (supabase/functions/_shared/safeFetch.ts)",
    "chamadas": 12
   },
   {
@@ -2077,7 +2077,7 @@
   "docs/agentes/mapa-repo.md": "Mapa do repositório — referência para agentes",
   "docs/agentes/regras-dominio.md": "Index.tsx",
   "docs/audit/2026-08-31_auditoria_pos_remediacao.md": "Auditoria de migração — Loggi Flow V2 — 2026-08-31 (pós-remediação)",
-  "docs/audit/2026-09-02_auditoria_tecnica_22_dimensoes.md": "Auditoria de migração — Loggi Flow V2 — 2026-08-31 (pós-remediação)",
+  "docs/audit/2026-09-02_auditoria_tecnica_22_dimensoes.md": "ErrorBoundary.tsx",
   "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md": "MissionDetail.tsx",
   "docs/auditoria-recuperacao-branches.md": "Fase 2, item 3 - previsao de frete inventada (PR #159)",
   "docs/contexto/regras/manual/README.md": "manual/README.md",
@@ -2250,17 +2250,17 @@
   "docs/pendencias/_regras-de-negocio.md": "Regras de negócio — Loggi Flow V2",
   "docs/prod-readiness.md": "1. Inventário e cobertura",
   "eslint.config.js": "package.json",
-  "jspdf": "App.tsx",
-  "jspdf-autotable": "App.tsx",
+  "jspdf": "AdminTelemetria.tsx",
+  "jspdf-autotable": "AdminTelemetria.tsx",
   "node:fs": "ref_node_fs",
   "node:fs/promises": "graphify-local.mjs",
   "package.json": "lucide-react",
   "playwright.config.ts": "@playwright/test",
   "postcss.config.js": "postcss.config.js",
   "public/manifest.json": "manifest.json",
-  "qrcode.react": "input.tsx",
-  "react-dom": "input.tsx",
-  "react-dom/client": "input.tsx",
+  "qrcode.react": "sonner",
+  "react-dom": "sonner",
+  "react-dom/client": "sonner",
   "scripts/ai-context/README.md": "ai-context — contexto de código para agentes de IA",
   "scripts/ai-context/cenarios.mjs": "cenarios.mjs",
   "scripts/ai-context/gerar.mjs": "modulos",
@@ -2365,7 +2365,7 @@
   "scripts/inventario/pages/admin/AdminLayout": "gerar-rotas.unit.mjs",
   "scripts/inventario/pages/admin/Usuarios": "gerar-rotas.unit.mjs",
   "scripts/inventario/pages/rastreamento/Detalhe": "gerar-rotas.unit.mjs",
-  "scripts/lib/seguranca-processo.mjs": "ref_node_fs",
+  "scripts/lib/seguranca-processo.mjs": "fila-merge.unit.mjs",
   "scripts/lib/seguranca-processo.unit.mjs": "ref_node_fs",
   "scripts/maintenance/README.md": "automation.mjs",
   "scripts/maintenance/lib.mjs": "lib.mjs",
@@ -2398,7 +2398,7 @@
   "scripts/supabase_snapshot/test_snapshot_postgres.py": "SnapshotPostgresTests",
   "scripts/validate-csp.mjs": "validate-csp.mjs",
   "scripts/validate-no-console.mjs": "ref_node_path",
-  "src/App.tsx": "useKeyboardShortcuts.ts",
+  "src/App.tsx": "ErrorBoundary.tsx",
   "src/components/LazyProviders.tsx": "celebrationSounds.ts",
   "src/components/a/A": "cenarios.mjs",
   "src/components/accessibility/LiveRegion.tsx": "celebrationSounds.ts",
@@ -2411,10 +2411,10 @@
   "src/components/achievements/CompactAchievementBadge.tsx": "AchievementBadge.tsx",
   "src/components/achievements/index.ts": "AchievementBadge.tsx",
   "src/components/admin/DORAMetrics.tsx": "DORAMetrics.tsx",
-  "src/components/admin/TelemetryViewer.tsx": "react",
-  "src/components/admin/telemetry/BioSyncConfig.tsx": "react",
-  "src/components/admin/telemetry/TelemetryCharts.tsx": "TelemetryCharts.tsx",
-  "src/components/ai/AIAssistant.tsx": "react",
+  "src/components/admin/TelemetryViewer.tsx": "AdminTelemetria.tsx",
+  "src/components/admin/telemetry/BioSyncConfig.tsx": "AdminTelemetria.tsx",
+  "src/components/admin/telemetry/TelemetryCharts.tsx": "AdminTelemetria.tsx",
+  "src/components/ai/AIAssistant.tsx": "utils.ts",
   "src/components/ai/index.ts": "DashboardExecutivo.tsx",
   "src/components/analytics/AnalyticsCharts.tsx": "DashboardExecutivo.tsx",
   "src/components/analytics/DrillDownModal.tsx": "lucide-react",
@@ -2429,41 +2429,41 @@
   "src/components/automation/RuleEditor.tsx": "RuleEditor.tsx",
   "src/components/automation/index.ts": "RuleEditor.tsx",
   "src/components/b/B": "cenarios.mjs",
-  "src/components/box/BoxDetailModal.tsx": "BoxGrid.tsx",
-  "src/components/box/BoxGrid.tsx": "BoxGrid.tsx",
+  "src/components/box/BoxDetailModal.tsx": "utils.ts",
+  "src/components/box/BoxGrid.tsx": "utils.ts",
   "src/components/box/index.ts": "cn",
-  "src/components/coletas/PickupConference.tsx": "input.tsx",
-  "src/components/coletas/PickupDetailsDialog.tsx": "input.tsx",
-  "src/components/coletas/PickupDialog.tsx": "input.tsx",
-  "src/components/coletas/types.ts": "input.tsx",
+  "src/components/coletas/PickupConference.tsx": "PickupDetailsDialog.tsx",
+  "src/components/coletas/PickupDetailsDialog.tsx": "PickupDetailsDialog.tsx",
+  "src/components/coletas/PickupDialog.tsx": "sonner",
+  "src/components/coletas/types.ts": "PickupDetailsDialog.tsx",
   "src/components/common/ActivityTimeline.tsx": "@tanstack/react-query",
   "src/components/common/Breadcrumbs.tsx": "Clientes.tsx",
   "src/components/common/BulkActions.tsx": "Clientes.tsx",
   "src/components/common/CSVImporter.tsx": "CSVImporter.tsx",
   "src/components/common/CommentSection.tsx": "avatar.tsx",
-  "src/components/common/ConfirmDialog.tsx": "input.tsx",
-  "src/components/common/ConfirmProvider.tsx": "input.tsx",
+  "src/components/common/ConfirmDialog.tsx": "GeoBlockingPanel.tsx",
+  "src/components/common/ConfirmProvider.tsx": "GeoBlockingPanel.tsx",
   "src/components/common/DataExporter.tsx": "Clientes.tsx",
   "src/components/common/DateRangePicker.tsx": "react",
-  "src/components/common/DeleteButton.tsx": "react",
+  "src/components/common/DeleteButton.tsx": "GeoBlockingPanel.tsx",
   "src/components/common/DetailSheet.tsx": "AppSidebar.tsx",
-  "src/components/common/DocumentUploadField.tsx": "react",
-  "src/components/common/EmptyState.tsx": "EmptyState.tsx",
+  "src/components/common/DocumentUploadField.tsx": "utils.ts",
+  "src/components/common/EmptyState.tsx": "sonner",
   "src/components/common/EmptyStatePresets.tsx": "Clientes.tsx",
   "src/components/common/ErrorBoundary.tsx": "ErrorBoundary.tsx",
-  "src/components/common/ExcelImporter.tsx": "input.tsx",
+  "src/components/common/ExcelImporter.tsx": "sonner",
   "src/components/common/ExportButton.tsx": "Clientes.tsx",
-  "src/components/common/FilterBar.tsx": "input.tsx",
+  "src/components/common/FilterBar.tsx": "sonner",
   "src/components/common/GlobalLoadingBar.tsx": "react",
-  "src/components/common/ImageUploader.tsx": "input.tsx",
+  "src/components/common/ImageUploader.tsx": "sonner",
   "src/components/common/InlineConfirm.tsx": "react",
-  "src/components/common/KeyboardShortcutsHelp.tsx": "input.tsx",
+  "src/components/common/KeyboardShortcutsHelp.tsx": "sonner",
   "src/components/common/LoadingSpinner.tsx": "Clientes.tsx",
   "src/components/common/NavigationProgressBar.tsx": "App.tsx",
   "src/components/common/PageBackButton.tsx": "react",
   "src/components/common/PageHeader.tsx": "Clientes.tsx",
   "src/components/common/PageTransition.tsx": "Clientes.tsx",
-  "src/components/common/Pagination.tsx": "input.tsx",
+  "src/components/common/Pagination.tsx": "sonner",
   "src/components/common/RealtimeBadge.tsx": "cn",
   "src/components/common/RealtimeStatus.tsx": "Header.tsx",
   "src/components/common/RecentlyVisited.tsx": "Header.tsx",
@@ -2475,27 +2475,27 @@
   "src/components/common/StatsCard.tsx": "Clientes.tsx",
   "src/components/common/StatusBadge.tsx": "StatusBadge.tsx",
   "src/components/common/StepProgress.tsx": "cn",
-  "src/components/common/TiltCard.tsx": "react",
+  "src/components/common/TiltCard.tsx": "utils.ts",
   "src/components/common/Timeline.tsx": "Clientes.tsx",
   "src/components/common/VirtualizedList.tsx": "Coletas.tsx",
   "src/components/common/WidgetErrorBoundary.tsx": "WidgetErrorBoundary.tsx",
   "src/components/common/index.ts": "Clientes.tsx",
   "src/components/common/statusHelpers.ts": "StatusBadge.tsx",
   "src/components/dashboard/AlertsPanel.tsx": "DashboardExecutivo.tsx",
-  "src/components/dashboard/BiometricConsentModal.tsx": "input.tsx",
+  "src/components/dashboard/BiometricConsentModal.tsx": "sonner",
   "src/components/dashboard/DraggableDashboard.tsx": "Clientes.tsx",
   "src/components/dashboard/FavoriteMetricsBar.tsx": "Index.tsx",
   "src/components/dashboard/IntelligentLogisticsWidget.tsx": "Index.tsx",
-  "src/components/dashboard/KPICard.tsx": "react",
+  "src/components/dashboard/KPICard.tsx": "utils.ts",
   "src/components/dashboard/LiveStatusBar.tsx": "Index.tsx",
   "src/components/dashboard/LogisticsMapWidget.tsx": "useUnifiedTracking.tsx",
   "src/components/dashboard/MissionDetail.tsx": "MissionDetail.tsx",
-  "src/components/dashboard/PerformanceChart.tsx": "react",
-  "src/components/dashboard/QuickActions.tsx": "react",
+  "src/components/dashboard/PerformanceChart.tsx": "utils.ts",
+  "src/components/dashboard/QuickActions.tsx": "utils.ts",
   "src/components/dashboard/SystemHealthWidget.tsx": "Index.tsx",
   "src/components/dashboard/TransportadoraRanking.tsx": "Index.tsx",
   "src/components/dashboard/WidgetPicker.tsx": "Clientes.tsx",
-  "src/components/dashboard/XPProgressBar.tsx": "react",
+  "src/components/dashboard/XPProgressBar.tsx": "lucide-react",
   "src/components/dashboard/alertsFilter.test.ts": "DashboardExecutivo.tsx",
   "src/components/dashboard/alertsFilter.ts": "DashboardExecutivo.tsx",
   "src/components/dashboard/index.ts": "Index.tsx",
@@ -2503,19 +2503,19 @@
   "src/components/freight/CargoTemplates.tsx": "CotacaoFrete.tsx",
   "src/components/freight/CotacoesFreteManager.tsx": "CotacaoFrete.tsx",
   "src/components/freight/DecisionAudit.tsx": "lucide-react",
-  "src/components/freight/FreightAudit.tsx": "input.tsx",
-  "src/components/freight/FreightTableManager.tsx": "input.tsx",
+  "src/components/freight/FreightAudit.tsx": "sonner",
+  "src/components/freight/FreightTableManager.tsx": "sonner",
   "src/components/freight/NegotiationAssistant.tsx": "CotacaoFrete.tsx",
   "src/components/freight/NexusCoverageMap.tsx": "NexusCoverageMap.tsx",
   "src/components/freight/QuickQuoteWidget.tsx": "hooks/index.ts",
-  "src/components/freight/QuotationForm.tsx": "input.tsx",
+  "src/components/freight/QuotationForm.tsx": "sonner",
   "src/components/freight/QuotationHistory.tsx": "CotacaoFrete.tsx",
   "src/components/freight/QuotationResults.tsx": "CotacaoFrete.tsx",
   "src/components/freight/ResponseConsole.tsx": "lucide-react",
   "src/components/freight/RodonavesQuotation.tsx": "CotacaoFrete.tsx",
   "src/components/freight/ScenarioSimulator.tsx": "lucide-react",
   "src/components/freight/SmartCarrierSelector.tsx": "hooks/index.ts",
-  "src/components/freight/StrategySimulator.tsx": "lucide-react",
+  "src/components/freight/StrategySimulator.tsx": "CotacaoFrete.tsx",
   "src/components/freight/index.ts": "CotacaoFrete.tsx",
   "src/components/gamification/BadgeCard.tsx": "lucide-react",
   "src/components/gamification/GamificationPanel.tsx": "AchievementBadge.tsx",
@@ -2524,7 +2524,7 @@
   "src/components/home/Home": "gerar.unit.mjs",
   "src/components/integrations/WebhookManager.tsx": "App.tsx",
   "src/components/labels/LabelPreview.tsx": "LabelPreview.tsx",
-  "src/components/labels/MaterialLabelPrinter.tsx": "input.tsx",
+  "src/components/labels/MaterialLabelPrinter.tsx": "sonner",
   "src/components/labels/index.ts": "LabelPreview.tsx",
   "src/components/layout/AppSidebar.tsx": "AppSidebar.tsx",
   "src/components/layout/Header.tsx": "Header.tsx",
@@ -2534,50 +2534,50 @@
   "src/components/layout/SystemPulse.tsx": "Header.tsx",
   "src/components/layout/index.ts": "Header.tsx",
   "src/components/logistics/TrackingPredictiveInsights.tsx": "lucide-react",
-  "src/components/map/AnomalyList.tsx": "EmptyState.tsx",
+  "src/components/map/AnomalyList.tsx": "utils.ts",
   "src/components/map/CinematicHUD.tsx": "useMediaQuery.ts",
   "src/components/map/MapIntelligenceOverlay.tsx": "14. Itens de auditorias anteriores que continuam abertos",
   "src/components/map/MapboxMap.tsx": "MapboxMap.tsx",
-  "src/components/map/TacticalTerminal.tsx": "react",
+  "src/components/map/TacticalTerminal.tsx": "utils.ts",
   "src/components/map/index.ts": "MapboxMap.tsx",
   "src/components/melhorenvio/MEAddressBlock.tsx": "MEAddressBlock.tsx",
-  "src/components/melhorenvio/MECarrinhoPanel.tsx": "EmptyState.tsx",
-  "src/components/melhorenvio/MECartDialog.tsx": "MECartDialog.tsx",
+  "src/components/melhorenvio/MECarrinhoPanel.tsx": "GestaoMelhorEnvio.tsx",
+  "src/components/melhorenvio/MECartDialog.tsx": "GestaoMelhorEnvio.tsx",
   "src/components/melhorenvio/MECartValidation.ts": "MEAddressBlock.tsx",
-  "src/components/melhorenvio/MECepAutoFill.tsx": "EmptyState.tsx",
-  "src/components/melhorenvio/MECotacaoPanel.tsx": "EmptyState.tsx",
-  "src/components/melhorenvio/MEDetailDialog.tsx": "EmptyState.tsx",
-  "src/components/melhorenvio/MEErrorState.tsx": "EmptyState.tsx",
-  "src/components/melhorenvio/MEEtiquetasPanel.tsx": "EmptyState.tsx",
-  "src/components/melhorenvio/MEFormField.tsx": "input.tsx",
-  "src/components/melhorenvio/MELojasPanel.tsx": "EmptyState.tsx",
-  "src/components/melhorenvio/MEQuoteResults.tsx": "EmptyState.tsx",
-  "src/components/melhorenvio/MERastreamentoPanel.tsx": "EmptyState.tsx",
-  "src/components/melhorenvio/METransportadorasPanel.tsx": "EmptyState.tsx",
-  "src/components/melhorenvio/MEUsuarioPanel.tsx": "EmptyState.tsx",
-  "src/components/melhorenvio/MEWebhookPanel.tsx": "EmptyState.tsx",
-  "src/components/melhorenvio/index.ts": "EmptyState.tsx",
-  "src/components/melhorenvio/types.ts": "EmptyState.tsx",
+  "src/components/melhorenvio/MECepAutoFill.tsx": "react",
+  "src/components/melhorenvio/MECotacaoPanel.tsx": "GestaoMelhorEnvio.tsx",
+  "src/components/melhorenvio/MEDetailDialog.tsx": "sonner",
+  "src/components/melhorenvio/MEErrorState.tsx": "sonner",
+  "src/components/melhorenvio/MEEtiquetasPanel.tsx": "GestaoMelhorEnvio.tsx",
+  "src/components/melhorenvio/MEFormField.tsx": "sonner",
+  "src/components/melhorenvio/MELojasPanel.tsx": "sonner",
+  "src/components/melhorenvio/MEQuoteResults.tsx": "GestaoMelhorEnvio.tsx",
+  "src/components/melhorenvio/MERastreamentoPanel.tsx": "GestaoMelhorEnvio.tsx",
+  "src/components/melhorenvio/METransportadorasPanel.tsx": "GestaoMelhorEnvio.tsx",
+  "src/components/melhorenvio/MEUsuarioPanel.tsx": "GestaoMelhorEnvio.tsx",
+  "src/components/melhorenvio/MEWebhookPanel.tsx": "sonner",
+  "src/components/melhorenvio/index.ts": "GestaoMelhorEnvio.tsx",
+  "src/components/melhorenvio/types.ts": "sonner",
   "src/components/notifications/BrowserNotificationPrompt.tsx": "@tanstack/react-query",
   "src/components/notifications/NotificationCenter.tsx": "useSmartAlerts.tsx",
   "src/components/notifications/SLANotificationSettings.tsx": "cn",
   "src/components/notifications/UserNotificationCenter.tsx": "cn",
   "src/components/notifications/index.ts": "cn",
-  "src/components/onboarding/OnboardingChecklist.tsx": "react",
-  "src/components/onboarding/OnboardingProgress.tsx": "react",
-  "src/components/onboarding/OnboardingTooltip.tsx": "react",
-  "src/components/onboarding/OnboardingWizard.tsx": "react",
-  "src/components/onboarding/WelcomeModal.tsx": "react",
-  "src/components/onboarding/index.ts": "react",
+  "src/components/onboarding/OnboardingChecklist.tsx": "utils.ts",
+  "src/components/onboarding/OnboardingProgress.tsx": "utils.ts",
+  "src/components/onboarding/OnboardingTooltip.tsx": "utils.ts",
+  "src/components/onboarding/OnboardingWizard.tsx": "utils.ts",
+  "src/components/onboarding/WelcomeModal.tsx": "utils.ts",
+  "src/components/onboarding/index.ts": "utils.ts",
   "src/components/predictions/AccuracyMetaAuditPanel.tsx": "lucide-react",
   "src/components/predictions/AccuracyMetaCycleWidget.tsx": "PainelSLA.tsx",
   "src/components/predictions/CarrierAccuracyPanel.tsx": "PainelSLA.tsx",
   "src/components/predictions/ChannelHealthPanel.tsx": "PainelSLA.tsx",
   "src/components/predictions/DelayPredictionPanel.tsx": "lucide-react",
   "src/components/predictions/DigestPreviewPanel.tsx": "lucide-react",
-  "src/components/predictions/MitigationHistoryPanel.tsx": "input.tsx",
+  "src/components/predictions/MitigationHistoryPanel.tsx": "sonner",
   "src/components/predictions/MitigationROIPanel.tsx": "lucide-react",
-  "src/components/predictions/PredictionAccuracyTimeline.tsx": "input.tsx",
+  "src/components/predictions/PredictionAccuracyTimeline.tsx": "sonner",
   "src/components/predictions/PredictionExplainability.tsx": "Header.tsx",
   "src/components/predictions/RootCausePanel.tsx": "RootCausePanel.tsx",
   "src/components/predictions/WhatIfPanel.tsx": "WhatIfPanel.tsx",
@@ -2586,114 +2586,114 @@
   "src/components/pwa/OfflineBanner.tsx": "InstallPrompt.tsx",
   "src/components/pwa/UpdatePrompt.tsx": "InstallPrompt.tsx",
   "src/components/pwa/index.ts": "InstallPrompt.tsx",
-  "src/components/reports/ScheduledReportsManager.tsx": "input.tsx",
-  "src/components/reports/index.ts": "input.tsx",
+  "src/components/reports/ScheduledReportsManager.tsx": "sonner",
+  "src/components/reports/index.ts": "sonner",
   "src/components/rewards/RewardPurchaseHistory.tsx": "Coletas.tsx",
-  "src/components/rodonaves/RTEAdvancedPickup.tsx": "GestaoRodonaves.tsx",
-  "src/components/rodonaves/RTEAdvancedQuotation.tsx": "GestaoRodonaves.tsx",
-  "src/components/rodonaves/RTECepAutoFill.tsx": "GestaoRodonaves.tsx",
+  "src/components/rodonaves/RTEAdvancedPickup.tsx": "react",
+  "src/components/rodonaves/RTEAdvancedQuotation.tsx": "react",
+  "src/components/rodonaves/RTECepAutoFill.tsx": "react",
   "src/components/rodonaves/RTECustomerManager.tsx": "react",
-  "src/components/rodonaves/RTECustomerSync.tsx": "input.tsx",
-  "src/components/rodonaves/RTEDeliveryReceipts.tsx": "GestaoRodonaves.tsx",
+  "src/components/rodonaves/RTECustomerSync.tsx": "sonner",
+  "src/components/rodonaves/RTEDeliveryReceipts.tsx": "react",
   "src/components/rodonaves/RTEGatewayHealthPanel.tsx": "lucide-react",
   "src/components/rodonaves/RTEGatewaySLOPanel.tsx": "gatewaySLO.ts",
   "src/components/rodonaves/RTELatencyTrendChart.tsx": "latencyTrend.ts",
-  "src/components/rodonaves/RTEOrdersPanel.tsx": "GestaoRodonaves.tsx",
-  "src/components/rodonaves/RTEPickupActions.tsx": "input.tsx",
+  "src/components/rodonaves/RTEOrdersPanel.tsx": "react",
+  "src/components/rodonaves/RTEPickupActions.tsx": "sonner",
   "src/components/rodonaves/RTESLOAlertsPanel.tsx": "sloAlerts.ts",
   "src/components/rodonaves/RTESLOHistoryPanel.tsx": "lucide-react",
   "src/components/rodonaves/RTESLOReportPanel.tsx": "sloReport.ts",
-  "src/components/rodonaves/RTESelfAttendance.tsx": "GestaoRodonaves.tsx",
-  "src/components/rodonaves/RTETrackingPanel.tsx": "GestaoRodonaves.tsx",
-  "src/components/rodonaves/index.ts": "GestaoRodonaves.tsx",
+  "src/components/rodonaves/RTESelfAttendance.tsx": "react",
+  "src/components/rodonaves/RTETrackingPanel.tsx": "react",
+  "src/components/rodonaves/index.ts": "react",
   "src/components/scanner/QRScannerModal.tsx": "Header.tsx",
   "src/components/scanner/ScannerButton.tsx": "Header.tsx",
   "src/components/scanner/index.ts": "Header.tsx",
   "src/components/search/GlobalSearch.tsx": "GlobalSearch.tsx",
   "src/components/search/index.ts": "GlobalSearch.tsx",
-  "src/components/security/DeviceManagement.tsx": "Seguranca.tsx",
+  "src/components/security/DeviceManagement.tsx": "GeoBlockingPanel.tsx",
   "src/components/security/GeoBlockingAttemptsLog.tsx": "lucide-react",
-  "src/components/security/GeoBlockingPanel.tsx": "Seguranca.tsx",
+  "src/components/security/GeoBlockingPanel.tsx": "GeoBlockingPanel.tsx",
   "src/components/security/GeoBlockingStats.tsx": "lucide-react",
-  "src/components/security/IPAccessControl.tsx": "lucide-react",
-  "src/components/security/IPAccessRuleDialog.tsx": "input.tsx",
-  "src/components/security/IPAccessStats.tsx": "lucide-react",
+  "src/components/security/IPAccessControl.tsx": "GeoBlockingPanel.tsx",
+  "src/components/security/IPAccessRuleDialog.tsx": "sonner",
+  "src/components/security/IPAccessStats.tsx": "GeoBlockingPanel.tsx",
   "src/components/security/LoginAttemptsLog.tsx": "lucide-react",
   "src/components/security/MFAEnroll.tsx": "lucide-react",
   "src/components/security/MFAVerify.tsx": "lucide-react",
   "src/components/security/NewDeviceDetector.tsx": "useAuth",
-  "src/components/security/PasskeyManager.tsx": "Seguranca.tsx",
+  "src/components/security/PasskeyManager.tsx": "GeoBlockingPanel.tsx",
   "src/components/security/PermissionGate.tsx": "useAuth",
-  "src/components/security/PermissionMatrix.tsx": "Seguranca.tsx",
-  "src/components/security/RateLimitDashboardPanel.tsx": "Seguranca.tsx",
-  "src/components/security/SecurityEventsPanel.tsx": "Seguranca.tsx",
-  "src/components/security/SecurityNotificationSettings.tsx": "Seguranca.tsx",
+  "src/components/security/PermissionMatrix.tsx": "GeoBlockingPanel.tsx",
+  "src/components/security/RateLimitDashboardPanel.tsx": "GeoBlockingPanel.tsx",
+  "src/components/security/SecurityEventsPanel.tsx": "GeoBlockingPanel.tsx",
+  "src/components/security/SecurityNotificationSettings.tsx": "GeoBlockingPanel.tsx",
   "src/components/security/SecurityOverviewPanel.regression.test.ts": "vitest",
   "src/components/security/SecurityOverviewPanel.tsx": "lucide-react",
   "src/components/security/SecurityPushNotificationProvider.tsx": "celebrationSounds.ts",
   "src/components/security/SecurityScoreCard.tsx": "lucide-react",
   "src/components/security/SecurityStatsGrid.tsx": "lucide-react",
   "src/components/security/SessionTimeoutWarning.tsx": "celebrationSounds.ts",
-  "src/components/security/TwoFactorSetup.tsx": "input.tsx",
-  "src/components/security/index.ts": "Seguranca.tsx",
+  "src/components/security/TwoFactorSetup.tsx": "GeoBlockingPanel.tsx",
+  "src/components/security/index.ts": "GeoBlockingPanel.tsx",
   "src/components/shipping/DeliveryReceiptUpload.tsx": "client.ts",
   "src/components/shipping/ExpeditionDetailsDialog.tsx": "react",
   "src/components/shipping/index.ts": "client.ts",
   "src/components/transportadoras/BulkRouteImport.tsx": "RotasTransportadoras.tsx",
-  "src/components/transportadoras/NormalizationMapping.tsx": "input.tsx",
-  "src/components/transportadoras/RotaFormDialog.tsx": "input.tsx",
+  "src/components/transportadoras/NormalizationMapping.tsx": "sonner",
+  "src/components/transportadoras/RotaFormDialog.tsx": "sonner",
   "src/components/transportadoras/RotaResultsList.tsx": "RotasTransportadoras.tsx",
   "src/components/transportadoras/RotaSearchFilter.tsx": "RotasTransportadoras.tsx",
   "src/components/transportadoras/index.ts": "RotasTransportadoras.tsx",
   "src/components/ui/MaskedInput.tsx": "MEAddressBlock.tsx",
   "src/components/ui/accordion.tsx": "cn",
-  "src/components/ui/alert-dialog.tsx": "input.tsx",
-  "src/components/ui/alert.tsx": "input.tsx",
+  "src/components/ui/alert-dialog.tsx": "GeoBlockingPanel.tsx",
+  "src/components/ui/alert.tsx": "sonner",
   "src/components/ui/animated-number.tsx": "Auth.tsx",
   "src/components/ui/aspect-ratio.tsx": "package.json",
   "src/components/ui/avatar.tsx": "avatar.tsx",
   "src/components/ui/badge.tsx": "lucide-react",
   "src/components/ui/breadcrumb.tsx": "ui/index.ts",
-  "src/components/ui/button.tsx": "react",
+  "src/components/ui/button.tsx": "ui/index.ts",
   "src/components/ui/calendar.tsx": "react",
   "src/components/ui/card.tsx": "lucide-react",
   "src/components/ui/carousel.tsx": "carousel.tsx",
   "src/components/ui/chart.tsx": "chart.tsx",
-  "src/components/ui/checkbox.tsx": "input.tsx",
+  "src/components/ui/checkbox.tsx": "sonner",
   "src/components/ui/collapsible.tsx": "AppSidebar.tsx",
   "src/components/ui/command.tsx": "GlobalSearch.tsx",
   "src/components/ui/context-menu.tsx": "cn",
-  "src/components/ui/dialog.tsx": "input.tsx",
+  "src/components/ui/dialog.tsx": "sonner",
   "src/components/ui/drawer.tsx": "ui/index.ts",
   "src/components/ui/dropdown-menu.tsx": "ui/index.ts",
   "src/components/ui/form.tsx": "form.tsx",
   "src/components/ui/hover-card.tsx": "cn",
   "src/components/ui/index.ts": "ui/index.ts",
   "src/components/ui/input-otp.tsx": "ui/index.ts",
-  "src/components/ui/input.tsx": "input.tsx",
-  "src/components/ui/label.tsx": "input.tsx",
+  "src/components/ui/input.tsx": "sonner",
+  "src/components/ui/label.tsx": "sonner",
   "src/components/ui/menubar.tsx": "cn",
   "src/components/ui/micro-interactions.tsx": "micro-interactions.tsx",
   "src/components/ui/navigation-menu.tsx": "navigation-menu.tsx",
   "src/components/ui/pagination.tsx": "ui/index.ts",
-  "src/components/ui/popover.tsx": "react",
-  "src/components/ui/progress.tsx": "react",
+  "src/components/ui/popover.tsx": "utils.ts",
+  "src/components/ui/progress.tsx": "utils.ts",
   "src/components/ui/radio-group.tsx": "cn",
   "src/components/ui/resizable.tsx": "ui/index.ts",
-  "src/components/ui/scroll-area.tsx": "EmptyState.tsx",
-  "src/components/ui/select.tsx": "input.tsx",
-  "src/components/ui/separator.tsx": "react",
+  "src/components/ui/scroll-area.tsx": "sonner",
+  "src/components/ui/select.tsx": "sonner",
+  "src/components/ui/separator.tsx": "utils.ts",
   "src/components/ui/sheet.tsx": "AppSidebar.tsx",
   "src/components/ui/sidebar.tsx": "sidebar.tsx",
   "src/components/ui/skeleton.tsx": "lucide-react",
   "src/components/ui/skeletons.tsx": "ui/index.ts",
-  "src/components/ui/slider.tsx": "react",
+  "src/components/ui/slider.tsx": "utils.ts",
   "src/components/ui/sonner.tsx": "GlobalSearch.tsx",
-  "src/components/ui/stepper.tsx": "ImportacaoMassa.tsx",
-  "src/components/ui/switch.tsx": "input.tsx",
+  "src/components/ui/stepper.tsx": "App.tsx",
+  "src/components/ui/switch.tsx": "sonner",
   "src/components/ui/table.tsx": "lucide-react",
   "src/components/ui/tabs.tsx": "react",
-  "src/components/ui/textarea.tsx": "input.tsx",
+  "src/components/ui/textarea.tsx": "sonner",
   "src/components/ui/toast.tsx": "useToast",
   "src/components/ui/toaster.tsx": "useToast",
   "src/components/ui/toggle-group.tsx": "toggle-group.tsx",
@@ -2725,7 +2725,7 @@
   "src/features/db-observability/components/MaintenanceWindowsCard.tsx": "db-observability/index.ts",
   "src/features/db-observability/components/MttrMetricsCard.tsx": "DORAMetrics.tsx",
   "src/features/db-observability/components/PerformanceRunbook.tsx": "lucide-react",
-  "src/features/db-observability/components/QueryDetailDialog.tsx": "input.tsx",
+  "src/features/db-observability/components/QueryDetailDialog.tsx": "sonner",
   "src/features/db-observability/components/RegressionsCard.tsx": "db-observability/types/index.ts",
   "src/features/db-observability/components/RemediationHistoryCard.tsx": "db-observability/types/index.ts",
   "src/features/db-observability/components/RemediationSuggestionsCard.tsx": "db-observability/index.ts",
@@ -2783,13 +2783,13 @@
   "src/features/db-observability/hooks/useWraparoundStatus.ts": "db-observability/index.ts",
   "src/features/db-observability/index.ts": "db-observability/index.ts",
   "src/features/db-observability/types/index.ts": "db-observability/types/index.ts",
-  "src/features/incidents/components/PostMortemDashboard.tsx": "react",
+  "src/features/incidents/components/PostMortemDashboard.tsx": "AdminTelemetria.tsx",
   "src/features/incidents/types/index.ts": "CircuitBreaker",
   "src/features/logistics/services/LogisticsService.ts": "CircuitBreaker.ts",
-  "src/features/preferences/components/PreferencePanel.tsx": "PreferencePanel.tsx",
-  "src/features/preferences/hooks/useUserPreferences.ts": "PreferencePanel.tsx",
-  "src/features/preferences/index.ts": "PreferencePanel.tsx",
-  "src/features/preferences/types/index.ts": "PreferencePanel.tsx",
+  "src/features/preferences/components/PreferencePanel.tsx": "react",
+  "src/features/preferences/hooks/useUserPreferences.ts": "react",
+  "src/features/preferences/index.ts": "react",
+  "src/features/preferences/types/index.ts": "react",
   "src/hooks/ai/useNexusSimulator.ts": "14. Itens de auditorias anteriores que continuam abertos",
   "src/hooks/analytics/useAnalytics.tsx": "DashboardExecutivo.tsx",
   "src/hooks/analytics/useDashboardData.tsx": "Index.tsx",
@@ -2871,12 +2871,12 @@
   "src/hooks/logistics/useLogisticsIntelligence.tsx": "hooks/index.ts",
   "src/hooks/logistics/useMapIntelligence.ts": "useMapIntelligence.ts",
   "src/hooks/logistics/useMapWeatherSync.ts": "hooks/index.ts",
-  "src/hooks/logistics/useMelhorEnvio.tsx": "EmptyState.tsx",
+  "src/hooks/logistics/useMelhorEnvio.tsx": "GestaoMelhorEnvio.tsx",
   "src/hooks/logistics/usePredictionAccuracy.ts": "client.ts",
   "src/hooks/logistics/usePredictionAccuracyDaily.ts": "client.ts",
   "src/hooks/logistics/usePredictionAccuracySettings.ts": "usePredictionAccuracySettings.ts",
   "src/hooks/logistics/useQuotationFlow.tsx": "hooks/index.ts",
-  "src/hooks/logistics/useRodonavesTracking.tsx": "GestaoRodonaves.tsx",
+  "src/hooks/logistics/useRodonavesTracking.tsx": "react",
   "src/hooks/logistics/useRodonavesWebhook.tsx": "hooks/index.ts",
   "src/hooks/logistics/useRootCauseAnalysis.ts": "rootCauseAnalyzer.ts",
   "src/hooks/logistics/useRuleTriggers.test.tsx": "vitest",
@@ -2912,7 +2912,7 @@
   "src/hooks/system/useNexusHealth.ts": "useNexusHealth.ts",
   "src/hooks/ui/use-mobile.tsx": "sidebar.tsx",
   "src/hooks/ui/use-toast.ts": "useToast",
-  "src/hooks/ui/useOnboarding.tsx": "react",
+  "src/hooks/ui/useOnboarding.tsx": "utils.ts",
   "src/hooks/ui/useQRScanner.tsx": "Header.tsx",
   "src/hooks/ui/useTouchGestures.ts": "react",
   "src/hooks/ui/useVirtualTable.ts": "Coletas.tsx",
@@ -2966,7 +2966,7 @@
   "src/lib/rodonaves/sloAlerts.ts": "sloAlerts.ts",
   "src/lib/rodonaves/sloReport.test.ts": "sloReport.ts",
   "src/lib/rodonaves/sloReport.ts": "sloReport.ts",
-  "src/lib/schemas/common.ts": "CSVImporter.tsx",
+  "src/lib/schemas/common.ts": "lib/schemas/common.ts",
   "src/lib/supabaseEnv.test.ts": "client.ts",
   "src/lib/supabaseEnv.ts": "client.ts",
   "src/lib/utils.ts": "cn",
@@ -2975,11 +2975,11 @@
   "src/main.tsx": "ErrorBoundary.tsx",
   "src/pages/A": "cenarios.mjs",
   "src/pages/APIDocumentation.tsx": "react",
-  "src/pages/AdminADR.tsx": "lucide-react",
-  "src/pages/AdminTelemetria.tsx": "react",
-  "src/pages/AlertasCusto.tsx": "input.tsx",
+  "src/pages/AdminADR.tsx": "App.tsx",
+  "src/pages/AdminTelemetria.tsx": "AdminTelemetria.tsx",
+  "src/pages/AlertasCusto.tsx": "sonner",
   "src/pages/Analytics.tsx": "useTrackingAnalytics.tsx",
-  "src/pages/AprovacaoResetSenha.tsx": "input.tsx",
+  "src/pages/AprovacaoResetSenha.tsx": "GeoBlockingPanel.tsx",
   "src/pages/AuditTrail.tsx": "useExport.tsx",
   "src/pages/Auth.tsx": "Auth.tsx",
   "src/pages/AutomacaoRegras.tsx": "Fase 15 — Automações e comunicação (165–176)",
@@ -2991,52 +2991,52 @@
   "src/pages/ConciliacaoAutomatica.tsx": "lucide-react",
   "src/pages/ConciliacaoFinanceira.tsx": "ConciliacaoFinanceira.tsx",
   "src/pages/Configuracoes.tsx": "PasswordStrengthIndicator.tsx",
-  "src/pages/ConfiguracoesFrete.tsx": "input.tsx",
+  "src/pages/ConfiguracoesFrete.tsx": "sonner",
   "src/pages/Conquistas.tsx": "Coletas.tsx",
   "src/pages/CotacaoFrete.tsx": "CotacaoFrete.tsx",
   "src/pages/CotacaoMultiCanal.tsx": "Fase 14 — Motor de decisão multicanal (153–164)",
   "src/pages/CustosDashboard.tsx": "usePagination",
-  "src/pages/DashboardCotacoes.tsx": "input.tsx",
+  "src/pages/DashboardCotacoes.tsx": "sonner",
   "src/pages/DashboardExecutivo.tsx": "DashboardExecutivo.tsx",
   "src/pages/Despachos.tsx": "Despachos.tsx",
-  "src/pages/Envios.tsx": "input.tsx",
-  "src/pages/ExportacaoDados.tsx": "App.tsx",
-  "src/pages/Fornecedores.tsx": "input.tsx",
+  "src/pages/Envios.tsx": "sonner",
+  "src/pages/ExportacaoDados.tsx": "sonner",
+  "src/pages/Fornecedores.tsx": "sonner",
   "src/pages/FretesInternos.tsx": "Clientes.tsx",
-  "src/pages/GerenciamentoUsuarios.tsx": "input.tsx",
+  "src/pages/GerenciamentoUsuarios.tsx": "sonner",
   "src/pages/GestaoBox.tsx": "Coletas.tsx",
   "src/pages/GestaoMelhorEnvio.tsx": "useKeyboardShortcuts.ts",
-  "src/pages/GestaoRodonaves.tsx": "GestaoRodonaves.tsx",
+  "src/pages/GestaoRodonaves.tsx": "react",
   "src/pages/GestaoWebhooks.tsx": "App.tsx",
-  "src/pages/ImportacaoMassa.tsx": "ImportacaoMassa.tsx",
+  "src/pages/ImportacaoMassa.tsx": "App.tsx",
   "src/pages/Index.tsx": "Index.tsx",
   "src/pages/IntegracaoBitrix.tsx": "cn",
   "src/pages/InteligenciaFrete.tsx": "@tanstack/react-query",
-  "src/pages/KanbanEntregas.tsx": "EmptyState.tsx",
+  "src/pages/KanbanEntregas.tsx": "utils.ts",
   "src/pages/LogisticaReversa.tsx": "useExport.tsx",
   "src/pages/LojaRecompensas.tsx": "Coletas.tsx",
-  "src/pages/MapaRotas.tsx": "react",
-  "src/pages/NotFound.tsx": "react",
+  "src/pages/MapaRotas.tsx": "utils.ts",
+  "src/pages/NotFound.tsx": "App.tsx",
   "src/pages/Notificacoes.tsx": "Coletas.tsx",
-  "src/pages/Ocorrencias.tsx": "input.tsx",
+  "src/pages/Ocorrencias.tsx": "sonner",
   "src/pages/PainelOTIF.tsx": "lucide-react",
   "src/pages/PainelSLA.tsx": "PainelSLA.tsx",
   "src/pages/Profile.tsx": "useImageUpload.tsx",
   "src/pages/Ranking.tsx": "Coletas.tsx",
   "src/pages/RastreamentoMotorista.tsx": "Despachos.tsx",
   "src/pages/RastreamentoPublico.tsx": "App.tsx",
-  "src/pages/RastreamentoRealTime.tsx": "react",
+  "src/pages/RastreamentoRealTime.tsx": "utils.ts",
   "src/pages/RateLimitDashboard.tsx": "App.tsx",
-  "src/pages/RelatorioPDF.tsx": "App.tsx",
+  "src/pages/RelatorioPDF.tsx": "AdminTelemetria.tsx",
   "src/pages/Relatorios.tsx": "react",
   "src/pages/ResetPassword.tsx": "useToast",
   "src/pages/RotasTransportadoras.tsx": "usePagination",
   "src/pages/SLADashboard.tsx": "react",
   "src/pages/Seguranca.tsx": "useAuth",
-  "src/pages/Transportadoras.tsx": "input.tsx",
-  "src/pages/admin-telemetria/TelemetryStatsCards.tsx": "lucide-react",
-  "src/pages/admin-telemetria/TelemetryTable.tsx": "lucide-react",
-  "src/pages/admin-telemetria/TelemetryTopOffenders.tsx": "lucide-react",
+  "src/pages/Transportadoras.tsx": "sonner",
+  "src/pages/admin-telemetria/TelemetryStatsCards.tsx": "AdminTelemetria.tsx",
+  "src/pages/admin-telemetria/TelemetryTable.tsx": "AdminTelemetria.tsx",
+  "src/pages/admin-telemetria/TelemetryTopOffenders.tsx": "AdminTelemetria.tsx",
   "src/pages/admin/Admin": "gerar.unit.mjs",
   "src/pages/admin/DbHealth.tsx": "db-observability/index.ts",
   "src/pages/admin/QualityGate.tsx": "lucide-react",
@@ -3052,7 +3052,7 @@
   "src/pages/conciliacao/ConciliacaoList.tsx": "ConciliacaoFinanceira.tsx",
   "src/pages/cotacao-multicanal/CotacaoCarrierList.tsx": "RotasTransportadoras.tsx",
   "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx": "RotasTransportadoras.tsx",
-  "src/pages/cotacao-multicanal/CotacaoSearchForm.tsx": "input.tsx",
+  "src/pages/cotacao-multicanal/CotacaoSearchForm.tsx": "sonner",
   "src/pages/cotacao-multicanal/types.ts": "RotasTransportadoras.tsx",
   "src/pages/dashboard-cotacoes/TrechoComparativo.tsx": "lucide-react",
   "src/pages/ranking/RankingPodium.tsx": "RankingPodium.tsx",
@@ -3085,11 +3085,11 @@
   "supabase/functions/_shared/rateLimiter.ts": "log",
   "supabase/functions/_shared/redis.ts": "cors.ts",
   "supabase/functions/_shared/safeFetch.ts": "safeFetch",
-  "supabase/functions/_shared/schemas/common.ts": "CSVImporter.tsx",
+  "supabase/functions/_shared/schemas/common.ts": "_shared/schemas/common.ts",
   "supabase/functions/_shared/security.ts": "cors.ts",
   "supabase/functions/_shared/service-wrapper.ts": "cors.ts",
   "supabase/functions/_shared/validate.ts": "validate.ts",
-  "supabase/functions/_shared/weather.ts": "ai-logistics-assistant/index.ts",
+  "supabase/functions/_shared/weather.ts": "log",
   "supabase/functions/_shared/webhookSignature.ts": "log",
   "supabase/functions/accuracy-meta-monitor/channelHealth.ts": "channelHealth.ts",
   "supabase/functions/accuracy-meta-monitor/channelHealth_test.ts": "channelHealth.ts",
@@ -3102,8 +3102,8 @@
   "supabase/functions/accuracy-weekly-digest/digest.ts": "digest.ts",
   "supabase/functions/accuracy-weekly-digest/digest_test.ts": "digest.ts",
   "supabase/functions/accuracy-weekly-digest/index.ts": "digest.ts",
-  "supabase/functions/ai-logistics-assistant/index.test.ts": "ai-logistics-assistant/index.ts",
-  "supabase/functions/ai-logistics-assistant/index.ts": "ai-logistics-assistant/index.ts",
+  "supabase/functions/ai-logistics-assistant/index.test.ts": "log",
+  "supabase/functions/ai-logistics-assistant/index.ts": "log",
   "supabase/functions/bitrix24-integration/index.ts": "safeFetch",
   "supabase/functions/bitrix24-integration/index_test.ts": "ref_https",
   "supabase/functions/carrier-webhook-receiver/index.ts": "log",

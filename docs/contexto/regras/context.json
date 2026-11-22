@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "1a4c05ae5cbaba7298a2af1adea86fc1fe028451",
+  "sha": "b9ee6d13d6747d14822d2c196b252e8cee952e7c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 13:22 UTC",
+  "generated_at": "2026-11-22 13:29 UTC",
   "files_total": 1486,
   "code_files": 1141,
-  "code_lines": 190475,
+  "code_lines": 190530,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "e9b778b046629b5d",
+ "facts_hash": "1db4fd3c929f3ea3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -26371,9 +26371,7 @@
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
-    "external": [
-     "https://generativelanguage.googleapis.com/v1beta/openai/chat/…"
-    ],
+    "external": [],
     "invokes": [
      "whatsapp-notification"
     ],
@@ -26493,9 +26491,7 @@
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
-    "external": [
-     "https://api.resend.com/emails"
-    ],
+    "external": [],
     "invokes": [],
     "doc": "",
     "errors": [
@@ -30174,7 +30170,7 @@
   {
    "module": "supabase/functions",
    "files": 111,
-   "lines": 13172,
+   "lines": 13227,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -33137,14 +33133,10 @@
     "scripts/ai-context/gerar.unit.mjs"
    ],
    "https://api.resend.com": [
-    "scripts/ai-context/gerar.unit.mjs",
-    "supabase/functions/scheduled-reports/index.ts"
+    "scripts/ai-context/gerar.unit.mjs"
    ],
    "https://api.x.com": [
     "scripts/ai-context/cenarios.mjs"
-   ],
-   "https://generativelanguage.googleapis.com": [
-    "supabase/functions/predict-delays/index.ts"
    ],
    "https://host-falso.example.net": [
     "scripts/ai-context/gerar.unit.mjs"
@@ -46679,8 +46671,8 @@
    {
     "file": "supabase/functions/scheduled-reports/index.ts",
     "name": "generateReportData",
-    "params": "supabase: any, reportType: string, filters: any",
-    "body": "const now = new Date(); const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1); switch (reportType) { case 'entregas': { const { data } = await supabase .from('entregas') .select('*, transportadora:transportadoras(nome_fantasia), cliente:clientes(nome_fantasia)') .gte('created_at', startOfMonth.toISOString()) .order('created_at', { ascending: false }); const deliveries = data || []; const total = deliveries.length; const entregues = deliveries.filter((e: any) => e.status === 'entreg …"
+    "params": "supabase: any, reportType: string, filters: any,",
+    "body": "const now = new Date(); const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1); switch (reportType) { case \"entregas\": { const { data } = await supabase .from(\"entregas\") .select( \"*, transportadora:transportadoras(nome_fantasia), cliente:clientes(nome_fantasia)\", ) .gte(\"created_at\", startOfMonth.toISOString()) .order(\"created_at\", { ascending: false }); const deliveries = data || []; const total = deliveries.length; const entregues = deliveries.filter( (e: any) => e.status === \"en …"
    }
   ],
   "temporal": [
@@ -85781,7 +85773,7 @@
   },
   "supabase/functions/predict-delays/index.ts": {
    "path": "supabase/functions/predict-delays/index.ts",
-   "lines": 397,
+   "lines": 399,
    "exports": [
     "const handler"
    ],
@@ -85870,9 +85862,6 @@
    },
    "invokes": [
     "whatsapp-notification"
-   ],
-   "external_urls": [
-    "https://generativelanguage.googleapis.com/v1beta/openai/chat/…"
    ],
    "env": [
     "GOOGLE_API_KEY",
@@ -86292,7 +86281,7 @@
   },
   "supabase/functions/scheduled-reports/index.ts": {
    "path": "supabase/functions/scheduled-reports/index.ts",
-   "lines": 269,
+   "lines": 322,
    "exports": [
     "const handler"
    ],
@@ -86346,9 +86335,6 @@
      "created_at"
     ]
    },
-   "external_urls": [
-    "https://api.resend.com/emails"
-   ],
    "env": [
     "RESEND_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -86402,8 +86388,8 @@
    "calc_fns": [
     {
      "name": "generateReportData",
-     "params": "supabase: any, reportType: string, filters: any",
-     "body": "const now = new Date(); const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1); switch (reportType) { case 'entregas': { const { data } = await supabase .from('entregas') .select('*, transportadora:transportadoras(nome_fantasia), cliente:clientes(nome_fantasia)') .gte('created_at', startOfMonth.toISOString()) .order('created_at', { ascending: false }); const deliveries = data || []; const total = deliveries.length; const entregues = deliveries.filter((e: any) => e.status === 'entreg …"
+     "params": "supabase: any, reportType: string, filters: any,",
+     "body": "const now = new Date(); const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1); switch (reportType) { case \"entregas\": { const { data } = await supabase .from(\"entregas\") .select( \"*, transportadora:transportadoras(nome_fantasia), cliente:clientes(nome_fantasia)\", ) .gte(\"created_at\", startOfMonth.toISOString()) .order(\"created_at\", { ascending: false }); const deliveries = data || []; const total = deliveries.length; const entregues = deliveries.filter( (e: any) => e.status === \"en …"
     }
    ],
    "uses_service_role": true
@@ -88161,10 +88147,20 @@
   }
  },
  "git": {
-  "sha": "1a4c05ae5cbaba7298a2af1adea86fc1fe028451",
+  "sha": "b9ee6d13d6747d14822d2c196b252e8cee952e7c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "b9ee6d1",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: converte fetch externos restantes (predict-delays e scheduled-reports) para safeFetch (#275)",
+    "files": [
+     "supabase/functions/predict-delays/index.ts",
+     "supabase/functions/scheduled-reports/index.ts"
+    ]
+   },
    {
     "sha": "1a4c05a",
     "date": "2026-11-22",
@@ -88517,28 +88513,20 @@
      "src/pages/ConfiguracoesFrete.tsx",
      "src/pages/IntegracaoBitrix.tsx"
     ]
-   },
-   {
-    "sha": "ae881a3",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "docs: reconcilia 03-21/03-22/03-23 (Fase B) como concluidos (#244)",
-    "files": [
-     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-     "docs/pendencias/03-21-rastreamento-interpolado.md",
-     "docs/pendencias/03-22-mapa-rotas-time-travel.md",
-     "docs/pendencias/03-23-uselogisticsintelligence.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    11
+    10
    ],
    [
     "docs/pendencias/_ordem.md",
     8
+   ],
+   [
+    "supabase/functions/predict-delays/index.ts",
+    2
    ],
    [
     "supabase/functions/ai-logistics-assistant/index.ts",
@@ -88577,6 +88565,10 @@
     2
    ],
    [
+    "supabase/functions/scheduled-reports/index.ts",
+    1
+   ],
+   [
     "supabase/functions/_shared/safeFetch.ts",
     1
    ],
@@ -88602,14 +88594,6 @@
    ],
    [
     "supabase/functions/resend-email/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/validate-login/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/webhook-status/index.ts",
     1
    ]
   ]

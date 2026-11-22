@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: converte fetch externos restantes (predict-delays e scheduled-reports) para safeFetch (#275)",
    "fix: integra circuit breaker 7.10 no safeFetch e converte 9 functions para safeFetch (#274)",
    "docs: plano de 200 etapas Braspress e multitransportadora (#273)",
    "chore: adiciona plano de 200 etapas de integracao com transportadoras (#272)",
-   "fix: aponta link de rastreamento do whatsapp para dominio real (#271)",
-   "docs: registra conclusao do 04-04 api-documentation e encerra Fase C (#270)"
+   "fix: aponta link de rastreamento do whatsapp para dominio real (#271)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

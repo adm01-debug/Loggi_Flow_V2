@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 749,
- "arestas": 3144,
+ "arestas": 3146,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -77,6 +77,10 @@
    "importado_por": 24
   },
   {
+   "arquivo": "supabase/functions/_shared/safeFetch.ts",
+   "importado_por": 21
+  },
+  {
    "arquivo": "src/components/ui/switch.tsx",
    "importado_por": 20
   },
@@ -102,10 +106,6 @@
   },
   {
    "arquivo": "src/lib/formatters.ts",
-   "importado_por": 19
-  },
-  {
-   "arquivo": "supabase/functions/_shared/safeFetch.ts",
    "importado_por": 19
   },
   {

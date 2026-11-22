@@ -4361,6 +4361,7 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
+   "supabase/functions/_shared/safeFetch.ts",
    "supabase/functions/_shared/weather.ts"
   ],
   "supabase/functions/resend-email/index.ts": [
@@ -4386,7 +4387,8 @@
   "supabase/functions/scheduled-reports/index.ts": [
    "supabase/functions/_shared/circuitBreaker.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/safeFetch.ts"
   ],
   "supabase/functions/secure-store/index.ts": [
    "supabase/functions/_shared/crypto.ts",
