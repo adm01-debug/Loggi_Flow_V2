@@ -1481,8 +1481,8 @@
   {
    "nome": "scheduled-reports",
    "entrada": "supabase/functions/scheduled-reports/index.ts",
-   "arquivos": 1,
-   "linhas": 336,
+   "arquivos": 2,
+   "linhas": 491,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1513,7 +1513,8 @@
     "circuitBreaker.ts",
     "cors.ts",
     "logger.ts",
-    "safeFetch.ts"
+    "safeFetch.ts",
+    "validate.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/analytics/useScheduledReports.tsx"

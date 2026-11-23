@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `232c7d5318` · branch `main` · 2026-11-23 23:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fd419b18f4` · branch `main` · 2026-11-23 23:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1086,6 +1086,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | ChannelName | email \| whatsapp | `supabase/functions/accuracy-meta-monitor/channelHealth.ts` |
 | ChannelStatus | ok \| error \| throw \| unknown | `supabase/functions/accuracy-meta-monitor/channelHealth.ts` |
 | ActionKind | skip_group \| skip_below_threshold \| skip_signature \| update \| insert | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
+| ALLOWED_ACTIONS | "create", "update", "delete", "list", "generate", | `supabase/functions/scheduled-reports/fields.ts` |
 
 ## F. Validações de entrada
 
@@ -2164,7 +2165,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | A nova senha precisa ter pelo menos 8 caracteres | `src/pages/Profile.tsx` |
 | Erro:  | `src/pages/Profile.tsx` |
 | Erro ao gerar PDF | `src/pages/RelatorioPDF.tsx` |
-| … +169 linhas — lista completa em `context.json` | |
+| … +173 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -2198,7 +2199,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (408 testes em 45 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (416 testes em 46 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2225,6 +2226,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/predictions/mitigationROI.test.ts` | 8 | mitigationROI · retorna relatório vazio sem registros · ignora ações não concluídas · calcula avg/best/worst e taxa de sucesso … |
 | `src/lib/predictions/whatIfScenarios.test.ts` | 8 | whatIfScenarios · retorna lista vazia quando storage está vazio ou corrompido · salva um cenário e recupera na lista · rejeita salvar sem nome ou sem seleção … |
 | `tests/contracts/nexus-contracts.spec.ts` | 8 | Nexus Contract Verification Suite · Carrier Webhook Contract · should validate a perfect payload · should reject payload with invalid status … |
+| `tests/contracts/scheduled-reports-fields.spec.ts` | 8 | scheduled-reports: allowlist do corpo (etapas 143-145) · descarta campos fora da allowlist e recusa user_id/id/timestamps vindos do corpo · update parcial só inclui o que o cliente enviou · normaliza os campos opcionais válidos e aceita null para limpar dia … |
 | `tests/security/integrations-access.spec.ts` | 8 | Integração: freight_webhooks — RLS · SELECT anônimo é vazio (secret_key protegido) · INSERT anônimo é rejeitado · Integração: bitrix_sync_config — RLS … |
 | `src/lib/centroDistribuicao.test.ts` | 7 | resolverCentroDistribuicao · usa o CD padrao quando o ambiente nao define nada · usa as coordenadas configuradas quando sao validas · ignora configuracao pela metade … |
 | `src/lib/formatters.parse.test.ts` | 7 | parseLocaleNumber · parses Brazilian format with thousands separator · parses US format when both separators are present · treats a lone comma as the decimal separator (BR-first) … |
@@ -2491,6 +2493,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | P13: rate limit | `supabase/functions/rodonaves-webhook/index.ts` |
 | Contract Validation | `supabase/functions/rodonaves-webhook/index.ts` |
 | negocio: o UNIQUE (event_id, provider) resolve a corrida com 23505. | `supabase/functions/rodonaves-webhook/index.ts` |
+| Validação do corpo da edge scheduled-reports (etapas 143-145 do plano QA). | `supabase/functions/scheduled-reports/fields.ts` |
 | P11: smoke test — secure-store must require auth and never leak the FIELD_ENCRYPTION_KEY | `supabase/functions/secure-store/index_test.ts` |
 | P15: smoke test — send-password-reset must not leak Resend API key | `supabase/functions/send-password-reset/index_test.ts` |
 | Use ip-api.com (free, no API key required, 45 req/min limit) | `supabase/functions/validate-login/index.ts` |

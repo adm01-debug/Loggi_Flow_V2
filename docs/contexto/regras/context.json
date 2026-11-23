@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "232c7d53189dd4652a660f447fe2a92d3d7b65ac",
+  "sha": "fd419b18f44f41bfe7e7dfc30577258b0a0406e3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 23:14 UTC",
-  "files_total": 1508,
-  "code_files": 1156,
-  "code_lines": 192875,
+  "generated_at": "2026-11-23 23:28 UTC",
+  "files_total": 1510,
+  "code_files": 1158,
+  "code_lines": 193149,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "88017d8526651587",
+ "facts_hash": "156ed2a164546aad",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 347,
+   ".ts": 349,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -26651,7 +26651,9 @@
     "external": [],
     "invokes": [],
     "doc": "",
-    "errors": [],
+    "errors": [
+     "reportData"
+    ],
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
@@ -30352,8 +30354,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 112,
-   "lines": 14011,
+   "files": 113,
+   "lines": 14166,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30429,6 +30431,7 @@
     "index.ts: mapCarrierStatus",
     "index.ts: handler",
     "index.ts: handler",
+    "fields.ts: ALLOWED_ACTIONS, AllowedAction, isAllowedAction, asRecord, buildReportFields",
     "index.ts: handler"
    ],
    "docs": [
@@ -30622,8 +30625,8 @@
   },
   {
    "module": "tests",
-   "files": 13,
-   "lines": 875,
+   "files": 14,
+   "lines": 994,
    "tables": [],
    "exports": [
     "massive-simulation.spec.ts: simulateWebhookPayload",
@@ -30637,6 +30640,7 @@
    "deps": [
     "@playwright/test",
     "node:fs",
+    "node:path",
     "vitest",
     "zod"
    ],
@@ -30646,6 +30650,7 @@
    "file_list": [
     "tests/contracts/event-key.spec.ts",
     "tests/contracts/nexus-contracts.spec.ts",
+    "tests/contracts/scheduled-reports-fields.spec.ts",
     "tests/contracts/webhook-idempotencia.spec.ts",
     "tests/e2e/critical-paths.spec.ts",
     "tests/e2e/dashboard.spec.ts",
@@ -34144,6 +34149,11 @@
     "file": "supabase/functions/accuracy-meta-monitor/simulator.ts",
     "name": "ActionKind",
     "values": "skip_group | skip_below_threshold | skip_signature | update | insert"
+   },
+   {
+    "file": "supabase/functions/scheduled-reports/fields.ts",
+    "name": "ALLOWED_ACTIONS",
+    "values": "\"create\", \"update\", \"delete\", \"list\", \"generate\","
    }
   ],
   "error_messages": [
@@ -35588,6 +35598,22 @@
     "msg": "nf_numero or codigo_rastreamento is required"
    },
    {
+    "file": "supabase/functions/scheduled-reports/fields.ts",
+    "msg": "filters"
+   },
+   {
+    "file": "supabase/functions/scheduled-reports/fields.ts",
+    "msg": "is_active"
+   },
+   {
+    "file": "supabase/functions/scheduled-reports/fields.ts",
+    "msg": "recipients"
+   },
+   {
+    "file": "supabase/functions/scheduled-reports/index.ts",
+    "msg": "reportData"
+   },
+   {
     "file": "supabase/functions/whatsapp-notification/index.ts",
     "msg": "\n    | "
    },
@@ -36478,6 +36504,10 @@
    {
     "file": "supabase/functions/rodonaves-webhook/index.ts",
     "text": "negocio: o UNIQUE (event_id, provider) resolve a corrida com 23505."
+   },
+   {
+    "file": "supabase/functions/scheduled-reports/fields.ts",
+    "text": "Validação do corpo da edge scheduled-reports (etapas 143-145 do plano QA)."
    },
    {
     "file": "supabase/functions/secure-store/index_test.ts",
@@ -49409,6 +49439,38 @@
    {
     "file": "tests/contracts/nexus-contracts.spec.ts",
     "name": "should reject negative prices"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-fields.spec.ts",
+    "name": "scheduled-reports: allowlist do corpo (etapas 143-145)"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-fields.spec.ts",
+    "name": "descarta campos fora da allowlist e recusa user_id/id/timestamps vindos do corpo"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-fields.spec.ts",
+    "name": "update parcial só inclui o que o cliente enviou"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-fields.spec.ts",
+    "name": "normaliza os campos opcionais válidos e aceita null para limpar dia"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-fields.spec.ts",
+    "name": "rejeita valor inválido com o campo culpado, em vez de gravar lixo"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-fields.spec.ts",
+    "name": "create exige name e report_type"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-fields.spec.ts",
+    "name": "só aceita as 5 ações do contrato"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-fields.spec.ts",
+    "name": "a edge usa o payload validado e devolve 400/422, nunca 500"
    },
    {
     "file": "tests/contracts/webhook-idempotencia.spec.ts",
@@ -87307,6 +87369,32 @@
    ],
    "doc": "P15: Deno test for rodonaves-webhook — validates fail-closed HMAC behavior"
   },
+  "supabase/functions/scheduled-reports/fields.ts": {
+   "path": "supabase/functions/scheduled-reports/fields.ts",
+   "lines": 117,
+   "exports": [
+    "const ALLOWED_ACTIONS",
+    "type AllowedAction",
+    "function isAllowedAction",
+    "function asRecord",
+    "function buildReportFields"
+   ],
+   "errors": [
+    "filters",
+    "is_active",
+    "recipients"
+   ],
+   "enums": [
+    {
+     "name": "ALLOWED_ACTIONS",
+     "values": "\"create\", \"update\", \"delete\", \"list\", \"generate\","
+    }
+   ],
+   "rule_comments": [
+    "Validação do corpo da edge scheduled-reports (etapas 143-145 do plano QA)."
+   ],
+   "doc": "Validação do corpo da edge scheduled-reports (etapas 143-145 do plano QA). Módulo puro de propósito: sem imports remotos, para ser exercitado diretamente pelo vitest (tests/contracts/scheduled-reports-fields.spec.ts)."
+  },
   "supabase/functions/scheduled-reports/index.test.ts": {
    "path": "supabase/functions/scheduled-reports/index.test.ts",
    "lines": 115,
@@ -87315,7 +87403,7 @@
   },
   "supabase/functions/scheduled-reports/index.ts": {
    "path": "supabase/functions/scheduled-reports/index.ts",
-   "lines": 336,
+   "lines": 374,
    "exports": [
     "const handler"
    ],
@@ -87373,6 +87461,9 @@
     "RESEND_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
+   ],
+   "errors": [
+    "reportData"
    ],
    "status_values": [
     {
@@ -89086,6 +89177,21 @@
     "should reject negative prices"
    ]
   },
+  "tests/contracts/scheduled-reports-fields.spec.ts": {
+   "path": "tests/contracts/scheduled-reports-fields.spec.ts",
+   "lines": 119,
+   "is_test": true,
+   "tests": [
+    "scheduled-reports: allowlist do corpo (etapas 143-145)",
+    "descarta campos fora da allowlist e recusa user_id/id/timestamps vindos do corpo",
+    "update parcial só inclui o que o cliente enviou",
+    "normaliza os campos opcionais válidos e aceita null para limpar dia",
+    "rejeita valor inválido com o campo culpado, em vez de gravar lixo",
+    "create exige name e report_type",
+    "só aceita as 5 ações do contrato",
+    "a edge usa o payload validado e devolve 400/422, nunca 500"
+   ]
+  },
   "tests/contracts/webhook-idempotencia.spec.ts": {
    "path": "tests/contracts/webhook-idempotencia.spec.ts",
    "lines": 71,
@@ -89234,10 +89340,22 @@
   }
  },
  "git": {
-  "sha": "232c7d53189dd4652a660f447fe2a92d3d7b65ac",
+  "sha": "fd419b18f44f41bfe7e7dfc30577258b0a0406e3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "fd419b1",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: allowlist de campos e validacao de action/reportId no scheduled-reports (etapas 143-145)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/scheduled-reports/fields.ts",
+     "supabase/functions/scheduled-reports/index.ts",
+     "tests/contracts/scheduled-reports-fields.spec.ts"
+    ]
+   },
    {
     "sha": "232c7d5",
     "date": "2026-11-23",
@@ -89574,26 +89692,12 @@
      "docs/qa/05-PROGRESSO.md",
      "src/utils/performance.ts"
     ]
-   },
-   {
-    "sha": "773d045",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: etapas 077+078 — remove uploadDocument sem validacao e inverte fallback de assinatura (#303)",
-    "files": [
-     "src/hooks/data/useDocumentUpload.ts",
-     "src/services/api/storageService.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    20
-   ],
-   [
-    "src/hooks/data/useDocumentUpload.ts",
-    3
+    21
    ],
    [
     "src/pages/Despachos.tsx",
@@ -89605,6 +89709,10 @@
    ],
    [
     "supabase/functions/lalamove-webhook/index.ts",
+    2
+   ],
+   [
+    "src/hooks/data/useDocumentUpload.ts",
     2
    ],
    [
@@ -89636,6 +89744,18 @@
     2
    ],
    [
+    "supabase/functions/scheduled-reports/fields.ts",
+    1
+   ],
+   [
+    "supabase/functions/scheduled-reports/index.ts",
+    1
+   ],
+   [
+    "tests/contracts/scheduled-reports-fields.spec.ts",
+    1
+   ],
+   [
     "supabase/functions/_shared/eventKey.ts",
     1
    ],
@@ -89653,18 +89773,6 @@
    ],
    [
     "tests/contracts/event-key.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/rodonaves-webhook/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/webhook-idempotencia.spec.ts",
-    1
-   ],
-   [
-    "src/hooks/logistics/useBoxManagement.tsx",
     1
    ]
   ]

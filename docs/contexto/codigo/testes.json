@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 138,
+ "total": 139,
  "por_tipo": {
-  "contrato": 3,
+  "contrato": 4,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 13
+   "arquivos": 14
   }
  ],
  "arquivos": [
@@ -1071,6 +1071,16 @@
    "casos": 5
   },
   {
+   "arquivo": "tests/contracts/scheduled-reports-fields.spec.ts",
+   "tipo": "contrato",
+   "linhas": 119,
+   "testa": [
+    "supabase/functions/_shared/validate.ts",
+    "supabase/functions/scheduled-reports/fields.ts"
+   ],
+   "casos": 7
+  },
+  {
    "arquivo": "tests/contracts/webhook-idempotencia.spec.ts",
    "tipo": "contrato",
    "linhas": 71,
@@ -1215,7 +1225,7 @@
   "supabase/functions/_shared/crypto.ts": 1,
   "supabase/functions/_shared/eventKey.ts": 1,
   "supabase/functions/_shared/number.ts": 1,
-  "supabase/functions/_shared/validate.ts": 3,
+  "supabase/functions/_shared/validate.ts": 4,
   "supabase/functions/accuracy-meta-monitor/channelHealth.ts": 1,
   "supabase/functions/accuracy-meta-monitor/escalation.ts": 1,
   "supabase/functions/accuracy-meta-monitor/index.ts": 1,
@@ -1224,6 +1234,7 @@
   "supabase/functions/ai-logistics-assistant/index.ts": 1,
   "supabase/functions/carrier-webhook-receiver/index.ts": 1,
   "supabase/functions/db-health-weekly-report/index.ts": 1,
+  "supabase/functions/scheduled-reports/fields.ts": 1,
   "supabase/functions/scheduled-reports/index.ts": 1
  },
  "sem_teste": {
