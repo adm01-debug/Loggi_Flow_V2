@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "286805bb4ec430f87b49d7480f1b05f8f2d10615",
+  "sha": "82cdf4798081945a66139edbaf268efa3b632037",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 11:16 UTC",
-  "files_total": 1501,
-  "code_files": 1147,
-  "code_lines": 191350,
+  "generated_at": "2026-11-23 13:41 UTC",
+  "files_total": 1503,
+  "code_files": 1150,
+  "code_lines": 191483,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "0b545840bfc4ca48",
+ "facts_hash": "108acf8374ce2bec",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -303,8 +303,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 456,
-   ".ts": 341,
+   ".tsx": 457,
+   ".ts": 343,
    ".sql": 262,
    ".mjs": 77,
    ".py": 8,
@@ -30261,19 +30261,31 @@
   },
   {
    "module": "src/test",
-   "files": 1,
-   "lines": 65,
-   "tables": [],
-   "exports": [],
+   "files": 4,
+   "lines": 198,
+   "tables": [
+    "tabela",
+    "test",
+    "x"
+   ],
+   "exports": [
+    "renderWithQuery.tsx: makeQueryClient, withQuery, renderHookWithQuery",
+    "supabaseMock.ts: MockSupabaseResult, createSupabaseMock"
+   ],
    "docs": [],
    "deps": [
+    "@tanstack/react-query",
     "@testing-library/jest-dom",
     "@testing-library/react",
+    "react",
     "vitest"
    ],
    "imports_modules": [],
    "file_list": [
-    "src/test/setup.ts"
+    "src/test/renderWithQuery.tsx",
+    "src/test/setup.ts",
+    "src/test/supabaseMock.ts",
+    "src/test/testInfra.smoke.test.ts"
    ]
   },
   {
@@ -31665,6 +31677,9 @@
     "ref": [
      "scripts/inventario/gerar-banco.mjs",
      "scripts/inventario/gerar-repo.mjs"
+    ],
+    "select": [
+     "src/test/testInfra.smoke.test.ts"
     ]
    },
    "tabela_de_fora": {
@@ -31699,6 +31714,11 @@
     "insert": [
      "src/hooks/analytics/useTelemetry.ts",
      "src/utils/logger.ts"
+    ]
+   },
+   "test": {
+    "ref": [
+     "src/test/testInfra.smoke.test.ts"
     ]
    },
    "tools_runtime": {
@@ -31910,7 +31930,8 @@
    },
    "x": {
     "ref": [
-     "scripts/db-audit/supabase-usage-guard.mjs"
+     "scripts/db-audit/supabase-usage-guard.mjs",
+     "src/test/testInfra.smoke.test.ts"
     ]
    }
   },
@@ -32246,6 +32267,9 @@
     "resolved_at"
    ],
    "so_teste": [
+    "id"
+   ],
+   "tabela": [
     "id"
    ],
    "tabela_fantasma": [
@@ -33497,6 +33521,7 @@
    "tabela",
    "tabela_de_fora",
    "tabela_fantasma",
+   "test",
    "tools_runtime",
    "tx",
    "v_entregas",
@@ -49119,6 +49144,34 @@
    {
     "file": "src/lib/rodonaves/sloReport.test.ts",
     "name": "mantém invariantes estruturais"
+   },
+   {
+    "file": "src/test/testInfra.smoke.test.ts",
+    "name": "renderWithQuery"
+   },
+   {
+    "file": "src/test/testInfra.smoke.test.ts",
+    "name": "renderHookWithQuery executa hook com QueryClientProvider"
+   },
+   {
+    "file": "src/test/testInfra.smoke.test.ts",
+    "name": "supabaseMock"
+   },
+   {
+    "file": "src/test/testInfra.smoke.test.ts",
+    "name": "from().select() resolve com data e error controlados"
+   },
+   {
+    "file": "src/test/testInfra.smoke.test.ts",
+    "name": "suporta encadeamento sem quebrar"
+   },
+   {
+    "file": "src/test/testInfra.smoke.test.ts",
+    "name": "single() resolve com o mesmo resultado"
+   },
+   {
+    "file": "src/test/testInfra.smoke.test.ts",
+    "name": "vi.mock recebe supabase injetado corretamente"
    },
    {
     "file": "src/utils/systemTester.spec.ts",
@@ -83894,10 +83947,73 @@
     }
    ]
   },
+  "src/test/renderWithQuery.tsx": {
+   "path": "src/test/renderWithQuery.tsx",
+   "lines": 32,
+   "is_test": true,
+   "exports": [
+    "function makeQueryClient",
+    "function withQuery",
+    "function renderHookWithQuery"
+   ]
+  },
   "src/test/setup.ts": {
    "path": "src/test/setup.ts",
    "lines": 65,
    "is_test": true
+  },
+  "src/test/supabaseMock.ts": {
+   "path": "src/test/supabaseMock.ts",
+   "lines": 59,
+   "is_test": true,
+   "exports": [
+    "interface MockSupabaseResult",
+    "function createSupabaseMock"
+   ]
+  },
+  "src/test/testInfra.smoke.test.ts": {
+   "path": "src/test/testInfra.smoke.test.ts",
+   "lines": 42,
+   "is_test": true,
+   "tables": [
+    {
+     "table": "tabela",
+     "op": "select"
+    },
+    {
+     "table": "tabela",
+     "op": "select"
+    },
+    {
+     "table": "tabela",
+     "op": "select"
+    },
+    {
+     "table": "x",
+     "op": "ref"
+    },
+    {
+     "table": "test",
+     "op": "ref"
+    }
+   ],
+   "table_cols": {
+    "tabela": [
+     "id"
+    ]
+   },
+   "tests": [
+    "renderWithQuery",
+    "renderHookWithQuery executa hook com QueryClientProvider",
+    "supabaseMock",
+    "from().select() resolve com data e error controlados",
+    "suporta encadeamento sem quebrar",
+    "single() resolve com o mesmo resultado",
+    "vi.mock recebe supabase injetado corretamente"
+   ],
+   "pagination": [
+    "10"
+   ]
   },
   "src/utils/celebrationSounds.ts": {
    "path": "src/utils/celebrationSounds.ts",
@@ -88691,10 +88807,30 @@
   }
  },
  "git": {
-  "sha": "286805bb4ec430f87b49d7480f1b05f8f2d10615",
+  "sha": "82cdf4798081945a66139edbaf268efa3b632037",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "82cdf47",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "feat: etapa 275 — base de teste de hook e tela (renderWithQuery + supabaseMock) (#312)",
+    "files": [
+     "src/test/renderWithQuery.tsx",
+     "src/test/supabaseMock.ts",
+     "src/test/testInfra.smoke.test.ts"
+    ]
+   },
+   {
+    "sha": "672e125",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "chore: etapa 271 — remove arquivo x vazio acidental da raiz (commit 0f32426) (#310)",
+    "files": [
+     "x"
+    ]
+   },
    {
     "sha": "286805b",
     "date": "2026-11-23",
@@ -88999,25 +89135,6 @@
     "files": [
      "src/pages/APIDocumentation.tsx"
     ]
-   },
-   {
-    "sha": "e57a3c3",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "docs: registra conclusao do 04-03 profile security (PR 266) (#268)",
-    "files": [
-     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-     "docs/pendencias/_ordem.md"
-    ]
-   },
-   {
-    "sha": "5557598",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "chore: adiciona plano de 150 etapas para Google Maps Platform com Mapbox alternável (#267)",
-    "files": [
-     "docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md"
-    ]
    }
   ],
   "hot_files": [
@@ -89066,12 +89183,20 @@
     2
    ],
    [
-    "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    2
+    "src/test/renderWithQuery.tsx",
+    1
    ],
    [
-    "docs/pendencias/_ordem.md",
-    2
+    "src/test/supabaseMock.ts",
+    1
+   ],
+   [
+    "src/test/testInfra.smoke.test.ts",
+    1
+   ],
+   [
+    "x",
+    1
    ],
    [
     ".prettierignore",
@@ -89091,14 +89216,6 @@
    ],
    [
     "supabase/migrations/20261121153649_user_panel_preferences.sql",
-    1
-   ],
-   [
-    ".warning-budget.json",
-    1
-   ],
-   [
-    "src/components/audit/AuditTrailViewer.tsx",
     1
    ]
   ]

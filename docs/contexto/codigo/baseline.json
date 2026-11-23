@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "286805bb4ec430f87b49d7480f1b05f8f2d10615",
+  "commit": "82cdf4798081945a66139edbaf268efa3b632037",
   "branch": "main",
-  "data_commit": "2026-11-23T08:09:50-03:00",
+  "data_commit": "2026-11-23T10:38:04-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "82cdf47",
+    "data": "2026-11-23",
+    "assunto": "feat: etapa 275 — base de teste de hook e tela (renderWithQuery + supabaseMock) (#312)"
+   },
+   {
+    "sha": "672e125",
+    "data": "2026-11-23",
+    "assunto": "chore: etapa 271 — remove arquivo x vazio acidental da raiz (commit 0f32426) (#310)"
+   },
    {
     "sha": "286805b",
     "data": "2026-11-23",
@@ -121,19 +131,9 @@
     "sha": "1a4c05a",
     "data": "2026-11-22",
     "assunto": "fix: integra circuit breaker 7.10 no safeFetch e converte 9 functions para safeFetch (#274)"
-   },
-   {
-    "sha": "330b0ab",
-    "data": "2026-11-22",
-    "assunto": "docs: plano de 200 etapas Braspress e multitransportadora (#273)"
-   },
-   {
-    "sha": "8ce8813",
-    "data": "2026-11-22",
-    "assunto": "chore: adiciona plano de 200 etapas de integracao com transportadoras (#272)"
    }
   ],
-  "arquivos_mudados_7d": 421,
+  "arquivos_mudados_7d": 425,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package-lock.json",
-    "mudancas": 52
+    "mudancas": 53
    },
    {
     "arquivo": "package.json",
-    "mudancas": 51
+    "mudancas": 52
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -214,19 +214,31 @@
     "mudancas": 16
    },
    {
+    "arquivo": "supabase/functions/ai-logistics-assistant/index.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": ".github/workflows/ci-nexus.yml",
+    "mudancas": 8
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 8
+   },
+   {
     "arquivo": ".github/workflows/contexto-ia.yml",
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/ai-logistics-assistant/index.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": ".github/workflows/ci-nexus.yml",
+    "arquivo": "scripts/validate-csp.mjs",
     "mudancas": 7
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
+    "arquivo": "src/pages/ConfiguracoesFrete.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/predict-delays/index.ts",
     "mudancas": 7
    },
    {
@@ -238,70 +250,58 @@
     "mudancas": 6
    },
    {
-    "arquivo": "scripts/validate-csp.mjs",
+    "arquivo": "index.html",
     "mudancas": 6
    },
    {
-    "arquivo": "src/pages/ConfiguracoesFrete.tsx",
+    "arquivo": "src/pages/InteligenciaFrete.tsx",
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/predict-delays/index.ts",
+    "arquivo": "src/pages/MapaRotas.tsx",
     "mudancas": 6
+   },
+   {
+    "arquivo": "src/pages/Relatorios.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/new-device-alert/index.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "tests/security/integrations-access.spec.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "tests/security/rls-access.spec.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": ".env.example",
+    "mudancas": 5
    },
    {
     "arquivo": ".github/workflows/inventario-estado-semanal.yml",
     "mudancas": 5
    },
    {
+    "arquivo": ".github/workflows/security.yml",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "AGENTS.md",
+    "mudancas": 5
+   },
+   {
     "arquivo": "docs/agentes/github-ci.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "docs/auditoria-recuperacao-branches.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "index.html",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "scripts/audit-gate.mjs",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/InteligenciaFrete.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/MapaRotas.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/Relatorios.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "supabase/config.toml",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "supabase/functions/new-device-alert/index.ts",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "supabase/schema-manifest.json",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "tests/security/integrations-access.spec.ts",
     "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 223
+    "commits": 225
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1490,
-  "arquivos_codigo": 884,
-  "linhas_codigo": 174802,
+  "arquivos_total": 1492,
+  "arquivos_codigo": 887,
+  "linhas_codigo": 174935,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 249,
   "cron_jobs": 28,
-  "testes": 130,
+  "testes": 133,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -487,8 +487,8 @@
    "linhas": 299
   },
   "src/test": {
-   "arquivos": 1,
-   "linhas": 65
+   "arquivos": 4,
+   "linhas": 198
   },
   "src/utils": {
    "arquivos": 7,

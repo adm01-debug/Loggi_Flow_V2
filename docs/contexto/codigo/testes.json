@@ -5,21 +5,21 @@
   "vitest",
   "playwright"
  ],
- "total": 130,
+ "total": 133,
  "por_tipo": {
   "contrato": 1,
   "e2e": 2,
   "pytest": 5,
-  "unit": 122
+  "unit": 125
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 74
+   "arquivos": 75
   },
   {
    "padrao": "outro",
-   "arquivos": 45
+   "arquivos": 47
   },
   {
    "padrao": "tests/",
@@ -646,11 +646,32 @@
    "casos": 4
   },
   {
+   "arquivo": "src/test/renderWithQuery.tsx",
+   "tipo": "unit",
+   "linhas": 32,
+   "testa": [],
+   "casos": 0
+  },
+  {
    "arquivo": "src/test/setup.ts",
    "tipo": "unit",
    "linhas": 65,
    "testa": [],
    "casos": 0
+  },
+  {
+   "arquivo": "src/test/supabaseMock.ts",
+   "tipo": "unit",
+   "linhas": 59,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "src/test/testInfra.smoke.test.ts",
+   "tipo": "unit",
+   "linhas": 42,
+   "testa": [],
+   "casos": 5
   },
   {
    "arquivo": "src/utils/systemTester.spec.ts",

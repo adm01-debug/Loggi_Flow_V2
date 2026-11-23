@@ -21,8 +21,8 @@
    "src/services (5)"
   ],
   "testes": [
-   "co-localizado (*.test) (74)",
-   "outro (45)",
+   "co-localizado (*.test) (75)",
+   "outro (47)",
    "tests/ (11)"
   ],
   "edge_functions": "supabase/functions",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: etapa 275 — base de teste de hook e tela (renderWithQuery + supabaseMock) (#312)",
+   "chore: etapa 271 — remove arquivo x vazio acidental da raiz (commit 0f32426) (#310)",
    "fix: etapa 001 — HMAC do Nexus webhook sempre obrigatorio (fail-closed real) (#296)",
    "feat: persiste metas de SLA no banco via useSLAMetas (03-28) (#248)",
-   "chore: etapas 267-269 — SortIcon compartilhado e budget de lint reduzido (105→86) (#295)",
-   "docs(qa): auditoria de QA completa e plano de correção em 300 etapas (#293)",
-   "feat: edge push-send para envio web-push real (5.6) (#279)"
+   "chore: etapas 267-269 — SortIcon compartilhado e budget de lint reduzido (105→86) (#295)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

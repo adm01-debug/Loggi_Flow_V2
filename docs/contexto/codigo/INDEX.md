@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `286805bb4ec430f87b49d7480f1b05f8f2d10615` (2026-11-23T08:09:50-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `82cdf4798081945a66139edbaf268efa3b632037` (2026-11-23T10:38:04-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (797), Markdown (262), SQL (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (800), Markdown (262), SQL (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1490 |
-| arquivos_codigo | 884 |
-| linhas_codigo | 174802 |
+| arquivos_total | 1492 |
+| arquivos_codigo | 887 |
+| linhas_codigo | 174935 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 249 |
 | cron_jobs | 28 |
-| testes | 130 |
+| testes | 133 |
 | workflows | 17 |
 | scripts | 62 |
 | docs_md | 262 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (123), src/features (41), src/components (14)
 - servicos_logica: src/lib (31), src/utils (6), src/services (5)
-- testes: co-localizado (*.test) (74), outro (45), tests/ (11)
+- testes: co-localizado (*.test) (75), outro (47), tests/ (11)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
@@ -275,27 +275,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9533 nós · 22775 arestas · 929 comunidades · grafo do commit `286805bb`
-- comunidades maiores: lucide-react (251), utils.ts (244), cn (234), client.ts (223), react (222), dialog.tsx (113), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), Index.tsx (87), check-fresh.unit.mjs (84), gerar.mjs (81), rodonaves-api/index.ts (79), ref_node_path (77)
+- 9541 nós · 22791 arestas · 902 comunidades · grafo do commit `82cdf479`
+- comunidades maiores: lucide-react (232), Envios.tsx (226), react (195), client.ts (193), db-observability/index.ts (180), button.tsx (177), cn (109), ref_node_path (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), useAuth (100), badge.tsx (98), ui/index.ts (97)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- package-lock.json (52)
-- package.json (51)
+- package-lock.json (53)
+- package.json (52)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
+- supabase/functions/ai-logistics-assistant/index.ts (9)
+- .github/workflows/ci-nexus.yml (8)
+- .github/workflows/ci.yml (8)
 - .github/workflows/contexto-ia.yml (8)
-- supabase/functions/ai-logistics-assistant/index.ts (8)
-- .github/workflows/ci-nexus.yml (7)
-- .github/workflows/ci.yml (7)
+- scripts/validate-csp.mjs (7)
+- src/pages/ConfiguracoesFrete.tsx (7)
+- supabase/functions/predict-delays/index.ts (7)
 - .github/workflows/deploy-functions.yml (6)
 - .github/workflows/types-sync.yml (6)
-- scripts/validate-csp.mjs (6)
-- src/pages/ConfiguracoesFrete.tsx (6)
-- supabase/functions/predict-delays/index.ts (6)
-- .github/workflows/inventario-estado-semanal.yml (5)
-- docs/agentes/github-ci.md (5)
+- index.html (6)
+- src/pages/InteligenciaFrete.tsx (6)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -406,6 +406,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `82cdf47` feat: etapa 275 — base de teste de hook e tela (renderWithQuery + supabaseMock) (#312)
+- 2026-11-23 `672e125` chore: etapa 271 — remove arquivo x vazio acidental da raiz (commit 0f32426) (#310)
 - 2026-11-23 `286805b` fix: etapa 001 — HMAC do Nexus webhook sempre obrigatorio (fail-closed real) (#296)
 - 2026-11-23 `c565d8c` feat: persiste metas de SLA no banco via useSLAMetas (03-28) (#248)
 - 2026-11-23 `c08b86b` chore: etapas 267-269 — SortIcon compartilhado e budget de lint reduzido (105→86) (#295)
@@ -419,8 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-22 `3373d66` fix: senha nunca sai do navegador na checagem de breach (etapa 007) (#289)
 - 2026-11-22 `1857f7c` fix: valida HMAC antes do contrato no lalamove-webhook (etapa 009) (#288)
 - 2026-11-22 `c342a9d` fix: valida JWT real no assistente de IA (etapa 006) (#287)
-- 2026-11-22 `625fd16` fix: index.html e send-password-reset apontavam para projeto Supabase morto (#286)
-- 2026-11-22 `be6a60f` docs: incorpora achados verificados de UX ao plano de 200 etapas (#284)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
