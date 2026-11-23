@@ -5618,6 +5618,7 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useExport",
     "useGamification",
     "useGlobalSearch",
     "useLocation",
@@ -5655,6 +5656,7 @@
     "useAchievementNotifications",
     "useApiStatus",
     "useAuth",
+    "useExport",
     "useGamification",
     "useGlobalSearch",
     "useNavigationHistory",
@@ -5714,7 +5716,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 88
+   "arquivos_puxados": 89
   },
   {
    "protegida": true,

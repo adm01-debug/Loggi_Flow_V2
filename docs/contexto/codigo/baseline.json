@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ed5c7f8b1d11462c83be201ba6f7807dbf9e759c",
+  "commit": "65fa3e1e73572be18f39b4908ce8102c9839b104",
   "branch": "main",
-  "data_commit": "2026-11-23T18:14:35-03:00",
+  "data_commit": "2026-11-23T18:23:53-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "65fa3e1",
+    "data": "2026-11-23",
+    "assunto": "fix: para de engolir erro no Nexus Blast e na importacao em massa (etapas 115-119) (#343)"
+   },
    {
     "sha": "ed5c7f8",
     "data": "2026-11-23",
@@ -126,14 +131,9 @@
     "sha": "773d045",
     "data": "2026-11-23",
     "assunto": "fix: etapas 077+078 — remove uploadDocument sem validacao e inverte fallback de assinatura (#303)"
-   },
-   {
-    "sha": "1bba3f4",
-    "data": "2026-11-23",
-    "assunto": "feat: etapas 071+072 — liga push-send ao usePushNotifications (#302)"
    }
   ],
-  "arquivos_mudados_7d": 462,
+  "arquivos_mudados_7d": 463,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "pasta": "src/components/dashboard",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package-lock.json",
-    "mudancas": 33
+    "mudancas": 32
    },
    {
     "arquivo": "package.json",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
@@ -286,22 +286,22 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/pages/CotacaoMultiCanal.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/pages/FretesInternos.tsx",
     "mudancas": 5
    },
    {
     "arquivo": "src/pages/InteligenciaFrete.tsx",
     "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/MapaRotas.tsx",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 261
+    "commits": 262
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1494,
   "arquivos_codigo": 888,
-  "linhas_codigo": 175698,
+  "linhas_codigo": 175871,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 33933
+   "linhas": 34106
   },
   "src/services": {
    "arquivos": 5,
@@ -593,15 +593,15 @@
    "linhas": 1056
   },
   {
+   "arquivo": "src/pages/CotacaoMultiCanal.tsx",
+   "linhas": 1048
+  },
+  {
    "arquivo": "scripts/ai-context/gerar.mjs",
    "linhas": 999
   },
   {
    "arquivo": "scripts/seed-database.ts",
-   "linhas": 982
-  },
-  {
-   "arquivo": "src/pages/CotacaoMultiCanal.tsx",
    "linhas": 982
   },
   {
@@ -647,7 +647,7 @@
   "ts_ignore": 0,
   "eslint_disable": 3,
   "todos": 2,
-  "arquivos_acima_500_linhas": 48
+  "arquivos_acima_500_linhas": 49
  },
  "todos": [
   {

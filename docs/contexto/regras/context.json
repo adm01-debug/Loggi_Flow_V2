@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "ed5c7f8b1d11462c83be201ba6f7807dbf9e759c",
+  "sha": "65fa3e1e73572be18f39b4908ce8102c9839b104",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 21:15 UTC",
+  "generated_at": "2026-11-23 21:24 UTC",
   "files_total": 1504,
   "code_files": 1152,
-  "code_lines": 192256,
+  "code_lines": 192429,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "f143db9e7485b446",
+ "facts_hash": "6a864d29238ab7b0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -24890,7 +24890,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 66
+    "deps_count": 67
    },
    {
     "path": "/inteligencia-frete",
@@ -30045,7 +30045,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33933,
+   "lines": 34106,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -33444,7 +33444,7 @@
    },
    {
     "file": "src/pages/ImportacaoMassa.tsx",
-    "count": 1
+    "count": 2
    },
    {
     "file": "supabase/functions/external-db-bridge/index.ts",
@@ -35243,6 +35243,14 @@
    },
    {
     "file": "src/pages/CotacaoMultiCanal.tsx",
+    "msg": "Nexus Blast concluído com falhas: ${succeeded} de ${total} responderam, ${falhas} falharam."
+   },
+   {
+    "file": "src/pages/CotacaoMultiCanal.tsx",
+    "msg": "Nexus Blast sem nenhuma cotação obtida: ${falhas} de ${total} transportadora(s) falharam."
+   },
+   {
+    "file": "src/pages/CotacaoMultiCanal.tsx",
     "msg": "Selecione os estados de origem e destino"
    },
    {
@@ -36300,6 +36308,14 @@
    {
     "file": "src/lib/rodonaves/latencyTrend.ts",
     "text": "lançar exceção — o painel nunca deve quebrar por dado sujo do banco."
+   },
+   {
+    "file": "src/pages/ImportacaoMassa.tsx",
+    "text": "(ex.: \"Key (cnpj)=(123) already exists.\"). Guardamos apenas `message`, que"
+   },
+   {
+    "file": "src/pages/ImportacaoMassa.tsx",
+    "text": "descreve a regra violada sem expor dado da planilha (LGPD)."
    },
    {
     "file": "src/services/api/authService.ts",
@@ -45264,12 +45280,6 @@
     "file": "src/pages/CotacaoMultiCanal.tsx",
     "field": "status",
     "value": "respondido",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/CotacaoMultiCanal.tsx",
-    "field": "status",
-    "value": "pendente",
     "kind": "escreve"
    },
    {
@@ -64779,7 +64789,7 @@
    },
    {
     "kind": "dinâmico",
-    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "msg": "2 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "src/pages/ImportacaoMassa.tsx"
     ]
@@ -81837,7 +81847,7 @@
   },
   "src/pages/CotacaoMultiCanal.tsx": {
    "path": "src/pages/CotacaoMultiCanal.tsx",
-   "lines": 982,
+   "lines": 1048,
    "exports": [
     "function CotacaoMultiCanal"
    ],
@@ -81847,6 +81857,8 @@
     "Erro ao buscar transportadoras",
     "Informe o peso para cotar via API",
     "Informe o valor",
+    "Nexus Blast concluído com falhas: ${succeeded} de ${total} responderam, ${falhas} falharam.",
+    "Nexus Blast sem nenhuma cotação obtida: ${falhas} de ${total} transportadora(s) falharam.",
     "Selecione os estados de origem e destino"
    ],
    "status_values": [
@@ -81863,11 +81875,6 @@
     {
      "field": "status",
      "value": "respondido",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "pendente",
      "kind": "escreve"
     },
     {
@@ -82603,11 +82610,11 @@
   },
   "src/pages/ImportacaoMassa.tsx": {
    "path": "src/pages/ImportacaoMassa.tsx",
-   "lines": 445,
+   "lines": 552,
    "exports": [
     "function ImportacaoMassa"
    ],
-   "dyn_from": 1,
+   "dyn_from": 2,
    "errors": [
     "Erro inesperado durante a importação",
     "Falha ao importar ${errorCount} registros"
@@ -82641,6 +82648,10 @@
      "refines": [],
      "chain": []
     }
+   ],
+   "rule_comments": [
+    "(ex.: \"Key (cnpj)=(123) already exists.\"). Guardamos apenas `message`, que",
+    "descreve a regra violada sem expor dado da planilha (LGPD)."
    ],
    "doc": "eslint-disable max-lines",
    "temporal": [
@@ -89128,10 +89139,21 @@
   }
  },
  "git": {
-  "sha": "ed5c7f8b1d11462c83be201ba6f7807dbf9e759c",
+  "sha": "65fa3e1e73572be18f39b4908ce8102c9839b104",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "65fa3e1",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: para de engolir erro no Nexus Blast e na importacao em massa (etapas 115-119) (#343)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/pages/CotacaoMultiCanal.tsx",
+     "src/pages/ImportacaoMassa.tsx"
+    ]
+   },
    {
     "sha": "ed5c7f8",
     "date": "2026-11-23",
@@ -89456,21 +89478,12 @@
      "supabase/functions/health/index.ts",
      "supabase/functions/webhook-status/index.ts"
     ]
-   },
-   {
-    "sha": "b159a16",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: etapa 212 — teto de 200 na leitura de notifications (#320)",
-    "files": [
-     "src/pages/Notificacoes.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    14
+    15
    ],
    [
     "src/pages/Coletas.tsx",
@@ -89513,8 +89526,12 @@
     2
    ],
    [
-    "src/pages/Notificacoes.tsx",
-    2
+    "src/pages/CotacaoMultiCanal.tsx",
+    1
+   ],
+   [
+    "src/pages/ImportacaoMassa.tsx",
+    1
    ],
    [
     "src/components/predictions/PredictionAccuracyTimeline.tsx",
@@ -89542,10 +89559,6 @@
    ],
    [
     "src/pages/LogisticaReversa.tsx",
-    1
-   ],
-   [
-    "src/components/common/BulkActions.test.tsx",
     1
    ]
   ]

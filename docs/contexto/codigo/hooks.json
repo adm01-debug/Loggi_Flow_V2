@@ -1932,7 +1932,7 @@
     "useCallback"
    ],
    "canais_realtime": [],
-   "usado_por": 9,
+   "usado_por": 10,
    "usado_por_arquivos": [
     "src/components/audit/AuditTrailViewer.tsx",
     "src/components/common/DataExporter.tsx",
@@ -1940,6 +1940,7 @@
     "src/hooks/index.ts",
     "src/pages/AuditTrail.tsx",
     "src/pages/Coletas.tsx",
+    "src/pages/ImportacaoMassa.tsx",
     "src/pages/LogisticaReversa.tsx",
     "src/pages/Relatorios.tsx",
     "src/pages/Transportadoras.tsx"

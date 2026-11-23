@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ed5c7f8b1d11462c83be201ba6f7807dbf9e759c` (2026-11-23T18:14:35-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `65fa3e1e73572be18f39b4908ce8102c9839b104` (2026-11-23T18:23:53-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1494 |
 | arquivos_codigo | 888 |
-| linhas_codigo | 175698 |
+| linhas_codigo | 175871 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -275,17 +275,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9569 nós · 22866 arestas · 915 comunidades · grafo do commit `ed5c7f8b`
-- comunidades maiores: badge.tsx (181), react (179), db-observability/index.ts (160), sonner (134), ref_node_path (125), lucide-react (119), ui/index.ts (109), AlertasCusto.tsx (108), cn (107), Envios.tsx (105), client.ts (105), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103)
+- 9574 nós · 22886 arestas · 913 comunidades · grafo do commit `65fa3e1e`
+- comunidades maiores: lucide-react (243), cn (237), input.tsx (197), react (172), button.tsx (139), db-observability/index.ts (133), Envios.tsx (105), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (92), useAuth (91), client.ts (86), @tanstack/react-query (81)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- package-lock.json (33)
+- package-lock.json (32)
 - package.json (32)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
-- docs/qa/05-PROGRESSO.md (15)
+- docs/qa/05-PROGRESSO.md (16)
 - .github/workflows/contexto-ia.yml (8)
 - src/pages/Coletas.tsx (7)
 - .github/workflows/ci.yml (6)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `65fa3e1` fix: para de engolir erro no Nexus Blast e na importacao em massa (etapas 115-119) (#343)
 - 2026-11-23 `ed5c7f8` fix: para de engolir erro nas preferencias de previsao, no sync Rodonaves e nos alertas de SLA (etapas 104-114)
 - 2026-11-23 `81d4f61` fix: extrai a validacao de assinatura de arquivo e cobre com teste (etapas 078/079) (#341)
 - 2026-11-23 `a740bdb` feat: etapa 059 - cancelar logistica reversa passa a pedir confirmacao (#339)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-23 `1ec5135` perf: etapa 224 — Coletas.tsx com colunas explicitas em coletas (#325)
 - 2026-11-23 `4984853` feat: etapa 035 — Despachos passa a usar o mapa compartilhado (#323)
 - 2026-11-23 `e694b52` chore: etapa 294 — lint cobra innerHTML interpolado (link externo ja era error) (#322)
-- 2026-11-23 `8f6f700` chore: inventario do estado real [auto] (#294)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

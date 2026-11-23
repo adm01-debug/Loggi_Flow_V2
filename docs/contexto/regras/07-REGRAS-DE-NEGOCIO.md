@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ed5c7f8b1d` · branch `main` · 2026-11-23 21:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `65fa3e1e73` · branch `main` · 2026-11-23 21:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2134,6 +2134,8 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Erro ao buscar transportadoras | `src/pages/CotacaoMultiCanal.tsx` |
 | Informe o peso para cotar via API | `src/pages/CotacaoMultiCanal.tsx` |
 | Informe o valor | `src/pages/CotacaoMultiCanal.tsx` |
+| Nexus Blast concluído com falhas: ${succeeded} de ${total} responderam, ${falhas} falharam. | `src/pages/CotacaoMultiCanal.tsx` |
+| Nexus Blast sem nenhuma cotação obtida: ${falhas} de ${total} transportadora(s) falharam. | `src/pages/CotacaoMultiCanal.tsx` |
 | Selecione os estados de origem e destino | `src/pages/CotacaoMultiCanal.tsx` |
 | Conflito de versão — registro alterado por outro usuário, por favor recarregue | `src/pages/Despachos.tsx` |
 | NF de Simples Remessa obrigatória antes do despacho. Emita a NF primeiro. | `src/pages/Despachos.tsx` |
@@ -2162,9 +2164,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | A nova senha precisa ter pelo menos 8 caracteres | `src/pages/Profile.tsx` |
 | Erro:  | `src/pages/Profile.tsx` |
 | Erro ao gerar PDF | `src/pages/RelatorioPDF.tsx` |
-| Sem dados de performance para exportar | `src/pages/Relatorios.tsx` |
-| Erro ao redefinir senha | `src/pages/ResetPassword.tsx` |
-| … +167 linhas — lista completa em `context.json` | |
+| … +169 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -2443,6 +2443,8 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | - ATRASADO: dias úteis decorridos desde a emissão > prazo previsto, | `src/lib/rodonaves/freightHealth.ts` |
 | Guarda de segurança: no máximo 10 anos de iteração. | `src/lib/rodonaves/freightHealth.ts` |
 | lançar exceção — o painel nunca deve quebrar por dado sujo do banco. | `src/lib/rodonaves/latencyTrend.ts` |
+| (ex.: "Key (cnpj)=(123) already exists."). Guardamos apenas `message`, que | `src/pages/ImportacaoMassa.tsx` |
+| descreve a regra violada sem expor dado da planilha (LGPD). | `src/pages/ImportacaoMassa.tsx` |
 | P18: o RPC update_user_streak estava retornando 403 (permissão negada | `src/services/api/authService.ts` |
 | Resume if suspended (required for user interaction policy) | `src/utils/celebrationSounds.ts` |
 | Aceita apenas role 'authenticated' (com sub) ou 'service_role' — o anon key é | `supabase/functions/_shared/auth.ts` |
