@@ -495,7 +495,7 @@
     "BulkActions"
    ],
    "export_default": "BulkActions",
-   "linhas": 162,
+   "linhas": 168,
    "dominio": "components/common",
    "hooks_locais": [],
    "tabelas": [],
@@ -653,7 +653,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 49,
+   "usado_por": 53,
    "orfao": false
   },
   {
@@ -5428,7 +5428,7 @@
     "Clientes"
    ],
    "export_default": "Clientes",
-   "linhas": 1094,
+   "linhas": 1095,
    "dominio": "pages",
    "hooks_locais": [
     "useFilters",
@@ -5758,7 +5758,7 @@
     "Despachos"
    ],
    "export_default": "Despachos",
-   "linhas": 586,
+   "linhas": 610,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",
@@ -5781,7 +5781,7 @@
     "Envios"
    ],
    "export_default": "Envios",
-   "linhas": 1245,
+   "linhas": 1252,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",
@@ -5829,7 +5829,7 @@
     "Fornecedores"
    ],
    "export_default": "Fornecedores",
-   "linhas": 876,
+   "linhas": 877,
    "dominio": "pages",
    "hooks_locais": [
     "useFilters",
@@ -5851,7 +5851,7 @@
     "FretesInternos"
    ],
    "export_default": "FretesInternos",
-   "linhas": 819,
+   "linhas": 827,
    "dominio": "pages",
    "hooks_locais": [
     "useEntityHistory",
@@ -6147,7 +6147,7 @@
     "Ocorrencias"
    ],
    "export_default": "Ocorrencias",
-   "linhas": 1047,
+   "linhas": 1056,
    "dominio": "pages",
    "hooks_locais": [
     "useComments",

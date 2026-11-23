@@ -3484,6 +3484,7 @@
   ],
   "src/pages/Despachos.tsx": [
    "src/components/common/ConfirmDialog.tsx",
+   "src/components/common/EmptyState.tsx",
    "src/components/common/FilterBar.tsx",
    "src/components/layout/MainLayout.tsx",
    "src/components/shipping/ExpeditionDetailsDialog.tsx",
@@ -3502,6 +3503,7 @@
   "src/pages/Envios.tsx": [
    "src/components/common/BulkActions.tsx",
    "src/components/common/DocumentUploadField.tsx",
+   "src/components/common/EmptyState.tsx",
    "src/components/common/FilterBar.tsx",
    "src/components/common/Pagination.tsx",
    "src/components/common/SortIcon.tsx",
@@ -3570,6 +3572,7 @@
   ],
   "src/pages/FretesInternos.tsx": [
    "src/components/common/BulkActions.tsx",
+   "src/components/common/EmptyState.tsx",
    "src/components/common/FilterBar.tsx",
    "src/components/common/PageHeader.tsx",
    "src/components/common/PageTransition.tsx",
@@ -3812,6 +3815,7 @@
   "src/pages/Ocorrencias.tsx": [
    "src/components/common/BulkActions.tsx",
    "src/components/common/CommentSection.tsx",
+   "src/components/common/EmptyState.tsx",
    "src/components/common/FilterBar.tsx",
    "src/components/common/ImageUploader.tsx",
    "src/components/common/Pagination.tsx",

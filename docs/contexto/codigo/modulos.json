@@ -637,8 +637,8 @@
   {
    "modulo": "components/common",
    "arquivos": 46,
-   "testes": 0,
-   "linhas": 5227,
+   "testes": 1,
+   "linhas": 5233,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4736,7 +4736,7 @@
    "modulo": "pages",
    "arquivos": 59,
    "testes": 0,
-   "linhas": 30955,
+   "linhas": 31005,
    "itens_menu": [
     "Administração",
     "Administração",

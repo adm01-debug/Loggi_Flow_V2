@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5229a528fb3a19aa0c7f31636fcb52ffa113dace` (2026-11-23T12:10:51-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e2c95757f09679d43d36d74b27c06361c9519c03` (2026-11-23T17:11:46-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (798), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (799), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1491 |
-| arquivos_codigo | 885 |
-| linhas_codigo | 175387 |
+| arquivos_total | 1492 |
+| arquivos_codigo | 886 |
+| linhas_codigo | 175628 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 250 |
 | cron_jobs | 28 |
-| testes | 134 |
+| testes | 135 |
 | workflows | 17 |
 | scripts | 62 |
 | docs_md | 262 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (121), src/features (41), src/components (14)
 - servicos_logica: src/lib (32), src/services (5), src/utils (5)
-- testes: co-localizado (*.test) (76), outro (47), tests/ (11)
+- testes: co-localizado (*.test) (77), outro (47), tests/ (11)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
@@ -275,27 +275,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9551 nós · 22811 arestas · 912 comunidades · grafo do commit `5229a528`
-- comunidades maiores: lucide-react (263), Envios.tsx (196), App.tsx (179), react (178), input.tsx (173), db-observability/index.ts (166), client.ts (164), useAuth (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ui/index.ts (100), Onda 6 — performance (202-240) (94), ref_node_path (90)
+- 9562 nós · 22850 arestas · 909 comunidades · grafo do commit `e2c95757`
+- comunidades maiores: lucide-react (221), react (182), App.tsx (181), db-observability/index.ts (154), Transportadoras.tsx (144), client.ts (132), dialog.tsx (123), ref_node_path (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), button.tsx (102), ui/index.ts (102), useAuth (101)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- package-lock.json (37)
-- package.json (36)
+- package-lock.json (35)
+- package.json (34)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
-- docs/qa/05-PROGRESSO.md (11)
+- docs/qa/05-PROGRESSO.md (12)
 - .github/workflows/contexto-ia.yml (8)
+- .github/workflows/ci.yml (7)
 - src/pages/Coletas.tsx (7)
 - .github/workflows/ci-nexus.yml (6)
-- .github/workflows/ci.yml (6)
 - .github/workflows/types-sync.yml (6)
 - scripts/validate-csp.mjs (6)
+- src/pages/Despachos.tsx (6)
+- src/pages/Envios.tsx (6)
 - src/pages/KanbanEntregas.tsx (6)
 - .github/workflows/deploy-functions.yml (5)
-- .github/workflows/inventario-estado-semanal.yml (5)
-- docs/agentes/github-ci.md (5)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -406,6 +406,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `e2c9575` feat: etapas 015, 049-054, 062-067, 097-103 e onda 1 de seguranca (#338)
+- 2026-11-23 `0b42fec` infra: adiciona concurrency ao ci.yml para cancelar runs obsoletos (#319)
 - 2026-11-23 `5229a52` docs: etapas 241-243 — avisos de obsolescencia e correcao das tres afirmacoes refutadas (#327)
 - 2026-11-23 `035b73d` feat: etapa 036 — KanbanEntregas valida a transicao antes de gravar (#324)
 - 2026-11-23 `2e3e3b6` chore: sincroniza 05-PROGRESSO com etapas ja mergeadas (#326)
@@ -419,8 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-23 `bb22496` feat: etapas 065+066 — exclusao logica de coleta com ConfirmDialog (#301)
 - 2026-11-23 `070213c` fix: elimina flake do gerador de tracking_code no teste massivo (#321)
 - 2026-11-23 `90fa4eb` feat: etapa 034 — módulo statusTransitions com mapas tipados e podeTransicionar (#311)
-- 2026-11-23 `87019eb` fix: etapas 053+054 — soft delete em Transportadoras e filtros deleted_at (#308)
-- 2026-11-23 `0726b4b` feat: etapas 049+050 — ConfirmDialog em ações destrutivas de BulkActions (#307)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

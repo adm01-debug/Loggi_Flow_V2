@@ -21,7 +21,7 @@
    "src/utils (5)"
   ],
   "testes": [
-   "co-localizado (*.test) (76)",
+   "co-localizado (*.test) (77)",
    "outro (47)",
    "tests/ (11)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: etapas 015, 049-054, 062-067, 097-103 e onda 1 de seguranca (#338)",
+   "infra: adiciona concurrency ao ci.yml para cancelar runs obsoletos (#319)",
    "docs: etapas 241-243 — avisos de obsolescencia e correcao das tres afirmacoes refutadas (#327)",
    "feat: etapa 036 — KanbanEntregas valida a transicao antes de gravar (#324)",
-   "chore: sincroniza 05-PROGRESSO com etapas ja mergeadas (#326)",
-   "fix: estabiliza callbacks de realtime em 11 telas e documenta o contrato (#331)",
-   "docs: etapas 256 e 258-262 - paridade, enquadramento e hooks fantasma (#330)"
+   "chore: sincroniza 05-PROGRESSO com etapas ja mergeadas (#326)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "5229a528fb3a19aa0c7f31636fcb52ffa113dace",
+  "sha": "e2c95757f09679d43d36d74b27c06361c9519c03",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 15:21 UTC",
-  "files_total": 1501,
-  "code_files": 1149,
-  "code_lines": 191945,
+  "generated_at": "2026-11-23 20:12 UTC",
+  "files_total": 1502,
+  "code_files": 1150,
+  "code_lines": 192186,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "df0da5ca8a3b7b55",
+ "facts_hash": "9f2335350582786d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -303,7 +303,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 457,
+   ".tsx": 458,
    ".ts": 341,
    ".sql": 263,
    ".mjs": 77,
@@ -24668,7 +24668,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 79
+    "deps_count": 80
    },
    {
     "path": "/envios",
@@ -24769,7 +24769,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 82
+    "deps_count": 83
    },
    {
     "path": "/gerenciamento-usuarios",
@@ -25225,7 +25225,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 83
+    "deps_count": 84
    },
    {
     "path": "/painel-otif",
@@ -27838,7 +27838,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 341,
+  "components_count": 342,
   "hooks": [
    {
     "name": "useContacts",
@@ -29225,8 +29225,8 @@
   },
   {
    "module": "src/components",
-   "files": 299,
-   "lines": 51148,
+   "files": 300,
+   "lines": 51339,
    "tables": [
     "audit_logs",
     "bio_sync_alert_rules",
@@ -29382,6 +29382,7 @@
     "src/components/coletas/types.ts",
     "src/components/common/ActivityTimeline.tsx",
     "src/components/common/Breadcrumbs.tsx",
+    "src/components/common/BulkActions.test.tsx",
     "src/components/common/BulkActions.tsx",
     "src/components/common/CSVImporter.tsx",
     "src/components/common/CommentSection.tsx",
@@ -29424,8 +29425,7 @@
     "src/components/common/Timeline.tsx",
     "src/components/common/VirtualizedList.tsx",
     "src/components/common/WidgetErrorBoundary.tsx",
-    "src/components/common/index.ts",
-    "src/components/common/statusHelpers.ts"
+    "src/components/common/index.ts"
    ]
   },
   {
@@ -30042,7 +30042,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33866,
+   "lines": 33916,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -46925,7 +46925,7 @@
     "file": "src/pages/FretesInternos.tsx",
     "name": "FretesInternos",
     "params": "",
-    "body": "const qc = useQueryClient(); const [isCreateOpen, setIsCreateOpen] = useState(false); const [isEditOpen, setIsEditOpen] = useState(false); const [isViewOpen, setIsViewOpen] = useState(false); const [isDeleteOpen, setIsDeleteOpen] = useState(false); const [selected, setSelected] = useState<FreteInterno | null>(null); const [form, setForm] = useState(emptyForm); const { data: fretes = [], isLoading, error, } = useQuery({ queryKey: [\"fretes-internos\"], queryFn: async () => { const { data, error } = …"
+    "body": "const qc = useQueryClient(); const [isCreateOpen, setIsCreateOpen] = useState(false); const [isEditOpen, setIsEditOpen] = useState(false); const [isViewOpen, setIsViewOpen] = useState(false); const [isDeleteOpen, setIsDeleteOpen] = useState(false); const [selected, setSelected] = useState<FreteInterno | null>(null); const [form, setForm] = useState(emptyForm); const { data: fretes = [], isLoading, error, refetch, } = useQuery({ queryKey: [\"fretes-internos\"], queryFn: async () => { const { data, …"
    },
    {
     "file": "src/pages/Ranking.tsx",
@@ -47925,6 +47925,22 @@
    }
   ],
   "tests": [
+   {
+    "file": "src/components/common/BulkActions.test.tsx",
+    "name": "BulkActions - acao destrutiva"
+   },
+   {
+    "file": "src/components/common/BulkActions.test.tsx",
+    "name": "nao executa a acao ao clicar no botao: apenas abre a confirmacao"
+   },
+   {
+    "file": "src/components/common/BulkActions.test.tsx",
+    "name": "nao confirma enquanto a palavra exigida nao for digitada"
+   },
+   {
+    "file": "src/components/common/BulkActions.test.tsx",
+    "name": "acao nao destrutiva executa direto, sem confirmacao"
+   },
    {
     "file": "src/components/dashboard/alertsFilter.test.ts",
     "name": "filtrarPorLimiar"
@@ -69231,9 +69247,20 @@
     "setTimeout(() => setCopied(false), 2000);"
    ]
   },
+  "src/components/common/BulkActions.test.tsx": {
+   "path": "src/components/common/BulkActions.test.tsx",
+   "lines": 185,
+   "is_test": true,
+   "tests": [
+    "BulkActions - acao destrutiva",
+    "nao executa a acao ao clicar no botao: apenas abre a confirmacao",
+    "nao confirma enquanto a palavra exigida nao for digitada",
+    "acao nao destrutiva executa direto, sem confirmacao"
+   ]
+  },
   "src/components/common/BulkActions.tsx": {
    "path": "src/components/common/BulkActions.tsx",
-   "lines": 162,
+   "lines": 168,
    "exports": [
     "function BulkActions"
    ]
@@ -81301,7 +81328,7 @@
   },
   "src/pages/Clientes.tsx": {
    "path": "src/pages/Clientes.tsx",
-   "lines": 1094,
+   "lines": 1095,
    "exports": [
     "function Clientes"
    ],
@@ -81964,7 +81991,7 @@
   },
   "src/pages/Despachos.tsx": {
    "path": "src/pages/Despachos.tsx",
-   "lines": 586,
+   "lines": 610,
    "exports": [
     "function Despachos"
    ],
@@ -82057,7 +82084,7 @@
   },
   "src/pages/Envios.tsx": {
    "path": "src/pages/Envios.tsx",
-   "lines": 1245,
+   "lines": 1252,
    "exports": [
     "function Envios"
    ],
@@ -82274,7 +82301,7 @@
   },
   "src/pages/Fornecedores.tsx": {
    "path": "src/pages/Fornecedores.tsx",
-   "lines": 876,
+   "lines": 877,
    "exports": [
     "function Fornecedores"
    ],
@@ -82328,7 +82355,7 @@
   },
   "src/pages/FretesInternos.tsx": {
    "path": "src/pages/FretesInternos.tsx",
-   "lines": 819,
+   "lines": 827,
    "exports": [
     "function FretesInternos"
    ],
@@ -82418,7 +82445,7 @@
     {
      "name": "FretesInternos",
      "params": "",
-     "body": "const qc = useQueryClient(); const [isCreateOpen, setIsCreateOpen] = useState(false); const [isEditOpen, setIsEditOpen] = useState(false); const [isViewOpen, setIsViewOpen] = useState(false); const [isDeleteOpen, setIsDeleteOpen] = useState(false); const [selected, setSelected] = useState<FreteInterno | null>(null); const [form, setForm] = useState(emptyForm); const { data: fretes = [], isLoading, error, } = useQuery({ queryKey: [\"fretes-internos\"], queryFn: async () => { const { data, error } = …"
+     "body": "const qc = useQueryClient(); const [isCreateOpen, setIsCreateOpen] = useState(false); const [isEditOpen, setIsEditOpen] = useState(false); const [isViewOpen, setIsViewOpen] = useState(false); const [isDeleteOpen, setIsDeleteOpen] = useState(false); const [selected, setSelected] = useState<FreteInterno | null>(null); const [form, setForm] = useState(emptyForm); const { data: fretes = [], isLoading, error, refetch, } = useQuery({ queryKey: [\"fretes-internos\"], queryFn: async () => { const { data, …"
     }
    ],
    "pagination": [
@@ -82895,7 +82922,7 @@
   },
   "src/pages/Ocorrencias.tsx": {
    "path": "src/pages/Ocorrencias.tsx",
-   "lines": 1047,
+   "lines": 1056,
    "exports": [
     "function Ocorrencias"
    ],
@@ -89034,10 +89061,36 @@
   }
  },
  "git": {
-  "sha": "5229a528fb3a19aa0c7f31636fcb52ffa113dace",
+  "sha": "e2c95757f09679d43d36d74b27c06361c9519c03",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "e2c9575",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "feat: etapas 015, 049-054, 062-067, 097-103 e onda 1 de seguranca (#338)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/components/common/BulkActions.test.tsx",
+     "src/components/common/BulkActions.tsx",
+     "src/pages/Clientes.tsx",
+     "src/pages/Despachos.tsx",
+     "src/pages/Envios.tsx",
+     "src/pages/Fornecedores.tsx",
+     "src/pages/FretesInternos.tsx",
+     "src/pages/Ocorrencias.tsx"
+    ]
+   },
+   {
+    "sha": "0b42fec",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "infra: adiciona concurrency ao ci.yml para cancelar runs obsoletos (#319)",
+    "files": [
+     ".github/workflows/ci.yml"
+    ]
+   },
    {
     "sha": "5229a52",
     "date": "2026-11-23",
@@ -89337,37 +89390,40 @@
     "files": [
      "src/hooks/analytics/useDrillDown.tsx"
     ]
-   },
-   {
-    "sha": "72c8379",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: etapas 291-293 — sanitiza innerHTML/setHTML no mapa e adiciona noopener (#309)",
-    "files": [
-     "src/components/map/MapboxMap.tsx",
-     "src/components/rodonaves/RTEDeliveryReceipts.tsx",
-     "src/components/shipping/DeliveryReceiptUpload.tsx",
-     "src/pages/RastreamentoPublico.tsx"
-    ]
-   },
-   {
-    "sha": "cb64f27",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "perf: etapa 223 — Envios pede colunas explicitas em vez de select(*) (#315)",
-    "files": [
-     "src/pages/Envios.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    10
+    11
    ],
    [
     "src/pages/Coletas.tsx",
     4
+   ],
+   [
+    "src/pages/Despachos.tsx",
+    3
+   ],
+   [
+    "src/components/common/BulkActions.tsx",
+    2
+   ],
+   [
+    "src/pages/Clientes.tsx",
+    2
+   ],
+   [
+    "src/pages/Envios.tsx",
+    2
+   ],
+   [
+    "src/pages/Fornecedores.tsx",
+    2
+   ],
+   [
+    "src/pages/FretesInternos.tsx",
+    2
    ],
    [
     "src/pages/KanbanEntregas.tsx",
@@ -89378,16 +89434,20 @@
     2
    ],
    [
-    "src/pages/Despachos.tsx",
-    2
-   ],
-   [
-    "src/pages/Envios.tsx",
-    2
-   ],
-   [
     "src/pages/Notificacoes.tsx",
     2
+   ],
+   [
+    "src/components/common/BulkActions.test.tsx",
+    1
+   ],
+   [
+    "src/pages/Ocorrencias.tsx",
+    1
+   ],
+   [
+    ".github/workflows/ci.yml",
+    1
    ],
    [
     "ESTADO_ATUAL.md",
@@ -89411,34 +89471,6 @@
    ],
    [
     "src/pages/Ranking.tsx",
-    1
-   ],
-   [
-    "src/pages/RastreamentoMotorista.tsx",
-    1
-   ],
-   [
-    "src/pages/SLADashboard.tsx",
-    1
-   ],
-   [
-    "TEMPLATE_STRUCTURE.md",
-    1
-   ],
-   [
-    "docs/MELHORIAS.md",
-    1
-   ],
-   [
-    "docs/PERFEICAO_10_10.md",
-    1
-   ],
-   [
-    "docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md",
-    1
-   ],
-   [
-    "docs/PLANO_MELHORIAS_2026.md",
     1
    ]
   ]

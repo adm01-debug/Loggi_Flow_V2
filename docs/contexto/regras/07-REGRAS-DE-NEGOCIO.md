@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5229a528fb` · branch `main` · 2026-11-23 15:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e2c95757f0` · branch `main` · 2026-11-23 20:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1369,7 +1369,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **FretesInternos()** — `src/pages/FretesInternos.tsx`
   ```
-  const qc = useQueryClient(); const [isCreateOpen, setIsCreateOpen] = useState(false); const [isEditOpen, setIsEditOpen] = useState(false); const [isViewOpen, setIsViewOpen] = useState(false); const [isDeleteOpen, setIsDeleteOpen] = useState(false); const [selected, setSelected] = useState<FreteInterno | null>(null); const [form, setForm] = useState(emptyForm); const { data: fretes = [], isLoading, error, } = useQuery({ queryKey: ["fretes-internos"], queryFn: async () => { const { data, error } = …
+  const qc = useQueryClient(); const [isCreateOpen, setIsCreateOpen] = useState(false); const [isEditOpen, setIsEditOpen] = useState(false); const [isViewOpen, setIsViewOpen] = useState(false); const [isDeleteOpen, setIsDeleteOpen] = useState(false); const [selected, setSelected] = useState<FreteInterno | null>(null); const [form, setForm] = useState(emptyForm); const { data: fretes = [], isLoading, error, refetch, } = useQuery({ queryKey: ["fretes-internos"], queryFn: async () => { const { data, …
   ```
 - **Ranking()** — `src/pages/Ranking.tsx`
   ```
@@ -2198,7 +2198,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (386 testes em 41 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (390 testes em 42 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2233,6 +2233,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
 | `tests/unit/modules-integrity.spec.ts` | 5 | Freight-Quest Module Integrity · Logistics Engine · should correctly calculate delivery dates with margin · Financial Core … |
+| `src/components/common/BulkActions.test.tsx` | 4 | BulkActions - acao destrutiva · nao executa a acao ao clicar no botao: apenas abre a confirmacao · nao confirma enquanto a palavra exigida nao for digitada · acao nao destrutiva executa direto, sem confirmacao |
 | `src/lib/validations.test.ts` | 4 | isValidEmail · mantem o veredito da implementacao anterior · trata vazio como valido (campo opcional) · responde de imediato a entrada patologica que travava a regex |
 | `tests/integration/webhooks.spec.ts` | 4 | Webhook Simulation Suite (real _shared logic) · should validate carrier status updates through the production contract · should refuse events outside the contract · should reject missing required fields (production fail-closed) |
 | `src/hooks/logistics/useRuleTriggers.test.tsx` | 3 | useRuleTriggers · dispara a engine apenas para o trigger on_status_change · engole falhas da engine sem quebrar o fluxo operacional |
