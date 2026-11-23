@@ -5450,7 +5450,7 @@
     "Coletas"
    ],
    "export_default": "Coletas",
-   "linhas": 946,
+   "linhas": 955,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",

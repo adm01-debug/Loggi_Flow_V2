@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "perf: etapa 224 — Coletas.tsx com colunas explicitas em coletas (#325)",
    "feat: etapa 035 — Despachos passa a usar o mapa compartilhado (#323)",
    "chore: etapa 294 — lint cobra innerHTML interpolado (link externo ja era error) (#322)",
    "chore: inventario do estado real [auto] (#294)",
-   "feat: etapas 065+066 — exclusao logica de coleta com ConfirmDialog (#301)",
-   "fix: elimina flake do gerador de tracking_code no teste massivo (#321)"
+   "feat: etapas 065+066 — exclusao logica de coleta com ConfirmDialog (#301)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

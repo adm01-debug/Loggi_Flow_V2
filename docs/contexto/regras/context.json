@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "49848538a9cb9f99964eec97e16bc2c77ac426a4",
+  "sha": "1ec5135242c1ebd035c6e260ed29c0839f5690a3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 14:58 UTC",
+  "generated_at": "2026-11-23 15:01 UTC",
   "files_total": 1501,
   "code_files": 1149,
-  "code_lines": 191864,
+  "code_lines": 191873,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "c43c07df41c0399a",
+ "facts_hash": "b82984b387931917",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30042,7 +30042,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33796,
+   "lines": 33805,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -31987,15 +31987,24 @@
    ],
    "coletas": [
     "codigo_rastreamento",
+    "contato_coleta",
     "created_at",
+    "custo_estimado",
+    "custo_real",
     "data_efetiva_coleta",
     "data_prevista_coleta",
+    "data_recebimento",
     "deleted_at",
     "divergencia_percentual",
     "endereco_coleta",
     "fornecedor_id",
     "id",
+    "is_reverse",
+    "is_urgent",
     "numero_coleta",
+    "observacoes",
+    "peso_efetivo",
+    "peso_estimado_kg",
     "qtd_recebida",
     "qtd_volumes",
     "status",
@@ -81358,7 +81367,7 @@
   },
   "src/pages/Coletas.tsx": {
    "path": "src/pages/Coletas.tsx",
-   "lines": 946,
+   "lines": 955,
    "exports": [
     "function Coletas"
    ],
@@ -81374,8 +81383,29 @@
    ],
    "table_cols": {
     "coletas": [
+     "codigo_rastreamento",
+     "contato_coleta",
+     "created_at",
+     "custo_estimado",
+     "custo_real",
+     "data_efetiva_coleta",
+     "data_prevista_coleta",
+     "data_recebimento",
      "deleted_at",
-     "id"
+     "endereco_coleta",
+     "fornecedor_id",
+     "id",
+     "is_reverse",
+     "is_urgent",
+     "numero_coleta",
+     "observacoes",
+     "peso_efetivo",
+     "peso_estimado_kg",
+     "qtd_recebida",
+     "qtd_volumes",
+     "status",
+     "tipo_coleta",
+     "transportadora_id"
     ]
    },
    "errors": [
@@ -88999,10 +89029,20 @@
   }
  },
  "git": {
-  "sha": "49848538a9cb9f99964eec97e16bc2c77ac426a4",
+  "sha": "1ec5135242c1ebd035c6e260ed29c0839f5690a3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "1ec5135",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "perf: etapa 224 — Coletas.tsx com colunas explicitas em coletas (#325)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/pages/Coletas.tsx"
+    ]
+   },
    {
     "sha": "4984853",
     "date": "2026-11-23",
@@ -89297,61 +89337,19 @@
      "src/pages/PainelSLA.tsx",
      "supabase/migrations/20261121153649_user_panel_preferences.sql"
     ]
-   },
-   {
-    "sha": "c08b86b",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "chore: etapas 267-269 — SortIcon compartilhado e budget de lint reduzido (105→86) (#295)",
-    "files": [
-     ".warning-budget.json",
-     "src/components/audit/AuditTrailViewer.tsx",
-     "src/components/common/SortIcon.tsx",
-     "src/components/freight/FreightTableManager.tsx",
-     "src/components/predictions/MitigationHistoryPanel.tsx",
-     "src/pages/AlertasCusto.tsx",
-     "src/pages/Clientes.tsx",
-     "src/pages/DashboardExecutivo.tsx",
-     "src/pages/Envios.tsx",
-     "src/pages/Fornecedores.tsx",
-     "src/pages/FretesInternos.tsx",
-     "src/pages/LojaRecompensas.tsx",
-     "src/pages/Ocorrencias.tsx",
-     "src/pages/Transportadoras.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
+    4
+   ],
+   [
+    "src/pages/Coletas.tsx",
     3
    ],
    [
     "src/pages/Despachos.tsx",
-    2
-   ],
-   [
-    "src/pages/Coletas.tsx",
-    2
-   ],
-   [
-    "src/pages/Transportadoras.tsx",
-    2
-   ],
-   [
-    "src/pages/Clientes.tsx",
-    2
-   ],
-   [
-    "src/pages/Fornecedores.tsx",
-    2
-   ],
-   [
-    "src/pages/FretesInternos.tsx",
-    2
-   ],
-   [
-    "src/pages/Envios.tsx",
     2
    ],
    [
@@ -89399,7 +89397,27 @@
     1
    ],
    [
+    "src/pages/Transportadoras.tsx",
+    1
+   ],
+   [
     "src/components/common/BulkActions.tsx",
+    1
+   ],
+   [
+    "src/pages/Clientes.tsx",
+    1
+   ],
+   [
+    "src/pages/Fornecedores.tsx",
+    1
+   ],
+   [
+    "src/pages/FretesInternos.tsx",
+    1
+   ],
+   [
+    "src/hooks/data/useRealtime.tsx",
     1
    ]
   ]

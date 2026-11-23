@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "49848538a9cb9f99964eec97e16bc2c77ac426a4",
+  "commit": "1ec5135242c1ebd035c6e260ed29c0839f5690a3",
   "branch": "main",
-  "data_commit": "2026-11-23T11:51:15-03:00",
+  "data_commit": "2026-11-23T11:52:00-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "1ec5135",
+    "data": "2026-11-23",
+    "assunto": "perf: etapa 224 — Coletas.tsx com colunas explicitas em coletas (#325)"
+   },
    {
     "sha": "4984853",
     "data": "2026-11-23",
@@ -126,11 +131,6 @@
     "sha": "18c95aa",
     "data": "2026-11-23",
     "assunto": "fix: etapa 046 — BOX usa count exact e checa erro do historico (#314)"
-   },
-   {
-    "sha": "9936a87",
-    "data": "2026-11-23",
-    "assunto": "fix: etapas 044+045+047 — count exact nas mutations de status e remove version+1 (#313)"
    }
   ],
   "arquivos_mudados_7d": 448,
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package-lock.json",
-    "mudancas": 42
+    "mudancas": 41
    },
    {
     "arquivo": "package.json",
-    "mudancas": 41
+    "mudancas": 40
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -238,6 +238,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/pages/Coletas.tsx",
+    "mudancas": 6
+   },
+   {
     "arquivo": ".github/workflows/inventario-estado-semanal.yml",
     "mudancas": 5
    },
@@ -250,6 +254,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 5
+   },
+   {
     "arquivo": "index.html",
     "mudancas": 5
    },
@@ -259,10 +267,6 @@
    },
    {
     "arquivo": "src/components/map/MapboxMap.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/Coletas.tsx",
     "mudancas": 5
    },
    {
@@ -292,16 +296,12 @@
    {
     "arquivo": "supabase/schema-manifest.json",
     "mudancas": 5
-   },
-   {
-    "arquivo": "AGENTS.md",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 249
+    "commits": 250
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1491,
   "arquivos_codigo": 885,
-  "linhas_codigo": 175306,
+  "linhas_codigo": 175315,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 33796
+   "linhas": 33805
   },
   "src/services": {
    "arquivos": 5,
@@ -606,7 +606,7 @@
   },
   {
    "arquivo": "src/pages/Coletas.tsx",
-   "linhas": 946
+   "linhas": 955
   },
   {
    "arquivo": "scripts/maintenance/lib.mjs",
