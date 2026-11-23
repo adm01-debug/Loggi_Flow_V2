@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `21a5d27c52` · branch `main` · 2026-11-23 22:35 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `232c7d5318` · branch `main` · 2026-11-23 23:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2198,7 +2198,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (399 testes em 44 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (408 testes em 45 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2219,6 +2219,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/hooks/rodonaves/useGatewayHealth.test.ts` | 9 | aggregateUptime · retorna vazio para histórico vazio · calcula uptime percentual corretamente · separa métricas por gateway … |
 | `src/lib/predictions/whatIfCompare.test.ts` | 9 | compareScenarios — base · calcula deltas simples e vencedor por OTIF · empate em OTIF → desempata por confiança · empate total → tie … |
 | `src/lib/predictions/whatIfSimulator.test.ts` | 9 | simulateWhatIf — comportamento base · retorna projeção neutra sem seleção · usa Δ histórico quando measured>0 · usa estimativa conservadora quando sem histórico … |
+| `tests/contracts/event-key.spec.ts` | 9 | buildEventKey (etapa 138, achado B-02) · o mesmo evento gera sempre a mesma chave · descarta partes vazias e devolve null quando nada identifica o evento · sem identificador, entra o hash do corpo - deterministico, nunca aleatorio … |
 | `src/lib/conciliacaoImport.test.ts` | 8 | toISODate · formats Date objects · parses Brazilian dd/MM/yyyy strings · parses ISO strings … |
 | `src/lib/mapFallback.test.ts` | 8 | deslocamentoEstavel · devolve sempre o mesmo ponto para a mesma entrega · separa entregas diferentes no mesmo estado · mantem o marcador dentro do raio de dispersao … |
 | `src/lib/predictions/mitigationROI.test.ts` | 8 | mitigationROI · retorna relatório vazio sem registros · ignora ações não concluídas · calcula avg/best/worst e taxa de sucesso … |
@@ -2450,6 +2451,8 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Resume if suspended (required for user interaction policy) | `src/utils/celebrationSounds.ts` |
 | Aceita apenas role 'authenticated' (com sub) ou 'service_role' — o anon key é | `supabase/functions/_shared/auth.ts` |
 | Logs validation attempts to the database for auditing and monitoring. | `supabase/functions/_shared/contract-validator.ts` |
+| Regra: o mesmo evento tem de gerar sempre a mesma chave. Sem identificador estavel | `supabase/functions/_shared/eventKey.ts` |
+| @param fallbackBody corpo do payload - entra como hash (deterministico) apenas | `supabase/functions/_shared/eventKey.ts` |
 | Lightweight validation helpers for edge functions (no Zod dependency in Deno). | `supabase/functions/_shared/validate.ts` |
 | Busca clima de um conjunto de coordenadas únicas (com limite de requisições), | `supabase/functions/_shared/weather.ts` |
 | disparo deve escalar para WhatsApp mesmo com toggle desligado. | `supabase/functions/accuracy-meta-monitor/escalation.ts` |
@@ -2470,6 +2473,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Contract Validation | `supabase/functions/lalamove-webhook/index.ts` |
 | P15: smoke test — lgpd-erase-user must require auth | `supabase/functions/lgpd-erase-user/index_test.ts` |
 | Contract Validation | `supabase/functions/nexus-webhook-receiver/index.ts` |
+| Idempotency guard - etapa 140 (B-02): a chave nao pode depender do relogio do | `supabase/functions/nexus-webhook-receiver/index.ts` |
 | E.164 validation (014) — digits only, no PostgREST interpolation | `supabase/functions/nexus-webhook-receiver/index.ts` |
 | P15: Deno test — nexus-webhook-receiver rate limit + HMAC (when secret set) | `supabase/functions/nexus-webhook-receiver/index_test.ts` |
 | 400 (contract), 401 (invalid sig if secret set), or 429 (rate limit) — never 5xx | `supabase/functions/nexus-webhook-receiver/index_test.ts` |

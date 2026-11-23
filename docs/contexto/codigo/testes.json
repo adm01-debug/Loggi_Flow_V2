@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 137,
+ "total": 138,
  "por_tipo": {
-  "contrato": 2,
+  "contrato": 3,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 12
+   "arquivos": 13
   }
  ],
  "arquivos": [
@@ -1055,6 +1055,15 @@
    "casos": 2
   },
   {
+   "arquivo": "tests/contracts/event-key.spec.ts",
+   "tipo": "contrato",
+   "linhas": 100,
+   "testa": [
+    "supabase/functions/_shared/eventKey.ts"
+   ],
+   "casos": 7
+  },
+  {
    "arquivo": "tests/contracts/nexus-contracts.spec.ts",
    "tipo": "contrato",
    "linhas": 110,
@@ -1204,6 +1213,7 @@
   "src/utils/systemTester.ts": 1,
   "supabase/functions/_shared/circuitBreaker.ts": 1,
   "supabase/functions/_shared/crypto.ts": 1,
+  "supabase/functions/_shared/eventKey.ts": 1,
   "supabase/functions/_shared/number.ts": 1,
   "supabase/functions/_shared/validate.ts": 3,
   "supabase/functions/accuracy-meta-monitor/channelHealth.ts": 1,

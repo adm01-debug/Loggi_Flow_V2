@@ -25,6 +25,7 @@
   "supabase/functions/_shared/cors.ts",
   "supabase/functions/_shared/crypto.ts",
   "supabase/functions/_shared/crypto_test.ts",
+  "supabase/functions/_shared/eventKey.ts",
   "supabase/functions/_shared/fetch-with-timeout.ts",
   "supabase/functions/_shared/idempotency.ts",
   "supabase/functions/_shared/logger.ts",
@@ -208,7 +209,7 @@
    "nome": "carrier-webhook-receiver",
    "entrada": "supabase/functions/carrier-webhook-receiver/index.ts",
    "arquivos": 1,
-   "linhas": 229,
+   "linhas": 243,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -807,7 +808,7 @@
    "nome": "lalamove-webhook",
    "entrada": "supabase/functions/lalamove-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 210,
+   "linhas": 236,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -834,6 +835,7 @@
    "usa_shared": [
     "contract-validator.ts",
     "cors.ts",
+    "idempotency.ts",
     "logger.ts",
     "rateLimiter.ts",
     "validate.ts",
@@ -1083,7 +1085,7 @@
    "nome": "nexus-webhook-receiver",
    "entrada": "supabase/functions/nexus-webhook-receiver/index.ts",
    "arquivos": 1,
-   "linhas": 168,
+   "linhas": 191,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"

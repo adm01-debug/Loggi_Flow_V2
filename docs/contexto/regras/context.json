@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "21a5d27c527dbe5e7b9b9a96521ec1f9c52d147c",
+  "sha": "232c7d53189dd4652a660f447fe2a92d3d7b65ac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 22:35 UTC",
-  "files_total": 1506,
-  "code_files": 1154,
-  "code_lines": 192638,
+  "generated_at": "2026-11-23 23:14 UTC",
+  "files_total": 1508,
+  "code_files": 1156,
+  "code_lines": 192875,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "afd841834b1c996a",
+ "facts_hash": "88017d8526651587",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 345,
+   ".ts": 347,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -26193,6 +26193,7 @@
     "tables": [
      "coletas",
      "contract_test_logs",
+     "idempotency_keys",
      "rastreamento_alertas",
      "rastreamento_historico",
      "rate_limit_logs",
@@ -30351,8 +30352,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 111,
-   "lines": 13874,
+   "files": 112,
+   "lines": 14011,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30406,6 +30407,7 @@
     "contract-validator.ts: validateContract",
     "cors.ts: corsHeaders, getCorsHeaders, corsResponse, corsResponse, corsResponse",
     "crypto.ts: encryptField, decryptField",
+    "eventKey.ts: EventKeyPart, EventKey, bodyHash, buildEventKey",
     "fetch-with-timeout.ts: fetchWithTimeout",
     "idempotency.ts: IdempotencyResult, claimIdempotencyKey",
     "logger.ts: LogLevel, log, redact",
@@ -30434,8 +30436,8 @@
     "cors.ts: Utilitários de CORS compartilhados pelas edge functions. `ALLOWED_ORIGINS` aceita uma lista separada por vírgula. Quando a origem da requisição estiver na lista, ela é ecoada (permitindo credenciais); caso contrário cai no primeiro item configurado ou em `*`.",
     "crypto.ts: AES-GCM field-level encryption at rest. Uses FIELD_ENCRYPTION_KEY (>=32 chars) from env. Fail-closed if missing. Ciphertext format: base64(iv[12] || ciphertext || tag)",
     "crypto_test.ts: P11: AES-GCM crypto-at-rest roundtrip",
-    "fetch-with-timeout.ts: Fetch utility with built-in timeout and retry logic. Dimension 19: Availability (Audit 10/10).",
-    "idempotency.ts: Shared idempotency helper backed by public.idempotency_keys. Ensures webhook receivers process each (provider, event_id) exactly once."
+    "eventKey.ts: Chave deterministica de evento para dedupe de webhooks (etapa 138, achado B-02). Modulo puro de proposito: nenhum import remoto, para ser testavel fora do Deno. Regra: o mesmo evento tem de gerar sempre a mesma chave. Sem identificador estavel o chamador recusa o evento (400) em vez de inventar valo …",
+    "fetch-with-timeout.ts: Fetch utility with built-in timeout and retry logic. Dimension 19: Availability (Audit 10/10)."
    ],
    "deps": [
     "https:",
@@ -30451,6 +30453,7 @@
     "supabase/functions/_shared/cors.ts",
     "supabase/functions/_shared/crypto.ts",
     "supabase/functions/_shared/crypto_test.ts",
+    "supabase/functions/_shared/eventKey.ts",
     "supabase/functions/_shared/fetch-with-timeout.ts",
     "supabase/functions/_shared/idempotency.ts",
     "supabase/functions/_shared/logger.ts",
@@ -30522,8 +30525,7 @@
     "supabase/functions/melhor-envio-api/index_test.ts",
     "supabase/functions/new-device-alert/index.ts",
     "supabase/functions/new-device-alert/index_test.ts",
-    "supabase/functions/nexus-auto-healing/index.ts",
-    "supabase/functions/nexus-auto-healing/index_test.ts"
+    "supabase/functions/nexus-auto-healing/index.ts"
    ]
   },
   {
@@ -30620,8 +30622,8 @@
   },
   {
    "module": "tests",
-   "files": 12,
-   "lines": 775,
+   "files": 13,
+   "lines": 875,
    "tables": [],
    "exports": [
     "massive-simulation.spec.ts: simulateWebhookPayload",
@@ -30642,6 +30644,7 @@
     "supabase/functions"
    ],
    "file_list": [
+    "tests/contracts/event-key.spec.ts",
     "tests/contracts/nexus-contracts.spec.ts",
     "tests/contracts/webhook-idempotencia.spec.ts",
     "tests/e2e/critical-paths.spec.ts",
@@ -36317,6 +36320,14 @@
     "text": "Logs validation attempts to the database for auditing and monitoring."
    },
    {
+    "file": "supabase/functions/_shared/eventKey.ts",
+    "text": "Regra: o mesmo evento tem de gerar sempre a mesma chave. Sem identificador estavel"
+   },
+   {
+    "file": "supabase/functions/_shared/eventKey.ts",
+    "text": "@param fallbackBody corpo do payload - entra como hash (deterministico) apenas"
+   },
+   {
     "file": "supabase/functions/_shared/validate.ts",
     "text": "Lightweight validation helpers for edge functions (no Zod dependency in Deno)."
    },
@@ -36395,6 +36406,10 @@
    {
     "file": "supabase/functions/nexus-webhook-receiver/index.ts",
     "text": "Contract Validation"
+   },
+   {
+    "file": "supabase/functions/nexus-webhook-receiver/index.ts",
+    "text": "Idempotency guard - etapa 140 (B-02): a chave nao pode depender do relogio do"
    },
    {
     "file": "supabase/functions/nexus-webhook-receiver/index.ts",
@@ -49326,6 +49341,42 @@
    {
     "file": "src/utils/systemTester.spec.ts",
     "name": "should detect database connectivity failure"
+   },
+   {
+    "file": "tests/contracts/event-key.spec.ts",
+    "name": "buildEventKey (etapa 138, achado B-02)"
+   },
+   {
+    "file": "tests/contracts/event-key.spec.ts",
+    "name": "o mesmo evento gera sempre a mesma chave"
+   },
+   {
+    "file": "tests/contracts/event-key.spec.ts",
+    "name": "descarta partes vazias e devolve null quando nada identifica o evento"
+   },
+   {
+    "file": "tests/contracts/event-key.spec.ts",
+    "name": "sem identificador, entra o hash do corpo - deterministico, nunca aleatorio"
+   },
+   {
+    "file": "tests/contracts/event-key.spec.ts",
+    "name": "chaves diferentes para identificadores diferentes"
+   },
+   {
+    "file": "tests/contracts/event-key.spec.ts",
+    "name": "contrato na fonte dos webhooks (etapas 139, 140, 141)"
+   },
+   {
+    "file": "tests/contracts/event-key.spec.ts",
+    "name": "139 - lalamove nao inventa chave aleatoria e recusa evento sem identificador"
+   },
+   {
+    "file": "tests/contracts/event-key.spec.ts",
+    "name": "140 - nexus nao usa o relogio do servidor na chave de dedupe"
+   },
+   {
+    "file": "tests/contracts/event-key.spec.ts",
+    "name": "141 - carrier nao colapsa eventos sem timestamp numa unica chave"
    },
    {
     "file": "tests/contracts/nexus-contracts.spec.ts",
@@ -84649,6 +84700,21 @@
    ],
    "doc": "P11: AES-GCM crypto-at-rest roundtrip"
   },
+  "supabase/functions/_shared/eventKey.ts": {
+   "path": "supabase/functions/_shared/eventKey.ts",
+   "lines": 70,
+   "exports": [
+    "type EventKeyPart",
+    "interface EventKey",
+    "function bodyHash",
+    "function buildEventKey"
+   ],
+   "rule_comments": [
+    "Regra: o mesmo evento tem de gerar sempre a mesma chave. Sem identificador estavel",
+    "@param fallbackBody corpo do payload - entra como hash (deterministico) apenas"
+   ],
+   "doc": "Chave deterministica de evento para dedupe de webhooks (etapa 138, achado B-02). Modulo puro de proposito: nenhum import remoto, para ser testavel fora do Deno. Regra: o mesmo evento tem de gerar sempre a mesma chave. Sem identificador estavel o chamador recusa o evento (400) em vez de inventar valo …"
+  },
   "supabase/functions/_shared/fetch-with-timeout.ts": {
    "path": "supabase/functions/_shared/fetch-with-timeout.ts",
    "lines": 29,
@@ -84665,7 +84731,7 @@
   },
   "supabase/functions/_shared/idempotency.ts": {
    "path": "supabase/functions/_shared/idempotency.ts",
-   "lines": 63,
+   "lines": 67,
    "exports": [
     "interface IdempotencyResult",
     "function claimIdempotencyKey"
@@ -85432,7 +85498,7 @@
   },
   "supabase/functions/carrier-webhook-receiver/index.ts": {
    "path": "supabase/functions/carrier-webhook-receiver/index.ts",
-   "lines": 229,
+   "lines": 243,
    "exports": [
     "function mapCarrierStatus"
    ],
@@ -86149,7 +86215,7 @@
   },
   "supabase/functions/lalamove-webhook/index.ts": {
    "path": "supabase/functions/lalamove-webhook/index.ts",
-   "lines": 210,
+   "lines": 236,
    "tables": [
     {
      "table": "webhook_events_processed",
@@ -86499,7 +86565,7 @@
   },
   "supabase/functions/nexus-webhook-receiver/index.ts": {
    "path": "supabase/functions/nexus-webhook-receiver/index.ts",
-   "lines": 168,
+   "lines": 191,
    "tables": [
     {
      "table": "transportadoras",
@@ -86546,6 +86612,7 @@
    ],
    "rule_comments": [
     "Contract Validation",
+    "Idempotency guard - etapa 140 (B-02): a chave nao pode depender do relogio do",
     "E.164 validation (014) — digits only, no PostgREST interpolation"
    ],
    "webhook_events": [
@@ -88958,6 +89025,36 @@
    "path": "supabase/migrations/20261123110601_contract-log-no-payload.sql",
    "lines": 10
   },
+  "tests/contracts/event-key.spec.ts": {
+   "path": "tests/contracts/event-key.spec.ts",
+   "lines": 100,
+   "is_test": true,
+   "params": [
+    {
+     "name": "LALAMOVE",
+     "value": "\"supabase/functions/lalamove-webhook/index.ts\""
+    },
+    {
+     "name": "NEXUS",
+     "value": "\"supabase/functions/nexus-webhook-receiver/index.ts\""
+    },
+    {
+     "name": "CARRIER",
+     "value": "\"supabase/functions/carrier-webhook-receiver/index.ts\""
+    }
+   ],
+   "tests": [
+    "buildEventKey (etapa 138, achado B-02)",
+    "o mesmo evento gera sempre a mesma chave",
+    "descarta partes vazias e devolve null quando nada identifica o evento",
+    "sem identificador, entra o hash do corpo - deterministico, nunca aleatorio",
+    "chaves diferentes para identificadores diferentes",
+    "contrato na fonte dos webhooks (etapas 139, 140, 141)",
+    "139 - lalamove nao inventa chave aleatoria e recusa evento sem identificador",
+    "140 - nexus nao usa o relogio do servidor na chave de dedupe",
+    "141 - carrier nao colapsa eventos sem timestamp numa unica chave"
+   ]
+  },
   "tests/contracts/nexus-contracts.spec.ts": {
    "path": "tests/contracts/nexus-contracts.spec.ts",
    "lines": 110,
@@ -89137,10 +89234,25 @@
   }
  },
  "git": {
-  "sha": "21a5d27c527dbe5e7b9b9a96521ec1f9c52d147c",
+  "sha": "232c7d53189dd4652a660f447fe2a92d3d7b65ac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "232c7d5",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: chave de dedupe deterministica nos webhooks lalamove, nexus e carrier (etapas 138-141) (#348)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/_shared/eventKey.ts",
+     "supabase/functions/_shared/idempotency.ts",
+     "supabase/functions/carrier-webhook-receiver/index.ts",
+     "supabase/functions/lalamove-webhook/index.ts",
+     "supabase/functions/nexus-webhook-receiver/index.ts",
+     "tests/contracts/event-key.spec.ts"
+    ]
+   },
    {
     "sha": "21a5d27",
     "date": "2026-11-23",
@@ -89472,21 +89584,12 @@
      "src/hooks/data/useDocumentUpload.ts",
      "src/services/api/storageService.ts"
     ]
-   },
-   {
-    "sha": "1bba3f4",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "feat: etapas 071+072 — liga push-send ao usePushNotifications (#302)",
-    "files": [
-     "src/hooks/notifications/usePushNotifications.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    19
+    20
    ],
    [
     "src/hooks/data/useDocumentUpload.ts",
@@ -89499,6 +89602,10 @@
    [
     "src/pages/Coletas.tsx",
     3
+   ],
+   [
+    "supabase/functions/lalamove-webhook/index.ts",
+    2
    ],
    [
     "src/components/common/BulkActions.tsx",
@@ -89529,7 +89636,23 @@
     2
    ],
    [
-    "supabase/functions/lalamove-webhook/index.ts",
+    "supabase/functions/_shared/eventKey.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/idempotency.ts",
+    1
+   ],
+   [
+    "supabase/functions/carrier-webhook-receiver/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/nexus-webhook-receiver/index.ts",
+    1
+   ],
+   [
+    "tests/contracts/event-key.spec.ts",
     1
    ],
    [
@@ -89542,26 +89665,6 @@
    ],
    [
     "src/hooks/logistics/useBoxManagement.tsx",
-    1
-   ],
-   [
-    "src/hooks/logistics/useMapWeatherSync.ts",
-    1
-   ],
-   [
-    "src/hooks/logistics/useSmartAlerts.tsx",
-    1
-   ],
-   [
-    "src/hooks/system/useNexusHealth.ts",
-    1
-   ],
-   [
-    "src/lib/realtimeChannel.ts",
-    1
-   ],
-   [
-    "src/hooks/common/useImportData.ts",
     1
    ]
   ]
