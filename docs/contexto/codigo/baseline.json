@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "65fa3e1e73572be18f39b4908ce8102c9839b104",
+  "commit": "3a383e18a451be5e0b789253edfb0e0ff4c1ac77",
   "branch": "main",
-  "data_commit": "2026-11-23T18:23:53-03:00",
+  "data_commit": "2026-11-23T18:35:14-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "3a383e1",
+    "data": "2026-11-23",
+    "assunto": "fix: protege o botao de salvar ADR contra duplo clique (etapas 121 e 122) (#344)"
+   },
    {
     "sha": "65fa3e1",
     "data": "2026-11-23",
@@ -126,11 +131,6 @@
     "sha": "5fb923b",
     "data": "2026-11-23",
     "assunto": "chore: etapas 080+081 — auditoria de hooks mortos e remove utils/performance.ts (#304)"
-   },
-   {
-    "sha": "773d045",
-    "data": "2026-11-23",
-    "assunto": "fix: etapas 077+078 — remove uploadDocument sem validacao e inverte fallback de assinatura (#303)"
    }
   ],
   "arquivos_mudados_7d": 463,
@@ -144,11 +144,11 @@
     "mudancas": 19
    },
    {
-    "pasta": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    "mudancas": 16
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 17
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
+    "pasta": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
     "mudancas": 16
    },
    {
@@ -199,22 +199,22 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package-lock.json",
-    "mudancas": 32
+    "mudancas": 31
    },
    {
     "arquivo": "package.json",
-    "mudancas": 32
+    "mudancas": 31
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
     "mudancas": 19
    },
    {
-    "arquivo": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    "mudancas": 16
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 17
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "arquivo": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
     "mudancas": 16
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 262
+    "commits": 263
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1494,
   "arquivos_codigo": 888,
-  "linhas_codigo": 175871,
+  "linhas_codigo": 175878,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 34106
+   "linhas": 34113
   },
   "src/services": {
    "arquivos": 5,
