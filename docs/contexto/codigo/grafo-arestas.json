@@ -3743,6 +3743,7 @@
    "src/lib/utils.ts"
   ],
   "src/pages/LogisticaReversa.tsx": [
+   "src/components/common/ConfirmDialog.tsx",
    "src/components/common/EmptyState.tsx",
    "src/components/layout/MainLayout.tsx",
    "src/components/ui/badge.tsx",

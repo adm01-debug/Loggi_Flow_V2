@@ -534,7 +534,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 10,
+   "usado_por": 11,
    "orfao": false
   },
   {
@@ -6052,7 +6052,7 @@
     "LogisticaReversa"
    ],
    "export_default": "LogisticaReversa",
-   "linhas": 669,
+   "linhas": 686,
    "dominio": "pages",
    "hooks_locais": [
     "useExport",

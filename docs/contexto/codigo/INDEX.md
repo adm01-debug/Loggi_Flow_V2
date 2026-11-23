@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e2c95757f09679d43d36d74b27c06361c9519c03` (2026-11-23T17:11:46-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a740bdb499c11d4a1a48ee4a94d69f0d2ffb45eb` (2026-11-23T17:22:49-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1492 |
 | arquivos_codigo | 886 |
-| linhas_codigo | 175628 |
+| linhas_codigo | 175645 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -275,8 +275,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9562 nós · 22850 arestas · 909 comunidades · grafo do commit `e2c95757`
-- comunidades maiores: lucide-react (221), react (182), App.tsx (181), db-observability/index.ts (154), Transportadoras.tsx (144), client.ts (132), dialog.tsx (123), ref_node_path (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), button.tsx (102), ui/index.ts (102), useAuth (101)
+- 9563 nós · 22854 arestas · 908 comunidades · grafo do commit `a740bdb4`
+- comunidades maiores: cn (278), react (210), Envios.tsx (183), card.tsx (151), db-observability/index.ts (141), LogisticaReversa.tsx (129), ref_node_fs (110), utils.ts (106), client.ts (106), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), badge.tsx (93), useAuth (89)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -285,17 +285,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (34)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
-- docs/qa/05-PROGRESSO.md (12)
+- docs/qa/05-PROGRESSO.md (13)
 - .github/workflows/contexto-ia.yml (8)
-- .github/workflows/ci.yml (7)
 - src/pages/Coletas.tsx (7)
-- .github/workflows/ci-nexus.yml (6)
+- .github/workflows/ci.yml (6)
 - .github/workflows/types-sync.yml (6)
 - scripts/validate-csp.mjs (6)
 - src/pages/Despachos.tsx (6)
 - src/pages/Envios.tsx (6)
 - src/pages/KanbanEntregas.tsx (6)
-- .github/workflows/deploy-functions.yml (5)
+- .github/workflows/ci-nexus.yml (5)
+- .github/workflows/inventario-estado-semanal.yml (5)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `a740bdb` feat: etapa 059 - cancelar logistica reversa passa a pedir confirmacao (#339)
 - 2026-11-23 `e2c9575` feat: etapas 015, 049-054, 062-067, 097-103 e onda 1 de seguranca (#338)
 - 2026-11-23 `0b42fec` infra: adiciona concurrency ao ci.yml para cancelar runs obsoletos (#319)
 - 2026-11-23 `5229a52` docs: etapas 241-243 — avisos de obsolescencia e correcao das tres afirmacoes refutadas (#327)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-23 `8f6f700` chore: inventario do estado real [auto] (#294)
 - 2026-11-23 `bb22496` feat: etapas 065+066 — exclusao logica de coleta com ConfirmDialog (#301)
 - 2026-11-23 `070213c` fix: elimina flake do gerador de tracking_code no teste massivo (#321)
-- 2026-11-23 `90fa4eb` feat: etapa 034 — módulo statusTransitions com mapas tipados e podeTransicionar (#311)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

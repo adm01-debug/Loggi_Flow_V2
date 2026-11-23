@@ -6217,6 +6217,7 @@
     "useClientWebhooks",
     "useComments",
     "useConciliacao",
+    "useConfirm",
     "useConfirmExit",
     "useContext",
     "useCotacoesFrete",
@@ -6333,6 +6334,7 @@
     "useClientWebhooks",
     "useComments",
     "useConciliacao",
+    "useConfirm",
     "useConfirmExit",
     "useCotacoesFrete",
     "useDashboardData",
@@ -6515,7 +6517,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 180
+   "arquivos_puxados": 185
   },
   {
    "protegida": true,

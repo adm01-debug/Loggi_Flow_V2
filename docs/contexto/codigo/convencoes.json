@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: etapa 059 - cancelar logistica reversa passa a pedir confirmacao (#339)",
    "feat: etapas 015, 049-054, 062-067, 097-103 e onda 1 de seguranca (#338)",
    "infra: adiciona concurrency ao ci.yml para cancelar runs obsoletos (#319)",
    "docs: etapas 241-243 — avisos de obsolescencia e correcao das tres afirmacoes refutadas (#327)",
-   "feat: etapa 036 — KanbanEntregas valida a transicao antes de gravar (#324)",
-   "chore: sincroniza 05-PROGRESSO com etapas ja mergeadas (#326)"
+   "feat: etapa 036 — KanbanEntregas valida a transicao antes de gravar (#324)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

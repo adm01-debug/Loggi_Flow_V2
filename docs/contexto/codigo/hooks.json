@@ -85,7 +85,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 10,
+   "usado_por": 11,
    "usado_por_arquivos": [
     "src/components/common/BulkActions.tsx",
     "src/components/common/DeleteButton.tsx",
@@ -96,7 +96,8 @@
     "src/components/melhorenvio/MEEtiquetasPanel.tsx",
     "src/components/melhorenvio/MEWebhookPanel.tsx",
     "src/pages/Coletas.tsx",
-    "src/pages/Despachos.tsx"
+    "src/pages/Despachos.tsx",
+    "src/pages/LogisticaReversa.tsx"
    ],
    "coberto_por_testes": 0
   },
