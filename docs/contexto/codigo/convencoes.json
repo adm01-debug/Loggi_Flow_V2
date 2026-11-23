@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: etapa 035 — Despachos passa a usar o mapa compartilhado (#323)",
+   "chore: etapa 294 — lint cobra innerHTML interpolado (link externo ja era error) (#322)",
+   "chore: inventario do estado real [auto] (#294)",
    "feat: etapas 065+066 — exclusao logica de coleta com ConfirmDialog (#301)",
-   "fix: elimina flake do gerador de tracking_code no teste massivo (#321)",
-   "feat: etapa 034 — módulo statusTransitions com mapas tipados e podeTransicionar (#311)",
-   "fix: etapas 053+054 — soft delete em Transportadoras e filtros deleted_at (#308)",
-   "feat: etapas 049+050 — ConfirmDialog em ações destrutivas de BulkActions (#307)"
+   "fix: elimina flake do gerador de tracking_code no teste massivo (#321)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

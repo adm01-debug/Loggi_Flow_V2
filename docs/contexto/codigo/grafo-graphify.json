@@ -4,13 +4,13 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: npm run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "bb22496cb5f2dc2cdea43756c15a71ec1e7efc4c",
+ "commit_do_grafo": "49848538a9cb9f99964eec97e16bc2c77ac426a4",
  "grafo_atual": true,
  "nos": 9547,
- "arestas": 22799,
+ "arestas": 22802,
  "comunidades_total": 919,
  "relacoes": {
-  "calls": 2893,
+  "calls": 2894,
   "case_of": 7,
   "cites": 3,
   "contains": 7022,
@@ -18,8 +18,8 @@
   "dynamic_import": 113,
   "extends": 1,
   "implements": 1,
-  "imports": 4969,
-  "imports_from": 4723,
+  "imports": 4970,
+  "imports_from": 4724,
   "indexes": 352,
   "indirect_call": 104,
   "inherits": 25,
@@ -31,7 +31,7 @@
   "triggers": 101
  },
  "origem": {
-  "EXTRACTED": 21907,
+  "EXTRACTED": 21910,
   "INFERRED": 892
  },
  "comunidades": [
@@ -90,7 +90,7 @@
    "id": 3,
    "nome": "Coletas.tsx",
    "nos": 124,
-   "callables": 66,
+   "callables": 67,
    "arquivos": 49,
    "exemplos_arquivos": [
     "docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md",

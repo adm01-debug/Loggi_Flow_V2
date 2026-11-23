@@ -1,17 +1,17 @@
 # Graph Report - Loggi_Flow_V2  (2026-11-23)
 
 ## Corpus Check
-- 1458 files · ~1,018,777 words
+- 1458 files · ~1,019,604 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: .toml 6, (none) 6, .example 1)
 
 ## Summary
-- 9547 nodes · 22799 edges · 919 communities (439 shown, 480 thin omitted)
+- 9547 nodes · 22802 edges · 919 communities (439 shown, 480 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 892 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bb22496c`
+- Built from commit: `49848538`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -2597,8 +2597,8 @@ Cohesion: 0.67
 Nodes (3): 🎯 Criação do Projeto, Opção 1: Via Lovable (Recomendado), Opção 2: Via Terminal (Local)
 
 ## Knowledge Gaps
-- **3141 isolated node(s):** `session-start.sh script`, `PATH`, `@commitlint/config-conventional`, `$schema`, `style` (+3136 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4480 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **3140 isolated node(s):** `session-start.sh script`, `PATH`, `@commitlint/config-conventional`, `$schema`, `style` (+3135 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4479 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **480 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -2611,7 +2611,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `7. Segurança parcial` connect `13. Código morto (MORTO)` to `auth`, `react`, `useWebAuthn.tsx`, `Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201)`, `graphify-local.mjs`, `Seguranca.tsx`, `SnapshotCallerFreshnessTests`, `AIAssistant.tsx`?**
   _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **What connects `session-start.sh script`, `PATH`, `@commitlint/config-conventional` to the rest of the system?**
-  _3141 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _3140 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `lucide-react` be split into smaller, more focused modules?**
   _Cohesion score 0.04123488773747841 - nodes in this community are weakly interconnected._
 - **Should `db-observability/index.ts` be split into smaller, more focused modules?**

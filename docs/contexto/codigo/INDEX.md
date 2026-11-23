@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bb22496cb5f2dc2cdea43756c15a71ec1e7efc4c` (2026-11-23T11:20:24-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `49848538a9cb9f99964eec97e16bc2c77ac426a4` (2026-11-23T11:51:15-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1491 |
 | arquivos_codigo | 885 |
-| linhas_codigo | 175269 |
+| linhas_codigo | 175306 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -275,14 +275,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9547 nós · 22799 arestas · 919 comunidades · grafo do commit `bb22496c`
+- 9547 nós · 22802 arestas · 919 comunidades · grafo do commit `49848538`
 - comunidades maiores: lucide-react (193), db-observability/index.ts (175), button.tsx (149), Coletas.tsx (124), date-fns (114), react (112), client.ts (109), ref_node_path (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ui/index.ts (93), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (92), useAuth (88)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- package-lock.json (43)
-- package.json (42)
+- package-lock.json (42)
+- package.json (41)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - .github/workflows/contexto-ia.yml (8)
@@ -406,6 +406,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `4984853` feat: etapa 035 — Despachos passa a usar o mapa compartilhado (#323)
+- 2026-11-23 `e694b52` chore: etapa 294 — lint cobra innerHTML interpolado (link externo ja era error) (#322)
+- 2026-11-23 `8f6f700` chore: inventario do estado real [auto] (#294)
 - 2026-11-23 `bb22496` feat: etapas 065+066 — exclusao logica de coleta com ConfirmDialog (#301)
 - 2026-11-23 `070213c` fix: elimina flake do gerador de tracking_code no teste massivo (#321)
 - 2026-11-23 `90fa4eb` feat: etapa 034 — módulo statusTransitions com mapas tipados e podeTransicionar (#311)
@@ -418,9 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-23 `1bba3f4` feat: etapas 071+072 — liga push-send ao usePushNotifications (#302)
 - 2026-11-23 `b314400` feat: etapa 015 (plano 190) — contract_test_logs sem payload bruto (LGPD) (#298)
 - 2026-11-23 `c7eb350` chore: etapas 068+069 — remove hooks mortos useSelfHealing e useNexusSimulator (#300)
-- 2026-11-23 `0caad2b` feat: etapas 062-064 — edição de coleta ligada de ponta a ponta (#299)
-- 2026-11-23 `2aaab20` feat: etapas 003-007 e 012-015 — Onda 1 segurança (requireRole, auth hardening, .env untrack) (#297)
-- 2026-11-23 `b159a16` fix: etapa 212 — teto de 200 na leitura de notifications (#320)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

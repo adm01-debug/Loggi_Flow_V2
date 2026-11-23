@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "bb22496cb5f2dc2cdea43756c15a71ec1e7efc4c",
+  "sha": "49848538a9cb9f99964eec97e16bc2c77ac426a4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 14:24 UTC",
+  "generated_at": "2026-11-23 14:58 UTC",
   "files_total": 1501,
   "code_files": 1149,
-  "code_lines": 191827,
+  "code_lines": 191864,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "30da52b4a6285180",
+ "facts_hash": "c43c07df41c0399a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -24668,7 +24668,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 78
+    "deps_count": 79
    },
    {
     "path": "/envios",
@@ -28913,7 +28913,7 @@
   {
    "module": "(raiz)",
    "files": 6,
-   "lines": 610,
+   "lines": 635,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -30042,7 +30042,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33784,
+   "lines": 33796,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -36115,6 +36115,14 @@
   "comments": [
    {
     "file": "eslint.config.js",
+    "text": "O sonarjs instalado nao tem regra para innerHTML. Os dois pontos legitimos"
+   },
+   {
+    "file": "eslint.config.js",
+    "text": "(icones SVG estaticos de MapboxMap) sao literais sem interpolacao: a regra"
+   },
+   {
+    "file": "eslint.config.js",
     "text": "A regra só protege o fast-refresh do dev server; não se aplica a esta pasta."
    },
    {
@@ -41610,13 +41618,7 @@
     "value": "15_000"
    }
   ],
-  "transition_maps": [
-   {
-    "file": "src/pages/Despachos.tsx",
-    "name": "validTransitions",
-    "body": "pronto_despacho: \"cotacao_frete\", cotacao_frete: \"nf_emitida\", nf_emitida: \"despachado\","
-   }
-  ],
+  "transition_maps": [],
   "status_values": [
    {
     "file": "public/sw.js",
@@ -64725,9 +64727,16 @@
   ],
   "gaps": [
    "Nenhuma regra manual em `manual/`: prazos, limites, exceções comerciais, quem aprova o quê — só o negócio sabe.",
+   "`coletas.status` tem valores ['aguardando_liberacao', 'solicitada', 'em_transito', 'chegou_expedicao', 'conferencia_ok', 'divergencia', 'finalizada'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
+   "`entregas.status` tem valores ['aguardando_producao', 'pronto_despacho', 'cotacao_frete', 'nf_emitida', 'despachado', 'em_transito', 'saiu_entrega', 'entregue', 'ocorrencia', 'finalizado'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
+   "`fretes_internos.status` tem valores ['pendente', 'em_transito', 'entregue', 'atrasado', 'cancelado'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
    "`reward_purchases.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`conciliacoes.status` tem valores ['arquivada', 'concluida', 'em_andamento', 'rascunho'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
+   "`conciliacao_itens_importados.status` tem valores ['conciliado', 'divergencia', 'ignorado', 'pendente'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
    "`user_onboarding.current_step` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`password_reset_requests.status` tem valores ['approved', 'pending', 'rejected'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
    "`reward_redemptions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`cotacoes_multicanal.status` tem valores ['expirado', 'pendente', 'respondido', 'selecionado'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
    "`webhook_deliveries.response_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`logistica_reversa.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`architecture_decisions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
@@ -64741,7 +64750,11 @@
    "`delivery_receipt_audit.upload_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`delivery_receipt_audit.ocr_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`system_heartbeat.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`remediation_actions.status` tem valores ['ignored', 'in_progress', 'pending', 'resolved'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
+   "`index_proposals.status` tem valores ['applied', 'approved', 'failed', 'proposed', 'rejected', 'reverted'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
+   "`mitigation_actions.status` tem valores ['cancelada', 'concluida', 'em_execucao', 'planejada'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
    "`rte_gateway_health.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`rte_slo_daily_snapshots.status` tem valores ['atencao', 'ok', 'violado'] mas nenhum mapa de transições foi encontrado no código — a ordem permitida (ex.: pago → cancelado?) não está declarada.",
    "133/140 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `transportadoras`, `cotacoes_frete`, `profiles`, `user_roles`, `user_levels`, `achievements`, `user_achievements`, `tabelas_frete`, `alertas_custo`, `notificacoes_custo`, `rastreamento_alertas`, `fretes_internos` …"
   ]
  },
@@ -64750,11 +64763,13 @@
  "code_files": {
   "eslint.config.js": {
    "path": "eslint.config.js",
-   "lines": 110,
+   "lines": 135,
    "exports": [
     "default tseslint"
    ],
    "rule_comments": [
+    "O sonarjs instalado nao tem regra para innerHTML. Os dois pontos legitimos",
+    "(icones SVG estaticos de MapboxMap) sao literais sem interpolacao: a regra",
     "A regra só protege o fast-refresh do dev server; não se aplica a esta pasta."
    ]
   },
@@ -81915,7 +81930,7 @@
   },
   "src/pages/Despachos.tsx": {
    "path": "src/pages/Despachos.tsx",
-   "lines": 569,
+   "lines": 581,
    "exports": [
     "function Despachos"
    ],
@@ -81958,12 +81973,6 @@
    "errors": [
     "Conflito de versão — registro alterado por outro usuário, por favor recarregue",
     "NF de Simples Remessa obrigatória antes do despacho. Emita a NF primeiro."
-   ],
-   "transition_maps": [
-    {
-     "name": "validTransitions",
-     "body": "pronto_despacho: \"cotacao_frete\", cotacao_frete: \"nf_emitida\", nf_emitida: \"despachado\","
-    }
    ],
    "status_values": [
     {
@@ -88990,10 +88999,41 @@
   }
  },
  "git": {
-  "sha": "bb22496cb5f2dc2cdea43756c15a71ec1e7efc4c",
+  "sha": "49848538a9cb9f99964eec97e16bc2c77ac426a4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "4984853",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "feat: etapa 035 — Despachos passa a usar o mapa compartilhado (#323)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/pages/Despachos.tsx"
+    ]
+   },
+   {
+    "sha": "e694b52",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "chore: etapa 294 — lint cobra innerHTML interpolado (link externo ja era error) (#322)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "eslint.config.js"
+    ]
+   },
+   {
+    "sha": "8f6f700",
+    "date": "2026-11-23",
+    "author": "github-actions[bot]",
+    "subject": "chore: inventario do estado real [auto] (#294)",
+    "files": [
+     "inventario/estado/banco.json",
+     "inventario/estado/edges.json",
+     "inventario/estado/rotas.json"
+    ]
+   },
    {
     "sha": "bb22496",
     "date": "2026-11-23",
@@ -89279,41 +89319,17 @@
      "src/pages/Ocorrencias.tsx",
      "src/pages/Transportadoras.tsx"
     ]
-   },
-   {
-    "sha": "afec78e",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "docs(qa): auditoria de QA completa e plano de correção em 300 etapas (#293)",
-    "files": [
-     "docs/qa/00-RESUMO.md",
-     "docs/qa/01-INVENTARIO.md",
-     "docs/qa/02-CENARIOS.md",
-     "docs/qa/03-ACHADOS.md",
-     "docs/qa/04-PLANO.md",
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "d37ba30",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "feat: edge push-send para envio web-push real (5.6) (#279)",
-    "files": [
-     "supabase/functions/push-send/index.ts"
-    ]
-   },
-   {
-    "sha": "f7f08af",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "chore: remove VITE_BITRIX24_WEBHOOK orfao do .env.example (#283)",
-    "files": [
-     ".env.example"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "docs/qa/05-PROGRESSO.md",
+    3
+   ],
+   [
+    "src/pages/Despachos.tsx",
+    2
+   ],
    [
     "src/pages/Coletas.tsx",
     2
@@ -89335,12 +89351,24 @@
     2
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
+    "src/pages/Envios.tsx",
     2
    ],
    [
-    "src/pages/Envios.tsx",
-    2
+    "eslint.config.js",
+    1
+   ],
+   [
+    "inventario/estado/banco.json",
+    1
+   ],
+   [
+    "inventario/estado/edges.json",
+    1
+   ],
+   [
+    "inventario/estado/rotas.json",
+    1
    ],
    [
     "tests/integration/massive-simulation.spec.ts",
@@ -89372,26 +89400,6 @@
    ],
    [
     "src/components/common/BulkActions.tsx",
-    1
-   ],
-   [
-    "src/hooks/data/useRealtime.tsx",
-    1
-   ],
-   [
-    "supabase/functions/_shared/service-wrapper.ts",
-    1
-   ],
-   [
-    "src/utils/performance.ts",
-    1
-   ],
-   [
-    "src/hooks/data/useDocumentUpload.ts",
-    1
-   ],
-   [
-    "src/services/api/storageService.ts",
     1
    ]
   ]

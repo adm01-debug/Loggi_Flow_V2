@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bb22496cb5` · branch `main` · 2026-11-23 14:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `49848538a9` · branch `main` · 2026-11-23 14:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -794,10 +794,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ### E.2 Mapas de transição declarados no código
 
-- **validTransitions** (`src/pages/Despachos.tsx`):
-  ```ts
-  pronto_despacho: "cotacao_frete", cotacao_frete: "nf_emitida", nf_emitida: "despachado",
-  ```
+_nenhum mapa explícito encontrado — transições só existem implicitamente nos `if`s (veja E.3)_
 
 ### E.3 Valores de status usados no código (escreve / compara / filtra)
 
@@ -2404,6 +2401,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 | Comentário | Arquivo |
 |---|---|
+| O sonarjs instalado nao tem regra para innerHTML. Os dois pontos legitimos | `eslint.config.js` |
+| (icones SVG estaticos de MapboxMap) sao literais sem interpolacao: a regra | `eslint.config.js` |
 | A regra só protege o fast-refresh do dev server; não se aplica a esta pasta. | `eslint.config.js` |
 | envio apenas do prefixo de 5 hex. A senha nunca sai do navegador. | `src/components/auth/PasswordStrengthIndicator.tsx` |
 | Validação de cor para evitar XSS via atributo de estilo (etapa 292) | `src/components/map/MapboxMap.tsx` |

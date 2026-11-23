@@ -3496,6 +3496,7 @@
    "src/hooks/notifications/useAudioFeedback.tsx",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
+   "src/lib/statusTransitions.ts",
    "src/lib/utils.ts"
   ],
   "src/pages/Envios.tsx": [
