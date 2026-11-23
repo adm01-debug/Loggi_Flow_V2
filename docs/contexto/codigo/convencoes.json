@@ -11,7 +11,7 @@
    "src/features (41)"
   ],
   "hooks": [
-   "src/hooks (123)",
+   "src/hooks (121)",
    "src/features (41)",
    "src/components (14)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix: etapa 212 — teto de 200 na leitura de notifications (#320)",
-   "perf: etapa 227 — colunas explícitas no select do RelatorioPDF (#318)",
-   "perf: etapa 226 — colunas explícitas na verificação periódica de SLA (#317)",
-   "perf: etapa 225 — colunas explícitas nos selects do useDrillDown (#316)",
-   "fix: etapas 291-293 — sanitiza innerHTML/setHTML no mapa e adiciona noopener (#309)"
+   "fix: etapas 077+078 — remove uploadDocument sem validacao e inverte fallback de assinatura (#303)",
+   "feat: etapas 071+072 — liga push-send ao usePushNotifications (#302)",
+   "feat: etapa 015 (plano 190) — contract_test_logs sem payload bruto (LGPD) (#298)",
+   "chore: etapas 068+069 — remove hooks mortos useSelfHealing e useNexusSimulator (#300)",
+   "feat: etapas 062-064 — edição de coleta ligada de ponta a ponta (#299)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

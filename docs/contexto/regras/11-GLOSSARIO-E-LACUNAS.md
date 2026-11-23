@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b159a16c8f` · branch `main` · 2026-11-23 13:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `773d04574e` · branch `main` · 2026-11-23 14:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -42,7 +42,7 @@
 | `comments` | Comentários em entidades (ocorrências, coletas, entregas, etc) | 7 colunas | migration |
 | `conciliacao_itens_importados` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `conciliacoes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
-| `contract_test_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
+| `contract_test_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `cotacoes_frete` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `cotacoes_multicanal` | _(sem COMMENT ON TABLE — significado não documentado)_ | 23 colunas | migration |
 | `db_health_score_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |

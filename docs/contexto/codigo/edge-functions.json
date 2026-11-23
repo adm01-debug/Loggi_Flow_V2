@@ -417,23 +417,25 @@
    "nome": "evolution-whatsapp",
    "entrada": "supabase/functions/evolution-whatsapp/index.ts",
    "arquivos": 1,
-   "linhas": 237,
+   "linhas": 252,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "audit_logs"
+   ],
    "rpcs": [],
    "env": [
     "EVOLUTION_API_KEY",
-    "EVOLUTION_API_URL"
+    "EVOLUTION_API_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
    ],
    "env_via_shared": [
     "ALLOWED_ORIGINS",
     "INTERNAL_FN_SECRET",
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
+    "SUPABASE_ANON_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -624,7 +626,7 @@
    "nome": "health",
    "entrada": "supabase/functions/health/index.ts",
    "arquivos": 1,
-   "linhas": 82,
+   "linhas": 83,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -634,7 +636,7 @@
    ],
    "rpcs": [],
    "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
    "env_via_shared": [],
@@ -652,7 +654,7 @@
    "nome": "health-check",
    "entrada": "supabase/functions/health-check/index.ts",
    "arquivos": 1,
-   "linhas": 56,
+   "linhas": 75,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -662,20 +664,22 @@
    ],
    "rpcs": [],
    "env": [
+    "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "env_via_shared": [
-    "ALLOWED_ORIGINS"
+    "ALLOWED_ORIGINS",
+    "INTERNAL_FN_SECRET"
    ],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "auth.ts",
     "circuitBreaker.ts",
     "cors.ts",
-    "logger.ts",
-    "security.ts"
+    "logger.ts"
    ],
    "chamada_pelo_front": [
     "src/utils/systemTester.ts"
@@ -1322,10 +1326,12 @@
     "logger.ts",
     "rateLimiter.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/hooks/notifications/usePushNotifications.tsx"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -1670,12 +1676,13 @@
    "nome": "webhook-status",
    "entrada": "supabase/functions/webhook-status/index.ts",
    "arquivos": 1,
-   "linhas": 212,
+   "linhas": 220,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "audit_logs",
     "client_webhooks",
     "webhook_deliveries"
    ],
@@ -1684,11 +1691,15 @@
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
-   "env_via_shared": [],
+   "env_via_shared": [
+    "INTERNAL_FN_SECRET",
+    "SUPABASE_ANON_KEY"
+   ],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "auth.ts",
     "logger.ts",
     "safeFetch.ts"
    ],

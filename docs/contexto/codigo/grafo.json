@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 754,
+ "nos": 752,
  "arestas": 3171,
  "hubs": [
   {
@@ -10,7 +10,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 209
+   "importado_por": 208
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -218,10 +218,8 @@
   "src/components/transportadoras/index.ts",
   "src/features/analytics/index.ts",
   "src/features/logistics/services/LogisticsService.ts",
-  "src/hooks/ai/useNexusSimulator.ts",
   "src/hooks/gamification/useGamification.tsx",
   "src/hooks/rodonaves/index.ts",
-  "src/hooks/security/useSelfHealing.ts",
   "src/integrations/shared/api-schemas.ts",
   "src/lib/index.ts",
   "src/lib/rodonaves/index.ts",

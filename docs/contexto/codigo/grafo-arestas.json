@@ -3041,9 +3041,6 @@
    "src/hooks/auth/useAuth.tsx",
    "src/integrations/supabase/client.ts"
   ],
-  "src/hooks/security/useSelfHealing.ts": [
-   "src/integrations/supabase/client.ts"
-  ],
   "src/hooks/sla/useSLAMetas.ts": [
    "src/hooks/auth/useAuth.tsx",
    "src/integrations/supabase/client.ts",
@@ -4299,10 +4296,10 @@
    "supabase/functions/_shared/safeFetch.ts"
   ],
   "supabase/functions/health-check/index.ts": [
+   "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/circuitBreaker.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/logger.ts",
-   "supabase/functions/_shared/security.ts"
+   "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/ingest-biosync/index.ts": [
    "supabase/functions/_shared/logger.ts"
@@ -4438,6 +4435,7 @@
    "supabase/functions/_shared/safeFetch.ts"
   ],
   "supabase/functions/webhook-status/index.ts": [
+   "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/safeFetch.ts"
   ],

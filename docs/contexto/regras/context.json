@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "b159a16c8fccfdcd8d3e403d682afb6275ceac8a",
+  "sha": "773d04574e6bcf2a1020f7e2e22d3f2c89f08837",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 13:55 UTC",
-  "files_total": 1503,
-  "code_files": 1150,
-  "code_lines": 191541,
+  "generated_at": "2026-11-23 14:05 UTC",
+  "files_total": 1501,
+  "code_files": 1149,
+  "code_lines": 191616,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "efffe61eb3ddc49a",
+ "facts_hash": "2009cac2ea29b4cb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,8 +304,8 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 457,
-   ".ts": 343,
-   ".sql": 262,
+   ".ts": 341,
+   ".sql": 263,
    ".mjs": 77,
    ".py": 8,
    ".js": 3
@@ -6918,6 +6918,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/migrations/20260519171908_e2e501b1-2672-4217-8c4e-dc0ee5a7582d.sql"
+     },
+     {
+      "name": "payload_hash",
+      "type": "TEXT",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261123110601_contract-log-no-payload.sql"
      }
     ],
     "constraints": [],
@@ -20517,6 +20524,7 @@
    "supabase/migrations/20261120120000_restore_grant_execute_add_user_xp.sql",
    "supabase/migrations/20261120143337_reconcile_schema_migrations_tracking.sql",
    "supabase/migrations/20261121153649_user_panel_preferences.sql",
+   "supabase/migrations/20261123110601_contract-log-no-payload.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -23627,7 +23635,8 @@
    "table:ocorrencias": "Incident reports for pickups and deliveries",
    "table:comments": "Comentários em entidades (ocorrências, coletas, entregas, etc)",
    "column:user_levels.nexus_score": "Core Nexus Score (0-100): logistics performance composite metric used by useGamification hook",
-   "column:coletas.peso_efetivo": "Peso aferido na conferencia de recebimento (kg)."
+   "column:coletas.peso_efetivo": "Peso aferido na conferencia de recebimento (kg).",
+   "column:contract_test_logs.payload_hash": "SHA-256 hex do payload validado. O payload bruto não é mais armazenado (LGPD/privacidade)."
   },
   "types_file": "src/integrations/supabase/types.ts"
  },
@@ -25182,7 +25191,8 @@
     ],
     "invokes_transitive": [
      "health-check",
-     "nexus-auto-healing"
+     "nexus-auto-healing",
+     "push-send"
     ],
     "rpc_transitive": [
      "add_user_xp"
@@ -25921,11 +25931,14 @@
     ],
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
+     "audit_logs",
      "rate_limit_logs"
     ],
     "env": [
      "EVOLUTION_API_KEY",
-     "EVOLUTION_API_URL"
+     "EVOLUTION_API_URL",
+     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_URL"
     ],
     "external": [],
     "invokes": [],
@@ -26060,6 +26073,7 @@
      "profiles"
     ],
     "env": [
+     "SUPABASE_ANON_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -26082,7 +26096,7 @@
      "profiles"
     ],
     "env": [
-     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_ANON_KEY",
      "SUPABASE_URL"
     ],
     "external": [],
@@ -26748,6 +26762,7 @@
     ],
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
+     "audit_logs",
      "client_webhooks",
      "webhook_deliveries"
     ],
@@ -28058,10 +28073,6 @@
     "file": "src/features/preferences/hooks/useUserPreferences.ts"
    },
    {
-    "name": "useNexusSimulator",
-    "file": "src/hooks/ai/useNexusSimulator.ts"
-   },
-   {
     "name": "useAnalytics",
     "file": "src/hooks/analytics/useAnalytics.tsx"
    },
@@ -28592,10 +28603,6 @@
    {
     "name": "useSecurityEvents",
     "file": "src/hooks/security/useSecurityEvents.ts"
-   },
-   {
-    "name": "useSelfHealing",
-    "file": "src/hooks/security/useSelfHealing.ts"
    },
    {
     "name": "useSLAMetas",
@@ -29223,7 +29230,7 @@
   {
    "module": "src/components",
    "files": 299,
-   "lines": 51083,
+   "lines": 51108,
    "tables": [
     "audit_logs",
     "bio_sync_alert_rules",
@@ -29668,8 +29675,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 127,
-   "lines": 19728,
+   "files": 125,
+   "lines": 19675,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -29730,7 +29737,6 @@
     "webhook_deliveries"
    ],
    "exports": [
-    "useNexusSimulator.ts: useNexusSimulator",
     "useAnalytics.tsx: MonthlyData, DemandForecast, HeatmapData, TransportadoraStats, DateRange, useAnalytics",
     "useDashboardData.tsx: useDashboardData",
     "useDashboardMetrics.tsx: DashboardMetrics, RecentAlert, useDashboardMetrics, useRecentAlerts, useTransportadoraPerformance",
@@ -29769,7 +29775,8 @@
     "useSelection.ts: useSelection",
     "useSorting.ts: SortDirection, SortState, UseSortingOptions, UseSortingReturn, useSorting",
     "useTimezone.tsx: TimezoneContext, defaultTimezone, createTimezoneFormatters, TimezoneProvider, useTimezone, useDateFormatter",
-    "useDocumentUpload.ts: useDocumentUpload"
+    "useDocumentUpload.ts: useDocumentUpload",
+    "useImageUpload.tsx: useImageUpload"
    ],
    "docs": [
     "index.ts: Hooks - barrel export ============================================",
@@ -29809,7 +29816,6 @@
    ],
    "file_list": [
     "src/hooks/index.ts",
-    "src/hooks/ai/useNexusSimulator.ts",
     "src/hooks/analytics/useAnalytics.tsx",
     "src/hooks/analytics/useDashboardData.tsx",
     "src/hooks/analytics/useDashboardMetrics.tsx",
@@ -29887,7 +29893,8 @@
     "src/hooks/logistics/useLogisticsCalendar.tsx",
     "src/hooks/logistics/useLogisticsCosts.tsx",
     "src/hooks/logistics/useLogisticsIntelligence.tsx",
-    "src/hooks/logistics/useMapIntelligence.ts"
+    "src/hooks/logistics/useMapIntelligence.ts",
+    "src/hooks/logistics/useMapWeatherSync.ts"
    ]
   },
   {
@@ -30034,7 +30041,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33710,
+   "lines": 33729,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -30230,7 +30237,7 @@
   {
    "module": "src/services",
    "files": 5,
-   "lines": 299,
+   "lines": 282,
    "tables": [
     "cotacoes_frete",
     "profiles",
@@ -30241,7 +30248,7 @@
    "exports": [
     "authService.ts: Profile, authService",
     "logisticsService.ts: CotacaoFrete, logisticsService",
-    "storageService.ts: getSignedDocumentUrl, getSignedAvatarUrl, uploadDocument",
+    "storageService.ts: getSignedDocumentUrl, getSignedAvatarUrl",
     "BaseService.ts: BaseService",
     "CircuitBreaker.ts: logisticsBreaker, authBreaker"
    ],
@@ -30342,7 +30349,7 @@
   {
    "module": "supabase/functions",
    "files": 112,
-   "lines": 13786,
+   "lines": 13877,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30391,7 +30398,7 @@
     "webhook_events_processed"
    ],
    "exports": [
-    "auth.ts: AuthClaims, AuthResult, requireUser, requireInternalSecret",
+    "auth.ts: AuthClaims, AuthResult, requireUser, requireRole, requireInternalSecret",
     "circuitBreaker.ts: CircuitState, CircuitOptions, withCircuitBreaker, getCircuitBreaker",
     "contract-validator.ts: validateContract",
     "cors.ts: corsHeaders, getCorsHeaders, corsResponse, corsResponse, corsResponse",
@@ -30519,8 +30526,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 249,
-   "lines": 15201,
+   "files": 250,
+   "lines": 15211,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -30715,7 +30722,9 @@
     ],
     "insert": [
      "supabase/functions/bitrix24-integration/index.ts",
+     "supabase/functions/evolution-whatsapp/index.ts",
      "supabase/functions/lgpd-erase-user/index.ts",
+     "supabase/functions/webhook-status/index.ts",
      "supabase/functions/whatsapp-notification/index.ts"
     ]
    },
@@ -32717,6 +32726,8 @@
     "supabase/functions/_shared/auth.ts",
     "supabase/functions/external-db-bridge/index.ts",
     "supabase/functions/get-weather-data/index.ts",
+    "supabase/functions/health-check/index.ts",
+    "supabase/functions/health/index.ts",
     "supabase/functions/secure-store/index.ts"
    ],
    "SUPABASE_API_URL": [
@@ -32744,10 +32755,10 @@
     "supabase/functions/db-health-snapshot/index.ts",
     "supabase/functions/db-health-weekly-report/index.ts",
     "supabase/functions/db-regression-monitor/index.ts",
+    "supabase/functions/evolution-whatsapp/index.ts",
     "supabase/functions/execute-protocol/index.ts",
     "supabase/functions/external-db-bridge/index.ts",
     "supabase/functions/health-check/index.ts",
-    "supabase/functions/health/index.ts",
     "supabase/functions/ingest-biosync/index.ts",
     "supabase/functions/lalamove-webhook/index.ts",
     "supabase/functions/lgpd-erase-user/index.ts",
@@ -32789,6 +32800,7 @@
     "supabase/functions/db-health-snapshot/index.ts",
     "supabase/functions/db-health-weekly-report/index.ts",
     "supabase/functions/db-regression-monitor/index.ts",
+    "supabase/functions/evolution-whatsapp/index.ts",
     "supabase/functions/execute-protocol/index.ts",
     "supabase/functions/external-db-bridge/index.ts",
     "supabase/functions/get-weather-data/index.ts",
@@ -33076,7 +33088,8 @@
     "scripts/ai-context/gerar.unit.mjs"
    ],
    "has_role": [
-    "scripts/db-audit/supabase-usage-guard.unit.mjs"
+    "scripts/db-audit/supabase-usage-guard.unit.mjs",
+    "supabase/functions/_shared/auth.ts"
    ],
    "is_admin": [
     "scripts/ai-context/gerar.unit.mjs"
@@ -33101,9 +33114,6 @@
    ],
    "r1": [
     "scripts/ai-context/cenarios.mjs"
-   ],
-   "reconcile_pending_freights": [
-    "src/hooks/security/useSelfHealing.ts"
    ],
    "rpc_de_teste": [
     "scripts/regras_negocio/test_generate.py"
@@ -33225,6 +33235,9 @@
     "scripts/inventario/gerar-rotas.unit.mjs",
     "src/hooks/logistics/useDelayPrediction.tsx",
     "supabase/functions/predict-delays-scheduled/index.ts"
+   ],
+   "push-send": [
+    "src/hooks/notifications/usePushNotifications.tsx"
    ],
    "resend-email": [
     "supabase/functions/accuracy-meta-monitor/index.ts",
@@ -34534,10 +34547,6 @@
     "msg": "Falha: ${e.message}"
    },
    {
-    "file": "src/hooks/ai/useNexusSimulator.ts",
-    "msg": "Falha na Simulação de Carga"
-   },
-   {
     "file": "src/hooks/analytics/useScheduledReports.tsx",
     "msg": "Erro ao atualizar relatório"
    },
@@ -35076,10 +35085,6 @@
    {
     "file": "src/hooks/security/useRateLimitLogs.ts",
     "msg": "Erro ao limpar logs"
-   },
-   {
-    "file": "src/hooks/security/useSelfHealing.ts",
-    "msg": "Falha no Protocolo de Auto-Reparo"
    },
    {
     "file": "src/hooks/sla/useSLAMetas.ts",
@@ -46145,6 +46150,12 @@
     "kind": "compara"
    },
    {
+    "file": "supabase/functions/_shared/auth.ts",
+    "field": "role",
+    "value": "service_role",
+    "kind": "compara"
+   },
+   {
     "file": "supabase/functions/accuracy-meta-monitor/channelHealth.ts",
     "field": "status",
     "value": "unknown",
@@ -47315,10 +47326,6 @@
    {
     "file": "src/hooks/security/useSecurityEvents.ts",
     "line": "const last7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);"
-   },
-   {
-    "file": "src/hooks/security/useSelfHealing.ts",
-    "line": "await new Promise(resolve => setTimeout(resolve, 2000));"
    },
    {
     "file": "src/hooks/system/useNexusHealth.ts",
@@ -49547,6 +49554,14 @@
    {
     "file": "src/hooks/logistics/useSmartCarrierSelection.tsx",
     "call": "invoke("
+   },
+   {
+    "file": "src/hooks/notifications/usePushNotifications.tsx",
+    "call": "invoke("
+   },
+   {
+    "file": "src/hooks/notifications/usePushNotifications.tsx",
+    "call": "sendPush"
    },
    {
     "file": "src/hooks/notifications/useWhatsAppNotification.tsx",
@@ -59438,6 +59453,7 @@
    "supabase/functions/db-health-snapshot/index.ts",
    "supabase/functions/db-health-weekly-report/index.ts",
    "supabase/functions/db-regression-monitor/index.ts",
+   "supabase/functions/evolution-whatsapp/index.ts",
    "supabase/functions/evolution-whatsapp/index_test.ts",
    "supabase/functions/execute-protocol/index.ts",
    "supabase/functions/execute-protocol/index_test.ts",
@@ -68884,7 +68900,7 @@
   },
   "src/components/coletas/PickupDetailsDialog.tsx": {
    "path": "src/components/coletas/PickupDetailsDialog.tsx",
-   "lines": 696,
+   "lines": 716,
    "exports": [
     "function PickupDetailsDialog"
    ],
@@ -68961,7 +68977,7 @@
   },
   "src/components/coletas/PickupDialog.tsx": {
    "path": "src/components/coletas/PickupDialog.tsx",
-   "lines": 479,
+   "lines": 484,
    "exports": [
     "function PickupDialog"
    ],
@@ -73888,19 +73904,6 @@
    ],
    "doc": "Hooks - barrel export ============================================"
   },
-  "src/hooks/ai/useNexusSimulator.ts": {
-   "path": "src/hooks/ai/useNexusSimulator.ts",
-   "lines": 40,
-   "exports": [
-    "function useNexusSimulator"
-   ],
-   "errors": [
-    "Falha na Simulação de Carga"
-   ],
-   "hooks": [
-    "useNexusSimulator"
-   ]
-  },
   "src/hooks/analytics/useAnalytics.tsx": {
    "path": "src/hooks/analytics/useAnalytics.tsx",
    "lines": 195,
@@ -78186,7 +78189,7 @@
   },
   "src/hooks/notifications/usePushNotifications.tsx": {
    "path": "src/hooks/notifications/usePushNotifications.tsx",
-   "lines": 242,
+   "lines": 272,
    "exports": [
     "const usePushNotifications"
    ],
@@ -78211,6 +78214,9 @@
      "user_id"
     ]
    },
+   "invokes": [
+    "push-send"
+   ],
    "errors": [
     "Erro ao ativar notificações push",
     "Erro ao desativar notificações push",
@@ -78224,6 +78230,10 @@
    ],
    "hooks": [
     "usePushNotifications"
+   ],
+   "side_effects": [
+    "invoke(",
+    "sendPush"
    ]
   },
   "src/hooks/notifications/useSecurityPushNotifications.tsx": {
@@ -78906,25 +78916,6 @@
    ],
    "side_effects": [
     "invoke("
-   ]
-  },
-  "src/hooks/security/useSelfHealing.ts": {
-   "path": "src/hooks/security/useSelfHealing.ts",
-   "lines": 43,
-   "exports": [
-    "function useSelfHealing"
-   ],
-   "rpc": [
-    "reconcile_pending_freights"
-   ],
-   "errors": [
-    "Falha no Protocolo de Auto-Reparo"
-   ],
-   "hooks": [
-    "useSelfHealing"
-   ],
-   "temporal": [
-    "await new Promise(resolve => setTimeout(resolve, 2000));"
    ]
   },
   "src/hooks/sla/useSLAMetas.ts": {
@@ -81253,7 +81244,7 @@
   },
   "src/pages/Coletas.tsx": {
    "path": "src/pages/Coletas.tsx",
-   "lines": 882,
+   "lines": 901,
    "exports": [
     "function Coletas"
    ],
@@ -83976,11 +83967,10 @@
   },
   "src/services/api/storageService.ts": {
    "path": "src/services/api/storageService.ts",
-   "lines": 51,
+   "lines": 34,
    "exports": [
     "function getSignedDocumentUrl",
-    "function getSignedAvatarUrl",
-    "function uploadDocument"
+    "function getSignedAvatarUrl"
    ],
    "storage": [
     "avatars",
@@ -84268,12 +84258,16 @@
   },
   "supabase/functions/_shared/auth.ts": {
    "path": "supabase/functions/_shared/auth.ts",
-   "lines": 74,
+   "lines": 106,
    "exports": [
     "interface AuthClaims",
     "type AuthResult",
     "function requireUser",
+    "function requireRole",
     "function requireInternalSecret"
+   ],
+   "rpc": [
+    "has_role"
    ],
    "env": [
     "INTERNAL_FN_SECRET",
@@ -84300,6 +84294,11 @@
     {
      "field": "role",
      "value": "authenticated",
+     "kind": "compara"
+    },
+    {
+     "field": "role",
+     "value": "service_role",
      "kind": "compara"
     }
    ],
@@ -84342,7 +84341,7 @@
   },
   "supabase/functions/_shared/contract-validator.ts": {
    "path": "supabase/functions/_shared/contract-validator.ts",
-   "lines": 49,
+   "lines": 65,
    "exports": [
     "function validateContract"
    ],
@@ -85493,15 +85492,24 @@
   },
   "supabase/functions/evolution-whatsapp/index.ts": {
    "path": "supabase/functions/evolution-whatsapp/index.ts",
-   "lines": 237,
+   "lines": 252,
+   "tables": [
+    {
+     "table": "audit_logs",
+     "op": "insert"
+    }
+   ],
    "env": [
     "EVOLUTION_API_KEY",
-    "EVOLUTION_API_URL"
+    "EVOLUTION_API_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
    ],
    "errors": [
     "Evolution API error [${response.status}]: ${JSON.stringify(data)}",
     "Evolution API error [${response.status}]: ${JSON.stringify(result)}"
-   ]
+   ],
+   "uses_service_role": true
   },
   "supabase/functions/evolution-whatsapp/index_test.ts": {
    "path": "supabase/functions/evolution-whatsapp/index_test.ts",
@@ -85685,7 +85693,7 @@
   },
   "supabase/functions/health/index.ts": {
    "path": "supabase/functions/health/index.ts",
-   "lines": 82,
+   "lines": 83,
    "tables": [
     {
      "table": "profiles",
@@ -85698,7 +85706,7 @@
     ]
    },
    "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
    "status_values": [
@@ -85748,7 +85756,7 @@
   },
   "supabase/functions/health-check/index.ts": {
    "path": "supabase/functions/health-check/index.ts",
-   "lines": 56,
+   "lines": 75,
    "tables": [
     {
      "table": "profiles",
@@ -85761,6 +85769,7 @@
     ]
    },
    "env": [
+    "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -87383,7 +87392,7 @@
   },
   "supabase/functions/webhook-status/index.ts": {
    "path": "supabase/functions/webhook-status/index.ts",
-   "lines": 212,
+   "lines": 220,
    "tables": [
     {
      "table": "client_webhooks",
@@ -87395,6 +87404,10 @@
     },
     {
      "table": "webhook_deliveries",
+     "op": "insert"
+    },
+    {
+     "table": "audit_logs",
      "op": "insert"
     },
     {
@@ -88716,6 +88729,10 @@
    "path": "supabase/migrations/20261121153649_user_panel_preferences.sql",
    "lines": 36
   },
+  "supabase/migrations/20261123110601_contract-log-no-payload.sql": {
+   "path": "supabase/migrations/20261123110601_contract-log-no-payload.sql",
+   "lines": 10
+  },
   "tests/contracts/nexus-contracts.spec.ts": {
    "path": "tests/contracts/nexus-contracts.spec.ts",
    "lines": 110,
@@ -88883,10 +88900,75 @@
   }
  },
  "git": {
-  "sha": "b159a16c8fccfdcd8d3e403d682afb6275ceac8a",
+  "sha": "773d04574e6bcf2a1020f7e2e22d3f2c89f08837",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "773d045",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: etapas 077+078 — remove uploadDocument sem validacao e inverte fallback de assinatura (#303)",
+    "files": [
+     "src/hooks/data/useDocumentUpload.ts",
+     "src/services/api/storageService.ts"
+    ]
+   },
+   {
+    "sha": "1bba3f4",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "feat: etapas 071+072 — liga push-send ao usePushNotifications (#302)",
+    "files": [
+     "src/hooks/notifications/usePushNotifications.tsx"
+    ]
+   },
+   {
+    "sha": "b314400",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "feat: etapa 015 (plano 190) — contract_test_logs sem payload bruto (LGPD) (#298)",
+    "files": [
+     "supabase/functions/_shared/contract-validator.ts",
+     "supabase/migrations/20261123110601_contract-log-no-payload.sql"
+    ]
+   },
+   {
+    "sha": "c7eb350",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "chore: etapas 068+069 — remove hooks mortos useSelfHealing e useNexusSimulator (#300)",
+    "files": [
+     "src/hooks/ai/useNexusSimulator.ts",
+     "src/hooks/security/useSelfHealing.ts"
+    ]
+   },
+   {
+    "sha": "0caad2b",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "feat: etapas 062-064 — edição de coleta ligada de ponta a ponta (#299)",
+    "files": [
+     "src/components/coletas/PickupDetailsDialog.tsx",
+     "src/components/coletas/PickupDialog.tsx",
+     "src/pages/Coletas.tsx"
+    ]
+   },
+   {
+    "sha": "2aaab20",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "feat: etapas 003-007 e 012-015 — Onda 1 segurança (requireRole, auth hardening, .env untrack) (#297)",
+    "files": [
+     ".env",
+     ".gitignore",
+     "supabase/functions/_shared/auth.ts",
+     "supabase/functions/evolution-whatsapp/index.ts",
+     "supabase/functions/health-check/index.ts",
+     "supabase/functions/health/index.ts",
+     "supabase/functions/webhook-status/index.ts"
+    ]
+   },
    {
     "sha": "b159a16",
     "date": "2026-11-23",
@@ -89146,62 +89228,6 @@
      "index.html",
      "supabase/functions/send-password-reset/index.ts"
     ]
-   },
-   {
-    "sha": "be6a60f",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "docs: incorpora achados verificados de UX ao plano de 200 etapas (#284)",
-    "files": [
-     "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md"
-    ]
-   },
-   {
-    "sha": "a121398",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "fix: bitrix24-integration usa webhook_url salvo na config quando env ausente (#282)",
-    "files": [
-     "supabase/functions/bitrix24-integration/index.ts"
-    ]
-   },
-   {
-    "sha": "ea33d95",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "docs: plano de 200 etapas — UX de navegação (#281)",
-    "files": [
-     "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md"
-    ]
-   },
-   {
-    "sha": "00ef638",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "feat: carrier-webhook atualiza entrega/ocorrencia e mapeia status (5.11) (#280)",
-    "files": [
-     "supabase/functions/carrier-webhook-receiver/index.ts",
-     "supabase/functions/carrier-webhook-receiver/index_test.ts"
-    ]
-   },
-   {
-    "sha": "87fd515",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "docs: plano de 190 etapas — front-end sênior e contratos de API (#278)",
-    "files": [
-     "docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md"
-    ]
-   },
-   {
-    "sha": "5b12b3b",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "fix(rodonaves): adota tracking v3, corrige gateway de autoatendimento, TTL do token e extravio (#277)",
-    "files": [
-     "supabase/functions/rodonaves-api/index.ts",
-     "supabase/functions/rodonaves-webhook/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -89214,15 +89240,7 @@
     2
    ],
    [
-    "supabase/functions/carrier-webhook-receiver/index.ts",
-    2
-   ],
-   [
     "supabase/functions/new-device-alert/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/rodonaves-webhook/index.ts",
     2
    ],
    [
@@ -89230,59 +89248,67 @@
     2
    ],
    [
-    "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md",
-    2
-   ],
-   [
-    "src/pages/Notificacoes.tsx",
+    "src/hooks/data/useDocumentUpload.ts",
     1
    ],
    [
-    "src/pages/RelatorioPDF.tsx",
+    "src/services/api/storageService.ts",
     1
    ],
    [
-    "src/hooks/logistics/useSLANotifications.tsx",
+    "src/hooks/notifications/usePushNotifications.tsx",
     1
    ],
    [
-    "src/hooks/analytics/useDrillDown.tsx",
+    "supabase/functions/_shared/contract-validator.ts",
     1
    ],
    [
-    "src/components/map/MapboxMap.tsx",
+    "supabase/migrations/20261123110601_contract-log-no-payload.sql",
     1
    ],
    [
-    "src/components/rodonaves/RTEDeliveryReceipts.tsx",
+    "src/hooks/ai/useNexusSimulator.ts",
     1
    ],
    [
-    "src/components/shipping/DeliveryReceiptUpload.tsx",
+    "src/hooks/security/useSelfHealing.ts",
     1
    ],
    [
-    "src/pages/RastreamentoPublico.tsx",
+    "src/components/coletas/PickupDetailsDialog.tsx",
     1
    ],
    [
-    "src/hooks/logistics/useBoxManagement.tsx",
+    "src/components/coletas/PickupDialog.tsx",
     1
    ],
    [
-    "src/pages/Despachos.tsx",
+    "src/pages/Coletas.tsx",
     1
    ],
    [
-    "src/pages/KanbanEntregas.tsx",
+    ".env",
     1
    ],
    [
-    "src/test/renderWithQuery.tsx",
+    ".gitignore",
     1
    ],
    [
-    "src/test/supabaseMock.ts",
+    "supabase/functions/_shared/auth.ts",
+    1
+   ],
+   [
+    "supabase/functions/evolution-whatsapp/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/health-check/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/health/index.ts",
     1
    ]
   ]

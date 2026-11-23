@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (800)",
+   "TypeScript (798)",
+   "SQL (263)",
    "Markdown (262)",
-   "SQL (262)",
    "JavaScript (80)",
    "JSON (33)",
    "YAML (21)",
@@ -1346,7 +1346,8 @@
    }
   ],
   "rpcs_de_autorizacao": [
-   "get_user_permissions"
+   "get_user_permissions",
+   "has_role"
   ],
   "guards": [
    "src/components/auth/ProtectedRoute.tsx"

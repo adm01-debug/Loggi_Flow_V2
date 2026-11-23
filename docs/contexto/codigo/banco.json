@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 249,
+ "migrations": 250,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -1958,7 +1958,9 @@
    "usada_no_front": 7,
    "usada_em_edges": [
     "bitrix24-integration",
+    "evolution-whatsapp",
     "lgpd-erase-user",
+    "webhook-status",
     "whatsapp-notification"
    ],
    "triggers": [],
@@ -4575,6 +4577,13 @@
      "pk": false,
      "default": null,
      "ref": null
+    },
+    "payload_hash": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
     }
    },
    "rls": true,
@@ -4599,7 +4608,9 @@
     "payload": "Json | null"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "payload_hash"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 0,
@@ -15826,17 +15837,17 @@
    "usada_em": 1
   },
   {
+   "nome": "has_role",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "persist_db_health_snapshot",
    "definida": true,
    "usada_em": 1
   },
   {
    "nome": "purchase_reward",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "reconcile_pending_freights",
    "definida": true,
    "usada_em": 1
   },

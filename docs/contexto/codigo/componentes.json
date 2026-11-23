@@ -422,7 +422,7 @@
     "PickupDetailsDialog"
    ],
    "export_default": null,
-   "linhas": 696,
+   "linhas": 716,
    "dominio": "components/coletas",
    "hooks_locais": [
     "useAudioFeedback",
@@ -442,7 +442,7 @@
     "PickupDialog"
    ],
    "export_default": null,
-   "linhas": 479,
+   "linhas": 484,
    "dominio": "components/coletas",
    "hooks_locais": [
     "useRuleTriggers",
@@ -5450,7 +5450,7 @@
     "Coletas"
    ],
    "export_default": "Coletas",
-   "linhas": 882,
+   "linhas": 901,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",

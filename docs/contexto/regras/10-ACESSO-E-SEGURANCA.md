@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b159a16c8f` · branch `main` · 2026-11-23 13:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `773d04574e` · branch `main` · 2026-11-23 14:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -159,7 +159,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 131 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 132 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -197,6 +197,7 @@
 - `supabase/functions/db-health-snapshot/index.ts`
 - `supabase/functions/db-health-weekly-report/index.ts`
 - `supabase/functions/db-regression-monitor/index.ts`
+- `supabase/functions/evolution-whatsapp/index.ts`
 - `supabase/functions/evolution-whatsapp/index_test.ts`
 - `supabase/functions/execute-protocol/index.ts`
 - `supabase/functions/execute-protocol/index_test.ts`

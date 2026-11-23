@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b159a16c8f` · branch `main` · 2026-11-23 13:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `773d04574e` · branch `main` · 2026-11-23 14:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1669,7 +1669,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `setTimeout(() => notification.close(), 10000);` | `src/hooks/notifications/useSecurityPushNotifications.tsx` |
 | `const last24h = new Date(now.getTime() - 24 * 60 * 60 * 1000);` | `src/hooks/security/useSecurityEvents.ts` |
 | `const last7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);` | `src/hooks/security/useSecurityEvents.ts` |
-| `await new Promise(resolve => setTimeout(resolve, 2000));` | `src/hooks/security/useSelfHealing.ts` |
 | `const timeout = setTimeout(() => { supabase.removeChannel(channel); // O subscribe não confirmou em 4s — sem medição confiável. resolve(null); }, 4000);` | `src/hooks/system/useNexusHealth.ts` |
 | `setTimeout(() => { lastScannedRef.current = ""; }, 2000);` | `src/hooks/ui/useQRScanner.tsx` |
 | `DASHBOARD: 2 * 60 * 1000,` | `src/lib/queryConfig.ts` |
@@ -1958,7 +1957,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Falha ao aplicar: ${e.message} | `src/features/db-observability/hooks/useIndexProposals.ts` |
 | Falha ao medir: ${e.message} | `src/features/db-observability/hooks/useIndexProposals.ts` |
 | Falha: ${e.message} | `src/features/db-observability/hooks/useRemediationActions.ts` |
-| Falha na Simulação de Carga | `src/hooks/ai/useNexusSimulator.ts` |
 | Erro ao atualizar relatório | `src/hooks/analytics/useScheduledReports.tsx` |
 | Erro ao criar relatório | `src/hooks/analytics/useScheduledReports.tsx` |
 | Erro ao remover relatório | `src/hooks/analytics/useScheduledReports.tsx` |
@@ -2094,7 +2092,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Unknown integration: ${name} | `src/hooks/security/useIntegrationValidation.tsx` |
 | Erro ao bloquear IP | `src/hooks/security/useRateLimitLogs.ts` |
 | Erro ao limpar logs | `src/hooks/security/useRateLimitLogs.ts` |
-| Falha no Protocolo de Auto-Reparo | `src/hooks/security/useSelfHealing.ts` |
 | Not authenticated | `src/hooks/sla/useSLAMetas.ts` |
 | Step not found | `src/hooks/ui/useOnboarding.tsx` |
 | User not found | `src/hooks/ui/useOnboarding.tsx` |
@@ -2160,7 +2157,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Link inválido ou expirado | `src/pages/ResetPassword.tsx` |
 | HTTP ${r.status} | `src/pages/admin/QualityGate.tsx` |
 | Erro ao solicitar reset | `src/pages/auth/AuthForgotPassword.tsx` |
-| … +164 linhas — lista completa em `context.json` | |
+| ; import { PasswordStrengthIndicator } from  | `src/pages/auth/AuthFormPanel.tsx` |
+| Erro ao entrar com Google | `src/pages/auth/SocialLoginButtons.tsx` |
+| … +162 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -2286,6 +2285,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `notify` | `src/hooks/logistics/useSLANotifications.tsx` |
 | `notifyListeners` | `src/hooks/logistics/useSmartAlerts.tsx` |
 | `invoke(` | `src/hooks/logistics/useSmartCarrierSelection.tsx` |
+| `invoke(` | `src/hooks/notifications/usePushNotifications.tsx` |
+| `sendPush` | `src/hooks/notifications/usePushNotifications.tsx` |
 | `invoke(` | `src/hooks/notifications/useWhatsAppNotification.tsx` |
 | `sendNotification` | `src/hooks/notifications/useWhatsAppNotification.tsx` |
 | `invoke(` | `src/hooks/rodonaves/useGatewayHealth.ts` |

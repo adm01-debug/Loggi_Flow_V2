@@ -2,11 +2,41 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b159a16c8fccfdcd8d3e403d682afb6275ceac8a",
+  "commit": "773d04574e6bcf2a1020f7e2e22d3f2c89f08837",
   "branch": "main",
-  "data_commit": "2026-11-23T10:48:00-03:00",
+  "data_commit": "2026-11-23T10:59:05-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "773d045",
+    "data": "2026-11-23",
+    "assunto": "fix: etapas 077+078 — remove uploadDocument sem validacao e inverte fallback de assinatura (#303)"
+   },
+   {
+    "sha": "1bba3f4",
+    "data": "2026-11-23",
+    "assunto": "feat: etapas 071+072 — liga push-send ao usePushNotifications (#302)"
+   },
+   {
+    "sha": "b314400",
+    "data": "2026-11-23",
+    "assunto": "feat: etapa 015 (plano 190) — contract_test_logs sem payload bruto (LGPD) (#298)"
+   },
+   {
+    "sha": "c7eb350",
+    "data": "2026-11-23",
+    "assunto": "chore: etapas 068+069 — remove hooks mortos useSelfHealing e useNexusSimulator (#300)"
+   },
+   {
+    "sha": "0caad2b",
+    "data": "2026-11-23",
+    "assunto": "feat: etapas 062-064 — edição de coleta ligada de ponta a ponta (#299)"
+   },
+   {
+    "sha": "2aaab20",
+    "data": "2026-11-23",
+    "assunto": "feat: etapas 003-007 e 012-015 — Onda 1 segurança (requireRole, auth hardening, .env untrack) (#297)"
+   },
    {
     "sha": "b159a16",
     "data": "2026-11-23",
@@ -101,39 +131,9 @@
     "sha": "128141e",
     "data": "2026-11-22",
     "assunto": "fix: allowlist e filtros seguros em external-db-bridge e nexus-webhook-receiver (013+014) (#291)"
-   },
-   {
-    "sha": "5bfd696",
-    "data": "2026-11-22",
-    "assunto": "fix: protege scheduled-reports e new-device-alert contra IDOR (etapas 011+012) (#290)"
-   },
-   {
-    "sha": "3373d66",
-    "data": "2026-11-22",
-    "assunto": "fix: senha nunca sai do navegador na checagem de breach (etapa 007) (#289)"
-   },
-   {
-    "sha": "1857f7c",
-    "data": "2026-11-22",
-    "assunto": "fix: valida HMAC antes do contrato no lalamove-webhook (etapa 009) (#288)"
-   },
-   {
-    "sha": "c342a9d",
-    "data": "2026-11-22",
-    "assunto": "fix: valida JWT real no assistente de IA (etapa 006) (#287)"
-   },
-   {
-    "sha": "625fd16",
-    "data": "2026-11-22",
-    "assunto": "fix: index.html e send-password-reset apontavam para projeto Supabase morto (#286)"
-   },
-   {
-    "sha": "be6a60f",
-    "data": "2026-11-22",
-    "assunto": "docs: incorpora achados verificados de UX ao plano de 200 etapas (#284)"
    }
   ],
-  "arquivos_mudados_7d": 428,
+  "arquivos_mudados_7d": 440,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -160,6 +160,10 @@
     "mudancas": 13
    },
    {
+    "pasta": "src/components/coletas",
+    "mudancas": 9
+   },
+   {
     "pasta": ".github/workflows/contexto-ia.yml",
     "mudancas": 8
    },
@@ -168,11 +172,11 @@
     "mudancas": 8
    },
    {
-    "pasta": "src/components/coletas",
+    "pasta": "src/components/common",
     "mudancas": 7
    },
    {
-    "pasta": "src/components/common",
+    "pasta": "src/hooks/data",
     "mudancas": 7
    },
    {
@@ -190,20 +194,16 @@
    {
     "pasta": "src/hooks/analytics",
     "mudancas": 6
-   },
-   {
-    "pasta": "src/hooks/data",
-    "mudancas": 6
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package-lock.json",
-    "mudancas": 52
+    "mudancas": 50
    },
    {
     "arquivo": "package.json",
-    "mudancas": 51
+    "mudancas": 49
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -215,10 +215,6 @@
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/ai-logistics-assistant/index.ts",
     "mudancas": 8
    },
    {
@@ -243,10 +239,6 @@
    },
    {
     "arquivo": "src/pages/ConfiguracoesFrete.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/predict-delays/index.ts",
     "mudancas": 6
    },
    {
@@ -282,6 +274,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "supabase/functions/ai-logistics-assistant/index.ts",
+    "mudancas": 5
+   },
+   {
     "arquivo": "supabase/functions/new-device-alert/index.ts",
     "mudancas": 5
    },
@@ -296,12 +292,16 @@
    {
     "arquivo": "tests/security/rls-access.spec.ts",
     "mudancas": 5
+   },
+   {
+    "arquivo": ".env.example",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 233
+    "commits": 239
    },
    {
     "autor": "dependabot[bot]",
@@ -314,19 +314,19 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1492,
-  "arquivos_codigo": 887,
-  "linhas_codigo": 174993,
+  "arquivos_total": 1491,
+  "arquivos_codigo": 885,
+  "linhas_codigo": 175058,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 81,
-  "modulos": 76,
+  "modulos": 75,
   "componentes": 382,
-  "hooks": 179,
+  "hooks": 177,
   "edge_functions": 44,
   "tabelas": 143,
-  "migrations": 249,
+  "migrations": 250,
   "cron_jobs": 28,
   "testes": 133,
   "workflows": 17,
@@ -452,15 +452,15 @@
   },
   "src/components": {
    "arquivos": 299,
-   "linhas": 51083
+   "linhas": 51108
   },
   "src/features": {
    "arquivos": 90,
    "linhas": 6359
   },
   "src/hooks": {
-   "arquivos": 127,
-   "linhas": 19728
+   "arquivos": 125,
+   "linhas": 19675
   },
   "src/i18n.ts": {
    "arquivos": 1,
@@ -480,11 +480,11 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 33710
+   "linhas": 33729
   },
   "src/services": {
    "arquivos": 5,
-   "linhas": 299
+   "linhas": 282
   },
   "src/test": {
    "arquivos": 4,
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 112,
-   "linhas": 13786
+   "linhas": 13877
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -609,16 +609,16 @@
    "linhas": 937
   },
   {
+   "arquivo": "src/pages/Coletas.tsx",
+   "linhas": 901
+  },
+  {
    "arquivo": "scripts/maintenance/run.mjs",
    "linhas": 899
   },
   {
    "arquivo": "src/pages/Relatorios.tsx",
    "linhas": 884
-  },
-  {
-   "arquivo": "src/pages/Coletas.tsx",
-   "linhas": 882
   },
   {
    "arquivo": "src/pages/Fornecedores.tsx",
@@ -668,8 +668,7 @@
   "componentes_ambiguos": [],
   "menu_sem_destino": [],
   "edges_orfas": [
-   "ingest-biosync",
-   "push-send"
+   "ingest-biosync"
   ],
   "edges_chamadas_sem_pasta": [],
   "tabelas_sem_rls": [
@@ -689,6 +688,7 @@
   "tabelas_usadas_sem_definicao": [],
   "tabelas_com_drift_migration_vs_types": [
    "business_rules_config",
+   "contract_test_logs",
    "feature_flags",
    "freight_integration_mappings"
   ],

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 179,
+ "total": 177,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/index.ts",
@@ -1265,24 +1265,6 @@
     "src/features/preferences/components/PreferencePanel.tsx",
     "src/features/preferences/index.ts"
    ],
-   "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/hooks/ai/useNexusSimulator.ts",
-   "hooks_exportados": [
-    "useNexusSimulator"
-   ],
-   "linhas": 40,
-   "dominio": "hooks/ai",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useState"
-   ],
-   "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {
@@ -3973,13 +3955,15 @@
    "hooks_exportados": [
     "usePushNotifications"
    ],
-   "linhas": 242,
+   "linhas": 272,
    "dominio": "hooks/notifications",
    "tabelas": [
     "push_subscriptions"
    ],
    "rpcs": [],
-   "edges": [],
+   "edges": [
+    "push-send"
+   ],
    "hooks_internos": [
     "useCallback",
     "useEffect",
@@ -4328,26 +4312,6 @@
     "src/components/security/SecurityEventsPanel.tsx",
     "src/hooks/index.ts"
    ],
-   "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/hooks/security/useSelfHealing.ts",
-   "hooks_exportados": [
-    "useSelfHealing"
-   ],
-   "linhas": 43,
-   "dominio": "hooks/security",
-   "tabelas": [],
-   "rpcs": [
-    "reconcile_pending_freights"
-   ],
-   "edges": [],
-   "hooks_internos": [
-    "useState"
-   ],
-   "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {
