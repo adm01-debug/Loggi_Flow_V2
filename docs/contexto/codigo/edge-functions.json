@@ -807,7 +807,7 @@
    "nome": "lalamove-webhook",
    "entrada": "supabase/functions/lalamove-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 207,
+   "linhas": 210,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -1441,7 +1441,7 @@
    "nome": "rodonaves-webhook",
    "entrada": "supabase/functions/rodonaves-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 237,
+   "linhas": 245,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"

@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 136,
+ "total": 137,
  "por_tipo": {
-  "contrato": 1,
+  "contrato": 2,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 11
+   "arquivos": 12
   }
  ],
  "arquivos": [
@@ -1060,6 +1060,13 @@
    "linhas": 110,
    "testa": [],
    "casos": 5
+  },
+  {
+   "arquivo": "tests/contracts/webhook-idempotencia.spec.ts",
+   "tipo": "contrato",
+   "linhas": 71,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "tests/e2e/critical-paths.spec.ts",

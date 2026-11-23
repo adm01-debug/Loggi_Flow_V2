@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "9ac856a17b751c313f679359de1419d1530e4653",
+  "sha": "21a5d27c527dbe5e7b9b9a96521ec1f9c52d147c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 22:30 UTC",
-  "files_total": 1505,
-  "code_files": 1153,
-  "code_lines": 192556,
+  "generated_at": "2026-11-23 22:35 UTC",
+  "files_total": 1506,
+  "code_files": 1154,
+  "code_lines": 192638,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "47fa24a93d4ccdd9",
+ "facts_hash": "afd841834b1c996a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 344,
+   ".ts": 345,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30352,7 +30352,7 @@
   {
    "module": "supabase/functions",
    "files": 111,
-   "lines": 13863,
+   "lines": 13874,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30620,8 +30620,8 @@
   },
   {
    "module": "tests",
-   "files": 11,
-   "lines": 704,
+   "files": 12,
+   "lines": 775,
    "tables": [],
    "exports": [
     "massive-simulation.spec.ts: simulateWebhookPayload",
@@ -30634,6 +30634,7 @@
    ],
    "deps": [
     "@playwright/test",
+    "node:fs",
     "vitest",
     "zod"
    ],
@@ -30642,6 +30643,7 @@
    ],
    "file_list": [
     "tests/contracts/nexus-contracts.spec.ts",
+    "tests/contracts/webhook-idempotencia.spec.ts",
     "tests/e2e/critical-paths.spec.ts",
     "tests/e2e/dashboard.spec.ts",
     "tests/fuzzing/edge-functions.spec.ts",
@@ -31928,10 +31930,6 @@
     ]
    },
    "webhook_events_processed": {
-    "select": [
-     "supabase/functions/lalamove-webhook/index.ts",
-     "supabase/functions/rodonaves-webhook/index.ts"
-    ],
     "insert": [
      "supabase/functions/lalamove-webhook/index.ts",
      "supabase/functions/rodonaves-webhook/index.ts"
@@ -32357,11 +32355,6 @@
     "id",
     "transports",
     "user_id"
-   ],
-   "webhook_events_processed": [
-    "event_id",
-    "id",
-    "provider"
    ]
   },
   "env": {
@@ -36466,6 +36459,10 @@
    {
     "file": "supabase/functions/rodonaves-webhook/index.ts",
     "text": "Contract Validation"
+   },
+   {
+    "file": "supabase/functions/rodonaves-webhook/index.ts",
+    "text": "negocio: o UNIQUE (event_id, provider) resolve a corrida com 23505."
    },
    {
     "file": "supabase/functions/secure-store/index_test.ts",
@@ -49361,6 +49358,26 @@
    {
     "file": "tests/contracts/nexus-contracts.spec.ts",
     "name": "should reject negative prices"
+   },
+   {
+    "file": "tests/contracts/webhook-idempotencia.spec.ts",
+    "name": "Contrato de idempotencia - $nome (B-01)"
+   },
+   {
+    "file": "tests/contracts/webhook-idempotencia.spec.ts",
+    "name": "grava o marcador antes do primeiro write de negocio"
+   },
+   {
+    "file": "tests/contracts/webhook-idempotencia.spec.ts",
+    "name": "trata a violacao de unicidade (23505) como duplicata"
+   },
+   {
+    "file": "tests/contracts/webhook-idempotencia.spec.ts",
+    "name": "nao faz consulta previa nem gravacao tardia do marcador"
+   },
+   {
+    "file": "tests/contracts/webhook-idempotencia.spec.ts",
+    "name": "mantem reprocessavel a saida que nao grava nada"
    },
    {
     "file": "tests/e2e/critical-paths.spec.ts",
@@ -86132,11 +86149,11 @@
   },
   "supabase/functions/lalamove-webhook/index.ts": {
    "path": "supabase/functions/lalamove-webhook/index.ts",
-   "lines": 207,
+   "lines": 210,
    "tables": [
     {
      "table": "webhook_events_processed",
-     "op": "select"
+     "op": "insert"
     },
     {
      "table": "rastreamento_historico",
@@ -86157,18 +86174,9 @@
     {
      "table": "rastreamento_alertas",
      "op": "insert"
-    },
-    {
-     "table": "webhook_events_processed",
-     "op": "insert"
     }
    ],
    "table_cols": {
-    "webhook_events_processed": [
-     "event_id",
-     "id",
-     "provider"
-    ],
     "coletas": [
      "codigo_rastreamento"
     ]
@@ -87179,15 +87187,15 @@
   },
   "supabase/functions/rodonaves-webhook/index.ts": {
    "path": "supabase/functions/rodonaves-webhook/index.ts",
-   "lines": 237,
+   "lines": 245,
    "tables": [
-    {
-     "table": "webhook_events_processed",
-     "op": "select"
-    },
     {
      "table": "entregas",
      "op": "select"
+    },
+    {
+     "table": "webhook_events_processed",
+     "op": "insert"
     },
     {
      "table": "entregas",
@@ -87196,18 +87204,9 @@
     {
      "table": "ocorrencias",
      "op": "insert"
-    },
-    {
-     "table": "webhook_events_processed",
-     "op": "insert"
     }
    ],
    "table_cols": {
-    "webhook_events_processed": [
-     "event_id",
-     "id",
-     "provider"
-    ],
     "entregas": [
      "id",
      "numero_entrega",
@@ -87224,7 +87223,8 @@
    ],
    "rule_comments": [
     "P13: rate limit",
-    "Contract Validation"
+    "Contract Validation",
+    "negocio: o UNIQUE (event_id, provider) resolve a corrida com 23505."
    ],
    "pagination": [
     "1"
@@ -88989,6 +88989,18 @@
     "should reject negative prices"
    ]
   },
+  "tests/contracts/webhook-idempotencia.spec.ts": {
+   "path": "tests/contracts/webhook-idempotencia.spec.ts",
+   "lines": 71,
+   "is_test": true,
+   "tests": [
+    "Contrato de idempotencia - $nome (B-01)",
+    "grava o marcador antes do primeiro write de negocio",
+    "trata a violacao de unicidade (23505) como duplicata",
+    "nao faz consulta previa nem gravacao tardia do marcador",
+    "mantem reprocessavel a saida que nao grava nada"
+   ]
+  },
   "tests/e2e/critical-paths.spec.ts": {
    "path": "tests/e2e/critical-paths.spec.ts",
    "lines": 36,
@@ -89125,10 +89137,22 @@
   }
  },
  "git": {
-  "sha": "9ac856a17b751c313f679359de1419d1530e4653",
+  "sha": "21a5d27c527dbe5e7b9b9a96521ec1f9c52d147c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "21a5d27",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: grava o marcador de idempotencia antes do write nos webhooks (etapas 132-137) (#347)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/lalamove-webhook/index.ts",
+     "supabase/functions/rodonaves-webhook/index.ts",
+     "tests/contracts/webhook-idempotencia.spec.ts"
+    ]
+   },
    {
     "sha": "9ac856a",
     "date": "2026-11-23",
@@ -89457,22 +89481,12 @@
     "files": [
      "src/hooks/notifications/usePushNotifications.tsx"
     ]
-   },
-   {
-    "sha": "b314400",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "feat: etapa 015 (plano 190) — contract_test_logs sem payload bruto (LGPD) (#298)",
-    "files": [
-     "supabase/functions/_shared/contract-validator.ts",
-     "supabase/migrations/20261123110601_contract-log-no-payload.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    18
+    19
    ],
    [
     "src/hooks/data/useDocumentUpload.ts",
@@ -89515,6 +89529,18 @@
     2
    ],
    [
+    "supabase/functions/lalamove-webhook/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/rodonaves-webhook/index.ts",
+    1
+   ],
+   [
+    "tests/contracts/webhook-idempotencia.spec.ts",
+    1
+   ],
+   [
     "src/hooks/logistics/useBoxManagement.tsx",
     1
    ],
@@ -89536,18 +89562,6 @@
    ],
    [
     "src/hooks/common/useImportData.ts",
-    1
-   ],
-   [
-    "src/hooks/gamification/useAchievementNotifications.tsx",
-    1
-   ],
-   [
-    "src/hooks/logistics/useSLANotifications.tsx",
-    1
-   ],
-   [
-    "src/hooks/notifications/useSecurityPushNotifications.tsx",
     1
    ]
   ]

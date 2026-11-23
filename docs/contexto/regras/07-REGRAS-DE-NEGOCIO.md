@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9ac856a17b` · branch `main` · 2026-11-23 22:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `21a5d27c52` · branch `main` · 2026-11-23 22:35 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2198,7 +2198,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (394 testes em 43 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (399 testes em 44 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2232,6 +2232,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/hooks/rodonaves/useSLOSnapshots.test.ts` | 6 | aggregateSnapshots · retorna vazio sem linhas · agrupa por gateway e conta dias · conta dias violados e pior P95 … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
+| `tests/contracts/webhook-idempotencia.spec.ts` | 5 | Contrato de idempotencia - $nome (B-01) · grava o marcador antes do primeiro write de negocio · trata a violacao de unicidade (23505) como duplicata · nao faz consulta previa nem gravacao tardia do marcador … |
 | `tests/unit/modules-integrity.spec.ts` | 5 | Freight-Quest Module Integrity · Logistics Engine · should correctly calculate delivery dates with margin · Financial Core … |
 | `src/components/common/BulkActions.test.tsx` | 4 | BulkActions - acao destrutiva · nao executa a acao ao clicar no botao: apenas abre a confirmacao · nao confirma enquanto a palavra exigida nao for digitada · acao nao destrutiva executa direto, sem confirmacao |
 | `src/lib/fileSignature.test.ts` | 4 | matchesMagicBytes · aceita PDF cujo cabecalho casa com a assinatura · recusa PNG cujo cabecalho e de JPEG · recusa tipo fora da tabela de assinaturas |
@@ -2485,6 +2486,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | NEW: Batch by params (no date required) | `supabase/functions/rodonaves-api/index.ts` |
 | P13: rate limit | `supabase/functions/rodonaves-webhook/index.ts` |
 | Contract Validation | `supabase/functions/rodonaves-webhook/index.ts` |
+| negocio: o UNIQUE (event_id, provider) resolve a corrida com 23505. | `supabase/functions/rodonaves-webhook/index.ts` |
 | P11: smoke test — secure-store must require auth and never leak the FIELD_ENCRYPTION_KEY | `supabase/functions/secure-store/index_test.ts` |
 | P15: smoke test — send-password-reset must not leak Resend API key | `supabase/functions/send-password-reset/index_test.ts` |
 | Use ip-api.com (free, no API key required, 45 req/min limit) | `supabase/functions/validate-login/index.ts` |

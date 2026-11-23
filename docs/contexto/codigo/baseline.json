@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9ac856a17b751c313f679359de1419d1530e4653",
+  "commit": "21a5d27c527dbe5e7b9b9a96521ec1f9c52d147c",
   "branch": "main",
-  "data_commit": "2026-11-23T19:27:32-03:00",
+  "data_commit": "2026-11-23T19:35:00-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "21a5d27",
+    "data": "2026-11-23",
+    "assunto": "fix: grava o marcador de idempotencia antes do write nos webhooks (etapas 132-137) (#347)"
+   },
    {
     "sha": "9ac856a",
     "data": "2026-11-23",
@@ -126,25 +131,20 @@
     "sha": "0726b4b",
     "data": "2026-11-23",
     "assunto": "feat: etapas 049+050 — ConfirmDialog em ações destrutivas de BulkActions (#307)"
-   },
-   {
-    "sha": "58d9a35",
-    "data": "2026-11-23",
-    "assunto": "fix: etapa 083 — estabiliza callbacks de useRealtime com useRef (#306)"
    }
   ],
-  "arquivos_mudados_7d": 469,
+  "arquivos_mudados_7d": 470,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
     "mudancas": 33
    },
    {
-    "pasta": "docs/pendencias/_ordem.md",
-    "mudancas": 19
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 20
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
+    "pasta": "docs/pendencias/_ordem.md",
     "mudancas": 19
    },
    {
@@ -199,18 +199,18 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package-lock.json",
-    "mudancas": 29
+    "mudancas": 28
    },
    {
     "arquivo": "package.json",
-    "mudancas": 29
-   },
-   {
-    "arquivo": "docs/pendencias/_ordem.md",
-    "mudancas": 19
+    "mudancas": 28
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 20
+   },
+   {
+    "arquivo": "docs/pendencias/_ordem.md",
     "mudancas": 19
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 265
+    "commits": 266
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1495,
-  "arquivos_codigo": 889,
-  "linhas_codigo": 175998,
+  "arquivos_total": 1496,
+  "arquivos_codigo": 890,
+  "linhas_codigo": 176080,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 136,
+  "testes": 137,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -496,15 +496,15 @@
   },
   "supabase/functions": {
    "arquivos": 111,
-   "linhas": 13863
+   "linhas": 13874
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 1,
-   "linhas": 110
+   "arquivos": 2,
+   "linhas": 181
   },
   "tests/e2e": {
    "arquivos": 2,
