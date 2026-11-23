@@ -3498,7 +3498,7 @@
     "useDebouncedEffect",
     "usePredictionAccuracySettings"
    ],
-   "linhas": 136,
+   "linhas": 142,
    "dominio": "hooks/logistics",
    "tabelas": [
     "prediction_accuracy_settings"
@@ -3550,7 +3550,7 @@
    "hooks_exportados": [
     "useRodonavesTracking"
    ],
-   "linhas": 421,
+   "linhas": 425,
    "dominio": "hooks/logistics",
    "tabelas": [],
    "rpcs": [],
@@ -3558,7 +3558,8 @@
     "rodonaves-api"
    ],
    "hooks_internos": [
-    "useMutation"
+    "useMutation",
+    "useQueryClient"
    ],
    "canais_realtime": [],
    "usado_por": 14,
@@ -3654,7 +3655,7 @@
    "hooks_exportados": [
     "useSLAAlerts"
    ],
-   "linhas": 154,
+   "linhas": 171,
    "dominio": "hooks/logistics",
    "tabelas": [
     "entregas",
@@ -3667,7 +3668,8 @@
     "useEffect",
     "useMemo",
     "useMutation",
-    "useQuery"
+    "useQuery",
+    "useQueryClient"
    ],
    "canais_realtime": [],
    "usado_por": 1,

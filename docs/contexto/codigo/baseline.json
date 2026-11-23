@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "81d4f6168b0e1ed80233ab92beb3899b02501b57",
+  "commit": "ed5c7f8b1d11462c83be201ba6f7807dbf9e759c",
   "branch": "main",
-  "data_commit": "2026-11-23T17:45:18-03:00",
+  "data_commit": "2026-11-23T18:14:35-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "ed5c7f8",
+    "data": "2026-11-23",
+    "assunto": "fix: para de engolir erro nas preferencias de previsao, no sync Rodonaves e nos alertas de SLA (etapas 104-114)"
+   },
    {
     "sha": "81d4f61",
     "data": "2026-11-23",
@@ -126,18 +131,13 @@
     "sha": "1bba3f4",
     "data": "2026-11-23",
     "assunto": "feat: etapas 071+072 — liga push-send ao usePushNotifications (#302)"
-   },
-   {
-    "sha": "b314400",
-    "data": "2026-11-23",
-    "assunto": "feat: etapa 015 (plano 190) — contract_test_logs sem payload bruto (LGPD) (#298)"
    }
   ],
-  "arquivos_mudados_7d": 458,
+  "arquivos_mudados_7d": 462,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
-    "mudancas": 26
+    "mudancas": 29
    },
    {
     "pasta": "docs/pendencias/_ordem.md",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "pasta": "src/components/dashboard",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package-lock.json",
-    "mudancas": 34
+    "mudancas": 33
    },
    {
     "arquivo": "package.json",
-    "mudancas": 33
+    "mudancas": 32
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 260
+    "commits": 261
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1494,
   "arquivos_codigo": 888,
-  "linhas_codigo": 175671,
+  "linhas_codigo": 175698,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -460,7 +460,7 @@
   },
   "src/hooks": {
    "arquivos": 125,
-   "linhas": 19683
+   "linhas": 19710
   },
   "src/i18n.ts": {
    "arquivos": 1,

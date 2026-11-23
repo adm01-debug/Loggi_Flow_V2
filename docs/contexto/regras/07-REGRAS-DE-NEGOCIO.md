@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `81d4f6168b` · branch `main` · 2026-11-23 20:45 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ed5c7f8b1d` · branch `main` · 2026-11-23 21:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -976,7 +976,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `rascunho` | compara, escreve | `src/hooks/logistics/useConciliacao.tsx`<br>`src/pages/conciliacao/ConciliacaoList.tsx` |
 | `status` | `read` | compara | `src/components/predictions/AccuracyMetaAuditPanel.tsx` |
 | `status` | `recebido` | compara, escreve | `src/pages/LogisticaReversa.tsx` |
-| `status` | `rejected` | compara, escreve | `src/pages/AprovacaoResetSenha.tsx`<br>`src/pages/aprovacao-reset/ResetRequestsTable.tsx`<br>`supabase/functions/log-security-event/index.ts` |
+| `status` | `rejected` | compara, escreve | `src/hooks/logistics/useSLAAlerts.tsx`<br>`src/pages/AprovacaoResetSenha.tsx`<br>`src/pages/aprovacao-reset/ResetRequestsTable.tsx`<br>`supabase/functions/log-security-event/index.ts` |
 | `status` | `released` | compara | `src/components/melhorenvio/MEEtiquetasPanel.tsx` |
 | `status` | `resolved` | compara, escreve | `src/features/db-observability/components/RemediationHistoryCard.tsx`<br>`src/features/db-observability/hooks/useRemediationActions.ts` |
 | `status` | `respondido` | compara, escreve | `src/components/freight/ResponseConsole.tsx`<br>`src/hooks/logistics/useCotacoesMulticanal.tsx`<br>`src/pages/CotacaoMultiCanal.tsx`<br>`src/pages/DashboardCotacoes.tsx`<br>`src/pages/cotacao-multicanal/CotacaoResultsTable.tsx`<br>… +1 |
@@ -2069,9 +2069,12 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Erro na cotação:  | `src/hooks/logistics/useMelhorEnvio.tsx` |
 | Erro:  | `src/hooks/logistics/useMelhorEnvio.tsx` |
 | Melhor Envio indisponível: token não configurado no Supabase. | `src/hooks/logistics/useMelhorEnvio.tsx` |
+| N\u00e3o foi poss\u00edvel salvar:  | `src/hooks/logistics/usePredictionAccuracySettings.ts` |
 | ${errorPrefix}: ${err.message} | `src/hooks/logistics/useRodonavesTracking.tsx` |
 | Erro no rastreamento: ${err.message} | `src/hooks/logistics/useRodonavesTracking.tsx` |
+| Falha ao sincronizar com Rodonaves: ${err.message} | `src/hooks/logistics/useRodonavesTracking.tsx` |
 | Erro no webhook: ${e.message} | `src/hooks/logistics/useRodonavesWebhook.tsx` |
+| Não foi possível registrar os alertas de SLA | `src/hooks/logistics/useSLAAlerts.tsx` |
 | 🚨 ${alert.numero_entrega} — ${alert.previsao_atraso ?  | `src/hooks/logistics/useSLAAlerts.tsx` |
 | Notificações bloqueadas | `src/hooks/logistics/useSLANotifications.tsx` |
 | Erro ao analisar transportadoras | `src/hooks/logistics/useSmartCarrierSelection.tsx` |
@@ -2161,10 +2164,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Erro ao gerar PDF | `src/pages/RelatorioPDF.tsx` |
 | Sem dados de performance para exportar | `src/pages/Relatorios.tsx` |
 | Erro ao redefinir senha | `src/pages/ResetPassword.tsx` |
-| Link inválido ou expirado | `src/pages/ResetPassword.tsx` |
-| HTTP ${r.status} | `src/pages/admin/QualityGate.tsx` |
-| Erro ao solicitar reset | `src/pages/auth/AuthForgotPassword.tsx` |
-| … +164 linhas — lista completa em `context.json` | |
+| … +167 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
