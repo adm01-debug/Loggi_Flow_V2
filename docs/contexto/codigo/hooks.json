@@ -1407,7 +1407,7 @@
    "hooks_exportados": [
     "useDrillDown"
    ],
-   "linhas": 161,
+   "linhas": 170,
    "dominio": "hooks/analytics",
    "tabelas": [
     "coletas",
@@ -2877,7 +2877,7 @@
    "hooks_exportados": [
     "useBoxManagement"
    ],
-   "linhas": 256,
+   "linhas": 263,
    "dominio": "hooks/logistics",
    "tabelas": [
     "entregas",

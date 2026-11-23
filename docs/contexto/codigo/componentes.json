@@ -1870,7 +1870,7 @@
     "MapboxMap"
    ],
    "export_default": null,
-   "linhas": 717,
+   "linhas": 741,
    "dominio": "components/map",
    "hooks_locais": [],
    "tabelas": [],
@@ -5758,7 +5758,7 @@
     "Despachos"
    ],
    "export_default": "Despachos",
-   "linhas": 558,
+   "linhas": 569,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",
@@ -5781,7 +5781,7 @@
     "Envios"
    ],
    "export_default": "Envios",
-   "linhas": 1235,
+   "linhas": 1240,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",
@@ -6032,7 +6032,7 @@
     "KanbanEntregas"
    ],
    "export_default": "KanbanEntregas",
-   "linhas": 532,
+   "linhas": 531,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat: etapa 275 — base de teste de hook e tela (renderWithQuery + supabaseMock) (#312)",
-   "chore: etapa 271 — remove arquivo x vazio acidental da raiz (commit 0f32426) (#310)",
-   "fix: etapa 001 — HMAC do Nexus webhook sempre obrigatorio (fail-closed real) (#296)",
-   "feat: persiste metas de SLA no banco via useSLAMetas (03-28) (#248)",
-   "chore: etapas 267-269 — SortIcon compartilhado e budget de lint reduzido (105→86) (#295)"
+   "perf: etapa 226 — colunas explícitas na verificação periódica de SLA (#317)",
+   "perf: etapa 225 — colunas explícitas nos selects do useDrillDown (#316)",
+   "fix: etapas 291-293 — sanitiza innerHTML/setHTML no mapa e adiciona noopener (#309)",
+   "perf: etapa 223 — Envios pede colunas explicitas em vez de select(*) (#315)",
+   "fix: etapa 046 — BOX usa count exact e checa erro do historico (#314)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

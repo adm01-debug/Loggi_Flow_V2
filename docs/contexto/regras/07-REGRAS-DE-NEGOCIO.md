@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `82cdf47980` · branch `main` · 2026-11-23 13:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `786f725e4c` · branch `main` · 2026-11-23 13:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2021,6 +2021,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Serviço WhatsApp temporariamente indisponível (Circuit Breaker) | `src/hooks/integrations/useEvolutionWhatsApp.tsx` |
 | Erro no banco externo: ${e.message} | `src/hooks/integrations/useExternalDbBridge.tsx` |
 | )         .eq( | `src/hooks/logistics/useAccuracyMetaCycle.ts` |
+| Conflito de versão — registro alterado por outro usuário, por favor recarregue | `src/hooks/logistics/useBoxManagement.tsx` |
 | Erro ao alocar entrega no box | `src/hooks/logistics/useBoxManagement.tsx` |
 | Erro ao atualizar Cross-docking | `src/hooks/logistics/useBoxManagement.tsx` |
 | Erro ao liberar box | `src/hooks/logistics/useBoxManagement.tsx` |
@@ -2127,6 +2128,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Informe o peso para cotar via API | `src/pages/CotacaoMultiCanal.tsx` |
 | Informe o valor | `src/pages/CotacaoMultiCanal.tsx` |
 | Selecione os estados de origem e destino | `src/pages/CotacaoMultiCanal.tsx` |
+| Conflito de versão — registro alterado por outro usuário, por favor recarregue | `src/pages/Despachos.tsx` |
 | NF de Simples Remessa obrigatória antes do despacho. Emita a NF primeiro. | `src/pages/Despachos.tsx` |
 | Código não encontrado: ${result.text} | `src/pages/Envios.tsx` |
 | Erro:  | `src/pages/Envios.tsx` |
@@ -2157,9 +2159,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Link inválido ou expirado | `src/pages/ResetPassword.tsx` |
 | HTTP ${r.status} | `src/pages/admin/QualityGate.tsx` |
 | Erro ao solicitar reset | `src/pages/auth/AuthForgotPassword.tsx` |
-| ; import { PasswordStrengthIndicator } from  | `src/pages/auth/AuthFormPanel.tsx` |
-| Erro ao entrar com Google | `src/pages/auth/SocialLoginButtons.tsx` |
-| … +162 linhas — lista completa em `context.json` | |
+| … +164 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -2395,6 +2395,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 |---|---|
 | A regra só protege o fast-refresh do dev server; não se aplica a esta pasta. | `eslint.config.js` |
 | envio apenas do prefixo de 5 hex. A senha nunca sai do navegador. | `src/components/auth/PasswordStrengthIndicator.tsx` |
+| Validação de cor para evitar XSS via atributo de estilo (etapa 292) | `src/components/map/MapboxMap.tsx` |
 | Show prompt after a short delay if permission not granted and not dismissed | `src/components/notifications/BrowserNotificationPrompt.tsx` |
 | apenas por administradores) e consumo de error budget por gateway. | `src/components/rodonaves/RTEGatewaySLOPanel.tsx` |
 | Check single permission | `src/components/security/PermissionGate.tsx` |

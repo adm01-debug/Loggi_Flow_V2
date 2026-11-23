@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `82cdf4798081945a66139edbaf268efa3b632037` (2026-11-23T10:38:04-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `786f725e4cca6b079ce71b00a59aeb0243e18a56` (2026-11-23T10:43:52-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1492 |
 | arquivos_codigo | 887 |
-| linhas_codigo | 174935 |
+| linhas_codigo | 174990 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -275,27 +275,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9541 nós · 22791 arestas · 902 comunidades · grafo do commit `82cdf479`
-- comunidades maiores: lucide-react (232), Envios.tsx (226), react (195), client.ts (193), db-observability/index.ts (180), button.tsx (177), cn (109), ref_node_path (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), useAuth (100), badge.tsx (98), ui/index.ts (97)
+- 9543 nós · 22795 arestas · 905 comunidades · grafo do commit `786f725e`
+- comunidades maiores: utils.ts (284), lucide-react (260), client.ts (222), badge.tsx (181), db-observability/index.ts (160), react (140), ref_node_fs (129), Onda 6 — performance (202-240) (103), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), Header.tsx (99), ui/index.ts (98), useAuth (97)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- package-lock.json (53)
-- package.json (52)
+- package-lock.json (52)
+- package.json (51)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
-- supabase/functions/ai-logistics-assistant/index.ts (9)
-- .github/workflows/ci-nexus.yml (8)
-- .github/workflows/ci.yml (8)
 - .github/workflows/contexto-ia.yml (8)
-- scripts/validate-csp.mjs (7)
-- src/pages/ConfiguracoesFrete.tsx (7)
-- supabase/functions/predict-delays/index.ts (7)
+- supabase/functions/ai-logistics-assistant/index.ts (8)
+- .github/workflows/ci-nexus.yml (7)
+- .github/workflows/ci.yml (7)
 - .github/workflows/deploy-functions.yml (6)
 - .github/workflows/types-sync.yml (6)
-- index.html (6)
-- src/pages/InteligenciaFrete.tsx (6)
+- scripts/validate-csp.mjs (6)
+- src/pages/ConfiguracoesFrete.tsx (6)
+- supabase/functions/predict-delays/index.ts (6)
+- .github/workflows/inventario-estado-semanal.yml (5)
+- docs/agentes/github-ci.md (5)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -406,6 +406,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `786f725` perf: etapa 226 — colunas explícitas na verificação periódica de SLA (#317)
+- 2026-11-23 `d199a88` perf: etapa 225 — colunas explícitas nos selects do useDrillDown (#316)
+- 2026-11-23 `72c8379` fix: etapas 291-293 — sanitiza innerHTML/setHTML no mapa e adiciona noopener (#309)
+- 2026-11-23 `cb64f27` perf: etapa 223 — Envios pede colunas explicitas em vez de select(*) (#315)
+- 2026-11-23 `18c95aa` fix: etapa 046 — BOX usa count exact e checa erro do historico (#314)
+- 2026-11-23 `9936a87` fix: etapas 044+045+047 — count exact nas mutations de status e remove version+1 (#313)
 - 2026-11-23 `82cdf47` feat: etapa 275 — base de teste de hook e tela (renderWithQuery + supabaseMock) (#312)
 - 2026-11-23 `672e125` chore: etapa 271 — remove arquivo x vazio acidental da raiz (commit 0f32426) (#310)
 - 2026-11-23 `286805b` fix: etapa 001 — HMAC do Nexus webhook sempre obrigatorio (fail-closed real) (#296)
@@ -415,12 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-22 `d37ba30` feat: edge push-send para envio web-push real (5.6) (#279)
 - 2026-11-22 `f7f08af` chore: remove VITE_BITRIX24_WEBHOOK orfao do .env.example (#283)
 - 2026-11-22 `78e287f` fix: whatsapp-notification usa Evolution API (EVO) em vez de A-Ticket (#285)
-- 2026-11-22 `a8aabb9` fix: mascara PII nos logs das edges e adiciona helper redact() (016) (#292)
-- 2026-11-22 `128141e` fix: allowlist e filtros seguros em external-db-bridge e nexus-webhook-receiver (013+014) (#291)
-- 2026-11-22 `5bfd696` fix: protege scheduled-reports e new-device-alert contra IDOR (etapas 011+012) (#290)
-- 2026-11-22 `3373d66` fix: senha nunca sai do navegador na checagem de breach (etapa 007) (#289)
-- 2026-11-22 `1857f7c` fix: valida HMAC antes do contrato no lalamove-webhook (etapa 009) (#288)
-- 2026-11-22 `c342a9d` fix: valida JWT real no assistente de IA (etapa 006) (#287)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
