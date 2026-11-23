@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `71cbe45ea1` · branch `main` · 2026-11-23 15:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5229a528fb` · branch `main` · 2026-11-23 15:21 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2149,6 +2149,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Erro inesperado durante a importação | `src/pages/ImportacaoMassa.tsx` |
 | Falha ao importar ${errorCount} registros | `src/pages/ImportacaoMassa.tsx` |
 | Erro na sincronização: ${err.message} | `src/pages/IntegracaoBitrix.tsx` |
+| ${statusAtual} -> ${status}: transicao invalida. Destinos validos a partir de ${statusAtual}: ${             TRANSICOES_ENTREGA[statusAtual].join( | `src/pages/KanbanEntregas.tsx` |
 | Conflito de versão — registro alterado por outro usuário, por favor recarregue | `src/pages/KanbanEntregas.tsx` |
 | Erro crítico na transição de status | `src/pages/KanbanEntregas.tsx` |
 | Informe o motivo da solicitação. | `src/pages/LogisticaReversa.tsx` |
@@ -2163,8 +2164,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Link inválido ou expirado | `src/pages/ResetPassword.tsx` |
 | HTTP ${r.status} | `src/pages/admin/QualityGate.tsx` |
 | Erro ao solicitar reset | `src/pages/auth/AuthForgotPassword.tsx` |
-| ; import { PasswordStrengthIndicator } from  | `src/pages/auth/AuthFormPanel.tsx` |
-| … +163 linhas — lista completa em `context.json` | |
+| … +164 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

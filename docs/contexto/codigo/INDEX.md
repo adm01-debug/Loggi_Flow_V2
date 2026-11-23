@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `71cbe45ea1dc94088ca068a0ba61f17d9a9764b0` (2026-11-23T12:09:24-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5229a528fb3a19aa0c7f31636fcb52ffa113dace` (2026-11-23T12:10:51-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1491 |
 | arquivos_codigo | 885 |
-| linhas_codigo | 175374 |
+| linhas_codigo | 175387 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -275,27 +275,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9551 nós · 22809 arestas · 912 comunidades · grafo do commit `71cbe45e`
+- 9551 nós · 22811 arestas · 912 comunidades · grafo do commit `5229a528`
 - comunidades maiores: lucide-react (263), Envios.tsx (196), App.tsx (179), react (178), input.tsx (173), db-observability/index.ts (166), client.ts (164), useAuth (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ui/index.ts (100), Onda 6 — performance (202-240) (94), ref_node_path (90)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- package-lock.json (40)
-- package.json (39)
+- package-lock.json (37)
+- package.json (36)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
+- docs/qa/05-PROGRESSO.md (11)
 - .github/workflows/contexto-ia.yml (8)
-- docs/qa/05-PROGRESSO.md (8)
 - src/pages/Coletas.tsx (7)
 - .github/workflows/ci-nexus.yml (6)
 - .github/workflows/ci.yml (6)
 - .github/workflows/types-sync.yml (6)
 - scripts/validate-csp.mjs (6)
+- src/pages/KanbanEntregas.tsx (6)
 - .github/workflows/deploy-functions.yml (5)
 - .github/workflows/inventario-estado-semanal.yml (5)
 - docs/agentes/github-ci.md (5)
-- docs/auditoria-recuperacao-branches.md (5)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -364,8 +364,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `CLAUDE.md` (2 linhas)
 - `CONTRIBUTING.md` — Contribuindo para o Loggi-Flow (42 linhas)
 - `DOCUMENTATION.md` — 📋 Documentação Técnica - Loggi-Flow (775 linhas)
-- `ESTADO_ATUAL.md` — ESTADO ATUAL DO SISTEMA — LogiFlow / loggi-flow-v2 (523 linhas)
-- `ESTADO_ATUAL_EVIDENCIAS.md` — EVIDÊNCIAS — Auditoria de Estado do LogiFlow (596 linhas)
+- `ESTADO_ATUAL.md` — ESTADO ATUAL DO SISTEMA — LogiFlow / loggi-flow-v2 (531 linhas)
+- `ESTADO_ATUAL_EVIDENCIAS.md` — EVIDÊNCIAS — Auditoria de Estado do LogiFlow (602 linhas)
 - `README.md` — 🚚 Loggi-Flow (120 linhas)
 - `TEMPLATE_STRUCTURE.md` — 🚀 Template de Estrutura - Guia de Setup (1466 linhas)
 - `docs/ANALISE_API_RODONAVES.md` — ANÁLISE TÉCNICA DEFINITIVA — API RODONAVES TRANSPORTES (229 linhas)
@@ -406,6 +406,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `5229a52` docs: etapas 241-243 — avisos de obsolescencia e correcao das tres afirmacoes refutadas (#327)
+- 2026-11-23 `035b73d` feat: etapa 036 — KanbanEntregas valida a transicao antes de gravar (#324)
+- 2026-11-23 `2e3e3b6` chore: sincroniza 05-PROGRESSO com etapas ja mergeadas (#326)
 - 2026-11-23 `71cbe45` fix: estabiliza callbacks de realtime em 11 telas e documenta o contrato (#331)
 - 2026-11-23 `672bf2d` docs: etapas 256 e 258-262 - paridade, enquadramento e hooks fantasma (#330)
 - 2026-11-23 `972beb9` docs: etapas 244-247 — DOCUMENTATION.md com aviso, caminhos reais e 10 fantasmas marcados (#328)
@@ -418,9 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-23 `90fa4eb` feat: etapa 034 — módulo statusTransitions com mapas tipados e podeTransicionar (#311)
 - 2026-11-23 `87019eb` fix: etapas 053+054 — soft delete em Transportadoras e filtros deleted_at (#308)
 - 2026-11-23 `0726b4b` feat: etapas 049+050 — ConfirmDialog em ações destrutivas de BulkActions (#307)
-- 2026-11-23 `58d9a35` fix: etapa 083 — estabiliza callbacks de useRealtime com useRef (#306)
-- 2026-11-23 `806b9ba` chore: etapa 082 — remove service-wrapper.ts sem importador (#305)
-- 2026-11-23 `5fb923b` chore: etapas 080+081 — auditoria de hooks mortos e remove utils/performance.ts (#304)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

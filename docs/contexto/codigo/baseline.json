@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "71cbe45ea1dc94088ca068a0ba61f17d9a9764b0",
+  "commit": "5229a528fb3a19aa0c7f31636fcb52ffa113dace",
   "branch": "main",
-  "data_commit": "2026-11-23T12:09:24-03:00",
+  "data_commit": "2026-11-23T12:10:51-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "5229a52",
+    "data": "2026-11-23",
+    "assunto": "docs: etapas 241-243 — avisos de obsolescencia e correcao das tres afirmacoes refutadas (#327)"
+   },
+   {
+    "sha": "035b73d",
+    "data": "2026-11-23",
+    "assunto": "feat: etapa 036 — KanbanEntregas valida a transicao antes de gravar (#324)"
+   },
+   {
+    "sha": "2e3e3b6",
+    "data": "2026-11-23",
+    "assunto": "chore: sincroniza 05-PROGRESSO com etapas ja mergeadas (#326)"
+   },
    {
     "sha": "71cbe45",
     "data": "2026-11-23",
@@ -116,24 +131,9 @@
     "sha": "b159a16",
     "data": "2026-11-23",
     "assunto": "fix: etapa 212 — teto de 200 na leitura de notifications (#320)"
-   },
-   {
-    "sha": "2151d2a",
-    "data": "2026-11-23",
-    "assunto": "perf: etapa 227 — colunas explícitas no select do RelatorioPDF (#318)"
-   },
-   {
-    "sha": "786f725",
-    "data": "2026-11-23",
-    "assunto": "perf: etapa 226 — colunas explícitas na verificação periódica de SLA (#317)"
-   },
-   {
-    "sha": "d199a88",
-    "data": "2026-11-23",
-    "assunto": "perf: etapa 225 — colunas explícitas nos selects do useDrillDown (#316)"
    }
   ],
-  "arquivos_mudados_7d": 453,
+  "arquivos_mudados_7d": 455,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -160,6 +160,10 @@
     "mudancas": 13
    },
    {
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 11
+   },
+   {
     "pasta": "src/components/coletas",
     "mudancas": 9
    },
@@ -169,10 +173,6 @@
    },
    {
     "pasta": ".github/workflows/contexto-ia.yml",
-    "mudancas": 8
-   },
-   {
-    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 8
    },
    {
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package-lock.json",
-    "mudancas": 40
+    "mudancas": 37
    },
    {
     "arquivo": "package.json",
-    "mudancas": 39
+    "mudancas": 36
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -214,11 +214,11 @@
     "mudancas": 16
    },
    {
-    "arquivo": ".github/workflows/contexto-ia.yml",
-    "mudancas": 8
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 11
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "arquivo": ".github/workflows/contexto-ia.yml",
     "mudancas": 8
    },
    {
@@ -239,6 +239,10 @@
    },
    {
     "arquivo": "scripts/validate-csp.mjs",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/pages/KanbanEntregas.tsx",
     "mudancas": 6
    },
    {
@@ -290,10 +294,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/pages/KanbanEntregas.tsx",
-    "mudancas": 5
-   },
-   {
     "arquivo": "src/pages/MapaRotas.tsx",
     "mudancas": 5
    }
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 253
+    "commits": 256
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1491,
   "arquivos_codigo": 885,
-  "linhas_codigo": 175374,
+  "linhas_codigo": 175387,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 33853
+   "linhas": 33866
   },
   "src/services": {
    "arquivos": 5,

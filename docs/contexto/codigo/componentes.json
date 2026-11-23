@@ -6032,7 +6032,7 @@
     "KanbanEntregas"
    ],
    "export_default": "KanbanEntregas",
-   "linhas": 533,
+   "linhas": 546,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",
