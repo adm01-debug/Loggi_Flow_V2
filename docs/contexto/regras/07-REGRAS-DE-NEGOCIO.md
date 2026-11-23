@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1ec5135242` · branch `main` · 2026-11-23 15:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `71cbe45ea1` · branch `main` · 2026-11-23 15:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1373,7 +1373,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **Ranking()** — `src/pages/Ranking.tsx`
   ```
-  const { user } = useAuth(); useGamification(); const [period, setPeriod] = useState<"weekly" | "monthly" | "all">("all"); const [levelFilter, setLevelFilter] = useState(""); const { data: leaderboard = [], isLoading, isError, error, refetch, } = useQuery({ queryKey: ["leaderboard", period], queryFn: async () => { const { data, error } = await supabase.rpc("get_leaderboard", { limit_count: 100, }); if (error) throw error; return (data ?? []) as LeaderboardEntry[]; }, }); useRealtime({ table: "use …
+  const { user } = useAuth(); useGamification(); const [period, setPeriod] = useState<"weekly" | "monthly" | "all">("all"); const [levelFilter, setLevelFilter] = useState(""); const { data: leaderboard = [], isLoading, isError, error, refetch, } = useQuery({ queryKey: ["leaderboard", period], queryFn: async () => { const { data, error } = await supabase.rpc("get_leaderboard", { limit_count: 100, }); if (error) throw error; return (data ?? []) as LeaderboardEntry[]; }, }); // Referencia estavel (co …
   ```
 - **generatePDF()** — `src/pages/RelatorioPDF.tsx`
   ```

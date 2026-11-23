@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: estabiliza callbacks de realtime em 11 telas e documenta o contrato (#331)",
+   "docs: etapas 256 e 258-262 - paridade, enquadramento e hooks fantasma (#330)",
+   "docs: etapas 244-247 — DOCUMENTATION.md com aviso, caminhos reais e 10 fantasmas marcados (#328)",
    "perf: etapa 224 — Coletas.tsx com colunas explicitas em coletas (#325)",
-   "feat: etapa 035 — Despachos passa a usar o mapa compartilhado (#323)",
-   "chore: etapa 294 — lint cobra innerHTML interpolado (link externo ja era error) (#322)",
-   "chore: inventario do estado real [auto] (#294)",
-   "feat: etapas 065+066 — exclusao logica de coleta com ConfirmDialog (#301)"
+   "feat: etapa 035 — Despachos passa a usar o mapa compartilhado (#323)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -736,7 +736,7 @@
   {
    "arquivo": "DOCUMENTATION.md",
    "titulo": "📋 Documentação Técnica - Loggi-Flow",
-   "linhas": 740
+   "linhas": 775
   },
   {
    "arquivo": "ESTADO_ATUAL.md",
@@ -756,7 +756,7 @@
   {
    "arquivo": "TEMPLATE_STRUCTURE.md",
    "titulo": "🚀 Template de Estrutura - Guia de Setup",
-   "linhas": 1422
+   "linhas": 1466
   },
   {
    "arquivo": "docs/ANALISE_API_RODONAVES.md",
@@ -826,7 +826,7 @@
   {
    "arquivo": "docs/MELHORIAS.md",
    "titulo": "✅ MELHORIAS IMPLEMENTADAS - LOGGI-FLOW v4.0",
-   "linhas": 165
+   "linhas": 180
   },
   {
    "arquivo": "docs/MIGRATION-GUIDE.md",
@@ -841,7 +841,7 @@
   {
    "arquivo": "docs/PERFEICAO_10_10.md",
    "titulo": "CERTIFICADO DE PERFEIÇÃO 10/10 — LOGIFLOW",
-   "linhas": 45
+   "linhas": 54
   },
   {
    "arquivo": "docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md",
@@ -851,7 +851,7 @@
   {
    "arquivo": "docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md",
    "titulo": "Plano Front‑End Sênior + Contratos de API — 190 etapas",
-   "linhas": 424
+   "linhas": 474
   },
   {
    "arquivo": "docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md",
@@ -861,7 +861,7 @@
   {
    "arquivo": "docs/PLANO_MELHORIAS_2026.md",
    "titulo": "📋 PLANO EXAUSTIVO DE MELHORIAS — LogiFlow 2026",
-   "linhas": 116
+   "linhas": 120
   },
   {
    "arquivo": "docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md",
@@ -886,7 +886,7 @@
   {
    "arquivo": "docs/RELATORIO_PERFEICAO_FINAL.md",
    "titulo": "🏆 RELATÓRIO DE PERFEIÇÃO 10/10 — LogiFlow",
-   "linhas": 38
+   "linhas": 49
   },
   {
    "arquivo": "docs/RUNBOOK_BACKUP.md",
@@ -926,7 +926,7 @@
   {
    "arquivo": "docs/prod-readiness.md",
    "titulo": "Prod Readiness — Loggi_Flow_V2",
-   "linhas": 73
+   "linhas": 89
   }
  ],
  "docs_em_subpastas": [

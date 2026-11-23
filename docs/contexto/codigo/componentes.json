@@ -283,7 +283,7 @@
     "AuditTrailViewer"
    ],
    "export_default": null,
-   "linhas": 478,
+   "linhas": 482,
    "dominio": "components/audit",
    "hooks_locais": [
     "useAuditLogs",
@@ -5450,7 +5450,7 @@
     "Coletas"
    ],
    "export_default": "Coletas",
-   "linhas": 955,
+   "linhas": 960,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",
@@ -5689,7 +5689,7 @@
     "CustosDashboard"
    ],
    "export_default": "CustosDashboard",
-   "linhas": 471,
+   "linhas": 476,
    "dominio": "pages",
    "hooks_locais": [
     "useLogisticsCosts",
@@ -5758,7 +5758,7 @@
     "Despachos"
    ],
    "export_default": "Despachos",
-   "linhas": 581,
+   "linhas": 586,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",
@@ -5781,7 +5781,7 @@
     "Envios"
    ],
    "export_default": "Envios",
-   "linhas": 1240,
+   "linhas": 1245,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",
@@ -5974,7 +5974,7 @@
     "Index"
    ],
    "export_default": "Index",
-   "linhas": 499,
+   "linhas": 503,
    "dominio": "pages",
    "hooks_locais": [
     "useDashboardData",
@@ -6032,7 +6032,7 @@
     "KanbanEntregas"
    ],
    "export_default": "KanbanEntregas",
-   "linhas": 531,
+   "linhas": 533,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",
@@ -6126,7 +6126,7 @@
     "Notificacoes"
    ],
    "export_default": "Notificacoes",
-   "linhas": 394,
+   "linhas": 400,
    "dominio": "pages",
    "hooks_locais": [
     "useFilters",
@@ -6232,7 +6232,7 @@
     "Ranking"
    ],
    "export_default": "Ranking",
-   "linhas": 536,
+   "linhas": 541,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -6269,7 +6269,7 @@
     "RastreamentoMotorista"
    ],
    "export_default": "RastreamentoMotorista",
-   "linhas": 336,
+   "linhas": 342,
    "dominio": "pages",
    "hooks_locais": [
     "useLalamoveTracking",
@@ -6427,7 +6427,7 @@
     "SLADashboard"
    ],
    "export_default": "SLADashboard",
-   "linhas": 329,
+   "linhas": 334,
    "dominio": "pages",
    "hooks_locais": [
     "useRealtime",
