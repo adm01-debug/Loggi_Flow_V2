@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 133,
+ "total": 134,
  "por_tipo": {
   "contrato": 1,
   "e2e": 2,
   "pytest": 5,
-  "unit": 125
+  "unit": 126
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 75
+   "arquivos": 76
   },
   {
    "padrao": "outro",
@@ -628,6 +628,15 @@
    "casos": 12
   },
   {
+   "arquivo": "src/lib/statusTransitions.test.ts",
+   "tipo": "unit",
+   "linhas": 83,
+   "testa": [
+    "src/lib/statusTransitions.ts"
+   ],
+   "casos": 9
+  },
+  {
    "arquivo": "src/lib/supabaseEnv.test.ts",
    "tipo": "unit",
    "linhas": 66,
@@ -1162,6 +1171,7 @@
   "src/lib/rodonaves/latencyTrend.ts": 1,
   "src/lib/rodonaves/sloAlerts.ts": 1,
   "src/lib/rodonaves/sloReport.ts": 1,
+  "src/lib/statusTransitions.ts": 1,
   "src/lib/supabaseEnv.ts": 1,
   "src/lib/validations.ts": 1,
   "src/utils/systemTester.ts": 1,

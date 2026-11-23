@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `87019ebef6a92ad3e69a93a246e4ef658c001ff7` (2026-11-23T11:04:48-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `90fa4eb5a0d586c10ca832b899718c87c5d11520` (2026-11-23T11:12:09-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (796), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (798), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1489 |
-| arquivos_codigo | 883 |
-| linhas_codigo | 175075 |
+| arquivos_total | 1491 |
+| arquivos_codigo | 885 |
+| linhas_codigo | 175220 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 250 |
 | cron_jobs | 28 |
-| testes | 133 |
+| testes | 134 |
 | workflows | 17 |
 | scripts | 62 |
 | docs_md | 262 |
@@ -57,8 +57,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - telas: src/pages (61)
 - componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (121), src/features (41), src/components (14)
-- servicos_logica: src/lib (31), src/services (5), src/utils (5)
-- testes: co-localizado (*.test) (75), outro (47), tests/ (11)
+- servicos_logica: src/lib (32), src/services (5), src/utils (5)
+- testes: co-localizado (*.test) (76), outro (47), tests/ (11)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
@@ -92,7 +92,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/notifications | 0 | 0 | 6 | 7 | 2 | 7 |
 | hooks/security | 0 | 0 | 6 | 9 | 7 | 8 |
 | hooks/ui | 0 | 0 | 6 | 9 | 0 | 7 |
-| lib | 0 | 0 | 16 | 0 | 0 | 0 |
+| lib | 0 | 0 | 17 | 0 | 0 | 0 |
 | lib/predictions | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/rodonaves | 0 | 0 | 8 | 0 | 0 | 0 |
 | pages | 79 | 59 | 59 | 136 | 36 | 82 |
@@ -275,14 +275,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9537 nós · 22771 arestas · 912 comunidades · grafo do commit `87019ebe`
-- comunidades maiores: App.tsx (173), client.ts (147), lucide-react (139), db-observability/index.ts (135), cn (132), ui/index.ts (128), Envios.tsx (123), Transportadoras.tsx (120), ref_node_path (109), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), package.json (97), react (91)
+- 9547 nós · 22796 arestas · 919 comunidades · grafo do commit `90fa4eb5`
+- comunidades maiores: App.tsx (194), lucide-react (181), react (150), client.ts (143), db-observability/index.ts (141), ref_node_path (138), date-fns (113), usePagination (110), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), utils.ts (96), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (92), celebrationSounds.ts (89)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- package-lock.json (45)
-- package.json (44)
+- package-lock.json (44)
+- package.json (43)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - .github/workflows/contexto-ia.yml (8)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `90fa4eb` feat: etapa 034 — módulo statusTransitions com mapas tipados e podeTransicionar (#311)
 - 2026-11-23 `87019eb` fix: etapas 053+054 — soft delete em Transportadoras e filtros deleted_at (#308)
 - 2026-11-23 `0726b4b` feat: etapas 049+050 — ConfirmDialog em ações destrutivas de BulkActions (#307)
 - 2026-11-23 `58d9a35` fix: etapa 083 — estabiliza callbacks de useRealtime com useRef (#306)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-23 `b159a16` fix: etapa 212 — teto de 200 na leitura de notifications (#320)
 - 2026-11-23 `2151d2a` perf: etapa 227 — colunas explícitas no select do RelatorioPDF (#318)
 - 2026-11-23 `786f725` perf: etapa 226 — colunas explícitas na verificação periódica de SLA (#317)
-- 2026-11-23 `d199a88` perf: etapa 225 — colunas explícitas nos selects do useDrillDown (#316)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

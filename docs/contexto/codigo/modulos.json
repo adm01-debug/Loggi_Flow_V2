@@ -4544,6 +4544,7 @@
     "hooks/system",
     "hooks/ui",
     "integrations/lovable",
+    "lib",
     "pages",
     "pages/auth",
     "services/api",
@@ -4559,9 +4560,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 16,
-   "testes": 7,
-   "linhas": 1505,
+   "arquivos": 17,
+   "testes": 8,
+   "linhas": 1567,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4623,7 +4624,9 @@
     "pages/conciliacao",
     "pages/ranking"
    ],
-   "depende_de_modulos": [],
+   "depende_de_modulos": [
+    "integrations/supabase"
+   ],
    "pacotes_externos": [
     "clsx",
     "date-fns",

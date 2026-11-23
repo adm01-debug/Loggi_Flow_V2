@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "87019ebef6a92ad3e69a93a246e4ef658c001ff7",
+  "commit": "90fa4eb5a0d586c10ca832b899718c87c5d11520",
   "branch": "main",
-  "data_commit": "2026-11-23T11:04:48-03:00",
+  "data_commit": "2026-11-23T11:12:09-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "90fa4eb",
+    "data": "2026-11-23",
+    "assunto": "feat: etapa 034 — módulo statusTransitions com mapas tipados e podeTransicionar (#311)"
+   },
    {
     "sha": "87019eb",
     "data": "2026-11-23",
@@ -126,14 +131,9 @@
     "sha": "c08b86b",
     "data": "2026-11-23",
     "assunto": "chore: etapas 267-269 — SortIcon compartilhado e budget de lint reduzido (105→86) (#295)"
-   },
-   {
-    "sha": "afec78e",
-    "data": "2026-11-22",
-    "assunto": "docs(qa): auditoria de QA completa e plano de correção em 300 etapas (#293)"
    }
   ],
-  "arquivos_mudados_7d": 442,
+  "arquivos_mudados_7d": 445,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package-lock.json",
-    "mudancas": 45
+    "mudancas": 44
    },
    {
     "arquivo": "package.json",
-    "mudancas": 44
+    "mudancas": 43
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 244
+    "commits": 245
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1489,
-  "arquivos_codigo": 883,
-  "linhas_codigo": 175075,
+  "arquivos_total": 1491,
+  "arquivos_codigo": 885,
+  "linhas_codigo": 175220,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 133,
+  "testes": 134,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -471,8 +471,8 @@
    "linhas": 6740
   },
   "src/lib": {
-   "arquivos": 52,
-   "linhas": 6638
+   "arquivos": 54,
+   "linhas": 6783
   },
   "src/main.tsx": {
    "arquivos": 1,

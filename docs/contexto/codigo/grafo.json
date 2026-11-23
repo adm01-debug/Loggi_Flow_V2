@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 750,
- "arestas": 3170,
+ "nos": 751,
+ "arestas": 3172,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -129,12 +129,12 @@
    "importado_por": 17
   },
   {
-   "arquivo": "src/lib/predictions/rootCauseAnalyzer.ts",
+   "arquivo": "src/integrations/supabase/types.ts",
    "importado_por": 17
   },
   {
-   "arquivo": "src/integrations/supabase/types.ts",
-   "importado_por": 16
+   "arquivo": "src/lib/predictions/rootCauseAnalyzer.ts",
+   "importado_por": 17
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
@@ -242,11 +242,11 @@
   {
    "modulo": "integrations/supabase",
    "depende_de": 1,
-   "importado_por": 39
+   "importado_por": 40
   },
   {
    "modulo": "lib",
-   "depende_de": 0,
+   "depende_de": 1,
    "importado_por": 37
   },
   {

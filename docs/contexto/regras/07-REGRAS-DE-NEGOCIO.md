@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `87019ebef6` · branch `main` · 2026-11-23 14:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `90fa4eb5a0` · branch `main` · 2026-11-23 14:18 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1334,6 +1334,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   return [ insightTendencia(fonte.variacaoProjetada), insightAbusivos(fonte.abusivos), insightConsolidacao(fonte.consolidacao), insightTransportadora(fonte.melhorTransportadora), ].filter((i): i is InsightFrete => i !== null);
   ```
+- **podeTransicionarEntrega(de: EntregaStatus, para: EntregaStatus,)** — `src/lib/statusTransitions.ts`
+  ```
+  return TRANSICOES_ENTREGA[de].includes(para);
+  ```
+- **podeTransicionarColeta(de: ColetaStatus, para: ColetaStatus,)** — `src/lib/statusTransitions.ts`
+  ```
+  return TRANSICOES_COLETA[de].includes(para);
+  ```
 - **limparValorEnv(bruto: string | undefined | null)** — `src/lib/supabaseEnv.ts`
   ```
   if (bruto === undefined || bruto === null) return ""; let texto = String(bruto).trim(); // remove aspas simples ou duplas que envolvem o valor inteiro while ( texto.length >= 2 && ((texto.startsWith('"') && texto.endsWith('"')) || (texto.startsWith("'") && texto.endsWith("'"))) ) { texto = texto.slice(1, -1).trim(); } // barra final quebra a montagem de `${URL}/functions/v1/...` while (texto.endsWith("/")) { texto = texto.slice(0, -1); } return texto;
@@ -2193,7 +2201,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (375 testes em 40 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (386 testes em 41 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2208,6 +2216,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/lib/supabaseEnv.test.ts` | 15 | limparValorEnv · remove as aspas duplas que a Vercel gravou dentro do valor · remove aspas simples e espacos em volta · remove barra final que duplicaria a barra das edge functions … |
 | `src/components/security/SecurityOverviewPanel.regression.test.ts` | 14 | SecurityOverviewPanel — score computation · baseline score is 50 with no signals and MFA disabled · MFA adds 20 points · trusted-devices ratio adds up to 10 rounded … |
 | `src/lib/rodonaves/capabilities.test.ts` | 14 | matriz de capacidades · não possui ações duplicadas · todo status possui rótulo · todo gateway referenciado possui perfil de latência … |
+| `src/lib/statusTransitions.test.ts` | 11 | TRANSICOES_ENTREGA · todo valor do enum e chave do mapa · pronto_despacho nao pode ir direto para entregue · saiu_entrega pode ir para entregue ou ocorrencia … |
 | `src/lib/predictions/mitigationRecommender.test.ts` | 11 | scoreImpact / priorityFromScore · bucket dominante recebe score 100 · bucket vazio recebe score 0 · bordas de prioridade são estáveis … |
 | `src/hooks/common/useBulkActions.test.ts` | 9 | useBulkActions — selection state · toggle adds and removes an id idempotently · selectAll captures every id; clearSelection resets to empty · useBulkActions — mutation dispatch … |
 | `src/hooks/rodonaves/useGatewayHealth.test.ts` | 9 | aggregateUptime · retorna vazio para histórico vazio · calcula uptime percentual corretamente · separa métricas por gateway … |

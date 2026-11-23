@@ -16,12 +16,12 @@
    "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (31)",
+   "src/lib (32)",
    "src/services (5)",
    "src/utils (5)"
   ],
   "testes": [
-   "co-localizado (*.test) (75)",
+   "co-localizado (*.test) (76)",
    "outro (47)",
    "tests/ (11)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: etapa 034 — módulo statusTransitions com mapas tipados e podeTransicionar (#311)",
    "fix: etapas 053+054 — soft delete em Transportadoras e filtros deleted_at (#308)",
    "feat: etapas 049+050 — ConfirmDialog em ações destrutivas de BulkActions (#307)",
    "fix: etapa 083 — estabiliza callbacks de useRealtime com useRef (#306)",
-   "chore: etapa 082 — remove service-wrapper.ts sem importador (#305)",
-   "chore: etapas 080+081 — auditoria de hooks mortos e remove utils/performance.ts (#304)"
+   "chore: etapa 082 — remove service-wrapper.ts sem importador (#305)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

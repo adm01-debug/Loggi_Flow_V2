@@ -3081,6 +3081,7 @@
    "src/lib/excelImporter.ts",
    "src/lib/formatters.ts",
    "src/lib/queryConfig.ts",
+   "src/lib/statusTransitions.ts",
    "src/lib/utils.ts",
    "src/lib/validations.ts"
   ],
@@ -3121,6 +3122,9 @@
   ],
   "src/lib/rodonaves/sloReport.ts": [
    "src/lib/rodonaves/gatewaySLO.ts"
+  ],
+  "src/lib/statusTransitions.ts": [
+   "src/integrations/supabase/types.ts"
   ],
   "src/main.tsx": [
    "src/App.tsx",
