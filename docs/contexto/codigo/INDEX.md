@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d37ba3027f8a9b2ad8bb126ba80706b6c62d230f` (2026-11-22T16:15:03-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `afec78e693e179e9c5b6ecb03ac5bb100e6c8386` (2026-11-22T22:09:36-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (795), SQL (261), Markdown (256), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (795), Markdown (262), SQL (261), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1481 |
+| arquivos_total | 1487 |
 | arquivos_codigo | 882 |
 | linhas_codigo | 174769 |
 | rotas | 61 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 130 |
 | workflows | 17 |
 | scripts | 62 |
-| docs_md | 256 |
+| docs_md | 262 |
 
 ## Onde ficam as coisas
 - telas: src/pages (61)
@@ -275,8 +275,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9050 nós · 21860 arestas · 900 comunidades · grafo do commit `d37ba302`
-- comunidades maiores: lucide-react (200), db-observability/index.ts (146), Envios.tsx (144), Button (142), react (132), date-fns (110), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), App.tsx (96), cn (93), ui/index.ts (91), @tanstack/react-query (87), gerar.mjs (81)
+- 9522 nós · 22727 arestas · 914 comunidades · grafo do commit `afec78e6`
+- comunidades maiores: react (216), lucide-react (216), Envios.tsx (175), db-observability/index.ts (155), sonner (132), ref_node_path (120), client.ts (107), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), cn (98), ui/index.ts (96), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (93), useAuth (85)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -402,10 +402,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/SRE_HANDBOOK.md` — 🚒 LOGIFLOW SRE & ON-CALL HANDBOOK (24 linhas)
 - `docs/auditoria-recuperacao-branches.md` (336 linhas)
 - `docs/prod-readiness.md` — Prod Readiness — Loggi_Flow_V2 (73 linhas)
-- subpastas de docs/: docs/pendencias (165), docs/adr (20), docs/agentes (8), docs/audit (3), docs/contexto (2), docs/data (1)
+- subpastas de docs/: docs/pendencias (165), docs/adr (20), docs/agentes (8), docs/qa (6), docs/audit (3), docs/contexto (2), docs/data (1)
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-22 `afec78e` docs(qa): auditoria de QA completa e plano de correção em 300 etapas (#293)
 - 2026-11-22 `d37ba30` feat: edge push-send para envio web-push real (5.6) (#279)
 - 2026-11-22 `f7f08af` chore: remove VITE_BITRIX24_WEBHOOK orfao do .env.example (#283)
 - 2026-11-22 `78e287f` fix: whatsapp-notification usa Evolution API (EVO) em vez de A-Ticket (#285)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-22 `a121398` fix: bitrix24-integration usa webhook_url salvo na config quando env ausente (#282)
 - 2026-11-22 `ea33d95` docs: plano de 200 etapas — UX de navegação (#281)
 - 2026-11-22 `00ef638` feat: carrier-webhook atualiza entrega/ocorrencia e mapeia status (5.11) (#280)
-- 2026-11-22 `87fd515` docs: plano de 190 etapas — front-end sênior e contratos de API (#278)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d37ba3027f8a9b2ad8bb126ba80706b6c62d230f",
+  "commit": "afec78e693e179e9c5b6ecb03ac5bb100e6c8386",
   "branch": "main",
-  "data_commit": "2026-11-22T16:15:03-03:00",
+  "data_commit": "2026-11-22T22:09:36-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "afec78e",
+    "data": "2026-11-22",
+    "assunto": "docs(qa): auditoria de QA completa e plano de correção em 300 etapas (#293)"
+   },
    {
     "sha": "d37ba30",
     "data": "2026-11-22",
@@ -126,14 +131,9 @@
     "sha": "1e567d5",
     "data": "2026-11-22",
     "assunto": "feat: reconcilia APIDocumentation com edge functions reais do Supabase (#269)"
-   },
-   {
-    "sha": "e57a3c3",
-    "data": "2026-11-22",
-    "assunto": "docs: registra conclusao do 04-03 profile security (PR 266) (#268)"
    }
   ],
-  "arquivos_mudados_7d": 406,
+  "arquivos_mudados_7d": 412,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 219
+    "commits": 220
    },
    {
     "autor": "dependabot[bot]",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1481,
+  "arquivos_total": 1487,
   "arquivos_codigo": 882,
   "linhas_codigo": 174769,
   "rotas": 61,
@@ -331,7 +331,7 @@
   "testes": 130,
   "workflows": 17,
   "scripts": 62,
-  "docs_md": 256
+  "docs_md": 262
  },
  "por_pasta": {
   "eslint.config.js": {

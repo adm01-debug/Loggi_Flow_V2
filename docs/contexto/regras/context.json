@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "d37ba3027f8a9b2ad8bb126ba80706b6c62d230f",
+  "sha": "afec78e693e179e9c5b6ecb03ac5bb100e6c8386",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-22 19:19 UTC",
-  "files_total": 1491,
+  "generated_at": "2026-11-23 01:16 UTC",
+  "files_total": 1497,
   "code_files": 1144,
   "code_lines": 191281,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
@@ -88428,10 +88428,24 @@
   }
  },
  "git": {
-  "sha": "d37ba3027f8a9b2ad8bb126ba80706b6c62d230f",
+  "sha": "afec78e693e179e9c5b6ecb03ac5bb100e6c8386",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "afec78e",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "docs(qa): auditoria de QA completa e plano de correção em 300 etapas (#293)",
+    "files": [
+     "docs/qa/00-RESUMO.md",
+     "docs/qa/01-INVENTARIO.md",
+     "docs/qa/02-CENARIOS.md",
+     "docs/qa/03-ACHADOS.md",
+     "docs/qa/04-PLANO.md",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "d37ba30",
     "date": "2026-11-22",
@@ -88725,29 +88739,19 @@
     "files": [
      "src/pages/Configuracoes.tsx"
     ]
-   },
-   {
-    "sha": "288ccc5",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "docs: registra 04-01 config de frete como concluído (PR #262) (#263)",
-    "files": [
-     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-     "docs/pendencias/_ordem.md"
-    ]
    }
   ],
   "hot_files": [
    [
+    "supabase/functions/new-device-alert/index.ts",
+    3
+   ],
+   [
     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    4
+    3
    ],
    [
     "docs/pendencias/_ordem.md",
-    4
-   ],
-   [
-    "supabase/functions/new-device-alert/index.ts",
     3
    ],
    [
@@ -88791,31 +88795,31 @@
     2
    ],
    [
+    "docs/qa/00-RESUMO.md",
+    1
+   ],
+   [
+    "docs/qa/01-INVENTARIO.md",
+    1
+   ],
+   [
+    "docs/qa/02-CENARIOS.md",
+    1
+   ],
+   [
+    "docs/qa/03-ACHADOS.md",
+    1
+   ],
+   [
+    "docs/qa/04-PLANO.md",
+    1
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
+    1
+   ],
+   [
     "supabase/functions/push-send/index.ts",
-    1
-   ],
-   [
-    ".env.example",
-    1
-   ],
-   [
-    "supabase/functions/_shared/logger.ts",
-    1
-   ],
-   [
-    "supabase/functions/log-login-attempt/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/external-db-bridge/index.ts",
-    1
-   ],
-   [
-    "src/hooks/analytics/useScheduledReports.tsx",
-    1
-   ],
-   [
-    "src/hooks/auth/useNewDeviceDetection.tsx",
     1
    ]
   ]
