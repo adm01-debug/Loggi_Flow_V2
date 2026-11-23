@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { FilterBar } from "@/components/common/FilterBar";
-import { EmptyState } from "@/components/common/EmptyState";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -35,7 +34,6 @@ import { ExpeditionDetailsDialog } from "@/components/shipping/ExpeditionDetails
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useRuleTriggers } from "@/hooks/logistics/useRuleTriggers";
-import { TRANSICOES_ENTREGA } from "@/lib/statusTransitions";
 
 interface Despacho {
   id: string;
@@ -94,16 +92,11 @@ const statusConfig: Record<
   },
 };
 
-/**
- * Proximo destino de avanco automatico. Retorna so quando existe exatamente um
- * destino valido: em bifurcacao (ex.: saiu_entrega -> entregue|ocorrencia) quem
- * decide e o operador, nao o botao.
- */
-function proximoDestinoUnico(status: string): EntregaStatus | undefined {
-  const destinos = TRANSICOES_ENTREGA[status as EntregaStatus];
-  if (!destinos || destinos.length !== 1) return undefined;
-  return destinos[0];
-}
+const validTransitions: Record<string, string> = {
+  pronto_despacho: "cotacao_frete",
+  cotacao_frete: "nf_emitida",
+  nf_emitida: "despachado",
+};
 
 export default function Despachos() {
   const { user } = useAuth();
@@ -116,8 +109,6 @@ export default function Despachos() {
   const {
     data: despachos = [],
     isLoading,
-    isError,
-    error,
     refetch,
   } = useQuery({
     queryKey: ["despachos"],
@@ -160,20 +151,15 @@ export default function Despachos() {
     },
   });
 
-  // Referencias estaveis: som dentro de callback instavel pode tocar duas vezes se o
-  // canal reabrir no meio do evento (contrato em src/hooks/data/useRealtime.tsx).
-  const onEntregaNova = useCallback(() => {
-    playNotification();
-    refetch();
-  }, [playNotification, refetch]);
-  const onEntregaAtualizada = useCallback(() => {
-    refetch();
-  }, [refetch]);
-
   useRealtime({
     table: "entregas",
-    onInsert: onEntregaNova,
-    onUpdate: onEntregaAtualizada,
+    onInsert: () => {
+      playNotification();
+      refetch();
+    },
+    onUpdate: () => {
+      refetch();
+    },
   });
 
   const {
@@ -211,7 +197,7 @@ export default function Despachos() {
 
   const moveToNextMutation = useMutation({
     mutationFn: async (item: Despacho) => {
-      const nextStatus = proximoDestinoUnico(item.status);
+      const nextStatus = validTransitions[item.status];
       if (!nextStatus) return;
 
       const { error, count } = await supabase
@@ -252,7 +238,7 @@ export default function Despachos() {
   });
 
   const moveToNext = (item: Despacho) => {
-    const nextStatus = proximoDestinoUnico(item.status);
+    const nextStatus = validTransitions[item.status];
     if (!nextStatus) return;
 
     if (nextStatus === "despachado" && !item.nf_remessa) {
@@ -315,27 +301,6 @@ export default function Despachos() {
     if (!confirmItem) return;
     confirmDispatchMutation.mutate(confirmItem);
   };
-
-  if (isError) {
-    return (
-      <MainLayout>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <EmptyState
-            variant="error"
-            title="Erro ao carregar despachos"
-            description={
-              error?.message ||
-              "Nao foi possivel carregar a fila de despacho. Tente novamente."
-            }
-            action={{
-              label: "Tentar novamente",
-              onClick: () => refetch(),
-            }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
 
   return (
     <MainLayout>
@@ -544,22 +509,21 @@ export default function Despachos() {
                               )}
                             </div>
 
-                            {col !== "despachado" &&
-                              proximoDestinoUnico(col) && (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  disabled={moveToNextMutation.isPending}
-                                  className="h-9 px-4 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all font-black text-[10px] uppercase tracking-widest gap-2 group/btn"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    moveToNext(item);
-                                  }}
-                                >
-                                  PROSSEGUIR
-                                  <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
-                                </Button>
-                              )}
+                            {validTransitions[col] && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                disabled={moveToNextMutation.isPending}
+                                className="h-9 px-4 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all font-black text-[10px] uppercase tracking-widest gap-2 group/btn"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  moveToNext(item);
+                                }}
+                              >
+                                PROSSEGUIR
+                                <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
+                              </Button>
+                            )}
                           </div>
                         </motion.div>
                       ))}
@@ -584,12 +548,7 @@ export default function Despachos() {
           open={detailsOpen}
           onOpenChange={setDetailsOpen}
           delivery={selectedItem}
-          statusConfig={
-            statusConfig as unknown as Record<
-              string,
-              { color: string; label: string; icon: LucideIcon }
-            >
-          }
+          statusConfig={statusConfig as unknown as Record<string, { color: string; label: string; icon: LucideIcon }>}
           onStatusUpdate={() => {
             refetch();
           }}
