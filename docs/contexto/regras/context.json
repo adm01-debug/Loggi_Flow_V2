@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "afec78e693e179e9c5b6ecb03ac5bb100e6c8386",
+  "sha": "c08b86b78ebf6f06c7e6ab545efbc4344e1cfb44",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 01:16 UTC",
-  "files_total": 1497,
-  "code_files": 1144,
-  "code_lines": 191281,
+  "generated_at": "2026-11-23 11:05 UTC",
+  "files_total": 1498,
+  "code_files": 1145,
+  "code_lines": 191184,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "bbc33ee2fdb7f27b",
+ "facts_hash": "f884fdca16593a2b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -303,7 +303,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 455,
+   ".tsx": 456,
    ".ts": 340,
    ".sql": 261,
    ".mjs": 77,
@@ -23686,7 +23686,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 73
+    "deps_count": 74
    },
    {
     "path": "/analytics",
@@ -23805,7 +23805,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 78
+    "deps_count": 79
    },
    {
     "path": "/automacao-regras",
@@ -23951,7 +23951,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 81
+    "deps_count": 82
    },
    {
     "path": "/coletas",
@@ -24302,7 +24302,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 176
+    "deps_count": 177
    },
    {
     "path": "/cotacao-multicanal",
@@ -24380,7 +24380,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 178
+    "deps_count": 179
    },
    {
     "path": "/custos",
@@ -24584,7 +24584,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 90
+    "deps_count": 91
    },
    {
     "path": "/exportacao",
@@ -24625,7 +24625,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 74
+    "deps_count": 75
    },
    {
     "path": "/fretes-internos",
@@ -24654,7 +24654,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 77
+    "deps_count": 78
    },
    {
     "path": "/gerenciamento-usuarios",
@@ -24851,7 +24851,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 162
+    "deps_count": 163
    },
    {
     "path": "/kanban-entregas",
@@ -24991,7 +24991,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 71
+    "deps_count": 72
    },
    {
     "path": "/mapa-rotas",
@@ -25109,7 +25109,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 77
+    "deps_count": 78
    },
    {
     "path": "/painel-otif",
@@ -25511,7 +25511,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 82
+    "deps_count": 83
    },
    {
     "path": "/webhooks",
@@ -27717,7 +27717,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 340,
+  "components_count": 341,
   "hooks": [
    {
     "name": "useContacts",
@@ -29112,8 +29112,8 @@
   },
   {
    "module": "src/components",
-   "files": 298,
-   "lines": 51060,
+   "files": 299,
+   "lines": 51059,
    "tables": [
     "audit_logs",
     "bio_sync_alert_rules",
@@ -29303,6 +29303,7 @@
     "src/components/common/ScrollToTop.tsx",
     "src/components/common/SearchCommand.tsx",
     "src/components/common/SearchInput.tsx",
+    "src/components/common/SortIcon.tsx",
     "src/components/common/StatsCard.tsx",
     "src/components/common/StatusBadge.tsx",
     "src/components/common/StepProgress.tsx",
@@ -29311,8 +29312,7 @@
     "src/components/common/VirtualizedList.tsx",
     "src/components/common/WidgetErrorBoundary.tsx",
     "src/components/common/index.ts",
-    "src/components/common/statusHelpers.ts",
-    "src/components/dashboard/AlertsPanel.tsx"
+    "src/components/common/statusHelpers.ts"
    ]
   },
   {
@@ -29923,7 +29923,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33812,
+   "lines": 33716,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -68426,7 +68426,7 @@
   },
   "src/components/audit/AuditTrailViewer.tsx": {
    "path": "src/components/audit/AuditTrailViewer.tsx",
-   "lines": 487,
+   "lines": 478,
    "exports": [
     "function AuditTrailViewer"
    ],
@@ -69246,6 +69246,13 @@
    ],
    "doc": "Componente de Input de Busca @module components/SearchInput"
   },
+  "src/components/common/SortIcon.tsx": {
+   "path": "src/components/common/SortIcon.tsx",
+   "lines": 15,
+   "exports": [
+    "function SortIcon"
+   ]
+  },
   "src/components/common/StatsCard.tsx": {
    "path": "src/components/common/StatsCard.tsx",
    "lines": 101,
@@ -69942,7 +69949,7 @@
   },
   "src/components/freight/FreightTableManager.tsx": {
    "path": "src/components/freight/FreightTableManager.tsx",
-   "lines": 623,
+   "lines": 612,
    "exports": [
     "function FreightTableManager"
    ],
@@ -70996,7 +71003,7 @@
   },
   "src/components/predictions/MitigationHistoryPanel.tsx": {
    "path": "src/components/predictions/MitigationHistoryPanel.tsx",
-   "lines": 244,
+   "lines": 248,
    "exports": [
     "function MitigationHistoryPanel"
    ],
@@ -80604,7 +80611,7 @@
   },
   "src/pages/AlertasCusto.tsx": {
    "path": "src/pages/AlertasCusto.tsx",
-   "lines": 589,
+   "lines": 578,
    "exports": [
     "function AlertasCusto"
    ],
@@ -80821,7 +80828,7 @@
   },
   "src/pages/Clientes.tsx": {
    "path": "src/pages/Clientes.tsx",
-   "lines": 1102,
+   "lines": 1091,
    "exports": [
     "function Clientes"
    ],
@@ -81384,7 +81391,7 @@
   },
   "src/pages/DashboardExecutivo.tsx": {
    "path": "src/pages/DashboardExecutivo.tsx",
-   "lines": 1085,
+   "lines": 1087,
    "exports": [
     "function DashboardExecutivo"
    ],
@@ -81553,7 +81560,7 @@
   },
   "src/pages/Envios.tsx": {
    "path": "src/pages/Envios.tsx",
-   "lines": 1248,
+   "lines": 1235,
    "exports": [
     "function Envios"
    ],
@@ -81755,7 +81762,7 @@
   },
   "src/pages/Fornecedores.tsx": {
    "path": "src/pages/Fornecedores.tsx",
-   "lines": 884,
+   "lines": 873,
    "exports": [
     "function Fornecedores"
    ],
@@ -81809,7 +81816,7 @@
   },
   "src/pages/FretesInternos.tsx": {
    "path": "src/pages/FretesInternos.tsx",
-   "lines": 829,
+   "lines": 816,
    "exports": [
     "function FretesInternos"
    ],
@@ -82242,7 +82249,7 @@
   },
   "src/pages/LojaRecompensas.tsx": {
    "path": "src/pages/LojaRecompensas.tsx",
-   "lines": 470,
+   "lines": 457,
    "exports": [
     "function LojaRecompensas"
    ],
@@ -82372,7 +82379,7 @@
   },
   "src/pages/Ocorrencias.tsx": {
    "path": "src/pages/Ocorrencias.tsx",
-   "lines": 1060,
+   "lines": 1047,
    "exports": [
     "function Ocorrencias"
    ],
@@ -83035,7 +83042,7 @@
   },
   "src/pages/Transportadoras.tsx": {
    "path": "src/pages/Transportadoras.tsx",
-   "lines": 1258,
+   "lines": 1245,
    "exports": [
     "function Transportadoras"
    ],
@@ -88428,10 +88435,32 @@
   }
  },
  "git": {
-  "sha": "afec78e693e179e9c5b6ecb03ac5bb100e6c8386",
+  "sha": "c08b86b78ebf6f06c7e6ab545efbc4344e1cfb44",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "c08b86b",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "chore: etapas 267-269 — SortIcon compartilhado e budget de lint reduzido (105→86) (#295)",
+    "files": [
+     ".warning-budget.json",
+     "src/components/audit/AuditTrailViewer.tsx",
+     "src/components/common/SortIcon.tsx",
+     "src/components/freight/FreightTableManager.tsx",
+     "src/components/predictions/MitigationHistoryPanel.tsx",
+     "src/pages/AlertasCusto.tsx",
+     "src/pages/Clientes.tsx",
+     "src/pages/DashboardExecutivo.tsx",
+     "src/pages/Envios.tsx",
+     "src/pages/Fornecedores.tsx",
+     "src/pages/FretesInternos.tsx",
+     "src/pages/LojaRecompensas.tsx",
+     "src/pages/Ocorrencias.tsx",
+     "src/pages/Transportadoras.tsx"
+    ]
+   },
    {
     "sha": "afec78e",
     "date": "2026-11-22",
@@ -88730,15 +88759,6 @@
      "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
      "docs/pendencias/_ordem.md"
     ]
-   },
-   {
-    "sha": "0a1f2b5",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "fix: conecta aba security de Configurações ao Supabase real (04-02) (#264)",
-    "files": [
-     "src/pages/Configuracoes.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -88795,31 +88815,31 @@
     2
    ],
    [
-    "docs/qa/00-RESUMO.md",
+    ".warning-budget.json",
     1
    ],
    [
-    "docs/qa/01-INVENTARIO.md",
+    "src/components/audit/AuditTrailViewer.tsx",
     1
    ],
    [
-    "docs/qa/02-CENARIOS.md",
+    "src/components/common/SortIcon.tsx",
     1
    ],
    [
-    "docs/qa/03-ACHADOS.md",
+    "src/components/freight/FreightTableManager.tsx",
     1
    ],
    [
-    "docs/qa/04-PLANO.md",
+    "src/components/predictions/MitigationHistoryPanel.tsx",
     1
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
+    "src/pages/AlertasCusto.tsx",
     1
    ],
    [
-    "supabase/functions/push-send/index.ts",
+    "src/pages/Clientes.tsx",
     1
    ]
   ]

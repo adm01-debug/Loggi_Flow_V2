@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `afec78e693e179e9c5b6ecb03ac5bb100e6c8386` (2026-11-22T22:09:36-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c08b86b78ebf6f06c7e6ab545efbc4344e1cfb44` (2026-11-23T08:04:10-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (795), Markdown (262), SQL (261), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (796), Markdown (262), SQL (261), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,15 +34,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1487 |
-| arquivos_codigo | 882 |
-| linhas_codigo | 174769 |
+| arquivos_total | 1488 |
+| arquivos_codigo | 883 |
+| linhas_codigo | 174672 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
 | itens_menu | 81 |
 | modulos | 75 |
-| componentes | 381 |
+| componentes | 382 |
 | hooks | 178 |
 | edge_functions | 44 |
 | tabelas | 142 |
@@ -55,7 +55,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Onde ficam as coisas
 - telas: src/pages (61)
-- componentes: src/components (257), src/pages (77), src/features (41)
+- componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (122), src/features (41), src/components (14)
 - servicos_logica: src/lib (31), src/utils (6), src/services (5)
 - testes: co-localizado (*.test) (74), outro (45), tests/ (11)
@@ -69,7 +69,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Módulos (menu → domínio)
 | módulo | itens de menu | telas/rotas | arquivos | hooks locais | edges | tabelas |
 |---|---|---|---|---|---|---|
-| components/common | 0 | 0 | 45 | 16 | 2 | 11 |
+| components/common | 0 | 0 | 46 | 16 | 2 | 11 |
 | components/dashboard | 0 | 0 | 17 | 30 | 2 | 23 |
 | components/freight | 0 | 0 | 18 | 97 | 18 | 53 |
 | components/layout | 0 | 0 | 7 | 22 | 3 | 17 |
@@ -275,8 +275,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9522 nós · 22727 arestas · 914 comunidades · grafo do commit `afec78e6`
-- comunidades maiores: react (216), lucide-react (216), Envios.tsx (175), db-observability/index.ts (155), sonner (132), ref_node_path (120), client.ts (107), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), cn (98), ui/index.ts (96), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (93), useAuth (85)
+- 9528 nós · 22758 arestas · 918 comunidades · grafo do commit `c08b86b7`
+- comunidades maiores: lucide-react (169), react (142), client.ts (138), db-observability/index.ts (137), Badge (108), ui/index.ts (108), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), utils.ts (99), cn (98), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (97), useAuth (83), Transportadoras.tsx (83)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `c08b86b` chore: etapas 267-269 — SortIcon compartilhado e budget de lint reduzido (105→86) (#295)
 - 2026-11-22 `afec78e` docs(qa): auditoria de QA completa e plano de correção em 300 etapas (#293)
 - 2026-11-22 `d37ba30` feat: edge push-send para envio web-push real (5.6) (#279)
 - 2026-11-22 `f7f08af` chore: remove VITE_BITRIX24_WEBHOOK orfao do .env.example (#283)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-22 `be6a60f` docs: incorpora achados verificados de UX ao plano de 200 etapas (#284)
 - 2026-11-22 `a121398` fix: bitrix24-integration usa webhook_url salvo na config quando env ausente (#282)
 - 2026-11-22 `ea33d95` docs: plano de 200 etapas — UX de navegação (#281)
-- 2026-11-22 `00ef638` feat: carrier-webhook atualiza entrega/ocorrencia e mapeia status (5.11) (#280)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

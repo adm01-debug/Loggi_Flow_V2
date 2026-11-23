@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 381,
+ "total": 382,
  "orfaos": 2,
  "nomes_duplicados": {
   "ConfirmProvider": [
@@ -283,7 +283,7 @@
     "AuditTrailViewer"
    ],
    "export_default": null,
-   "linhas": 487,
+   "linhas": 478,
    "dominio": "components/audit",
    "hooks_locais": [
     "useAuditLogs",
@@ -975,6 +975,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/common/SortIcon.tsx",
+   "exports": [
+    "SortIcon"
+   ],
+   "export_default": null,
+   "linhas": 15,
+   "dominio": "components/common",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 10,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/common/StatsCard.tsx",
    "exports": [
     "StatsCard",
@@ -1400,7 +1414,7 @@
     "FreightTableManager"
    ],
    "export_default": null,
-   "linhas": 623,
+   "linhas": 612,
    "dominio": "components/freight",
    "hooks_locais": [
     "useFilters",
@@ -2385,7 +2399,7 @@
     "MitigationHistoryPanel"
    ],
    "export_default": null,
-   "linhas": 244,
+   "linhas": 248,
    "dominio": "components/predictions",
    "hooks_locais": [
     "useMitigationActions"
@@ -5159,7 +5173,7 @@
     "AlertasCusto"
    ],
    "export_default": "AlertasCusto",
-   "linhas": 589,
+   "linhas": 578,
    "dominio": "pages",
    "hooks_locais": [
     "useCostAlerts",
@@ -5414,7 +5428,7 @@
     "Clientes"
    ],
    "export_default": "Clientes",
-   "linhas": 1102,
+   "linhas": 1091,
    "dominio": "pages",
    "hooks_locais": [
     "useFilters",
@@ -5722,7 +5736,7 @@
     "DashboardExecutivo"
    ],
    "export_default": "DashboardExecutivo",
-   "linhas": 1085,
+   "linhas": 1087,
    "dominio": "pages",
    "hooks_locais": [
     "useAnalytics",
@@ -5767,7 +5781,7 @@
     "Envios"
    ],
    "export_default": "Envios",
-   "linhas": 1248,
+   "linhas": 1235,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",
@@ -5815,7 +5829,7 @@
     "Fornecedores"
    ],
    "export_default": "Fornecedores",
-   "linhas": 884,
+   "linhas": 873,
    "dominio": "pages",
    "hooks_locais": [
     "useFilters",
@@ -5837,7 +5851,7 @@
     "FretesInternos"
    ],
    "export_default": "FretesInternos",
-   "linhas": 829,
+   "linhas": 816,
    "dominio": "pages",
    "hooks_locais": [
     "useEntityHistory",
@@ -6055,7 +6069,7 @@
     "LojaRecompensas"
    ],
    "export_default": "LojaRecompensas",
-   "linhas": 470,
+   "linhas": 457,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -6133,7 +6147,7 @@
     "Ocorrencias"
    ],
    "export_default": "Ocorrencias",
-   "linhas": 1060,
+   "linhas": 1047,
    "dominio": "pages",
    "hooks_locais": [
     "useComments",
@@ -6429,7 +6443,7 @@
     "Transportadoras"
    ],
    "export_default": "Transportadoras",
-   "linhas": 1258,
+   "linhas": 1245,
    "dominio": "pages",
    "hooks_locais": [
     "useExport",

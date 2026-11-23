@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "afec78e693e179e9c5b6ecb03ac5bb100e6c8386",
+  "commit": "c08b86b78ebf6f06c7e6ab545efbc4344e1cfb44",
   "branch": "main",
-  "data_commit": "2026-11-22T22:09:36-03:00",
+  "data_commit": "2026-11-23T08:04:10-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "c08b86b",
+    "data": "2026-11-23",
+    "assunto": "chore: etapas 267-269 — SortIcon compartilhado e budget de lint reduzido (105→86) (#295)"
+   },
    {
     "sha": "afec78e",
     "data": "2026-11-22",
@@ -126,14 +131,9 @@
     "sha": "1e7410e",
     "data": "2026-11-22",
     "assunto": "docs: registra conclusao do 04-04 api-documentation e encerra Fase C (#270)"
-   },
-   {
-    "sha": "1e567d5",
-    "data": "2026-11-22",
-    "assunto": "feat: reconcilia APIDocumentation com edge functions reais do Supabase (#269)"
    }
   ],
-  "arquivos_mudados_7d": 412,
+  "arquivos_mudados_7d": 418,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -164,11 +164,15 @@
     "mudancas": 8
    },
    {
+    "pasta": "src/components/freight",
+    "mudancas": 8
+   },
+   {
     "pasta": "src/components/coletas",
     "mudancas": 7
    },
    {
-    "pasta": "src/components/freight",
+    "pasta": "src/components/common",
     "mudancas": 7
    },
    {
@@ -177,10 +181,6 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 6
-   },
-   {
-    "pasta": "src/components/common",
     "mudancas": 6
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 220
+    "commits": 221
    },
    {
     "autor": "dependabot[bot]",
@@ -314,15 +314,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1487,
-  "arquivos_codigo": 882,
-  "linhas_codigo": 174769,
+  "arquivos_total": 1488,
+  "arquivos_codigo": 883,
+  "linhas_codigo": 174672,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 81,
   "modulos": 75,
-  "componentes": 381,
+  "componentes": 382,
   "hooks": 178,
   "edge_functions": 44,
   "tabelas": 142,
@@ -451,8 +451,8 @@
    "linhas": 211
   },
   "src/components": {
-   "arquivos": 298,
-   "linhas": 51060
+   "arquivos": 299,
+   "linhas": 51059
   },
   "src/features": {
    "arquivos": 90,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 33812
+   "linhas": 33716
   },
   "src/services": {
    "arquivos": 5,
@@ -561,16 +561,16 @@
    "linhas": 1376
   },
   {
+   "arquivo": "scripts/graphify-local.mjs",
+   "linhas": 1247
+  },
+  {
    "arquivo": "src/pages/Transportadoras.tsx",
-   "linhas": 1258
+   "linhas": 1245
   },
   {
    "arquivo": "src/pages/Envios.tsx",
-   "linhas": 1248
-  },
-  {
-   "arquivo": "scripts/graphify-local.mjs",
-   "linhas": 1247
+   "linhas": 1235
   },
   {
    "arquivo": "scripts/automation.mjs",
@@ -582,15 +582,15 @@
   },
   {
    "arquivo": "src/pages/Clientes.tsx",
-   "linhas": 1102
+   "linhas": 1091
   },
   {
    "arquivo": "src/pages/DashboardExecutivo.tsx",
-   "linhas": 1085
+   "linhas": 1087
   },
   {
    "arquivo": "src/pages/Ocorrencias.tsx",
-   "linhas": 1060
+   "linhas": 1047
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
@@ -613,16 +613,16 @@
    "linhas": 899
   },
   {
-   "arquivo": "src/pages/Fornecedores.tsx",
-   "linhas": 884
-  },
-  {
    "arquivo": "src/pages/Relatorios.tsx",
    "linhas": 884
   },
   {
    "arquivo": "src/pages/Coletas.tsx",
    "linhas": 882
+  },
+  {
+   "arquivo": "src/pages/Fornecedores.tsx",
+   "linhas": 873
   },
   {
    "arquivo": "src/components/melhorenvio/MECarrinhoPanel.tsx",
@@ -634,7 +634,7 @@
   },
   {
    "arquivo": "src/pages/FretesInternos.tsx",
-   "linhas": 829
+   "linhas": 816
   },
   {
    "arquivo": "src/pages/RastreamentoRealTime.tsx",
