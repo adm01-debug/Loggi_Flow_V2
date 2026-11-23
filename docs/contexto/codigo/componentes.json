@@ -6126,7 +6126,7 @@
     "Notificacoes"
    ],
    "export_default": "Notificacoes",
-   "linhas": 393,
+   "linhas": 394,
    "dominio": "pages",
    "hooks_locais": [
     "useFilters",
@@ -6335,7 +6335,7 @@
     "RelatorioPDF"
    ],
    "export_default": "RelatorioPDF",
-   "linhas": 629,
+   "linhas": 631,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"

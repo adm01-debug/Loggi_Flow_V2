@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "786f725e4cca6b079ce71b00a59aeb0243e18a56",
+  "sha": "b159a16c8fccfdcd8d3e403d682afb6275ceac8a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 13:47 UTC",
+  "generated_at": "2026-11-23 13:55 UTC",
   "files_total": 1503,
   "code_files": 1150,
-  "code_lines": 191538,
+  "code_lines": 191541,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "fa764b8cf07558cc",
+ "facts_hash": "efffe61eb3ddc49a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30034,7 +30034,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33707,
+   "lines": 33710,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -56129,6 +56129,10 @@
    {
     "file": "src/pages/MapaRotas.tsx",
     "limit": "50"
+   },
+   {
+    "file": "src/pages/Notificacoes.tsx",
+    "limit": "200"
    },
    {
     "file": "src/pages/Ocorrencias.tsx",
@@ -82705,7 +82709,7 @@
   },
   "src/pages/Notificacoes.tsx": {
    "path": "src/pages/Notificacoes.tsx",
-   "lines": 393,
+   "lines": 394,
    "exports": [
     "function Notificacoes"
    ],
@@ -82741,7 +82745,10 @@
      "read",
      "user_id"
     ]
-   }
+   },
+   "pagination": [
+    "200"
+   ]
   },
   "src/pages/Ocorrencias.tsx": {
    "path": "src/pages/Ocorrencias.tsx",
@@ -83119,7 +83126,7 @@
   },
   "src/pages/RelatorioPDF.tsx": {
    "path": "src/pages/RelatorioPDF.tsx",
-   "lines": 629,
+   "lines": 631,
    "exports": [
     "function RelatorioPDF"
    ],
@@ -83132,7 +83139,16 @@
    "table_cols": {
     "entregas": [
      "created_at",
-     "deleted_at"
+     "data_entrega_efetiva",
+     "deleted_at",
+     "endereco_entrega",
+     "id",
+     "numero_entrega",
+     "previsao_entrega",
+     "status",
+     "tipo_frete",
+     "transportadora_id",
+     "valor_frete"
     ]
    },
    "errors": [
@@ -88867,10 +88883,28 @@
   }
  },
  "git": {
-  "sha": "786f725e4cca6b079ce71b00a59aeb0243e18a56",
+  "sha": "b159a16c8fccfdcd8d3e403d682afb6275ceac8a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "b159a16",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: etapa 212 — teto de 200 na leitura de notifications (#320)",
+    "files": [
+     "src/pages/Notificacoes.tsx"
+    ]
+   },
+   {
+    "sha": "2151d2a",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "perf: etapa 227 — colunas explícitas no select do RelatorioPDF (#318)",
+    "files": [
+     "src/pages/RelatorioPDF.tsx"
+    ]
+   },
    {
     "sha": "786f725",
     "date": "2026-11-23",
@@ -89168,27 +89202,6 @@
      "supabase/functions/rodonaves-api/index.ts",
      "supabase/functions/rodonaves-webhook/index.ts"
     ]
-   },
-   {
-    "sha": "e4b7844",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "feat: integra notificacoes push reais na tela de Notificacoes (5.6) (#276)",
-    "files": [
-     "public/sw.js",
-     "src/components/notifications/PushNotificationCard.tsx",
-     "src/pages/Notificacoes.tsx"
-    ]
-   },
-   {
-    "sha": "b9ee6d1",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "fix: converte fetch externos restantes (predict-delays e scheduled-reports) para safeFetch (#275)",
-    "files": [
-     "supabase/functions/predict-delays/index.ts",
-     "supabase/functions/scheduled-reports/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -89217,12 +89230,16 @@
     2
    ],
    [
-    "supabase/functions/scheduled-reports/index.ts",
+    "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md",
     2
    ],
    [
-    "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md",
-    2
+    "src/pages/Notificacoes.tsx",
+    1
+   ],
+   [
+    "src/pages/RelatorioPDF.tsx",
+    1
    ],
    [
     "src/hooks/logistics/useSLANotifications.tsx",
@@ -89266,10 +89283,6 @@
    ],
    [
     "src/test/supabaseMock.ts",
-    1
-   ],
-   [
-    "src/test/testInfra.smoke.test.ts",
     1
    ]
   ]

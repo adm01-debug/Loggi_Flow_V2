@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "786f725e4cca6b079ce71b00a59aeb0243e18a56",
+  "commit": "b159a16c8fccfdcd8d3e403d682afb6275ceac8a",
   "branch": "main",
-  "data_commit": "2026-11-23T10:43:52-03:00",
+  "data_commit": "2026-11-23T10:48:00-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "b159a16",
+    "data": "2026-11-23",
+    "assunto": "fix: etapa 212 — teto de 200 na leitura de notifications (#320)"
+   },
+   {
+    "sha": "2151d2a",
+    "data": "2026-11-23",
+    "assunto": "perf: etapa 227 — colunas explícitas no select do RelatorioPDF (#318)"
+   },
    {
     "sha": "786f725",
     "data": "2026-11-23",
@@ -121,16 +131,6 @@
     "sha": "be6a60f",
     "data": "2026-11-22",
     "assunto": "docs: incorpora achados verificados de UX ao plano de 200 etapas (#284)"
-   },
-   {
-    "sha": "a121398",
-    "data": "2026-11-22",
-    "assunto": "fix: bitrix24-integration usa webhook_url salvo na config quando env ausente (#282)"
-   },
-   {
-    "sha": "ea33d95",
-    "data": "2026-11-22",
-    "assunto": "docs: plano de 200 etapas — UX de navegação (#281)"
    }
   ],
   "arquivos_mudados_7d": 428,
@@ -282,10 +282,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/pages/Relatorios.tsx",
-    "mudancas": 5
-   },
-   {
     "arquivo": "supabase/functions/new-device-alert/index.ts",
     "mudancas": 5
    },
@@ -296,12 +292,16 @@
    {
     "arquivo": "tests/security/integrations-access.spec.ts",
     "mudancas": 5
+   },
+   {
+    "arquivo": "tests/security/rls-access.spec.ts",
+    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 231
+    "commits": 233
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1492,
   "arquivos_codigo": 887,
-  "linhas_codigo": 174990,
+  "linhas_codigo": 174993,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 33707
+   "linhas": 33710
   },
   "src/services": {
    "arquivos": 5,

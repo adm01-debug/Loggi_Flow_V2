@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `786f725e4c` · branch `main` · 2026-11-23 13:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b159a16c8f` · branch `main` · 2026-11-23 13:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1826,6 +1826,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | 500 | `src/pages/KanbanEntregas.tsx` |
 | 1 | `src/pages/MapaRotas.tsx` |
 | 50 | `src/pages/MapaRotas.tsx` |
+| 200 | `src/pages/Notificacoes.tsx` |
 | 50 | `src/pages/Ocorrencias.tsx` |
 | 500 | `src/pages/Ocorrencias.tsx` |
 | 2000 | `src/pages/PainelOTIF.tsx` |

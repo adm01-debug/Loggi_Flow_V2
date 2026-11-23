@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `786f725e4cca6b079ce71b00a59aeb0243e18a56` (2026-11-23T10:43:52-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b159a16c8fccfdcd8d3e403d682afb6275ceac8a` (2026-11-23T10:48:00-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1492 |
 | arquivos_codigo | 887 |
-| linhas_codigo | 174990 |
+| linhas_codigo | 174993 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -275,7 +275,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9543 nós · 22795 arestas · 905 comunidades · grafo do commit `786f725e`
+- 9543 nós · 22795 arestas · 905 comunidades · grafo do commit `b159a16c`
 - comunidades maiores: utils.ts (284), lucide-react (260), client.ts (222), badge.tsx (181), db-observability/index.ts (160), react (140), ref_node_fs (129), Onda 6 — performance (202-240) (103), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), Header.tsx (99), ui/index.ts (98), useAuth (97)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -406,6 +406,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `b159a16` fix: etapa 212 — teto de 200 na leitura de notifications (#320)
+- 2026-11-23 `2151d2a` perf: etapa 227 — colunas explícitas no select do RelatorioPDF (#318)
 - 2026-11-23 `786f725` perf: etapa 226 — colunas explícitas na verificação periódica de SLA (#317)
 - 2026-11-23 `d199a88` perf: etapa 225 — colunas explícitas nos selects do useDrillDown (#316)
 - 2026-11-23 `72c8379` fix: etapas 291-293 — sanitiza innerHTML/setHTML no mapa e adiciona noopener (#309)
@@ -419,8 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-23 `c08b86b` chore: etapas 267-269 — SortIcon compartilhado e budget de lint reduzido (105→86) (#295)
 - 2026-11-22 `afec78e` docs(qa): auditoria de QA completa e plano de correção em 300 etapas (#293)
 - 2026-11-22 `d37ba30` feat: edge push-send para envio web-push real (5.6) (#279)
-- 2026-11-22 `f7f08af` chore: remove VITE_BITRIX24_WEBHOOK orfao do .env.example (#283)
-- 2026-11-22 `78e287f` fix: whatsapp-notification usa Evolution API (EVO) em vez de A-Ticket (#285)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
