@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a740bdb499c11d4a1a48ee4a94d69f0d2ffb45eb",
+  "commit": "81d4f6168b0e1ed80233ab92beb3899b02501b57",
   "branch": "main",
-  "data_commit": "2026-11-23T17:22:49-03:00",
+  "data_commit": "2026-11-23T17:45:18-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "81d4f61",
+    "data": "2026-11-23",
+    "assunto": "fix: extrai a validacao de assinatura de arquivo e cobre com teste (etapas 078/079) (#341)"
+   },
    {
     "sha": "a740bdb",
     "data": "2026-11-23",
@@ -126,14 +131,9 @@
     "sha": "b314400",
     "data": "2026-11-23",
     "assunto": "feat: etapa 015 (plano 190) — contract_test_logs sem payload bruto (LGPD) (#298)"
-   },
-   {
-    "sha": "c7eb350",
-    "data": "2026-11-23",
-    "assunto": "chore: etapas 068+069 — remove hooks mortos useSelfHealing e useNexusSimulator (#300)"
    }
   ],
-  "arquivos_mudados_7d": 456,
+  "arquivos_mudados_7d": 458,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -148,12 +148,12 @@
     "mudancas": 16
    },
    {
-    "pasta": "src/components/dashboard",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 14
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 13
+    "pasta": "src/components/dashboard",
+    "mudancas": 14
    },
    {
     "pasta": "package-lock.json",
@@ -168,11 +168,11 @@
     "mudancas": 10
    },
    {
-    "pasta": "src/components/coletas",
-    "mudancas": 9
+    "pasta": "src/hooks/data",
+    "mudancas": 10
    },
    {
-    "pasta": "src/hooks/data",
+    "pasta": "src/components/coletas",
     "mudancas": 9
    },
    {
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package-lock.json",
-    "mudancas": 35
+    "mudancas": 34
    },
    {
     "arquivo": "package.json",
-    "mudancas": 34
+    "mudancas": 33
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 259
+    "commits": 260
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1492,
-  "arquivos_codigo": 886,
-  "linhas_codigo": 175645,
+  "arquivos_total": 1494,
+  "arquivos_codigo": 888,
+  "linhas_codigo": 175671,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 135,
+  "testes": 136,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -460,7 +460,7 @@
   },
   "src/hooks": {
    "arquivos": 125,
-   "linhas": 19693
+   "linhas": 19683
   },
   "src/i18n.ts": {
    "arquivos": 1,
@@ -471,8 +471,8 @@
    "linhas": 6740
   },
   "src/lib": {
-   "arquivos": 54,
-   "linhas": 6783
+   "arquivos": 56,
+   "linhas": 6819
   },
   "src/main.tsx": {
    "arquivos": 1,

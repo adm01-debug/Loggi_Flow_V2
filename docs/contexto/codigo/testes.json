@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 135,
+ "total": 136,
  "por_tipo": {
   "contrato": 1,
   "e2e": 2,
   "pytest": 5,
-  "unit": 127
+  "unit": 128
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 77
+   "arquivos": 78
   },
   {
    "padrao": "outro",
@@ -471,6 +471,15 @@
     "src/lib/conciliacaoImport.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/lib/fileSignature.test.ts",
+   "tipo": "unit",
+   "linhas": 17,
+   "testa": [
+    "src/lib/fileSignature.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/lib/formatters.parse.test.ts",
@@ -1165,6 +1174,7 @@
   "src/integrations/supabase/client.ts": 2,
   "src/lib/centroDistribuicao.ts": 1,
   "src/lib/conciliacaoImport.ts": 1,
+  "src/lib/fileSignature.ts": 1,
   "src/lib/formatters.ts": 1,
   "src/lib/freightForecast.ts": 1,
   "src/lib/mapFallback.ts": 1,

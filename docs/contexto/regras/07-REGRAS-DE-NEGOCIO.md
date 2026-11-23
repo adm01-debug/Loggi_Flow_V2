@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a740bdb499` · branch `main` · 2026-11-23 20:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `81d4f6168b` · branch `main` · 2026-11-23 20:45 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1289,7 +1289,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
   ```
 - **validateMagicBytes(file: File)** — `src/hooks/data/useDocumentUpload.ts`
   ```
-  const header = await new Promise<string>((resolve) => { const reader = new FileReader(); reader.onloadend = (e) => { const arr = (new Uint8Array(e.target?.result as ArrayBuffer)).subarray(0, 4); let header = ""; for (let i = 0; i < arr.length; i++) { header += arr[i].toString(16); } resolve(header.toUpperCase()); }; reader.readAsArrayBuffer(file.slice(0, 4)); }); // Signatures: PDF: 25504446, PNG: 89504E47, JPEG: FFD8FF, WEBP: 52494646 const signatures: Record<string, string[]> = { "application/ …
+  const header = await new Promise<string>((resolve) => { const reader = new FileReader(); reader.onloadend = (e) => { const arr = (new Uint8Array(e.target?.result as ArrayBuffer)).subarray(0, 4); let header = ""; for (let i = 0; i < arr.length; i++) { header += arr[i].toString(16); } resolve(header.toUpperCase()); }; reader.readAsArrayBuffer(file.slice(0, 4)); }); return matchesMagicBytes(header, file.type);
   ```
 - **calculateLevel(xp: number)** — `src/hooks/gamification/useGamification.tsx`
   ```
@@ -2198,7 +2198,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (390 testes em 42 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (394 testes em 43 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2234,6 +2234,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
 | `tests/unit/modules-integrity.spec.ts` | 5 | Freight-Quest Module Integrity · Logistics Engine · should correctly calculate delivery dates with margin · Financial Core … |
 | `src/components/common/BulkActions.test.tsx` | 4 | BulkActions - acao destrutiva · nao executa a acao ao clicar no botao: apenas abre a confirmacao · nao confirma enquanto a palavra exigida nao for digitada · acao nao destrutiva executa direto, sem confirmacao |
+| `src/lib/fileSignature.test.ts` | 4 | matchesMagicBytes · aceita PDF cujo cabecalho casa com a assinatura · recusa PNG cujo cabecalho e de JPEG · recusa tipo fora da tabela de assinaturas |
 | `src/lib/validations.test.ts` | 4 | isValidEmail · mantem o veredito da implementacao anterior · trata vazio como valido (campo opcional) · responde de imediato a entrada patologica que travava a regex |
 | `tests/integration/webhooks.spec.ts` | 4 | Webhook Simulation Suite (real _shared logic) · should validate carrier status updates through the production contract · should refuse events outside the contract · should reject missing required fields (production fail-closed) |
 | `src/hooks/logistics/useRuleTriggers.test.tsx` | 3 | useRuleTriggers · dispara a engine apenas para o trigger on_status_change · engole falhas da engine sem quebrar o fluxo operacional |

@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "a740bdb499c11d4a1a48ee4a94d69f0d2ffb45eb",
+  "sha": "81d4f6168b0e1ed80233ab92beb3899b02501b57",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 20:23 UTC",
-  "files_total": 1502,
-  "code_files": 1150,
-  "code_lines": 192203,
+  "generated_at": "2026-11-23 20:45 UTC",
+  "files_total": 1504,
+  "code_files": 1152,
+  "code_lines": 192229,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "059cb5fab43f3d2d",
+ "facts_hash": "cc2760eae76d48f4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 341,
+   ".ts": 343,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -24176,7 +24176,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 150
+    "deps_count": 151
    },
    {
     "path": "/conciliacao-automatica",
@@ -24311,7 +24311,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 151
+    "deps_count": 152
    },
    {
     "path": "/conquistas",
@@ -24417,7 +24417,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 177
+    "deps_count": 178
    },
    {
     "path": "/cotacao-multicanal",
@@ -24495,7 +24495,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 179
+    "deps_count": 180
    },
    {
     "path": "/custos",
@@ -24602,7 +24602,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 149
+    "deps_count": 150
    },
    {
     "path": "/dashboard-executivo",
@@ -24699,7 +24699,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 95
+    "deps_count": 96
    },
    {
     "path": "/exportacao",
@@ -25077,7 +25077,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 151
+    "deps_count": 152
    },
    {
     "path": "/loja",
@@ -29672,7 +29672,7 @@
   {
    "module": "src/hooks",
    "files": 125,
-   "lines": 19693,
+   "lines": 19683,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -29924,8 +29924,8 @@
   },
   {
    "module": "src/lib",
-   "files": 54,
-   "lines": 6783,
+   "files": 56,
+   "lines": 6819,
    "tables": [],
    "exports": [
     "centroDistribuicao.ts: CoordenadaCD, CD_PADRAO, resolverCentroDistribuicao, CENTRO_DISTRIBUICAO",
@@ -29934,6 +29934,7 @@
     "csvImporter.ts: ImportError, ImportResult, importCSV, generateCSVTemplate, downloadCSV",
     "excelImporter.ts: importExcel, exportToExcel, getSheetNames",
     "exportUtils.ts: exportToCSV, exportToPDF",
+    "fileSignature.ts: matchesMagicBytes",
     "formatters.ts: formatDate, formatDateTime, formatRelativeTime, formatCurrency, formatNumber, formatPercent",
     "freightForecast.ts: MESES_HISTORICO, MESES_PROJECAO, MINIMO_MESES_REAIS, EntradaFrete, PontoFrete, InsightFrete",
     "mapFallback.ts: RAIO_DISPERSAO_GRAUS, hashEstavel, deslocamentoEstavel",
@@ -29962,10 +29963,10 @@
    "docs": [
     "centroDistribuicao.ts: Origem das rotas desenhadas no mapa. A tabela `entregas` nao possui campo de origem (ver src/integrations/supabase/types.ts, Row de `entregas`): so ha `endereco_entrega`, `latitude` e `longitude`, todos do destino. A linha tracejada do mapa sai, portanto, do centro de distribuicao de onde a operacao …",
     "constants.ts: Application Constants",
+    "fileSignature.ts: Signatures: PDF: 25504446, PNG: 89504E47, JPEG: FFD8FF, WEBP: 52494646",
     "index.ts: ============================================ LIB - UTILITY EXPORTS ============================================",
     "mapFallback.ts: Deslocamento estavel para marcador de entrega sem coordenada geocodificada. O mapa cai no centro do estado quando a entrega ainda nao tem lat/lng no banco. Sem deslocamento, todas as entregas do mesmo estado empilham no mesmo ponto. O deslocamento precisa ser **deterministico**: com `Math.random()` …",
-    "queryConfig.ts: ============================================ QUERY CONFIGURATION - Centralized staleTime ============================================",
-    "queryKeys.ts: QUERY KEYS FACTORY - Centralized query keys for precise cache invalidation."
+    "queryConfig.ts: ============================================ QUERY CONFIGURATION - Centralized staleTime ============================================"
    ],
    "deps": [
     "clsx",
@@ -29991,6 +29992,8 @@
     "src/lib/csvImporter.ts",
     "src/lib/excelImporter.ts",
     "src/lib/exportUtils.ts",
+    "src/lib/fileSignature.test.ts",
+    "src/lib/fileSignature.ts",
     "src/lib/formatters.parse.test.ts",
     "src/lib/formatters.ts",
     "src/lib/freightForecast.test.ts",
@@ -46805,7 +46808,7 @@
     "file": "src/hooks/data/useDocumentUpload.ts",
     "name": "validateMagicBytes",
     "params": "file: File",
-    "body": "const header = await new Promise<string>((resolve) => { const reader = new FileReader(); reader.onloadend = (e) => { const arr = (new Uint8Array(e.target?.result as ArrayBuffer)).subarray(0, 4); let header = \"\"; for (let i = 0; i < arr.length; i++) { header += arr[i].toString(16); } resolve(header.toUpperCase()); }; reader.readAsArrayBuffer(file.slice(0, 4)); }); // Signatures: PDF: 25504446, PNG: 89504E47, JPEG: FFD8FF, WEBP: 52494646 const signatures: Record<string, string[]> = { \"application/ …"
+    "body": "const header = await new Promise<string>((resolve) => { const reader = new FileReader(); reader.onloadend = (e) => { const arr = (new Uint8Array(e.target?.result as ArrayBuffer)).subarray(0, 4); let header = \"\"; for (let i = 0; i < arr.length; i++) { header += arr[i].toString(16); } resolve(header.toUpperCase()); }; reader.readAsArrayBuffer(file.slice(0, 4)); }); return matchesMagicBytes(header, file.type);"
    },
    {
     "file": "src/hooks/gamification/useGamification.tsx",
@@ -48184,6 +48187,22 @@
    {
     "file": "src/lib/conciliacaoImport.test.ts",
     "name": "defaults unparseable values to 0"
+   },
+   {
+    "file": "src/lib/fileSignature.test.ts",
+    "name": "matchesMagicBytes"
+   },
+   {
+    "file": "src/lib/fileSignature.test.ts",
+    "name": "aceita PDF cujo cabecalho casa com a assinatura"
+   },
+   {
+    "file": "src/lib/fileSignature.test.ts",
+    "name": "recusa PNG cujo cabecalho e de JPEG"
+   },
+   {
+    "file": "src/lib/fileSignature.test.ts",
+    "name": "recusa tipo fora da tabela de assinaturas"
    },
    {
     "file": "src/lib/formatters.parse.test.ts",
@@ -75568,7 +75587,7 @@
   },
   "src/hooks/data/useDocumentUpload.ts": {
    "path": "src/hooks/data/useDocumentUpload.ts",
-   "lines": 138,
+   "lines": 128,
    "exports": [
     "function useDocumentUpload"
    ],
@@ -75591,7 +75610,7 @@
     {
      "name": "validateMagicBytes",
      "params": "file: File",
-     "body": "const header = await new Promise<string>((resolve) => { const reader = new FileReader(); reader.onloadend = (e) => { const arr = (new Uint8Array(e.target?.result as ArrayBuffer)).subarray(0, 4); let header = \"\"; for (let i = 0; i < arr.length; i++) { header += arr[i].toString(16); } resolve(header.toUpperCase()); }; reader.readAsArrayBuffer(file.slice(0, 4)); }); // Signatures: PDF: 25504446, PNG: 89504E47, JPEG: FFD8FF, WEBP: 52494646 const signatures: Record<string, string[]> = { \"application/ …"
+     "body": "const header = await new Promise<string>((resolve) => { const reader = new FileReader(); reader.onloadend = (e) => { const arr = (new Uint8Array(e.target?.result as ArrayBuffer)).subarray(0, 4); let header = \"\"; for (let i = 0; i < arr.length; i++) { header += arr[i].toString(16); } resolve(header.toUpperCase()); }; reader.readAsArrayBuffer(file.slice(0, 4)); }); return matchesMagicBytes(header, file.type);"
     }
    ],
    "temporal": [
@@ -79516,6 +79535,25 @@
     "const exportToCSV",
     "const exportToPDF"
    ]
+  },
+  "src/lib/fileSignature.test.ts": {
+   "path": "src/lib/fileSignature.test.ts",
+   "lines": 17,
+   "is_test": true,
+   "tests": [
+    "matchesMagicBytes",
+    "aceita PDF cujo cabecalho casa com a assinatura",
+    "recusa PNG cujo cabecalho e de JPEG",
+    "recusa tipo fora da tabela de assinaturas"
+   ]
+  },
+  "src/lib/fileSignature.ts": {
+   "path": "src/lib/fileSignature.ts",
+   "lines": 19,
+   "exports": [
+    "function matchesMagicBytes"
+   ],
+   "doc": "Signatures: PDF: 25504446, PNG: 89504E47, JPEG: FFD8FF, WEBP: 52494646"
   },
   "src/lib/formatters.parse.test.ts": {
    "path": "src/lib/formatters.parse.test.ts",
@@ -89061,10 +89099,22 @@
   }
  },
  "git": {
-  "sha": "a740bdb499c11d4a1a48ee4a94d69f0d2ffb45eb",
+  "sha": "81d4f6168b0e1ed80233ab92beb3899b02501b57",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "81d4f61",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: extrai a validacao de assinatura de arquivo e cobre com teste (etapas 078/079) (#341)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/hooks/data/useDocumentUpload.ts",
+     "src/lib/fileSignature.test.ts",
+     "src/lib/fileSignature.ts"
+    ]
+   },
    {
     "sha": "a740bdb",
     "date": "2026-11-23",
@@ -89382,21 +89432,12 @@
     "files": [
      "src/pages/RelatorioPDF.tsx"
     ]
-   },
-   {
-    "sha": "786f725",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "perf: etapa 226 — colunas explícitas na verificação periódica de SLA (#317)",
-    "files": [
-     "src/hooks/logistics/useSLANotifications.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    12
+    13
    ],
    [
     "src/pages/Coletas.tsx",
@@ -89405,6 +89446,10 @@
    [
     "src/pages/Despachos.tsx",
     3
+   ],
+   [
+    "src/hooks/data/useDocumentUpload.ts",
+    2
    ],
    [
     "src/components/common/BulkActions.tsx",
@@ -89439,6 +89484,14 @@
     2
    ],
    [
+    "src/lib/fileSignature.test.ts",
+    1
+   ],
+   [
+    "src/lib/fileSignature.ts",
+    1
+   ],
+   [
     "src/pages/LogisticaReversa.tsx",
     1
    ],
@@ -89460,18 +89513,6 @@
    ],
    [
     "ESTADO_ATUAL_EVIDENCIAS.md",
-    1
-   ],
-   [
-    "src/components/audit/AuditTrailViewer.tsx",
-    1
-   ],
-   [
-    "src/pages/CustosDashboard.tsx",
-    1
-   ],
-   [
-    "src/pages/Index.tsx",
     1
    ]
   ]

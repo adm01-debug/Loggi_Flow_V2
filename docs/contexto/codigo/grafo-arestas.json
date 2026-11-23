@@ -2649,7 +2649,8 @@
    "src/lib/queryConfig.ts"
   ],
   "src/hooks/data/useDocumentUpload.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/fileSignature.ts"
   ],
   "src/hooks/data/useImageUpload.tsx": [
    "src/integrations/supabase/client.ts"
