@@ -5032,7 +5032,7 @@
     "AchievementProvider"
    ],
    "export_default": null,
-   "linhas": 70,
+   "linhas": 82,
    "dominio": "hooks/gamification",
    "hooks_locais": [
     "useAchievementNotifications"

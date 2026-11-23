@@ -2022,13 +2022,14 @@
    "hooks_exportados": [
     "useImportData"
    ],
-   "linhas": 219,
+   "linhas": 228,
    "dominio": "hooks/common",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useCallback",
+    "useEffect",
     "useState"
    ],
    "canais_realtime": [],
@@ -2346,13 +2347,14 @@
    "hooks_exportados": [
     "useDocumentUpload"
    ],
-   "linhas": 128,
+   "linhas": 137,
    "dominio": "hooks/data",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useCallback",
+    "useEffect",
     "useState"
    ],
    "canais_realtime": [],
@@ -2520,14 +2522,15 @@
    "hooks_exportados": [
     "useAchievementNotifications"
    ],
-   "linhas": 70,
+   "linhas": 82,
    "dominio": "hooks/gamification",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useCallback",
-    "useContext"
+    "useContext",
+    "useEffect"
    ],
    "canais_realtime": [],
    "usado_por": 4,
@@ -3709,7 +3712,7 @@
    "hooks_exportados": [
     "useSLANotifications"
    ],
-   "linhas": 326,
+   "linhas": 361,
    "dominio": "hooks/logistics",
    "tabelas": [
     "coletas",
@@ -3988,7 +3991,7 @@
    "hooks_exportados": [
     "useSecurityPushNotifications"
    ],
-   "linhas": 186,
+   "linhas": 196,
    "dominio": "hooks/notifications",
    "tabelas": [
     "security_events"
@@ -4435,7 +4438,7 @@
    "hooks_exportados": [
     "useOnboarding"
    ],
-   "linhas": 258,
+   "linhas": 267,
    "dominio": "hooks/ui",
    "tabelas": [
     "user_onboarding"

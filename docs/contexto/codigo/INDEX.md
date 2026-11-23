@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3a383e18a451be5e0b789253edfb0e0ff4c1ac77` (2026-11-23T18:35:14-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1737b577bb7d6efb07c2192f81843a77d801a75c` (2026-11-23T18:54:08-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1494 |
 | arquivos_codigo | 888 |
-| linhas_codigo | 175878 |
+| linhas_codigo | 175962 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -275,16 +275,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9575 nós · 22897 arestas · 911 comunidades · grafo do commit `3a383e18`
-- comunidades maiores: cn (253), lucide-react (214), client.ts (193), Transportadoras.tsx (150), input.tsx (149), db-observability/index.ts (147), utils.ts (141), react (120), App.tsx (113), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ref_node_child_process (98), useAuth (82)
+- 9577 nós · 22911 arestas · 916 comunidades · grafo do commit `1737b577`
+- comunidades maiores: lucide-react (207), react (198), utils.ts (196), client.ts (159), db-observability/index.ts (151), MainLayout.tsx (130), ref_node_fs (115), Onda 6 — performance (202-240) (111), date-fns (103), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ui/index.ts (103), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (93)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- package-lock.json (31)
-- package.json (31)
+- package-lock.json (30)
+- package.json (30)
 - docs/pendencias/_ordem.md (19)
-- docs/qa/05-PROGRESSO.md (17)
+- docs/qa/05-PROGRESSO.md (18)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - .github/workflows/contexto-ia.yml (8)
 - src/pages/Coletas.tsx (7)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `1737b57` fix: cancela temporizadores sem referencia em seis hooks (etapas 123-127) (#345)
 - 2026-11-23 `3a383e1` fix: protege o botao de salvar ADR contra duplo clique (etapas 121 e 122) (#344)
 - 2026-11-23 `65fa3e1` fix: para de engolir erro no Nexus Blast e na importacao em massa (etapas 115-119) (#343)
 - 2026-11-23 `ed5c7f8` fix: para de engolir erro nas preferencias de previsao, no sync Rodonaves e nos alertas de SLA (etapas 104-114)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-23 `672bf2d` docs: etapas 256 e 258-262 - paridade, enquadramento e hooks fantasma (#330)
 - 2026-11-23 `972beb9` docs: etapas 244-247 — DOCUMENTATION.md com aviso, caminhos reais e 10 fantasmas marcados (#328)
 - 2026-11-23 `1ec5135` perf: etapa 224 — Coletas.tsx com colunas explicitas em coletas (#325)
-- 2026-11-23 `4984853` feat: etapa 035 — Despachos passa a usar o mapa compartilhado (#323)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

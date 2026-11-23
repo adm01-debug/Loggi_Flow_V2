@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3a383e18a4` · branch `main` · 2026-11-23 21:35 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1737b577bb` · branch `main` · 2026-11-23 21:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1651,10 +1651,10 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),` | `src/hooks/auth/useDeviceSessions.ts` |
 | `debounceTimer = setTimeout(handleActivity, 1000);` | `src/hooks/auth/useSessionTimeout.ts` |
 | `timeout: 60000,` | `src/hooks/auth/useWebAuthn.tsx` |
-| `setTimeout(() => { setStatus('idle'); setResult(null); setProgress(0); }, 2000);` | `src/hooks/common/useImportData.ts` |
-| `setTimeout(() => setProgress(0), 1000);` | `src/hooks/data/useDocumentUpload.ts` |
+| `resetTimerRef.current = setTimeout(() => { setStatus('idle'); setResult(null); setProgress(0); }, 2000);` | `src/hooks/common/useImportData.ts` |
+| `progressResetTimerRef.current = setTimeout(() => setProgress(0), 1000);` | `src/hooks/data/useDocumentUpload.ts` |
 | `gcTime: 30 * 60 * 1000, // Keep in memory for 30 minutes` | `src/hooks/data/useMemoizedQuery.ts` |
-| `setTimeout(() => { setNotifications((prev) => prev.filter((n) => n.timestamp !== notification.timestamp)); }, 5000);` | `src/hooks/gamification/useAchievementNotifications.tsx` |
+| `setTimeout(() => { setNotifications((prev) => prev.filter((n) => n.timestamp !== notification.timestamp)); }, 5000)` | `src/hooks/gamification/useAchievementNotifications.tsx` |
 | `const dayAgoIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/logistics/useAccuracyMetaCycle.ts` |
 | `batchTimerRef.current = setTimeout(flushLogs, 2000);` | `src/hooks/logistics/useBusinessRuleEngine.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/logistics/useCostAlerts.tsx` |
@@ -1666,12 +1666,12 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/logistics/useMelhorEnvio.tsx` |
 | `staleTime: 60 * 60 * 1000,` | `src/hooks/logistics/useMelhorEnvio.tsx` |
 | `refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes` | `src/hooks/logistics/useSLAAlerts.tsx` |
-| `setTimeout(() => notification.close(), 30000);` | `src/hooks/logistics/useSLANotifications.tsx` |
+| `const autoCloseTimer = setTimeout(() => notification.close(), 30000);` | `src/hooks/logistics/useSLANotifications.tsx` |
 | `}, 60 * 60 * 1000);` | `src/hooks/logistics/useSLANotifications.tsx` |
 | `(now.getTime() - created.getTime()) / (1000 * 60 * 60);` | `src/hooks/logistics/useSmartAlerts.tsx` |
 | `const interval = setInterval(checkCriticalDeadlines, 5 * 60 * 1000);` | `src/hooks/logistics/useSmartAlerts.tsx` |
 | `(Date.now() - new Date(previsao).getTime()) / (1000 * 60 * 60 * 24),` | `src/hooks/logistics/useUnifiedTracking.tsx` |
-| `setTimeout(() => notification.close(), 10000);` | `src/hooks/notifications/useSecurityPushNotifications.tsx` |
+| `autoCloseTimersRef.current.push(setTimeout(() => notification.close(), 10000));` | `src/hooks/notifications/useSecurityPushNotifications.tsx` |
 | `const last24h = new Date(now.getTime() - 24 * 60 * 60 * 1000);` | `src/hooks/security/useSecurityEvents.ts` |
 | `const last7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);` | `src/hooks/security/useSecurityEvents.ts` |
 | `const timeout = setTimeout(() => { supabase.removeChannel(channel); // O subscribe não confirmou em 4s — sem medição confiável. resolve(null); }, 4000);` | `src/hooks/system/useNexusHealth.ts` |
