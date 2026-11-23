@@ -3300,6 +3300,7 @@
    "src/components/coletas/PickupDetailsDialog.tsx",
    "src/components/coletas/PickupDialog.tsx",
    "src/components/coletas/types.ts",
+   "src/components/common/ConfirmDialog.tsx",
    "src/components/common/EmptyState.tsx",
    "src/components/common/FilterBar.tsx",
    "src/components/common/Pagination.tsx",

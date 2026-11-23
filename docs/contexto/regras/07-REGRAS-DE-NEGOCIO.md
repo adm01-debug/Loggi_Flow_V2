@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `90fa4eb5a0` · branch `main` · 2026-11-23 14:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bb22496cb5` · branch `main` · 2026-11-23 14:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2122,6 +2122,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Erro ao atualizar:  | `src/pages/Clientes.tsx` |
 | Erro ao cadastrar:  | `src/pages/Clientes.tsx` |
 | Erro ao remover:  | `src/pages/Clientes.tsx` |
+| Erro ao remover coleta:  | `src/pages/Coletas.tsx` |
 | Erro na conciliação automática | `src/pages/ConciliacaoAutomatica.tsx` |
 | Nome é obrigatório | `src/pages/ConciliacaoFinanceira.tsx` |
 | Erro ao salvar configurações | `src/pages/Configuracoes.tsx` |
@@ -2166,8 +2167,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | HTTP ${r.status} | `src/pages/admin/QualityGate.tsx` |
 | Erro ao solicitar reset | `src/pages/auth/AuthForgotPassword.tsx` |
 | ; import { PasswordStrengthIndicator } from  | `src/pages/auth/AuthFormPanel.tsx` |
-| Erro ao entrar com Google | `src/pages/auth/SocialLoginButtons.tsx` |
-| … +162 linhas — lista completa em `context.json` | |
+| … +163 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

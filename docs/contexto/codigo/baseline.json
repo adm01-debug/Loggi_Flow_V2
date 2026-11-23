@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "90fa4eb5a0d586c10ca832b899718c87c5d11520",
+  "commit": "bb22496cb5f2dc2cdea43756c15a71ec1e7efc4c",
   "branch": "main",
-  "data_commit": "2026-11-23T11:12:09-03:00",
+  "data_commit": "2026-11-23T11:20:24-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "bb22496",
+    "data": "2026-11-23",
+    "assunto": "feat: etapas 065+066 — exclusao logica de coleta com ConfirmDialog (#301)"
+   },
+   {
+    "sha": "070213c",
+    "data": "2026-11-23",
+    "assunto": "fix: elimina flake do gerador de tracking_code no teste massivo (#321)"
+   },
    {
     "sha": "90fa4eb",
     "data": "2026-11-23",
@@ -121,16 +131,6 @@
     "sha": "286805b",
     "data": "2026-11-23",
     "assunto": "fix: etapa 001 — HMAC do Nexus webhook sempre obrigatorio (fail-closed real) (#296)"
-   },
-   {
-    "sha": "c565d8c",
-    "data": "2026-11-23",
-    "assunto": "feat: persiste metas de SLA no banco via useSLAMetas (03-28) (#248)"
-   },
-   {
-    "sha": "c08b86b",
-    "data": "2026-11-23",
-    "assunto": "chore: etapas 267-269 — SortIcon compartilhado e budget de lint reduzido (105→86) (#295)"
    }
   ],
   "arquivos_mudados_7d": 445,
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package-lock.json",
-    "mudancas": 44
+    "mudancas": 43
    },
    {
     "arquivo": "package.json",
-    "mudancas": 43
+    "mudancas": 42
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -219,11 +219,11 @@
    },
    {
     "arquivo": ".github/workflows/ci-nexus.yml",
-    "mudancas": 7
+    "mudancas": 6
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 7
+    "mudancas": 6
    },
    {
     "arquivo": ".github/workflows/deploy-functions.yml",
@@ -235,10 +235,6 @@
    },
    {
     "arquivo": "scripts/validate-csp.mjs",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/ConfiguracoesFrete.tsx",
     "mudancas": 6
    },
    {
@@ -266,6 +262,14 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/pages/Coletas.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/ConfiguracoesFrete.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/pages/InteligenciaFrete.tsx",
     "mudancas": 5
    },
@@ -290,18 +294,14 @@
     "mudancas": 5
    },
    {
-    "arquivo": "tests/security/integrations-access.spec.ts",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "tests/security/rls-access.spec.ts",
-    "mudancas": 5
+    "arquivo": "AGENTS.md",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 245
+    "commits": 247
    },
    {
     "autor": "dependabot[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1491,
   "arquivos_codigo": 885,
-  "linhas_codigo": 175220,
+  "linhas_codigo": 175269,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 33739
+   "linhas": 33784
   },
   "src/services": {
    "arquivos": 5,
@@ -516,7 +516,7 @@
   },
   "tests/integration": {
    "arquivos": 3,
-   "linhas": 215
+   "linhas": 219
   },
   "tests/load": {
    "arquivos": 1,
@@ -605,12 +605,12 @@
    "linhas": 982
   },
   {
-   "arquivo": "scripts/maintenance/lib.mjs",
-   "linhas": 937
+   "arquivo": "src/pages/Coletas.tsx",
+   "linhas": 946
   },
   {
-   "arquivo": "src/pages/Coletas.tsx",
-   "linhas": 901
+   "arquivo": "scripts/maintenance/lib.mjs",
+   "linhas": 937
   },
   {
    "arquivo": "scripts/maintenance/run.mjs",

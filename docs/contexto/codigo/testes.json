@@ -1076,7 +1076,7 @@
   {
    "arquivo": "tests/integration/massive-simulation.spec.ts",
    "tipo": "unit",
-   "linhas": 99,
+   "linhas": 103,
    "testa": [
     "supabase/functions/_shared/number.ts",
     "supabase/functions/_shared/validate.ts"

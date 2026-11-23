@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: etapas 065+066 — exclusao logica de coleta com ConfirmDialog (#301)",
+   "fix: elimina flake do gerador de tracking_code no teste massivo (#321)",
    "feat: etapa 034 — módulo statusTransitions com mapas tipados e podeTransicionar (#311)",
    "fix: etapas 053+054 — soft delete em Transportadoras e filtros deleted_at (#308)",
-   "feat: etapas 049+050 — ConfirmDialog em ações destrutivas de BulkActions (#307)",
-   "fix: etapa 083 — estabiliza callbacks de useRealtime com useRef (#306)",
-   "chore: etapa 082 — remove service-wrapper.ts sem importador (#305)"
+   "feat: etapas 049+050 — ConfirmDialog em ações destrutivas de BulkActions (#307)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

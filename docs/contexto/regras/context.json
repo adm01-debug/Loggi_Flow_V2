@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "90fa4eb5a0d586c10ca832b899718c87c5d11520",
+  "sha": "bb22496cb5f2dc2cdea43756c15a71ec1e7efc4c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 14:18 UTC",
+  "generated_at": "2026-11-23 14:24 UTC",
   "files_total": 1501,
   "code_files": 1149,
-  "code_lines": 191778,
+  "code_lines": 191827,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "f8f369291d1455cd",
+ "facts_hash": "30da52b4a6285180",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -24099,7 +24099,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 85
+    "deps_count": 90
    },
    {
     "path": "/conciliacao",
@@ -30042,7 +30042,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33739,
+   "lines": 33784,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -30616,7 +30616,7 @@
   {
    "module": "tests",
    "files": 11,
-   "lines": 700,
+   "lines": 704,
    "tables": [],
    "exports": [
     "massive-simulation.spec.ts: simulateWebhookPayload",
@@ -30866,6 +30866,7 @@
      "src/components/coletas/PickupDetailsDialog.tsx",
      "src/components/coletas/PickupDialog.tsx",
      "src/hooks/logistics/useBusinessRuleEngine.tsx",
+     "src/pages/Coletas.tsx",
      "supabase/functions/lalamove-webhook/index.ts",
      "supabase/functions/nexus-auto-healing/index.ts"
     ]
@@ -35167,6 +35168,10 @@
    {
     "file": "src/pages/Clientes.tsx",
     "msg": "Erro ao remover: "
+   },
+   {
+    "file": "src/pages/Coletas.tsx",
+    "msg": "Erro ao remover coleta: "
    },
    {
     "file": "src/pages/ConciliacaoAutomatica.tsx",
@@ -81338,11 +81343,15 @@
   },
   "src/pages/Coletas.tsx": {
    "path": "src/pages/Coletas.tsx",
-   "lines": 901,
+   "lines": 946,
    "exports": [
     "function Coletas"
    ],
    "tables": [
+    {
+     "table": "coletas",
+     "op": "update"
+    },
     {
      "table": "coletas",
      "op": "select"
@@ -81350,9 +81359,13 @@
    ],
    "table_cols": {
     "coletas": [
-     "deleted_at"
+     "deleted_at",
+     "id"
     ]
    },
+   "errors": [
+    "Erro ao remover coleta: "
+   ],
    "status_values": [
     {
      "field": "type",
@@ -88887,7 +88900,7 @@
   },
   "tests/integration/massive-simulation.spec.ts": {
    "path": "tests/integration/massive-simulation.spec.ts",
-   "lines": 99,
+   "lines": 103,
    "is_test": true,
    "exports": [
     "const simulateWebhookPayload"
@@ -88977,10 +88990,28 @@
   }
  },
  "git": {
-  "sha": "90fa4eb5a0d586c10ca832b899718c87c5d11520",
+  "sha": "bb22496cb5f2dc2cdea43756c15a71ec1e7efc4c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "bb22496",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "feat: etapas 065+066 — exclusao logica de coleta com ConfirmDialog (#301)",
+    "files": [
+     "src/pages/Coletas.tsx"
+    ]
+   },
+   {
+    "sha": "070213c",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: elimina flake do gerador de tracking_code no teste massivo (#321)",
+    "files": [
+     "tests/integration/massive-simulation.spec.ts"
+    ]
+   },
    {
     "sha": "90fa4eb",
     "date": "2026-11-23",
@@ -89280,34 +89311,13 @@
     "files": [
      ".env.example"
     ]
-   },
-   {
-    "sha": "78e287f",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "fix: whatsapp-notification usa Evolution API (EVO) em vez de A-Ticket (#285)",
-    "files": [
-     "supabase/functions/whatsapp-notification/index.ts"
-    ]
-   },
-   {
-    "sha": "a8aabb9",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "fix: mascara PII nos logs das edges e adiciona helper redact() (016) (#292)",
-    "files": [
-     "supabase/functions/_shared/logger.ts",
-     "supabase/functions/carrier-webhook-receiver/index.ts",
-     "supabase/functions/log-login-attempt/index.ts",
-     "supabase/functions/new-device-alert/index.ts",
-     "supabase/functions/nexus-webhook-receiver/index.ts",
-     "supabase/functions/rodonaves-webhook/index.ts",
-     "supabase/functions/send-password-reset/index.ts",
-     "supabase/functions/validate-login/index.ts"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/pages/Coletas.tsx",
+    2
+   ],
    [
     "src/pages/Transportadoras.tsx",
     2
@@ -89333,8 +89343,8 @@
     2
    ],
    [
-    "supabase/functions/nexus-webhook-receiver/index.ts",
-    2
+    "tests/integration/massive-simulation.spec.ts",
+    1
    ],
    [
     "src/lib/index.ts",
@@ -89382,10 +89392,6 @@
    ],
    [
     "src/services/api/storageService.ts",
-    1
-   ],
-   [
-    "src/hooks/notifications/usePushNotifications.tsx",
     1
    ]
   ]

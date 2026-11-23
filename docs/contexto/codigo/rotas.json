@@ -2194,6 +2194,7 @@
     "useBusinessRuleEngine",
     "useBusinessRules",
     "useCallback",
+    "useConfirm",
     "useContext",
     "useEffect",
     "useExport",
@@ -2244,6 +2245,7 @@
     "useAuth",
     "useBusinessRuleEngine",
     "useBusinessRules",
+    "useConfirm",
     "useExport",
     "useFilters",
     "useGamification",
@@ -2314,7 +2316,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 104
+   "arquivos_puxados": 109
   },
   {
    "protegida": true,

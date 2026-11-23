@@ -534,7 +534,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 9,
+   "usado_por": 10,
    "orfao": false
   },
   {
@@ -5450,7 +5450,7 @@
     "Coletas"
    ],
    "export_default": "Coletas",
-   "linhas": 901,
+   "linhas": 946,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",
