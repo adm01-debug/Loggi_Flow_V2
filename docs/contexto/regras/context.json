@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "773d04574e6bcf2a1020f7e2e22d3f2c89f08837",
+  "sha": "87019ebef6a92ad3e69a93a246e4ef658c001ff7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 14:05 UTC",
-  "files_total": 1501,
-  "code_files": 1149,
-  "code_lines": 191616,
+  "generated_at": "2026-11-23 14:12 UTC",
+  "files_total": 1499,
+  "code_files": 1147,
+  "code_lines": 191633,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "2009cac2ea29b4cb",
+ "facts_hash": "21aae3a846ee0123",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 457,
-   ".ts": 341,
+   ".ts": 339,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -23801,7 +23801,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 74
+    "deps_count": 79
    },
    {
     "path": "/analytics",
@@ -23920,7 +23920,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 79
+    "deps_count": 84
    },
    {
     "path": "/automacao-regras",
@@ -24066,7 +24066,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 82
+    "deps_count": 86
    },
    {
     "path": "/coletas",
@@ -24699,7 +24699,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 91
+    "deps_count": 95
    },
    {
     "path": "/exportacao",
@@ -24740,7 +24740,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 75
+    "deps_count": 79
    },
    {
     "path": "/fretes-internos",
@@ -24769,7 +24769,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 78
+    "deps_count": 82
    },
    {
     "path": "/gerenciamento-usuarios",
@@ -24826,7 +24826,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 75
+    "deps_count": 80
    },
    {
     "path": "/gestao-rodonaves",
@@ -25197,7 +25197,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 72
+    "deps_count": 77
    },
    {
     "path": "/ocorrencias",
@@ -25225,7 +25225,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 78
+    "deps_count": 83
    },
    {
     "path": "/painel-otif",
@@ -25628,7 +25628,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 83
+    "deps_count": 87
    },
    {
     "path": "/webhooks",
@@ -28631,10 +28631,6 @@
    {
     "name": "useVirtualTable",
     "file": "src/hooks/ui/useVirtualTable.ts"
-   },
-   {
-    "name": "useRenderingMonitor",
-    "file": "src/utils/performance.ts"
    }
   ],
   "middleware_matchers": [],
@@ -29230,7 +29226,7 @@
   {
    "module": "src/components",
    "files": 299,
-   "lines": 51108,
+   "lines": 51144,
    "tables": [
     "audit_logs",
     "bio_sync_alert_rules",
@@ -29676,7 +29672,7 @@
   {
    "module": "src/hooks",
    "files": 125,
-   "lines": 19675,
+   "lines": 19686,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -30041,7 +30037,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33729,
+   "lines": 33739,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -30297,8 +30293,8 @@
   },
   {
    "module": "src/utils",
-   "files": 7,
-   "lines": 713,
+   "files": 6,
+   "lines": 687,
    "tables": [
     "audit_logs",
     "profiles",
@@ -30308,7 +30304,6 @@
     "celebrationSounds.ts: isSoundEnabled, toggleMute, setMuted, setVolume, getVolume, playCommonSound",
     "haptics.ts: hapticFeedback",
     "logger.ts: logger",
-    "performance.ts: useRenderingMonitor, measureAction",
     "systemTester.ts: runSystemSanityChecks"
    ],
    "docs": [
@@ -30316,7 +30311,6 @@
     "index.ts: ============================================ UTILS - UTILITY FUNCTIONS BARREL FILE ============================================"
    ],
    "deps": [
-    "react",
     "sonner",
     "vitest"
    ],
@@ -30328,7 +30322,6 @@
     "src/utils/haptics.ts",
     "src/utils/index.ts",
     "src/utils/logger.ts",
-    "src/utils/performance.ts",
     "src/utils/systemTester.spec.ts",
     "src/utils/systemTester.ts"
    ]
@@ -30348,8 +30341,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 112,
-   "lines": 13877,
+   "files": 111,
+   "lines": 13863,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30411,7 +30404,6 @@
     "redis.ts: getRedisClient",
     "safeFetch.ts: SSRFBlockedError, SafeFetchOptions, safeFetch",
     "security.ts: sanitizeInput, validateUUID",
-    "service-wrapper.ts: handleExternalCall",
     "validate.ts: ValidationError, requireString, requireNumber, optionalString, requireEnum, validationErrorResponse",
     "weather.ts: WeatherSnapshot, getWeather, getWeatherForRoutes",
     "webhookSignature.ts: verifyWebhookHmac",
@@ -30457,7 +30449,6 @@
     "supabase/functions/_shared/redis.ts",
     "supabase/functions/_shared/safeFetch.ts",
     "supabase/functions/_shared/security.ts",
-    "supabase/functions/_shared/service-wrapper.ts",
     "supabase/functions/_shared/validate.ts",
     "supabase/functions/_shared/weather.ts",
     "supabase/functions/_shared/webhookSignature.ts",
@@ -30521,7 +30512,8 @@
     "supabase/functions/melhor-envio-api/index_test.ts",
     "supabase/functions/new-device-alert/index.ts",
     "supabase/functions/new-device-alert/index_test.ts",
-    "supabase/functions/nexus-auto-healing/index.ts"
+    "supabase/functions/nexus-auto-healing/index.ts",
+    "supabase/functions/nexus-auto-healing/index_test.ts"
    ]
   },
   {
@@ -31775,9 +31767,6 @@
      "src/pages/Transportadoras.tsx"
     ],
     "insert": [
-     "src/pages/Transportadoras.tsx"
-    ],
-    "delete": [
      "src/pages/Transportadoras.tsx"
     ]
    },
@@ -69150,7 +69139,7 @@
   },
   "src/components/common/BulkActions.tsx": {
    "path": "src/components/common/BulkActions.tsx",
-   "lines": 126,
+   "lines": 162,
    "exports": [
     "function BulkActions"
    ]
@@ -75593,7 +75582,7 @@
   },
   "src/hooks/data/useRealtime.tsx": {
    "path": "src/hooks/data/useRealtime.tsx",
-   "lines": 292,
+   "lines": 301,
    "exports": [
     "function useRealtime",
     "function useMultiTableRealtime"
@@ -76601,7 +76590,7 @@
   },
   "src/hooks/logistics/useCostAlerts.tsx": {
    "path": "src/hooks/logistics/useCostAlerts.tsx",
-   "lines": 378,
+   "lines": 379,
    "exports": [
     "interface AlertaCusto",
     "interface NotificacaoCusto",
@@ -76661,6 +76650,7 @@
      "lida"
     ],
     "transportadoras": [
+     "deleted_at",
      "homologada",
      "id",
      "nome_fantasia"
@@ -77012,7 +77002,7 @@
   },
   "src/hooks/logistics/useFreightQuotation.tsx": {
    "path": "src/hooks/logistics/useFreightQuotation.tsx",
-   "lines": 310,
+   "lines": 311,
    "exports": [
     "interface TabelaFrete",
     "interface QuotationRequest",
@@ -77051,6 +77041,7 @@
      "id"
     ],
     "transportadoras": [
+     "deleted_at",
      "homologada",
      "id",
      "nome_fantasia",
@@ -81174,7 +81165,7 @@
   },
   "src/pages/Clientes.tsx": {
    "path": "src/pages/Clientes.tsx",
-   "lines": 1091,
+   "lines": 1094,
    "exports": [
     "function Clientes"
    ],
@@ -82059,7 +82050,7 @@
   },
   "src/pages/ExportacaoDados.tsx": {
    "path": "src/pages/ExportacaoDados.tsx",
-   "lines": 489,
+   "lines": 490,
    "exports": [
     "function ExportacaoDados"
    ],
@@ -82083,6 +82074,7 @@
    ],
    "table_cols": {
     "transportadoras": [
+     "deleted_at",
      "id",
      "nome_fantasia"
     ],
@@ -82123,7 +82115,7 @@
   },
   "src/pages/Fornecedores.tsx": {
    "path": "src/pages/Fornecedores.tsx",
-   "lines": 873,
+   "lines": 876,
    "exports": [
     "function Fornecedores"
    ],
@@ -82177,7 +82169,7 @@
   },
   "src/pages/FretesInternos.tsx": {
    "path": "src/pages/FretesInternos.tsx",
-   "lines": 816,
+   "lines": 819,
    "exports": [
     "function FretesInternos"
    ],
@@ -83434,7 +83426,7 @@
     },
     {
      "table": "transportadoras",
-     "op": "delete"
+     "op": "update"
     },
     {
      "table": "transportadoras",
@@ -84165,17 +84157,6 @@
     "DEV"
    ]
   },
-  "src/utils/performance.ts": {
-   "path": "src/utils/performance.ts",
-   "lines": 26,
-   "exports": [
-    "const useRenderingMonitor",
-    "const measureAction"
-   ],
-   "hooks": [
-    "useRenderingMonitor"
-   ]
-  },
   "src/utils/systemTester.spec.ts": {
    "path": "src/utils/systemTester.spec.ts",
    "lines": 80,
@@ -84546,13 +84527,6 @@
      "params": "uuid: string",
      "body": "const regex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i; return regex.test(uuid);"
     }
-   ]
-  },
-  "supabase/functions/_shared/service-wrapper.ts": {
-   "path": "supabase/functions/_shared/service-wrapper.ts",
-   "lines": 14,
-   "exports": [
-    "const handleExternalCall"
    ]
   },
   "supabase/functions/_shared/validate.ts": {
@@ -88900,10 +88874,62 @@
   }
  },
  "git": {
-  "sha": "773d04574e6bcf2a1020f7e2e22d3f2c89f08837",
+  "sha": "87019ebef6a92ad3e69a93a246e4ef658c001ff7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "87019eb",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: etapas 053+054 — soft delete em Transportadoras e filtros deleted_at (#308)",
+    "files": [
+     "src/hooks/logistics/useCostAlerts.tsx",
+     "src/hooks/logistics/useFreightQuotation.tsx",
+     "src/pages/ExportacaoDados.tsx",
+     "src/pages/Transportadoras.tsx"
+    ]
+   },
+   {
+    "sha": "0726b4b",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "feat: etapas 049+050 — ConfirmDialog em ações destrutivas de BulkActions (#307)",
+    "files": [
+     "src/components/common/BulkActions.tsx",
+     "src/pages/Clientes.tsx",
+     "src/pages/Fornecedores.tsx",
+     "src/pages/FretesInternos.tsx"
+    ]
+   },
+   {
+    "sha": "58d9a35",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: etapa 083 — estabiliza callbacks de useRealtime com useRef (#306)",
+    "files": [
+     "src/hooks/data/useRealtime.tsx"
+    ]
+   },
+   {
+    "sha": "806b9ba",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "chore: etapa 082 — remove service-wrapper.ts sem importador (#305)",
+    "files": [
+     "supabase/functions/_shared/service-wrapper.ts"
+    ]
+   },
+   {
+    "sha": "5fb923b",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "chore: etapas 080+081 — auditoria de hooks mortos e remove utils/performance.ts (#304)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/utils/performance.ts"
+    ]
+   },
    {
     "sha": "773d045",
     "date": "2026-11-23",
@@ -89175,59 +89201,6 @@
      "supabase/functions/external-db-bridge/index.ts",
      "supabase/functions/nexus-webhook-receiver/index.ts"
     ]
-   },
-   {
-    "sha": "5bfd696",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "fix: protege scheduled-reports e new-device-alert contra IDOR (etapas 011+012) (#290)",
-    "files": [
-     "src/hooks/analytics/useScheduledReports.tsx",
-     "src/hooks/auth/useNewDeviceDetection.tsx",
-     "supabase/functions/new-device-alert/index.ts",
-     "supabase/functions/scheduled-reports/index.test.ts",
-     "supabase/functions/scheduled-reports/index.ts"
-    ]
-   },
-   {
-    "sha": "3373d66",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "fix: senha nunca sai do navegador na checagem de breach (etapa 007) (#289)",
-    "files": [
-     "src/components/auth/PasswordStrengthIndicator.tsx",
-     "supabase/functions/check-password-breach/index.ts"
-    ]
-   },
-   {
-    "sha": "1857f7c",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "fix: valida HMAC antes do contrato no lalamove-webhook (etapa 009) (#288)",
-    "files": [
-     "supabase/functions/lalamove-webhook/index.ts"
-    ]
-   },
-   {
-    "sha": "c342a9d",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "fix: valida JWT real no assistente de IA (etapa 006) (#287)",
-    "files": [
-     "src/components/ai/AIAssistant.tsx",
-     "supabase/functions/ai-logistics-assistant/index.test.ts",
-     "supabase/functions/ai-logistics-assistant/index.ts"
-    ]
-   },
-   {
-    "sha": "625fd16",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "fix: index.html e send-password-reset apontavam para projeto Supabase morto (#286)",
-    "files": [
-     "index.html",
-     "supabase/functions/send-password-reset/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -89236,16 +89209,56 @@
     3
    ],
    [
+    "src/pages/Transportadoras.tsx",
+    2
+   ],
+   [
+    "src/pages/Clientes.tsx",
+    2
+   ],
+   [
+    "src/pages/Fornecedores.tsx",
+    2
+   ],
+   [
+    "src/pages/FretesInternos.tsx",
+    2
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
+    2
+   ],
+   [
     "src/pages/Envios.tsx",
     2
    ],
    [
-    "supabase/functions/new-device-alert/index.ts",
-    2
+    "src/hooks/logistics/useCostAlerts.tsx",
+    1
    ],
    [
-    "supabase/functions/send-password-reset/index.ts",
-    2
+    "src/hooks/logistics/useFreightQuotation.tsx",
+    1
+   ],
+   [
+    "src/pages/ExportacaoDados.tsx",
+    1
+   ],
+   [
+    "src/components/common/BulkActions.tsx",
+    1
+   ],
+   [
+    "src/hooks/data/useRealtime.tsx",
+    1
+   ],
+   [
+    "supabase/functions/_shared/service-wrapper.ts",
+    1
+   ],
+   [
+    "src/utils/performance.ts",
+    1
    ],
    [
     "src/hooks/data/useDocumentUpload.ts",
@@ -89269,46 +89282,6 @@
    ],
    [
     "src/hooks/ai/useNexusSimulator.ts",
-    1
-   ],
-   [
-    "src/hooks/security/useSelfHealing.ts",
-    1
-   ],
-   [
-    "src/components/coletas/PickupDetailsDialog.tsx",
-    1
-   ],
-   [
-    "src/components/coletas/PickupDialog.tsx",
-    1
-   ],
-   [
-    "src/pages/Coletas.tsx",
-    1
-   ],
-   [
-    ".env",
-    1
-   ],
-   [
-    ".gitignore",
-    1
-   ],
-   [
-    "supabase/functions/_shared/auth.ts",
-    1
-   ],
-   [
-    "supabase/functions/evolution-whatsapp/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/health-check/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/health/index.ts",
     1
    ]
   ]

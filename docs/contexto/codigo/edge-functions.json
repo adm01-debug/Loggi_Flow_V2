@@ -34,7 +34,6 @@
   "supabase/functions/_shared/safeFetch.ts",
   "supabase/functions/_shared/schemas/common.ts",
   "supabase/functions/_shared/security.ts",
-  "supabase/functions/_shared/service-wrapper.ts",
   "supabase/functions/_shared/validate.ts",
   "supabase/functions/_shared/weather.ts",
   "supabase/functions/_shared/webhookSignature.ts"

@@ -17,8 +17,8 @@
   ],
   "servicos_logica": [
    "src/lib (31)",
-   "src/utils (6)",
-   "src/services (5)"
+   "src/services (5)",
+   "src/utils (5)"
   ],
   "testes": [
    "co-localizado (*.test) (75)",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix: etapas 077+078 — remove uploadDocument sem validacao e inverte fallback de assinatura (#303)",
-   "feat: etapas 071+072 — liga push-send ao usePushNotifications (#302)",
-   "feat: etapa 015 (plano 190) — contract_test_logs sem payload bruto (LGPD) (#298)",
-   "chore: etapas 068+069 — remove hooks mortos useSelfHealing e useNexusSimulator (#300)",
-   "feat: etapas 062-064 — edição de coleta ligada de ponta a ponta (#299)"
+   "fix: etapas 053+054 — soft delete em Transportadoras e filtros deleted_at (#308)",
+   "feat: etapas 049+050 — ConfirmDialog em ações destrutivas de BulkActions (#307)",
+   "fix: etapa 083 — estabiliza callbacks de useRealtime com useRef (#306)",
+   "chore: etapa 082 — remove service-wrapper.ts sem importador (#305)",
+   "chore: etapas 080+081 — auditoria de hooks mortos e remove utils/performance.ts (#304)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

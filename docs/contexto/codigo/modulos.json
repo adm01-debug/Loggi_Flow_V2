@@ -337,6 +337,7 @@
    "hooks_locais": [
     "useAuditLogs",
     "useAuth",
+    "useConfirm",
     "useExport",
     "useFilters",
     "usePagination",
@@ -637,7 +638,7 @@
    "modulo": "components/common",
    "arquivos": 46,
    "testes": 0,
-   "linhas": 5191,
+   "linhas": 5227,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3447,7 +3448,7 @@
    "modulo": "hooks/data",
    "arquivos": 7,
    "testes": 0,
-   "linhas": 831,
+   "linhas": 840,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3686,7 +3687,7 @@
    "modulo": "hooks/logistics",
    "arquivos": 41,
    "testes": 1,
-   "linhas": 7851,
+   "linhas": 7853,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4732,7 +4733,7 @@
    "modulo": "pages",
    "arquivos": 59,
    "testes": 0,
-   "linhas": 30818,
+   "linhas": 30828,
    "itens_menu": [
     "Administração",
     "Administração",
@@ -6449,17 +6450,15 @@
   },
   {
    "modulo": "utils",
-   "arquivos": 6,
+   "arquivos": 5,
    "testes": 1,
-   "linhas": 633,
+   "linhas": 607,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 0,
    "hooks_locais": [],
-   "hooks_definidos": [
-    "useRenderingMonitor"
-   ],
+   "hooks_definidos": [],
    "edges": [
     "health-check"
    ],

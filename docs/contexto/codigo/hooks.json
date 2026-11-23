@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 177,
+ "total": 176,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/index.ts",
@@ -85,8 +85,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 8,
+   "usado_por": 9,
    "usado_por_arquivos": [
+    "src/components/common/BulkActions.tsx",
     "src/components/common/DeleteButton.tsx",
     "src/components/common/index.ts",
     "src/components/freight/CargoTemplates.tsx",
@@ -2435,7 +2436,7 @@
     "useMultiTableRealtime",
     "useRealtime"
    ],
-   "linhas": 292,
+   "linhas": 301,
    "dominio": "hooks/data",
    "tabelas": [],
    "rpcs": [],
@@ -3022,7 +3023,7 @@
    "hooks_exportados": [
     "useCostAlerts"
    ],
-   "linhas": 378,
+   "linhas": 379,
    "dominio": "hooks/logistics",
    "tabelas": [
     "alertas_custo",
@@ -3188,7 +3189,7 @@
    "hooks_exportados": [
     "useFreightQuotation"
    ],
-   "linhas": 310,
+   "linhas": 311,
    "dominio": "hooks/logistics",
    "tabelas": [
     "freight_selection_rules",
@@ -4525,24 +4526,6 @@
     "src/components/audit/AuditTrailViewer.tsx",
     "src/hooks/index.ts"
    ],
-   "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/utils/performance.ts",
-   "hooks_exportados": [
-    "useRenderingMonitor"
-   ],
-   "linhas": 26,
-   "dominio": "utils",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useEffect"
-   ],
-   "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   }
  ]

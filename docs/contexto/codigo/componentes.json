@@ -495,7 +495,7 @@
     "BulkActions"
    ],
    "export_default": "BulkActions",
-   "linhas": 126,
+   "linhas": 162,
    "dominio": "components/common",
    "hooks_locais": [],
    "tabelas": [],
@@ -534,7 +534,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 8,
+   "usado_por": 9,
    "orfao": false
   },
   {
@@ -5428,7 +5428,7 @@
     "Clientes"
    ],
    "export_default": "Clientes",
-   "linhas": 1091,
+   "linhas": 1094,
    "dominio": "pages",
    "hooks_locais": [
     "useFilters",
@@ -5808,7 +5808,7 @@
     "ExportacaoDados"
    ],
    "export_default": "ExportacaoDados",
-   "linhas": 489,
+   "linhas": 490,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"
@@ -5829,7 +5829,7 @@
     "Fornecedores"
    ],
    "export_default": "Fornecedores",
-   "linhas": 873,
+   "linhas": 876,
    "dominio": "pages",
    "hooks_locais": [
     "useFilters",
@@ -5851,7 +5851,7 @@
     "FretesInternos"
    ],
    "export_default": "FretesInternos",
-   "linhas": 816,
+   "linhas": 819,
    "dominio": "pages",
    "hooks_locais": [
     "useEntityHistory",

@@ -850,6 +850,7 @@
     "useApiStatus",
     "useAuth",
     "useCallback",
+    "useConfirm",
     "useContext",
     "useCostAlerts",
     "useEffect",
@@ -894,6 +895,7 @@
     "useAchievementNotifications",
     "useApiStatus",
     "useAuth",
+    "useConfirm",
     "useCostAlerts",
     "useFilters",
     "useGamification",
@@ -960,7 +962,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 95
+   "arquivos_puxados": 100
   },
   {
    "protegida": true,
@@ -1368,6 +1370,7 @@
     "useAuditLogs",
     "useAuth",
     "useCallback",
+    "useConfirm",
     "useContext",
     "useEffect",
     "useExport",
@@ -1417,6 +1420,7 @@
     "useApiStatus",
     "useAuditLogs",
     "useAuth",
+    "useConfirm",
     "useExport",
     "useFilters",
     "useGamification",
@@ -1486,7 +1490,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 100
+   "arquivos_puxados": 105
   },
   {
    "protegida": false,
@@ -2055,6 +2059,7 @@
     "useApiStatus",
     "useAuth",
     "useCallback",
+    "useConfirm",
     "useContext",
     "useEffect",
     "useFilters",
@@ -2099,6 +2104,7 @@
     "useAchievementNotifications",
     "useApiStatus",
     "useAuth",
+    "useConfirm",
     "useFilters",
     "useGamification",
     "useGlobalSearch",
@@ -2164,7 +2170,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 104
+   "arquivos_puxados": 108
   },
   {
    "protegida": true,
@@ -4764,6 +4770,7 @@
     "useBusinessRuleEngine",
     "useBusinessRules",
     "useCallback",
+    "useConfirm",
     "useContext",
     "useDocumentUpload",
     "useEffect",
@@ -4814,6 +4821,7 @@
     "useAuth",
     "useBusinessRuleEngine",
     "useBusinessRules",
+    "useConfirm",
     "useDocumentUpload",
     "useFilters",
     "useGamification",
@@ -4886,7 +4894,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 111
+   "arquivos_puxados": 115
   },
   {
    "protegida": true,
@@ -4954,6 +4962,7 @@
     "useApiStatus",
     "useAuth",
     "useCallback",
+    "useConfirm",
     "useContext",
     "useEffect",
     "useFilters",
@@ -4997,6 +5006,7 @@
     "useAchievementNotifications",
     "useApiStatus",
     "useAuth",
+    "useConfirm",
     "useFilters",
     "useGamification",
     "useGlobalSearch",
@@ -5060,7 +5070,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 97
+   "arquivos_puxados": 101
   },
   {
    "protegida": true,
@@ -5081,6 +5091,7 @@
     "useApiStatus",
     "useAuth",
     "useCallback",
+    "useConfirm",
     "useContext",
     "useEffect",
     "useEntityHistory",
@@ -5125,6 +5136,7 @@
     "useAchievementNotifications",
     "useApiStatus",
     "useAuth",
+    "useConfirm",
     "useEntityHistory",
     "useFilters",
     "useGamification",
@@ -5190,7 +5202,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 100
+   "arquivos_puxados": 104
   },
   {
    "protegida": true,
@@ -5333,6 +5345,7 @@
     "useAuth",
     "useBoxManagement",
     "useCallback",
+    "useConfirm",
     "useContext",
     "useEffect",
     "useFilters",
@@ -5379,6 +5392,7 @@
     "useAuditLogs",
     "useAuth",
     "useBoxManagement",
+    "useConfirm",
     "useFilters",
     "useGamification",
     "useGlobalSearch",
@@ -5444,7 +5458,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 95
+   "arquivos_puxados": 100
   },
   {
    "protegida": true,
@@ -6928,6 +6942,7 @@
     "useApiStatus",
     "useAuth",
     "useCallback",
+    "useConfirm",
     "useContext",
     "useEffect",
     "useFilters",
@@ -6972,6 +6987,7 @@
     "useAchievementNotifications",
     "useApiStatus",
     "useAuth",
+    "useConfirm",
     "useFilters",
     "useGamification",
     "useGlobalSearch",
@@ -7039,7 +7055,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 94
+   "arquivos_puxados": 99
   },
   {
    "protegida": true,
@@ -7061,6 +7077,7 @@
     "useAuth",
     "useCallback",
     "useComments",
+    "useConfirm",
     "useContext",
     "useEffect",
     "useEntityHistory",
@@ -7107,6 +7124,7 @@
     "useApiStatus",
     "useAuth",
     "useComments",
+    "useConfirm",
     "useEntityHistory",
     "useFilters",
     "useGamification",
@@ -7174,7 +7192,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 100
+   "arquivos_puxados": 105
   },
   {
    "protegida": true,
@@ -8752,6 +8770,7 @@
     "useApiStatus",
     "useAuth",
     "useCallback",
+    "useConfirm",
     "useContext",
     "useEffect",
     "useExport",
@@ -8796,6 +8815,7 @@
     "useAchievementNotifications",
     "useApiStatus",
     "useAuth",
+    "useConfirm",
     "useExport",
     "useFilters",
     "useGamification",
@@ -8862,7 +8882,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 102
+   "arquivos_puxados": 106
   },
   {
    "protegida": true,

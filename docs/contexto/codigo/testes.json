@@ -1413,8 +1413,7 @@
    "src/hooks/ui/useOnboarding.tsx",
    "src/hooks/ui/useQRScanner.tsx",
    "src/hooks/ui/useTouchGestures.ts",
-   "src/hooks/ui/useVirtualTable.ts",
-   "src/utils/performance.ts"
+   "src/hooks/ui/useVirtualTable.ts"
   ],
   "edges": [
    "db-health-snapshot",

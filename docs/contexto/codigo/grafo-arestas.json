@@ -337,6 +337,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/common/BulkActions.tsx": [
+   "src/components/common/ConfirmDialog.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dropdown-menu.tsx",
    "src/lib/utils.ts"
@@ -4222,10 +4223,6 @@
    "supabase/functions/_shared/fetch-with-timeout.ts"
   ],
   "supabase/functions/_shared/security.ts": [
-   "supabase/functions/_shared/logger.ts"
-  ],
-  "supabase/functions/_shared/service-wrapper.ts": [
-   "supabase/functions/_shared/circuitBreaker.ts",
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/_shared/weather.ts": [
