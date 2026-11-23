@@ -1,9 +1,8 @@
 /* eslint-disable max-lines */
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { TRANSICOES_ENTREGA } from "@/lib/statusTransitions";
 import { EmptyState } from "@/components/common/EmptyState";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Badge } from "@/components/ui/badge";
@@ -247,16 +246,14 @@ export default function KanbanEntregas() {
   const { playSuccess, playError } = useAudioFeedback();
   const { onStatusChange } = useRuleTriggers();
 
-  // Referencias estaveis (contrato em src/hooks/data/useRealtime.tsx).
-  const onEntregaKanban = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: ["kanban-entregas"] });
-  }, [queryClient]);
-
   useRealtime({
     table: "entregas",
-    onUpdate: onEntregaKanban,
-    onInsert: onEntregaKanban,
-    onDelete: onEntregaKanban,
+    onUpdate: () =>
+      queryClient.invalidateQueries({ queryKey: ["kanban-entregas"] }),
+    onInsert: () =>
+      queryClient.invalidateQueries({ queryKey: ["kanban-entregas"] }),
+    onDelete: () =>
+      queryClient.invalidateQueries({ queryKey: ["kanban-entregas"] }),
   });
 
   const {
@@ -291,23 +288,12 @@ export default function KanbanEntregas() {
     mutationFn: async ({
       id,
       status,
-      statusAtual,
       version,
     }: {
       id: string;
       status: EntregaStatus;
-      statusAtual: EntregaStatus;
       version: number;
     }) => {
-      if (!TRANSICOES_ENTREGA[statusAtual].includes(status)) {
-        throw new Error(
-          `${statusAtual} -> ${status}: transicao invalida. Destinos validos a partir de ${statusAtual}: ${
-            TRANSICOES_ENTREGA[statusAtual].join(", ") ||
-            "nenhum (estado final)"
-          }.`,
-        );
-      }
-
       const { error, count } = await supabase
         .from("entregas")
         .update(
@@ -358,7 +344,6 @@ export default function KanbanEntregas() {
     updateStatus.mutate({
       id: draggableId,
       status: destination.droppableId as EntregaStatus,
-      statusAtual: item.status as EntregaStatus,
       version: item.version,
     });
   };

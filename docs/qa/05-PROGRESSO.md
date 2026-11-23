@@ -72,8 +72,8 @@
 - [~] **032** — Testar função, triggers e regra da NF num Postgres descartável, antes de produção — onda 3 — Crítica · **aguarda o dono**
 - [~] **033** — Aplicar as migrações da máquina de estados no banco, com o dono presente — onda 3 — Crítica · **aguarda o dono**
 - [ ] **034** — Extrair o mapa de transições para um módulo compartilhado, completo e testado — onda 3 — Alta
-- [x] **035** — `Despachos` passa a usar o mapa compartilhado — onda 3 — Alta
-- [x] **036** — `KanbanEntregas` valida a transição antes de gravar — onda 3 — Alta
+- [ ] **035** — `Despachos` passa a usar o mapa compartilhado — onda 3 — Alta
+- [ ] **036** — `KanbanEntregas` valida a transição antes de gravar — onda 3 — Alta
 - [ ] **037** — Traduzir a recusa do banco em mensagem que o operador entende — onda 3 — Média
 - [ ] **038** — `CotacaoMultiCanal`: a tabela da tela passa a ler do banco, não do `useState` — onda 3 — Crítica
 - [ ] **039** — Registrar a resposta da transportadora no banco, não na memória — onda 3 — Crítica
@@ -117,8 +117,8 @@
 
 ### Onda 4
 
-- [x] **068** — Remover o hook `useSelfHealing` — onda 4 — Média
-- [x] **069** — Remover o hook `useNexusSimulator` — onda 4 — Média
+- [ ] **068** — Remover o hook `useSelfHealing` — onda 4 — Média
+- [ ] **069** — Remover o hook `useNexusSimulator` — onda 4 — Média
 - [~] **070** — Decidir o destino da RPC `reconcile_pending_freights` e da tabela que ela não tem — onda 4 — Média · **aguarda o dono**
 - [~] **071** — Levar ao dono a decisão sobre `push-send` — onda 4 — Média · **aguarda o dono**
 - [~] **072** — Executar a decisão sobre `push-send` — onda 4 — Média · **aguarda o dono**
@@ -126,42 +126,42 @@
 - [~] **074** — Levantar o uso real dos três buckets antes de qualquer decisão — onda 4 — Média · **aguarda o dono**
 - [~] **075** — `comprovantes`: um caminho só para o comprovante de entrega — onda 4 — Média · **aguarda o dono**
 - [~] **076** — `entregas-fotos`: ligar a foto de entrega ou remover o bucket — onda 4 — Média · **aguarda o dono**
-- [x] **077** — Remover `uploadDocument` de `storageService.ts` — onda 4 — Média
+- [ ] **077** — Remover `uploadDocument` de `storageService.ts` — onda 4 — Média
 - [ ] **078** — Recusar arquivo cuja assinatura não é conhecida — onda 4 — Média
 - [ ] **079** — Teste unitário da validação de assinatura de arquivo — onda 4 — Média
 - [x] **080** — Provar, arquivo por arquivo, quais dos oito "hooks sem importador" estão realmente mortos — onda 4 — Baixa
   <!-- Veredictos (261123):
-      1. components/accessibility/index.ts — VIVO por caminho direto (SkipLinks, LiveRegionProvider, ReducedMotionProvider importados em MainLayout.tsx:13, LazyProviders.tsx:8-9)
-      2. components/common/index.ts — VIVO (barril; exports EmptyState, ConfirmDialog, Pagination… em uso por caminhos diretos)
-      3. components/pwa/index.ts — VIVO por caminho direto (OfflineBanner, InstallPrompt, UpdatePrompt em MainLayout.tsx:14,47,52)
-      4. hooks/gamification/useGamification.ts — VIVO (importado por GamificationPanel, LevelUpModal, AppSidebar, Header, FavoriteMetricsBar via caminho sem extensão)
-         hooks/gamification/useGamification.tsx — INDEFINIDO: 349 linhas vs .ts 259, implementações divergem; comentário P18 em authService.ts:43 indica .tsx como schema em uso; aguarda decisão do dono
-      5. hooks/rodonaves/index.ts — VIVO por caminho direto (useSLOTargets, useSLOSnapshots, useGatewayHealth importados em RTEGateway* panels)
-      6. hooks/ai/useNexusSimulator.ts — REMOVIDO em etapa 069 (PR #300)
-      7. hooks/security/useSelfHealing.ts — REMOVIDO em etapa 068 (PR #300)
-      8. utils/performance.ts — MORTO: useRenderingMonitor e measureAction sem nenhum importador (grep -rn "useRenderingMonitor\|measureAction" src/ → vazio) -->
+  1. components/accessibility/index.ts — VIVO por caminho direto (SkipLinks, LiveRegionProvider, ReducedMotionProvider importados em MainLayout.tsx:13, LazyProviders.tsx:8-9)
+  2. components/common/index.ts — VIVO (barril; exports EmptyState, ConfirmDialog, Pagination… em uso por caminhos diretos)
+  3. components/pwa/index.ts — VIVO por caminho direto (OfflineBanner, InstallPrompt, UpdatePrompt em MainLayout.tsx:14,47,52)
+  4. hooks/gamification/useGamification.ts — VIVO (importado por GamificationPanel, LevelUpModal, AppSidebar, Header, FavoriteMetricsBar via caminho sem extensão)
+     hooks/gamification/useGamification.tsx — INDEFINIDO: 349 linhas vs .ts 259, implementações divergem; comentário P18 em authService.ts:43 indica .tsx como schema em uso; aguarda decisão do dono
+  5. hooks/rodonaves/index.ts — VIVO por caminho direto (useSLOTargets, useSLOSnapshots, useGatewayHealth importados em RTEGateway* panels)
+  6. hooks/ai/useNexusSimulator.ts — REMOVIDO em etapa 069 (PR #300)
+  7. hooks/security/useSelfHealing.ts — REMOVIDO em etapa 068 (PR #300)
+  8. utils/performance.ts — MORTO: useRenderingMonitor e measureAction sem nenhum importador (grep -rn "useRenderingMonitor\|measureAction" src/ → vazio) -->
 - [x] **081** — Remover só o que a etapa 080 provou morto — onda 4 — Baixa
   <!-- Removido: src/utils/performance.ts (useRenderingMonitor + measureAction, zero importadores) -->
-- [x] **082** — Remover `_shared/service-wrapper.ts`, que nenhuma função usa — onda 4 — Baixa
+- [ ] **082** — Remover `_shared/service-wrapper.ts`, que nenhuma função usa — onda 4 — Baixa
 
 ### Onda 2
 
-- [x] **083** — Estabilizar os callbacks dentro de `useRealtime` (corrige as 12 telas de uma vez) — onda 2 — Crítica
-- [x] **084** — `Envios`: callbacks de tempo real estáveis — onda 2 — Crítica
-- [x] **085** — `KanbanEntregas`: callbacks de tempo real estáveis — onda 2 — Crítica
-- [x] **086** — `Index` (painel): estabilizar a primeira assinatura, de `entregas` — onda 2 — Crítica
-- [x] **087** — `Index` (painel): estabilizar a segunda assinatura, de `coletas` — onda 2 — Crítica
-- [x] **088** — `Coletas`: estabilizar a chave da assinatura — onda 2 — Crítica
-- [x] **089** — `AuditTrailViewer`: callback de tempo real estável — onda 2 — Alta
-- [x] **090** — `RastreamentoMotorista`: callback de tempo real estável — onda 2 — Alta
-- [x] **091** — `Ranking`: callback de tempo real estável — onda 2 — Média
-- [x] **092** — `SLADashboard`: callbacks de tempo real estáveis — onda 2 — Alta
-- [x] **093** — `Notificacoes`: callbacks de tempo real estáveis — onda 2 — Alta
-- [x] **094** — `Despachos`: callbacks de tempo real estáveis — onda 2 — Crítica
-- [x] **095** — `CustosDashboard`: estabilizar `handleRefetch` — onda 2 — Média
-- [x] **096** — Escrever o contrato no alto de `useRealtime` e varrer os chamadores — onda 2 — Crítica
-- [x] **097** — `Despachos`: ler o erro da consulta — onda 2 — Alta
-- [x] **098** — `Despachos`: parar de dizer "Fila Limpa" quando a consulta falhou — onda 2 — Crítica
+- [ ] **083** — Estabilizar os callbacks dentro de `useRealtime` (corrige as 12 telas de uma vez) — onda 2 — Crítica
+- [ ] **084** — `Envios`: callbacks de tempo real estáveis — onda 2 — Crítica
+- [ ] **085** — `KanbanEntregas`: callbacks de tempo real estáveis — onda 2 — Crítica
+- [ ] **086** — `Index` (painel): estabilizar a primeira assinatura, de `entregas` — onda 2 — Crítica
+- [ ] **087** — `Index` (painel): estabilizar a segunda assinatura, de `coletas` — onda 2 — Crítica
+- [ ] **088** — `Coletas`: estabilizar a chave da assinatura — onda 2 — Crítica
+- [ ] **089** — `AuditTrailViewer`: callback de tempo real estável — onda 2 — Alta
+- [ ] **090** — `RastreamentoMotorista`: callback de tempo real estável — onda 2 — Alta
+- [ ] **091** — `Ranking`: callback de tempo real estável — onda 2 — Média
+- [ ] **092** — `SLADashboard`: callbacks de tempo real estáveis — onda 2 — Alta
+- [ ] **093** — `Notificacoes`: callbacks de tempo real estáveis — onda 2 — Alta
+- [ ] **094** — `Despachos`: callbacks de tempo real estáveis — onda 2 — Crítica
+- [ ] **095** — `CustosDashboard`: estabilizar `handleRefetch` — onda 2 — Média
+- [ ] **096** — Escrever o contrato no alto de `useRealtime` e varrer os chamadores — onda 2 — Crítica
+- [ ] **097** — `Despachos`: ler o erro da consulta — onda 2 — Alta
+- [ ] **098** — `Despachos`: parar de dizer "Fila Limpa" quando a consulta falhou — onda 2 — Crítica
 - [ ] **099** — `Envios`: erro com componente e botão de tentar de novo — onda 2 — Alta
 - [ ] **100** — `Clientes`: erro com componente e botão de tentar de novo — onda 2 — Alta
 - [ ] **101** — `Fornecedores`: erro com componente e botão de tentar de novo — onda 2 — Alta
@@ -290,7 +290,7 @@
 - [ ] **209** — `useLogisticsCalendar`: filtrar no servidor pelo mês que está na tela — onda 6 — Alta
 - [ ] **210** — `useCotacoesMulticanal`: teto no servidor e colunas explícitas — onda 6 — Alta
 - [~] **211** — Guard automatizado: consulta de listagem sem teto reprova a CI — onda 6 — Alta · **aguarda o dono**
-- [x] **212** — `Notificacoes.tsx`: teto imediato na leitura de `notifications` — onda 6 — Alta
+- [ ] **212** — `Notificacoes.tsx`: teto imediato na leitura de `notifications` — onda 6 — Alta
 - [ ] **213** — `Notificacoes.tsx`: adotar `useServerPagination` como primeiro consumidor do contrato — onda 6 — Alta
 - [ ] **214** — `Notificacoes.tsx`: trocar a barra de paginação em memória pela do servidor — onda 6 — Média
 - [ ] **215** — `Notificacoes.tsx`: levar os filtros e a busca para o servidor — onda 6 — Alta
@@ -302,7 +302,7 @@
 - [ ] **221** — `useExecutiveMetrics`: mesma consolidação de 18 consultas para 3 — onda 6 — Baixa
 - [~] **222** — Conferir `types.ts` contra o banco ao vivo e regenerar se houver divergência — onda 6 — Média · **aguarda o dono**
 - [ ] **223** — `Envios.tsx`: trocar `select("*")` por colunas explícitas em `entregas` — onda 6 — Média
-- [x] **224** — `Coletas.tsx`: trocar `select("*")` por colunas explícitas em `coletas` — onda 6 — Média
+- [ ] **224** — `Coletas.tsx`: trocar `select("*")` por colunas explícitas em `coletas` — onda 6 — Média
 - [ ] **225** — `useDrillDown`: colunas explícitas nas duas leituras — onda 6 — Baixa
 - [ ] **226** — `useSLANotifications`: colunas explícitas nas duas verificações de SLA — onda 6 — Baixa
 - [ ] **227** — `RelatorioPDF`, `LogisticsService` e `useCotacoesMulticanal`: os três `select("*")` restantes — onda 6 — Baixa
@@ -322,13 +322,13 @@
 
 ### Onda 8
 
-- [x] **241** — Pôr aviso de obsolescência no alto de `ESTADO_ATUAL.md`, dizendo qual banco ele descreve — onda 8 — Crítica
-- [x] **242** — Corrigir no corpo de `ESTADO_ATUAL.md` as três afirmações refutadas por medição — onda 8 — Crítica
-- [x] **243** — Avisar e corrigir `ESTADO_ATUAL_EVIDENCIAS.md`: banco medido e contagem de migrations — onda 8 — Alta
-- [x] **244** — Pôr aviso de obsolescência e nota de método no alto de `DOCUMENTATION.md` — onda 8 — Alta
-- [x] **245** — Corrigir os 29 caminhos de hook citados em `DOCUMENTATION.md` — onda 8 — Alta
-- [x] **246** — Marcar em `DOCUMENTATION.md` os 10 componentes que não existem — onda 8 — Alta
-- [x] **247** — Corrigir a seção de internacionalização de `DOCUMENTATION.md` — onda 8 — Média
+- [ ] **241** — Pôr aviso de obsolescência no alto de `ESTADO_ATUAL.md`, dizendo qual banco ele descreve — onda 8 — Crítica
+- [ ] **242** — Corrigir no corpo de `ESTADO_ATUAL.md` as três afirmações refutadas por medição — onda 8 — Crítica
+- [ ] **243** — Avisar e corrigir `ESTADO_ATUAL_EVIDENCIAS.md`: banco medido e contagem de migrations — onda 8 — Alta
+- [ ] **244** — Pôr aviso de obsolescência e nota de método no alto de `DOCUMENTATION.md` — onda 8 — Alta
+- [ ] **245** — Corrigir os 29 caminhos de hook citados em `DOCUMENTATION.md` — onda 8 — Alta
+- [ ] **246** — Marcar em `DOCUMENTATION.md` os 10 componentes que não existem — onda 8 — Alta
+- [ ] **247** — Corrigir a seção de internacionalização de `DOCUMENTATION.md` — onda 8 — Média
 - [~] **248** — Criar verificação automática dos caminhos citados na documentação — onda 8 — Média · **aguarda o dono**
 
 ### Onda 0
@@ -343,13 +343,13 @@
 - [ ] **253** — `AGENTS.md`: corrigir o nome do workflow de contexto (`contexto.yml` → `contexto-ia.yml`) — onda 8 — Baixa
 - [~] **254** — Propagar as correções de H-03 para `docs/agentes/github-ci.md` e `docs/agentes/deploy.md` — onda 8 — Média · **aguarda o dono**
 - [~] **255** — Fazer a CI conferir os fatos verificáveis que o `AGENTS.md` afirma — onda 8 — Média · **aguarda o dono**
-- [x] **256** — `docs/prod-readiness.md`: corrigir as duas contagens de paridade que caducaram — onda 8 — Alta
+- [ ] **256** — `docs/prod-readiness.md`: corrigir as duas contagens de paridade que caducaram — onda 8 — Alta
 - [~] **257** — Fazer o inventário semanal recontar a paridade e datar o `prod-readiness` — onda 8 — Média · **aguarda o dono**
-- [x] **258** — Rebaixar o enquadramento de "perfeição 10/10" nos dois documentos que o declaram — onda 8 — Média
-- [x] **259** — `docs/MELHORIAS.md`: corrigir o hook que nunca existiu e a contagem de edge functions — onda 8 — Média
-- [x] **260** — `docs/PLANO_MELHORIAS_2026.md`: corrigir a árvore de hooks que cita `useAnalyticsReal` — onda 8 — Baixa
-- [x] **261** — `TEMPLATE_STRUCTURE.md`: parar de ensinar hook na raiz de `src/hooks/` — onda 8 — Baixa
-- [x] **262** — `PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md`: corrigir "43 edge functions" para 44 — onda 8 — Baixa
+- [ ] **258** — Rebaixar o enquadramento de "perfeição 10/10" nos dois documentos que o declaram — onda 8 — Média
+- [ ] **259** — `docs/MELHORIAS.md`: corrigir o hook que nunca existiu e a contagem de edge functions — onda 8 — Média
+- [ ] **260** — `docs/PLANO_MELHORIAS_2026.md`: corrigir a árvore de hooks que cita `useAnalyticsReal` — onda 8 — Baixa
+- [ ] **261** — `TEMPLATE_STRUCTURE.md`: parar de ensinar hook na raiz de `src/hooks/` — onda 8 — Baixa
+- [ ] **262** — `PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md`: corrigir "43 edge functions" para 44 — onda 8 — Baixa
 - [~] **263** — Pedir ao dono o secret `SUPABASE_DB_URL`, sem o qual a fonte de contexto do banco nunca é gerada — onda 8 — Alta · **aguarda o dono**
 - [ ] **264** — Rodar o produtor do contexto de banco e confirmar que `docs/contexto/supabase/` foi publicado — onda 8 — Alta
 - [~] **265** — Dizer ao agente o que fazer quando a fonte do banco não existir — onda 8 — Alta · **aguarda o dono**
@@ -364,7 +364,7 @@
 ### Onda 8
 
 - [~] **270** — Remover as três entradas obsoletas da allowlist de vulnerabilidades — onda 8 — Baixa · **aguarda o dono**
-- [x] **271** — Remover o arquivo `x` vazio versionado na raiz — onda 8 — Baixa
+- [ ] **271** — Remover o arquivo `x` vazio versionado na raiz — onda 8 — Baixa
 - [~] **272** — Decidir com o dono o destino de `bun.lock` e `bun.lockb` — onda 8 — Baixa · **aguarda o dono**
 - [~] **273** — Barrar arquivo acidental na raiz antes do merge — onda 8 — Baixa · **aguarda o dono**
 - [~] **274** — Tirar do `AGENTS.md` e do `types-sync.yml` a menção aos locks de bun — onda 8 — Baixa · **aguarda o dono**
@@ -387,10 +387,10 @@
 
 ### Onda 7
 
-- [x] **291** — `MapboxMap`: parar de interpolar dado de rastreamento dentro de `innerHTML` — onda 7 — Média
-- [x] **292** — `MapboxMap`: escapar o texto dos balões do mapa — onda 7 — Média
-- [x] **293** — Pôr `rel="noopener noreferrer"` nos quatro links externos que só têm `noreferrer` — onda 7 — Baixa
-- [x] **294** — Fazer o lint cobrar link externo e `innerHTML` interpolado — onda 7 — Baixa
+- [ ] **291** — `MapboxMap`: parar de interpolar dado de rastreamento dentro de `innerHTML` — onda 7 — Média
+- [ ] **292** — `MapboxMap`: escapar o texto dos balões do mapa — onda 7 — Média
+- [ ] **293** — Pôr `rel="noopener noreferrer"` nos quatro links externos que só têm `noreferrer` — onda 7 — Baixa
+- [~] **294** — Fazer o lint cobrar link externo e `innerHTML` interpolado — onda 7 — Baixa · **aguarda o dono**
 
 ### Onda 8
 
@@ -435,31 +435,6 @@ Resultados das etapas que só confirmam estado. **Nunca escreva o valor de um se
 
 ## Registro de execução
 
-### Registro - etapas 097-098 (2026-11-23) - achado R-01
-
-`src/pages/Despachos.tsx` desestruturava so `data`, `isLoading` e `refetch` do
-`useQuery`; o `error` e o `isError` eram descartados, entao a tela nao tinha como saber
-que a consulta falhou e caia no bloco `items.length === 0`, exibindo **"Fila Limpa"**
-mesmo com a malha quebrada.
-
-- **097** - `isError` e `error` acrescentados a desestruturacao
-- **098** - `if (isError)` com `EmptyState variant="error"` e botao "Tentar novamente"
-  chamando `refetch()`, colocado antes do `return` principal; o import do `EmptyState`
-  foi acrescentado. O "Fila Limpa" continua existindo para fila realmente vazia, que
-  segue sendo informacao util. O ternario `isLoading` nao foi tocado.
-
-Feitas juntas, como o plano manda: 097 sozinha deixaria `isError` e `error` declarados e
-nao usados, o que o ESLint reprova. A primeira tentativa foi um ternario encadeado
-(`isLoading ? ... : isError ? ... : ...`), que gerou um aviso novo de
-`sonarjs/no-nested-conditional` (78/86) - por isso a versao final usa if-chain.
-
-**Verificacao**
-- `npx tsc --noEmit` -> 0 erros
-- `npx eslint src/pages/Despachos.tsx` -> 0 erros, 0 avisos
-- `npm run lint:budget` -> 77/86 avisos (sem aviso novo)
-- `npx vitest run src/pages/ src/lib/` -> 239 testes passando
-- Diff: 18 linhas em um arquivo, nenhuma linha de churn
-
 Uma linha por etapa concluída. A coluna **Evidência** é o que diferencia etapa concluída de etapa
 "deveria funcionar": cole o comando e o resultado, ou a consulta e o retorno.
 
@@ -482,49 +457,3 @@ Atualize ao fim de cada sessão de trabalho.
 | **Total**               | **300**    |
 
 **Última etapa trabalhada:** — · **Data:** — · **Próxima etapa independente:** 267
-
-
-### Registro - etapas 068-096 (2026-11-23)
-
-**068/069/077/082** - ja estavam feitas na `main` antes desta sessao. Evidencia: `grep -rn
-"useSelfHealing|useNexusSimulator|uploadDocument|service-wrapper" src/ supabase/functions/`
-nao retorna nenhuma ocorrencia em codigo (so mencoes em `docs/qa/`).
-
-**083** - ja estava na `main` no commit base `d37ba30`: `cbRef` em `useRealtime.tsx:99-101`
-com `useEffect` sem array de dependencias, `handleChange` lendo `cbRef.current` com deps
-`[queryClient, table, debouncedInvalidate]`, e o `eslint-disable` que existia na linha 157
-removido.
-
-**084-095** - 11 arquivos, 12 chamadas de `useRealtime` corrigidas:
-
-| Etapa | Arquivo | Mudanca |
-|---|---|---|
-| 084 | `src/pages/Envios.tsx` | `onEntregaRealtime` em `useCallback` |
-| 085 | `src/pages/KanbanEntregas.tsx` | `onEntregaKanban` em `useCallback` |
-| 086 | `src/pages/Index.tsx` | `DASHBOARD_ENTREGAS_QUERY_KEY` constante de modulo |
-| 087 | `src/pages/Index.tsx` | `DASHBOARD_COLETAS_QUERY_KEY` constante de modulo |
-| 088 | `src/pages/Coletas.tsx` | `COLETAS_QUERY_KEY` constante de modulo |
-| 089 | `src/components/audit/AuditTrailViewer.tsx` | `onAuditLogInsert` em `useCallback` |
-| 090 | `src/pages/RastreamentoMotorista.tsx` | `onColetaTracking` em `useCallback` |
-| 091 | `src/pages/Ranking.tsx` | `onLevelChange` em `useCallback` |
-| 092 | `src/pages/SLADashboard.tsx` | `onEntregaChange` em `useCallback` |
-| 093 | `src/pages/Notificacoes.tsx` | `onNotificationChange` em `useCallback` |
-| 094 | `src/pages/Despachos.tsx` | `onEntregaNova` e `onEntregaAtualizada` separados; o som (`playNotification`) fica no de insert, para nao tocar duas vezes se o canal reabrir |
-| 095 | `src/pages/CustosDashboard.tsx` | `handleRefetch` era arrow recriada a cada render; virou `useCallback` com deps `[startDate, endDate]` |
-
-**096** - bloco `CONTRATO DE ESTABILIDADE:` acima de `export function useRealtime`
-explicando que o hook absorve a instabilidade via `cbRef`, mas o chamador paga render extra
-e o `queryKey` literal nunca casa por identidade. Varredura: 14 chamadores de `useRealtime(`
-em `src/` - os 12 acima mais 2 em `src/hooks/logistics/useUnifiedTracking.tsx:194,199` que ja
-eram corretos e servem de exemplo no comentario. Nenhum arrow inline restante.
-
-**Verificacao executada**
-- `npm run typecheck` -> 0 erros
-- `npm run lint:budget` -> 77/86 avisos (a main estava em 86/86: estas etapas liberaram 9 de margem), 0 erros
-- `npx vitest run src/hooks/ src/pages/ src/lib/` -> 261 testes passando
-- `git diff -w --stat` conferido arquivo por arquivo: nenhuma linha de churn cosmetico
-
-**Achado novo (nao corrigido - fora do escopo destas etapas)**
-`useMultiTableRealtime` (mesmo arquivo, a partir de `useRealtime.tsx:222`) ainda tem
-`eslint-disable` nas dependencias do efeito e dispara o aviso `refs during render` na
-linha 234. A etapa 083 proibe tocar nele; fica registrado para etapa futura.

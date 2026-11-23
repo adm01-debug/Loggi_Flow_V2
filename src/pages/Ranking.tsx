@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { EmptyState } from "@/components/common/EmptyState";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -74,12 +74,7 @@ export default function Ranking() {
     },
   });
 
-  // Referencia estavel (contrato em src/hooks/data/useRealtime.tsx).
-  const onLevelChange = useCallback(() => {
-    refetch();
-  }, [refetch]);
-
-  useRealtime({ table: "user_levels", onUpdate: onLevelChange });
+  useRealtime({ table: "user_levels", onUpdate: () => refetch() });
 
   interface LeaderboardEntry {
     user_id: string;

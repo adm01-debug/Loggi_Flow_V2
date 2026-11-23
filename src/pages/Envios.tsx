@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -416,17 +416,12 @@ export default function Envios() {
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
 
-  // Realtime — referencias estaveis: arrow inline reassina o canal a cada render
-  // (contrato em src/hooks/data/useRealtime.tsx).
-  const onEntregaRealtime = useCallback(() => {
-    refetch();
-  }, [refetch]);
-
+  // Realtime
   useRealtime({
     table: "entregas",
-    onInsert: onEntregaRealtime,
-    onUpdate: onEntregaRealtime,
-    onDelete: onEntregaRealtime,
+    onInsert: () => refetch(),
+    onUpdate: () => refetch(),
+    onDelete: () => refetch(),
   });
 
   const createMut = useMutation({
