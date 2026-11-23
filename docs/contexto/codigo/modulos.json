@@ -524,9 +524,7 @@
    ],
    "rpcs": [],
    "buckets": [],
-   "canais_realtime": [
-    "box-realtime"
-   ],
+   "canais_realtime": [],
    "env": [
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
@@ -820,9 +818,7 @@
    ],
    "buckets": [],
    "canais_realtime": [
-    "nexus-latency-probe",
     "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes",
     "tactical-logs"
    ],
    "env": [
@@ -1067,11 +1063,8 @@
    ],
    "buckets": [],
    "canais_realtime": [
-    "box-realtime",
-    "nexus-tactical-realtime-alerts",
     "raw_responses",
-    "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes"
+    "realtime:${config.table}:${multiTopicId}"
    ],
    "env": [
     "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -1337,8 +1330,6 @@
    "buckets": [],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "env": [
@@ -1599,9 +1590,7 @@
    ],
    "rpcs": [],
    "buckets": [],
-   "canais_realtime": [
-    "nexus-tactical-realtime-alerts"
-   ],
+   "canais_realtime": [],
    "env": [
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
@@ -3038,10 +3027,7 @@
    ],
    "buckets": [],
    "canais_realtime": [
-    "box-realtime",
-    "nexus-tactical-realtime-alerts",
-    "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes"
+    "realtime:${config.table}:${multiTopicId}"
    ],
    "env": [
     "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -3687,7 +3673,7 @@
    "modulo": "hooks/logistics",
    "arquivos": 41,
    "testes": 1,
-   "linhas": 7915,
+   "linhas": 7932,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3835,10 +3821,7 @@
    ],
    "buckets": [],
    "canais_realtime": [
-    "box-realtime",
-    "nexus-tactical-realtime-alerts",
-    "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes"
+    "realtime:${config.table}:${multiTopicId}"
    ],
    "env": [
     "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -4293,7 +4276,7 @@
    "modulo": "hooks/system",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 102,
+   "linhas": 105,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4308,9 +4291,7 @@
    "tabelas": [],
    "rpcs": [],
    "buckets": [],
-   "canais_realtime": [
-    "nexus-latency-probe"
-   ],
+   "canais_realtime": [],
    "env": [
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
@@ -4327,7 +4308,8 @@
     "components/layout"
    ],
    "depende_de_modulos": [
-    "integrations/supabase"
+    "integrations/supabase",
+    "lib"
    ],
    "pacotes_externos": []
   },
@@ -4560,9 +4542,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 18,
+   "arquivos": 19,
    "testes": 9,
-   "linhas": 1586,
+   "linhas": 1602,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4619,6 +4601,7 @@
     "hooks/notifications",
     "hooks/security",
     "hooks/sla",
+    "hooks/system",
     "integrations/supabase",
     "pages",
     "pages/conciliacao",
@@ -5160,14 +5143,10 @@
     "documents"
    ],
    "canais_realtime": [
-    "box-realtime",
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "presence-health",
     "raw_responses",
     "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes",
     "system-health-check",
     "tactical-logs"
    ],
@@ -5450,8 +5429,6 @@
    "canais_realtime": [
     "db-regression-alerts-${user.id}",
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "env": [
@@ -5791,10 +5768,7 @@
    ],
    "buckets": [],
    "canais_realtime": [
-    "box-realtime",
-    "nexus-tactical-realtime-alerts",
-    "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes"
+    "realtime:${config.table}:${multiTopicId}"
    ],
    "env": [
     "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -6012,10 +5986,7 @@
    ],
    "buckets": [],
    "canais_realtime": [
-    "box-realtime",
-    "nexus-tactical-realtime-alerts",
-    "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes"
+    "realtime:${config.table}:${multiTopicId}"
    ],
    "env": [
     "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -6229,10 +6200,7 @@
    ],
    "buckets": [],
    "canais_realtime": [
-    "box-realtime",
-    "nexus-tactical-realtime-alerts",
-    "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes"
+    "realtime:${config.table}:${multiTopicId}"
    ],
    "env": [
     "VITE_SUPABASE_PUBLISHABLE_KEY",

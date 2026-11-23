@@ -2824,7 +2824,8 @@
   "src/hooks/logistics/useBoxManagement.tsx": [
    "src/hooks/auth/useAuth.tsx",
    "src/integrations/supabase/client.ts",
-   "src/lib/queryConfig.ts"
+   "src/lib/queryConfig.ts",
+   "src/lib/realtimeChannel.ts"
   ],
   "src/hooks/logistics/useBusinessRuleEngine.tsx": [
    "src/hooks/analytics/useTelemetry.ts",
@@ -2907,7 +2908,8 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/logistics/useMapWeatherSync.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/realtimeChannel.ts"
   ],
   "src/hooks/logistics/useMelhorEnvio.tsx": [
    "src/hooks/auth/useAuth.tsx",
@@ -2954,7 +2956,8 @@
   ],
   "src/hooks/logistics/useSmartAlerts.tsx": [
    "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts"
+   "src/integrations/supabase/types.ts",
+   "src/lib/realtimeChannel.ts"
   ],
   "src/hooks/logistics/useSmartCarrierSelection.tsx": [
    "src/hooks/analytics/useTelemetry.ts",
@@ -3049,7 +3052,8 @@
    "src/lib/queryConfig.ts"
   ],
   "src/hooks/system/useNexusHealth.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/realtimeChannel.ts"
   ],
   "src/hooks/ui/use-toast.ts": [
    "src/components/ui/toast.tsx"

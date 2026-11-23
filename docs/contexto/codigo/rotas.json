@@ -185,10 +185,7 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes",
     "system-health-check",
     "tactical-logs"
    ],
@@ -198,7 +195,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 132
+   "arquivos_puxados": 133
   },
   {
    "protegida": false,
@@ -335,8 +332,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -345,7 +340,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 84
+   "arquivos_puxados": 85
   },
   {
    "protegida": true,
@@ -566,8 +561,6 @@
    "canais_realtime": [
     "db-regression-alerts-${user.id}",
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -576,7 +569,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 165
+   "arquivos_puxados": 166
   },
   {
    "protegida": true,
@@ -685,8 +678,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -695,7 +686,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 83
+   "arquivos_puxados": 84
   },
   {
    "protegida": true,
@@ -819,8 +810,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -829,7 +818,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 99
+   "arquivos_puxados": 100
   },
   {
    "protegida": true,
@@ -952,8 +941,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -962,7 +949,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 100
+   "arquivos_puxados": 101
   },
   {
    "protegida": true,
@@ -1080,8 +1067,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -1090,7 +1075,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 89
+   "arquivos_puxados": 90
   },
   {
    "protegida": true,
@@ -1217,8 +1202,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -1227,7 +1210,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 86
+   "arquivos_puxados": 87
   },
   {
    "protegida": true,
@@ -1338,8 +1321,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -1348,7 +1329,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 86
+   "arquivos_puxados": 87
   },
   {
    "protegida": true,
@@ -1479,8 +1460,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
     "system-health-check"
    ],
@@ -1490,7 +1469,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 105
+   "arquivos_puxados": 106
   },
   {
    "protegida": false,
@@ -1655,8 +1634,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -1665,7 +1642,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 86
+   "arquivos_puxados": 87
   },
   {
    "protegida": true,
@@ -1777,8 +1754,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -1787,7 +1762,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 82
+   "arquivos_puxados": 83
   },
   {
    "protegida": true,
@@ -1898,8 +1873,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -1908,7 +1881,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 84
+   "arquivos_puxados": 85
   },
   {
    "protegida": true,
@@ -2027,8 +2000,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
     "system-health-check"
    ],
@@ -2038,7 +2009,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 90
+   "arquivos_puxados": 91
   },
   {
    "protegida": true,
@@ -2160,8 +2131,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -2170,7 +2139,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 108
+   "arquivos_puxados": 109
   },
   {
    "protegida": true,
@@ -2304,8 +2273,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "presence-health",
     "realtime:${config.table}:${multiTopicId}",
     "system-health-check"
@@ -2316,7 +2283,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 109
+   "arquivos_puxados": 110
   },
   {
    "protegida": true,
@@ -2629,12 +2596,8 @@
     "whatsapp-notification"
    ],
    "canais_realtime": [
-    "box-realtime",
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes",
     "system-health-check"
    ],
    "flags": [],
@@ -2643,7 +2606,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 185
+   "arquivos_puxados": 186
   },
   {
    "protegida": true,
@@ -2753,8 +2716,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -2763,7 +2724,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 85
+   "arquivos_puxados": 86
   },
   {
    "protegida": true,
@@ -2876,8 +2837,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -2886,7 +2845,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 86
+   "arquivos_puxados": 87
   },
   {
    "protegida": true,
@@ -3200,12 +3159,8 @@
     "whatsapp-notification"
    ],
    "canais_realtime": [
-    "box-realtime",
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes",
     "system-health-check"
    ],
    "flags": [],
@@ -3214,7 +3169,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 184
+   "arquivos_puxados": 185
   },
   {
    "protegida": true,
@@ -3329,8 +3284,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -3339,7 +3292,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 90
+   "arquivos_puxados": 91
   },
   {
    "protegida": true,
@@ -3662,12 +3615,8 @@
     "whatsapp-notification"
    ],
    "canais_realtime": [
-    "box-realtime",
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes",
     "system-health-check"
    ],
    "flags": [],
@@ -3676,7 +3625,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 213
+   "arquivos_puxados": 214
   },
   {
    "protegida": true,
@@ -4004,12 +3953,8 @@
     "whatsapp-notification"
    ],
    "canais_realtime": [
-    "box-realtime",
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes",
     "system-health-check"
    ],
    "flags": [],
@@ -4018,7 +3963,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 216
+   "arquivos_puxados": 217
   },
   {
    "protegida": true,
@@ -4131,8 +4076,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
     "system-health-check"
    ],
@@ -4142,7 +4085,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 87
+   "arquivos_puxados": 88
   },
   {
    "protegida": true,
@@ -4458,13 +4401,9 @@
     "whatsapp-notification"
    ],
    "canais_realtime": [
-    "box-realtime",
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "raw_responses",
     "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes",
     "system-health-check"
    ],
    "flags": [],
@@ -4473,7 +4412,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 183
+   "arquivos_puxados": 184
   },
   {
    "protegida": true,
@@ -4598,8 +4537,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -4608,7 +4545,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 90
+   "arquivos_puxados": 91
   },
   {
    "protegida": true,
@@ -4737,8 +4674,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
     "system-health-check"
    ],
@@ -4748,7 +4683,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 101
+   "arquivos_puxados": 102
   },
   {
    "protegida": true,
@@ -4885,8 +4820,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
     "system-health-check"
    ],
@@ -4896,7 +4829,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 116
+   "arquivos_puxados": 117
   },
   {
    "protegida": true,
@@ -5062,8 +4995,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -5072,7 +5003,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 101
+   "arquivos_puxados": 102
   },
   {
    "protegida": true,
@@ -5194,8 +5125,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -5204,7 +5133,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 105
+   "arquivos_puxados": 106
   },
   {
    "protegida": true,
@@ -5313,8 +5242,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -5323,7 +5250,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 84
+   "arquivos_puxados": 85
   },
   {
    "protegida": true,
@@ -5448,10 +5375,7 @@
     "nexus-auto-healing"
    ],
    "canais_realtime": [
-    "box-realtime",
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -5460,7 +5384,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 100
+   "arquivos_puxados": 101
   },
   {
    "protegida": true,
@@ -5585,8 +5509,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -5595,7 +5517,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 106
+   "arquivos_puxados": 107
   },
   {
    "protegida": true,
@@ -5706,8 +5628,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -5716,7 +5636,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 89
+   "arquivos_puxados": 90
   },
   {
    "protegida": true,
@@ -6039,12 +5959,8 @@
     "whatsapp-notification"
    ],
    "canais_realtime": [
-    "box-realtime",
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes",
     "system-health-check"
    ],
    "flags": [],
@@ -6053,7 +5969,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 207
+   "arquivos_puxados": 208
   },
   {
    "protegida": true,
@@ -6177,8 +6093,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
     "system-health-check"
    ],
@@ -6188,7 +6102,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 91
+   "arquivos_puxados": 92
   },
   {
    "protegida": true,
@@ -6505,12 +6419,8 @@
     "whatsapp-notification"
    ],
    "canais_realtime": [
-    "box-realtime",
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
-    "risk-zones-changes",
     "system-health-check"
    ],
    "flags": [],
@@ -6519,7 +6429,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 186
+   "arquivos_puxados": 187
   },
   {
    "protegida": true,
@@ -6638,8 +6548,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -6648,7 +6556,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 93
+   "arquivos_puxados": 94
   },
   {
    "protegida": true,
@@ -6777,8 +6685,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check",
     "tactical-logs"
    ],
@@ -6788,7 +6694,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 94
+   "arquivos_puxados": 95
   },
   {
    "protegida": true,
@@ -6917,8 +6823,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -6927,7 +6831,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 119
+   "arquivos_puxados": 120
   },
   {
    "protegida": true,
@@ -7050,8 +6954,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
     "system-health-check"
    ],
@@ -7061,7 +6963,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 99
+   "arquivos_puxados": 100
   },
   {
    "protegida": true,
@@ -7188,8 +7090,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -7198,7 +7098,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 106
+   "arquivos_puxados": 107
   },
   {
    "protegida": true,
@@ -7307,8 +7207,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -7317,7 +7215,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 84
+   "arquivos_puxados": 85
   },
   {
    "protegida": true,
@@ -7514,8 +7412,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -7524,7 +7420,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 87
+   "arquivos_puxados": 88
   },
   {
    "protegida": true,
@@ -7642,8 +7538,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
     "system-health-check"
    ],
@@ -7653,7 +7547,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 92
+   "arquivos_puxados": 93
   },
   {
    "protegida": true,
@@ -7769,8 +7663,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
     "system-health-check"
    ],
@@ -7780,7 +7672,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 85
+   "arquivos_puxados": 86
   },
   {
    "protegida": true,
@@ -7903,8 +7795,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
     "system-health-check"
    ],
@@ -7914,7 +7804,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 93
+   "arquivos_puxados": 94
   },
   {
    "protegida": false,
@@ -8061,8 +7951,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -8071,7 +7959,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 86
+   "arquivos_puxados": 87
   },
   {
    "protegida": true,
@@ -8180,8 +8068,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -8190,7 +8076,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 84
+   "arquivos_puxados": 85
   },
   {
    "protegida": true,
@@ -8320,8 +8206,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -8330,7 +8214,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 90
+   "arquivos_puxados": 91
   },
   {
    "protegida": false,
@@ -8475,8 +8359,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -8485,7 +8367,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 91
+   "arquivos_puxados": 92
   },
   {
    "protegida": true,
@@ -8619,8 +8501,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -8629,7 +8509,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 108
+   "arquivos_puxados": 109
   },
   {
    "protegida": true,
@@ -8744,8 +8624,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "realtime:${config.table}:${multiTopicId}",
     "system-health-check"
    ],
@@ -8755,7 +8633,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 87
+   "arquivos_puxados": 88
   },
   {
    "protegida": true,
@@ -8878,8 +8756,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -8888,7 +8764,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 106
+   "arquivos_puxados": 107
   },
   {
    "protegida": true,
@@ -9002,8 +8878,6 @@
    ],
    "canais_realtime": [
     "health-ping",
-    "nexus-latency-probe",
-    "nexus-tactical-realtime-alerts",
     "system-health-check"
    ],
    "flags": [],
@@ -9012,7 +8886,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 86
+   "arquivos_puxados": 87
   }
  ],
  "rotas_http_backend": [],

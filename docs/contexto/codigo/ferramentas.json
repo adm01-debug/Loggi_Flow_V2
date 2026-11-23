@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (801)",
+   "TypeScript (802)",
    "SQL (263)",
    "Markdown (262)",
    "JavaScript (80)",
@@ -1296,15 +1296,11 @@
    "webhook-status"
   ],
   "realtime": [
-   "box-realtime",
    "db-regression-alerts-${user.id}",
    "health-ping",
-   "nexus-latency-probe",
-   "nexus-tactical-realtime-alerts",
    "presence-health",
    "raw_responses",
    "realtime:${config.table}:${multiTopicId}",
-   "risk-zones-changes",
    "system-health-check",
    "tactical-logs"
   ]

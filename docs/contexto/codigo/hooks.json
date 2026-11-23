@@ -2866,7 +2866,7 @@
    "hooks_exportados": [
     "useBoxManagement"
    ],
-   "linhas": 263,
+   "linhas": 268,
    "dominio": "hooks/logistics",
    "tabelas": [
     "entregas",
@@ -2879,11 +2879,10 @@
     "useEffect",
     "useMutation",
     "useQuery",
-    "useQueryClient"
+    "useQueryClient",
+    "useState"
    ],
-   "canais_realtime": [
-    "box-realtime"
-   ],
+   "canais_realtime": [],
    "usado_por": 4,
    "usado_por_arquivos": [
     "src/components/box/BoxDetailModal.tsx",
@@ -3395,7 +3394,7 @@
    "hooks_exportados": [
     "useMapWeatherSync"
    ],
-   "linhas": 62,
+   "linhas": 67,
    "dominio": "hooks/logistics",
    "tabelas": [
     "risk_zones"
@@ -3406,9 +3405,7 @@
     "useEffect",
     "useState"
    ],
-   "canais_realtime": [
-    "risk-zones-changes"
-   ],
+   "canais_realtime": [],
    "usado_por": 2,
    "usado_por_arquivos": [
     "src/components/dashboard/LogisticsMapWidget.tsx",
@@ -3738,7 +3735,7 @@
    "hooks_exportados": [
     "useSmartAlerts"
    ],
-   "linhas": 229,
+   "linhas": 236,
    "dominio": "hooks/logistics",
    "tabelas": [
     "coletas",
@@ -3751,9 +3748,7 @@
     "useEffect",
     "useState"
    ],
-   "canais_realtime": [
-    "nexus-tactical-realtime-alerts"
-   ],
+   "canais_realtime": [],
    "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/notifications/NotificationCenter.tsx",
@@ -4354,7 +4349,7 @@
    "hooks_exportados": [
     "useNexusHealth"
    ],
-   "linhas": 102,
+   "linhas": 105,
    "dominio": "hooks/system",
    "tabelas": [],
    "rpcs": [],
@@ -4364,9 +4359,7 @@
     "useEffect",
     "useState"
    ],
-   "canais_realtime": [
-    "nexus-latency-probe"
-   ],
+   "canais_realtime": [],
    "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/dashboard/AlertsPanel.tsx",

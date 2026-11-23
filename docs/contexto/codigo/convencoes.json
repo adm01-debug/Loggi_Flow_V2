@@ -16,7 +16,7 @@
    "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (33)",
+   "src/lib (34)",
    "src/services (5)",
    "src/utils (5)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: nome unico por instancia nos canais realtime de quatro hooks (etapas 128-131) (#346)",
    "fix: cancela temporizadores sem referencia em seis hooks (etapas 123-127) (#345)",
    "fix: protege o botao de salvar ADR contra duplo clique (etapas 121 e 122) (#344)",
    "fix: para de engolir erro no Nexus Blast e na importacao em massa (etapas 115-119) (#343)",
-   "fix: para de engolir erro nas preferencias de previsao, no sync Rodonaves e nos alertas de SLA (etapas 104-114)",
-   "fix: extrai a validacao de assinatura de arquivo e cobre com teste (etapas 078/079) (#341)"
+   "fix: para de engolir erro nas preferencias de previsao, no sync Rodonaves e nos alertas de SLA (etapas 104-114)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
