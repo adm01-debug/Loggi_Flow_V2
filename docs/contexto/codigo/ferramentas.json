@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (796)",
+   "TypeScript (797)",
    "Markdown (262)",
-   "SQL (261)",
+   "SQL (262)",
    "JavaScript (80)",
    "JSON (33)",
    "YAML (21)",
@@ -1010,7 +1010,6 @@
    "LALAMOVE_BASE_URL",
    "MAPBOX_PUBLIC_TOKEN",
    "MELHOR_ENVIO_TOKEN",
-   "NEXUS_WEBHOOK_SECRET",
    "OPENAI_API_KEY",
    "OPENWEATHER_API_KEY",
    "RESEND_API_KEY",
@@ -1271,7 +1270,6 @@
    "LALAMOVE_API_SECRET",
    "MAPBOX_PUBLIC_TOKEN",
    "MELHOR_ENVIO_TOKEN",
-   "NEXUS_WEBHOOK_SECRET",
    "OPENAI_API_KEY",
    "OPENWEATHER_API_KEY",
    "RESEND_API_KEY",

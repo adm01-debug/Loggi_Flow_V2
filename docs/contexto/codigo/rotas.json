@@ -7324,6 +7324,7 @@
     "useQuery",
     "useQueryClient",
     "useRootCauseAnalysis",
+    "useSLAMetas",
     "useSpring",
     "useState",
     "useTransform"
@@ -7339,7 +7340,8 @@
     "useMitigationActions",
     "usePredictionAccuracyDaily",
     "usePredictionAccuracySettings",
-    "useRootCauseAnalysis"
+    "useRootCauseAnalysis",
+    "useSLAMetas"
    ],
    "tabelas": [
     "coletas",
@@ -7350,6 +7352,7 @@
     "prediction_accuracy_settings",
     "profiles",
     "user_levels",
+    "user_panel_preferences",
     "user_roles",
     "v_prediction_accuracy_by_carrier",
     "v_prediction_accuracy_daily",
@@ -7366,7 +7369,7 @@
    "papeis": [
     "admin"
    ],
-   "arquivos_puxados": 46
+   "arquivos_puxados": 48
   },
   {
    "protegida": true,

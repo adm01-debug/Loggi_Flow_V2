@@ -3313,6 +3313,7 @@
     "hooks/predictions",
     "hooks/rodonaves",
     "hooks/security",
+    "hooks/sla",
     "hooks/ui",
     "pages"
    ],
@@ -4269,6 +4270,59 @@
    ]
   },
   {
+   "modulo": "hooks/sla",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 122,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAuth",
+    "useSLAMetas"
+   ],
+   "hooks_definidos": [
+    "useSLAMetas"
+   ],
+   "edges": [],
+   "tabelas": [
+    "profiles",
+    "user_levels",
+    "user_panel_preferences",
+    "user_roles"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "user_panel_preferences"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "hooks/auth",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query"
+   ]
+  },
+  {
    "modulo": "hooks/system",
    "arquivos": 1,
    "testes": 0,
@@ -4465,7 +4519,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 6637,
+   "linhas": 6671,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4519,6 +4573,7 @@
     "hooks/predictions",
     "hooks/rodonaves",
     "hooks/security",
+    "hooks/sla",
     "hooks/system",
     "hooks/ui",
     "integrations/lovable",
@@ -4595,6 +4650,7 @@
     "hooks/logistics",
     "hooks/notifications",
     "hooks/security",
+    "hooks/sla",
     "integrations/supabase",
     "pages",
     "pages/conciliacao",
@@ -4710,7 +4766,7 @@
    "modulo": "pages",
    "arquivos": 59,
    "testes": 0,
-   "linhas": 30805,
+   "linhas": 30781,
    "itens_menu": [
     "Administração",
     "Administração",
@@ -4964,6 +5020,7 @@
     "useRole",
     "useRootCauseAnalysis",
     "useRuleTriggers",
+    "useSLAMetas",
     "useSLAMetrics",
     "useSLANotifications",
     "useSLOSnapshots",
@@ -5103,6 +5160,7 @@
     "user_levels",
     "user_notification_preferences",
     "user_onboarding",
+    "user_panel_preferences",
     "user_roles",
     "user_sessions",
     "v_prediction_accuracy",
@@ -5253,6 +5311,7 @@
     "hooks/logistics",
     "hooks/notifications",
     "hooks/security",
+    "hooks/sla",
     "hooks/ui",
     "integrations/supabase",
     "lib",

@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c08b86b78e` · branch `main` · 2026-11-23 11:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `286805bb4e` · branch `main` · 2026-11-23 11:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -144,6 +144,7 @@
 | `user_levels` | enabled | public: auth.uid() = user_id<br>authenticated: true | authenticated: true<br>authenticated: auth.uid() IS NOT NULL | — | — |
 | `user_notification_preferences` | enabled | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | — |
 | `user_onboarding` | enabled | public: auth.uid() = user_id | public: auth.uid() = user_id | public: auth.uid() = user_id | — |
+| `user_panel_preferences` | enabled | public: auth.uid() = user_id | public: auth.uid() = user_id | public: auth.uid() = user_id | — |
 | `user_ranks` | enabled | public: true | — | — | — |
 | `user_roles` | enabled | public: auth.uid() = user_id | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') |
 | `user_sessions` | enabled | authenticated: auth.uid() = user_id<br>authenticated: public.has_role(auth.uid(), 'admin') | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id |
@@ -643,6 +644,7 @@ Middleware matcher (Next.js): nenhum
 | `rte_slo_targets` | `created_at`, `updated_at`, `updated_by` |
 | `rte_slo_daily_snapshots` | `created_at`, `updated_at` |
 | `geo_blocking_rules` | `created_at`, `created_by`, `updated_at` |
+| `user_panel_preferences` | `created_at`, `updated_at` |
 | `audit_logs_y2026m07` | `created_at` |
 | `audit_logs_y2026m08` | `created_at` |
 | `audit_logs_y2026m09` | `created_at` |

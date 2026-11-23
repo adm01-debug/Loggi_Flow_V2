@@ -314,7 +314,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 206,
+   "usado_por": 207,
    "usado_por_modulos": [
     "components/admin",
     "components/analytics",
@@ -346,6 +346,7 @@
     "hooks/predictions",
     "hooks/rodonaves",
     "hooks/security",
+    "hooks/sla",
     "hooks/system",
     "hooks/ui",
     "integrations/lovable",
@@ -372,7 +373,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 6613,
+   "linhas": 6647,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -979,7 +980,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 20,
+   "usado_por": 21,
    "usado_por_modulos": [
     "hooks/analytics",
     "hooks/auth",
@@ -989,6 +990,7 @@
     "hooks/logistics",
     "hooks/notifications",
     "hooks/security",
+    "hooks/sla",
     "lib",
     "pages"
    ],

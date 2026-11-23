@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c08b86b78e` · branch `main` · 2026-11-23 11:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `286805bb4e` · branch `main` · 2026-11-23 11:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -135,6 +135,7 @@
 | `user_levels` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `user_notification_preferences` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `user_onboarding` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
+| `user_panel_preferences` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `user_ranks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `user_roles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
 | `user_sessions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
@@ -305,7 +306,7 @@
 - `delivery_receipt_audit.ocr_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `system_heartbeat.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `rte_gateway_health.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 132/139 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `transportadoras`, `cotacoes_frete`, `profiles`, `user_roles`, `user_levels`, `achievements`, `user_achievements`, `tabelas_frete`, `alertas_custo`, `notificacoes_custo`, `rastreamento_alertas`, `fretes_internos` …
+- 133/140 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `transportadoras`, `cotacoes_frete`, `profiles`, `user_roles`, `user_levels`, `achievements`, `user_achievements`, `tabelas_frete`, `alertas_custo`, `notificacoes_custo`, `rastreamento_alertas`, `fretes_internos` …
 
 ## Regras manuais presentes
 

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 178,
+ "total": 179,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/index.ts",
@@ -1598,7 +1598,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 77,
+   "usado_por": 78,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/ai/AIAssistant.tsx",
@@ -4348,6 +4348,32 @@
    "canais_realtime": [],
    "usado_por": 0,
    "usado_por_arquivos": [],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/sla/useSLAMetas.ts",
+   "hooks_exportados": [
+    "useSLAMetas"
+   ],
+   "linhas": 122,
+   "dominio": "hooks/sla",
+   "tabelas": [
+    "user_panel_preferences"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useCallback",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/PainelSLA.tsx"
+   ],
    "coberto_por_testes": 0
   },
   {

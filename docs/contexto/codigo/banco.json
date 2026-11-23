@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 248,
+ "migrations": 249,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -14824,6 +14824,117 @@
    "triggers": [
     "update_user_onboarding_updated_at"
    ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "user_panel_preferences": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "sla_alto_horas": {
+     "tipo": "numeric",
+     "nn": true,
+     "pk": false,
+     "default": "12",
+     "ref": null
+    },
+    "sla_critico_horas": {
+     "tipo": "numeric",
+     "nn": true,
+     "pk": false,
+     "default": "4",
+     "ref": null
+    },
+    "sla_medio_horas": {
+     "tipo": "numeric",
+     "nn": true,
+     "pk": false,
+     "default": "24",
+     "ref": null
+    },
+    "sla_meta_on_time_pct": {
+     "tipo": "numeric",
+     "nn": true,
+     "pk": false,
+     "default": "95",
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamp with time zone",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Users can insert own panel preferences",
+     "comando": "insert",
+     "para": "public",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Users can update own panel preferences",
+     "comando": "update",
+     "para": "public",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Users can view own panel preferences",
+     "comando": "select",
+     "para": "public",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_user_panel_preferences_user_id",
+     "colunas": "user_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "user_id->auth"
+   ],
+   "criada_em": "20261121153649_user_panel_preferences.sql",
+   "colunas_types": {
+    "created_at": "string",
+    "id": "string",
+    "sla_alto_horas": "number",
+    "sla_critico_horas": "number",
+    "sla_medio_horas": "number",
+    "sla_meta_on_time_pct": "number",
+    "updated_at": "string",
+    "user_id": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": false
   },

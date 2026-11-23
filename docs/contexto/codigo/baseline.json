@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c08b86b78ebf6f06c7e6ab545efbc4344e1cfb44",
+  "commit": "286805bb4ec430f87b49d7480f1b05f8f2d10615",
   "branch": "main",
-  "data_commit": "2026-11-23T08:04:10-03:00",
+  "data_commit": "2026-11-23T08:09:50-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "286805b",
+    "data": "2026-11-23",
+    "assunto": "fix: etapa 001 — HMAC do Nexus webhook sempre obrigatorio (fail-closed real) (#296)"
+   },
+   {
+    "sha": "c565d8c",
+    "data": "2026-11-23",
+    "assunto": "feat: persiste metas de SLA no banco via useSLAMetas (03-28) (#248)"
+   },
    {
     "sha": "c08b86b",
     "data": "2026-11-23",
@@ -121,19 +131,9 @@
     "sha": "8ce8813",
     "data": "2026-11-22",
     "assunto": "chore: adiciona plano de 200 etapas de integracao com transportadoras (#272)"
-   },
-   {
-    "sha": "0f06ccc",
-    "data": "2026-11-22",
-    "assunto": "fix: aponta link de rastreamento do whatsapp para dominio real (#271)"
-   },
-   {
-    "sha": "1e7410e",
-    "data": "2026-11-22",
-    "assunto": "docs: registra conclusao do 04-04 api-documentation e encerra Fase C (#270)"
    }
   ],
-  "arquivos_mudados_7d": 418,
+  "arquivos_mudados_7d": 421,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 221
+    "commits": 223
    },
    {
     "autor": "dependabot[bot]",
@@ -314,19 +314,19 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1488,
-  "arquivos_codigo": 883,
-  "linhas_codigo": 174672,
+  "arquivos_total": 1490,
+  "arquivos_codigo": 884,
+  "linhas_codigo": 174802,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 81,
-  "modulos": 75,
+  "modulos": 76,
   "componentes": 382,
-  "hooks": 178,
+  "hooks": 179,
   "edge_functions": 44,
-  "tabelas": 142,
-  "migrations": 248,
+  "tabelas": 143,
+  "migrations": 249,
   "cron_jobs": 28,
   "testes": 130,
   "workflows": 17,
@@ -459,8 +459,8 @@
    "linhas": 6359
   },
   "src/hooks": {
-   "arquivos": 126,
-   "linhas": 19590
+   "arquivos": 127,
+   "linhas": 19712
   },
   "src/i18n.ts": {
    "arquivos": 1,
@@ -468,7 +468,7 @@
   },
   "src/integrations": {
    "arquivos": 4,
-   "linhas": 6706
+   "linhas": 6740
   },
   "src/lib": {
    "arquivos": 52,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 33716
+   "linhas": 33692
   },
   "src/services": {
    "arquivos": 5,
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 112,
-   "linhas": 13788
+   "linhas": 13786
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -542,7 +542,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6613
+   "linhas": 6647
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

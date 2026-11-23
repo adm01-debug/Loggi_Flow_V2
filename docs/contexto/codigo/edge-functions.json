@@ -1080,7 +1080,7 @@
    "nome": "nexus-webhook-receiver",
    "entrada": "supabase/functions/nexus-webhook-receiver/index.ts",
    "arquivos": 1,
-   "linhas": 170,
+   "linhas": 168,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1091,7 +1091,6 @@
    ],
    "rpcs": [],
    "env": [
-    "NEXUS_WEBHOOK_SECRET",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],

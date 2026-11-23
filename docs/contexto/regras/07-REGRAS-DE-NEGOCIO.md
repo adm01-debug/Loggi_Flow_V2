@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c08b86b78e` · branch `main` · 2026-11-23 11:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `286805bb4e` · branch `main` · 2026-11-23 11:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,7 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `scheduled_reports` | Users can view their own scheduled reports | SELECT | public | permissive | `(auth.uid() = user_id)` |  |
 | `audit_logs_y2027m07` | Admins view audit logs | SELECT | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | `audit_logs_y2027m07` | Authenticated insert audit logs | INSERT | authenticated | permissive |  | `auth.uid() IS NOT NULL` |
-| … +2 linhas — lista completa em `context.json` | | | | | | |
+| … +5 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `permissions` | `id` | PK; default gen_random_uuid() |
 | `permissions` | `code` | obrigatório; único |
 | `permissions` | `name` | obrigatório |
-| … +667 linhas — lista completa em `context.json` | | |
+| … +676 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -2093,6 +2093,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Erro ao bloquear IP | `src/hooks/security/useRateLimitLogs.ts` |
 | Erro ao limpar logs | `src/hooks/security/useRateLimitLogs.ts` |
 | Falha no Protocolo de Auto-Reparo | `src/hooks/security/useSelfHealing.ts` |
+| Not authenticated | `src/hooks/sla/useSLAMetas.ts` |
 | Step not found | `src/hooks/ui/useOnboarding.tsx` |
 | User not found | `src/hooks/ui/useOnboarding.tsx` |
 | User or progress not found | `src/hooks/ui/useOnboarding.tsx` |
@@ -2158,8 +2159,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Erro ao solicitar reset | `src/pages/auth/AuthForgotPassword.tsx` |
 | ; import { PasswordStrengthIndicator } from  | `src/pages/auth/AuthFormPanel.tsx` |
 | Erro ao entrar com Google | `src/pages/auth/SocialLoginButtons.tsx` |
-| Circuit Breaker is OPEN. Request rejected to prevent overload. | `src/services/resilience/CircuitBreaker.ts` |
-| … +161 linhas — lista completa em `context.json` | |
+| … +162 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

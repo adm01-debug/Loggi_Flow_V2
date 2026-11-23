@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "c08b86b78ebf6f06c7e6ab545efbc4344e1cfb44",
+  "sha": "286805bb4ec430f87b49d7480f1b05f8f2d10615",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 11:05 UTC",
-  "files_total": 1498,
-  "code_files": 1145,
-  "code_lines": 191184,
+  "generated_at": "2026-11-23 11:16 UTC",
+  "files_total": 1501,
+  "code_files": 1147,
+  "code_lines": 191350,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "f884fdca16593a2b",
+ "facts_hash": "0b545840bfc4ca48",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,8 +304,8 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 456,
-   ".ts": 340,
-   ".sql": 261,
+   ".ts": 341,
+   ".sql": 262,
    ".mjs": 77,
    ".py": 8,
    ".js": 3
@@ -8445,6 +8445,72 @@
     "comment": "",
     "origin": "migration"
    },
+   "user_panel_preferences": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+     },
+     {
+      "name": "user_id",
+      "type": "UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE",
+      "fk": "users.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+     },
+     {
+      "name": "sla_critico_horas",
+      "type": "NUMERIC NOT NULL DEFAULT 4",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+     },
+     {
+      "name": "sla_alto_horas",
+      "type": "NUMERIC NOT NULL DEFAULT 12",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+     },
+     {
+      "name": "sla_medio_horas",
+      "type": "NUMERIC NOT NULL DEFAULT 24",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+     },
+     {
+      "name": "sla_meta_on_time_pct",
+      "type": "NUMERIC NOT NULL DEFAULT 95",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+     }
+    ],
+    "constraints": [
+     "CONSTRAINT user_panel_preferences_user_id_key UNIQUE (user_id)"
+    ],
+    "src": "supabase/migrations/20261121153649_user_panel_preferences.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "audit_logs_y2026m07": {
     "columns": [
      {
@@ -14758,6 +14824,36 @@
     "using": "true",
     "check": "",
     "src": "supabase/migrations/20260902120000_hardening_pos_auditoria.sql"
+   },
+   {
+    "name": "Users can view own panel preferences",
+    "table": "user_panel_preferences",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "auth.uid() = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+   },
+   {
+    "name": "Users can insert own panel preferences",
+    "table": "user_panel_preferences",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "auth.uid() = user_id",
+    "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+   },
+   {
+    "name": "Users can update own panel preferences",
+    "table": "user_panel_preferences",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "auth.uid() = user_id",
+    "check": "auth.uid() = user_id",
+    "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
    }
   ],
   "triggers": [
@@ -19995,6 +20091,14 @@
     "unique": false,
     "where": "",
     "src": "supabase/migrations/20260902120000_hardening_pos_auditoria.sql"
+   },
+   {
+    "name": "idx_user_panel_preferences_user_id",
+    "table": "user_panel_preferences",
+    "columns": "user_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
    }
   ],
   "cron_jobs": [
@@ -20412,6 +20516,7 @@
    "supabase/migrations/20261118220000_fix_notif_type_enum_cast.sql",
    "supabase/migrations/20261120120000_restore_grant_execute_add_user_xp.sql",
    "supabase/migrations/20261120143337_reconcile_schema_migrations_tracking.sql",
+   "supabase/migrations/20261121153649_user_panel_preferences.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -20521,7 +20626,8 @@
    "mitigation_actions": "enabled",
    "rte_gateway_health": "enabled",
    "rte_slo_targets": "enabled",
-   "rte_slo_daily_snapshots": "enabled"
+   "rte_slo_daily_snapshots": "enabled",
+   "user_panel_preferences": "enabled"
   },
   "grants": [
    {
@@ -25149,6 +25255,7 @@
      "notifications",
      "profiles",
      "user_levels",
+     "user_panel_preferences",
      "user_roles"
     ],
     "invokes_transitive": [
@@ -25157,7 +25264,7 @@
     "rpc_transitive": [
      "count_prediction_breach_days"
     ],
-    "deps_count": 46
+    "deps_count": 48
    },
    {
     "path": "/perfil",
@@ -26254,7 +26361,6 @@
      "transportadoras"
     ],
     "env": [
-     "NEXUS_WEBHOOK_SECRET",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -28492,6 +28598,10 @@
     "file": "src/hooks/security/useSelfHealing.ts"
    },
    {
+    "name": "useSLAMetas",
+    "file": "src/hooks/sla/useSLAMetas.ts"
+   },
+   {
     "name": "useNexusHealth",
     "file": "src/hooks/system/useNexusHealth.ts"
    },
@@ -29558,8 +29668,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 126,
-   "lines": 19590,
+   "files": 127,
+   "lines": 19712,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -29612,6 +29722,7 @@
     "user_levels",
     "user_notification_preferences",
     "user_onboarding",
+    "user_panel_preferences",
     "user_roles",
     "user_sessions",
     "webauthn_challenges",
@@ -29782,7 +29893,7 @@
   {
    "module": "src/integrations",
    "files": 4,
-   "lines": 6706,
+   "lines": 6740,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -29923,7 +30034,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 33716,
+   "lines": 33692,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -30219,7 +30330,7 @@
   {
    "module": "supabase/functions",
    "files": 112,
-   "lines": 13788,
+   "lines": 13786,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30396,8 +30507,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 248,
-   "lines": 15165,
+   "files": 249,
+   "lines": 15201,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -31695,6 +31806,17 @@
      "src/hooks/ui/useOnboarding.tsx"
     ]
    },
+   "user_panel_preferences": {
+    "select": [
+     "src/hooks/sla/useSLAMetas.ts"
+    ],
+    "insert": [
+     "src/hooks/sla/useSLAMetas.ts"
+    ],
+    "update": [
+     "src/hooks/sla/useSLAMetas.ts"
+    ]
+   },
    "user_roles": {
     "ref": [
      "scripts/inventario/gerar-banco.unit.mjs"
@@ -32170,6 +32292,9 @@
    "user_onboarding": [
     "user_id"
    ],
+   "user_panel_preferences": [
+    "user_id"
+   ],
    "user_roles": [
     "role",
     "user_id"
@@ -32430,9 +32555,6 @@
    ],
    "MODE": [
     "src/main.tsx"
-   ],
-   "NEXUS_WEBHOOK_SECRET": [
-    "supabase/functions/nexus-webhook-receiver/index.ts"
    ],
    "NODE_ENV": [
     "scripts/ai-context/cenarios.mjs",
@@ -33300,7 +33422,8 @@
     "push_subscriptions",
     "driver_badges",
     "prediction_accuracy_settings",
-    "mitigation_actions"
+    "mitigation_actions",
+    "user_panel_preferences"
    ],
    "achievements": [
     "user_achievements"
@@ -34925,6 +35048,10 @@
    {
     "file": "src/hooks/security/useSelfHealing.ts",
     "msg": "Falha no Protocolo de Auto-Reparo"
+   },
+   {
+    "file": "src/hooks/sla/useSLAMetas.ts",
+    "msg": "Not authenticated"
    },
    {
     "file": "src/hooks/ui/useOnboarding.tsx",
@@ -40175,6 +40302,51 @@
     "table": "geo_blocking_rules",
     "column": "(tabela)",
     "rule": "constraint unique_country_rule UNIQUE USING INDEX unique_country_rule"
+   },
+   {
+    "table": "user_panel_preferences",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "user_panel_preferences",
+    "column": "user_id",
+    "rule": "obrigatório; FK → users.id ON DELETE CASCADE"
+   },
+   {
+    "table": "user_panel_preferences",
+    "column": "sla_critico_horas",
+    "rule": "default 4"
+   },
+   {
+    "table": "user_panel_preferences",
+    "column": "sla_alto_horas",
+    "rule": "default 12"
+   },
+   {
+    "table": "user_panel_preferences",
+    "column": "sla_medio_horas",
+    "rule": "default 24"
+   },
+   {
+    "table": "user_panel_preferences",
+    "column": "sla_meta_on_time_pct",
+    "rule": "default 95"
+   },
+   {
+    "table": "user_panel_preferences",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "user_panel_preferences",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "user_panel_preferences",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT user_panel_preferences_user_id_key UNIQUE (user_id)"
    },
    {
     "table": "audit_logs_y2026m07",
@@ -52741,6 +52913,36 @@
     "using": "true",
     "check": "",
     "src": "supabase/migrations/20260902120000_hardening_pos_auditoria.sql"
+   },
+   {
+    "name": "Users can view own panel preferences",
+    "table": "user_panel_preferences",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "auth.uid() = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+   },
+   {
+    "name": "Users can insert own panel preferences",
+    "table": "user_panel_preferences",
+    "cmd": "INSERT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "",
+    "check": "auth.uid() = user_id",
+    "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+   },
+   {
+    "name": "Users can update own panel preferences",
+    "table": "user_panel_preferences",
+    "cmd": "UPDATE",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "auth.uid() = user_id",
+    "check": "auth.uid() = user_id",
+    "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
    }
   ],
   "db_triggers": [
@@ -58960,6 +59162,19 @@
     ],
     "DELETE": []
    },
+   "user_panel_preferences": {
+    "rls": "enabled",
+    "SELECT": [
+     "public: auth.uid() = user_id"
+    ],
+    "INSERT": [
+     "public: auth.uid() = user_id"
+    ],
+    "UPDATE": [
+     "public: auth.uid() = user_id"
+    ],
+    "DELETE": []
+   },
    "user_ranks": {
     "rls": "enabled",
     "SELECT": [
@@ -63250,6 +63465,10 @@
     "created_by",
     "updated_at"
    ],
+   "user_panel_preferences": [
+    "created_at",
+    "updated_at"
+   ],
    "audit_logs_y2026m07": [
     "created_at"
    ],
@@ -64380,7 +64599,7 @@
    "`delivery_receipt_audit.ocr_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`system_heartbeat.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`rte_gateway_health.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "132/139 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `transportadoras`, `cotacoes_frete`, `profiles`, `user_roles`, `user_levels`, `achievements`, `user_achievements`, `tabelas_frete`, `alertas_custo`, `notificacoes_custo`, `rastreamento_alertas`, `fretes_internos` …"
+   "133/140 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `transportadoras`, `cotacoes_frete`, `profiles`, `user_roles`, `user_levels`, `achievements`, `user_achievements`, `tabelas_frete`, `alertas_custo`, `notificacoes_custo`, `rastreamento_alertas`, `fretes_internos` …"
   ]
  },
  "manual": [],
@@ -78606,6 +78825,40 @@
     "await new Promise(resolve => setTimeout(resolve, 2000));"
    ]
   },
+  "src/hooks/sla/useSLAMetas.ts": {
+   "path": "src/hooks/sla/useSLAMetas.ts",
+   "lines": 122,
+   "exports": [
+    "interface SLAMetas",
+    "const DEFAULT_METAS",
+    "function useSLAMetas"
+   ],
+   "tables": [
+    {
+     "table": "user_panel_preferences",
+     "op": "select"
+    },
+    {
+     "table": "user_panel_preferences",
+     "op": "insert,select"
+    },
+    {
+     "table": "user_panel_preferences",
+     "op": "update"
+    }
+   ],
+   "table_cols": {
+    "user_panel_preferences": [
+     "user_id"
+    ]
+   },
+   "errors": [
+    "Not authenticated"
+   ],
+   "hooks": [
+    "useSLAMetas"
+   ]
+  },
   "src/hooks/system/useNexusHealth.ts": {
    "path": "src/hooks/system/useNexusHealth.ts",
    "lines": 102,
@@ -78869,7 +79122,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 6613,
+   "lines": 6647,
    "exports": [
     "type Json",
     "type Database",
@@ -82483,7 +82736,7 @@
   },
   "src/pages/PainelSLA.tsx": {
    "path": "src/pages/PainelSLA.tsx",
-   "lines": 589,
+   "lines": 565,
    "exports": [
     "function PainelSLA"
    ],
@@ -85812,7 +86065,7 @@
   },
   "supabase/functions/nexus-webhook-receiver/index.ts": {
    "path": "supabase/functions/nexus-webhook-receiver/index.ts",
-   "lines": 170,
+   "lines": 168,
    "tables": [
     {
      "table": "transportadoras",
@@ -85843,7 +86096,6 @@
     "normalize-freight-response"
    ],
    "env": [
-    "NEXUS_WEBHOOK_SECRET",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -88268,6 +88520,10 @@
    "path": "supabase/migrations/20261120143337_reconcile_schema_migrations_tracking.sql",
    "lines": 94
   },
+  "supabase/migrations/20261121153649_user_panel_preferences.sql": {
+   "path": "supabase/migrations/20261121153649_user_panel_preferences.sql",
+   "lines": 36
+  },
   "tests/contracts/nexus-contracts.spec.ts": {
    "path": "tests/contracts/nexus-contracts.spec.ts",
    "lines": 110,
@@ -88435,10 +88691,32 @@
   }
  },
  "git": {
-  "sha": "c08b86b78ebf6f06c7e6ab545efbc4344e1cfb44",
+  "sha": "286805bb4ec430f87b49d7480f1b05f8f2d10615",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "286805b",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: etapa 001 — HMAC do Nexus webhook sempre obrigatorio (fail-closed real) (#296)",
+    "files": [
+     "supabase/functions/nexus-webhook-receiver/index.ts"
+    ]
+   },
+   {
+    "sha": "c565d8c",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "feat: persiste metas de SLA no banco via useSLAMetas (03-28) (#248)",
+    "files": [
+     ".prettierignore",
+     "src/hooks/sla/useSLAMetas.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/PainelSLA.tsx",
+     "supabase/migrations/20261121153649_user_panel_preferences.sql"
+    ]
+   },
    {
     "sha": "c08b86b",
     "date": "2026-11-23",
@@ -88740,38 +89018,15 @@
     "files": [
      "docs/PLANO_GOOGLE_MAPS_150_ETAPAS.md"
     ]
-   },
-   {
-    "sha": "bca38e8",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "fix: conecta aba security de Perfil ao Supabase real (04-03) (#266)",
-    "files": [
-     "src/pages/Profile.tsx"
-    ]
-   },
-   {
-    "sha": "a1d5fb3",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "docs: registra 04-02 config security como concluído (PR #264) (#265)",
-    "files": [
-     "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-     "docs/pendencias/_ordem.md"
-    ]
    }
   ],
   "hot_files": [
    [
+    "supabase/functions/nexus-webhook-receiver/index.ts",
+    3
+   ],
+   [
     "supabase/functions/new-device-alert/index.ts",
-    3
-   ],
-   [
-    "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    3
-   ],
-   [
-    "docs/pendencias/_ordem.md",
     3
    ],
    [
@@ -88780,10 +89035,6 @@
    ],
    [
     "supabase/functions/carrier-webhook-receiver/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/nexus-webhook-receiver/index.ts",
     2
    ],
    [
@@ -88815,31 +89066,39 @@
     2
    ],
    [
+    "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
+    2
+   ],
+   [
+    "docs/pendencias/_ordem.md",
+    2
+   ],
+   [
+    ".prettierignore",
+    1
+   ],
+   [
+    "src/hooks/sla/useSLAMetas.ts",
+    1
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    1
+   ],
+   [
+    "src/pages/PainelSLA.tsx",
+    1
+   ],
+   [
+    "supabase/migrations/20261121153649_user_panel_preferences.sql",
+    1
+   ],
+   [
     ".warning-budget.json",
     1
    ],
    [
     "src/components/audit/AuditTrailViewer.tsx",
-    1
-   ],
-   [
-    "src/components/common/SortIcon.tsx",
-    1
-   ],
-   [
-    "src/components/freight/FreightTableManager.tsx",
-    1
-   ],
-   [
-    "src/components/predictions/MitigationHistoryPanel.tsx",
-    1
-   ],
-   [
-    "src/pages/AlertasCusto.tsx",
-    1
-   ],
-   [
-    "src/pages/Clientes.tsx",
     1
    ]
   ]
