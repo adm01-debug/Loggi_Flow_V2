@@ -692,8 +692,8 @@
   {
    "nome": "ingest-biosync",
    "entrada": "supabase/functions/ingest-biosync/index.ts",
-   "arquivos": 1,
-   "linhas": 98,
+   "arquivos": 2,
+   "linhas": 134,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -715,7 +715,8 @@
    ],
    "hosts_externos": [],
    "usa_shared": [
-    "logger.ts"
+    "logger.ts",
+    "validate.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],

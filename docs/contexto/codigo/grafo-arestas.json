@@ -4319,7 +4319,12 @@
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/ingest-biosync/index.ts": [
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/validate.ts",
+   "supabase/functions/ingest-biosync/parse.ts"
+  ],
+  "supabase/functions/ingest-biosync/parse.ts": [
+   "supabase/functions/_shared/validate.ts"
   ],
   "supabase/functions/lalamove-api/index.ts": [
    "supabase/functions/_shared/circuitBreaker.ts",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5bfd48e5007042749fc6c719ff938e480d8429c7",
+  "commit": "21eaedfacec89603417c9a60e0e2cf5b507ab620",
   "branch": "main",
-  "data_commit": "2026-11-23T21:10:41-03:00",
+  "data_commit": "2026-11-23T21:20:35-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "21eaedf",
+    "data": "2026-11-23",
+    "assunto": "fix: valida heart_rate e identificadores na ingest-biosync (etapa 148) (#352)"
+   },
    {
     "sha": "5bfd48e",
     "data": "2026-11-23",
@@ -126,14 +131,9 @@
     "sha": "8f6f700",
     "data": "2026-11-23",
     "assunto": "chore: inventario do estado real [auto] (#294)"
-   },
-   {
-    "sha": "bb22496",
-    "data": "2026-11-23",
-    "assunto": "feat: etapas 065+066 — exclusao logica de coleta com ConfirmDialog (#301)"
    }
   ],
-  "arquivos_mudados_7d": 480,
+  "arquivos_mudados_7d": 483,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 24
+    "mudancas": 25
    },
    {
     "pasta": "docs/pendencias/_ordem.md",
@@ -198,15 +198,15 @@
   ],
   "arquivos_mais_mudados_90d": [
    {
-    "arquivo": "package-lock.json",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 25
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 24
    },
    {
     "arquivo": "package.json",
-    "mudancas": 25
-   },
-   {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 24
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 270
+    "commits": 271
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1504,
-  "arquivos_codigo": 898,
-  "linhas_codigo": 176970,
+  "arquivos_total": 1506,
+  "arquivos_codigo": 900,
+  "linhas_codigo": 177118,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 141,
+  "testes": 142,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -495,16 +495,16 @@
    "linhas": 687
   },
   "supabase/functions": {
-   "arquivos": 115,
-   "linhas": 14283
+   "arquivos": 116,
+   "linhas": 14319
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 6,
-   "linhas": 662
+   "arquivos": 7,
+   "linhas": 774
   },
   "tests/e2e": {
    "arquivos": 2,

@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 141,
+ "total": 142,
  "por_tipo": {
-  "contrato": 6,
+  "contrato": 7,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 16
+   "arquivos": 17
   }
  ],
  "arquivos": [
@@ -1064,6 +1064,16 @@
    "casos": 7
   },
   {
+   "arquivo": "tests/contracts/ingest-biosync-input.spec.ts",
+   "tipo": "contrato",
+   "linhas": 112,
+   "testa": [
+    "supabase/functions/_shared/validate.ts",
+    "supabase/functions/ingest-biosync/parse.ts"
+   ],
+   "casos": 8
+  },
+  {
    "arquivo": "tests/contracts/nexus-contracts.spec.ts",
    "tipo": "contrato",
    "linhas": 110,
@@ -1245,7 +1255,7 @@
   "supabase/functions/_shared/crypto.ts": 1,
   "supabase/functions/_shared/eventKey.ts": 1,
   "supabase/functions/_shared/number.ts": 1,
-  "supabase/functions/_shared/validate.ts": 6,
+  "supabase/functions/_shared/validate.ts": 7,
   "supabase/functions/accuracy-meta-monitor/channelHealth.ts": 1,
   "supabase/functions/accuracy-meta-monitor/escalation.ts": 1,
   "supabase/functions/accuracy-meta-monitor/index.ts": 1,
@@ -1254,6 +1264,7 @@
   "supabase/functions/ai-logistics-assistant/index.ts": 1,
   "supabase/functions/carrier-webhook-receiver/index.ts": 1,
   "supabase/functions/db-health-weekly-report/index.ts": 1,
+  "supabase/functions/ingest-biosync/parse.ts": 1,
   "supabase/functions/scheduled-reports/fields.ts": 1,
   "supabase/functions/scheduled-reports/index.ts": 1,
   "supabase/functions/smart-carrier-selection/parse.ts": 1,
