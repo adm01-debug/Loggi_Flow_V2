@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f58489bfa1c235ef38b50a82265cd04d7fef1065",
+  "commit": "26568aa12ad3646503ea869875eaadb93ecae20b",
   "branch": "main",
-  "data_commit": "2026-11-24T14:59:56-03:00",
+  "data_commit": "2026-11-24T15:18:56-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "26568aa",
+    "data": "2026-11-24",
+    "assunto": "fix: rotas bloqueadas da RTE devolvem payload explícito e contrato amarra matriz ao gateway (#450)"
+   },
    {
     "sha": "f58489b",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "9be9e1f",
     "data": "2026-11-24",
     "assunto": "feat: adiciona exclusao logica em fretes_internos (coluna deleted_at) (#423)"
-   },
-   {
-    "sha": "72b1535",
-    "data": "2026-11-24",
-    "assunto": "infra: publica o snapshot do banco na branch contexto (#425)"
    }
   ],
-  "arquivos_mudados_7d": 705,
+  "arquivos_mudados_7d": 697,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "src/lib/rodonaves",
-    "mudancas": 28
+    "mudancas": 30
    },
    {
     "pasta": "coverage/src/lib",
@@ -262,6 +262,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "supabase/functions/rodonaves-api/index.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": ".github/workflows/ci.yml",
     "mudancas": 6
    },
@@ -292,10 +296,6 @@
    {
     "arquivo": "supabase/functions/resend-email/index.ts",
     "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/rodonaves-api/index.ts",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1608,
-  "arquivos_codigo": 989,
-  "linhas_codigo": 189151,
+  "arquivos_total": 1609,
+  "arquivos_codigo": 990,
+  "linhas_codigo": 189343,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 257,
   "cron_jobs": 28,
-  "testes": 209,
+  "testes": 210,
   "workflows": 17,
   "scripts": 66,
   "docs_md": 264
@@ -472,7 +472,7 @@
   },
   "src/lib": {
    "arquivos": 66,
-   "linhas": 7954
+   "linhas": 7970
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -496,15 +496,15 @@
   },
   "supabase/functions": {
    "arquivos": 128,
-   "linhas": 15819
+   "linhas": 15932
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 57,
-   "linhas": 5931
+   "arquivos": 58,
+   "linhas": 5994
   },
   "tests/e2e": {
    "arquivos": 2,
@@ -550,7 +550,7 @@
   },
   {
    "arquivo": "supabase/functions/rodonaves-api/index.ts",
-   "linhas": 1951
+   "linhas": 2064
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",

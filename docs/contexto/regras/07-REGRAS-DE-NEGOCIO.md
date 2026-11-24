@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f58489bfa1` · branch `main` · 2026-11-24 18:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `26568aa12a` · branch `main` · 2026-11-24 18:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2256,7 +2256,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (954 testes em 110 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (956 testes em 111 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2369,6 +2369,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/fuzzing/edge-functions.spec.ts` | 3 | Edge Function Fuzzing Suite · should reject invalid UUIDs in payloads · should simulate malformed JSON processing |
 | `tests/integration/fuzzing.spec.ts` | 3 | Edge Function Fuzzing Suite (real _shared validators) · should reject invalid UUIDs and malformed required strings · should reject malformed JSON and non-numeric required fields via production logic |
 | `tests/integration/massive-simulation.spec.ts` | 3 | Massive Webhook & Edge Function Simulation (10,000 scenarios) · should exercise the real production validators across 10,000 randomized scenarios · should normalize BR and US numeric formats via the shared parser |
+| `tests/contracts/rodonaves-fallback.spec.ts` | 2 | rotas bloqueadas usam a cadeia de fallback do gateway · a matriz tem rotas bloqueadas para verificar |
 | `tests/load/backend-stress.spec.ts` | 2 | Load & Stress Performance Simulation · should measure response time for concurrent requests simulation |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)

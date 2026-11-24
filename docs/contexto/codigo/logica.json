@@ -1132,7 +1132,7 @@
     "components/rodonaves",
     "lib/rodonaves"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {

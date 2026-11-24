@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 209,
+ "total": 210,
  "por_tipo": {
-  "contrato": 57,
+  "contrato": 58,
   "e2e": 2,
   "pytest": 5,
   "unit": 145
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 67
+   "arquivos": 68
   },
   {
    "padrao": "outro",
@@ -665,7 +665,7 @@
   {
    "arquivo": "src/lib/rodonaves/capabilities.test.ts",
    "tipo": "unit",
-   "linhas": 126,
+   "linhas": 142,
    "testa": [
     "src/lib/rodonaves/capabilities.ts"
    ],
@@ -1566,6 +1566,15 @@
    "casos": 7
   },
   {
+   "arquivo": "tests/contracts/rodonaves-fallback.spec.ts",
+   "tipo": "contrato",
+   "linhas": 63,
+   "testa": [
+    "src/lib/rodonaves/capabilities.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
    "tipo": "contrato",
    "linhas": 75,
@@ -1786,7 +1795,7 @@
   "src/lib/predictions/whatIfCompare.ts": 1,
   "src/lib/predictions/whatIfScenarios.ts": 1,
   "src/lib/predictions/whatIfSimulator.ts": 2,
-  "src/lib/rodonaves/capabilities.ts": 2,
+  "src/lib/rodonaves/capabilities.ts": 3,
   "src/lib/rodonaves/eventCodes.ts": 3,
   "src/lib/rodonaves/fallbackNotice.ts": 1,
   "src/lib/rodonaves/freightHealth.ts": 2,

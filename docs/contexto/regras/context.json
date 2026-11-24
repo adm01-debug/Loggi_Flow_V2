@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "f58489bfa1c235ef38b50a82265cd04d7fef1065",
+  "sha": "26568aa12ad3646503ea869875eaadb93ecae20b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 18:01 UTC",
-  "files_total": 1618,
-  "code_files": 1263,
-  "code_lines": 206005,
+  "generated_at": "2026-11-24 18:19 UTC",
+  "files_total": 1619,
+  "code_files": 1264,
+  "code_lines": 206197,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "d97480a06a92a1c0",
+ "facts_hash": "a224cda9ba7b5458",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -307,7 +307,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 462,
-   ".ts": 432,
+   ".ts": 433,
    ".sql": 273,
    ".mjs": 85,
    ".py": 8,
@@ -30066,7 +30066,7 @@
   {
    "module": "src/lib",
    "files": 66,
-   "lines": 7954,
+   "lines": 7970,
    "tables": [],
    "exports": [
     "centroDistribuicao.ts: CoordenadaCD, CD_PADRAO, resolverCentroDistribuicao, CENTRO_DISTRIBUICAO",
@@ -30511,7 +30511,7 @@
   {
    "module": "supabase/functions",
    "files": 128,
-   "lines": 15819,
+   "lines": 15932,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30807,8 +30807,8 @@
   },
   {
    "module": "tests",
-   "files": 67,
-   "lines": 6525,
+   "files": 68,
+   "lines": 6588,
    "tables": [
     "audit_logs",
     "cotacoes_multicanal",
@@ -30842,6 +30842,7 @@
    ],
    "imports_modules": [
     "src/hooks",
+    "src/lib",
     "src/test",
     "supabase/functions"
    ],
@@ -30892,6 +30893,7 @@
     "tests/contracts/resend-email-erro-provedor.spec.ts",
     "tests/contracts/rodonaves-api-auth-erro.spec.ts",
     "tests/contracts/rodonaves-api-erro-generico.spec.ts",
+    "tests/contracts/rodonaves-fallback.spec.ts",
     "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
     "tests/contracts/scheduled-reports-erro-interno.spec.ts",
     "tests/contracts/scheduled-reports-fields.spec.ts",
@@ -49964,7 +49966,7 @@
    },
    {
     "file": "src/lib/rodonaves/capabilities.test.ts",
-    "name": "aponta apenas rotas alternativas liberadas"
+    "name": "aponta apenas cadeias de fallback que terminam em rota liberada"
    },
    {
     "file": "src/lib/rodonaves/capabilities.test.ts",
@@ -52233,6 +52235,14 @@
    {
     "file": "tests/contracts/rodonaves-api-erro-generico.spec.ts",
     "name": "o mapa cobre os cinco codigos, com mensagem em portugues"
+   },
+   {
+    "file": "tests/contracts/rodonaves-fallback.spec.ts",
+    "name": "rotas bloqueadas usam a cadeia de fallback do gateway"
+   },
+   {
+    "file": "tests/contracts/rodonaves-fallback.spec.ts",
+    "name": "a matriz tem rotas bloqueadas para verificar"
    },
    {
     "file": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
@@ -84084,7 +84094,7 @@
   },
   "src/lib/rodonaves/capabilities.test.ts": {
    "path": "src/lib/rodonaves/capabilities.test.ts",
-   "lines": 126,
+   "lines": 142,
    "is_test": true,
    "tests": [
     "matriz de capacidades",
@@ -84096,7 +84106,7 @@
     "bloqueia o escopo de gestão interna",
     "libera as rotas recuperadas (cliente por CNPJ e fator de cubagem)",
     "mantém bloqueadas as rotas que a RTE responde 403 (doc v6.9.0)",
-    "aponta apenas rotas alternativas liberadas",
+    "aponta apenas cadeias de fallback que terminam em rota liberada",
     "marca endpoints instáveis como indisponíveis",
     "aplica fail-open para ações não mapeadas",
     "não retorna motivo para ações disponíveis",
@@ -91293,7 +91303,7 @@
   },
   "supabase/functions/rodonaves-api/index.ts": {
    "path": "supabase/functions/rodonaves-api/index.ts",
-   "lines": 1951,
+   "lines": 2064,
    "tables": [
     {
      "table": "rte_gateway_health",
@@ -94483,6 +94493,15 @@
     "o mapa cobre os cinco codigos, com mensagem em portugues"
    ]
   },
+  "tests/contracts/rodonaves-fallback.spec.ts": {
+   "path": "tests/contracts/rodonaves-fallback.spec.ts",
+   "lines": 63,
+   "is_test": true,
+   "tests": [
+    "rotas bloqueadas usam a cadeia de fallback do gateway",
+    "a matriz tem rotas bloqueadas para verificar"
+   ]
+  },
   "tests/contracts/rodonaves-webhook-erro-generico.spec.ts": {
    "path": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
    "lines": 75,
@@ -94852,10 +94871,22 @@
   }
  },
  "git": {
-  "sha": "f58489bfa1c235ef38b50a82265cd04d7fef1065",
+  "sha": "26568aa12ad3646503ea869875eaadb93ecae20b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "26568aa",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: rotas bloqueadas da RTE devolvem payload explícito e contrato amarra matriz ao gateway (#450)",
+    "files": [
+     "src/lib/rodonaves/capabilities.test.ts",
+     "src/lib/rodonaves/capabilities.ts",
+     "supabase/functions/rodonaves-api/index.ts",
+     "tests/contracts/rodonaves-fallback.spec.ts"
+    ]
+   },
    {
     "sha": "f58489b",
     "date": "2026-11-24",
@@ -95175,18 +95206,6 @@
      "src/lib/statusTransitions.ts",
      "src/pages/Envios.tsx"
     ]
-   },
-   {
-    "sha": "325f6a7",
-    "date": "2026-11-24",
-    "author": "github-actions[bot]",
-    "subject": "chore(db): sincronizar artefatos com o banco [auto] (#419)",
-    "files": [
-     "scripts/db-audit/grants-baseline.json",
-     "src/integrations/supabase/types.ts",
-     "supabase/schema-catalog.json",
-     "supabase/schema-manifest.json"
-    ]
    }
   ],
   "hot_files": [
@@ -95195,19 +95214,11 @@
     17
    ],
    [
+    "src/lib/rodonaves/capabilities.ts",
+    3
+   ],
+   [
     "src/lib/rodonaves/index.ts",
-    3
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    3
-   ],
-   [
-    "supabase/schema-catalog.json",
-    3
-   ],
-   [
-    "supabase/schema-manifest.json",
     3
    ],
    [
@@ -95215,11 +95226,23 @@
     3
    ],
    [
-    "src/lib/rodonaves/capabilities.ts",
+    "src/lib/rodonaves/capabilities.test.ts",
     2
    ],
    [
-    "scripts/db-audit/grants-baseline.json",
+    "supabase/functions/rodonaves-api/index.ts",
+    2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
+   ],
+   [
+    "supabase/schema-catalog.json",
+    2
+   ],
+   [
+    "supabase/schema-manifest.json",
     2
    ],
    [
@@ -95243,6 +95266,10 @@
     2
    ],
    [
+    "tests/contracts/rodonaves-fallback.spec.ts",
+    1
+   ],
+   [
     "src/hooks/logistics/useRodonavesTracking.tsx",
     1
    ],
@@ -95260,14 +95287,6 @@
    ],
    [
     "supabase/functions/rodonaves-api/fallback.ts",
-    1
-   ],
-   [
-    "supabase/functions/rodonaves-api/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/rodonaves-api/index_test.ts",
     1
    ]
   ]
