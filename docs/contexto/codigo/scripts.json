@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 62,
+ "total": 63,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -270,11 +270,13 @@
    "orfao": false
   },
   {
-   "arquivo": "scripts/cleanup_triggers_source.sql",
-   "descricao": "========================================================== CLEANUP DE TRIGGERS DUPLICADOS — SOURCE hgicfqjayrjurivtygqf",
-   "linhas": 116,
+   "arquivo": "scripts/ci/validate-query-limits.mjs",
+   "descricao": "Reprova cadeia de listagem sem teto: `supabase.from(<tabela>).select(...)` que não termina em `.limit(`, `.range(`, `.single(` ou `.maybeSingle(` (achado P-01 do plano QA).",
+   "linhas": 216,
    "env": [],
-   "npm_scripts": [],
+   "npm_scripts": [
+    "validate:query-limits"
+   ],
    "workflows": [],
    "orfao": false
   },
@@ -495,6 +497,24 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/historico/cleanup_triggers_source.sql",
+   "descricao": "========================================================== CLEANUP DE TRIGGERS DUPLICADOS — SOURCE hgicfqjayrjurivtygqf",
+   "linhas": 116,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/historico/origem_remediacao_2026-08-31.sql",
+   "descricao": "Etapas 36 (blocos 1-2 do cleanup_triggers_source.sql + extra), 50, 22 e 34 aplicadas na ORIGEM em 2026-08-31 HISTÓRICO — NÃO REEXECUTAR: registro do que já foi aplicado. Desde o cutover a origem",
+   "linhas": 66,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/inventario/banco.sql",
    "descricao": "Inventario do banco oficial (so leitura) para inventario/estado/banco.json. Uso (credencial viva):   node scripts/inventario/gerar-banco.mjs",
    "linhas": 152,
@@ -632,15 +652,6 @@
    "workflows": [
     "sync-internal-secret.yml"
    ],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/origem_remediacao_2026-08-31.sql",
-   "descricao": "Etapas 36 (blocos 1-2 do cleanup_triggers_source.sql + extra), 50, 22 e 34 aplicadas na ORIGEM em 2026-08-31 HISTÓRICO — NÃO REEXECUTAR: registro do que já foi aplicado. Desde o cutover a origem",
-   "linhas": 66,
-   "env": [],
-   "npm_scripts": [],
-   "workflows": [],
    "orfao": false
   },
   {

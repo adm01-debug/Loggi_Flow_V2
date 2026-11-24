@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dc3aa718b9431a3388c899cee8fd90a5293aa339",
+  "commit": "3a89bfd0583d48985486c68478400bfb8fb3c6bc",
   "branch": "main",
-  "data_commit": "2026-11-24T08:16:00-03:00",
+  "data_commit": "2026-11-24T09:42:55-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "3a89bfd",
+    "data": "2026-11-24",
+    "assunto": "chore: guard de CI reprova consulta de listagem sem teto (etapa 211) (#398)"
+   },
+   {
+    "sha": "99eb2c3",
+    "data": "2026-11-24",
+    "assunto": "fix: registra mocks do smoke test no baseline do usage-guard (#418)"
+   },
+   {
+    "sha": "171f858",
+    "data": "2026-11-24",
+    "assunto": "chore: etapa 060 - SQL historico sai da raiz de scripts (#340)"
+   },
    {
     "sha": "dc3aa71",
     "data": "2026-11-24",
@@ -116,28 +131,13 @@
     "sha": "18f3b11",
     "data": "2026-11-24",
     "assunto": "feat: calendario logistico recorta o mes exibido no servidor (etapa 209) (#396)"
-   },
-   {
-    "sha": "b0eaf61",
-    "data": "2026-11-24",
-    "assunto": "fix: teto de 500 na leitura de entregas do calendario logistico (etapa 208) (#395)"
-   },
-   {
-    "sha": "67db575",
-    "data": "2026-11-24",
-    "assunto": "fix: teto de 500 na leitura de coletas do calendario logistico (etapa 207) (#394)"
-   },
-   {
-    "sha": "6ea9415",
-    "data": "2026-11-24",
-    "assunto": "feat: torna obrigatoria a janela de datas do useTrackingAnalytics (etapa 206) (#393)"
    }
   ],
-  "arquivos_mudados_7d": 692,
+  "arquivos_mudados_7d": 700,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 88
+    "mudancas": 90
    },
    {
     "pasta": "src/features/db-observability",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 88
+    "mudancas": 90
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -210,11 +210,11 @@
     "mudancas": 16
    },
    {
-    "arquivo": "package-lock.json",
-    "mudancas": 14
+    "arquivo": "package.json",
+    "mudancas": 15
    },
    {
-    "arquivo": "package.json",
+    "arquivo": "package-lock.json",
     "mudancas": 14
    },
    {
@@ -244,6 +244,10 @@
    {
     "arquivo": "supabase/functions/new-device-alert/index.ts",
     "mudancas": 7
+   },
+   {
+    "arquivo": ".github/workflows/ci-nexus.yml",
+    "mudancas": 6
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -292,10 +296,6 @@
    {
     "arquivo": "supabase/functions/scheduled-reports/index.ts",
     "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/send-password-reset/index.ts",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1582,
-  "arquivos_codigo": 970,
-  "linhas_codigo": 185829,
+  "arquivos_total": 1586,
+  "arquivos_codigo": 972,
+  "linhas_codigo": 186264,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,10 +328,10 @@
   "tabelas": 143,
   "migrations": 254,
   "cron_jobs": 28,
-  "testes": 199,
+  "testes": 200,
   "workflows": 17,
-  "scripts": 62,
-  "docs_md": 263
+  "scripts": 63,
+  "docs_md": 264
  },
  "por_pasta": {
   "eslint.config.js": {
@@ -375,8 +375,8 @@
    "linhas": 154
   },
   "scripts/ci": {
-   "arquivos": 17,
-   "linhas": 6993
+   "arquivos": 19,
+   "linhas": 7428
   },
   "scripts/db-audit": {
    "arquivos": 19,
@@ -643,7 +643,7 @@
  ],
  "qualidade": {
   "any": 62,
-  "console_log": 151,
+  "console_log": 154,
   "ts_ignore": 0,
   "eslint_disable": 3,
   "todos": 2,

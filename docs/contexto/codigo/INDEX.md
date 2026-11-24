@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dc3aa718b9431a3388c899cee8fd90a5293aa339` (2026-11-24T08:16:00-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3a89bfd0583d48985486c68478400bfb8fb3c6bc` (2026-11-24T09:42:55-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codig
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (883), SQL (268), Markdown (263), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (883), SQL (268), Markdown (264), JavaScript (82), JSON (34), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1582 |
-| arquivos_codigo | 970 |
-| linhas_codigo | 185829 |
+| arquivos_total | 1586 |
+| arquivos_codigo | 972 |
+| linhas_codigo | 186264 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,20 +48,20 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 254 |
 | cron_jobs | 28 |
-| testes | 199 |
+| testes | 200 |
 | workflows | 17 |
-| scripts | 62 |
-| docs_md | 263 |
+| scripts | 63 |
+| docs_md | 264 |
 
 ## Onde ficam as coisas
 - telas: src/pages (61)
 - componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (124), src/features (41), src/components (14)
 - servicos_logica: src/lib (35), src/services (5), src/utils (5)
-- testes: co-localizado (*.test) (85), tests/ (67), outro (47)
+- testes: co-localizado (*.test) (85), tests/ (67), outro (48)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
-- scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
+- scripts: scripts/db-audit (15), scripts/ci (11), scripts/audit (5)
 - docs: docs (34), (raiz) (9), .github (1)
 - nomenclatura: {"componentes":"PascalCase (85%)","hooks":"use + PascalCase","servicos":"camelCase (94%)","edge_functions":"kebab-case (98%)","tabelas":"snake_case (89%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
@@ -276,17 +276,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 10104 nós · 24306 arestas · 923 comunidades · grafo do commit `dc3aa718`
-- comunidades maiores: cn (286), App.tsx (196), ref_node_fs (172), sonner (158), Despachos.tsx (157), Envios.tsx (153), react (152), db-observability/index.ts (149), badge.tsx (142), ref_https (119), vitest (113), input.tsx (113)
+- 10144 nós · 24356 arestas · 971 comunidades · grafo do commit `3a89bfd0`
+- comunidades maiores: client.ts (267), lucide-react (236), ref_node_fs (220), react (220), ref_https (189), button.tsx (177), App.tsx (176), Envios.tsx (163), Despachos.tsx (122), ValidationError (120), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), cn (91)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (88)
+- docs/qa/05-PROGRESSO.md (90)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
+- package.json (15)
 - package-lock.json (14)
-- package.json (14)
 - .github/workflows/contexto-ia.yml (8)
 - src/pages/Despachos.tsx (8)
 - src/pages/KanbanEntregas.tsx (8)
@@ -294,9 +294,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/pages/Coletas.tsx (7)
 - src/pages/CotacaoMultiCanal.tsx (7)
 - supabase/functions/new-device-alert/index.ts (7)
+- .github/workflows/ci-nexus.yml (6)
 - .github/workflows/ci.yml (6)
 - .github/workflows/types-sync.yml (6)
-- docs/agentes/github-ci.md (6)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -328,6 +328,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `build:dev`: `vite build --mode development`
 - `validate:csp`: `node scripts/validate-csp.mjs`
 - `validate:no-console`: `node scripts/validate-no-console.mjs`
+- `validate:query-limits`: `node scripts/ci/validate-query-limits.mjs`
 - `test:rls`: `vitest run tests/security/rls-access.spec.ts tests/security/integrations-access.spec.ts`
 - `test:security`: `vitest run tests/security/`
 - `lint`: `eslint .`
@@ -407,6 +408,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `3a89bfd` chore: guard de CI reprova consulta de listagem sem teto (etapa 211) (#398)
+- 2026-11-24 `99eb2c3` fix: registra mocks do smoke test no baseline do usage-guard (#418)
+- 2026-11-24 `171f858` chore: etapa 060 - SQL historico sai da raiz de scripts (#340)
 - 2026-11-24 `dc3aa71` feat: leva a maquina de estados e a trava de NF para o banco (etapas 028-032) (#417)
 - 2026-11-24 `17f1977` docs: fecha o estado dos 65 achados e o relatorio final do QA (etapas 297, 298 e 300) (#416)
 - 2026-11-24 `c7fc18a` chore: testes de criar coleta e de mover entrega de status (etapas 281-282) (#415)
@@ -419,9 +423,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `98a792d` fix: traduz a recusa de transicao em mensagem de operacao (etapa 037) (#408)
 - 2026-11-24 `fe89f8c` docs: etapas 249-254 — AGENTS.md e docs/agentes alinhados ao estado real (#329)
 - 2026-11-24 `b4d2556` fix: tela de cotacao multicanal le e grava no banco (etapas 038 e 039) (#407)
-- 2026-11-24 `38d1316` docs: registra as etapas 223 a 227 (colunas explicitas ja no main) e o achado A-05 (#406)
-- 2026-11-24 `489c89d` docs: registra a etapa 222 e o achado A-04 (migration de metas de SLA nunca aplicada) (#405)
-- 2026-11-24 `894b67e` perf: metricas executivas passam de 18 consultas para 3 (etapa 221) (#404)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

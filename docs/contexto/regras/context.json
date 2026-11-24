@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "dc3aa718b9431a3388c899cee8fd90a5293aa339",
+  "sha": "3a89bfd0583d48985486c68478400bfb8fb3c6bc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 11:16 UTC",
-  "files_total": 1592,
-  "code_files": 1239,
-  "code_lines": 202556,
+  "generated_at": "2026-11-24 12:43 UTC",
+  "files_total": 1596,
+  "code_files": 1241,
+  "code_lines": 202991,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "401c1cd88e54c346",
+ "facts_hash": "c4fca0b1e21c4833",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -119,6 +119,7 @@
    "build:dev": "vite build --mode development",
    "validate:csp": "node scripts/validate-csp.mjs",
    "validate:no-console": "node scripts/validate-no-console.mjs",
+   "validate:query-limits": "node scripts/ci/validate-query-limits.mjs",
    "test:rls": "vitest run tests/security/rls-access.spec.ts tests/security/integrations-access.spec.ts",
    "test:security": "vitest run tests/security/",
    "lint": "eslint .",
@@ -306,7 +307,7 @@
    ".tsx": 461,
    ".ts": 422,
    ".sql": 268,
-   ".mjs": 77,
+   ".mjs": 79,
    ".py": 8,
    ".js": 3
   },
@@ -29023,8 +29024,8 @@
   },
   {
    "module": "scripts",
-   "files": 98,
-   "lines": 36194,
+   "files": 100,
+   "lines": 36629,
    "tables": [
     "a",
     "apos_glob",
@@ -29050,12 +29051,14 @@
     "legado",
     "login_attempts",
     "nao_existe",
+    "notifications",
     "nova_tabela",
     "nova_view",
     "orfa_vazia",
     "outra_nova",
     "outro_bucket",
     "payments",
+    "permissions",
     "profiles",
     "recibos",
     "runtime_table",
@@ -29165,11 +29168,9 @@
     "scripts/automation.mjs",
     "scripts/automation.unit.mjs",
     "scripts/check-warning-budget.mjs",
-    "scripts/cleanup_triggers_source.sql",
     "scripts/generate-quality-report.mjs",
     "scripts/graphify-local.mjs",
     "scripts/graphify-local.unit.mjs",
-    "scripts/origem_remediacao_2026-08-31.sql",
     "scripts/ratchet-warning-budget.mjs",
     "scripts/seed-database.ts",
     "scripts/validate-csp.mjs",
@@ -29201,6 +29202,8 @@
     "scripts/ci/sla-code-scanning.unit.mjs",
     "scripts/ci/typecheck-ratchet.mjs",
     "scripts/ci/typecheck-ratchet.unit.mjs",
+    "scripts/ci/validate-query-limits.mjs",
+    "scripts/ci/validate-query-limits.unit.mjs",
     "scripts/db-audit/catalog.sql",
     "scripts/db-audit/check-catalog-fresh.mjs",
     "scripts/db-audit/check-fresh.unit.mjs",
@@ -29231,6 +29234,8 @@
     "scripts/gates/validate-csp.unit.mjs",
     "scripts/gates/validate-no-console.unit.mjs",
     "scripts/graphify/setup.unit.mjs",
+    "scripts/historico/cleanup_triggers_source.sql",
+    "scripts/historico/origem_remediacao_2026-08-31.sql",
     "scripts/inventario/banco.sql",
     "scripts/inventario/gerar-banco.mjs",
     "scripts/inventario/gerar-banco.unit.mjs",
@@ -29238,9 +29243,7 @@
     "scripts/inventario/gerar-repo.unit.mjs",
     "scripts/inventario/gerar-rotas.mjs",
     "scripts/inventario/gerar-rotas.unit.mjs",
-    "scripts/inventario/mudou-conteudo.mjs",
-    "scripts/inventario/mudou-conteudo.unit.mjs",
-    "scripts/lib/seguranca-processo.mjs"
+    "scripts/inventario/mudou-conteudo.mjs"
    ]
   },
   {
@@ -31180,6 +31183,7 @@
    "entregas": {
     "select": [
      "scripts/ai-context/gerar.unit.mjs",
+     "scripts/ci/validate-query-limits.unit.mjs",
      "scripts/db-audit/supabase-usage-guard.unit.mjs",
      "src/components/analytics/OperationalPulse.tsx",
      "src/components/labels/MaterialLabelPrinter.tsx",
@@ -31512,6 +31516,7 @@
    },
    "notifications": {
     "select": [
+     "scripts/ci/validate-query-limits.unit.mjs",
      "src/hooks/data/useNotificacoesPage.ts",
      "src/hooks/logistics/useAccuracyMetaAudit.ts",
      "src/hooks/logistics/useAccuracyMetaCycle.ts",
@@ -31614,6 +31619,7 @@
    },
    "permissions": {
     "select": [
+     "scripts/ci/validate-query-limits.unit.mjs",
      "src/components/security/PermissionMatrix.tsx"
     ]
    },
@@ -31865,10 +31871,12 @@
    },
    "tabela": {
     "ref": [
+     "scripts/ci/validate-query-limits.mjs",
      "scripts/inventario/gerar-banco.mjs",
      "scripts/inventario/gerar-repo.mjs"
     ],
     "select": [
+     "scripts/ci/validate-query-limits.unit.mjs",
      "src/test/testInfra.smoke.test.ts"
     ]
    },
@@ -62351,12 +62359,12 @@
    "scripts/db-audit/check-grants-fresh.mjs",
    "scripts/db-audit/grants-baseline.sql",
    "scripts/db-audit/sql-banco-local.unit.mjs",
+   "scripts/historico/origem_remediacao_2026-08-31.sql",
    "scripts/inventario/gerar-banco.mjs",
    "scripts/inventario/gerar-banco.unit.mjs",
    "scripts/ops/pos-deploy-functions.unit.mjs",
    "scripts/ops/pos_deploy_functions.sql",
    "scripts/ops/set-missing-secrets.unit.mjs",
-   "scripts/origem_remediacao_2026-08-31.sql",
    "scripts/regras_negocio/generate.py",
    "scripts/seed-database.ts",
    "scripts/seed/seed-database.unit.mjs",
@@ -67763,10 +67771,6 @@
    ],
    "doc": "!/usr/bin/env node"
   },
-  "scripts/cleanup_triggers_source.sql": {
-   "path": "scripts/cleanup_triggers_source.sql",
-   "lines": 116
-  },
   "scripts/generate-quality-report.mjs": {
    "path": "scripts/generate-quality-report.mjs",
    "lines": 143,
@@ -67828,11 +67832,6 @@
     "GRAPHIFY_FIXTURE_SECRET",
     "PATH"
    ]
-  },
-  "scripts/origem_remediacao_2026-08-31.sql": {
-   "path": "scripts/origem_remediacao_2026-08-31.sql",
-   "lines": 66,
-   "uses_service_role": true
   },
   "scripts/ratchet-warning-budget.mjs": {
    "path": "scripts/ratchet-warning-budget.mjs",
@@ -68545,7 +68544,7 @@
    "rule_comments": [
     "Passivo: entrega ja despachada sem NF continua avancando (a regra so olha a entrada em despachado)."
    ],
-   "doc": "Testes dos SQL de scripts/audit/ (manifest_full, manifest_detail, manifest_data) e dos dois scripts históricos da raiz (scripts/cleanup_triggers_source.sql, scripts/origem_remediacao_2026-08-31.sql). Rodam de verdade num Postgres DESCARTÁVEL, com fixture que imita o Supabase (roles, schemas auth/ st …",
+   "doc": "Testes dos SQL de scripts/audit/ (manifest_full, manifest_detail, manifest_data) e dos dois scripts históricos de scripts/historico/ (cleanup_triggers_source.sql, origem_remediacao_2026-08-31.sql). Rodam de verdade num Postgres DESCARTÁVEL, com fixture que imita o Supabase (roles, schemas auth/ stor …",
    "uses_service_role": true
   },
   "scripts/ci/actions-kpi.mjs": {
@@ -69035,6 +69034,115 @@
     "PATH"
    ],
    "doc": "Teste do ratchet de typecheck (scripts/ci/typecheck-ratchet.mjs). Funcoes puras sao importadas direto; a CLI roda como subprocesso em pasta temporaria, com saidas de tsc gravadas em arquivo (--output) ou com um tsc falso em node_modules/typescript/bin/tsc. Offline, sem dependencias instaladas, sem r …"
+  },
+  "scripts/ci/validate-query-limits.mjs": {
+   "path": "scripts/ci/validate-query-limits.mjs",
+   "lines": 216,
+   "tables": [
+    {
+     "table": "tabela",
+     "op": "ref"
+    }
+   ],
+   "params": [
+    {
+     "name": "DEFERRED_WINDOW",
+     "value": "2000"
+    }
+   ],
+   "rule_comments": [
+    "`.limit(`, `.range(`, `.single(` ou `.maybeSingle(` (achado P-01 do plano QA).",
+    "Fim de cadeia aceito. `.single()`/`.maybeSingle()` devolvem no máximo uma linha; `.csv()` e",
+    "e comentário. Sem isso, `select(\"a; b\")` cortaria a cadeia no meio e o `.limit()` do fim escaparia.",
+    "É o que permite reconhecer o teto adiado: `query = query.limit(100)` depois dos filtros",
+    "(`await query.order(...).limit(2000)` ou `query = query.limit(100)`). Procura o teto em qualquer",
+    "`.limit()` muito distante pertence a outro fluxo e não conta."
+   ],
+   "doc": "!/usr/bin/env node Reprova cadeia de listagem sem teto: `supabase.from(<tabela>).select(...)` que não termina em `.limit(`, `.range(`, `.single(` ou `.maybeSingle(` (achado P-01 do plano QA). Node puro, sem dependência: o runner do CI não instala nada além do package.json. Modos: node scripts/ci/val …",
+   "pagination": [
+    "100",
+    "2000"
+   ]
+  },
+  "scripts/ci/validate-query-limits.unit.mjs": {
+   "path": "scripts/ci/validate-query-limits.unit.mjs",
+   "lines": 219,
+   "tables": [
+    {
+     "table": "entregas",
+     "op": "select"
+    },
+    {
+     "table": "entregas",
+     "op": "select"
+    },
+    {
+     "table": "entregas",
+     "op": "select"
+    },
+    {
+     "table": "entregas",
+     "op": "select"
+    },
+    {
+     "table": "entregas",
+     "op": "select"
+    },
+    {
+     "table": "notifications",
+     "op": "select"
+    },
+    {
+     "table": "entregas",
+     "op": "select"
+    },
+    {
+     "table": "entregas",
+     "op": "select"
+    },
+    {
+     "table": "entregas",
+     "op": "select"
+    },
+    {
+     "table": "tabela",
+     "op": "select"
+    },
+    {
+     "table": "entregas",
+     "op": "select"
+    },
+    {
+     "table": "permissions",
+     "op": "select"
+    },
+    {
+     "table": "entregas",
+     "op": "select"
+    },
+    {
+     "table": "entregas",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "entregas": [
+     "deleted_at",
+     "id"
+    ],
+    "notifications": [
+     "id",
+     "user_id"
+    ]
+   },
+   "doc": "Teste do guard de teto de listagem (scripts/ci/validate-query-limits.mjs). Cada caso monta um repositório sintético (src/ + allowlist) num diretório temporário e roda o CLI como subprocesso: o script não expõe função, o contrato é a saída e o código de saída. Rodar: node --test scripts/ci/validate-q …",
+   "pagination": [
+    "0",
+    "10",
+    "100",
+    "50",
+    "500"
+   ]
   },
   "scripts/db-audit/catalog.sql": {
    "path": "scripts/db-audit/catalog.sql",
@@ -69591,6 +69699,15 @@
     "não é tocado. O PATH do teste só tem os stubs e o mínimo (bash, git, coreutils usados)."
    ],
    "doc": "Testes de scripts/graphify/setup.sh (`npm run graph:setup`). Roda o script de verdade num clone git sintético, com `uv`, `pipx`, `graphify` e `husky` trocados por stubs que só registram a chamada — nada é instalado, nada vai à rede e o graphify-out/ real não é tocado. O PATH do teste só tem os stubs …"
+  },
+  "scripts/historico/cleanup_triggers_source.sql": {
+   "path": "scripts/historico/cleanup_triggers_source.sql",
+   "lines": 116
+  },
+  "scripts/historico/origem_remediacao_2026-08-31.sql": {
+   "path": "scripts/historico/origem_remediacao_2026-08-31.sql",
+   "lines": 66,
+   "uses_service_role": true
   },
   "scripts/inventario/banco.sql": {
    "path": "scripts/inventario/banco.sql",
@@ -93915,10 +94032,50 @@
   }
  },
  "git": {
-  "sha": "dc3aa718b9431a3388c899cee8fd90a5293aa339",
+  "sha": "3a89bfd0583d48985486c68478400bfb8fb3c6bc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "3a89bfd",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "chore: guard de CI reprova consulta de listagem sem teto (etapa 211) (#398)",
+    "files": [
+     ".github/workflows/ci-nexus.yml",
+     "docs/qa/05-PROGRESSO.md",
+     "package.json",
+     "scripts/automation.config.json",
+     "scripts/ci/README.md",
+     "scripts/ci/query-limits.allowlist.json",
+     "scripts/ci/validate-query-limits.mjs",
+     "scripts/ci/validate-query-limits.unit.mjs"
+    ]
+   },
+   {
+    "sha": "99eb2c3",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: registra mocks do smoke test no baseline do usage-guard (#418)",
+    "files": [
+     "scripts/db-audit/known-violations.json"
+    ]
+   },
+   {
+    "sha": "171f858",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "chore: etapa 060 - SQL historico sai da raiz de scripts (#340)",
+    "files": [
+     "docs/agentes/banco.md",
+     "docs/qa/05-PROGRESSO.md",
+     "scripts/audit/README.md",
+     "scripts/audit/sql.unit.mjs",
+     "scripts/historico/README.md",
+     "scripts/historico/cleanup_triggers_source.sql",
+     "scripts/historico/origem_remediacao_2026-08-31.sql"
+    ]
+   },
    {
     "sha": "dc3aa71",
     "date": "2026-11-24",
@@ -94337,49 +94494,20 @@
      "src/hooks/logistics/useTrackingAnalytics.tsx",
      "tests/contracts/tracking-teto-5000.spec.ts"
     ]
-   },
-   {
-    "sha": "d66daf3",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "docs: documenta teto e paginacao das listagens (etapa 203) (#390)",
-    "files": [
-     "docs/agentes/mapa-repo.md",
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/common/usePagination.ts"
-    ]
-   },
-   {
-    "sha": "5a0257b",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "feat: cria useServerPagination e fecha o contrato de paginacao no servidor (etapa 202) (#389)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/common/useServerPagination.test.ts",
-     "src/hooks/common/useServerPagination.ts"
-    ]
-   },
-   {
-    "sha": "0ec1969",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: fetch-with-timeout deixa de prometer retentativa que nao existe (etapa 201) (#388)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/_shared/fetch-with-timeout.ts",
-     "tests/contracts/fetch-with-timeout-comentario.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    28
+    27
    ],
    [
     "src/hooks/logistics/useLogisticsCalendar.tsx",
     3
+   ],
+   [
+    "scripts/audit/sql.unit.mjs",
+    2
    ],
    [
     "docs/qa/03-ACHADOS.md",
@@ -94430,27 +94558,23 @@
     2
    ],
    [
-    "scripts/audit/sql.unit.mjs",
+    ".github/workflows/ci-nexus.yml",
     1
    ],
    [
-    "supabase/migrations/20261124090000_fn_valida_transicao_entrega.sql",
+    "package.json",
     1
    ],
    [
-    "supabase/migrations/20261124090100_trigger_valida_transicao_entrega.sql",
+    "scripts/automation.config.json",
     1
    ],
    [
-    "supabase/migrations/20261124090200_fn_valida_transicao_coleta.sql",
+    "scripts/ci/README.md",
     1
    ],
    [
-    "supabase/migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261124091000_rollback_maquina_estados.sql",
+    "scripts/ci/query-limits.allowlist.json",
     1
    ]
   ]

@@ -5,9 +5,9 @@
   "linguagens": [
    "TypeScript (883)",
    "SQL (268)",
-   "Markdown (263)",
-   "JavaScript (80)",
-   "JSON (33)",
+   "Markdown (264)",
+   "JavaScript (82)",
+   "JSON (34)",
    "YAML (21)",
    "Shell (9)",
    "Python (8)"
@@ -83,7 +83,8 @@
    "test:watch": "vitest --watch",
    "typecheck": "tsc --noEmit",
    "validate:csp": "node scripts/validate-csp.mjs",
-   "validate:no-console": "node scripts/validate-no-console.mjs"
+   "validate:no-console": "node scripts/validate-no-console.mjs",
+   "validate:query-limits": "node scripts/ci/validate-query-limits.mjs"
   },
   "dependencias": 76,
   "dev_dependencias": 39,
@@ -280,7 +281,8 @@
     "test:rls",
     "typecheck",
     "validate:csp",
-    "validate:no-console"
+    "validate:no-console",
+    "validate:query-limits"
    ],
    "secrets": [],
    "actions": [

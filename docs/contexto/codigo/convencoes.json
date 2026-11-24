@@ -23,13 +23,13 @@
   "testes": [
    "co-localizado (*.test) (85)",
    "tests/ (67)",
-   "outro (47)"
+   "outro (48)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
    "scripts/db-audit (15)",
-   "scripts/ci (10)",
+   "scripts/ci (11)",
    "scripts/audit (5)"
   ],
   "docs": [
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: guard de CI reprova consulta de listagem sem teto (etapa 211) (#398)",
+   "fix: registra mocks do smoke test no baseline do usage-guard (#418)",
+   "chore: etapa 060 - SQL historico sai da raiz de scripts (#340)",
    "feat: leva a maquina de estados e a trava de NF para o banco (etapas 028-032) (#417)",
-   "docs: fecha o estado dos 65 achados e o relatorio final do QA (etapas 297, 298 e 300) (#416)",
-   "chore: testes de criar coleta e de mover entrega de status (etapas 281-282) (#415)",
-   "fix: testes de scripts voltam a passar (secrets, menu multilinha, auth e budget) (#414)",
-   "feat: testes travam o fail-closed da assinatura e a idempotencia dos webhooks (etapas 279-280) (#413)"
+   "docs: fecha o estado dos 65 achados e o relatorio final do QA (etapas 297, 298 e 300) (#416)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

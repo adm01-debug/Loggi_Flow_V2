@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dc3aa718b9` · branch `main` · 2026-11-24 11:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3a89bfd058` · branch `main` · 2026-11-24 12:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -170,12 +170,12 @@
 - `scripts/db-audit/check-grants-fresh.mjs`
 - `scripts/db-audit/grants-baseline.sql`
 - `scripts/db-audit/sql-banco-local.unit.mjs`
+- `scripts/historico/origem_remediacao_2026-08-31.sql`
 - `scripts/inventario/gerar-banco.mjs`
 - `scripts/inventario/gerar-banco.unit.mjs`
 - `scripts/ops/pos-deploy-functions.unit.mjs`
 - `scripts/ops/pos_deploy_functions.sql`
 - `scripts/ops/set-missing-secrets.unit.mjs`
-- `scripts/origem_remediacao_2026-08-31.sql`
 - `scripts/regras_negocio/generate.py`
 - `scripts/seed-database.ts`
 - `scripts/seed/seed-database.unit.mjs`

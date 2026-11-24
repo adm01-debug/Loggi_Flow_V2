@@ -5,12 +5,12 @@
   "vitest",
   "playwright"
  ],
- "total": 199,
+ "total": 200,
  "por_tipo": {
   "contrato": 57,
   "e2e": 2,
   "pytest": 5,
-  "unit": 135
+  "unit": 136
  },
  "onde_ficam": [
   {
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "outro",
-   "arquivos": 47
+   "arquivos": 48
   }
  ],
  "arquivos": [
@@ -134,6 +134,13 @@
     "scripts/ci/typecheck-ratchet.mjs"
    ],
    "casos": 46
+  },
+  {
+   "arquivo": "scripts/ci/validate-query-limits.unit.mjs",
+   "tipo": "unit",
+   "linhas": 219,
+   "testa": [],
+   "casos": 18
   },
   {
    "arquivo": "scripts/db-audit/check-fresh.unit.mjs",
