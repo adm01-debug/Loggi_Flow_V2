@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 250,
+ "migrations": 254,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -100,6 +100,10 @@
   "ensure_monthly_partition",
   "execute_nexus_protocol",
   "fn_audit_trigger",
+  "fn_tr_valida_transicao_coleta",
+  "fn_tr_valida_transicao_entrega",
+  "fn_valida_transicao_coleta",
+  "fn_valida_transicao_entrega",
   "generate_coleta_numero",
   "generate_entrega_numero",
   "get_active_sessions_summary",
@@ -263,6 +267,13 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "a_valida_transicao_coletas",
+   "quando": "before",
+   "evento": "update of status",
+   "tabela": "coletas",
+   "funcao": "fn_tr_valida_transicao_coleta"
+  },
+  {
    "nome": "audit_coletas",
    "quando": "after",
    "evento": "insert or update or delete",
@@ -387,6 +398,13 @@
    "evento": "update",
    "tabela": "cotacoes_multicanal",
    "funcao": "increment_version_column"
+  },
+  {
+   "nome": "a_valida_transicao_entregas",
+   "quando": "before",
+   "evento": "update of status",
+   "tabela": "entregas",
+   "funcao": "fn_tr_valida_transicao_entrega"
   },
   {
    "nome": "audit_entregas",
@@ -4012,6 +4030,7 @@
     "whatsapp-notification"
    ],
    "triggers": [
+    "a_valida_transicao_coletas",
     "audit_coletas",
     "generate_coleta_numero_trigger",
     "tr_increment_coletas_version",
@@ -6285,6 +6304,7 @@
     "whatsapp-notification"
    ],
    "triggers": [
+    "a_valida_transicao_entregas",
     "audit_entregas",
     "generate_entrega_numero_trigger",
     "tr_entregas_optimistic_locking",

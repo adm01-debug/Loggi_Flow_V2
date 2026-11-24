@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "17f1977ba72bad4acded723c12e6654ca8727375",
+  "commit": "dc3aa718b9431a3388c899cee8fd90a5293aa339",
   "branch": "main",
-  "data_commit": "2026-11-24T07:40:20-03:00",
+  "data_commit": "2026-11-24T08:16:00-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "dc3aa71",
+    "data": "2026-11-24",
+    "assunto": "feat: leva a maquina de estados e a trava de NF para o banco (etapas 028-032) (#417)"
+   },
    {
     "sha": "17f1977",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "6ea9415",
     "data": "2026-11-24",
     "assunto": "feat: torna obrigatoria a janela de datas do useTrackingAnalytics (etapa 206) (#393)"
-   },
-   {
-    "sha": "e4f471a",
-    "data": "2026-11-24",
-    "assunto": "fix: Analytics passa o periodo da tela para useTrackingAnalytics (etapa 205) (#392)"
    }
   ],
-  "arquivos_mudados_7d": 686,
+  "arquivos_mudados_7d": 692,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1577,
+  "arquivos_total": 1582,
   "arquivos_codigo": 970,
-  "linhas_codigo": 185753,
+  "linhas_codigo": 185829,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 179,
   "edge_functions": 44,
   "tabelas": 143,
-  "migrations": 250,
+  "migrations": 254,
   "cron_jobs": 28,
   "testes": 199,
   "workflows": 17,
@@ -356,7 +356,7 @@
   },
   "scripts/audit": {
    "arquivos": 2,
-   "linhas": 811
+   "linhas": 887
   },
   "scripts/audit-gate.mjs": {
    "arquivos": 1,

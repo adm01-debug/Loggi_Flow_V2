@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: leva a maquina de estados e a trava de NF para o banco (etapas 028-032) (#417)",
    "docs: fecha o estado dos 65 achados e o relatorio final do QA (etapas 297, 298 e 300) (#416)",
    "chore: testes de criar coleta e de mover entrega de status (etapas 281-282) (#415)",
    "fix: testes de scripts voltam a passar (secrets, menu multilinha, auth e budget) (#414)",
-   "feat: testes travam o fail-closed da assinatura e a idempotencia dos webhooks (etapas 279-280) (#413)",
-   "fix: gerador de contexto para de afirmar \"sem RLS\" no que nao viu (etapas 020-022) (#412)"
+   "feat: testes travam o fail-closed da assinatura e a idempotencia dos webhooks (etapas 279-280) (#413)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

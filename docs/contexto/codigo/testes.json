@@ -47,7 +47,7 @@
   {
    "arquivo": "scripts/audit/sql.unit.mjs",
    "tipo": "unit",
-   "linhas": 455,
+   "linhas": 531,
    "testa": [],
    "casos": 2
   },

@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "17f1977ba72bad4acded723c12e6654ca8727375",
+  "sha": "dc3aa718b9431a3388c899cee8fd90a5293aa339",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 11:14 UTC",
-  "files_total": 1587,
-  "code_files": 1234,
-  "code_lines": 202312,
+  "generated_at": "2026-11-24 11:16 UTC",
+  "files_total": 1592,
+  "code_files": 1239,
+  "code_lines": 202556,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "36d80ae023de87e4",
+ "facts_hash": "401c1cd88e54c346",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -305,7 +305,7 @@
   "languages": {
    ".tsx": 461,
    ".ts": 422,
-   ".sql": 263,
+   ".sql": 268,
    ".mjs": 77,
    ".py": 8,
    ".js": 3
@@ -20525,6 +20525,11 @@
    "supabase/migrations/20261120143337_reconcile_schema_migrations_tracking.sql",
    "supabase/migrations/20261121153649_user_panel_preferences.sql",
    "supabase/migrations/20261123110601_contract-log-no-payload.sql",
+   "supabase/migrations/20261124090000_fn_valida_transicao_entrega.sql",
+   "supabase/migrations/20261124090100_trigger_valida_transicao_entrega.sql",
+   "supabase/migrations/20261124090200_fn_valida_transicao_coleta.sql",
+   "supabase/migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql",
+   "supabase/rollbacks/20261124091000_rollback_maquina_estados.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -23573,6 +23578,21 @@
     "function": "get_transaction_health",
     "msg": "forbidden",
     "src": "supabase/migrations/20261117120000_fix_rpcs_observabilidade.sql"
+   },
+   {
+    "function": "fn_tr_valida_transicao_coleta",
+    "msg": "Transição de status inválida: % -> %",
+    "src": "supabase/migrations/20261124090200_fn_valida_transicao_coleta.sql"
+   },
+   {
+    "function": "fn_tr_valida_transicao_entrega",
+    "msg": "Transição de status inválida: % -> %",
+    "src": "supabase/migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql"
+   },
+   {
+    "function": "fn_tr_valida_transicao_entrega",
+    "msg": "NF de simples remessa obrigatória para despachar: preencha nf_remessa antes de mudar o status para despachado.",
+    "src": "supabase/migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql"
    }
   ],
   "seed": [
@@ -29004,7 +29024,7 @@
   {
    "module": "scripts",
    "files": 98,
-   "lines": 36118,
+   "lines": 36194,
    "tables": [
     "a",
     "apos_glob",
@@ -30584,8 +30604,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 250,
-   "lines": 15211,
+   "files": 254,
+   "lines": 15366,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -30672,6 +30692,19 @@
     "supabase/migrations/20260512162618_e6477c9d-6ae1-4576-97a5-400716e4992c.sql",
     "supabase/migrations/20260512173757_f0c9fb25-4b9c-4e0c-b1b3-a0acec2ec21d.sql",
     "supabase/migrations/20260512174836_1f4cffc8-00bb-4f76-a991-c57a97625e1f.sql"
+   ]
+  },
+  {
+   "module": "supabase/rollbacks",
+   "files": 1,
+   "lines": 13,
+   "tables": [],
+   "exports": [],
+   "docs": [],
+   "deps": [],
+   "imports_modules": [],
+   "file_list": [
+    "supabase/rollbacks/20261124091000_rollback_maquina_estados.sql"
    ]
   },
   {
@@ -58646,6 +58679,21 @@
     "function": "get_transaction_health",
     "msg": "forbidden",
     "src": "supabase/migrations/20261117120000_fix_rpcs_observabilidade.sql"
+   },
+   {
+    "function": "fn_tr_valida_transicao_coleta",
+    "msg": "Transição de status inválida: % -> %",
+    "src": "supabase/migrations/20261124090200_fn_valida_transicao_coleta.sql"
+   },
+   {
+    "function": "fn_tr_valida_transicao_entrega",
+    "msg": "Transição de status inválida: % -> %",
+    "src": "supabase/migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql"
+   },
+   {
+    "function": "fn_tr_valida_transicao_entrega",
+    "msg": "NF de simples remessa obrigatória para despachar: preencha nf_remessa antes de mudar o status para despachado.",
+    "src": "supabase/migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql"
    }
   ],
   "db_generated": [
@@ -68489,10 +68537,13 @@
   },
   "scripts/audit/sql.unit.mjs": {
    "path": "scripts/audit/sql.unit.mjs",
-   "lines": 455,
+   "lines": 531,
    "env": [
     "AUDIT_TEST_PG_URL",
     "PG_BINDIR"
+   ],
+   "rule_comments": [
+    "Passivo: entrega ja despachada sem NF continua avancando (a regra so olha a entrada em despachado)."
    ],
    "doc": "Testes dos SQL de scripts/audit/ (manifest_full, manifest_detail, manifest_data) e dos dois scripts históricos da raiz (scripts/cleanup_triggers_source.sql, scripts/origem_remediacao_2026-08-31.sql). Rodam de verdade num Postgres DESCARTÁVEL, com fixture que imita o Supabase (roles, schemas auth/ st …",
    "uses_service_role": true
@@ -92306,6 +92357,26 @@
    "path": "supabase/migrations/20261123110601_contract-log-no-payload.sql",
    "lines": 10
   },
+  "supabase/migrations/20261124090000_fn_valida_transicao_entrega.sql": {
+   "path": "supabase/migrations/20261124090000_fn_valida_transicao_entrega.sql",
+   "lines": 42
+  },
+  "supabase/migrations/20261124090100_trigger_valida_transicao_entrega.sql": {
+   "path": "supabase/migrations/20261124090100_trigger_valida_transicao_entrega.sql",
+   "lines": 28
+  },
+  "supabase/migrations/20261124090200_fn_valida_transicao_coleta.sql": {
+   "path": "supabase/migrations/20261124090200_fn_valida_transicao_coleta.sql",
+   "lines": 57
+  },
+  "supabase/migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql": {
+   "path": "supabase/migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql",
+   "lines": 28
+  },
+  "supabase/rollbacks/20261124091000_rollback_maquina_estados.sql": {
+   "path": "supabase/rollbacks/20261124091000_rollback_maquina_estados.sql",
+   "lines": 13
+  },
   "tests/contracts/accuracy-meta-consulta-unica.spec.ts": {
    "path": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
    "lines": 105,
@@ -93844,10 +93915,24 @@
   }
  },
  "git": {
-  "sha": "17f1977ba72bad4acded723c12e6654ca8727375",
+  "sha": "dc3aa718b9431a3388c899cee8fd90a5293aa339",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "dc3aa71",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "feat: leva a maquina de estados e a trava de NF para o banco (etapas 028-032) (#417)",
+    "files": [
+     "scripts/audit/sql.unit.mjs",
+     "supabase/migrations/20261124090000_fn_valida_transicao_entrega.sql",
+     "supabase/migrations/20261124090100_trigger_valida_transicao_entrega.sql",
+     "supabase/migrations/20261124090200_fn_valida_transicao_coleta.sql",
+     "supabase/migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql",
+     "supabase/rollbacks/20261124091000_rollback_maquina_estados.sql"
+    ]
+   },
    {
     "sha": "17f1977",
     "date": "2026-11-24",
@@ -94285,23 +94370,12 @@
      "supabase/functions/_shared/fetch-with-timeout.ts",
      "tests/contracts/fetch-with-timeout-comentario.spec.ts"
     ]
-   },
-   {
-    "sha": "417422e",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: push-send poe tempo limite no envio ao provedor de push (etapa 200) (#387)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/push-send/index.ts",
-     "tests/contracts/push-send-timeout.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    29
+    28
    ],
    [
     "src/hooks/logistics/useLogisticsCalendar.tsx",
@@ -94356,27 +94430,27 @@
     2
    ],
    [
-    "docs/qa/06-RELATORIO-FINAL.md",
+    "scripts/audit/sql.unit.mjs",
     1
    ],
    [
-    "src/components/coletas/PickupDialog.test.tsx",
+    "supabase/migrations/20261124090000_fn_valida_transicao_entrega.sql",
     1
    ],
    [
-    "src/pages/Despachos.test.tsx",
+    "supabase/migrations/20261124090100_trigger_valida_transicao_entrega.sql",
     1
    ],
    [
-    ".warning-budget.json",
+    "supabase/migrations/20261124090200_fn_valida_transicao_coleta.sql",
     1
    ],
    [
-    "scripts/inventario/gerar-rotas.unit.mjs",
+    "supabase/migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql",
     1
    ],
    [
-    "scripts/ops/pos-deploy-functions.unit.mjs",
+    "supabase/rollbacks/20261124091000_rollback_maquina_estados.sql",
     1
    ]
   ]

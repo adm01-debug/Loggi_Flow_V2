@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17f1977ba7` · branch `main` · 2026-11-24 11:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dc3aa718b9` · branch `main` · 2026-11-24 11:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -756,6 +756,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `get_top_tables_by_size` | Access denied: admin role required | `supabase/migrations/20261117120000_fix_rpcs_observabilidade.sql` |
 | `get_wal_health` | forbidden | `supabase/migrations/20261117120000_fix_rpcs_observabilidade.sql` |
 | `get_transaction_health` | forbidden | `supabase/migrations/20261117120000_fix_rpcs_observabilidade.sql` |
+| `fn_tr_valida_transicao_coleta` | Transição de status inválida: % -> % | `supabase/migrations/20261124090200_fn_valida_transicao_coleta.sql` |
+| `fn_tr_valida_transicao_entrega` | Transição de status inválida: % -> % | `supabase/migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql` |
+| `fn_tr_valida_transicao_entrega` | NF de simples remessa obrigatória para despachar: preencha nf_remessa antes de mudar o status para despachado. | `supabase/migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
