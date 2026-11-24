@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 150,
+ "total": 151,
  "por_tipo": {
-  "contrato": 15,
+  "contrato": 16,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 25
+   "arquivos": 26
   }
  ],
  "arquivos": [
@@ -1138,6 +1138,13 @@
    "linhas": 110,
    "testa": [],
    "casos": 5
+  },
+  {
+   "arquivo": "tests/contracts/normalize-freight-alerta-interno.spec.ts",
+   "tipo": "contrato",
+   "linhas": 53,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "tests/contracts/ocr-receipt-entrada.spec.ts",

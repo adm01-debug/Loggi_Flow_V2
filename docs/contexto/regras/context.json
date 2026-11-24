@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "c753792564b1126436e554080a3238e308675517",
+  "sha": "03a907aa6a110bf06a4d7661fefc4c0601023dac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 02:16 UTC",
-  "files_total": 1532,
-  "code_files": 1180,
-  "code_lines": 195619,
+  "generated_at": "2026-11-24 02:26 UTC",
+  "files_total": 1533,
+  "code_files": 1181,
+  "code_lines": 195681,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "ad834064d79e1937",
+ "facts_hash": "a370164b6cc363b4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 371,
+   ".ts": 372,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -26421,7 +26421,7 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     ",\n                phone,\n                variables: {\n                  transportadora: "
+     ",\n            phone,\n            variables: {\n              transportadora: "
     ],
     "side_effects": [
      "notify_whatsapp"
@@ -30357,7 +30357,7 @@
   {
    "module": "supabase/functions",
    "files": 124,
-   "lines": 15071,
+   "lines": 15080,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30638,8 +30638,8 @@
   },
   {
    "module": "tests",
-   "files": 25,
-   "lines": 2559,
+   "files": 26,
+   "lines": 2612,
    "tables": [
     "tabelas_frete"
    ],
@@ -30672,6 +30672,7 @@
     "tests/contracts/lalamove-tracking-id.spec.ts",
     "tests/contracts/melhor-envio-cotacao.spec.ts",
     "tests/contracts/nexus-contracts.spec.ts",
+    "tests/contracts/normalize-freight-alerta-interno.spec.ts",
     "tests/contracts/ocr-receipt-entrada.spec.ts",
     "tests/contracts/resend-email-contrato.spec.ts",
     "tests/contracts/scheduled-reports-fields.spec.ts",
@@ -35623,7 +35624,7 @@
    },
    {
     "file": "supabase/functions/normalize-freight-response/index.ts",
-    "msg": ",\n                phone,\n                variables: {\n                  transportadora: "
+    "msg": ",\n            phone,\n            variables: {\n              transportadora: "
    },
    {
     "file": "supabase/functions/predict-delays/index.ts",
@@ -49953,6 +49954,26 @@
    {
     "file": "tests/contracts/nexus-contracts.spec.ts",
     "name": "should reject negative prices"
+   },
+   {
+    "file": "tests/contracts/normalize-freight-alerta-interno.spec.ts",
+    "name": "normalize-freight-response: alerta por WhatsApp"
+   },
+   {
+    "file": "tests/contracts/normalize-freight-alerta-interno.spec.ts",
+    "name": "chama a função interna pelo helper com tempo limite, sem fetch cru"
+   },
+   {
+    "file": "tests/contracts/normalize-freight-alerta-interno.spec.ts",
+    "name": "mantém a mensagem e os campos que a função de WhatsApp já recebia"
+   },
+   {
+    "file": "tests/contracts/normalize-freight-alerta-interno.spec.ts",
+    "name": "falha de um usuário não interrompe os outros e é contada"
+   },
+   {
+    "file": "tests/contracts/normalize-freight-alerta-interno.spec.ts",
+    "name": "registra o resumo só quando houve falha"
    },
    {
     "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
@@ -87579,7 +87600,7 @@
   },
   "supabase/functions/normalize-freight-response/index.ts": {
    "path": "supabase/functions/normalize-freight-response/index.ts",
-   "lines": 223,
+   "lines": 232,
    "tables": [
     {
      "table": "transportadoras",
@@ -87622,7 +87643,7 @@
     "SUPABASE_URL"
    ],
    "errors": [
-    ",\n                phone,\n                variables: {\n                  transportadora: "
+    ",\n            phone,\n            variables: {\n              transportadora: "
    ],
    "status_values": [
     {
@@ -90296,6 +90317,18 @@
     "should reject negative prices"
    ]
   },
+  "tests/contracts/normalize-freight-alerta-interno.spec.ts": {
+   "path": "tests/contracts/normalize-freight-alerta-interno.spec.ts",
+   "lines": 53,
+   "is_test": true,
+   "tests": [
+    "normalize-freight-response: alerta por WhatsApp",
+    "chama a função interna pelo helper com tempo limite, sem fetch cru",
+    "mantém a mensagem e os campos que a função de WhatsApp já recebia",
+    "falha de um usuário não interrompe os outros e é contada",
+    "registra o resumo só quando houve falha"
+   ]
+  },
   "tests/contracts/ocr-receipt-entrada.spec.ts": {
    "path": "tests/contracts/ocr-receipt-entrada.spec.ts",
    "lines": 123,
@@ -90558,10 +90591,21 @@
   }
  },
  "git": {
-  "sha": "c753792564b1126436e554080a3238e308675517",
+  "sha": "03a907aa6a110bf06a4d7661fefc4c0601023dac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "03a907a",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: alerta de falha da normalizacao com tempo limite (etapa 157) (#361)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/normalize-freight-response/index.ts",
+     "tests/contracts/normalize-freight-alerta-interno.spec.ts"
+    ]
+   },
    {
     "sha": "c753792",
     "date": "2026-11-23",
@@ -90919,16 +90963,6 @@
      "DOCUMENTATION.md",
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "1ec5135",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "perf: etapa 224 — Coletas.tsx com colunas explicitas em coletas (#325)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/pages/Coletas.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -90957,8 +90991,12 @@
     2
    ],
    [
-    "src/pages/Coletas.tsx",
-    2
+    "supabase/functions/normalize-freight-response/index.ts",
+    1
+   ],
+   [
+    "tests/contracts/normalize-freight-alerta-interno.spec.ts",
+    1
    ],
    [
     "supabase/functions/_shared/invokeFunction.ts",
@@ -91006,10 +91044,6 @@
    ],
    [
     "supabase/functions/lalamove-tracking/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/lalamove-tracking/parse.ts",
     1
    ]
   ]

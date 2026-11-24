@@ -1134,7 +1134,7 @@
    "nome": "normalize-freight-response",
    "entrada": "supabase/functions/normalize-freight-response/index.ts",
    "arquivos": 1,
-   "linhas": 223,
+   "linhas": 232,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1153,14 +1153,13 @@
    ],
    "env_via_shared": [],
    "buckets": [],
-   "chama_edges": [
-    "whatsapp-notification"
-   ],
+   "chama_edges": [],
    "hosts_externos": [
     "api.openai.com"
    ],
    "usa_shared": [
     "contract-validator.ts",
+    "invokeFunction.ts",
     "logger.ts",
     "number.ts",
     "safeFetch.ts",
@@ -1763,7 +1762,6 @@
    ],
    "chamada_por_edges": [
     "accuracy-meta-monitor",
-    "normalize-freight-response",
     "predict-delays"
    ],
    "chamada_por_sql_ou_cron": false,
