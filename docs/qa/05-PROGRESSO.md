@@ -81,11 +81,11 @@
 - [~] **041** — "Nexus Blast" e o envio por e-mail passam a criar a cotação no banco — onda 3 — Alta — **código já entregue na 038; verificação em runtime depende de credencial de transportadora (dono)**
 - [x] **042** — Mostrar carregando, erro e vazio na tela de cotação multicanal — onda 3 — Média
 - [~] **043** — Decidir com o dono o que fazer com as duas telas de cotação — onda 3 — Alta · **aguarda o dono**
-- [ ] **044** — `Despachos`: avisar quando o avanço de status não gravou — onda 3 — Alta
-- [ ] **045** — `Despachos`: avisar quando a autorização de despacho final não gravou — onda 3 — Alta
-- [ ] **046** — BOX: não registrar alocação no histórico quando a alocação não aconteceu — onda 3 — Alta
-- [ ] **047** — Parar de mandar `version + 1` do navegador no Kanban — onda 3 — Média
-- [ ] **048** — Extrair a checagem de conflito para um utilitário, com teste — onda 3 — Média
+- [x] **044** — `Despachos`: avisar quando o avanço de status não gravou — onda 3 — Alta
+- [x] **045** — `Despachos`: avisar quando a autorização de despacho final não gravou — onda 3 — Alta
+- [x] **046** — BOX: não registrar alocação no histórico quando a alocação não aconteceu — onda 3 — Alta
+- [x] **047** — Parar de mandar `version + 1` do navegador no Kanban — onda 3 — Média
+- [x] **048** — Extrair a checagem de conflito para um utilitário, com teste — onda 3 — Média
 
 ### Onda 1
 
@@ -438,6 +438,41 @@ Resultados das etapas que só confirmam estado. **Nunca escreva o valor de um se
 | 295   | Reconferência de F-02, F-03, P-05, P-06, S-05, S-08 no banco ao vivo           |           |      |                |
 
 ## Registro de execução
+
+### Registro - etapas 044 a 048 (2026-11-26) - o "salvou?" do travamento otimista em um lugar só
+
+**044, 045, 046 e 047 já estavam no código, só a contabilidade estava atrasada.** Conferido por leitura do
+`main` em `044af364`:
+
+| etapa | arquivo | evidência |
+|---|---|---|
+| 044 | `src/pages/Despachos.tsx` | `:222` `{ count: "exact" }` e `:226` `if (count === 0) throw` **antes** do `onStatusChange` (`:231`) e do insert em `kanban_history` |
+| 045 | `src/pages/Despachos.tsx` | `:286` `{ count: "exact" }` e `:291` `if (count === 0) throw` antes do histórico do despacho final |
+| 046 | `src/hooks/logistics/useBoxManagement.tsx` | `{ count: "exact" }` no `.update` e `if (count === 0) throw` **antes** do insert em `kanban_history`, que agora também confere `histError` (`console.warn`), como nos outros pontos |
+| 047 | `src/pages/KanbanEntregas.tsx` | `version` aparece só como parâmetro (`:298`), no `select` (`:278`), no filtro `.eq("version", version)` (`:330`) e em `version: item.version` (`:365`) — **não** há `version: version + 1` no payload |
+
+**045 — decisão sobre o texto.** O plano sugeria uma frase mais específica para o despacho final ("nada foi
+despachado"). Mantida a frase canônica de conflito de versão: o caminho já mostra toast de **erro** (não o de
+sucesso), não grava `kanban_history` e a etapa 048 centraliza exatamente essa mensagem — trocar o texto agora
+e voltar atrás na 048 seria churn.
+
+**048 fechada.** A sequência `{ count: "exact" }` → `if (count === 0)` → `throw` estava copiada em quatro
+pontos e a mensagem em quatro literais. Agora mora em `src/lib/conflitoVersao.ts`:
+
+- `MENSAGEM_CONFLITO_VERSAO` — a mesma frase que já está em produção, sem mudança de texto;
+- `assertAtualizou(count)` — lança quando `count === 0`; `null`/`undefined` (update sem `{ count: "exact" }`)
+  não lança, porque aí a informação não existe;
+- exportado pelo barrel `src/lib/index.ts`;
+- `src/lib/conflitoVersao.test.ts` cobre `0`, `1`, `null` e `undefined`.
+
+As quatro cópias foram substituídas: duas em `src/pages/Despachos.tsx`, uma em `src/pages/KanbanEntregas.tsx`
+e uma em `src/hooks/logistics/useBoxManagement.tsx`. `grep -rn 'count === 0'` nos três arquivos → nenhuma
+ocorrência restante. Nada de wrapper em volta do `supabase.from().update()`: a consulta continua à vista em
+cada chamador.
+
+**NÃO VERIFICADO (runtime).** Os testes de duas abas (avançar a mesma entrega nas duas, alocar o mesmo BOX
+duas vezes) exigem sessão autenticada na aplicação — não foram executados nesta sessão. A evidência desta PR
+é leitura de código, `tsc`, `eslint`, `vitest` do novo teste, `lint:budget` e `build`.
 
 ### Registro - etapas 040, 041 e 042 (2026-11-26) - escolher a cotação, gravar o disparo e mostrar carregando/erro/vazio
 
