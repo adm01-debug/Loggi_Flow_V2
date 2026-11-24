@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "0e29a9eb2354a4eea49632a152a3d0c55682cd95",
+  "sha": "e4f471ad591c9731a6984facbce24d69c08329a3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 06:29 UTC",
-  "files_total": 1564,
-  "code_files": 1212,
-  "code_lines": 198230,
+  "generated_at": "2026-11-24 06:33 UTC",
+  "files_total": 1565,
+  "code_files": 1213,
+  "code_lines": 198272,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "e60975488b861366",
+ "facts_hash": "fe07583e80b23a41",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 403,
+   ".ts": 404,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30042,7 +30042,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 34113,
+   "lines": 34116,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -30628,8 +30628,8 @@
   },
   {
    "module": "tests",
-   "files": 54,
-   "lines": 4699,
+   "files": 55,
+   "lines": 4738,
    "tables": [
     "audit_logs",
     "freight_selection_rules",
@@ -30660,6 +30660,7 @@
     "tests/contracts/accuracy-meta-monitor-timeout.spec.ts",
     "tests/contracts/accuracy-weekly-digest-timeout.spec.ts",
     "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "tests/contracts/analytics-janela-tracking.spec.ts",
     "tests/contracts/cors-onda5.spec.ts",
     "tests/contracts/cors-restantes.spec.ts",
     "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
@@ -49833,6 +49834,26 @@
    {
     "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
     "name": "responde 400 com o campo inválido antes de chamar o provedor"
+   },
+   {
+    "file": "tests/contracts/analytics-janela-tracking.spec.ts",
+    "name": "Analytics.tsx: passa o intervalo de datas da tela para useTrackingAnalytics (etapa 205, P-01)"
+   },
+   {
+    "file": "tests/contracts/analytics-janela-tracking.spec.ts",
+    "name": "nao chama o hook sem argumentos"
+   },
+   {
+    "file": "tests/contracts/analytics-janela-tracking.spec.ts",
+    "name": "passa o inicio do periodo selecionado"
+   },
+   {
+    "file": "tests/contracts/analytics-janela-tracking.spec.ts",
+    "name": "usa o inicio como fim quando o periodo so tem uma ponta"
+   },
+   {
+    "file": "tests/contracts/analytics-janela-tracking.spec.ts",
+    "name": "mantem a pagina como fonte do periodo, sem data fixa na chamada"
    },
    {
     "file": "tests/contracts/cors-onda5.spec.ts",
@@ -82967,7 +82988,7 @@
   },
   "src/pages/Analytics.tsx": {
    "path": "src/pages/Analytics.tsx",
-   "lines": 360,
+   "lines": 363,
    "exports": [
     "function Analytics"
    ],
@@ -91118,6 +91139,21 @@
     "responde 400 com o campo inválido antes de chamar o provedor"
    ]
   },
+  "tests/contracts/analytics-janela-tracking.spec.ts": {
+   "path": "tests/contracts/analytics-janela-tracking.spec.ts",
+   "lines": 39,
+   "is_test": true,
+   "temporal": [
+    "expect(src).toContain(\"from: subDays(new Date(), 30),\");"
+   ],
+   "tests": [
+    "Analytics.tsx: passa o intervalo de datas da tela para useTrackingAnalytics (etapa 205, P-01)",
+    "nao chama o hook sem argumentos",
+    "passa o inicio do periodo selecionado",
+    "usa o inicio como fim quando o periodo so tem uma ponta",
+    "mantem a pagina como fonte do periodo, sem data fixa na chamada"
+   ]
+  },
   "tests/contracts/cors-onda5.spec.ts": {
    "path": "tests/contracts/cors-onda5.spec.ts",
    "lines": 86,
@@ -92080,10 +92116,21 @@
   }
  },
  "git": {
-  "sha": "0e29a9eb2354a4eea49632a152a3d0c55682cd95",
+  "sha": "e4f471ad591c9731a6984facbce24d69c08329a3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "e4f471a",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: Analytics passa o periodo da tela para useTrackingAnalytics (etapa 205) (#392)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/pages/Analytics.tsx",
+     "tests/contracts/analytics-janela-tracking.spec.ts"
+    ]
+   },
    {
     "sha": "0e29a9e",
     "date": "2026-11-24",
@@ -92449,17 +92496,6 @@
      "supabase/functions/nexus-webhook-receiver/index.ts",
      "tests/contracts/nexus-webhook-normalizacao.spec.ts"
     ]
-   },
-   {
-    "sha": "556977b",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: ingest-biosync troca fetch nu por invokeFunction no alerta critico (#362)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/ingest-biosync/index.ts",
-     "tests/contracts/ingest-biosync-bitrix-interno.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -92469,7 +92505,7 @@
    ],
    [
     "supabase/functions/ingest-biosync/index.ts",
-    4
+    3
    ],
    [
     "tests/contracts/ingest-biosync-input.spec.ts",

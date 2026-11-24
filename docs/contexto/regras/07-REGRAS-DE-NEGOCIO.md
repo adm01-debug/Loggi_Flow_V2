@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0e29a9eb23` · branch `main` · 2026-11-24 06:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e4f471ad59` · branch `main` · 2026-11-24 06:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2228,7 +2228,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (739 testes em 87 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (744 testes em 88 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2299,6 +2299,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/tracking-teto-5000.spec.ts` | 6 | useTrackingAnalytics: teto na leitura de rastreamento_historico (etapa 204, P-01) · passa um teto para o servidor na mesma cadeia do select · define o teto em 5000 · usa o mesmo teto ja adotado nas outras leituras analiticas grandes … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
+| `tests/contracts/analytics-janela-tracking.spec.ts` | 5 | Analytics.tsx: passa o intervalo de datas da tela para useTrackingAnalytics (etapa 205, P-01) · nao chama o hook sem argumentos · passa o inicio do periodo selecionado · usa o inicio como fim quando o periodo so tem uma ponta … |
 | `tests/contracts/erro-generico-varredura.spec.ts` | 5 | etapa 178: nenhuma funcao devolve a mensagem interna do erro · $fn: corpo generico e status preservado · o status unhealthy do health-check continua visivel ao monitor · as chaves de estado consumidas por quem chama continuam no corpo … |
 | `tests/contracts/fetch-with-timeout-comentario.spec.ts` | 5 | fetch-with-timeout: o comentario descreve o que o codigo faz (etapa 201) · nao promete retentativa · declara o tempo limite que o codigo realmente aplica · sem referencias de auditoria sem lastro … |
 | `tests/contracts/ingest-biosync-bitrix-interno.spec.ts` | 5 | ingest-biosync: aviso crítico ao Bitrix24 · usa o helper com tempo limite e não tem fetch cru · mantém o corpo que o CRM já recebia · falha do CRM só registra o motivo, sem lançar e sem batimento no log … |

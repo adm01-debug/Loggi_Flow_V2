@@ -22,7 +22,7 @@
   ],
   "testes": [
    "co-localizado (*.test) (79)",
-   "tests/ (54)",
+   "tests/ (55)",
    "outro (47)"
   ],
   "edge_functions": "supabase/functions",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: Analytics passa o periodo da tela para useTrackingAnalytics (etapa 205) (#392)",
    "fix: useTrackingAnalytics poe teto de 5000 na leitura de rastreamento_historico (etapa 204) (#391)",
    "docs: documenta teto e paginacao das listagens (etapa 203) (#390)",
    "feat: cria useServerPagination e fecha o contrato de paginacao no servidor (etapa 202) (#389)",
-   "fix: fetch-with-timeout deixa de prometer retentativa que nao existe (etapa 201) (#388)",
-   "fix: push-send poe tempo limite no envio ao provedor de push (etapa 200) (#387)"
+   "fix: fetch-with-timeout deixa de prometer retentativa que nao existe (etapa 201) (#388)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

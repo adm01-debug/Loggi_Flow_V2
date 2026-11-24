@@ -5194,7 +5194,7 @@
     "Analytics"
    ],
    "export_default": "Analytics",
-   "linhas": 360,
+   "linhas": 363,
    "dominio": "pages",
    "hooks_locais": [
     "useAnalytics",

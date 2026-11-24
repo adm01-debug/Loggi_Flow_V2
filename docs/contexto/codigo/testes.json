@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 180,
+ "total": 181,
  "por_tipo": {
-  "contrato": 44,
+  "contrato": 45,
   "e2e": 2,
   "pytest": 5,
   "unit": 129
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 54
+   "arquivos": 55
   },
   {
    "padrao": "outro",
@@ -1086,6 +1086,13 @@
     "supabase/functions/ai-logistics-assistant/parse.ts"
    ],
    "casos": 13
+  },
+  {
+   "arquivo": "tests/contracts/analytics-janela-tracking.spec.ts",
+   "tipo": "contrato",
+   "linhas": 39,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "tests/contracts/cors-onda5.spec.ts",
