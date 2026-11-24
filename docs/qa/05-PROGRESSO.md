@@ -374,8 +374,8 @@
 - [x] **278** — Teste da confirmação em exclusão em massa (trava a correção de D-01) — onda 8 — Crítica
 - [x] **279** — Teste do fail-closed de assinatura de webhook (trava a correção de S-01) — onda 8 — Crítica
 - [x] **280** — Teste da idempotência atômica dos webhooks (trava a correção de B-01) — onda 8 — Crítica
-- [ ] **281** — Teste do caminho de criar coleta — onda 8 — Alta
-- [ ] **282** — Teste do caminho de mover entrega de status — onda 8 — Alta
+- [x] **281** — Teste do caminho de criar coleta — onda 8 — Alta
+- [x] **282** — Teste do caminho de mover entrega de status — onda 8 — Alta
 - [~] **283** — Resolver o usuário semeado do `tests/e2e/` e dizer por que ele não roda na CI — onda 8 — Média · **aguarda o dono**
 - [~] **284** — Subir os pisos de cobertura para travar o que as etapas 275-282 conquistaram — onda 8 — Média · **aguarda o dono**
 - [~] **285** — Confirmar com o dono se `VITE_SENTRY_DSN` está configurado no Vercel — onda 8 — Média · **aguarda o dono**
@@ -495,7 +495,8 @@ por `if (action.variant === "destructive")` antes de chamar `onClick`.
 
 **Ainda pendente neste bloco.** **277** pede um teste de hook provando que `kanban_history` não é gravado
 quando `count === 0`: hoje existe só `src/lib/conflitoVersao.test.ts` (o `throw` da etapa 048), sem o
-mock de Supabase no nível do hook. **275, 279, 280, 281 e 282** seguem abertas.
+mock de Supabase no nível do hook. **275 e 277** seguem abertas (279 e 280
+fecharam na etapa seguinte deste bloco; 281 e 282 fecharam em `Registro - etapas 281 e 282`).
 
 **NÃO VERIFICADO.** Nada aqui depende de sessão autenticada: as cinco etapas foram conferidas por leitura de
 arquivo e por execução de teste local. O que **não** foi feito é o teste de duas abas das etapas 044-048,
@@ -3558,3 +3559,51 @@ eram corretos e servem de exemplo no comentario. Nenhum arrow inline restante.
 `useMultiTableRealtime` (mesmo arquivo, a partir de `useRealtime.tsx:222`) ainda tem
 `eslint-disable` nas dependencias do efeito e dispara o aviso `refs during render` na
 linha 234. A etapa 083 proibe tocar nele; fica registrado para etapa futura.
+
+---
+
+### Registro - etapas 281 e 282 (2026-11-24) - testes de criar coleta e de mover status
+
+**281 - criar coleta.** O plano (`04-PLANO.md:11341`) supunha um *hook* de coletas; ele nao existe: a
+escrita mora no dialogo, `src/components/coletas/PickupDialog.tsx:162`
+(`supabase.from("coletas").insert(...)`). Caminho real conferido por leitura antes de escrever o teste.
+
+Criado `src/components/coletas/PickupDialog.test.tsx` (4 casos):
+
+| Caso                                   | O que prova                                                                                                                                     |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Entrada valida                         | 1 insert com `numero_coleta`, `endereco_coleta`, `status: "aguardando_liberacao"`, `qtd_volumes: 0`, flags em `false`, toast "Protocolo Injetado" e `onSuccess` |
+| Campo obrigatorio vazio                | 0 insert, 0 toast, 0 `onSuccess` - a validacao segura a escrita                                                                                  |
+| Erro do banco (`permission denied`)    | toast `variant: "destructive"` com o motivo do banco e o dialogo permanece aberto                                                                |
+| Duplo envio (3 cliques)                | 1 insert (R-05)                                                                                                                                  |
+
+**Achado de teste, nao de produto:** `react-hook-form` com `{ required: true }` nao escreve `aria-invalid`
+nem casa `:invalid`, entao a prova de campo faltando e comportamental (nao chama `insert`) - `toBeInvalid()`
+foi abandonado. E o `disabled={loading}` do botao so aparece no render seguinte: tres cliques na mesma task
+geram 3 inserts, tres cliques de operador (tasks separadas) geram 1. O `disabled` cobre o operador; o teste
+espera o `disabled` aparecer antes de contar os cliques extras.
+
+**282 - mover entrega de status.** `count: "exact"` ja estava nas duas telas: `Despachos.tsx:223` e `:284`,
+`KanbanEntregas.tsx:328` - etapas 044-048 cumpridas. As mutacoes seguem **separadas por tela** (nao ha hook
+comum): o plano mandava registrar isso em vez de duplicar teste - registrado.
+
+Criado `src/pages/Despachos.test.tsx` (4 casos), renderizando a pagina com o `supabase` dublado:
+
+| Caso                            | O que prova                                                                                                                                                                  |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Transicao permitida com `count: 1` | 1 update com `{ status: "cotacao_frete" }` e `{ count: "exact" }`, `onStatusChange` avisado, toast "Movido para ..." e a fila recarregada (2 leituras)                        |
+| Sem destino unico (`despachado`)   | nao existe botao PROSSEGUIR e nenhum update sai                                                                                                                              |
+| `count: 0`                         | recusa com a mensagem de registro alterado por outro usuario, **sem** toast de sucesso, **sem** `onStatusChange` e **sem** gravar `kanban_history`                            |
+| Erro do banco                      | a mutacao rejeita e o motivo do banco chega ao usuario                                                                                                                       |
+
+O caso `count: 0` cobre a mesma trava que a etapa 277 pede em nivel de hook, so que pela tela; **277 segue
+aberta** porque o Kanban nao foi exercitado.
+
+**Verificacao executada**
+
+- `npx vitest run src/pages/Despachos.test.tsx src/components/coletas/PickupDialog.test.tsx` -> 2 arquivos, 8 testes, 0 falhas
+- `npm run typecheck` -> 0 erros
+- `npx eslint src/pages/Despachos.test.tsx src/components/coletas/PickupDialog.test.tsx` -> 0 problemas
+
+**Nao verificado.** Nenhuma chamada real ao Supabase: os dois testes rodam contra dublo. O `count: 0` de
+verdade depende do gatilho de versao no banco.
