@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e6f7bed8c075e742b0332e09c6460e033d6d1a47",
+  "commit": "f6ebea5afa3ca398e682e9f9d9fbab85657af76a",
   "branch": "main",
-  "data_commit": "2026-11-24T02:48:31-03:00",
+  "data_commit": "2026-11-24T02:58:12-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "f6ebea5",
+    "data": "2026-11-24",
+    "assunto": "fix: ingest-biosync deduplica a telemetria do dispositivo (etapa 199) (#386)"
+   },
    {
     "sha": "e6f7bed",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "556977b",
     "data": "2026-11-23",
     "assunto": "fix: ingest-biosync troca fetch nu por invokeFunction no alerta critico (#362)"
-   },
-   {
-    "sha": "03a907a",
-    "data": "2026-11-23",
-    "assunto": "fix: alerta de falha da normalizacao com tempo limite (etapa 157) (#361)"
    }
   ],
-  "arquivos_mudados_7d": 535,
+  "arquivos_mudados_7d": 536,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 58
+    "mudancas": 59
    },
    {
     "pasta": "src/components/ui",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 58
+    "mudancas": 59
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -258,6 +258,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "supabase/functions/ingest-biosync/index.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": "supabase/functions/normalize-freight-response/index.ts",
     "mudancas": 6
    },
@@ -292,10 +296,6 @@
    {
     "arquivo": ".github/workflows/inventario-estado-semanal.yml",
     "mudancas": 5
-   },
-   {
-    "arquivo": "docs/agentes/github-ci.md",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1548,
-  "arquivos_codigo": 942,
-  "linhas_codigo": 180995,
+  "arquivos_total": 1549,
+  "arquivos_codigo": 943,
+  "linhas_codigo": 181147,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 175,
+  "testes": 176,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -496,15 +496,15 @@
   },
   "supabase/functions": {
    "arquivos": 125,
-   "linhas": 15155
+   "linhas": 15211
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 40,
-   "linhas": 3815
+   "arquivos": 41,
+   "linhas": 3911
   },
   "tests/e2e": {
    "arquivos": 2,

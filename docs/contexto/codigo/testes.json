@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 175,
+ "total": 176,
  "por_tipo": {
-  "contrato": 40,
+  "contrato": 41,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 50
+   "arquivos": 51
   },
   {
    "padrao": "outro",
@@ -1150,6 +1150,15 @@
    "casos": 4
   },
   {
+   "arquivo": "tests/contracts/ingest-biosync-dedupe.spec.ts",
+   "tipo": "contrato",
+   "linhas": 96,
+   "testa": [
+    "supabase/functions/_shared/eventKey.ts"
+   ],
+   "casos": 7
+  },
+  {
    "arquivo": "tests/contracts/ingest-biosync-erro-interno.spec.ts",
    "tipo": "contrato",
    "linhas": 73,
@@ -1510,7 +1519,7 @@
   "src/utils/systemTester.ts": 1,
   "supabase/functions/_shared/circuitBreaker.ts": 1,
   "supabase/functions/_shared/crypto.ts": 1,
-  "supabase/functions/_shared/eventKey.ts": 1,
+  "supabase/functions/_shared/eventKey.ts": 2,
   "supabase/functions/_shared/httpError.ts": 1,
   "supabase/functions/_shared/invokeFunction.ts": 1,
   "supabase/functions/_shared/number.ts": 1,

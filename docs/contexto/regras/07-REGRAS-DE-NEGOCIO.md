@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e6f7bed8c0` · branch `main` · 2026-11-24 05:48 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f6ebea5afa` · branch `main` · 2026-11-24 05:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2222,7 +2222,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (702 testes em 82 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (710 testes em 83 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2260,6 +2260,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/predictions/mitigationROI.test.ts` | 8 | mitigationROI · retorna relatório vazio sem registros · ignora ações não concluídas · calcula avg/best/worst e taxa de sucesso … |
 | `src/lib/predictions/whatIfScenarios.test.ts` | 8 | whatIfScenarios · retorna lista vazia quando storage está vazio ou corrompido · salva um cenário e recupera na lista · rejeita salvar sem nome ou sem seleção … |
 | `tests/contracts/db-health-weekly-report-erro-provedor.spec.ts` | 8 | db-health-weekly-report: erro do provedor nao sai no relatorio · a resposta do provedor nao vira mensagem da excecao · o corpo do provedor vai para o log, com o status e corte de tamanho · o texto do provedor nao entra na mensagem nem no log do catch … |
+| `tests/contracts/ingest-biosync-dedupe.spec.ts` | 8 | ingest-biosync: dedupe da telemetria (etapa 199, B-08) · usa o helper compartilhado em vez de dedupe proprio · a chave vem de identificadores estaveis e do horario DO EVENTO · sem horario de evento a identidade e o hash do corpo, nao o fallback do helper … |
 | `tests/contracts/lalamove-webhook-erro-generico.spec.ts` | 8 | lalamove-webhook: erro generico na resposta ao webhook · a resposta de erro nao carrega a mensagem interna · o catch usa o helper da etapa 164, mantendo 500 para a Lalamove reenviar · nao engole o evento: o catch nao responde 2xx nem finge sucesso … |
 | `tests/contracts/nexus-contracts.spec.ts` | 8 | Nexus Contract Verification Suite · Carrier Webhook Contract · should validate a perfect payload · should reject payload with invalid status … |
 | `tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts` | 8 | nexus-webhook-receiver: erro generico na resposta ao webhook · a resposta de erro nao carrega a mensagem interna · o catch usa o helper da etapa 164, mantendo 500 para haver reenvio · nao engole o evento: o catch nao responde 2xx nem finge sucesso … |

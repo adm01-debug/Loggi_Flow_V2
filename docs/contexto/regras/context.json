@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "e6f7bed8c075e742b0332e09c6460e033d6d1a47",
+  "sha": "f6ebea5afa3ca398e682e9f9d9fbab85657af76a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 05:48 UTC",
-  "files_total": 1558,
-  "code_files": 1206,
-  "code_lines": 197553,
+  "generated_at": "2026-11-24 05:58 UTC",
+  "files_total": 1559,
+  "code_files": 1207,
+  "code_lines": 197705,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "7c40c515a4b18f63",
+ "facts_hash": "5ec71acd9e930592",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 397,
+   ".ts": 398,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -26112,6 +26112,7 @@
     "tables": [
      "bio_sync_alert_rules",
      "bio_sync_telemetry",
+     "idempotency_keys",
      "nexus_tactical_logs"
     ],
     "env": [
@@ -26130,7 +26131,7 @@
      "notify_alert"
     ],
     "webhook_events": [],
-    "idempotency": false
+    "idempotency": true
    },
    {
     "name": "lalamove-api",
@@ -30341,7 +30342,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15155,
+   "lines": 15211,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30622,8 +30623,8 @@
   },
   {
    "module": "tests",
-   "files": 50,
-   "lines": 4409,
+   "files": 51,
+   "lines": 4505,
    "tables": [
     "audit_logs",
     "freight_selection_rules",
@@ -30662,6 +30663,7 @@
     "tests/contracts/execute-protocol-erro-interno.spec.ts",
     "tests/contracts/http-error.spec.ts",
     "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
+    "tests/contracts/ingest-biosync-dedupe.spec.ts",
     "tests/contracts/ingest-biosync-erro-interno.spec.ts",
     "tests/contracts/ingest-biosync-input.spec.ts",
     "tests/contracts/invoke-function-timeout.spec.ts",
@@ -50014,6 +50016,38 @@
    {
     "file": "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
     "name": "a resposta de sucesso continua sendo a telemetria gravada"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-dedupe.spec.ts",
+    "name": "ingest-biosync: dedupe da telemetria (etapa 199, B-08)"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-dedupe.spec.ts",
+    "name": "usa o helper compartilhado em vez de dedupe proprio"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-dedupe.spec.ts",
+    "name": "a chave vem de identificadores estaveis e do horario DO EVENTO"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-dedupe.spec.ts",
+    "name": "sem horario de evento a identidade e o hash do corpo, nao o fallback do helper"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-dedupe.spec.ts",
+    "name": "reivindica a chave ANTES de gravar telemetria, alerta e Bitrix24"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-dedupe.spec.ts",
+    "name": "duplicata responde 200 com duplicate:true, para o dispositivo nao reenviar"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-dedupe.spec.ts",
+    "name": "nao expoe o valor medido em texto claro na chave (LGPD)"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-dedupe.spec.ts",
+    "name": "a telemetria continua sendo gravada e devolvida"
    },
    {
     "file": "tests/contracts/ingest-biosync-erro-interno.spec.ts",
@@ -87686,7 +87720,7 @@
   },
   "supabase/functions/ingest-biosync/index.ts": {
    "path": "supabase/functions/ingest-biosync/index.ts",
-   "lines": 96,
+   "lines": 152,
    "tables": [
     {
      "table": "bio_sync_alert_rules",
@@ -91040,6 +91074,21 @@
     "notify_alert"
    ]
   },
+  "tests/contracts/ingest-biosync-dedupe.spec.ts": {
+   "path": "tests/contracts/ingest-biosync-dedupe.spec.ts",
+   "lines": 96,
+   "is_test": true,
+   "tests": [
+    "ingest-biosync: dedupe da telemetria (etapa 199, B-08)",
+    "usa o helper compartilhado em vez de dedupe proprio",
+    "a chave vem de identificadores estaveis e do horario DO EVENTO",
+    "sem horario de evento a identidade e o hash do corpo, nao o fallback do helper",
+    "reivindica a chave ANTES de gravar telemetria, alerta e Bitrix24",
+    "duplicata responde 200 com duplicate:true, para o dispositivo nao reenviar",
+    "nao expoe o valor medido em texto claro na chave (LGPD)",
+    "a telemetria continua sendo gravada e devolvida"
+   ]
+  },
   "tests/contracts/ingest-biosync-erro-interno.spec.ts": {
    "path": "tests/contracts/ingest-biosync-erro-interno.spec.ts",
    "lines": 73,
@@ -91736,10 +91785,23 @@
   }
  },
  "git": {
-  "sha": "e6f7bed8c075e742b0332e09c6460e033d6d1a47",
+  "sha": "f6ebea5afa3ca398e682e9f9d9fbab85657af76a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "f6ebea5",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: ingest-biosync deduplica a telemetria do dispositivo (etapa 199) (#386)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/ingest-biosync/index.ts",
+     "tests/contracts/cors-onda5.spec.ts",
+     "tests/contracts/ingest-biosync-dedupe.spec.ts",
+     "tests/contracts/ingest-biosync-input.spec.ts"
+    ]
+   },
    {
     "sha": "e6f7bed",
     "date": "2026-11-24",
@@ -92106,24 +92168,20 @@
      "supabase/functions/ai-logistics-assistant/parse.ts",
      "tests/contracts/ai-logistics-assistant-texto.spec.ts"
     ]
-   },
-   {
-    "sha": "4ef5bbc",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: valida o identificador de rastreio na lalamove-tracking (etapa 152) (#356)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/lalamove-tracking/index.ts",
-     "supabase/functions/lalamove-tracking/parse.ts",
-     "tests/contracts/lalamove-tracking-id.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
     30
+   ],
+   [
+    "supabase/functions/ingest-biosync/index.ts",
+    4
+   ],
+   [
+    "tests/contracts/ingest-biosync-input.spec.ts",
+    3
    ],
    [
     "supabase/functions/nexus-webhook-receiver/index.ts",
@@ -92134,16 +92192,16 @@
     3
    ],
    [
-    "supabase/functions/ingest-biosync/index.ts",
-    3
-   ],
-   [
     "supabase/functions/normalize-freight-response/index.ts",
     3
    ],
    [
     "supabase/functions/ocr-receipt-processor/index.ts",
     3
+   ],
+   [
+    "tests/contracts/cors-onda5.spec.ts",
+    2
    ],
    [
     "supabase/functions/get-weather-data/index.ts",
@@ -92191,14 +92249,6 @@
    ],
    [
     "tests/contracts/erro-generico-varredura.spec.ts",
-    2
-   ],
-   [
-    "tests/contracts/execute-protocol-erro-interno.spec.ts",
-    2
-   ],
-   [
-    "tests/contracts/ingest-biosync-erro-interno.spec.ts",
     2
    ]
   ]
