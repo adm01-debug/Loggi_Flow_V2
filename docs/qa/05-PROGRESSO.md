@@ -357,9 +357,9 @@
 
 ### Onda 0
 
-- [ ] **267** — **FAÇA ISTO PRIMEIRO (1/3)** — abrir margem no orçamento de lint: `SortIcon` nas três telas de cadastro — onda 0 — Alta (destrava o plano)
-- [ ] **268** — **FAÇA ISTO PRIMEIRO (2/3)** — usar o `SortIcon` compartilhado nas outras sete telas — onda 0 — Alta (destrava o plano)
-- [ ] **269** — **FAÇA ISTO PRIMEIRO (3/3)** — pagar os seis avisos do Dashboard Executivo e registrar a margem reservada — onda 0 — Alta (destrava o plano)
+- [x] **267** — **FAÇA ISTO PRIMEIRO (1/3)** — abrir margem no orçamento de lint: `SortIcon` nas três telas de cadastro — onda 0 — Alta (destrava o plano)
+- [x] **268** — **FAÇA ISTO PRIMEIRO (2/3)** — usar o `SortIcon` compartilhado nas outras sete telas — onda 0 — Alta (destrava o plano)
+- [x] **269** — **FAÇA ISTO PRIMEIRO (3/3)** — pagar os seis avisos do Dashboard Executivo e registrar a margem reservada — onda 0 — Alta (destrava o plano)
 
 ### Onda 8
 
@@ -369,9 +369,9 @@
 - [~] **273** — Barrar arquivo acidental na raiz antes do merge — onda 8 — Baixa · **aguarda o dono**
 - [~] **274** — Tirar do `AGENTS.md` e do `types-sync.yml` a menção aos locks de bun — onda 8 — Baixa · **aguarda o dono**
 - [ ] **275** — Criar a base de teste de hook e de tela que hoje não existe — onda 8 — Alta
-- [ ] **276** — Teste da validação de transição de status (trava a correção de C-01) — onda 8 — Crítica
+- [x] **276** — Teste da validação de transição de status (trava a correção de C-01) — onda 8 — Crítica
 - [ ] **277** — Teste da checagem de `count` no controle de concorrência (trava a correção de C-03) — onda 8 — Alta
-- [ ] **278** — Teste da confirmação em exclusão em massa (trava a correção de D-01) — onda 8 — Crítica
+- [x] **278** — Teste da confirmação em exclusão em massa (trava a correção de D-01) — onda 8 — Crítica
 - [ ] **279** — Teste do fail-closed de assinatura de webhook (trava a correção de S-01) — onda 8 — Crítica
 - [ ] **280** — Teste da idempotência atômica dos webhooks (trava a correção de B-01) — onda 8 — Crítica
 - [ ] **281** — Teste do caminho de criar coleta — onda 8 — Alta
@@ -438,6 +438,36 @@ Resultados das etapas que só confirmam estado. **Nunca escreva o valor de um se
 | 295   | Reconferência de F-02, F-03, P-05, P-06, S-05, S-08 no banco ao vivo           |           |      |                |
 
 ## Registro de execução
+
+### Registro - etapas 267, 268, 269, 276 e 278 (2026-11-26) - contabilidade do orçamento de lint e dos testes que travam as correções
+
+**267, 268 e 269 já estavam feitas — o checklist é que ficou para trás.** A prova está no próprio
+`.warning-budget.json`, campo `$comment`, com data de **2026-11-23**: "etapas 267-269 de `docs/qa/04-PLANO.md`
+pagaram 29 avisos `react-hooks/static-components` (`SortIcon` extraído para `src/components/common/SortIcon.tsx`
++ `GrowthIndicator`/`KPIStatus`/`DeltaIconDisplay` movidos a nível de módulo); teto baixado de 105 para 86,
+com ~10 de margem reservada".
+
+| etapa | evidência verificada agora |
+|---|---|
+| 267 | `src/components/common/SortIcon.tsx` existe; `grep -rn "const SortIcon" src/` só encontra `src/components/ui/table.tsx` e `src/pages/Ranking.tsx` — **nenhuma** das dez telas listadas no plano |
+| 268 | idem para as sete telas da etapa (Transportadoras, Envios, Ocorrencias, AlertasCusto, LojaRecompensas, AuditTrailViewer, FreightTableManager) |
+| 269 | `node -e "require('./.warning-budget.json')"` → `lintWarnings 86`, `lintErrors 0`, `tsErrors 0`; contagem real medida por `eslint -f json` = **80 avisos**, ou seja **6 de margem** contra o teto |
+
+**276 fechada.** `npx vitest run src/lib/statusTransitions.test.ts` → **19 testes verdes** (9 do mapa de
+transições + 10 da recusa traduzida, estes da etapa 037). Cobre os saltos válidos, os inválidos e o estado final.
+
+**278 fechada.** `npx vitest run src/components/common/BulkActions.test.tsx` → **3 testes verdes**, incluindo
+"nao executa a acao ao clicar no botao: apenas abre a confirmacao" e "nao confirma enquanto a palavra exigida
+nao for digitada". `src/components/common/BulkActions.tsx` importa `ConfirmDialog` e desvia a ação destrutiva
+por `if (action.variant === "destructive")` antes de chamar `onClick`.
+
+**Ainda pendente neste bloco.** **277** pede um teste de hook provando que `kanban_history` não é gravado
+quando `count === 0`: hoje existe só `src/lib/conflitoVersao.test.ts` (o `throw` da etapa 048), sem o
+mock de Supabase no nível do hook. **275, 279, 280, 281 e 282** seguem abertas.
+
+**NÃO VERIFICADO.** Nada aqui depende de sessão autenticada: as cinco etapas foram conferidas por leitura de
+arquivo e por execução de teste local. O que **não** foi feito é o teste de duas abas das etapas 044-048,
+registrado na PR #410.
 
 ### Registro - etapas 044 a 048 (2026-11-26) - o "salvou?" do travamento otimista em um lugar só
 
