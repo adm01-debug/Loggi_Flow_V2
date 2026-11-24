@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 254,
+ "migrations": 255,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -7181,6 +7181,13 @@
      "default": null,
      "ref": null
     },
+    "deleted_at": {
+     "tipo": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "destino": {
      "tipo": "text",
      "nn": true,
@@ -7365,7 +7372,9 @@
     "xp_reward": "number"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "deleted_at"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 4,

@@ -1,17 +1,17 @@
 # Graph Report - Loggi_Flow_V2  (2026-11-24)
 
 ## Corpus Check
-- 1554 files · ~1,103,268 words
+- 1556 files · ~1,103,448 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: .toml 6, (none) 6, .example 1)
 
 ## Summary
-- 10150 nodes · 24376 edges · 947 communities (459 shown, 488 thin omitted)
+- 10154 nodes · 24376 edges · 951 communities (459 shown, 492 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1201 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `72b15350`
+- Built from commit: `9be9e1ff`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -835,6 +835,8 @@
 - public.notifications
 - public.scheduled_reports
 - public.coletas
+- public.fretes_internos
+- public.fretes_internos
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 521 edges
@@ -863,7 +865,7 @@
 ## Import Cycles
 - 2-file cycle: `src/components/common/ConfirmDialog.tsx -> src/components/common/DeleteButton.tsx -> src/components/common/ConfirmDialog.tsx`
 
-## Communities (947 total, 488 thin omitted)
+## Communities (951 total, 492 thin omitted)
 
 ### Community 0 - "lucide-react"
 Cohesion: 0.05
@@ -2711,8 +2713,8 @@ Nodes (3): 🎯 Criação do Projeto, Opção 1: Via Lovable (Recomendado), Opç
 
 ## Knowledge Gaps
 - **3329 isolated node(s):** `session-start.sh script`, `PATH`, `@commitlint/config-conventional`, `$schema`, `style` (+3324 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4746 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **488 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4750 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **492 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -2720,9 +2722,9 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `vitest` connect `vitest` to `renderWithQuery.tsx`, `ref_node_fs`, `rootCauseAnalyzer.ts`, `nexus-webhook-normalizacao.spec.ts`, `ValidationError`, `WhatIfPanel.tsx`, `kpi-benchmark-consulta-unica.spec.ts`, `conciliacaoImport.ts`, `Header.tsx`, `package.json`, `BulkActions.test.tsx`, `Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201)`, `latencyTrend.ts`, `useDeliveryRoutes.tsx`, `eventCodes.ts`, `@testing-library/react`, `MECartValidation.ts`, `capabilities.ts`, `cotacoes-multicanal-teto.spec.ts`, `Onda 6 — performance (202-240)`, `ai-logistics-assistant/parse.ts`, `DashboardExecutivo.tsx`, `useAuth.tsx`, `bump-toolchain.unit.mjs`, `buildEventKey`, `lalamove-tracking/index.ts`, `whatIfSimulator.ts`, `notificacoes-realtime-agrupado.spec.ts`, `useSLANotifications.tsx`, `melhor-envio-api/parse.ts`, `rodonaves-api-erro-generico.spec.ts`, `2. AS 20 DIMENSÕES`, `freightForecast.ts`, `conflitoVersao.ts`, `MapboxMap.tsx`, `hooks/rodonaves/index.ts`, `resend-email-contrato.spec.ts`, `tracking-janela-obrigatoria.spec.ts`, `executive-metrics-fixtures.ts`, `tracking-teto-5000.spec.ts`, `sloReport.ts`, `sloAlerts.ts`, `PickupDialog.test.tsx`, `RootCauseCategory`, `mitigationRecommender.ts`, `gatewaySLO.ts`, `whatIfScenarios.ts`, `statusTransitions.ts`?**
   _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Why does `cn()` connect `cn` to `lucide-react`, `react`, `dialog.tsx`, `sonner`, `Envios.tsx`, `ui/index.ts`, `date-fns`, `tabs.tsx`, `useAuth`, `WhatIfPanel.tsx`, `Registro - etapas 267, 268, 269, 276 e 278 (2026-11-26) - contabilidade do orçamento de lint e dos testes que travam as correções`, `celebrationSounds.ts`, `StatusBadge.tsx`, `ConciliacaoDialogs.tsx`, `Header.tsx`, `Index.tsx`, `Fase 5 — Rastreio Rodonaves automatizado (051–064)`, `App.tsx`, `Transportadoras.tsx`, `MEAddressBlock.tsx`, `latencyTrend.ts`, `Onda 2 e seguintes — interface, hooks e robustez (062-131)`, `usePagination`, `Onda 1 — Segurança e risco de perda de dado (001-061)`, `.error`, `toggle-group.tsx`, `carousel.tsx`, `avatar.tsx`, `Despachos.tsx`, `Plano de UX de navegação — 200 etapas`, `MainLayout.tsx`, `DeliveryReceiptUpload.tsx`, `Configuracoes.tsx`, `useRealtime`, `useImportData.ts`, `DashboardExecutivo.tsx`, `usePushNotifications.tsx`, `form.tsx`, `RankingPodium.tsx`, `AchievementBadge.tsx`, `useToast`, `lib/index.ts`, `useUnifiedTracking.tsx`, `csvImporter.ts`, `Fase 11 — Portal público e comunicação (101–110)`, `AdminTelemetria.tsx`, `MapboxMap.tsx`, `BoxGrid.tsx`, `chart.tsx`, `GlobalSearch.tsx`, `micro-interactions.tsx`, `PreferencePanel.tsx`, `sloReport.ts`, `sloAlerts.ts`, `Onda 6`, `LoadingSpinner.tsx`, `gatewaySLO.ts`?**
-  _High betweenness centrality (0.067) - this node is a cross-community bridge._
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Why does `date-fns` connect `date-fns` to `lucide-react`, `client.ts`, `react`, `dialog.tsx`, `sonner`, `Envios.tsx`, `cn`, `tabs.tsx`, `formatters.ts`, `kpi-benchmark-consulta-unica.spec.ts`, `celebrationSounds.ts`, `ConciliacaoDialogs.tsx`, `Header.tsx`, `Index.tsx`, `package.json`, `usePagination`, `LabelPreview.tsx`, `Configuracoes.tsx`, `useRealtime`, `DashboardExecutivo.tsx`, `useAuth.tsx`, `useSLANotifications.tsx`, `AdminTelemetria.tsx`, `executive-metrics-fixtures.ts`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **What connects `session-start.sh script`, `PATH`, `@commitlint/config-conventional` to the rest of the system?**
   _3329 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `lucide-react` be split into smaller, more focused modules?**

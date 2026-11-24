@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "72b15350f5ec02fdcd0bb30afcd44681bcc45436",
+  "commit": "9be9e1ffad07cec7a437c29703d94a796e2be884",
   "branch": "main",
-  "data_commit": "2026-11-24T10:38:00-03:00",
+  "data_commit": "2026-11-24T10:38:11-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "9be9e1f",
+    "data": "2026-11-24",
+    "assunto": "feat: adiciona exclusao logica em fretes_internos (coluna deleted_at) (#423)"
+   },
    {
     "sha": "72b1535",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "894b67e",
     "data": "2026-11-24",
     "assunto": "perf: metricas executivas passam de 18 consultas para 3 (etapa 221) (#404)"
-   },
-   {
-    "sha": "6087eee",
-    "data": "2026-11-24",
-    "assunto": "perf: uma consulta por tabela no benchmark de KPI em vez de 18 (etapa 220) (#403)"
    }
   ],
-  "arquivos_mudados_7d": 701,
+  "arquivos_mudados_7d": 703,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1587,
+  "arquivos_total": 1589,
   "arquivos_codigo": 973,
   "linhas_codigo": 186420,
   "rotas": 61,
@@ -326,7 +326,7 @@
   "hooks": 179,
   "edge_functions": 44,
   "tabelas": 143,
-  "migrations": 254,
+  "migrations": 255,
   "cron_jobs": 28,
   "testes": 201,
   "workflows": 17,
@@ -691,7 +691,8 @@
    "business_rules_config",
    "contract_test_logs",
    "feature_flags",
-   "freight_integration_mappings"
+   "freight_integration_mappings",
+   "fretes_internos"
   ],
   "rpcs_sem_definicao": [],
   "componentes_orfaos": [
