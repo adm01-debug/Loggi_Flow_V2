@@ -727,8 +727,8 @@
   {
    "nome": "lalamove-api",
    "entrada": "supabase/functions/lalamove-api/index.ts",
-   "arquivos": 1,
-   "linhas": 175,
+   "arquivos": 2,
+   "linhas": 284,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -755,7 +755,8 @@
     "cors.ts",
     "logger.ts",
     "redis.ts",
-    "safeFetch.ts"
+    "safeFetch.ts",
+    "validate.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/logistics/useLalamoveOrders.tsx",

@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 758,
- "arestas": 3201,
+ "nos": 759,
+ "arestas": 3204,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -69,15 +69,15 @@
    "importado_por": 37
   },
   {
+   "arquivo": "supabase/functions/_shared/validate.ts",
+   "importado_por": 27
+  },
+  {
    "arquivo": "src/components/ui/progress.tsx",
    "importado_por": 24
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 24
-  },
-  {
-   "arquivo": "supabase/functions/_shared/validate.ts",
    "importado_por": 24
   },
   {
