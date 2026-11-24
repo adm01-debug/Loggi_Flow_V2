@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1e2e0b43aa` · branch `main` · 2026-11-24 02:10 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c753792564` · branch `main` · 2026-11-24 02:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -192,6 +192,7 @@
 | `SLOStatus` (TS) | ok \| atencao \| violado |  | `src/lib/rodonaves/gatewaySLO.ts` |
 | `AlertSeverity` (TS) | info \| warning \| critical |  | `src/lib/rodonaves/sloAlerts.ts` |
 | `CircuitState` (TS) | CLOSED = "CLOSED", // Normal operation OPEN = "OPEN", // Service is failing, stop requests HALF_OPEN = "HALF_OPEN" // Service might be back, try one request |  | `supabase/functions/_shared/circuitBreaker.ts` |
+| `InvokeFunctionFailureReason` (TS) | config \| timeout \| network \| http |  | `supabase/functions/_shared/invokeFunction.ts` |
 | `LogLevel` (TS) | INFO = 'INFO', WARN = 'WARN', ERROR = 'ERROR', DEBUG = 'DEBUG' |  | `supabase/functions/_shared/logger.ts` |
 | `ChannelName` (TS) | email \| whatsapp |  | `supabase/functions/accuracy-meta-monitor/channelHealth.ts` |
 | `ChannelStatus` (TS) | ok \| error \| throw \| unknown |  | `supabase/functions/accuracy-meta-monitor/channelHealth.ts` |

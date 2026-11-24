@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 149,
+ "total": 150,
  "por_tipo": {
-  "contrato": 14,
+  "contrato": 15,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 24
+   "arquivos": 25
   }
  ],
  "arquivos": [
@@ -1094,6 +1094,15 @@
    "casos": 8
   },
   {
+   "arquivo": "tests/contracts/invoke-function-timeout.spec.ts",
+   "tipo": "contrato",
+   "linhas": 163,
+   "testa": [
+    "supabase/functions/_shared/invokeFunction.ts"
+   ],
+   "casos": 8
+  },
+  {
    "arquivo": "tests/contracts/lalamove-api-route.spec.ts",
    "tipo": "contrato",
    "linhas": 146,
@@ -1324,6 +1333,7 @@
   "supabase/functions/_shared/circuitBreaker.ts": 1,
   "supabase/functions/_shared/crypto.ts": 1,
   "supabase/functions/_shared/eventKey.ts": 1,
+  "supabase/functions/_shared/invokeFunction.ts": 1,
   "supabase/functions/_shared/number.ts": 1,
   "supabase/functions/_shared/validate.ts": 14,
   "supabase/functions/accuracy-meta-monitor/channelHealth.ts": 1,

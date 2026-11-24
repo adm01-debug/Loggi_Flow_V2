@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1e2e0b43aa` · branch `main` · 2026-11-24 02:10 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c753792564` · branch `main` · 2026-11-24 02:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1082,6 +1082,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | SLOStatus | ok \| atencao \| violado | `src/lib/rodonaves/gatewaySLO.ts` |
 | AlertSeverity | info \| warning \| critical | `src/lib/rodonaves/sloAlerts.ts` |
 | CircuitState | CLOSED = "CLOSED", // Normal operation OPEN = "OPEN", // Service is failing, stop requests HALF_OPEN = "HALF_OPEN" // Service might be back, try one request | `supabase/functions/_shared/circuitBreaker.ts` |
+| InvokeFunctionFailureReason | config \| timeout \| network \| http | `supabase/functions/_shared/invokeFunction.ts` |
 | LogLevel | INFO = 'INFO', WARN = 'WARN', ERROR = 'ERROR', DEBUG = 'DEBUG' | `supabase/functions/_shared/logger.ts` |
 | ChannelName | email \| whatsapp | `supabase/functions/accuracy-meta-monitor/channelHealth.ts` |
 | ChannelStatus | ok \| error \| throw \| unknown | `supabase/functions/accuracy-meta-monitor/channelHealth.ts` |
@@ -1580,6 +1581,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `WHATIF_MAX_CAP` | `25` | `src/lib/predictions/whatIfSimulator.ts` |
 | `DEFAULT_STALLED_HOURS` | `48` | `src/lib/rodonaves/freightHealth.ts` |
 | `DEFAULT_COOLDOWN_MS` | `60 * 60 * 1000` | `src/lib/rodonaves/sloAlerts.ts` |
+| `DEFAULT_INVOKE_TIMEOUT_MS` | `10_000` | `supabase/functions/_shared/invokeFunction.ts` |
 | `MASK` | `"***"` | `supabase/functions/_shared/logger.ts` |
 | `OPENWEATHER_HOST` | `"api.openweathermap.org"` | `supabase/functions/_shared/weather.ts` |
 | `WINDOW_MS` | `24 * 60 * 60 * 1000` | `supabase/functions/accuracy-meta-monitor/index.ts` |
@@ -2215,7 +2217,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (527 testes em 56 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (536 testes em 57 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2244,6 +2246,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/predictions/whatIfSimulator.test.ts` | 9 | simulateWhatIf — comportamento base · retorna projeção neutra sem seleção · usa Δ histórico quando measured>0 · usa estimativa conservadora quando sem histórico … |
 | `tests/contracts/event-key.spec.ts` | 9 | buildEventKey (etapa 138, achado B-02) · o mesmo evento gera sempre a mesma chave · descarta partes vazias e devolve null quando nada identifica o evento · sem identificador, entra o hash do corpo - deterministico, nunca aleatorio … |
 | `tests/contracts/ingest-biosync-input.spec.ts` | 9 | ingest-biosync: heart_rate validado (etapa 148 / B-04) · aceita leitura válida e preserva os campos do contrato · aceita os limites fisiológicos 20 e 300 · recusa texto no batimento em vez de decidir o alerta por coerção … |
+| `tests/contracts/invoke-function-timeout.spec.ts` | 9 | invokeFunction · chama o gateway do projeto com o token de serviço e devolve o corpo · não repete a barra quando a URL já termina em / · devolve ok:false com status quando a função responde erro … |
 | `tests/contracts/lalamove-api-route.spec.ts` | 9 | lalamove-api: path/method por lista fechada (etapa 149 / B-04) · aceita as quatro rotas que o app usa e monta o caminho da Lalamove · tolera barra final, espaços e o prefixo /v3 sem aceitar caminho novo · recusa verbo que não é o da rota, mesmo com caminho válido … |
 | `tests/contracts/smart-carrier-selection-input.spec.ts` | 9 | smart-carrier-selection: entrada validada (etapa 146 / B-04) · normaliza a UF para maiúscula e mantém o peso numérico · aceita peso 0 (limite inferior válido) sem confundir com ausente · rejeita peso não numérico em vez de calcular com NaN/0 … |
 | `src/lib/conciliacaoImport.test.ts` | 8 | toISODate · formats Date objects · parses Brazilian dd/MM/yyyy strings · parses ISO strings … |
@@ -2482,6 +2485,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Logs validation attempts to the database for auditing and monitoring. | `supabase/functions/_shared/contract-validator.ts` |
 | Regra: o mesmo evento tem de gerar sempre a mesma chave. Sem identificador estavel | `supabase/functions/_shared/eventKey.ts` |
 | @param fallbackBody corpo do payload - entra como hash (deterministico) apenas | `supabase/functions/_shared/eventKey.ts` |
+| Chama outra edge function do mesmo projeto com tempo limite. | `supabase/functions/_shared/invokeFunction.ts` |
 | Lightweight validation helpers for edge functions (no Zod dependency in Deno). | `supabase/functions/_shared/validate.ts` |
 | Busca clima de um conjunto de coordenadas únicas (com limite de requisições), | `supabase/functions/_shared/weather.ts` |
 | disparo deve escalar para WhatsApp mesmo com toggle desligado. | `supabase/functions/accuracy-meta-monitor/escalation.ts` |

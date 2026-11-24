@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1e2e0b43aa` · branch `main` · 2026-11-24 02:10 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c753792564` · branch `main` · 2026-11-24 02:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -159,7 +159,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 133 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 135 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -183,6 +183,7 @@
 - `scripts/supabase_snapshot/test_snapshot_postgres.py`
 - `supabase/functions/_shared/auth.ts`
 - `supabase/functions/_shared/idempotency.ts`
+- `supabase/functions/_shared/invokeFunction.ts`
 - `supabase/functions/_shared/rateLimiter.ts`
 - `supabase/functions/accuracy-meta-monitor/index.ts`
 - `supabase/functions/accuracy-weekly-digest/index.ts`
@@ -292,6 +293,7 @@
 - `supabase/migrations/20260726165713_13b8fdbe-4732-4be8-953c-9e616f80724e.sql`
 - `supabase/migrations/20260822190000_fix_record_heartbeat_columns.sql`
 - `supabase/migrations/20260902120000_hardening_pos_auditoria.sql`
+- `tests/contracts/invoke-function-timeout.spec.ts`
 - `tests/contracts/resend-email-contrato.spec.ts`
 - `tests/security/integrations-access.spec.ts`
 

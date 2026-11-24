@@ -4235,6 +4235,10 @@
    "supabase/functions/_shared/eventKey.ts",
    "supabase/functions/_shared/logger.ts"
   ],
+  "supabase/functions/_shared/invokeFunction.ts": [
+   "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/logger.ts"
+  ],
   "supabase/functions/_shared/redis.ts": [
    "supabase/functions/_shared/logger.ts"
   ],

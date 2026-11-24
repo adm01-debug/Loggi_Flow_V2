@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "1e2e0b43aab2e0737954773a28e2f7b289c10b14",
+  "sha": "c753792564b1126436e554080a3238e308675517",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 02:10 UTC",
-  "files_total": 1530,
-  "code_files": 1178,
-  "code_lines": 195332,
+  "generated_at": "2026-11-24 02:16 UTC",
+  "files_total": 1532,
+  "code_files": 1180,
+  "code_lines": 195619,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "f356fba687568abd",
+ "facts_hash": "ad834064d79e1937",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 369,
+   ".ts": 371,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30356,8 +30356,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 123,
-   "lines": 14947,
+   "files": 124,
+   "lines": 15071,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30414,6 +30414,7 @@
     "eventKey.ts: EventKeyPart, EventKey, bodyHash, buildEventKey",
     "fetch-with-timeout.ts: fetchWithTimeout",
     "idempotency.ts: IdempotencyResult, claimIdempotencyKey",
+    "invokeFunction.ts: DEFAULT_INVOKE_TIMEOUT_MS, InvokeFunctionOptions, InvokeFunctionFailureReason, InvokeFunctionResult, invokeFunction",
     "logger.ts: LogLevel, log, redact",
     "number.ts: parseLocaleNumber",
     "rateLimiter.ts: checkRateLimit",
@@ -30471,6 +30472,7 @@
     "supabase/functions/_shared/eventKey.ts",
     "supabase/functions/_shared/fetch-with-timeout.ts",
     "supabase/functions/_shared/idempotency.ts",
+    "supabase/functions/_shared/invokeFunction.ts",
     "supabase/functions/_shared/logger.ts",
     "supabase/functions/_shared/number.ts",
     "supabase/functions/_shared/rateLimiter.ts",
@@ -30539,8 +30541,7 @@
     "supabase/functions/lgpd-erase-user/index_test.ts",
     "supabase/functions/log-login-attempt/index.ts",
     "supabase/functions/log-login-attempt/index_test.ts",
-    "supabase/functions/log-security-event/index.ts",
-    "supabase/functions/log-security-event/index_test.ts"
+    "supabase/functions/log-security-event/index.ts"
    ]
   },
   {
@@ -30637,8 +30638,8 @@
   },
   {
    "module": "tests",
-   "files": 24,
-   "lines": 2396,
+   "files": 25,
+   "lines": 2559,
    "tables": [
     "tabelas_frete"
    ],
@@ -30666,6 +30667,7 @@
     "tests/contracts/event-key.spec.ts",
     "tests/contracts/evolution-whatsapp-envio.spec.ts",
     "tests/contracts/ingest-biosync-input.spec.ts",
+    "tests/contracts/invoke-function-timeout.spec.ts",
     "tests/contracts/lalamove-api-route.spec.ts",
     "tests/contracts/lalamove-tracking-id.spec.ts",
     "tests/contracts/melhor-envio-cotacao.spec.ts",
@@ -34163,6 +34165,11 @@
     "values": "CLOSED = \"CLOSED\", // Normal operation OPEN = \"OPEN\", // Service is failing, stop requests HALF_OPEN = \"HALF_OPEN\" // Service might be back, try one request"
    },
    {
+    "file": "supabase/functions/_shared/invokeFunction.ts",
+    "name": "InvokeFunctionFailureReason",
+    "values": "config | timeout | network | http"
+   },
+   {
     "file": "supabase/functions/_shared/logger.ts",
     "name": "LogLevel",
     "values": "INFO = 'INFO', WARN = 'WARN', ERROR = 'ERROR', DEBUG = 'DEBUG'"
@@ -36441,6 +36448,10 @@
    {
     "file": "supabase/functions/_shared/eventKey.ts",
     "text": "@param fallbackBody corpo do payload - entra como hash (deterministico) apenas"
+   },
+   {
+    "file": "supabase/functions/_shared/invokeFunction.ts",
+    "text": "Chama outra edge function do mesmo projeto com tempo limite."
    },
    {
     "file": "supabase/functions/_shared/validate.ts",
@@ -41699,6 +41710,11 @@
     "file": "src/lib/rodonaves/sloAlerts.ts",
     "name": "DEFAULT_COOLDOWN_MS",
     "value": "60 * 60 * 1000"
+   },
+   {
+    "file": "supabase/functions/_shared/invokeFunction.ts",
+    "name": "DEFAULT_INVOKE_TIMEOUT_MS",
+    "value": "10_000"
    },
    {
     "file": "supabase/functions/_shared/logger.ts",
@@ -49741,6 +49757,42 @@
    {
     "file": "tests/contracts/ingest-biosync-input.spec.ts",
     "name": "a edge valida antes de comparar com os limiares e devolve 422"
+   },
+   {
+    "file": "tests/contracts/invoke-function-timeout.spec.ts",
+    "name": "invokeFunction"
+   },
+   {
+    "file": "tests/contracts/invoke-function-timeout.spec.ts",
+    "name": "chama o gateway do projeto com o token de serviço e devolve o corpo"
+   },
+   {
+    "file": "tests/contracts/invoke-function-timeout.spec.ts",
+    "name": "não repete a barra quando a URL já termina em /"
+   },
+   {
+    "file": "tests/contracts/invoke-function-timeout.spec.ts",
+    "name": "devolve ok:false com status quando a função responde erro"
+   },
+   {
+    "file": "tests/contracts/invoke-function-timeout.spec.ts",
+    "name": "devolve reason timeout sem lançar quando estoura o tempo limite"
+   },
+   {
+    "file": "tests/contracts/invoke-function-timeout.spec.ts",
+    "name": "devolve reason network em erro de conexão"
+   },
+   {
+    "file": "tests/contracts/invoke-function-timeout.spec.ts",
+    "name": "devolve reason config e não chama nada com nome de função inválido"
+   },
+   {
+    "file": "tests/contracts/invoke-function-timeout.spec.ts",
+    "name": "devolve reason config e não chama nada sem URL ou chave do projeto"
+   },
+   {
+    "file": "tests/contracts/invoke-function-timeout.spec.ts",
+    "name": "aceita resposta sem corpo (204) devolvendo data nula"
    },
    {
     "file": "tests/contracts/lalamove-api-route.spec.ts",
@@ -60320,6 +60372,7 @@
    "scripts/supabase_snapshot/test_snapshot_postgres.py",
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/idempotency.ts",
+   "supabase/functions/_shared/invokeFunction.ts",
    "supabase/functions/_shared/rateLimiter.ts",
    "supabase/functions/accuracy-meta-monitor/index.ts",
    "supabase/functions/accuracy-weekly-digest/index.ts",
@@ -60429,6 +60482,7 @@
    "supabase/migrations/20260726165713_13b8fdbe-4732-4be8-953c-9e616f80724e.sql",
    "supabase/migrations/20260822190000_fix_record_heartbeat_columns.sql",
    "supabase/migrations/20260902120000_hardening_pos_auditoria.sql",
+   "tests/contracts/invoke-function-timeout.spec.ts",
    "tests/contracts/resend-email-contrato.spec.ts",
    "tests/security/integrations-access.spec.ts"
   ],
@@ -85439,6 +85493,33 @@
    "doc": "Shared idempotency helper backed by public.idempotency_keys. Ensures webhook receivers process each (provider, event_id) exactly once.",
    "uses_service_role": true
   },
+  "supabase/functions/_shared/invokeFunction.ts": {
+   "path": "supabase/functions/_shared/invokeFunction.ts",
+   "lines": 124,
+   "exports": [
+    "const DEFAULT_INVOKE_TIMEOUT_MS",
+    "interface InvokeFunctionOptions",
+    "type InvokeFunctionFailureReason",
+    "type InvokeFunctionResult",
+    "function invokeFunction"
+   ],
+   "enums": [
+    {
+     "name": "InvokeFunctionFailureReason",
+     "values": "config | timeout | network | http"
+    }
+   ],
+   "params": [
+    {
+     "name": "DEFAULT_INVOKE_TIMEOUT_MS",
+     "value": "10_000"
+    }
+   ],
+   "rule_comments": [
+    "Chama outra edge function do mesmo projeto com tempo limite."
+   ],
+   "uses_service_role": true
+  },
   "supabase/functions/_shared/logger.ts": {
    "path": "supabase/functions/_shared/logger.ts",
    "lines": 74,
@@ -90090,6 +90171,28 @@
     "a edge valida antes de comparar com os limiares e devolve 422"
    ]
   },
+  "tests/contracts/invoke-function-timeout.spec.ts": {
+   "path": "tests/contracts/invoke-function-timeout.spec.ts",
+   "lines": 163,
+   "is_test": true,
+   "errors": [
+    "esperado falha",
+    "esperado timeout",
+    "fetch failed"
+   ],
+   "tests": [
+    "invokeFunction",
+    "chama o gateway do projeto com o token de serviço e devolve o corpo",
+    "não repete a barra quando a URL já termina em /",
+    "devolve ok:false com status quando a função responde erro",
+    "devolve reason timeout sem lançar quando estoura o tempo limite",
+    "devolve reason network em erro de conexão",
+    "devolve reason config e não chama nada com nome de função inválido",
+    "devolve reason config e não chama nada sem URL ou chave do projeto",
+    "aceita resposta sem corpo (204) devolvendo data nula"
+   ],
+   "uses_service_role": true
+  },
   "tests/contracts/lalamove-api-route.spec.ts": {
    "path": "tests/contracts/lalamove-api-route.spec.ts",
    "lines": 146,
@@ -90455,10 +90558,21 @@
   }
  },
  "git": {
-  "sha": "1e2e0b43aab2e0737954773a28e2f7b289c10b14",
+  "sha": "c753792564b1126436e554080a3238e308675517",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "c753792",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "feat: cria chamada entre funcoes com tempo limite (etapa 156) (#360)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/_shared/invokeFunction.ts",
+     "tests/contracts/invoke-function-timeout.spec.ts"
+    ]
+   },
    {
     "sha": "1e2e0b4",
     "date": "2026-11-23",
@@ -90815,16 +90929,6 @@
      "docs/qa/05-PROGRESSO.md",
      "src/pages/Coletas.tsx"
     ]
-   },
-   {
-    "sha": "4984853",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "feat: etapa 035 — Despachos passa a usar o mapa compartilhado (#323)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/pages/Despachos.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -90833,15 +90937,15 @@
     29
    ],
    [
-    "src/pages/Despachos.tsx",
-    3
-   ],
-   [
     "supabase/functions/lalamove-webhook/index.ts",
     2
    ],
    [
     "src/hooks/data/useDocumentUpload.ts",
+    2
+   ],
+   [
+    "src/pages/Despachos.tsx",
     2
    ],
    [
@@ -90855,6 +90959,14 @@
    [
     "src/pages/Coletas.tsx",
     2
+   ],
+   [
+    "supabase/functions/_shared/invokeFunction.ts",
+    1
+   ],
+   [
+    "tests/contracts/invoke-function-timeout.spec.ts",
+    1
    ],
    [
     "supabase/functions/ocr-receipt-processor/index.ts",
@@ -90898,14 +91010,6 @@
    ],
    [
     "supabase/functions/lalamove-tracking/parse.ts",
-    1
-   ],
-   [
-    "tests/contracts/lalamove-tracking-id.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/melhor-envio-api/index.ts",
     1
    ]
   ]

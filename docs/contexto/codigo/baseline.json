@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1e2e0b43aab2e0737954773a28e2f7b289c10b14",
+  "commit": "c753792564b1126436e554080a3238e308675517",
   "branch": "main",
-  "data_commit": "2026-11-23T23:09:58-03:00",
+  "data_commit": "2026-11-23T23:15:53-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "c753792",
+    "data": "2026-11-23",
+    "assunto": "feat: cria chamada entre funcoes com tempo limite (etapa 156) (#360)"
+   },
    {
     "sha": "1e2e0b4",
     "data": "2026-11-23",
@@ -126,22 +131,17 @@
     "sha": "035b73d",
     "data": "2026-11-23",
     "assunto": "feat: etapa 036 — KanbanEntregas valida a transicao antes de gravar (#324)"
-   },
-   {
-    "sha": "2e3e3b6",
-    "data": "2026-11-23",
-    "assunto": "chore: sincroniza 05-PROGRESSO com etapas ja mergeadas (#326)"
    }
   ],
-  "arquivos_mudados_7d": 499,
+  "arquivos_mudados_7d": 501,
   "pastas_mais_mudadas_30d": [
    {
-    "pasta": "src/hooks/logistics",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 33
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 32
+    "pasta": "src/hooks/logistics",
+    "mudancas": 33
    },
    {
     "pasta": "docs/pendencias/_ordem.md",
@@ -176,15 +176,15 @@
     "mudancas": 9
    },
    {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 9
+   },
+   {
     "pasta": ".github/workflows/contexto-ia.yml",
     "mudancas": 8
    },
    {
     "pasta": "src/components/freight",
-    "mudancas": 8
-   },
-   {
-    "pasta": "supabase/functions/_shared",
     "mudancas": 8
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 32
+    "mudancas": 33
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "package.json",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 278
+    "commits": 279
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1520,
-  "arquivos_codigo": 914,
-  "linhas_codigo": 178774,
+  "arquivos_total": 1522,
+  "arquivos_codigo": 916,
+  "linhas_codigo": 179061,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 149,
+  "testes": 150,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -495,16 +495,16 @@
    "linhas": 687
   },
   "supabase/functions": {
-   "arquivos": 123,
-   "linhas": 14947
+   "arquivos": 124,
+   "linhas": 15071
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 14,
-   "linhas": 1802
+   "arquivos": 15,
+   "linhas": 1965
   },
   "tests/e2e": {
    "arquivos": 2,
