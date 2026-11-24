@@ -4420,6 +4420,10 @@
   "supabase/functions/ocr-receipt-processor/index.ts": [
    "supabase/functions/_shared/contract-validator.ts",
    "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/validate.ts",
+   "supabase/functions/ocr-receipt-processor/parse.ts"
+  ],
+  "supabase/functions/ocr-receipt-processor/parse.ts": [
    "supabase/functions/_shared/validate.ts"
   ],
   "supabase/functions/predict-delays-scheduled/index.ts": [

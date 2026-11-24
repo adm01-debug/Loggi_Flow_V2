@@ -1180,8 +1180,8 @@
   {
    "nome": "ocr-receipt-processor",
    "entrada": "supabase/functions/ocr-receipt-processor/index.ts",
-   "arquivos": 1,
-   "linhas": 88,
+   "arquivos": 2,
+   "linhas": 144,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

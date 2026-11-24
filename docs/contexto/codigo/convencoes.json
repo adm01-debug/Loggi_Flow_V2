@@ -23,7 +23,7 @@
   "testes": [
    "co-localizado (*.test) (78)",
    "outro (47)",
-   "tests/ (23)"
+   "tests/ (24)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: valida caminho e entrega no OCR de comprovante (etapa 155) (#359)",
    "fix: valida instance, phone e message no evolution-whatsapp (#358)",
    "fix: valida e limita o texto enviado ao modelo no ai-logistics-assistant (#357)",
    "fix: valida o identificador de rastreio na lalamove-tracking (etapa 152) (#356)",
-   "fix: valida o corpo da cotacao na melhor-envio-api (etapa 151) (#355)",
-   "fix: valida destinatario, assunto e corpo na resend-email (etapa 150) (#354)"
+   "fix: valida o corpo da cotacao na melhor-envio-api (etapa 151) (#355)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

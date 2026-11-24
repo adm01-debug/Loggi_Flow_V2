@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "32632b087573cbef0b9915cb59a5a24b55fe22a6",
+  "sha": "1e2e0b43aab2e0737954773a28e2f7b289c10b14",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 02:05 UTC",
-  "files_total": 1528,
-  "code_files": 1176,
-  "code_lines": 195153,
+  "generated_at": "2026-11-24 02:10 UTC",
+  "files_total": 1530,
+  "code_files": 1178,
+  "code_lines": 195332,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "6a7f44432e490124",
+ "facts_hash": "f356fba687568abd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 367,
+   ".ts": 369,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30356,8 +30356,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 122,
-   "lines": 14891,
+   "files": 123,
+   "lines": 14947,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30437,6 +30437,7 @@
     "parse.ts: ALLOWED_METHODS, ALLOWED_PATHS, LalamoveRoute, LalamoveRouteInput, parseLalamoveRoute",
     "parse.ts: ID_FORMAT, MAX_ID_LENGTH, parseOrderId, parseDriverId",
     "parse.ts: parseMelhorEnvioQuote",
+    "parse.ts: STORAGE_PATH_PATTERN, MAX_STORAGE_PATH_LENGTH, DELIVERY_ID_PATTERN, ReceiptRequest, parseStoragePath, parseDeliveryId",
     "index.ts: handler",
     "index.ts: handler",
     "parse.ts: MAX_RECIPIENTS, MAX_SUBJECT_LENGTH, MAX_HTML_LENGTH, EmailRequest, parseEmailRequest",
@@ -30636,8 +30637,8 @@
   },
   {
    "module": "tests",
-   "files": 23,
-   "lines": 2273,
+   "files": 24,
+   "lines": 2396,
    "tables": [
     "tabelas_frete"
    ],
@@ -30669,6 +30670,7 @@
     "tests/contracts/lalamove-tracking-id.spec.ts",
     "tests/contracts/melhor-envio-cotacao.spec.ts",
     "tests/contracts/nexus-contracts.spec.ts",
+    "tests/contracts/ocr-receipt-entrada.spec.ts",
     "tests/contracts/resend-email-contrato.spec.ts",
     "tests/contracts/scheduled-reports-fields.spec.ts",
     "tests/contracts/smart-carrier-selection-input.spec.ts",
@@ -36563,6 +36565,10 @@
    {
     "file": "supabase/functions/ocr-receipt-processor/index.ts",
     "text": "Update audit record apenas — não altera o status da entrega a partir"
+   },
+   {
+    "file": "supabase/functions/ocr-receipt-processor/parse.ts",
+    "text": "Validação da entrada do comprovante (etapa 155 / achado B-04)."
    },
    {
     "file": "supabase/functions/predict-delays/index.ts",
@@ -49895,6 +49901,54 @@
    {
     "file": "tests/contracts/nexus-contracts.spec.ts",
     "name": "should reject negative prices"
+   },
+   {
+    "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
+    "name": "parseReceiptRequest"
+   },
+   {
+    "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
+    "name": "aceita o caminho que o componente de upload grava"
+   },
+   {
+    "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
+    "name": "aceita imagem com qualquer extensão do upload (HEIC, JPEG, PNG)"
+   },
+   {
+    "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
+    "name": "recusa caminho fora da pasta receipts"
+   },
+   {
+    "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
+    "name": "recusa travessia e subpasta dentro de receipts"
+   },
+   {
+    "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
+    "name": "recusa caminho acima do teto de tamanho"
+   },
+   {
+    "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
+    "name": "recusa delivery_id vazio, curto, com espaço ou não-texto"
+   },
+   {
+    "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
+    "name": "aceita delivery_id no formato uuid e no formato texto longo"
+   },
+   {
+    "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
+    "name": "recusa corpo que nem é objeto"
+   },
+   {
+    "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
+    "name": "ocr-receipt-processor/index.ts"
+   },
+   {
+    "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
+    "name": "valida antes de ler o arquivo e usa os valores validados"
+   },
+   {
+    "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
+    "name": "responde 422 de validação sem cair no 400 genérico"
    },
    {
     "file": "tests/contracts/resend-email-contrato.spec.ts",
@@ -87531,7 +87585,7 @@
   },
   "supabase/functions/ocr-receipt-processor/index.ts": {
    "path": "supabase/functions/ocr-receipt-processor/index.ts",
-   "lines": 88,
+   "lines": 92,
    "tables": [
     {
      "table": "delivery_receipt_audit",
@@ -87573,6 +87627,23 @@
    ],
    "doc": "P15: smoke test — ocr-receipt-processor",
    "uses_service_role": true
+  },
+  "supabase/functions/ocr-receipt-processor/parse.ts": {
+   "path": "supabase/functions/ocr-receipt-processor/parse.ts",
+   "lines": 52,
+   "exports": [
+    "const STORAGE_PATH_PATTERN",
+    "const MAX_STORAGE_PATH_LENGTH",
+    "const DELIVERY_ID_PATTERN",
+    "interface ReceiptRequest",
+    "function parseStoragePath",
+    "function parseDeliveryId",
+    "function parseReceiptRequest"
+   ],
+   "rule_comments": [
+    "Validação da entrada do comprovante (etapa 155 / achado B-04)."
+   ],
+   "doc": "Validação da entrada do comprovante (etapa 155 / achado B-04). Módulo puro: pode ser importado por testes sem carregar deno.land/esm.sh."
   },
   "supabase/functions/predict-delays/index.ts": {
    "path": "supabase/functions/predict-delays/index.ts",
@@ -90122,6 +90193,34 @@
     "should reject negative prices"
    ]
   },
+  "tests/contracts/ocr-receipt-entrada.spec.ts": {
+   "path": "tests/contracts/ocr-receipt-entrada.spec.ts",
+   "lines": 123,
+   "is_test": true,
+   "errors": [
+    "expected ValidationError"
+   ],
+   "params": [
+    {
+     "name": "ENTREGA",
+     "value": "\"8f14e45f-ceea-467a-9c1e-1c2b3d4e5f60\""
+    }
+   ],
+   "tests": [
+    "parseReceiptRequest",
+    "aceita o caminho que o componente de upload grava",
+    "aceita imagem com qualquer extensão do upload (HEIC, JPEG, PNG)",
+    "recusa caminho fora da pasta receipts",
+    "recusa travessia e subpasta dentro de receipts",
+    "recusa caminho acima do teto de tamanho",
+    "recusa delivery_id vazio, curto, com espaço ou não-texto",
+    "aceita delivery_id no formato uuid e no formato texto longo",
+    "recusa corpo que nem é objeto",
+    "ocr-receipt-processor/index.ts",
+    "valida antes de ler o arquivo e usa os valores validados",
+    "responde 422 de validação sem cair no 400 genérico"
+   ]
+  },
   "tests/contracts/resend-email-contrato.spec.ts": {
    "path": "tests/contracts/resend-email-contrato.spec.ts",
    "lines": 131,
@@ -90356,10 +90455,22 @@
   }
  },
  "git": {
-  "sha": "32632b087573cbef0b9915cb59a5a24b55fe22a6",
+  "sha": "1e2e0b43aab2e0737954773a28e2f7b289c10b14",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "1e2e0b4",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: valida caminho e entrega no OCR de comprovante (etapa 155) (#359)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/ocr-receipt-processor/index.ts",
+     "supabase/functions/ocr-receipt-processor/parse.ts",
+     "tests/contracts/ocr-receipt-entrada.spec.ts"
+    ]
+   },
    {
     "sha": "32632b0",
     "date": "2026-11-23",
@@ -90714,16 +90825,6 @@
      "docs/qa/05-PROGRESSO.md",
      "src/pages/Despachos.tsx"
     ]
-   },
-   {
-    "sha": "e694b52",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "chore: etapa 294 — lint cobra innerHTML interpolado (link externo ja era error) (#322)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "eslint.config.js"
-    ]
    }
   ],
   "hot_files": [
@@ -90754,6 +90855,18 @@
    [
     "src/pages/Coletas.tsx",
     2
+   ],
+   [
+    "supabase/functions/ocr-receipt-processor/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/ocr-receipt-processor/parse.ts",
+    1
+   ],
+   [
+    "tests/contracts/ocr-receipt-entrada.spec.ts",
+    1
    ],
    [
     "supabase/functions/evolution-whatsapp/index.ts",
@@ -90793,18 +90906,6 @@
    ],
    [
     "supabase/functions/melhor-envio-api/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/melhor-envio-api/parse.ts",
-    1
-   ],
-   [
-    "tests/contracts/melhor-envio-cotacao.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/resend-email/index.ts",
     1
    ]
   ]

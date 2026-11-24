@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `32632b0875` · branch `main` · 2026-11-24 02:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1e2e0b43aa` · branch `main` · 2026-11-24 02:10 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2215,7 +2215,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (515 testes em 55 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (527 testes em 56 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2233,6 +2233,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/components/security/SecurityOverviewPanel.regression.test.ts` | 14 | SecurityOverviewPanel — score computation · baseline score is 50 with no signals and MFA disabled · MFA adds 20 points · trusted-devices ratio adds up to 10 rounded … |
 | `src/lib/rodonaves/capabilities.test.ts` | 14 | matriz de capacidades · não possui ações duplicadas · todo status possui rótulo · todo gateway referenciado possui perfil de latência … |
 | `tests/contracts/melhor-envio-cotacao.spec.ts` | 12 | melhor-envio-api: corpo da cotação (etapa 151 / B-04) · aceita o payload do painel e normaliza os CEPs para 8 dígitos · recusa cotação sem CEP de destino, nomeando o campo · recusa CEP que não tem 8 dígitos … |
+| `tests/contracts/ocr-receipt-entrada.spec.ts` | 12 | parseReceiptRequest · aceita o caminho que o componente de upload grava · aceita imagem com qualquer extensão do upload (HEIC, JPEG, PNG) · recusa caminho fora da pasta receipts … |
 | `src/lib/statusTransitions.test.ts` | 11 | TRANSICOES_ENTREGA · todo valor do enum e chave do mapa · pronto_despacho nao pode ir direto para entregue · saiu_entrega pode ir para entregue ou ocorrencia … |
 | `src/lib/predictions/mitigationRecommender.test.ts` | 11 | scoreImpact / priorityFromScore · bucket dominante recebe score 100 · bucket vazio recebe score 0 · bordas de prioridade são estáveis … |
 | `tests/contracts/lalamove-tracking-id.spec.ts` | 11 | lalamove-tracking: identificador de rastreio (etapa 152 / B-04) · aceita o orderId que a Lalamove devolve · aceita identificador com hífen e sublinhado dentro do teto · recusa chamada sem orderId … |
@@ -2512,6 +2513,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Contract Validation — transportadora_id is optional (omitted for new/unsaved carriers) | `supabase/functions/normalize-freight-response/index.ts` |
 | Contract Validation | `supabase/functions/ocr-receipt-processor/index.ts` |
 | Update audit record apenas — não altera o status da entrega a partir | `supabase/functions/ocr-receipt-processor/index.ts` |
+| Validação da entrada do comprovante (etapa 155 / achado B-04). | `supabase/functions/ocr-receipt-processor/parse.ts` |
 | Limit to 10 requests per minute | `supabase/functions/predict-delays/index.ts` |
 | Validação se as credenciais VAPID existem sem quebrar import em ambiente sem secret. | `supabase/functions/push-send/index.ts` |
 | P15: smoke test — resend-email must never leak API key | `supabase/functions/resend-email/index_test.ts` |

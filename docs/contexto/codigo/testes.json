@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 148,
+ "total": 149,
  "por_tipo": {
-  "contrato": 13,
+  "contrato": 14,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 23
+   "arquivos": 24
   }
  ],
  "arquivos": [
@@ -1131,6 +1131,16 @@
    "casos": 5
   },
   {
+   "arquivo": "tests/contracts/ocr-receipt-entrada.spec.ts",
+   "tipo": "contrato",
+   "linhas": 123,
+   "testa": [
+    "supabase/functions/_shared/validate.ts",
+    "supabase/functions/ocr-receipt-processor/parse.ts"
+   ],
+   "casos": 10
+  },
+  {
    "arquivo": "tests/contracts/resend-email-contrato.spec.ts",
    "tipo": "contrato",
    "linhas": 131,
@@ -1315,7 +1325,7 @@
   "supabase/functions/_shared/crypto.ts": 1,
   "supabase/functions/_shared/eventKey.ts": 1,
   "supabase/functions/_shared/number.ts": 1,
-  "supabase/functions/_shared/validate.ts": 13,
+  "supabase/functions/_shared/validate.ts": 14,
   "supabase/functions/accuracy-meta-monitor/channelHealth.ts": 1,
   "supabase/functions/accuracy-meta-monitor/escalation.ts": 1,
   "supabase/functions/accuracy-meta-monitor/index.ts": 1,
@@ -1330,6 +1340,7 @@
   "supabase/functions/lalamove-api/parse.ts": 1,
   "supabase/functions/lalamove-tracking/parse.ts": 1,
   "supabase/functions/melhor-envio-api/parse.ts": 1,
+  "supabase/functions/ocr-receipt-processor/parse.ts": 1,
   "supabase/functions/resend-email/parse.ts": 1,
   "supabase/functions/scheduled-reports/fields.ts": 1,
   "supabase/functions/scheduled-reports/index.ts": 1,
