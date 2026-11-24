@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7c2e9c361c59047302ff405b85cfac8bbe9ad124` (2026-11-24T14:16:56-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d4e95dec484be4baaa127c85edfad5bc578eb26d` (2026-11-24T14:17:06-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1599 |
 | arquivos_codigo | 980 |
-| linhas_codigo | 187369 |
+| linhas_codigo | 187377 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -276,7 +276,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 10241 nós · 24509 arestas · 928 comunidades · grafo do commit `7c2e9c36`
+- 10241 nós · 24509 arestas · 928 comunidades · grafo do commit `d4e95dec`
 - comunidades maiores: cn (204), lucide-react (202), react (188), input.tsx (182), ref_node_fs (177), utils.ts (176), button.tsx (149), ref_node_url (134), db-observability/index.ts (130), client.ts (124), useAuth (121), ref_https (114)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -287,16 +287,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package.json (16)
 - package-lock.json (13)
-- .github/workflows/contexto-ia.yml (10)
+- .github/workflows/contexto-ia.yml (9)
 - src/pages/Despachos.tsx (8)
 - src/pages/KanbanEntregas.tsx (8)
 - supabase/functions/nexus-webhook-receiver/index.ts (8)
+- supabase/schema-manifest.json (8)
 - .github/workflows/ci-nexus.yml (7)
+- src/integrations/supabase/types.ts (7)
 - src/pages/Coletas.tsx (7)
 - src/pages/CotacaoMultiCanal.tsx (7)
 - src/pages/Envios.tsx (7)
-- supabase/functions/new-device-alert/index.ts (7)
-- supabase/schema-manifest.json (7)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -410,6 +410,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `d4e95de` chore(db): sincronizar artefatos com o banco [auto] (#443)
 - 2026-11-24 `7c2e9c3` feat: gate de exclusao logica reprova .delete() em tabela com deleted_at (#430)
 - 2026-11-24 `14f406e` chore: remove três índices redundantes (etapas 237-239) (#428)
 - 2026-11-24 `0f327c4` feat: count_prediction_breach_days em lote — uma chamada em vez de N (etapa 218) (#433)
@@ -424,7 +425,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `ffaa3ef` docs: fecha quatro dos seis achados HIPOTESE com consulta ao banco (etapa 295) (#434)
 - 2026-11-24 `e42bbf8` docs: fecha a etapa 296 com a branch contexto regerada (#432)
 - 2026-11-24 `e65af9d` docs: registra DDL aplicada, tipos sincronizados e censo de índices (ondas 1, 6 e 8) (#429)
-- 2026-11-24 `b721b85` fix: exclusão lógica em Fretes Internos (etapa 057) (#427)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

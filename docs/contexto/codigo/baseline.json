@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7c2e9c361c59047302ff405b85cfac8bbe9ad124",
+  "commit": "d4e95dec484be4baaa127c85edfad5bc578eb26d",
   "branch": "main",
-  "data_commit": "2026-11-24T14:16:56-03:00",
+  "data_commit": "2026-11-24T14:17:06-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "d4e95de",
+    "data": "2026-11-24",
+    "assunto": "chore(db): sincronizar artefatos com o banco [auto] (#443)"
+   },
    {
     "sha": "7c2e9c3",
     "data": "2026-11-24",
@@ -126,11 +131,6 @@
     "sha": "3a89bfd",
     "data": "2026-11-24",
     "assunto": "chore: guard de CI reprova consulta de listagem sem teto (etapa 211) (#398)"
-   },
-   {
-    "sha": "99eb2c3",
-    "data": "2026-11-24",
-    "assunto": "fix: registra mocks do smoke test no baseline do usage-guard (#418)"
    }
   ],
   "arquivos_mudados_7d": 690,
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/pages/Despachos.tsx",
@@ -234,7 +234,15 @@
     "mudancas": 8
    },
    {
+    "arquivo": "supabase/schema-manifest.json",
+    "mudancas": 8
+   },
+   {
     "arquivo": ".github/workflows/ci-nexus.yml",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 7
    },
    {
@@ -254,19 +262,7 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/schema-manifest.json",
-    "mudancas": 7
-   },
-   {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 6
-   },
-   {
-    "arquivo": ".github/workflows/types-sync.yml",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 6
    },
    {
@@ -296,12 +292,16 @@
    {
     "arquivo": "supabase/functions/resend-email/index.ts",
     "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/rodonaves-webhook/index.ts",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 281
+    "commits": 280
    },
    {
     "autor": "dependabot[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 9
+    "commits": 10
    }
   ]
  },
  "contagens": {
   "arquivos_total": 1599,
   "arquivos_codigo": 980,
-  "linhas_codigo": 187369,
+  "linhas_codigo": 187377,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -468,7 +468,7 @@
   },
   "src/integrations": {
    "arquivos": 4,
-   "linhas": 6756
+   "linhas": 6764
   },
   "src/lib": {
    "arquivos": 59,
@@ -542,7 +542,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6663
+   "linhas": 6671
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

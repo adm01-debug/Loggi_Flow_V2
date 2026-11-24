@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "7c2e9c361c59047302ff405b85cfac8bbe9ad124",
+  "sha": "d4e95dec484be4baaa127c85edfad5bc578eb26d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 17:17 UTC",
+  "generated_at": "2026-11-24 17:19 UTC",
   "files_total": 1609,
   "code_files": 1254,
-  "code_lines": 204223,
+  "code_lines": 204231,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "c14b8f9543025c50",
+ "facts_hash": "eb1900796bfc9be8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30037,7 +30037,7 @@
   {
    "module": "src/integrations",
    "files": 4,
-   "lines": 6756,
+   "lines": 6764,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -82757,7 +82757,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 6663,
+   "lines": 6671,
    "exports": [
     "type Json",
     "type Database",
@@ -94373,10 +94373,22 @@
   }
  },
  "git": {
-  "sha": "7c2e9c361c59047302ff405b85cfac8bbe9ad124",
+  "sha": "d4e95dec484be4baaa127c85edfad5bc578eb26d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "d4e95de",
+    "date": "2026-11-24",
+    "author": "github-actions[bot]",
+    "subject": "chore(db): sincronizar artefatos com o banco [auto] (#443)",
+    "files": [
+     "scripts/db-audit/grants-baseline.json",
+     "src/integrations/supabase/types.ts",
+     "supabase/schema-catalog.json",
+     "supabase/schema-manifest.json"
+    ]
+   },
    {
     "sha": "7c2e9c3",
     "date": "2026-11-24",
@@ -94703,20 +94715,6 @@
      "src/components/coletas/PickupDialog.test.tsx",
      "src/pages/Despachos.test.tsx"
     ]
-   },
-   {
-    "sha": "3cd55fa",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: testes de scripts voltam a passar (secrets, menu multilinha, auth e budget) (#414)",
-    "files": [
-     ".warning-budget.json",
-     "scripts/inventario/gerar-rotas.unit.mjs",
-     "scripts/ops/pos-deploy-functions.unit.mjs",
-     "scripts/ops/pos_deploy_functions.sql",
-     "scripts/ops/set-missing-secrets.unit.mjs",
-     "scripts/ops/set_missing_secrets.sh"
-    ]
    }
   ],
   "hot_files": [
@@ -94727,6 +94725,18 @@
    [
     "scripts/automation.config.json",
     4
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    3
+   ],
+   [
+    "supabase/schema-catalog.json",
+    3
+   ],
+   [
+    "supabase/schema-manifest.json",
+    3
    ],
    [
     "package.json",
@@ -94745,23 +94755,15 @@
     3
    ],
    [
+    "scripts/db-audit/grants-baseline.json",
+    2
+   ],
+   [
     ".github/workflows/ci-nexus.yml",
     2
    ],
    [
     ".github/workflows/contexto-ia.yml",
-    2
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    2
-   ],
-   [
-    "supabase/schema-catalog.json",
-    2
-   ],
-   [
-    "supabase/schema-manifest.json",
     2
    ],
    [
@@ -94794,10 +94796,6 @@
    ],
    [
     "src/hooks/logistics/useAccuracyMetaCycle.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261124133000_count_prediction_breach_days_bulk.sql",
     1
    ]
   ]
