@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b0eaf617cc` · branch `main` · 2026-11-24 06:58 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `18f3b11a3b` · branch `main` · 2026-11-24 07:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2230,7 +2230,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (765 testes em 91 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (772 testes em 92 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2285,6 +2285,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/formatters.parse.test.ts` | 7 | parseLocaleNumber · parses Brazilian format with thousands separator · parses US format when both separators are present · treats a lone comma as the decimal separator (BR-first) … |
 | `src/lib/predictions/mitigationRerank.test.ts` | 7 | rerankByROI — comportamento base · retorna score original quando ROI é null · aplica boost para categorias com Δ OTIF positivo · penaliza categorias com Δ OTIF negativo … |
 | `src/test/testInfra.smoke.test.ts` | 7 | renderWithQuery · renderHookWithQuery executa hook com QueryClientProvider · supabaseMock · from().select() resolve com data e error controlados … |
+| `tests/contracts/calendar-filtro-mes.spec.ts` | 7 | useLogisticsCalendar: recorte pelo mes exibido (etapa 209, P-01) · exige from e to no tipo CalendarFilters · recorta o periodo no servidor nas duas consultas · o recorte de mes vem antes do teto, que segue como rede … |
 | `tests/contracts/calendar-teto-entregas.spec.ts` | 7 | useLogisticsCalendar: teto na leitura de entregas (etapa 208, P-01) · limita a consulta de entregas no servidor · ordena pela previsao antes de cortar · usa o teto operacional ja adotado no repositorio … |
 | `tests/contracts/cors-onda5.spec.ts` | 7 | onda 5 de CORS: nenhuma funcao escreve mais o curinga a mao · nao tem mais cabecalho de CORS escrito a mao · usa o helper compartilhado, nao a constante estatica · resolve a origem antes do preflight, senao o OPTIONS sai sem CORS … |
 | `tests/contracts/cors-restantes.spec.ts` | 7 | B-07 fechado: as cinco ultimas funcoes tampouco escrevem o curinga · nao tem mais cabecalho de CORS escrito a mao · usa o helper compartilhado, nao a constante estatica · resolve a origem antes do preflight, senao o OPTIONS sai sem CORS … |

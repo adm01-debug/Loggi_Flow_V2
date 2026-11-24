@@ -5394,7 +5394,7 @@
     "CalendarioLogistico"
    ],
    "export_default": "CalendarioLogistico",
-   "linhas": 246,
+   "linhas": 248,
    "dominio": "pages",
    "hooks_locais": [
     "useLogisticsCalendar"

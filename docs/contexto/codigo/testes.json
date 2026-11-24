@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 184,
+ "total": 185,
  "por_tipo": {
-  "contrato": 48,
+  "contrato": 49,
   "e2e": 2,
   "pytest": 5,
   "unit": 129
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 58
+   "arquivos": 59
   },
   {
    "padrao": "outro",
@@ -1095,6 +1095,15 @@
    "casos": 4
   },
   {
+   "arquivo": "tests/contracts/calendar-filtro-mes.spec.ts",
+   "tipo": "contrato",
+   "linhas": 89,
+   "testa": [
+    "src/hooks/logistics/useLogisticsCalendar.tsx"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "tests/contracts/calendar-teto-coletas.spec.ts",
    "tipo": "contrato",
    "linhas": 58,
@@ -1551,6 +1560,7 @@
   "src/hooks/analytics/useDashboardMetrics.tsx": 1,
   "src/hooks/common/useBulkActions.ts": 1,
   "src/hooks/common/useServerPagination.ts": 1,
+  "src/hooks/logistics/useLogisticsCalendar.tsx": 1,
   "src/hooks/logistics/useRuleTriggers.ts": 1,
   "src/hooks/logistics/useTrackingAnalytics.tsx": 1,
   "src/hooks/rodonaves/useGatewayHealth.ts": 1,
@@ -1798,7 +1808,6 @@
    "src/hooks/logistics/useLalamoveOrders.tsx",
    "src/hooks/logistics/useLalamoveTracking.tsx",
    "src/hooks/logistics/useLogisticaReversaReal.tsx",
-   "src/hooks/logistics/useLogisticsCalendar.tsx",
    "src/hooks/logistics/useLogisticsCosts.tsx",
    "src/hooks/logistics/useLogisticsIntelligence.tsx",
    "src/hooks/logistics/useMapIntelligence.ts",

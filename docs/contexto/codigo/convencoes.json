@@ -22,7 +22,7 @@
   ],
   "testes": [
    "co-localizado (*.test) (79)",
-   "tests/ (58)",
+   "tests/ (59)",
    "outro (47)"
   ],
   "edge_functions": "supabase/functions",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: calendario logistico recorta o mes exibido no servidor (etapa 209) (#396)",
    "fix: teto de 500 na leitura de entregas do calendario logistico (etapa 208) (#395)",
    "fix: teto de 500 na leitura de coletas do calendario logistico (etapa 207) (#394)",
    "feat: torna obrigatoria a janela de datas do useTrackingAnalytics (etapa 206) (#393)",
-   "fix: Analytics passa o periodo da tela para useTrackingAnalytics (etapa 205) (#392)",
-   "fix: useTrackingAnalytics poe teto de 5000 na leitura de rastreamento_historico (etapa 204) (#391)"
+   "fix: Analytics passa o periodo da tela para useTrackingAnalytics (etapa 205) (#392)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

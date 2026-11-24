@@ -3320,7 +3320,7 @@
     "useLogisticsCalendar",
     "useTransportadoras"
    ],
-   "linhas": 183,
+   "linhas": 192,
    "dominio": "hooks/logistics",
    "tabelas": [
     "coletas",
@@ -3338,7 +3338,7 @@
     "src/hooks/index.ts",
     "src/pages/CalendarioLogistico.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/logistics/useLogisticsCosts.tsx",
