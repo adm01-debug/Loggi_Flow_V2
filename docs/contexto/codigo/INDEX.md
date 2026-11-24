@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6d29e6a55ab5903271c6b8188c6d64d6afb0078a` (2026-11-23T22:47:08-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `32632b087573cbef0b9915cb59a5a24b55fe22a6` (2026-11-23T23:03:39-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (823), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (825), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1516 |
-| arquivos_codigo | 910 |
-| linhas_codigo | 178245 |
+| arquivos_total | 1518 |
+| arquivos_codigo | 912 |
+| linhas_codigo | 178595 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 250 |
 | cron_jobs | 28 |
-| testes | 147 |
+| testes | 148 |
 | workflows | 17 |
 | scripts | 62 |
 | docs_md | 262 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (121), src/features (41), src/components (14)
 - servicos_logica: src/lib (34), src/services (5), src/utils (5)
-- testes: co-localizado (*.test) (78), outro (47), tests/ (22)
+- testes: co-localizado (*.test) (78), outro (47), tests/ (23)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
@@ -249,7 +249,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - SDKs: Sentry, Supabase, Upstash, i18next, react-query, zod
 - hosts mais citados: api.resend.com, viacep.com.br, wa.me, api.ipify.org, generativelanguage.googleapis.com, loggi-flow-v2.vercel.app, rest.lalamove.com, s3.amazonaws.com, 01wapi.rte.com.br, api.openai.com, api.openweathermap.org, api.pwnedpasswords.com, api.transportadora.com, basemaps.cartocdn.com, bitrix24.com
 - webhooks recebidos: carrier-webhook-receiver, evolution-whatsapp, health, health-check, lalamove-webhook, log-security-event, melhor-envio-api, nexus-webhook-receiver, predict-delays-scheduled, resend-email, rodonaves-webhook, webhook-status
-- env de integração (só nomes): BITRIX24_WEBHOOK_URL, EVOLUTION_API_KEY, EVOLUTION_API_URL, EVOLUTION_INSTANCE_NAME, GOOGLE_API_KEY, INTERNAL_FN_SECRET, LALAMOVE_API_KEY, LALAMOVE_API_SECRET, MAPBOX_PUBLIC_TOKEN, MELHOR_ENVIO_TOKEN, OPENAI_API_KEY, OPENWEATHER_API_KEY, RESEND_API_KEY, SECURITY_SLACK_WEBHOOK_URL, UPSTASH_REDIS_REST_TOKEN, UPSTASH_REDIS_REST_URL, VITE_GOOGLE_MAPS_API_KEY, VITE_MAPBOX_TOKEN, VITE_N8N_WEBHOOK_URL, VITE_SENTRY_DSN
+- env de integração (só nomes): BITRIX24_WEBHOOK_URL, EVOLUTION_ALLOWED_INSTANCES, EVOLUTION_API_KEY, EVOLUTION_API_URL, EVOLUTION_INSTANCE_NAME, GOOGLE_API_KEY, INTERNAL_FN_SECRET, LALAMOVE_API_KEY, LALAMOVE_API_SECRET, MAPBOX_PUBLIC_TOKEN, MELHOR_ENVIO_TOKEN, OPENAI_API_KEY, OPENWEATHER_API_KEY, RESEND_API_KEY, SECURITY_SLACK_WEBHOOK_URL, UPSTASH_REDIS_REST_TOKEN, UPSTASH_REDIS_REST_URL, VITE_GOOGLE_MAPS_API_KEY, VITE_MAPBOX_TOKEN, VITE_N8N_WEBHOOK_URL, VITE_SENTRY_DSN
 
 ## Permissões / papéis
 - papéis no código: admin (5), user (5), service_role (3), system (3), authenticated (2), assistant (1)
@@ -275,16 +275,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9692 nós · 23342 arestas · 915 comunidades · grafo do commit `6d29e6a5`
-- comunidades maiores: react (248), cn (231), client.ts (191), badge.tsx (186), db-observability/index.ts (185), ref_node_path (133), useAuth (120), ValidationError (111), input.tsx (111), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), usePagination (97), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (93)
-- símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), ValidationError (supabase/functions/_shared/validate.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
+- 9713 nós · 23407 arestas · 918 comunidades · grafo do commit `32632b08`
+- comunidades maiores: lucide-react (246), cn (208), utils.ts (193), client.ts (181), button.tsx (146), react (124), ref_node_fs (121), ValidationError (112), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (97), CotacaoMultiCanal.tsx (96), gerar.mjs (81)
+- símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (30)
-- package-lock.json (20)
-- package.json (20)
+- docs/qa/05-PROGRESSO.md (31)
 - docs/pendencias/_ordem.md (19)
+- package-lock.json (19)
+- package.json (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - .github/workflows/contexto-ia.yml (8)
 - src/pages/Coletas.tsx (7)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `32632b0` fix: valida instance, phone e message no evolution-whatsapp (#358)
 - 2026-11-23 `6d29e6a` fix: valida e limita o texto enviado ao modelo no ai-logistics-assistant (#357)
 - 2026-11-23 `4ef5bbc` fix: valida o identificador de rastreio na lalamove-tracking (etapa 152) (#356)
 - 2026-11-23 `c40222c` fix: valida o corpo da cotacao na melhor-envio-api (etapa 151) (#355)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-23 `9ac856a` fix: nome unico por instancia nos canais realtime de quatro hooks (etapas 128-131) (#346)
 - 2026-11-23 `1737b57` fix: cancela temporizadores sem referencia em seis hooks (etapas 123-127) (#345)
 - 2026-11-23 `3a383e1` fix: protege o botao de salvar ADR contra duplo clique (etapas 121 e 122) (#344)
-- 2026-11-23 `65fa3e1` fix: para de engolir erro no Nexus Blast e na importacao em massa (etapas 115-119) (#343)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

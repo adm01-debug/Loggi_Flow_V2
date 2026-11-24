@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6d29e6a55ab5903271c6b8188c6d64d6afb0078a",
+  "commit": "32632b087573cbef0b9915cb59a5a24b55fe22a6",
   "branch": "main",
-  "data_commit": "2026-11-23T22:47:08-03:00",
+  "data_commit": "2026-11-23T23:03:39-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "32632b0",
+    "data": "2026-11-23",
+    "assunto": "fix: valida instance, phone e message no evolution-whatsapp (#358)"
+   },
    {
     "sha": "6d29e6a",
     "data": "2026-11-23",
@@ -126,14 +131,9 @@
     "sha": "71cbe45",
     "data": "2026-11-23",
     "assunto": "fix: estabiliza callbacks de realtime em 11 telas e documenta o contrato (#331)"
-   },
-   {
-    "sha": "672bf2d",
-    "data": "2026-11-23",
-    "assunto": "docs: etapas 256 e 258-262 - paridade, enquadramento e hooks fantasma (#330)"
    }
   ],
-  "arquivos_mudados_7d": 495,
+  "arquivos_mudados_7d": 497,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "pasta": "docs/pendencias/_ordem.md",
@@ -199,18 +199,18 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 30
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 20
-   },
-   {
-    "arquivo": "package.json",
-    "mudancas": 20
+    "mudancas": 31
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
+    "mudancas": 19
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 19
+   },
+   {
+    "arquivo": "package.json",
     "mudancas": 19
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 276
+    "commits": 277
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1516,
-  "arquivos_codigo": 910,
-  "linhas_codigo": 178245,
+  "arquivos_total": 1518,
+  "arquivos_codigo": 912,
+  "linhas_codigo": 178595,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 147,
+  "testes": 148,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -495,16 +495,16 @@
    "linhas": 687
   },
   "supabase/functions": {
-   "arquivos": 121,
-   "linhas": 14758
+   "arquivos": 122,
+   "linhas": 14891
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 12,
-   "linhas": 1462
+   "arquivos": 13,
+   "linhas": 1679
   },
   "tests/e2e": {
    "arquivos": 2,

@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (823)",
+   "TypeScript (825)",
    "SQL (263)",
    "Markdown (262)",
    "JavaScript (80)",
@@ -995,6 +995,7 @@
    "ALLOW_TEST_MODE",
    "APP_URL",
    "BITRIX24_WEBHOOK_URL",
+   "EVOLUTION_ALLOWED_INSTANCES",
    "EVOLUTION_API_KEY",
    "EVOLUTION_API_URL",
    "EVOLUTION_INSTANCE_NAME",
@@ -1261,6 +1262,7 @@
   ],
   "env_de_integracao": [
    "BITRIX24_WEBHOOK_URL",
+   "EVOLUTION_ALLOWED_INSTANCES",
    "EVOLUTION_API_KEY",
    "EVOLUTION_API_URL",
    "EVOLUTION_INSTANCE_NAME",

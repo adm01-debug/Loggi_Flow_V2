@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "6d29e6a55ab5903271c6b8188c6d64d6afb0078a",
+  "sha": "32632b087573cbef0b9915cb59a5a24b55fe22a6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 01:49 UTC",
-  "files_total": 1526,
-  "code_files": 1174,
-  "code_lines": 194803,
+  "generated_at": "2026-11-24 02:05 UTC",
+  "files_total": 1528,
+  "code_files": 1176,
+  "code_lines": 195153,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "77cbf82545b7eb72",
+ "facts_hash": "6a7f44432e490124",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 365,
+   ".ts": 367,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -25935,8 +25935,10 @@
      "rate_limit_logs"
     ],
     "env": [
+     "EVOLUTION_ALLOWED_INSTANCES",
      "EVOLUTION_API_KEY",
      "EVOLUTION_API_URL",
+     "EVOLUTION_INSTANCE_NAME",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -30354,8 +30356,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 121,
-   "lines": 14758,
+   "files": 122,
+   "lines": 14891,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30430,6 +30432,7 @@
     "index.ts: handler",
     "parse.ts: MAX_MESSAGE_LENGTH, MAX_HISTORY_ITEMS, MAX_HISTORY_ITEM_LENGTH, HISTORY_ROLES, AssistantChatMessage, AssistantRequest",
     "index.ts: mapCarrierStatus",
+    "parse.ts: PHONE_PATTERN, MAX_MESSAGE_LENGTH, MAX_FIELD_LENGTH, INSTANCE_PATTERN, SendTextRequest, SendCotacaoRequest",
     "parse.ts: BioSyncReading, parseBioSyncInput",
     "parse.ts: ALLOWED_METHODS, ALLOWED_PATHS, LalamoveRoute, LalamoveRouteInput, parseLalamoveRoute",
     "parse.ts: ID_FORMAT, MAX_ID_LENGTH, parseOrderId, parseDriverId",
@@ -30505,6 +30508,7 @@
     "supabase/functions/db-regression-monitor/index.ts",
     "supabase/functions/evolution-whatsapp/index.ts",
     "supabase/functions/evolution-whatsapp/index_test.ts",
+    "supabase/functions/evolution-whatsapp/parse.ts",
     "supabase/functions/execute-protocol/index.ts",
     "supabase/functions/execute-protocol/index_test.ts",
     "supabase/functions/external-db-bridge/index.ts",
@@ -30535,8 +30539,7 @@
     "supabase/functions/log-login-attempt/index.ts",
     "supabase/functions/log-login-attempt/index_test.ts",
     "supabase/functions/log-security-event/index.ts",
-    "supabase/functions/log-security-event/index_test.ts",
-    "supabase/functions/melhor-envio-api/index.ts"
+    "supabase/functions/log-security-event/index_test.ts"
    ]
   },
   {
@@ -30633,8 +30636,8 @@
   },
   {
    "module": "tests",
-   "files": 22,
-   "lines": 2056,
+   "files": 23,
+   "lines": 2273,
    "tables": [
     "tabelas_frete"
    ],
@@ -30660,6 +30663,7 @@
    "file_list": [
     "tests/contracts/ai-logistics-assistant-texto.spec.ts",
     "tests/contracts/event-key.spec.ts",
+    "tests/contracts/evolution-whatsapp-envio.spec.ts",
     "tests/contracts/ingest-biosync-input.spec.ts",
     "tests/contracts/lalamove-api-route.spec.ts",
     "tests/contracts/lalamove-tracking-id.spec.ts",
@@ -32475,6 +32479,9 @@
    "DUBLE_PGB_IGNORA_TERM": [
     "scripts/db-audit/gen-types.unit.mjs"
    ],
+   "EVOLUTION_ALLOWED_INSTANCES": [
+    "supabase/functions/evolution-whatsapp/index.ts"
+   ],
    "EVOLUTION_API_KEY": [
     "supabase/functions/evolution-whatsapp/index.ts",
     "supabase/functions/whatsapp-notification/index.ts"
@@ -32484,7 +32491,9 @@
     "supabase/functions/whatsapp-notification/index.ts"
    ],
    "EVOLUTION_INSTANCE_NAME": [
-    "supabase/functions/whatsapp-notification/index.ts"
+    "supabase/functions/evolution-whatsapp/index.ts",
+    "supabase/functions/whatsapp-notification/index.ts",
+    "tests/contracts/evolution-whatsapp-envio.spec.ts"
    ],
    "EXTERNAL_DB_ALLOWED_RPCS": [
     "supabase/functions/external-db-bridge/index.ts"
@@ -35536,6 +35545,10 @@
     "msg": "Evolution API error [${response.status}]: ${JSON.stringify(result)}"
    },
    {
+    "file": "supabase/functions/evolution-whatsapp/parse.ts",
+    "msg": "instance"
+   },
+   {
     "file": "supabase/functions/execute-protocol/index.ts",
     "msg": "vehicle_id and protocol_name are required"
    },
@@ -36474,6 +36487,10 @@
    {
     "file": "supabase/functions/db-health-snapshot/index.ts",
     "text": "Persiste quando ?persist=true (cron horário) OU retorna somente snapshot atual (painel admin)."
+   },
+   {
+    "file": "supabase/functions/evolution-whatsapp/parse.ts",
+    "text": "Validação de `instance`, `phone` e `message` (etapa 154 / achado B-04)."
    },
    {
     "file": "supabase/functions/external-db-bridge/index.ts",
@@ -41746,6 +41763,16 @@
     "file": "supabase/functions/check-rate-limit/index.ts",
     "name": "BLOCK_DURATION_MS",
     "value": "15 * 60 * 1000"
+   },
+   {
+    "file": "supabase/functions/evolution-whatsapp/parse.ts",
+    "name": "MAX_MESSAGE_LENGTH",
+    "value": "4096"
+   },
+   {
+    "file": "supabase/functions/evolution-whatsapp/parse.ts",
+    "name": "MAX_FIELD_LENGTH",
+    "value": "200"
    },
    {
     "file": "supabase/functions/lalamove-tracking/parse.ts",
@@ -49612,6 +49639,66 @@
    {
     "file": "tests/contracts/event-key.spec.ts",
     "name": "141 - carrier nao colapsa eventos sem timestamp numa unica chave"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "parseSendTextRequest"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "aceita o envio real do hook com instance da lista e E.164"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "aceita telefone com DDI sem o + e recusa o que não é E.164"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "recusa telefone curto, com máscara ou com letras em vez de normalizar"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "recusa instance fora da lista fechada citando as permitidas"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "recusa corpo que nem é objeto"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "recusa instance vazia, com barra de URL ou não-texto"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "recusa mensagem vazia e mensagem acima do limite do WhatsApp"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "parseCotacaoRequest e parseStatusRequest"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "aceita cotação só com instance e phone, com opcionais ausentes"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "preserva os opcionais e recusa campo de texto gigante"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "exige instance do status na lista fechada"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "evolution-whatsapp/index.ts"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "valida as três ações com os parses no lugar do corpo cru"
+   },
+   {
+    "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "name": "monta a lista fechada de instâncias e responde 400 com o campo"
    },
    {
     "file": "tests/contracts/ingest-biosync-input.spec.ts",
@@ -86399,7 +86486,7 @@
   },
   "supabase/functions/evolution-whatsapp/index.ts": {
    "path": "supabase/functions/evolution-whatsapp/index.ts",
-   "lines": 252,
+   "lines": 264,
    "tables": [
     {
      "table": "audit_logs",
@@ -86407,8 +86494,10 @@
     }
    ],
    "env": [
+    "EVOLUTION_ALLOWED_INSTANCES",
     "EVOLUTION_API_KEY",
     "EVOLUTION_API_URL",
+    "EVOLUTION_INSTANCE_NAME",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -86427,6 +86516,41 @@
    ],
    "doc": "P15: smoke test — evolution-whatsapp public webhook",
    "uses_service_role": true
+  },
+  "supabase/functions/evolution-whatsapp/parse.ts": {
+   "path": "supabase/functions/evolution-whatsapp/parse.ts",
+   "lines": 121,
+   "exports": [
+    "const PHONE_PATTERN",
+    "const MAX_MESSAGE_LENGTH",
+    "const MAX_FIELD_LENGTH",
+    "const INSTANCE_PATTERN",
+    "interface SendTextRequest",
+    "interface SendCotacaoRequest",
+    "interface StatusRequest",
+    "function parseInstance",
+    "function parsePhone",
+    "function parseSendTextRequest",
+    "function parseCotacaoRequest",
+    "function parseStatusRequest"
+   ],
+   "errors": [
+    "instance"
+   ],
+   "params": [
+    {
+     "name": "MAX_MESSAGE_LENGTH",
+     "value": "4096"
+    },
+    {
+     "name": "MAX_FIELD_LENGTH",
+     "value": "200"
+    }
+   ],
+   "rule_comments": [
+    "Validação de `instance`, `phone` e `message` (etapa 154 / achado B-04)."
+   ],
+   "doc": "Validação de `instance`, `phone` e `message` (etapa 154 / achado B-04). Módulo puro: pode ser importado por testes sem carregar deno.land/esm.sh."
   },
   "supabase/functions/execute-protocol/index.ts": {
    "path": "supabase/functions/execute-protocol/index.ts",
@@ -89848,6 +89972,34 @@
     "141 - carrier nao colapsa eventos sem timestamp numa unica chave"
    ]
   },
+  "tests/contracts/evolution-whatsapp-envio.spec.ts": {
+   "path": "tests/contracts/evolution-whatsapp-envio.spec.ts",
+   "lines": 217,
+   "is_test": true,
+   "env": [
+    "EVOLUTION_INSTANCE_NAME"
+   ],
+   "errors": [
+    "expected ValidationError"
+   ],
+   "tests": [
+    "parseSendTextRequest",
+    "aceita o envio real do hook com instance da lista e E.164",
+    "aceita telefone com DDI sem o + e recusa o que não é E.164",
+    "recusa telefone curto, com máscara ou com letras em vez de normalizar",
+    "recusa instance fora da lista fechada citando as permitidas",
+    "recusa corpo que nem é objeto",
+    "recusa instance vazia, com barra de URL ou não-texto",
+    "recusa mensagem vazia e mensagem acima do limite do WhatsApp",
+    "parseCotacaoRequest e parseStatusRequest",
+    "aceita cotação só com instance e phone, com opcionais ausentes",
+    "preserva os opcionais e recusa campo de texto gigante",
+    "exige instance do status na lista fechada",
+    "evolution-whatsapp/index.ts",
+    "valida as três ações com os parses no lugar do corpo cru",
+    "monta a lista fechada de instâncias e responde 400 com o campo"
+   ]
+  },
   "tests/contracts/ingest-biosync-input.spec.ts": {
    "path": "tests/contracts/ingest-biosync-input.spec.ts",
    "lines": 112,
@@ -90204,10 +90356,22 @@
   }
  },
  "git": {
-  "sha": "6d29e6a55ab5903271c6b8188c6d64d6afb0078a",
+  "sha": "32632b087573cbef0b9915cb59a5a24b55fe22a6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "32632b0",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: valida instance, phone e message no evolution-whatsapp (#358)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/evolution-whatsapp/index.ts",
+     "supabase/functions/evolution-whatsapp/parse.ts",
+     "tests/contracts/evolution-whatsapp-envio.spec.ts"
+    ]
+   },
    {
     "sha": "6d29e6a",
     "date": "2026-11-23",
@@ -90560,23 +90724,12 @@
      "docs/qa/05-PROGRESSO.md",
      "eslint.config.js"
     ]
-   },
-   {
-    "sha": "8f6f700",
-    "date": "2026-11-23",
-    "author": "github-actions[bot]",
-    "subject": "chore: inventario do estado real [auto] (#294)",
-    "files": [
-     "inventario/estado/banco.json",
-     "inventario/estado/edges.json",
-     "inventario/estado/rotas.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    28
+    29
    ],
    [
     "src/pages/Despachos.tsx",
@@ -90601,6 +90754,18 @@
    [
     "src/pages/Coletas.tsx",
     2
+   ],
+   [
+    "supabase/functions/evolution-whatsapp/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/evolution-whatsapp/parse.ts",
+    1
+   ],
+   [
+    "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    1
    ],
    [
     "supabase/functions/ai-logistics-assistant/index.ts",
@@ -90640,18 +90805,6 @@
    ],
    [
     "supabase/functions/resend-email/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/resend-email/parse.ts",
-    1
-   ],
-   [
-    "tests/contracts/resend-email-contrato.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/lalamove-api/index.ts",
     1
    ]
   ]

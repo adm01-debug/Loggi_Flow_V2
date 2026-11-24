@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6d29e6a55a` · branch `main` · 2026-11-24 01:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `32632b0875` · branch `main` · 2026-11-24 02:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1594,6 +1594,8 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `RATE_LIMIT_WINDOW_MS` | `60 * 1000` | `supabase/functions/check-rate-limit/index.ts` |
 | `MAX_REQUESTS_PER_WINDOW` | `100` | `supabase/functions/check-rate-limit/index.ts` |
 | `BLOCK_DURATION_MS` | `15 * 60 * 1000` | `supabase/functions/check-rate-limit/index.ts` |
+| `MAX_MESSAGE_LENGTH` | `4096` | `supabase/functions/evolution-whatsapp/parse.ts` |
+| `MAX_FIELD_LENGTH` | `200` | `supabase/functions/evolution-whatsapp/parse.ts` |
 | `MAX_ID_LENGTH` | `64` | `supabase/functions/lalamove-tracking/parse.ts` |
 | `MAX_VOLUMES` | `50` | `supabase/functions/melhor-envio-api/parse.ts` |
 | `MAX_QUANTITY` | `999` | `supabase/functions/melhor-envio-api/parse.ts` |
@@ -2179,7 +2181,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | A nova senha precisa ter pelo menos 8 caracteres | `src/pages/Profile.tsx` |
 | Erro:  | `src/pages/Profile.tsx` |
 | Erro ao gerar PDF | `src/pages/RelatorioPDF.tsx` |
-| … +180 linhas — lista completa em `context.json` | |
+| … +181 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -2213,7 +2215,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (500 testes em 54 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (515 testes em 55 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2227,6 +2229,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/rodonaves/sloReport.test.ts` | 16 | buildSLOReport · retorna relatório vazio sem amostras · agrupa por dia e gateway · calcula uptime e falhas corretamente … |
 | `src/lib/supabaseEnv.test.ts` | 15 | limparValorEnv · remove as aspas duplas que a Vercel gravou dentro do valor · remove aspas simples e espacos em volta · remove barra final que duplicaria a barra das edge functions … |
 | `tests/contracts/ai-logistics-assistant-texto.spec.ts` | 15 | parseAssistantRequest · aceita o pedido mínimo e assume histórico vazio e stream desligado · apara espaços das pontas da pergunta · mantém o alias prompt aceito pelo app antigo … |
+| `tests/contracts/evolution-whatsapp-envio.spec.ts` | 15 | parseSendTextRequest · aceita o envio real do hook com instance da lista e E.164 · aceita telefone com DDI sem o + e recusa o que não é E.164 · recusa telefone curto, com máscara ou com letras em vez de normalizar … |
 | `src/components/security/SecurityOverviewPanel.regression.test.ts` | 14 | SecurityOverviewPanel — score computation · baseline score is 50 with no signals and MFA disabled · MFA adds 20 points · trusted-devices ratio adds up to 10 rounded … |
 | `src/lib/rodonaves/capabilities.test.ts` | 14 | matriz de capacidades · não possui ações duplicadas · todo status possui rótulo · todo gateway referenciado possui perfil de latência … |
 | `tests/contracts/melhor-envio-cotacao.spec.ts` | 12 | melhor-envio-api: corpo da cotação (etapa 151 / B-04) · aceita o payload do painel e normaliza os CEPs para 8 dígitos · recusa cotação sem CEP de destino, nomeando o campo · recusa CEP que não tem 8 dígitos … |
@@ -2490,6 +2493,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Rate limit configuration | `supabase/functions/check-rate-limit/index.ts` |
 | P15: smoke test — check-rate-limit | `supabase/functions/check-rate-limit/index_test.ts` |
 | Persiste quando ?persist=true (cron horário) OU retorna somente snapshot atual (painel admin). | `supabase/functions/db-health-snapshot/index.ts` |
+| Validação de `instance`, `phone` e `message` (etapa 154 / achado B-04). | `supabase/functions/evolution-whatsapp/parse.ts` |
 | Persist to local DB (fire-and-forget) only if not ok | `supabase/functions/external-db-bridge/index.ts` |
 | Mesma base de dados (OSM), sem token e sem limite de faturamento. | `supabase/functions/geocode-address/index.ts` |
 | A politica de uso do Nominatim pede no maximo 1 consulta por segundo. | `supabase/functions/geocode-address/index.ts` |

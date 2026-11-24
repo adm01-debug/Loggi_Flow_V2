@@ -417,8 +417,8 @@
   {
    "nome": "evolution-whatsapp",
    "entrada": "supabase/functions/evolution-whatsapp/index.ts",
-   "arquivos": 1,
-   "linhas": 252,
+   "arquivos": 2,
+   "linhas": 385,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -428,8 +428,10 @@
    ],
    "rpcs": [],
    "env": [
+    "EVOLUTION_ALLOWED_INSTANCES",
     "EVOLUTION_API_KEY",
     "EVOLUTION_API_URL",
+    "EVOLUTION_INSTANCE_NAME",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -447,7 +449,8 @@
     "cors.ts",
     "logger.ts",
     "rateLimiter.ts",
-    "safeFetch.ts"
+    "safeFetch.ts",
+    "validate.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/integrations/useEvolutionWhatsApp.tsx"
