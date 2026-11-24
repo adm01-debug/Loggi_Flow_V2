@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "ff8cc50b325ab201d45144782a543a9eae53eeae",
+  "sha": "d351a4af25503b45b4ab986e426d45d1e0b4eeba",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 04:12 UTC",
-  "files_total": 1544,
-  "code_files": 1192,
-  "code_lines": 196466,
+  "generated_at": "2026-11-24 04:18 UTC",
+  "files_total": 1545,
+  "code_files": 1193,
+  "code_lines": 196557,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "48a855a54c69307d",
+ "facts_hash": "1892f86b1a4dc5a6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 383,
+   ".ts": 384,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -25962,7 +25962,7 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     "vehicle_id and protocol_name are required"
+     "Falha ao executar protocolo"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -30339,7 +30339,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15163,
+   "lines": 15177,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30620,8 +30620,8 @@
   },
   {
    "module": "tests",
-   "files": 36,
-   "lines": 3314,
+   "files": 37,
+   "lines": 3391,
    "tables": [
     "audit_logs",
     "profiles",
@@ -30652,6 +30652,7 @@
     "tests/contracts/ai-logistics-assistant-texto.spec.ts",
     "tests/contracts/event-key.spec.ts",
     "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "tests/contracts/execute-protocol-erro-interno.spec.ts",
     "tests/contracts/http-error.spec.ts",
     "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
     "tests/contracts/ingest-biosync-erro-interno.spec.ts",
@@ -33036,7 +33037,8 @@
     "scripts/ai-context/cenarios.mjs"
    ],
    "execute_nexus_protocol": [
-    "supabase/functions/execute-protocol/index.ts"
+    "supabase/functions/execute-protocol/index.ts",
+    "tests/contracts/execute-protocol-erro-interno.spec.ts"
    ],
    "fantasma": [
     "scripts/db-audit/supabase-usage-guard.unit.mjs"
@@ -35547,7 +35549,7 @@
    },
    {
     "file": "supabase/functions/execute-protocol/index.ts",
-    "msg": "vehicle_id and protocol_name are required"
+    "msg": "Falha ao executar protocolo"
    },
    {
     "file": "supabase/functions/external-db-bridge/index.ts",
@@ -49808,6 +49810,30 @@
    {
     "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
     "name": "monta a lista fechada de instâncias e responde 400 com o campo"
+   },
+   {
+    "file": "tests/contracts/execute-protocol-erro-interno.spec.ts",
+    "name": "execute-protocol: erro do banco nao vaza para o chamador"
+   },
+   {
+    "file": "tests/contracts/execute-protocol-erro-interno.spec.ts",
+    "name": "o catch delega para o helper e nao devolve a mensagem do Postgres"
+   },
+   {
+    "file": "tests/contracts/execute-protocol-erro-interno.spec.ts",
+    "name": "o rpc nao lanca o erro cru do PostgREST"
+   },
+   {
+    "file": "tests/contracts/execute-protocol-erro-interno.spec.ts",
+    "name": "o log registra o protocolo que falhou, so codigo e mensagem"
+   },
+   {
+    "file": "tests/contracts/execute-protocol-erro-interno.spec.ts",
+    "name": "corpo incompleto segue 400 e sem corpo interno"
+   },
+   {
+    "file": "tests/contracts/execute-protocol-erro-interno.spec.ts",
+    "name": "auth e a chamada do protocolo nao mudaram"
    },
    {
     "file": "tests/contracts/http-error.spec.ts",
@@ -86977,7 +87003,7 @@
   },
   "supabase/functions/execute-protocol/index.ts": {
    "path": "supabase/functions/execute-protocol/index.ts",
-   "lines": 65,
+   "lines": 79,
    "rpc": [
     "execute_nexus_protocol"
    ],
@@ -86986,7 +87012,7 @@
     "SUPABASE_URL"
    ],
    "errors": [
-    "vehicle_id and protocol_name are required"
+    "Falha ao executar protocolo"
    ],
    "uses_service_role": true
   },
@@ -90481,6 +90507,25 @@
     "monta a lista fechada de instâncias e responde 400 com o campo"
    ]
   },
+  "tests/contracts/execute-protocol-erro-interno.spec.ts": {
+   "path": "tests/contracts/execute-protocol-erro-interno.spec.ts",
+   "lines": 77,
+   "is_test": true,
+   "rpc": [
+    "execute_nexus_protocol"
+   ],
+   "errors": [
+    "Falha ao executar protocolo"
+   ],
+   "tests": [
+    "execute-protocol: erro do banco nao vaza para o chamador",
+    "o catch delega para o helper e nao devolve a mensagem do Postgres",
+    "o rpc nao lanca o erro cru do PostgREST",
+    "o log registra o protocolo que falhou, so codigo e mensagem",
+    "corpo incompleto segue 400 e sem corpo interno",
+    "auth e a chamada do protocolo nao mudaram"
+   ]
+  },
   "tests/contracts/http-error.spec.ts": {
    "path": "tests/contracts/http-error.spec.ts",
    "lines": 103,
@@ -91050,10 +91095,21 @@
   }
  },
  "git": {
-  "sha": "ff8cc50b325ab201d45144782a543a9eae53eeae",
+  "sha": "d351a4af25503b45b4ab986e426d45d1e0b4eeba",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "d351a4a",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: execute-protocol nao devolve mais o erro do Postgres (etapa 168) (#372)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/execute-protocol/index.ts",
+     "tests/contracts/execute-protocol-erro-interno.spec.ts"
+    ]
+   },
    {
     "sha": "ff8cc50",
     "date": "2026-11-24",
@@ -91397,19 +91453,6 @@
      "src/pages/CotacaoMultiCanal.tsx",
      "src/pages/ImportacaoMassa.tsx"
     ]
-   },
-   {
-    "sha": "ed5c7f8",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: para de engolir erro nas preferencias de previsao, no sync Rodonaves e nos alertas de SLA (etapas 104-114)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/components/predictions/PredictionAccuracyTimeline.tsx",
-     "src/hooks/logistics/usePredictionAccuracySettings.ts",
-     "src/hooks/logistics/useRodonavesTracking.tsx",
-     "src/hooks/logistics/useSLAAlerts.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -91440,6 +91483,14 @@
    [
     "supabase/functions/lalamove-webhook/index.ts",
     2
+   ],
+   [
+    "supabase/functions/execute-protocol/index.ts",
+    1
+   ],
+   [
+    "tests/contracts/execute-protocol-erro-interno.spec.ts",
+    1
    ],
    [
     "supabase/functions/lgpd-erase-user/index.ts",
@@ -91483,14 +91534,6 @@
    ],
    [
     "supabase/functions/predict-delays-scheduled/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/predict-delays/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/predict-delays-timeout.spec.ts",
     1
    ]
   ]

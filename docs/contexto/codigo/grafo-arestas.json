@@ -4320,6 +4320,10 @@
   "supabase/functions/evolution-whatsapp/parse.ts": [
    "supabase/functions/_shared/validate.ts"
   ],
+  "supabase/functions/execute-protocol/index.ts": [
+   "supabase/functions/_shared/httpError.ts",
+   "supabase/functions/_shared/logger.ts"
+  ],
   "supabase/functions/external-db-bridge/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts",

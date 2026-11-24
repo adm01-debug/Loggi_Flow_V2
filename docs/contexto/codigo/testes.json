@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 161,
+ "total": 162,
  "por_tipo": {
-  "contrato": 26,
+  "contrato": 27,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 36
+   "arquivos": 37
   }
  ],
  "arquivos": [
@@ -1096,6 +1096,13 @@
     "supabase/functions/evolution-whatsapp/parse.ts"
    ],
    "casos": 12
+  },
+  {
+   "arquivo": "tests/contracts/execute-protocol-erro-interno.spec.ts",
+   "tipo": "contrato",
+   "linhas": 77,
+   "testa": [],
+   "casos": 5
   },
   {
    "arquivo": "tests/contracts/http-error.spec.ts",

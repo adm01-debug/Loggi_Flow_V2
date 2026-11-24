@@ -461,7 +461,7 @@
    "nome": "execute-protocol",
    "entrada": "supabase/functions/execute-protocol/index.ts",
    "arquivos": 1,
-   "linhas": 65,
+   "linhas": 79,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -478,7 +478,10 @@
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],
-   "usa_shared": [],
+   "usa_shared": [
+    "httpError.ts",
+    "logger.ts"
+   ],
    "chamada_pelo_front": [
     "src/components/dashboard/LogisticsMapWidget.tsx"
    ],
