@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2d955b03f05225b916e32d048a220d2d3a0921a2",
+  "commit": "72b15350f5ec02fdcd0bb30afcd44681bcc45436",
   "branch": "main",
-  "data_commit": "2026-11-24T10:29:16-03:00",
+  "data_commit": "2026-11-24T10:38:00-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "72b1535",
+    "data": "2026-11-24",
+    "assunto": "infra: publica o snapshot do banco na branch contexto (#425)"
+   },
    {
     "sha": "2d955b0",
     "data": "2026-11-24",
@@ -126,11 +131,6 @@
     "sha": "6087eee",
     "data": "2026-11-24",
     "assunto": "perf: uma consulta por tabela no benchmark de KPI em vez de 18 (etapa 220) (#403)"
-   },
-   {
-    "sha": "4f18e69",
-    "data": "2026-11-24",
-    "assunto": "perf: meses do benchmark de KPI em paralelo em vez de 18 consultas em serie (etapa 219) (#402)"
    }
   ],
   "arquivos_mudados_7d": 701,
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "src/pages/Despachos.tsx",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2d955b03f05225b916e32d048a220d2d3a0921a2` (2026-11-24T10:29:16-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `72b15350f5ec02fdcd0bb30afcd44681bcc45436` (2026-11-24T10:38:00-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -276,7 +276,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 10150 nós · 24376 arestas · 947 comunidades · grafo do commit `2d955b03`
+- 10150 nós · 24376 arestas · 947 comunidades · grafo do commit `72b15350`
 - comunidades maiores: lucide-react (172), client.ts (158), db-observability/index.ts (153), ref_node_fs (149), react (148), dialog.tsx (145), sonner (135), Envios.tsx (129), ui/index.ts (121), ref_https (119), ValidationError (118), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -287,7 +287,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package.json (15)
 - package-lock.json (14)
-- .github/workflows/contexto-ia.yml (8)
+- .github/workflows/contexto-ia.yml (9)
 - src/pages/Despachos.tsx (8)
 - src/pages/KanbanEntregas.tsx (8)
 - supabase/functions/nexus-webhook-receiver/index.ts (8)
@@ -408,6 +408,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `72b1535` infra: publica o snapshot do banco na branch contexto (#425)
 - 2026-11-24 `2d955b0` test: cobre o controle de concorrencia do BOX e fecha a base de teste (275/277) (#424)
 - 2026-11-24 `7d9ad71` docs(qa): fecha as etapas 023, 024, 025, 026 e 287 com o banco ao vivo (#422)
 - 2026-11-24 `ebe0299` docs(qa): fecha as etapas 028-033, 037 e 222 e os achados A-04 e C-01 (#421)
@@ -422,7 +423,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `3cd55fa` fix: testes de scripts voltam a passar (secrets, menu multilinha, auth e budget) (#414)
 - 2026-11-24 `fbbf619` feat: testes travam o fail-closed da assinatura e a idempotencia dos webhooks (etapas 279-280) (#413)
 - 2026-11-24 `9e671f3` fix: gerador de contexto para de afirmar "sem RLS" no que nao viu (etapas 020-022) (#412)
-- 2026-11-24 `933b59a` chore: marca etapas 267-269, 276 e 278 concluidas com evidencia (#411)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

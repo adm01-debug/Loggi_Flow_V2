@@ -399,6 +399,7 @@
    ],
    "npm_scripts": [],
    "secrets": [
+    "DESTINO_URL",
     "SUPABASE_DB_URL"
    ],
    "actions": [

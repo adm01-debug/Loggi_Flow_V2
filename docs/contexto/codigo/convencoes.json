@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "infra: publica o snapshot do banco na branch contexto (#425)",
    "test: cobre o controle de concorrencia do BOX e fecha a base de teste (275/277) (#424)",
    "docs(qa): fecha as etapas 023, 024, 025, 026 e 287 com o banco ao vivo (#422)",
    "docs(qa): fecha as etapas 028-033, 037 e 222 e os achados A-04 e C-01 (#421)",
-   "fix: traduz recusa de transicao no envio e nao engole erro de regra (#420)",
-   "chore(db): sincronizar artefatos com o banco [auto] (#419)"
+   "fix: traduz recusa de transicao no envio e nao engole erro de regra (#420)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

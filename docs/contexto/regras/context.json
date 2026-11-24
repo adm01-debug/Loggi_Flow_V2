@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "2d955b03f05225b916e32d048a220d2d3a0921a2",
+  "sha": "72b15350f5ec02fdcd0bb30afcd44681bcc45436",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 13:29 UTC",
+  "generated_at": "2026-11-24 13:39 UTC",
   "files_total": 1597,
   "code_files": 1242,
   "code_lines": 203147,
@@ -94103,10 +94103,19 @@
   }
  },
  "git": {
-  "sha": "2d955b03f05225b916e32d048a220d2d3a0921a2",
+  "sha": "72b15350f5ec02fdcd0bb30afcd44681bcc45436",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "72b1535",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "infra: publica o snapshot do banco na branch contexto (#425)",
+    "files": [
+     ".github/workflows/contexto-ia.yml"
+    ]
+   },
    {
     "sha": "2d955b0",
     "date": "2026-11-24",
@@ -94549,24 +94558,12 @@
      "src/hooks/logistics/useCotacoesMulticanal.tsx",
      "tests/contracts/cotacoes-multicanal-teto.spec.ts"
     ]
-   },
-   {
-    "sha": "18f3b11",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "feat: calendario logistico recorta o mes exibido no servidor (etapa 209) (#396)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/logistics/useLogisticsCalendar.tsx",
-     "src/pages/CalendarioLogistico.tsx",
-     "tests/contracts/calendar-filtro-mes.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    25
+    24
    ],
    [
     "docs/qa/03-ACHADOS.md",
@@ -94613,6 +94610,10 @@
     2
    ],
    [
+    ".github/workflows/contexto-ia.yml",
+    1
+   ],
+   [
     "src/hooks/logistics/useBoxManagement.test.ts",
     1
    ],
@@ -94638,10 +94639,6 @@
    ],
    [
     "supabase/schema-manifest.json",
-    1
-   ],
-   [
-    ".github/workflows/ci-nexus.yml",
     1
    ]
   ]
