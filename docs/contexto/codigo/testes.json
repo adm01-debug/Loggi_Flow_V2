@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 159,
+ "total": 160,
  "por_tipo": {
-  "contrato": 24,
+  "contrato": 25,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 34
+   "arquivos": 35
   }
  ],
  "arquivos": [
@@ -1219,9 +1219,16 @@
    "casos": 7
   },
   {
+   "arquivo": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
+   "tipo": "contrato",
+   "linhas": 77,
+   "testa": [],
+   "casos": 6
+  },
+  {
    "arquivo": "tests/contracts/scheduled-reports-fields.spec.ts",
    "tipo": "contrato",
-   "linhas": 119,
+   "linhas": 122,
    "testa": [
     "supabase/functions/_shared/validate.ts",
     "supabase/functions/scheduled-reports/fields.ts"

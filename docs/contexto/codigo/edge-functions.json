@@ -1476,7 +1476,7 @@
    "nome": "scheduled-reports",
    "entrada": "supabase/functions/scheduled-reports/index.ts",
    "arquivos": 2,
-   "linhas": 491,
+   "linhas": 485,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1506,6 +1506,7 @@
     "auth.ts",
     "circuitBreaker.ts",
     "cors.ts",
+    "httpError.ts",
     "logger.ts",
     "safeFetch.ts",
     "validate.ts"

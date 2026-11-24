@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "4334adb475a784185ad7e3996fc5ee26f8bcf44c",
+  "sha": "8b872abd376309330864da3157cd17b230fb6eba",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 03:55 UTC",
-  "files_total": 1542,
-  "code_files": 1190,
-  "code_lines": 196283,
+  "generated_at": "2026-11-24 04:03 UTC",
+  "files_total": 1543,
+  "code_files": 1191,
+  "code_lines": 196357,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "cd575ebbcbe55082",
+ "facts_hash": "43889f3d129f77c6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 381,
+   ".ts": 382,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -26637,6 +26637,7 @@
     "invokes": [],
     "doc": "",
     "errors": [
+     "Falha ao criar relatório",
      "reportData"
     ],
     "side_effects": [],
@@ -30336,7 +30337,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15141,
+   "lines": 15135,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30617,8 +30618,8 @@
   },
   {
    "module": "tests",
-   "files": 34,
-   "lines": 3153,
+   "files": 35,
+   "lines": 3233,
    "tables": [
     "tabelas_frete"
    ],
@@ -30661,6 +30662,7 @@
     "tests/contracts/ocr-receipt-entrada.spec.ts",
     "tests/contracts/predict-delays-timeout.spec.ts",
     "tests/contracts/resend-email-contrato.spec.ts",
+    "tests/contracts/scheduled-reports-erro-interno.spec.ts",
     "tests/contracts/scheduled-reports-fields.spec.ts",
     "tests/contracts/send-password-reset-envio.spec.ts",
     "tests/contracts/smart-carrier-selection-input.spec.ts",
@@ -35683,6 +35685,10 @@
    {
     "file": "supabase/functions/scheduled-reports/fields.ts",
     "msg": "recipients"
+   },
+   {
+    "file": "supabase/functions/scheduled-reports/index.ts",
+    "msg": "Falha ao criar relatório"
    },
    {
     "file": "supabase/functions/scheduled-reports/index.ts",
@@ -50235,6 +50241,34 @@
    {
     "file": "tests/contracts/resend-email-contrato.spec.ts",
     "name": "a edge valida antes do safeFetch e mantém o bloco de auth"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
+    "name": "scheduled-reports: erro do banco não vaza para o chamador"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
+    "name": "o catch delega para o helper e não monta corpo de erro à mão"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
+    "name": "o 422 do payload inválido continua saindo do helper, sem ramo duplicado"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
+    "name": "o insert do relatório não lança o erro cru do PostgREST"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
+    "name": "o detalhe do Postgres vai para o log, só código e mensagem"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
+    "name": "IDOR e resposta de sucesso continuam como antes"
+   },
+   {
+    "file": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
+    "name": "payload inválido segue tipado como ValidationError"
    },
    {
     "file": "tests/contracts/scheduled-reports-fields.spec.ts",
@@ -88536,7 +88570,7 @@
   },
   "supabase/functions/scheduled-reports/index.ts": {
    "path": "supabase/functions/scheduled-reports/index.ts",
-   "lines": 374,
+   "lines": 368,
    "exports": [
     "const handler"
    ],
@@ -88596,6 +88630,7 @@
     "SUPABASE_URL"
    ],
    "errors": [
+    "Falha ao criar relatório",
     "reportData"
    ],
    "status_values": [
@@ -90693,9 +90728,27 @@
    ],
    "uses_service_role": true
   },
+  "tests/contracts/scheduled-reports-erro-interno.spec.ts": {
+   "path": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
+   "lines": 77,
+   "is_test": true,
+   "errors": [
+    ");\n    expect(src).toContain(",
+    "Falha ao criar relatório"
+   ],
+   "tests": [
+    "scheduled-reports: erro do banco não vaza para o chamador",
+    "o catch delega para o helper e não monta corpo de erro à mão",
+    "o 422 do payload inválido continua saindo do helper, sem ramo duplicado",
+    "o insert do relatório não lança o erro cru do PostgREST",
+    "o detalhe do Postgres vai para o log, só código e mensagem",
+    "IDOR e resposta de sucesso continuam como antes",
+    "payload inválido segue tipado como ValidationError"
+   ]
+  },
   "tests/contracts/scheduled-reports-fields.spec.ts": {
    "path": "tests/contracts/scheduled-reports-fields.spec.ts",
-   "lines": 119,
+   "lines": 122,
    "is_test": true,
    "tests": [
     "scheduled-reports: allowlist do corpo (etapas 143-145)",
@@ -90923,10 +90976,22 @@
   }
  },
  "git": {
-  "sha": "4334adb475a784185ad7e3996fc5ee26f8bcf44c",
+  "sha": "8b872abd376309330864da3157cd17b230fb6eba",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "8b872ab",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: scheduled-reports nao devolve mais o erro do Postgres (etapa 166) (#370)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/scheduled-reports/index.ts",
+     "tests/contracts/scheduled-reports-erro-interno.spec.ts",
+     "tests/contracts/scheduled-reports-fields.spec.ts"
+    ]
+   },
    {
     "sha": "4334adb",
     "date": "2026-11-24",
@@ -91272,16 +91337,6 @@
      "src/lib/fileSignature.test.ts",
      "src/lib/fileSignature.ts"
     ]
-   },
-   {
-    "sha": "a740bdb",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "feat: etapa 059 - cancelar logistica reversa passa a pedir confirmacao (#339)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/pages/LogisticaReversa.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -91292,6 +91347,14 @@
    [
     "supabase/functions/ingest-biosync/index.ts",
     3
+   ],
+   [
+    "supabase/functions/scheduled-reports/index.ts",
+    2
+   ],
+   [
+    "tests/contracts/scheduled-reports-fields.spec.ts",
+    2
    ],
    [
     "tests/contracts/ingest-biosync-input.spec.ts",
@@ -91308,6 +91371,10 @@
    [
     "src/hooks/data/useDocumentUpload.ts",
     2
+   ],
+   [
+    "tests/contracts/scheduled-reports-erro-interno.spec.ts",
+    1
    ],
    [
     "tests/contracts/ingest-biosync-erro-interno.spec.ts",
@@ -91351,18 +91418,6 @@
    ],
    [
     "supabase/functions/send-password-reset/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/send-password-reset-envio.spec.ts",
-    1
-   ],
-   [
-    "tests/contracts/nexus-webhook-normalizacao.spec.ts",
-    1
-   ],
-   [
-    "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
     1
    ]
   ]

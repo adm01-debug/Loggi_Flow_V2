@@ -23,7 +23,7 @@
   "testes": [
    "co-localizado (*.test) (78)",
    "outro (47)",
-   "tests/ (34)"
+   "tests/ (35)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: scheduled-reports nao devolve mais o erro do Postgres (etapa 166) (#370)",
    "fix: ingest-biosync nao devolve mais o erro do Postgres (etapa 165) (#369)",
    "feat: helper _shared/httpError.ts sem vazar detalhe interno (etapa 164) (#368)",
    "fix: accuracy-weekly-digest usa invokeFunction com 10s no envio (etapa 163) (#367)",
-   "fix: accuracy-meta-monitor com tempo limite nos dois envios (etapa 162) (#366)",
-   "fix: predict-delays e predict-delays-scheduled com tempo limite (etapa 161) (#365)"
+   "fix: accuracy-meta-monitor com tempo limite nos dois envios (etapa 162) (#366)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
