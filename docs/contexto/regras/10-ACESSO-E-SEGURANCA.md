@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9be9e1ffad` · branch `main` · 2026-11-24 13:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fb0f0ef101` · branch `main` · 2026-11-24 13:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -537,6 +537,7 @@ Middleware matcher (Next.js): nenhum
 | `entregas` | `deleted_at` |
 | `tabelas_frete` | `ativo` |
 | `alertas_custo` | `ativo` |
+| `fretes_internos` | `deleted_at` |
 | `business_rules` | `is_active` |
 | `transportadora_rotas` | `ativo` |
 | `allowed_ips` | `is_active` |

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9be9e1ffad07cec7a437c29703d94a796e2be884",
+  "commit": "fb0f0ef101c917ce09237c2025914770dc558c38",
   "branch": "main",
-  "data_commit": "2026-11-24T10:38:11-03:00",
+  "data_commit": "2026-11-24T10:45:46-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "fb0f0ef",
+    "data": "2026-11-24",
+    "assunto": "chore(db): sincronizar artefatos com o banco [auto] (#426)"
+   },
    {
     "sha": "9be9e1f",
     "data": "2026-11-24",
@@ -126,11 +131,6 @@
     "sha": "489c89d",
     "data": "2026-11-24",
     "assunto": "docs: registra a etapa 222 e o achado A-04 (migration de metas de SLA nunca aplicada) (#405)"
-   },
-   {
-    "sha": "894b67e",
-    "data": "2026-11-24",
-    "assunto": "perf: metricas executivas passam de 18 consultas para 3 (etapa 221) (#404)"
    }
   ],
   "arquivos_mudados_7d": 703,
@@ -250,6 +250,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "supabase/schema-manifest.json",
+    "mudancas": 7
+   },
+   {
     "arquivo": ".github/workflows/ci-nexus.yml",
     "mudancas": 6
    },
@@ -263,6 +267,10 @@
    },
    {
     "arquivo": "docs/agentes/github-ci.md",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 6
    },
    {
@@ -288,20 +296,12 @@
    {
     "arquivo": "supabase/functions/resend-email/index.ts",
     "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/rodonaves-webhook/index.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/scheduled-reports/index.ts",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 282
+    "commits": 281
    },
    {
     "autor": "dependabot[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 8
+    "commits": 9
    }
   ]
  },
  "contagens": {
   "arquivos_total": 1589,
   "arquivos_codigo": 973,
-  "linhas_codigo": 186420,
+  "linhas_codigo": 186423,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -468,7 +468,7 @@
   },
   "src/integrations": {
    "arquivos": 4,
-   "linhas": 6753
+   "linhas": 6756
   },
   "src/lib": {
    "arquivos": 59,
@@ -542,7 +542,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6660
+   "linhas": 6663
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -691,8 +691,7 @@
    "business_rules_config",
    "contract_test_logs",
    "feature_flags",
-   "freight_integration_mappings",
-   "fretes_internos"
+   "freight_integration_mappings"
   ],
   "rpcs_sem_definicao": [],
   "componentes_orfaos": [

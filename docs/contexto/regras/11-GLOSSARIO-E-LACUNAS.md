@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9be9e1ffad` · branch `main` · 2026-11-24 13:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fb0f0ef101` · branch `main` · 2026-11-24 13:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -60,7 +60,7 @@
 | `freight_integration_mappings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
 | `freight_selection_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `freight_webhooks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `fretes_internos` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `fretes_internos` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `geo_access_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
 | `geo_blocked_attempts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `geo_blocking_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
