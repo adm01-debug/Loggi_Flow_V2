@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6ea9415155` · branch `main` · 2026-11-24 06:45 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `67db575b52` · branch `main` · 2026-11-24 06:51 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1827,6 +1827,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | 10 | `src/hooks/logistics/useCostAlerts.tsx` |
 | 50 | `src/hooks/logistics/useCostAlerts.tsx` |
 | 1000 | `src/hooks/logistics/useFreightIntelligence.tsx` |
+| 500 | `src/hooks/logistics/useLogisticsCalendar.tsx` |
 | 2000 | `src/hooks/logistics/useLogisticsCosts.tsx` |
 | 500 | `src/hooks/logistics/useSLAAlerts.tsx` |
 | 50 | `src/hooks/logistics/useSLANotifications.tsx` |
@@ -2229,7 +2230,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (752 testes em 89 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (758 testes em 90 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2293,6 +2294,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/hooks/rodonaves/useSLOSnapshots.test.ts` | 6 | aggregateSnapshots · retorna vazio sem linhas · agrupa por gateway e conta dias · conta dias violados e pior P95 … |
 | `tests/contracts/accuracy-meta-monitor-timeout.spec.ts` | 6 | accuracy-meta-monitor: canais externos com tempo limite · nao usa mais functions.invoke e importa o helper · o e-mail sai pelo helper com tempo limite e o mesmo corpo · o whatsapp sai pelo helper com tempo limite e o mesmo corpo … |
 | `tests/contracts/accuracy-weekly-digest-timeout.spec.ts` | 6 | accuracy-weekly-digest: envio com tempo limite · nao usa mais functions.invoke e importa o helper · envia pelo helper com tempo limite e o mesmo corpo · registra o motivo curto da falha em vez da mensagem crua … |
+| `tests/contracts/calendar-teto-coletas.spec.ts` | 6 | useLogisticsCalendar: teto na leitura de coletas (etapa 207, P-01) · limita a consulta de coletas no servidor · ordena pela data prevista antes de cortar · usa o teto operacional ja adotado no repositorio … |
 | `tests/contracts/execute-protocol-erro-interno.spec.ts` | 6 | execute-protocol: erro do banco nao vaza para o chamador · o catch delega para o helper e nao devolve a mensagem do Postgres · o rpc nao lanca o erro cru do PostgREST · o log registra o protocolo que falhou, so codigo e mensagem … |
 | `tests/contracts/http-error.spec.ts` | 6 | internalErrorResponse · devolve 500 com código genérico e sem o texto do Postgres · registra o detalhe no log, com a tag da função · não devolve pilha de execução … |
 | `tests/contracts/lalamove-api-upstream-erro.spec.ts` | 6 | lalamove-api: resposta de erro do parceiro nao chega ao chamador · o 4xx do parceiro nao devolve o corpo cru · o corpo do parceiro vai para o log, com o status HTTP dele · o catch nao ecoa a mensagem do erro nem texto do parceiro … |

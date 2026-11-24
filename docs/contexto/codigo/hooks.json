@@ -3320,7 +3320,7 @@
     "useLogisticsCalendar",
     "useTransportadoras"
    ],
-   "linhas": 177,
+   "linhas": 180,
    "dominio": "hooks/logistics",
    "tabelas": [
     "coletas",
