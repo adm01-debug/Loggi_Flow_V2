@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3a89bfd0583d48985486c68478400bfb8fb3c6bc",
+  "commit": "325f6a7536a63fc2c313673f9a8c1f9c9a6c526c",
   "branch": "main",
-  "data_commit": "2026-11-24T09:42:55-03:00",
+  "data_commit": "2026-11-24T09:43:06-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "325f6a7",
+    "data": "2026-11-24",
+    "assunto": "chore(db): sincronizar artefatos com o banco [auto] (#419)"
+   },
    {
     "sha": "3a89bfd",
     "data": "2026-11-24",
@@ -126,11 +131,6 @@
     "sha": "45be2b3",
     "data": "2026-11-24",
     "assunto": "fix: teto de 200 e colunas explicitas na listagem de cotacoes multicanal (etapa 210) (#397)"
-   },
-   {
-    "sha": "18f3b11",
-    "data": "2026-11-24",
-    "assunto": "feat: calendario logistico recorta o mes exibido no servidor (etapa 209) (#396)"
    }
   ],
   "arquivos_mudados_7d": 700,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 283
+    "commits": 282
    },
    {
     "autor": "dependabot[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 7
+    "commits": 8
    }
   ]
  },
  "contagens": {
   "arquivos_total": 1586,
   "arquivos_codigo": 972,
-  "linhas_codigo": 186264,
+  "linhas_codigo": 186277,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -468,7 +468,7 @@
   },
   "src/integrations": {
    "arquivos": 4,
-   "linhas": 6740
+   "linhas": 6753
   },
   "src/lib": {
    "arquivos": 59,
@@ -542,7 +542,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6647
+   "linhas": 6660
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

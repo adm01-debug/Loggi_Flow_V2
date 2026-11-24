@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3a89bfd0583d48985486c68478400bfb8fb3c6bc` (2026-11-24T09:42:55-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `325f6a7536a63fc2c313673f9a8c1f9c9a6c526c` (2026-11-24T09:43:06-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1586 |
 | arquivos_codigo | 972 |
-| linhas_codigo | 186264 |
+| linhas_codigo | 186277 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -276,7 +276,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 10144 nós · 24356 arestas · 971 comunidades · grafo do commit `3a89bfd0`
+- 10144 nós · 24356 arestas · 971 comunidades · grafo do commit `325f6a75`
 - comunidades maiores: client.ts (267), lucide-react (236), ref_node_fs (220), react (220), ref_https (189), button.tsx (177), App.tsx (176), Envios.tsx (163), Despachos.tsx (122), ValidationError (120), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), cn (91)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -408,6 +408,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `325f6a7` chore(db): sincronizar artefatos com o banco [auto] (#419)
 - 2026-11-24 `3a89bfd` chore: guard de CI reprova consulta de listagem sem teto (etapa 211) (#398)
 - 2026-11-24 `99eb2c3` fix: registra mocks do smoke test no baseline do usage-guard (#418)
 - 2026-11-24 `171f858` chore: etapa 060 - SQL historico sai da raiz de scripts (#340)
@@ -422,7 +423,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `044af36` feat: escolha da cotacao, gravacao do blast e estados de leitura (etapas 040-042) (#409)
 - 2026-11-24 `98a792d` fix: traduz a recusa de transicao em mensagem de operacao (etapa 037) (#408)
 - 2026-11-24 `fe89f8c` docs: etapas 249-254 — AGENTS.md e docs/agentes alinhados ao estado real (#329)
-- 2026-11-24 `b4d2556` fix: tela de cotacao multicanal le e grava no banco (etapas 038 e 039) (#407)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
