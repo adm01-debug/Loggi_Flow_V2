@@ -4410,6 +4410,7 @@
   "supabase/functions/nexus-webhook-receiver/index.ts": [
    "supabase/functions/_shared/contract-validator.ts",
    "supabase/functions/_shared/idempotency.ts",
+   "supabase/functions/_shared/invokeFunction.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
    "supabase/functions/_shared/validate.ts",

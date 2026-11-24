@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 152,
+ "total": 153,
  "por_tipo": {
-  "contrato": 17,
+  "contrato": 18,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 27
+   "arquivos": 28
   }
  ],
  "arquivos": [
@@ -1145,6 +1145,13 @@
    "linhas": 110,
    "testa": [],
    "casos": 5
+  },
+  {
+   "arquivo": "tests/contracts/nexus-webhook-normalizacao.spec.ts",
+   "tipo": "contrato",
+   "linhas": 66,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "tests/contracts/normalize-freight-alerta-interno.spec.ts",

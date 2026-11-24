@@ -1091,7 +1091,7 @@
    "nome": "nexus-webhook-receiver",
    "entrada": "supabase/functions/nexus-webhook-receiver/index.ts",
    "arquivos": 1,
-   "linhas": 191,
+   "linhas": 207,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1107,13 +1107,12 @@
    ],
    "env_via_shared": [],
    "buckets": [],
-   "chama_edges": [
-    "normalize-freight-response"
-   ],
+   "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
     "contract-validator.ts",
     "idempotency.ts",
+    "invokeFunction.ts",
     "logger.ts",
     "rateLimiter.ts",
     "validate.ts",
@@ -1167,9 +1166,7 @@
     "src/components/transportadoras/NormalizationMapping.tsx",
     "src/pages/APIDocumentation.tsx"
    ],
-   "chamada_por_edges": [
-    "nexus-webhook-receiver"
-   ],
+   "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 1

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "556977b5cbe9a7b093bf2358f0ea98a1399a40a8",
+  "commit": "a7c6e1024f7c2a5421e5c3e195e8f0300d0f636d",
   "branch": "main",
-  "data_commit": "2026-11-23T23:37:32-03:00",
+  "data_commit": "2026-11-23T23:47:15-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "a7c6e10",
+    "data": "2026-11-23",
+    "assunto": "fix: nexus-webhook-receiver usa invokeFunction com 5s nas chamadas internas (#363)"
+   },
    {
     "sha": "556977b",
     "data": "2026-11-23",
@@ -126,18 +131,13 @@
     "sha": "e2c9575",
     "data": "2026-11-23",
     "assunto": "feat: etapas 015, 049-054, 062-067, 097-103 e onda 1 de seguranca (#338)"
-   },
-   {
-    "sha": "0b42fec",
-    "data": "2026-11-23",
-    "assunto": "infra: adiciona concurrency ao ci.yml para cancelar runs obsoletos (#319)"
    }
   ],
-  "arquivos_mudados_7d": 503,
+  "arquivos_mudados_7d": 504,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 35
+    "mudancas": 36
    },
    {
     "pasta": "src/hooks/logistics",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 35
+    "mudancas": 36
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -211,11 +211,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
     "arquivo": "package.json",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
@@ -251,6 +251,10 @@
    },
    {
     "arquivo": "supabase/functions/ai-logistics-assistant/index.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/nexus-webhook-receiver/index.ts",
     "mudancas": 6
    },
    {
@@ -292,16 +296,12 @@
    {
     "arquivo": "src/pages/ConfiguracoesFrete.tsx",
     "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/CotacaoMultiCanal.tsx",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 281
+    "commits": 282
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1524,
-  "arquivos_codigo": 918,
-  "linhas_codigo": 179176,
+  "arquivos_total": 1525,
+  "arquivos_codigo": 919,
+  "linhas_codigo": 179258,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 152,
+  "testes": 153,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -496,15 +496,15 @@
   },
   "supabase/functions": {
    "arquivos": 124,
-   "linhas": 15074
+   "linhas": 15090
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 17,
-   "linhas": 2077
+   "arquivos": 18,
+   "linhas": 2143
   },
   "tests/e2e": {
    "arquivos": 2,

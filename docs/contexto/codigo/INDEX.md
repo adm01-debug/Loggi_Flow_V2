@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `556977b5cbe9a7b093bf2358f0ea98a1399a40a8` (2026-11-23T23:37:32-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a7c6e1024f7c2a5421e5c3e195e8f0300d0f636d` (2026-11-23T23:47:15-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (831), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (832), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1524 |
-| arquivos_codigo | 918 |
-| linhas_codigo | 179176 |
+| arquivos_total | 1525 |
+| arquivos_codigo | 919 |
+| linhas_codigo | 179258 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 250 |
 | cron_jobs | 28 |
-| testes | 152 |
+| testes | 153 |
 | workflows | 17 |
 | scripts | 62 |
 | docs_md | 262 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (121), src/features (41), src/components (14)
 - servicos_logica: src/lib (34), src/services (5), src/utils (5)
-- testes: co-localizado (*.test) (78), outro (47), tests/ (27)
+- testes: co-localizado (*.test) (78), outro (47), tests/ (28)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
@@ -275,17 +275,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9751 nós · 23495 arestas · 919 comunidades · grafo do commit `556977b5`
-- comunidades maiores: lucide-react (265), sonner (250), cn (246), client.ts (151), react (131), ui/index.ts (130), safeFetch (128), db-observability/index.ts (126), ref_node_fs (119), ValidationError (107), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), package.json (97)
+- 9759 nós · 23534 arestas · 912 comunidades · grafo do commit `a7c6e102`
+- comunidades maiores: lucide-react (258), utils.ts (248), cn (245), react (222), db-observability/index.ts (160), useAuth (156), input.tsx (129), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (115), ValidationError (112), ref_node_fs (108), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), client.ts (93)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (35)
+- docs/qa/05-PROGRESSO.md (36)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
-- package-lock.json (15)
-- package.json (15)
+- package-lock.json (14)
+- package.json (14)
 - .github/workflows/contexto-ia.yml (8)
 - src/pages/Coletas.tsx (7)
 - .github/workflows/ci.yml (6)
@@ -295,7 +295,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/pages/Envios.tsx (6)
 - src/pages/KanbanEntregas.tsx (6)
 - supabase/functions/ai-logistics-assistant/index.ts (6)
-- .github/workflows/ci-nexus.yml (5)
+- supabase/functions/nexus-webhook-receiver/index.ts (6)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `a7c6e10` fix: nexus-webhook-receiver usa invokeFunction com 5s nas chamadas internas (#363)
 - 2026-11-23 `556977b` fix: ingest-biosync troca fetch nu por invokeFunction no alerta critico (#362)
 - 2026-11-23 `03a907a` fix: alerta de falha da normalizacao com tempo limite (etapa 157) (#361)
 - 2026-11-23 `c753792` feat: cria chamada entre funcoes com tempo limite (etapa 156) (#360)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-23 `5bfd48e` fix: exige e valida data no webhook-status antes de desestruturar (etapa 147)
 - 2026-11-23 `ca15101` fix: valida peso e UF na smart-carrier-selection antes do calculo (etapa 146)
 - 2026-11-23 `fd419b1` fix: allowlist de campos e validacao de action/reportId no scheduled-reports (etapas 143-145)
-- 2026-11-23 `232c7d5` fix: chave de dedupe deterministica nos webhooks lalamove, nexus e carrier (etapas 138-141) (#348)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

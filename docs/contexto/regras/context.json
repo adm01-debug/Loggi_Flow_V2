@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "556977b5cbe9a7b093bf2358f0ea98a1399a40a8",
+  "sha": "a7c6e1024f7c2a5421e5c3e195e8f0300d0f636d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 02:37 UTC",
-  "files_total": 1534,
-  "code_files": 1182,
-  "code_lines": 195734,
+  "generated_at": "2026-11-24 02:47 UTC",
+  "files_total": 1535,
+  "code_files": 1183,
+  "code_lines": 195816,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "15e7430028100cc4",
+ "facts_hash": "50496da3a89133b9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 373,
+   ".ts": 374,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -26382,17 +26382,13 @@
      "SUPABASE_URL"
     ],
     "external": [],
-    "invokes": [
-     "normalize-freight-response"
-    ],
+    "invokes": [],
     "doc": "",
     "errors": [
      "Unsupported event source or type",
      "data is required for messages.upsert"
     ],
-    "side_effects": [
-     "invoke("
-    ],
+    "side_effects": [],
     "webhook_events": [
      "messages.upsert"
     ],
@@ -30357,7 +30353,7 @@
   {
    "module": "supabase/functions",
    "files": 124,
-   "lines": 15074,
+   "lines": 15090,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30638,8 +30634,8 @@
   },
   {
    "module": "tests",
-   "files": 27,
-   "lines": 2671,
+   "files": 28,
+   "lines": 2737,
    "tables": [
     "tabelas_frete"
    ],
@@ -30673,6 +30669,7 @@
     "tests/contracts/lalamove-tracking-id.spec.ts",
     "tests/contracts/melhor-envio-cotacao.spec.ts",
     "tests/contracts/nexus-contracts.spec.ts",
+    "tests/contracts/nexus-webhook-normalizacao.spec.ts",
     "tests/contracts/normalize-freight-alerta-interno.spec.ts",
     "tests/contracts/ocr-receipt-entrada.spec.ts",
     "tests/contracts/resend-email-contrato.spec.ts",
@@ -33264,8 +33261,7 @@
    ],
    "normalize-freight-response": [
     "src/components/freight/ResponseConsole.tsx",
-    "src/components/transportadoras/NormalizationMapping.tsx",
-    "supabase/functions/nexus-webhook-receiver/index.ts"
+    "src/components/transportadoras/NormalizationMapping.tsx"
    ],
    "ocr-receipt-processor": [
     "src/components/shipping/DeliveryReceiptUpload.tsx"
@@ -41814,6 +41810,11 @@
     "value": "999"
    },
    {
+    "file": "supabase/functions/nexus-webhook-receiver/index.ts",
+    "name": "NORMALIZE_TIMEOUT_MS",
+    "value": "5_000"
+   },
+   {
     "file": "supabase/functions/push-send/index.ts",
     "name": "MAX_BATCH",
     "value": "100"
@@ -49977,6 +49978,26 @@
     "name": "should reject negative prices"
    },
    {
+    "file": "tests/contracts/nexus-webhook-normalizacao.spec.ts",
+    "name": "nexus-webhook-receiver: normalizacao interna com tempo limite"
+   },
+   {
+    "file": "tests/contracts/nexus-webhook-normalizacao.spec.ts",
+    "name": "nao usa mais functions.invoke e chama as duas vezes com 5 s"
+   },
+   {
+    "file": "tests/contracts/nexus-webhook-normalizacao.spec.ts",
+    "name": "responde 200 com a normalizacao nula quando o gateway nao responde"
+   },
+   {
+    "file": "tests/contracts/nexus-webhook-normalizacao.spec.ts",
+    "name": "registra o motivo da falha sem lancar excecao"
+   },
+   {
+    "file": "tests/contracts/nexus-webhook-normalizacao.spec.ts",
+    "name": "mantem o corpo enviado e a idempotencia antes da normalizacao"
+   },
+   {
     "file": "tests/contracts/normalize-freight-alerta-interno.spec.ts",
     "name": "normalize-freight-response: alerta por WhatsApp"
    },
@@ -50634,10 +50655,6 @@
    },
    {
     "file": "supabase/functions/lalamove-api/index.ts",
-    "call": "invoke("
-   },
-   {
-    "file": "supabase/functions/nexus-webhook-receiver/index.ts",
     "call": "invoke("
    },
    {
@@ -87545,7 +87562,7 @@
   },
   "supabase/functions/nexus-webhook-receiver/index.ts": {
    "path": "supabase/functions/nexus-webhook-receiver/index.ts",
-   "lines": 191,
+   "lines": 207,
    "tables": [
     {
      "table": "transportadoras",
@@ -87572,9 +87589,6 @@
      "transportadora_id"
     ]
    },
-   "invokes": [
-    "normalize-freight-response"
-   ],
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -87582,6 +87596,12 @@
    "errors": [
     "Unsupported event source or type",
     "data is required for messages.upsert"
+   ],
+   "params": [
+    {
+     "name": "NORMALIZE_TIMEOUT_MS",
+     "value": "5_000"
+    }
    ],
    "status_values": [
     {
@@ -87597,9 +87617,6 @@
    ],
    "webhook_events": [
     "messages.upsert"
-   ],
-   "side_effects": [
-    "invoke("
    ],
    "pagination": [
     "1"
@@ -90354,6 +90371,27 @@
     "should reject negative prices"
    ]
   },
+  "tests/contracts/nexus-webhook-normalizacao.spec.ts": {
+   "path": "tests/contracts/nexus-webhook-normalizacao.spec.ts",
+   "lines": 66,
+   "is_test": true,
+   "errors": [
+    "Normalization"
+   ],
+   "params": [
+    {
+     "name": "NORMALIZE_TIMEOUT_MS",
+     "value": "5_000"
+    }
+   ],
+   "tests": [
+    "nexus-webhook-receiver: normalizacao interna com tempo limite",
+    "nao usa mais functions.invoke e chama as duas vezes com 5 s",
+    "responde 200 com a normalizacao nula quando o gateway nao responde",
+    "registra o motivo da falha sem lancar excecao",
+    "mantem o corpo enviado e a idempotencia antes da normalizacao"
+   ]
+  },
   "tests/contracts/normalize-freight-alerta-interno.spec.ts": {
    "path": "tests/contracts/normalize-freight-alerta-interno.spec.ts",
    "lines": 53,
@@ -90628,10 +90666,21 @@
   }
  },
  "git": {
-  "sha": "556977b5cbe9a7b093bf2358f0ea98a1399a40a8",
+  "sha": "a7c6e1024f7c2a5421e5c3e195e8f0300d0f636d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "a7c6e10",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: nexus-webhook-receiver usa invokeFunction com 5s nas chamadas internas (#363)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/nexus-webhook-receiver/index.ts",
+     "tests/contracts/nexus-webhook-normalizacao.spec.ts"
+    ]
+   },
    {
     "sha": "556977b",
     "date": "2026-11-23",
@@ -90985,28 +91034,16 @@
      "src/pages/RastreamentoMotorista.tsx",
      "src/pages/SLADashboard.tsx"
     ]
-   },
-   {
-    "sha": "672bf2d",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "docs: etapas 256 e 258-262 - paridade, enquadramento e hooks fantasma (#330)",
-    "files": [
-     "TEMPLATE_STRUCTURE.md",
-     "docs/MELHORIAS.md",
-     "docs/PERFEICAO_10_10.md",
-     "docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md",
-     "docs/PLANO_MELHORIAS_2026.md",
-     "docs/RELATORIO_PERFEICAO_FINAL.md",
-     "docs/prod-readiness.md",
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
     29
+   ],
+   [
+    "supabase/functions/nexus-webhook-receiver/index.ts",
+    2
    ],
    [
     "supabase/functions/ingest-biosync/index.ts",
@@ -91031,6 +91068,10 @@
    [
     "src/pages/KanbanEntregas.tsx",
     2
+   ],
+   [
+    "tests/contracts/nexus-webhook-normalizacao.spec.ts",
+    1
    ],
    [
     "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
@@ -91074,14 +91115,6 @@
    ],
    [
     "tests/contracts/evolution-whatsapp-envio.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/ai-logistics-assistant/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/ai-logistics-assistant/parse.ts",
     1
    ]
   ]
