@@ -21,7 +21,7 @@
    "src/utils (5)"
   ],
   "testes": [
-   "co-localizado (*.test) (86)",
+   "co-localizado (*.test) (87)",
    "tests/ (67)",
    "outro (50)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: count_prediction_breach_days em lote — uma chamada em vez de N (etapa 218) (#433)",
    "infra: etapa 266 - fonte do banco ausente deixa de ser silenciosa (#441)",
    "feat: etapa 018 - gate impede .env rastreado no repositorio (#438)",
    "chore: esvazia a allowlist de vulnerabilidades do gate (etapa 270) (#436)",
-   "chore: sobe os pisos de cobertura de linhas, ramos e statements (etapa 284) (#442)",
-   "docs: fecha status da etapa 060 e recalcula o resumo do plano (#440)"
+   "chore: sobe os pisos de cobertura de linhas, ramos e statements (etapa 284) (#442)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -2885,14 +2885,15 @@
    "hooks_exportados": [
     "useAccuracyMetaCycle"
    ],
-   "linhas": 126,
+   "linhas": 165,
    "dominio": "hooks/logistics",
    "tabelas": [
     "notifications",
     "prediction_accuracy_settings"
    ],
    "rpcs": [
-    "count_prediction_breach_days"
+    "count_prediction_breach_days",
+    "count_prediction_breach_days_bulk"
    ],
    "edges": [],
    "hooks_internos": [
@@ -2903,7 +2904,7 @@
    "usado_por_arquivos": [
     "src/components/predictions/AccuracyMetaCycleWidget.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/logistics/useBiometricAnomalies.ts",

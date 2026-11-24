@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `26f0a4a1ff96f75ca6d88716eabad5ac9bce1057` (2026-11-24T13:53:35-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0f327c403db69adc489246a026a54f294f4b8f18` (2026-11-24T14:04:29-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codig
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (884), SQL (270), Markdown (264), JavaScript (86), JSON (34), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (885), SQL (271), Markdown (264), JavaScript (86), JSON (34), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1593 |
-| arquivos_codigo | 977 |
-| linhas_codigo | 186859 |
+| arquivos_total | 1595 |
+| arquivos_codigo | 978 |
+| linhas_codigo | 187063 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -46,9 +46,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 179 |
 | edge_functions | 44 |
 | tabelas | 143 |
-| migrations | 255 |
+| migrations | 256 |
 | cron_jobs | 28 |
-| testes | 203 |
+| testes | 204 |
 | workflows | 17 |
 | scripts | 65 |
 | docs_md | 264 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (124), src/features (41), src/components (14)
 - servicos_logica: src/lib (35), src/services (5), src/utils (5)
-- testes: co-localizado (*.test) (86), tests/ (67), outro (50)
+- testes: co-localizado (*.test) (87), tests/ (67), outro (50)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (13), scripts/audit (5)
@@ -276,13 +276,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 10202 nós · 24455 arestas · 929 comunidades · grafo do commit `26f0a4a1`
-- comunidades maiores: react (264), lucide-react (234), utils.ts (172), ref_node_fs (169), db-observability/index.ts (155), sonner (136), ui/index.ts (129), ref_https (124), client.ts (121), ValidationError (119), ref_node_url (107), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103)
+- 10212 nós · 24470 arestas · 946 comunidades · grafo do commit `0f327c40`
+- comunidades maiores: cn (287), badge.tsx (259), App.tsx (171), ref_node_fs (168), db-observability/index.ts (164), Envios.tsx (142), client.ts (138), EmptyState (137), ValidationError (115), ref_node_url (106), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ui/index.ts (103)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (104)
+- docs/qa/05-PROGRESSO.md (105)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package.json (15)
@@ -409,6 +409,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `0f327c4` feat: count_prediction_breach_days em lote — uma chamada em vez de N (etapa 218) (#433)
 - 2026-11-24 `26f0a4a` infra: etapa 266 - fonte do banco ausente deixa de ser silenciosa (#441)
 - 2026-11-24 `7097e7a` feat: etapa 018 - gate impede .env rastreado no repositorio (#438)
 - 2026-11-24 `c4d2390` chore: esvazia a allowlist de vulnerabilidades do gate (etapa 270) (#436)
@@ -423,7 +424,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `b721b85` fix: exclusão lógica em Fretes Internos (etapa 057) (#427)
 - 2026-11-24 `fb0f0ef` chore(db): sincronizar artefatos com o banco [auto] (#426)
 - 2026-11-24 `9be9e1f` feat: adiciona exclusao logica em fretes_internos (coluna deleted_at) (#423)
-- 2026-11-24 `72b1535` infra: publica o snapshot do banco na branch contexto (#425)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

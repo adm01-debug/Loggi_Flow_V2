@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `26f0a4a1ff` · branch `main` · 2026-11-24 16:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0f327c403d` · branch `main` · 2026-11-24 17:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -159,7 +159,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 137 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 138 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -294,6 +294,7 @@
 - `supabase/migrations/20260726165713_13b8fdbe-4732-4be8-953c-9e616f80724e.sql`
 - `supabase/migrations/20260822190000_fix_record_heartbeat_columns.sql`
 - `supabase/migrations/20260902120000_hardening_pos_auditoria.sql`
+- `supabase/migrations/20261124133000_count_prediction_breach_days_bulk.sql`
 - `tests/contracts/invoke-function-timeout.spec.ts`
 - `tests/contracts/resend-email-contrato.spec.ts`
 - `tests/contracts/resend-email-erro-provedor.spec.ts`
@@ -317,6 +318,7 @@
 - `collect_db_health`
 - `compute_db_slo_for`
 - `count_prediction_breach_days`
+- `count_prediction_breach_days_bulk`
 - `detect_health_score_regression`
 - `drop_old_partitions`
 - `ensure_future_partitions`

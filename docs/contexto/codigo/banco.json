@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 255,
+ "migrations": 256,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -94,6 +94,7 @@
   "cleanup_old_telemetry_logs",
   "compute_db_slo_for",
   "count_prediction_breach_days",
+  "count_prediction_breach_days_bulk",
   "detect_health_score_regression",
   "drop_old_partitions",
   "ensure_future_partitions",
@@ -15756,6 +15757,11 @@
    "nome": "count_prediction_breach_days",
    "definida": true,
    "usada_em": 3
+  },
+  {
+   "nome": "count_prediction_breach_days_bulk",
+   "definida": true,
+   "usada_em": 1
   },
   {
    "nome": "execute_nexus_protocol",

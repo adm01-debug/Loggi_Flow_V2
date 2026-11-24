@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `26f0a4a1ff` · branch `main` · 2026-11-24 16:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0f327c403d` · branch `main` · 2026-11-24 17:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2246,7 +2246,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (899 testes em 105 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (904 testes em 106 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2270,10 +2270,10 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/notificacoes-realtime-agrupado.spec.ts` | 12 | Notificacoes: tempo real agrupado (etapa 216 / P-02) · a tela mantem o tempo real e nao recarrega a listagem por aviso · o payload do tempo real traz a linha — e por isso o update pode ser pontual · acumula a rajada numa janela de 300 a 500 ms … |
 | `tests/contracts/ocr-receipt-entrada.spec.ts` | 12 | parseReceiptRequest · aceita o caminho que o componente de upload grava · aceita imagem com qualquer extensão do upload (HEIC, JPEG, PNG) · recusa caminho fora da pasta receipts … |
 | `src/lib/predictions/mitigationRecommender.test.ts` | 11 | scoreImpact / priorityFromScore · bucket dominante recebe score 100 · bucket vazio recebe score 0 · bordas de prioridade são estáveis … |
+| `tests/contracts/accuracy-meta-consulta-unica.spec.ts` | 11 | useAccuracyMetaCycle: uma consulta a notifications (etapa 217, P-03) · nao consulta notifications dentro do laco por transportadora · busca o historico uma vez, antes do laco · traz so o campo usado e com teto ordenado … |
 | `tests/contracts/lalamove-tracking-id.spec.ts` | 11 | lalamove-tracking: identificador de rastreio (etapa 152 / B-04) · aceita o orderId que a Lalamove devolve · aceita identificador com hífen e sublinhado dentro do teto · recusa chamada sem orderId … |
 | `tests/contracts/webhook-status-input.spec.ts` | 11 | webhook-status: entrada validada (etapa 147 / B-04) · preserva os campos de data em notify_status_change · recusa corpo sem data em vez de devolver 500 · recusa data nulo, em lista ou com tipo errado … |
 | `src/hooks/common/useServerPagination.test.ts` | 10 | useServerPagination (etapa 202) · na pagina 1 pede a faixa 0..pageSize-1 · setPage vira a faixa da pagina pedida · total e totalPages vem do count do servidor, nao de rows.length … |
-| `tests/contracts/accuracy-meta-consulta-unica.spec.ts` | 10 | useAccuracyMetaCycle: uma consulta a notifications (etapa 217, P-03) · nao consulta notifications dentro do laco por transportadora · busca o historico uma vez, antes do laco · traz so o campo usado e com teto ordenado … |
 | `src/components/coletas/PickupDialog.test.tsx` | 9 | PickupDialog — criar coleta · entrada valida: um insert com os campos obrigatorios e a tela e avisada · campo obrigatorio ausente: rejeita antes do insert · erro do banco: a mutacao rejeita, o usuario ve o motivo e a tela nao fecha … |
 | `src/hooks/common/useBulkActions.test.ts` | 9 | useBulkActions — selection state · toggle adds and removes an id idempotently · selectAll captures every id; clearSelection resets to empty · useBulkActions — mutation dispatch … |
 | `src/hooks/rodonaves/useGatewayHealth.test.ts` | 9 | aggregateUptime · retorna vazio para histórico vazio · calcula uptime percentual corretamente · separa métricas por gateway … |
@@ -2342,6 +2342,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/webhook-idempotencia.spec.ts` | 5 | Contrato de idempotencia - $nome (B-01) · grava o marcador antes do primeiro write de negocio · trata a violacao de unicidade (23505) como duplicata · nao faz consulta previa nem gravacao tardia do marcador … |
 | `tests/unit/modules-integrity.spec.ts` | 5 | Freight-Quest Module Integrity · Logistics Engine · should correctly calculate delivery dates with margin · Financial Core … |
 | `src/components/common/BulkActions.test.tsx` | 4 | BulkActions - acao destrutiva · nao executa a acao ao clicar no botao: apenas abre a confirmacao · nao confirma enquanto a palavra exigida nao for digitada · acao nao destrutiva executa direto, sem confirmacao |
+| `src/hooks/logistics/useAccuracyMetaCycle.test.ts` | 4 | useAccuracyMetaCycle (etapa 218) · responde todos os pares numa unica chamada quando a variante em lote existe · cai na chamada antiga, uma por transportadora, quando a variante em lote falha · cai na chamada antiga quando o lote responde incompleto |
 | `src/hooks/logistics/useBoxManagement.test.ts` | 4 | alocar entrega no BOX com controle de concorrencia · count 1 (versao casou): aloca com { count: exact } e grava o historico · count 0 (registro alterado por outro usuario): recusa e nao grava historico · erro do banco: repassa o motivo e nao grava historico |
 | `src/lib/conflitoVersao.test.ts` | 4 | assertAtualizou · lanca quando nenhuma linha foi afetada · nao lanca quando a linha foi afetada · nao lanca quando o update nao pediu count |
 | `src/lib/fileSignature.test.ts` | 4 | matchesMagicBytes · aceita PDF cujo cabecalho casa com a assinatura · recusa PNG cujo cabecalho e de JPEG · recusa tipo fora da tabela de assinaturas |

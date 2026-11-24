@@ -7289,7 +7289,8 @@
     "v_prediction_accuracy_daily_carrier"
    ],
    "rpcs": [
-    "count_prediction_breach_days"
+    "count_prediction_breach_days",
+    "count_prediction_breach_days_bulk"
    ],
    "edges": [
     "accuracy-weekly-digest"

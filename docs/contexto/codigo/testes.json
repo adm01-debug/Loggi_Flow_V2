@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 203,
+ "total": 204,
  "por_tipo": {
   "contrato": 57,
   "e2e": 2,
   "pytest": 5,
-  "unit": 139
+  "unit": 140
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 86
+   "arquivos": 87
   },
   {
    "padrao": "tests/",
@@ -465,6 +465,15 @@
     "src/hooks/common/useServerPagination.ts"
    ],
    "casos": 9
+  },
+  {
+   "arquivo": "src/hooks/logistics/useAccuracyMetaCycle.test.ts",
+   "tipo": "unit",
+   "linhas": 153,
+   "testa": [
+    "src/hooks/logistics/useAccuracyMetaCycle.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/hooks/logistics/useBoxManagement.test.ts",
@@ -1151,9 +1160,9 @@
   {
    "arquivo": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
    "tipo": "contrato",
-   "linhas": 105,
+   "linhas": 117,
    "testa": [],
-   "casos": 9
+   "casos": 10
   },
   {
    "arquivo": "tests/contracts/accuracy-meta-monitor-timeout.spec.ts",
@@ -1708,6 +1717,7 @@
   "src/hooks/analytics/useKPIBenchmark.tsx": 1,
   "src/hooks/common/useBulkActions.ts": 1,
   "src/hooks/common/useServerPagination.ts": 1,
+  "src/hooks/logistics/useAccuracyMetaCycle.ts": 1,
   "src/hooks/logistics/useBoxManagement.tsx": 1,
   "src/hooks/logistics/useCotacoesMulticanal.tsx": 1,
   "src/hooks/logistics/useLogisticsCalendar.tsx": 1,
@@ -1944,7 +1954,6 @@
    "src/hooks/integrations/useExternalDbBridge.tsx",
    "src/hooks/integrations/useGeocoding.tsx",
    "src/hooks/logistics/useAccuracyMetaAudit.ts",
-   "src/hooks/logistics/useAccuracyMetaCycle.ts",
    "src/hooks/logistics/useBiometricAnomalies.ts",
    "src/hooks/logistics/useBusinessRuleEngine.tsx",
    "src/hooks/logistics/useBusinessRules.tsx",

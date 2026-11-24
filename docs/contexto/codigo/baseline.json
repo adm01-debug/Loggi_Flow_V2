@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "26f0a4a1ff96f75ca6d88716eabad5ac9bce1057",
+  "commit": "0f327c403db69adc489246a026a54f294f4b8f18",
   "branch": "main",
-  "data_commit": "2026-11-24T13:53:35-03:00",
+  "data_commit": "2026-11-24T14:04:29-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "0f327c4",
+    "data": "2026-11-24",
+    "assunto": "feat: count_prediction_breach_days em lote — uma chamada em vez de N (etapa 218) (#433)"
+   },
    {
     "sha": "26f0a4a",
     "data": "2026-11-24",
@@ -126,25 +131,20 @@
     "sha": "dc3aa71",
     "data": "2026-11-24",
     "assunto": "feat: leva a maquina de estados e a trava de NF para o banco (etapas 028-032) (#417)"
-   },
-   {
-    "sha": "17f1977",
-    "data": "2026-11-24",
-    "assunto": "docs: fecha o estado dos 65 achados e o relatorio final do QA (etapas 297, 298 e 300) (#416)"
    }
   ],
-  "arquivos_mudados_7d": 684,
+  "arquivos_mudados_7d": 686,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 104
-   },
-   {
-    "pasta": "src/features/db-observability",
-    "mudancas": 82
+    "mudancas": 105
    },
    {
     "pasta": "src/hooks/logistics",
+    "mudancas": 84
+   },
+   {
+    "pasta": "src/features/db-observability",
     "mudancas": 82
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 104
+    "mudancas": 105
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1593,
-  "arquivos_codigo": 977,
-  "linhas_codigo": 186859,
+  "arquivos_total": 1595,
+  "arquivos_codigo": 978,
+  "linhas_codigo": 187063,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 179,
   "edge_functions": 44,
   "tabelas": 143,
-  "migrations": 255,
+  "migrations": 256,
   "cron_jobs": 28,
-  "testes": 203,
+  "testes": 204,
   "workflows": 17,
   "scripts": 65,
   "docs_md": 264
@@ -459,8 +459,8 @@
    "linhas": 6359
   },
   "src/hooks": {
-   "arquivos": 130,
-   "linhas": 20546
+   "arquivos": 131,
+   "linhas": 20738
   },
   "src/i18n.ts": {
    "arquivos": 1,
@@ -504,7 +504,7 @@
   },
   "tests/contracts": {
    "arquivos": 57,
-   "linhas": 5919
+   "linhas": 5931
   },
   "tests/e2e": {
    "arquivos": 2,
