@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 186,
+ "total": 187,
  "por_tipo": {
-  "contrato": 50,
+  "contrato": 51,
   "e2e": 2,
   "pytest": 5,
   "unit": 129
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 60
+   "arquivos": 61
   },
   {
    "padrao": "outro",
@@ -1317,6 +1317,13 @@
    "casos": 4
   },
   {
+   "arquivo": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+   "tipo": "contrato",
+   "linhas": 124,
+   "testa": [],
+   "casos": 17
+  },
+  {
    "arquivo": "tests/contracts/ocr-receipt-entrada.spec.ts",
    "tipo": "contrato",
    "linhas": 123,
@@ -1782,6 +1789,7 @@
    "src/hooks/data/useDocumentUpload.ts",
    "src/hooks/data/useImageUpload.tsx",
    "src/hooks/data/useMemoizedQuery.ts",
+   "src/hooks/data/useNotificacoesPage.ts",
    "src/hooks/data/usePrefetch.ts",
    "src/hooks/data/useRealtime.tsx",
    "src/hooks/data/useResilientMutation.ts",

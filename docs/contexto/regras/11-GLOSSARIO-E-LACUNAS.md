@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `45be2b3d71` · branch `main` · 2026-11-24 07:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5b4bbf3e32` · branch `main` · 2026-11-24 07:27 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -168,6 +168,7 @@
 | `Density` (TS) | compact \| standard \| comfortable |  | `src/hooks/common/useDensity.ts` |
 | `ImportStatus` (TS) | idle \| parsing \| validating \| importing \| complete \| error |  | `src/hooks/common/useImportData.ts` |
 | `SortDirection` (TS) | asc \| desc |  | `src/hooks/common/useSorting.ts` |
+| `TIPOS_NOTIFICACAO` (TS) | "info", "success", "warning", "error", "achievement", |  | `src/hooks/data/useNotificacoesPage.ts` |
 | `BadgeTier` (TS) | bronze \| silver \| gold \| platinum \| diamond |  | `src/hooks/gamification/useGamification.ts` |
 | `BadgeRarity` (TS) | common \| rare \| epic \| legendary |  | `src/hooks/gamification/useGamification.ts` |
 | `EntityType` (TS) | coleta \| entrega \| ocorrencia \| frete |  | `src/hooks/logistics/useBusinessRules.tsx` |

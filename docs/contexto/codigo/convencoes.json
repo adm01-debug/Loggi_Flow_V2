@@ -11,7 +11,7 @@
    "src/features (41)"
   ],
   "hooks": [
-   "src/hooks (122)",
+   "src/hooks (123)",
    "src/features (41)",
    "src/components (14)"
   ],
@@ -22,7 +22,7 @@
   ],
   "testes": [
    "co-localizado (*.test) (79)",
-   "tests/ (60)",
+   "tests/ (61)",
    "outro (47)"
   ],
   "edge_functions": "supabase/functions",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: paginacao, filtro e busca de notificacoes no servidor (etapas 213-215) (#399)",
    "fix: teto de 200 e colunas explicitas na listagem de cotacoes multicanal (etapa 210) (#397)",
    "feat: calendario logistico recorta o mes exibido no servidor (etapa 209) (#396)",
    "fix: teto de 500 na leitura de entregas do calendario logistico (etapa 208) (#395)",
-   "fix: teto de 500 na leitura de coletas do calendario logistico (etapa 207) (#394)",
-   "feat: torna obrigatoria a janela de datas do useTrackingAnalytics (etapa 206) (#393)"
+   "fix: teto de 500 na leitura de coletas do calendario logistico (etapa 207) (#394)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

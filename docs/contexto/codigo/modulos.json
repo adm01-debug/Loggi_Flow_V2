@@ -3407,6 +3407,7 @@
     "features/preferences",
     "hooks",
     "hooks/analytics",
+    "hooks/data",
     "hooks/logistics",
     "pages"
    ],
@@ -3433,9 +3434,9 @@
   },
   {
    "modulo": "hooks/data",
-   "arquivos": 7,
+   "arquivos": 8,
    "testes": 0,
-   "linhas": 846,
+   "linhas": 964,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3444,6 +3445,7 @@
     "useAuth",
     "useDocumentUpload",
     "useImageUpload",
+    "useNotificacoesPage",
     "usePrefetch",
     "useSoftDelete",
     "useTelemetry"
@@ -3452,6 +3454,7 @@
     "useDocumentUpload",
     "useImageUpload",
     "useMemoizedQuery",
+    "useNotificacoesPage",
     "usePrefetch",
     "useMultiTableRealtime",
     "useRealtime",
@@ -3465,6 +3468,7 @@
     "coletas",
     "entregas",
     "error_events",
+    "notifications",
     "profiles",
     "security_events",
     "telemetry_logs",
@@ -3492,6 +3496,7 @@
      "clientes",
      "coletas",
      "entregas",
+     "notifications",
      "transportadoras"
     ],
     "rpcs": []
@@ -3506,6 +3511,7 @@
    ],
    "depende_de_modulos": [
     "hooks/analytics",
+    "hooks/common",
     "integrations/supabase",
     "lib",
     "services/resilience"
@@ -4720,7 +4726,7 @@
    "modulo": "pages",
    "arquivos": 59,
    "testes": 0,
-   "linhas": 31208,
+   "linhas": 31179,
    "itens_menu": [
     "Administração",
     "Administração",
@@ -4942,6 +4948,7 @@
     "useNavigationHistory",
     "useNewDeviceDetection",
     "useNexusHealth",
+    "useNotificacoesPage",
     "useNotificationBadge",
     "useNotificationPreferences",
     "useNotifications",

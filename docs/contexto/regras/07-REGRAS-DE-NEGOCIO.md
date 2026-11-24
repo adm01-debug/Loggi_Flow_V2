@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `45be2b3d71` · branch `main` · 2026-11-24 07:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5b4bbf3e32` · branch `main` · 2026-11-24 07:27 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1008,6 +1008,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `step` | `scanning` | compara | `src/components/dashboard/BiometricConsentModal.tsx` |
 | `step` | `start` | compara | `src/components/security/MFAEnroll.tsx` |
 | `step` | `success` | compara | `src/components/dashboard/BiometricConsentModal.tsx` |
+| `tipo` | `all` | compara | `src/hooks/data/useNotificacoesPage.ts` |
 | `tipo` | `coleta` | compara, escreve | `src/hooks/logistics/useUnifiedTracking.tsx`<br>`src/pages/PainelSLA.tsx`<br>`supabase/functions/predict-delays/index.ts` |
 | `tipo` | `entrega` | compara, escreve | `src/components/dashboard/LogisticsMapWidget.tsx`<br>`src/components/dashboard/MissionDetail.tsx`<br>`src/components/predictions/DelayPredictionPanel.tsx`<br>`src/hooks/logistics/useDelayPrediction.tsx`<br>`src/hooks/logistics/useUnifiedTracking.tsx`<br>… +5 |
 | `tipo` | `faturas_entregas` | escreve | `src/hooks/logistics/useConciliacao.tsx`<br>`src/pages/ConciliacaoFinanceira.tsx` |
@@ -1058,6 +1059,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Density | compact \| standard \| comfortable | `src/hooks/common/useDensity.ts` |
 | ImportStatus | idle \| parsing \| validating \| importing \| complete \| error | `src/hooks/common/useImportData.ts` |
 | SortDirection | asc \| desc | `src/hooks/common/useSorting.ts` |
+| TIPOS_NOTIFICACAO | "info", "success", "warning", "error", "achievement", | `src/hooks/data/useNotificacoesPage.ts` |
 | BadgeTier | bronze \| silver \| gold \| platinum \| diamond | `src/hooks/gamification/useGamification.ts` |
 | BadgeRarity | common \| rare \| epic \| legendary | `src/hooks/gamification/useGamification.ts` |
 | EntityType | coleta \| entrega \| ocorrencia \| frete | `src/hooks/logistics/useBusinessRules.tsx` |
@@ -1863,7 +1865,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | 500 | `src/pages/KanbanEntregas.tsx` |
 | 1 | `src/pages/MapaRotas.tsx` |
 | 50 | `src/pages/MapaRotas.tsx` |
-| 200 | `src/pages/Notificacoes.tsx` |
 | 50 | `src/pages/Ocorrencias.tsx` |
 | 500 | `src/pages/Ocorrencias.tsx` |
 | 2000 | `src/pages/PainelOTIF.tsx` |
@@ -2231,7 +2232,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (779 testes em 93 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (797 testes em 94 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2239,6 +2240,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/predictions/rootCauseAnalyzer.test.ts` | 21 | classifyMotivo · classifica %s corretamente · retorna  · normalizeMotivos … |
 | `src/lib/rodonaves/latencyTrend.test.ts` | 21 | buildLatencyTrend · retorna vazio para entrada vazia · agrupa amostras da mesma hora em um único bucket · separa buckets por hora e ordena cronologicamente … |
 | `src/lib/freightForecast.test.ts` | 18 | serieHistoricaFrete · devolve vazio sem entrada · soma por mes e completa mes vazio dentro da janela com zero · nao recua alem de 6 meses mesmo com dado antigo … |
+| `tests/contracts/notificacoes-paginacao-servidor.spec.ts` | 18 | Notificacoes: paginacao, filtro e busca no servidor (etapas 213-215) · pede a contagem exata ao servidor — sem count nao existe total real · recorta a pagina com range e nao com limit · ordena por created_at e desempata por id, nessa ordem … |
 | `src/lib/rodonaves/freightHealth.test.ts` | 17 | businessDaysBetween · ignora fins de semana · ignora feriados nacionais fixos · aceita feriados customizados … |
 | `src/lib/rodonaves/gatewaySLO.test.ts` | 17 | normalizeTarget · usa padrões quando ausente · limita valores fora da faixa · tolera NaN … |
 | `src/lib/rodonaves/sloAlerts.test.ts` | 17 | severityForStatus · mapeia status para severidade · evaluateSLOAlerts · dispara alerta crítico sem histórico … |

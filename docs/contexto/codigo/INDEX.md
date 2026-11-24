@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `45be2b3d71f5f506ee7d2c2f8332ef63139151bb` (2026-11-24T04:10:36-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5b4bbf3e325b2b57315e98c06ca14957f19d1a2a` (2026-11-24T04:26:55-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (867), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (869), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,21 +34,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1560 |
-| arquivos_codigo | 954 |
-| linhas_codigo | 182125 |
+| arquivos_total | 1562 |
+| arquivos_codigo | 956 |
+| linhas_codigo | 182338 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
 | itens_menu | 81 |
 | modulos | 75 |
 | componentes | 382 |
-| hooks | 177 |
+| hooks | 178 |
 | edge_functions | 44 |
 | tabelas | 143 |
 | migrations | 250 |
 | cron_jobs | 28 |
-| testes | 186 |
+| testes | 187 |
 | workflows | 17 |
 | scripts | 62 |
 | docs_md | 262 |
@@ -56,9 +56,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Onde ficam as coisas
 - telas: src/pages (61)
 - componentes: src/components (258), src/pages (77), src/features (41)
-- hooks: src/hooks (122), src/features (41), src/components (14)
+- hooks: src/hooks (123), src/features (41), src/components (14)
 - servicos_logica: src/lib (34), src/services (5), src/utils (5)
-- testes: co-localizado (*.test) (79), tests/ (60), outro (47)
+- testes: co-localizado (*.test) (79), tests/ (61), outro (47)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
@@ -86,7 +86,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/analytics | 0 | 0 | 11 | 12 | 1 | 13 |
 | hooks/auth | 0 | 0 | 8 | 8 | 1 | 8 |
 | hooks/common | 0 | 0 | 20 | 22 | 0 | 10 |
-| hooks/data | 0 | 0 | 7 | 6 | 0 | 11 |
+| hooks/data | 0 | 0 | 8 | 7 | 0 | 12 |
 | hooks/integrations | 0 | 0 | 5 | 3 | 5 | 5 |
 | hooks/logistics | 0 | 0 | 41 | 42 | 8 | 35 |
 | hooks/notifications | 0 | 0 | 6 | 7 | 2 | 7 |
@@ -95,7 +95,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib | 0 | 0 | 19 | 0 | 0 | 0 |
 | lib/predictions | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/rodonaves | 0 | 0 | 8 | 0 | 0 | 0 |
-| pages | 79 | 59 | 59 | 136 | 36 | 82 |
+| pages | 79 | 59 | 59 | 137 | 36 | 82 |
 | pages/admin | 2 | 2 | 2 | 68 | 3 | 20 |
 | pages/auth | 0 | 0 | 5 | 2 | 3 | 1 |
 | utils | 0 | 0 | 5 | 0 | 1 | 3 |
@@ -275,13 +275,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9950 nós · 23993 arestas · 906 comunidades · grafo do commit `45be2b3d`
-- comunidades maiores: client.ts (265), cn (215), db-observability/index.ts (184), ref_node_fs (182), button.tsx (176), App.tsx (170), AlertasCusto.tsx (148), ref_https (120), badge.tsx (105), common/index.ts (104), Envios.tsx (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103)
+- 9962 nós · 24022 arestas · 916 comunidades · grafo do commit `5b4bbf3e`
+- comunidades maiores: button.tsx (252), lucide-react (251), Envios.tsx (214), client.ts (186), ref_node_fs (166), db-observability/index.ts (148), react (117), ref_https (116), ValidationError (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), cn (102), ui/index.ts (98)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (70)
+- docs/qa/05-PROGRESSO.md (71)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package-lock.json (14)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `5b4bbf3` feat: paginacao, filtro e busca de notificacoes no servidor (etapas 213-215) (#399)
 - 2026-11-24 `45be2b3` fix: teto de 200 e colunas explicitas na listagem de cotacoes multicanal (etapa 210) (#397)
 - 2026-11-24 `18f3b11` feat: calendario logistico recorta o mes exibido no servidor (etapa 209) (#396)
 - 2026-11-24 `b0eaf61` fix: teto de 500 na leitura de entregas do calendario logistico (etapa 208) (#395)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `f6ebea5` fix: ingest-biosync deduplica a telemetria do dispositivo (etapa 199) (#386)
 - 2026-11-24 `e6f7bed` fix: tira o curinga de CORS das 5 funcoes restantes do achado B-07 (#385)
 - 2026-11-24 `0b8a3cb` fix: onda 5 de CORS tira o curinga de 19 funcoes (etapas 180-198) (#384)
-- 2026-11-24 `24d37a4` fix: secure-store resolve o CORS pela origem da requisicao (etapa 179) (#383)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "45be2b3d71f5f506ee7d2c2f8332ef63139151bb",
+  "commit": "5b4bbf3e325b2b57315e98c06ca14957f19d1a2a",
   "branch": "main",
-  "data_commit": "2026-11-24T04:10:36-03:00",
+  "data_commit": "2026-11-24T04:26:55-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "5b4bbf3",
+    "data": "2026-11-24",
+    "assunto": "feat: paginacao, filtro e busca de notificacoes no servidor (etapas 213-215) (#399)"
+   },
    {
     "sha": "45be2b3",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "4e04c9d",
     "data": "2026-11-24",
     "assunto": "fix: rodonaves-api nao expoe mais o erro de login do parceiro (etapa 170) (#374)"
-   },
-   {
-    "sha": "fbaa128",
-    "data": "2026-11-24",
-    "assunto": "fix: lalamove-api nao repassa mais o corpo de erro do parceiro (etapa 169) (#373)"
    }
   ],
-  "arquivos_mudados_7d": 552,
+  "arquivos_mudados_7d": 554,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 70
+    "mudancas": 71
    },
    {
     "pasta": "src/components/ui",
@@ -184,11 +184,11 @@
     "mudancas": 19
    },
    {
-    "pasta": "src/components/melhorenvio",
-    "mudancas": 18
+    "pasta": "src/hooks/data",
+    "mudancas": 19
    },
    {
-    "pasta": "src/hooks/data",
+    "pasta": "src/components/melhorenvio",
     "mudancas": 18
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 70
+    "mudancas": 71
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1560,
-  "arquivos_codigo": 954,
-  "linhas_codigo": 182125,
+  "arquivos_total": 1562,
+  "arquivos_codigo": 956,
+  "linhas_codigo": 182338,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 81,
   "modulos": 75,
   "componentes": 382,
-  "hooks": 177,
+  "hooks": 178,
   "edge_functions": 44,
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 186,
+  "testes": 187,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -459,8 +459,8 @@
    "linhas": 6359
   },
   "src/hooks": {
-   "arquivos": 127,
-   "linhas": 20152
+   "arquivos": 128,
+   "linhas": 20270
   },
   "src/i18n.ts": {
    "arquivos": 1,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 34119
+   "linhas": 34090
   },
   "src/services": {
    "arquivos": 5,
@@ -503,8 +503,8 @@
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 50,
-   "linhas": 4524
+   "arquivos": 51,
+   "linhas": 4648
   },
   "tests/e2e": {
    "arquivos": 2,

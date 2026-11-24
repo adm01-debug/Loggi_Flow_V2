@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 177,
+ "total": 178,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/index.ts",
@@ -1583,7 +1583,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 78,
+   "usado_por": 79,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/ai/AIAssistant.tsx",
@@ -1891,10 +1891,11 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/auth/PasswordStrengthIndicator.tsx",
-    "src/hooks/index.ts"
+    "src/hooks/index.ts",
+    "src/pages/Notificacoes.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -1962,7 +1963,7 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 19,
+   "usado_por": 18,
    "usado_por_arquivos": [
     "src/components/audit/AuditTrailViewer.tsx",
     "src/components/freight/FreightTableManager.tsx",
@@ -1979,7 +1980,6 @@
     "src/pages/GestaoBox.tsx",
     "src/pages/LojaRecompensas.tsx",
     "src/pages/MapaRotas.tsx",
-    "src/pages/Notificacoes.tsx",
     "src/pages/Ocorrencias.tsx",
     "src/pages/Ranking.tsx",
     "src/pages/Transportadoras.tsx"
@@ -2203,7 +2203,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 19,
+   "usado_por": 18,
    "usado_por_arquivos": [
     "src/components/audit/AuditTrailViewer.tsx",
     "src/components/freight/FreightTableManager.tsx",
@@ -2220,7 +2220,6 @@
     "src/pages/FretesInternos.tsx",
     "src/pages/GestaoBox.tsx",
     "src/pages/LojaRecompensas.tsx",
-    "src/pages/Notificacoes.tsx",
     "src/pages/Ocorrencias.tsx",
     "src/pages/Ranking.tsx",
     "src/pages/Transportadoras.tsx"
@@ -2299,8 +2298,10 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/hooks/data/useNotificacoesPage.ts"
+   ],
    "coberto_por_testes": 1
   },
   {
@@ -2424,6 +2425,29 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/hooks/index.ts"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/data/useNotificacoesPage.ts",
+   "hooks_exportados": [
+    "useNotificacoesPage"
+   ],
+   "linhas": 118,
+   "dominio": "hooks/data",
+   "tabelas": [
+    "notifications"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/Notificacoes.tsx"
    ],
    "coberto_por_testes": 0
   },

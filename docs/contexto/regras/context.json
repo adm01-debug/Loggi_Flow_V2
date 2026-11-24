@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "45be2b3d71f5f506ee7d2c2f8332ef63139151bb",
+  "sha": "5b4bbf3e325b2b57315e98c06ca14957f19d1a2a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 07:11 UTC",
-  "files_total": 1570,
-  "code_files": 1218,
-  "code_lines": 198683,
+  "generated_at": "2026-11-24 07:27 UTC",
+  "files_total": 1572,
+  "code_files": 1220,
+  "code_lines": 198896,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "c22c296b2e04a0b6",
+ "facts_hash": "136546e86d45ff0a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 409,
+   ".ts": 411,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -25197,7 +25197,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 77
+    "deps_count": 78
    },
    {
     "path": "/ocorrencias",
@@ -28291,6 +28291,10 @@
     "file": "src/hooks/data/useMemoizedQuery.ts"
    },
    {
+    "name": "useNotificacoesPage",
+    "file": "src/hooks/data/useNotificacoesPage.ts"
+   },
+   {
     "name": "usePrefetch",
     "file": "src/hooks/data/usePrefetch.ts"
    },
@@ -29665,8 +29669,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 127,
-   "lines": 20152,
+   "files": 128,
+   "lines": 20270,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -29851,6 +29855,7 @@
     "src/hooks/data/useDocumentUpload.ts",
     "src/hooks/data/useImageUpload.tsx",
     "src/hooks/data/useMemoizedQuery.ts",
+    "src/hooks/data/useNotificacoesPage.ts",
     "src/hooks/data/usePrefetch.ts",
     "src/hooks/data/useRealtime.tsx",
     "src/hooks/data/useResilientMutation.ts",
@@ -29884,8 +29889,7 @@
     "src/hooks/logistics/useLalamoveTracking.tsx",
     "src/hooks/logistics/useLogisticaReversaReal.tsx",
     "src/hooks/logistics/useLogisticsCalendar.tsx",
-    "src/hooks/logistics/useLogisticsCosts.tsx",
-    "src/hooks/logistics/useLogisticsIntelligence.tsx"
+    "src/hooks/logistics/useLogisticsCosts.tsx"
    ]
   },
   {
@@ -30042,7 +30046,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 34119,
+   "lines": 34090,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -30628,12 +30632,13 @@
   },
   {
    "module": "tests",
-   "files": 60,
-   "lines": 5118,
+   "files": 61,
+   "lines": 5242,
    "tables": [
     "audit_logs",
     "cotacoes_multicanal",
     "freight_selection_rules",
+    "notifications",
     "profiles",
     "rastreamento_historico",
     "tabelas_frete"
@@ -30691,6 +30696,7 @@
     "tests/contracts/nexus-webhook-normalizacao.spec.ts",
     "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
     "tests/contracts/normalize-freight-alerta-interno.spec.ts",
+    "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
     "tests/contracts/ocr-receipt-entrada.spec.ts",
     "tests/contracts/predict-delays-timeout.spec.ts",
     "tests/contracts/push-send-timeout.spec.ts",
@@ -31416,16 +31422,17 @@
    },
    "notifications": {
     "select": [
+     "src/hooks/data/useNotificacoesPage.ts",
      "src/hooks/logistics/useAccuracyMetaAudit.ts",
      "src/hooks/logistics/useAccuracyMetaCycle.ts",
      "src/hooks/logistics/useChannelHealth.ts",
      "src/hooks/notifications/useNotifications.tsx",
-     "src/pages/Notificacoes.tsx",
      "supabase/functions/accuracy-meta-monitor/index.ts",
      "supabase/functions/accuracy-weekly-digest/index.ts"
     ],
     "ref": [
-     "src/hooks/logistics/useBusinessRuleEngine.tsx"
+     "src/hooks/logistics/useBusinessRuleEngine.tsx",
+     "tests/contracts/notificacoes-paginacao-servidor.spec.ts"
     ],
     "insert": [
      "src/hooks/logistics/useSLAAlerts.tsx",
@@ -32271,6 +32278,7 @@
     "read",
     "read_at",
     "title",
+    "type",
     "user_id"
    ],
    "ocorrencias": [
@@ -34088,6 +34096,11 @@
     "file": "src/hooks/common/useSorting.ts",
     "name": "SortDirection",
     "values": "asc | desc"
+   },
+   {
+    "file": "src/hooks/data/useNotificacoesPage.ts",
+    "name": "TIPOS_NOTIFICACAO",
+    "values": "\"info\", \"success\", \"warning\", \"error\", \"achievement\","
    },
    {
     "file": "src/hooks/gamification/useGamification.ts",
@@ -43903,6 +43916,12 @@
     "kind": "escreve"
    },
    {
+    "file": "src/hooks/data/useNotificacoesPage.ts",
+    "field": "tipo",
+    "value": "all",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/data/useRealtime.tsx",
     "field": "status",
     "value": "SUBSCRIBED",
@@ -50725,6 +50744,78 @@
    {
     "file": "tests/contracts/normalize-freight-alerta-interno.spec.ts",
     "name": "registra o resumo só quando houve falha"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "Notificacoes: paginacao, filtro e busca no servidor (etapas 213-215)"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "pede a contagem exata ao servidor — sem count nao existe total real"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "recorta a pagina com range e nao com limit"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "ordena por created_at e desempata por id, nessa ordem"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "manda os tres filtros para o banco em vez de filtrar em memoria"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "busca em titulo e mensagem"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "limpa a sintaxe do PostgREST do termo digitado"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "poe os filtros na queryKey para voltar a pagina 1 quando eles mudam"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "nao consulta antes de saber o usuario"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "conta o total e as nao lidas sem trazer linha (head: true)"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "a tela abandonou a paginacao e o filtro em memoria"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "a busca passa pelo debounce antes de virar consulta"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "a selecao e a lista usam as linhas da pagina que veio do servidor"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "mostra o total do servidor, nunca o tamanho da pagina"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "calcula a faixa exibida a partir do total do servidor"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "so mostra vazio ou paginacao depois que a consulta terminou"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "limpar filtros zera a busca da tela"
+   },
+   {
+    "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "name": "oferece so os tipos que existem no enum do banco"
    },
    {
     "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
@@ -58177,10 +58268,6 @@
     "limit": "50"
    },
    {
-    "file": "src/pages/Notificacoes.tsx",
-    "limit": "200"
-   },
-   {
     "file": "src/pages/Ocorrencias.tsx",
     "limit": "50"
    },
@@ -59539,6 +59626,9 @@
       "escreve:src/hooks/logistics/useUnifiedTracking.tsx",
       "escreve:src/pages/PainelSLA.tsx",
       "escreve:supabase/functions/predict-delays-scheduled/index.ts"
+     ],
+     "all": [
+      "compara:src/hooks/data/useNotificacoesPage.ts"
      ],
      "faturas_entregas": [
       "escreve:src/hooks/logistics/useConciliacao.tsx",
@@ -77626,6 +77716,58 @@
     "gcTime: 30 * 60 * 1000, // Keep in memory for 30 minutes"
    ]
   },
+  "src/hooks/data/useNotificacoesPage.ts": {
+   "path": "src/hooks/data/useNotificacoesPage.ts",
+   "lines": 118,
+   "exports": [
+    "const TIPOS_NOTIFICACAO",
+    "type TipoNotificacao",
+    "interface Notificacao",
+    "interface NotificacaoFiltros",
+    "function useNotificacoesPage"
+   ],
+   "tables": [
+    {
+     "table": "notifications",
+     "op": "select"
+    },
+    {
+     "table": "notifications",
+     "op": "select"
+    },
+    {
+     "table": "notifications",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "notifications": [
+     "created_at",
+     "id",
+     "message",
+     "read",
+     "title",
+     "type",
+     "user_id"
+    ]
+   },
+   "enums": [
+    {
+     "name": "TIPOS_NOTIFICACAO",
+     "values": "\"info\", \"success\", \"warning\", \"error\", \"achievement\","
+    }
+   ],
+   "status_values": [
+    {
+     "field": "tipo",
+     "value": "all",
+     "kind": "compara"
+    }
+   ],
+   "hooks": [
+    "useNotificacoesPage"
+   ]
+  },
   "src/hooks/data/usePrefetch.ts": {
    "path": "src/hooks/data/usePrefetch.ts",
    "lines": 122,
@@ -84931,15 +85073,11 @@
   },
   "src/pages/Notificacoes.tsx": {
    "path": "src/pages/Notificacoes.tsx",
-   "lines": 400,
+   "lines": 371,
    "exports": [
     "function Notificacoes"
    ],
    "tables": [
-    {
-     "table": "notifications",
-     "op": "select"
-    },
     {
      "table": "notifications",
      "op": "update"
@@ -84967,10 +85105,7 @@
      "read",
      "user_id"
     ]
-   },
-   "pagination": [
-    "200"
-   ]
+   }
   },
   "src/pages/Ocorrencias.tsx": {
    "path": "src/pages/Ocorrencias.tsx",
@@ -91901,6 +92036,47 @@
     "registra o resumo só quando houve falha"
    ]
   },
+  "tests/contracts/notificacoes-paginacao-servidor.spec.ts": {
+   "path": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+   "lines": 124,
+   "is_test": true,
+   "tables": [
+    {
+     "table": "notifications",
+     "op": "ref"
+    },
+    {
+     "table": "notifications",
+     "op": "ref"
+    }
+   ],
+   "rule_comments": [
+    "`.limit()` junto de `.range()` corta a faixa e devolve pagina vazia na ultima."
+   ],
+   "tests": [
+    "Notificacoes: paginacao, filtro e busca no servidor (etapas 213-215)",
+    "pede a contagem exata ao servidor — sem count nao existe total real",
+    "recorta a pagina com range e nao com limit",
+    "ordena por created_at e desempata por id, nessa ordem",
+    "manda os tres filtros para o banco em vez de filtrar em memoria",
+    "busca em titulo e mensagem",
+    "limpa a sintaxe do PostgREST do termo digitado",
+    "poe os filtros na queryKey para voltar a pagina 1 quando eles mudam",
+    "nao consulta antes de saber o usuario",
+    "conta o total e as nao lidas sem trazer linha (head: true)",
+    "a tela abandonou a paginacao e o filtro em memoria",
+    "a busca passa pelo debounce antes de virar consulta",
+    "a selecao e a lista usam as linhas da pagina que veio do servidor",
+    "mostra o total do servidor, nunca o tamanho da pagina",
+    "calcula a faixa exibida a partir do total do servidor",
+    "so mostra vazio ou paginacao depois que a consulta terminou",
+    "limpar filtros zera a busca da tela",
+    "oferece so os tipos que existem no enum do banco"
+   ],
+   "pagination": [
+    "200"
+   ]
+  },
   "tests/contracts/ocr-receipt-entrada.spec.ts": {
    "path": "tests/contracts/ocr-receipt-entrada.spec.ts",
    "lines": 123,
@@ -92418,10 +92594,22 @@
   }
  },
  "git": {
-  "sha": "45be2b3d71f5f506ee7d2c2f8332ef63139151bb",
+  "sha": "5b4bbf3e325b2b57315e98c06ca14957f19d1a2a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "5b4bbf3",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "feat: paginacao, filtro e busca de notificacoes no servidor (etapas 213-215) (#399)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/hooks/data/useNotificacoesPage.ts",
+     "src/pages/Notificacoes.tsx",
+     "tests/contracts/notificacoes-paginacao-servidor.spec.ts"
+    ]
+   },
    {
     "sha": "45be2b3",
     "date": "2026-11-24",
@@ -92788,17 +92976,6 @@
      "supabase/functions/ingest-biosync/index.ts",
      "tests/contracts/ingest-biosync-erro-interno.spec.ts",
      "tests/contracts/ingest-biosync-input.spec.ts"
-    ]
-   },
-   {
-    "sha": "9f4dd96",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "feat: helper _shared/httpError.ts sem vazar detalhe interno (etapa 164) (#368)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/_shared/httpError.ts",
-     "tests/contracts/http-error.spec.ts"
     ]
    }
   ],

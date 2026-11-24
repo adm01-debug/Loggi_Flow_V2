@@ -2658,6 +2658,10 @@
   "src/hooks/data/useMemoizedQuery.ts": [
    "src/lib/queryConfig.ts"
   ],
+  "src/hooks/data/useNotificacoesPage.ts": [
+   "src/hooks/common/useServerPagination.ts",
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/data/usePrefetch.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/queryConfig.ts"
@@ -3813,9 +3817,10 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/checkbox.tsx",
-   "src/hooks/common/useFilters.ts",
-   "src/hooks/common/usePagination.ts",
+   "src/hooks/auth/useAuth.tsx",
+   "src/hooks/common/useDebounce.ts",
    "src/hooks/common/useSelection.ts",
+   "src/hooks/data/useNotificacoesPage.ts",
    "src/hooks/data/useRealtime.tsx",
    "src/integrations/supabase/client.ts",
    "src/lib/utils.ts"
