@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "63247e927f2958915b73fba801433c19e462b2ec",
+  "commit": "df6b3e2eb2cb192cf2600bbaeb028f24e615f135",
   "branch": "main",
-  "data_commit": "2026-11-24T04:34:02-03:00",
+  "data_commit": "2026-11-24T04:42:43-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "df6b3e2",
+    "data": "2026-11-24",
+    "assunto": "fix: tempo real de notificacoes deixa de recarregar a cada aviso (etapa 216) (#401)"
+   },
    {
     "sha": "63247e9",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "0b8bd19",
     "data": "2026-11-24",
     "assunto": "fix: resend-email nao repassa mais o erro do provedor de e-mail (etapa 172) (#376)"
-   },
-   {
-    "sha": "8557709",
-    "data": "2026-11-24",
-    "assunto": "fix: rodonaves-api devolve erro generico e mantem o detalhe so no log (etapa 171) (#375)"
    }
   ],
-  "arquivos_mudados_7d": 556,
+  "arquivos_mudados_7d": 558,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 72
+    "mudancas": 73
    },
    {
     "pasta": "src/components/ui",
@@ -180,11 +180,11 @@
     "mudancas": 20
    },
    {
-    "pasta": "docs/pendencias/_ordem.md",
-    "mudancas": 19
+    "pasta": "src/hooks/data",
+    "mudancas": 20
    },
    {
-    "pasta": "src/hooks/data",
+    "pasta": "docs/pendencias/_ordem.md",
     "mudancas": 19
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 72
+    "mudancas": 73
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -254,6 +254,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/pages/Notificacoes.tsx",
+    "mudancas": 6
+   },
+   {
     "arquivo": "supabase/functions/ai-logistics-assistant/index.ts",
     "mudancas": 6
    },
@@ -292,10 +296,6 @@
    {
     "arquivo": ".github/workflows/ci-nexus.yml",
     "mudancas": 5
-   },
-   {
-    "arquivo": ".github/workflows/inventario-estado-semanal.yml",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1563,
-  "arquivos_codigo": 957,
-  "linhas_codigo": 182459,
+  "arquivos_total": 1565,
+  "arquivos_codigo": 959,
+  "linhas_codigo": 182667,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 81,
   "modulos": 75,
   "componentes": 382,
-  "hooks": 178,
+  "hooks": 179,
   "edge_functions": 44,
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 188,
+  "testes": 189,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -459,8 +459,8 @@
    "linhas": 6359
   },
   "src/hooks": {
-   "arquivos": 128,
-   "linhas": 20286
+   "arquivos": 129,
+   "linhas": 20371
   },
   "src/i18n.ts": {
    "arquivos": 1,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 80,
-   "linhas": 34090
+   "linhas": 34083
   },
   "src/services": {
    "arquivos": 5,
@@ -503,8 +503,8 @@
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 52,
-   "linhas": 4753
+   "arquivos": 53,
+   "linhas": 4883
   },
   "tests/e2e": {
    "arquivos": 2,

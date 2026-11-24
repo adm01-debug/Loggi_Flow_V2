@@ -2662,6 +2662,11 @@
    "src/hooks/common/useServerPagination.ts",
    "src/integrations/supabase/client.ts"
   ],
+  "src/hooks/data/useNotificacoesRealtime.ts": [
+   "src/hooks/common/useServerPagination.ts",
+   "src/hooks/data/useNotificacoesPage.ts",
+   "src/hooks/data/useRealtime.tsx"
+  ],
   "src/hooks/data/usePrefetch.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/queryConfig.ts"
@@ -3821,7 +3826,7 @@
    "src/hooks/common/useDebounce.ts",
    "src/hooks/common/useSelection.ts",
    "src/hooks/data/useNotificacoesPage.ts",
-   "src/hooks/data/useRealtime.tsx",
+   "src/hooks/data/useNotificacoesRealtime.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/utils.ts"
   ],

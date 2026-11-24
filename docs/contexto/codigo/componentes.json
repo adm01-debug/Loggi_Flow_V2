@@ -6128,13 +6128,13 @@
     "Notificacoes"
    ],
    "export_default": "Notificacoes",
-   "linhas": 371,
+   "linhas": 364,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
     "useDebounce",
     "useNotificacoesPage",
-    "useRealtime",
+    "useNotificacoesRealtime",
     "useSelection"
    ],
    "tabelas": [

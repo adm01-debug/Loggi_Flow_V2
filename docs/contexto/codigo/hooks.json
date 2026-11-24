@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 178,
+ "total": 179,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/index.ts",
@@ -2298,9 +2298,10 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/hooks/data/useNotificacoesPage.ts"
+    "src/hooks/data/useNotificacoesPage.ts",
+    "src/hooks/data/useNotificacoesRealtime.ts"
    ],
    "coberto_por_testes": 1
   },
@@ -2445,6 +2446,29 @@
     "useQuery"
    ],
    "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/hooks/data/useNotificacoesRealtime.ts",
+    "src/pages/Notificacoes.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/data/useNotificacoesRealtime.ts",
+   "hooks_exportados": [
+    "useNotificacoesRealtime"
+   ],
+   "linhas": 85,
+   "dominio": "hooks/data",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useEffect",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/pages/Notificacoes.tsx"
@@ -2501,6 +2525,7 @@
    "usado_por": 13,
    "usado_por_arquivos": [
     "src/components/audit/AuditTrailViewer.tsx",
+    "src/hooks/data/useNotificacoesRealtime.ts",
     "src/hooks/index.ts",
     "src/hooks/logistics/useUnifiedTracking.tsx",
     "src/pages/Coletas.tsx",
@@ -2509,7 +2534,6 @@
     "src/pages/Envios.tsx",
     "src/pages/Index.tsx",
     "src/pages/KanbanEntregas.tsx",
-    "src/pages/Notificacoes.tsx",
     "src/pages/Ranking.tsx",
     "src/pages/RastreamentoMotorista.tsx",
     "src/pages/SLADashboard.tsx"

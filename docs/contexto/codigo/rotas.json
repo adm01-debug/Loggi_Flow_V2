@@ -6866,6 +6866,7 @@
     "useNavigationHistory",
     "useNexusHealth",
     "useNotificacoesPage",
+    "useNotificacoesRealtime",
     "useNotificationBadge",
     "useNotifications",
     "useOfflineSync",
@@ -6878,7 +6879,6 @@
     "useQRScanner",
     "useQuery",
     "useQueryClient",
-    "useRealtime",
     "useRef",
     "useSLANotifications",
     "useSelection",
@@ -6904,6 +6904,7 @@
     "useNavigationHistory",
     "useNexusHealth",
     "useNotificacoesPage",
+    "useNotificacoesRealtime",
     "useNotificationBadge",
     "useNotifications",
     "useOfflineSync",
@@ -6914,7 +6915,6 @@
     "usePrefetch",
     "usePushNotifications",
     "useQRScanner",
-    "useRealtime",
     "useSLANotifications",
     "useSelection",
     "useSmartAlerts",
@@ -6963,7 +6963,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 101
+   "arquivos_puxados": 102
   },
   {
    "protegida": true,

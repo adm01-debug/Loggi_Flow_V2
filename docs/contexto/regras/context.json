@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "63247e927f2958915b73fba801433c19e462b2ec",
+  "sha": "df6b3e2eb2cb192cf2600bbaeb028f24e615f135",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 07:34 UTC",
-  "files_total": 1573,
-  "code_files": 1221,
-  "code_lines": 199017,
+  "generated_at": "2026-11-24 07:43 UTC",
+  "files_total": 1575,
+  "code_files": 1223,
+  "code_lines": 199225,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "21aaa38079f63d4a",
+ "facts_hash": "3b55768856add7e2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 412,
+   ".ts": 414,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -25197,7 +25197,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 78
+    "deps_count": 79
    },
    {
     "path": "/ocorrencias",
@@ -28295,6 +28295,10 @@
     "file": "src/hooks/data/useNotificacoesPage.ts"
    },
    {
+    "name": "useNotificacoesRealtime",
+    "file": "src/hooks/data/useNotificacoesRealtime.ts"
+   },
+   {
     "name": "usePrefetch",
     "file": "src/hooks/data/usePrefetch.ts"
    },
@@ -29669,8 +29673,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 128,
-   "lines": 20286,
+   "files": 129,
+   "lines": 20371,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -29856,6 +29860,7 @@
     "src/hooks/data/useImageUpload.tsx",
     "src/hooks/data/useMemoizedQuery.ts",
     "src/hooks/data/useNotificacoesPage.ts",
+    "src/hooks/data/useNotificacoesRealtime.ts",
     "src/hooks/data/usePrefetch.ts",
     "src/hooks/data/useRealtime.tsx",
     "src/hooks/data/useResilientMutation.ts",
@@ -29888,8 +29893,7 @@
     "src/hooks/logistics/useLalamoveOrders.tsx",
     "src/hooks/logistics/useLalamoveTracking.tsx",
     "src/hooks/logistics/useLogisticaReversaReal.tsx",
-    "src/hooks/logistics/useLogisticsCalendar.tsx",
-    "src/hooks/logistics/useLogisticsCosts.tsx"
+    "src/hooks/logistics/useLogisticsCalendar.tsx"
    ]
   },
   {
@@ -30046,7 +30050,7 @@
   {
    "module": "src/pages",
    "files": 80,
-   "lines": 34090,
+   "lines": 34083,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -30632,8 +30636,8 @@
   },
   {
    "module": "tests",
-   "files": 62,
-   "lines": 5347,
+   "files": 63,
+   "lines": 5477,
    "tables": [
     "audit_logs",
     "cotacoes_multicanal",
@@ -30698,6 +30702,7 @@
     "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
     "tests/contracts/normalize-freight-alerta-interno.spec.ts",
     "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
+    "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
     "tests/contracts/ocr-receipt-entrada.spec.ts",
     "tests/contracts/predict-delays-timeout.spec.ts",
     "tests/contracts/push-send-timeout.spec.ts",
@@ -41711,6 +41716,11 @@
     "value": "12"
    },
    {
+    "file": "src/hooks/data/useNotificacoesRealtime.ts",
+    "name": "JANELA_RECARGA_MS",
+    "value": "400"
+   },
+   {
     "file": "src/hooks/data/useRealtime.tsx",
     "name": "MAX_CACHE_SIZE",
     "value": "50"
@@ -50862,6 +50872,54 @@
    {
     "file": "tests/contracts/notificacoes-paginacao-servidor.spec.ts",
     "name": "oferece so os tipos que existem no enum do banco"
+   },
+   {
+    "file": "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
+    "name": "Notificacoes: tempo real agrupado (etapa 216 / P-02)"
+   },
+   {
+    "file": "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
+    "name": "a tela mantem o tempo real e nao recarrega a listagem por aviso"
+   },
+   {
+    "file": "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
+    "name": "o payload do tempo real traz a linha — e por isso o update pode ser pontual"
+   },
+   {
+    "file": "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
+    "name": "acumula a rajada numa janela de 300 a 500 ms"
+   },
+   {
+    "file": "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
+    "name": "reinicia a janela a cada aviso, em vez de empilhar recargas"
+   },
+   {
+    "file": "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
+    "name": "dispara uma unica invalidacao, e dentro da janela"
+   },
+   {
+    "file": "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
+    "name": "cancela a recarga agendada quando a tela sai"
+   },
+   {
+    "file": "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
+    "name": "aplica a alteracao da linha no cache, sem requisicao"
+   },
+   {
+    "file": "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
+    "name": "nao escreve na entrada de contagem, que nao tem "
+   },
+   {
+    "file": "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
+    "name": "com filtro ou busca ativos volta para a recarga"
+   },
+   {
+    "file": "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
+    "name": "a tela informa o filtro ativo pelos tres filtros da consulta"
+   },
+   {
+    "file": "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
+    "name": "insert e delete recarregam agrupados; update nao"
    },
    {
     "file": "tests/contracts/ocr-receipt-entrada.spec.ts",
@@ -77818,6 +77876,22 @@
     "useNotificacoesPage"
    ]
   },
+  "src/hooks/data/useNotificacoesRealtime.ts": {
+   "path": "src/hooks/data/useNotificacoesRealtime.ts",
+   "lines": 85,
+   "exports": [
+    "function useNotificacoesRealtime"
+   ],
+   "params": [
+    {
+     "name": "JANELA_RECARGA_MS",
+     "value": "400"
+    }
+   ],
+   "hooks": [
+    "useNotificacoesRealtime"
+   ]
+  },
   "src/hooks/data/usePrefetch.ts": {
    "path": "src/hooks/data/usePrefetch.ts",
    "lines": 122,
@@ -85126,7 +85200,7 @@
   },
   "src/pages/Notificacoes.tsx": {
    "path": "src/pages/Notificacoes.tsx",
-   "lines": 371,
+   "lines": 364,
    "exports": [
     "function Notificacoes"
    ],
@@ -92168,6 +92242,25 @@
     "200"
    ]
   },
+  "tests/contracts/notificacoes-realtime-agrupado.spec.ts": {
+   "path": "tests/contracts/notificacoes-realtime-agrupado.spec.ts",
+   "lines": 130,
+   "is_test": true,
+   "tests": [
+    "Notificacoes: tempo real agrupado (etapa 216 / P-02)",
+    "a tela mantem o tempo real e nao recarrega a listagem por aviso",
+    "o payload do tempo real traz a linha — e por isso o update pode ser pontual",
+    "acumula a rajada numa janela de 300 a 500 ms",
+    "reinicia a janela a cada aviso, em vez de empilhar recargas",
+    "dispara uma unica invalidacao, e dentro da janela",
+    "cancela a recarga agendada quando a tela sai",
+    "aplica a alteracao da linha no cache, sem requisicao",
+    "nao escreve na entrada de contagem, que nao tem ",
+    "com filtro ou busca ativos volta para a recarga",
+    "a tela informa o filtro ativo pelos tres filtros da consulta",
+    "insert e delete recarregam agrupados; update nao"
+   ]
+  },
   "tests/contracts/ocr-receipt-entrada.spec.ts": {
    "path": "tests/contracts/ocr-receipt-entrada.spec.ts",
    "lines": 123,
@@ -92685,10 +92778,22 @@
   }
  },
  "git": {
-  "sha": "63247e927f2958915b73fba801433c19e462b2ec",
+  "sha": "df6b3e2eb2cb192cf2600bbaeb028f24e615f135",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "df6b3e2",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: tempo real de notificacoes deixa de recarregar a cada aviso (etapa 216) (#401)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/hooks/data/useNotificacoesRealtime.ts",
+     "src/pages/Notificacoes.tsx",
+     "tests/contracts/notificacoes-realtime-agrupado.spec.ts"
+    ]
+   },
    {
     "sha": "63247e9",
     "date": "2026-11-24",
@@ -93055,18 +93160,6 @@
      "supabase/functions/lgpd-erase-user/index.ts",
      "tests/contracts/lgpd-erase-user-erro-interno.spec.ts"
     ]
-   },
-   {
-    "sha": "8b872ab",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: scheduled-reports nao devolve mais o erro do Postgres (etapa 166) (#370)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/scheduled-reports/index.ts",
-     "tests/contracts/scheduled-reports-erro-interno.spec.ts",
-     "tests/contracts/scheduled-reports-fields.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -93077,6 +93170,10 @@
    [
     "src/hooks/logistics/useLogisticsCalendar.tsx",
     3
+   ],
+   [
+    "src/pages/Notificacoes.tsx",
+    2
    ],
    [
     "src/hooks/logistics/useTrackingAnalytics.tsx",
@@ -93144,10 +93241,6 @@
    ],
    [
     "supabase/functions/nexus-auto-healing/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/normalize-freight-response/index.ts",
     2
    ]
   ]
