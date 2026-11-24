@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f6ebea5afa` · branch `main` · 2026-11-24 05:58 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `417422e492` · branch `main` · 2026-11-24 06:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1606,6 +1606,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `NORMALIZE_TIMEOUT_MS` | `5_000` | `supabase/functions/nexus-webhook-receiver/index.ts` |
 | `PREDICT_TIMEOUT_MS` | `30_000` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `MAX_BATCH` | `100` | `supabase/functions/push-send/index.ts` |
+| `PUSH_TIMEOUT_MS` | `10000` | `supabase/functions/push-send/index.ts` |
 | `MAX_RECIPIENTS` | `50` | `supabase/functions/resend-email/parse.ts` |
 | `MAX_SUBJECT_LENGTH` | `200` | `supabase/functions/resend-email/parse.ts` |
 | `MAX_HTML_LENGTH` | `100_000` | `supabase/functions/resend-email/parse.ts` |
@@ -2222,7 +2223,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (710 testes em 83 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (718 testes em 84 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2264,6 +2265,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/lalamove-webhook-erro-generico.spec.ts` | 8 | lalamove-webhook: erro generico na resposta ao webhook · a resposta de erro nao carrega a mensagem interna · o catch usa o helper da etapa 164, mantendo 500 para a Lalamove reenviar · nao engole o evento: o catch nao responde 2xx nem finge sucesso … |
 | `tests/contracts/nexus-contracts.spec.ts` | 8 | Nexus Contract Verification Suite · Carrier Webhook Contract · should validate a perfect payload · should reject payload with invalid status … |
 | `tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts` | 8 | nexus-webhook-receiver: erro generico na resposta ao webhook · a resposta de erro nao carrega a mensagem interna · o catch usa o helper da etapa 164, mantendo 500 para haver reenvio · nao engole o evento: o catch nao responde 2xx nem finge sucesso … |
+| `tests/contracts/push-send-timeout.spec.ts` | 8 | push-send: tempo limite no envio ao provedor de push (etapa 200, B-09) · passa tempo limite explicito em cada envio · usa o mesmo valor do helper compartilhado de tempo limite · o estouro vira falha da inscricao, nao do lote … |
 | `tests/contracts/resend-email-contrato.spec.ts` | 8 | resend-email: contrato antes de gastar envio (etapa 150 / B-04) · aceita os três campos como os chamadores reais enviam · preserva lista de destinatários, validando cada endereço · recusa destinatário malformado em vez de deixar o Resend cobrar o erro … |
 | `tests/contracts/rodonaves-api-erro-generico.spec.ts` | 8 | rodonaves-api: detalhe do parceiro so no log · apiGet nao repassa o corpo nem o status do parceiro na mensagem · apiGet registra gateway, caminho e status no log, com corte de tamanho · apiMutate faz o mesmo, identificando o metodo HTTP … |
 | `tests/contracts/scheduled-reports-fields.spec.ts` | 8 | scheduled-reports: allowlist do corpo (etapas 143-145) · descarta campos fora da allowlist e recusa user_id/id/timestamps vindos do corpo · update parcial só inclui o que o cliente enviou · normaliza os campos opcionais válidos e aceita null para limpar dia … |
@@ -2548,7 +2550,10 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Validação da entrada do comprovante (etapa 155 / achado B-04). | `supabase/functions/ocr-receipt-processor/parse.ts` |
 | Limit to 10 requests per minute | `supabase/functions/predict-delays/index.ts` |
 | O cron roda a cada 30 min e ninguem esta esperando: limite folgado, | `supabase/functions/predict-delays-scheduled/index.ts` |
+| por `safeFetch`, entao nao tinha tempo limite nenhum - provedor lento prendia o | `supabase/functions/push-send/index.ts` |
+| laco e o lote inteiro morria no limite de execucao da funcao. `options.timeout` | `supabase/functions/push-send/index.ts` |
 | Validação se as credenciais VAPID existem sem quebrar import em ambiente sem secret. | `supabase/functions/push-send/index.ts` |
+| tempo limite nao e inscricao invalida: so o 404/410 do provedor e. | `supabase/functions/push-send/index.ts` |
 | P15: smoke test — resend-email must never leak API key | `supabase/functions/resend-email/index_test.ts` |
 | "Nome <email>" ou email puro: o `from` vai para o provedor e não pode levar | `supabase/functions/resend-email/parse.ts` |
 | cobrança (e risco de bloqueio da conta). Validação aqui, antes da chamada. | `supabase/functions/resend-email/parse.ts` |

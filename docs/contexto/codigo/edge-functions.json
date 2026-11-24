@@ -1362,7 +1362,7 @@
    "nome": "push-send",
    "entrada": "supabase/functions/push-send/index.ts",
    "arquivos": 1,
-   "linhas": 206,
+   "linhas": 228,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

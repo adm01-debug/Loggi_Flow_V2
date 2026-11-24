@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 176,
+ "total": 177,
  "por_tipo": {
-  "contrato": 41,
+  "contrato": 42,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 51
+   "arquivos": 52
   },
   {
    "padrao": "outro",
@@ -1279,6 +1279,13 @@
    "linhas": 65,
    "testa": [],
    "casos": 5
+  },
+  {
+   "arquivo": "tests/contracts/push-send-timeout.spec.ts",
+   "tipo": "contrato",
+   "linhas": 78,
+   "testa": [],
+   "casos": 8
   },
   {
    "arquivo": "tests/contracts/resend-email-contrato.spec.ts",
