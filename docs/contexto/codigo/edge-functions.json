@@ -963,8 +963,8 @@
   {
    "nome": "melhor-envio-api",
    "entrada": "supabase/functions/melhor-envio-api/index.ts",
-   "arquivos": 1,
-   "linhas": 356,
+   "arquivos": 2,
+   "linhas": 474,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -996,7 +996,8 @@
     "logger.ts",
     "rateLimiter.ts",
     "redis.ts",
-    "safeFetch.ts"
+    "safeFetch.ts",
+    "validate.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/logistics/useMelhorEnvio.tsx",

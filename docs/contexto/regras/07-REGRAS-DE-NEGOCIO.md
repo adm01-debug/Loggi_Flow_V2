@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9f770b50fb` · branch `main` · 2026-11-24 00:53 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c40222c6cf` · branch `main` · 2026-11-24 01:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1590,6 +1590,8 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `RATE_LIMIT_WINDOW_MS` | `60 * 1000` | `supabase/functions/check-rate-limit/index.ts` |
 | `MAX_REQUESTS_PER_WINDOW` | `100` | `supabase/functions/check-rate-limit/index.ts` |
 | `BLOCK_DURATION_MS` | `15 * 60 * 1000` | `supabase/functions/check-rate-limit/index.ts` |
+| `MAX_VOLUMES` | `50` | `supabase/functions/melhor-envio-api/parse.ts` |
+| `MAX_QUANTITY` | `999` | `supabase/functions/melhor-envio-api/parse.ts` |
 | `MAX_BATCH` | `100` | `supabase/functions/push-send/index.ts` |
 | `MAX_RECIPIENTS` | `50` | `supabase/functions/resend-email/parse.ts` |
 | `MAX_SUBJECT_LENGTH` | `200` | `supabase/functions/resend-email/parse.ts` |
@@ -2172,7 +2174,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | A nova senha precisa ter pelo menos 8 caracteres | `src/pages/Profile.tsx` |
 | Erro:  | `src/pages/Profile.tsx` |
 | Erro ao gerar PDF | `src/pages/RelatorioPDF.tsx` |
-| … +175 linhas — lista completa em `context.json` | |
+| … +176 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -2206,7 +2208,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (462 testes em 51 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (474 testes em 52 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2221,6 +2223,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/supabaseEnv.test.ts` | 15 | limparValorEnv · remove as aspas duplas que a Vercel gravou dentro do valor · remove aspas simples e espacos em volta · remove barra final que duplicaria a barra das edge functions … |
 | `src/components/security/SecurityOverviewPanel.regression.test.ts` | 14 | SecurityOverviewPanel — score computation · baseline score is 50 with no signals and MFA disabled · MFA adds 20 points · trusted-devices ratio adds up to 10 rounded … |
 | `src/lib/rodonaves/capabilities.test.ts` | 14 | matriz de capacidades · não possui ações duplicadas · todo status possui rótulo · todo gateway referenciado possui perfil de latência … |
+| `tests/contracts/melhor-envio-cotacao.spec.ts` | 12 | melhor-envio-api: corpo da cotação (etapa 151 / B-04) · aceita o payload do painel e normaliza os CEPs para 8 dígitos · recusa cotação sem CEP de destino, nomeando o campo · recusa CEP que não tem 8 dígitos … |
 | `src/lib/statusTransitions.test.ts` | 11 | TRANSICOES_ENTREGA · todo valor do enum e chave do mapa · pronto_despacho nao pode ir direto para entregue · saiu_entrega pode ir para entregue ou ocorrencia … |
 | `src/lib/predictions/mitigationRecommender.test.ts` | 11 | scoreImpact / priorityFromScore · bucket dominante recebe score 100 · bucket vazio recebe score 0 · bordas de prioridade são estáveis … |
 | `tests/contracts/webhook-status-input.spec.ts` | 11 | webhook-status: entrada validada (etapa 147 / B-04) · preserva os campos de data em notify_status_change · recusa corpo sem data em vez de devolver 500 · recusa data nulo, em lista ou com tipo errado … |
@@ -2487,6 +2490,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | P13: rate limit per IP (100 req/min for webhooks) | `supabase/functions/lalamove-webhook/index.ts` |
 | Contract Validation | `supabase/functions/lalamove-webhook/index.ts` |
 | P15: smoke test — lgpd-erase-user must require auth | `supabase/functions/lgpd-erase-user/index_test.ts` |
+| Validação do corpo da cotação do Melhor Envio (etapa 151 / achado B-04). | `supabase/functions/melhor-envio-api/parse.ts` |
 | Contract Validation | `supabase/functions/nexus-webhook-receiver/index.ts` |
 | Idempotency guard - etapa 140 (B-02): a chave nao pode depender do relogio do | `supabase/functions/nexus-webhook-receiver/index.ts` |
 | E.164 validation (014) — digits only, no PostgREST interpolation | `supabase/functions/nexus-webhook-receiver/index.ts` |
