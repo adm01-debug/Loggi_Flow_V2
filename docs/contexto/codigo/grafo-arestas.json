@@ -3308,6 +3308,7 @@
   "src/pages/Clientes.tsx": [
    "src/components/common/BulkActions.tsx",
    "src/components/common/CSVImporter.tsx",
+   "src/components/common/EmptyState.tsx",
    "src/components/common/FilterBar.tsx",
    "src/components/common/PageTransition.tsx",
    "src/components/common/Pagination.tsx",
@@ -3589,6 +3590,7 @@
   ],
   "src/pages/Fornecedores.tsx": [
    "src/components/common/BulkActions.tsx",
+   "src/components/common/EmptyState.tsx",
    "src/components/common/FilterBar.tsx",
    "src/components/common/PageTransition.tsx",
    "src/components/common/Pagination.tsx",

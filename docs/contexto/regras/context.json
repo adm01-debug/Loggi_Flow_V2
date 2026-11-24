@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "843364a25e3382ae03e4cb41365f497b6cb0e535",
+  "sha": "180db41a1bf772058227176259a346741b20fb55",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 18:37 UTC",
+  "generated_at": "2026-11-24 20:30 UTC",
   "files_total": 1619,
   "code_files": 1264,
-  "code_lines": 206260,
+  "code_lines": 206276,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "f9e9ed95cd17a3aa",
+ "facts_hash": "794f01bbd9542b73",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -24198,7 +24198,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 97
+    "deps_count": 98
    },
    {
     "path": "/coletas",
@@ -24872,7 +24872,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 79
+    "deps_count": 80
    },
    {
     "path": "/fretes-internos",
@@ -30203,7 +30203,7 @@
   {
    "module": "src/pages",
    "files": 82,
-   "lines": 34697,
+   "lines": 34713,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -85358,7 +85358,7 @@
   },
   "src/pages/Clientes.tsx": {
    "path": "src/pages/Clientes.tsx",
-   "lines": 1095,
+   "lines": 1103,
    "exports": [
     "function Clientes"
    ],
@@ -86330,7 +86330,7 @@
   },
   "src/pages/Fornecedores.tsx": {
    "path": "src/pages/Fornecedores.tsx",
-   "lines": 877,
+   "lines": 885,
    "exports": [
     "function Fornecedores"
    ],
@@ -94906,10 +94906,20 @@
   }
  },
  "git": {
-  "sha": "843364a25e3382ae03e4cb41365f497b6cb0e535",
+  "sha": "180db41a1bf772058227176259a346741b20fb55",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "180db41",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "feat: estado de erro com botão \"Tentar novamente\" em Clientes e Fornecedores (#453)",
+    "files": [
+     "src/pages/Clientes.tsx",
+     "src/pages/Fornecedores.tsx"
+    ]
+   },
    {
     "sha": "843364a",
     "date": "2026-11-24",
@@ -95231,22 +95241,12 @@
      "docs/qa/05-PROGRESSO.md",
      "src/hooks/logistics/useBoxManagement.test.ts"
     ]
-   },
-   {
-    "sha": "7d9ad71",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "docs(qa): fecha as etapas 023, 024, 025, 026 e 287 com o banco ao vivo (#422)",
-    "files": [
-     "docs/qa/03-ACHADOS.md",
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    16
+    15
    ],
    [
     "supabase/functions/rodonaves-api/index.ts",
@@ -95313,15 +95313,15 @@
     2
    ],
    [
+    "src/pages/Clientes.tsx",
+    1
+   ],
+   [
+    "src/pages/Fornecedores.tsx",
+    1
+   ],
+   [
     "tests/contracts/rodonaves-fallback.spec.ts",
-    1
-   ],
-   [
-    "src/lib/rodonaves/capabilities.gateway.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/rodonaves-api/fallback.ts",
     1
    ]
   ]

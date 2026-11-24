@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 780,
- "arestas": 3306,
+ "arestas": 3308,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -42,7 +42,7 @@
   },
   {
    "arquivo": "src/components/common/EmptyState.tsx",
-   "importado_por": 54
+   "importado_por": 56
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",

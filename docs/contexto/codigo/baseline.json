@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "843364a25e3382ae03e4cb41365f497b6cb0e535",
+  "commit": "180db41a1bf772058227176259a346741b20fb55",
   "branch": "main",
-  "data_commit": "2026-11-24T15:36:48-03:00",
+  "data_commit": "2026-11-24T17:29:51-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "180db41",
+    "data": "2026-11-24",
+    "assunto": "feat: estado de erro com botão \"Tentar novamente\" em Clientes e Fornecedores (#453)"
+   },
    {
     "sha": "843364a",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "e65af9d",
     "data": "2026-11-24",
     "assunto": "docs: registra DDL aplicada, tipos sincronizados e censo de índices (ondas 1, 6 e 8) (#429)"
-   },
-   {
-    "sha": "b721b85",
-    "data": "2026-11-24",
-    "assunto": "fix: exclusão lógica em Fretes Internos (etapa 057) (#427)"
    }
   ],
-  "arquivos_mudados_7d": 697,
+  "arquivos_mudados_7d": 691,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 282
+    "commits": 283
    },
    {
     "autor": "github-actions[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 8
+    "commits": 7
    }
   ]
  },
  "contagens": {
   "arquivos_total": 1609,
   "arquivos_codigo": 990,
-  "linhas_codigo": 189406,
+  "linhas_codigo": 189422,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 82,
-   "linhas": 34697
+   "linhas": 34713
   },
   "src/services": {
    "arquivos": 5,
@@ -586,7 +586,7 @@
   },
   {
    "arquivo": "src/pages/Clientes.tsx",
-   "linhas": 1095
+   "linhas": 1103
   },
   {
    "arquivo": "src/pages/DashboardExecutivo.tsx",
@@ -617,12 +617,12 @@
    "linhas": 899
   },
   {
-   "arquivo": "src/pages/Relatorios.tsx",
+   "arquivo": "src/pages/Fornecedores.tsx",
    "linhas": 885
   },
   {
-   "arquivo": "src/pages/Fornecedores.tsx",
-   "linhas": 877
+   "arquivo": "src/pages/Relatorios.tsx",
+   "linhas": 885
   },
   {
    "arquivo": "src/components/melhorenvio/MECarrinhoPanel.tsx",

@@ -653,7 +653,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 54,
+   "usado_por": 56,
    "orfao": false
   },
   {
@@ -5488,7 +5488,7 @@
     "Clientes"
    ],
    "export_default": "Clientes",
-   "linhas": 1095,
+   "linhas": 1103,
    "dominio": "pages",
    "hooks_locais": [
     "useFilters",
@@ -5889,7 +5889,7 @@
     "Fornecedores"
    ],
    "export_default": "Fornecedores",
-   "linhas": 877,
+   "linhas": 885,
    "dominio": "pages",
    "hooks_locais": [
     "useFilters",

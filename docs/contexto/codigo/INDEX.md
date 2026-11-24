@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `843364a25e3382ae03e4cb41365f497b6cb0e535` (2026-11-24T15:36:48-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `180db41a1bf772058227176259a346741b20fb55` (2026-11-24T17:29:51-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1609 |
 | arquivos_codigo | 990 |
-| linhas_codigo | 189406 |
+| linhas_codigo | 189422 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -276,7 +276,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 10302 nós · 24726 arestas · 942 comunidades · grafo do commit `843364a2`
+- 10302 nós · 24730 arestas · 942 comunidades · grafo do commit `180db41a`
 - comunidades maiores: client.ts (359), react (258), lucide-react (233), ref_node_fs (162), CotacaoMultiCanal.tsx (153), dialog.tsx (128), Envios.tsx (122), ref_https (113), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), App.tsx (102), cn (99), ref_node_url (96)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), withFallback() (supabase/functions/rodonaves-api/fallback.ts), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -410,6 +410,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `180db41` feat: estado de erro com botão "Tentar novamente" em Clientes e Fornecedores (#453)
 - 2026-11-24 `843364a` fix: payload de bloqueio da RTE nao vira linha nem dado na UI (#452)
 - 2026-11-24 `2c4ff20` fix: remove import morto de blockedPayload no gateway Rodonaves (#451)
 - 2026-11-24 `26568aa` fix: rotas bloqueadas da RTE devolvem payload explícito e contrato amarra matriz ao gateway (#450)
@@ -424,7 +425,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `14f406e` chore: remove três índices redundantes (etapas 237-239) (#428)
 - 2026-11-24 `0f327c4` feat: count_prediction_breach_days em lote — uma chamada em vez de N (etapa 218) (#433)
 - 2026-11-24 `26f0a4a` infra: etapa 266 - fonte do banco ausente deixa de ser silenciosa (#441)
-- 2026-11-24 `7097e7a` feat: etapa 018 - gate impede .env rastreado no repositorio (#438)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

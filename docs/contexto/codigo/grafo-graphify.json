@@ -4,10 +4,10 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: npm run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "843364a25e3382ae03e4cb41365f497b6cb0e535",
+ "commit_do_grafo": "180db41a1bf772058227176259a346741b20fb55",
  "grafo_atual": true,
  "nos": 10302,
- "arestas": 24726,
+ "arestas": 24730,
  "comunidades_total": 942,
  "relacoes": {
   "calls": 3133,
@@ -18,8 +18,8 @@
   "dynamic_import": 117,
   "extends": 1,
   "implements": 1,
-  "imports": 5265,
-  "imports_from": 5148,
+  "imports": 5267,
+  "imports_from": 5150,
   "indexes": 355,
   "indirect_call": 110,
   "inherits": 25,
@@ -31,7 +31,7 @@
   "triggers": 103
  },
  "origem": {
-  "EXTRACTED": 23515,
+  "EXTRACTED": 23519,
   "INFERRED": 1211
  },
  "comunidades": [
@@ -1428,7 +1428,7 @@
    "id": "src_pages_clientes",
    "rotulo": "Clientes.tsx",
    "arquivo": "src/pages/Clientes.tsx",
-   "grau": 89,
+   "grau": 91,
    "comunidade": "Envios.tsx"
   },
   {
@@ -1481,18 +1481,18 @@
    "comunidade": "react"
   },
   {
+   "id": "src_pages_fornecedores",
+   "rotulo": "Fornecedores.tsx",
+   "arquivo": "src/pages/Fornecedores.tsx",
+   "grau": 79,
+   "comunidade": "Envios.tsx"
+  },
+  {
    "id": "package_dependencies",
    "rotulo": "dependencies",
    "arquivo": "package.json",
    "grau": 77,
    "comunidade": "dependencies"
-  },
-  {
-   "id": "src_pages_fornecedores",
-   "rotulo": "Fornecedores.tsx",
-   "arquivo": "src/pages/Fornecedores.tsx",
-   "grau": 77,
-   "comunidade": "Envios.tsx"
   },
   {
    "id": "src_components_ui_label_label",
@@ -1544,6 +1544,13 @@
    "comunidade": "dialog.tsx"
   },
   {
+   "id": "src_components_common_emptystate_emptystate",
+   "rotulo": "EmptyState()",
+   "arquivo": "src/components/common/EmptyState.tsx",
+   "grau": 69,
+   "comunidade": "dialog.tsx"
+  },
+  {
    "id": "src_pages_index",
    "rotulo": "Index.tsx",
    "arquivo": "src/pages/Index.tsx",
@@ -1558,13 +1565,6 @@
    "comunidade": "dialog.tsx"
   },
   {
-   "id": "src_components_common_emptystate_emptystate",
-   "rotulo": "EmptyState()",
-   "arquivo": "src/components/common/EmptyState.tsx",
-   "grau": 67,
-   "comunidade": "dialog.tsx"
-  },
-  {
    "id": "supabase_functions_shared_safefetch_safefetch",
    "rotulo": "safeFetch()",
    "arquivo": "supabase/functions/_shared/safeFetch.ts",
@@ -1572,18 +1572,18 @@
    "comunidade": "Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201)"
   },
   {
+   "id": "src_components_common_emptystate",
+   "rotulo": "EmptyState.tsx",
+   "arquivo": "src/components/common/EmptyState.tsx",
+   "grau": 66,
+   "comunidade": "dialog.tsx"
+  },
+  {
    "id": "src_components_common_index",
    "rotulo": "common/index.ts",
    "arquivo": "src/components/common/index.ts",
    "grau": 66,
    "comunidade": "common/index.ts"
-  },
-  {
-   "id": "src_components_security_geoblockingpanel",
-   "rotulo": "GeoBlockingPanel.tsx",
-   "arquivo": "src/components/security/GeoBlockingPanel.tsx",
-   "grau": 65,
-   "comunidade": "lucide-react"
   }
  ],
  "mais_chamados": [

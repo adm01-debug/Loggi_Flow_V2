@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: estado de erro com botão \"Tentar novamente\" em Clientes e Fornecedores (#453)",
    "fix: payload de bloqueio da RTE nao vira linha nem dado na UI (#452)",
    "fix: remove import morto de blockedPayload no gateway Rodonaves (#451)",
    "fix: rotas bloqueadas da RTE devolvem payload explícito e contrato amarra matriz ao gateway (#450)",
-   "feat: avisa o operador quando o dado da RTE vem de rota alternativa (#449)",
-   "fix: fecha a cobertura da matriz de capacidades em 60/60 acoes (#448)"
+   "feat: avisa o operador quando o dado da RTE vem de rota alternativa (#449)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
