@@ -1435,7 +1435,8 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/tabs.tsx",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/rodonaves/capabilities.ts"
   ],
   "src/components/rodonaves/RTECustomerSync.tsx": [
    "src/components/ui/badge.tsx",

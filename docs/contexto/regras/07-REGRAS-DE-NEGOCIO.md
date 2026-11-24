@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d4e95dec48` · branch `main` · 2026-11-24 17:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `432bb7a661` · branch `main` · 2026-11-24 17:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2246,7 +2246,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (904 testes em 106 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (907 testes em 106 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2256,6 +2256,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/rodonaves/latencyTrend.test.ts` | 21 | buildLatencyTrend · retorna vazio para entrada vazia · agrupa amostras da mesma hora em um único bucket · separa buckets por hora e ordena cronologicamente … |
 | `src/lib/freightForecast.test.ts` | 18 | serieHistoricaFrete · devolve vazio sem entrada · soma por mes e completa mes vazio dentro da janela com zero · nao recua alem de 6 meses mesmo com dado antigo … |
 | `tests/contracts/notificacoes-paginacao-servidor.spec.ts` | 18 | Notificacoes: paginacao, filtro e busca no servidor (etapas 213-215) · pede a contagem exata ao servidor — sem count nao existe total real · recorta a pagina com range e nao com limit · ordena por created_at e desempata por id, nessa ordem … |
+| `src/lib/rodonaves/capabilities.test.ts` | 17 | matriz de capacidades · não possui ações duplicadas · todo status possui rótulo · todo gateway referenciado possui perfil de latência … |
 | `src/lib/rodonaves/freightHealth.test.ts` | 17 | businessDaysBetween · ignora fins de semana · ignora feriados nacionais fixos · aceita feriados customizados … |
 | `src/lib/rodonaves/gatewaySLO.test.ts` | 17 | normalizeTarget · usa padrões quando ausente · limita valores fora da faixa · tolera NaN … |
 | `src/lib/rodonaves/sloAlerts.test.ts` | 17 | severityForStatus · mapeia status para severidade · evaluateSLOAlerts · dispara alerta crítico sem histórico … |
@@ -2265,7 +2266,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/ai-logistics-assistant-texto.spec.ts` | 15 | parseAssistantRequest · aceita o pedido mínimo e assume histórico vazio e stream desligado · apara espaços das pontas da pergunta · mantém o alias prompt aceito pelo app antigo … |
 | `tests/contracts/evolution-whatsapp-envio.spec.ts` | 15 | parseSendTextRequest · aceita o envio real do hook com instance da lista e E.164 · aceita telefone com DDI sem o + e recusa o que não é E.164 · recusa telefone curto, com máscara ou com letras em vez de normalizar … |
 | `src/components/security/SecurityOverviewPanel.regression.test.ts` | 14 | SecurityOverviewPanel — score computation · baseline score is 50 with no signals and MFA disabled · MFA adds 20 points · trusted-devices ratio adds up to 10 rounded … |
-| `src/lib/rodonaves/capabilities.test.ts` | 14 | matriz de capacidades · não possui ações duplicadas · todo status possui rótulo · todo gateway referenciado possui perfil de latência … |
 | `tests/contracts/melhor-envio-cotacao.spec.ts` | 12 | melhor-envio-api: corpo da cotação (etapa 151 / B-04) · aceita o payload do painel e normaliza os CEPs para 8 dígitos · recusa cotação sem CEP de destino, nomeando o campo · recusa CEP que não tem 8 dígitos … |
 | `tests/contracts/notificacoes-realtime-agrupado.spec.ts` | 12 | Notificacoes: tempo real agrupado (etapa 216 / P-02) · a tela mantem o tempo real e nao recarrega a listagem por aviso · o payload do tempo real traz a linha — e por isso o update pode ser pontual · acumula a rajada numa janela de 300 a 500 ms … |
 | `tests/contracts/ocr-receipt-entrada.spec.ts` | 12 | parseReceiptRequest · aceita o caminho que o componente de upload grava · aceita imagem com qualquer extensão do upload (HEIC, JPEG, PNG) · recusa caminho fora da pasta receipts … |

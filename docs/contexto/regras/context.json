@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "d4e95dec484be4baaa127c85edfad5bc578eb26d",
+  "sha": "432bb7a66112574eccec87fac55fd0f844fd42a6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 17:19 UTC",
+  "generated_at": "2026-11-24 17:47 UTC",
   "files_total": 1609,
   "code_files": 1254,
-  "code_lines": 204231,
+  "code_lines": 204399,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "eb1900796bfc9be8",
+ "facts_hash": "c88e5b7304e7969f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -24993,7 +24993,7 @@
      "rte_gateway_sustained_downtime",
      "rte_rollup_slo_daily"
     ],
-    "deps_count": 84
+    "deps_count": 85
    },
    {
     "path": "/importacao-massa",
@@ -29366,7 +29366,7 @@
   {
    "module": "src/components",
    "files": 301,
-   "lines": 51523,
+   "lines": 51599,
    "tables": [
     "audit_logs",
     "bio_sync_alert_rules",
@@ -30066,7 +30066,7 @@
   {
    "module": "src/lib",
    "files": 59,
-   "lines": 7063,
+   "lines": 7155,
    "tables": [],
    "exports": [
     "centroDistribuicao.ts: CoordenadaCD, CD_PADRAO, resolverCentroDistribuicao, CENTRO_DISTRIBUICAO",
@@ -45202,31 +45202,7 @@
    {
     "file": "src/lib/rodonaves/capabilities.ts",
     "field": "status",
-    "value": "liberado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "liberado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "liberado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "liberado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "liberado",
+    "value": "bloqueado",
     "kind": "escreve"
    },
    {
@@ -45274,7 +45250,37 @@
    {
     "file": "src/lib/rodonaves/capabilities.ts",
     "field": "status",
-    "value": "nao_testado",
+    "value": "bloqueado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "bloqueado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "bloqueado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "bloqueado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "bloqueado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "liberado",
     "kind": "escreve"
    },
    {
@@ -45322,55 +45328,43 @@
    {
     "file": "src/lib/rodonaves/capabilities.ts",
     "field": "status",
+    "value": "liberado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "liberado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "nao_testado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "liberado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "liberado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "liberado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
     "value": "bloqueado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "liberado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "nao_testado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "liberado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "liberado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "liberado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "liberado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "nao_testado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "nao_testado",
     "kind": "escreve"
    },
    {
@@ -45400,7 +45394,13 @@
    {
     "file": "src/lib/rodonaves/capabilities.ts",
     "field": "status",
-    "value": "bloqueado",
+    "value": "nao_testado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "nao_testado",
     "kind": "escreve"
    },
    {
@@ -45419,6 +45419,18 @@
     "file": "src/lib/rodonaves/capabilities.ts",
     "field": "status",
     "value": "bloqueado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "bloqueado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "liberado",
     "kind": "escreve"
    },
    {
@@ -45478,7 +45490,19 @@
    {
     "file": "src/lib/rodonaves/capabilities.ts",
     "field": "status",
-    "value": "liberado",
+    "value": "bloqueado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "bloqueado",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.ts",
+    "field": "status",
+    "value": "bloqueado",
     "kind": "escreve"
    },
    {
@@ -45490,31 +45514,13 @@
    {
     "file": "src/lib/rodonaves/capabilities.ts",
     "field": "status",
-    "value": "liberado",
+    "value": "bloqueado",
     "kind": "escreve"
    },
    {
     "file": "src/lib/rodonaves/capabilities.ts",
     "field": "status",
-    "value": "liberado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "liberado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "liberado",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rodonaves/capabilities.ts",
-    "field": "status",
-    "value": "liberado",
+    "value": "bloqueado",
     "kind": "escreve"
    },
    {
@@ -49856,6 +49862,18 @@
    {
     "file": "src/lib/rodonaves/capabilities.test.ts",
     "name": "bloqueia o escopo de gestão interna"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.test.ts",
+    "name": "libera as rotas recuperadas (cliente por CNPJ e fator de cubagem)"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.test.ts",
+    "name": "mantém bloqueadas as rotas que a RTE responde 403 (doc v6.9.0)"
+   },
+   {
+    "file": "src/lib/rodonaves/capabilities.test.ts",
+    "name": "aponta apenas rotas alternativas liberadas"
    },
    {
     "file": "src/lib/rodonaves/capabilities.test.ts",
@@ -60455,11 +60473,11 @@
      "bloqueado": [
       "escreve:src/lib/rodonaves/capabilities.ts"
      ],
-     "nao_testado": [
-      "compara:src/lib/rodonaves/capabilities.ts",
+     "instavel": [
       "escreve:src/lib/rodonaves/capabilities.ts"
      ],
-     "instavel": [
+     "nao_testado": [
+      "compara:src/lib/rodonaves/capabilities.ts",
       "escreve:src/lib/rodonaves/capabilities.ts"
      ],
      "above": [
@@ -74890,7 +74908,7 @@
   },
   "src/components/rodonaves/RTECustomerManager.tsx": {
    "path": "src/components/rodonaves/RTECustomerManager.tsx",
-   "lines": 463,
+   "lines": 539,
    "exports": [
     "function RTECustomerManager"
    ],
@@ -83753,7 +83771,7 @@
   },
   "src/lib/rodonaves/capabilities.test.ts": {
    "path": "src/lib/rodonaves/capabilities.test.ts",
-   "lines": 92,
+   "lines": 126,
    "is_test": true,
    "tests": [
     "matriz de capacidades",
@@ -83763,6 +83781,9 @@
     "disponibilidade",
     "libera a rota de ouro (cotação → rastreio → comprovante)",
     "bloqueia o escopo de gestão interna",
+    "libera as rotas recuperadas (cliente por CNPJ e fator de cubagem)",
+    "mantém bloqueadas as rotas que a RTE responde 403 (doc v6.9.0)",
+    "aponta apenas rotas alternativas liberadas",
     "marca endpoints instáveis como indisponíveis",
     "aplica fail-open para ações não mapeadas",
     "não retorna motivo para ações disponíveis",
@@ -83774,7 +83795,7 @@
   },
   "src/lib/rodonaves/capabilities.ts": {
    "path": "src/lib/rodonaves/capabilities.ts",
-   "lines": 299,
+   "lines": 357,
    "exports": [
     "type RTEGateway",
     "type RTECapabilityStatus",
@@ -83812,27 +83833,7 @@
     },
     {
      "field": "status",
-     "value": "liberado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "liberado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "liberado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "liberado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "liberado",
+     "value": "bloqueado",
      "kind": "escreve"
     },
     {
@@ -83872,7 +83873,32 @@
     },
     {
      "field": "status",
-     "value": "nao_testado",
+     "value": "bloqueado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "bloqueado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "bloqueado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "bloqueado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "bloqueado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "liberado",
      "kind": "escreve"
     },
     {
@@ -83912,47 +83938,37 @@
     },
     {
      "field": "status",
+     "value": "liberado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "liberado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "nao_testado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "liberado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "liberado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "liberado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
      "value": "bloqueado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "liberado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "nao_testado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "liberado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "liberado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "liberado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "liberado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "nao_testado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "nao_testado",
      "kind": "escreve"
     },
     {
@@ -83977,7 +83993,12 @@
     },
     {
      "field": "status",
-     "value": "bloqueado",
+     "value": "nao_testado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "nao_testado",
      "kind": "escreve"
     },
     {
@@ -83993,6 +84014,16 @@
     {
      "field": "status",
      "value": "bloqueado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "bloqueado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "liberado",
      "kind": "escreve"
     },
     {
@@ -84042,7 +84073,17 @@
     },
     {
      "field": "status",
-     "value": "liberado",
+     "value": "bloqueado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "bloqueado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "bloqueado",
      "kind": "escreve"
     },
     {
@@ -84052,27 +84093,12 @@
     },
     {
      "field": "status",
-     "value": "liberado",
+     "value": "bloqueado",
      "kind": "escreve"
     },
     {
      "field": "status",
-     "value": "liberado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "liberado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "liberado",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "liberado",
+     "value": "bloqueado",
      "kind": "escreve"
     },
     {
@@ -84100,8 +84126,7 @@
      "value": "nao_testado",
      "kind": "compara"
     }
-   ],
-   "doc": "Matriz de capacidades da API Rodonaves para o CNPJ da operação. Baseada na auditoria de 139 endpoints (matriz mestra de permissões): o escopo *consumer* está liberado, enquanto o escopo de *gestão interna* (CRUD de clientes, PIX, ocorrências internas, DataStudio) responde 403. O gateway DNE está off …"
+   ]
   },
   "src/lib/rodonaves/eventCodes.test.ts": {
    "path": "src/lib/rodonaves/eventCodes.test.ts",
@@ -94373,10 +94398,21 @@
   }
  },
  "git": {
-  "sha": "d4e95dec484be4baaa127c85edfad5bc578eb26d",
+  "sha": "432bb7a66112574eccec87fac55fd0f844fd42a6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "432bb7a",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: alinha capacidades da RTE a doc v6.9.0 e usa a matriz na UI de clientes (#444)",
+    "files": [
+     "src/components/rodonaves/RTECustomerManager.tsx",
+     "src/lib/rodonaves/capabilities.test.ts",
+     "src/lib/rodonaves/capabilities.ts"
+    ]
+   },
    {
     "sha": "d4e95de",
     "date": "2026-11-24",
@@ -94704,23 +94740,12 @@
      "docs/qa/05-PROGRESSO.md",
      "docs/qa/06-RELATORIO-FINAL.md"
     ]
-   },
-   {
-    "sha": "c7fc18a",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "chore: testes de criar coleta e de mover entrega de status (etapas 281-282) (#415)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/components/coletas/PickupDialog.test.tsx",
-     "src/pages/Despachos.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    21
+    20
    ],
    [
     "scripts/automation.config.json",
@@ -94771,6 +94796,18 @@
     2
    ],
    [
+    "src/components/rodonaves/RTECustomerManager.tsx",
+    1
+   ],
+   [
+    "src/lib/rodonaves/capabilities.test.ts",
+    1
+   ],
+   [
+    "src/lib/rodonaves/capabilities.ts",
+    1
+   ],
+   [
     "docs/SOFT_DELETE_POLICY.md",
     1
    ],
@@ -94784,18 +94821,6 @@
    ],
    [
     "supabase/migrations/20261124150000_index_dedupe_transportadora_audit.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261124150000_rollback_index_dedupe_transportadora_audit.sql",
-    1
-   ],
-   [
-    "src/hooks/logistics/useAccuracyMetaCycle.test.ts",
-    1
-   ],
-   [
-    "src/hooks/logistics/useAccuracyMetaCycle.ts",
     1
    ]
   ]

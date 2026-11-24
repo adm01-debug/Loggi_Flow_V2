@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: alinha capacidades da RTE a doc v6.9.0 e usa a matriz na UI de clientes (#444)",
    "chore(db): sincronizar artefatos com o banco [auto] (#443)",
    "feat: gate de exclusao logica reprova .delete() em tabela com deleted_at (#430)",
    "chore: remove três índices redundantes (etapas 237-239) (#428)",
-   "feat: count_prediction_breach_days em lote — uma chamada em vez de N (etapa 218) (#433)",
-   "infra: etapa 266 - fonte do banco ausente deixa de ser silenciosa (#441)"
+   "feat: count_prediction_breach_days em lote — uma chamada em vez de N (etapa 218) (#433)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

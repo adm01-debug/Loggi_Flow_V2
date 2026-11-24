@@ -656,11 +656,11 @@
   {
    "arquivo": "src/lib/rodonaves/capabilities.test.ts",
    "tipo": "unit",
-   "linhas": 92,
+   "linhas": 126,
    "testa": [
     "src/lib/rodonaves/capabilities.ts"
    ],
-   "casos": 11
+   "casos": 14
   },
   {
    "arquivo": "src/lib/rodonaves/eventCodes.test.ts",

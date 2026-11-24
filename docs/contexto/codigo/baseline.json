@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d4e95dec484be4baaa127c85edfad5bc578eb26d",
+  "commit": "432bb7a66112574eccec87fac55fd0f844fd42a6",
   "branch": "main",
-  "data_commit": "2026-11-24T14:17:06-03:00",
+  "data_commit": "2026-11-24T14:43:29-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "432bb7a",
+    "data": "2026-11-24",
+    "assunto": "fix: alinha capacidades da RTE a doc v6.9.0 e usa a matriz na UI de clientes (#444)"
+   },
    {
     "sha": "d4e95de",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "325f6a7",
     "data": "2026-11-24",
     "assunto": "chore(db): sincronizar artefatos com o banco [auto] (#419)"
-   },
-   {
-    "sha": "3a89bfd",
-    "data": "2026-11-24",
-    "assunto": "chore: guard de CI reprova consulta de listagem sem teto (etapa 211) (#398)"
    }
   ],
-  "arquivos_mudados_7d": 690,
+  "arquivos_mudados_7d": 692,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -188,12 +188,12 @@
     "mudancas": 21
    },
    {
-    "pasta": "src/hooks/data",
+    "pasta": "src/components/rodonaves",
     "mudancas": 20
    },
    {
-    "pasta": "docs/pendencias/_ordem.md",
-    "mudancas": 19
+    "pasta": "src/hooks/data",
+    "mudancas": 20
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "package-lock.json",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1599,
   "arquivos_codigo": 980,
-  "linhas_codigo": 187377,
+  "linhas_codigo": 187545,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -452,7 +452,7 @@
   },
   "src/components": {
    "arquivos": 301,
-   "linhas": 51523
+   "linhas": 51599
   },
   "src/features": {
    "arquivos": 90,
@@ -472,7 +472,7 @@
   },
   "src/lib": {
    "arquivos": 59,
-   "linhas": 7063
+   "linhas": 7155
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -647,7 +647,7 @@
   "ts_ignore": 0,
   "eslint_disable": 3,
   "todos": 2,
-  "arquivos_acima_500_linhas": 49
+  "arquivos_acima_500_linhas": 50
  },
  "todos": [
   {
