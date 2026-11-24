@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "14f406e0ce70ea46f64e72c9b101545df8c0e1a9",
+  "sha": "7c2e9c361c59047302ff405b85cfac8bbe9ad124",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 17:10 UTC",
-  "files_total": 1607,
-  "code_files": 1252,
-  "code_lines": 203917,
+  "generated_at": "2026-11-24 17:17 UTC",
+  "files_total": 1609,
+  "code_files": 1254,
+  "code_lines": 204223,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "731cc2c939bd7b13",
+ "facts_hash": "c14b8f9543025c50",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -121,6 +121,7 @@
    "validate:dedupe-keys": "node scripts/ci/check-dedupe-keys.mjs",
    "validate:no-console": "node scripts/validate-no-console.mjs",
    "validate:query-limits": "node scripts/ci/validate-query-limits.mjs",
+   "validate:soft-delete": "node scripts/ci/check-soft-delete.mjs",
    "test:rls": "vitest run tests/security/rls-access.spec.ts tests/security/integrations-access.spec.ts",
    "test:security": "vitest run tests/security/",
    "lint": "eslint .",
@@ -308,7 +309,7 @@
    ".tsx": 461,
    ".ts": 424,
    ".sql": 273,
-   ".mjs": 83,
+   ".mjs": 85,
    ".py": 8,
    ".js": 3
   },
@@ -29101,11 +29102,12 @@
   },
   {
    "module": "scripts",
-   "files": 104,
-   "lines": 37054,
+   "files": 106,
+   "lines": 37360,
    "tables": [
     "a",
     "apos_glob",
+    "audit_logs",
     "audit_logs_y2027m01",
     "avatars",
     "bucket",
@@ -29153,6 +29155,7 @@
     "tx",
     "user_roles",
     "v_entregas",
+    "v_entregas_ativas",
     "v_fantasma",
     "via_utils",
     "x"
@@ -29163,6 +29166,7 @@
     "gerar.unit.mjs: AppRoutes, useContacts, App, users, q",
     "actions-kpi.mjs: duracaoMinutos, runsNaJanela, agregar, paginaTemMais, maisLentos, tabela",
     "branch-podaveis.mjs: DIAS_MINIMOS, SEMPRE_FORA, motivoNomeInseguro, nomeVisivel, selecionarPodaveis, relatorio",
+    "check-soft-delete.mjs: tablesWithSoftDelete",
     "fila-merge.mjs: execComRetry, checksObrigatorios, exigeBranchAtualizada, estadoDoCheck, classificar, decidir",
     "github-settings-guard.mjs: problemasDoBaseline, assinaturaDe",
     "sla-code-scanning.mjs: SLA_DIAS, nivel, avaliarSla, relatorio",
@@ -29274,6 +29278,8 @@
     "scripts/ci/check-dedupe-keys.unit.mjs",
     "scripts/ci/check-env-not-tracked.mjs",
     "scripts/ci/check-env-not-tracked.unit.mjs",
+    "scripts/ci/check-soft-delete.mjs",
+    "scripts/ci/check-soft-delete.unit.mjs",
     "scripts/ci/fila-merge.mjs",
     "scripts/ci/fila-merge.unit.mjs",
     "scripts/ci/github-settings-guard.mjs",
@@ -29318,9 +29324,7 @@
     "scripts/historico/cleanup_triggers_source.sql",
     "scripts/historico/origem_remediacao_2026-08-31.sql",
     "scripts/inventario/banco.sql",
-    "scripts/inventario/gerar-banco.mjs",
-    "scripts/inventario/gerar-banco.unit.mjs",
-    "scripts/inventario/gerar-repo.mjs"
+    "scripts/inventario/gerar-banco.mjs"
    ]
   },
   {
@@ -30956,6 +30960,9 @@
     ]
    },
    "audit_logs": {
+    "delete": [
+     "scripts/ci/check-soft-delete.unit.mjs"
+    ],
     "select": [
      "src/components/coletas/PickupDetailsDialog.tsx",
      "src/components/freight/FreightAudit.tsx",
@@ -31262,6 +31269,7 @@
    "entregas": {
     "select": [
      "scripts/ai-context/gerar.unit.mjs",
+     "scripts/ci/check-soft-delete.unit.mjs",
      "scripts/ci/validate-query-limits.unit.mjs",
      "scripts/db-audit/supabase-usage-guard.unit.mjs",
      "src/components/analytics/OperationalPulse.tsx",
@@ -31309,14 +31317,8 @@
      "supabase/functions/smart-carrier-selection/index.ts",
      "supabase/functions/whatsapp-notification/index.ts"
     ],
-    "ref": [
-     "scripts/db-audit/supabase-usage-guard.unit.mjs",
-     "scripts/inventario/gerar-repo.unit.mjs",
-     "src/hooks/common/useServerPagination.ts",
-     "src/pages/KanbanEntregas.tsx",
-     "supabase/functions/rodonaves-api/index.ts"
-    ],
     "update": [
+     "scripts/ci/check-soft-delete.unit.mjs",
      "src/components/shipping/DeliveryReceiptUpload.tsx",
      "src/components/shipping/ExpeditionDetailsDialog.tsx",
      "src/features/logistics/services/LogisticsService.ts",
@@ -31328,6 +31330,17 @@
      "supabase/functions/carrier-webhook-receiver/index.ts",
      "supabase/functions/nexus-auto-healing/index.ts",
      "supabase/functions/rodonaves-webhook/index.ts"
+    ],
+    "delete": [
+     "scripts/ci/check-soft-delete.unit.mjs"
+    ],
+    "ref": [
+     "scripts/ci/check-soft-delete.unit.mjs",
+     "scripts/db-audit/supabase-usage-guard.unit.mjs",
+     "scripts/inventario/gerar-repo.unit.mjs",
+     "src/hooks/common/useServerPagination.ts",
+     "src/pages/KanbanEntregas.tsx",
+     "supabase/functions/rodonaves-api/index.ts"
     ],
     "insert": [
      "src/pages/Envios.tsx"
@@ -32155,6 +32168,11 @@
      "scripts/db-audit/supabase-usage-guard.unit.mjs"
     ]
    },
+   "v_entregas_ativas": {
+    "delete": [
+     "scripts/ci/check-soft-delete.unit.mjs"
+    ]
+   },
    "v_fantasma": {
     "ref": [
      "scripts/db-audit/supabase-usage-guard.unit.mjs"
@@ -32359,6 +32377,7 @@
     "longitude",
     "nf_remessa",
     "nf_remessa_url",
+    "nome",
     "numero_entrega",
     "observacoes",
     "previsao_entrega",
@@ -33805,6 +33824,7 @@
    "tools_runtime",
    "tx",
    "v_entregas",
+   "v_entregas_ativas",
    "v_fantasma",
    "via_utils",
    "x"
@@ -33866,6 +33886,10 @@
    "v_prediction_accuracy_daily_carrier"
   ],
   "columns_unknown": [
+   {
+    "table": "entregas",
+    "column": "nome"
+   },
    {
     "table": "transportadoras",
     "column": "contato_whatsapp"
@@ -62510,6 +62534,7 @@
    "scripts/audit/manifest-summary-content-hash.unit.mjs",
    "scripts/audit/manifest_full.sql",
    "scripts/audit/sql.unit.mjs",
+   "scripts/ci/check-soft-delete.mjs",
    "scripts/db-audit/check-fresh.unit.mjs",
    "scripts/db-audit/check-grants-fresh.mjs",
    "scripts/db-audit/grants-baseline.sql",
@@ -67681,6 +67706,11 @@
    },
    {
     "kind": "coluna",
+    "msg": "coluna `nome` usada no código não existe no schema de `entregas`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
     "msg": "coluna `contato_whatsapp` usada no código não existe no schema de `transportadoras`",
     "where": []
    },
@@ -68967,6 +68997,69 @@
    "path": "scripts/ci/check-env-not-tracked.unit.mjs",
    "lines": 111,
    "doc": "Teste do gate que impede `.env` rastreado (scripts/ci/check-env-not-tracked.mjs). Cada caso monta um repositorio git sintetico num diretorio temporario e roda o CLI como subprocesso: o script nao expoe funcao, o contrato e a saida e o codigo de saida. Rodar: node --test scripts/ci/check-env-not-trac …"
+  },
+  "scripts/ci/check-soft-delete.mjs": {
+   "path": "scripts/ci/check-soft-delete.mjs",
+   "lines": 163,
+   "exports": [
+    "function tablesWithSoftDelete"
+   ],
+   "rule_comments": [
+    "Limite conhecido: só reconhece a chamada literal `.from(\"<tabela>\")` na mesma cadeia; nome de tabela em"
+   ],
+   "doc": "!/usr/bin/env node Reprova `.delete()` do front em tabela que tem exclusão lógica (achado D-02, etapa 058 do plano QA). docs/SOFT_DELETE_POLICY.md é política; aqui ela vira mecanismo: toda cadeia `supabase.from(\"<tabela>\").delete()` em src/ cuja tabela tenha `deleted_at` reaprova a CI. A lista de ta …",
+   "uses_service_role": true
+  },
+  "scripts/ci/check-soft-delete.unit.mjs": {
+   "path": "scripts/ci/check-soft-delete.unit.mjs",
+   "lines": 143,
+   "tables": [
+    {
+     "table": "entregas",
+     "op": "update"
+    },
+    {
+     "table": "entregas",
+     "op": "delete"
+    },
+    {
+     "table": "entregas",
+     "op": "ref"
+    },
+    {
+     "table": "audit_logs",
+     "op": "delete"
+    },
+    {
+     "table": "v_entregas_ativas",
+     "op": "delete"
+    },
+    {
+     "table": "entregas",
+     "op": "delete"
+    },
+    {
+     "table": "entregas",
+     "op": "delete"
+    },
+    {
+     "table": "entregas",
+     "op": "delete"
+    },
+    {
+     "table": "entregas",
+     "op": "delete,select"
+    }
+   ],
+   "table_cols": {
+    "audit_logs": [
+     "id"
+    ],
+    "entregas": [
+     "nome"
+    ]
+   },
+   "doc": "Teste do gate de exclusão lógica (scripts/ci/check-soft-delete.mjs). Cada caso monta um repositório sintético (src/ + types.ts) num diretório temporário e roda o CLI como subprocesso: o contrato é a saída e o código de saída. Rodar: node --test scripts/ci/check-soft-delete.unit.mjs"
   },
   "scripts/ci/fila-merge.mjs": {
    "path": "scripts/ci/fila-merge.mjs",
@@ -94280,10 +94373,25 @@
   }
  },
  "git": {
-  "sha": "14f406e0ce70ea46f64e72c9b101545df8c0e1a9",
+  "sha": "7c2e9c361c59047302ff405b85cfac8bbe9ad124",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "7c2e9c3",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "feat: gate de exclusao logica reprova .delete() em tabela com deleted_at (#430)",
+    "files": [
+     ".github/workflows/ci-nexus.yml",
+     "docs/SOFT_DELETE_POLICY.md",
+     "docs/qa/05-PROGRESSO.md",
+     "package.json",
+     "scripts/automation.config.json",
+     "scripts/ci/check-soft-delete.mjs",
+     "scripts/ci/check-soft-delete.unit.mjs"
+    ]
+   },
    {
     "sha": "14f406e",
     "date": "2026-11-24",
@@ -94609,17 +94717,6 @@
      "scripts/ops/set-missing-secrets.unit.mjs",
      "scripts/ops/set_missing_secrets.sh"
     ]
-   },
-   {
-    "sha": "fbbf619",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "feat: testes travam o fail-closed da assinatura e a idempotencia dos webhooks (etapas 279-280) (#413)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/_shared/idempotency.test.ts",
-     "supabase/functions/_shared/webhookSignature.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -94628,11 +94725,15 @@
     21
    ],
    [
-    "docs/agentes/banco.md",
+    "scripts/automation.config.json",
+    4
+   ],
+   [
+    "package.json",
     3
    ],
    [
-    "scripts/automation.config.json",
+    "docs/agentes/banco.md",
     3
    ],
    [
@@ -94644,11 +94745,11 @@
     3
    ],
    [
-    ".github/workflows/contexto-ia.yml",
+    ".github/workflows/ci-nexus.yml",
     2
    ],
    [
-    "package.json",
+    ".github/workflows/contexto-ia.yml",
     2
    ],
    [
@@ -94668,6 +94769,18 @@
     2
    ],
    [
+    "docs/SOFT_DELETE_POLICY.md",
+    1
+   ],
+   [
+    "scripts/ci/check-soft-delete.mjs",
+    1
+   ],
+   [
+    "scripts/ci/check-soft-delete.unit.mjs",
+    1
+   ],
+   [
     "supabase/migrations/20261124150000_index_dedupe_transportadora_audit.sql",
     1
    ],
@@ -94685,22 +94798,6 @@
    ],
    [
     "supabase/migrations/20261124133000_count_prediction_breach_days_bulk.sql",
-    1
-   ],
-   [
-    "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
-    1
-   ],
-   [
-    ".github/workflows/ci.yml",
-    1
-   ],
-   [
-    "scripts/ci/check-env-not-tracked.mjs",
-    1
-   ],
-   [
-    "scripts/ci/check-env-not-tracked.unit.mjs",
     1
    ]
   ]

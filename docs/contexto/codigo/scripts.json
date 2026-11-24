@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 65,
+ "total": 66,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -212,6 +212,17 @@
    "workflows": [
     "ci.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/check-soft-delete.mjs",
+   "descricao": "Reprova `.delete()` do front em tabela que tem exclusão lógica (achado D-02, etapa 058 do plano QA). docs/SOFT_DELETE_POLICY.md é política; aqui ela vira mecanismo: toda cadeia",
+   "linhas": 163,
+   "env": [],
+   "npm_scripts": [
+    "validate:soft-delete"
+   ],
+   "workflows": [],
    "orfao": false
   },
   {

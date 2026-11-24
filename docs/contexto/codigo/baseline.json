@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "14f406e0ce70ea46f64e72c9b101545df8c0e1a9",
+  "commit": "7c2e9c361c59047302ff405b85cfac8bbe9ad124",
   "branch": "main",
-  "data_commit": "2026-11-24T14:10:17-03:00",
+  "data_commit": "2026-11-24T14:16:56-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "7c2e9c3",
+    "data": "2026-11-24",
+    "assunto": "feat: gate de exclusao logica reprova .delete() em tabela com deleted_at (#430)"
+   },
    {
     "sha": "14f406e",
     "data": "2026-11-24",
@@ -126,18 +131,13 @@
     "sha": "99eb2c3",
     "data": "2026-11-24",
     "assunto": "fix: registra mocks do smoke test no baseline do usage-guard (#418)"
-   },
-   {
-    "sha": "171f858",
-    "data": "2026-11-24",
-    "assunto": "chore: etapa 060 - SQL historico sai da raiz de scripts (#340)"
    }
   ],
-  "arquivos_mudados_7d": 688,
+  "arquivos_mudados_7d": 690,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 106
+    "mudancas": 107
    },
    {
     "pasta": "src/hooks/logistics",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 106
+    "mudancas": 107
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "package-lock.json",
@@ -234,6 +234,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": ".github/workflows/ci-nexus.yml",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/pages/Coletas.tsx",
     "mudancas": 7
    },
@@ -252,10 +256,6 @@
    {
     "arquivo": "supabase/schema-manifest.json",
     "mudancas": 7
-   },
-   {
-    "arquivo": ".github/workflows/ci-nexus.yml",
-    "mudancas": 6
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1597,
-  "arquivos_codigo": 978,
-  "linhas_codigo": 187063,
+  "arquivos_total": 1599,
+  "arquivos_codigo": 980,
+  "linhas_codigo": 187369,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,9 +328,9 @@
   "tabelas": 143,
   "migrations": 257,
   "cron_jobs": 28,
-  "testes": 204,
+  "testes": 205,
   "workflows": 17,
-  "scripts": 65,
+  "scripts": 66,
   "docs_md": 264
  },
  "por_pasta": {
@@ -375,8 +375,8 @@
    "linhas": 154
   },
   "scripts/ci": {
-   "arquivos": 23,
-   "linhas": 7816
+   "arquivos": 25,
+   "linhas": 8122
   },
   "scripts/db-audit": {
    "arquivos": 19,
@@ -642,8 +642,8 @@
   }
  ],
  "qualidade": {
-  "any": 62,
-  "console_log": 156,
+  "any": 63,
+  "console_log": 158,
   "ts_ignore": 0,
   "eslint_disable": 3,
   "todos": 2,

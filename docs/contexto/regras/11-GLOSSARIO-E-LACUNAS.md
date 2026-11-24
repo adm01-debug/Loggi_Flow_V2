@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `14f406e0ce` · branch `main` · 2026-11-24 17:10 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7c2e9c361c` · branch `main` · 2026-11-24 17:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -281,6 +281,7 @@
 | status | valor `succeeded` para `last_status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/db-observability/components/CronJobsCard.tsx` |
 | status | valor `UF` para `estado` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/common/useExport.tsx` |
 | status | valor `motorista_alocado` para `order_status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/lalamove-webhook/index.ts` |
+| coluna | coluna `nome` usada no código não existe no schema de `entregas` |  |
 | coluna | coluna `contato_whatsapp` usada no código não existe no schema de `transportadoras` |  |
 | rls | `geo_blocking_rules`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/components/security/GeoBlockingPanel.tsx` |
 | rls | `geo_blocking_settings`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/components/security/GeoBlockingPanel.tsx` |

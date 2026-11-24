@@ -6,7 +6,7 @@
    "TypeScript (885)",
    "SQL (273)",
    "Markdown (264)",
-   "JavaScript (86)",
+   "JavaScript (88)",
    "JSON (34)",
    "YAML (21)",
    "Shell (9)",
@@ -85,7 +85,8 @@
    "validate:csp": "node scripts/validate-csp.mjs",
    "validate:dedupe-keys": "node scripts/ci/check-dedupe-keys.mjs",
    "validate:no-console": "node scripts/validate-no-console.mjs",
-   "validate:query-limits": "node scripts/ci/validate-query-limits.mjs"
+   "validate:query-limits": "node scripts/ci/validate-query-limits.mjs",
+   "validate:soft-delete": "node scripts/ci/check-soft-delete.mjs"
   },
   "dependencias": 76,
   "dev_dependencias": 39,
@@ -283,7 +284,8 @@
     "typecheck",
     "validate:csp",
     "validate:no-console",
-    "validate:query-limits"
+    "validate:query-limits",
+    "validate:soft-delete"
    ],
    "secrets": [],
    "actions": [
@@ -916,7 +918,7 @@
   {
    "arquivo": "docs/SOFT_DELETE_POLICY.md",
    "titulo": "Política de Soft Delete — LogiFlow",
-   "linhas": 30
+   "linhas": 36
   },
   {
    "arquivo": "docs/SRE_HANDBOOK.md",

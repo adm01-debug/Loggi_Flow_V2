@@ -23,13 +23,13 @@
   "testes": [
    "co-localizado (*.test) (87)",
    "tests/ (67)",
-   "outro (50)"
+   "outro (51)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
    "scripts/db-audit (15)",
-   "scripts/ci (13)",
+   "scripts/ci (14)",
    "scripts/audit (5)"
   ],
   "docs": [
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: gate de exclusao logica reprova .delete() em tabela com deleted_at (#430)",
    "chore: remove três índices redundantes (etapas 237-239) (#428)",
    "feat: count_prediction_breach_days em lote — uma chamada em vez de N (etapa 218) (#433)",
    "infra: etapa 266 - fonte do banco ausente deixa de ser silenciosa (#441)",
-   "feat: etapa 018 - gate impede .env rastreado no repositorio (#438)",
-   "chore: esvazia a allowlist de vulnerabilidades do gate (etapa 270) (#436)"
+   "feat: etapa 018 - gate impede .env rastreado no repositorio (#438)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

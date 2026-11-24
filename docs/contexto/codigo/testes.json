@@ -5,12 +5,12 @@
   "vitest",
   "playwright"
  ],
- "total": 204,
+ "total": 205,
  "por_tipo": {
   "contrato": 57,
   "e2e": 2,
   "pytest": 5,
-  "unit": 140
+  "unit": 141
  },
  "onde_ficam": [
   {
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "outro",
-   "arquivos": 50
+   "arquivos": 51
   }
  ],
  "arquivos": [
@@ -103,6 +103,13 @@
    "arquivo": "scripts/ci/check-env-not-tracked.unit.mjs",
    "tipo": "unit",
    "linhas": 111,
+   "testa": [],
+   "casos": 9
+  },
+  {
+   "arquivo": "scripts/ci/check-soft-delete.unit.mjs",
+   "tipo": "unit",
+   "linhas": 143,
    "testa": [],
    "casos": 9
   },
