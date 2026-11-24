@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b4d25562fee6d529927d92e959f739c7f44c834b",
+  "commit": "fe89f8c59fc55426c2466ffb3df9bc7dbe858934",
   "branch": "main",
-  "data_commit": "2026-11-24T05:54:13-03:00",
+  "data_commit": "2026-11-24T06:00:26-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "fe89f8c",
+    "data": "2026-11-24",
+    "assunto": "docs: etapas 249-254 — AGENTS.md e docs/agentes alinhados ao estado real (#329)"
+   },
    {
     "sha": "b4d2556",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "24d37a4",
     "data": "2026-11-24",
     "assunto": "fix: secure-store resolve o CORS pela origem da requisicao (etapa 179) (#383)"
-   },
-   {
-    "sha": "330f6d3",
-    "data": "2026-11-24",
-    "assunto": "fix: varredura final tira a mensagem interna do erro de 11 funcoes (etapa 178) (#382)"
    }
   ],
-  "arquivos_mudados_7d": 667,
+  "arquivos_mudados_7d": 673,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 79
+    "mudancas": 80
    },
    {
     "pasta": "src/hooks/logistics",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 79
+    "mudancas": 80
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -239,6 +239,10 @@
    },
    {
     "arquivo": ".github/workflows/types-sync.yml",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "docs/agentes/github-ci.md",
     "mudancas": 6
    },
    {
@@ -292,10 +296,6 @@
    {
     "arquivo": "supabase/functions/send-password-reset/index.ts",
     "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/webhook-status/index.ts",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1570,
   "arquivos_codigo": 964,
-  "linhas_codigo": 183876,
+  "linhas_codigo": 184600,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -376,7 +376,7 @@
   },
   "scripts/ci": {
    "arquivos": 17,
-   "linhas": 6269
+   "linhas": 6993
   },
   "scripts/db-audit": {
    "arquivos": 19,

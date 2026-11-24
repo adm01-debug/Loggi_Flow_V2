@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs: etapas 249-254 — AGENTS.md e docs/agentes alinhados ao estado real (#329)",
    "fix: tela de cotacao multicanal le e grava no banco (etapas 038 e 039) (#407)",
    "docs: registra as etapas 223 a 227 (colunas explicitas ja no main) e o achado A-05 (#406)",
    "docs: registra a etapa 222 e o achado A-04 (migration de metas de SLA nunca aplicada) (#405)",
-   "perf: metricas executivas passam de 18 consultas para 3 (etapa 221) (#404)",
-   "perf: uma consulta por tabela no benchmark de KPI em vez de 18 (etapa 220) (#403)"
+   "perf: metricas executivas passam de 18 consultas para 3 (etapa 221) (#404)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

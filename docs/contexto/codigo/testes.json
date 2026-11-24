@@ -104,7 +104,7 @@
   {
    "arquivo": "scripts/ci/github-settings-guard.unit.mjs",
    "tipo": "unit",
-   "linhas": 813,
+   "linhas": 1537,
    "testa": [
     "scripts/ci/github-settings-guard.mjs"
    ],

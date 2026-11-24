@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b4d25562fee6d529927d92e959f739c7f44c834b` (2026-11-24T05:54:13-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fe89f8c59fc55426c2466ffb3df9bc7dbe858934` (2026-11-24T06:00:26-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1570 |
 | arquivos_codigo | 964 |
-| linhas_codigo | 183876 |
+| linhas_codigo | 184600 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -275,13 +275,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 10033 nós · 24181 arestas · 912 comunidades · grafo do commit `b4d25562`
+- 10033 nós · 24181 arestas · 912 comunidades · grafo do commit `fe89f8c5`
 - comunidades maiores: lucide-react (230), sonner (217), db-observability/index.ts (174), ref_node_fs (171), react (153), date-fns (141), input.tsx (130), ref_node_child_process (122), ValidationError (115), ui/index.ts (115), cn (112), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (79)
+- docs/qa/05-PROGRESSO.md (80)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package-lock.json (14)
@@ -292,10 +292,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/functions/new-device-alert/index.ts (7)
 - .github/workflows/ci.yml (6)
 - .github/workflows/types-sync.yml (6)
+- docs/agentes/github-ci.md (6)
 - src/pages/CotacaoMultiCanal.tsx (6)
 - src/pages/Despachos.tsx (6)
 - src/pages/Envios.tsx (6)
-- src/pages/KanbanEntregas.tsx (6)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -359,7 +359,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Documentos (raiz e docs/)
 - `.github/pull_request_template.md` — Resumo (10 linhas)
-- `AGENTS.md` — AGENTS.md — Loggi Flow V2 (129 linhas)
+- `AGENTS.md` — AGENTS.md — Loggi Flow V2 (144 linhas)
 - `CHANGELOG.md` — Changelog (118 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CONTRIBUTING.md` — Contribuindo para o Loggi-Flow (42 linhas)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `fe89f8c` docs: etapas 249-254 — AGENTS.md e docs/agentes alinhados ao estado real (#329)
 - 2026-11-24 `b4d2556` fix: tela de cotacao multicanal le e grava no banco (etapas 038 e 039) (#407)
 - 2026-11-24 `38d1316` docs: registra as etapas 223 a 227 (colunas explicitas ja no main) e o achado A-05 (#406)
 - 2026-11-24 `489c89d` docs: registra a etapa 222 e o achado A-04 (migration de metas de SLA nunca aplicada) (#405)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `b0eaf61` fix: teto de 500 na leitura de entregas do calendario logistico (etapa 208) (#395)
 - 2026-11-24 `67db575` fix: teto de 500 na leitura de coletas do calendario logistico (etapa 207) (#394)
 - 2026-11-24 `6ea9415` feat: torna obrigatoria a janela de datas do useTrackingAnalytics (etapa 206) (#393)
-- 2026-11-24 `e4f471a` fix: Analytics passa o periodo da tela para useTrackingAnalytics (etapa 205) (#392)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
