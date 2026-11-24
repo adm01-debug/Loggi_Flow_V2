@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "df6b3e2eb2cb192cf2600bbaeb028f24e615f135",
+  "sha": "4f18e69156d01d1275fd579477f054ca0a8faad6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 07:43 UTC",
-  "files_total": 1575,
-  "code_files": 1223,
-  "code_lines": 199225,
+  "generated_at": "2026-11-24 07:52 UTC",
+  "files_total": 1576,
+  "code_files": 1224,
+  "code_lines": 199357,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "3b55768856add7e2",
+ "facts_hash": "8ea810817e72e0c3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 414,
+   ".ts": 415,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -29674,7 +29674,7 @@
   {
    "module": "src/hooks",
    "files": 129,
-   "lines": 20371,
+   "lines": 20372,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -29779,10 +29779,10 @@
    "docs": [
     "index.ts: Hooks - barrel export ============================================",
     "useDrillDown.tsx: eslint-disable sonarjs/cognitive-complexity",
-    "useKPIBenchmark.tsx: eslint-disable sonarjs/cognitive-complexity",
     "useWebAuthn.tsx: eslint-disable max-lines, sonarjs/cognitive-complexity",
     "useBulkActions.test.ts: Regression tests for src/hooks/common/useBulkActions.ts Cover the type-erased `as any` fixes (Sprint D#1) by exercising: - selection state transitions (toggle/selectAll/clearSelection/isSelected) - bulk delete / update / soft-delete / restore dispatch to Supabase - success → invalidateQueries + clea …",
-    "useImportData.ts: eslint-disable sonarjs/no-nested-functions"
+    "useImportData.ts: eslint-disable sonarjs/no-nested-functions",
+    "usePagination.ts: Paginacao em memoria: recorta um array ja carregado (`data.slice`). Nao busca no servidor — para lista longa vinda do banco use `useServerPagination` (./useServerPagination.ts, etapa 202)."
    ],
    "deps": [
     "@supabase/supabase-js",
@@ -30636,13 +30636,16 @@
   },
   {
    "module": "tests",
-   "files": 63,
-   "lines": 5477,
+   "files": 64,
+   "lines": 5608,
    "tables": [
     "audit_logs",
+    "coletas",
     "cotacoes_multicanal",
+    "entregas",
     "freight_selection_rules",
     "notifications",
+    "ocorrencias",
     "profiles",
     "rastreamento_historico",
     "tabelas_frete"
@@ -30691,6 +30694,7 @@
     "tests/contracts/ingest-biosync-erro-interno.spec.ts",
     "tests/contracts/ingest-biosync-input.spec.ts",
     "tests/contracts/invoke-function-timeout.spec.ts",
+    "tests/contracts/kpi-benchmark-paralelo.spec.ts",
     "tests/contracts/lalamove-api-route.spec.ts",
     "tests/contracts/lalamove-api-upstream-erro.spec.ts",
     "tests/contracts/lalamove-tracking-id.spec.ts",
@@ -30915,7 +30919,8 @@
      "scripts/db-audit/supabase-usage-guard.unit.mjs",
      "scripts/inventario/gerar-banco.unit.mjs",
      "scripts/inventario/gerar-rotas.unit.mjs",
-     "src/components/coletas/PickupConference.tsx"
+     "src/components/coletas/PickupConference.tsx",
+     "tests/contracts/kpi-benchmark-paralelo.spec.ts"
     ],
     "insert": [
      "scripts/db-audit/supabase-usage-guard.unit.mjs",
@@ -31147,7 +31152,8 @@
      "scripts/inventario/gerar-repo.unit.mjs",
      "src/hooks/common/useServerPagination.ts",
      "src/pages/KanbanEntregas.tsx",
-     "supabase/functions/rodonaves-api/index.ts"
+     "supabase/functions/rodonaves-api/index.ts",
+     "tests/contracts/kpi-benchmark-paralelo.spec.ts"
     ],
     "update": [
      "src/components/shipping/DeliveryReceiptUpload.tsx",
@@ -31487,6 +31493,9 @@
      "supabase/functions/carrier-webhook-receiver/index.ts",
      "supabase/functions/rodonaves-api/index.ts",
      "supabase/functions/rodonaves-webhook/index.ts"
+    ],
+    "ref": [
+     "tests/contracts/kpi-benchmark-paralelo.spec.ts"
     ]
    },
    "orfa_vazia": {
@@ -47675,7 +47684,7 @@
    },
    {
     "file": "src/hooks/analytics/useKPIBenchmark.tsx",
-    "line": "(efetiva.getTime() - despacho.getTime()) / (1000 * 60 * 60 * 24),"
+    "line": "(1000 * 60 * 60 * 24),"
    },
    {
     "file": "src/hooks/analytics/useKPIBenchmark.tsx",
@@ -50484,6 +50493,46 @@
    {
     "file": "tests/contracts/invoke-function-timeout.spec.ts",
     "name": "aceita resposta sem corpo (204) devolvendo data nula"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+    "name": "useKPIBenchmark: meses em paralelo (etapa 219 / P-03)"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+    "name": "nao existe mais laco com await dentro"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+    "name": "os meses saem de um map com Promise.all"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+    "name": "as tres consultas do mes saem juntas, nao em escada"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+    "name": "o teto de 1000 por consulta continua nas duas tabelas grandes"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+    "name": "a ordenacao por periodo e mantida — o paralelismo nao pode trocar a ordem"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+    "name": "o resultado do periodo volta no mesmo formato (return no lugar de push)"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+    "name": "nenhum calculo mudou: mesmos filtros de status e mesmas formulas"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+    "name": "a comparacao entre os dois ultimos periodos continua igual"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+    "name": "achado registrado: a consulta de ocorrencias nao tem teto"
    },
    {
     "file": "tests/contracts/lalamove-api-route.spec.ts",
@@ -76582,7 +76631,7 @@
   },
   "src/hooks/analytics/useKPIBenchmark.tsx": {
    "path": "src/hooks/analytics/useKPIBenchmark.tsx",
-   "lines": 198,
+   "lines": 199,
    "exports": [
     "interface PeriodKPIs",
     "interface KPIComparison",
@@ -76648,12 +76697,11 @@
      "kind": "compara"
     }
    ],
-   "doc": "eslint-disable sonarjs/cognitive-complexity",
    "hooks": [
     "useKPIBenchmark"
    ],
    "temporal": [
-    "(efetiva.getTime() - despacho.getTime()) / (1000 * 60 * 60 * 24),",
+    "(1000 * 60 * 60 * 24),",
     "staleTime: 5 * 60 * 1000,"
    ],
    "pagination": [
@@ -91990,6 +92038,41 @@
    ],
    "uses_service_role": true
   },
+  "tests/contracts/kpi-benchmark-paralelo.spec.ts": {
+   "path": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+   "lines": 131,
+   "is_test": true,
+   "tables": [
+    {
+     "table": "entregas",
+     "op": "ref"
+    },
+    {
+     "table": "coletas",
+     "op": "ref"
+    },
+    {
+     "table": "ocorrencias",
+     "op": "ref"
+    },
+    {
+     "table": "ocorrencias",
+     "op": "ref"
+    }
+   ],
+   "tests": [
+    "useKPIBenchmark: meses em paralelo (etapa 219 / P-03)",
+    "nao existe mais laco com await dentro",
+    "os meses saem de um map com Promise.all",
+    "as tres consultas do mes saem juntas, nao em escada",
+    "o teto de 1000 por consulta continua nas duas tabelas grandes",
+    "a ordenacao por periodo e mantida — o paralelismo nao pode trocar a ordem",
+    "o resultado do periodo volta no mesmo formato (return no lugar de push)",
+    "nenhum calculo mudou: mesmos filtros de status e mesmas formulas",
+    "a comparacao entre os dois ultimos periodos continua igual",
+    "achado registrado: a consulta de ocorrencias nao tem teto"
+   ]
+  },
   "tests/contracts/lalamove-api-route.spec.ts": {
    "path": "tests/contracts/lalamove-api-route.spec.ts",
    "lines": 146,
@@ -92778,10 +92861,21 @@
   }
  },
  "git": {
-  "sha": "df6b3e2eb2cb192cf2600bbaeb028f24e615f135",
+  "sha": "4f18e69156d01d1275fd579477f054ca0a8faad6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "4f18e69",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "perf: meses do benchmark de KPI em paralelo em vez de 18 consultas em serie (etapa 219) (#402)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/hooks/analytics/useKPIBenchmark.tsx",
+     "tests/contracts/kpi-benchmark-paralelo.spec.ts"
+    ]
+   },
    {
     "sha": "df6b3e2",
     "date": "2026-11-24",
@@ -93148,17 +93242,6 @@
      "docs/qa/05-PROGRESSO.md",
      "supabase/functions/execute-protocol/index.ts",
      "tests/contracts/execute-protocol-erro-interno.spec.ts"
-    ]
-   },
-   {
-    "sha": "ff8cc50",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: lgpd-erase-user nao devolve mais o erro do Postgres (etapa 167) (#371)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/lgpd-erase-user/index.ts",
-     "tests/contracts/lgpd-erase-user-erro-interno.spec.ts"
     ]
    }
   ],

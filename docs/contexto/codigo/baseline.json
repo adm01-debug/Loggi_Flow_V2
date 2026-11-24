@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "df6b3e2eb2cb192cf2600bbaeb028f24e615f135",
+  "commit": "4f18e69156d01d1275fd579477f054ca0a8faad6",
   "branch": "main",
-  "data_commit": "2026-11-24T04:42:43-03:00",
+  "data_commit": "2026-11-24T04:52:02-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "4f18e69",
+    "data": "2026-11-24",
+    "assunto": "perf: meses do benchmark de KPI em paralelo em vez de 18 consultas em serie (etapa 219) (#402)"
+   },
    {
     "sha": "df6b3e2",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "de91a0b",
     "data": "2026-11-24",
     "assunto": "fix: db-health-weekly-report nao devolve mais o erro do provedor no relatorio (etapa 173) (#377)"
-   },
-   {
-    "sha": "0b8bd19",
-    "data": "2026-11-24",
-    "assunto": "fix: resend-email nao repassa mais o erro do provedor de e-mail (etapa 172) (#376)"
    }
   ],
-  "arquivos_mudados_7d": 558,
+  "arquivos_mudados_7d": 560,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 73
+    "mudancas": 74
    },
    {
     "pasta": "src/components/ui",
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "src/hooks/analytics",
-    "mudancas": 17
+    "mudancas": 18
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 73
+    "mudancas": 74
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1565,
-  "arquivos_codigo": 959,
-  "linhas_codigo": 182667,
+  "arquivos_total": 1566,
+  "arquivos_codigo": 960,
+  "linhas_codigo": 182799,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 189,
+  "testes": 190,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -460,7 +460,7 @@
   },
   "src/hooks": {
    "arquivos": 129,
-   "linhas": 20371
+   "linhas": 20372
   },
   "src/i18n.ts": {
    "arquivos": 1,
@@ -503,8 +503,8 @@
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 53,
-   "linhas": 4883
+   "arquivos": 54,
+   "linhas": 5014
   },
   "tests/e2e": {
    "arquivos": 2,

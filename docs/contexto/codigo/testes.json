@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 189,
+ "total": 190,
  "por_tipo": {
-  "contrato": 53,
+  "contrato": 54,
   "e2e": 2,
   "pytest": 5,
   "unit": 129
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 63
+   "arquivos": 64
   },
   {
    "padrao": "outro",
@@ -1243,6 +1243,13 @@
     "supabase/functions/_shared/invokeFunction.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+   "tipo": "contrato",
+   "linhas": 131,
+   "testa": [],
+   "casos": 9
   },
   {
    "arquivo": "tests/contracts/lalamove-api-route.spec.ts",

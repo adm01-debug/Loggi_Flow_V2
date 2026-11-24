@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `df6b3e2eb2` · branch `main` · 2026-11-24 07:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4f18e69156` · branch `main` · 2026-11-24 07:52 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1679,7 +1679,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `(now.getTime() - created.getTime()) / (1000 * 60 * 60);` | `src/hooks/analytics/useDashboardMetrics.tsx` |
 | `now.getTime() - 6 * 60 * 60 * 1000,` | `src/hooks/analytics/useDashboardMetrics.tsx` |
 | `const monthDate = subMonths(now, 5 - i); // Reversed order to build chronologically` | `src/hooks/analytics/useExecutiveMetrics.tsx` |
-| `(efetiva.getTime() - despacho.getTime()) / (1000 * 60 * 60 * 24),` | `src/hooks/analytics/useKPIBenchmark.tsx` |
+| `(1000 * 60 * 60 * 24),` | `src/hooks/analytics/useKPIBenchmark.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/analytics/useKPIBenchmark.tsx` |
 | `expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),` | `src/hooks/auth/useDeviceSessions.ts` |
 | `debounceTimer = setTimeout(handleActivity, 1000);` | `src/hooks/auth/useSessionTimeout.ts` |
@@ -2234,7 +2234,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (819 testes em 96 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (829 testes em 97 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2261,6 +2261,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/webhook-status-input.spec.ts` | 11 | webhook-status: entrada validada (etapa 147 / B-04) · preserva os campos de data em notify_status_change · recusa corpo sem data em vez de devolver 500 · recusa data nulo, em lista ou com tipo errado … |
 | `src/hooks/common/useServerPagination.test.ts` | 10 | useServerPagination (etapa 202) · na pagina 1 pede a faixa 0..pageSize-1 · setPage vira a faixa da pagina pedida · total e totalPages vem do count do servidor, nao de rows.length … |
 | `tests/contracts/accuracy-meta-consulta-unica.spec.ts` | 10 | useAccuracyMetaCycle: uma consulta a notifications (etapa 217, P-03) · nao consulta notifications dentro do laco por transportadora · busca o historico uma vez, antes do laco · traz so o campo usado e com teto ordenado … |
+| `tests/contracts/kpi-benchmark-paralelo.spec.ts` | 10 | useKPIBenchmark: meses em paralelo (etapa 219 / P-03) · nao existe mais laco com await dentro · os meses saem de um map com Promise.all · as tres consultas do mes saem juntas, nao em escada … |
 | `src/hooks/common/useBulkActions.test.ts` | 9 | useBulkActions — selection state · toggle adds and removes an id idempotently · selectAll captures every id; clearSelection resets to empty · useBulkActions — mutation dispatch … |
 | `src/hooks/rodonaves/useGatewayHealth.test.ts` | 9 | aggregateUptime · retorna vazio para histórico vazio · calcula uptime percentual corretamente · separa métricas por gateway … |
 | `src/lib/predictions/whatIfCompare.test.ts` | 9 | compareScenarios — base · calcula deltas simples e vencedor por OTIF · empate em OTIF → desempata por confiança · empate total → tie … |

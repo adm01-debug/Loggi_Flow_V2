@@ -22,7 +22,7 @@
   ],
   "testes": [
    "co-localizado (*.test) (79)",
-   "tests/ (63)",
+   "tests/ (64)",
    "outro (47)"
   ],
   "edge_functions": "supabase/functions",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "perf: meses do benchmark de KPI em paralelo em vez de 18 consultas em serie (etapa 219) (#402)",
    "fix: tempo real de notificacoes deixa de recarregar a cada aviso (etapa 216) (#401)",
    "perf: uma consulta a notifications em vez de uma por transportadora (etapa 217) (#400)",
    "feat: paginacao, filtro e busca de notificacoes no servidor (etapas 213-215) (#399)",
-   "fix: teto de 200 e colunas explicitas na listagem de cotacoes multicanal (etapa 210) (#397)",
-   "feat: calendario logistico recorta o mes exibido no servidor (etapa 209) (#396)"
+   "fix: teto de 200 e colunas explicitas na listagem de cotacoes multicanal (etapa 210) (#397)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
