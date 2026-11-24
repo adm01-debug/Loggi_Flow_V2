@@ -51,9 +51,9 @@
 
 ### Onda 0
 
-- [ ] **020** — Gerador de contexto: parar de afirmar "sem RLS" quando o arquivo tem DDL dinâmico — onda 0 — Alta
-- [ ] **021** — Separar, nos resumos gerados, "tabela sem RLS" de "não deu para saber" — onda 0 — Alta
-- [ ] **022** — Teste de regressão: partição protegida por `DO $$` não pode aparecer como "sem RLS" — onda 0 — Média
+- [x] **020** — Gerador de contexto: parar de afirmar "sem RLS" quando o arquivo tem DDL dinâmico — onda 0 — Alta
+- [x] **021** — Separar, nos resumos gerados, "tabela sem RLS" de "não deu para saber" — onda 0 — Alta
+- [x] **022** — Teste de regressão: partição protegida por `DO $$` não pode aparecer como "sem RLS" — onda 0 — Média
 
 ### Onda 1
 
@@ -438,6 +438,23 @@ Resultados das etapas que só confirmam estado. **Nunca escreva o valor de um se
 | 295   | Reconferência de F-02, F-03, P-05, P-06, S-05, S-08 no banco ao vivo           |           |      |                |
 
 ## Registro de execução
+
+### Registro - etapas 020, 021 e 022 (2026-11-26) - o gerador de contexto para de afirmar "sem RLS" no que ele não viu
+
+**O defeito.** `scripts/ai-context/gerar.mjs` marcava `sem_rls: true` em toda tabela cujo `CREATE TABLE` não
+trouxesse `ENABLE ROW LEVEL SECURITY` literal. Partição mensal ligada dentro de `DO $$` cai nessa regra — no
+repositório real eram 12 (`audit_logs_y2026m01`…`m12`), e o achado F-01 mostra que o caso já mordeu 32 tabelas.
+
+| etapa | o que mudou                                                                                                                                                                                                                                                                                                                        |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 020   | `sem_rls` passa a ter três estados: `true` (nada liga RLS para a tabela), `'desconhecido'` (bloco dinâmico do conjunto liga RLS sobre nome calculado — `public.%I`/`LIKE 'x_y%'` — e alcança a tabela) e `false` (ENABLE literal). Campo irmão `rls_indeterminado: true` para quem filtra por booleano. Parser de statements intocado. |
+| 021   | `ferramentas.json → permissoes` e `baseline.json → alertas` publicam `tabelas_sem_rls` (só confirmadas) **e** `tabelas_rls_indeterminado`, mais `tabelas_rls_indeterminado_como_decidir` com a consulta ao catálogo que resolve no banco vivo. O array `banco.avisos` ganhou a contagem das indeterminadas.                          |
+| 022   | `scripts/ai-context/gerar.unit.mjs`: caso novo com partição protegida por `DO $$` — exige `'desconhecido'` na partição, `true` na tabela comum, e ausência da partição em `tabelas_sem_rls` nos dois resumos.                                                                                                                        |
+
+**Verificado.** `node --test scripts/ai-context/gerar.unit.mjs` → **39/39** (a asserção antiga de
+`payments.sem_rls === true` continua valendo: aquele bloco dinâmico cria policy, não liga RLS). Gerador rodado
+no repositório real: **12 indeterminadas** (`audit_logs_y*`), **0** "sem RLS" confirmadas, 52 blocos de DDL
+dinâmico sinalizados. `npm run automation:test` → **103/103**.
 
 ### Registro - etapas 267, 268, 269, 276 e 278 (2026-11-26) - contabilidade do orçamento de lint e dos testes que travam as correções
 
