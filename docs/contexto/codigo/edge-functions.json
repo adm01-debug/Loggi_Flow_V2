@@ -1449,7 +1449,7 @@
    "nome": "rodonaves-webhook",
    "entrada": "supabase/functions/rodonaves-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 245,
+   "linhas": 252,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1471,6 +1471,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "contract-validator.ts",
+    "httpError.ts",
     "logger.ts",
     "rateLimiter.ts",
     "validate.ts",

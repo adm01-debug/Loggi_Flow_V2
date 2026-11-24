@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "ae3a036fb5728db84f275dbaf7211578a608837b",
+  "sha": "133fb8f6c4ef666b3bdd12b2e69504c742adf843",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 05:05 UTC",
-  "files_total": 1552,
-  "code_files": 1200,
-  "code_lines": 197122,
+  "generated_at": "2026-11-24 05:11 UTC",
+  "files_total": 1553,
+  "code_files": 1201,
+  "code_lines": 197204,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "e68280a0f5563eeb",
+ "facts_hash": "350fe7ee5b75571e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 391,
+   ".ts": 392,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -26613,6 +26613,7 @@
     "invokes": [],
     "doc": "",
     "errors": [
+     "Falha ao atualizar a entrega",
      "nf_numero or codigo_rastreamento is required"
     ],
     "side_effects": [],
@@ -30340,7 +30341,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15232,
+   "lines": 15239,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30621,8 +30622,8 @@
   },
   {
    "module": "tests",
-   "files": 44,
-   "lines": 3901,
+   "files": 45,
+   "lines": 3976,
    "tables": [
     "audit_logs",
     "profiles",
@@ -30676,6 +30677,7 @@
     "tests/contracts/resend-email-erro-provedor.spec.ts",
     "tests/contracts/rodonaves-api-auth-erro.spec.ts",
     "tests/contracts/rodonaves-api-erro-generico.spec.ts",
+    "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
     "tests/contracts/scheduled-reports-erro-interno.spec.ts",
     "tests/contracts/scheduled-reports-fields.spec.ts",
     "tests/contracts/send-password-reset-envio.spec.ts",
@@ -35699,6 +35701,10 @@
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
     "msg": "cnpjRemetente"
+   },
+   {
+    "file": "supabase/functions/rodonaves-webhook/index.ts",
+    "msg": "Falha ao atualizar a entrega"
    },
    {
     "file": "supabase/functions/rodonaves-webhook/index.ts",
@@ -50527,6 +50533,42 @@
    {
     "file": "tests/contracts/rodonaves-api-erro-generico.spec.ts",
     "name": "o mapa cobre os cinco codigos, com mensagem em portugues"
+   },
+   {
+    "file": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+    "name": "rodonaves-webhook: erro generico na resposta ao webhook"
+   },
+   {
+    "file": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+    "name": "a resposta de erro nao carrega a mensagem interna"
+   },
+   {
+    "file": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+    "name": "o catch usa o helper da etapa 164, mantendo 500 para a Rodonaves reenviar"
+   },
+   {
+    "file": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+    "name": "nao engole o evento: o catch nao responde 2xx nem finge sucesso"
+   },
+   {
+    "file": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+    "name": "o erro do PostgREST do update vai para o log e o throw e de mensagem fixa"
+   },
+   {
+    "file": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+    "name": "o detalhe do catch vai para o log como texto, nao como objeto do erro"
+   },
+   {
+    "file": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+    "name": "a assinatura HMAC e o 401 continuam antes de qualquer gravacao"
+   },
+   {
+    "file": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+    "name": "o marcador de idempotencia (etapa 135) continua antes do update da entrega"
+   },
+   {
+    "file": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+    "name": "o limite de taxa (429) continua antes da verificacao de assinatura"
    },
    {
     "file": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
@@ -88773,7 +88815,7 @@
   },
   "supabase/functions/rodonaves-webhook/index.ts": {
    "path": "supabase/functions/rodonaves-webhook/index.ts",
-   "lines": 245,
+   "lines": 252,
    "tables": [
     {
      "table": "entregas",
@@ -88805,6 +88847,7 @@
     "SUPABASE_URL"
    ],
    "errors": [
+    "Falha ao atualizar a entrega",
     "nf_numero or codigo_rastreamento is required"
    ],
    "rule_comments": [
@@ -91189,6 +91232,25 @@
     "o mapa cobre os cinco codigos, com mensagem em portugues"
    ]
   },
+  "tests/contracts/rodonaves-webhook-erro-generico.spec.ts": {
+   "path": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+   "lines": 75,
+   "is_test": true,
+   "errors": [
+    "Falha ao atualizar a entrega"
+   ],
+   "tests": [
+    "rodonaves-webhook: erro generico na resposta ao webhook",
+    "a resposta de erro nao carrega a mensagem interna",
+    "o catch usa o helper da etapa 164, mantendo 500 para a Rodonaves reenviar",
+    "nao engole o evento: o catch nao responde 2xx nem finge sucesso",
+    "o erro do PostgREST do update vai para o log e o throw e de mensagem fixa",
+    "o detalhe do catch vai para o log como texto, nao como objeto do erro",
+    "a assinatura HMAC e o 401 continuam antes de qualquer gravacao",
+    "o marcador de idempotencia (etapa 135) continua antes do update da entrega",
+    "o limite de taxa (429) continua antes da verificacao de assinatura"
+   ]
+  },
   "tests/contracts/scheduled-reports-erro-interno.spec.ts": {
    "path": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
    "lines": 77,
@@ -91437,10 +91499,21 @@
   }
  },
  "git": {
-  "sha": "ae3a036fb5728db84f275dbaf7211578a608837b",
+  "sha": "133fb8f6c4ef666b3bdd12b2e69504c742adf843",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "133fb8f",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: rodonaves-webhook responde erro generico (etapa 176) (#380)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/rodonaves-webhook/index.ts",
+     "tests/contracts/rodonaves-webhook-erro-generico.spec.ts"
+    ]
+   },
    {
     "sha": "ae3a036",
     "date": "2026-11-24",
@@ -91771,18 +91844,6 @@
      "supabase/functions/webhook-status/parse.ts",
      "tests/contracts/webhook-status-input.spec.ts"
     ]
-   },
-   {
-    "sha": "ca15101",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: valida peso e UF na smart-carrier-selection antes do calculo (etapa 146)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/smart-carrier-selection/index.ts",
-     "supabase/functions/smart-carrier-selection/parse.ts",
-     "tests/contracts/smart-carrier-selection-input.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -91813,6 +91874,14 @@
    [
     "tests/contracts/ingest-biosync-input.spec.ts",
     2
+   ],
+   [
+    "supabase/functions/rodonaves-webhook/index.ts",
+    1
+   ],
+   [
+    "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+    1
    ],
    [
     "supabase/functions/lalamove-webhook/index.ts",
@@ -91856,14 +91925,6 @@
    ],
    [
     "tests/contracts/execute-protocol-erro-interno.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/lgpd-erase-user/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/lgpd-erase-user-erro-interno.spec.ts",
     1
    ]
   ]

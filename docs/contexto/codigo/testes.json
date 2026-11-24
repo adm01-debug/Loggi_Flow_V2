@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 169,
+ "total": 170,
  "por_tipo": {
-  "contrato": 34,
+  "contrato": 35,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 44
+   "arquivos": 45
   }
  ],
  "arquivos": [
@@ -1280,6 +1280,13 @@
    "linhas": 96,
    "testa": [],
    "casos": 7
+  },
+  {
+   "arquivo": "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+   "tipo": "contrato",
+   "linhas": 75,
+   "testa": [],
+   "casos": 8
   },
   {
    "arquivo": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
