@@ -82,3 +82,6 @@ export {
   podeTransicionarColeta,
 } from "./statusTransitions";
 export type { EntregaStatus, ColetaStatus } from "./statusTransitions";
+
+// Travamento otimista (conflito de versao)
+export { assertAtualizou, MENSAGEM_CONFLITO_VERSAO } from "./conflitoVersao";

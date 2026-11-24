@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { differenceInDays } from "date-fns";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { uniqueChannelName } from "@/lib/realtimeChannel";
+import { assertAtualizou } from "@/lib/conflitoVersao";
 
 export interface DeliveryWithRelations {
   id: string;
@@ -148,10 +149,7 @@ export function useBoxManagement() {
         .eq("version", version);
 
       if (error) throw error;
-      if (count === 0)
-        throw new Error(
-          "Conflito de versão — registro alterado por outro usuário, por favor recarregue",
-        );
+      assertAtualizou(count);
 
       // Record history
       const { error: histError } = await supabase.from("kanban_history").insert({
