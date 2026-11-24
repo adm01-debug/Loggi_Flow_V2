@@ -1,17 +1,17 @@
 # Graph Report - Loggi_Flow_V2  (2026-11-24)
 
 ## Corpus Check
-- 1576 files · ~1,123,115 words
+- 1578 files · ~1,123,364 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: .toml 6, (none) 6, .example 1)
 
 ## Summary
-- 10302 nodes · 24730 edges · 942 communities (446 shown, 496 thin omitted)
+- 10304 nodes · 24730 edges · 944 communities (446 shown, 498 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1211 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `180db41a`
+- Built from commit: `3fa1ab45`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -855,7 +855,7 @@
 ## Import Cycles
 - 2-file cycle: `src/components/common/ConfirmDialog.tsx -> src/components/common/DeleteButton.tsx -> src/components/common/ConfirmDialog.tsx`
 
-## Communities (942 total, 496 thin omitted)
+## Communities (944 total, 498 thin omitted)
 
 ### Community 0 - "client.ts"
 Cohesion: 0.01
@@ -2651,18 +2651,18 @@ Nodes (3): 🎯 Criação do Projeto, Opção 1: Via Lovable (Recomendado), Opç
 
 ## Knowledge Gaps
 - **3382 isolated node(s):** `session-start.sh script`, `PATH`, `@commitlint/config-conventional`, `$schema`, `style` (+3377 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4827 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **496 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4829 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **498 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vitest` connect `vitest` to `client.ts`, `ref_node_fs`, `zod`, `rootCauseAnalyzer.ts`, `ValidationError`, `Onda 2 e seguintes — interface, hooks e robustez (062-131)`, `BulkActions.test.tsx`, `mitigationRecommender.ts`, `kpi-benchmark-consulta-unica.spec.ts`, `eventCodes.ts`, `package.json`, `Despachos.tsx`, `setup.ts`, `latencyTrend.ts`, `useConciliacao.tsx`, `assertAtualizou`, `fileSignature.ts`, `testInfra.smoke.test.ts`, `cotacoes-multicanal-teto.spec.ts`, `buildEventKey`, `invokeFunction`, `RTECustomerManager`, `useAccuracyMetaCycle.test.ts`, `lgpd-erase-user-erro-interno.spec.ts`, `rodonaves-api-erro-generico.spec.ts`, `MECartValidation.ts`, `whatIfSimulator.ts`, `useBulkActions.ts`, `useTrackingAnalytics.tsx`, `RTEGatewaySLOPanel.tsx`, `2. AS 20 DIMENSÕES`, `resend-email-contrato.spec.ts`, `freightForecast.ts`, `MapboxMap.tsx`, `CotacaoResultsTable`, `whatIfCompare.ts`, `lalamove-tracking/index.ts`, `RTESLOReportPanel.tsx`, `capabilities.ts`, `ai-logistics-assistant/index.ts`, `executive-metrics-fixtures.ts`, `RootCauseCategory`, `hooks/rodonaves/index.ts`, `whatIfScenarios.ts`, `useDashboardMetrics.tsx`, `statusTransitions.ts`, `bump-toolchain.unit.mjs`, `useDeliveryRoutes.tsx`, `@testing-library/react`, `taxableWeight.ts`, `sloAlerts.ts`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
-- **Why does `cn()` connect `cn` to `csvImporter.ts`, `react`, `client.ts`, `lucide-react`, `CotacaoMultiCanal.tsx`, `dialog.tsx`, `Envios.tsx`, `useUnifiedTracking.tsx`, `App.tsx`, `Fase 5 — Rastreio Rodonaves automatizado (051–064)`, `ui/index.ts`, `Onda 2 e seguintes — interface, hooks e robustez (062-131)`, `Onda 6 — performance (202-240)`, `StatusBadge.tsx`, `common/index.ts`, `Onda 1 — Segurança e risco de perda de dado (001-061)`, `useAuth`, `RootCausePanel.tsx`, `Coletas.tsx`, `Index.tsx`, `PreferencePanel.tsx`, `ConciliacaoExport.tsx`, `Onda 8 — higiene, CI, observabilidade e fechamento (241-300)`, `Fase 7 — Coleta Rodonaves (075–086)`, `Despachos.tsx`, `AchievementBadge.tsx`, `13. Código morto (MORTO)`, `StepProgress.tsx`, `avatar.tsx`, `carousel.tsx`, `form.tsx`, `Header.tsx`, `01 — INVENTÁRIO DO SISTEMA E REGISTRO DE COBERTURA`, `micro-interactions.tsx`, `RankingPodium.tsx`, `lib/index.ts`, `validations.ts`, `AppSidebar.tsx`, `hooks/ui/use-toast.ts`, `ActionButton`, `RTEGatewaySLOPanel.tsx`, `sidebar.tsx`, `Fase 11 — Portal público e comunicação (101–110)`, `MapboxMap.tsx`, `chart.tsx`, `GlobalSearch.tsx`, `RTESLOReportPanel.tsx`, `ConciliacaoFinanceira`, `whatIfScenarios.ts`, `useDeliveryRoutes.tsx`, `sloAlerts.ts`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._
 - **Why does `react` connect `react` to `client.ts`, `csvImporter.ts`, `lucide-react`, `LazyProviders.tsx`, `CotacaoMultiCanal.tsx`, `dialog.tsx`, `Envios.tsx`, `accessibility/index.ts`, `useUnifiedTracking.tsx`, `App.tsx`, `cn`, `main.tsx`, `ui/index.ts`, `Onda 2 e seguintes — interface, hooks e robustez (062-131)`, `BulkActions.test.tsx`, `useKeyboardShortcuts.ts`, `common/index.ts`, `PermissionGate.tsx`, `Onda 6 — performance (202-240)`, `RootCausePanel.tsx`, `eventCodes.ts`, `Coletas.tsx`, `useTelemetry.ts`, `Index.tsx`, `PreferencePanel.tsx`, `package.json`, `useGamification.tsx`, `Despachos.tsx`, `13. Código morto (MORTO)`, `carousel.tsx`, `avatar.tsx`, `form.tsx`, `Header.tsx`, `useConciliacao.tsx`, `01 — INVENTÁRIO DO SISTEMA E REGISTRO DE COBERTURA`, `micro-interactions.tsx`, `useFreightIntelligence.tsx`, `validations.ts`, `useDelayPrediction.tsx`, `useBulkActions.ts`, `AppSidebar.tsx`, `celebrationSounds.ts`, `hooks/ui/use-toast.ts`, `RTEGatewaySLOPanel.tsx`, `sidebar.tsx`, `useNewDeviceDetection.tsx`, `useSmartAlerts.tsx`, `Fase 6 — Feedback visual, transições e estados (107–130)`, `MapboxMap.tsx`, `GlobalSearch.tsx`, `chart.tsx`, `useMediaQuery.ts`, `useSearch.ts`, `useLalamoveTracking.tsx`, `useWebAuthn.tsx`, `RTESLOReportPanel.tsx`, `useLocalStorage`, `@testing-library/react`, `hooks/rodonaves/index.ts`, `useTimezone.tsx`, `DORAMetrics.tsx`, `useDeliveryRoutes.tsx`, `useSLANotifications.tsx`, `Auth.tsx`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+- **Why does `cn()` connect `cn` to `csvImporter.ts`, `react`, `client.ts`, `lucide-react`, `CotacaoMultiCanal.tsx`, `dialog.tsx`, `Envios.tsx`, `useUnifiedTracking.tsx`, `App.tsx`, `Fase 5 — Rastreio Rodonaves automatizado (051–064)`, `ui/index.ts`, `Onda 2 e seguintes — interface, hooks e robustez (062-131)`, `Onda 6 — performance (202-240)`, `StatusBadge.tsx`, `common/index.ts`, `Onda 1 — Segurança e risco de perda de dado (001-061)`, `useAuth`, `RootCausePanel.tsx`, `Coletas.tsx`, `Index.tsx`, `PreferencePanel.tsx`, `ConciliacaoExport.tsx`, `Onda 8 — higiene, CI, observabilidade e fechamento (241-300)`, `Fase 7 — Coleta Rodonaves (075–086)`, `Despachos.tsx`, `AchievementBadge.tsx`, `13. Código morto (MORTO)`, `StepProgress.tsx`, `avatar.tsx`, `carousel.tsx`, `form.tsx`, `Header.tsx`, `01 — INVENTÁRIO DO SISTEMA E REGISTRO DE COBERTURA`, `micro-interactions.tsx`, `RankingPodium.tsx`, `lib/index.ts`, `validations.ts`, `AppSidebar.tsx`, `hooks/ui/use-toast.ts`, `ActionButton`, `RTEGatewaySLOPanel.tsx`, `sidebar.tsx`, `Fase 11 — Portal público e comunicação (101–110)`, `MapboxMap.tsx`, `chart.tsx`, `GlobalSearch.tsx`, `RTESLOReportPanel.tsx`, `ConciliacaoFinanceira`, `whatIfScenarios.ts`, `useDeliveryRoutes.tsx`, `sloAlerts.ts`?**
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **What connects `session-start.sh script`, `PATH`, `@commitlint/config-conventional` to the rest of the system?**
   _3382 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `client.ts` be split into smaller, more focused modules?**

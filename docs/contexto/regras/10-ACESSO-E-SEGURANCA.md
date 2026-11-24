@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `180db41a1b` · branch `main` · 2026-11-24 20:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3fa1ab451d` · branch `main` · 2026-11-24 21:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -38,7 +38,7 @@
 | `audit_logs_y2027m06` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `audit_logs_y2027m07` | não encontrado | authenticated: has_role(auth.uid(), 'admin'::app_role) | authenticated: auth.uid() IS NOT NULL | sem RLS | sem RLS |
 | `automation_audit_logs` | enabled | public: auth.role() = 'authenticated' | public: auth.role() = 'authenticated' | public: auth.role() = 'authenticated' | public: auth.role() = 'authenticated' |
-| `bio_sync_alert_rules` | enabled | public: true<br>authenticated: public.has_role(auth.uid(),'admin') | authenticated: public.has_role(auth.uid(),'admin') | authenticated: public.has_role(auth.uid(),'admin') | authenticated: public.has_role(auth.uid(),'admin') |
+| `bio_sync_alert_rules` | enabled | authenticated: public.has_role(auth.uid(),'admin')<br>public: true | authenticated: public.has_role(auth.uid(),'admin') | authenticated: public.has_role(auth.uid(),'admin') | authenticated: public.has_role(auth.uid(),'admin') |
 | `bio_sync_telemetry` | enabled | authenticated: true | authenticated: public.has_role(auth.uid(), 'admin') | — | — |
 | `bitrix_sync_config` | enabled | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') |
 | `bitrix_sync_logs` | enabled | public: auth.role() = 'authenticated' | public: auth.role() = 'authenticated' | public: auth.role() = 'authenticated' | public: auth.role() = 'authenticated' |

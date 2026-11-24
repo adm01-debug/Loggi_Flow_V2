@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 257,
+ "migrations": 258,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -2633,9 +2633,9 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Rules are viewable by everyone",
+     "nome": "Regras de alerta visíveis a usuários autenticados",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     }
    ],
@@ -13339,9 +13339,9 @@
    "rls": true,
    "policies": [
     {
-     "nome": "All users can view heartbeat",
+     "nome": "Heartbeat visível a usuários autenticados",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     }
    ],
@@ -15031,9 +15031,9 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Ranks são visíveis por todos",
+     "nome": "Ranks visíveis a usuários autenticados",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     }
    ],

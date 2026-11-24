@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `180db41a1b` · branch `main` · 2026-11-24 20:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3fa1ab451d` · branch `main` · 2026-11-24 21:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -225,7 +225,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `freight_integration_mappings` | Allow all for authenticated on mappings | ALL | public | permissive | `auth.role() = 'authenticated'` |  |
 | `freight_decisions` | Users can view their own freight decisions | SELECT | public | permissive | `auth.uid() = user_id OR auth.role() = 'service_role'` |  |
 | `automation_audit_logs` | Enable all for authenticated users on audit logs | ALL | public | permissive | `auth.role() = 'authenticated'` |  |
-| `user_ranks` | Ranks são visíveis por todos | SELECT | public | permissive | `true` |  |
 | `performance_metrics` | Full access to performance_metrics for authenticated | ALL | public | permissive | `auth.role() = 'authenticated'` |  |
 | `bitrix_sync_logs` | Full access to bitrix_sync_logs for authenticated | ALL | public | permissive | `auth.role() = 'authenticated'` |  |
 | `notification_templates` | Full access to notification_templates for authenticated | ALL | public | permissive | `auth.role() = 'authenticated'` |  |
@@ -233,13 +232,11 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `driver_badges` | Drivers can view their own badges | SELECT | public | permissive | `auth.uid() = driver_id` |  |
 | `driver_badges` | Admins can manage driver badges | ALL | public | permissive | `EXISTS ( SELECT 1 FROM public.profiles WHERE id = auth.uid() AND cargo = 'admin' )` |  |
 | `system_integrity_logs` | Admins can manage system logs | ALL | public | permissive | `auth.uid() IN (SELECT id FROM profiles WHERE cargo = 'admin' OR cargo = 'gestor')` |  |
-| `system_heartbeat` | All users can view heartbeat | SELECT | public | permissive | `true` |  |
 | `system_contract_schemas` | Allow authenticated read for schemas | SELECT | authenticated | permissive | `true` |  |
 | `fretes_internos` | Users can view their organization's fretes | SELECT | public | permissive | `organization_id = public.get_current_organization_id()` |  |
 | `fretes_internos` | Users can insert their organization's fretes | INSERT | public | permissive |  | `organization_id = public.get_current_organization_id()` |
 | `audit_logs` | Users can view their organization's audit logs | SELECT | public | permissive | `user_id IN (SELECT id FROM public.profiles WHERE organization_id = public.get_current_organization_id())` |  |
 | `risk_zones` | Users can view risk zones | SELECT | public | permissive | `auth.role() = 'authenticated'` |  |
-| `bio_sync_alert_rules` | Rules are viewable by everyone | SELECT | public | permissive | `true` |  |
 | `organizations` | Admins manage organizations | ALL | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` | `public.has_role(auth.uid(), 'admin')` |
 | `organizations` | Authenticated read organizations | SELECT | authenticated | permissive | `true` |  |
 | `bio_sync_telemetry` | Authenticated read bio telemetry | SELECT | authenticated | permissive | `true` |  |
@@ -311,6 +308,9 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `scheduled_reports` | Users can view their own scheduled reports | SELECT | public | permissive | `(auth.uid() = user_id)` |  |
 | `audit_logs_y2027m07` | Admins view audit logs | SELECT | authenticated | permissive | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | `audit_logs_y2027m07` | Authenticated insert audit logs | INSERT | authenticated | permissive |  | `auth.uid() IS NOT NULL` |
+| `freight_selection_rules` | Allow read for rules | SELECT | authenticated | permissive | `true` |  |
+| `freight_integration_mappings` | Allow read for mappings | SELECT | authenticated | permissive | `true` |  |
+| `user_panel_preferences` | Users can view own panel preferences | SELECT | public | permissive | `auth.uid() = user_id` |  |
 | … +5 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)

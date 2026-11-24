@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "180db41a1bf772058227176259a346741b20fb55",
+  "sha": "3fa1ab451d4d76950057dc71d1e8fbe95d5d7984",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 20:30 UTC",
-  "files_total": 1619,
-  "code_files": 1264,
-  "code_lines": 206276,
+  "generated_at": "2026-11-24 21:22 UTC",
+  "files_total": 1621,
+  "code_files": 1266,
+  "code_lines": 206306,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "794f01bbd9542b73",
+ "facts_hash": "3dabcf7f1e5fea32",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -308,7 +308,7 @@
   "languages": {
    ".tsx": 462,
    ".ts": 433,
-   ".sql": 273,
+   ".sql": 275,
    ".mjs": 85,
    ".py": 8,
    ".js": 3
@@ -13963,16 +13963,6 @@
     "src": "supabase/migrations/20260517185441_cccd2868-4a5b-490c-9ca8-6352e7241d95.sql"
    },
    {
-    "name": "Ranks são visíveis por todos",
-    "table": "user_ranks",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/migrations/20260517191652_096dc9e8-604b-46f8-b774-bccf0864b8c0.sql"
-   },
-   {
     "name": "Full access to performance_metrics for authenticated",
     "table": "performance_metrics",
     "cmd": "ALL",
@@ -14043,16 +14033,6 @@
     "src": "supabase/migrations/20260519165436_a6906690-2bf2-46b5-9898-2024ad00a132.sql"
    },
    {
-    "name": "All users can view heartbeat",
-    "table": "system_heartbeat",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/migrations/20260519165436_a6906690-2bf2-46b5-9898-2024ad00a132.sql"
-   },
-   {
     "name": "Allow authenticated read for schemas",
     "table": "system_contract_schemas",
     "cmd": "SELECT",
@@ -14101,16 +14081,6 @@
     "using": "auth.role() = 'authenticated'",
     "check": "",
     "src": "supabase/migrations/20260522125611_63624b77-b52c-40d0-a1fd-4c8d282aa208.sql"
-   },
-   {
-    "name": "Rules are viewable by everyone",
-    "table": "bio_sync_alert_rules",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/migrations/20260522135837_361e17dd-e98f-4f3d-8665-a46233f12375.sql"
    },
    {
     "name": "Admins manage organizations",
@@ -14871,6 +14841,36 @@
     "using": "auth.uid() = user_id",
     "check": "auth.uid() = user_id",
     "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+   },
+   {
+    "name": "Rules are viewable by everyone",
+    "table": "bio_sync_alert_rules",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/rollbacks/20261124175600_rollback_rls_fecha_leitura_anon.sql"
+   },
+   {
+    "name": "All users can view heartbeat",
+    "table": "system_heartbeat",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/rollbacks/20261124175600_rollback_rls_fecha_leitura_anon.sql"
+   },
+   {
+    "name": "Ranks são visíveis por todos",
+    "table": "user_ranks",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/rollbacks/20261124175600_rollback_rls_fecha_leitura_anon.sql"
    }
   ],
   "triggers": [
@@ -20605,9 +20605,11 @@
    "supabase/migrations/20261124130000_fretes_internos_deleted_at.sql",
    "supabase/migrations/20261124133000_count_prediction_breach_days_bulk.sql",
    "supabase/migrations/20261124150000_index_dedupe_transportadora_audit.sql",
+   "supabase/migrations/20261124175600_rls_fecha_leitura_anon.sql",
    "supabase/rollbacks/20261124091000_rollback_maquina_estados.sql",
    "supabase/rollbacks/20261124130000_rollback_fretes_internos_deleted_at.sql",
    "supabase/rollbacks/20261124150000_rollback_index_dedupe_transportadora_audit.sql",
+   "supabase/rollbacks/20261124175600_rollback_rls_fecha_leitura_anon.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -30700,8 +30702,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 257,
-   "lines": 15475,
+   "files": 258,
+   "lines": 15491,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -30792,8 +30794,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 3,
-   "lines": 31,
+   "files": 4,
+   "lines": 45,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -30802,7 +30804,8 @@
    "file_list": [
     "supabase/rollbacks/20261124091000_rollback_maquina_estados.sql",
     "supabase/rollbacks/20261124130000_rollback_fretes_internos_deleted_at.sql",
-    "supabase/rollbacks/20261124150000_rollback_index_dedupe_transportadora_audit.sql"
+    "supabase/rollbacks/20261124150000_rollback_index_dedupe_transportadora_audit.sql",
+    "supabase/rollbacks/20261124175600_rollback_rls_fecha_leitura_anon.sql"
    ]
   },
   {
@@ -55463,16 +55466,6 @@
     "src": "supabase/migrations/20260517185441_cccd2868-4a5b-490c-9ca8-6352e7241d95.sql"
    },
    {
-    "name": "Ranks são visíveis por todos",
-    "table": "user_ranks",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/migrations/20260517191652_096dc9e8-604b-46f8-b774-bccf0864b8c0.sql"
-   },
-   {
     "name": "Full access to performance_metrics for authenticated",
     "table": "performance_metrics",
     "cmd": "ALL",
@@ -55543,16 +55536,6 @@
     "src": "supabase/migrations/20260519165436_a6906690-2bf2-46b5-9898-2024ad00a132.sql"
    },
    {
-    "name": "All users can view heartbeat",
-    "table": "system_heartbeat",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/migrations/20260519165436_a6906690-2bf2-46b5-9898-2024ad00a132.sql"
-   },
-   {
     "name": "Allow authenticated read for schemas",
     "table": "system_contract_schemas",
     "cmd": "SELECT",
@@ -55601,16 +55584,6 @@
     "using": "auth.role() = 'authenticated'",
     "check": "",
     "src": "supabase/migrations/20260522125611_63624b77-b52c-40d0-a1fd-4c8d282aa208.sql"
-   },
-   {
-    "name": "Rules are viewable by everyone",
-    "table": "bio_sync_alert_rules",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "true",
-    "check": "",
-    "src": "supabase/migrations/20260522135837_361e17dd-e98f-4f3d-8665-a46233f12375.sql"
    },
    {
     "name": "Admins manage organizations",
@@ -56371,6 +56344,36 @@
     "using": "auth.uid() = user_id",
     "check": "auth.uid() = user_id",
     "src": "supabase/migrations/20261121153649_user_panel_preferences.sql"
+   },
+   {
+    "name": "Rules are viewable by everyone",
+    "table": "bio_sync_alert_rules",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/rollbacks/20261124175600_rollback_rls_fecha_leitura_anon.sql"
+   },
+   {
+    "name": "All users can view heartbeat",
+    "table": "system_heartbeat",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/rollbacks/20261124175600_rollback_rls_fecha_leitura_anon.sql"
+   },
+   {
+    "name": "Ranks são visíveis por todos",
+    "table": "user_ranks",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/rollbacks/20261124175600_rollback_rls_fecha_leitura_anon.sql"
    }
   ],
   "db_triggers": [
@@ -61307,8 +61310,8 @@
    "bio_sync_alert_rules": {
     "rls": "enabled",
     "SELECT": [
-     "public: true",
-     "authenticated: public.has_role(auth.uid(),'admin')"
+     "authenticated: public.has_role(auth.uid(),'admin')",
+     "public: true"
     ],
     "INSERT": [
      "authenticated: public.has_role(auth.uid(),'admin')"
@@ -93346,6 +93349,10 @@
    "path": "supabase/migrations/20261124150000_index_dedupe_transportadora_audit.sql",
    "lines": 17
   },
+  "supabase/migrations/20261124175600_rls_fecha_leitura_anon.sql": {
+   "path": "supabase/migrations/20261124175600_rls_fecha_leitura_anon.sql",
+   "lines": 16
+  },
   "supabase/rollbacks/20261124091000_rollback_maquina_estados.sql": {
    "path": "supabase/rollbacks/20261124091000_rollback_maquina_estados.sql",
    "lines": 13
@@ -93357,6 +93364,10 @@
   "supabase/rollbacks/20261124150000_rollback_index_dedupe_transportadora_audit.sql": {
    "path": "supabase/rollbacks/20261124150000_rollback_index_dedupe_transportadora_audit.sql",
    "lines": 12
+  },
+  "supabase/rollbacks/20261124175600_rollback_rls_fecha_leitura_anon.sql": {
+   "path": "supabase/rollbacks/20261124175600_rollback_rls_fecha_leitura_anon.sql",
+   "lines": 14
   },
   "tests/contracts/accuracy-meta-consulta-unica.spec.ts": {
    "path": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
@@ -94906,10 +94917,20 @@
   }
  },
  "git": {
-  "sha": "180db41a1bf772058227176259a346741b20fb55",
+  "sha": "3fa1ab451d4d76950057dc71d1e8fbe95d5d7984",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "3fa1ab4",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: fecha leitura anônima em bio_sync_alert_rules, system_heartbeat e user_ranks (#454)",
+    "files": [
+     "supabase/migrations/20261124175600_rls_fecha_leitura_anon.sql",
+     "supabase/rollbacks/20261124175600_rollback_rls_fecha_leitura_anon.sql"
+    ]
+   },
    {
     "sha": "180db41",
     "date": "2026-11-24",
@@ -95231,22 +95252,12 @@
     "files": [
      ".github/workflows/contexto-ia.yml"
     ]
-   },
-   {
-    "sha": "2d955b0",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "test: cobre o controle de concorrencia do BOX e fecha a base de teste (275/277) (#424)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/logistics/useBoxManagement.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    15
+    14
    ],
    [
     "supabase/functions/rodonaves-api/index.ts",
@@ -95313,15 +95324,15 @@
     2
    ],
    [
+    "supabase/migrations/20261124175600_rls_fecha_leitura_anon.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261124175600_rollback_rls_fecha_leitura_anon.sql",
+    1
+   ],
+   [
     "src/pages/Clientes.tsx",
-    1
-   ],
-   [
-    "src/pages/Fornecedores.tsx",
-    1
-   ],
-   [
-    "tests/contracts/rodonaves-fallback.spec.ts",
     1
    ]
   ]

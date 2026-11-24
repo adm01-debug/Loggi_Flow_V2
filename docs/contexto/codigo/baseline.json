@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "180db41a1bf772058227176259a346741b20fb55",
+  "commit": "3fa1ab451d4d76950057dc71d1e8fbe95d5d7984",
   "branch": "main",
-  "data_commit": "2026-11-24T17:29:51-03:00",
+  "data_commit": "2026-11-24T18:21:19-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "3fa1ab4",
+    "data": "2026-11-24",
+    "assunto": "fix: fecha leitura anônima em bio_sync_alert_rules, system_heartbeat e user_ranks (#454)"
+   },
    {
     "sha": "180db41",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "e42bbf8",
     "data": "2026-11-24",
     "assunto": "docs: fecha a etapa 296 com a branch contexto regerada (#432)"
-   },
-   {
-    "sha": "e65af9d",
-    "data": "2026-11-24",
-    "assunto": "docs: registra DDL aplicada, tipos sincronizados e censo de índices (ondas 1, 6 e 8) (#429)"
    }
   ],
-  "arquivos_mudados_7d": 691,
+  "arquivos_mudados_7d": 688,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -218,10 +218,6 @@
     "mudancas": 13
    },
    {
-    "arquivo": ".github/workflows/contexto-ia.yml",
-    "mudancas": 8
-   },
-   {
     "arquivo": "src/pages/Despachos.tsx",
     "mudancas": 8
    },
@@ -243,6 +239,10 @@
    },
    {
     "arquivo": ".github/workflows/ci-nexus.yml",
+    "mudancas": 7
+   },
+   {
+    "arquivo": ".github/workflows/contexto-ia.yml",
     "mudancas": 7
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 283
+    "commits": 284
    },
    {
     "autor": "github-actions[bot]",
@@ -309,12 +309,12 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 7
+    "commits": 6
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 1609,
+  "arquivos_total": 1611,
   "arquivos_codigo": 990,
   "linhas_codigo": 189422,
   "rotas": 61,
@@ -326,7 +326,7 @@
   "hooks": 179,
   "edge_functions": 44,
   "tabelas": 143,
-  "migrations": 257,
+  "migrations": 258,
   "cron_jobs": 28,
   "testes": 210,
   "workflows": 17,
