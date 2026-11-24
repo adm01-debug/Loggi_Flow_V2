@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "044af364c49fba19ecfef79f98867105d842b42b",
+  "sha": "1ca11dd59cab967c13b941ee2998f662539776f3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 09:09 UTC",
-  "files_total": 1580,
-  "code_files": 1228,
-  "code_lines": 201450,
+  "generated_at": "2026-11-24 09:16 UTC",
+  "files_total": 1582,
+  "code_files": 1230,
+  "code_lines": 201481,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "ed4e10b2cf93be73",
+ "facts_hash": "47f3f3ca7a5833d0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 459,
-   ".ts": 418,
+   ".ts": 420,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -24176,7 +24176,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 152
+    "deps_count": 153
    },
    {
     "path": "/conciliacao-automatica",
@@ -24311,7 +24311,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 153
+    "deps_count": 154
    },
    {
     "path": "/conquistas",
@@ -24417,7 +24417,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 179
+    "deps_count": 180
    },
    {
     "path": "/cotacao-multicanal",
@@ -24495,7 +24495,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 182
+    "deps_count": 183
    },
    {
     "path": "/custos",
@@ -24602,7 +24602,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 151
+    "deps_count": 152
    },
    {
     "path": "/dashboard-executivo",
@@ -24668,7 +24668,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 80
+    "deps_count": 81
    },
    {
     "path": "/envios",
@@ -24826,7 +24826,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 81
+    "deps_count": 82
    },
    {
     "path": "/gestao-rodonaves",
@@ -25000,7 +25000,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 69
+    "deps_count": 70
    },
    {
     "path": "/logistica-reversa",
@@ -25077,7 +25077,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 153
+    "deps_count": 154
    },
    {
     "path": "/loja",
@@ -29927,12 +29927,13 @@
   },
   {
    "module": "src/lib",
-   "files": 57,
-   "lines": 7022,
+   "files": 59,
+   "lines": 7060,
    "tables": [],
    "exports": [
     "centroDistribuicao.ts: CoordenadaCD, CD_PADRAO, resolverCentroDistribuicao, CENTRO_DISTRIBUICAO",
     "conciliacaoImport.ts: ConciliacaoImportItem, readSheetRows, toISODate, parseImportRows",
+    "conflitoVersao.ts: MENSAGEM_CONFLITO_VERSAO, assertAtualizou",
     "constants.ts: ESTADOS_BR, UFS, TIPOS_FRETE, TIPOS_OCORRENCIA, XP_REWARDS, LEVEL_CONFIG",
     "csvImporter.ts: ImportError, ImportResult, importCSV, generateCSVTemplate, downloadCSV",
     "excelImporter.ts: importExcel, exportToExcel, getSheetNames",
@@ -29966,11 +29967,11 @@
    ],
    "docs": [
     "centroDistribuicao.ts: Origem das rotas desenhadas no mapa. A tabela `entregas` nao possui campo de origem (ver src/integrations/supabase/types.ts, Row de `entregas`): so ha `endereco_entrega`, `latitude` e `longitude`, todos do destino. A linha tracejada do mapa sai, portanto, do centro de distribuicao de onde a operacao …",
+    "conflitoVersao.ts: O PostgREST nao devolve erro quando o filtro de um UPDATE nao casa: zero linhas afetadas chega igual a sucesso. Quem usa travamento otimista (`.eq(\"version\", version)`) precisa conferir o `count` antes de qualquer efeito colateral — historico, toast de sucesso, callback para a tela.",
     "constants.ts: Application Constants",
     "fileSignature.ts: Signatures: PDF: 25504446, PNG: 89504E47, JPEG: FFD8FF, WEBP: 52494646",
     "index.ts: ============================================ LIB - UTILITY EXPORTS ============================================",
-    "mapFallback.ts: Deslocamento estavel para marcador de entrega sem coordenada geocodificada. O mapa cai no centro do estado quando a entrega ainda nao tem lat/lng no banco. Sem deslocamento, todas as entregas do mesmo estado empilham no mesmo ponto. O deslocamento precisa ser **deterministico**: com `Math.random()` …",
-    "queryConfig.ts: ============================================ QUERY CONFIGURATION - Centralized staleTime ============================================"
+    "mapFallback.ts: Deslocamento estavel para marcador de entrega sem coordenada geocodificada. O mapa cai no centro do estado quando a entrega ainda nao tem lat/lng no banco. Sem deslocamento, todas as entregas do mesmo estado empilham no mesmo ponto. O deslocamento precisa ser **deterministico**: com `Math.random()` …"
    ],
    "deps": [
     "clsx",
@@ -29992,6 +29993,8 @@
     "src/lib/centroDistribuicao.ts",
     "src/lib/conciliacaoImport.test.ts",
     "src/lib/conciliacaoImport.ts",
+    "src/lib/conflitoVersao.test.ts",
+    "src/lib/conflitoVersao.ts",
     "src/lib/constants.ts",
     "src/lib/csvImporter.ts",
     "src/lib/excelImporter.ts",
@@ -30050,7 +30053,7 @@
   {
    "module": "src/pages",
    "files": 81,
-   "lines": 34321,
+   "lines": 34314,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -34950,10 +34953,6 @@
    },
    {
     "file": "src/hooks/logistics/useBoxManagement.tsx",
-    "msg": "Conflito de versão — registro alterado por outro usuário, por favor recarregue"
-   },
-   {
-    "file": "src/hooks/logistics/useBoxManagement.tsx",
     "msg": "Erro ao alocar entrega no box"
    },
    {
@@ -35418,10 +35417,6 @@
    },
    {
     "file": "src/pages/Despachos.tsx",
-    "msg": "Conflito de versão — registro alterado por outro usuário, por favor recarregue"
-   },
-   {
-    "file": "src/pages/Despachos.tsx",
     "msg": "NF de Simples Remessa obrigatória antes do despacho. Emita a NF primeiro."
    },
    {
@@ -35487,10 +35482,6 @@
    {
     "file": "src/pages/KanbanEntregas.tsx",
     "msg": "${statusAtual} -> ${status}: transicao invalida. Destinos validos a partir de ${statusAtual}: ${\n            TRANSICOES_ENTREGA[statusAtual].join("
-   },
-   {
-    "file": "src/pages/KanbanEntregas.tsx",
-    "msg": "Conflito de versão — registro alterado por outro usuário, por favor recarregue"
    },
    {
     "file": "src/pages/KanbanEntregas.tsx",
@@ -48961,6 +48952,22 @@
    {
     "file": "src/lib/conciliacaoImport.test.ts",
     "name": "defaults unparseable values to 0"
+   },
+   {
+    "file": "src/lib/conflitoVersao.test.ts",
+    "name": "assertAtualizou"
+   },
+   {
+    "file": "src/lib/conflitoVersao.test.ts",
+    "name": "lanca quando nenhuma linha foi afetada"
+   },
+   {
+    "file": "src/lib/conflitoVersao.test.ts",
+    "name": "nao lanca quando a linha foi afetada"
+   },
+   {
+    "file": "src/lib/conflitoVersao.test.ts",
+    "name": "nao lanca quando o update nao pediu count"
    },
    {
     "file": "src/lib/fileSignature.test.ts",
@@ -78967,7 +78974,6 @@
     ]
    },
    "errors": [
-    "Conflito de versão — registro alterado por outro usuário, por favor recarregue",
     "Erro ao alocar entrega no box",
     "Erro ao atualizar Cross-docking",
     "Erro ao liberar box"
@@ -82187,6 +82193,26 @@
     }
    ]
   },
+  "src/lib/conflitoVersao.test.ts": {
+   "path": "src/lib/conflitoVersao.test.ts",
+   "lines": 19,
+   "is_test": true,
+   "tests": [
+    "assertAtualizou",
+    "lanca quando nenhuma linha foi afetada",
+    "nao lanca quando a linha foi afetada",
+    "nao lanca quando o update nao pediu count"
+   ]
+  },
+  "src/lib/conflitoVersao.ts": {
+   "path": "src/lib/conflitoVersao.ts",
+   "lines": 17,
+   "exports": [
+    "const MENSAGEM_CONFLITO_VERSAO",
+    "function assertAtualizou"
+   ],
+   "doc": "O PostgREST nao devolve erro quando o filtro de um UPDATE nao casa: zero linhas afetadas chega igual a sucesso. Quem usa travamento otimista (`.eq(\"version\", version)`) precisa conferir o `count` antes de qualquer efeito colateral — historico, toast de sucesso, callback para a tela."
+  },
   "src/lib/constants.ts": {
    "path": "src/lib/constants.ts",
    "lines": 152,
@@ -82416,7 +82442,7 @@
   },
   "src/lib/index.ts": {
    "path": "src/lib/index.ts",
-   "lines": 85,
+   "lines": 87,
    "doc": "============================================ LIB - UTILITY EXPORTS ============================================"
   },
   "src/lib/mapFallback.test.ts": {
@@ -84792,7 +84818,7 @@
   },
   "src/pages/Despachos.tsx": {
    "path": "src/pages/Despachos.tsx",
-   "lines": 615,
+   "lines": 610,
    "exports": [
     "function Despachos"
    ],
@@ -84833,7 +84859,6 @@
     ]
    },
    "errors": [
-    "Conflito de versão — registro alterado por outro usuário, por favor recarregue",
     "NF de Simples Remessa obrigatória antes do despacho. Emita a NF primeiro."
    ],
    "status_values": [
@@ -85482,7 +85507,7 @@
   },
   "src/pages/KanbanEntregas.tsx": {
    "path": "src/pages/KanbanEntregas.tsx",
-   "lines": 549,
+   "lines": 547,
    "exports": [
     "function KanbanEntregas"
    ],
@@ -85516,7 +85541,6 @@
    ],
    "errors": [
     "${statusAtual} -> ${status}: transicao invalida. Destinos validos a partir de ${statusAtual}: ${\n            TRANSICOES_ENTREGA[statusAtual].join(",
-    "Conflito de versão — registro alterado por outro usuário, por favor recarregue",
     "Erro crítico na transição de status"
    ],
    "status_values": [
@@ -93578,10 +93602,25 @@
   }
  },
  "git": {
-  "sha": "044af364c49fba19ecfef79f98867105d842b42b",
+  "sha": "1ca11dd59cab967c13b941ee2998f662539776f3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "1ca11dd",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: checagem de conflito de versao em um utilitario unico (etapas 044-048) (#410)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/hooks/logistics/useBoxManagement.tsx",
+     "src/lib/conflitoVersao.test.ts",
+     "src/lib/conflitoVersao.ts",
+     "src/lib/index.ts",
+     "src/pages/Despachos.tsx",
+     "src/pages/KanbanEntregas.tsx"
+    ]
+   },
    {
     "sha": "044af36",
     "date": "2026-11-24",
@@ -94057,17 +94096,6 @@
      "supabase/functions/smart-carrier-selection/index.ts",
      "tests/contracts/smart-carrier-selection-erro-generico.spec.ts"
     ]
-   },
-   {
-    "sha": "133fb8f",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: rodonaves-webhook responde erro generico (etapa 176) (#380)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/rodonaves-webhook/index.ts",
-     "tests/contracts/rodonaves-webhook-erro-generico.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -94078,6 +94106,14 @@
    [
     "src/hooks/logistics/useLogisticsCalendar.tsx",
     3
+   ],
+   [
+    "src/pages/Despachos.tsx",
+    2
+   ],
+   [
+    "src/pages/KanbanEntregas.tsx",
+    2
    ],
    [
     "src/pages/CotacaoMultiCanal.tsx",
@@ -94133,14 +94169,6 @@
    ],
    [
     "supabase/functions/get-weather-data/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/rodonaves-webhook/index.ts",
-    2
-   ],
-   [
-    "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
     2
    ],
    [

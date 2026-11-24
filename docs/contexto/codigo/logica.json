@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 51,
+ "total": 52,
  "por_camada": {
   "integrations": 4,
-  "lib": 34,
+  "lib": 35,
   "python": 3,
   "services": 5,
   "utils": 5
@@ -456,6 +456,32 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/conflitoVersao.ts",
+   "camada": "lib",
+   "exports": [
+    "MENSAGEM_CONFLITO_VERSAO",
+    "assertAtualizou"
+   ],
+   "export_default": null,
+   "linhas": 17,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 4,
+   "usado_por_modulos": [
+    "hooks/logistics",
+    "lib",
+    "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/constants.ts",
    "camada": "lib",
    "exports": [
@@ -693,6 +719,7 @@
     "ESTADOS_BR",
     "KEYBOARD_SHORTCUTS",
     "LEVEL_CONFIG",
+    "MENSAGEM_CONFLITO_VERSAO",
     "PAGINATION",
     "QUERY_REFETCH_INTERVAL",
     "QUERY_STALE_TIME",
@@ -703,6 +730,7 @@
     "TRANSICOES_ENTREGA",
     "UFS",
     "XP_REWARDS",
+    "assertAtualizou",
     "capitalize",
     "clienteSchema",
     "cn",
@@ -741,7 +769,7 @@
     "validateForm"
    ],
    "export_default": null,
-   "linhas": 85,
+   "linhas": 87,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `044af364c4` · branch `main` · 2026-11-24 09:09 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1ca11dd59c` · branch `main` · 2026-11-24 09:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2070,7 +2070,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Serviço WhatsApp temporariamente indisponível (Circuit Breaker) | `src/hooks/integrations/useEvolutionWhatsApp.tsx` |
 | Erro no banco externo: ${e.message} | `src/hooks/integrations/useExternalDbBridge.tsx` |
 | )         .eq( | `src/hooks/logistics/useAccuracyMetaCycle.ts` |
-| Conflito de versão — registro alterado por outro usuário, por favor recarregue | `src/hooks/logistics/useBoxManagement.tsx` |
 | Erro ao alocar entrega no box | `src/hooks/logistics/useBoxManagement.tsx` |
 | Erro ao atualizar Cross-docking | `src/hooks/logistics/useBoxManagement.tsx` |
 | Erro ao liberar box | `src/hooks/logistics/useBoxManagement.tsx` |
@@ -2187,7 +2186,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Nexus Blast sem nenhuma cotação obtida: ${falhas} de ${total} transportadora(s) falharam. | `src/pages/CotacaoMultiCanal.tsx` |
 | Selecione os estados de origem e destino | `src/pages/CotacaoMultiCanal.tsx` |
 | Transportadora desta cotação não está na busca atual — refaça a busca para registrar a resposta | `src/pages/CotacaoMultiCanal.tsx` |
-| Conflito de versão — registro alterado por outro usuário, por favor recarregue | `src/pages/Despachos.tsx` |
 | NF de Simples Remessa obrigatória antes do despacho. Emita a NF primeiro. | `src/pages/Despachos.tsx` |
 | Código não encontrado: ${result.text} | `src/pages/Envios.tsx` |
 | Erro:  | `src/pages/Envios.tsx` |
@@ -2205,11 +2203,13 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Falha ao importar ${errorCount} registros | `src/pages/ImportacaoMassa.tsx` |
 | Erro na sincronização: ${err.message} | `src/pages/IntegracaoBitrix.tsx` |
 | ${statusAtual} -> ${status}: transicao invalida. Destinos validos a partir de ${statusAtual}: ${             TRANSICOES_ENTREGA[statusAtual].join( | `src/pages/KanbanEntregas.tsx` |
-| Conflito de versão — registro alterado por outro usuário, por favor recarregue | `src/pages/KanbanEntregas.tsx` |
 | Erro crítico na transição de status | `src/pages/KanbanEntregas.tsx` |
 | Informe o motivo da solicitação. | `src/pages/LogisticaReversa.tsx` |
 | Não autenticado | `src/pages/LojaRecompensas.tsx` |
-| … +192 linhas — lista completa em `context.json` | |
+| BIOSYNC_CRITICAL: Limite excedido! | `src/pages/MapaRotas.tsx` |
+| Erro:  | `src/pages/Ocorrencias.tsx` |
+| A nova senha precisa ter pelo menos 8 caracteres | `src/pages/Profile.tsx` |
+| … +189 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -2243,7 +2243,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (856 testes em 99 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (860 testes em 100 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2335,6 +2335,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/webhook-idempotencia.spec.ts` | 5 | Contrato de idempotencia - $nome (B-01) · grava o marcador antes do primeiro write de negocio · trata a violacao de unicidade (23505) como duplicata · nao faz consulta previa nem gravacao tardia do marcador … |
 | `tests/unit/modules-integrity.spec.ts` | 5 | Freight-Quest Module Integrity · Logistics Engine · should correctly calculate delivery dates with margin · Financial Core … |
 | `src/components/common/BulkActions.test.tsx` | 4 | BulkActions - acao destrutiva · nao executa a acao ao clicar no botao: apenas abre a confirmacao · nao confirma enquanto a palavra exigida nao for digitada · acao nao destrutiva executa direto, sem confirmacao |
+| `src/lib/conflitoVersao.test.ts` | 4 | assertAtualizou · lanca quando nenhuma linha foi afetada · nao lanca quando a linha foi afetada · nao lanca quando o update nao pediu count |
 | `src/lib/fileSignature.test.ts` | 4 | matchesMagicBytes · aceita PDF cujo cabecalho casa com a assinatura · recusa PNG cujo cabecalho e de JPEG · recusa tipo fora da tabela de assinaturas |
 | `src/lib/validations.test.ts` | 4 | isValidEmail · mantem o veredito da implementacao anterior · trata vazio como valido (campo opcional) · responde de imediato a entrada patologica que travava a regex |
 | `tests/integration/webhooks.spec.ts` | 4 | Webhook Simulation Suite (real _shared logic) · should validate carrier status updates through the production contract · should refuse events outside the contract · should reject missing required fields (production fail-closed) |

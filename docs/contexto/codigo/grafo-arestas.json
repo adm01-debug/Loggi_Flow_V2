@@ -2833,6 +2833,7 @@
   "src/hooks/logistics/useBoxManagement.tsx": [
    "src/hooks/auth/useAuth.tsx",
    "src/integrations/supabase/client.ts",
+   "src/lib/conflitoVersao.ts",
    "src/lib/queryConfig.ts",
    "src/lib/realtimeChannel.ts"
   ],
@@ -3090,6 +3091,7 @@
    "src/lib/formatters.ts"
   ],
   "src/lib/index.ts": [
+   "src/lib/conflitoVersao.ts",
    "src/lib/constants.ts",
    "src/lib/csvImporter.ts",
    "src/lib/excelImporter.ts",
@@ -3513,6 +3515,7 @@
    "src/hooks/notifications/useAudioFeedback.tsx",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
+   "src/lib/conflitoVersao.ts",
    "src/lib/statusTransitions.ts",
    "src/lib/utils.ts"
   ],
@@ -3757,6 +3760,7 @@
    "src/hooks/logistics/useRuleTriggers.ts",
    "src/hooks/notifications/useAudioFeedback.tsx",
    "src/integrations/supabase/client.ts",
+   "src/lib/conflitoVersao.ts",
    "src/lib/statusTransitions.ts",
    "src/lib/utils.ts"
   ],
