@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fe89f8c59f` · branch `main` · 2026-11-24 09:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `98a792d147` · branch `main` · 2026-11-24 09:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -181,6 +181,7 @@
 | `MitigationStatus` (TS) | planejada \| em_execucao \| concluida \| cancelada |  | `src/hooks/predictions/useMitigationActions.ts` |
 | `TIPOS_FRETE` (TS) | { value: "cif", label: "CIF - Frete por conta do remetente" }, { value: "fob", label: "FOB - Frete por conta do destinatário" }, { value: "cortesia", label: "Cortesia - Sem cobrança" }, |  | `src/lib/constants.ts` |
 | `TIPOS_OCORRENCIA` (TS) | { value: "atraso", label: "Atraso na Entrega" }, { value: "avaria", label: "Avaria/Dano" }, { value: "extravio", label: "Extravio" }, { value: "endereco_incorreto", label: "Endereço Incorreto" }, { value: "ausente", label: "Destinatário Ausente" }, { value: "recusa", label: "Recusa de Recebimento" } … |  | `src/lib/constants.ts` |
+| `TipoTransicao` (TS) | entrega \| coleta |  | `src/lib/statusTransitions.ts` |
 | `MitigationPriority` (TS) | alta \| media \| baixa |  | `src/lib/predictions/mitigationRecommender.ts` |
 | `RootCauseCategory` (TS) | clima \| transportadora \| distancia \| feriado \| demanda \| endereco \| documentacao \| outros |  | `src/lib/predictions/rootCauseAnalyzer.ts` |
 | `RTEGateway` (TS) | quotation \| tracking \| pickup \| customer \| selfattendance \| dne \| payments \| unittocity |  | `src/lib/rodonaves/capabilities.ts` |

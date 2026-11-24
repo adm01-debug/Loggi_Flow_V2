@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fe89f8c59fc55426c2466ffb3df9bc7dbe858934",
+  "commit": "98a792d147a7eb22854104d8606266239436c798",
   "branch": "main",
-  "data_commit": "2026-11-24T06:00:26-03:00",
+  "data_commit": "2026-11-24T06:04:26-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "98a792d",
+    "data": "2026-11-24",
+    "assunto": "fix: traduz a recusa de transicao em mensagem de operacao (etapa 037) (#408)"
+   },
    {
     "sha": "fe89f8c",
     "data": "2026-11-24",
@@ -126,11 +131,6 @@
     "sha": "0b8a3cb",
     "data": "2026-11-24",
     "assunto": "fix: onda 5 de CORS tira o curinga de 19 funcoes (etapas 180-198) (#384)"
-   },
-   {
-    "sha": "24d37a4",
-    "data": "2026-11-24",
-    "assunto": "fix: secure-store resolve o CORS pela origem da requisicao (etapa 179) (#383)"
    }
   ],
   "arquivos_mudados_7d": 673,
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 80
+    "mudancas": 81
    },
    {
     "pasta": "src/hooks/logistics",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 80
+    "mudancas": 81
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -230,6 +230,14 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/pages/Despachos.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/KanbanEntregas.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "supabase/functions/new-device-alert/index.ts",
     "mudancas": 7
    },
@@ -250,15 +258,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/pages/Despachos.tsx",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/pages/Envios.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/KanbanEntregas.tsx",
     "mudancas": 6
    },
    {
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1570,
   "arquivos_codigo": 964,
-  "linhas_codigo": 184600,
+  "linhas_codigo": 184795,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -472,7 +472,7 @@
   },
   "src/lib": {
    "arquivos": 57,
-   "linhas": 6835
+   "linhas": 7022
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 81,
-   "linhas": 34216
+   "linhas": 34224
   },
   "src/services": {
    "arquivos": 5,

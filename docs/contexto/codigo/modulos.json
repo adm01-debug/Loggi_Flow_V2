@@ -4554,7 +4554,7 @@
    "modulo": "lib",
    "arquivos": 19,
    "testes": 9,
-   "linhas": 1602,
+   "linhas": 1708,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4729,7 +4729,7 @@
    "modulo": "pages",
    "arquivos": 59,
    "testes": 0,
-   "linhas": 31201,
+   "linhas": 31209,
    "itens_menu": [
     "Administração",
     "Administração",

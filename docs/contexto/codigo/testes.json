@@ -657,11 +657,11 @@
   {
    "arquivo": "src/lib/statusTransitions.test.ts",
    "tipo": "unit",
-   "linhas": 83,
+   "linhas": 164,
    "testa": [
     "src/lib/statusTransitions.ts"
    ],
-   "casos": 9
+   "casos": 19
   },
   {
    "arquivo": "src/lib/supabaseEnv.test.ts",

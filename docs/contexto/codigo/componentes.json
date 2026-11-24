@@ -5802,7 +5802,7 @@
     "Despachos"
    ],
    "export_default": "Despachos",
-   "linhas": 610,
+   "linhas": 615,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",
@@ -6078,7 +6078,7 @@
     "KanbanEntregas"
    ],
    "export_default": "KanbanEntregas",
-   "linhas": 546,
+   "linhas": 549,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",

@@ -1357,14 +1357,20 @@
    "camada": "lib",
    "exports": [
     "ColetaStatus",
+    "ERRCODE_TRANSICAO_INVALIDA",
     "EntregaStatus",
+    "ROTULOS_COLETA",
+    "ROTULOS_ENTREGA",
     "TRANSICOES_COLETA",
     "TRANSICOES_ENTREGA",
+    "TipoTransicao",
+    "mensagemRecusaTransicao",
     "podeTransicionarColeta",
-    "podeTransicionarEntrega"
+    "podeTransicionarEntrega",
+    "reconhecerRecusaTransicao"
    ],
    "export_default": null,
-   "linhas": 53,
+   "linhas": 159,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

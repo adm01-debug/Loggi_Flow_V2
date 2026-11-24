@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fe89f8c59f` · branch `main` · 2026-11-24 09:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `98a792d147` · branch `main` · 2026-11-24 09:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1010,7 +1010,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `step` | `start` | compara | `src/components/security/MFAEnroll.tsx` |
 | `step` | `success` | compara | `src/components/dashboard/BiometricConsentModal.tsx` |
 | `tipo` | `all` | compara | `src/hooks/data/useNotificacoesPage.ts` |
-| `tipo` | `coleta` | compara, escreve | `src/hooks/logistics/useUnifiedTracking.tsx`<br>`src/pages/PainelSLA.tsx`<br>`supabase/functions/predict-delays/index.ts` |
+| `tipo` | `coleta` | compara, escreve | `src/hooks/logistics/useUnifiedTracking.tsx`<br>`src/lib/statusTransitions.ts`<br>`src/pages/PainelSLA.tsx`<br>`supabase/functions/predict-delays/index.ts` |
 | `tipo` | `entrega` | compara, escreve | `src/components/dashboard/LogisticsMapWidget.tsx`<br>`src/components/dashboard/MissionDetail.tsx`<br>`src/components/predictions/DelayPredictionPanel.tsx`<br>`src/hooks/logistics/useDelayPrediction.tsx`<br>`src/hooks/logistics/useUnifiedTracking.tsx`<br>… +5 |
 | `tipo` | `faturas_entregas` | escreve | `src/hooks/logistics/useConciliacao.tsx`<br>`src/pages/ConciliacaoFinanceira.tsx` |
 | `tipo` | `global` | compara | `src/hooks/logistics/useCostAlerts.tsx` |
@@ -1073,6 +1073,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | MitigationStatus | planejada \| em_execucao \| concluida \| cancelada | `src/hooks/predictions/useMitigationActions.ts` |
 | TIPOS_FRETE | { value: "cif", label: "CIF - Frete por conta do remetente" }, { value: "fob", label: "FOB - Frete por conta do destinatário" }, { value: "cortesia", label: "Cortesia - Sem cobrança" }, | `src/lib/constants.ts` |
 | TIPOS_OCORRENCIA | { value: "atraso", label: "Atraso na Entrega" }, { value: "avaria", label: "Avaria/Dano" }, { value: "extravio", label: "Extravio" }, { value: "endereco_incorreto", label: "Endereço Incorreto" }, { value: "ausente", label: "Destinatário Ausente" }, { value: "recusa", label: "Recusa de Recebimento" } … | `src/lib/constants.ts` |
+| TipoTransicao | entrega \| coleta | `src/lib/statusTransitions.ts` |
 | MitigationPriority | alta \| media \| baixa | `src/lib/predictions/mitigationRecommender.ts` |
 | RootCauseCategory | clima \| transportadora \| distancia \| feriado \| demanda \| endereco \| documentacao \| outros | `src/lib/predictions/rootCauseAnalyzer.ts` |
 | RTEGateway | quotation \| tracking \| pickup \| customer \| selfattendance \| dne \| payments \| unittocity | `src/lib/rodonaves/capabilities.ts` |
@@ -1586,6 +1587,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `MESES_PROJECAO` | `3` | `src/lib/freightForecast.ts` |
 | `MINIMO_MESES_REAIS` | `3` | `src/lib/freightForecast.ts` |
 | `RAIO_DISPERSAO_GRAUS` | `0.3` | `src/lib/mapFallback.ts` |
+| `ERRCODE_TRANSICAO_INVALIDA` | `"23514"` | `src/lib/statusTransitions.ts` |
 | `MAX_SCENARIOS` | `20` | `src/lib/predictions/whatIfScenarios.ts` |
 | `WHATIF_MAX_CAP` | `25` | `src/lib/predictions/whatIfSimulator.ts` |
 | `DEFAULT_STALLED_HOURS` | `48` | `src/lib/rodonaves/freightHealth.ts` |
@@ -2241,11 +2243,12 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (841 testes em 99 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (854 testes em 99 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
 | `src/lib/rodonaves/eventCodes.test.ts` | 29 | normalizeCode · normaliza nulos e vazios · preserva subníveis decimais · mantém códigos não numéricos intactos … |
+| `src/lib/statusTransitions.test.ts` | 24 | TRANSICOES_ENTREGA · todo valor do enum e chave do mapa · pronto_despacho nao pode ir direto para entregue · saiu_entrega pode ir para entregue ou ocorrencia … |
 | `src/lib/predictions/rootCauseAnalyzer.test.ts` | 21 | classifyMotivo · classifica %s corretamente · retorna  · normalizeMotivos … |
 | `src/lib/rodonaves/latencyTrend.test.ts` | 21 | buildLatencyTrend · retorna vazio para entrada vazia · agrupa amostras da mesma hora em um único bucket · separa buckets por hora e ordena cronologicamente … |
 | `src/lib/freightForecast.test.ts` | 18 | serieHistoricaFrete · devolve vazio sem entrada · soma por mes e completa mes vazio dentro da janela com zero · nao recua alem de 6 meses mesmo com dado antigo … |
@@ -2262,7 +2265,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/melhor-envio-cotacao.spec.ts` | 12 | melhor-envio-api: corpo da cotação (etapa 151 / B-04) · aceita o payload do painel e normaliza os CEPs para 8 dígitos · recusa cotação sem CEP de destino, nomeando o campo · recusa CEP que não tem 8 dígitos … |
 | `tests/contracts/notificacoes-realtime-agrupado.spec.ts` | 12 | Notificacoes: tempo real agrupado (etapa 216 / P-02) · a tela mantem o tempo real e nao recarrega a listagem por aviso · o payload do tempo real traz a linha — e por isso o update pode ser pontual · acumula a rajada numa janela de 300 a 500 ms … |
 | `tests/contracts/ocr-receipt-entrada.spec.ts` | 12 | parseReceiptRequest · aceita o caminho que o componente de upload grava · aceita imagem com qualquer extensão do upload (HEIC, JPEG, PNG) · recusa caminho fora da pasta receipts … |
-| `src/lib/statusTransitions.test.ts` | 11 | TRANSICOES_ENTREGA · todo valor do enum e chave do mapa · pronto_despacho nao pode ir direto para entregue · saiu_entrega pode ir para entregue ou ocorrencia … |
 | `src/lib/predictions/mitigationRecommender.test.ts` | 11 | scoreImpact / priorityFromScore · bucket dominante recebe score 100 · bucket vazio recebe score 0 · bordas de prioridade são estáveis … |
 | `tests/contracts/lalamove-tracking-id.spec.ts` | 11 | lalamove-tracking: identificador de rastreio (etapa 152 / B-04) · aceita o orderId que a Lalamove devolve · aceita identificador com hífen e sublinhado dentro do teto · recusa chamada sem orderId … |
 | `tests/contracts/webhook-status-input.spec.ts` | 11 | webhook-status: entrada validada (etapa 147 / B-04) · preserva os campos de data em notify_status_change · recusa corpo sem data em vez de devolver 500 · recusa data nulo, em lista ou com tipo errado … |

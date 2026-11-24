@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "fe89f8c59fc55426c2466ffb3df9bc7dbe858934",
+  "sha": "98a792d147a7eb22854104d8606266239436c798",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 09:01 UTC",
+  "generated_at": "2026-11-24 09:05 UTC",
   "files_total": 1580,
   "code_files": 1228,
-  "code_lines": 201158,
+  "code_lines": 201353,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "4f06e697057b00f5",
+ "facts_hash": "5c2fa9d9776d72d1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -29928,7 +29928,7 @@
   {
    "module": "src/lib",
    "files": 57,
-   "lines": 6835,
+   "lines": 7022,
    "tables": [],
    "exports": [
     "centroDistribuicao.ts: CoordenadaCD, CD_PADRAO, resolverCentroDistribuicao, CENTRO_DISTRIBUICAO",
@@ -30050,7 +30050,7 @@
   {
    "module": "src/pages",
    "files": 81,
-   "lines": 34216,
+   "lines": 34224,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -34181,6 +34181,11 @@
     "file": "src/lib/constants.ts",
     "name": "TIPOS_OCORRENCIA",
     "values": "{ value: \"atraso\", label: \"Atraso na Entrega\" }, { value: \"avaria\", label: \"Avaria/Dano\" }, { value: \"extravio\", label: \"Extravio\" }, { value: \"endereco_incorreto\", label: \"Endereço Incorreto\" }, { value: \"ausente\", label: \"Destinatário Ausente\" }, { value: \"recusa\", label: \"Recusa de Recebimento\" } …"
+   },
+   {
+    "file": "src/lib/statusTransitions.ts",
+    "name": "TipoTransicao",
+    "values": "entrega | coleta"
    },
    {
     "file": "src/lib/predictions/mitigationRecommender.ts",
@@ -41880,6 +41885,11 @@
     "value": "0.3"
    },
    {
+    "file": "src/lib/statusTransitions.ts",
+    "name": "ERRCODE_TRANSICAO_INVALIDA",
+    "value": "\"23514\""
+   },
+   {
     "file": "src/lib/predictions/whatIfScenarios.ts",
     "name": "MAX_SCENARIOS",
     "value": "20"
@@ -44975,6 +44985,24 @@
     "field": "type",
     "value": "raster-dem",
     "kind": "escreve"
+   },
+   {
+    "file": "src/lib/statusTransitions.ts",
+    "field": "tipo",
+    "value": "coleta",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/statusTransitions.ts",
+    "field": "tipo",
+    "value": "coleta",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/statusTransitions.ts",
+    "field": "tipo",
+    "value": "coleta",
+    "kind": "compara"
    },
    {
     "file": "src/lib/predictions/mitigationROI.ts",
@@ -49093,6 +49121,58 @@
    {
     "file": "src/lib/statusTransitions.test.ts",
     "name": "fluxo linear de despacho valido"
+   },
+   {
+    "file": "src/lib/statusTransitions.test.ts",
+    "name": "rotulos de operacao"
+   },
+   {
+    "file": "src/lib/statusTransitions.test.ts",
+    "name": "todo valor do enum de entrega tem rotulo"
+   },
+   {
+    "file": "src/lib/statusTransitions.test.ts",
+    "name": "todo valor do enum de coleta tem rotulo"
+   },
+   {
+    "file": "src/lib/statusTransitions.test.ts",
+    "name": "reconhecerRecusaTransicao"
+   },
+   {
+    "file": "src/lib/statusTransitions.test.ts",
+    "name": "le os dois status da mensagem do banco"
+   },
+   {
+    "file": "src/lib/statusTransitions.test.ts",
+    "name": "ignora erro de outro codigo"
+   },
+   {
+    "file": "src/lib/statusTransitions.test.ts",
+    "name": "ignora erro comum, nulo e valor solto"
+   },
+   {
+    "file": "src/lib/statusTransitions.test.ts",
+    "name": "ignora 23514 que nao e recusa de transicao"
+   },
+   {
+    "file": "src/lib/statusTransitions.test.ts",
+    "name": "mensagemRecusaTransicao"
+   },
+   {
+    "file": "src/lib/statusTransitions.test.ts",
+    "name": "nomeia o estado atual e o proximo passo"
+   },
+   {
+    "file": "src/lib/statusTransitions.test.ts",
+    "name": "lista os dois destinos quando ha bifurcacao"
+   },
+   {
+    "file": "src/lib/statusTransitions.test.ts",
+    "name": "diz que o fluxo terminou quando nao ha proximo passo"
+   },
+   {
+    "file": "src/lib/statusTransitions.test.ts",
+    "name": "devolve null para os demais erros, sem esconder a mensagem original"
    },
    {
     "file": "src/lib/statusTransitions.test.ts",
@@ -60115,6 +60195,7 @@
       "compara:src/hooks/logistics/useCostAlerts.tsx"
      ],
      "coleta": [
+      "compara:src/lib/statusTransitions.ts",
       "compara:src/pages/PainelSLA.tsx",
       "compara:supabase/functions/predict-delays/index.ts",
       "escreve:src/hooks/logistics/useUnifiedTracking.tsx",
@@ -82411,7 +82492,7 @@
   },
   "src/lib/statusTransitions.test.ts": {
    "path": "src/lib/statusTransitions.test.ts",
-   "lines": 83,
+   "lines": 164,
    "is_test": true,
    "tests": [
     "TRANSICOES_ENTREGA",
@@ -82420,6 +82501,19 @@
     "saiu_entrega pode ir para entregue ou ocorrencia",
     "finalizado nao tem transicoes",
     "fluxo linear de despacho valido",
+    "rotulos de operacao",
+    "todo valor do enum de entrega tem rotulo",
+    "todo valor do enum de coleta tem rotulo",
+    "reconhecerRecusaTransicao",
+    "le os dois status da mensagem do banco",
+    "ignora erro de outro codigo",
+    "ignora erro comum, nulo e valor solto",
+    "ignora 23514 que nao e recusa de transicao",
+    "mensagemRecusaTransicao",
+    "nomeia o estado atual e o proximo passo",
+    "lista os dois destinos quando ha bifurcacao",
+    "diz que o fluxo terminou quando nao ha proximo passo",
+    "devolve null para os demais erros, sem esconder a mensagem original",
     "TRANSICOES_COLETA",
     "todo valor do enum e chave do mapa",
     "finalizada nao tem transicoes",
@@ -82429,14 +82523,49 @@
   },
   "src/lib/statusTransitions.ts": {
    "path": "src/lib/statusTransitions.ts",
-   "lines": 53,
+   "lines": 159,
    "exports": [
     "type EntregaStatus",
     "type ColetaStatus",
     "const TRANSICOES_ENTREGA",
     "const TRANSICOES_COLETA",
     "function podeTransicionarEntrega",
-    "function podeTransicionarColeta"
+    "function podeTransicionarColeta",
+    "const ROTULOS_ENTREGA",
+    "const ROTULOS_COLETA",
+    "const ERRCODE_TRANSICAO_INVALIDA",
+    "type TipoTransicao",
+    "function reconhecerRecusaTransicao",
+    "function mensagemRecusaTransicao"
+   ],
+   "enums": [
+    {
+     "name": "TipoTransicao",
+     "values": "entrega | coleta"
+    }
+   ],
+   "params": [
+    {
+     "name": "ERRCODE_TRANSICAO_INVALIDA",
+     "value": "\"23514\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "tipo",
+     "value": "coleta",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "coleta",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "coleta",
+     "kind": "compara"
+    }
    ],
    "calc_fns": [
     {
@@ -84637,7 +84766,7 @@
   },
   "src/pages/Despachos.tsx": {
    "path": "src/pages/Despachos.tsx",
-   "lines": 610,
+   "lines": 615,
    "exports": [
     "function Despachos"
    ],
@@ -85327,7 +85456,7 @@
   },
   "src/pages/KanbanEntregas.tsx": {
    "path": "src/pages/KanbanEntregas.tsx",
-   "lines": 546,
+   "lines": 549,
    "exports": [
     "function KanbanEntregas"
    ],
@@ -93416,10 +93545,23 @@
   }
  },
  "git": {
-  "sha": "fe89f8c59fc55426c2466ffb3df9bc7dbe858934",
+  "sha": "98a792d147a7eb22854104d8606266239436c798",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "98a792d",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: traduz a recusa de transicao em mensagem de operacao (etapa 037) (#408)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/lib/statusTransitions.test.ts",
+     "src/lib/statusTransitions.ts",
+     "src/pages/Despachos.tsx",
+     "src/pages/KanbanEntregas.tsx"
+    ]
+   },
    {
     "sha": "fe89f8c",
     "date": "2026-11-24",
@@ -93892,17 +94034,6 @@
      "supabase/functions/lalamove-webhook/index.ts",
      "tests/contracts/lalamove-webhook-erro-generico.spec.ts"
     ]
-   },
-   {
-    "sha": "caf7287",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: nexus-webhook-receiver responde erro generico ao webhook (etapa 174) (#378)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/nexus-webhook-receiver/index.ts",
-     "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -93959,15 +94090,7 @@
     2
    ],
    [
-    "supabase/functions/nexus-webhook-receiver/index.ts",
-    2
-   ],
-   [
     "supabase/functions/rodonaves-webhook/index.ts",
-    2
-   ],
-   [
-    "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
     2
    ],
    [
@@ -93984,6 +94107,14 @@
    ],
    [
     "supabase/functions/new-device-alert/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/nexus-auto-healing/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/normalize-freight-response/index.ts",
     2
    ]
   ]
