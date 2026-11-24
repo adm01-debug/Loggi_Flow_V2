@@ -4436,11 +4436,13 @@
   "supabase/functions/predict-delays-scheduled/index.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/invokeFunction.ts",
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/predict-delays/index.ts": [
    "supabase/functions/_shared/circuitBreaker.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/invokeFunction.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
    "supabase/functions/_shared/safeFetch.ts",

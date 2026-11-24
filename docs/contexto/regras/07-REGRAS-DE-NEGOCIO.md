@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ebba4a8a56` · branch `main` · 2026-11-24 03:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fb17198e65` · branch `main` · 2026-11-24 03:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1602,6 +1602,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `MAX_VOLUMES` | `50` | `supabase/functions/melhor-envio-api/parse.ts` |
 | `MAX_QUANTITY` | `999` | `supabase/functions/melhor-envio-api/parse.ts` |
 | `NORMALIZE_TIMEOUT_MS` | `5_000` | `supabase/functions/nexus-webhook-receiver/index.ts` |
+| `PREDICT_TIMEOUT_MS` | `30_000` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `MAX_BATCH` | `100` | `supabase/functions/push-send/index.ts` |
 | `MAX_RECIPIENTS` | `50` | `supabase/functions/resend-email/parse.ts` |
 | `MAX_SUBJECT_LENGTH` | `200` | `supabase/functions/resend-email/parse.ts` |
@@ -2219,7 +2220,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (556 testes em 61 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (562 testes em 62 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2264,6 +2265,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/predictions/mitigationRerank.test.ts` | 7 | rerankByROI — comportamento base · retorna score original quando ROI é null · aplica boost para categorias com Δ OTIF positivo · penaliza categorias com Δ OTIF negativo … |
 | `src/test/testInfra.smoke.test.ts` | 7 | renderWithQuery · renderHookWithQuery executa hook com QueryClientProvider · supabaseMock · from().select() resolve com data e error controlados … |
 | `src/hooks/rodonaves/useSLOSnapshots.test.ts` | 6 | aggregateSnapshots · retorna vazio sem linhas · agrupa por gateway e conta dias · conta dias violados e pior P95 … |
+| `tests/contracts/predict-delays-timeout.spec.ts` | 6 | predict-delays: aviso interno com tempo limite · nao usa mais functions.invoke nos dois arquivos · mantem o corpo do aviso e conta cada envio que falhou · registra o resumo dos avisos que falharam, sem lancar … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
 | `tests/contracts/ingest-biosync-bitrix-interno.spec.ts` | 5 | ingest-biosync: aviso crítico ao Bitrix24 · usa o helper com tempo limite e não tem fetch cru · mantém o corpo que o CRM já recebia · falha do CRM só registra o motivo, sem lançar e sem batimento no log … |
@@ -2361,9 +2363,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `notify_alert` | `supabase/functions/ingest-biosync/index.ts` |
 | `invoke(` | `supabase/functions/lalamove-api/index.ts` |
 | `notify_whatsapp` | `supabase/functions/normalize-freight-response/index.ts` |
-| `invoke(` | `supabase/functions/predict-delays/index.ts` |
 | `notify_whatsapp` | `supabase/functions/predict-delays/index.ts` |
-| `invoke(` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `sendNotification` | `supabase/functions/push-send/index.ts` |
 | `notify_status_change` | `supabase/functions/webhook-status/index.ts` |
 | `notifying` | `supabase/functions/webhook-status/index.ts` |
@@ -2523,6 +2523,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Update audit record apenas — não altera o status da entrega a partir | `supabase/functions/ocr-receipt-processor/index.ts` |
 | Validação da entrada do comprovante (etapa 155 / achado B-04). | `supabase/functions/ocr-receipt-processor/parse.ts` |
 | Limit to 10 requests per minute | `supabase/functions/predict-delays/index.ts` |
+| O cron roda a cada 30 min e ninguem esta esperando: limite folgado, | `supabase/functions/predict-delays-scheduled/index.ts` |
 | Validação se as credenciais VAPID existem sem quebrar import em ambiente sem secret. | `supabase/functions/push-send/index.ts` |
 | P15: smoke test — resend-email must never leak API key | `supabase/functions/resend-email/index_test.ts` |
 | "Nome <email>" ou email puro: o `from` vai para o provedor e não pode levar | `supabase/functions/resend-email/parse.ts` |

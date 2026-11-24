@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 154,
+ "total": 155,
  "por_tipo": {
-  "contrato": 19,
+  "contrato": 20,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 29
+   "arquivos": 30
   }
  ],
  "arquivos": [
@@ -1169,6 +1169,13 @@
     "supabase/functions/ocr-receipt-processor/parse.ts"
    ],
    "casos": 10
+  },
+  {
+   "arquivo": "tests/contracts/predict-delays-timeout.spec.ts",
+   "tipo": "contrato",
+   "linhas": 65,
+   "testa": [],
+   "casos": 5
   },
   {
    "arquivo": "tests/contracts/resend-email-contrato.spec.ts",
