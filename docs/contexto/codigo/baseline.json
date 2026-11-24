@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3cd55fa4eaac2b146f47fdeba74afbe49b859be4",
+  "commit": "c7fc18ae03a7cee50f64a35dd104128437c29791",
   "branch": "main",
-  "data_commit": "2026-11-24T06:49:47-03:00",
+  "data_commit": "2026-11-24T07:25:43-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "c7fc18a",
+    "data": "2026-11-24",
+    "assunto": "chore: testes de criar coleta e de mover entrega de status (etapas 281-282) (#415)"
+   },
    {
     "sha": "3cd55fa",
     "data": "2026-11-24",
@@ -126,18 +131,13 @@
     "sha": "0e29a9e",
     "data": "2026-11-24",
     "assunto": "fix: useTrackingAnalytics poe teto de 5000 na leitura de rastreamento_historico (etapa 204) (#391)"
-   },
-   {
-    "sha": "d66daf3",
-    "data": "2026-11-24",
-    "assunto": "docs: documenta teto e paginacao das listagens (etapa 203) (#390)"
    }
   ],
-  "arquivos_mudados_7d": 683,
+  "arquivos_mudados_7d": 685,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 86
+    "mudancas": 87
    },
    {
     "pasta": "src/features/db-observability",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 86
+    "mudancas": 87
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1574,
-  "arquivos_codigo": 968,
-  "linhas_codigo": 185207,
+  "arquivos_total": 1576,
+  "arquivos_codigo": 970,
+  "linhas_codigo": 185753,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 197,
+  "testes": 199,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -451,8 +451,8 @@
    "linhas": 211
   },
   "src/components": {
-   "arquivos": 300,
-   "linhas": 51339
+   "arquivos": 301,
+   "linhas": 51523
   },
   "src/features": {
    "arquivos": 90,
@@ -479,8 +479,8 @@
    "linhas": 64
   },
   "src/pages": {
-   "arquivos": 81,
-   "linhas": 34314
+   "arquivos": 82,
+   "linhas": 34676
   },
   "src/services": {
    "arquivos": 5,

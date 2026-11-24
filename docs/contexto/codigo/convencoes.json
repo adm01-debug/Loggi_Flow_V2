@@ -21,7 +21,7 @@
    "src/utils (5)"
   ],
   "testes": [
-   "co-localizado (*.test) (83)",
+   "co-localizado (*.test) (85)",
    "tests/ (67)",
    "outro (47)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: testes de criar coleta e de mover entrega de status (etapas 281-282) (#415)",
    "fix: testes de scripts voltam a passar (secrets, menu multilinha, auth e budget) (#414)",
    "feat: testes travam o fail-closed da assinatura e a idempotencia dos webhooks (etapas 279-280) (#413)",
    "fix: gerador de contexto para de afirmar \"sem RLS\" no que nao viu (etapas 020-022) (#412)",
-   "chore: marca etapas 267-269, 276 e 278 concluidas com evidencia (#411)",
-   "fix: checagem de conflito de versao em um utilitario unico (etapas 044-048) (#410)"
+   "chore: marca etapas 267-269, 276 e 278 concluidas com evidencia (#411)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

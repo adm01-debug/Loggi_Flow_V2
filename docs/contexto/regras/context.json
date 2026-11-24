@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "3cd55fa4eaac2b146f47fdeba74afbe49b859be4",
+  "sha": "c7fc18ae03a7cee50f64a35dd104128437c29791",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 10:14 UTC",
-  "files_total": 1584,
-  "code_files": 1232,
-  "code_lines": 201766,
+  "generated_at": "2026-11-24 10:26 UTC",
+  "files_total": 1586,
+  "code_files": 1234,
+  "code_lines": 202312,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "b4a2cd71d652158a",
+ "facts_hash": "36d80ae023de87e4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -303,7 +303,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 459,
+   ".tsx": 461,
    ".ts": 422,
    ".sql": 263,
    ".mjs": 77,
@@ -23643,6 +23643,40 @@
  "features": {
   "pages": [
    {
+    "path": "",
+    "file": "src/pages/Despachos.test.tsx",
+    "component": "Despachos.test",
+    "tables_transitive": [
+     "achievements",
+     "business_rules",
+     "clientes",
+     "coletas",
+     "delivery_receipt_audit",
+     "entregas",
+     "error_events",
+     "kanban_history",
+     "notifications",
+     "ocorrencias",
+     "profiles",
+     "reward_items",
+     "rule_execution_logs",
+     "security_events",
+     "telemetry_logs",
+     "transportadoras",
+     "user_achievements",
+     "user_levels",
+     "user_roles"
+    ],
+    "invokes_transitive": [
+     "nexus-auto-healing",
+     "ocr-receipt-processor"
+    ],
+    "rpc_transitive": [
+     "add_user_xp"
+    ],
+    "deps_count": 76
+   },
+   {
     "path": "*",
     "file": "src/pages/NotFound.tsx",
     "component": "NotFound",
@@ -27828,7 +27862,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 342,
+  "components_count": 343,
   "hooks": [
    {
     "name": "useContacts",
@@ -29227,8 +29261,8 @@
   },
   {
    "module": "src/components",
-   "files": 300,
-   "lines": 51339,
+   "files": 301,
+   "lines": 51523,
    "tables": [
     "audit_logs",
     "bio_sync_alert_rules",
@@ -29380,6 +29414,7 @@
     "src/components/box/index.ts",
     "src/components/coletas/PickupConference.tsx",
     "src/components/coletas/PickupDetailsDialog.tsx",
+    "src/components/coletas/PickupDialog.test.tsx",
     "src/components/coletas/PickupDialog.tsx",
     "src/components/coletas/types.ts",
     "src/components/common/ActivityTimeline.tsx",
@@ -29426,8 +29461,7 @@
     "src/components/common/TiltCard.tsx",
     "src/components/common/Timeline.tsx",
     "src/components/common/VirtualizedList.tsx",
-    "src/components/common/WidgetErrorBoundary.tsx",
-    "src/components/common/index.ts"
+    "src/components/common/WidgetErrorBoundary.tsx"
    ]
   },
   {
@@ -30052,8 +30086,8 @@
   },
   {
    "module": "src/pages",
-   "files": 81,
-   "lines": 34314,
+   "files": 82,
+   "lines": 34676,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -30163,7 +30197,8 @@
     "src/features/preferences",
     "src/hooks",
     "src/integrations",
-    "src/lib"
+    "src/lib",
+    "src/test"
    ],
    "file_list": [
     "src/pages/APIDocumentation.tsx",
@@ -30189,6 +30224,7 @@
     "src/pages/CustosDashboard.tsx",
     "src/pages/DashboardCotacoes.tsx",
     "src/pages/DashboardExecutivo.tsx",
+    "src/pages/Despachos.test.tsx",
     "src/pages/Despachos.tsx",
     "src/pages/Envios.tsx",
     "src/pages/ExportacaoDados.tsx",
@@ -30244,8 +30280,7 @@
     "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
     "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx",
     "src/pages/cotacao-multicanal/CotacaoSearchForm.tsx",
-    "src/pages/cotacao-multicanal/types.ts",
-    "src/pages/dashboard-cotacoes/TrechoComparativo.tsx"
+    "src/pages/cotacao-multicanal/types.ts"
    ]
   },
   {
@@ -48654,6 +48689,42 @@
   ],
   "tests": [
    {
+    "file": "src/components/coletas/PickupDialog.test.tsx",
+    "name": "PickupDialog — criar coleta"
+   },
+   {
+    "file": "src/components/coletas/PickupDialog.test.tsx",
+    "name": "entrada valida: um insert com os campos obrigatorios e a tela e avisada"
+   },
+   {
+    "file": "src/components/coletas/PickupDialog.test.tsx",
+    "name": "campo obrigatorio ausente: rejeita antes do insert"
+   },
+   {
+    "file": "src/components/coletas/PickupDialog.test.tsx",
+    "name": "erro do banco: a mutacao rejeita, o usuario ve o motivo e a tela nao fecha"
+   },
+   {
+    "file": "src/components/coletas/PickupDialog.test.tsx",
+    "name": "duplo envio: o segundo clique enquanto o primeiro esta pendente nao gera outro insert"
+   },
+   {
+    "file": "src/components/coletas/PickupDialog.test.tsx",
+    "name": "PickupDialog — alternadores e cancelamento"
+   },
+   {
+    "file": "src/components/coletas/PickupDialog.test.tsx",
+    "name": "Reversa e Urgente entram no payload da coleta"
+   },
+   {
+    "file": "src/components/coletas/PickupDialog.test.tsx",
+    "name": "Inbound desliga a reversa antes do envio"
+   },
+   {
+    "file": "src/components/coletas/PickupDialog.test.tsx",
+    "name": "CANCELAR_LOG fecha o dialogo sem escrever nada"
+   },
+   {
     "file": "src/components/common/BulkActions.test.tsx",
     "name": "BulkActions - acao destrutiva"
    },
@@ -50104,6 +50175,66 @@
    {
     "file": "src/lib/rodonaves/sloReport.test.ts",
     "name": "mantém invariantes estruturais"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "mover entrega de status (Despachos)"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "transicao permitida com count 1: um update com a versao lida, sucesso e a fila e recarregada"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "sem destino unico (despachado): nao oferece o botao e nao escreve"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "count 0 (registro alterado por outro usuario): recusa com a mensagem de conflito, sem anunciar sucesso"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "erro do banco: a mutacao rejeita e o motivo chega ao usuario, sem sucesso"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "a tela em volta da mutacao (Despachos)"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "Sincronizar recarrega a fila"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "evento de tempo real: insert toca o aviso e atualizacao recarrega sem tocar som"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "clique no cartao abre os detalhes e o aviso de status recarrega a fila"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "cartao mostra box e tags do registro"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "erro na leitura: mostra o estado de erro e Tentar novamente refaz a consulta"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "despacho final (nf_emitida -> despachado)"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "NF de simples remessa ausente: recusa antes de qualquer escrita"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "pede confirmacao e, autorizada, grava o status com a versao lida e o historico"
+   },
+   {
+    "file": "src/pages/Despachos.test.tsx",
+    "name": "despacho final com count 0: recusa com a mensagem de conflito"
    },
    {
     "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
@@ -71739,6 +71870,22 @@
     "UPDATE"
    ]
   },
+  "src/components/coletas/PickupDialog.test.tsx": {
+   "path": "src/components/coletas/PickupDialog.test.tsx",
+   "lines": 184,
+   "is_test": true,
+   "tests": [
+    "PickupDialog — criar coleta",
+    "entrada valida: um insert com os campos obrigatorios e a tela e avisada",
+    "campo obrigatorio ausente: rejeita antes do insert",
+    "erro do banco: a mutacao rejeita, o usuario ve o motivo e a tela nao fecha",
+    "duplo envio: o segundo clique enquanto o primeiro esta pendente nao gera outro insert",
+    "PickupDialog — alternadores e cancelamento",
+    "Reversa e Urgente entram no payload da coleta",
+    "Inbound desliga a reversa antes do envio",
+    "CANCELAR_LOG fecha o dialogo sem escrever nada"
+   ]
+  },
   "src/components/coletas/PickupDialog.tsx": {
    "path": "src/components/coletas/PickupDialog.tsx",
    "lines": 484,
@@ -84861,6 +85008,28 @@
     "500"
    ]
   },
+  "src/pages/Despachos.test.tsx": {
+   "path": "src/pages/Despachos.test.tsx",
+   "lines": 362,
+   "is_test": true,
+   "tests": [
+    "mover entrega de status (Despachos)",
+    "transicao permitida com count 1: um update com a versao lida, sucesso e a fila e recarregada",
+    "sem destino unico (despachado): nao oferece o botao e nao escreve",
+    "count 0 (registro alterado por outro usuario): recusa com a mensagem de conflito, sem anunciar sucesso",
+    "erro do banco: a mutacao rejeita e o motivo chega ao usuario, sem sucesso",
+    "a tela em volta da mutacao (Despachos)",
+    "Sincronizar recarrega a fila",
+    "evento de tempo real: insert toca o aviso e atualizacao recarrega sem tocar som",
+    "clique no cartao abre os detalhes e o aviso de status recarrega a fila",
+    "cartao mostra box e tags do registro",
+    "erro na leitura: mostra o estado de erro e Tentar novamente refaz a consulta",
+    "despacho final (nf_emitida -> despachado)",
+    "NF de simples remessa ausente: recusa antes de qualquer escrita",
+    "pede confirmacao e, autorizada, grava o status com a versao lida e o historico",
+    "despacho final com count 0: recusa com a mensagem de conflito"
+   ]
+  },
   "src/pages/Despachos.tsx": {
    "path": "src/pages/Despachos.tsx",
    "lines": 610,
@@ -93675,10 +93844,21 @@
   }
  },
  "git": {
-  "sha": "3cd55fa4eaac2b146f47fdeba74afbe49b859be4",
+  "sha": "c7fc18ae03a7cee50f64a35dd104128437c29791",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "c7fc18a",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "chore: testes de criar coleta e de mover entrega de status (etapas 281-282) (#415)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/components/coletas/PickupDialog.test.tsx",
+     "src/pages/Despachos.test.tsx"
+    ]
+   },
    {
     "sha": "3cd55fa",
     "date": "2026-11-24",
@@ -94118,23 +94298,6 @@
      "tests/contracts/ingest-biosync-dedupe.spec.ts",
      "tests/contracts/ingest-biosync-input.spec.ts"
     ]
-   },
-   {
-    "sha": "e6f7bed",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: tira o curinga de CORS das 5 funcoes restantes do achado B-07 (#385)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/carrier-webhook-receiver/index.ts",
-     "supabase/functions/get-weather-data/index.ts",
-     "supabase/functions/health/index.ts",
-     "supabase/functions/nexus-webhook-receiver/index.ts",
-     "supabase/functions/rodonaves-webhook/index.ts",
-     "tests/contracts/cors-restantes.spec.ts",
-     "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
-     "tests/contracts/rodonaves-webhook-erro-generico.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -94191,6 +94354,14 @@
     2
    ],
    [
+    "src/components/coletas/PickupDialog.test.tsx",
+    1
+   ],
+   [
+    "src/pages/Despachos.test.tsx",
+    1
+   ],
+   [
     ".warning-budget.json",
     1
    ],
@@ -94208,14 +94379,6 @@
    ],
    [
     "scripts/ops/set-missing-secrets.unit.mjs",
-    1
-   ],
-   [
-    "scripts/ops/set_missing_secrets.sh",
-    1
-   ],
-   [
-    "supabase/functions/_shared/idempotency.test.ts",
     1
    ]
   ]
