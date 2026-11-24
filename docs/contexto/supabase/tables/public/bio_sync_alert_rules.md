@@ -53,13 +53,13 @@
 | USING | `has_role(auth.uid(), 'admin'::app_role)` |
 | WITH CHECK | `has_role(auth.uid(), 'admin'::app_role)` |
 
-### `Rules are viewable by everyone`
+### `Regras de alerta visíveis a usuários autenticados`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
-| roles | public |
+| roles | authenticated |
 | USING | `true` |
 | WITH CHECK |  |
 

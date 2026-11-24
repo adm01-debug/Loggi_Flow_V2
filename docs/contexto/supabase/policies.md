@@ -57,7 +57,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.automation_audit_logs | Admins manage automation_audit_logs | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
 | public.automation_audit_logs | Authenticated read automation_audit_logs | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.bio_sync_alert_rules | Admins manage alert rules | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
-| public.bio_sync_alert_rules | Rules are viewable by everyone | SELECT | PERMISSIVE | public | `true` |  |
+| public.bio_sync_alert_rules | Regras de alerta visíveis a usuários autenticados | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.bio_sync_telemetry | Admins insert bio telemetry | INSERT | PERMISSIVE | authenticated |  | `has_role(auth.uid(), 'admin'::app_role)` |
 | public.bio_sync_telemetry | Authenticated read bio telemetry | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.bitrix_sync_config | Admins manage bitrix_sync_config | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
@@ -274,7 +274,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.sla_alerts | Authenticated read sla_alerts | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.system_adr | Admins manage ADRs | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.system_contract_schemas | Allow authenticated read for schemas | SELECT | PERMISSIVE | authenticated | `true` |  |
-| public.system_heartbeat | All users can view heartbeat | SELECT | PERMISSIVE | public | `true` |  |
+| public.system_heartbeat | Heartbeat visível a usuários autenticados | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.system_integrity_logs | Admins can manage system logs | ALL | PERMISSIVE | authenticated | `(auth.uid() IN ( SELECT profiles.id    FROM profiles   WHERE ((profiles.cargo = 'admin'::text) OR (profiles.cargo = 'gestor'::text))))` |  |
 | public.tabelas_frete | Admins can delete tabelas_frete | DELETE | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.tabelas_frete | Admins can insert tabelas_frete | INSERT | PERMISSIVE | authenticated |  | `has_role(auth.uid(), 'admin'::app_role)` |
@@ -303,7 +303,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.user_panel_preferences | Users can insert own panel preferences | INSERT | PERMISSIVE | public |  | `(auth.uid() = user_id)` |
 | public.user_panel_preferences | Users can update own panel preferences | UPDATE | PERMISSIVE | public | `(auth.uid() = user_id)` | `(auth.uid() = user_id)` |
 | public.user_panel_preferences | Users can view own panel preferences | SELECT | PERMISSIVE | public | `(auth.uid() = user_id)` |  |
-| public.user_ranks | Ranks são visíveis por todos | SELECT | PERMISSIVE | public | `true` |  |
+| public.user_ranks | Ranks visíveis a usuários autenticados | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.user_roles | Only admins can delete roles | DELETE | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.user_roles | Only admins can insert roles | INSERT | PERMISSIVE | authenticated |  | `has_role(auth.uid(), 'admin'::app_role)` |
 | public.user_roles | Only admins can update roles | UPDATE | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |

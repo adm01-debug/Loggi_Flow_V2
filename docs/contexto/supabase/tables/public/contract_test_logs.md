@@ -23,6 +23,7 @@
 | 5 | `errors` | `jsonb` | sim |  |  |  |
 | 6 | `latency_ms` | `integer` | sim |  |  |  |
 | 7 | `created_at` | `timestamp with time zone` | sim | `now()` |  |  |
+| 8 | `payload_hash` | `text` | sim |  |  | SHA-256 hex do payload validado. O payload bruto não é mais armazenado (LGPD/privacidade). |
 
 
 ## Constraints

@@ -47,7 +47,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.comments](tables/public/comments.md) | table | sim | 4 | 7 | não | Comentários em entidades (ocorrências, coletas, entregas, etc) |
 | [public.conciliacao_itens_importados](tables/public/conciliacao_itens_importados.md) | table | sim | 4 | 16 | não |  |
 | [public.conciliacoes](tables/public/conciliacoes.md) | table | sim | 4 | 16 | não |  |
-| [public.contract_test_logs](tables/public/contract_test_logs.md) | table | sim | 1 | 7 | não |  |
+| [public.contract_test_logs](tables/public/contract_test_logs.md) | table | sim | 1 | 8 | não |  |
 | [public.cotacoes_frete](tables/public/cotacoes_frete.md) | table | sim | 4 | 9 | não |  |
 | [public.cotacoes_multicanal](tables/public/cotacoes_multicanal.md) | table | sim | 4 | 23 | sim |  |
 | [public.db_health_score_history](tables/public/db_health_score_history.md) | table | sim | 1 | 10 | não |  |

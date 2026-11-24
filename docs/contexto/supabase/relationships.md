@@ -435,6 +435,7 @@ erDiagram
         jsonb errors
         integer latency_ms
         timestamp_with_time_zone created_at
+        text payload_hash
     }
     public_cotacoes_frete {
         uuid id PK

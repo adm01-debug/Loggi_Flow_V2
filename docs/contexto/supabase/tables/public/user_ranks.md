@@ -50,13 +50,13 @@
 
 ## Policies (RLS)
 
-### `Ranks são visíveis por todos`
+### `Ranks visíveis a usuários autenticados`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
-| roles | public |
+| roles | authenticated |
 | USING | `true` |
 | WITH CHECK |  |
 

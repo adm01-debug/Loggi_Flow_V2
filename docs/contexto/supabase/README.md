@@ -20,7 +20,7 @@ Gerado automaticamente a cada 10 min pelo workflow `contexto-ia.yml` (job `banco
 | categoria | quantidade |
 |---|---|
 | tabelas | 140 |
-| colunas | 1498 |
+| colunas | 1499 |
 | views | 8 |
 | functions | 126 |
 | triggers | 147 |
@@ -30,7 +30,7 @@ Gerado automaticamente a cada 10 min pelo workflow `contexto-ia.yml` (job `banco
 | extensões | 8 |
 | cron jobs | 28 |
 | filas pgmq | 0 |
-| migrations | 256 |
+| migrations | 258 |
 | buckets | 2 |
 | edge functions | n/d |
 | webhooks | 0 |

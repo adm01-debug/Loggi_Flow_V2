@@ -40,13 +40,13 @@
 
 ## Policies (RLS)
 
-### `All users can view heartbeat`
+### `Heartbeat visível a usuários autenticados`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
-| roles | public |
+| roles | authenticated |
 | USING | `true` |
 | WITH CHECK |  |
 
