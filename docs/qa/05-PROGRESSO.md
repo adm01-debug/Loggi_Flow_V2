@@ -4114,10 +4114,16 @@ arquivo `.sql` foi executado no banco com 12 pares: 12 linhas, na ordem de entra
 linhas. `delay_predictions_history` tem 0 linhas na janela de 30 dias, então hoje todo par devolve 0 — igual ao
 que a tela mostra antes da mudança.
 
-**Verificado:** `npx eslint` nos dois arquivos e `npx tsc --noEmit` (exit 0), `npm run lint:budget` (dentro do
-orçamento), `npm run validate:query-limits` (0 consulta nova sem teto), `npx vitest run
-src/hooks/logistics/useAccuracyMetaCycle.test.ts` (3 casos: lote numa chamada; queda por erro da função em
-lote; queda por resposta incompleta).
+**Verificado:** `npx eslint` nos arquivos tocados e `npx tsc --noEmit` (exit 0), `npm run lint:budget` (dentro
+do orçamento, 80/86), `npm run validate:query-limits` (0 consulta nova sem teto), suíte completa (`npx vitest
+run`: 102 arquivos, 856 testes, 0 falha) e os 3 casos novos de `useAccuracyMetaCycle.test.ts` (lote numa
+chamada; queda por erro da função em lote; queda por resposta incompleta).
+
+**Teste de contrato da etapa 217 ajustado:** `tests/contracts/accuracy-meta-consulta-unica.spec.ts` travava
+"não tocar na rpc" — guarda que fazia sentido enquanto a variante em lote era DDL pendente, e que esta etapa
+inverte por definição. O caso foi reescrito para o contrato novo (o lote é consultado uma vez, fora do `map`;
+a rpc por transportadora aparece exatamente uma vez, no caminho de queda) e ganhou um caso próprio. Os outros
+nove casos do arquivo seguem valendo sem alteração — inclusive o que exige a lógica de status byte a byte.
 
 **Pendência (Regra 8 — DDL em produção):** a PR fica aberta aguardando o dono. Depois do apply,
 `SELECT proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND
