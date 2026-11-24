@@ -6,7 +6,7 @@
    "TypeScript (884)",
    "SQL (270)",
    "Markdown (264)",
-   "JavaScript (84)",
+   "JavaScript (86)",
    "JSON (34)",
    "YAML (21)",
    "Shell (9)",
@@ -319,7 +319,8 @@
    ],
    "scripts_usados": [
     "scripts/audit-gate.mjs",
-    "scripts/ci/check-claude-md-integrity.mjs"
+    "scripts/ci/check-claude-md-integrity.mjs",
+    "scripts/ci/check-env-not-tracked.mjs"
    ],
    "npm_scripts": [
     "build",

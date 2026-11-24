@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "6da5dec314569f80be053038bc2f5555621dc188",
+  "sha": "26f0a4a1ff96f75ca6d88716eabad5ac9bce1057",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 16:17 UTC",
-  "files_total": 1601,
-  "code_files": 1246,
-  "code_lines": 203389,
+  "generated_at": "2026-11-24 16:54 UTC",
+  "files_total": 1603,
+  "code_files": 1248,
+  "code_lines": 203607,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "4d2cd13f9bb84d8d",
+ "facts_hash": "77a017d5959b3c88",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -308,7 +308,7 @@
    ".tsx": 461,
    ".ts": 423,
    ".sql": 270,
-   ".mjs": 81,
+   ".mjs": 83,
    ".py": 8,
    ".js": 3
   },
@@ -29002,7 +29002,7 @@
   {
    "module": "(raiz)",
    "files": 6,
-   "lines": 635,
+   "lines": 639,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -29056,8 +29056,8 @@
   },
   {
    "module": "scripts",
-   "files": 102,
-   "lines": 36840,
+   "files": 104,
+   "lines": 37054,
    "tables": [
     "a",
     "apos_glob",
@@ -29227,6 +29227,8 @@
     "scripts/ci/check-claude-md-integrity.unit.mjs",
     "scripts/ci/check-dedupe-keys.mjs",
     "scripts/ci/check-dedupe-keys.unit.mjs",
+    "scripts/ci/check-env-not-tracked.mjs",
+    "scripts/ci/check-env-not-tracked.unit.mjs",
     "scripts/ci/fila-merge.mjs",
     "scripts/ci/fila-merge.unit.mjs",
     "scripts/ci/github-settings-guard.mjs",
@@ -29273,9 +29275,7 @@
     "scripts/inventario/banco.sql",
     "scripts/inventario/gerar-banco.mjs",
     "scripts/inventario/gerar-banco.unit.mjs",
-    "scripts/inventario/gerar-repo.mjs",
-    "scripts/inventario/gerar-repo.unit.mjs",
-    "scripts/inventario/gerar-rotas.mjs"
+    "scripts/inventario/gerar-repo.mjs"
    ]
   },
   {
@@ -67755,7 +67755,7 @@
   },
   "vitest.config.ts": {
    "path": "vitest.config.ts",
-   "lines": 46,
+   "lines": 50,
    "exports": [
     "default defineConfig"
    ]
@@ -67773,12 +67773,11 @@
   },
   "scripts/audit-gate.mjs": {
    "path": "scripts/audit-gate.mjs",
-   "lines": 122,
+   "lines": 126,
    "env": [
     "AUDIT_TIMEOUT_MS"
    ],
    "rule_comments": [
-    "major vite 8 (upgrade dedicado com validação de plugin-pwa/swc/Lovable).",
     "Registry pendurado não pode segurar o job até o timeout do runner (6h).",
     "apenas o nome direto não bastava: o advisory de picomatch marcou 31 pacotes"
    ],
@@ -68871,6 +68870,16 @@
     "\"monitor/index.ts\": \"const windowStart = new Date(Date.now() - 30 * 60 * 1000).toISOString();\\n\","
    ]
   },
+  "scripts/ci/check-env-not-tracked.mjs": {
+   "path": "scripts/ci/check-env-not-tracked.mjs",
+   "lines": 66,
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/ci/check-env-not-tracked.unit.mjs": {
+   "path": "scripts/ci/check-env-not-tracked.unit.mjs",
+   "lines": 111,
+   "doc": "Teste do gate que impede `.env` rastreado (scripts/ci/check-env-not-tracked.mjs). Cada caso monta um repositorio git sintetico num diretorio temporario e roda o CLI como subprocesso: o script nao expoe funcao, o contrato e a saida e o codigo de saida. Rodar: node --test scripts/ci/check-env-not-trac …"
+  },
   "scripts/ci/fila-merge.mjs": {
    "path": "scripts/ci/fila-merge.mjs",
    "lines": 254,
@@ -69697,12 +69706,15 @@
   },
   "scripts/gates/audit-gate.unit.mjs": {
    "path": "scripts/gates/audit-gate.unit.mjs",
-   "lines": 120,
+   "lines": 153,
    "params": [
     {
      "name": "SCRIPT",
      "value": "'audit-gate.mjs'"
     }
+   ],
+   "rule_comments": [
+    "Etapa 270: esvaziar a allowlist não pode ser silencioso — se o advisory voltar, o gate tem de"
    ],
    "doc": "Testes de scripts/audit-gate.mjs (`npm run security-scan`; jobs de segurança do CI). `npm` é um stub que devolve o JSON/exit code do cenário — nada vai ao registry. Rodar: node --test scripts/gates/audit-gate.unit.mjs"
   },
@@ -94154,10 +94166,55 @@
   }
  },
  "git": {
-  "sha": "6da5dec314569f80be053038bc2f5555621dc188",
+  "sha": "26f0a4a1ff96f75ca6d88716eabad5ac9bce1057",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "26f0a4a",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "infra: etapa 266 - fonte do banco ausente deixa de ser silenciosa (#441)",
+    "files": [
+     ".github/workflows/contexto-ia.yml",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "7097e7a",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "feat: etapa 018 - gate impede .env rastreado no repositorio (#438)",
+    "files": [
+     ".github/workflows/ci.yml",
+     "docs/qa/05-PROGRESSO.md",
+     "scripts/automation.config.json",
+     "scripts/ci/README.md",
+     "scripts/ci/check-env-not-tracked.mjs",
+     "scripts/ci/check-env-not-tracked.unit.mjs"
+    ]
+   },
+   {
+    "sha": "c4d2390",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "chore: esvazia a allowlist de vulnerabilidades do gate (etapa 270) (#436)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "scripts/audit-gate.mjs",
+     "scripts/gates/audit-gate.unit.mjs"
+    ]
+   },
+   {
+    "sha": "fe4f986",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "chore: sobe os pisos de cobertura de linhas, ramos e statements (etapa 284) (#442)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "vitest.config.ts"
+    ]
+   },
    {
     "sha": "6da5dec",
     "date": "2026-11-24",
@@ -94445,62 +94502,6 @@
     "files": [
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "1ca11dd",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: checagem de conflito de versao em um utilitario unico (etapas 044-048) (#410)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/logistics/useBoxManagement.tsx",
-     "src/lib/conflitoVersao.test.ts",
-     "src/lib/conflitoVersao.ts",
-     "src/lib/index.ts",
-     "src/pages/Despachos.tsx",
-     "src/pages/KanbanEntregas.tsx"
-    ]
-   },
-   {
-    "sha": "044af36",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "feat: escolha da cotacao, gravacao do blast e estados de leitura (etapas 040-042) (#409)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/pages/CotacaoMultiCanal.tsx",
-     "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
-     "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx"
-    ]
-   },
-   {
-    "sha": "98a792d",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: traduz a recusa de transicao em mensagem de operacao (etapa 037) (#408)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/lib/statusTransitions.test.ts",
-     "src/lib/statusTransitions.ts",
-     "src/pages/Despachos.tsx",
-     "src/pages/KanbanEntregas.tsx"
-    ]
-   },
-   {
-    "sha": "fe89f8c",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "docs: etapas 249-254 — AGENTS.md e docs/agentes alinhados ao estado real (#329)",
-    "files": [
-     "AGENTS.md",
-     "ai-context.config.json",
-     "docs/agentes/contexto-ia.md",
-     "docs/agentes/deploy.md",
-     "docs/agentes/github-ci.md",
-     "docs/qa/05-PROGRESSO.md",
-     "scripts/ci/github-settings-baseline.json",
-     "scripts/ci/github-settings-guard.unit.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -94513,27 +94514,23 @@
     4
    ],
    [
+    "scripts/automation.config.json",
+    3
+   ],
+   [
+    "scripts/ci/README.md",
+    3
+   ],
+   [
+    ".github/workflows/contexto-ia.yml",
+    2
+   ],
+   [
     "package.json",
     2
    ],
    [
-    "scripts/automation.config.json",
-    2
-   ],
-   [
-    "scripts/ci/README.md",
-    2
-   ],
-   [
-    "AGENTS.md",
-    2
-   ],
-   [
     "docs/agentes/banco.md",
-    2
-   ],
-   [
-    "docs/agentes/contexto-ia.md",
     2
    ],
    [
@@ -94549,20 +94546,32 @@
     2
    ],
    [
-    "src/lib/statusTransitions.ts",
-    2
-   ],
-   [
     "scripts/audit/sql.unit.mjs",
     2
    ],
    [
-    "src/pages/Despachos.tsx",
-    2
+    ".github/workflows/ci.yml",
+    1
    ],
    [
-    "src/pages/KanbanEntregas.tsx",
-    2
+    "scripts/ci/check-env-not-tracked.mjs",
+    1
+   ],
+   [
+    "scripts/ci/check-env-not-tracked.unit.mjs",
+    1
+   ],
+   [
+    "scripts/audit-gate.mjs",
+    1
+   ],
+   [
+    "scripts/gates/audit-gate.unit.mjs",
+    1
+   ],
+   [
+    "vitest.config.ts",
+    1
    ],
    [
     "scripts/ci/check-dedupe-keys.mjs",
@@ -94573,15 +94582,7 @@
     1
    ],
    [
-    "src/hooks/analytics/useDrillDown.tsx",
-    1
-   ],
-   [
-    "src/pages/ExportacaoDados.tsx",
-    1
-   ],
-   [
-    "src/pages/FretesInternos.tsx",
+    "AGENTS.md",
     1
    ]
   ]

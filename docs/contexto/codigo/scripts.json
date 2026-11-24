@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 64,
+ "total": 65,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -42,7 +42,7 @@
   {
    "arquivo": "scripts/audit-gate.mjs",
    "descricao": "Gate de vulnerabilidades: falha em qualquer CRITICAL/HIGH fora da allowlist. Allowlist só para pacotes SEM fix disponível no npm, com justificativa e revisão",
-   "linhas": 122,
+   "linhas": 126,
    "env": [
     "AUDIT_TIMEOUT_MS"
    ],
@@ -201,6 +201,17 @@
     "validate:dedupe-keys"
    ],
    "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/check-env-not-tracked.mjs",
+   "descricao": "Impede que o `.env` volte para o indice do git (etapa 018 do plano QA, achado S-07). O gitleaks procura *padrao de segredo* no diff: um `.env` com a chave `anon` passa limpo — foi assim",
+   "linhas": 66,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "ci.yml"
+   ],
    "orfao": false
   },
   {

@@ -23,13 +23,13 @@
   "testes": [
    "co-localizado (*.test) (86)",
    "tests/ (67)",
-   "outro (49)"
+   "outro (50)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
    "scripts/db-audit (15)",
-   "scripts/ci (12)",
+   "scripts/ci (13)",
    "scripts/audit (5)"
   ],
   "docs": [
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "docs: fecha status da etapa 060 e recalcula o resumo do plano (#440)",
-   "chore: etapa 142 - gate de chave de dedupe (#439)",
-   "docs: plano B quando a fonte do banco nao existir no protocolo dos agentes (#431)",
-   "docs: bateria de gates do fim comparada com a linha de base (etapa 299) (#435)",
-   "docs: fecha quatro dos seis achados HIPOTESE com consulta ao banco (etapa 295) (#434)"
+   "infra: etapa 266 - fonte do banco ausente deixa de ser silenciosa (#441)",
+   "feat: etapa 018 - gate impede .env rastreado no repositorio (#438)",
+   "chore: esvazia a allowlist de vulnerabilidades do gate (etapa 270) (#436)",
+   "chore: sobe os pisos de cobertura de linhas, ramos e statements (etapa 284) (#442)",
+   "docs: fecha status da etapa 060 e recalcula o resumo do plano (#440)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
