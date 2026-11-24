@@ -3067,7 +3067,7 @@
    "modulo": "hooks/analytics",
    "arquivos": 11,
    "testes": 0,
-   "linhas": 1993,
+   "linhas": 1994,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4729,7 +4729,7 @@
    "modulo": "pages",
    "arquivos": 59,
    "testes": 1,
-   "linhas": 31266,
+   "linhas": 31272,
    "itens_menu": [
     "Administração",
     "Administração",

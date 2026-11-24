@@ -1392,7 +1392,7 @@
    "hooks_exportados": [
     "useDrillDown"
    ],
-   "linhas": 170,
+   "linhas": 171,
    "dominio": "hooks/analytics",
    "tabelas": [
     "coletas",

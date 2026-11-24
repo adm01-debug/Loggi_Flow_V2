@@ -5852,7 +5852,7 @@
     "ExportacaoDados"
    ],
    "export_default": "ExportacaoDados",
-   "linhas": 490,
+   "linhas": 491,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"
@@ -5895,7 +5895,7 @@
     "FretesInternos"
    ],
    "export_default": "FretesInternos",
-   "linhas": 827,
+   "linhas": 831,
    "dominio": "pages",
    "hooks_locais": [
     "useEntityHistory",
@@ -6400,7 +6400,7 @@
     "Relatorios"
    ],
    "export_default": "Relatorios",
-   "linhas": 884,
+   "linhas": 885,
    "dominio": "pages",
    "hooks_locais": [
     "useDrillDown",
