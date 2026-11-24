@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5a0257bc62f5750a0521d0afde14224041615da1` (2026-11-24T03:19:24-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d66daf3878114167fb700e1da528e3dc1fa8a6d7` (2026-11-24T03:22:26-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1553 |
 | arquivos_codigo | 947 |
-| linhas_codigo | 181593 |
+| linhas_codigo | 181595 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -275,13 +275,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9896 nós · 23908 arestas · 911 comunidades · grafo do commit `5a0257bc`
-- comunidades maiores: lucide-react (262), cn (259), react (185), client.ts (178), Envios.tsx (176), db-observability/index.ts (162), ref_https (161), ref_node_fs (154), Onda 6 — performance (202-240) (109), ref_node_child_process (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ui/index.ts (103)
+- 9898 nós · 23914 arestas · 937 comunidades · grafo do commit `d66daf38`
+- comunidades maiores: lucide-react (239), react (195), cn (192), utils.ts (182), ref_node_fs (157), input.tsx (148), ref_https (138), client.ts (128), ValidationError (123), Button (122), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ref_node_child_process (103)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (62)
+- docs/qa/05-PROGRESSO.md (63)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package-lock.json (14)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `d66daf3` docs: documenta teto e paginacao das listagens (etapa 203) (#390)
 - 2026-11-24 `5a0257b` feat: cria useServerPagination e fecha o contrato de paginacao no servidor (etapa 202) (#389)
 - 2026-11-24 `0ec1969` fix: fetch-with-timeout deixa de prometer retentativa que nao existe (etapa 201) (#388)
 - 2026-11-24 `417422e` fix: push-send poe tempo limite no envio ao provedor de push (etapa 200) (#387)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `caf7287` fix: nexus-webhook-receiver responde erro generico ao webhook (etapa 174) (#378)
 - 2026-11-24 `de91a0b` fix: db-health-weekly-report nao devolve mais o erro do provedor no relatorio (etapa 173) (#377)
 - 2026-11-24 `0b8bd19` fix: resend-email nao repassa mais o erro do provedor de e-mail (etapa 172) (#376)
-- 2026-11-24 `8557709` fix: rodonaves-api devolve erro generico e mantem o detalhe so no log (etapa 171) (#375)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

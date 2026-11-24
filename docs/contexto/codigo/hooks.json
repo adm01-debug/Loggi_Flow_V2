@@ -2193,7 +2193,7 @@
    "hooks_exportados": [
     "usePagination"
    ],
-   "linhas": 99,
+   "linhas": 101,
    "dominio": "hooks/common",
    "tabelas": [],
    "rpcs": [],

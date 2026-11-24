@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs: documenta teto e paginacao das listagens (etapa 203) (#390)",
    "feat: cria useServerPagination e fecha o contrato de paginacao no servidor (etapa 202) (#389)",
    "fix: fetch-with-timeout deixa de prometer retentativa que nao existe (etapa 201) (#388)",
    "fix: push-send poe tempo limite no envio ao provedor de push (etapa 200) (#387)",
-   "fix: ingest-biosync deduplica a telemetria do dispositivo (etapa 199) (#386)",
-   "fix: tira o curinga de CORS das 5 funcoes restantes do achado B-07 (#385)"
+   "fix: ingest-biosync deduplica a telemetria do dispositivo (etapa 199) (#386)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

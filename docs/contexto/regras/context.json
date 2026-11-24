@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "5a0257bc62f5750a0521d0afde14224041615da1",
+  "sha": "d66daf3878114167fb700e1da528e3dc1fa8a6d7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 06:19 UTC",
+  "generated_at": "2026-11-24 06:22 UTC",
   "files_total": 1563,
   "code_files": 1211,
-  "code_lines": 198151,
+  "code_lines": 198153,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "b1df5a56eb7cee24",
+ "facts_hash": "a82ab47e9190fe71",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -29666,7 +29666,7 @@
   {
    "module": "src/hooks",
    "files": 127,
-   "lines": 20113,
+   "lines": 20115,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -77219,10 +77219,11 @@
   },
   "src/hooks/common/usePagination.ts": {
    "path": "src/hooks/common/usePagination.ts",
-   "lines": 99,
+   "lines": 101,
    "exports": [
     "function usePagination"
    ],
+   "doc": "Paginacao em memoria: recorta um array ja carregado (`data.slice`). Nao busca no servidor — para lista longa vinda do banco use `useServerPagination` (./useServerPagination.ts, etapa 202).",
    "hooks": [
     "usePagination"
    ]
@@ -92006,10 +92007,21 @@
   }
  },
  "git": {
-  "sha": "5a0257bc62f5750a0521d0afde14224041615da1",
+  "sha": "d66daf3878114167fb700e1da528e3dc1fa8a6d7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "d66daf3",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "docs: documenta teto e paginacao das listagens (etapa 203) (#390)",
+    "files": [
+     "docs/agentes/mapa-repo.md",
+     "docs/qa/05-PROGRESSO.md",
+     "src/hooks/common/usePagination.ts"
+    ]
+   },
    {
     "sha": "5a0257b",
     "date": "2026-11-24",
@@ -92374,17 +92386,6 @@
      "docs/qa/05-PROGRESSO.md",
      "supabase/functions/normalize-freight-response/index.ts",
      "tests/contracts/normalize-freight-alerta-interno.spec.ts"
-    ]
-   },
-   {
-    "sha": "c753792",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "feat: cria chamada entre funcoes com tempo limite (etapa 156) (#360)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/_shared/invokeFunction.ts",
-     "tests/contracts/invoke-function-timeout.spec.ts"
     ]
    }
   ],
