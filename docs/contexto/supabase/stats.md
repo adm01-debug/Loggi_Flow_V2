@@ -6,7 +6,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 
 | métrica | valor |
 |---|---|
-| tamanho | 95.4 MB |
+| tamanho | 95.5 MB |
 | schema public | 65.1 MB |
 | schema internal | 2.9 MB |
 | schema audit_tmp | 2.0 MB |
@@ -17,7 +17,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | tabela | linhas (~) | total | heap | índices | linhas mortas (~) | seq scans (~) | idx scans (~) | último autovacuum |
 |---|---|---|---|---|---|---|---|---|
 | public.audit_logs_y2026m08 | ~3.7k | 15.2 MB | 2.9 MB | 12.3 MB | 0 | ~50 | ~3.7k | 2026-08-31 |
-| public.rate_limit_logs | ~21k | 8.4 MB | 2.2 MB | 6.2 MB | 0 | ~50 | ~84.2k | 2026-11-24 |
+| public.rate_limit_logs | ~21.7k | 8.4 MB | 2.2 MB | 6.2 MB | 0 | ~50 | ~85.3k | 2026-11-24 |
 | public.audit_logs_y2026m09 | ~5.6k | 7.9 MB | 3.5 MB | 4.3 MB | 0 | ~60 | ~140 | 2026-09-26 |
 | public.rte_gateway_health | ~23k | 7.4 MB | 3.3 MB | 4.1 MB | ~1.5k | ~550 | ~21.7k | 2026-11-22 |
 | public.audit_logs_y2026m10 | ~4.7k | 6.4 MB | 2.9 MB | 3.4 MB | 0 | ~60 | ~310 | 2026-10-25 |
@@ -33,8 +33,8 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | audit_tmp.load_log | ~2.7k | 360.0 KB | 320.0 KB | 0 B | 0 | ~350 |  | 2026-11-23 |
 | public.rte_slo_daily_snapshots | ~910 | 344.0 KB | 136.0 KB | 176.0 KB | ~40 | ~380 | ~2.8k |  |
 | public.nexus_tactical_logs | ~210 | 312.0 KB | 184.0 KB | 96.0 KB | 0 | ~140 | 0 |  |
-| public.entregas | 0 | 200.0 KB | 0 B | 176.0 KB | 0 | ~227.6k | ~1.7k | 2026-11-19 |
-| public.coletas | 0 | 192.0 KB | 0 B | 168.0 KB | 0 | ~167.8k | ~1.1k | 2026-11-19 |
+| public.entregas | 0 | 200.0 KB | 0 B | 176.0 KB | 0 | ~227.8k | ~1.7k | 2026-11-19 |
+| public.coletas | 0 | 192.0 KB | 0 B | 168.0 KB | 0 | ~167.9k | ~1.1k | 2026-11-19 |
 | audit_tmp.seed_backup | 0 | 176.0 KB | 24.0 KB | 16.0 KB | 0 | 1 | ~30 |  |
 | public.audit_logs_y2026m12 | 0 | 112.0 KB | 0 B | 104.0 KB | 0 | ~70 | ~340 |  |
 | public.audit_logs_y2027m01 | 0 | 112.0 KB | 0 B | 104.0 KB | 0 | ~70 | ~340 |  |
@@ -62,7 +62,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.bio_sync_telemetry | 0 | 72.0 KB | 0 B | 64.0 KB | 0 | ~30 | ~730 |  |
 | public.geo_access_rules | 1 | 72.0 KB | 8.0 KB | 64.0 KB | 0 | ~70 | 1 |  |
 | public.clientes | 0 | 64.0 KB | 8.0 KB | 32.0 KB | ~10 | ~130 | ~2.4k | 2026-08-31 |
-| public.system_heartbeat | 5 | 64.0 KB | 8.0 KB | 16.0 KB | ~30 | ~122.7k | ~150 | 2026-11-24 |
+| public.system_heartbeat | 5 | 64.0 KB | 8.0 KB | 16.0 KB | ~20 | ~122.8k | ~150 | 2026-11-24 |
 | public.transportadora_rotas | 0 | 64.0 KB | 0 B | 56.0 KB | 0 | ~90 | ~60 |  |
 | public.cotacoes_multicanal | 0 | 56.0 KB | 0 B | 48.0 KB | 0 | ~410 | 0 |  |
 | public.delay_predictions_history | 0 | 56.0 KB | 0 B | 48.0 KB | 0 | ~250 | ~300 |  |
@@ -217,30 +217,29 @@ _nenhum_
 ## Consultas mais custosas (pg_stat_statements, desde o último reset)
 | role | chamadas (~) | total ms (~) | média ms | query |
 |---|---|---|---|---|
-| postgres | ~27.4k | ~2.4M | 88.00 | `SELECT public.refresh_dashboard_views()` |
+| postgres | ~27.4k | ~2.4M | 88.03 | `SELECT public.refresh_dashboard_views()` |
 | service_role | ~7.9k | ~1.4M | 175.11 | `WITH pgrst_source AS (SELECT "pgrst_call".* FROM "public"."get_query_regressions_fast"() pgrst_call) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_t), $` |
-| postgres | ~21.9k | ~671.2k | 30.66 | `SELECT net.http_post( url := (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name=$1) \|\| $2, headers := json_build_object( $3,$4, $5,(SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name=$6), $7,$8` |
-| postgres | ~122.7k | ~561.2k | 4.57 | `SELECT public.record_heartbeat()` |
+| postgres | ~21.9k | ~671.6k | 30.66 | `SELECT net.http_post( url := (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name=$1) \|\| $2, headers := json_build_object( $3,$4, $5,(SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name=$6), $7,$8` |
+| postgres | ~122.7k | ~561.6k | 4.57 | `SELECT public.record_heartbeat()` |
 | postgres | ~170 | ~513.5k | 3020.43 | `with page as ( select c.oid, c.relname, c.relrowsecurity, c.relforcerowsecurity, c.relreplident, nc.nspname as schema, -- Computed once here so the final select can reference it for both the -- raw byte count and pg_size` |
 | service_role | ~1.8k | ~372.5k | 206.25 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "sql", "max_rows" FROM json_to_record(pgrst_payload.json_data) AS _("sql" text, "max_rows" integer) LIMIT ` |
 | service_role | ~5k | ~337.1k | 66.81 | `WITH pgrst_source AS (INSERT INTO "public"."notifications"("action_url", "message", "metadata", "title", "type", "user_id") SELECT "pgrst_body"."action_url", "pgrst_body"."message", "pgrst_body"."metadata", "pgrst_body".` |
 | postgres | ~340 | ~173.8k | 511.13 | `SELECT audit_tmp.delta_pull()` |
+| service_role | ~20.8k | ~172.2k | 8.26 | `WITH pgrst_source AS (INSERT INTO "public"."rate_limit_logs"("blocked", "endpoint", "ip_address", "request_count", "window_start") SELECT "pgrst_body"."blocked", "pgrst_body"."endpoint", "pgrst_body"."ip_address", "pgrst` |
 | postgres | ~310 | ~172.1k | 553.29 | `SELECT e.name, n.nspname AS schema, e.default_version, x.extversion AS installed_version, e.comment, ev.schema AS default_version_schema FROM pg_available_extensions e LEFT JOIN pg_extension x ON e.name = x.extname LEFT ` |
-| service_role | ~20.5k | ~171.3k | 8.35 | `WITH pgrst_source AS (INSERT INTO "public"."rate_limit_logs"("blocked", "endpoint", "ip_address", "request_count", "window_start") SELECT "pgrst_body"."blocked", "pgrst_body"."endpoint", "pgrst_body"."ip_address", "pgrst` |
-| service_role | ~7.9k | ~165k | 20.83 | `WITH pgrst_source AS (INSERT INTO "public"."rte_gateway_health"("checked_at", "error_message", "gateway", "http_status", "latency_ms", "online") SELECT "pgrst_body"."checked_at", "pgrst_body"."error_message", "pgrst_body` |
-| postgres | ~21.9k | ~142.9k | 6.51 | `WITH rows AS ( SELECT id FROM net.http_request_queue ORDER BY id LIMIT $1 ) DELETE FROM net.http_request_queue q USING rows WHERE q.id = rows.id RETURNING q.id, q.method, q.url, timeout_milliseconds, array(select key \|\| ` |
-| authenticator | ~380 | ~120.1k | 315.17 | `SELECT name FROM pg_timezone_names` |
-| service_role | ~1.9k | ~98.7k | 51.15 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT "public"."persist_db_health_snapshot"() pgrst_scalar) pgrst_call) SELECT $3::bigint AS total_result_set, $4 AS page_total, coalesce(json_agg(_postgrest_t.` |
-| postgres | ~21.9k | ~74.6k | 3.40 | `WITH rows AS ( SELECT ctid FROM net._http_response WHERE created < now() - $1 ORDER BY created LIMIT $2 ) DELETE FROM net._http_response r USING rows WHERE r.ctid = rows.ctid` |
+| service_role | ~7.9k | ~165.2k | 20.84 | `WITH pgrst_source AS (INSERT INTO "public"."rte_gateway_health"("checked_at", "error_message", "gateway", "http_status", "latency_ms", "online") SELECT "pgrst_body"."checked_at", "pgrst_body"."error_message", "pgrst_body` |
+| postgres | ~22k | ~143k | 6.51 | `WITH rows AS ( SELECT id FROM net.http_request_queue ORDER BY id LIMIT $1 ) DELETE FROM net.http_request_queue q USING rows WHERE q.id = rows.id RETURNING q.id, q.method, q.url, timeout_milliseconds, array(select key \|\| ` |
+| authenticator | ~380 | ~122.2k | 319.18 | `SELECT name FROM pg_timezone_names` |
+| service_role | ~1.9k | ~98.8k | 51.15 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT "public"."persist_db_health_snapshot"() pgrst_scalar) pgrst_call) SELECT $3::bigint AS total_result_set, $4 AS page_total, coalesce(json_agg(_postgrest_t.` |
+| postgres | ~22k | ~74.6k | 3.40 | `WITH rows AS ( SELECT ctid FROM net._http_response WHERE created < now() - $1 ORDER BY created LIMIT $2 ) DELETE FROM net._http_response r USING rows WHERE r.ctid = rows.ctid` |
 
 
 ## Conexões
 | usuário | estado | n |
 |---|---|---|
 | authenticator | idle | 3 |
-| pgbouncer | idle | 2 |
+| pgbouncer | idle | 1 |
 | postgres | active | 1 |
 | postgres | idle | 1 |
-| supabase_admin | idle | 2 |
+| supabase_admin | idle | 1 |
 | supabase_admin |  | 1 |
-| supabase_storage_admin | idle | 1 |

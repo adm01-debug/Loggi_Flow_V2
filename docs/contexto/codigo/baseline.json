@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1d25b926a0f06ecf475f0f0f15aae52b0bf5ef84",
+  "commit": "6da5dec314569f80be053038bc2f5555621dc188",
   "branch": "main",
-  "data_commit": "2026-11-24T12:46:37-03:00",
+  "data_commit": "2026-11-24T12:54:22-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "6da5dec",
+    "data": "2026-11-24",
+    "assunto": "docs: fecha status da etapa 060 e recalcula o resumo do plano (#440)"
+   },
    {
     "sha": "1d25b92",
     "data": "2026-11-24",
@@ -126,18 +131,13 @@
     "sha": "9e671f3",
     "data": "2026-11-24",
     "assunto": "fix: gerador de contexto para de afirmar \"sem RLS\" no que nao viu (etapas 020-022) (#412)"
-   },
-   {
-    "sha": "933b59a",
-    "data": "2026-11-24",
-    "assunto": "chore: marca etapas 267-269, 276 e 278 concluidas com evidencia (#411)"
    }
   ],
   "arquivos_mudados_7d": 683,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 99
+    "mudancas": 100
    },
    {
     "pasta": "src/features/db-observability",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 99
+    "mudancas": 100
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",

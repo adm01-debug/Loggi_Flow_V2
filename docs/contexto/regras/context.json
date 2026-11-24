@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "1d25b926a0f06ecf475f0f0f15aae52b0bf5ef84",
+  "sha": "6da5dec314569f80be053038bc2f5555621dc188",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 15:47 UTC",
+  "generated_at": "2026-11-24 16:17 UTC",
   "files_total": 1601,
   "code_files": 1246,
   "code_lines": 203389,
@@ -94154,10 +94154,19 @@
   }
  },
  "git": {
-  "sha": "1d25b926a0f06ecf475f0f0f15aae52b0bf5ef84",
+  "sha": "6da5dec314569f80be053038bc2f5555621dc188",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "6da5dec",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "docs: fecha status da etapa 060 e recalcula o resumo do plano (#440)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "1d25b92",
     "date": "2026-11-24",
@@ -94492,118 +94501,6 @@
      "scripts/ci/github-settings-baseline.json",
      "scripts/ci/github-settings-guard.unit.mjs"
     ]
-   },
-   {
-    "sha": "b4d2556",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: tela de cotacao multicanal le e grava no banco (etapas 038 e 039) (#407)",
-    "files": [
-     "coverage/base.css",
-     "coverage/block-navigation.js",
-     "coverage/coverage-final.json",
-     "coverage/index.html",
-     "coverage/lib/index.html",
-     "coverage/prettify.css",
-     "coverage/prettify.js",
-     "coverage/sorter.js",
-     "coverage/src/components/common/BulkActions.tsx.html",
-     "coverage/src/components/common/ConfirmDialog.tsx.html",
-     "coverage/src/components/common/index.html",
-     "coverage/src/components/dashboard/alertsFilter.ts.html",
-     "coverage/src/components/dashboard/index.html",
-     "coverage/src/components/ui/badge.tsx.html",
-     "coverage/src/components/ui/button.tsx.html",
-     "coverage/src/components/ui/card.tsx.html",
-     "coverage/src/components/ui/index.html",
-     "coverage/src/components/ui/table.tsx.html",
-     "coverage/src/hooks/analytics/index.html",
-     "coverage/src/hooks/analytics/useExecutiveMetrics.tsx.html",
-     "coverage/src/hooks/analytics/useKPIBenchmark.tsx.html",
-     "coverage/src/hooks/auth/index.html",
-     "coverage/src/hooks/auth/useAuth.tsx.html",
-     "coverage/src/hooks/auth/useRole.ts.html",
-     "coverage/src/hooks/common/index.html",
-     "coverage/src/hooks/common/useBulkActions.ts.html",
-     "coverage/src/hooks/common/useServerPagination.ts.html",
-     "coverage/src/hooks/logistics/index.html",
-     "coverage/src/hooks/logistics/useRuleTriggers.ts.html",
-     "coverage/src/hooks/rodonaves/index.html",
-     "coverage/src/hooks/rodonaves/useGatewayHealth.ts.html",
-     "coverage/src/hooks/rodonaves/useSLOSnapshots.ts.html",
-     "coverage/src/integrations/supabase/client.ts.html",
-     "coverage/src/integrations/supabase/index.html",
-     "coverage/src/lib/centroDistribuicao.ts.html",
-     "coverage/src/lib/conciliacaoImport.ts.html",
-     "coverage/src/lib/fileSignature.ts.html",
-     "coverage/src/lib/formatters.ts.html",
-     "coverage/src/lib/freightForecast.ts.html",
-     "coverage/src/lib/index.html",
-     "coverage/src/lib/mapFallback.ts.html",
-     "coverage/src/lib/predictions/index.html",
-     "coverage/src/lib/predictions/mitigationROI.ts.html",
-     "coverage/src/lib/predictions/mitigationRecommender.ts.html",
-     "coverage/src/lib/predictions/rootCauseAnalyzer.ts.html",
-     "coverage/src/lib/predictions/whatIfCompare.ts.html",
-     "coverage/src/lib/predictions/whatIfScenarios.ts.html",
-     "coverage/src/lib/predictions/whatIfSimulator.ts.html",
-     "coverage/src/lib/queryConfig.ts.html",
-     "coverage/src/lib/rodonaves/capabilities.ts.html",
-     "coverage/src/lib/rodonaves/eventCodes.ts.html",
-     "coverage/src/lib/rodonaves/freightHealth.ts.html",
-     "coverage/src/lib/rodonaves/gatewaySLO.ts.html",
-     "coverage/src/lib/rodonaves/index.html",
-     "coverage/src/lib/rodonaves/latencyTrend.ts.html",
-     "coverage/src/lib/rodonaves/sloAlerts.ts.html",
-     "coverage/src/lib/rodonaves/sloReport.ts.html",
-     "coverage/src/lib/statusTransitions.ts.html",
-     "coverage/src/lib/supabaseEnv.ts.html",
-     "coverage/src/lib/utils.ts.html",
-     "coverage/src/lib/validations.ts.html",
-     "coverage/src/pages/cotacao-multicanal/CotacaoResultsTable.tsx.html",
-     "coverage/src/pages/cotacao-multicanal/index.html",
-     "coverage/src/services/api/authService.ts.html",
-     "coverage/src/services/api/index.html",
-     "coverage/src/utils/index.html",
-     "coverage/src/utils/systemTester.ts.html",
-     "coverage/supabase/functions/_shared/eventKey.ts.html",
-     "coverage/supabase/functions/_shared/fetch-with-timeout.ts.html",
-     "coverage/supabase/functions/_shared/httpError.ts.html",
-     "coverage/supabase/functions/_shared/index.html",
-     "coverage/supabase/functions/_shared/invokeFunction.ts.html",
-     "coverage/supabase/functions/_shared/logger.ts.html",
-     "coverage/supabase/functions/_shared/number.ts.html",
-     "coverage/supabase/functions/_shared/validate.ts.html",
-     "coverage/supabase/functions/ai-logistics-assistant/index.html",
-     "coverage/supabase/functions/ai-logistics-assistant/parse.ts.html",
-     "coverage/supabase/functions/evolution-whatsapp/index.html",
-     "coverage/supabase/functions/evolution-whatsapp/parse.ts.html",
-     "coverage/supabase/functions/ingest-biosync/index.html",
-     "coverage/supabase/functions/ingest-biosync/parse.ts.html",
-     "coverage/supabase/functions/lalamove-api/index.html",
-     "coverage/supabase/functions/lalamove-api/parse.ts.html",
-     "coverage/supabase/functions/lalamove-tracking/index.html",
-     "coverage/supabase/functions/lalamove-tracking/parse.ts.html",
-     "coverage/supabase/functions/melhor-envio-api/index.html",
-     "coverage/supabase/functions/melhor-envio-api/parse.ts.html",
-     "coverage/supabase/functions/ocr-receipt-processor/index.html",
-     "coverage/supabase/functions/ocr-receipt-processor/parse.ts.html",
-     "coverage/supabase/functions/resend-email/index.html",
-     "coverage/supabase/functions/resend-email/parse.ts.html",
-     "coverage/supabase/functions/scheduled-reports/fields.ts.html",
-     "coverage/supabase/functions/scheduled-reports/index.html",
-     "coverage/supabase/functions/smart-carrier-selection/index.html",
-     "coverage/supabase/functions/smart-carrier-selection/parse.ts.html",
-     "coverage/supabase/functions/webhook-status/index.html",
-     "coverage/supabase/functions/webhook-status/parse.ts.html",
-     "coverage/tests/contracts/executive-metrics-fixtures.ts.html",
-     "coverage/tests/contracts/index.html",
-     "coverage/tests/contracts/kpi-benchmark-fixtures.ts.html",
-     "docs/qa/05-PROGRESSO.md",
-     "src/pages/CotacaoMultiCanal.tsx",
-     "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
-     "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -94668,23 +94565,23 @@
     2
    ],
    [
-    "src/pages/CotacaoMultiCanal.tsx",
-    2
-   ],
-   [
-    "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
-    2
-   ],
-   [
-    "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx",
-    2
-   ],
-   [
     "scripts/ci/check-dedupe-keys.mjs",
     1
    ],
    [
     "scripts/ci/check-dedupe-keys.unit.mjs",
+    1
+   ],
+   [
+    "src/hooks/analytics/useDrillDown.tsx",
+    1
+   ],
+   [
+    "src/pages/ExportacaoDados.tsx",
+    1
+   ],
+   [
+    "src/pages/FretesInternos.tsx",
     1
    ]
   ]

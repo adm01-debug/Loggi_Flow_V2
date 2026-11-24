@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1d25b926a0f06ecf475f0f0f15aae52b0bf5ef84` (2026-11-24T12:46:37-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6da5dec314569f80be053038bc2f5555621dc188` (2026-11-24T12:54:22-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -276,13 +276,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 10180 nós · 24421 arestas · 924 comunidades · grafo do commit `1d25b926`
-- comunidades maiores: lucide-react (238), cn (224), Envios.tsx (201), ref_node_fs (175), react (163), input.tsx (153), db-observability/index.ts (144), useAuth (138), _shared/logger.ts (126), App.tsx (118), ValidationError (113), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103)
+- 10181 nós · 24422 arestas · 925 comunidades · grafo do commit `6da5dec3`
+- comunidades maiores: client.ts (236), Envios.tsx (214), cn (203), lucide-react (190), button.tsx (170), ref_node_fs (169), db-observability/index.ts (153), ref_https (126), ref_node_url (122), usePagination (109), snapshot.py (108), ValidationError (104)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (99)
+- docs/qa/05-PROGRESSO.md (100)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package.json (16)
@@ -409,6 +409,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `6da5dec` docs: fecha status da etapa 060 e recalcula o resumo do plano (#440)
 - 2026-11-24 `1d25b92` chore: etapa 142 - gate de chave de dedupe (#439)
 - 2026-11-24 `3729591` docs: plano B quando a fonte do banco nao existir no protocolo dos agentes (#431)
 - 2026-11-24 `9058c25` docs: bateria de gates do fim comparada com a linha de base (etapa 299) (#435)
@@ -423,7 +424,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `7d9ad71` docs(qa): fecha as etapas 023, 024, 025, 026 e 287 com o banco ao vivo (#422)
 - 2026-11-24 `ebe0299` docs(qa): fecha as etapas 028-033, 037 e 222 e os achados A-04 e C-01 (#421)
 - 2026-11-24 `8406f68` fix: traduz recusa de transicao no envio e nao engole erro de regra (#420)
-- 2026-11-24 `325f6a7` chore(db): sincronizar artefatos com o banco [auto] (#419)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
