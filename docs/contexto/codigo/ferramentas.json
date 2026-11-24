@@ -1358,7 +1358,8 @@
    "/reset-password"
   ],
   "menu_com_papeis": [],
-  "tabelas_sem_rls": [
+  "tabelas_sem_rls": [],
+  "tabelas_rls_indeterminado": [
    "audit_logs_y2026m01",
    "audit_logs_y2026m02",
    "audit_logs_y2026m03",
@@ -1371,7 +1372,8 @@
    "audit_logs_y2026m10",
    "audit_logs_y2026m11",
    "audit_logs_y2026m12"
-  ]
+  ],
+  "tabelas_rls_indeterminado_como_decidir": "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind = 'r' AND NOT c.relrowsecurity ORDER BY 1;"
  },
  "feature_flags": {
   "total": 0,

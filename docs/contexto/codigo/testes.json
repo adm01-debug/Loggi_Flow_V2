@@ -30,12 +30,12 @@
   {
    "arquivo": "scripts/ai-context/gerar.unit.mjs",
    "tipo": "unit",
-   "linhas": 685,
+   "linhas": 716,
    "testa": [
     "src/components/auth/ProtectedRoute.tsx",
     "src/components/ui/index.ts"
    ],
-   "casos": 40
+   "casos": 42
   },
   {
    "arquivo": "scripts/audit/manifest-summary-content-hash.unit.mjs",

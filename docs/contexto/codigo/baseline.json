@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1ca11dd59cab967c13b941ee2998f662539776f3",
+  "commit": "9e671f3bae85e1f46e646dfd8dd1ff25d2094e30",
   "branch": "main",
-  "data_commit": "2026-11-24T06:16:17-03:00",
+  "data_commit": "2026-11-24T06:33:18-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "9e671f3",
+    "data": "2026-11-24",
+    "assunto": "fix: gerador de contexto para de afirmar \"sem RLS\" no que nao viu (etapas 020-022) (#412)"
+   },
+   {
+    "sha": "933b59a",
+    "data": "2026-11-24",
+    "assunto": "chore: marca etapas 267-269, 276 e 278 concluidas com evidencia (#411)"
+   },
    {
     "sha": "1ca11dd",
     "data": "2026-11-24",
@@ -121,23 +131,13 @@
     "sha": "0ec1969",
     "data": "2026-11-24",
     "assunto": "fix: fetch-with-timeout deixa de prometer retentativa que nao existe (etapa 201) (#388)"
-   },
-   {
-    "sha": "417422e",
-    "data": "2026-11-24",
-    "assunto": "fix: push-send poe tempo limite no envio ao provedor de push (etapa 200) (#387)"
-   },
-   {
-    "sha": "f6ebea5",
-    "data": "2026-11-24",
-    "assunto": "fix: ingest-biosync deduplica a telemetria do dispositivo (etapa 199) (#386)"
    }
   ],
-  "arquivos_mudados_7d": 675,
+  "arquivos_mudados_7d": 677,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 83
+    "mudancas": 85
    },
    {
     "pasta": "src/features/db-observability",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 83
+    "mudancas": 85
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1572,
   "arquivos_codigo": 966,
-  "linhas_codigo": 184923,
+  "linhas_codigo": 184979,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -352,7 +352,7 @@
   },
   "scripts/ai-context": {
    "arquivos": 3,
-   "linhas": 1875
+   "linhas": 1931
   },
   "scripts/audit": {
    "arquivos": 2,
@@ -598,7 +598,7 @@
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linhas": 999
+   "linhas": 1024
   },
   {
    "arquivo": "scripts/seed-database.ts",
@@ -671,7 +671,8 @@
    "ingest-biosync"
   ],
   "edges_chamadas_sem_pasta": [],
-  "tabelas_sem_rls": [
+  "tabelas_sem_rls": [],
+  "tabelas_rls_indeterminado": [
    "audit_logs_y2026m01",
    "audit_logs_y2026m02",
    "audit_logs_y2026m03",

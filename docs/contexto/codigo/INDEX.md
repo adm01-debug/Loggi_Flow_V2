@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1ca11dd59cab967c13b941ee2998f662539776f3` (2026-11-24T06:16:17-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9e671f3bae85e1f46e646dfd8dd1ff25d2094e30` (2026-11-24T06:33:18-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1572 |
 | arquivos_codigo | 966 |
-| linhas_codigo | 184923 |
+| linhas_codigo | 184979 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -263,7 +263,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - menu_sem_destino: 0
 - edges_orfas: 1 — ex.: ingest-biosync
 - edges_chamadas_sem_pasta: 0
-- tabelas_sem_rls: 12 — ex.: audit_logs_y2026m01, audit_logs_y2026m02, audit_logs_y2026m03
+- tabelas_sem_rls: 0
+- tabelas_rls_indeterminado: 12 — ex.: audit_logs_y2026m01, audit_logs_y2026m02, audit_logs_y2026m03
 - tabelas_usadas_sem_definicao: 0
 - tabelas_com_drift_migration_vs_types: 4 — ex.: business_rules_config, contract_test_logs, feature_flags
 - rpcs_sem_definicao: 0
@@ -275,13 +276,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 10050 nós · 24234 arestas · 922 comunidades · grafo do commit `1ca11dd5`
-- comunidades maiores: sonner (227), lucide-react (188), cn (177), ref_node_fs (161), react (151), db-observability/index.ts (127), client.ts (116), useAuth (116), ref_node_child_process (110), _shared/logger.ts (108), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ValidationError (102)
+- 10058 nós · 24250 arestas · 935 comunidades · grafo do commit `9e671f3b`
+- comunidades maiores: cn (206), ref_node_fs (170), button.tsx (154), ref_node_child_process (144), db-observability/index.ts (142), usePagination (133), react (129), lucide-react (126), Envios.tsx (126), client.ts (121), ref_https (111), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (83)
+- docs/qa/05-PROGRESSO.md (85)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package-lock.json (14)
@@ -406,6 +407,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `9e671f3` fix: gerador de contexto para de afirmar "sem RLS" no que nao viu (etapas 020-022) (#412)
+- 2026-11-24 `933b59a` chore: marca etapas 267-269, 276 e 278 concluidas com evidencia (#411)
 - 2026-11-24 `1ca11dd` fix: checagem de conflito de versao em um utilitario unico (etapas 044-048) (#410)
 - 2026-11-24 `044af36` feat: escolha da cotacao, gravacao do blast e estados de leitura (etapas 040-042) (#409)
 - 2026-11-24 `98a792d` fix: traduz a recusa de transicao em mensagem de operacao (etapa 037) (#408)
@@ -419,8 +422,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `df6b3e2` fix: tempo real de notificacoes deixa de recarregar a cada aviso (etapa 216) (#401)
 - 2026-11-24 `63247e9` perf: uma consulta a notifications em vez de uma por transportadora (etapa 217) (#400)
 - 2026-11-24 `5b4bbf3` feat: paginacao, filtro e busca de notificacoes no servidor (etapas 213-215) (#399)
-- 2026-11-24 `45be2b3` fix: teto de 200 e colunas explicitas na listagem de cotacoes multicanal (etapa 210) (#397)
-- 2026-11-24 `18f3b11` feat: calendario logistico recorta o mes exibido no servidor (etapa 209) (#396)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

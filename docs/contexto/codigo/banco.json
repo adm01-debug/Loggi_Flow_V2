@@ -11,7 +11,8 @@
   "supabase/seed.sql"
  ],
  "avisos": [
-  "52 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "52 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo",
+  "12 tabela(s) com RLS indeterminado: a migration que as criou não traz ENABLE literal e há bloco dinâmico de RLS no conjunto — não são \"sem RLS\"; decida no banco vivo com SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind = 'r' AND NOT c.relrowsecurity ORDER BY 1;"
  ],
  "extensoes": [
   "pg_cron",
@@ -1977,7 +1978,8 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": "desconhecido",
+   "rls_indeterminado": true,
    "nao_usada": true
   },
   "audit_logs_y2026m02": {
@@ -1990,7 +1992,8 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": "desconhecido",
+   "rls_indeterminado": true,
    "nao_usada": true
   },
   "audit_logs_y2026m03": {
@@ -2003,7 +2006,8 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": "desconhecido",
+   "rls_indeterminado": true,
    "nao_usada": true
   },
   "audit_logs_y2026m04": {
@@ -2016,7 +2020,8 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": "desconhecido",
+   "rls_indeterminado": true,
    "nao_usada": true
   },
   "audit_logs_y2026m05": {
@@ -2029,7 +2034,8 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": "desconhecido",
+   "rls_indeterminado": true,
    "nao_usada": true
   },
   "audit_logs_y2026m06": {
@@ -2042,7 +2048,8 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": "desconhecido",
+   "rls_indeterminado": true,
    "nao_usada": true
   },
   "audit_logs_y2026m07": {
@@ -2070,7 +2077,8 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": "desconhecido",
+   "rls_indeterminado": true,
    "nao_usada": true
   },
   "audit_logs_y2026m08": {
@@ -2098,7 +2106,8 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": "desconhecido",
+   "rls_indeterminado": true,
    "nao_usada": true
   },
   "audit_logs_y2026m09": {
@@ -2126,7 +2135,8 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": "desconhecido",
+   "rls_indeterminado": true,
    "nao_usada": true
   },
   "audit_logs_y2026m10": {
@@ -2154,7 +2164,8 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": "desconhecido",
+   "rls_indeterminado": true,
    "nao_usada": true
   },
   "audit_logs_y2026m11": {
@@ -2182,7 +2193,8 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": "desconhecido",
+   "rls_indeterminado": true,
    "nao_usada": true
   },
   "audit_logs_y2026m12": {
@@ -2210,7 +2222,8 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": "desconhecido",
+   "rls_indeterminado": true,
    "nao_usada": true
   },
   "audit_logs_y2027m01": {

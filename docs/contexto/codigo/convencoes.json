@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: gerador de contexto para de afirmar \"sem RLS\" no que nao viu (etapas 020-022) (#412)",
+   "chore: marca etapas 267-269, 276 e 278 concluidas com evidencia (#411)",
    "fix: checagem de conflito de versao em um utilitario unico (etapas 044-048) (#410)",
    "feat: escolha da cotacao, gravacao do blast e estados de leitura (etapas 040-042) (#409)",
-   "fix: traduz a recusa de transicao em mensagem de operacao (etapa 037) (#408)",
-   "docs: etapas 249-254 — AGENTS.md e docs/agentes alinhados ao estado real (#329)",
-   "fix: tela de cotacao multicanal le e grava no banco (etapas 038 e 039) (#407)"
+   "fix: traduz a recusa de transicao em mensagem de operacao (etapa 037) (#408)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
