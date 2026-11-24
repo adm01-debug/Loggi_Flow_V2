@@ -2861,7 +2861,7 @@
    "hooks_exportados": [
     "useAccuracyMetaCycle"
    ],
-   "linhas": 110,
+   "linhas": 126,
    "dominio": "hooks/logistics",
    "tabelas": [
     "notifications",

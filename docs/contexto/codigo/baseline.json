@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5b4bbf3e325b2b57315e98c06ca14957f19d1a2a",
+  "commit": "63247e927f2958915b73fba801433c19e462b2ec",
   "branch": "main",
-  "data_commit": "2026-11-24T04:26:55-03:00",
+  "data_commit": "2026-11-24T04:34:02-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "63247e9",
+    "data": "2026-11-24",
+    "assunto": "perf: uma consulta a notifications em vez de uma por transportadora (etapa 217) (#400)"
+   },
    {
     "sha": "5b4bbf3",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "8557709",
     "data": "2026-11-24",
     "assunto": "fix: rodonaves-api devolve erro generico e mantem o detalhe so no log (etapa 171) (#375)"
-   },
-   {
-    "sha": "4e04c9d",
-    "data": "2026-11-24",
-    "assunto": "fix: rodonaves-api nao expoe mais o erro de login do parceiro (etapa 170) (#374)"
    }
   ],
-  "arquivos_mudados_7d": 554,
+  "arquivos_mudados_7d": 556,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -141,11 +141,11 @@
    },
    {
     "pasta": "src/hooks/logistics",
-    "mudancas": 78
+    "mudancas": 79
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 71
+    "mudancas": 72
    },
    {
     "pasta": "src/components/ui",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 71
+    "mudancas": 72
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1562,
-  "arquivos_codigo": 956,
-  "linhas_codigo": 182338,
+  "arquivos_total": 1563,
+  "arquivos_codigo": 957,
+  "linhas_codigo": 182459,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 187,
+  "testes": 188,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -460,7 +460,7 @@
   },
   "src/hooks": {
    "arquivos": 128,
-   "linhas": 20270
+   "linhas": 20286
   },
   "src/i18n.ts": {
    "arquivos": 1,
@@ -503,8 +503,8 @@
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 51,
-   "linhas": 4648
+   "arquivos": 52,
+   "linhas": 4753
   },
   "tests/e2e": {
    "arquivos": 2,

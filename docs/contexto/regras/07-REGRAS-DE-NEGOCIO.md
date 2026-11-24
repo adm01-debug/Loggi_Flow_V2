@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5b4bbf3e32` · branch `main` · 2026-11-24 07:27 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `63247e927f` · branch `main` · 2026-11-24 07:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1823,6 +1823,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | 100 | `src/hooks/gamification/useRewardPurchases.tsx` |
 | 100 | `src/hooks/integrations/useClientWebhooks.tsx` |
 | 1 | `src/hooks/logistics/useAccuracyMetaCycle.ts` |
+| 500 | `src/hooks/logistics/useAccuracyMetaCycle.ts` |
 | 20 | `src/hooks/logistics/useBiometricAnomalies.ts` |
 | 500 | `src/hooks/logistics/useBoxManagement.tsx` |
 | 2000 | `src/hooks/logistics/useConciliacao.tsx` |
@@ -2232,7 +2233,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (797 testes em 94 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (807 testes em 95 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2257,6 +2258,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/lalamove-tracking-id.spec.ts` | 11 | lalamove-tracking: identificador de rastreio (etapa 152 / B-04) · aceita o orderId que a Lalamove devolve · aceita identificador com hífen e sublinhado dentro do teto · recusa chamada sem orderId … |
 | `tests/contracts/webhook-status-input.spec.ts` | 11 | webhook-status: entrada validada (etapa 147 / B-04) · preserva os campos de data em notify_status_change · recusa corpo sem data em vez de devolver 500 · recusa data nulo, em lista ou com tipo errado … |
 | `src/hooks/common/useServerPagination.test.ts` | 10 | useServerPagination (etapa 202) · na pagina 1 pede a faixa 0..pageSize-1 · setPage vira a faixa da pagina pedida · total e totalPages vem do count do servidor, nao de rows.length … |
+| `tests/contracts/accuracy-meta-consulta-unica.spec.ts` | 10 | useAccuracyMetaCycle: uma consulta a notifications (etapa 217, P-03) · nao consulta notifications dentro do laco por transportadora · busca o historico uma vez, antes do laco · traz so o campo usado e com teto ordenado … |
 | `src/hooks/common/useBulkActions.test.ts` | 9 | useBulkActions — selection state · toggle adds and removes an id idempotently · selectAll captures every id; clearSelection resets to empty · useBulkActions — mutation dispatch … |
 | `src/hooks/rodonaves/useGatewayHealth.test.ts` | 9 | aggregateUptime · retorna vazio para histórico vazio · calcula uptime percentual corretamente · separa métricas por gateway … |
 | `src/lib/predictions/whatIfCompare.test.ts` | 9 | compareScenarios — base · calcula deltas simples e vencedor por OTIF · empate em OTIF → desempata por confiança · empate total → tie … |
@@ -2500,6 +2502,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Includes magic-byte validation for security (Dimension 19). | `src/hooks/data/useDocumentUpload.ts` |
 | Magic byte validation for basic types | `src/hooks/data/useDocumentUpload.ts` |
 | pague `xp_reward`/`coins_reward` (o unico em user_achievements apenas | `src/hooks/gamification/useGamification.ts` |
+| memoria -- um `.or(...)` com um `contains` por transportadora estouraria o limite de URL do | `src/hooks/logistics/useAccuracyMetaCycle.ts` |
 | Add urgency flag based on deadline | `src/hooks/logistics/useBoxManagement.tsx` |
 | Business Rule Engine — evaluates rules against entity data and executes actions. | `src/hooks/logistics/useBusinessRuleEngine.tsx` |
 | Debounced Batch Logging for high-frequency rule execution | `src/hooks/logistics/useBusinessRuleEngine.tsx` |

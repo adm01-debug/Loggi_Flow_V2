@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 187,
+ "total": 188,
  "por_tipo": {
-  "contrato": 51,
+  "contrato": 52,
   "e2e": 2,
   "pytest": 5,
   "unit": 129
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 61
+   "arquivos": 62
   },
   {
    "padrao": "outro",
@@ -1062,6 +1062,13 @@
    "linhas": 18,
    "testa": [],
    "casos": 2
+  },
+  {
+   "arquivo": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
+   "tipo": "contrato",
+   "linhas": 105,
+   "testa": [],
+   "casos": 9
   },
   {
    "arquivo": "tests/contracts/accuracy-meta-monitor-timeout.spec.ts",

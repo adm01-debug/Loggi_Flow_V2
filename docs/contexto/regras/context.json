@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "5b4bbf3e325b2b57315e98c06ca14957f19d1a2a",
+  "sha": "63247e927f2958915b73fba801433c19e462b2ec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 07:27 UTC",
-  "files_total": 1572,
-  "code_files": 1220,
-  "code_lines": 198896,
+  "generated_at": "2026-11-24 07:34 UTC",
+  "files_total": 1573,
+  "code_files": 1221,
+  "code_lines": 199017,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "136546e86d45ff0a",
+ "facts_hash": "21aaa38079f63d4a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 411,
+   ".ts": 412,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -29670,7 +29670,7 @@
   {
    "module": "src/hooks",
    "files": 128,
-   "lines": 20270,
+   "lines": 20286,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -30632,8 +30632,8 @@
   },
   {
    "module": "tests",
-   "files": 61,
-   "lines": 5242,
+   "files": 62,
+   "lines": 5347,
    "tables": [
     "audit_logs",
     "cotacoes_multicanal",
@@ -30664,6 +30664,7 @@
     "supabase/functions"
    ],
    "file_list": [
+    "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
     "tests/contracts/accuracy-meta-monitor-timeout.spec.ts",
     "tests/contracts/accuracy-weekly-digest-timeout.spec.ts",
     "tests/contracts/ai-logistics-assistant-texto.spec.ts",
@@ -31432,6 +31433,7 @@
     ],
     "ref": [
      "src/hooks/logistics/useBusinessRuleEngine.tsx",
+     "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
      "tests/contracts/notificacoes-paginacao-servidor.spec.ts"
     ],
     "insert": [
@@ -36406,6 +36408,10 @@
    {
     "file": "src/hooks/gamification/useGamification.ts",
     "text": "pague `xp_reward`/`coins_reward` (o unico em user_achievements apenas"
+   },
+   {
+    "file": "src/hooks/logistics/useAccuracyMetaCycle.ts",
+    "text": "memoria -- um `.or(...)` com um `contains` por transportadora estouraria o limite de URL do"
    },
    {
     "file": "src/hooks/logistics/useBoxManagement.tsx",
@@ -49770,6 +49776,46 @@
     "name": "should detect database connectivity failure"
    },
    {
+    "file": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
+    "name": "useAccuracyMetaCycle: uma consulta a notifications (etapa 217, P-03)"
+   },
+   {
+    "file": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
+    "name": "nao consulta notifications dentro do laco por transportadora"
+   },
+   {
+    "file": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
+    "name": "busca o historico uma vez, antes do laco"
+   },
+   {
+    "file": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
+    "name": "traz so o campo usado e com teto ordenado"
+   },
+   {
+    "file": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
+    "name": "continua com duas consultas no arquivo: a agregada e a do ultimo alerta"
+   },
+   {
+    "file": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
+    "name": "compara em memoria pela mesma chave gravada pelo monitor"
+   },
+   {
+    "file": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
+    "name": "nao monta um contains por transportadora (limite de URL do PostgREST)"
+   },
+   {
+    "file": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
+    "name": "nao toca na chamada de rpc (etapa 218, DDL)"
+   },
+   {
+    "file": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
+    "name": "mantem a logica de status byte a byte"
+   },
+   {
+    "file": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
+    "name": "mantem a janela de 24h e a recarga de 60s"
+   },
+   {
     "file": "tests/contracts/accuracy-meta-monitor-timeout.spec.ts",
     "name": "accuracy-meta-monitor: canais externos com tempo limite"
    },
@@ -58098,6 +58144,10 @@
    {
     "file": "src/hooks/logistics/useAccuracyMetaCycle.ts",
     "limit": "1"
+   },
+   {
+    "file": "src/hooks/logistics/useAccuracyMetaCycle.ts",
+    "limit": "500"
    },
    {
     "file": "src/hooks/logistics/useBiometricAnomalies.ts",
@@ -78260,7 +78310,7 @@
   },
   "src/hooks/logistics/useAccuracyMetaCycle.ts": {
    "path": "src/hooks/logistics/useAccuracyMetaCycle.ts",
-   "lines": 110,
+   "lines": 126,
    "exports": [
     "interface CycleItem",
     "interface AccuracyMetaCycle",
@@ -78279,7 +78329,6 @@
    "table_cols": {
     "notifications": [
      "created_at",
-     "id",
      "metadata",
      "user_id"
     ]
@@ -78297,6 +78346,9 @@
      "kind": "escreve"
     }
    ],
+   "rule_comments": [
+    "memoria -- um `.or(...)` com um `contains` por transportadora estouraria o limite de URL do"
+   ],
    "hooks": [
     "useAccuracyMetaCycle"
    ],
@@ -78304,7 +78356,8 @@
     "const dayAgoIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();"
    ],
    "pagination": [
-    "1"
+    "1",
+    "500"
    ]
   },
   "src/hooks/logistics/useBiometricAnomalies.ts": {
@@ -91405,6 +91458,44 @@
    "path": "supabase/migrations/20261123110601_contract-log-no-payload.sql",
    "lines": 10
   },
+  "tests/contracts/accuracy-meta-consulta-unica.spec.ts": {
+   "path": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
+   "lines": 105,
+   "is_test": true,
+   "tables": [
+    {
+     "table": "notifications",
+     "op": "ref"
+    },
+    {
+     "table": "notifications",
+     "op": "ref"
+    },
+    {
+     "table": "notifications",
+     "op": "ref"
+    }
+   ],
+   "temporal": [
+    "expect(HOOK).toContain(\"Date.now() - 24 * 60 * 60 * 1000\");"
+   ],
+   "tests": [
+    "useAccuracyMetaCycle: uma consulta a notifications (etapa 217, P-03)",
+    "nao consulta notifications dentro do laco por transportadora",
+    "busca o historico uma vez, antes do laco",
+    "traz so o campo usado e com teto ordenado",
+    "continua com duas consultas no arquivo: a agregada e a do ultimo alerta",
+    "compara em memoria pela mesma chave gravada pelo monitor",
+    "nao monta um contains por transportadora (limite de URL do PostgREST)",
+    "nao toca na chamada de rpc (etapa 218, DDL)",
+    "mantem a logica de status byte a byte",
+    "mantem a janela de 24h e a recarga de 60s"
+   ],
+   "pagination": [
+    "1",
+    "500"
+   ]
+  },
   "tests/contracts/accuracy-meta-monitor-timeout.spec.ts": {
    "path": "tests/contracts/accuracy-meta-monitor-timeout.spec.ts",
    "lines": 61,
@@ -92594,10 +92685,21 @@
   }
  },
  "git": {
-  "sha": "5b4bbf3e325b2b57315e98c06ca14957f19d1a2a",
+  "sha": "63247e927f2958915b73fba801433c19e462b2ec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "63247e9",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "perf: uma consulta a notifications em vez de uma por transportadora (etapa 217) (#400)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/hooks/logistics/useAccuracyMetaCycle.ts",
+     "tests/contracts/accuracy-meta-consulta-unica.spec.ts"
+    ]
+   },
    {
     "sha": "5b4bbf3",
     "date": "2026-11-24",
@@ -92965,18 +93067,6 @@
      "tests/contracts/scheduled-reports-erro-interno.spec.ts",
      "tests/contracts/scheduled-reports-fields.spec.ts"
     ]
-   },
-   {
-    "sha": "4334adb",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: ingest-biosync nao devolve mais o erro do Postgres (etapa 165) (#369)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/ingest-biosync/index.ts",
-     "tests/contracts/ingest-biosync-erro-interno.spec.ts",
-     "tests/contracts/ingest-biosync-input.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -92986,14 +93076,6 @@
    ],
    [
     "src/hooks/logistics/useLogisticsCalendar.tsx",
-    3
-   ],
-   [
-    "supabase/functions/ingest-biosync/index.ts",
-    3
-   ],
-   [
-    "tests/contracts/ingest-biosync-input.spec.ts",
     3
    ],
    [
@@ -93013,7 +93095,15 @@
     2
    ],
    [
+    "supabase/functions/ingest-biosync/index.ts",
+    2
+   ],
+   [
     "tests/contracts/cors-onda5.spec.ts",
+    2
+   ],
+   [
+    "tests/contracts/ingest-biosync-input.spec.ts",
     2
    ],
    [
