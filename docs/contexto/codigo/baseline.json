@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "432bb7a66112574eccec87fac55fd0f844fd42a6",
+  "commit": "45763bb541d9d830f57653ccbcf76a9dffb6c60f",
   "branch": "main",
-  "data_commit": "2026-11-24T14:43:29-03:00",
+  "data_commit": "2026-11-24T14:46:18-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "45763bb",
+    "data": "2026-11-24",
+    "assunto": "fix: usa rotas alternativas nos endpoints 403 da RTE (#446)"
+   },
+   {
+    "sha": "54731e0",
+    "data": "2026-11-24",
+    "assunto": "feat: calcula peso taxavel na cotacao Rodonaves (#447)"
+   },
+   {
+    "sha": "a55968b",
+    "data": "2026-11-24",
+    "assunto": "feat: liga as regras de anomalia de frete na tela de gestao RTE (#445)"
+   },
    {
     "sha": "432bb7a",
     "data": "2026-11-24",
@@ -116,24 +131,9 @@
     "sha": "7d9ad71",
     "data": "2026-11-24",
     "assunto": "docs(qa): fecha as etapas 023, 024, 025, 026 e 287 com o banco ao vivo (#422)"
-   },
-   {
-    "sha": "ebe0299",
-    "data": "2026-11-24",
-    "assunto": "docs(qa): fecha as etapas 028-033, 037 e 222 e os achados A-04 e C-01 (#421)"
-   },
-   {
-    "sha": "8406f68",
-    "data": "2026-11-24",
-    "assunto": "fix: traduz recusa de transicao no envio e nao engole erro de regra (#420)"
-   },
-   {
-    "sha": "325f6a7",
-    "data": "2026-11-24",
-    "assunto": "chore(db): sincronizar artefatos com o banco [auto] (#419)"
    }
   ],
-  "arquivos_mudados_7d": 692,
+  "arquivos_mudados_7d": 702,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -176,24 +176,24 @@
     "mudancas": 27
    },
    {
+    "pasta": "src/components/freight",
+    "mudancas": 25
+   },
+   {
     "pasta": "src/hooks/common",
     "mudancas": 25
    },
    {
-    "pasta": "src/components/freight",
-    "mudancas": 24
+    "pasta": "src/lib/rodonaves",
+    "mudancas": 23
+   },
+   {
+    "pasta": "src/components/rodonaves",
+    "mudancas": 21
    },
    {
     "pasta": "src/hooks/analytics",
     "mudancas": 21
-   },
-   {
-    "pasta": "src/components/rodonaves",
-    "mudancas": 20
-   },
-   {
-    "pasta": "src/hooks/data",
-    "mudancas": 20
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -294,7 +294,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/rodonaves-webhook/index.ts",
+    "arquivo": "supabase/functions/rodonaves-api/index.ts",
     "mudancas": 6
    }
   ],
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1599,
-  "arquivos_codigo": 980,
-  "linhas_codigo": 187545,
+  "arquivos_total": 1605,
+  "arquivos_codigo": 986,
+  "linhas_codigo": 188990,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 81,
+  "itens_menu": 87,
   "modulos": 75,
-  "componentes": 384,
+  "componentes": 385,
   "hooks": 179,
   "edge_functions": 44,
   "tabelas": 143,
   "migrations": 257,
   "cron_jobs": 28,
-  "testes": 205,
+  "testes": 207,
   "workflows": 17,
   "scripts": 66,
   "docs_md": 264
@@ -451,8 +451,8 @@
    "linhas": 211
   },
   "src/components": {
-   "arquivos": 301,
-   "linhas": 51599
+   "arquivos": 302,
+   "linhas": 52025
   },
   "src/features": {
    "arquivos": 90,
@@ -471,8 +471,8 @@
    "linhas": 6764
   },
   "src/lib": {
-   "arquivos": 59,
-   "linhas": 7155
+   "arquivos": 63,
+   "linhas": 7805
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 82,
-   "linhas": 34688
+   "linhas": 34697
   },
   "src/services": {
    "arquivos": 5,
@@ -495,8 +495,8 @@
    "linhas": 687
   },
   "supabase/functions": {
-   "arquivos": 127,
-   "linhas": 15459
+   "arquivos": 128,
+   "linhas": 15819
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -549,12 +549,12 @@
    "linhas": 2253
   },
   {
-   "arquivo": "scripts/supabase_snapshot/snapshot.py",
-   "linhas": 1909
+   "arquivo": "supabase/functions/rodonaves-api/index.ts",
+   "linhas": 1951
   },
   {
-   "arquivo": "supabase/functions/rodonaves-api/index.ts",
-   "linhas": 1764
+   "arquivo": "scripts/supabase_snapshot/snapshot.py",
+   "linhas": 1909
   },
   {
    "arquivo": "src/pages/ConfiguracoesFrete.tsx",
@@ -666,7 +666,14 @@
  "alertas": {
   "rotas_sem_arquivo": [],
   "componentes_ambiguos": [],
-  "menu_sem_destino": [],
+  "menu_sem_destino": [
+   "Atrasados -> atrasado",
+   "Com exceção -> excecao",
+   "Entregues -> entregue",
+   "Parados -> parado",
+   "Só com anomalia -> risco",
+   "Todos -> todos"
+  ],
   "edges_orfas": [
    "ingest-biosync"
   ],

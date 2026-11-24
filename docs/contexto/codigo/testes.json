@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 205,
+ "total": 207,
  "por_tipo": {
   "contrato": 57,
   "e2e": 2,
   "pytest": 5,
-  "unit": 141
+  "unit": 143
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 87
+   "arquivos": 89
   },
   {
    "padrao": "tests/",
@@ -700,6 +700,17 @@
    "casos": 18
   },
   {
+   "arquivo": "src/lib/rodonaves/occurrencePhase.test.ts",
+   "tipo": "unit",
+   "linhas": 216,
+   "testa": [
+    "src/lib/rodonaves/eventCodes.ts",
+    "src/lib/rodonaves/freightHealth.ts",
+    "src/lib/rodonaves/occurrencePhase.ts"
+   ],
+   "casos": 17
+  },
+  {
    "arquivo": "src/lib/rodonaves/sloAlerts.test.ts",
    "tipo": "unit",
    "linhas": 213,
@@ -717,6 +728,15 @@
     "src/lib/rodonaves/sloReport.ts"
    ],
    "casos": 12
+  },
+  {
+   "arquivo": "src/lib/rodonaves/taxableWeight.test.ts",
+   "tipo": "unit",
+   "linhas": 68,
+   "testa": [
+    "src/lib/rodonaves/taxableWeight.ts"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "src/lib/statusTransitions.test.ts",
@@ -1102,9 +1122,11 @@
   {
    "arquivo": "supabase/functions/rodonaves-api/index_test.ts",
    "tipo": "unit",
-   "linhas": 18,
-   "testa": [],
-   "casos": 2
+   "linhas": 108,
+   "testa": [
+    "supabase/functions/rodonaves-api/fallback.ts"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "supabase/functions/rodonaves-webhook/index_test.ts",
@@ -1747,12 +1769,14 @@
   "src/lib/predictions/whatIfScenarios.ts": 1,
   "src/lib/predictions/whatIfSimulator.ts": 2,
   "src/lib/rodonaves/capabilities.ts": 1,
-  "src/lib/rodonaves/eventCodes.ts": 2,
-  "src/lib/rodonaves/freightHealth.ts": 1,
+  "src/lib/rodonaves/eventCodes.ts": 3,
+  "src/lib/rodonaves/freightHealth.ts": 2,
   "src/lib/rodonaves/gatewaySLO.ts": 2,
   "src/lib/rodonaves/latencyTrend.ts": 1,
+  "src/lib/rodonaves/occurrencePhase.ts": 1,
   "src/lib/rodonaves/sloAlerts.ts": 1,
   "src/lib/rodonaves/sloReport.ts": 1,
+  "src/lib/rodonaves/taxableWeight.ts": 1,
   "src/lib/statusTransitions.ts": 1,
   "src/lib/supabaseEnv.ts": 1,
   "src/lib/validations.ts": 1,
@@ -1784,6 +1808,7 @@
   "supabase/functions/melhor-envio-api/parse.ts": 1,
   "supabase/functions/ocr-receipt-processor/parse.ts": 1,
   "supabase/functions/resend-email/parse.ts": 1,
+  "supabase/functions/rodonaves-api/fallback.ts": 1,
   "supabase/functions/scheduled-reports/fields.ts": 1,
   "supabase/functions/scheduled-reports/index.ts": 1,
   "supabase/functions/smart-carrier-selection/parse.ts": 1,

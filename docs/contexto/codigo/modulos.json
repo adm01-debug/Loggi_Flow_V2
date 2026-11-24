@@ -874,7 +874,7 @@
    "modulo": "components/freight",
    "arquivos": 18,
    "testes": 0,
-   "linhas": 3342,
+   "linhas": 3444,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1096,7 +1096,8 @@
     "hooks/common",
     "hooks/logistics",
     "integrations/supabase",
-    "lib"
+    "lib",
+    "lib/rodonaves"
    ],
    "pacotes_externos": [
     "@tanstack/react-query",
@@ -1913,13 +1914,13 @@
   },
   {
    "modulo": "components/rodonaves",
-   "arquivos": 17,
+   "arquivos": 18,
    "testes": 0,
-   "linhas": 3810,
+   "linhas": 4134,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 16,
+   "componentes": 17,
    "hooks_locais": [
     "useAuth",
     "useGatewayHealth",
@@ -4669,9 +4670,9 @@
   },
   {
    "modulo": "lib/rodonaves",
-   "arquivos": 8,
-   "testes": 7,
-   "linhas": 1648,
+   "arquivos": 10,
+   "testes": 9,
+   "linhas": 2014,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4692,6 +4693,7 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "components/freight",
     "components/rodonaves",
     "hooks/rodonaves"
    ],
@@ -4732,7 +4734,7 @@
    "modulo": "pages",
    "arquivos": 59,
    "testes": 1,
-   "linhas": 31272,
+   "linhas": 31281,
    "itens_menu": [
     "Administração",
     "Administração",

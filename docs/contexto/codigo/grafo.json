@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 775,
- "arestas": 3288,
+ "nos": 779,
+ "arestas": 3303,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 218
+   "importado_por": 219
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
@@ -14,7 +14,7 @@
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 177
+   "importado_por": 178
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 89
+   "importado_por": 90
   },
   {
    "arquivo": "src/hooks/auth/useAuth.tsx",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 71
+   "importado_por": 72
   },
   {
    "arquivo": "src/components/layout/MainLayout.tsx",
@@ -149,6 +149,10 @@
    "importado_por": 15
   },
   {
+   "arquivo": "src/hooks/logistics/useRodonavesTracking.tsx",
+   "importado_por": 15
+  },
+  {
    "arquivo": "src/components/ui/tooltip.tsx",
    "importado_por": 14
   },
@@ -158,10 +162,6 @@
   },
   {
    "arquivo": "src/hooks/common/useSorting.ts",
-   "importado_por": 14
-  },
-  {
-   "arquivo": "src/hooks/logistics/useRodonavesTracking.tsx",
    "importado_por": 14
   }
  ],
@@ -316,7 +316,7 @@
   },
   {
    "modulo": "components/freight",
-   "depende_de": 7,
+   "depende_de": 8,
    "importado_por": 1
   },
   {

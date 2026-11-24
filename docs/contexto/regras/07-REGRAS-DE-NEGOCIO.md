@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `432bb7a661` · branch `main` · 2026-11-24 17:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `45763bb541` · branch `main` · 2026-11-24 17:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1026,6 +1026,9 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `state` | `granted` | compara | `src/hooks/ui/useQRScanner.tsx` |
 | `state` | `installed` | compara | `src/components/pwa/UpdatePrompt.tsx` |
 | `state` | `suspended` | compara | `src/utils/celebrationSounds.ts` |
+| `phase` | `desconhecido` | compara | `src/components/rodonaves/RTEFreightAnomalies.tsx` |
+| `phase` | `entregue` | compara | `src/lib/rodonaves/eventCodes.ts` |
+| `phase` | `no_destino` | compara | `src/lib/rodonaves/freightHealth.ts` |
 | `upload_status` | `failed` | escreve | `src/components/shipping/DeliveryReceiptUpload.tsx` |
 | `upload_status` | `success` | escreve | `src/components/shipping/DeliveryReceiptUpload.tsx` |
 | `ocr_status` | `not_implemented` | escreve | `supabase/functions/ocr-receipt-processor/index.ts` |
@@ -1033,8 +1036,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `last_status` | `failed` | compara | `src/features/db-observability/components/CronJobsCard.tsx` |
 | `last_status` | `succeeded` | compara | `src/features/db-observability/components/CronJobsCard.tsx` |
 | `estado` | `UF` | escreve | `src/hooks/common/useExport.tsx` |
-| `phase` | `entregue` | compara | `src/lib/rodonaves/eventCodes.ts` |
-| `phase` | `no_destino` | compara | `src/lib/rodonaves/freightHealth.ts` |
 | `to_status` | `despachado` | escreve | `src/pages/Despachos.tsx` |
 | `order_status` | `motorista_alocado` | escreve | `supabase/functions/lalamove-webhook/index.ts` |
 
@@ -1233,6 +1234,10 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `volumes` | type=number | `src/components/freight/ScenarioSimulator.tsx` |
 | `target-input` | type=number, min=0, max=100 | `src/components/predictions/PredictionAccuracyTimeline.tsx` |
 | `days-input` | type=number, min=1, max=30 | `src/components/predictions/PredictionAccuracyTimeline.tsx` |
+| `anomaly-start` | type=date | `src/components/rodonaves/RTEFreightAnomalies.tsx` |
+| `anomaly-end` | type=date | `src/components/rodonaves/RTEFreightAnomalies.tsx` |
+| `anomaly-days` | type=number, min=1 | `src/components/rodonaves/RTEFreightAnomalies.tsx` |
+| `anomaly-stalled` | type=number, min=1 | `src/components/rodonaves/RTEFreightAnomalies.tsx` |
 | `slo-uptime` | type=number, min=50, max=100, step=0.1, disabled=!canEdit \|\| saveTarget.isPending | `src/components/rodonaves/RTEGatewaySLOPanel.tsx` |
 | `slo-latency` | type=number, min=50, max=120000, step=50, disabled=!canEdit \|\| saveTarget.isPending | `src/components/rodonaves/RTEGatewaySLOPanel.tsx` |
 | `code` | pattern=[0-9]*, max | `src/components/security/MFAEnroll.tsx` |
@@ -1384,6 +1389,10 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 - **applyAlerts(previous: AlertState[], alerts: SLOAlert[],)** — `src/lib/rodonaves/sloAlerts.ts`
   ```
   const map = new Map<string, AlertState>(); for (const state of previous) { if (state?.gateway) map.set(state.gateway, state); } for (const alert of alerts) { map.set(alert.gateway, { gateway: alert.gateway, severity: alert.severity, firedAt: alert.firedAt, }); } return Array.from(map.values()).sort((a, b) => a.gateway.localeCompare(b.gateway), );
+  ```
+- **resolveTaxableWeight(declaredKg: number, dimensions: Dimensions, factor: number,)** — `src/lib/rodonaves/taxableWeight.ts`
+  ```
+  const declared = positive(declaredKg); const cubic = cubicWeightKg(dimensions, factor); const volumeM3 = (positive(dimensions.lengthCm) * positive(dimensions.widthCm) * positive(dimensions.heightCm) * positive(dimensions.quantity)) / 1_000_000; const taxableKg = Math.max(declared, cubic); const billedByCubage = cubic > declared; const surchargePercent = billedByCubage && declared > 0 ? Math.round(((cubic - declared) / declared) * 1000) / 10 : 0; return { declaredKg: declared, cubicKg: cubic, tax …
   ```
 - **FretesInternos()** — `src/pages/FretesInternos.tsx`
   ```
@@ -1595,6 +1604,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `WHATIF_MAX_CAP` | `25` | `src/lib/predictions/whatIfSimulator.ts` |
 | `DEFAULT_STALLED_HOURS` | `48` | `src/lib/rodonaves/freightHealth.ts` |
 | `DEFAULT_COOLDOWN_MS` | `60 * 60 * 1000` | `src/lib/rodonaves/sloAlerts.ts` |
+| `DEFAULT_CUBAGE_FACTOR` | `300` | `src/lib/rodonaves/taxableWeight.ts` |
 | `DEFAULT_INVOKE_TIMEOUT_MS` | `10_000` | `supabase/functions/_shared/invokeFunction.ts` |
 | `MASK` | `"***"` | `supabase/functions/_shared/logger.ts` |
 | `OPENWEATHER_HOST` | `"api.openweathermap.org"` | `supabase/functions/_shared/weather.ts` |
@@ -1966,6 +1976,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Informe um CNPJ/CPF válido | `src/components/rodonaves/RTECustomerManager.tsx` |
 | Logradouro e cidade são obrigatórios | `src/components/rodonaves/RTECustomerManager.tsx` |
 | Informe o CNPJ | `src/components/rodonaves/RTECustomerSync.tsx` |
+| >           Não foi possível analisar: {error}         </p>       )}        {loaded && (         <>           <div className= | `src/components/rodonaves/RTEFreightAnomalies.tsx` |
 |              className= | `src/components/rodonaves/RTEGatewayHealthPanel.tsx` |
 |  className= | `src/components/rodonaves/RTEGatewaySLOPanel.tsx` |
 | Informe o protocolo | `src/components/rodonaves/RTEPickupActions.tsx` |
@@ -2211,8 +2222,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Não autenticado | `src/pages/LojaRecompensas.tsx` |
 | BIOSYNC_CRITICAL: Limite excedido! | `src/pages/MapaRotas.tsx` |
 | Erro:  | `src/pages/Ocorrencias.tsx` |
-| A nova senha precisa ter pelo menos 8 caracteres | `src/pages/Profile.tsx` |
-| … +189 linhas — lista completa em `context.json` | |
+| … +190 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -2246,12 +2256,13 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (907 testes em 106 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (941 testes em 108 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
 | `src/lib/rodonaves/eventCodes.test.ts` | 29 | normalizeCode · normaliza nulos e vazios · preserva subníveis decimais · mantém códigos não numéricos intactos … |
 | `src/lib/statusTransitions.test.ts` | 24 | TRANSICOES_ENTREGA · todo valor do enum e chave do mapa · pronto_despacho nao pode ir direto para entregue · saiu_entrega pode ir para entregue ou ocorrencia … |
+| `src/lib/rodonaves/occurrencePhase.test.ts` | 23 | normalizeOccurrence · aceita número, string e string com zeros à esquerda · parseRTEDate · converte data brasileira com e sem hora … |
 | `src/lib/predictions/rootCauseAnalyzer.test.ts` | 21 | classifyMotivo · classifica %s corretamente · retorna  · normalizeMotivos … |
 | `src/lib/rodonaves/latencyTrend.test.ts` | 21 | buildLatencyTrend · retorna vazio para entrada vazia · agrupa amostras da mesma hora em um único bucket · separa buckets por hora e ordena cronologicamente … |
 | `src/lib/freightForecast.test.ts` | 18 | serieHistoricaFrete · devolve vazio sem entrada · soma por mes e completa mes vazio dentro da janela com zero · nao recua alem de 6 meses mesmo com dado antigo … |
@@ -2270,6 +2281,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/notificacoes-realtime-agrupado.spec.ts` | 12 | Notificacoes: tempo real agrupado (etapa 216 / P-02) · a tela mantem o tempo real e nao recarrega a listagem por aviso · o payload do tempo real traz a linha — e por isso o update pode ser pontual · acumula a rajada numa janela de 300 a 500 ms … |
 | `tests/contracts/ocr-receipt-entrada.spec.ts` | 12 | parseReceiptRequest · aceita o caminho que o componente de upload grava · aceita imagem com qualquer extensão do upload (HEIC, JPEG, PNG) · recusa caminho fora da pasta receipts … |
 | `src/lib/predictions/mitigationRecommender.test.ts` | 11 | scoreImpact / priorityFromScore · bucket dominante recebe score 100 · bucket vazio recebe score 0 · bordas de prioridade são estáveis … |
+| `src/lib/rodonaves/taxableWeight.test.ts` | 11 | resolveCubageFactor · usa o fator informado pela RTE · cai no padrão de mercado quando o fator é inválido · cubicWeightKg … |
 | `tests/contracts/accuracy-meta-consulta-unica.spec.ts` | 11 | useAccuracyMetaCycle: uma consulta a notifications (etapa 217, P-03) · nao consulta notifications dentro do laco por transportadora · busca o historico uma vez, antes do laco · traz so o campo usado e com teto ordenado … |
 | `tests/contracts/lalamove-tracking-id.spec.ts` | 11 | lalamove-tracking: identificador de rastreio (etapa 152 / B-04) · aceita o orderId que a Lalamove devolve · aceita identificador com hífen e sublinhado dentro do teto · recusa chamada sem orderId … |
 | `tests/contracts/webhook-status-input.spec.ts` | 11 | webhook-status: entrada validada (etapa 147 / B-04) · preserva os campos de data em notify_status_change · recusa corpo sem data em vez de devolver 500 · recusa data nulo, em lista ou com tipo errado … |
@@ -2605,11 +2617,14 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | P15: smoke test — resend-email must never leak API key | `supabase/functions/resend-email/index_test.ts` |
 | "Nome <email>" ou email puro: o `from` vai para o provedor e não pode levar | `supabase/functions/resend-email/parse.ts` |
 | cobrança (e risco de bloqueio da conta). Validação aqui, antes da chamada. | `supabase/functions/resend-email/parse.ts` |
+| Executa a rota principal e troca APENAS o 403 pela alternativa; qualquer | `supabase/functions/rodonaves-api/fallback.ts` |
 | NÃO VERIFICADO: URL correta do gateway de prazo é desconhecida. Todos os | `supabase/functions/rodonaves-api/index.ts` |
 | candidatos (deadlinesla-/deadline-/sla-/delivery-apigateway.rte.com.br) | `supabase/functions/rodonaves-api/index.ts` |
 | Malha indisponível não deve impedir a cotação — retorna indeterminado. | `supabase/functions/rodonaves-api/index.ts` |
 | derrubar o health-check em si — são apenas logadas. | `supabase/functions/rodonaves-api/index.ts` |
 | NEW: Batch by params (no date required) | `supabase/functions/rodonaves-api/index.ts` |
+| individualmente no comprovante liberado, com no máximo 5 chamadas paralelas. | `supabase/functions/rodonaves-api/index.ts` |
+| variaveis, mas a ausencia do arquivo nao deve derrubar os testes unitarios. | `supabase/functions/rodonaves-api/index_test.ts` |
 | P13: rate limit | `supabase/functions/rodonaves-webhook/index.ts` |
 | Contract Validation | `supabase/functions/rodonaves-webhook/index.ts` |
 | negocio: o UNIQUE (event_id, provider) resolve a corrida com 23505. | `supabase/functions/rodonaves-webhook/index.ts` |

@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 52,
+ "total": 54,
  "por_camada": {
   "integrations": 4,
-  "lib": 35,
+  "lib": 37,
   "python": 3,
   "services": 5,
   "utils": 5
@@ -1169,11 +1169,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 4,
    "usado_por_modulos": [
+    "components/rodonaves",
     "lib/rodonaves"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {
@@ -1200,11 +1201,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 3,
    "usado_por_modulos": [
+    "components/rodonaves",
     "lib/rodonaves"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -1248,7 +1250,7 @@
    "camada": "lib",
    "exports": [],
    "export_default": null,
-   "linhas": 8,
+   "linhas": 10,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1275,6 +1277,38 @@
    ],
    "export_default": null,
    "linhas": 147,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/rodonaves",
+    "lib/rodonaves"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/rodonaves/occurrencePhase.ts",
+   "camada": "lib",
+   "exports": [
+    "OCCURRENCE_EVENTS",
+    "SnapshotExtraction",
+    "SnapshotOptions",
+    "eventFromOccurrence",
+    "extractBatchItems",
+    "normalizeOccurrence",
+    "parseRTEDate",
+    "snapshotFromBatchItem",
+    "snapshotsFromBatchPayload"
+   ],
+   "export_default": null,
+   "linhas": 271,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1351,6 +1385,35 @@
    "usado_por": 3,
    "usado_por_modulos": [
     "components/rodonaves",
+    "lib/rodonaves"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/rodonaves/taxableWeight.ts",
+   "camada": "lib",
+   "exports": [
+    "DEFAULT_CUBAGE_FACTOR",
+    "Dimensions",
+    "TaxableWeight",
+    "cubicWeightKg",
+    "resolveCubageFactor",
+    "resolveTaxableWeight"
+   ],
+   "export_default": null,
+   "linhas": 93,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/freight",
     "lib/rodonaves"
    ],
    "coberto_por_testes": 1,

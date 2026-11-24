@@ -6,7 +6,7 @@
    "src/pages (61)"
   ],
   "componentes": [
-   "src/components (258)",
+   "src/components (259)",
    "src/pages (77)",
    "src/features (41)"
   ],
@@ -16,12 +16,12 @@
    "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (35)",
+   "src/lib (37)",
    "src/services (5)",
    "src/utils (5)"
   ],
   "testes": [
-   "co-localizado (*.test) (87)",
+   "co-localizado (*.test) (89)",
    "tests/ (67)",
    "outro (51)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 25,
  "extensao_componentes": [
-  ".tsx (384)"
+  ".tsx (385)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: usa rotas alternativas nos endpoints 403 da RTE (#446)",
+   "feat: calcula peso taxavel na cotacao Rodonaves (#447)",
+   "feat: liga as regras de anomalia de frete na tela de gestao RTE (#445)",
    "fix: alinha capacidades da RTE a doc v6.9.0 e usa a matriz na UI de clientes (#444)",
-   "chore(db): sincronizar artefatos com o banco [auto] (#443)",
-   "feat: gate de exclusao logica reprova .delete() em tabela com deleted_at (#430)",
-   "chore: remove três índices redundantes (etapas 237-239) (#428)",
-   "feat: count_prediction_breach_days em lote — uma chamada em vez de N (etapa 218) (#433)"
+   "chore(db): sincronizar artefatos com o banco [auto] (#443)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "432bb7a66112574eccec87fac55fd0f844fd42a6",
+  "sha": "45763bb541d9d830f57653ccbcf76a9dffb6c60f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 17:47 UTC",
-  "files_total": 1609,
-  "code_files": 1254,
-  "code_lines": 204399,
+  "generated_at": "2026-11-24 17:48 UTC",
+  "files_total": 1615,
+  "code_files": 1260,
+  "code_lines": 205844,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "c88e5b7304e7969f",
+ "facts_hash": "bae5929c9e53fe5f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -306,8 +306,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 461,
-   ".ts": 424,
+   ".tsx": 462,
+   ".ts": 429,
    ".sql": 273,
    ".mjs": 85,
    ".py": 8,
@@ -24549,7 +24549,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 180
+    "deps_count": 181
    },
    {
     "path": "/cotacao-multicanal",
@@ -24627,7 +24627,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 183
+    "deps_count": 184
    },
    {
     "path": "/custos",
@@ -24993,7 +24993,7 @@
      "rte_gateway_sustained_downtime",
      "rte_rollup_slo_daily"
     ],
-    "deps_count": 85
+    "deps_count": 89
    },
    {
     "path": "/importacao-massa",
@@ -25098,7 +25098,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 163
+    "deps_count": 164
    },
    {
     "path": "/kanban-entregas",
@@ -27961,7 +27961,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 343,
+  "components_count": 344,
   "hooks": [
    {
     "name": "useContacts",
@@ -29365,8 +29365,8 @@
   },
   {
    "module": "src/components",
-   "files": 301,
-   "lines": 51599,
+   "files": 302,
+   "lines": 52025,
    "tables": [
     "audit_logs",
     "bio_sync_alert_rules",
@@ -30065,8 +30065,8 @@
   },
   {
    "module": "src/lib",
-   "files": 59,
-   "lines": 7155,
+   "files": 63,
+   "lines": 7805,
    "tables": [],
    "exports": [
     "centroDistribuicao.ts: CoordenadaCD, CD_PADRAO, resolverCentroDistribuicao, CENTRO_DISTRIBUICAO",
@@ -30099,8 +30099,10 @@
     "freightHealth.ts: FreightSnapshot, FreightAnomaly, FreightHealth, FreightHealthOptions, businessDaysBetween, evaluateFreightHealth",
     "gatewaySLO.ts: GatewaySLOTarget, GatewaySLOInput, SLOStatus, GatewaySLOResult, DEFAULT_SLO_TARGET, normalizeTarget",
     "latencyTrend.ts: LatencySample, LatencyTrendPoint, LatencyTrend, LatencyTrendOptions, buildLatencyTrend, computeDrift",
+    "occurrencePhase.ts: OCCURRENCE_EVENTS, normalizeOccurrence, parseRTEDate, eventFromOccurrence, extractBatchItems, SnapshotOptions",
     "sloAlerts.ts: AlertSeverity, SLOAlert, AlertState, SLOAlertOptions, DEFAULT_COOLDOWN_MS, severityForStatus",
     "sloReport.ts: SLOReportSample, SLODailyRow, SLOReportSummary, SLOReport, buildSLOReport, summarizeSLOReport",
+    "taxableWeight.ts: DEFAULT_CUBAGE_FACTOR, Dimensions, TaxableWeight, resolveCubageFactor, cubicWeightKg, resolveTaxableWeight",
     "common.ts: addressSchema, carrierSchema, deliverySchema"
    ],
    "docs": [
@@ -30181,17 +30183,21 @@
     "src/lib/rodonaves/index.ts",
     "src/lib/rodonaves/latencyTrend.test.ts",
     "src/lib/rodonaves/latencyTrend.ts",
+    "src/lib/rodonaves/occurrencePhase.test.ts",
+    "src/lib/rodonaves/occurrencePhase.ts",
     "src/lib/rodonaves/sloAlerts.test.ts",
     "src/lib/rodonaves/sloAlerts.ts",
     "src/lib/rodonaves/sloReport.test.ts",
     "src/lib/rodonaves/sloReport.ts",
+    "src/lib/rodonaves/taxableWeight.test.ts",
+    "src/lib/rodonaves/taxableWeight.ts",
     "src/lib/schemas/common.ts"
    ]
   },
   {
    "module": "src/pages",
    "files": 82,
-   "lines": 34688,
+   "lines": 34697,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -30498,8 +30504,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 127,
-   "lines": 15459,
+   "files": 128,
+   "lines": 15819,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30585,9 +30591,9 @@
     "index.ts: handler",
     "index.ts: handler",
     "parse.ts: MAX_RECIPIENTS, MAX_SUBJECT_LENGTH, MAX_HTML_LENGTH, EmailRequest, parseEmailRequest",
+    "fallback.ts: FallbackInfo, isScopeBlockedError, withFallbackMeta, blockedPayload, withFallback, mapWithLimit",
     "fields.ts: ALLOWED_ACTIONS, AllowedAction, isAllowedAction, asRecord, buildReportFields",
-    "index.ts: handler",
-    "parse.ts: SmartSelectionInput, parseSmartSelectionInput"
+    "index.ts: handler"
    ],
    "docs": [
     "auth.ts: Helpers de autenticação in-code para functions públicas (verify_jwt=false). FAIL-CLOSED: env ausente ou claims ambíguas ⇒ acesso negado.",
@@ -34179,6 +34185,26 @@
     "rules": "type=number, min=1, max=30"
    },
    {
+    "file": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+    "field": "anomaly-start",
+    "rules": "type=date"
+   },
+   {
+    "file": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+    "field": "anomaly-end",
+    "rules": "type=date"
+   },
+   {
+    "file": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+    "field": "anomaly-days",
+    "rules": "type=number, min=1"
+   },
+   {
+    "file": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+    "field": "anomaly-stalled",
+    "rules": "type=number, min=1"
+   },
+   {
     "file": "src/components/rodonaves/RTEGatewaySLOPanel.tsx",
     "field": "slo-uptime",
     "rules": "type=number, min=50, max=100, step=0.1, disabled=!canEdit || saveTarget.isPending"
@@ -34702,6 +34728,10 @@
    {
     "file": "src/components/rodonaves/RTECustomerSync.tsx",
     "msg": "Informe o CNPJ"
+   },
+   {
+    "file": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+    "msg": ">\n          Não foi possível analisar: {error}\n        </p>\n      )}\n\n      {loaded && (\n        <>\n          <div className="
    },
    {
     "file": "src/components/rodonaves/RTEGatewayHealthPanel.tsx",
@@ -36940,6 +36970,10 @@
     "text": "cobrança (e risco de bloqueio da conta). Validação aqui, antes da chamada."
    },
    {
+    "file": "supabase/functions/rodonaves-api/fallback.ts",
+    "text": "Executa a rota principal e troca APENAS o 403 pela alternativa; qualquer"
+   },
+   {
     "file": "supabase/functions/rodonaves-api/index.ts",
     "text": "NÃO VERIFICADO: URL correta do gateway de prazo é desconhecida. Todos os"
    },
@@ -36958,6 +36992,14 @@
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
     "text": "NEW: Batch by params (no date required)"
+   },
+   {
+    "file": "supabase/functions/rodonaves-api/index.ts",
+    "text": "individualmente no comprovante liberado, com no máximo 5 chamadas paralelas."
+   },
+   {
+    "file": "supabase/functions/rodonaves-api/index_test.ts",
+    "text": "variaveis, mas a ausencia do arquivo nao deve derrubar os testes unitarios."
    },
    {
     "file": "supabase/functions/rodonaves-webhook/index.ts",
@@ -42081,6 +42123,11 @@
     "value": "60 * 60 * 1000"
    },
    {
+    "file": "src/lib/rodonaves/taxableWeight.ts",
+    "name": "DEFAULT_CUBAGE_FACTOR",
+    "value": "300"
+   },
+   {
     "file": "supabase/functions/_shared/invokeFunction.ts",
     "name": "DEFAULT_INVOKE_TIMEOUT_MS",
     "value": "10_000"
@@ -43469,6 +43516,12 @@
     "file": "src/components/rewards/RewardPurchaseHistory.tsx",
     "field": "status",
     "value": "purchased",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+    "field": "phase",
+    "value": "desconhecido",
     "kind": "compara"
    },
    {
@@ -47800,6 +47853,12 @@
     "body": "const map = new Map<string, AlertState>(); for (const state of previous) { if (state?.gateway) map.set(state.gateway, state); } for (const alert of alerts) { map.set(alert.gateway, { gateway: alert.gateway, severity: alert.severity, firedAt: alert.firedAt, }); } return Array.from(map.values()).sort((a, b) => a.gateway.localeCompare(b.gateway), );"
    },
    {
+    "file": "src/lib/rodonaves/taxableWeight.ts",
+    "name": "resolveTaxableWeight",
+    "params": "declaredKg: number, dimensions: Dimensions, factor: number,",
+    "body": "const declared = positive(declaredKg); const cubic = cubicWeightKg(dimensions, factor); const volumeM3 = (positive(dimensions.lengthCm) * positive(dimensions.widthCm) * positive(dimensions.heightCm) * positive(dimensions.quantity)) / 1_000_000; const taxableKg = Math.max(declared, cubic); const billedByCubage = cubic > declared; const surchargePercent = billedByCubage && declared > 0 ? Math.round(((cubic - declared) / declared) * 1000) / 10 : 0; return { declaredKg: declared, cubicKg: cubic, tax …"
+   },
+   {
     "file": "src/pages/FretesInternos.tsx",
     "name": "FretesInternos",
     "params": "",
@@ -50240,6 +50299,98 @@
     "name": "mantém todas as invariantes"
    },
    {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "normalizeOccurrence"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "aceita número, string e string com zeros à esquerda"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "parseRTEDate"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "converte data brasileira com e sem hora"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "mantém ISO e combina a hora separada"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "devolve null para valor ausente ou inválido"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "eventFromOccurrence"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "traduz ocorrência de entrega no evento final"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "traduz ocorrência de saída para entrega em rota"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "traduz ocorrência de exceção preservando a categoria"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "mantém código desconhecido como fase desconhecida"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "usa a descrição da RTE em vez do rótulo interno"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "extractBatchItems"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "aceita os três envelopes devolvidos pelo gateway"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "devolve lista vazia sem fretes"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "snapshotFromBatchItem"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "usa a trilha aninhada quando o frete traz ocorrências"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "cai no último código do frete e no prazo padrão"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "descarta frete sem qualquer data avaliável"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "snapshotsFromBatchPayload + motor de anomalias"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "converte o lote inteiro e conta os não avaliáveis"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "classifica cada frete do lote pelas regras do motor"
+   },
+   {
+    "file": "src/lib/rodonaves/occurrencePhase.test.ts",
+    "name": "não acusa parado no frete aguardando retirada no destino"
+   },
+   {
     "file": "src/lib/rodonaves/sloAlerts.test.ts",
     "name": "severityForStatus"
    },
@@ -50370,6 +50521,50 @@
    {
     "file": "src/lib/rodonaves/sloReport.test.ts",
     "name": "mantém invariantes estruturais"
+   },
+   {
+    "file": "src/lib/rodonaves/taxableWeight.test.ts",
+    "name": "resolveCubageFactor"
+   },
+   {
+    "file": "src/lib/rodonaves/taxableWeight.test.ts",
+    "name": "usa o fator informado pela RTE"
+   },
+   {
+    "file": "src/lib/rodonaves/taxableWeight.test.ts",
+    "name": "cai no padrão de mercado quando o fator é inválido"
+   },
+   {
+    "file": "src/lib/rodonaves/taxableWeight.test.ts",
+    "name": "cubicWeightKg"
+   },
+   {
+    "file": "src/lib/rodonaves/taxableWeight.test.ts",
+    "name": "converte 1 m³ no fator"
+   },
+   {
+    "file": "src/lib/rodonaves/taxableWeight.test.ts",
+    "name": "considera a quantidade de volumes"
+   },
+   {
+    "file": "src/lib/rodonaves/taxableWeight.test.ts",
+    "name": "devolve zero quando falta dimensão"
+   },
+   {
+    "file": "src/lib/rodonaves/taxableWeight.test.ts",
+    "name": "resolveTaxableWeight"
+   },
+   {
+    "file": "src/lib/rodonaves/taxableWeight.test.ts",
+    "name": "cobra o peso declarado quando ele é maior"
+   },
+   {
+    "file": "src/lib/rodonaves/taxableWeight.test.ts",
+    "name": "cobra a cubagem e informa o excedente"
+   },
+   {
+    "file": "src/lib/rodonaves/taxableWeight.test.ts",
+    "name": "não divide por zero quando o peso declarado é vazio"
    },
    {
     "file": "src/pages/Despachos.test.tsx",
@@ -60681,6 +60876,17 @@
       "compara:src/utils/celebrationSounds.ts"
      ]
     },
+    "phase": {
+     "desconhecido": [
+      "compara:src/components/rodonaves/RTEFreightAnomalies.tsx"
+     ],
+     "entregue": [
+      "compara:src/lib/rodonaves/eventCodes.ts"
+     ],
+     "no_destino": [
+      "compara:src/lib/rodonaves/freightHealth.ts"
+     ]
+    },
     "upload_status": {
      "failed": [
       "escreve:src/components/shipping/DeliveryReceiptUpload.tsx"
@@ -60708,14 +60914,6 @@
     "estado": {
      "UF": [
       "escreve:src/hooks/common/useExport.tsx"
-     ]
-    },
-    "phase": {
-     "entregue": [
-      "compara:src/lib/rodonaves/eventCodes.ts"
-     ],
-     "no_destino": [
-      "compara:src/lib/rodonaves/freightHealth.ts"
      ]
     },
     "to_status": {
@@ -73772,7 +73970,7 @@
   },
   "src/components/freight/RodonavesQuotation.tsx": {
    "path": "src/components/freight/RodonavesQuotation.tsx",
-   "lines": 173,
+   "lines": 275,
    "exports": [
     "function RodonavesQuotation"
    ],
@@ -74946,6 +75144,41 @@
    "lines": 148,
    "exports": [
     "function RTEDeliveryReceipts"
+   ]
+  },
+  "src/components/rodonaves/RTEFreightAnomalies.tsx": {
+   "path": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "lines": 324,
+   "exports": [
+    "function RTEFreightAnomalies"
+   ],
+   "errors": [
+    ">\n          Não foi possível analisar: {error}\n        </p>\n      )}\n\n      {loaded && (\n        <>\n          <div className="
+   ],
+   "html_constraints": [
+    {
+     "field": "anomaly-start",
+     "rules": "type=date"
+    },
+    {
+     "field": "anomaly-end",
+     "rules": "type=date"
+    },
+    {
+     "field": "anomaly-days",
+     "rules": "type=number, min=1"
+    },
+    {
+     "field": "anomaly-stalled",
+     "rules": "type=number, min=1"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "phase",
+     "value": "desconhecido",
+     "kind": "compara"
+    }
    ]
   },
   "src/components/rodonaves/RTEGatewayHealthPanel.tsx": {
@@ -84349,7 +84582,7 @@
   },
   "src/lib/rodonaves/index.ts": {
    "path": "src/lib/rodonaves/index.ts",
-   "lines": 8
+   "lines": 10
   },
   "src/lib/rodonaves/latencyTrend.test.ts": {
    "path": "src/lib/rodonaves/latencyTrend.test.ts",
@@ -84404,6 +84637,52 @@
    "percents": [
     "/** Percentual de piora que caracteriza degradação. Padrão: 25%. */"
    ]
+  },
+  "src/lib/rodonaves/occurrencePhase.test.ts": {
+   "path": "src/lib/rodonaves/occurrencePhase.test.ts",
+   "lines": 216,
+   "is_test": true,
+   "tests": [
+    "normalizeOccurrence",
+    "aceita número, string e string com zeros à esquerda",
+    "parseRTEDate",
+    "converte data brasileira com e sem hora",
+    "mantém ISO e combina a hora separada",
+    "devolve null para valor ausente ou inválido",
+    "eventFromOccurrence",
+    "traduz ocorrência de entrega no evento final",
+    "traduz ocorrência de saída para entrega em rota",
+    "traduz ocorrência de exceção preservando a categoria",
+    "mantém código desconhecido como fase desconhecida",
+    "usa a descrição da RTE em vez do rótulo interno",
+    "extractBatchItems",
+    "aceita os três envelopes devolvidos pelo gateway",
+    "devolve lista vazia sem fretes",
+    "snapshotFromBatchItem",
+    "usa a trilha aninhada quando o frete traz ocorrências",
+    "cai no último código do frete e no prazo padrão",
+    "descarta frete sem qualquer data avaliável",
+    "snapshotsFromBatchPayload + motor de anomalias",
+    "converte o lote inteiro e conta os não avaliáveis",
+    "classifica cada frete do lote pelas regras do motor",
+    "não acusa parado no frete aguardando retirada no destino"
+   ]
+  },
+  "src/lib/rodonaves/occurrencePhase.ts": {
+   "path": "src/lib/rodonaves/occurrencePhase.ts",
+   "lines": 271,
+   "exports": [
+    "const OCCURRENCE_EVENTS",
+    "function normalizeOccurrence",
+    "function parseRTEDate",
+    "function eventFromOccurrence",
+    "function extractBatchItems",
+    "interface SnapshotOptions",
+    "interface SnapshotExtraction",
+    "function snapshotFromBatchItem",
+    "function snapshotsFromBatchPayload"
+   ],
+   "doc": "Ponte entre o código de ocorrência devolvido pelo rastreio em lote da RTE (`CodigoOcorrencia`) e o sistema canônico EventCode/ProcedaCode consumido pelo motor de anomalias. O lote NÃO devolve EventCode: devolve o código de ocorrência do portal (0-58, o mesmo de RODONAVES_STATUS_MAP). Sem esta traduç …"
   },
   "src/lib/rodonaves/sloAlerts.test.ts": {
    "path": "src/lib/rodonaves/sloAlerts.test.ts",
@@ -84531,6 +84810,50 @@
      "field": "status",
      "value": "violado",
      "kind": "compara"
+    }
+   ]
+  },
+  "src/lib/rodonaves/taxableWeight.test.ts": {
+   "path": "src/lib/rodonaves/taxableWeight.test.ts",
+   "lines": 68,
+   "is_test": true,
+   "tests": [
+    "resolveCubageFactor",
+    "usa o fator informado pela RTE",
+    "cai no padrão de mercado quando o fator é inválido",
+    "cubicWeightKg",
+    "converte 1 m³ no fator",
+    "considera a quantidade de volumes",
+    "devolve zero quando falta dimensão",
+    "resolveTaxableWeight",
+    "cobra o peso declarado quando ele é maior",
+    "cobra a cubagem e informa o excedente",
+    "não divide por zero quando o peso declarado é vazio"
+   ]
+  },
+  "src/lib/rodonaves/taxableWeight.ts": {
+   "path": "src/lib/rodonaves/taxableWeight.ts",
+   "lines": 93,
+   "exports": [
+    "const DEFAULT_CUBAGE_FACTOR",
+    "interface Dimensions",
+    "interface TaxableWeight",
+    "function resolveCubageFactor",
+    "function cubicWeightKg",
+    "function resolveTaxableWeight"
+   ],
+   "params": [
+    {
+     "name": "DEFAULT_CUBAGE_FACTOR",
+     "value": "300"
+    }
+   ],
+   "doc": "Peso taxável de um frete rodoviário: o maior valor entre o peso declarado e o peso cubado (volume × fator de cubagem). O fator devolvido por `peso-cubado` é a relação kg/m³ da tabela do cliente (padrão de mercado: 300 kg/m³). Dimensões são informadas em centímetros, como o operador mede na conferênc …",
+   "calc_fns": [
+    {
+     "name": "resolveTaxableWeight",
+     "params": "declaredKg: number, dimensions: Dimensions, factor: number,",
+     "body": "const declared = positive(declaredKg); const cubic = cubicWeightKg(dimensions, factor); const volumeM3 = (positive(dimensions.lengthCm) * positive(dimensions.widthCm) * positive(dimensions.heightCm) * positive(dimensions.quantity)) / 1_000_000; const taxableKg = Math.max(declared, cubic); const billedByCubage = cubic > declared; const surchargePercent = billedByCubage && declared > 0 ? Math.round(((cubic - declared) / declared) * 1000) / 10 : 0; return { declaredKg: declared, cubicKg: cubic, tax …"
     }
    ]
   },
@@ -86073,7 +86396,7 @@
   },
   "src/pages/GestaoRodonaves.tsx": {
    "path": "src/pages/GestaoRodonaves.tsx",
-   "lines": 203,
+   "lines": 212,
    "exports": [
     "function GestaoRodonaves"
    ]
@@ -90841,9 +91164,25 @@
     "cobrança (e risco de bloqueio da conta). Validação aqui, antes da chamada."
    ]
   },
+  "supabase/functions/rodonaves-api/fallback.ts": {
+   "path": "supabase/functions/rodonaves-api/fallback.ts",
+   "lines": 83,
+   "exports": [
+    "interface FallbackInfo",
+    "function isScopeBlockedError",
+    "function withFallbackMeta",
+    "function blockedPayload",
+    "function withFallback",
+    "function mapWithLimit"
+   ],
+   "rule_comments": [
+    "Executa a rota principal e troca APENAS o 403 pela alternativa; qualquer"
+   ],
+   "doc": "Fallbacks de 403 do gateway Rodonaves. O JWT da operação é `isMaster=N`, então tudo que pertence ao escopo de gestão interna da RTE responde 403 (ver docs/ANALISE_API_RODONAVES.md e a documentação do MCP v6.9.0). O padrão do MCP oficial é nunca devolver o 403 cru: a chamada bloqueada é substituída p …"
+  },
   "supabase/functions/rodonaves-api/index.ts": {
    "path": "supabase/functions/rodonaves-api/index.ts",
-   "lines": 1764,
+   "lines": 1951,
    "tables": [
     {
      "table": "rte_gateway_health",
@@ -90939,7 +91278,8 @@
     "candidatos (deadlinesla-/deadline-/sla-/delivery-apigateway.rte.com.br)",
     "Malha indisponível não deve impedir a cotação — retorna indeterminado.",
     "derrubar o health-check em si — são apenas logadas.",
-    "NEW: Batch by params (no date required)"
+    "NEW: Batch by params (no date required)",
+    "individualmente no comprovante liberado, com no máximo 5 chamadas paralelas."
    ],
    "calc_fns": [
     {
@@ -90975,12 +91315,15 @@
   },
   "supabase/functions/rodonaves-api/index_test.ts": {
    "path": "supabase/functions/rodonaves-api/index_test.ts",
-   "lines": 18,
+   "lines": 108,
    "env": [
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
-   "doc": "P15: smoke test — rodonaves-api",
+   "rule_comments": [
+    "variaveis, mas a ausencia do arquivo nao deve derrubar os testes unitarios."
+   ],
+   "doc": "Carrega o .env local quando existir: o smoke test do endpoint precisa das variaveis, mas a ausencia do arquivo nao deve derrubar os testes unitarios.",
    "uses_service_role": true
   },
   "supabase/functions/rodonaves-webhook/index.ts": {
@@ -94398,10 +94741,46 @@
   }
  },
  "git": {
-  "sha": "432bb7a66112574eccec87fac55fd0f844fd42a6",
+  "sha": "45763bb541d9d830f57653ccbcf76a9dffb6c60f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "45763bb",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: usa rotas alternativas nos endpoints 403 da RTE (#446)",
+    "files": [
+     "supabase/functions/rodonaves-api/fallback.ts",
+     "supabase/functions/rodonaves-api/index.ts",
+     "supabase/functions/rodonaves-api/index_test.ts"
+    ]
+   },
+   {
+    "sha": "54731e0",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "feat: calcula peso taxavel na cotacao Rodonaves (#447)",
+    "files": [
+     "src/components/freight/RodonavesQuotation.tsx",
+     "src/lib/rodonaves/index.ts",
+     "src/lib/rodonaves/taxableWeight.test.ts",
+     "src/lib/rodonaves/taxableWeight.ts"
+    ]
+   },
+   {
+    "sha": "a55968b",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "feat: liga as regras de anomalia de frete na tela de gestao RTE (#445)",
+    "files": [
+     "src/components/rodonaves/RTEFreightAnomalies.tsx",
+     "src/lib/rodonaves/index.ts",
+     "src/lib/rodonaves/occurrencePhase.test.ts",
+     "src/lib/rodonaves/occurrencePhase.ts",
+     "src/pages/GestaoRodonaves.tsx"
+    ]
+   },
    {
     "sha": "432bb7a",
     "date": "2026-11-24",
@@ -94700,52 +95079,12 @@
     "files": [
      "scripts/db-audit/known-violations.json"
     ]
-   },
-   {
-    "sha": "171f858",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "chore: etapa 060 - SQL historico sai da raiz de scripts (#340)",
-    "files": [
-     "docs/agentes/banco.md",
-     "docs/qa/05-PROGRESSO.md",
-     "scripts/audit/README.md",
-     "scripts/audit/sql.unit.mjs",
-     "scripts/historico/README.md",
-     "scripts/historico/cleanup_triggers_source.sql",
-     "scripts/historico/origem_remediacao_2026-08-31.sql"
-    ]
-   },
-   {
-    "sha": "dc3aa71",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "feat: leva a maquina de estados e a trava de NF para o banco (etapas 028-032) (#417)",
-    "files": [
-     "scripts/audit/sql.unit.mjs",
-     "supabase/migrations/20261124090000_fn_valida_transicao_entrega.sql",
-     "supabase/migrations/20261124090100_trigger_valida_transicao_entrega.sql",
-     "supabase/migrations/20261124090200_fn_valida_transicao_coleta.sql",
-     "supabase/migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql",
-     "supabase/rollbacks/20261124091000_rollback_maquina_estados.sql"
-    ]
-   },
-   {
-    "sha": "17f1977",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "docs: fecha o estado dos 65 achados e o relatorio final do QA (etapas 297, 298 e 300) (#416)",
-    "files": [
-     "docs/qa/03-ACHADOS.md",
-     "docs/qa/05-PROGRESSO.md",
-     "docs/qa/06-RELATORIO-FINAL.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    20
+    18
    ],
    [
     "scripts/automation.config.json",
@@ -94768,16 +95107,12 @@
     3
    ],
    [
-    "docs/agentes/banco.md",
-    3
-   ],
-   [
     "scripts/ci/README.md",
     3
    ],
    [
-    "docs/qa/03-ACHADOS.md",
-    3
+    "src/lib/rodonaves/index.ts",
+    2
    ],
    [
     "scripts/db-audit/grants-baseline.json",
@@ -94788,39 +95123,43 @@
     2
    ],
    [
+    "docs/agentes/banco.md",
+    2
+   ],
+   [
     ".github/workflows/contexto-ia.yml",
     2
    ],
    [
-    "scripts/audit/sql.unit.mjs",
+    "docs/qa/03-ACHADOS.md",
     2
    ],
    [
-    "src/components/rodonaves/RTECustomerManager.tsx",
+    "supabase/functions/rodonaves-api/fallback.ts",
     1
    ],
    [
-    "src/lib/rodonaves/capabilities.test.ts",
+    "supabase/functions/rodonaves-api/index.ts",
     1
    ],
    [
-    "src/lib/rodonaves/capabilities.ts",
+    "supabase/functions/rodonaves-api/index_test.ts",
     1
    ],
    [
-    "docs/SOFT_DELETE_POLICY.md",
+    "src/components/freight/RodonavesQuotation.tsx",
     1
    ],
    [
-    "scripts/ci/check-soft-delete.mjs",
+    "src/lib/rodonaves/taxableWeight.test.ts",
     1
    ],
    [
-    "scripts/ci/check-soft-delete.unit.mjs",
+    "src/lib/rodonaves/taxableWeight.ts",
     1
    ],
    [
-    "supabase/migrations/20261124150000_index_dedupe_transportadora_audit.sql",
+    "src/components/rodonaves/RTEFreightAnomalies.tsx",
     1
    ]
   ]

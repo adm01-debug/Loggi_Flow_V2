@@ -5,7 +5,7 @@
   "urls": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 81,
+  "itens_menu": 87,
   "lazy": 74
  },
  "urls": [
@@ -3625,7 +3625,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 215
+   "arquivos_puxados": 216
   },
   {
    "protegida": true,
@@ -3963,7 +3963,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 219
+   "arquivos_puxados": 220
   },
   {
    "protegida": true,
@@ -5517,7 +5517,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 108
+   "arquivos_puxados": 112
   },
   {
    "protegida": true,
@@ -5969,7 +5969,7 @@
     "assistant",
     "user"
    ],
-   "arquivos_puxados": 209
+   "arquivos_puxados": 210
   },
   {
    "protegida": true,
@@ -8948,6 +8948,15 @@
    "resolve_para": "src/pages/AlertasCusto.tsx"
   },
   {
+   "rotulo": "Atrasados",
+   "destino": "atrasado",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "resolve_para": null
+  },
+  {
    "rotulo": "Audit Trail",
    "destino": "/audit-trail",
    "grupo": null,
@@ -9047,6 +9056,15 @@
    "resolve_para": "src/pages/Coletas.tsx"
   },
   {
+   "rotulo": "Com exceção",
+   "destino": "excecao",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "resolve_para": null
+  },
+  {
    "rotulo": "Conciliação Auto",
    "destino": "/conciliacao-automatica",
    "grupo": null,
@@ -9144,6 +9162,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/AppSidebar.tsx",
    "resolve_para": "src/pages/APIDocumentation.tsx"
+  },
+  {
+   "rotulo": "Entregues",
+   "destino": "entregue",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "resolve_para": null
   },
   {
    "rotulo": "Envios",
@@ -9335,6 +9362,15 @@
    "resolve_para": "src/pages/PainelSLA.tsx"
   },
   {
+   "rotulo": "Parados",
+   "destino": "parado",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "resolve_para": null
+  },
+  {
    "rotulo": "Quality Gate",
    "destino": "/admin/quality-gate",
    "grupo": null,
@@ -9434,6 +9470,15 @@
    "resolve_para": "src/pages/admin/DbHealth.tsx"
   },
   {
+   "rotulo": "Só com anomalia",
+   "destino": "risco",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "resolve_para": null
+  },
+  {
    "rotulo": "Telemetria",
    "destino": "/admin/telemetria",
    "grupo": null,
@@ -9441,6 +9486,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/AppSidebar.tsx",
    "resolve_para": "src/pages/AdminTelemetria.tsx"
+  },
+  {
+   "rotulo": "Todos",
+   "destino": "todos",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "resolve_para": null
   },
   {
    "rotulo": "Usuários",

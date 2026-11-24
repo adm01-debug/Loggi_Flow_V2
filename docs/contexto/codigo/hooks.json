@@ -3632,7 +3632,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 14,
+   "usado_por": 15,
    "usado_por_arquivos": [
     "src/components/freight/RodonavesQuotation.tsx",
     "src/components/rodonaves/RTEAdvancedPickup.tsx",
@@ -3640,6 +3640,7 @@
     "src/components/rodonaves/RTECepAutoFill.tsx",
     "src/components/rodonaves/RTECustomerSync.tsx",
     "src/components/rodonaves/RTEDeliveryReceipts.tsx",
+    "src/components/rodonaves/RTEFreightAnomalies.tsx",
     "src/components/rodonaves/RTEOrdersPanel.tsx",
     "src/components/rodonaves/RTEPickupActions.tsx",
     "src/components/rodonaves/RTESelfAttendance.tsx",

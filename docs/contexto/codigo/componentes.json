@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 384,
+ "total": 385,
  "orfaos": 2,
  "nomes_duplicados": {
   "ConfirmProvider": [
@@ -1540,7 +1540,7 @@
     "RodonavesQuotation"
    ],
    "export_default": null,
-   "linhas": 173,
+   "linhas": 275,
    "dominio": "components/freight",
    "hooks_locais": [
     "useRodonavesTracking"
@@ -2668,6 +2668,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/rodonaves/RTEFreightAnomalies.tsx",
+   "exports": [
+    "RTEFreightAnomalies"
+   ],
+   "export_default": null,
+   "linhas": 324,
+   "dominio": "components/rodonaves",
+   "hooks_locais": [
+    "useRodonavesTracking"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/rodonaves/RTEGatewayHealthPanel.tsx",
    "exports": [
     "RTEGatewayHealthPanel",
@@ -3444,7 +3460,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 177,
+   "usado_por": 178,
    "orfao": false
   },
   {
@@ -3479,7 +3495,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 217,
+   "usado_por": 218,
    "orfao": false
   },
   {
@@ -3765,7 +3781,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 89,
+   "usado_por": 90,
    "orfao": false
   },
   {
@@ -3779,7 +3795,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 71,
+   "usado_por": 72,
    "orfao": false
   },
   {
@@ -5974,7 +5990,7 @@
     "GestaoRodonaves"
    ],
    "export_default": "GestaoRodonaves",
-   "linhas": 203,
+   "linhas": 212,
    "dominio": "pages",
    "hooks_locais": [
     "useRodonavesTracking"

@@ -1444,8 +1444,8 @@
   {
    "nome": "rodonaves-api",
    "entrada": "supabase/functions/rodonaves-api/index.ts",
-   "arquivos": 1,
-   "linhas": 1764,
+   "arquivos": 2,
+   "linhas": 2034,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
