@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 155,
+ "total": 156,
  "por_tipo": {
-  "contrato": 20,
+  "contrato": 21,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 30
+   "arquivos": 31
   }
  ],
  "arquivos": [
@@ -1053,6 +1053,13 @@
    "linhas": 18,
    "testa": [],
    "casos": 2
+  },
+  {
+   "arquivo": "tests/contracts/accuracy-meta-monitor-timeout.spec.ts",
+   "tipo": "contrato",
+   "linhas": 61,
+   "testa": [],
+   "casos": 5
   },
   {
    "arquivo": "tests/contracts/ai-logistics-assistant-texto.spec.ts",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fb17198e65` · branch `main` · 2026-11-24 03:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e9af646961` · branch `main` · 2026-11-24 03:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1584,6 +1584,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `DEFAULT_INVOKE_TIMEOUT_MS` | `10_000` | `supabase/functions/_shared/invokeFunction.ts` |
 | `MASK` | `"***"` | `supabase/functions/_shared/logger.ts` |
 | `OPENWEATHER_HOST` | `"api.openweathermap.org"` | `supabase/functions/_shared/weather.ts` |
+| `DISPATCH_TIMEOUT_MS` | `10_000` | `supabase/functions/accuracy-meta-monitor/index.ts` |
 | `WINDOW_MS` | `24 * 60 * 60 * 1000` | `supabase/functions/accuracy-meta-monitor/index.ts` |
 | `WINDOW_MS` | `24 * 60 * 60 * 1000` | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
 | `CRON_HOUR_UTC` | `8` | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
@@ -2220,7 +2221,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (562 testes em 62 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (568 testes em 63 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2265,6 +2266,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/predictions/mitigationRerank.test.ts` | 7 | rerankByROI — comportamento base · retorna score original quando ROI é null · aplica boost para categorias com Δ OTIF positivo · penaliza categorias com Δ OTIF negativo … |
 | `src/test/testInfra.smoke.test.ts` | 7 | renderWithQuery · renderHookWithQuery executa hook com QueryClientProvider · supabaseMock · from().select() resolve com data e error controlados … |
 | `src/hooks/rodonaves/useSLOSnapshots.test.ts` | 6 | aggregateSnapshots · retorna vazio sem linhas · agrupa por gateway e conta dias · conta dias violados e pior P95 … |
+| `tests/contracts/accuracy-meta-monitor-timeout.spec.ts` | 6 | accuracy-meta-monitor: canais externos com tempo limite · nao usa mais functions.invoke e importa o helper · o e-mail sai pelo helper com tempo limite e o mesmo corpo · o whatsapp sai pelo helper com tempo limite e o mesmo corpo … |
 | `tests/contracts/predict-delays-timeout.spec.ts` | 6 | predict-delays: aviso interno com tempo limite · nao usa mais functions.invoke nos dois arquivos · mantem o corpo do aviso e conta cada envio que falhou · registra o resumo dos avisos que falharam, sem lancar … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
@@ -2349,7 +2351,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `invoke(` | `src/pages/IntegracaoBitrix.tsx` |
 | `invoke(` | `src/pages/auth/authUtils.ts` |
 | `invoke(` | `src/utils/systemTester.ts` |
-| `invoke(` | `supabase/functions/accuracy-meta-monitor/index.ts` |
 | `notify_email` | `supabase/functions/accuracy-meta-monitor/index.ts` |
 | `notify_whatsapp` | `supabase/functions/accuracy-meta-monitor/index.ts` |
 | `notify_email` | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
@@ -2494,6 +2495,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Busca clima de um conjunto de coordenadas únicas (com limite de requisições), | `supabase/functions/_shared/weather.ts` |
 | disparo deve escalar para WhatsApp mesmo com toggle desligado. | `supabase/functions/accuracy-meta-monitor/escalation.ts` |
 | Decide se o próximo alerta para (user, carrier) deve escalar para WhatsApp | `supabase/functions/accuracy-meta-monitor/escalation.ts` |
+| helper com tempo limite — sem ele um provedor lento segurava o cron inteiro. | `supabase/functions/accuracy-meta-monitor/index.ts` |
 | - Email exige formato mínimo `x@y.z`. | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
 | Validação do texto que vai para o modelo (etapa 153 / achado B-04). | `supabase/functions/ai-logistics-assistant/parse.ts` |
 | Bitrix returns only count, no items, for limit -1 | `supabase/functions/bitrix24-integration/index.ts` |

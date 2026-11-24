@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fb17198e65fc5af0f5e69bcafc0373eafed94f40",
+  "commit": "e9af646961447b32e8a95c05ba443cc405e392ec",
   "branch": "main",
-  "data_commit": "2026-11-24T00:24:36-03:00",
+  "data_commit": "2026-11-24T00:32:53-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "e9af646",
+    "data": "2026-11-24",
+    "assunto": "fix: accuracy-meta-monitor com tempo limite nos dois envios (etapa 162) (#366)"
+   },
    {
     "sha": "fb17198",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "ed5c7f8",
     "data": "2026-11-23",
     "assunto": "fix: para de engolir erro nas preferencias de previsao, no sync Rodonaves e nos alertas de SLA (etapas 104-114)"
-   },
-   {
-    "sha": "81d4f61",
-    "data": "2026-11-23",
-    "assunto": "fix: extrai a validacao de assinatura de arquivo e cobre com teste (etapas 078/079) (#341)"
    }
   ],
-  "arquivos_mudados_7d": 507,
+  "arquivos_mudados_7d": 509,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 38
+    "mudancas": 39
    },
    {
     "pasta": "src/components/dashboard",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 38
+    "mudancas": 39
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1527,
-  "arquivos_codigo": 921,
-  "linhas_codigo": 179397,
+  "arquivos_total": 1528,
+  "arquivos_codigo": 922,
+  "linhas_codigo": 179461,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 155,
+  "testes": 156,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -496,15 +496,15 @@
   },
   "supabase/functions": {
    "arquivos": 124,
-   "linhas": 15111
+   "linhas": 15114
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 20,
-   "linhas": 2261
+   "arquivos": 21,
+   "linhas": 2322
   },
   "tests/e2e": {
    "arquivos": 2,

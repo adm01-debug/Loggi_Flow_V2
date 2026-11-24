@@ -23,7 +23,7 @@
   "testes": [
    "co-localizado (*.test) (78)",
    "outro (47)",
-   "tests/ (30)"
+   "tests/ (31)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: accuracy-meta-monitor com tempo limite nos dois envios (etapa 162) (#366)",
    "fix: predict-delays e predict-delays-scheduled com tempo limite (etapa 161) (#365)",
    "fix: send-password-reset usa invokeFunction com 5s e nao expoe falha do envio (etapa 160) (#364)",
    "fix: nexus-webhook-receiver usa invokeFunction com 5s nas chamadas internas (#363)",
-   "fix: ingest-biosync troca fetch nu por invokeFunction no alerta critico (#362)",
-   "fix: alerta de falha da normalizacao com tempo limite (etapa 157) (#361)"
+   "fix: ingest-biosync troca fetch nu por invokeFunction no alerta critico (#362)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -45,7 +45,7 @@
    "nome": "accuracy-meta-monitor",
    "entrada": "supabase/functions/accuracy-meta-monitor/index.ts",
    "arquivos": 4,
-   "linhas": 710,
+   "linhas": 713,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -66,13 +66,11 @@
     "ALLOWED_ORIGINS"
    ],
    "buckets": [],
-   "chama_edges": [
-    "resend-email",
-    "whatsapp-notification"
-   ],
+   "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "invokeFunction.ts",
     "logger.ts"
    ],
    "chamada_pelo_front": [],
@@ -1367,7 +1365,6 @@
     "src/pages/APIDocumentation.tsx"
    ],
    "chamada_por_edges": [
-    "accuracy-meta-monitor",
     "accuracy-weekly-digest"
    ],
    "chamada_por_sql_ou_cron": false,
@@ -1748,9 +1745,7 @@
    "chamada_pelo_front": [
     "src/hooks/notifications/useWhatsAppNotification.tsx"
    ],
-   "chamada_por_edges": [
-    "accuracy-meta-monitor"
-   ],
+   "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 1

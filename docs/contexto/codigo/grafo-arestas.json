@@ -4258,6 +4258,7 @@
   ],
   "supabase/functions/accuracy-meta-monitor/index.ts": [
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/invokeFunction.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/accuracy-meta-monitor/escalation.ts"
   ],
