@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "fbaa128e001681525179c31f27a01a250880deb0",
+  "sha": "4e04c9d27bc98d671e060eb372e0eaf425c2736f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 04:24 UTC",
-  "files_total": 1546,
-  "code_files": 1194,
-  "code_lines": 196634,
+  "generated_at": "2026-11-24 04:32 UTC",
+  "files_total": 1547,
+  "code_files": 1195,
+  "code_lines": 196700,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "5016fcbff25195a7",
+ "facts_hash": "a99cfcc712fb31ad",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 385,
+   ".ts": 386,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -26577,10 +26577,10 @@
     "doc": "",
     "errors": [
      "${method} ${path} failed [${res.status}]: ${await res.text()}",
-     "Auth failed [${response.status}]: ${text}",
      "Batch receipts by protocols failed [${res.status}]: ${await res.text()}",
      "CEP inválido: informe 8 dígitos",
      "CEP não encontrado no ViaCEP",
+     "Falha de autenticacao na transportadora",
      "GET ${path} failed [${res.status}]: ${await res.text()}",
      "HTTP ${res.status}",
      "Não foi possível resolver o CEP ${zip}. Tentativas: ${errors.join("
@@ -30339,7 +30339,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15195,
+   "lines": 15201,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30620,8 +30620,8 @@
   },
   {
    "module": "tests",
-   "files": 38,
-   "lines": 3450,
+   "files": 39,
+   "lines": 3510,
    "tables": [
     "audit_logs",
     "profiles",
@@ -30669,6 +30669,7 @@
     "tests/contracts/ocr-receipt-entrada.spec.ts",
     "tests/contracts/predict-delays-timeout.spec.ts",
     "tests/contracts/resend-email-contrato.spec.ts",
+    "tests/contracts/rodonaves-api-auth-erro.spec.ts",
     "tests/contracts/scheduled-reports-erro-interno.spec.ts",
     "tests/contracts/scheduled-reports-fields.spec.ts",
     "tests/contracts/send-password-reset-envio.spec.ts",
@@ -35646,10 +35647,6 @@
    },
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
-    "msg": "Auth failed [${response.status}]: ${text}"
-   },
-   {
-    "file": "supabase/functions/rodonaves-api/index.ts",
     "msg": "Batch receipts by protocols failed [${res.status}]: ${await res.text()}"
    },
    {
@@ -35659,6 +35656,10 @@
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
     "msg": "CEP não encontrado no ViaCEP"
+   },
+   {
+    "file": "supabase/functions/rodonaves-api/index.ts",
+    "msg": "Falha de autenticacao na transportadora"
    },
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
@@ -50335,6 +50336,30 @@
    {
     "file": "tests/contracts/resend-email-contrato.spec.ts",
     "name": "a edge valida antes do safeFetch e mantém o bloco de auth"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-auth-erro.spec.ts",
+    "name": "rodonaves-api: erro de login nao carrega dado do parceiro"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-auth-erro.spec.ts",
+    "name": "a mensagem do erro de login nao interpola status nem corpo do parceiro"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-auth-erro.spec.ts",
+    "name": "o status e o corpo do parceiro vao para o log, com corte de tamanho"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-auth-erro.spec.ts",
+    "name": "o erro de login mantem codigo, status HTTP e gateway do contrato"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-auth-erro.spec.ts",
+    "name": "o corpo do parceiro so aparece uma vez, no log"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-auth-erro.spec.ts",
+    "name": "o fluxo de token nao mudou: cache, validade e credencial obrigatoria"
    },
    {
     "file": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
@@ -88437,7 +88462,7 @@
   },
   "supabase/functions/rodonaves-api/index.ts": {
    "path": "supabase/functions/rodonaves-api/index.ts",
-   "lines": 1730,
+   "lines": 1736,
    "tables": [
     {
      "table": "rte_gateway_health",
@@ -88474,10 +88499,10 @@
    ],
    "errors": [
     "${method} ${path} failed [${res.status}]: ${await res.text()}",
-    "Auth failed [${response.status}]: ${text}",
     "Batch receipts by protocols failed [${res.status}]: ${await res.text()}",
     "CEP inválido: informe 8 dígitos",
     "CEP não encontrado no ViaCEP",
+    "Falha de autenticacao na transportadora",
     "GET ${path} failed [${res.status}]: ${await res.text()}",
     "HTTP ${res.status}",
     "Não foi possível resolver o CEP ${zip}. Tentativas: ${errors.join(",
@@ -90888,6 +90913,22 @@
    ],
    "uses_service_role": true
   },
+  "tests/contracts/rodonaves-api-auth-erro.spec.ts": {
+   "path": "tests/contracts/rodonaves-api-auth-erro.spec.ts",
+   "lines": 60,
+   "is_test": true,
+   "errors": [
+    "RODONAVES credentials not configured"
+   ],
+   "tests": [
+    "rodonaves-api: erro de login nao carrega dado do parceiro",
+    "a mensagem do erro de login nao interpola status nem corpo do parceiro",
+    "o status e o corpo do parceiro vao para o log, com corte de tamanho",
+    "o erro de login mantem codigo, status HTTP e gateway do contrato",
+    "o corpo do parceiro so aparece uma vez, no log",
+    "o fluxo de token nao mudou: cache, validade e credencial obrigatoria"
+   ]
+  },
   "tests/contracts/scheduled-reports-erro-interno.spec.ts": {
    "path": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
    "lines": 77,
@@ -91136,10 +91177,21 @@
   }
  },
  "git": {
-  "sha": "fbaa128e001681525179c31f27a01a250880deb0",
+  "sha": "4e04c9d27bc98d671e060eb372e0eaf425c2736f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "4e04c9d",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: rodonaves-api nao expoe mais o erro de login do parceiro (etapa 170) (#374)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/rodonaves-api/index.ts",
+     "tests/contracts/rodonaves-api-auth-erro.spec.ts"
+    ]
+   },
    {
     "sha": "fbaa128",
     "date": "2026-11-24",
@@ -91484,16 +91536,6 @@
      "src/hooks/notifications/useSecurityPushNotifications.tsx",
      "src/hooks/ui/useOnboarding.tsx"
     ]
-   },
-   {
-    "sha": "3a383e1",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: protege o botao de salvar ADR contra duplo clique (etapas 121 e 122) (#344)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/pages/AdminADR.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -91528,6 +91570,14 @@
    [
     "supabase/functions/lalamove-webhook/index.ts",
     2
+   ],
+   [
+    "supabase/functions/rodonaves-api/index.ts",
+    1
+   ],
+   [
+    "tests/contracts/rodonaves-api-auth-erro.spec.ts",
+    1
    ],
    [
     "tests/contracts/lalamove-api-upstream-erro.spec.ts",
@@ -91567,14 +91617,6 @@
    ],
    [
     "supabase/functions/accuracy-weekly-digest/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/accuracy-weekly-digest-timeout.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/accuracy-meta-monitor/index.ts",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fbaa128e001681525179c31f27a01a250880deb0",
+  "commit": "4e04c9d27bc98d671e060eb372e0eaf425c2736f",
   "branch": "main",
-  "data_commit": "2026-11-24T01:24:35-03:00",
+  "data_commit": "2026-11-24T01:31:35-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "4e04c9d",
+    "data": "2026-11-24",
+    "assunto": "fix: rodonaves-api nao expoe mais o erro de login do parceiro (etapa 170) (#374)"
+   },
    {
     "sha": "fbaa128",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "ca15101",
     "data": "2026-11-23",
     "assunto": "fix: valida peso e UF na smart-carrier-selection antes do calculo (etapa 146)"
-   },
-   {
-    "sha": "fd419b1",
-    "data": "2026-11-23",
-    "assunto": "fix: allowlist de campos e validacao de action/reportId no scheduled-reports (etapas 143-145)"
    }
   ],
-  "arquivos_mudados_7d": 519,
+  "arquivos_mudados_7d": 520,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 46
+    "mudancas": 47
    },
    {
     "pasta": "src/components/dashboard",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 46
+    "mudancas": 47
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1536,
-  "arquivos_codigo": 930,
-  "linhas_codigo": 180076,
+  "arquivos_total": 1537,
+  "arquivos_codigo": 931,
+  "linhas_codigo": 180142,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 163,
+  "testes": 164,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -496,15 +496,15 @@
   },
   "supabase/functions": {
    "arquivos": 125,
-   "linhas": 15195
+   "linhas": 15201
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 28,
-   "linhas": 2856
+   "arquivos": 29,
+   "linhas": 2916
   },
   "tests/e2e": {
    "arquivos": 2,
@@ -554,7 +554,7 @@
   },
   {
    "arquivo": "supabase/functions/rodonaves-api/index.ts",
-   "linhas": 1730
+   "linhas": 1736
   },
   {
    "arquivo": "src/pages/ConfiguracoesFrete.tsx",

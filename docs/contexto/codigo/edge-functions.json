@@ -1379,7 +1379,7 @@
    "nome": "rodonaves-api",
    "entrada": "supabase/functions/rodonaves-api/index.ts",
    "arquivos": 1,
-   "linhas": 1730,
+   "linhas": 1736,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

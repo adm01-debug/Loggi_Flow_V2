@@ -23,7 +23,7 @@
   "testes": [
    "co-localizado (*.test) (78)",
    "outro (47)",
-   "tests/ (38)"
+   "tests/ (39)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: rodonaves-api nao expoe mais o erro de login do parceiro (etapa 170) (#374)",
    "fix: lalamove-api nao repassa mais o corpo de erro do parceiro (etapa 169) (#373)",
    "fix: execute-protocol nao devolve mais o erro do Postgres (etapa 168) (#372)",
    "fix: lgpd-erase-user nao devolve mais o erro do Postgres (etapa 167) (#371)",
-   "fix: scheduled-reports nao devolve mais o erro do Postgres (etapa 166) (#370)",
-   "fix: ingest-biosync nao devolve mais o erro do Postgres (etapa 165) (#369)"
+   "fix: scheduled-reports nao devolve mais o erro do Postgres (etapa 166) (#370)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

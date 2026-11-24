@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fbaa128e00` · branch `main` · 2026-11-24 04:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4e04c9d27b` · branch `main` · 2026-11-24 04:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2222,7 +2222,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (613 testes em 70 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (619 testes em 71 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2276,6 +2276,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/http-error.spec.ts` | 6 | internalErrorResponse · devolve 500 com código genérico e sem o texto do Postgres · registra o detalhe no log, com a tag da função · não devolve pilha de execução … |
 | `tests/contracts/lalamove-api-upstream-erro.spec.ts` | 6 | lalamove-api: resposta de erro do parceiro nao chega ao chamador · o 4xx do parceiro nao devolve o corpo cru · o corpo do parceiro vai para o log, com o status HTTP dele · o catch nao ecoa a mensagem do erro nem texto do parceiro … |
 | `tests/contracts/predict-delays-timeout.spec.ts` | 6 | predict-delays: aviso interno com tempo limite · nao usa mais functions.invoke nos dois arquivos · mantem o corpo do aviso e conta cada envio que falhou · registra o resumo dos avisos que falharam, sem lancar … |
+| `tests/contracts/rodonaves-api-auth-erro.spec.ts` | 6 | rodonaves-api: erro de login nao carrega dado do parceiro · a mensagem do erro de login nao interpola status nem corpo do parceiro · o status e o corpo do parceiro vao para o log, com corte de tamanho · o erro de login mantem codigo, status HTTP e gateway do contrato … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
 | `tests/contracts/ingest-biosync-bitrix-interno.spec.ts` | 5 | ingest-biosync: aviso crítico ao Bitrix24 · usa o helper com tempo limite e não tem fetch cru · mantém o corpo que o CRM já recebia · falha do CRM só registra o motivo, sem lançar e sem batimento no log … |
