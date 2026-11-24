@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `de91a0b8b3` · branch `main` · 2026-11-24 04:53 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `caf7287596` · branch `main` · 2026-11-24 04:59 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2222,7 +2222,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (642 testes em 74 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (650 testes em 75 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2260,6 +2260,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/predictions/whatIfScenarios.test.ts` | 8 | whatIfScenarios · retorna lista vazia quando storage está vazio ou corrompido · salva um cenário e recupera na lista · rejeita salvar sem nome ou sem seleção … |
 | `tests/contracts/db-health-weekly-report-erro-provedor.spec.ts` | 8 | db-health-weekly-report: erro do provedor nao sai no relatorio · a resposta do provedor nao vira mensagem da excecao · o corpo do provedor vai para o log, com o status e corte de tamanho · o texto do provedor nao entra na mensagem nem no log do catch … |
 | `tests/contracts/nexus-contracts.spec.ts` | 8 | Nexus Contract Verification Suite · Carrier Webhook Contract · should validate a perfect payload · should reject payload with invalid status … |
+| `tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts` | 8 | nexus-webhook-receiver: erro generico na resposta ao webhook · a resposta de erro nao carrega a mensagem interna · o catch usa o helper da etapa 164, mantendo 500 para haver reenvio · nao engole o evento: o catch nao responde 2xx nem finge sucesso … |
 | `tests/contracts/resend-email-contrato.spec.ts` | 8 | resend-email: contrato antes de gastar envio (etapa 150 / B-04) · aceita os três campos como os chamadores reais enviam · preserva lista de destinatários, validando cada endereço · recusa destinatário malformado em vez de deixar o Resend cobrar o erro … |
 | `tests/contracts/rodonaves-api-erro-generico.spec.ts` | 8 | rodonaves-api: detalhe do parceiro so no log · apiGet nao repassa o corpo nem o status do parceiro na mensagem · apiGet registra gateway, caminho e status no log, com corte de tamanho · apiMutate faz o mesmo, identificando o metodo HTTP … |
 | `tests/contracts/scheduled-reports-fields.spec.ts` | 8 | scheduled-reports: allowlist do corpo (etapas 143-145) · descarta campos fora da allowlist e recusa user_id/id/timestamps vindos do corpo · update parcial só inclui o que o cliente enviou · normaliza os campos opcionais válidos e aceita null para limpar dia … |

@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "de91a0b8b37450ee6312c5d054ec65e3890025f8",
+  "sha": "caf7287596b2a00861e76e3d5f0c156a1ed4bc7b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 04:53 UTC",
-  "files_total": 1550,
-  "code_files": 1198,
-  "code_lines": 196975,
+  "generated_at": "2026-11-24 04:59 UTC",
+  "files_total": 1551,
+  "code_files": 1199,
+  "code_lines": 197052,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "2fa9dc20b5cf377e",
+ "facts_hash": "651cdde4572a3cca",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 389,
+   ".ts": 390,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30621,8 +30621,8 @@
   },
   {
    "module": "tests",
-   "files": 42,
-   "lines": 3754,
+   "files": 43,
+   "lines": 3831,
    "tables": [
     "audit_logs",
     "profiles",
@@ -30667,6 +30667,7 @@
     "tests/contracts/melhor-envio-cotacao.spec.ts",
     "tests/contracts/nexus-contracts.spec.ts",
     "tests/contracts/nexus-webhook-normalizacao.spec.ts",
+    "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
     "tests/contracts/normalize-freight-alerta-interno.spec.ts",
     "tests/contracts/ocr-receipt-entrada.spec.ts",
     "tests/contracts/predict-delays-timeout.spec.ts",
@@ -50253,6 +50254,38 @@
    {
     "file": "tests/contracts/nexus-webhook-normalizacao.spec.ts",
     "name": "mantem o corpo enviado e a idempotencia antes da normalizacao"
+   },
+   {
+    "file": "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
+    "name": "nexus-webhook-receiver: erro generico na resposta ao webhook"
+   },
+   {
+    "file": "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
+    "name": "a resposta de erro nao carrega a mensagem interna"
+   },
+   {
+    "file": "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
+    "name": "o catch usa o helper da etapa 164, mantendo 500 para haver reenvio"
+   },
+   {
+    "file": "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
+    "name": "nao engole o evento: o catch nao responde 2xx nem finge sucesso"
+   },
+   {
+    "file": "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
+    "name": "o detalhe vai para o log como texto, nao como objeto do erro"
+   },
+   {
+    "file": "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
+    "name": "a assinatura HMAC e o 401 continuam antes de qualquer processamento"
+   },
+   {
+    "file": "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
+    "name": "a chave de idempotencia (etapa 140) segue deterministica e antes do invoke"
+   },
+   {
+    "file": "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
+    "name": "o limite de taxa (429) continua no inicio do handler"
    },
    {
     "file": "tests/contracts/normalize-freight-alerta-interno.spec.ts",
@@ -90957,6 +90990,21 @@
     "mantem o corpo enviado e a idempotencia antes da normalizacao"
    ]
   },
+  "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts": {
+   "path": "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
+   "lines": 77,
+   "is_test": true,
+   "tests": [
+    "nexus-webhook-receiver: erro generico na resposta ao webhook",
+    "a resposta de erro nao carrega a mensagem interna",
+    "o catch usa o helper da etapa 164, mantendo 500 para haver reenvio",
+    "nao engole o evento: o catch nao responde 2xx nem finge sucesso",
+    "o detalhe vai para o log como texto, nao como objeto do erro",
+    "a assinatura HMAC e o 401 continuam antes de qualquer processamento",
+    "a chave de idempotencia (etapa 140) segue deterministica e antes do invoke",
+    "o limite de taxa (429) continua no inicio do handler"
+   ]
+  },
   "tests/contracts/normalize-freight-alerta-interno.spec.ts": {
    "path": "tests/contracts/normalize-freight-alerta-interno.spec.ts",
    "lines": 53,
@@ -91341,10 +91389,21 @@
   }
  },
  "git": {
-  "sha": "de91a0b8b37450ee6312c5d054ec65e3890025f8",
+  "sha": "caf7287596b2a00861e76e3d5f0c156a1ed4bc7b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "caf7287",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: nexus-webhook-receiver responde erro generico ao webhook (etapa 174) (#378)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/nexus-webhook-receiver/index.ts",
+     "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts"
+    ]
+   },
    {
     "sha": "de91a0b",
     "date": "2026-11-24",
@@ -91677,21 +91736,6 @@
      "supabase/functions/scheduled-reports/index.ts",
      "tests/contracts/scheduled-reports-fields.spec.ts"
     ]
-   },
-   {
-    "sha": "232c7d5",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: chave de dedupe deterministica nos webhooks lalamove, nexus e carrier (etapas 138-141) (#348)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/_shared/eventKey.ts",
-     "supabase/functions/_shared/idempotency.ts",
-     "supabase/functions/carrier-webhook-receiver/index.ts",
-     "supabase/functions/lalamove-webhook/index.ts",
-     "supabase/functions/nexus-webhook-receiver/index.ts",
-     "tests/contracts/event-key.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -91702,6 +91746,10 @@
    [
     "supabase/functions/ingest-biosync/index.ts",
     3
+   ],
+   [
+    "supabase/functions/nexus-webhook-receiver/index.ts",
+    2
    ],
    [
     "supabase/functions/resend-email/index.ts",
@@ -91728,8 +91776,8 @@
     2
    ],
    [
-    "supabase/functions/nexus-webhook-receiver/index.ts",
-    2
+    "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
+    1
    ],
    [
     "supabase/functions/db-health-weekly-report/index.ts",
@@ -91769,10 +91817,6 @@
    ],
    [
     "tests/contracts/lgpd-erase-user-erro-interno.spec.ts",
-    1
-   ],
-   [
-    "tests/contracts/scheduled-reports-erro-interno.spec.ts",
     1
    ]
   ]

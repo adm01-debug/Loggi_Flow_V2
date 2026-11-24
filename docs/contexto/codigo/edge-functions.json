@@ -1117,6 +1117,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "contract-validator.ts",
+    "httpError.ts",
     "idempotency.ts",
     "invokeFunction.ts",
     "logger.ts",
