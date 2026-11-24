@@ -3102,7 +3102,7 @@
    "hooks_exportados": [
     "useCotacoesMulticanal"
    ],
-   "linhas": 187,
+   "linhas": 201,
    "dominio": "hooks/logistics",
    "tabelas": [
     "cotacoes_multicanal"

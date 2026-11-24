@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `18f3b11a3b` · branch `main` · 2026-11-24 07:06 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `45be2b3d71` · branch `main` · 2026-11-24 07:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1826,6 +1826,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | 2000 | `src/hooks/logistics/useConciliacao.tsx` |
 | 10 | `src/hooks/logistics/useCostAlerts.tsx` |
 | 50 | `src/hooks/logistics/useCostAlerts.tsx` |
+| 200 | `src/hooks/logistics/useCotacoesMulticanal.tsx` |
 | 1000 | `src/hooks/logistics/useFreightIntelligence.tsx` |
 | 500 | `src/hooks/logistics/useLogisticsCalendar.tsx` |
 | 2000 | `src/hooks/logistics/useLogisticsCosts.tsx` |
@@ -2230,7 +2231,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (772 testes em 92 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (779 testes em 93 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2289,6 +2290,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/calendar-teto-entregas.spec.ts` | 7 | useLogisticsCalendar: teto na leitura de entregas (etapa 208, P-01) · limita a consulta de entregas no servidor · ordena pela previsao antes de cortar · usa o teto operacional ja adotado no repositorio … |
 | `tests/contracts/cors-onda5.spec.ts` | 7 | onda 5 de CORS: nenhuma funcao escreve mais o curinga a mao · nao tem mais cabecalho de CORS escrito a mao · usa o helper compartilhado, nao a constante estatica · resolve a origem antes do preflight, senao o OPTIONS sai sem CORS … |
 | `tests/contracts/cors-restantes.spec.ts` | 7 | B-07 fechado: as cinco ultimas funcoes tampouco escrevem o curinga · nao tem mais cabecalho de CORS escrito a mao · usa o helper compartilhado, nao a constante estatica · resolve a origem antes do preflight, senao o OPTIONS sai sem CORS … |
+| `tests/contracts/cotacoes-multicanal-teto.spec.ts` | 7 | useCotacoesMulticanal: teto e colunas explicitas (etapa 210, P-01/P-04) · limita a listagem no servidor, depois de ordenar · nao usa select( · traz exatamente as colunas que a tela le, nem mais nem menos … |
 | `tests/contracts/ingest-biosync-erro-interno.spec.ts` | 7 | ingest-biosync: erro do banco não vaza para o chamador · a resposta de erro passa pelo helper, sem montar o corpo à mão · não sobra ramo de validação duplicado no catch · falha do insert não lança o erro cru do PostgREST … |
 | `tests/contracts/lgpd-erase-user-erro-interno.spec.ts` | 7 | lgpd-erase-user: erro do banco nao vaza para o chamador · o catch delega para o helper e nao devolve a mensagem do Postgres · cada passo do apagamento registra em qual passo a rotina parou · o detalhe do Postgres vai para o log, so codigo e mensagem … |
 | `tests/contracts/resend-email-erro-provedor.spec.ts` | 7 | resend-email: erro do provedor de e-mail nao chega ao chamador · a resposta do Resend nao vira mensagem da excecao · o corpo do provedor vai para o log, com o status e corte de tamanho · o catch usa o helper da etapa 164, sem ecoar mensagem interna … |

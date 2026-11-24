@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "18f3b11a3bc6da9a83be9f6e994dabe14829c92b",
+  "sha": "45be2b3d71f5f506ee7d2c2f8332ef63139151bb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 07:06 UTC",
-  "files_total": 1569,
-  "code_files": 1217,
-  "code_lines": 198576,
+  "generated_at": "2026-11-24 07:11 UTC",
+  "files_total": 1570,
+  "code_files": 1218,
+  "code_lines": 198683,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "3eb82c5c22c1e002",
+ "facts_hash": "c22c296b2e04a0b6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 408,
+   ".ts": 409,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -29666,7 +29666,7 @@
   {
    "module": "src/hooks",
    "files": 127,
-   "lines": 20138,
+   "lines": 20152,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -30628,10 +30628,11 @@
   },
   {
    "module": "tests",
-   "files": 59,
-   "lines": 5025,
+   "files": 60,
+   "lines": 5118,
    "tables": [
     "audit_logs",
+    "cotacoes_multicanal",
     "freight_selection_rules",
     "profiles",
     "rastreamento_historico",
@@ -30667,6 +30668,7 @@
     "tests/contracts/calendar-teto-entregas.spec.ts",
     "tests/contracts/cors-onda5.spec.ts",
     "tests/contracts/cors-restantes.spec.ts",
+    "tests/contracts/cotacoes-multicanal-teto.spec.ts",
     "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
     "tests/contracts/erro-generico-varredura.spec.ts",
     "tests/contracts/event-key.spec.ts",
@@ -31027,6 +31029,9 @@
     "update": [
      "src/hooks/logistics/useCotacoesMulticanal.tsx",
      "supabase/functions/normalize-freight-response/index.ts"
+    ],
+    "ref": [
+     "tests/contracts/cotacoes-multicanal-teto.spec.ts"
     ]
    },
    "dashboard_table": {
@@ -32114,8 +32119,15 @@
     "valor"
    ],
    "cotacoes_multicanal": [
+    "canal",
     "created_at",
+    "destino_estado",
+    "expires_at",
     "id",
+    "normalization_data",
+    "origem_estado",
+    "prazo_dias",
+    "retry_count",
     "status",
     "transportadora_id",
     "valor_cotado",
@@ -50003,6 +50015,34 @@
     "name": "nenhuma das cinco ficou com o curinga em qualquer cabecalho"
    },
    {
+    "file": "tests/contracts/cotacoes-multicanal-teto.spec.ts",
+    "name": "useCotacoesMulticanal: teto e colunas explicitas (etapa 210, P-01/P-04)"
+   },
+   {
+    "file": "tests/contracts/cotacoes-multicanal-teto.spec.ts",
+    "name": "limita a listagem no servidor, depois de ordenar"
+   },
+   {
+    "file": "tests/contracts/cotacoes-multicanal-teto.spec.ts",
+    "name": "nao usa select("
+   },
+   {
+    "file": "tests/contracts/cotacoes-multicanal-teto.spec.ts",
+    "name": "traz exatamente as colunas que a tela le, nem mais nem menos"
+   },
+   {
+    "file": "tests/contracts/cotacoes-multicanal-teto.spec.ts",
+    "name": "confirma que as colunas descartadas nao sao lidas na tela"
+   },
+   {
+    "file": "tests/contracts/cotacoes-multicanal-teto.spec.ts",
+    "name": "mantem o polling de 30s e o join da transportadora"
+   },
+   {
+    "file": "tests/contracts/cotacoes-multicanal-teto.spec.ts",
+    "name": "nao mexe nas mutacoes nem nos filtros derivados"
+   },
+   {
     "file": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
     "name": "db-health-weekly-report: erro do provedor nao sai no relatorio"
    },
@@ -57987,6 +58027,10 @@
    {
     "file": "src/hooks/logistics/useCostAlerts.tsx",
     "limit": "50"
+   },
+   {
+    "file": "src/hooks/logistics/useCotacoesMulticanal.tsx",
+    "limit": "200"
    },
    {
     "file": "src/hooks/logistics/useFreightIntelligence.tsx",
@@ -78823,7 +78867,7 @@
   },
   "src/hooks/logistics/useCotacoesMulticanal.tsx": {
    "path": "src/hooks/logistics/useCotacoesMulticanal.tsx",
-   "lines": 187,
+   "lines": 201,
    "exports": [
     "interface CotacaoMulticanal",
     "const useCotacoesMulticanal"
@@ -78848,7 +78892,17 @@
    ],
    "table_cols": {
     "cotacoes_multicanal": [
-     "id"
+     "canal",
+     "destino_estado",
+     "expires_at",
+     "id",
+     "normalization_data",
+     "origem_estado",
+     "prazo_dias",
+     "retry_count",
+     "status",
+     "valor_cotado",
+     "workflow_logs"
     ]
    },
    "status_values": [
@@ -78900,6 +78954,9 @@
    ],
    "hooks": [
     "useCotacoesMulticanal"
+   ],
+   "pagination": [
+    "200"
    ]
   },
   "src/hooks/logistics/useDelayPrediction.tsx": {
@@ -91372,6 +91429,33 @@
     "nenhuma das cinco ficou com o curinga em qualquer cabecalho"
    ]
   },
+  "tests/contracts/cotacoes-multicanal-teto.spec.ts": {
+   "path": "tests/contracts/cotacoes-multicanal-teto.spec.ts",
+   "lines": 93,
+   "is_test": true,
+   "tables": [
+    {
+     "table": "cotacoes_multicanal",
+     "op": "ref"
+    },
+    {
+     "table": "cotacoes_multicanal",
+     "op": "ref"
+    }
+   ],
+   "tests": [
+    "useCotacoesMulticanal: teto e colunas explicitas (etapa 210, P-01/P-04)",
+    "limita a listagem no servidor, depois de ordenar",
+    "nao usa select(",
+    "traz exatamente as colunas que a tela le, nem mais nem menos",
+    "confirma que as colunas descartadas nao sao lidas na tela",
+    "mantem o polling de 30s e o join da transportadora",
+    "nao mexe nas mutacoes nem nos filtros derivados"
+   ],
+   "pagination": [
+    "200"
+   ]
+  },
   "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts": {
    "path": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
    "lines": 77,
@@ -92334,10 +92418,21 @@
   }
  },
  "git": {
-  "sha": "18f3b11a3bc6da9a83be9f6e994dabe14829c92b",
+  "sha": "45be2b3d71f5f506ee7d2c2f8332ef63139151bb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "45be2b3",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: teto de 200 e colunas explicitas na listagem de cotacoes multicanal (etapa 210) (#397)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/hooks/logistics/useCotacoesMulticanal.tsx",
+     "tests/contracts/cotacoes-multicanal-teto.spec.ts"
+    ]
+   },
    {
     "sha": "18f3b11",
     "date": "2026-11-24",
@@ -92705,17 +92800,6 @@
      "supabase/functions/_shared/httpError.ts",
      "tests/contracts/http-error.spec.ts"
     ]
-   },
-   {
-    "sha": "5c752ab",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: accuracy-weekly-digest usa invokeFunction com 10s no envio (etapa 163) (#367)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/accuracy-weekly-digest/index.ts",
-     "tests/contracts/accuracy-weekly-digest-timeout.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -92733,10 +92817,6 @@
    ],
    [
     "tests/contracts/ingest-biosync-input.spec.ts",
-    3
-   ],
-   [
-    "supabase/functions/accuracy-weekly-digest/index.ts",
     3
    ],
    [
@@ -92777,6 +92857,10 @@
    ],
    [
     "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+    2
+   ],
+   [
+    "supabase/functions/accuracy-weekly-digest/index.ts",
     2
    ],
    [

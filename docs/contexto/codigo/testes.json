@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 185,
+ "total": 186,
  "por_tipo": {
-  "contrato": 49,
+  "contrato": 50,
   "e2e": 2,
   "pytest": 5,
   "unit": 129
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 59
+   "arquivos": 60
   },
   {
    "padrao": "outro",
@@ -1130,6 +1130,13 @@
    "linhas": 72,
    "testa": [],
    "casos": 6
+  },
+  {
+   "arquivo": "tests/contracts/cotacoes-multicanal-teto.spec.ts",
+   "tipo": "contrato",
+   "linhas": 93,
+   "testa": [],
+   "casos": 7
   },
   {
    "arquivo": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
