@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 779,
- "arestas": 3303,
+ "nos": 780,
+ "arestas": 3305,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -222,7 +222,6 @@
   "src/hooks/rodonaves/index.ts",
   "src/integrations/shared/api-schemas.ts",
   "src/lib/index.ts",
-  "src/lib/rodonaves/index.ts",
   "src/lib/schemas/common.ts",
   "src/utils/index.ts",
   "src/utils/logger.ts",
@@ -255,14 +254,14 @@
    "importado_por": 23
   },
   {
+   "modulo": "hooks/logistics",
+   "depende_de": 10,
+   "importado_por": 15
+  },
+  {
    "modulo": "components/layout",
    "depende_de": 22,
    "importado_por": 2
-  },
-  {
-   "modulo": "hooks/logistics",
-   "depende_de": 9,
-   "importado_por": 15
   },
   {
    "modulo": "hooks/common",

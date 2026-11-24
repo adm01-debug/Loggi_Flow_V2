@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0db0c2a85b7298a10b99e9c1d5ea6a2b29c011cd",
+  "commit": "f58489bfa1c235ef38b50a82265cd04d7fef1065",
   "branch": "main",
-  "data_commit": "2026-11-24T14:59:52-03:00",
+  "data_commit": "2026-11-24T14:59:56-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "f58489b",
+    "data": "2026-11-24",
+    "assunto": "feat: avisa o operador quando o dado da RTE vem de rota alternativa (#449)"
+   },
    {
     "sha": "0db0c2a",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "72b1535",
     "data": "2026-11-24",
     "assunto": "infra: publica o snapshot do banco na branch contexto (#425)"
-   },
-   {
-    "sha": "2d955b0",
-    "data": "2026-11-24",
-    "assunto": "test: cobre o controle de concorrencia do BOX e fecha a base de teste (275/277) (#424)"
    }
   ],
-  "arquivos_mudados_7d": 703,
+  "arquivos_mudados_7d": 705,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/hooks/logistics",
-    "mudancas": 84
+    "mudancas": 85
    },
    {
     "pasta": "src/features/db-observability",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/common",
-    "mudancas": 55
+    "mudancas": 53
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -166,6 +166,10 @@
    {
     "pasta": "src/components/dashboard",
     "mudancas": 30
+   },
+   {
+    "pasta": "src/lib/rodonaves",
+    "mudancas": 28
    },
    {
     "pasta": "coverage/src/lib",
@@ -181,10 +185,6 @@
    },
    {
     "pasta": "src/hooks/common",
-    "mudancas": 25
-   },
-   {
-    "pasta": "src/lib/rodonaves",
     "mudancas": 25
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1606,
-  "arquivos_codigo": 987,
-  "linhas_codigo": 189026,
+  "arquivos_total": 1608,
+  "arquivos_codigo": 989,
+  "linhas_codigo": 189151,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 257,
   "cron_jobs": 28,
-  "testes": 208,
+  "testes": 209,
   "workflows": 17,
   "scripts": 66,
   "docs_md": 264
@@ -460,7 +460,7 @@
   },
   "src/hooks": {
    "arquivos": 131,
-   "linhas": 20738
+   "linhas": 20750
   },
   "src/i18n.ts": {
    "arquivos": 1,
@@ -471,8 +471,8 @@
    "linhas": 6764
   },
   "src/lib": {
-   "arquivos": 64,
-   "linhas": 7841
+   "arquivos": 66,
+   "linhas": 7954
   },
   "src/main.tsx": {
    "arquivos": 1,

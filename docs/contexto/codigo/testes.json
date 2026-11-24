@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 208,
+ "total": 209,
  "por_tipo": {
   "contrato": 57,
   "e2e": 2,
   "pytest": 5,
-  "unit": 144
+  "unit": 145
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 90
+   "arquivos": 91
   },
   {
    "padrao": "tests/",
@@ -679,6 +679,15 @@
     "src/lib/rodonaves/eventCodes.ts"
    ],
    "casos": 21
+  },
+  {
+   "arquivo": "src/lib/rodonaves/fallbackNotice.test.ts",
+   "tipo": "unit",
+   "linhas": 58,
+   "testa": [
+    "src/lib/rodonaves/fallbackNotice.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/lib/rodonaves/freightHealth.test.ts",
@@ -1779,6 +1788,7 @@
   "src/lib/predictions/whatIfSimulator.ts": 2,
   "src/lib/rodonaves/capabilities.ts": 2,
   "src/lib/rodonaves/eventCodes.ts": 3,
+  "src/lib/rodonaves/fallbackNotice.ts": 1,
   "src/lib/rodonaves/freightHealth.ts": 2,
   "src/lib/rodonaves/gatewaySLO.ts": 2,
   "src/lib/rodonaves/latencyTrend.ts": 1,

@@ -2953,7 +2953,8 @@
    "src/hooks/logistics/useSmartCarrierSelection.tsx"
   ],
   "src/hooks/logistics/useRodonavesTracking.tsx": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/rodonaves/index.ts"
   ],
   "src/hooks/logistics/useRodonavesWebhook.tsx": [
    "src/integrations/supabase/client.ts"
@@ -3139,6 +3140,7 @@
   "src/lib/rodonaves/index.ts": [
    "src/lib/rodonaves/capabilities.ts",
    "src/lib/rodonaves/eventCodes.ts",
+   "src/lib/rodonaves/fallbackNotice.ts",
    "src/lib/rodonaves/freightHealth.ts",
    "src/lib/rodonaves/gatewaySLO.ts",
    "src/lib/rodonaves/latencyTrend.ts",

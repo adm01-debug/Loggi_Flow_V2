@@ -16,12 +16,12 @@
    "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (37)",
+   "src/lib (38)",
    "src/services (5)",
    "src/utils (5)"
   ],
   "testes": [
-   "co-localizado (*.test) (90)",
+   "co-localizado (*.test) (91)",
    "tests/ (67)",
    "outro (51)"
   ],
@@ -41,7 +41,7 @@
  "nomenclatura": {
   "componentes": "PascalCase (85%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (94%)",
+  "servicos": "camelCase (95%)",
   "edge_functions": "kebab-case (98%)",
   "tabelas": "snake_case (89%)"
  },
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: avisa o operador quando o dado da RTE vem de rota alternativa (#449)",
    "fix: fecha a cobertura da matriz de capacidades em 60/60 acoes (#448)",
    "fix: usa rotas alternativas nos endpoints 403 da RTE (#446)",
    "feat: calcula peso taxavel na cotacao Rodonaves (#447)",
-   "feat: liga as regras de anomalia de frete na tela de gestao RTE (#445)",
-   "fix: alinha capacidades da RTE a doc v6.9.0 e usa a matriz na UI de clientes (#444)"
+   "feat: liga as regras de anomalia de frete na tela de gestao RTE (#445)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

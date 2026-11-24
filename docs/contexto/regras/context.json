@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "0db0c2a85b7298a10b99e9c1d5ea6a2b29c011cd",
+  "sha": "f58489bfa1c235ef38b50a82265cd04d7fef1065",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 18:00 UTC",
-  "files_total": 1616,
-  "code_files": 1261,
-  "code_lines": 205880,
+  "generated_at": "2026-11-24 18:01 UTC",
+  "files_total": 1618,
+  "code_files": 1263,
+  "code_lines": 206005,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "6631e22ca61caf26",
+ "facts_hash": "d97480a06a92a1c0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -307,7 +307,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 462,
-   ".ts": 430,
+   ".ts": 432,
    ".sql": 273,
    ".mjs": 85,
    ".py": 8,
@@ -24198,7 +24198,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 86
+    "deps_count": 97
    },
    {
     "path": "/coletas",
@@ -24308,7 +24308,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 153
+    "deps_count": 164
    },
    {
     "path": "/conciliacao-automatica",
@@ -24443,7 +24443,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 154
+    "deps_count": 165
    },
    {
     "path": "/conquistas",
@@ -24549,7 +24549,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 181
+    "deps_count": 191
    },
    {
     "path": "/cotacao-multicanal",
@@ -24627,7 +24627,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 184
+    "deps_count": 194
    },
    {
     "path": "/custos",
@@ -24734,7 +24734,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 152
+    "deps_count": 163
    },
    {
     "path": "/dashboard-executivo",
@@ -24831,7 +24831,7 @@
     "rpc_transitive": [
      "add_user_xp"
     ],
-    "deps_count": 97
+    "deps_count": 108
    },
    {
     "path": "/exportacao",
@@ -24993,7 +24993,7 @@
      "rte_gateway_sustained_downtime",
      "rte_rollup_slo_daily"
     ],
-    "deps_count": 89
+    "deps_count": 92
    },
    {
     "path": "/importacao-massa",
@@ -25098,7 +25098,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 164
+    "deps_count": 165
    },
    {
     "path": "/kanban-entregas",
@@ -25209,7 +25209,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 154
+    "deps_count": 165
    },
    {
     "path": "/loja",
@@ -29812,7 +29812,7 @@
   {
    "module": "src/hooks",
    "files": 131,
-   "lines": 20738,
+   "lines": 20750,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -30065,8 +30065,8 @@
   },
   {
    "module": "src/lib",
-   "files": 64,
-   "lines": 7841,
+   "files": 66,
+   "lines": 7954,
    "tables": [],
    "exports": [
     "centroDistribuicao.ts: CoordenadaCD, CD_PADRAO, resolverCentroDistribuicao, CENTRO_DISTRIBUICAO",
@@ -30096,6 +30096,7 @@
     "whatIfSimulator.ts: WHATIF_MAX_CAP, WhatIfContribution, WhatIfProjection, simulateWhatIf",
     "capabilities.ts: RTEGateway, RTECapabilityStatus, RTECapability, CAPABILITY_STATUS_LABELS, GATEWAY_LATENCY, listCapabilities",
     "eventCodes.ts: RTEPhase, RTEExceptionCategory, RTESeverity, RTECodeSystem, RTERawCode, RTERawEvent",
+    "fallbackNotice.ts: RTEFallbackNotice, extractFallbackNotice, fallbackNoticeMessage",
     "freightHealth.ts: FreightSnapshot, FreightAnomaly, FreightHealth, FreightHealthOptions, businessDaysBetween, evaluateFreightHealth",
     "gatewaySLO.ts: GatewaySLOTarget, GatewaySLOInput, SLOStatus, GatewaySLOResult, DEFAULT_SLO_TARGET, normalizeTarget",
     "latencyTrend.ts: LatencySample, LatencyTrendPoint, LatencyTrend, LatencyTrendOptions, buildLatencyTrend, computeDrift",
@@ -30179,6 +30180,8 @@
     "src/lib/rodonaves/capabilities.ts",
     "src/lib/rodonaves/eventCodes.test.ts",
     "src/lib/rodonaves/eventCodes.ts",
+    "src/lib/rodonaves/fallbackNotice.test.ts",
+    "src/lib/rodonaves/fallbackNotice.ts",
     "src/lib/rodonaves/freightHealth.test.ts",
     "src/lib/rodonaves/freightHealth.ts",
     "src/lib/rodonaves/gatewaySLO.test.ts",
@@ -35343,6 +35346,10 @@
    {
     "file": "src/hooks/logistics/useRodonavesTracking.tsx",
     "msg": "${errorPrefix}: ${err.message}"
+   },
+   {
+    "file": "src/hooks/logistics/useRodonavesTracking.tsx",
+    "msg": "Dado obtido por rota alternativa"
    },
    {
     "file": "src/hooks/logistics/useRodonavesTracking.tsx",
@@ -50102,6 +50109,42 @@
    {
     "file": "src/lib/rodonaves/eventCodes.test.ts",
     "name": "é determinístico entre execuções repetidas"
+   },
+   {
+    "file": "src/lib/rodonaves/fallbackNotice.test.ts",
+    "name": "extractFallbackNotice"
+   },
+   {
+    "file": "src/lib/rodonaves/fallbackNotice.test.ts",
+    "name": "devolve null quando a rota principal respondeu"
+   },
+   {
+    "file": "src/lib/rodonaves/fallbackNotice.test.ts",
+    "name": "acha o aviso dentro de data"
+   },
+   {
+    "file": "src/lib/rodonaves/fallbackNotice.test.ts",
+    "name": "marca blocked quando nenhuma alternativa existia"
+   },
+   {
+    "file": "src/lib/rodonaves/fallbackNotice.test.ts",
+    "name": "usa "
+   },
+   {
+    "file": "src/lib/rodonaves/fallbackNotice.test.ts",
+    "name": "ignora arrays e valores primitivos"
+   },
+   {
+    "file": "src/lib/rodonaves/fallbackNotice.test.ts",
+    "name": "nao desce mais de 4 niveis"
+   },
+   {
+    "file": "src/lib/rodonaves/fallbackNotice.test.ts",
+    "name": "fallbackNoticeMessage"
+   },
+   {
+    "file": "src/lib/rodonaves/fallbackNotice.test.ts",
+    "name": "separa o caso bloqueado do caso alternativo"
    },
    {
     "file": "src/lib/rodonaves/freightHealth.test.ts",
@@ -81341,7 +81384,7 @@
   },
   "src/hooks/logistics/useRodonavesTracking.tsx": {
    "path": "src/hooks/logistics/useRodonavesTracking.tsx",
-   "lines": 425,
+   "lines": 437,
    "exports": [
     "const RODONAVES_STATUS_MAP",
     "function useRodonavesTracking"
@@ -81351,6 +81394,7 @@
    ],
    "errors": [
     "${errorPrefix}: ${err.message}",
+    "Dado obtido por rota alternativa",
     "Erro no rastreamento: ${err.message}",
     "Falha ao sincronizar com Rodonaves: ${err.message}"
    ],
@@ -84488,6 +84532,32 @@
     }
    ]
   },
+  "src/lib/rodonaves/fallbackNotice.test.ts": {
+   "path": "src/lib/rodonaves/fallbackNotice.test.ts",
+   "lines": 58,
+   "is_test": true,
+   "tests": [
+    "extractFallbackNotice",
+    "devolve null quando a rota principal respondeu",
+    "acha o aviso dentro de data",
+    "marca blocked quando nenhuma alternativa existia",
+    "usa ",
+    "ignora arrays e valores primitivos",
+    "nao desce mais de 4 niveis",
+    "fallbackNoticeMessage",
+    "separa o caso bloqueado do caso alternativo"
+   ]
+  },
+  "src/lib/rodonaves/fallbackNotice.ts": {
+   "path": "src/lib/rodonaves/fallbackNotice.ts",
+   "lines": 54,
+   "exports": [
+    "interface RTEFallbackNotice",
+    "function extractFallbackNotice",
+    "function fallbackNoticeMessage"
+   ],
+   "doc": "Extrai o aviso de rota alternativa devolvido pelo gateway `rodonaves-api`. Quando uma rota da RTE responde 403, o gateway `rodonaves-api` troca a chamada pela alternativa liberada e marca o payload com `_fallback` (rota usada) e `_note` (explicação). Sem isso o operador não sabe que o dado veio de o …"
+  },
   "src/lib/rodonaves/freightHealth.test.ts": {
    "path": "src/lib/rodonaves/freightHealth.test.ts",
    "lines": 239,
@@ -84623,7 +84693,7 @@
   },
   "src/lib/rodonaves/index.ts": {
    "path": "src/lib/rodonaves/index.ts",
-   "lines": 10
+   "lines": 11
   },
   "src/lib/rodonaves/latencyTrend.test.ts": {
    "path": "src/lib/rodonaves/latencyTrend.test.ts",
@@ -94782,10 +94852,22 @@
   }
  },
  "git": {
-  "sha": "0db0c2a85b7298a10b99e9c1d5ea6a2b29c011cd",
+  "sha": "f58489bfa1c235ef38b50a82265cd04d7fef1065",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "f58489b",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "feat: avisa o operador quando o dado da RTE vem de rota alternativa (#449)",
+    "files": [
+     "src/hooks/logistics/useRodonavesTracking.tsx",
+     "src/lib/rodonaves/fallbackNotice.test.ts",
+     "src/lib/rodonaves/fallbackNotice.ts",
+     "src/lib/rodonaves/index.ts"
+    ]
+   },
    {
     "sha": "0db0c2a",
     "date": "2026-11-24",
@@ -95105,32 +95187,16 @@
      "supabase/schema-catalog.json",
      "supabase/schema-manifest.json"
     ]
-   },
-   {
-    "sha": "3a89bfd",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "chore: guard de CI reprova consulta de listagem sem teto (etapa 211) (#398)",
-    "files": [
-     ".github/workflows/ci-nexus.yml",
-     "docs/qa/05-PROGRESSO.md",
-     "package.json",
-     "scripts/automation.config.json",
-     "scripts/ci/README.md",
-     "scripts/ci/query-limits.allowlist.json",
-     "scripts/ci/validate-query-limits.mjs",
-     "scripts/ci/validate-query-limits.unit.mjs"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    18
+    17
    ],
    [
-    "scripts/automation.config.json",
-    4
+    "src/lib/rodonaves/index.ts",
+    3
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -95145,11 +95211,7 @@
     3
    ],
    [
-    "package.json",
-    3
-   ],
-   [
-    "scripts/ci/README.md",
+    "scripts/automation.config.json",
     3
    ],
    [
@@ -95157,15 +95219,11 @@
     2
    ],
    [
-    "src/lib/rodonaves/index.ts",
-    2
-   ],
-   [
     "scripts/db-audit/grants-baseline.json",
     2
    ],
    [
-    ".github/workflows/ci-nexus.yml",
+    "package.json",
     2
    ],
    [
@@ -95177,8 +95235,24 @@
     2
    ],
    [
+    "scripts/ci/README.md",
+    2
+   ],
+   [
     "docs/qa/03-ACHADOS.md",
     2
+   ],
+   [
+    "src/hooks/logistics/useRodonavesTracking.tsx",
+    1
+   ],
+   [
+    "src/lib/rodonaves/fallbackNotice.test.ts",
+    1
+   ],
+   [
+    "src/lib/rodonaves/fallbackNotice.ts",
+    1
    ],
    [
     "src/lib/rodonaves/capabilities.gateway.test.ts",
@@ -95194,14 +95268,6 @@
    ],
    [
     "supabase/functions/rodonaves-api/index_test.ts",
-    1
-   ],
-   [
-    "src/components/freight/RodonavesQuotation.tsx",
-    1
-   ],
-   [
-    "src/lib/rodonaves/taxableWeight.test.ts",
     1
    ]
   ]

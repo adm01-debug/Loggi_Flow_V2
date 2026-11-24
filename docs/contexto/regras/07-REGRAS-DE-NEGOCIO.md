@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0db0c2a85b` · branch `main` · 2026-11-24 18:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f58489bfa1` · branch `main` · 2026-11-24 18:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2129,6 +2129,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Melhor Envio indisponível: token não configurado no Supabase. | `src/hooks/logistics/useMelhorEnvio.tsx` |
 | N\u00e3o foi poss\u00edvel salvar:  | `src/hooks/logistics/usePredictionAccuracySettings.ts` |
 | ${errorPrefix}: ${err.message} | `src/hooks/logistics/useRodonavesTracking.tsx` |
+| Dado obtido por rota alternativa | `src/hooks/logistics/useRodonavesTracking.tsx` |
 | Erro no rastreamento: ${err.message} | `src/hooks/logistics/useRodonavesTracking.tsx` |
 | Falha ao sincronizar com Rodonaves: ${err.message} | `src/hooks/logistics/useRodonavesTracking.tsx` |
 | Erro no webhook: ${e.message} | `src/hooks/logistics/useRodonavesWebhook.tsx` |
@@ -2221,8 +2222,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Informe o motivo da solicitação. | `src/pages/LogisticaReversa.tsx` |
 | Não autenticado | `src/pages/LojaRecompensas.tsx` |
 | BIOSYNC_CRITICAL: Limite excedido! | `src/pages/MapaRotas.tsx` |
-| Erro:  | `src/pages/Ocorrencias.tsx` |
-| … +190 linhas — lista completa em `context.json` | |
+| … +191 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -2256,7 +2256,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (945 testes em 109 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (954 testes em 110 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2291,6 +2291,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/hooks/rodonaves/useGatewayHealth.test.ts` | 9 | aggregateUptime · retorna vazio para histórico vazio · calcula uptime percentual corretamente · separa métricas por gateway … |
 | `src/lib/predictions/whatIfCompare.test.ts` | 9 | compareScenarios — base · calcula deltas simples e vencedor por OTIF · empate em OTIF → desempata por confiança · empate total → tie … |
 | `src/lib/predictions/whatIfSimulator.test.ts` | 9 | simulateWhatIf — comportamento base · retorna projeção neutra sem seleção · usa Δ histórico quando measured>0 · usa estimativa conservadora quando sem histórico … |
+| `src/lib/rodonaves/fallbackNotice.test.ts` | 9 | extractFallbackNotice · devolve null quando a rota principal respondeu · acha o aviso dentro de data · marca blocked quando nenhuma alternativa existia … |
 | `tests/contracts/event-key.spec.ts` | 9 | buildEventKey (etapa 138, achado B-02) · o mesmo evento gera sempre a mesma chave · descarta partes vazias e devolve null quando nada identifica o evento · sem identificador, entra o hash do corpo - deterministico, nunca aleatorio … |
 | `tests/contracts/ingest-biosync-input.spec.ts` | 9 | ingest-biosync: heart_rate validado (etapa 148 / B-04) · aceita leitura válida e preserva os campos do contrato · aceita os limites fisiológicos 20 e 300 · recusa texto no batimento em vez de decidir o alerta por coerção … |
 | `tests/contracts/invoke-function-timeout.spec.ts` | 9 | invokeFunction · chama o gateway do projeto com o token de serviço e devolve o corpo · não repete a barra quando a URL já termina em / · devolve ok:false com status quando a função responde erro … |
