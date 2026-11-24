@@ -296,7 +296,7 @@
 - [x] **215** — `Notificacoes.tsx`: levar os filtros e a busca para o servidor — onda 6 — Alta
 - [x] **216** — `Notificacoes.tsx`: o tempo real deixa de rebaixar a lista inteira a cada aviso — onda 6 — Alta
 - [x] **217** — `useAccuracyMetaCycle`: uma única consulta a `notifications` para todas as linhas — onda 6 — Média
-- [ ] **218** — `count_prediction_breach_days`: variante que responde todas as transportadoras numa chamada — onda 6 — Média
+- [~] **218** — `count_prediction_breach_days`: variante que responde todas as transportadoras numa chamada — onda 6 — Média · **migration e hook prontos, equivalência comparada; cria função em produção, aguarda o dono**
 - [x] **219** — `useKPIBenchmark`: tirar os `await` de dentro do laço — onda 6 — Média
 - [x] **220** — `useKPIBenchmark`: uma consulta por tabela cobrindo todos os períodos — onda 6 — Média
 - [x] **221** — `useExecutiveMetrics`: mesma consolidação de 18 consultas para 3 — onda 6 — Baixa
@@ -4090,3 +4090,35 @@ Commit publicado: `2026-11-24T14:09:53+00:00` — `chore(contexto): 3 fonte(s) r
 6 migrations com extensão dobrada — `docs/contexto/supabase/migrations/20261124090000_fn_valida_transicao_entrega.sql.sql`
 e outras cinco. São exatamente as migrations aplicadas pelo `aplicar-migration.yml`, cujo registro no ledger
 guarda o nome com `.sql` e o produtor acrescenta `.sql` de novo. O conteúdo está correto; só o nome mente.
+
+
+## Registro da etapa 218 — variante em lote de `count_prediction_breach_days`
+
+**Feito:** `supabase/migrations/20261124133000_count_prediction_breach_days_bulk.sql` (novo) e
+`src/hooks/logistics/useAccuracyMetaCycle.ts` — a RPC que era chamada uma vez por transportadora dentro de um
+`Promise.all` virou uma chamada só, com queda automática para a chamada antiga enquanto a função não existir no
+banco. Também corrige, em `docs/agentes/banco.md`, a frase "não existe workflow que aplique DDL" (existe:
+`aplicar-migration.yml`).
+
+**Definição real lida do banco** (2026-11-24, `pg_get_functiondef`): `count_prediction_breach_days(_target
+numeric, _carrier text DEFAULT NULL) RETURNS integer`, `LANGUAGE sql`, `STABLE SECURITY DEFINER`, `SET
+search_path TO 'public'`, sem `GRANT` explícito — os privilégios são o default do Postgres
+(`information_schema.routine_privileges`: `PUBLIC`, `authenticated`, `postgres`, `service_role`). A variante
+nova repete os três atributos e **não altera nem remove** a função antiga, que continua usada por
+`supabase/functions/accuracy-meta-monitor/index.ts:82` e `src/hooks/logistics/usePredictionAccuracySettings.ts:117`.
+
+**Equivalência de resultado (evidência):** a consulta foi comparada com a transcrição literal da função antiga
+sobre um conjunto sintético de 12 pares — carrier nulo, transportadora nula no dado, linha com `was_accurate`
+nulo, linha fora da janela de 30 dias, meta nula e par repetido — com **0 divergências**. O corpo extraído do
+arquivo `.sql` foi executado no banco com 12 pares: 12 linhas, na ordem de entrada; `_pairs` nulo devolve 0
+linhas. `delay_predictions_history` tem 0 linhas na janela de 30 dias, então hoje todo par devolve 0 — igual ao
+que a tela mostra antes da mudança.
+
+**Verificado:** `npx eslint` nos dois arquivos e `npx tsc --noEmit` (exit 0), `npm run lint:budget` (dentro do
+orçamento), `npm run validate:query-limits` (0 consulta nova sem teto), `npx vitest run
+src/hooks/logistics/useAccuracyMetaCycle.test.ts` (3 casos: lote numa chamada; queda por erro da função em
+lote; queda por resposta incompleta).
+
+**Pendência (Regra 8 — DDL em produção):** a PR fica aberta aguardando o dono. Depois do apply,
+`SELECT proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND
+proname LIKE 'count_prediction_breach_days%'` deve listar **duas** funções.
