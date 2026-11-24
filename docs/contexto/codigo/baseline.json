@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "45763bb541d9d830f57653ccbcf76a9dffb6c60f",
+  "commit": "0db0c2a85b7298a10b99e9c1d5ea6a2b29c011cd",
   "branch": "main",
-  "data_commit": "2026-11-24T14:46:18-03:00",
+  "data_commit": "2026-11-24T14:59:52-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "0db0c2a",
+    "data": "2026-11-24",
+    "assunto": "fix: fecha a cobertura da matriz de capacidades em 60/60 acoes (#448)"
+   },
    {
     "sha": "45763bb",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "2d955b0",
     "data": "2026-11-24",
     "assunto": "test: cobre o controle de concorrencia do BOX e fecha a base de teste (275/277) (#424)"
-   },
-   {
-    "sha": "7d9ad71",
-    "data": "2026-11-24",
-    "assunto": "docs(qa): fecha as etapas 023, 024, 025, 026 e 287 com o banco ao vivo (#422)"
    }
   ],
-  "arquivos_mudados_7d": 702,
+  "arquivos_mudados_7d": 703,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "src/lib/rodonaves",
-    "mudancas": 23
+    "mudancas": 25
    },
    {
     "pasta": "src/components/rodonaves",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1605,
-  "arquivos_codigo": 986,
-  "linhas_codigo": 188990,
+  "arquivos_total": 1606,
+  "arquivos_codigo": 987,
+  "linhas_codigo": 189026,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 257,
   "cron_jobs": 28,
-  "testes": 207,
+  "testes": 208,
   "workflows": 17,
   "scripts": 66,
   "docs_md": 264
@@ -471,8 +471,8 @@
    "linhas": 6764
   },
   "src/lib": {
-   "arquivos": 63,
-   "linhas": 7805
+   "arquivos": 64,
+   "linhas": 7841
   },
   "src/main.tsx": {
    "arquivos": 1,

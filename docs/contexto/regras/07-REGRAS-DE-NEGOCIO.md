@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `45763bb541` · branch `main` · 2026-11-24 17:48 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0db0c2a85b` · branch `main` · 2026-11-24 18:00 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2256,7 +2256,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (941 testes em 108 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (945 testes em 109 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2359,6 +2359,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/conflitoVersao.test.ts` | 4 | assertAtualizou · lanca quando nenhuma linha foi afetada · nao lanca quando a linha foi afetada · nao lanca quando o update nao pediu count |
 | `src/lib/fileSignature.test.ts` | 4 | matchesMagicBytes · aceita PDF cujo cabecalho casa com a assinatura · recusa PNG cujo cabecalho e de JPEG · recusa tipo fora da tabela de assinaturas |
 | `src/lib/validations.test.ts` | 4 | isValidEmail · mantem o veredito da implementacao anterior · trata vazio como valido (campo opcional) · responde de imediato a entrada patologica que travava a regex |
+| `src/lib/rodonaves/capabilities.gateway.test.ts` | 4 | matriz de capacidades x gateway · toda acao exposta pelo gateway tem entrada na matriz · nenhuma entrada da matriz aponta para acao inexistente · o gateway expoe pelo menos 60 acoes |
 | `tests/integration/webhooks.spec.ts` | 4 | Webhook Simulation Suite (real _shared logic) · should validate carrier status updates through the production contract · should refuse events outside the contract · should reject missing required fields (production fail-closed) |
 | `src/hooks/logistics/useRuleTriggers.test.tsx` | 3 | useRuleTriggers · dispara a engine apenas para o trigger on_status_change · engole falhas da engine sem quebrar o fluxo operacional |
 | `src/utils/systemTester.spec.ts` | 3 | System Integrity Tests · should pass all checks when system is healthy · should detect database connectivity failure |

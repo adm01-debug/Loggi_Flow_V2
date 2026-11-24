@@ -1118,7 +1118,7 @@
     "listCapabilities"
    ],
    "export_default": null,
-   "linhas": 357,
+   "linhas": 358,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1132,7 +1132,7 @@
     "components/rodonaves",
     "lib/rodonaves"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {

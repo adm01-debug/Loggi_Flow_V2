@@ -4671,8 +4671,8 @@
   {
    "modulo": "lib/rodonaves",
    "arquivos": 10,
-   "testes": 9,
-   "linhas": 2014,
+   "testes": 10,
+   "linhas": 2015,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
