@@ -23,7 +23,7 @@
   "testes": [
    "co-localizado (*.test) (78)",
    "outro (47)",
-   "tests/ (45)"
+   "tests/ (46)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: smart-carrier-selection responde erro generico na cotacao (etapa 177) (#381)",
    "fix: rodonaves-webhook responde erro generico (etapa 176) (#380)",
    "fix: lalamove-webhook responde erro generico ao webhook (etapa 175) (#379)",
    "fix: nexus-webhook-receiver responde erro generico ao webhook (etapa 174) (#378)",
-   "fix: db-health-weekly-report nao devolve mais o erro do provedor no relatorio (etapa 173) (#377)",
-   "fix: resend-email nao repassa mais o erro do provedor de e-mail (etapa 172) (#376)"
+   "fix: db-health-weekly-report nao devolve mais o erro do provedor no relatorio (etapa 173) (#377)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

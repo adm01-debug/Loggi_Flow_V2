@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `133fb8f6c4` · branch `main` · 2026-11-24 05:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f48a57a9ec` · branch `main` · 2026-11-24 05:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2222,7 +2222,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (667 testes em 77 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (675 testes em 78 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2266,6 +2266,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/resend-email-contrato.spec.ts` | 8 | resend-email: contrato antes de gastar envio (etapa 150 / B-04) · aceita os três campos como os chamadores reais enviam · preserva lista de destinatários, validando cada endereço · recusa destinatário malformado em vez de deixar o Resend cobrar o erro … |
 | `tests/contracts/rodonaves-api-erro-generico.spec.ts` | 8 | rodonaves-api: detalhe do parceiro so no log · apiGet nao repassa o corpo nem o status do parceiro na mensagem · apiGet registra gateway, caminho e status no log, com corte de tamanho · apiMutate faz o mesmo, identificando o metodo HTTP … |
 | `tests/contracts/scheduled-reports-fields.spec.ts` | 8 | scheduled-reports: allowlist do corpo (etapas 143-145) · descarta campos fora da allowlist e recusa user_id/id/timestamps vindos do corpo · update parcial só inclui o que o cliente enviou · normaliza os campos opcionais válidos e aceita null para limpar dia … |
+| `tests/contracts/smart-carrier-selection-erro-generico.spec.ts` | 8 | smart-carrier-selection: erro generico na resposta da cotacao · a resposta de erro nao carrega a mensagem interna · o catch usa o helper da etapa 164, mantendo 500 · erro de validacao continua respondendo 400 com o campo, antes do 500 … |
 | `tests/security/integrations-access.spec.ts` | 8 | Integração: freight_webhooks — RLS · SELECT anônimo é vazio (secret_key protegido) · INSERT anônimo é rejeitado · Integração: bitrix_sync_config — RLS … |
 | `src/lib/centroDistribuicao.test.ts` | 7 | resolverCentroDistribuicao · usa o CD padrao quando o ambiente nao define nada · usa as coordenadas configuradas quando sao validas · ignora configuracao pela metade … |
 | `src/lib/formatters.parse.test.ts` | 7 | parseLocaleNumber · parses Brazilian format with thousands separator · parses US format when both separators are present · treats a lone comma as the decimal separator (BR-first) … |

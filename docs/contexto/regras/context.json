@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "133fb8f6c4ef666b3bdd12b2e69504c742adf843",
+  "sha": "f48a57a9ecdc4e00a708283d0fa2e7b07b692c8b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 05:11 UTC",
-  "files_total": 1553,
-  "code_files": 1201,
-  "code_lines": 197204,
+  "generated_at": "2026-11-24 05:15 UTC",
+  "files_total": 1554,
+  "code_files": 1202,
+  "code_lines": 197269,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "350fe7ee5b75571e",
+ "facts_hash": "4cdc452d1a06f3ac",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 392,
+   ".ts": 393,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30341,7 +30341,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15239,
+   "lines": 15231,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30622,10 +30622,11 @@
   },
   {
    "module": "tests",
-   "files": 45,
-   "lines": 3976,
+   "files": 46,
+   "lines": 4049,
    "tables": [
     "audit_logs",
+    "freight_selection_rules",
     "profiles",
     "tabelas_frete"
    ],
@@ -30681,6 +30682,7 @@
     "tests/contracts/scheduled-reports-erro-interno.spec.ts",
     "tests/contracts/scheduled-reports-fields.spec.ts",
     "tests/contracts/send-password-reset-envio.spec.ts",
+    "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
     "tests/contracts/smart-carrier-selection-input.spec.ts",
     "tests/contracts/webhook-idempotencia.spec.ts",
     "tests/contracts/webhook-status-input.spec.ts",
@@ -31194,6 +31196,9 @@
     ],
     "delete": [
      "src/pages/ConfiguracoesFrete.tsx"
+    ],
+    "ref": [
+     "tests/contracts/smart-carrier-selection-erro-generico.spec.ts"
     ]
    },
    "fretes_internos": {
@@ -50649,6 +50654,38 @@
    {
     "file": "tests/contracts/send-password-reset-envio.spec.ts",
     "name": "mantem o corpo e o link que o resend-email ja recebia"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
+    "name": "smart-carrier-selection: erro generico na resposta da cotacao"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
+    "name": "a resposta de erro nao carrega a mensagem interna"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
+    "name": "o catch usa o helper da etapa 164, mantendo 500"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
+    "name": "erro de validacao continua respondendo 400 com o campo, antes do 500"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
+    "name": "nao disfarca falha de sistema de resultado vazio"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
+    "name": "a regra de escolha de transportadora e os pesos default seguem intactos"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
+    "name": "o caminho de sucesso continua devolvendo as recomendacoes"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
+    "name": "o detalhe do erro segue registrado no log"
    },
    {
     "file": "tests/contracts/smart-carrier-selection-input.spec.ts",
@@ -89113,7 +89150,7 @@
   },
   "supabase/functions/smart-carrier-selection/index.ts": {
    "path": "supabase/functions/smart-carrier-selection/index.ts",
-   "lines": 258,
+   "lines": 250,
    "tables": [
     {
      "table": "freight_selection_rules",
@@ -91302,6 +91339,27 @@
     "mantem o corpo e o link que o resend-email ja recebia"
    ]
   },
+  "tests/contracts/smart-carrier-selection-erro-generico.spec.ts": {
+   "path": "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
+   "lines": 73,
+   "is_test": true,
+   "tables": [
+    {
+     "table": "freight_selection_rules",
+     "op": "ref"
+    }
+   ],
+   "tests": [
+    "smart-carrier-selection: erro generico na resposta da cotacao",
+    "a resposta de erro nao carrega a mensagem interna",
+    "o catch usa o helper da etapa 164, mantendo 500",
+    "erro de validacao continua respondendo 400 com o campo, antes do 500",
+    "nao disfarca falha de sistema de resultado vazio",
+    "a regra de escolha de transportadora e os pesos default seguem intactos",
+    "o caminho de sucesso continua devolvendo as recomendacoes",
+    "o detalhe do erro segue registrado no log"
+   ]
+  },
   "tests/contracts/smart-carrier-selection-input.spec.ts": {
    "path": "tests/contracts/smart-carrier-selection-input.spec.ts",
    "lines": 118,
@@ -91499,10 +91557,21 @@
   }
  },
  "git": {
-  "sha": "133fb8f6c4ef666b3bdd12b2e69504c742adf843",
+  "sha": "f48a57a9ecdc4e00a708283d0fa2e7b07b692c8b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "f48a57a",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: smart-carrier-selection responde erro generico na cotacao (etapa 177) (#381)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/smart-carrier-selection/index.ts",
+     "tests/contracts/smart-carrier-selection-erro-generico.spec.ts"
+    ]
+   },
    {
     "sha": "133fb8f",
     "date": "2026-11-24",
@@ -91832,18 +91901,6 @@
      "supabase/functions/ingest-biosync/parse.ts",
      "tests/contracts/ingest-biosync-input.spec.ts"
     ]
-   },
-   {
-    "sha": "5bfd48e",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: exige e valida data no webhook-status antes de desestruturar (etapa 147)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/webhook-status/index.ts",
-     "supabase/functions/webhook-status/parse.ts",
-     "tests/contracts/webhook-status-input.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -91874,6 +91931,14 @@
    [
     "tests/contracts/ingest-biosync-input.spec.ts",
     2
+   ],
+   [
+    "supabase/functions/smart-carrier-selection/index.ts",
+    1
+   ],
+   [
+    "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
+    1
    ],
    [
     "supabase/functions/rodonaves-webhook/index.ts",
@@ -91917,14 +91982,6 @@
    ],
    [
     "tests/contracts/lalamove-api-upstream-erro.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/execute-protocol/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/execute-protocol-erro-interno.spec.ts",
     1
    ]
   ]

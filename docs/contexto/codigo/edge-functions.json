@@ -1608,7 +1608,7 @@
    "nome": "smart-carrier-selection",
    "entrada": "supabase/functions/smart-carrier-selection/index.ts",
    "arquivos": 2,
-   "linhas": 307,
+   "linhas": 299,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1632,6 +1632,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "httpError.ts",
     "logger.ts",
     "validate.ts"
    ],

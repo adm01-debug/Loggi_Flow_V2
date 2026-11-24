@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 170,
+ "total": 171,
  "por_tipo": {
-  "contrato": 35,
+  "contrato": 36,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 45
+   "arquivos": 46
   }
  ],
  "arquivos": [
@@ -1311,6 +1311,13 @@
    "linhas": 53,
    "testa": [],
    "casos": 4
+  },
+  {
+   "arquivo": "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
+   "tipo": "contrato",
+   "linhas": 73,
+   "testa": [],
+   "casos": 7
   },
   {
    "arquivo": "tests/contracts/smart-carrier-selection-input.spec.ts",
