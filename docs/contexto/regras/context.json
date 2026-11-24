@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "26568aa12ad3646503ea869875eaadb93ecae20b",
+  "sha": "2c4ff205f12aef1b99e21d77b4a86c89a99369ec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 18:19 UTC",
+  "generated_at": "2026-11-24 18:26 UTC",
   "files_total": 1619,
   "code_files": 1264,
-  "code_lines": 206197,
+  "code_lines": 206196,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "a224cda9ba7b5458",
+ "facts_hash": "3acb06c6cd4e2d0f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30511,7 +30511,7 @@
   {
    "module": "supabase/functions",
    "files": 128,
-   "lines": 15932,
+   "lines": 15931,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -91303,7 +91303,7 @@
   },
   "supabase/functions/rodonaves-api/index.ts": {
    "path": "supabase/functions/rodonaves-api/index.ts",
-   "lines": 2064,
+   "lines": 2063,
    "tables": [
     {
      "table": "rte_gateway_health",
@@ -94871,10 +94871,19 @@
   }
  },
  "git": {
-  "sha": "26568aa12ad3646503ea869875eaadb93ecae20b",
+  "sha": "2c4ff205f12aef1b99e21d77b4a86c89a99369ec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "2c4ff20",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: remove import morto de blockedPayload no gateway Rodonaves (#451)",
+    "files": [
+     "supabase/functions/rodonaves-api/index.ts"
+    ]
+   },
    {
     "sha": "26568aa",
     "date": "2026-11-24",
@@ -95195,23 +95204,16 @@
      "docs/qa/03-ACHADOS.md",
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "8406f68",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: traduz recusa de transicao no envio e nao engole erro de regra (#420)",
-    "files": [
-     "src/hooks/logistics/useBusinessRuleEngine.tsx",
-     "src/lib/statusTransitions.ts",
-     "src/pages/Envios.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
     17
+   ],
+   [
+    "supabase/functions/rodonaves-api/index.ts",
+    3
    ],
    [
     "src/lib/rodonaves/capabilities.ts",
@@ -95227,10 +95229,6 @@
    ],
    [
     "src/lib/rodonaves/capabilities.test.ts",
-    2
-   ],
-   [
-    "supabase/functions/rodonaves-api/index.ts",
     2
    ],
    [

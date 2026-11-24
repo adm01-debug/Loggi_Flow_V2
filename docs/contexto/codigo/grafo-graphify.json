@@ -4,10 +4,10 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: npm run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "26568aa12ad3646503ea869875eaadb93ecae20b",
+ "commit_do_grafo": "2c4ff205f12aef1b99e21d77b4a86c89a99369ec",
  "grafo_atual": true,
  "nos": 10300,
- "arestas": 24713,
+ "arestas": 24712,
  "comunidades_total": 949,
  "relacoes": {
   "calls": 3127,
@@ -18,7 +18,7 @@
   "dynamic_import": 117,
   "extends": 1,
   "implements": 1,
-  "imports": 5260,
+  "imports": 5259,
   "imports_from": 5147,
   "indexes": 355,
   "indirect_call": 110,
@@ -31,7 +31,7 @@
   "triggers": 103
  },
  "origem": {
-  "EXTRACTED": 23502,
+  "EXTRACTED": 23501,
   "INFERRED": 1211
  },
  "comunidades": [
@@ -1392,18 +1392,18 @@
    "comunidade": "Envios.tsx"
   },
   {
-   "id": "supabase_functions_rodonaves_api_index",
-   "rotulo": "rodonaves-api/index.ts",
-   "arquivo": "supabase/functions/rodonaves-api/index.ts",
-   "grau": 103,
-   "comunidade": "rodonaves-api/index.ts"
-  },
-  {
    "id": "docs_data_dicionario_dicionário_de_dados_loggi_flow_v2_gerado_do_catálogo_em_2026_08_31",
    "rotulo": "Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31)",
    "arquivo": "docs/data/dicionario.md",
    "grau": 102,
    "comunidade": "Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31)"
+  },
+  {
+   "id": "supabase_functions_rodonaves_api_index",
+   "rotulo": "rodonaves-api/index.ts",
+   "arquivo": "supabase/functions/rodonaves-api/index.ts",
+   "grau": 102,
+   "comunidade": "rodonaves-api/index.ts"
   },
   {
    "id": "src_components_ui_input",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "26568aa12ad3646503ea869875eaadb93ecae20b",
+  "commit": "2c4ff205f12aef1b99e21d77b4a86c89a99369ec",
   "branch": "main",
-  "data_commit": "2026-11-24T15:18:56-03:00",
+  "data_commit": "2026-11-24T15:25:42-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "2c4ff20",
+    "data": "2026-11-24",
+    "assunto": "fix: remove import morto de blockedPayload no gateway Rodonaves (#451)"
+   },
    {
     "sha": "26568aa",
     "data": "2026-11-24",
@@ -126,11 +131,6 @@
     "sha": "fb0f0ef",
     "data": "2026-11-24",
     "assunto": "chore(db): sincronizar artefatos com o banco [auto] (#426)"
-   },
-   {
-    "sha": "9be9e1f",
-    "data": "2026-11-24",
-    "assunto": "feat: adiciona exclusao logica em fretes_internos (coluna deleted_at) (#423)"
    }
   ],
   "arquivos_mudados_7d": 697,
@@ -234,6 +234,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "supabase/functions/rodonaves-api/index.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": "supabase/schema-manifest.json",
     "mudancas": 8
    },
@@ -259,10 +263,6 @@
    },
    {
     "arquivo": "supabase/functions/new-device-alert/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/rodonaves-api/index.ts",
     "mudancas": 7
    },
    {
@@ -301,22 +301,22 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 280
-   },
-   {
-    "autor": "dependabot[bot]",
-    "commits": 10
+    "commits": 281
    },
    {
     "autor": "github-actions[bot]",
     "commits": 10
+   },
+   {
+    "autor": "dependabot[bot]",
+    "commits": 9
    }
   ]
  },
  "contagens": {
   "arquivos_total": 1609,
   "arquivos_codigo": 990,
-  "linhas_codigo": 189343,
+  "linhas_codigo": 189342,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -496,7 +496,7 @@
   },
   "supabase/functions": {
    "arquivos": 128,
-   "linhas": 15932
+   "linhas": 15931
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -550,7 +550,7 @@
   },
   {
    "arquivo": "supabase/functions/rodonaves-api/index.ts",
-   "linhas": 2064
+   "linhas": 2063
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",

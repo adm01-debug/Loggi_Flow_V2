@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: remove import morto de blockedPayload no gateway Rodonaves (#451)",
    "fix: rotas bloqueadas da RTE devolvem payload explícito e contrato amarra matriz ao gateway (#450)",
    "feat: avisa o operador quando o dado da RTE vem de rota alternativa (#449)",
    "fix: fecha a cobertura da matriz de capacidades em 60/60 acoes (#448)",
-   "fix: usa rotas alternativas nos endpoints 403 da RTE (#446)",
-   "feat: calcula peso taxavel na cotacao Rodonaves (#447)"
+   "fix: usa rotas alternativas nos endpoints 403 da RTE (#446)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
