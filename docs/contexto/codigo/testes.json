@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 183,
+ "total": 184,
  "por_tipo": {
-  "contrato": 47,
+  "contrato": 48,
   "e2e": 2,
   "pytest": 5,
   "unit": 129
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 57
+   "arquivos": 58
   },
   {
    "padrao": "outro",
@@ -1100,6 +1100,13 @@
    "linhas": 58,
    "testa": [],
    "casos": 5
+  },
+  {
+   "arquivo": "tests/contracts/calendar-teto-entregas.spec.ts",
+   "tipo": "contrato",
+   "linhas": 64,
+   "testa": [],
+   "casos": 6
   },
   {
    "arquivo": "tests/contracts/cors-onda5.spec.ts",

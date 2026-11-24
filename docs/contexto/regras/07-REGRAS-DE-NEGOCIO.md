@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `67db575b52` · branch `main` · 2026-11-24 06:51 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b0eaf617cc` · branch `main` · 2026-11-24 06:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2230,7 +2230,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (758 testes em 90 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (765 testes em 91 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2285,6 +2285,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/formatters.parse.test.ts` | 7 | parseLocaleNumber · parses Brazilian format with thousands separator · parses US format when both separators are present · treats a lone comma as the decimal separator (BR-first) … |
 | `src/lib/predictions/mitigationRerank.test.ts` | 7 | rerankByROI — comportamento base · retorna score original quando ROI é null · aplica boost para categorias com Δ OTIF positivo · penaliza categorias com Δ OTIF negativo … |
 | `src/test/testInfra.smoke.test.ts` | 7 | renderWithQuery · renderHookWithQuery executa hook com QueryClientProvider · supabaseMock · from().select() resolve com data e error controlados … |
+| `tests/contracts/calendar-teto-entregas.spec.ts` | 7 | useLogisticsCalendar: teto na leitura de entregas (etapa 208, P-01) · limita a consulta de entregas no servidor · ordena pela previsao antes de cortar · usa o teto operacional ja adotado no repositorio … |
 | `tests/contracts/cors-onda5.spec.ts` | 7 | onda 5 de CORS: nenhuma funcao escreve mais o curinga a mao · nao tem mais cabecalho de CORS escrito a mao · usa o helper compartilhado, nao a constante estatica · resolve a origem antes do preflight, senao o OPTIONS sai sem CORS … |
 | `tests/contracts/cors-restantes.spec.ts` | 7 | B-07 fechado: as cinco ultimas funcoes tampouco escrevem o curinga · nao tem mais cabecalho de CORS escrito a mao · usa o helper compartilhado, nao a constante estatica · resolve a origem antes do preflight, senao o OPTIONS sai sem CORS … |
 | `tests/contracts/ingest-biosync-erro-interno.spec.ts` | 7 | ingest-biosync: erro do banco não vaza para o chamador · a resposta de erro passa pelo helper, sem montar o corpo à mão · não sobra ramo de validação duplicado no catch · falha do insert não lança o erro cru do PostgREST … |
