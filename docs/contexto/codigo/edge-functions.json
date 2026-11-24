@@ -83,7 +83,7 @@
    "nome": "accuracy-weekly-digest",
    "entrada": "supabase/functions/accuracy-weekly-digest/index.ts",
    "arquivos": 2,
-   "linhas": 439,
+   "linhas": 435,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -100,11 +100,10 @@
    ],
    "env_via_shared": [],
    "buckets": [],
-   "chama_edges": [
-    "resend-email"
-   ],
+   "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "invokeFunction.ts",
     "logger.ts"
    ],
    "chamada_pelo_front": [
@@ -1364,9 +1363,7 @@
    "chamada_pelo_front": [
     "src/pages/APIDocumentation.tsx"
    ],
-   "chamada_por_edges": [
-    "accuracy-weekly-digest"
-   ],
+   "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 1

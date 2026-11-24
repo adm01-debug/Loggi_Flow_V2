@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 156,
+ "total": 157,
  "por_tipo": {
-  "contrato": 21,
+  "contrato": 22,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 31
+   "arquivos": 32
   }
  ],
  "arquivos": [
@@ -1058,6 +1058,13 @@
    "arquivo": "tests/contracts/accuracy-meta-monitor-timeout.spec.ts",
    "tipo": "contrato",
    "linhas": 61,
+   "testa": [],
+   "casos": 5
+  },
+  {
+   "arquivo": "tests/contracts/accuracy-weekly-digest-timeout.spec.ts",
+   "tipo": "contrato",
+   "linhas": 60,
    "testa": [],
    "casos": 5
   },

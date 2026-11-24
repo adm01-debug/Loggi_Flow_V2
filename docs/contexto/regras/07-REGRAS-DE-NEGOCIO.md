@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e9af646961` · branch `main` · 2026-11-24 03:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5c752ab4b6` · branch `main` · 2026-11-24 03:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1591,6 +1591,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `CRON_MINUTE_UTC` | `15` | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
 | `WEEK_MS` | `7 * 24 * 60 * 60 * 1000` | `supabase/functions/accuracy-weekly-digest/digest.ts` |
 | `CARRIER_ALL_LABEL` | `"Todas as transportadoras"` | `supabase/functions/accuracy-weekly-digest/digest.ts` |
+| `DIGEST_EMAIL_TIMEOUT_MS` | `10_000` | `supabase/functions/accuracy-weekly-digest/index.ts` |
 | `MAX_MESSAGE_LENGTH` | `4000` | `supabase/functions/ai-logistics-assistant/parse.ts` |
 | `MAX_HISTORY_ITEMS` | `10` | `supabase/functions/ai-logistics-assistant/parse.ts` |
 | `MAX_HISTORY_ITEM_LENGTH` | `8000` | `supabase/functions/ai-logistics-assistant/parse.ts` |
@@ -2221,7 +2222,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (568 testes em 63 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (574 testes em 64 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2267,6 +2268,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/test/testInfra.smoke.test.ts` | 7 | renderWithQuery · renderHookWithQuery executa hook com QueryClientProvider · supabaseMock · from().select() resolve com data e error controlados … |
 | `src/hooks/rodonaves/useSLOSnapshots.test.ts` | 6 | aggregateSnapshots · retorna vazio sem linhas · agrupa por gateway e conta dias · conta dias violados e pior P95 … |
 | `tests/contracts/accuracy-meta-monitor-timeout.spec.ts` | 6 | accuracy-meta-monitor: canais externos com tempo limite · nao usa mais functions.invoke e importa o helper · o e-mail sai pelo helper com tempo limite e o mesmo corpo · o whatsapp sai pelo helper com tempo limite e o mesmo corpo … |
+| `tests/contracts/accuracy-weekly-digest-timeout.spec.ts` | 6 | accuracy-weekly-digest: envio com tempo limite · nao usa mais functions.invoke e importa o helper · envia pelo helper com tempo limite e o mesmo corpo · registra o motivo curto da falha em vez da mensagem crua … |
 | `tests/contracts/predict-delays-timeout.spec.ts` | 6 | predict-delays: aviso interno com tempo limite · nao usa mais functions.invoke nos dois arquivos · mantem o corpo do aviso e conta cada envio que falhou · registra o resumo dos avisos que falharam, sem lancar … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
@@ -2357,7 +2359,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `notify_whatsapp` | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
 | `notify_email` | `supabase/functions/accuracy-meta-monitor/simulator_test.ts` |
 | `notify_whatsapp` | `supabase/functions/accuracy-meta-monitor/simulator_test.ts` |
-| `invoke(` | `supabase/functions/accuracy-weekly-digest/index.ts` |
 | `notify_email` | `supabase/functions/accuracy-weekly-digest/index.ts` |
 | `notify_alert` | `supabase/functions/bitrix24-integration/index.ts` |
 | `notify` | `supabase/functions/ingest-biosync/index.ts` |
@@ -2497,6 +2498,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Decide se o próximo alerta para (user, carrier) deve escalar para WhatsApp | `supabase/functions/accuracy-meta-monitor/escalation.ts` |
 | helper com tempo limite — sem ele um provedor lento segurava o cron inteiro. | `supabase/functions/accuracy-meta-monitor/index.ts` |
 | - Email exige formato mínimo `x@y.z`. | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
+| limite — sem ele um resend-email lento prendia a funcao por destinatario. | `supabase/functions/accuracy-weekly-digest/index.ts` |
 | Validação do texto que vai para o modelo (etapa 153 / achado B-04). | `supabase/functions/ai-logistics-assistant/parse.ts` |
 | Bitrix returns only count, no items, for limit -1 | `supabase/functions/bitrix24-integration/index.ts` |
 | Contract Validation | `supabase/functions/carrier-webhook-receiver/index.ts` |

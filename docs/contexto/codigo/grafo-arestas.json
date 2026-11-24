@@ -4263,6 +4263,7 @@
    "supabase/functions/accuracy-meta-monitor/escalation.ts"
   ],
   "supabase/functions/accuracy-weekly-digest/index.ts": [
+   "supabase/functions/_shared/invokeFunction.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/accuracy-weekly-digest/digest.ts"
   ],
