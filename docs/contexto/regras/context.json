@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "4e04c9d27bc98d671e060eb372e0eaf425c2736f",
+  "sha": "855770930a3a38ca4ea2e47b0dac92a447de1856",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 04:32 UTC",
-  "files_total": 1547,
-  "code_files": 1195,
-  "code_lines": 196700,
+  "generated_at": "2026-11-24 04:39 UTC",
+  "files_total": 1548,
+  "code_files": 1196,
+  "code_lines": 196824,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "a99cfcc712fb31ad",
+ "facts_hash": "98efd9912cda04f5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 386,
+   ".ts": 387,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -26576,12 +26576,12 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     "${method} ${path} failed [${res.status}]: ${await res.text()}",
-     "Batch receipts by protocols failed [${res.status}]: ${await res.text()}",
+     "${method} ${path} failed",
      "CEP inválido: informe 8 dígitos",
      "CEP não encontrado no ViaCEP",
+     "Falha ao buscar comprovantes por protocolos",
      "Falha de autenticacao na transportadora",
-     "GET ${path} failed [${res.status}]: ${await res.text()}",
+     "GET ${path} failed",
      "HTTP ${res.status}",
      "Não foi possível resolver o CEP ${zip}. Tentativas: ${errors.join("
     ],
@@ -30339,7 +30339,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15201,
+   "lines": 15229,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30620,8 +30620,8 @@
   },
   {
    "module": "tests",
-   "files": 39,
-   "lines": 3510,
+   "files": 40,
+   "lines": 3606,
    "tables": [
     "audit_logs",
     "profiles",
@@ -30670,6 +30670,7 @@
     "tests/contracts/predict-delays-timeout.spec.ts",
     "tests/contracts/resend-email-contrato.spec.ts",
     "tests/contracts/rodonaves-api-auth-erro.spec.ts",
+    "tests/contracts/rodonaves-api-erro-generico.spec.ts",
     "tests/contracts/scheduled-reports-erro-interno.spec.ts",
     "tests/contracts/scheduled-reports-fields.spec.ts",
     "tests/contracts/send-password-reset-envio.spec.ts",
@@ -35643,11 +35644,7 @@
    },
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
-    "msg": "${method} ${path} failed [${res.status}]: ${await res.text()}"
-   },
-   {
-    "file": "supabase/functions/rodonaves-api/index.ts",
-    "msg": "Batch receipts by protocols failed [${res.status}]: ${await res.text()}"
+    "msg": "${method} ${path} failed"
    },
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
@@ -35659,11 +35656,15 @@
    },
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
+    "msg": "Falha ao buscar comprovantes por protocolos"
+   },
+   {
+    "file": "supabase/functions/rodonaves-api/index.ts",
     "msg": "Falha de autenticacao na transportadora"
    },
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
-    "msg": "GET ${path} failed [${res.status}]: ${await res.text()}"
+    "msg": "GET ${path} failed"
    },
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
@@ -50360,6 +50361,38 @@
    {
     "file": "tests/contracts/rodonaves-api-auth-erro.spec.ts",
     "name": "o fluxo de token nao mudou: cache, validade e credencial obrigatoria"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-erro-generico.spec.ts",
+    "name": "rodonaves-api: detalhe do parceiro so no log"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-erro-generico.spec.ts",
+    "name": "apiGet nao repassa o corpo nem o status do parceiro na mensagem"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-erro-generico.spec.ts",
+    "name": "apiGet registra gateway, caminho e status no log, com corte de tamanho"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-erro-generico.spec.ts",
+    "name": "apiMutate faz o mesmo, identificando o metodo HTTP"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-erro-generico.spec.ts",
+    "name": "comprovantes por protocolos lanca mensagem fixa"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-erro-generico.spec.ts",
+    "name": "a resposta de erro usa o texto do codigo que nos lancamos, nao o do parceiro"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-erro-generico.spec.ts",
+    "name": "o erro inesperado passa pelo helper da etapa 164, sem ecoar mensagem"
+   },
+   {
+    "file": "tests/contracts/rodonaves-api-erro-generico.spec.ts",
+    "name": "o mapa cobre os cinco codigos, com mensagem em portugues"
    },
    {
     "file": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
@@ -88462,7 +88495,7 @@
   },
   "supabase/functions/rodonaves-api/index.ts": {
    "path": "supabase/functions/rodonaves-api/index.ts",
-   "lines": 1736,
+   "lines": 1764,
    "tables": [
     {
      "table": "rte_gateway_health",
@@ -88498,12 +88531,12 @@
     "SUPABASE_URL"
    ],
    "errors": [
-    "${method} ${path} failed [${res.status}]: ${await res.text()}",
-    "Batch receipts by protocols failed [${res.status}]: ${await res.text()}",
+    "${method} ${path} failed",
     "CEP inválido: informe 8 dígitos",
     "CEP não encontrado no ViaCEP",
+    "Falha ao buscar comprovantes por protocolos",
     "Falha de autenticacao na transportadora",
-    "GET ${path} failed [${res.status}]: ${await res.text()}",
+    "GET ${path} failed",
     "HTTP ${res.status}",
     "Não foi possível resolver o CEP ${zip}. Tentativas: ${errors.join(",
     "RODONAVES credentials not configured",
@@ -90929,6 +90962,24 @@
     "o fluxo de token nao mudou: cache, validade e credencial obrigatoria"
    ]
   },
+  "tests/contracts/rodonaves-api-erro-generico.spec.ts": {
+   "path": "tests/contracts/rodonaves-api-erro-generico.spec.ts",
+   "lines": 96,
+   "is_test": true,
+   "errors": [
+    "Falha ao buscar comprovantes por protocolos"
+   ],
+   "tests": [
+    "rodonaves-api: detalhe do parceiro so no log",
+    "apiGet nao repassa o corpo nem o status do parceiro na mensagem",
+    "apiGet registra gateway, caminho e status no log, com corte de tamanho",
+    "apiMutate faz o mesmo, identificando o metodo HTTP",
+    "comprovantes por protocolos lanca mensagem fixa",
+    "a resposta de erro usa o texto do codigo que nos lancamos, nao o do parceiro",
+    "o erro inesperado passa pelo helper da etapa 164, sem ecoar mensagem",
+    "o mapa cobre os cinco codigos, com mensagem em portugues"
+   ]
+  },
   "tests/contracts/scheduled-reports-erro-interno.spec.ts": {
    "path": "tests/contracts/scheduled-reports-erro-interno.spec.ts",
    "lines": 77,
@@ -91177,10 +91228,21 @@
   }
  },
  "git": {
-  "sha": "4e04c9d27bc98d671e060eb372e0eaf425c2736f",
+  "sha": "855770930a3a38ca4ea2e47b0dac92a447de1856",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "8557709",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: rodonaves-api devolve erro generico e mantem o detalhe so no log (etapa 171) (#375)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/rodonaves-api/index.ts",
+     "tests/contracts/rodonaves-api-erro-generico.spec.ts"
+    ]
+   },
    {
     "sha": "4e04c9d",
     "date": "2026-11-24",
@@ -91521,21 +91583,6 @@
      "src/hooks/system/useNexusHealth.ts",
      "src/lib/realtimeChannel.ts"
     ]
-   },
-   {
-    "sha": "1737b57",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: cancela temporizadores sem referencia em seis hooks (etapas 123-127) (#345)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/common/useImportData.ts",
-     "src/hooks/data/useDocumentUpload.ts",
-     "src/hooks/gamification/useAchievementNotifications.tsx",
-     "src/hooks/logistics/useSLANotifications.tsx",
-     "src/hooks/notifications/useSecurityPushNotifications.tsx",
-     "src/hooks/ui/useOnboarding.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -91546,6 +91593,10 @@
    [
     "supabase/functions/ingest-biosync/index.ts",
     3
+   ],
+   [
+    "supabase/functions/rodonaves-api/index.ts",
+    2
    ],
    [
     "supabase/functions/lalamove-api/index.ts",
@@ -91572,7 +91623,7 @@
     2
    ],
    [
-    "supabase/functions/rodonaves-api/index.ts",
+    "tests/contracts/rodonaves-api-erro-generico.spec.ts",
     1
    ],
    [
@@ -91613,10 +91664,6 @@
    ],
    [
     "tests/contracts/http-error.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/accuracy-weekly-digest/index.ts",
     1
    ]
   ]

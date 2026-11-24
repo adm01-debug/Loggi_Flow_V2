@@ -4476,6 +4476,7 @@
   "supabase/functions/rodonaves-api/index.ts": [
    "supabase/functions/_shared/circuitBreaker.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/httpError.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
    "supabase/functions/_shared/redis.ts",

@@ -1379,7 +1379,7 @@
    "nome": "rodonaves-api",
    "entrada": "supabase/functions/rodonaves-api/index.ts",
    "arquivos": 1,
-   "linhas": 1736,
+   "linhas": 1764,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1420,6 +1420,7 @@
    "usa_shared": [
     "circuitBreaker.ts",
     "cors.ts",
+    "httpError.ts",
     "logger.ts",
     "rateLimiter.ts",
     "redis.ts",
