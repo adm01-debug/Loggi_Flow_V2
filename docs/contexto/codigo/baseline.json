@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fbbf619e5c6ee168ad14cf0b7c0c9e573a2d78e8",
+  "commit": "3cd55fa4eaac2b146f47fdeba74afbe49b859be4",
   "branch": "main",
-  "data_commit": "2026-11-24T06:41:01-03:00",
+  "data_commit": "2026-11-24T06:49:47-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "3cd55fa",
+    "data": "2026-11-24",
+    "assunto": "fix: testes de scripts voltam a passar (secrets, menu multilinha, auth e budget) (#414)"
+   },
    {
     "sha": "fbbf619",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "d66daf3",
     "data": "2026-11-24",
     "assunto": "docs: documenta teto e paginacao das listagens (etapa 203) (#390)"
-   },
-   {
-    "sha": "5a0257b",
-    "data": "2026-11-24",
-    "assunto": "feat: cria useServerPagination e fecha o contrato de paginacao no servidor (etapa 202) (#389)"
    }
   ],
-  "arquivos_mudados_7d": 679,
+  "arquivos_mudados_7d": 683,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1574,
   "arquivos_codigo": 968,
-  "linhas_codigo": 185206,
+  "linhas_codigo": 185207,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -404,7 +404,7 @@
   },
   "scripts/inventario": {
    "arquivos": 8,
-   "linhas": 2902
+   "linhas": 2903
   },
   "scripts/lib": {
    "arquivos": 2,

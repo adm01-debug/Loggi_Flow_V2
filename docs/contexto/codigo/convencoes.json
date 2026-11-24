@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: testes de scripts voltam a passar (secrets, menu multilinha, auth e budget) (#414)",
    "feat: testes travam o fail-closed da assinatura e a idempotencia dos webhooks (etapas 279-280) (#413)",
    "fix: gerador de contexto para de afirmar \"sem RLS\" no que nao viu (etapas 020-022) (#412)",
    "chore: marca etapas 267-269, 276 e 278 concluidas com evidencia (#411)",
-   "fix: checagem de conflito de versao em um utilitario unico (etapas 044-048) (#410)",
-   "feat: escolha da cotacao, gravacao do blast e estados de leitura (etapas 040-042) (#409)"
+   "fix: checagem de conflito de versao em um utilitario unico (etapas 044-048) (#410)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -617,7 +617,7 @@
   {
    "arquivo": "scripts/ops/pos_deploy_functions.sql",
    "descricao": "Runbook pós-deploy das edge functions (auditoria 2026-09-02) — projeto jvfhclubfpxrtrrazrgr Só comentários: colar este arquivo num SQL editor não executa nada.",
-   "linhas": 99,
+   "linhas": 100,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
@@ -626,7 +626,7 @@
   {
    "arquivo": "scripts/ops/set_missing_secrets.sh",
    "descricao": "Secrets das edge functions do projeto oficial — referencia dos NOMES esperados e envio dos que ainda estao com PLACEHOLDER_NEEDS_SETUP (cutover, etapa 83).",
-   "linhas": 274,
+   "linhas": 280,
    "env": [],
    "npm_scripts": [],
    "workflows": [

@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "fbbf619e5c6ee168ad14cf0b7c0c9e573a2d78e8",
+  "sha": "3cd55fa4eaac2b146f47fdeba74afbe49b859be4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 09:41 UTC",
+  "generated_at": "2026-11-24 10:14 UTC",
   "files_total": 1584,
   "code_files": 1232,
-  "code_lines": 201764,
+  "code_lines": 201766,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "3a426bcd6436cadc",
+ "facts_hash": "b4a2cd71d652158a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -28970,7 +28970,7 @@
   {
    "module": "scripts",
    "files": 98,
-   "lines": 36116,
+   "lines": 36118,
    "tables": [
     "a",
     "apos_glob",
@@ -69698,7 +69698,7 @@
   },
   "scripts/inventario/gerar-rotas.unit.mjs": {
    "path": "scripts/inventario/gerar-rotas.unit.mjs",
-   "lines": 491,
+   "lines": 492,
    "exports": [
     "const AppSidebar",
     "function Index",
@@ -70110,7 +70110,7 @@
   },
   "scripts/ops/pos_deploy_functions.sql": {
    "path": "scripts/ops/pos_deploy_functions.sql",
-   "lines": 99,
+   "lines": 100,
    "temporal": [
     "-- WHERE created > now() - interval '1 hour' GROUP BY 1 ORDER BY 1;"
    ],
@@ -93675,10 +93675,24 @@
   }
  },
  "git": {
-  "sha": "fbbf619e5c6ee168ad14cf0b7c0c9e573a2d78e8",
+  "sha": "3cd55fa4eaac2b146f47fdeba74afbe49b859be4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "3cd55fa",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: testes de scripts voltam a passar (secrets, menu multilinha, auth e budget) (#414)",
+    "files": [
+     ".warning-budget.json",
+     "scripts/inventario/gerar-rotas.unit.mjs",
+     "scripts/ops/pos-deploy-functions.unit.mjs",
+     "scripts/ops/pos_deploy_functions.sql",
+     "scripts/ops/set-missing-secrets.unit.mjs",
+     "scripts/ops/set_missing_secrets.sh"
+    ]
+   },
    {
     "sha": "fbbf619",
     "date": "2026-11-24",
@@ -94121,49 +94135,12 @@
      "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
      "tests/contracts/rodonaves-webhook-erro-generico.spec.ts"
     ]
-   },
-   {
-    "sha": "0b8a3cb",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: onda 5 de CORS tira o curinga de 19 funcoes (etapas 180-198) (#384)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/accuracy-weekly-digest/index.ts",
-     "supabase/functions/bitrix24-integration/index.ts",
-     "supabase/functions/check-password-breach/index.ts",
-     "supabase/functions/execute-protocol/index.ts",
-     "supabase/functions/geocode-address/index.ts",
-     "supabase/functions/get-mapbox-token/index.ts",
-     "supabase/functions/ingest-biosync/index.ts",
-     "supabase/functions/log-login-attempt/index.ts",
-     "supabase/functions/log-security-event/index.ts",
-     "supabase/functions/new-device-alert/index.ts",
-     "supabase/functions/nexus-auto-healing/index.ts",
-     "supabase/functions/normalize-freight-response/index.ts",
-     "supabase/functions/ocr-receipt-processor/index.ts",
-     "supabase/functions/push-send/index.ts",
-     "supabase/functions/resend-email/index.ts",
-     "supabase/functions/send-password-reset/index.ts",
-     "supabase/functions/validate-login/index.ts",
-     "supabase/functions/webhook-status/index.ts",
-     "supabase/functions/whatsapp-notification/index.ts",
-     "tests/contracts/cors-onda5.spec.ts",
-     "tests/contracts/erro-generico-varredura.spec.ts",
-     "tests/contracts/execute-protocol-erro-interno.spec.ts",
-     "tests/contracts/ingest-biosync-erro-interno.spec.ts",
-     "tests/contracts/ingest-biosync-input.spec.ts",
-     "tests/contracts/ocr-receipt-entrada.spec.ts",
-     "tests/contracts/resend-email-contrato.spec.ts",
-     "tests/contracts/resend-email-erro-provedor.spec.ts",
-     "tests/contracts/webhook-status-input.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    30
+    29
    ],
    [
     "src/hooks/logistics/useLogisticsCalendar.tsx",
@@ -94214,31 +94191,31 @@
     2
    ],
    [
-    "supabase/functions/push-send/index.ts",
-    2
+    ".warning-budget.json",
+    1
    ],
    [
-    "supabase/functions/ingest-biosync/index.ts",
-    2
+    "scripts/inventario/gerar-rotas.unit.mjs",
+    1
    ],
    [
-    "tests/contracts/cors-onda5.spec.ts",
-    2
+    "scripts/ops/pos-deploy-functions.unit.mjs",
+    1
    ],
    [
-    "tests/contracts/ingest-biosync-input.spec.ts",
-    2
+    "scripts/ops/pos_deploy_functions.sql",
+    1
+   ],
+   [
+    "scripts/ops/set-missing-secrets.unit.mjs",
+    1
+   ],
+   [
+    "scripts/ops/set_missing_secrets.sh",
+    1
    ],
    [
     "supabase/functions/_shared/idempotency.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/webhookSignature.test.ts",
-    1
-   ],
-   [
-    "docs/qa/03-ACHADOS.md",
     1
    ]
   ]

@@ -291,7 +291,7 @@
   {
    "arquivo": "scripts/inventario/gerar-rotas.unit.mjs",
    "tipo": "unit",
-   "linhas": 491,
+   "linhas": 492,
    "testa": [
     "scripts/inventario/gerar-rotas.mjs",
     "src/components/auth/ProtectedRoute.tsx",
@@ -299,7 +299,7 @@
     "src/components/ui/button.tsx",
     "src/integrations/supabase/client.ts"
    ],
-   "casos": 26
+   "casos": 25
   },
   {
    "arquivo": "scripts/inventario/mudou-conteudo.unit.mjs",
