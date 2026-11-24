@@ -770,8 +770,8 @@
   {
    "nome": "lalamove-tracking",
    "entrada": "supabase/functions/lalamove-tracking/index.ts",
-   "arquivos": 1,
-   "linhas": 183,
+   "arquivos": 2,
+   "linhas": 219,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -795,7 +795,8 @@
     "circuitBreaker.ts",
     "cors.ts",
     "logger.ts",
-    "safeFetch.ts"
+    "safeFetch.ts",
+    "validate.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/logistics/useLalamoveTracking.tsx",

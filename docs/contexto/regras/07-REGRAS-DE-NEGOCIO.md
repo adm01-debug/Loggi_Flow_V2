@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c40222c6cf` · branch `main` · 2026-11-24 01:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4ef5bbcbb0` · branch `main` · 2026-11-24 01:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1590,6 +1590,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `RATE_LIMIT_WINDOW_MS` | `60 * 1000` | `supabase/functions/check-rate-limit/index.ts` |
 | `MAX_REQUESTS_PER_WINDOW` | `100` | `supabase/functions/check-rate-limit/index.ts` |
 | `BLOCK_DURATION_MS` | `15 * 60 * 1000` | `supabase/functions/check-rate-limit/index.ts` |
+| `MAX_ID_LENGTH` | `64` | `supabase/functions/lalamove-tracking/parse.ts` |
 | `MAX_VOLUMES` | `50` | `supabase/functions/melhor-envio-api/parse.ts` |
 | `MAX_QUANTITY` | `999` | `supabase/functions/melhor-envio-api/parse.ts` |
 | `MAX_BATCH` | `100` | `supabase/functions/push-send/index.ts` |
@@ -2208,7 +2209,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (474 testes em 52 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (485 testes em 53 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2226,6 +2227,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/melhor-envio-cotacao.spec.ts` | 12 | melhor-envio-api: corpo da cotação (etapa 151 / B-04) · aceita o payload do painel e normaliza os CEPs para 8 dígitos · recusa cotação sem CEP de destino, nomeando o campo · recusa CEP que não tem 8 dígitos … |
 | `src/lib/statusTransitions.test.ts` | 11 | TRANSICOES_ENTREGA · todo valor do enum e chave do mapa · pronto_despacho nao pode ir direto para entregue · saiu_entrega pode ir para entregue ou ocorrencia … |
 | `src/lib/predictions/mitigationRecommender.test.ts` | 11 | scoreImpact / priorityFromScore · bucket dominante recebe score 100 · bucket vazio recebe score 0 · bordas de prioridade são estáveis … |
+| `tests/contracts/lalamove-tracking-id.spec.ts` | 11 | lalamove-tracking: identificador de rastreio (etapa 152 / B-04) · aceita o orderId que a Lalamove devolve · aceita identificador com hífen e sublinhado dentro do teto · recusa chamada sem orderId … |
 | `tests/contracts/webhook-status-input.spec.ts` | 11 | webhook-status: entrada validada (etapa 147 / B-04) · preserva os campos de data em notify_status_change · recusa corpo sem data em vez de devolver 500 · recusa data nulo, em lista ou com tipo errado … |
 | `src/hooks/common/useBulkActions.test.ts` | 9 | useBulkActions — selection state · toggle adds and removes an id idempotently · selectAll captures every id; clearSelection resets to empty · useBulkActions — mutation dispatch … |
 | `src/hooks/rodonaves/useGatewayHealth.test.ts` | 9 | aggregateUptime · retorna vazio para histórico vazio · calcula uptime percentual corretamente · separa métricas por gateway … |
@@ -2487,6 +2489,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | A politica de uso do Nominatim pede no maximo 1 consulta por segundo. | `supabase/functions/geocode-address/index.ts` |
 | P15: smoke test — get-mapbox-token must not leak secret token | `supabase/functions/get-mapbox-token/index_test.ts` |
 | P15: smoke test — health endpoint must always respond and never leak secrets | `supabase/functions/health/index_test.ts` |
+| Validação dos identificadores de rastreio da Lalamove (etapa 152 / achado B-04). | `supabase/functions/lalamove-tracking/parse.ts` |
 | P13: rate limit per IP (100 req/min for webhooks) | `supabase/functions/lalamove-webhook/index.ts` |
 | Contract Validation | `supabase/functions/lalamove-webhook/index.ts` |
 | P15: smoke test — lgpd-erase-user must require auth | `supabase/functions/lgpd-erase-user/index_test.ts` |

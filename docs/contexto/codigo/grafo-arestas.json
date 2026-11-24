@@ -4342,7 +4342,12 @@
    "supabase/functions/_shared/circuitBreaker.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts",
-   "supabase/functions/_shared/safeFetch.ts"
+   "supabase/functions/_shared/safeFetch.ts",
+   "supabase/functions/_shared/validate.ts",
+   "supabase/functions/lalamove-tracking/parse.ts"
+  ],
+  "supabase/functions/lalamove-tracking/parse.ts": [
+   "supabase/functions/_shared/validate.ts"
   ],
   "supabase/functions/lalamove-webhook/index.ts": [
    "supabase/functions/_shared/contract-validator.ts",
