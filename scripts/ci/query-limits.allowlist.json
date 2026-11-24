@@ -1,0 +1,15 @@
+{
+  "_comentario": "Allowlist do guard de teto de listagem (scripts/ci/validate-query-limits.mjs). 'tabelas' = dominio pequeno, sem teto de proposito. 'baseline' = divida congelada por arquivo:tabela; a catraca falha quando a contagem sobe.",
+  "tabelas": {
+    "transportadoras": "catalogo de transportadoras homologadas; dezenas de linhas, cresce por cadastro manual",
+    "clientes": "carteira de clientes da operacao; cresce por cadastro, nao por pedido",
+    "fornecedores": "cadastro de fornecedores; mesma natureza do catalogo de clientes",
+    "permissions": "catalogo fixo de permissoes do produto (seed, muda com deploy)",
+    "achievements": "catalogo fixo de conquistas de gamificacao (seed)",
+    "reward_items": "catalogo fixo de itens da loja de recompensas (seed)",
+    "feature_flags": "catalogo fixo de feature flags (seed)",
+    "tabelas_frete": "tabelas de frete por transportadora; muda por configuracao, poucas dezenas",
+    "transportadora_rotas": "rotas cadastradas por transportadora; dominio de configuracao"
+  },
+  "baseline": {}
+}
