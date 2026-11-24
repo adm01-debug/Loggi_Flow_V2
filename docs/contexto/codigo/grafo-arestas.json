@@ -4421,7 +4421,12 @@
   ],
   "supabase/functions/resend-email/index.ts": [
    "supabase/functions/_shared/auth.ts",
-   "supabase/functions/_shared/safeFetch.ts"
+   "supabase/functions/_shared/safeFetch.ts",
+   "supabase/functions/_shared/validate.ts",
+   "supabase/functions/resend-email/parse.ts"
+  ],
+  "supabase/functions/resend-email/parse.ts": [
+   "supabase/functions/_shared/validate.ts"
   ],
   "supabase/functions/rodonaves-api/index.ts": [
    "supabase/functions/_shared/circuitBreaker.ts",

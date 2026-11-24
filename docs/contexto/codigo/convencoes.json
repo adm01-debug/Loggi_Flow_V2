@@ -23,7 +23,7 @@
   "testes": [
    "co-localizado (*.test) (78)",
    "outro (47)",
-   "tests/ (18)"
+   "tests/ (19)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: valida destinatario, assunto e corpo na resend-email (etapa 150) (#354)",
    "fix: fecha path e method da lalamove-api em lista de rotas (etapa 149) (#353)",
    "fix: valida heart_rate e identificadores na ingest-biosync (etapa 148) (#352)",
    "fix: exige e valida data no webhook-status antes de desestruturar (etapa 147)",
-   "fix: valida peso e UF na smart-carrier-selection antes do calculo (etapa 146)",
-   "fix: allowlist de campos e validacao de action/reportId no scheduled-reports (etapas 143-145)"
+   "fix: valida peso e UF na smart-carrier-selection antes do calculo (etapa 146)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

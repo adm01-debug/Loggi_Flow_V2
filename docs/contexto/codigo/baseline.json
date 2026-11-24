@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5347200d0e85d9e421159c242446bc022b33f6a8",
+  "commit": "9f770b50fb4c05077317b3cfd0e7f9f14f3e6044",
   "branch": "main",
-  "data_commit": "2026-11-23T21:38:02-03:00",
+  "data_commit": "2026-11-23T21:52:33-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "9f770b5",
+    "data": "2026-11-23",
+    "assunto": "fix: valida destinatario, assunto e corpo na resend-email (etapa 150) (#354)"
+   },
    {
     "sha": "5347200",
     "data": "2026-11-23",
@@ -126,14 +131,9 @@
     "sha": "4984853",
     "data": "2026-11-23",
     "assunto": "feat: etapa 035 — Despachos passa a usar o mapa compartilhado (#323)"
-   },
-   {
-    "sha": "e694b52",
-    "data": "2026-11-23",
-    "assunto": "chore: etapa 294 — lint cobra innerHTML interpolado (link externo ja era error) (#322)"
    }
   ],
-  "arquivos_mudados_7d": 485,
+  "arquivos_mudados_7d": 487,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 26
+    "mudancas": 27
    },
    {
     "pasta": "docs/pendencias/_ordem.md",
@@ -199,15 +199,15 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 26
+    "mudancas": 27
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 24
+    "mudancas": 23
    },
    {
     "arquivo": "package.json",
-    "mudancas": 24
+    "mudancas": 23
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 272
+    "commits": 273
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1508,
-  "arquivos_codigo": 902,
-  "linhas_codigo": 177373,
+  "arquivos_total": 1510,
+  "arquivos_codigo": 904,
+  "linhas_codigo": 177575,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 143,
+  "testes": 144,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -495,16 +495,16 @@
    "linhas": 687
   },
   "supabase/functions": {
-   "arquivos": 117,
-   "linhas": 14428
+   "arquivos": 118,
+   "linhas": 14499
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 8,
-   "linhas": 920
+   "arquivos": 9,
+   "linhas": 1051
   },
   "tests/e2e": {
    "arquivos": 2,

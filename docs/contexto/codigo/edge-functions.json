@@ -1340,8 +1340,8 @@
   {
    "nome": "resend-email",
    "entrada": "supabase/functions/resend-email/index.ts",
-   "arquivos": 1,
-   "linhas": 77,
+   "arquivos": 2,
+   "linhas": 148,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1364,7 +1364,8 @@
    ],
    "usa_shared": [
     "auth.ts",
-    "safeFetch.ts"
+    "safeFetch.ts",
+    "validate.ts"
    ],
    "chamada_pelo_front": [
     "src/pages/APIDocumentation.tsx"

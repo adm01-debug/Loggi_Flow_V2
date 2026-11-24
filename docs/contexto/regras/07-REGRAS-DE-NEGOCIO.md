@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5347200d0e` · branch `main` · 2026-11-24 00:38 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9f770b50fb` · branch `main` · 2026-11-24 00:53 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1591,6 +1591,9 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `MAX_REQUESTS_PER_WINDOW` | `100` | `supabase/functions/check-rate-limit/index.ts` |
 | `BLOCK_DURATION_MS` | `15 * 60 * 1000` | `supabase/functions/check-rate-limit/index.ts` |
 | `MAX_BATCH` | `100` | `supabase/functions/push-send/index.ts` |
+| `MAX_RECIPIENTS` | `50` | `supabase/functions/resend-email/parse.ts` |
+| `MAX_SUBJECT_LENGTH` | `200` | `supabase/functions/resend-email/parse.ts` |
+| `MAX_HTML_LENGTH` | `100_000` | `supabase/functions/resend-email/parse.ts` |
 | `TRACKING_GATEWAY` | `"https://tracking-apigateway.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
 | `QUOTATION_GATEWAY` | `"https://quotation-apigateway.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
 | `DEADLINE_GATEWAY` | `"https://01wapi.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
@@ -2203,7 +2206,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (454 testes em 50 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (462 testes em 51 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2234,6 +2237,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/predictions/mitigationROI.test.ts` | 8 | mitigationROI · retorna relatório vazio sem registros · ignora ações não concluídas · calcula avg/best/worst e taxa de sucesso … |
 | `src/lib/predictions/whatIfScenarios.test.ts` | 8 | whatIfScenarios · retorna lista vazia quando storage está vazio ou corrompido · salva um cenário e recupera na lista · rejeita salvar sem nome ou sem seleção … |
 | `tests/contracts/nexus-contracts.spec.ts` | 8 | Nexus Contract Verification Suite · Carrier Webhook Contract · should validate a perfect payload · should reject payload with invalid status … |
+| `tests/contracts/resend-email-contrato.spec.ts` | 8 | resend-email: contrato antes de gastar envio (etapa 150 / B-04) · aceita os três campos como os chamadores reais enviam · preserva lista de destinatários, validando cada endereço · recusa destinatário malformado em vez de deixar o Resend cobrar o erro … |
 | `tests/contracts/scheduled-reports-fields.spec.ts` | 8 | scheduled-reports: allowlist do corpo (etapas 143-145) · descarta campos fora da allowlist e recusa user_id/id/timestamps vindos do corpo · update parcial só inclui o que o cliente enviou · normaliza os campos opcionais válidos e aceita null para limpar dia … |
 | `tests/security/integrations-access.spec.ts` | 8 | Integração: freight_webhooks — RLS · SELECT anônimo é vazio (secret_key protegido) · INSERT anônimo é rejeitado · Integração: bitrix_sync_config — RLS … |
 | `src/lib/centroDistribuicao.test.ts` | 7 | resolverCentroDistribuicao · usa o CD padrao quando o ambiente nao define nada · usa as coordenadas configuradas quando sao validas · ignora configuracao pela metade … |
@@ -2494,6 +2498,8 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Limit to 10 requests per minute | `supabase/functions/predict-delays/index.ts` |
 | Validação se as credenciais VAPID existem sem quebrar import em ambiente sem secret. | `supabase/functions/push-send/index.ts` |
 | P15: smoke test — resend-email must never leak API key | `supabase/functions/resend-email/index_test.ts` |
+| "Nome <email>" ou email puro: o `from` vai para o provedor e não pode levar | `supabase/functions/resend-email/parse.ts` |
+| cobrança (e risco de bloqueio da conta). Validação aqui, antes da chamada. | `supabase/functions/resend-email/parse.ts` |
 | NÃO VERIFICADO: URL correta do gateway de prazo é desconhecida. Todos os | `supabase/functions/rodonaves-api/index.ts` |
 | candidatos (deadlinesla-/deadline-/sla-/delivery-apigateway.rte.com.br) | `supabase/functions/rodonaves-api/index.ts` |
 | Malha indisponível não deve impedir a cotação — retorna indeterminado. | `supabase/functions/rodonaves-api/index.ts` |

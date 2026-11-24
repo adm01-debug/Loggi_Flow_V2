@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "5347200d0e85d9e421159c242446bc022b33f6a8",
+  "sha": "9f770b50fb4c05077317b3cfd0e7f9f14f3e6044",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 00:38 UTC",
-  "files_total": 1518,
-  "code_files": 1166,
-  "code_lines": 193931,
+  "generated_at": "2026-11-24 00:53 UTC",
+  "files_total": 1520,
+  "code_files": 1168,
+  "code_lines": 194133,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "2c86b4d15c89065f",
+ "facts_hash": "326a038c841a3115",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 357,
+   ".ts": 359,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30354,8 +30354,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 117,
-   "lines": 14428,
+   "files": 118,
+   "lines": 14499,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30433,6 +30433,7 @@
     "parse.ts: ALLOWED_METHODS, ALLOWED_PATHS, LalamoveRoute, LalamoveRouteInput, parseLalamoveRoute",
     "index.ts: handler",
     "index.ts: handler",
+    "parse.ts: MAX_RECIPIENTS, MAX_SUBJECT_LENGTH, MAX_HTML_LENGTH, EmailRequest, parseEmailRequest",
     "fields.ts: ALLOWED_ACTIONS, AllowedAction, isAllowedAction, asRecord, buildReportFields",
     "index.ts: handler",
     "parse.ts: SmartSelectionInput, parseSmartSelectionInput",
@@ -30629,8 +30630,8 @@
   },
   {
    "module": "tests",
-   "files": 18,
-   "lines": 1514,
+   "files": 19,
+   "lines": 1645,
    "tables": [
     "tabelas_frete"
    ],
@@ -30658,6 +30659,7 @@
     "tests/contracts/ingest-biosync-input.spec.ts",
     "tests/contracts/lalamove-api-route.spec.ts",
     "tests/contracts/nexus-contracts.spec.ts",
+    "tests/contracts/resend-email-contrato.spec.ts",
     "tests/contracts/scheduled-reports-fields.spec.ts",
     "tests/contracts/smart-carrier-selection-input.spec.ts",
     "tests/contracts/webhook-idempotencia.spec.ts",
@@ -36515,6 +36517,14 @@
     "text": "P15: smoke test — resend-email must never leak API key"
    },
    {
+    "file": "supabase/functions/resend-email/parse.ts",
+    "text": "\"Nome <email>\" ou email puro: o `from` vai para o provedor e não pode levar"
+   },
+   {
+    "file": "supabase/functions/resend-email/parse.ts",
+    "text": "cobrança (e risco de bloqueio da conta). Validação aqui, antes da chamada."
+   },
+   {
     "file": "supabase/functions/rodonaves-api/index.ts",
     "text": "NÃO VERIFICADO: URL correta do gateway de prazo é desconhecida. Todos os"
    },
@@ -41683,6 +41693,21 @@
     "file": "supabase/functions/push-send/index.ts",
     "name": "MAX_BATCH",
     "value": "100"
+   },
+   {
+    "file": "supabase/functions/resend-email/parse.ts",
+    "name": "MAX_RECIPIENTS",
+    "value": "50"
+   },
+   {
+    "file": "supabase/functions/resend-email/parse.ts",
+    "name": "MAX_SUBJECT_LENGTH",
+    "value": "200"
+   },
+   {
+    "file": "supabase/functions/resend-email/parse.ts",
+    "name": "MAX_HTML_LENGTH",
+    "value": "100_000"
    },
    {
     "file": "supabase/functions/rodonaves-api/index.ts",
@@ -49552,6 +49577,38 @@
    {
     "file": "tests/contracts/nexus-contracts.spec.ts",
     "name": "should reject negative prices"
+   },
+   {
+    "file": "tests/contracts/resend-email-contrato.spec.ts",
+    "name": "resend-email: contrato antes de gastar envio (etapa 150 / B-04)"
+   },
+   {
+    "file": "tests/contracts/resend-email-contrato.spec.ts",
+    "name": "aceita os três campos como os chamadores reais enviam"
+   },
+   {
+    "file": "tests/contracts/resend-email-contrato.spec.ts",
+    "name": "preserva lista de destinatários, validando cada endereço"
+   },
+   {
+    "file": "tests/contracts/resend-email-contrato.spec.ts",
+    "name": "recusa destinatário malformado em vez de deixar o Resend cobrar o erro"
+   },
+   {
+    "file": "tests/contracts/resend-email-contrato.spec.ts",
+    "name": "recusa assunto vazio ou acima do teto"
+   },
+   {
+    "file": "tests/contracts/resend-email-contrato.spec.ts",
+    "name": "recusa corpo vazio ou acima do teto de tamanho"
+   },
+   {
+    "file": "tests/contracts/resend-email-contrato.spec.ts",
+    "name": "aceita remetente com nome e recusa remetente inválido ou com quebra de linha"
+   },
+   {
+    "file": "tests/contracts/resend-email-contrato.spec.ts",
+    "name": "a edge valida antes do safeFetch e mantém o bloco de auth"
    },
    {
     "file": "tests/contracts/scheduled-reports-fields.spec.ts",
@@ -59999,6 +60056,7 @@
    "supabase/migrations/20260726165713_13b8fdbe-4732-4be8-953c-9e616f80724e.sql",
    "supabase/migrations/20260822190000_fix_record_heartbeat_columns.sql",
    "supabase/migrations/20260902120000_hardening_pos_auditoria.sql",
+   "tests/contracts/resend-email-contrato.spec.ts",
    "tests/security/integrations-access.spec.ts"
   ],
   "security_definer_fns": [
@@ -87374,7 +87432,7 @@
   },
   "supabase/functions/resend-email/index.ts": {
    "path": "supabase/functions/resend-email/index.ts",
-   "lines": 77,
+   "lines": 78,
    "env": [
     "RESEND_API_KEY"
    ],
@@ -87404,6 +87462,35 @@
     "P15: smoke test — resend-email must never leak API key"
    ],
    "doc": "P15: smoke test — resend-email must never leak API key"
+  },
+  "supabase/functions/resend-email/parse.ts": {
+   "path": "supabase/functions/resend-email/parse.ts",
+   "lines": 70,
+   "exports": [
+    "const MAX_RECIPIENTS",
+    "const MAX_SUBJECT_LENGTH",
+    "const MAX_HTML_LENGTH",
+    "interface EmailRequest",
+    "function parseEmailRequest"
+   ],
+   "params": [
+    {
+     "name": "MAX_RECIPIENTS",
+     "value": "50"
+    },
+    {
+     "name": "MAX_SUBJECT_LENGTH",
+     "value": "200"
+    },
+    {
+     "name": "MAX_HTML_LENGTH",
+     "value": "100_000"
+    }
+   ],
+   "rule_comments": [
+    "\"Nome <email>\" ou email puro: o `from` vai para o provedor e não pode levar",
+    "cobrança (e risco de bloqueio da conta). Validação aqui, antes da chamada."
+   ]
   },
   "supabase/functions/rodonaves-api/index.ts": {
    "path": "supabase/functions/rodonaves-api/index.ts",
@@ -89479,6 +89566,28 @@
     "should reject negative prices"
    ]
   },
+  "tests/contracts/resend-email-contrato.spec.ts": {
+   "path": "tests/contracts/resend-email-contrato.spec.ts",
+   "lines": 131,
+   "is_test": true,
+   "errors": [
+    "esperava ValidationError"
+   ],
+   "role_checks": [
+    "service_role"
+   ],
+   "tests": [
+    "resend-email: contrato antes de gastar envio (etapa 150 / B-04)",
+    "aceita os três campos como os chamadores reais enviam",
+    "preserva lista de destinatários, validando cada endereço",
+    "recusa destinatário malformado em vez de deixar o Resend cobrar o erro",
+    "recusa assunto vazio ou acima do teto",
+    "recusa corpo vazio ou acima do teto de tamanho",
+    "aceita remetente com nome e recusa remetente inválido ou com quebra de linha",
+    "a edge valida antes do safeFetch e mantém o bloco de auth"
+   ],
+   "uses_service_role": true
+  },
   "tests/contracts/scheduled-reports-fields.spec.ts": {
    "path": "tests/contracts/scheduled-reports-fields.spec.ts",
    "lines": 119,
@@ -89691,10 +89800,22 @@
   }
  },
  "git": {
-  "sha": "5347200d0e85d9e421159c242446bc022b33f6a8",
+  "sha": "9f770b50fb4c05077317b3cfd0e7f9f14f3e6044",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "9f770b5",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: valida destinatario, assunto e corpo na resend-email (etapa 150) (#354)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/resend-email/index.ts",
+     "supabase/functions/resend-email/parse.ts",
+     "tests/contracts/resend-email-contrato.spec.ts"
+    ]
+   },
    {
     "sha": "5347200",
     "date": "2026-11-23",
@@ -90039,24 +90160,12 @@
      "src/lib/statusTransitions.test.ts",
      "src/lib/statusTransitions.ts"
     ]
-   },
-   {
-    "sha": "87019eb",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: etapas 053+054 — soft delete em Transportadoras e filtros deleted_at (#308)",
-    "files": [
-     "src/hooks/logistics/useCostAlerts.tsx",
-     "src/hooks/logistics/useFreightQuotation.tsx",
-     "src/pages/ExportacaoDados.tsx",
-     "src/pages/Transportadoras.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    24
+    25
    ],
    [
     "src/pages/Despachos.tsx",
@@ -90081,6 +90190,18 @@
    [
     "src/pages/KanbanEntregas.tsx",
     2
+   ],
+   [
+    "supabase/functions/resend-email/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/resend-email/parse.ts",
+    1
+   ],
+   [
+    "tests/contracts/resend-email-contrato.spec.ts",
+    1
    ],
    [
     "supabase/functions/lalamove-api/index.ts",
@@ -90120,18 +90241,6 @@
    ],
    [
     "supabase/functions/smart-carrier-selection/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/smart-carrier-selection/parse.ts",
-    1
-   ],
-   [
-    "tests/contracts/smart-carrier-selection-input.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/scheduled-reports/fields.ts",
     1
    ]
   ]
