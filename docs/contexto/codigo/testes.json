@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 160,
+ "total": 161,
  "por_tipo": {
-  "contrato": 25,
+  "contrato": 26,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 35
+   "arquivos": 36
   }
  ],
  "arquivos": [
@@ -1159,6 +1159,13 @@
     "supabase/functions/lalamove-tracking/parse.ts"
    ],
    "casos": 10
+  },
+  {
+   "arquivo": "tests/contracts/lgpd-erase-user-erro-interno.spec.ts",
+   "tipo": "contrato",
+   "linhas": 81,
+   "testa": [],
+   "casos": 6
   },
   {
    "arquivo": "tests/contracts/melhor-envio-cotacao.spec.ts",

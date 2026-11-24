@@ -4380,7 +4380,9 @@
    "supabase/functions/_shared/webhookSignature.ts"
   ],
   "supabase/functions/lgpd-erase-user/index.ts": [
-   "supabase/functions/_shared/cors.ts"
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/httpError.ts",
+   "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/log-login-attempt/index.ts": [
    "supabase/functions/_shared/logger.ts"
