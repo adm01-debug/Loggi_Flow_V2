@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "0b8bd19e4d5176a1afe4bf05facfe691868692f4",
+  "sha": "de91a0b8b37450ee6312c5d054ec65e3890025f8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 04:49 UTC",
-  "files_total": 1549,
-  "code_files": 1197,
-  "code_lines": 196896,
+  "generated_at": "2026-11-24 04:53 UTC",
+  "files_total": 1550,
+  "code_files": 1198,
+  "code_lines": 196975,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "f610e815066f92f5",
+ "facts_hash": "2fa9dc20b5cf377e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 388,
+   ".ts": 389,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -25884,8 +25884,8 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     "RESEND_API_KEY not configured",
-     "Resend error [${response.status}]: ${errBody}"
+     "Falha ao enviar o relatorio pelo provedor",
+     "RESEND_API_KEY not configured"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -30340,7 +30340,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15230,
+   "lines": 15232,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30621,8 +30621,8 @@
   },
   {
    "module": "tests",
-   "files": 41,
-   "lines": 3677,
+   "files": 42,
+   "lines": 3754,
    "tables": [
     "audit_logs",
     "profiles",
@@ -30651,6 +30651,7 @@
     "tests/contracts/accuracy-meta-monitor-timeout.spec.ts",
     "tests/contracts/accuracy-weekly-digest-timeout.spec.ts",
     "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
     "tests/contracts/event-key.spec.ts",
     "tests/contracts/evolution-whatsapp-envio.spec.ts",
     "tests/contracts/execute-protocol-erro-interno.spec.ts",
@@ -33062,7 +33063,8 @@
     "src/features/db-observability/hooks/useCacheHitRatios.ts"
    ],
    "get_capacity_forecast_fast": [
-    "supabase/functions/db-health-weekly-report/index.ts"
+    "supabase/functions/db-health-weekly-report/index.ts",
+    "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts"
    ],
    "get_carrier_performance_stats": [
     "src/pages/Transportadoras.tsx",
@@ -35534,11 +35536,11 @@
    },
    {
     "file": "supabase/functions/db-health-weekly-report/index.ts",
-    "msg": "RESEND_API_KEY not configured"
+    "msg": "Falha ao enviar o relatorio pelo provedor"
    },
    {
     "file": "supabase/functions/db-health-weekly-report/index.ts",
-    "msg": "Resend error [${response.status}]: ${errBody}"
+    "msg": "RESEND_API_KEY not configured"
    },
    {
     "file": "supabase/functions/evolution-whatsapp/index.ts",
@@ -49723,6 +49725,38 @@
    {
     "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
     "name": "responde 400 com o campo inválido antes de chamar o provedor"
+   },
+   {
+    "file": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
+    "name": "db-health-weekly-report: erro do provedor nao sai no relatorio"
+   },
+   {
+    "file": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
+    "name": "a resposta do provedor nao vira mensagem da excecao"
+   },
+   {
+    "file": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
+    "name": "o corpo do provedor vai para o log, com o status e corte de tamanho"
+   },
+   {
+    "file": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
+    "name": "o texto do provedor nao entra na mensagem nem no log do catch"
+   },
+   {
+    "file": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
+    "name": "o catch usa o helper da etapa 164"
+   },
+   {
+    "file": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
+    "name": "a funcao continua sem CORS proprio (chamada por agendamento)"
+   },
+   {
+    "file": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
+    "name": "o conteúdo do relatorio nao mudou"
+   },
+   {
+    "file": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
+    "name": "a chave do provedor continua obrigatoria antes do envio"
    },
    {
     "file": "tests/contracts/event-key.spec.ts",
@@ -86939,7 +86973,7 @@
   },
   "supabase/functions/db-health-weekly-report/index.ts": {
    "path": "supabase/functions/db-health-weekly-report/index.ts",
-   "lines": 242,
+   "lines": 244,
    "tables": [
     {
      "table": "db_slo_daily",
@@ -86983,8 +87017,8 @@
     "SUPABASE_URL"
    ],
    "errors": [
-    "RESEND_API_KEY not configured",
-    "Resend error [${response.status}]: ${errBody}"
+    "Falha ao enviar o relatorio pelo provedor",
+    "RESEND_API_KEY not configured"
    ],
    "status_values": [
     {
@@ -90568,6 +90602,28 @@
     "responde 400 com o campo inválido antes de chamar o provedor"
    ]
   },
+  "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts": {
+   "path": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
+   "lines": 77,
+   "is_test": true,
+   "rpc": [
+    "get_capacity_forecast_fast"
+   ],
+   "errors": [
+    "Falha ao enviar o relatorio pelo provedor",
+    "RESEND_API_KEY not configured"
+   ],
+   "tests": [
+    "db-health-weekly-report: erro do provedor nao sai no relatorio",
+    "a resposta do provedor nao vira mensagem da excecao",
+    "o corpo do provedor vai para o log, com o status e corte de tamanho",
+    "o texto do provedor nao entra na mensagem nem no log do catch",
+    "o catch usa o helper da etapa 164",
+    "a funcao continua sem CORS proprio (chamada por agendamento)",
+    "o conteúdo do relatorio nao mudou",
+    "a chave do provedor continua obrigatoria antes do envio"
+   ]
+  },
   "tests/contracts/event-key.spec.ts": {
    "path": "tests/contracts/event-key.spec.ts",
    "lines": 100,
@@ -91285,10 +91341,21 @@
   }
  },
  "git": {
-  "sha": "0b8bd19e4d5176a1afe4bf05facfe691868692f4",
+  "sha": "de91a0b8b37450ee6312c5d054ec65e3890025f8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "de91a0b",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: db-health-weekly-report nao devolve mais o erro do provedor no relatorio (etapa 173) (#377)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/db-health-weekly-report/index.ts",
+     "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts"
+    ]
+   },
    {
     "sha": "0b8bd19",
     "date": "2026-11-24",
@@ -91625,18 +91692,6 @@
      "supabase/functions/nexus-webhook-receiver/index.ts",
      "tests/contracts/event-key.spec.ts"
     ]
-   },
-   {
-    "sha": "21a5d27",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: grava o marcador de idempotencia antes do write nos webhooks (etapas 132-137) (#347)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/lalamove-webhook/index.ts",
-     "supabase/functions/rodonaves-webhook/index.ts",
-     "tests/contracts/webhook-idempotencia.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -91677,8 +91732,12 @@
     2
    ],
    [
-    "supabase/functions/lalamove-webhook/index.ts",
-    2
+    "supabase/functions/db-health-weekly-report/index.ts",
+    1
+   ],
+   [
+    "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
+    1
    ],
    [
     "tests/contracts/resend-email-erro-provedor.spec.ts",
@@ -91714,10 +91773,6 @@
    ],
    [
     "tests/contracts/scheduled-reports-erro-interno.spec.ts",
-    1
-   ],
-   [
-    "tests/contracts/ingest-biosync-erro-interno.spec.ts",
     1
    ]
   ]

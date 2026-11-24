@@ -4305,6 +4305,8 @@
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/db-health-weekly-report/index.ts": [
+   "supabase/functions/_shared/httpError.ts",
+   "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/safeFetch.ts"
   ],
   "supabase/functions/evolution-whatsapp/index.ts": [

@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 166,
+ "total": 167,
  "por_tipo": {
-  "contrato": 31,
+  "contrato": 32,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 41
+   "arquivos": 42
   }
  ],
  "arquivos": [
@@ -1077,6 +1077,13 @@
     "supabase/functions/ai-logistics-assistant/parse.ts"
    ],
    "casos": 13
+  },
+  {
+   "arquivo": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
+   "tipo": "contrato",
+   "linhas": 77,
+   "testa": [],
+   "casos": 7
   },
   {
    "arquivo": "tests/contracts/event-key.spec.ts",

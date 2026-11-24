@@ -343,7 +343,7 @@
    "nome": "db-health-weekly-report",
    "entrada": "supabase/functions/db-health-weekly-report/index.ts",
    "arquivos": 1,
-   "linhas": 242,
+   "linhas": 244,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -370,6 +370,8 @@
     "api.resend.com"
    ],
    "usa_shared": [
+    "httpError.ts",
+    "logger.ts",
     "safeFetch.ts"
    ],
    "chamada_pelo_front": [],
