@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "894b67e3d1a8b1f5cf61876fe745ddacb2893b6f",
+  "commit": "b4d25562fee6d529927d92e959f739c7f44c834b",
   "branch": "main",
-  "data_commit": "2026-11-24T05:26:42-03:00",
+  "data_commit": "2026-11-24T05:54:13-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "b4d2556",
+    "data": "2026-11-24",
+    "assunto": "fix: tela de cotacao multicanal le e grava no banco (etapas 038 e 039) (#407)"
+   },
+   {
+    "sha": "38d1316",
+    "data": "2026-11-24",
+    "assunto": "docs: registra as etapas 223 a 227 (colunas explicitas ja no main) e o achado A-05 (#406)"
+   },
+   {
+    "sha": "489c89d",
+    "data": "2026-11-24",
+    "assunto": "docs: registra a etapa 222 e o achado A-04 (migration de metas de SLA nunca aplicada) (#405)"
+   },
    {
     "sha": "894b67e",
     "data": "2026-11-24",
@@ -116,36 +131,21 @@
     "sha": "330f6d3",
     "data": "2026-11-24",
     "assunto": "fix: varredura final tira a mensagem interna do erro de 11 funcoes (etapa 178) (#382)"
-   },
-   {
-    "sha": "f48a57a",
-    "data": "2026-11-24",
-    "assunto": "fix: smart-carrier-selection responde erro generico na cotacao (etapa 177) (#381)"
-   },
-   {
-    "sha": "133fb8f",
-    "data": "2026-11-24",
-    "assunto": "fix: rodonaves-webhook responde erro generico (etapa 176) (#380)"
-   },
-   {
-    "sha": "ae3a036",
-    "data": "2026-11-24",
-    "assunto": "fix: lalamove-webhook responde erro generico ao webhook (etapa 175) (#379)"
    }
   ],
-  "arquivos_mudados_7d": 565,
+  "arquivos_mudados_7d": 667,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
     "mudancas": 82
    },
    {
-    "pasta": "src/hooks/logistics",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 79
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 76
+    "pasta": "src/hooks/logistics",
+    "mudancas": 79
    },
    {
     "pasta": "src/components/ui",
@@ -156,12 +156,20 @@
     "mudancas": 55
    },
    {
+    "pasta": "coverage/supabase/functions",
+    "mudancas": 30
+   },
+   {
     "pasta": "src/components/dashboard",
     "mudancas": 30
    },
    {
     "pasta": "supabase/functions/_shared",
     "mudancas": 30
+   },
+   {
+    "pasta": "coverage/src/lib",
+    "mudancas": 27
    },
    {
     "pasta": "src/components/security",
@@ -186,20 +194,12 @@
    {
     "pasta": "src/hooks/data",
     "mudancas": 20
-   },
-   {
-    "pasta": "docs/pendencias/_ordem.md",
-    "mudancas": 19
-   },
-   {
-    "pasta": "src/components/melhorenvio",
-    "mudancas": 18
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 76
+    "mudancas": 79
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -239,6 +239,10 @@
    },
    {
     "arquivo": ".github/workflows/types-sync.yml",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/pages/CotacaoMultiCanal.tsx",
     "mudancas": 6
    },
    {
@@ -292,10 +296,6 @@
    {
     "arquivo": "supabase/functions/webhook-status/index.ts",
     "mudancas": 6
-   },
-   {
-    "arquivo": ".github/workflows/ci-nexus.yml",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1569,
-  "arquivos_codigo": 963,
-  "linhas_codigo": 183743,
+  "arquivos_total": 1570,
+  "arquivos_codigo": 964,
+  "linhas_codigo": 183876,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 193,
+  "testes": 194,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -479,8 +479,8 @@
    "linhas": 64
   },
   "src/pages": {
-   "arquivos": 80,
-   "linhas": 34083
+   "arquivos": 81,
+   "linhas": 34216
   },
   "src/services": {
    "arquivos": 5,
@@ -589,12 +589,12 @@
    "linhas": 1087
   },
   {
-   "arquivo": "src/pages/Ocorrencias.tsx",
-   "linhas": 1056
+   "arquivo": "src/pages/CotacaoMultiCanal.tsx",
+   "linhas": 1077
   },
   {
-   "arquivo": "src/pages/CotacaoMultiCanal.tsx",
-   "linhas": 1048
+   "arquivo": "src/pages/Ocorrencias.tsx",
+   "linhas": 1056
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",

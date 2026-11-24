@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `894b67e3d1` · branch `main` · 2026-11-24 08:27 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b4d25562fe` · branch `main` · 2026-11-24 08:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -982,7 +982,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `resolved` | compara, escreve | `src/features/db-observability/components/RemediationHistoryCard.tsx`<br>`src/features/db-observability/hooks/useRemediationActions.ts` |
 | `status` | `respondido` | compara, escreve | `src/components/freight/ResponseConsole.tsx`<br>`src/hooks/logistics/useCotacoesMulticanal.tsx`<br>`src/pages/CotacaoMultiCanal.tsx`<br>`src/pages/DashboardCotacoes.tsx`<br>`src/pages/cotacao-multicanal/CotacaoResultsTable.tsx`<br>… +1 |
 | `status` | `saiu_entrega` | compara | `src/hooks/logistics/useDeliveryRoutes.tsx`<br>`src/pages/RastreamentoRealTime.tsx` |
-| `status` | `selecionado` | compara, escreve | `src/hooks/logistics/useCotacoesMulticanal.tsx`<br>`src/pages/DashboardCotacoes.tsx`<br>`src/pages/dashboard-cotacoes/TrechoComparativo.tsx` |
+| `status` | `selecionado` | compara, escreve | `src/hooks/logistics/useCotacoesMulticanal.tsx`<br>`src/pages/DashboardCotacoes.tsx`<br>`src/pages/cotacao-multicanal/CotacaoResultsTable.tsx`<br>`src/pages/dashboard-cotacoes/TrechoComparativo.tsx` |
 | `status` | `sem_match` | compara, escreve | `src/pages/ConciliacaoAutomatica.tsx` |
 | `status` | `sent` | compara, escreve | `supabase/functions/accuracy-weekly-digest/index.ts` |
 | `status` | `slow` | compara | `supabase/functions/external-db-bridge/index.ts` |
@@ -2174,12 +2174,17 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Selecione uma transportadora | `src/pages/ConfiguracoesFrete.tsx` |
 | ; import { Card, CardContent, CardHeader, CardTitle } from  | `src/pages/CotacaoMultiCanal.tsx` |
 | Busque transportadoras primeiro | `src/pages/CotacaoMultiCanal.tsx` |
+| Cotação ${dados.nome}${           dados.valor_cotado !== null             ?  | `src/pages/CotacaoMultiCanal.tsx` |
+| Cotação pendente não encontrada — atualize a lista e tente de novo | `src/pages/CotacaoMultiCanal.tsx` |
 | Erro ao buscar transportadoras | `src/pages/CotacaoMultiCanal.tsx` |
+| Há ${pendentes.length} cotações pendentes para esta transportadora — registre a resposta pela linha desejada na tabela. | `src/pages/CotacaoMultiCanal.tsx` |
 | Informe o peso para cotar via API | `src/pages/CotacaoMultiCanal.tsx` |
 | Informe o valor | `src/pages/CotacaoMultiCanal.tsx` |
+| Nenhuma cotação pendente para ${                             c.transportadora?.nome_fantasia \|\|                              | `src/pages/CotacaoMultiCanal.tsx` |
 | Nexus Blast concluído com falhas: ${succeeded} de ${total} responderam, ${falhas} falharam. | `src/pages/CotacaoMultiCanal.tsx` |
 | Nexus Blast sem nenhuma cotação obtida: ${falhas} de ${total} transportadora(s) falharam. | `src/pages/CotacaoMultiCanal.tsx` |
 | Selecione os estados de origem e destino | `src/pages/CotacaoMultiCanal.tsx` |
+| Transportadora desta cotação não está na busca atual — refaça a busca para registrar a resposta | `src/pages/CotacaoMultiCanal.tsx` |
 | Conflito de versão — registro alterado por outro usuário, por favor recarregue | `src/pages/Despachos.tsx` |
 | NF de Simples Remessa obrigatória antes do despacho. Emita a NF primeiro. | `src/pages/Despachos.tsx` |
 | Código não encontrado: ${result.text} | `src/pages/Envios.tsx` |
@@ -2202,12 +2207,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Erro crítico na transição de status | `src/pages/KanbanEntregas.tsx` |
 | Informe o motivo da solicitação. | `src/pages/LogisticaReversa.tsx` |
 | Não autenticado | `src/pages/LojaRecompensas.tsx` |
-| BIOSYNC_CRITICAL: Limite excedido! | `src/pages/MapaRotas.tsx` |
-| Erro:  | `src/pages/Ocorrencias.tsx` |
-| A nova senha precisa ter pelo menos 8 caracteres | `src/pages/Profile.tsx` |
-| Erro:  | `src/pages/Profile.tsx` |
-| Erro ao gerar PDF | `src/pages/RelatorioPDF.tsx` |
-| … +187 linhas — lista completa em `context.json` | |
+| … +192 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -2241,7 +2241,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (836 testes em 98 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (841 testes em 99 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2322,6 +2322,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/tracking-teto-5000.spec.ts` | 6 | useTrackingAnalytics: teto na leitura de rastreamento_historico (etapa 204, P-01) · passa um teto para o servidor na mesma cadeia do select · define o teto em 5000 · usa o mesmo teto ja adotado nas outras leituras analiticas grandes … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
+| `src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx` | 5 | CotacaoResultsTable · mostra o nome fantasia do join e o valor_cotado da linha · registra a resposta pelo id da cotacao, nao pelo transportadora_id · nao oferece Registrar para cotacao ja respondida … |
 | `tests/contracts/analytics-janela-tracking.spec.ts` | 5 | Analytics.tsx: passa o intervalo de datas da tela para useTrackingAnalytics (etapa 205, P-01) · nao chama o hook sem argumentos · entrega a janela da tela ao hook · usa o inicio como fim quando o periodo so tem uma ponta … |
 | `tests/contracts/erro-generico-varredura.spec.ts` | 5 | etapa 178: nenhuma funcao devolve a mensagem interna do erro · $fn: corpo generico e status preservado · o status unhealthy do health-check continua visivel ao monitor · as chaves de estado consumidas por quem chama continuam no corpo … |
 | `tests/contracts/fetch-with-timeout-comentario.spec.ts` | 5 | fetch-with-timeout: o comentario descreve o que o codigo faz (etapa 201) · nao promete retentativa · declara o tempo limite que o codigo realmente aplica · sem referencias de auditoria sem lastro … |

@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "894b67e3d1a8b1f5cf61876fe745ddacb2893b6f",
+  "sha": "b4d25562fee6d529927d92e959f739c7f44c834b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 08:27 UTC",
-  "files_total": 1579,
-  "code_files": 1227,
-  "code_lines": 200301,
+  "generated_at": "2026-11-24 08:55 UTC",
+  "files_total": 1580,
+  "code_files": 1228,
+  "code_lines": 200434,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "da686cdb7752b113",
+ "facts_hash": "043dddfe4ddef088",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -303,7 +303,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 458,
+   ".tsx": 459,
    ".ts": 418,
    ".sql": 263,
    ".mjs": 77,
@@ -30049,8 +30049,8 @@
   },
   {
    "module": "src/pages",
-   "files": 80,
-   "lines": 34083,
+   "files": 81,
+   "lines": 34216,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -30133,6 +30133,7 @@
    "deps": [
     "@hello-pangea/dnd",
     "@tanstack/react-query",
+    "@testing-library/react",
     "date-fns",
     "framer-motion",
     "jspdf",
@@ -30148,6 +30149,7 @@
     "react-use",
     "recharts",
     "sonner",
+    "vitest",
     "xlsx",
     "zod"
    ],
@@ -30236,11 +30238,11 @@
     "src/pages/conciliacao/ConciliacaoItensTable.tsx",
     "src/pages/conciliacao/ConciliacaoList.tsx",
     "src/pages/cotacao-multicanal/CotacaoCarrierList.tsx",
+    "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
     "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx",
     "src/pages/cotacao-multicanal/CotacaoSearchForm.tsx",
     "src/pages/cotacao-multicanal/types.ts",
-    "src/pages/dashboard-cotacoes/TrechoComparativo.tsx",
-    "src/pages/ranking/RankingPodium.tsx"
+    "src/pages/dashboard-cotacoes/TrechoComparativo.tsx"
    ]
   },
   {
@@ -35367,7 +35369,19 @@
    },
    {
     "file": "src/pages/CotacaoMultiCanal.tsx",
+    "msg": "Cotação ${dados.nome}${\n          dados.valor_cotado !== null\n            ? "
+   },
+   {
+    "file": "src/pages/CotacaoMultiCanal.tsx",
+    "msg": "Cotação pendente não encontrada — atualize a lista e tente de novo"
+   },
+   {
+    "file": "src/pages/CotacaoMultiCanal.tsx",
     "msg": "Erro ao buscar transportadoras"
+   },
+   {
+    "file": "src/pages/CotacaoMultiCanal.tsx",
+    "msg": "Há ${pendentes.length} cotações pendentes para esta transportadora — registre a resposta pela linha desejada na tabela."
    },
    {
     "file": "src/pages/CotacaoMultiCanal.tsx",
@@ -35376,6 +35390,10 @@
    {
     "file": "src/pages/CotacaoMultiCanal.tsx",
     "msg": "Informe o valor"
+   },
+   {
+    "file": "src/pages/CotacaoMultiCanal.tsx",
+    "msg": "Nenhuma cotação pendente para ${\n                            c.transportadora?.nome_fantasia ||\n                            "
    },
    {
     "file": "src/pages/CotacaoMultiCanal.tsx",
@@ -35388,6 +35406,10 @@
    {
     "file": "src/pages/CotacaoMultiCanal.tsx",
     "msg": "Selecione os estados de origem e destino"
+   },
+   {
+    "file": "src/pages/CotacaoMultiCanal.tsx",
+    "msg": "Transportadora desta cotação não está na busca atual — refaça a busca para registrar a resposta"
    },
    {
     "file": "src/pages/Despachos.tsx",
@@ -45695,42 +45717,6 @@
    {
     "file": "src/pages/CotacaoMultiCanal.tsx",
     "field": "status",
-    "value": "respondido",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/CotacaoMultiCanal.tsx",
-    "field": "status",
-    "value": "respondido",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/CotacaoMultiCanal.tsx",
-    "field": "status",
-    "value": "pendente",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/CotacaoMultiCanal.tsx",
-    "field": "status",
-    "value": "pendente",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/CotacaoMultiCanal.tsx",
-    "field": "status",
-    "value": "pendente",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/CotacaoMultiCanal.tsx",
-    "field": "status",
-    "value": "pendente",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/CotacaoMultiCanal.tsx",
-    "field": "status",
     "value": "pendente",
     "kind": "escreve"
    },
@@ -45739,12 +45725,6 @@
     "field": "status",
     "value": "respondido",
     "kind": "escreve"
-   },
-   {
-    "file": "src/pages/CotacaoMultiCanal.tsx",
-    "field": "status",
-    "value": "pendente",
-    "kind": "compara"
    },
    {
     "file": "src/pages/CotacaoMultiCanal.tsx",
@@ -45756,6 +45736,12 @@
     "file": "src/pages/CotacaoMultiCanal.tsx",
     "field": "status",
     "value": "respondido",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/CotacaoMultiCanal.tsx",
+    "field": "status",
+    "value": "pendente",
     "kind": "compara"
    },
    {
@@ -46530,6 +46516,12 @@
     "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx",
     "field": "status",
     "value": "expirado",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx",
+    "field": "status",
+    "value": "selecionado",
     "kind": "compara"
    },
    {
@@ -50013,6 +50005,26 @@
    {
     "file": "src/lib/rodonaves/sloReport.test.ts",
     "name": "mantém invariantes estruturais"
+   },
+   {
+    "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
+    "name": "CotacaoResultsTable"
+   },
+   {
+    "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
+    "name": "mostra o nome fantasia do join e o valor_cotado da linha"
+   },
+   {
+    "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
+    "name": "registra a resposta pelo id da cotacao, nao pelo transportadora_id"
+   },
+   {
+    "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
+    "name": "nao oferece Registrar para cotacao ja respondida"
+   },
+   {
+    "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
+    "name": "mostra a cotacao marcada como selecionada"
    },
    {
     "file": "src/test/testInfra.smoke.test.ts",
@@ -59858,6 +59870,7 @@
      "selecionado": [
       "compara:src/hooks/logistics/useCotacoesMulticanal.tsx",
       "compara:src/pages/DashboardCotacoes.tsx",
+      "compara:src/pages/cotacao-multicanal/CotacaoResultsTable.tsx",
       "compara:src/pages/dashboard-cotacoes/TrechoComparativo.tsx",
       "escreve:src/hooks/logistics/useCotacoesMulticanal.tsx"
      ],
@@ -84431,19 +84444,24 @@
   },
   "src/pages/CotacaoMultiCanal.tsx": {
    "path": "src/pages/CotacaoMultiCanal.tsx",
-   "lines": 1048,
+   "lines": 1077,
    "exports": [
     "function CotacaoMultiCanal"
    ],
    "errors": [
     ";\nimport { Card, CardContent, CardHeader, CardTitle } from ",
     "Busque transportadoras primeiro",
+    "Cotação ${dados.nome}${\n          dados.valor_cotado !== null\n            ? ",
+    "Cotação pendente não encontrada — atualize a lista e tente de novo",
     "Erro ao buscar transportadoras",
+    "Há ${pendentes.length} cotações pendentes para esta transportadora — registre a resposta pela linha desejada na tabela.",
     "Informe o peso para cotar via API",
     "Informe o valor",
+    "Nenhuma cotação pendente para ${\n                            c.transportadora?.nome_fantasia ||\n                            ",
     "Nexus Blast concluído com falhas: ${succeeded} de ${total} responderam, ${falhas} falharam.",
     "Nexus Blast sem nenhuma cotação obtida: ${falhas} de ${total} transportadora(s) falharam.",
-    "Selecione os estados de origem e destino"
+    "Selecione os estados de origem e destino",
+    "Transportadora desta cotação não está na busca atual — refaça a busca para registrar a resposta"
    ],
    "status_values": [
     {
@@ -84453,36 +84471,6 @@
     },
     {
      "field": "status",
-     "value": "respondido",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "respondido",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "pendente",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "pendente",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "pendente",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "pendente",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
      "value": "pendente",
      "kind": "escreve"
     },
@@ -84490,11 +84478,6 @@
      "field": "status",
      "value": "respondido",
      "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "pendente",
-     "kind": "compara"
     },
     {
      "field": "status",
@@ -84504,6 +84487,11 @@
     {
      "field": "status",
      "value": "respondido",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "pendente",
      "kind": "compara"
     }
    ],
@@ -86640,9 +86628,21 @@
     "transition={{ delay: idx * 0.05 }}"
    ]
   },
+  "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx": {
+   "path": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
+   "lines": 94,
+   "is_test": true,
+   "tests": [
+    "CotacaoResultsTable",
+    "mostra o nome fantasia do join e o valor_cotado da linha",
+    "registra a resposta pelo id da cotacao, nao pelo transportadora_id",
+    "nao oferece Registrar para cotacao ja respondida",
+    "mostra a cotacao marcada como selecionada"
+   ]
+  },
   "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx": {
    "path": "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx",
-   "lines": 94,
+   "lines": 104,
    "exports": [
     "function CotacaoResultsTable"
    ],
@@ -86665,6 +86665,11 @@
     {
      "field": "status",
      "value": "expirado",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "selecionado",
      "kind": "compara"
     }
    ]
@@ -93411,10 +93416,140 @@
   }
  },
  "git": {
-  "sha": "894b67e3d1a8b1f5cf61876fe745ddacb2893b6f",
+  "sha": "b4d25562fee6d529927d92e959f739c7f44c834b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "b4d2556",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: tela de cotacao multicanal le e grava no banco (etapas 038 e 039) (#407)",
+    "files": [
+     "coverage/base.css",
+     "coverage/block-navigation.js",
+     "coverage/coverage-final.json",
+     "coverage/index.html",
+     "coverage/lib/index.html",
+     "coverage/prettify.css",
+     "coverage/prettify.js",
+     "coverage/sorter.js",
+     "coverage/src/components/common/BulkActions.tsx.html",
+     "coverage/src/components/common/ConfirmDialog.tsx.html",
+     "coverage/src/components/common/index.html",
+     "coverage/src/components/dashboard/alertsFilter.ts.html",
+     "coverage/src/components/dashboard/index.html",
+     "coverage/src/components/ui/badge.tsx.html",
+     "coverage/src/components/ui/button.tsx.html",
+     "coverage/src/components/ui/card.tsx.html",
+     "coverage/src/components/ui/index.html",
+     "coverage/src/components/ui/table.tsx.html",
+     "coverage/src/hooks/analytics/index.html",
+     "coverage/src/hooks/analytics/useExecutiveMetrics.tsx.html",
+     "coverage/src/hooks/analytics/useKPIBenchmark.tsx.html",
+     "coverage/src/hooks/auth/index.html",
+     "coverage/src/hooks/auth/useAuth.tsx.html",
+     "coverage/src/hooks/auth/useRole.ts.html",
+     "coverage/src/hooks/common/index.html",
+     "coverage/src/hooks/common/useBulkActions.ts.html",
+     "coverage/src/hooks/common/useServerPagination.ts.html",
+     "coverage/src/hooks/logistics/index.html",
+     "coverage/src/hooks/logistics/useRuleTriggers.ts.html",
+     "coverage/src/hooks/rodonaves/index.html",
+     "coverage/src/hooks/rodonaves/useGatewayHealth.ts.html",
+     "coverage/src/hooks/rodonaves/useSLOSnapshots.ts.html",
+     "coverage/src/integrations/supabase/client.ts.html",
+     "coverage/src/integrations/supabase/index.html",
+     "coverage/src/lib/centroDistribuicao.ts.html",
+     "coverage/src/lib/conciliacaoImport.ts.html",
+     "coverage/src/lib/fileSignature.ts.html",
+     "coverage/src/lib/formatters.ts.html",
+     "coverage/src/lib/freightForecast.ts.html",
+     "coverage/src/lib/index.html",
+     "coverage/src/lib/mapFallback.ts.html",
+     "coverage/src/lib/predictions/index.html",
+     "coverage/src/lib/predictions/mitigationROI.ts.html",
+     "coverage/src/lib/predictions/mitigationRecommender.ts.html",
+     "coverage/src/lib/predictions/rootCauseAnalyzer.ts.html",
+     "coverage/src/lib/predictions/whatIfCompare.ts.html",
+     "coverage/src/lib/predictions/whatIfScenarios.ts.html",
+     "coverage/src/lib/predictions/whatIfSimulator.ts.html",
+     "coverage/src/lib/queryConfig.ts.html",
+     "coverage/src/lib/rodonaves/capabilities.ts.html",
+     "coverage/src/lib/rodonaves/eventCodes.ts.html",
+     "coverage/src/lib/rodonaves/freightHealth.ts.html",
+     "coverage/src/lib/rodonaves/gatewaySLO.ts.html",
+     "coverage/src/lib/rodonaves/index.html",
+     "coverage/src/lib/rodonaves/latencyTrend.ts.html",
+     "coverage/src/lib/rodonaves/sloAlerts.ts.html",
+     "coverage/src/lib/rodonaves/sloReport.ts.html",
+     "coverage/src/lib/statusTransitions.ts.html",
+     "coverage/src/lib/supabaseEnv.ts.html",
+     "coverage/src/lib/utils.ts.html",
+     "coverage/src/lib/validations.ts.html",
+     "coverage/src/pages/cotacao-multicanal/CotacaoResultsTable.tsx.html",
+     "coverage/src/pages/cotacao-multicanal/index.html",
+     "coverage/src/services/api/authService.ts.html",
+     "coverage/src/services/api/index.html",
+     "coverage/src/utils/index.html",
+     "coverage/src/utils/systemTester.ts.html",
+     "coverage/supabase/functions/_shared/eventKey.ts.html",
+     "coverage/supabase/functions/_shared/fetch-with-timeout.ts.html",
+     "coverage/supabase/functions/_shared/httpError.ts.html",
+     "coverage/supabase/functions/_shared/index.html",
+     "coverage/supabase/functions/_shared/invokeFunction.ts.html",
+     "coverage/supabase/functions/_shared/logger.ts.html",
+     "coverage/supabase/functions/_shared/number.ts.html",
+     "coverage/supabase/functions/_shared/validate.ts.html",
+     "coverage/supabase/functions/ai-logistics-assistant/index.html",
+     "coverage/supabase/functions/ai-logistics-assistant/parse.ts.html",
+     "coverage/supabase/functions/evolution-whatsapp/index.html",
+     "coverage/supabase/functions/evolution-whatsapp/parse.ts.html",
+     "coverage/supabase/functions/ingest-biosync/index.html",
+     "coverage/supabase/functions/ingest-biosync/parse.ts.html",
+     "coverage/supabase/functions/lalamove-api/index.html",
+     "coverage/supabase/functions/lalamove-api/parse.ts.html",
+     "coverage/supabase/functions/lalamove-tracking/index.html",
+     "coverage/supabase/functions/lalamove-tracking/parse.ts.html",
+     "coverage/supabase/functions/melhor-envio-api/index.html",
+     "coverage/supabase/functions/melhor-envio-api/parse.ts.html",
+     "coverage/supabase/functions/ocr-receipt-processor/index.html",
+     "coverage/supabase/functions/ocr-receipt-processor/parse.ts.html",
+     "coverage/supabase/functions/resend-email/index.html",
+     "coverage/supabase/functions/resend-email/parse.ts.html",
+     "coverage/supabase/functions/scheduled-reports/fields.ts.html",
+     "coverage/supabase/functions/scheduled-reports/index.html",
+     "coverage/supabase/functions/smart-carrier-selection/index.html",
+     "coverage/supabase/functions/smart-carrier-selection/parse.ts.html",
+     "coverage/supabase/functions/webhook-status/index.html",
+     "coverage/supabase/functions/webhook-status/parse.ts.html",
+     "coverage/tests/contracts/executive-metrics-fixtures.ts.html",
+     "coverage/tests/contracts/index.html",
+     "coverage/tests/contracts/kpi-benchmark-fixtures.ts.html",
+     "docs/qa/05-PROGRESSO.md",
+     "src/pages/CotacaoMultiCanal.tsx",
+     "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
+     "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx"
+    ]
+   },
+   {
+    "sha": "38d1316",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "docs: registra as etapas 223 a 227 (colunas explicitas ja no main) e o achado A-05 (#406)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "489c89d",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "docs: registra a etapa 222 e o achado A-04 (migration de metas de SLA nunca aplicada) (#405)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "894b67e",
     "date": "2026-11-24",
@@ -93762,39 +93897,6 @@
      "docs/qa/05-PROGRESSO.md",
      "supabase/functions/db-health-weekly-report/index.ts",
      "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts"
-    ]
-   },
-   {
-    "sha": "0b8bd19",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: resend-email nao repassa mais o erro do provedor de e-mail (etapa 172) (#376)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/resend-email/index.ts",
-     "tests/contracts/resend-email-erro-provedor.spec.ts"
-    ]
-   },
-   {
-    "sha": "8557709",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: rodonaves-api devolve erro generico e mantem o detalhe so no log (etapa 171) (#375)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/rodonaves-api/index.ts",
-     "tests/contracts/rodonaves-api-erro-generico.spec.ts"
-    ]
-   },
-   {
-    "sha": "4e04c9d",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: rodonaves-api nao expoe mais o erro de login do parceiro (etapa 170) (#374)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/rodonaves-api/index.ts",
-     "tests/contracts/rodonaves-api-auth-erro.spec.ts"
     ]
    }
   ],

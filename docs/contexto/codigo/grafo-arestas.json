@@ -4187,7 +4187,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/table.tsx",
-   "src/pages/cotacao-multicanal/types.ts"
+   "src/hooks/logistics/useCotacoesMulticanal.tsx"
   ],
   "src/pages/cotacao-multicanal/CotacaoSearchForm.tsx": [
    "src/components/ui/button.tsx",

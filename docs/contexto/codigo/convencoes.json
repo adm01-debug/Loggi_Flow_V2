@@ -21,7 +21,7 @@
    "src/utils (5)"
   ],
   "testes": [
-   "co-localizado (*.test) (79)",
+   "co-localizado (*.test) (80)",
    "tests/ (67)",
    "outro (47)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: tela de cotacao multicanal le e grava no banco (etapas 038 e 039) (#407)",
+   "docs: registra as etapas 223 a 227 (colunas explicitas ja no main) e o achado A-05 (#406)",
+   "docs: registra a etapa 222 e o achado A-04 (migration de metas de SLA nunca aplicada) (#405)",
    "perf: metricas executivas passam de 18 consultas para 3 (etapa 221) (#404)",
-   "perf: uma consulta por tabela no benchmark de KPI em vez de 18 (etapa 220) (#403)",
-   "perf: meses do benchmark de KPI em paralelo em vez de 18 consultas em serie (etapa 219) (#402)",
-   "fix: tempo real de notificacoes deixa de recarregar a cada aviso (etapa 216) (#401)",
-   "perf: uma consulta a notifications em vez de uma por transportadora (etapa 217) (#400)"
+   "perf: uma consulta por tabela no benchmark de KPI em vez de 18 (etapa 220) (#403)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

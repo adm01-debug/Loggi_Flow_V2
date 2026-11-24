@@ -3164,13 +3164,14 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/hooks/index.ts",
     "src/pages/CotacaoMultiCanal.tsx",
-    "src/pages/DashboardCotacoes.tsx"
+    "src/pages/DashboardCotacoes.tsx",
+    "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/logistics/useDelayPrediction.tsx",

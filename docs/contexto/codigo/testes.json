@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 193,
+ "total": 194,
  "por_tipo": {
   "contrato": 57,
   "e2e": 2,
   "pytest": 5,
-  "unit": 129
+  "unit": 130
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 79
+   "arquivos": 80
   },
   {
    "padrao": "tests/",
@@ -678,6 +678,16 @@
    "linhas": 40,
    "testa": [
     "src/lib/validations.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
+   "tipo": "unit",
+   "linhas": 94,
+   "testa": [
+    "src/hooks/logistics/useCotacoesMulticanal.tsx",
+    "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx"
    ],
    "casos": 4
   },
@@ -1622,6 +1632,7 @@
   "src/hooks/analytics/useKPIBenchmark.tsx": 1,
   "src/hooks/common/useBulkActions.ts": 1,
   "src/hooks/common/useServerPagination.ts": 1,
+  "src/hooks/logistics/useCotacoesMulticanal.tsx": 1,
   "src/hooks/logistics/useLogisticsCalendar.tsx": 1,
   "src/hooks/logistics/useRuleTriggers.ts": 1,
   "src/hooks/logistics/useTrackingAnalytics.tsx": 1,
@@ -1650,6 +1661,7 @@
   "src/lib/statusTransitions.ts": 1,
   "src/lib/supabaseEnv.ts": 1,
   "src/lib/validations.ts": 1,
+  "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx": 1,
   "src/utils/systemTester.ts": 1,
   "supabase/functions/_shared/circuitBreaker.ts": 1,
   "supabase/functions/_shared/crypto.ts": 1,
@@ -1862,7 +1874,6 @@
    "src/hooks/logistics/useConciliacao.tsx",
    "src/hooks/logistics/useCostAlerts.tsx",
    "src/hooks/logistics/useCotacoesFrete.tsx",
-   "src/hooks/logistics/useCotacoesMulticanal.tsx",
    "src/hooks/logistics/useDelayPrediction.tsx",
    "src/hooks/logistics/useDeliveryRoutes.tsx",
    "src/hooks/logistics/useFreightIntelligence.tsx",

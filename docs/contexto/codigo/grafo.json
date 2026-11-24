@@ -262,7 +262,7 @@
   {
    "modulo": "hooks/logistics",
    "depende_de": 9,
-   "importado_por": 14
+   "importado_por": 15
   },
   {
    "modulo": "hooks/common",

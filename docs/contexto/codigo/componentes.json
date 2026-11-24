@@ -5668,7 +5668,7 @@
     "CotacaoResultsTable"
    ],
    "export_default": null,
-   "linhas": 94,
+   "linhas": 104,
    "dominio": "pages/cotacao-multicanal",
    "hooks_locais": [],
    "tabelas": [],
@@ -5713,7 +5713,7 @@
     "CotacaoMultiCanal"
    ],
    "export_default": "CotacaoMultiCanal",
-   "linhas": 1048,
+   "linhas": 1077,
    "dominio": "pages",
    "hooks_locais": [
     "useCotacoesMulticanal",
