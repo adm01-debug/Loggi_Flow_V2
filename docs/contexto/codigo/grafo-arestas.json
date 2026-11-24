@@ -4465,7 +4465,12 @@
   "supabase/functions/webhook-status/index.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/logger.ts",
-   "supabase/functions/_shared/safeFetch.ts"
+   "supabase/functions/_shared/safeFetch.ts",
+   "supabase/functions/_shared/validate.ts",
+   "supabase/functions/webhook-status/parse.ts"
+  ],
+  "supabase/functions/webhook-status/parse.ts": [
+   "supabase/functions/_shared/validate.ts"
   ],
   "supabase/functions/whatsapp-notification/index.ts": [
    "supabase/functions/_shared/logger.ts",

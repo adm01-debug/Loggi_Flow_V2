@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ca15101abbb97feeec8885227d3ee7e602dd6c39",
+  "commit": "5bfd48e5007042749fc6c719ff938e480d8429c7",
   "branch": "main",
-  "data_commit": "2026-11-23T20:56:48-03:00",
+  "data_commit": "2026-11-23T21:10:41-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "5bfd48e",
+    "data": "2026-11-23",
+    "assunto": "fix: exige e valida data no webhook-status antes de desestruturar (etapa 147)"
+   },
    {
     "sha": "ca15101",
     "data": "2026-11-23",
@@ -126,14 +131,9 @@
     "sha": "bb22496",
     "data": "2026-11-23",
     "assunto": "feat: etapas 065+066 — exclusao logica de coleta com ConfirmDialog (#301)"
-   },
-   {
-    "sha": "070213c",
-    "data": "2026-11-23",
-    "assunto": "fix: elimina flake do gerador de tracking_code no teste massivo (#321)"
    }
   ],
-  "arquivos_mudados_7d": 478,
+  "arquivos_mudados_7d": 480,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "pasta": "docs/pendencias/_ordem.md",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 269
+    "commits": 270
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1502,
-  "arquivos_codigo": 896,
-  "linhas_codigo": 176765,
+  "arquivos_total": 1504,
+  "arquivos_codigo": 898,
+  "linhas_codigo": 176970,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 140,
+  "testes": 141,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -495,16 +495,16 @@
    "linhas": 687
   },
   "supabase/functions": {
-   "arquivos": 114,
-   "linhas": 14222
+   "arquivos": 115,
+   "linhas": 14283
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 5,
-   "linhas": 518
+   "arquivos": 6,
+   "linhas": 662
   },
   "tests/e2e": {
    "arquivos": 2,

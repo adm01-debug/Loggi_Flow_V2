@@ -1678,8 +1678,8 @@
   {
    "nome": "webhook-status",
    "entrada": "supabase/functions/webhook-status/index.ts",
-   "arquivos": 1,
-   "linhas": 220,
+   "arquivos": 2,
+   "linhas": 281,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1704,7 +1704,8 @@
    "usa_shared": [
     "auth.ts",
     "logger.ts",
-    "safeFetch.ts"
+    "safeFetch.ts",
+    "validate.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/integrations/useClientWebhooks.tsx",

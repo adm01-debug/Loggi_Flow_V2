@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "ca15101abbb97feeec8885227d3ee7e602dd6c39",
+  "sha": "5bfd48e5007042749fc6c719ff938e480d8429c7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 00:02 UTC",
-  "files_total": 1512,
-  "code_files": 1160,
-  "code_lines": 193323,
+  "generated_at": "2026-11-24 00:11 UTC",
+  "files_total": 1514,
+  "code_files": 1162,
+  "code_lines": 193528,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "469fb77b806ff7dd",
+ "facts_hash": "04c9c74f87d65527",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 351,
+   ".ts": 353,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30354,8 +30354,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 114,
-   "lines": 14222,
+   "files": 115,
+   "lines": 14283,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30433,7 +30433,8 @@
     "index.ts: handler",
     "fields.ts: ALLOWED_ACTIONS, AllowedAction, isAllowedAction, asRecord, buildReportFields",
     "index.ts: handler",
-    "parse.ts: SmartSelectionInput, parseSmartSelectionInput"
+    "parse.ts: SmartSelectionInput, parseSmartSelectionInput",
+    "parse.ts: ALLOWED_ACTIONS, StatusChangeData, ParsedWebhookStatusRequest, parseWebhookStatusInput, requireRecord"
    ],
    "docs": [
     "auth.ts: Helpers de autenticação in-code para functions públicas (verify_jwt=false). FAIL-CLOSED: env ausente ou claims ambíguas ⇒ acesso negado.",
@@ -30626,8 +30627,8 @@
   },
   {
    "module": "tests",
-   "files": 15,
-   "lines": 1112,
+   "files": 16,
+   "lines": 1256,
    "tables": [
     "tabelas_frete"
    ],
@@ -30656,6 +30657,7 @@
     "tests/contracts/scheduled-reports-fields.spec.ts",
     "tests/contracts/smart-carrier-selection-input.spec.ts",
     "tests/contracts/webhook-idempotencia.spec.ts",
+    "tests/contracts/webhook-status-input.spec.ts",
     "tests/e2e/critical-paths.spec.ts",
     "tests/e2e/dashboard.spec.ts",
     "tests/fuzzing/edge-functions.spec.ts",
@@ -34161,6 +34163,11 @@
     "file": "supabase/functions/scheduled-reports/fields.ts",
     "name": "ALLOWED_ACTIONS",
     "values": "\"create\", \"update\", \"delete\", \"list\", \"generate\","
+   },
+   {
+    "file": "supabase/functions/webhook-status/parse.ts",
+    "name": "ALLOWED_ACTIONS",
+    "values": "\"notify_status_change\", \"list_webhooks\","
    }
   ],
   "error_messages": [
@@ -49540,6 +49547,50 @@
     "name": "mantem reprocessavel a saida que nao grava nada"
    },
    {
+    "file": "tests/contracts/webhook-status-input.spec.ts",
+    "name": "webhook-status: entrada validada (etapa 147 / B-04)"
+   },
+   {
+    "file": "tests/contracts/webhook-status-input.spec.ts",
+    "name": "preserva os campos de data em notify_status_change"
+   },
+   {
+    "file": "tests/contracts/webhook-status-input.spec.ts",
+    "name": "recusa corpo sem data em vez de devolver 500"
+   },
+   {
+    "file": "tests/contracts/webhook-status-input.spec.ts",
+    "name": "recusa data nulo, em lista ou com tipo errado"
+   },
+   {
+    "file": "tests/contracts/webhook-status-input.spec.ts",
+    "name": "exige entrega_id: sem ele não há notificação identificável"
+   },
+   {
+    "file": "tests/contracts/webhook-status-input.spec.ts",
+    "name": "exige new_status: sem ele nenhum webhook casa a inscrição"
+   },
+   {
+    "file": "tests/contracts/webhook-status-input.spec.ts",
+    "name": "mantém os campos informativos opcionais"
+   },
+   {
+    "file": "tests/contracts/webhook-status-input.spec.ts",
+    "name": "normaliza espaços nas bordas dos campos de texto"
+   },
+   {
+    "file": "tests/contracts/webhook-status-input.spec.ts",
+    "name": "recusa action ausente ou fora da lista"
+   },
+   {
+    "file": "tests/contracts/webhook-status-input.spec.ts",
+    "name": "list_webhooks não exige data"
+   },
+   {
+    "file": "tests/contracts/webhook-status-input.spec.ts",
+    "name": "a edge valida antes de usar e devolve 422, nunca 500"
+   },
+   {
     "file": "tests/e2e/critical-paths.spec.ts",
     "name": "Nexus Core E2E - Critical Path Validation"
    },
@@ -50002,6 +50053,10 @@
    {
     "file": "supabase/functions/webhook-status/index.ts",
     "call": "notifying"
+   },
+   {
+    "file": "supabase/functions/webhook-status/parse.ts",
+    "call": "notify_status_change"
    },
    {
     "file": "supabase/migrations/20251220122500_notifications_table.sql",
@@ -87833,7 +87888,7 @@
   },
   "supabase/functions/webhook-status/index.ts": {
    "path": "supabase/functions/webhook-status/index.ts",
-   "lines": 220,
+   "lines": 219,
    "tables": [
     {
      "table": "client_webhooks",
@@ -87890,6 +87945,26 @@
    ],
    "doc": "P15: smoke test — webhook-status must not leak secrets",
    "uses_service_role": true
+  },
+  "supabase/functions/webhook-status/parse.ts": {
+   "path": "supabase/functions/webhook-status/parse.ts",
+   "lines": 62,
+   "exports": [
+    "const ALLOWED_ACTIONS",
+    "interface StatusChangeData",
+    "type ParsedWebhookStatusRequest",
+    "function parseWebhookStatusInput",
+    "function requireRecord"
+   ],
+   "enums": [
+    {
+     "name": "ALLOWED_ACTIONS",
+     "values": "\"notify_status_change\", \"list_webhooks\","
+    }
+   ],
+   "side_effects": [
+    "notify_status_change"
+   ]
   },
   "supabase/functions/whatsapp-notification/index.ts": {
    "path": "supabase/functions/whatsapp-notification/index.ts",
@@ -89287,6 +89362,30 @@
     "mantem reprocessavel a saida que nao grava nada"
    ]
   },
+  "tests/contracts/webhook-status-input.spec.ts": {
+   "path": "tests/contracts/webhook-status-input.spec.ts",
+   "lines": 144,
+   "is_test": true,
+   "errors": [
+    "esperava ValidationError"
+   ],
+   "tests": [
+    "webhook-status: entrada validada (etapa 147 / B-04)",
+    "preserva os campos de data em notify_status_change",
+    "recusa corpo sem data em vez de devolver 500",
+    "recusa data nulo, em lista ou com tipo errado",
+    "exige entrega_id: sem ele não há notificação identificável",
+    "exige new_status: sem ele nenhum webhook casa a inscrição",
+    "mantém os campos informativos opcionais",
+    "normaliza espaços nas bordas dos campos de texto",
+    "recusa action ausente ou fora da lista",
+    "list_webhooks não exige data",
+    "a edge valida antes de usar e devolve 422, nunca 500"
+   ],
+   "side_effects": [
+    "notify_status_change"
+   ]
+  },
   "tests/e2e/critical-paths.spec.ts": {
    "path": "tests/e2e/critical-paths.spec.ts",
    "lines": 36,
@@ -89423,10 +89522,22 @@
   }
  },
  "git": {
-  "sha": "ca15101abbb97feeec8885227d3ee7e602dd6c39",
+  "sha": "5bfd48e5007042749fc6c719ff938e480d8429c7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "5bfd48e",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: exige e valida data no webhook-status antes de desestruturar (etapa 147)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/webhook-status/index.ts",
+     "supabase/functions/webhook-status/parse.ts",
+     "tests/contracts/webhook-status-input.spec.ts"
+    ]
+   },
    {
     "sha": "ca15101",
     "date": "2026-11-23",
@@ -89768,21 +89879,12 @@
     "files": [
      "src/hooks/data/useRealtime.tsx"
     ]
-   },
-   {
-    "sha": "806b9ba",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "chore: etapa 082 — remove service-wrapper.ts sem importador (#305)",
-    "files": [
-     "supabase/functions/_shared/service-wrapper.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    21
+    22
    ],
    [
     "src/pages/Despachos.tsx",
@@ -89829,6 +89931,18 @@
     2
    ],
    [
+    "supabase/functions/webhook-status/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/webhook-status/parse.ts",
+    1
+   ],
+   [
+    "tests/contracts/webhook-status-input.spec.ts",
+    1
+   ],
+   [
     "supabase/functions/smart-carrier-selection/index.ts",
     1
    ],
@@ -89846,18 +89960,6 @@
    ],
    [
     "supabase/functions/scheduled-reports/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/scheduled-reports-fields.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/eventKey.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/idempotency.ts",
     1
    ]
   ]

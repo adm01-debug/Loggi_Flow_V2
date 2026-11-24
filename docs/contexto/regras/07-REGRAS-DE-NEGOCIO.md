@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ca15101abb` · branch `main` · 2026-11-24 00:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5bfd48e500` · branch `main` · 2026-11-24 00:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1087,6 +1087,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | ChannelStatus | ok \| error \| throw \| unknown | `supabase/functions/accuracy-meta-monitor/channelHealth.ts` |
 | ActionKind | skip_group \| skip_below_threshold \| skip_signature \| update \| insert | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
 | ALLOWED_ACTIONS | "create", "update", "delete", "list", "generate", | `supabase/functions/scheduled-reports/fields.ts` |
+| ALLOWED_ACTIONS | "notify_status_change", "list_webhooks", | `supabase/functions/webhook-status/parse.ts` |
 
 ## F. Validações de entrada
 
@@ -2199,7 +2200,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (425 testes em 47 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (436 testes em 48 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2216,6 +2217,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/rodonaves/capabilities.test.ts` | 14 | matriz de capacidades · não possui ações duplicadas · todo status possui rótulo · todo gateway referenciado possui perfil de latência … |
 | `src/lib/statusTransitions.test.ts` | 11 | TRANSICOES_ENTREGA · todo valor do enum e chave do mapa · pronto_despacho nao pode ir direto para entregue · saiu_entrega pode ir para entregue ou ocorrencia … |
 | `src/lib/predictions/mitigationRecommender.test.ts` | 11 | scoreImpact / priorityFromScore · bucket dominante recebe score 100 · bucket vazio recebe score 0 · bordas de prioridade são estáveis … |
+| `tests/contracts/webhook-status-input.spec.ts` | 11 | webhook-status: entrada validada (etapa 147 / B-04) · preserva os campos de data em notify_status_change · recusa corpo sem data em vez de devolver 500 · recusa data nulo, em lista ou com tipo errado … |
 | `src/hooks/common/useBulkActions.test.ts` | 9 | useBulkActions — selection state · toggle adds and removes an id idempotently · selectAll captures every id; clearSelection resets to empty · useBulkActions — mutation dispatch … |
 | `src/hooks/rodonaves/useGatewayHealth.test.ts` | 9 | aggregateUptime · retorna vazio para histórico vazio · calcula uptime percentual corretamente · separa métricas por gateway … |
 | `src/lib/predictions/whatIfCompare.test.ts` | 9 | compareScenarios — base · calcula deltas simples e vencedor por OTIF · empate em OTIF → desempata por confiança · empate total → tie … |
@@ -2335,6 +2337,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `invoke(` | `supabase/functions/send-password-reset/index.ts` |
 | `notify_status_change` | `supabase/functions/webhook-status/index.ts` |
 | `notifying` | `supabase/functions/webhook-status/index.ts` |
+| `notify_status_change` | `supabase/functions/webhook-status/parse.ts` |
 | `notify_ocorrencia_trigger` | `supabase/migrations/20251220122500_notifications_table.sql` |
 | `notify_on_ocorrencia` | `supabase/migrations/20251220122500_notifications_table.sql` |
 | `notify_on_sla_violation` | `supabase/migrations/20251220122500_notifications_table.sql` |

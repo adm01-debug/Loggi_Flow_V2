@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ca15101abb` · branch `main` · 2026-11-24 00:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5bfd48e500` · branch `main` · 2026-11-24 00:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -197,6 +197,7 @@
 | `ChannelStatus` (TS) | ok \| error \| throw \| unknown |  | `supabase/functions/accuracy-meta-monitor/channelHealth.ts` |
 | `ActionKind` (TS) | skip_group \| skip_below_threshold \| skip_signature \| update \| insert |  | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
 | `ALLOWED_ACTIONS` (TS) | "create", "update", "delete", "list", "generate", |  | `supabase/functions/scheduled-reports/fields.ts` |
+| `ALLOWED_ACTIONS` (TS) | "notify_status_change", "list_webhooks", |  | `supabase/functions/webhook-status/parse.ts` |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
