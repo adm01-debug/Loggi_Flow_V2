@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: remove três índices redundantes (etapas 237-239) (#428)",
    "feat: count_prediction_breach_days em lote — uma chamada em vez de N (etapa 218) (#433)",
    "infra: etapa 266 - fonte do banco ausente deixa de ser silenciosa (#441)",
    "feat: etapa 018 - gate impede .env rastreado no repositorio (#438)",
-   "chore: esvazia a allowlist de vulnerabilidades do gate (etapa 270) (#436)",
-   "chore: sobe os pisos de cobertura de linhas, ramos e statements (etapa 284) (#442)"
+   "chore: esvazia a allowlist de vulnerabilidades do gate (etapa 270) (#436)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

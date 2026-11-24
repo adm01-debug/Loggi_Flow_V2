@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0f327c403db69adc489246a026a54f294f4b8f18",
+  "commit": "14f406e0ce70ea46f64e72c9b101545df8c0e1a9",
   "branch": "main",
-  "data_commit": "2026-11-24T14:04:29-03:00",
+  "data_commit": "2026-11-24T14:10:17-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "14f406e",
+    "data": "2026-11-24",
+    "assunto": "chore: remove três índices redundantes (etapas 237-239) (#428)"
+   },
    {
     "sha": "0f327c4",
     "data": "2026-11-24",
@@ -126,18 +131,13 @@
     "sha": "171f858",
     "data": "2026-11-24",
     "assunto": "chore: etapa 060 - SQL historico sai da raiz de scripts (#340)"
-   },
-   {
-    "sha": "dc3aa71",
-    "data": "2026-11-24",
-    "assunto": "feat: leva a maquina de estados e a trava de NF para o banco (etapas 028-032) (#417)"
    }
   ],
-  "arquivos_mudados_7d": 686,
+  "arquivos_mudados_7d": 688,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 105
+    "mudancas": 106
    },
    {
     "pasta": "src/hooks/logistics",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 105
+    "mudancas": 106
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1595,
+  "arquivos_total": 1597,
   "arquivos_codigo": 978,
   "linhas_codigo": 187063,
   "rotas": 61,
@@ -326,7 +326,7 @@
   "hooks": 179,
   "edge_functions": 44,
   "tabelas": 143,
-  "migrations": 256,
+  "migrations": 257,
   "cron_jobs": 28,
   "testes": 204,
   "workflows": 17,

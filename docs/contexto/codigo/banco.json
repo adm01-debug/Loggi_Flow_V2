@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 256,
+ "migrations": 257,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -1936,11 +1936,6 @@
     {
      "nome": "idx_audit_logs_record_id_created",
      "colunas": "record_id, created_at DESC",
-     "unico": false
-    },
-    {
-     "nome": "idx_audit_logs_record_id_table",
-     "colunas": "record_id, table_name",
      "unico": false
     },
     {
@@ -3966,11 +3961,6 @@
     {
      "nome": "idx_coletas_transp_status",
      "colunas": "transportadora_id, status",
-     "unico": false
-    },
-    {
-     "nome": "idx_coletas_transportadora",
-     "colunas": "transportadora_id",
      "unico": false
     },
     {
@@ -6235,11 +6225,6 @@
     {
      "nome": "idx_entregas_transp_status",
      "colunas": "transportadora_id, status",
-     "unico": false
-    },
-    {
-     "nome": "idx_entregas_transportadora",
-     "colunas": "transportadora_id",
      "unico": false
     },
     {
