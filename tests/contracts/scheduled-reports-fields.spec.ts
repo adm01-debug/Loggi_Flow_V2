@@ -8,7 +8,10 @@ import {
 } from "../../supabase/functions/scheduled-reports/fields";
 import { ValidationError } from "../../supabase/functions/_shared/validate";
 
-const EDGE = join(process.cwd(), "supabase/functions/scheduled-reports/index.ts");
+const EDGE = join(
+  process.cwd(),
+  "supabase/functions/scheduled-reports/index.ts",
+);
 
 describe("scheduled-reports: allowlist do corpo (etapas 143-145)", () => {
   it("descarta campos fora da allowlist e recusa user_id/id/timestamps vindos do corpo", () => {
@@ -35,11 +38,18 @@ describe("scheduled-reports: allowlist do corpo (etapas 143-145)", () => {
   });
 
   it("update parcial só inclui o que o cliente enviou", () => {
-    expect(buildReportFields({ name: "Novo nome" }, { exigirObrigatorios: false }))
-      .toEqual({ name: "Novo nome" });
-    expect(buildReportFields({ reportData: undefined }, { exigirObrigatorios: false }))
-      .toEqual({});
-    expect(buildReportFields(undefined, { exigirObrigatorios: false })).toEqual({});
+    expect(
+      buildReportFields({ name: "Novo nome" }, { exigirObrigatorios: false }),
+    ).toEqual({ name: "Novo nome" });
+    expect(
+      buildReportFields(
+        { reportData: undefined },
+        { exigirObrigatorios: false },
+      ),
+    ).toEqual({});
+    expect(buildReportFields(undefined, { exigirObrigatorios: false })).toEqual(
+      {},
+    );
   });
 
   it("normaliza os campos opcionais válidos e aceita null para limpar dia", () => {
@@ -89,17 +99,30 @@ describe("scheduled-reports: allowlist do corpo (etapas 143-145)", () => {
   });
 
   it("create exige name e report_type", () => {
-    expect(() => buildReportFields({ report_type: "entregas" }, { exigirObrigatorios: true }))
-      .toThrow(ValidationError);
-    expect(() => buildReportFields({ name: "x" }, { exigirObrigatorios: true }))
-      .toThrow(ValidationError);
+    expect(() =>
+      buildReportFields(
+        { report_type: "entregas" },
+        { exigirObrigatorios: true },
+      ),
+    ).toThrow(ValidationError);
+    expect(() =>
+      buildReportFields({ name: "x" }, { exigirObrigatorios: true }),
+    ).toThrow(ValidationError);
   });
 
   it("só aceita as 5 ações do contrato", () => {
     for (const acao of ALLOWED_ACTIONS) {
       expect(isAllowedAction(acao)).toBe(true);
     }
-    for (const acao of ["unknown", "", "Create", undefined, null, 42, ["list"]]) {
+    for (const acao of [
+      "unknown",
+      "",
+      "Create",
+      undefined,
+      null,
+      42,
+      ["list"],
+    ]) {
       expect(isAllowedAction(acao)).toBe(false);
     }
   });
@@ -113,6 +136,9 @@ describe("scheduled-reports: allowlist do corpo (etapas 143-145)", () => {
     expect(fonte).toContain(".update(campos)");
     expect(fonte).toContain("if (!isAllowedAction(action)) {");
     expect(fonte).toContain("status: 400");
-    expect(fonte).toContain("return validationErrorResponse(error, corsHeaders);");
+    // O 422 do ValidationError agora sai de _shared/httpError.ts (etapas 164/166).
+    expect(fonte).toContain(
+      'return internalErrorResponse(error, corsHeaders, "scheduled-reports");',
+    );
   });
 });
