@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `03a907aa6a` · branch `main` · 2026-11-24 02:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `556977b5cb` · branch `main` · 2026-11-24 02:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2217,7 +2217,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (541 testes em 58 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (546 testes em 59 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2264,6 +2264,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/hooks/rodonaves/useSLOSnapshots.test.ts` | 6 | aggregateSnapshots · retorna vazio sem linhas · agrupa por gateway e conta dias · conta dias violados e pior P95 … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
+| `tests/contracts/ingest-biosync-bitrix-interno.spec.ts` | 5 | ingest-biosync: aviso crítico ao Bitrix24 · usa o helper com tempo limite e não tem fetch cru · mantém o corpo que o CRM já recebia · falha do CRM só registra o motivo, sem lançar e sem batimento no log … |
 | `tests/contracts/normalize-freight-alerta-interno.spec.ts` | 5 | normalize-freight-response: alerta por WhatsApp · chama a função interna pelo helper com tempo limite, sem fetch cru · mantém a mensagem e os campos que a função de WhatsApp já recebia · falha de um usuário não interrompe os outros e é contada … |
 | `tests/contracts/webhook-idempotencia.spec.ts` | 5 | Contrato de idempotencia - $nome (B-01) · grava o marcador antes do primeiro write de negocio · trata a violacao de unicidade (23505) como duplicata · nao faz consulta previa nem gravacao tardia do marcador … |
 | `tests/unit/modules-integrity.spec.ts` | 5 | Freight-Quest Module Integrity · Logistics Engine · should correctly calculate delivery dates with margin · Financial Core … |

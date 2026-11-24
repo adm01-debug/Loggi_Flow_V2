@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "03a907aa6a110bf06a4d7661fefc4c0601023dac",
+  "sha": "556977b5cbe9a7b093bf2358f0ea98a1399a40a8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 02:26 UTC",
-  "files_total": 1533,
-  "code_files": 1181,
-  "code_lines": 195681,
+  "generated_at": "2026-11-24 02:37 UTC",
+  "files_total": 1534,
+  "code_files": 1182,
+  "code_lines": 195734,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "a370164b6cc363b4",
+ "facts_hash": "15e7430028100cc4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 372,
+   ".ts": 373,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -26115,7 +26115,7 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "bio_sync_alert_rules",
      "bio_sync_telemetry",
@@ -26129,7 +26129,7 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     ",\n              deal_data: {\n                message: "
+     ",\n          deal_data: {\n            message: "
     ],
     "side_effects": [
      "notify",
@@ -30357,7 +30357,7 @@
   {
    "module": "supabase/functions",
    "files": 124,
-   "lines": 15080,
+   "lines": 15074,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30638,8 +30638,8 @@
   },
   {
    "module": "tests",
-   "files": 26,
-   "lines": 2612,
+   "files": 27,
+   "lines": 2671,
    "tables": [
     "tabelas_frete"
    ],
@@ -30666,6 +30666,7 @@
     "tests/contracts/ai-logistics-assistant-texto.spec.ts",
     "tests/contracts/event-key.spec.ts",
     "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
     "tests/contracts/ingest-biosync-input.spec.ts",
     "tests/contracts/invoke-function-timeout.spec.ts",
     "tests/contracts/lalamove-api-route.spec.ts",
@@ -35576,7 +35577,7 @@
    },
    {
     "file": "supabase/functions/ingest-biosync/index.ts",
-    "msg": ",\n              deal_data: {\n                message: "
+    "msg": ",\n          deal_data: {\n            message: "
    },
    {
     "file": "supabase/functions/lalamove-api/index.ts",
@@ -49722,6 +49723,26 @@
    {
     "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
     "name": "monta a lista fechada de instâncias e responde 400 com o campo"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
+    "name": "ingest-biosync: aviso crítico ao Bitrix24"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
+    "name": "usa o helper com tempo limite e não tem fetch cru"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
+    "name": "mantém o corpo que o CRM já recebia"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
+    "name": "falha do CRM só registra o motivo, sem lançar e sem batimento no log"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
+    "name": "a resposta de sucesso continua sendo a telemetria gravada"
    },
    {
     "file": "tests/contracts/ingest-biosync-input.spec.ts",
@@ -86984,7 +87005,7 @@
   },
   "supabase/functions/ingest-biosync/index.ts": {
    "path": "supabase/functions/ingest-biosync/index.ts",
-   "lines": 104,
+   "lines": 98,
    "tables": [
     {
      "table": "bio_sync_alert_rules",
@@ -87004,7 +87025,7 @@
     "SUPABASE_URL"
    ],
    "errors": [
-    ",\n              deal_data: {\n                message: "
+    ",\n          deal_data: {\n            message: "
    ],
    "side_effects": [
     "notify",
@@ -90173,6 +90194,22 @@
     "monta a lista fechada de instâncias e responde 400 com o campo"
    ]
   },
+  "tests/contracts/ingest-biosync-bitrix-interno.spec.ts": {
+   "path": "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
+   "lines": 59,
+   "is_test": true,
+   "tests": [
+    "ingest-biosync: aviso crítico ao Bitrix24",
+    "usa o helper com tempo limite e não tem fetch cru",
+    "mantém o corpo que o CRM já recebia",
+    "falha do CRM só registra o motivo, sem lançar e sem batimento no log",
+    "a resposta de sucesso continua sendo a telemetria gravada"
+   ],
+   "side_effects": [
+    "notify",
+    "notify_alert"
+   ]
+  },
   "tests/contracts/ingest-biosync-input.spec.ts": {
    "path": "tests/contracts/ingest-biosync-input.spec.ts",
    "lines": 112,
@@ -90591,10 +90628,21 @@
   }
  },
  "git": {
-  "sha": "03a907aa6a110bf06a4d7661fefc4c0601023dac",
+  "sha": "556977b5cbe9a7b093bf2358f0ea98a1399a40a8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "556977b",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: ingest-biosync troca fetch nu por invokeFunction no alerta critico (#362)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/ingest-biosync/index.ts",
+     "tests/contracts/ingest-biosync-bitrix-interno.spec.ts"
+    ]
+   },
    {
     "sha": "03a907a",
     "date": "2026-11-23",
@@ -90953,22 +91001,16 @@
      "docs/prod-readiness.md",
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "972beb9",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "docs: etapas 244-247 — DOCUMENTATION.md com aviso, caminhos reais e 10 fantasmas marcados (#328)",
-    "files": [
-     "DOCUMENTATION.md",
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
     29
+   ],
+   [
+    "supabase/functions/ingest-biosync/index.ts",
+    2
    ],
    [
     "supabase/functions/lalamove-webhook/index.ts",
@@ -90989,6 +91031,10 @@
    [
     "src/pages/KanbanEntregas.tsx",
     2
+   ],
+   [
+    "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
+    1
    ],
    [
     "supabase/functions/normalize-freight-response/index.ts",
@@ -91036,14 +91082,6 @@
    ],
    [
     "supabase/functions/ai-logistics-assistant/parse.ts",
-    1
-   ],
-   [
-    "tests/contracts/ai-logistics-assistant-texto.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/lalamove-tracking/index.ts",
     1
    ]
   ]

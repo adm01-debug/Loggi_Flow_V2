@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "03a907aa6a110bf06a4d7661fefc4c0601023dac",
+  "commit": "556977b5cbe9a7b093bf2358f0ea98a1399a40a8",
   "branch": "main",
-  "data_commit": "2026-11-23T23:25:13-03:00",
+  "data_commit": "2026-11-23T23:37:32-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "556977b",
+    "data": "2026-11-23",
+    "assunto": "fix: ingest-biosync troca fetch nu por invokeFunction no alerta critico (#362)"
+   },
    {
     "sha": "03a907a",
     "data": "2026-11-23",
@@ -126,18 +131,13 @@
     "sha": "0b42fec",
     "data": "2026-11-23",
     "assunto": "infra: adiciona concurrency ao ci.yml para cancelar runs obsoletos (#319)"
-   },
-   {
-    "sha": "5229a52",
-    "data": "2026-11-23",
-    "assunto": "docs: etapas 241-243 — avisos de obsolescencia e correcao das tres afirmacoes refutadas (#327)"
    }
   ],
-  "arquivos_mudados_7d": 502,
+  "arquivos_mudados_7d": 503,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 34
+    "mudancas": 35
    },
    {
     "pasta": "src/hooks/logistics",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 34
+    "mudancas": 35
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -211,11 +211,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "package.json",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 280
+    "commits": 281
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1523,
-  "arquivos_codigo": 917,
-  "linhas_codigo": 179123,
+  "arquivos_total": 1524,
+  "arquivos_codigo": 918,
+  "linhas_codigo": 179176,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 151,
+  "testes": 152,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -496,15 +496,15 @@
   },
   "supabase/functions": {
    "arquivos": 124,
-   "linhas": 15080
+   "linhas": 15074
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 16,
-   "linhas": 2018
+   "arquivos": 17,
+   "linhas": 2077
   },
   "tests/e2e": {
    "arquivos": 2,

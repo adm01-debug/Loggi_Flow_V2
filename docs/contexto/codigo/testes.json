@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 151,
+ "total": 152,
  "por_tipo": {
-  "contrato": 16,
+  "contrato": 17,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 26
+   "arquivos": 27
   }
  ],
  "arquivos": [
@@ -1082,6 +1082,13 @@
     "supabase/functions/evolution-whatsapp/parse.ts"
    ],
    "casos": 12
+  },
+  {
+   "arquivo": "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
+   "tipo": "contrato",
+   "linhas": 59,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "tests/contracts/ingest-biosync-input.spec.ts",

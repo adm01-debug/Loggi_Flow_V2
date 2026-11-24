@@ -200,9 +200,7 @@
     "src/hooks/security/useIntegrationValidation.tsx",
     "src/pages/IntegracaoBitrix.tsx"
    ],
-   "chamada_por_edges": [
-    "ingest-biosync"
-   ],
+   "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 1
@@ -698,7 +696,7 @@
    "nome": "ingest-biosync",
    "entrada": "supabase/functions/ingest-biosync/index.ts",
    "arquivos": 2,
-   "linhas": 134,
+   "linhas": 128,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -715,11 +713,10 @@
    ],
    "env_via_shared": [],
    "buckets": [],
-   "chama_edges": [
-    "bitrix24-integration"
-   ],
+   "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "invokeFunction.ts",
     "logger.ts",
     "validate.ts"
    ],

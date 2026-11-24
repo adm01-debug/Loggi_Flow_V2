@@ -23,7 +23,7 @@
   "testes": [
    "co-localizado (*.test) (78)",
    "outro (47)",
-   "tests/ (26)"
+   "tests/ (27)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: ingest-biosync troca fetch nu por invokeFunction no alerta critico (#362)",
    "fix: alerta de falha da normalizacao com tempo limite (etapa 157) (#361)",
    "feat: cria chamada entre funcoes com tempo limite (etapa 156) (#360)",
    "fix: valida caminho e entrega no OCR de comprovante (etapa 155) (#359)",
-   "fix: valida instance, phone e message no evolution-whatsapp (#358)",
-   "fix: valida e limita o texto enviado ao modelo no ai-logistics-assistant (#357)"
+   "fix: valida instance, phone e message no evolution-whatsapp (#358)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
