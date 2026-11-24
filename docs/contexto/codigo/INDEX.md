@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c7fc18ae03a7cee50f64a35dd104128437c29791` (2026-11-24T07:25:43-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `17f1977ba72bad4acded723c12e6654ca8727375` (2026-11-24T07:40:20-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codig
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (883), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (883), Markdown (263), SQL (263), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1576 |
+| arquivos_total | 1577 |
 | arquivos_codigo | 970 |
 | linhas_codigo | 185753 |
 | rotas | 61 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 199 |
 | workflows | 17 |
 | scripts | 62 |
-| docs_md | 262 |
+| docs_md | 263 |
 
 ## Onde ficam as coisas
 - telas: src/pages (61)
@@ -276,13 +276,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 10076 nós · 24284 arestas · 918 comunidades · grafo do commit `c7fc18ae`
-- comunidades maiores: client.ts (242), utils.ts (201), cn (190), lucide-react (181), db-observability/index.ts (175), ref_node_fs (172), react (163), ref_https (142), card.tsx (132), badge.tsx (123), ValidationError (121), dialog.tsx (114)
+- 10089 nós · 24296 arestas · 919 comunidades · grafo do commit `17f1977b`
+- comunidades maiores: client.ts (303), react (287), cn (206), ref_node_fs (159), db-observability/index.ts (150), ref_node_child_process (137), common/index.ts (123), ref_https (121), useRealtime (114), card.tsx (111), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ValidationError (100)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (87)
+- docs/qa/05-PROGRESSO.md (88)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package-lock.json (14)
@@ -403,10 +403,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/SRE_HANDBOOK.md` — 🚒 LOGIFLOW SRE & ON-CALL HANDBOOK (24 linhas)
 - `docs/auditoria-recuperacao-branches.md` (336 linhas)
 - `docs/prod-readiness.md` — Prod Readiness — Loggi_Flow_V2 (89 linhas)
-- subpastas de docs/: docs/pendencias (165), docs/adr (20), docs/agentes (8), docs/qa (6), docs/audit (3), docs/contexto (2), docs/data (1)
+- subpastas de docs/: docs/pendencias (165), docs/adr (20), docs/agentes (8), docs/qa (7), docs/audit (3), docs/contexto (2), docs/data (1)
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `17f1977` docs: fecha o estado dos 65 achados e o relatorio final do QA (etapas 297, 298 e 300) (#416)
 - 2026-11-24 `c7fc18a` chore: testes de criar coleta e de mover entrega de status (etapas 281-282) (#415)
 - 2026-11-24 `3cd55fa` fix: testes de scripts voltam a passar (secrets, menu multilinha, auth e budget) (#414)
 - 2026-11-24 `fbbf619` feat: testes travam o fail-closed da assinatura e a idempotencia dos webhooks (etapas 279-280) (#413)
@@ -421,7 +422,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `489c89d` docs: registra a etapa 222 e o achado A-04 (migration de metas de SLA nunca aplicada) (#405)
 - 2026-11-24 `894b67e` perf: metricas executivas passam de 18 consultas para 3 (etapa 221) (#404)
 - 2026-11-24 `6087eee` perf: uma consulta por tabela no benchmark de KPI em vez de 18 (etapa 220) (#403)
-- 2026-11-24 `4f18e69` perf: meses do benchmark de KPI em paralelo em vez de 18 consultas em serie (etapa 219) (#402)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

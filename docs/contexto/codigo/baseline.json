@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c7fc18ae03a7cee50f64a35dd104128437c29791",
+  "commit": "17f1977ba72bad4acded723c12e6654ca8727375",
   "branch": "main",
-  "data_commit": "2026-11-24T07:25:43-03:00",
+  "data_commit": "2026-11-24T07:40:20-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "17f1977",
+    "data": "2026-11-24",
+    "assunto": "docs: fecha o estado dos 65 achados e o relatorio final do QA (etapas 297, 298 e 300) (#416)"
+   },
    {
     "sha": "c7fc18a",
     "data": "2026-11-24",
@@ -126,18 +131,13 @@
     "sha": "e4f471a",
     "data": "2026-11-24",
     "assunto": "fix: Analytics passa o periodo da tela para useTrackingAnalytics (etapa 205) (#392)"
-   },
-   {
-    "sha": "0e29a9e",
-    "data": "2026-11-24",
-    "assunto": "fix: useTrackingAnalytics poe teto de 5000 na leitura de rastreamento_historico (etapa 204) (#391)"
    }
   ],
-  "arquivos_mudados_7d": 685,
+  "arquivos_mudados_7d": 686,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 87
+    "mudancas": 88
    },
    {
     "pasta": "src/features/db-observability",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 87
+    "mudancas": 88
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1576,
+  "arquivos_total": 1577,
   "arquivos_codigo": 970,
   "linhas_codigo": 185753,
   "rotas": 61,
@@ -331,7 +331,7 @@
   "testes": 199,
   "workflows": 17,
   "scripts": 62,
-  "docs_md": 262
+  "docs_md": 263
  },
  "por_pasta": {
   "eslint.config.js": {

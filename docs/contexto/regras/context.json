@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "c7fc18ae03a7cee50f64a35dd104128437c29791",
+  "sha": "17f1977ba72bad4acded723c12e6654ca8727375",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 10:26 UTC",
-  "files_total": 1586,
+  "generated_at": "2026-11-24 11:14 UTC",
+  "files_total": 1587,
   "code_files": 1234,
   "code_lines": 202312,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
@@ -93844,10 +93844,21 @@
   }
  },
  "git": {
-  "sha": "c7fc18ae03a7cee50f64a35dd104128437c29791",
+  "sha": "17f1977ba72bad4acded723c12e6654ca8727375",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "17f1977",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "docs: fecha o estado dos 65 achados e o relatorio final do QA (etapas 297, 298 e 300) (#416)",
+    "files": [
+     "docs/qa/03-ACHADOS.md",
+     "docs/qa/05-PROGRESSO.md",
+     "docs/qa/06-RELATORIO-FINAL.md"
+    ]
+   },
    {
     "sha": "c7fc18a",
     "date": "2026-11-24",
@@ -94285,19 +94296,6 @@
      "supabase/functions/push-send/index.ts",
      "tests/contracts/push-send-timeout.spec.ts"
     ]
-   },
-   {
-    "sha": "f6ebea5",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: ingest-biosync deduplica a telemetria do dispositivo (etapa 199) (#386)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/ingest-biosync/index.ts",
-     "tests/contracts/cors-onda5.spec.ts",
-     "tests/contracts/ingest-biosync-dedupe.spec.ts",
-     "tests/contracts/ingest-biosync-input.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -94308,6 +94306,10 @@
    [
     "src/hooks/logistics/useLogisticsCalendar.tsx",
     3
+   ],
+   [
+    "docs/qa/03-ACHADOS.md",
+    2
    ],
    [
     "src/pages/Despachos.tsx",
@@ -94354,6 +94356,10 @@
     2
    ],
    [
+    "docs/qa/06-RELATORIO-FINAL.md",
+    1
+   ],
+   [
     "src/components/coletas/PickupDialog.test.tsx",
     1
    ],
@@ -94371,14 +94377,6 @@
    ],
    [
     "scripts/ops/pos-deploy-functions.unit.mjs",
-    1
-   ],
-   [
-    "scripts/ops/pos_deploy_functions.sql",
-    1
-   ],
-   [
-    "scripts/ops/set-missing-secrets.unit.mjs",
     1
    ]
   ]
