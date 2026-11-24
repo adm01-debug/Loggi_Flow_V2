@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4ef5bbcbb022ed8e6197b44fb0f0c6953cc4b8b0` (2026-11-23T22:30:53-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6d29e6a55ab5903271c6b8188c6d64d6afb0078a` (2026-11-23T22:47:08-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (821), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (823), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1514 |
-| arquivos_codigo | 908 |
-| linhas_codigo | 177963 |
+| arquivos_total | 1516 |
+| arquivos_codigo | 910 |
+| linhas_codigo | 178245 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 250 |
 | cron_jobs | 28 |
-| testes | 146 |
+| testes | 147 |
 | workflows | 17 |
 | scripts | 62 |
 | docs_md | 262 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (121), src/features (41), src/components (14)
 - servicos_logica: src/lib (34), src/services (5), src/utils (5)
-- testes: co-localizado (*.test) (78), outro (47), tests/ (21)
+- testes: co-localizado (*.test) (78), outro (47), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
@@ -252,7 +252,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - env de integração (só nomes): BITRIX24_WEBHOOK_URL, EVOLUTION_API_KEY, EVOLUTION_API_URL, EVOLUTION_INSTANCE_NAME, GOOGLE_API_KEY, INTERNAL_FN_SECRET, LALAMOVE_API_KEY, LALAMOVE_API_SECRET, MAPBOX_PUBLIC_TOKEN, MELHOR_ENVIO_TOKEN, OPENAI_API_KEY, OPENWEATHER_API_KEY, RESEND_API_KEY, SECURITY_SLACK_WEBHOOK_URL, UPSTASH_REDIS_REST_TOKEN, UPSTASH_REDIS_REST_URL, VITE_GOOGLE_MAPS_API_KEY, VITE_MAPBOX_TOKEN, VITE_N8N_WEBHOOK_URL, VITE_SENTRY_DSN
 
 ## Permissões / papéis
-- papéis no código: admin (5), user (4), service_role (3), system (3), authenticated (2), assistant (1)
+- papéis no código: admin (5), user (5), service_role (3), system (3), authenticated (2), assistant (1)
 - enums de papel: app_role: admin|user
 - guards: src/components/auth/ProtectedRoute.tsx · rotas protegidas: 57 · públicas: /*, /auth, /rastrear, /reset-password
 - feature flags: nenhuma
@@ -275,15 +275,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9678 nós · 23298 arestas · 918 comunidades · grafo do commit `4ef5bbcb`
-- comunidades maiores: Envios.tsx (284), lucide-react (270), client.ts (230), react (200), App.tsx (144), useAuth (143), db-observability/index.ts (139), CotacaoMultiCanal.tsx (111), ValidationError (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (99), ref_node_path (97)
-- símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
+- 9692 nós · 23342 arestas · 915 comunidades · grafo do commit `6d29e6a5`
+- comunidades maiores: react (248), cn (231), client.ts (191), badge.tsx (186), db-observability/index.ts (185), ref_node_path (133), useAuth (120), ValidationError (111), input.tsx (111), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), usePagination (97), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (93)
+- símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), ValidationError (supabase/functions/_shared/validate.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (29)
-- package-lock.json (21)
-- package.json (21)
+- docs/qa/05-PROGRESSO.md (30)
+- package-lock.json (20)
+- package.json (20)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - .github/workflows/contexto-ia.yml (8)
@@ -294,8 +294,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/pages/Despachos.tsx (6)
 - src/pages/Envios.tsx (6)
 - src/pages/KanbanEntregas.tsx (6)
+- supabase/functions/ai-logistics-assistant/index.ts (6)
 - .github/workflows/ci-nexus.yml (5)
-- .github/workflows/inventario-estado-semanal.yml (5)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `6d29e6a` fix: valida e limita o texto enviado ao modelo no ai-logistics-assistant (#357)
 - 2026-11-23 `4ef5bbc` fix: valida o identificador de rastreio na lalamove-tracking (etapa 152) (#356)
 - 2026-11-23 `c40222c` fix: valida o corpo da cotacao na melhor-envio-api (etapa 151) (#355)
 - 2026-11-23 `9f770b5` fix: valida destinatario, assunto e corpo na resend-email (etapa 150) (#354)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-23 `1737b57` fix: cancela temporizadores sem referencia em seis hooks (etapas 123-127) (#345)
 - 2026-11-23 `3a383e1` fix: protege o botao de salvar ADR contra duplo clique (etapas 121 e 122) (#344)
 - 2026-11-23 `65fa3e1` fix: para de engolir erro no Nexus Blast e na importacao em massa (etapas 115-119) (#343)
-- 2026-11-23 `ed5c7f8` fix: para de engolir erro nas preferencias de previsao, no sync Rodonaves e nos alertas de SLA (etapas 104-114)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4ef5bbcbb0` · branch `main` · 2026-11-24 01:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6d29e6a55a` · branch `main` · 2026-11-24 01:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1002,7 +1002,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `role` | `authenticated` | compara | `supabase/functions/_shared/auth.ts`<br>`supabase/functions/log-security-event/index.ts` |
 | `role` | `service_role` | compara, escreve | `supabase/functions/_shared/auth.ts`<br>`supabase/functions/predict-delays-scheduled/index.ts`<br>`supabase/functions/resend-email/index.ts` |
 | `role` | `system` | escreve | `supabase/functions/ai-logistics-assistant/index.ts`<br>`supabase/functions/normalize-freight-response/index.ts`<br>`supabase/functions/predict-delays/index.ts` |
-| `role` | `user` | compara, escreve | `src/components/ai/AIAssistant.tsx`<br>`src/pages/GerenciamentoUsuarios.tsx`<br>`supabase/functions/ai-logistics-assistant/index.ts`<br>`supabase/functions/normalize-freight-response/index.ts`<br>`supabase/functions/predict-delays/index.ts` |
+| `role` | `user` | compara, escreve | `src/components/ai/AIAssistant.tsx`<br>`src/pages/GerenciamentoUsuarios.tsx`<br>`supabase/functions/ai-logistics-assistant/index.ts`<br>`supabase/functions/ai-logistics-assistant/parse.ts`<br>`supabase/functions/normalize-freight-response/index.ts`<br>… +1 |
 | `step` | `idle` | compara | `src/components/dashboard/BiometricConsentModal.tsx` |
 | `step` | `scan` | compara | `src/components/coletas/PickupConference.tsx` |
 | `step` | `scanning` | compara | `src/components/dashboard/BiometricConsentModal.tsx` |
@@ -1086,6 +1086,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | ChannelName | email \| whatsapp | `supabase/functions/accuracy-meta-monitor/channelHealth.ts` |
 | ChannelStatus | ok \| error \| throw \| unknown | `supabase/functions/accuracy-meta-monitor/channelHealth.ts` |
 | ActionKind | skip_group \| skip_below_threshold \| skip_signature \| update \| insert | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
+| HISTORY_ROLES | "user", "assistant", "system" | `supabase/functions/ai-logistics-assistant/parse.ts` |
 | LalamoveRoute | quotation \| create_order \| get_order \| cancel_order | `supabase/functions/lalamove-api/parse.ts` |
 | ALLOWED_METHODS | "GET", "POST", "PUT" | `supabase/functions/lalamove-api/parse.ts` |
 | ALLOWED_PATHS | "/quotations", "/orders", "/orders/{id}", "/orders/{id}/cancel", | `supabase/functions/lalamove-api/parse.ts` |
@@ -1587,6 +1588,9 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `CRON_MINUTE_UTC` | `15` | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
 | `WEEK_MS` | `7 * 24 * 60 * 60 * 1000` | `supabase/functions/accuracy-weekly-digest/digest.ts` |
 | `CARRIER_ALL_LABEL` | `"Todas as transportadoras"` | `supabase/functions/accuracy-weekly-digest/digest.ts` |
+| `MAX_MESSAGE_LENGTH` | `4000` | `supabase/functions/ai-logistics-assistant/parse.ts` |
+| `MAX_HISTORY_ITEMS` | `10` | `supabase/functions/ai-logistics-assistant/parse.ts` |
+| `MAX_HISTORY_ITEM_LENGTH` | `8000` | `supabase/functions/ai-logistics-assistant/parse.ts` |
 | `RATE_LIMIT_WINDOW_MS` | `60 * 1000` | `supabase/functions/check-rate-limit/index.ts` |
 | `MAX_REQUESTS_PER_WINDOW` | `100` | `supabase/functions/check-rate-limit/index.ts` |
 | `BLOCK_DURATION_MS` | `15 * 60 * 1000` | `supabase/functions/check-rate-limit/index.ts` |
@@ -2175,7 +2179,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | A nova senha precisa ter pelo menos 8 caracteres | `src/pages/Profile.tsx` |
 | Erro:  | `src/pages/Profile.tsx` |
 | Erro ao gerar PDF | `src/pages/RelatorioPDF.tsx` |
-| … +176 linhas — lista completa em `context.json` | |
+| … +180 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -2209,7 +2213,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (485 testes em 53 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (500 testes em 54 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2222,6 +2226,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/rodonaves/sloAlerts.test.ts` | 17 | severityForStatus · mapeia status para severidade · evaluateSLOAlerts · dispara alerta crítico sem histórico … |
 | `src/lib/rodonaves/sloReport.test.ts` | 16 | buildSLOReport · retorna relatório vazio sem amostras · agrupa por dia e gateway · calcula uptime e falhas corretamente … |
 | `src/lib/supabaseEnv.test.ts` | 15 | limparValorEnv · remove as aspas duplas que a Vercel gravou dentro do valor · remove aspas simples e espacos em volta · remove barra final que duplicaria a barra das edge functions … |
+| `tests/contracts/ai-logistics-assistant-texto.spec.ts` | 15 | parseAssistantRequest · aceita o pedido mínimo e assume histórico vazio e stream desligado · apara espaços das pontas da pergunta · mantém o alias prompt aceito pelo app antigo … |
 | `src/components/security/SecurityOverviewPanel.regression.test.ts` | 14 | SecurityOverviewPanel — score computation · baseline score is 50 with no signals and MFA disabled · MFA adds 20 points · trusted-devices ratio adds up to 10 rounded … |
 | `src/lib/rodonaves/capabilities.test.ts` | 14 | matriz de capacidades · não possui ações duplicadas · todo status possui rótulo · todo gateway referenciado possui perfil de latência … |
 | `tests/contracts/melhor-envio-cotacao.spec.ts` | 12 | melhor-envio-api: corpo da cotação (etapa 151 / B-04) · aceita o payload do painel e normaliza os CEPs para 8 dígitos · recusa cotação sem CEP de destino, nomeando o campo · recusa CEP que não tem 8 dígitos … |
@@ -2478,6 +2483,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | disparo deve escalar para WhatsApp mesmo com toggle desligado. | `supabase/functions/accuracy-meta-monitor/escalation.ts` |
 | Decide se o próximo alerta para (user, carrier) deve escalar para WhatsApp | `supabase/functions/accuracy-meta-monitor/escalation.ts` |
 | - Email exige formato mínimo `x@y.z`. | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
+| Validação do texto que vai para o modelo (etapa 153 / achado B-04). | `supabase/functions/ai-logistics-assistant/parse.ts` |
 | Bitrix returns only count, no items, for limit -1 | `supabase/functions/bitrix24-integration/index.ts` |
 | Contract Validation | `supabase/functions/carrier-webhook-receiver/index.ts` |
 | k-anonymity: o cliente envia apenas o prefixo de 5 hex do SHA-1 (etapa 007). | `supabase/functions/check-password-breach/index.ts` |

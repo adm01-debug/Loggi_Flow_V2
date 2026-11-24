@@ -119,8 +119,8 @@
   {
    "nome": "ai-logistics-assistant",
    "entrada": "supabase/functions/ai-logistics-assistant/index.ts",
-   "arquivos": 1,
-   "linhas": 267,
+   "arquivos": 2,
+   "linhas": 372,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -155,6 +155,7 @@
     "logger.ts",
     "rateLimiter.ts",
     "safeFetch.ts",
+    "validate.ts",
     "weather.ts"
    ],
    "chamada_pelo_front": [

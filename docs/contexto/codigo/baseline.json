@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4ef5bbcbb022ed8e6197b44fb0f0c6953cc4b8b0",
+  "commit": "6d29e6a55ab5903271c6b8188c6d64d6afb0078a",
   "branch": "main",
-  "data_commit": "2026-11-23T22:30:53-03:00",
+  "data_commit": "2026-11-23T22:47:08-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "6d29e6a",
+    "data": "2026-11-23",
+    "assunto": "fix: valida e limita o texto enviado ao modelo no ai-logistics-assistant (#357)"
+   },
    {
     "sha": "4ef5bbc",
     "data": "2026-11-23",
@@ -126,14 +131,9 @@
     "sha": "672bf2d",
     "data": "2026-11-23",
     "assunto": "docs: etapas 256 e 258-262 - paridade, enquadramento e hooks fantasma (#330)"
-   },
-   {
-    "sha": "972beb9",
-    "data": "2026-11-23",
-    "assunto": "docs: etapas 244-247 — DOCUMENTATION.md com aviso, caminhos reais e 10 fantasmas marcados (#328)"
    }
   ],
-  "arquivos_mudados_7d": 493,
+  "arquivos_mudados_7d": 495,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/hooks/logistics",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "pasta": "docs/pendencias/_ordem.md",
@@ -188,26 +188,26 @@
     "mudancas": 8
    },
    {
-    "pasta": ".github/workflows/types-sync.yml",
-    "mudancas": 6
+    "pasta": "supabase/functions/ai-logistics-assistant",
+    "mudancas": 7
    },
    {
-    "pasta": "src/components/admin",
+    "pasta": ".github/workflows/types-sync.yml",
     "mudancas": 6
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "package.json",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -247,6 +247,10 @@
    },
    {
     "arquivo": "src/pages/KanbanEntregas.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/ai-logistics-assistant/index.ts",
     "mudancas": 6
    },
    {
@@ -292,16 +296,12 @@
    {
     "arquivo": "src/pages/CotacaoMultiCanal.tsx",
     "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/FretesInternos.tsx",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 275
+    "commits": 276
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1514,
-  "arquivos_codigo": 908,
-  "linhas_codigo": 177963,
+  "arquivos_total": 1516,
+  "arquivos_codigo": 910,
+  "linhas_codigo": 178245,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 146,
+  "testes": 147,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -495,16 +495,16 @@
    "linhas": 687
   },
   "supabase/functions": {
-   "arquivos": 120,
-   "linhas": 14653
+   "arquivos": 121,
+   "linhas": 14758
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 11,
-   "linhas": 1285
+   "arquivos": 12,
+   "linhas": 1462
   },
   "tests/e2e": {
    "arquivos": 2,

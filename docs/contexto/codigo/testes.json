@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 146,
+ "total": 147,
  "por_tipo": {
-  "contrato": 11,
+  "contrato": 12,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 21
+   "arquivos": 22
   }
  ],
  "arquivos": [
@@ -1055,6 +1055,16 @@
    "casos": 2
   },
   {
+   "arquivo": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+   "tipo": "contrato",
+   "linhas": 177,
+   "testa": [
+    "supabase/functions/_shared/validate.ts",
+    "supabase/functions/ai-logistics-assistant/parse.ts"
+   ],
+   "casos": 13
+  },
+  {
    "arquivo": "tests/contracts/event-key.spec.ts",
    "tipo": "contrato",
    "linhas": 100,
@@ -1295,13 +1305,14 @@
   "supabase/functions/_shared/crypto.ts": 1,
   "supabase/functions/_shared/eventKey.ts": 1,
   "supabase/functions/_shared/number.ts": 1,
-  "supabase/functions/_shared/validate.ts": 11,
+  "supabase/functions/_shared/validate.ts": 12,
   "supabase/functions/accuracy-meta-monitor/channelHealth.ts": 1,
   "supabase/functions/accuracy-meta-monitor/escalation.ts": 1,
   "supabase/functions/accuracy-meta-monitor/index.ts": 1,
   "supabase/functions/accuracy-meta-monitor/simulator.ts": 1,
   "supabase/functions/accuracy-weekly-digest/digest.ts": 1,
   "supabase/functions/ai-logistics-assistant/index.ts": 1,
+  "supabase/functions/ai-logistics-assistant/parse.ts": 1,
   "supabase/functions/carrier-webhook-receiver/index.ts": 1,
   "supabase/functions/db-health-weekly-report/index.ts": 1,
   "supabase/functions/ingest-biosync/parse.ts": 1,

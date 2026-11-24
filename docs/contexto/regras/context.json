@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "4ef5bbcbb022ed8e6197b44fb0f0c6953cc4b8b0",
+  "sha": "6d29e6a55ab5903271c6b8188c6d64d6afb0078a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 01:31 UTC",
-  "files_total": 1524,
-  "code_files": 1172,
-  "code_lines": 194521,
+  "generated_at": "2026-11-24 01:49 UTC",
+  "files_total": 1526,
+  "code_files": 1174,
+  "code_lines": 194803,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "70229c76aa356279",
+ "facts_hash": "77cbf82545b7eb72",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 363,
+   ".ts": 365,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30354,8 +30354,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 120,
-   "lines": 14653,
+   "files": 121,
+   "lines": 14758,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30428,6 +30428,7 @@
     "simulator.ts: SettingRow, ExternalChannels, resolveChannels, NotificationRow, EvalContext, ActionKind",
     "digest.ts: DigestNotification, CarrierDigest, ChannelDigest, DigestReport, WEEK_MS, CARRIER_ALL_LABEL",
     "index.ts: handler",
+    "parse.ts: MAX_MESSAGE_LENGTH, MAX_HISTORY_ITEMS, MAX_HISTORY_ITEM_LENGTH, HISTORY_ROLES, AssistantChatMessage, AssistantRequest",
     "index.ts: mapCarrierStatus",
     "parse.ts: BioSyncReading, parseBioSyncInput",
     "parse.ts: ALLOWED_METHODS, ALLOWED_PATHS, LalamoveRoute, LalamoveRouteInput, parseLalamoveRoute",
@@ -30489,6 +30490,7 @@
     "supabase/functions/accuracy-weekly-digest/index.ts",
     "supabase/functions/ai-logistics-assistant/index.test.ts",
     "supabase/functions/ai-logistics-assistant/index.ts",
+    "supabase/functions/ai-logistics-assistant/parse.ts",
     "supabase/functions/bitrix24-integration/index.ts",
     "supabase/functions/bitrix24-integration/index_test.ts",
     "supabase/functions/carrier-webhook-receiver/index.ts",
@@ -30534,8 +30536,7 @@
     "supabase/functions/log-login-attempt/index_test.ts",
     "supabase/functions/log-security-event/index.ts",
     "supabase/functions/log-security-event/index_test.ts",
-    "supabase/functions/melhor-envio-api/index.ts",
-    "supabase/functions/melhor-envio-api/index_test.ts"
+    "supabase/functions/melhor-envio-api/index.ts"
    ]
   },
   {
@@ -30632,8 +30633,8 @@
   },
   {
    "module": "tests",
-   "files": 21,
-   "lines": 1879,
+   "files": 22,
+   "lines": 2056,
    "tables": [
     "tabelas_frete"
    ],
@@ -30657,6 +30658,7 @@
     "supabase/functions"
    ],
    "file_list": [
+    "tests/contracts/ai-logistics-assistant-texto.spec.ts",
     "tests/contracts/event-key.spec.ts",
     "tests/contracts/ingest-biosync-input.spec.ts",
     "tests/contracts/lalamove-api-route.spec.ts",
@@ -34170,6 +34172,11 @@
     "values": "skip_group | skip_below_threshold | skip_signature | update | insert"
    },
    {
+    "file": "supabase/functions/ai-logistics-assistant/parse.ts",
+    "name": "HISTORY_ROLES",
+    "values": "\"user\", \"assistant\", \"system\""
+   },
+   {
     "file": "supabase/functions/lalamove-api/parse.ts",
     "name": "LalamoveRoute",
     "values": "quotation | create_order | get_order | cancel_order"
@@ -35493,6 +35500,22 @@
     "msg": "GOOGLE_API_KEY not configured"
    },
    {
+    "file": "supabase/functions/ai-logistics-assistant/parse.ts",
+    "msg": "conversationHistory"
+   },
+   {
+    "file": "supabase/functions/ai-logistics-assistant/parse.ts",
+    "msg": "conversationHistory[${index}].${error.field}"
+   },
+   {
+    "file": "supabase/functions/ai-logistics-assistant/parse.ts",
+    "msg": "message"
+   },
+   {
+    "file": "supabase/functions/ai-logistics-assistant/parse.ts",
+    "msg": "stream"
+   },
+   {
     "file": "supabase/functions/bitrix24-integration/index.ts",
     "msg": ": {\n        const { message, severity, vehicle_id, driver_id } =\n          body.deal_data || {};\n\n        // In Bitrix24, we can create a "
    },
@@ -36423,6 +36446,10 @@
    {
     "file": "supabase/functions/accuracy-meta-monitor/simulator.ts",
     "text": "- Email exige formato mínimo `x@y.z`."
+   },
+   {
+    "file": "supabase/functions/ai-logistics-assistant/parse.ts",
+    "text": "Validação do texto que vai para o modelo (etapa 153 / achado B-04)."
    },
    {
     "file": "supabase/functions/bitrix24-integration/index.ts",
@@ -41691,6 +41718,21 @@
     "value": "\"Todas as transportadoras\""
    },
    {
+    "file": "supabase/functions/ai-logistics-assistant/parse.ts",
+    "name": "MAX_MESSAGE_LENGTH",
+    "value": "4000"
+   },
+   {
+    "file": "supabase/functions/ai-logistics-assistant/parse.ts",
+    "name": "MAX_HISTORY_ITEMS",
+    "value": "10"
+   },
+   {
+    "file": "supabase/functions/ai-logistics-assistant/parse.ts",
+    "name": "MAX_HISTORY_ITEM_LENGTH",
+    "value": "8000"
+   },
+   {
     "file": "supabase/functions/check-rate-limit/index.ts",
     "name": "RATE_LIMIT_WINDOW_MS",
     "value": "60 * 1000"
@@ -46468,6 +46510,12 @@
     "kind": "filtra"
    },
    {
+    "file": "supabase/functions/ai-logistics-assistant/parse.ts",
+    "field": "role",
+    "value": "user",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/carrier-webhook-receiver/index.ts",
     "field": "status",
     "value": "success",
@@ -49468,6 +49516,66 @@
    {
     "file": "src/utils/systemTester.spec.ts",
     "name": "should detect database connectivity failure"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "parseAssistantRequest"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "aceita o pedido mínimo e assume histórico vazio e stream desligado"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "apara espaços das pontas da pergunta"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "mantém o alias prompt aceito pelo app antigo"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "recusa corpo sem mensagem com a resposta em português que a UI já mostra"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "recusa corpo que nem é objeto"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "recusa mensagem só de espaços e mensagem que não é texto"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "aceita o teto exato e recusa um caractere acima, citando o limite"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "aceita stream booleano e recusa string que ligaria SSE por ser truthy"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "recusa histórico que não é lista e histórico maior que o corte do provedor"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "aponta o item inválido do histórico pelo índice"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "devolve o histórico normalizado com papéis permitidos"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "ai-logistics-assistant/index.ts"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "usa o parse no lugar do corpo cru"
+   },
+   {
+    "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "name": "responde 400 com o campo inválido antes de chamar o provedor"
    },
    {
     "file": "tests/contracts/event-key.spec.ts",
@@ -58074,6 +58182,7 @@
       "compara:src/pages/GerenciamentoUsuarios.tsx",
       "escreve:src/components/ai/AIAssistant.tsx",
       "escreve:supabase/functions/ai-logistics-assistant/index.ts",
+      "escreve:supabase/functions/ai-logistics-assistant/parse.ts",
       "escreve:supabase/functions/normalize-freight-response/index.ts",
       "escreve:supabase/functions/predict-delays/index.ts"
      ],
@@ -85805,7 +85914,7 @@
   },
   "supabase/functions/ai-logistics-assistant/index.ts": {
    "path": "supabase/functions/ai-logistics-assistant/index.ts",
-   "lines": 267,
+   "lines": 268,
    "exports": [
     "const handler"
    ],
@@ -85886,6 +85995,56 @@
     "50"
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/ai-logistics-assistant/parse.ts": {
+   "path": "supabase/functions/ai-logistics-assistant/parse.ts",
+   "lines": 104,
+   "exports": [
+    "const MAX_MESSAGE_LENGTH",
+    "const MAX_HISTORY_ITEMS",
+    "const MAX_HISTORY_ITEM_LENGTH",
+    "const HISTORY_ROLES",
+    "interface AssistantChatMessage",
+    "interface AssistantRequest",
+    "function parseAssistantRequest"
+   ],
+   "errors": [
+    "conversationHistory",
+    "conversationHistory[${index}].${error.field}",
+    "message",
+    "stream"
+   ],
+   "enums": [
+    {
+     "name": "HISTORY_ROLES",
+     "values": "\"user\", \"assistant\", \"system\""
+    }
+   ],
+   "params": [
+    {
+     "name": "MAX_MESSAGE_LENGTH",
+     "value": "4000"
+    },
+    {
+     "name": "MAX_HISTORY_ITEMS",
+     "value": "10"
+    },
+    {
+     "name": "MAX_HISTORY_ITEM_LENGTH",
+     "value": "8000"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "user",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "Validação do texto que vai para o modelo (etapa 153 / achado B-04)."
+   ],
+   "doc": "Validação do texto que vai para o modelo (etapa 153 / achado B-04). Módulo puro: pode ser importado por testes sem carregar deno.land/esm.sh."
   },
   "supabase/functions/bitrix24-integration/index.ts": {
    "path": "supabase/functions/bitrix24-integration/index.ts",
@@ -89634,6 +89793,31 @@
    "path": "supabase/migrations/20261123110601_contract-log-no-payload.sql",
    "lines": 10
   },
+  "tests/contracts/ai-logistics-assistant-texto.spec.ts": {
+   "path": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+   "lines": 177,
+   "is_test": true,
+   "errors": [
+    "expected ValidationError"
+   ],
+   "tests": [
+    "parseAssistantRequest",
+    "aceita o pedido mínimo e assume histórico vazio e stream desligado",
+    "apara espaços das pontas da pergunta",
+    "mantém o alias prompt aceito pelo app antigo",
+    "recusa corpo sem mensagem com a resposta em português que a UI já mostra",
+    "recusa corpo que nem é objeto",
+    "recusa mensagem só de espaços e mensagem que não é texto",
+    "aceita o teto exato e recusa um caractere acima, citando o limite",
+    "aceita stream booleano e recusa string que ligaria SSE por ser truthy",
+    "recusa histórico que não é lista e histórico maior que o corte do provedor",
+    "aponta o item inválido do histórico pelo índice",
+    "devolve o histórico normalizado com papéis permitidos",
+    "ai-logistics-assistant/index.ts",
+    "usa o parse no lugar do corpo cru",
+    "responde 400 com o campo inválido antes de chamar o provedor"
+   ]
+  },
   "tests/contracts/event-key.spec.ts": {
    "path": "tests/contracts/event-key.spec.ts",
    "lines": 100,
@@ -90020,10 +90204,22 @@
   }
  },
  "git": {
-  "sha": "4ef5bbcbb022ed8e6197b44fb0f0c6953cc4b8b0",
+  "sha": "6d29e6a55ab5903271c6b8188c6d64d6afb0078a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "6d29e6a",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: valida e limita o texto enviado ao modelo no ai-logistics-assistant (#357)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/ai-logistics-assistant/index.ts",
+     "supabase/functions/ai-logistics-assistant/parse.ts",
+     "tests/contracts/ai-logistics-assistant-texto.spec.ts"
+    ]
+   },
    {
     "sha": "4ef5bbc",
     "date": "2026-11-23",
@@ -90375,28 +90571,15 @@
      "inventario/estado/edges.json",
      "inventario/estado/rotas.json"
     ]
-   },
-   {
-    "sha": "bb22496",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "feat: etapas 065+066 — exclusao logica de coleta com ConfirmDialog (#301)",
-    "files": [
-     "src/pages/Coletas.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    27
+    28
    ],
    [
     "src/pages/Despachos.tsx",
-    3
-   ],
-   [
-    "src/pages/Coletas.tsx",
     3
    ],
    [
@@ -90414,6 +90597,22 @@
    [
     "src/pages/KanbanEntregas.tsx",
     2
+   ],
+   [
+    "src/pages/Coletas.tsx",
+    2
+   ],
+   [
+    "supabase/functions/ai-logistics-assistant/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/ai-logistics-assistant/parse.ts",
+    1
+   ],
+   [
+    "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    1
    ],
    [
     "supabase/functions/lalamove-tracking/index.ts",
@@ -90453,18 +90652,6 @@
    ],
    [
     "supabase/functions/lalamove-api/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/lalamove-api/parse.ts",
-    1
-   ],
-   [
-    "tests/contracts/lalamove-api-route.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/ingest-biosync/index.ts",
     1
    ]
   ]

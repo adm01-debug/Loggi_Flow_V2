@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4ef5bbcbb0` · branch `main` · 2026-11-24 01:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6d29e6a55a` · branch `main` · 2026-11-24 01:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -196,6 +196,7 @@
 | `ChannelName` (TS) | email \| whatsapp |  | `supabase/functions/accuracy-meta-monitor/channelHealth.ts` |
 | `ChannelStatus` (TS) | ok \| error \| throw \| unknown |  | `supabase/functions/accuracy-meta-monitor/channelHealth.ts` |
 | `ActionKind` (TS) | skip_group \| skip_below_threshold \| skip_signature \| update \| insert |  | `supabase/functions/accuracy-meta-monitor/simulator.ts` |
+| `HISTORY_ROLES` (TS) | "user", "assistant", "system" |  | `supabase/functions/ai-logistics-assistant/parse.ts` |
 | `LalamoveRoute` (TS) | quotation \| create_order \| get_order \| cancel_order |  | `supabase/functions/lalamove-api/parse.ts` |
 | `ALLOWED_METHODS` (TS) | "GET", "POST", "PUT" |  | `supabase/functions/lalamove-api/parse.ts` |
 | `ALLOWED_PATHS` (TS) | "/quotations", "/orders", "/orders/{id}", "/orders/{id}/cancel", |  | `supabase/functions/lalamove-api/parse.ts` |
