@@ -28,6 +28,7 @@
   "supabase/functions/_shared/eventKey.ts",
   "supabase/functions/_shared/fetch-with-timeout.ts",
   "supabase/functions/_shared/httpError.ts",
+  "supabase/functions/_shared/idempotency.test.ts",
   "supabase/functions/_shared/idempotency.ts",
   "supabase/functions/_shared/invokeFunction.ts",
   "supabase/functions/_shared/logger.ts",
@@ -39,6 +40,7 @@
   "supabase/functions/_shared/security.ts",
   "supabase/functions/_shared/validate.ts",
   "supabase/functions/_shared/weather.ts",
+  "supabase/functions/_shared/webhookSignature.test.ts",
   "supabase/functions/_shared/webhookSignature.ts"
  ],
  "edges": [

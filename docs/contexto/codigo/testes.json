@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 195,
+ "total": 197,
  "por_tipo": {
   "contrato": 57,
   "e2e": 2,
   "pytest": 5,
-  "unit": 131
+  "unit": 133
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 81
+   "arquivos": 83
   },
   {
    "padrao": "tests/",
@@ -755,6 +755,24 @@
     "supabase/functions/_shared/crypto.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "supabase/functions/_shared/idempotency.test.ts",
+   "tipo": "unit",
+   "linhas": 93,
+   "testa": [
+    "supabase/functions/_shared/idempotency.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "supabase/functions/_shared/webhookSignature.test.ts",
+   "tipo": "unit",
+   "linhas": 134,
+   "testa": [
+    "supabase/functions/_shared/webhookSignature.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "supabase/functions/accuracy-meta-monitor/channelHealth_test.ts",
@@ -1677,9 +1695,11 @@
   "supabase/functions/_shared/crypto.ts": 1,
   "supabase/functions/_shared/eventKey.ts": 2,
   "supabase/functions/_shared/httpError.ts": 1,
+  "supabase/functions/_shared/idempotency.ts": 1,
   "supabase/functions/_shared/invokeFunction.ts": 1,
   "supabase/functions/_shared/number.ts": 1,
   "supabase/functions/_shared/validate.ts": 15,
+  "supabase/functions/_shared/webhookSignature.ts": 1,
   "supabase/functions/accuracy-meta-monitor/channelHealth.ts": 1,
   "supabase/functions/accuracy-meta-monitor/escalation.ts": 1,
   "supabase/functions/accuracy-meta-monitor/index.ts": 1,

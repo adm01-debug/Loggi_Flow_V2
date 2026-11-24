@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "9e671f3bae85e1f46e646dfd8dd1ff25d2094e30",
+  "sha": "fbbf619e5c6ee168ad14cf0b7c0c9e573a2d78e8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 09:33 UTC",
-  "files_total": 1582,
-  "code_files": 1230,
-  "code_lines": 201537,
+  "generated_at": "2026-11-24 09:41 UTC",
+  "files_total": 1584,
+  "code_files": 1232,
+  "code_lines": 201764,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "773586ba6b68e92b",
+ "facts_hash": "3a426bcd6436cadc",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 459,
-   ".ts": 420,
+   ".ts": 422,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30359,8 +30359,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 125,
-   "lines": 15232,
+   "files": 127,
+   "lines": 15459,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30475,6 +30475,7 @@
     "supabase/functions/_shared/eventKey.ts",
     "supabase/functions/_shared/fetch-with-timeout.ts",
     "supabase/functions/_shared/httpError.ts",
+    "supabase/functions/_shared/idempotency.test.ts",
     "supabase/functions/_shared/idempotency.ts",
     "supabase/functions/_shared/invokeFunction.ts",
     "supabase/functions/_shared/logger.ts",
@@ -30485,6 +30486,7 @@
     "supabase/functions/_shared/security.ts",
     "supabase/functions/_shared/validate.ts",
     "supabase/functions/_shared/weather.ts",
+    "supabase/functions/_shared/webhookSignature.test.ts",
     "supabase/functions/_shared/webhookSignature.ts",
     "supabase/functions/_shared/schemas/common.ts",
     "supabase/functions/accuracy-meta-monitor/channelHealth.ts",
@@ -30542,9 +30544,7 @@
     "supabase/functions/lalamove-webhook/index.ts",
     "supabase/functions/lalamove-webhook/index_test.ts",
     "supabase/functions/lgpd-erase-user/index.ts",
-    "supabase/functions/lgpd-erase-user/index_test.ts",
-    "supabase/functions/log-login-attempt/index.ts",
-    "supabase/functions/log-login-attempt/index_test.ts"
+    "supabase/functions/lgpd-erase-user/index_test.ts"
    ]
   },
   {
@@ -50174,6 +50174,50 @@
     "name": "should detect database connectivity failure"
    },
    {
+    "file": "supabase/functions/_shared/idempotency.test.ts",
+    "name": "primeira entrega do evento é processada e grava a chave antes de tudo"
+   },
+   {
+    "file": "supabase/functions/_shared/idempotency.test.ts",
+    "name": "violação de unicidade (23505) vira duplicata, sem erro"
+   },
+   {
+    "file": "supabase/functions/_shared/idempotency.test.ts",
+    "name": "erro de infraestrutura não é confundido com duplicata (fail-open, sem lançar)"
+   },
+   {
+    "file": "supabase/functions/_shared/idempotency.test.ts",
+    "name": "helper não inventa identificador de reserva (B-02)"
+   },
+   {
+    "file": "supabase/functions/_shared/idempotency.test.ts",
+    "name": "servidor de teste encerrado"
+   },
+   {
+    "file": "supabase/functions/_shared/webhookSignature.test.ts",
+    "name": "segredo ausente recusa o webhook (fail-closed), mesmo com assinatura plausível"
+   },
+   {
+    "file": "supabase/functions/_shared/webhookSignature.test.ts",
+    "name": "assinatura errada recusa o webhook"
+   },
+   {
+    "file": "supabase/functions/_shared/webhookSignature.test.ts",
+    "name": "assinatura ausente ou de tamanho diferente recusa o webhook"
+   },
+   {
+    "file": "supabase/functions/_shared/webhookSignature.test.ts",
+    "name": "assinatura correta aceita o webhook"
+   },
+   {
+    "file": "supabase/functions/_shared/webhookSignature.test.ts",
+    "name": "receptores chamam verifyWebhookHmac sem condicionar à existência do segredo"
+   },
+   {
+    "file": "supabase/functions/_shared/webhookSignature.test.ts",
+    "name": "bypass de test-mode exige ALLOW_TEST_MODE=true no servidor"
+   },
+   {
     "file": "tests/contracts/accuracy-meta-consulta-unica.spec.ts",
     "name": "useAccuracyMetaCycle: uma consulta a notifications (etapa 217, P-03)"
    },
@@ -62140,6 +62184,7 @@
    "scripts/supabase_snapshot/snapshot.py",
    "scripts/supabase_snapshot/test_snapshot_postgres.py",
    "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/idempotency.test.ts",
    "supabase/functions/_shared/idempotency.ts",
    "supabase/functions/_shared/invokeFunction.ts",
    "supabase/functions/_shared/rateLimiter.ts",
@@ -87454,6 +87499,20 @@
    ],
    "doc": "Resposta de erro padrão das edge functions: o detalhe do erro fica no log e o cliente recebe apenas um código genérico (sem texto do Postgres/PostgREST, que nomearia tabela, coluna, restrição e policy de RLS)."
   },
+  "supabase/functions/_shared/idempotency.test.ts": {
+   "path": "supabase/functions/_shared/idempotency.test.ts",
+   "lines": 93,
+   "is_test": true,
+   "doc": "Etapa 280 — trava a idempotência atômica dos webhooks (achados B-01 e B-02). O helper grava primeiro e trata violação de unicidade (23505) — sem consulta antes. Roda com: deno test -A supabase/functions/_shared/idempotency.test.ts",
+   "tests": [
+    "primeira entrega do evento é processada e grava a chave antes de tudo",
+    "violação de unicidade (23505) vira duplicata, sem erro",
+    "erro de infraestrutura não é confundido com duplicata (fail-open, sem lançar)",
+    "helper não inventa identificador de reserva (B-02)",
+    "servidor de teste encerrado"
+   ],
+   "uses_service_role": true
+  },
   "supabase/functions/_shared/idempotency.ts": {
    "path": "supabase/functions/_shared/idempotency.ts",
    "lines": 67,
@@ -87661,6 +87720,20 @@
    "doc": "Clima real via OpenWeather (3.24/3.25) — substitui o rótulo fixo nas functions de IA usando a mesma fonte da function get-weather-data. Sem OPENWEATHER_API_KEY configurada, retorna estado honesto (available:false), sem derrubar as functions chamadoras.",
    "temporal": [
     "timeout: 8000,"
+   ]
+  },
+  "supabase/functions/_shared/webhookSignature.test.ts": {
+   "path": "supabase/functions/_shared/webhookSignature.test.ts",
+   "lines": 134,
+   "is_test": true,
+   "doc": "Etapa 279 — trava o fail-closed da assinatura de webhook (achados S-01 e S-05). Roda com: deno test -A supabase/functions/_shared/webhookSignature.test.ts",
+   "tests": [
+    "segredo ausente recusa o webhook (fail-closed), mesmo com assinatura plausível",
+    "assinatura errada recusa o webhook",
+    "assinatura ausente ou de tamanho diferente recusa o webhook",
+    "assinatura correta aceita o webhook",
+    "receptores chamam verifyWebhookHmac sem condicionar à existência do segredo",
+    "bypass de test-mode exige ALLOW_TEST_MODE=true no servidor"
    ]
   },
   "supabase/functions/_shared/webhookSignature.ts": {
@@ -93602,10 +93675,21 @@
   }
  },
  "git": {
-  "sha": "9e671f3bae85e1f46e646dfd8dd1ff25d2094e30",
+  "sha": "fbbf619e5c6ee168ad14cf0b7c0c9e573a2d78e8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "fbbf619",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "feat: testes travam o fail-closed da assinatura e a idempotencia dos webhooks (etapas 279-280) (#413)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/_shared/idempotency.test.ts",
+     "supabase/functions/_shared/webhookSignature.test.ts"
+    ]
+   },
    {
     "sha": "9e671f3",
     "date": "2026-11-24",
@@ -94074,17 +94158,6 @@
      "tests/contracts/resend-email-erro-provedor.spec.ts",
      "tests/contracts/webhook-status-input.spec.ts"
     ]
-   },
-   {
-    "sha": "24d37a4",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: secure-store resolve o CORS pela origem da requisicao (etapa 179) (#383)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/secure-store/index.ts",
-     "tests/contracts/secure-store-cors.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -94157,15 +94230,15 @@
     2
    ],
    [
+    "supabase/functions/_shared/idempotency.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/webhookSignature.test.ts",
+    1
+   ],
+   [
     "docs/qa/03-ACHADOS.md",
-    1
-   ],
-   [
-    "scripts/ai-context/gerar.mjs",
-    1
-   ],
-   [
-    "scripts/ai-context/gerar.unit.mjs",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9e671f3bae85e1f46e646dfd8dd1ff25d2094e30",
+  "commit": "fbbf619e5c6ee168ad14cf0b7c0c9e573a2d78e8",
   "branch": "main",
-  "data_commit": "2026-11-24T06:33:18-03:00",
+  "data_commit": "2026-11-24T06:41:01-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "fbbf619",
+    "data": "2026-11-24",
+    "assunto": "feat: testes travam o fail-closed da assinatura e a idempotencia dos webhooks (etapas 279-280) (#413)"
+   },
    {
     "sha": "9e671f3",
     "data": "2026-11-24",
@@ -126,18 +131,13 @@
     "sha": "5a0257b",
     "data": "2026-11-24",
     "assunto": "feat: cria useServerPagination e fecha o contrato de paginacao no servidor (etapa 202) (#389)"
-   },
-   {
-    "sha": "0ec1969",
-    "data": "2026-11-24",
-    "assunto": "fix: fetch-with-timeout deixa de prometer retentativa que nao existe (etapa 201) (#388)"
    }
   ],
-  "arquivos_mudados_7d": 677,
+  "arquivos_mudados_7d": 679,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 85
+    "mudancas": 86
    },
    {
     "pasta": "src/features/db-observability",
@@ -156,15 +156,15 @@
     "mudancas": 55
    },
    {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 32
+   },
+   {
     "pasta": "coverage/supabase/functions",
     "mudancas": 30
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 30
-   },
-   {
-    "pasta": "supabase/functions/_shared",
     "mudancas": 30
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 85
+    "mudancas": 86
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1572,
-  "arquivos_codigo": 966,
-  "linhas_codigo": 184979,
+  "arquivos_total": 1574,
+  "arquivos_codigo": 968,
+  "linhas_codigo": 185206,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 195,
+  "testes": 197,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -495,8 +495,8 @@
    "linhas": 687
   },
   "supabase/functions": {
-   "arquivos": 125,
-   "linhas": 15232
+   "arquivos": 127,
+   "linhas": 15459
   },
   "tailwind.config.ts": {
    "arquivos": 1,

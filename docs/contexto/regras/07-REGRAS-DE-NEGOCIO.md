@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9e671f3bae` · branch `main` · 2026-11-24 09:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fbbf619e5c` · branch `main` · 2026-11-24 09:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2243,7 +2243,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (860 testes em 100 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (871 testes em 102 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2314,6 +2314,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/resend-email-erro-provedor.spec.ts` | 7 | resend-email: erro do provedor de e-mail nao chega ao chamador · a resposta do Resend nao vira mensagem da excecao · o corpo do provedor vai para o log, com o status e corte de tamanho · o catch usa o helper da etapa 164, sem ecoar mensagem interna … |
 | `tests/contracts/scheduled-reports-erro-interno.spec.ts` | 7 | scheduled-reports: erro do banco não vaza para o chamador · o catch delega para o helper e não monta corpo de erro à mão · o 422 do payload inválido continua saindo do helper, sem ramo duplicado · o insert do relatório não lança o erro cru do PostgREST … |
 | `src/hooks/rodonaves/useSLOSnapshots.test.ts` | 6 | aggregateSnapshots · retorna vazio sem linhas · agrupa por gateway e conta dias · conta dias violados e pior P95 … |
+| `supabase/functions/_shared/webhookSignature.test.ts` | 6 | segredo ausente recusa o webhook (fail-closed), mesmo com assinatura plausível · assinatura errada recusa o webhook · assinatura ausente ou de tamanho diferente recusa o webhook · assinatura correta aceita o webhook … |
 | `tests/contracts/accuracy-meta-monitor-timeout.spec.ts` | 6 | accuracy-meta-monitor: canais externos com tempo limite · nao usa mais functions.invoke e importa o helper · o e-mail sai pelo helper com tempo limite e o mesmo corpo · o whatsapp sai pelo helper com tempo limite e o mesmo corpo … |
 | `tests/contracts/accuracy-weekly-digest-timeout.spec.ts` | 6 | accuracy-weekly-digest: envio com tempo limite · nao usa mais functions.invoke e importa o helper · envia pelo helper com tempo limite e o mesmo corpo · registra o motivo curto da falha em vez da mensagem crua … |
 | `tests/contracts/calendar-teto-coletas.spec.ts` | 6 | useLogisticsCalendar: teto na leitura de coletas (etapa 207, P-01) · limita a consulta de coletas no servidor · ordena pela data prevista antes de cortar · usa o teto operacional ja adotado no repositorio … |
@@ -2325,6 +2326,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/tracking-teto-5000.spec.ts` | 6 | useTrackingAnalytics: teto na leitura de rastreamento_historico (etapa 204, P-01) · passa um teto para o servidor na mesma cadeia do select · define o teto em 5000 · usa o mesmo teto ja adotado nas outras leituras analiticas grandes … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
+| `supabase/functions/_shared/idempotency.test.ts` | 5 | primeira entrega do evento é processada e grava a chave antes de tudo · violação de unicidade (23505) vira duplicata, sem erro · erro de infraestrutura não é confundido com duplicata (fail-open, sem lançar) · helper não inventa identificador de reserva (B-02) … |
 | `tests/contracts/analytics-janela-tracking.spec.ts` | 5 | Analytics.tsx: passa o intervalo de datas da tela para useTrackingAnalytics (etapa 205, P-01) · nao chama o hook sem argumentos · entrega a janela da tela ao hook · usa o inicio como fim quando o periodo so tem uma ponta … |
 | `tests/contracts/erro-generico-varredura.spec.ts` | 5 | etapa 178: nenhuma funcao devolve a mensagem interna do erro · $fn: corpo generico e status preservado · o status unhealthy do health-check continua visivel ao monitor · as chaves de estado consumidas por quem chama continuam no corpo … |
 | `tests/contracts/fetch-with-timeout-comentario.spec.ts` | 5 | fetch-with-timeout: o comentario descreve o que o codigo faz (etapa 201) · nao promete retentativa · declara o tempo limite que o codigo realmente aplica · sem referencias de auditoria sem lastro … |
