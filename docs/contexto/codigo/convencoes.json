@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs: registra DDL aplicada, tipos sincronizados e censo de índices (ondas 1, 6 e 8) (#429)",
    "fix: exclusão lógica em Fretes Internos (etapa 057) (#427)",
    "chore(db): sincronizar artefatos com o banco [auto] (#426)",
    "feat: adiciona exclusao logica em fretes_internos (coluna deleted_at) (#423)",
-   "infra: publica o snapshot do banco na branch contexto (#425)",
-   "test: cobre o controle de concorrencia do BOX e fecha a base de teste (275/277) (#424)"
+   "infra: publica o snapshot do banco na branch contexto (#425)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

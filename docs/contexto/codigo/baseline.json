@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b721b85dffd5eeb85cac7c5a957f4e6cc53733c0",
+  "commit": "e65af9d8af8e35e1c47d55e08f9700e65b470091",
   "branch": "main",
-  "data_commit": "2026-11-24T10:52:35-03:00",
+  "data_commit": "2026-11-24T10:57:58-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "e65af9d",
+    "data": "2026-11-24",
+    "assunto": "docs: registra DDL aplicada, tipos sincronizados e censo de índices (ondas 1, 6 e 8) (#429)"
+   },
    {
     "sha": "b721b85",
     "data": "2026-11-24",
@@ -126,18 +131,13 @@
     "sha": "b4d2556",
     "data": "2026-11-24",
     "assunto": "fix: tela de cotacao multicanal le e grava no banco (etapas 038 e 039) (#407)"
-   },
-   {
-    "sha": "38d1316",
-    "data": "2026-11-24",
-    "assunto": "docs: registra as etapas 223 a 227 (colunas explicitas ja no main) e o achado A-05 (#406)"
    }
   ],
   "arquivos_mudados_7d": 701,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 93
+    "mudancas": 94
    },
    {
     "pasta": "src/features/db-observability",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 93
+    "mudancas": 94
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",

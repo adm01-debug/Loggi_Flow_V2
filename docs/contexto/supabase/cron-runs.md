@@ -78,18 +78,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-24 13:40:00 | succeeded | 0.06 | 1 row |
-| 2026-11-24 13:35:00 | succeeded | 0.30 | 1 row |
-| 2026-11-24 13:30:00 | succeeded | 0.12 | 1 row |
+| 2026-11-24 14:05:00 | succeeded | 0.28 | 1 row |
+| 2026-11-24 14:00:00 | succeeded | 0.11 | 1 row |
+| 2026-11-24 13:55:00 | succeeded | 0.21 | 1 row |
 
 
 ## 55 · system-heartbeat-1m
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-24 13:40:00 | succeeded | 0.01 | 1 row |
-| 2026-11-24 13:39:00 | succeeded | 0.01 | 1 row |
-| 2026-11-24 13:38:00 | succeeded | 0.01 | 1 row |
+| 2026-11-24 14:09:00 | succeeded | 0.01 | 1 row |
+| 2026-11-24 14:08:00 | succeeded | 0.00 | 1 row |
+| 2026-11-24 14:07:00 | succeeded | 0.01 | 1 row |
 
 
 ## 56 · auto-revert-ineffective-indexes-daily
@@ -184,18 +184,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-24 14:00:00 | succeeded | 0.04 | 1 row |
+| 2026-11-24 13:45:00 | succeeded | 0.06 | 1 row |
 | 2026-11-24 13:30:00 | succeeded | 0.04 | 1 row |
-| 2026-11-24 13:15:00 | succeeded | 0.08 | 1 row |
-| 2026-11-24 13:00:00 | succeeded | 0.06 | 1 row |
 
 
 ## 90 · db-health-snapshot-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-24 14:00:00 | succeeded | 0.09 | 1 row |
 | 2026-11-24 13:00:00 | succeeded | 0.07 | 1 row |
 | 2026-11-24 12:00:00 | succeeded | 0.09 | 1 row |
-| 2026-11-24 11:00:00 | succeeded | 0.08 | 1 row |
 
 
 ## 91 · db-health-weekly-report
@@ -225,15 +225,15 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-24 14:00:00 | succeeded | 0.06 | 1 row |
+| 2026-11-24 13:45:00 | succeeded | 0.06 | 1 row |
 | 2026-11-24 13:30:00 | succeeded | 0.08 | 1 row |
-| 2026-11-24 13:15:00 | succeeded | 0.08 | 1 row |
-| 2026-11-24 13:00:00 | succeeded | 0.04 | 1 row |
 
 
 ## 99 · predict-delays-every-30min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-24 14:00:00 | succeeded | 0.06 | 1 row |
 | 2026-11-24 13:30:00 | succeeded | 0.04 | 1 row |
 | 2026-11-24 13:00:00 | succeeded | 0.05 | 1 row |
-| 2026-11-24 12:30:00 | succeeded | 0.05 | 1 row |

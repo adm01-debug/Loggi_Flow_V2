@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "b721b85dffd5eeb85cac7c5a957f4e6cc53733c0",
+  "sha": "e65af9d8af8e35e1c47d55e08f9700e65b470091",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 13:53 UTC",
+  "generated_at": "2026-11-24 14:09 UTC",
   "files_total": 1599,
   "code_files": 1244,
   "code_lines": 203178,
@@ -94127,10 +94127,19 @@
   }
  },
  "git": {
-  "sha": "b721b85dffd5eeb85cac7c5a957f4e6cc53733c0",
+  "sha": "e65af9d8af8e35e1c47d55e08f9700e65b470091",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "e65af9d",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "docs: registra DDL aplicada, tipos sincronizados e censo de índices (ondas 1, 6 e 8) (#429)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "b721b85",
     "date": "2026-11-24",
@@ -94568,18 +94577,6 @@
      "docs/qa/05-PROGRESSO.md",
      "src/hooks/analytics/useKPIBenchmark.tsx",
      "tests/contracts/kpi-benchmark-paralelo.spec.ts"
-    ]
-   },
-   {
-    "sha": "df6b3e2",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: tempo real de notificacoes deixa de recarregar a cada aviso (etapa 216) (#401)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/data/useNotificacoesRealtime.ts",
-     "src/pages/Notificacoes.tsx",
-     "tests/contracts/notificacoes-realtime-agrupado.spec.ts"
     ]
    }
   ],
