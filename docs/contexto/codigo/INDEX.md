@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `98a792d147a7eb22854104d8606266239436c798` (2026-11-24T06:04:26-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `044af364c49fba19ecfef79f98867105d842b42b` (2026-11-24T06:09:24-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1570 |
 | arquivos_codigo | 964 |
-| linhas_codigo | 184795 |
+| linhas_codigo | 184892 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -275,13 +275,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 10044 nós · 24205 arestas · 912 comunidades · grafo do commit `98a792d1`
-- comunidades maiores: cn (240), ref_node_fs (212), badge.tsx (186), Envios.tsx (145), ref_https (139), ui/index.ts (138), button.tsx (124), react (117), client.ts (116), ValidationError (113), snapshot.py (110), App.tsx (107)
+- 10045 nós · 24214 arestas · 927 comunidades · grafo do commit `044af364`
+- comunidades maiores: client.ts (234), ref_node_fs (204), lucide-react (185), AlertasCusto.tsx (163), button.tsx (153), input.tsx (143), ValidationError (134), ref_https (133), MainLayout.tsx (123), Envios.tsx (121), ref_node_child_process (109), date-fns (107)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (81)
+- docs/qa/05-PROGRESSO.md (82)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package-lock.json (14)
@@ -289,13 +289,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/contexto-ia.yml (8)
 - supabase/functions/nexus-webhook-receiver/index.ts (8)
 - src/pages/Coletas.tsx (7)
+- src/pages/CotacaoMultiCanal.tsx (7)
 - src/pages/Despachos.tsx (7)
 - src/pages/KanbanEntregas.tsx (7)
 - supabase/functions/new-device-alert/index.ts (7)
 - .github/workflows/ci.yml (6)
 - .github/workflows/types-sync.yml (6)
 - docs/agentes/github-ci.md (6)
-- src/pages/CotacaoMultiCanal.tsx (6)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `044af36` feat: escolha da cotacao, gravacao do blast e estados de leitura (etapas 040-042) (#409)
 - 2026-11-24 `98a792d` fix: traduz a recusa de transicao em mensagem de operacao (etapa 037) (#408)
 - 2026-11-24 `fe89f8c` docs: etapas 249-254 — AGENTS.md e docs/agentes alinhados ao estado real (#329)
 - 2026-11-24 `b4d2556` fix: tela de cotacao multicanal le e grava no banco (etapas 038 e 039) (#407)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `45be2b3` fix: teto de 200 e colunas explicitas na listagem de cotacoes multicanal (etapa 210) (#397)
 - 2026-11-24 `18f3b11` feat: calendario logistico recorta o mes exibido no servidor (etapa 209) (#396)
 - 2026-11-24 `b0eaf61` fix: teto de 500 na leitura de entregas do calendario logistico (etapa 208) (#395)
-- 2026-11-24 `67db575` fix: teto de 500 na leitura de coletas do calendario logistico (etapa 207) (#394)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

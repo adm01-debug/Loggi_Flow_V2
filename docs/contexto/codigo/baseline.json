@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "98a792d147a7eb22854104d8606266239436c798",
+  "commit": "044af364c49fba19ecfef79f98867105d842b42b",
   "branch": "main",
-  "data_commit": "2026-11-24T06:04:26-03:00",
+  "data_commit": "2026-11-24T06:09:24-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "044af36",
+    "data": "2026-11-24",
+    "assunto": "feat: escolha da cotacao, gravacao do blast e estados de leitura (etapas 040-042) (#409)"
+   },
    {
     "sha": "98a792d",
     "data": "2026-11-24",
@@ -126,22 +131,17 @@
     "sha": "e6f7bed",
     "data": "2026-11-24",
     "assunto": "fix: tira o curinga de CORS das 5 funcoes restantes do achado B-07 (#385)"
-   },
-   {
-    "sha": "0b8a3cb",
-    "data": "2026-11-24",
-    "assunto": "fix: onda 5 de CORS tira o curinga de 19 funcoes (etapas 180-198) (#384)"
    }
   ],
   "arquivos_mudados_7d": 673,
   "pastas_mais_mudadas_30d": [
    {
-    "pasta": "src/features/db-observability",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 82
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 81
+    "pasta": "src/features/db-observability",
+    "mudancas": 82
    },
    {
     "pasta": "src/hooks/logistics",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 81
+    "mudancas": 82
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -230,6 +230,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/pages/CotacaoMultiCanal.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/pages/Despachos.tsx",
     "mudancas": 7
    },
@@ -251,10 +255,6 @@
    },
    {
     "arquivo": "docs/agentes/github-ci.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/CotacaoMultiCanal.tsx",
     "mudancas": 6
    },
    {
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1570,
   "arquivos_codigo": 964,
-  "linhas_codigo": 184795,
+  "linhas_codigo": 184892,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 81,
-   "linhas": 34224
+   "linhas": 34321
   },
   "src/services": {
    "arquivos": 5,
@@ -581,16 +581,16 @@
    "linhas": 1137
   },
   {
+   "arquivo": "src/pages/CotacaoMultiCanal.tsx",
+   "linhas": 1135
+  },
+  {
    "arquivo": "src/pages/Clientes.tsx",
    "linhas": 1095
   },
   {
    "arquivo": "src/pages/DashboardExecutivo.tsx",
    "linhas": 1087
-  },
-  {
-   "arquivo": "src/pages/CotacaoMultiCanal.tsx",
-   "linhas": 1077
   },
   {
    "arquivo": "src/pages/Ocorrencias.tsx",

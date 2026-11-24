@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "98a792d147a7eb22854104d8606266239436c798",
+  "sha": "044af364c49fba19ecfef79f98867105d842b42b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 09:05 UTC",
+  "generated_at": "2026-11-24 09:09 UTC",
   "files_total": 1580,
   "code_files": 1228,
-  "code_lines": 201353,
+  "code_lines": 201450,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "5c2fa9d9776d72d1",
+ "facts_hash": "ed4e10b2cf93be73",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -24495,7 +24495,7 @@
      "get_monthly_analytics",
      "get_user_permissions"
     ],
-    "deps_count": 181
+    "deps_count": 182
    },
    {
     "path": "/custos",
@@ -30050,7 +30050,7 @@
   {
    "module": "src/pages",
    "files": 81,
-   "lines": 34224,
+   "lines": 34321,
    "tables": [
     "architecture_decisions",
     "audit_logs",
@@ -45763,6 +45763,12 @@
    {
     "file": "src/pages/CotacaoMultiCanal.tsx",
     "field": "status",
+    "value": "selecionado",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/CotacaoMultiCanal.tsx",
+    "field": "status",
     "value": "respondido",
     "kind": "compara"
    },
@@ -46526,6 +46532,12 @@
     "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx",
     "field": "status",
     "value": "pendente",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx",
+    "field": "status",
+    "value": "respondido",
     "kind": "compara"
    },
    {
@@ -50101,6 +50113,14 @@
    {
     "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
     "name": "nao oferece Registrar para cotacao ja respondida"
+   },
+   {
+    "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
+    "name": "escolhe a cotacao respondida pelo id da linha"
+   },
+   {
+    "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
+    "name": "nao oferece Escolher para pendente nem para a ja escolhida"
    },
    {
     "file": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
@@ -59949,6 +59969,7 @@
      ],
      "selecionado": [
       "compara:src/hooks/logistics/useCotacoesMulticanal.tsx",
+      "compara:src/pages/CotacaoMultiCanal.tsx",
       "compara:src/pages/DashboardCotacoes.tsx",
       "compara:src/pages/cotacao-multicanal/CotacaoResultsTable.tsx",
       "compara:src/pages/dashboard-cotacoes/TrechoComparativo.tsx",
@@ -84573,7 +84594,7 @@
   },
   "src/pages/CotacaoMultiCanal.tsx": {
    "path": "src/pages/CotacaoMultiCanal.tsx",
-   "lines": 1077,
+   "lines": 1135,
    "exports": [
     "function CotacaoMultiCanal"
    ],
@@ -84611,6 +84632,11 @@
     {
      "field": "status",
      "value": "respondido",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "selecionado",
      "kind": "compara"
     },
     {
@@ -86759,19 +86785,21 @@
   },
   "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx": {
    "path": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
-   "lines": 94,
+   "lines": 127,
    "is_test": true,
    "tests": [
     "CotacaoResultsTable",
     "mostra o nome fantasia do join e o valor_cotado da linha",
     "registra a resposta pelo id da cotacao, nao pelo transportadora_id",
     "nao oferece Registrar para cotacao ja respondida",
+    "escolhe a cotacao respondida pelo id da linha",
+    "nao oferece Escolher para pendente nem para a ja escolhida",
     "mostra a cotacao marcada como selecionada"
    ]
   },
   "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx": {
    "path": "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx",
-   "lines": 104,
+   "lines": 110,
    "exports": [
     "function CotacaoResultsTable"
    ],
@@ -86779,6 +86807,11 @@
     {
      "field": "status",
      "value": "pendente",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "respondido",
      "kind": "compara"
     },
     {
@@ -93545,10 +93578,22 @@
   }
  },
  "git": {
-  "sha": "98a792d147a7eb22854104d8606266239436c798",
+  "sha": "044af364c49fba19ecfef79f98867105d842b42b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "044af36",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "feat: escolha da cotacao, gravacao do blast e estados de leitura (etapas 040-042) (#409)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/pages/CotacaoMultiCanal.tsx",
+     "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
+     "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx"
+    ]
+   },
    {
     "sha": "98a792d",
     "date": "2026-11-24",
@@ -94023,17 +94068,6 @@
      "supabase/functions/rodonaves-webhook/index.ts",
      "tests/contracts/rodonaves-webhook-erro-generico.spec.ts"
     ]
-   },
-   {
-    "sha": "ae3a036",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: lalamove-webhook responde erro generico ao webhook (etapa 175) (#379)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/lalamove-webhook/index.ts",
-     "tests/contracts/lalamove-webhook-erro-generico.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -94044,6 +94078,18 @@
    [
     "src/hooks/logistics/useLogisticsCalendar.tsx",
     3
+   ],
+   [
+    "src/pages/CotacaoMultiCanal.tsx",
+    2
+   ],
+   [
+    "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
+    2
+   ],
+   [
+    "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx",
+    2
    ],
    [
     "src/hooks/analytics/useKPIBenchmark.tsx",
@@ -94103,18 +94149,6 @@
    ],
    [
     "supabase/functions/bitrix24-integration/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/new-device-alert/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/nexus-auto-healing/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/normalize-freight-response/index.ts",
     2
    ]
   ]

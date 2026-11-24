@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `98a792d147` · branch `main` · 2026-11-24 09:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `044af364c4` · branch `main` · 2026-11-24 09:09 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -982,7 +982,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `resolved` | compara, escreve | `src/features/db-observability/components/RemediationHistoryCard.tsx`<br>`src/features/db-observability/hooks/useRemediationActions.ts` |
 | `status` | `respondido` | compara, escreve | `src/components/freight/ResponseConsole.tsx`<br>`src/hooks/logistics/useCotacoesMulticanal.tsx`<br>`src/pages/CotacaoMultiCanal.tsx`<br>`src/pages/DashboardCotacoes.tsx`<br>`src/pages/cotacao-multicanal/CotacaoResultsTable.tsx`<br>… +1 |
 | `status` | `saiu_entrega` | compara | `src/hooks/logistics/useDeliveryRoutes.tsx`<br>`src/pages/RastreamentoRealTime.tsx` |
-| `status` | `selecionado` | compara, escreve | `src/hooks/logistics/useCotacoesMulticanal.tsx`<br>`src/pages/DashboardCotacoes.tsx`<br>`src/pages/cotacao-multicanal/CotacaoResultsTable.tsx`<br>`src/pages/dashboard-cotacoes/TrechoComparativo.tsx` |
+| `status` | `selecionado` | compara, escreve | `src/hooks/logistics/useCotacoesMulticanal.tsx`<br>`src/pages/CotacaoMultiCanal.tsx`<br>`src/pages/DashboardCotacoes.tsx`<br>`src/pages/cotacao-multicanal/CotacaoResultsTable.tsx`<br>`src/pages/dashboard-cotacoes/TrechoComparativo.tsx` |
 | `status` | `sem_match` | compara, escreve | `src/pages/ConciliacaoAutomatica.tsx` |
 | `status` | `sent` | compara, escreve | `supabase/functions/accuracy-weekly-digest/index.ts` |
 | `status` | `slow` | compara | `supabase/functions/external-db-bridge/index.ts` |
@@ -2243,7 +2243,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (854 testes em 99 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (856 testes em 99 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2302,6 +2302,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/centroDistribuicao.test.ts` | 7 | resolverCentroDistribuicao · usa o CD padrao quando o ambiente nao define nada · usa as coordenadas configuradas quando sao validas · ignora configuracao pela metade … |
 | `src/lib/formatters.parse.test.ts` | 7 | parseLocaleNumber · parses Brazilian format with thousands separator · parses US format when both separators are present · treats a lone comma as the decimal separator (BR-first) … |
 | `src/lib/predictions/mitigationRerank.test.ts` | 7 | rerankByROI — comportamento base · retorna score original quando ROI é null · aplica boost para categorias com Δ OTIF positivo · penaliza categorias com Δ OTIF negativo … |
+| `src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx` | 7 | CotacaoResultsTable · mostra o nome fantasia do join e o valor_cotado da linha · registra a resposta pelo id da cotacao, nao pelo transportadora_id · nao oferece Registrar para cotacao ja respondida … |
 | `src/test/testInfra.smoke.test.ts` | 7 | renderWithQuery · renderHookWithQuery executa hook com QueryClientProvider · supabaseMock · from().select() resolve com data e error controlados … |
 | `tests/contracts/calendar-filtro-mes.spec.ts` | 7 | useLogisticsCalendar: recorte pelo mes exibido (etapa 209, P-01) · exige from e to no tipo CalendarFilters · recorta o periodo no servidor nas duas consultas · o recorte de mes vem antes do teto, que segue como rede … |
 | `tests/contracts/calendar-teto-entregas.spec.ts` | 7 | useLogisticsCalendar: teto na leitura de entregas (etapa 208, P-01) · limita a consulta de entregas no servidor · ordena pela previsao antes de cortar · usa o teto operacional ja adotado no repositorio … |
@@ -2324,7 +2325,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/tracking-teto-5000.spec.ts` | 6 | useTrackingAnalytics: teto na leitura de rastreamento_historico (etapa 204, P-01) · passa um teto para o servidor na mesma cadeia do select · define o teto em 5000 · usa o mesmo teto ja adotado nas outras leituras analiticas grandes … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
-| `src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx` | 5 | CotacaoResultsTable · mostra o nome fantasia do join e o valor_cotado da linha · registra a resposta pelo id da cotacao, nao pelo transportadora_id · nao oferece Registrar para cotacao ja respondida … |
 | `tests/contracts/analytics-janela-tracking.spec.ts` | 5 | Analytics.tsx: passa o intervalo de datas da tela para useTrackingAnalytics (etapa 205, P-01) · nao chama o hook sem argumentos · entrega a janela da tela ao hook · usa o inicio como fim quando o periodo so tem uma ponta … |
 | `tests/contracts/erro-generico-varredura.spec.ts` | 5 | etapa 178: nenhuma funcao devolve a mensagem interna do erro · $fn: corpo generico e status preservado · o status unhealthy do health-check continua visivel ao monitor · as chaves de estado consumidas por quem chama continuam no corpo … |
 | `tests/contracts/fetch-with-timeout-comentario.spec.ts` | 5 | fetch-with-timeout: o comentario descreve o que o codigo faz (etapa 201) · nao promete retentativa · declara o tempo limite que o codigo realmente aplica · sem referencias de auditoria sem lastro … |

@@ -684,12 +684,12 @@
   {
    "arquivo": "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
    "tipo": "unit",
-   "linhas": 94,
+   "linhas": 127,
    "testa": [
     "src/hooks/logistics/useCotacoesMulticanal.tsx",
     "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx"
    ],
-   "casos": 4
+   "casos": 6
   },
   {
    "arquivo": "src/test/renderWithQuery.tsx",
