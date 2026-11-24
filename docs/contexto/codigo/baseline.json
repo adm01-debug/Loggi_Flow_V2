@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "325f6a7536a63fc2c313673f9a8c1f9c9a6c526c",
+  "commit": "8406f688c1ba365bcea5a94b48aa4686fa0a184e",
   "branch": "main",
-  "data_commit": "2026-11-24T09:43:06-03:00",
+  "data_commit": "2026-11-24T09:54:47-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "8406f68",
+    "data": "2026-11-24",
+    "assunto": "fix: traduz recusa de transicao no envio e nao engole erro de regra (#420)"
+   },
    {
     "sha": "325f6a7",
     "data": "2026-11-24",
@@ -126,11 +131,6 @@
     "sha": "5b4bbf3",
     "data": "2026-11-24",
     "assunto": "feat: paginacao, filtro e busca de notificacoes no servidor (etapas 213-215) (#399)"
-   },
-   {
-    "sha": "45be2b3",
-    "data": "2026-11-24",
-    "assunto": "fix: teto de 200 e colunas explicitas na listagem de cotacoes multicanal (etapa 210) (#397)"
    }
   ],
   "arquivos_mudados_7d": 700,
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/hooks/logistics",
-    "mudancas": 80
+    "mudancas": 81
    },
    {
     "pasta": "src/components/ui",
@@ -242,6 +242,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/pages/Envios.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "supabase/functions/new-device-alert/index.ts",
     "mudancas": 7
    },
@@ -259,10 +263,6 @@
    },
    {
     "arquivo": "docs/agentes/github-ci.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/Envios.tsx",
     "mudancas": 6
    },
    {
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1586,
   "arquivos_codigo": 972,
-  "linhas_codigo": 186277,
+  "linhas_codigo": 186288,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -460,7 +460,7 @@
   },
   "src/hooks": {
    "arquivos": 129,
-   "linhas": 20411
+   "linhas": 20413
   },
   "src/i18n.ts": {
    "arquivos": 1,
@@ -472,7 +472,7 @@
   },
   "src/lib": {
    "arquivos": 59,
-   "linhas": 7060
+   "linhas": 7063
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -480,7 +480,7 @@
   },
   "src/pages": {
    "arquivos": 82,
-   "linhas": 34676
+   "linhas": 34682
   },
   "src/services": {
    "arquivos": 5,
@@ -562,7 +562,7 @@
   },
   {
    "arquivo": "src/pages/Envios.tsx",
-   "linhas": 1252
+   "linhas": 1258
   },
   {
    "arquivo": "scripts/graphify-local.mjs",

@@ -5825,7 +5825,7 @@
     "Envios"
    ],
    "export_default": "Envios",
-   "linhas": 1252,
+   "linhas": 1258,
    "dominio": "pages",
    "hooks_locais": [
     "useAudioFeedback",
