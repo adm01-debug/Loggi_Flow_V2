@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "4f18e69156d01d1275fd579477f054ca0a8faad6",
+  "sha": "6087eee1300cac3293347f80311bb35e54d5e701",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 07:52 UTC",
-  "files_total": 1576,
-  "code_files": 1224,
-  "code_lines": 199357,
+  "generated_at": "2026-11-24 08:18 UTC",
+  "files_total": 1577,
+  "code_files": 1225,
+  "code_lines": 199798,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "8ea810817e72e0c3",
+ "facts_hash": "4bd3ef452c9ac886",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 415,
+   ".ts": 416,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -29674,7 +29674,7 @@
   {
    "module": "src/hooks",
    "files": 129,
-   "lines": 20372,
+   "lines": 20393,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -30636,31 +30636,32 @@
   },
   {
    "module": "tests",
-   "files": 64,
-   "lines": 5608,
+   "files": 65,
+   "lines": 6028,
    "tables": [
     "audit_logs",
-    "coletas",
     "cotacoes_multicanal",
-    "entregas",
     "freight_selection_rules",
     "notifications",
-    "ocorrencias",
     "profiles",
     "rastreamento_historico",
     "tabelas_frete"
    ],
    "exports": [
+    "kpi-benchmark-fixtures.ts: Estado, Chamada, chamadas, linhasAtuais, definirLinhas, reiniciar",
     "massive-simulation.spec.ts: simulateWebhookPayload",
     "webhooks.spec.ts: simulateWebhookPayload"
    ],
    "docs": [
+    "kpi-benchmark-fixtures.ts: Servidor de mentira e espelho do codigo anterior do `useKPIBenchmark`, usados pelos contratos das etapas 219/220. Fica fora do `.spec.ts` so para respeitar o teto de linhas por arquivo.",
     "critical-paths.spec.ts: eslint-disable sonarjs/slow-regex",
     "integrations-access.spec.ts: Testes de segurança de integrações: - freight_webhooks e bitrix_sync_config: leitura/escrita anônima devem ser bloqueadas por RLS. - Endpoints de webhook públicos (rodonaves-webhook, lalamove-webhook, carrier-webhook-receiver) devem rejeitar payloads inválidos e não vazarem dados sensíveis.",
     "rls-access.spec.ts: Testes automatizados de acesso: garantem que requisições ANÔNIMAS (apenas com anon key) são bloqueadas pelo RLS em tabelas sensíveis. Usa fetch direto no PostgREST para escapar do mock global do supabase-js definido em src/test/setup.ts."
    ],
    "deps": [
     "@playwright/test",
+    "@testing-library/react",
+    "date-fns",
     "node:fs",
     "node:path",
     "vitest",
@@ -30668,6 +30669,7 @@
    ],
    "imports_modules": [
     "src/hooks",
+    "src/test",
     "supabase/functions"
    ],
    "file_list": [
@@ -30694,7 +30696,8 @@
     "tests/contracts/ingest-biosync-erro-interno.spec.ts",
     "tests/contracts/ingest-biosync-input.spec.ts",
     "tests/contracts/invoke-function-timeout.spec.ts",
-    "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+    "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
+    "tests/contracts/kpi-benchmark-fixtures.ts",
     "tests/contracts/lalamove-api-route.spec.ts",
     "tests/contracts/lalamove-api-upstream-erro.spec.ts",
     "tests/contracts/lalamove-tracking-id.spec.ts",
@@ -30919,8 +30922,7 @@
      "scripts/db-audit/supabase-usage-guard.unit.mjs",
      "scripts/inventario/gerar-banco.unit.mjs",
      "scripts/inventario/gerar-rotas.unit.mjs",
-     "src/components/coletas/PickupConference.tsx",
-     "tests/contracts/kpi-benchmark-paralelo.spec.ts"
+     "src/components/coletas/PickupConference.tsx"
     ],
     "insert": [
      "scripts/db-audit/supabase-usage-guard.unit.mjs",
@@ -31152,8 +31154,7 @@
      "scripts/inventario/gerar-repo.unit.mjs",
      "src/hooks/common/useServerPagination.ts",
      "src/pages/KanbanEntregas.tsx",
-     "supabase/functions/rodonaves-api/index.ts",
-     "tests/contracts/kpi-benchmark-paralelo.spec.ts"
+     "supabase/functions/rodonaves-api/index.ts"
     ],
     "update": [
      "src/components/shipping/DeliveryReceiptUpload.tsx",
@@ -31493,9 +31494,6 @@
      "supabase/functions/carrier-webhook-receiver/index.ts",
      "supabase/functions/rodonaves-api/index.ts",
      "supabase/functions/rodonaves-webhook/index.ts"
-    ],
-    "ref": [
-     "tests/contracts/kpi-benchmark-paralelo.spec.ts"
     ]
    },
    "orfa_vazia": {
@@ -36794,6 +36792,14 @@
    {
     "file": "supabase/functions/webhook-status/index_test.ts",
     "text": "P15: smoke test — webhook-status must not leak secrets"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "text": "`limit` de verdade e projeta apenas as colunas que o `select` pediu. Projetar importa: se o hook"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "text": "mes corrente: 3 entregas, 2 no prazo, frete 100/200/300"
    }
   ],
   "db_constraints": [
@@ -47179,6 +47185,114 @@
     "field": "status",
     "value": "ocorrencia",
     "kind": "compara"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "finalizado",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "em_transito",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "pendente",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "finalizada",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "cancelada",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "finalizada",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "finalizada",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "compara"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "finalizado",
+    "kind": "compara"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "finalizada",
+    "kind": "compara"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "field": "status",
+    "value": "conferencia_ok",
+    "kind": "compara"
    }
   ],
   "calc_fns": [
@@ -48089,6 +48203,26 @@
    {
     "file": "supabase/migrations/20261117120000_fix_rpcs_observabilidade.sql",
     "line": "WHERE s.created_at >= now() - interval '7 days'"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "line": "(1000 * 60 * 60 * 24),"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "line": "created_at: addDays(endOfMonth(agora), 1).toISOString(),"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "line": "data_despacho: addDays(criado, 1).toISOString(),"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "line": "data_prevista_coleta: addDays(criado, 1).toISOString(),"
+   },
+   {
+    "file": "tests/contracts/kpi-benchmark-fixtures.ts",
+    "line": "previsao_entrega: addDays(criado, 2).toISOString(),"
    }
   ],
   "percents": [
@@ -50495,44 +50629,40 @@
     "name": "aceita resposta sem corpo (204) devolvendo data nula"
    },
    {
-    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
-    "name": "useKPIBenchmark: meses em paralelo (etapa 219 / P-03)"
+    "file": "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
+    "name": "useKPIBenchmark: uma consulta por tabela (etapa 220 / P-03)"
    },
    {
-    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
-    "name": "nao existe mais laco com await dentro"
+    "file": "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
+    "name": "faz exatamente 3 consultas — uma por tabela — e nao 18"
    },
    {
-    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
-    "name": "os meses saem de um map com Promise.all"
+    "file": "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
+    "name": "as tres consultas cobrem os seis meses de uma vez, com teto proporcional"
    },
    {
-    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
-    "name": "as tres consultas do mes saem juntas, nao em escada"
+    "file": "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
+    "name": "a consulta de ocorrencias tambem ganhou teto (achado A-01)"
    },
    {
-    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
-    "name": "o teto de 1000 por consulta continua nas duas tabelas grandes"
+    "file": "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
+    "name": "os seis pontos batem com o algoritmo anterior, campo por campo"
    },
    {
-    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
-    "name": "a ordenacao por periodo e mantida — o paralelismo nao pode trocar a ordem"
+    "file": "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
+    "name": "os seis pontos batem com o algoritmo anterior tambem com 40 linhas espalhadas"
    },
    {
-    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
-    "name": "o resultado do periodo volta no mesmo formato (return no lugar de push)"
+    "file": "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
+    "name": "a ordenacao por periodo continua ascendente"
    },
    {
-    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
-    "name": "nenhum calculo mudou: mesmos filtros de status e mesmas formulas"
+    "file": "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
+    "name": "nao existe mais laco com await dentro nem consulta por mes"
    },
    {
-    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
-    "name": "a comparacao entre os dois ultimos periodos continua igual"
-   },
-   {
-    "file": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
-    "name": "achado registrado: a consulta de ocorrencias nao tem teto"
+    "file": "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
+    "name": "os calculos e a comparacao entre periodos nao mudaram"
    },
    {
     "file": "tests/contracts/lalamove-api-route.spec.ts",
@@ -58217,10 +58347,6 @@
     "limit": "500"
    },
    {
-    "file": "src/hooks/analytics/useKPIBenchmark.tsx",
-    "limit": "1000"
-   },
-   {
     "file": "src/hooks/common/useGlobalSearch.tsx",
     "limit": "5"
    },
@@ -59215,9 +59341,11 @@
       "compara:supabase/functions/scheduled-reports/index.ts",
       "compara:supabase/migrations/20251220122236_gamification_triggers.sql",
       "compara:supabase/migrations/20251220131539_fa5f8650-9dcb-4a17-bd00-f7ee9de61e27.sql",
+      "compara:tests/contracts/kpi-benchmark-fixtures.ts",
       "escreve:src/pages/Envios.tsx",
       "escreve:src/pages/FretesInternos.tsx",
       "escreve:src/pages/Relatorios.tsx",
+      "escreve:tests/contracts/kpi-benchmark-fixtures.ts",
       "filtra:src/hooks/analytics/useExecutiveMetrics.tsx",
       "filtra:src/pages/PainelOTIF.tsx",
       "filtra:supabase/functions/nexus-auto-healing/index.ts",
@@ -59257,7 +59385,8 @@
       "compara:src/pages/RastreamentoRealTime.tsx",
       "escreve:src/pages/Envios.tsx",
       "escreve:src/pages/FretesInternos.tsx",
-      "escreve:src/pages/LogisticaReversa.tsx"
+      "escreve:src/pages/LogisticaReversa.tsx",
+      "escreve:tests/contracts/kpi-benchmark-fixtures.ts"
      ],
      "aguardando_liberacao": [
       "compara:src/components/coletas/PickupDetailsDialog.tsx",
@@ -59290,7 +59419,9 @@
       "compara:src/pages/Relatorios.tsx",
       "compara:supabase/functions/scheduled-reports/index.ts",
       "compara:supabase/migrations/20251220122236_gamification_triggers.sql",
-      "escreve:src/pages/Relatorios.tsx"
+      "compara:tests/contracts/kpi-benchmark-fixtures.ts",
+      "escreve:src/pages/Relatorios.tsx",
+      "escreve:tests/contracts/kpi-benchmark-fixtures.ts"
      ],
      "ocorrencia": [
       "compara:src/components/common/ActivityTimeline.tsx",
@@ -59481,11 +59612,14 @@
       "compara:src/hooks/analytics/useKPIBenchmark.tsx",
       "compara:src/pages/DashboardExecutivo.tsx",
       "compara:src/pages/Envios.tsx",
-      "compara:src/pages/RelatorioPDF.tsx"
+      "compara:src/pages/RelatorioPDF.tsx",
+      "compara:tests/contracts/kpi-benchmark-fixtures.ts",
+      "escreve:tests/contracts/kpi-benchmark-fixtures.ts"
      ],
      "conferencia_ok": [
       "compara:src/hooks/analytics/useKPIBenchmark.tsx",
-      "compara:src/pages/Coletas.tsx"
+      "compara:src/pages/Coletas.tsx",
+      "compara:tests/contracts/kpi-benchmark-fixtures.ts"
      ],
      "Status": [
       "escreve:src/hooks/common/useExport.tsx",
@@ -59537,6 +59671,7 @@
       "escreve:src/pages/CotacaoMultiCanal.tsx",
       "escreve:src/pages/FretesInternos.tsx",
       "escreve:src/pages/cotacao-multicanal/types.ts",
+      "escreve:tests/contracts/kpi-benchmark-fixtures.ts",
       "filtra:src/hooks/logistics/useConciliacao.tsx",
       "filtra:supabase/functions/nexus-webhook-receiver/index.ts"
      ],
@@ -59711,6 +59846,9 @@
      ],
      "no_options": [
       "escreve:supabase/functions/smart-carrier-selection/index.ts"
+     ],
+     "cancelada": [
+      "escreve:tests/contracts/kpi-benchmark-fixtures.ts"
      ]
     },
     "role": {
@@ -76631,7 +76769,7 @@
   },
   "src/hooks/analytics/useKPIBenchmark.tsx": {
    "path": "src/hooks/analytics/useKPIBenchmark.tsx",
-   "lines": 199,
+   "lines": 220,
    "exports": [
     "interface PeriodKPIs",
     "interface KPIComparison",
@@ -76703,9 +76841,6 @@
    "temporal": [
     "(1000 * 60 * 60 * 24),",
     "staleTime: 5 * 60 * 1000,"
-   ],
-   "pagination": [
-    "1000"
    ]
   },
   "src/hooks/analytics/usePerformanceMonitor.ts": {
@@ -92038,39 +92173,151 @@
    ],
    "uses_service_role": true
   },
-  "tests/contracts/kpi-benchmark-paralelo.spec.ts": {
-   "path": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
-   "lines": 131,
+  "tests/contracts/kpi-benchmark-consulta-unica.spec.ts": {
+   "path": "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
+   "lines": 178,
    "is_test": true,
-   "tables": [
-    {
-     "table": "entregas",
-     "op": "ref"
-    },
-    {
-     "table": "coletas",
-     "op": "ref"
-    },
-    {
-     "table": "ocorrencias",
-     "op": "ref"
-    },
-    {
-     "table": "ocorrencias",
-     "op": "ref"
-    }
+   "rule_comments": [
+    "2 no prazo, frete 660 e 2 ocorrencias."
+   ],
+   "temporal": [
+    "const esperadoInicio = startOfMonth(subMonths(agora, 5)).toISOString();",
+    "expect(meses[0]).toBe(format(subMonths(agora, 5), \"yyyy-MM\"));"
    ],
    "tests": [
-    "useKPIBenchmark: meses em paralelo (etapa 219 / P-03)",
-    "nao existe mais laco com await dentro",
-    "os meses saem de um map com Promise.all",
-    "as tres consultas do mes saem juntas, nao em escada",
-    "o teto de 1000 por consulta continua nas duas tabelas grandes",
-    "a ordenacao por periodo e mantida — o paralelismo nao pode trocar a ordem",
-    "o resultado do periodo volta no mesmo formato (return no lugar de push)",
-    "nenhum calculo mudou: mesmos filtros de status e mesmas formulas",
-    "a comparacao entre os dois ultimos periodos continua igual",
-    "achado registrado: a consulta de ocorrencias nao tem teto"
+    "useKPIBenchmark: uma consulta por tabela (etapa 220 / P-03)",
+    "faz exatamente 3 consultas — uma por tabela — e nao 18",
+    "as tres consultas cobrem os seis meses de uma vez, com teto proporcional",
+    "a consulta de ocorrencias tambem ganhou teto (achado A-01)",
+    "os seis pontos batem com o algoritmo anterior, campo por campo",
+    "os seis pontos batem com o algoritmo anterior tambem com 40 linhas espalhadas",
+    "a ordenacao por periodo continua ascendente",
+    "nao existe mais laco com await dentro nem consulta por mes",
+    "os calculos e a comparacao entre periodos nao mudaram"
+   ],
+   "pagination": [
+    "1000"
+   ]
+  },
+  "tests/contracts/kpi-benchmark-fixtures.ts": {
+   "path": "tests/contracts/kpi-benchmark-fixtures.ts",
+   "lines": 373,
+   "exports": [
+    "interface Estado",
+    "interface Chamada",
+    "const chamadas",
+    "function linhasAtuais",
+    "function definirLinhas",
+    "function reiniciar",
+    "function resultado",
+    "function consultaMock",
+    "function oracle",
+    "function montarCenarioBordas",
+    "function montarCenarioGrande"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "finalizado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "em_transito",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pendente",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "finalizada",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "cancelada",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "finalizada",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "finalizada",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "finalizado",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "finalizada",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "conferencia_ok",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "`limit` de verdade e projeta apenas as colunas que o `select` pediu. Projetar importa: se o hook",
+    "mes corrente: 3 entregas, 2 no prazo, frete 100/200/300"
+   ],
+   "doc": "Servidor de mentira e espelho do codigo anterior do `useKPIBenchmark`, usados pelos contratos das etapas 219/220. Fica fora do `.spec.ts` so para respeitar o teto de linhas por arquivo.",
+   "temporal": [
+    "(1000 * 60 * 60 * 24),",
+    "created_at: addDays(endOfMonth(agora), 1).toISOString(),",
+    "data_despacho: addDays(criado, 1).toISOString(),",
+    "data_prevista_coleta: addDays(criado, 1).toISOString(),",
+    "previsao_entrega: addDays(criado, 2).toISOString(),"
    ]
   },
   "tests/contracts/lalamove-api-route.spec.ts": {
@@ -92861,10 +93108,23 @@
   }
  },
  "git": {
-  "sha": "4f18e69156d01d1275fd579477f054ca0a8faad6",
+  "sha": "6087eee1300cac3293347f80311bb35e54d5e701",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "6087eee",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "perf: uma consulta por tabela no benchmark de KPI em vez de 18 (etapa 220) (#403)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/hooks/analytics/useKPIBenchmark.tsx",
+     "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
+     "tests/contracts/kpi-benchmark-fixtures.ts",
+     "tests/contracts/kpi-benchmark-paralelo.spec.ts"
+    ]
+   },
    {
     "sha": "4f18e69",
     "date": "2026-11-24",
@@ -93232,17 +93492,6 @@
      "supabase/functions/lalamove-api/index.ts",
      "tests/contracts/lalamove-api-upstream-erro.spec.ts"
     ]
-   },
-   {
-    "sha": "d351a4a",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: execute-protocol nao devolve mais o erro do Postgres (etapa 168) (#372)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/execute-protocol/index.ts",
-     "tests/contracts/execute-protocol-erro-interno.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -93253,6 +93502,14 @@
    [
     "src/hooks/logistics/useLogisticsCalendar.tsx",
     3
+   ],
+   [
+    "src/hooks/analytics/useKPIBenchmark.tsx",
+    2
+   ],
+   [
+    "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+    2
    ],
    [
     "src/pages/Notificacoes.tsx",
@@ -93315,15 +93572,7 @@
     2
    ],
    [
-    "supabase/functions/execute-protocol/index.ts",
-    2
-   ],
-   [
     "supabase/functions/new-device-alert/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/nexus-auto-healing/index.ts",
     2
    ]
   ]

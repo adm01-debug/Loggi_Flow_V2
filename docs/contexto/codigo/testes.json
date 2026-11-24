@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 190,
+ "total": 191,
  "por_tipo": {
-  "contrato": 54,
+  "contrato": 55,
   "e2e": 2,
   "pytest": 5,
   "unit": 129
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 64
+   "arquivos": 65
   },
   {
    "padrao": "outro",
@@ -1245,11 +1245,20 @@
    "casos": 8
   },
   {
-   "arquivo": "tests/contracts/kpi-benchmark-paralelo.spec.ts",
+   "arquivo": "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
    "tipo": "contrato",
-   "linhas": 131,
+   "linhas": 178,
+   "testa": [
+    "src/hooks/analytics/useKPIBenchmark.tsx"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "tests/contracts/kpi-benchmark-fixtures.ts",
+   "tipo": "contrato",
+   "linhas": 373,
    "testa": [],
-   "casos": 9
+   "casos": 0
   },
   {
    "arquivo": "tests/contracts/lalamove-api-route.spec.ts",
@@ -1593,6 +1602,7 @@
   "src/components/ui/button.tsx": 1,
   "src/components/ui/index.ts": 1,
   "src/hooks/analytics/useDashboardMetrics.tsx": 1,
+  "src/hooks/analytics/useKPIBenchmark.tsx": 1,
   "src/hooks/common/useBulkActions.ts": 1,
   "src/hooks/common/useServerPagination.ts": 1,
   "src/hooks/logistics/useLogisticsCalendar.tsx": 1,
@@ -1777,7 +1787,6 @@
    "src/hooks/analytics/useDrillDown.tsx",
    "src/hooks/analytics/useExecutiveMetrics.tsx",
    "src/hooks/analytics/useFavoriteMetrics.tsx",
-   "src/hooks/analytics/useKPIBenchmark.tsx",
    "src/hooks/analytics/usePerformanceMonitor.ts",
    "src/hooks/analytics/useScheduledReports.tsx",
    "src/hooks/analytics/useTelemetry.ts",

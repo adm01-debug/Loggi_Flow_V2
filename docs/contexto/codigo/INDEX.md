@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4f18e69156d01d1275fd579477f054ca0a8faad6` (2026-11-24T04:52:02-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6087eee1300cac3293347f80311bb35e54d5e701` (2026-11-24T05:17:48-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (873), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (874), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,21 +34,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1566 |
-| arquivos_codigo | 960 |
-| linhas_codigo | 182799 |
+| arquivos_total | 1567 |
+| arquivos_codigo | 961 |
+| linhas_codigo | 183240 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
 | itens_menu | 81 |
 | modulos | 75 |
-| componentes | 382 |
+| componentes | 383 |
 | hooks | 179 |
 | edge_functions | 44 |
 | tabelas | 143 |
 | migrations | 250 |
 | cron_jobs | 28 |
-| testes | 190 |
+| testes | 191 |
 | workflows | 17 |
 | scripts | 62 |
 | docs_md | 262 |
@@ -58,12 +58,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (124), src/features (41), src/components (14)
 - servicos_logica: src/lib (34), src/services (5), src/utils (5)
-- testes: co-localizado (*.test) (79), tests/ (64), outro (47)
+- testes: co-localizado (*.test) (79), tests/ (65), outro (47)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
 - docs: docs (34), (raiz) (9), .github (1)
-- nomenclatura: {"componentes":"PascalCase (86%)","hooks":"use + PascalCase","servicos":"camelCase (94%)","edge_functions":"kebab-case (98%)","tabelas":"snake_case (89%)"}
+- nomenclatura: {"componentes":"PascalCase (85%)","hooks":"use + PascalCase","servicos":"camelCase (94%)","edge_functions":"kebab-case (98%)","tabelas":"snake_case (89%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
 ## Módulos (menu → domínio)
@@ -275,13 +275,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9987 nós · 24070 arestas · 913 comunidades · grafo do commit `4f18e691`
-- comunidades maiores: Envios.tsx (235), lucide-react (214), react (187), ref_node_fs (175), db-observability/index.ts (157), cn (126), ref_https (115), utils.ts (112), ValidationError (108), ui/index.ts (106), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ref_node_child_process (99)
+- 10000 nós · 24101 arestas · 917 comunidades · grafo do commit `6087eee1`
+- comunidades maiores: react (261), lucide-react (241), ref_node_fs (179), db-observability/index.ts (154), client.ts (149), date-fns (139), Envios.tsx (138), ref_https (115), ValidationError (108), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ui/index.ts (103), cn (103)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (74)
+- docs/qa/05-PROGRESSO.md (75)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package-lock.json (14)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `6087eee` perf: uma consulta por tabela no benchmark de KPI em vez de 18 (etapa 220) (#403)
 - 2026-11-24 `4f18e69` perf: meses do benchmark de KPI em paralelo em vez de 18 consultas em serie (etapa 219) (#402)
 - 2026-11-24 `df6b3e2` fix: tempo real de notificacoes deixa de recarregar a cada aviso (etapa 216) (#401)
 - 2026-11-24 `63247e9` perf: uma consulta a notifications em vez de uma por transportadora (etapa 217) (#400)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `d66daf3` docs: documenta teto e paginacao das listagens (etapa 203) (#390)
 - 2026-11-24 `5a0257b` feat: cria useServerPagination e fecha o contrato de paginacao no servidor (etapa 202) (#389)
 - 2026-11-24 `0ec1969` fix: fetch-with-timeout deixa de prometer retentativa que nao existe (etapa 201) (#388)
-- 2026-11-24 `417422e` fix: push-send poe tempo limite no envio ao provedor de push (etapa 200) (#387)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

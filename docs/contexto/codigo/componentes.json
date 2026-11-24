@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 382,
+ "total": 383,
  "orfaos": 2,
  "nomes_duplicados": {
   "ConfirmProvider": [
@@ -4971,6 +4971,27 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/hooks/analytics/useKPIBenchmark.tsx",
+   "exports": [
+    "KPIComparison",
+    "PeriodKPIs"
+   ],
+   "export_default": null,
+   "linhas": 220,
+   "dominio": "hooks/analytics",
+   "hooks_locais": [
+    "useAuth"
+   ],
+   "tabelas": [
+    "coletas",
+    "entregas",
+    "ocorrencias"
+   ],
+   "edges": [],
+   "usado_por": 2,
    "orfao": false
   },
   {

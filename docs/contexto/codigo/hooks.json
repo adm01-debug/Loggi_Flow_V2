@@ -1468,7 +1468,7 @@
    "hooks_exportados": [
     "useKPIBenchmark"
    ],
-   "linhas": 199,
+   "linhas": 220,
    "dominio": "hooks/analytics",
    "tabelas": [
     "coletas",
@@ -1487,7 +1487,7 @@
     "src/hooks/index.ts",
     "src/pages/Analytics.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/analytics/usePerformanceMonitor.ts",
