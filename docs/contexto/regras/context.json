@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "fd419b18f44f41bfe7e7dfc30577258b0a0406e3",
+  "sha": "ca15101abbb97feeec8885227d3ee7e602dd6c39",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-23 23:28 UTC",
-  "files_total": 1510,
-  "code_files": 1158,
-  "code_lines": 193149,
+  "generated_at": "2026-11-24 00:02 UTC",
+  "files_total": 1512,
+  "code_files": 1160,
+  "code_lines": 193323,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "156ed2a164546aad",
+ "facts_hash": "469fb77b806ff7dd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 349,
+   ".ts": 351,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30354,8 +30354,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 113,
-   "lines": 14166,
+   "files": 114,
+   "lines": 14222,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30432,7 +30432,8 @@
     "index.ts: handler",
     "index.ts: handler",
     "fields.ts: ALLOWED_ACTIONS, AllowedAction, isAllowedAction, asRecord, buildReportFields",
-    "index.ts: handler"
+    "index.ts: handler",
+    "parse.ts: SmartSelectionInput, parseSmartSelectionInput"
    ],
    "docs": [
     "auth.ts: Helpers de autenticação in-code para functions públicas (verify_jwt=false). FAIL-CLOSED: env ausente ou claims ambíguas ⇒ acesso negado.",
@@ -30625,9 +30626,11 @@
   },
   {
    "module": "tests",
-   "files": 14,
-   "lines": 994,
-   "tables": [],
+   "files": 15,
+   "lines": 1112,
+   "tables": [
+    "tabelas_frete"
+   ],
    "exports": [
     "massive-simulation.spec.ts: simulateWebhookPayload",
     "webhooks.spec.ts: simulateWebhookPayload"
@@ -30651,6 +30654,7 @@
     "tests/contracts/event-key.spec.ts",
     "tests/contracts/nexus-contracts.spec.ts",
     "tests/contracts/scheduled-reports-fields.spec.ts",
+    "tests/contracts/smart-carrier-selection-input.spec.ts",
     "tests/contracts/webhook-idempotencia.spec.ts",
     "tests/e2e/critical-paths.spec.ts",
     "tests/e2e/dashboard.spec.ts",
@@ -31727,6 +31731,9 @@
     ],
     "delete": [
      "src/hooks/logistics/useFreightQuotation.tsx"
+    ],
+    "ref": [
+     "tests/contracts/smart-carrier-selection-input.spec.ts"
     ]
    },
    "telemetry_logs": {
@@ -35612,6 +35619,10 @@
    {
     "file": "supabase/functions/scheduled-reports/index.ts",
     "msg": "reportData"
+   },
+   {
+    "file": "supabase/functions/smart-carrier-selection/parse.ts",
+    "msg": "peso_kg"
    },
    {
     "file": "supabase/functions/whatsapp-notification/index.ts",
@@ -49471,6 +49482,42 @@
    {
     "file": "tests/contracts/scheduled-reports-fields.spec.ts",
     "name": "a edge usa o payload validado e devolve 400/422, nunca 500"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-input.spec.ts",
+    "name": "smart-carrier-selection: entrada validada (etapa 146 / B-04)"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-input.spec.ts",
+    "name": "normaliza a UF para maiúscula e mantém o peso numérico"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-input.spec.ts",
+    "name": "aceita peso 0 (limite inferior válido) sem confundir com ausente"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-input.spec.ts",
+    "name": "rejeita peso não numérico em vez de calcular com NaN/0"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-input.spec.ts",
+    "name": "rejeita peso ausente, nulo, vazio, coleção, booleano e negativo"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-input.spec.ts",
+    "name": "rejeita UF ausente, curta, longa, vazia ou não alfabética"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-input.spec.ts",
+    "name": "mantém urgencia/tipo_carga opcionais e recusa tipo errado"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-input.spec.ts",
+    "name": "devolve só os campos do contrato — nada do corpo vaza para o cálculo"
+   },
+   {
+    "file": "tests/contracts/smart-carrier-selection-input.spec.ts",
+    "name": "a edge valida antes de consultar as tabelas e devolve 422, nunca 500"
    },
    {
     "file": "tests/contracts/webhook-idempotencia.spec.ts",
@@ -87612,7 +87659,7 @@
   },
   "supabase/functions/smart-carrier-selection/index.ts": {
    "path": "supabase/functions/smart-carrier-selection/index.ts",
-   "lines": 251,
+   "lines": 258,
    "tables": [
     {
      "table": "freight_selection_rules",
@@ -87686,6 +87733,17 @@
    ],
    "doc": "P15: smoke test — smart-carrier-selection",
    "uses_service_role": true
+  },
+  "supabase/functions/smart-carrier-selection/parse.ts": {
+   "path": "supabase/functions/smart-carrier-selection/parse.ts",
+   "lines": 49,
+   "exports": [
+    "interface SmartSelectionInput",
+    "function parseSmartSelectionInput"
+   ],
+   "errors": [
+    "peso_kg"
+   ]
   },
   "supabase/functions/validate-login/index.ts": {
    "path": "supabase/functions/validate-login/index.ts",
@@ -89192,6 +89250,31 @@
     "a edge usa o payload validado e devolve 400/422, nunca 500"
    ]
   },
+  "tests/contracts/smart-carrier-selection-input.spec.ts": {
+   "path": "tests/contracts/smart-carrier-selection-input.spec.ts",
+   "lines": 118,
+   "is_test": true,
+   "tables": [
+    {
+     "table": "tabelas_frete",
+     "op": "ref"
+    }
+   ],
+   "errors": [
+    "esperava ValidationError"
+   ],
+   "tests": [
+    "smart-carrier-selection: entrada validada (etapa 146 / B-04)",
+    "normaliza a UF para maiúscula e mantém o peso numérico",
+    "aceita peso 0 (limite inferior válido) sem confundir com ausente",
+    "rejeita peso não numérico em vez de calcular com NaN/0",
+    "rejeita peso ausente, nulo, vazio, coleção, booleano e negativo",
+    "rejeita UF ausente, curta, longa, vazia ou não alfabética",
+    "mantém urgencia/tipo_carga opcionais e recusa tipo errado",
+    "devolve só os campos do contrato — nada do corpo vaza para o cálculo",
+    "a edge valida antes de consultar as tabelas e devolve 422, nunca 500"
+   ]
+  },
   "tests/contracts/webhook-idempotencia.spec.ts": {
    "path": "tests/contracts/webhook-idempotencia.spec.ts",
    "lines": 71,
@@ -89340,10 +89423,22 @@
   }
  },
  "git": {
-  "sha": "fd419b18f44f41bfe7e7dfc30577258b0a0406e3",
+  "sha": "ca15101abbb97feeec8885227d3ee7e602dd6c39",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "ca15101",
+    "date": "2026-11-23",
+    "author": "adm01-debug",
+    "subject": "fix: valida peso e UF na smart-carrier-selection antes do calculo (etapa 146)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/smart-carrier-selection/index.ts",
+     "supabase/functions/smart-carrier-selection/parse.ts",
+     "tests/contracts/smart-carrier-selection-input.spec.ts"
+    ]
+   },
    {
     "sha": "fd419b1",
     "date": "2026-11-23",
@@ -89682,16 +89777,6 @@
     "files": [
      "supabase/functions/_shared/service-wrapper.ts"
     ]
-   },
-   {
-    "sha": "5fb923b",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "chore: etapas 080+081 — auditoria de hooks mortos e remove utils/performance.ts (#304)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/utils/performance.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -89744,6 +89829,18 @@
     2
    ],
    [
+    "supabase/functions/smart-carrier-selection/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/smart-carrier-selection/parse.ts",
+    1
+   ],
+   [
+    "tests/contracts/smart-carrier-selection-input.spec.ts",
+    1
+   ],
+   [
     "supabase/functions/scheduled-reports/fields.ts",
     1
    ],
@@ -89761,18 +89858,6 @@
    ],
    [
     "supabase/functions/_shared/idempotency.ts",
-    1
-   ],
-   [
-    "supabase/functions/carrier-webhook-receiver/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/nexus-webhook-receiver/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/event-key.spec.ts",
     1
    ]
   ]

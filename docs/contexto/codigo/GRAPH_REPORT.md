@@ -1,218 +1,220 @@
-# Graph Report - Loggi_Flow_V2  (2026-11-23)
+# Graph Report - Loggi_Flow_V2  (2026-11-24)
 
 ## Corpus Check
-- 1467 files · ~1,032,722 words
+- 1469 files · ~1,033,824 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: .toml 6, (none) 6, .example 1)
 
 ## Summary
-- 9605 nodes · 23032 edges · 907 communities (429 shown, 478 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 971 edges (avg confidence: 0.94)
+- 9613 nodes · 23069 edges · 930 communities (448 shown, 482 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 979 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fd419b18`
+- Built from commit: `ca15101a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Envios.tsx
+- client.ts
+- input.tsx
 - lucide-react
 - react
-- sonner
-- db-observability/index.ts
-- client.ts
-- ui/index.ts
-- ref_node_path
-- cn
+- Transportadoras.tsx
+- Onda 2 e seguintes — interface, hooks e robustez (062-131)
+- MainLayout.tsx
 - Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31)
 - Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201)
-- useAuth
-- App.tsx
-- Onda 6 — performance (202-240)
-- gerar.mjs
-- rodonaves-api/index.ts
-- dependencies
+- Envios.tsx
+- ui/index.ts
 - _shared/logger.ts
+- cn
+- rodonaves-api/index.ts
+- gerar.mjs
+- ref_node_path
+- dependencies
+- Onda 6 — performance (202-240)
+- ImportacaoMassa.tsx
+- .write
 - package.json
-- MEEtiquetasPanel.tsx
+- Coletas.tsx
 - check-fresh.unit.mjs
-- github-settings-guard.mjs
-- lib.mjs
-- Plano de UX de navegação — 200 etapas
-- helpers.mjs
-- generate.py
-- requireUser
-- PainelSLA.tsx
-- automation.mjs
-- 13. Código morto (MORTO)
+- EmptyState.tsx
+- ref_https
+- App.tsx
 - requireString
-- seed-database.ts
+- ref_node_assert
+- lib.mjs
+- automation.mjs
+- CotacaoMultiCanal.tsx
 - Onda 8 — higiene, CI, observabilidade e fechamento (241-300)
-- 4. Botões, controles e telas sem efeito (PARCIAL)
-- Onda 1 — Segurança e risco de perda de dado (001-061)
+- generate.py
+- fila-merge.unit.mjs
+- ref_node_os
+- seed-database.ts
+- AIAssistant.tsx
 - 📋 Documentação Técnica - Loggi-Flow
 - eventCodes.ts
 - snapshot.py
-- Grupo H — Higiene, CI e documentação que engana
 - gerar-rotas.unit.mjs
 - .publish
-- Index.tsx
-- LiveStatusBar.tsx
-- Onda 2 e seguintes — interface, hooks e robustez (062-131)
 - graphify-local.mjs
-- useToast
 - gerar-banco.mjs
-- cors.ts
-- ref_https
+- Onda 1 — Segurança e risco de perda de dado (001-061)
 - useRealtime
+- cors.ts
+- AdminTelemetria.tsx
+- vitest
 - devDependencies
 - scripts
 - micro-interactions.tsx
-- ConfirmDialog
-- mitigationRecommender.ts
 - 20260711183937_7adf3502-c7f0-4ada-9709-d2e23efebb5b.sql
 - adr/README.md
-- CotacaoFrete.tsx
-- RuleEditor.tsx
-- Header.tsx
+- useSmartAlerts.tsx
+- GestaoRodonaves.tsx
 - 20260711194640_5e12417b-ead1-4fa9-b0e2-7d6942c6132b.sql
 - test_indice.py
+- Plano Front‑End Sênior + Contratos de API — 190 etapas
 - actions-kpi.unit.mjs
-- useLocalStorage
+- db-observability/index.ts
+- lib/index.ts
 - test_snapshot.py
-- vitest
 - celebrationSounds.ts
-- .error
-- AppSidebar.tsx
 - supabase-usage-guard.mjs
 - 2. Detalhamento por Categoria
-- useDelayPrediction.tsx
-- lib/index.ts
 - Documentação de Hooks e Componentes Reutilizáveis
-- ref_node_fs
-- typecheck-ratchet.mjs
-- Changelog
-- buildEventKey
-- branch-podaveis.unit.mjs
-- 2. AS 20 DIMENSÕES
-- Etapas
-- cenarios.mjs
-- fila-merge.unit.mjs
-- .estado
-- DORAMetrics.tsx
-- Any
-- CSVImporter.tsx
-- Despachos
-- useSLANotifications.tsx
-- hooks/rodonaves/index.ts
-- Configuração de Integrações - Loggi Flow
-- GlobalSearch.tsx
-- parse_sql_schema
-- formatters.ts
-- compilerOptions
-- 01 — INVENTÁRIO DO SISTEMA E REGISTRO DE COBERTURA
-- 🧩 Componentes Disponíveis
-- sql-banco-local.unit.mjs
-- CliContractTests
-- .collect
-- 20260712110947_cd208ebc-a32f-4ecd-8785-012269a3b0e1.sql
-- .write
-- ErrorBoundary
-- Fase 6 — Feedback visual, transições e estados (107–130)
-- useSmartAlerts.tsx
-- github-settings-guard.unit.mjs
-- SnapshotPostgresTests
-- whatIfScenarios.ts
-- sloReport.ts
-- 20251231115844_28abc076-33b6-4500-bdea-6cb172ea1ba8.sql
-- Fase 3 — Modelo de dados geográfico (021–030)
-- CircuitBreaker.ts
-- main
-- ANÁLISE TÉCNICA DEFINITIVA — API RODONAVES TRANSPORTES
-- PasswordStrengthIndicator.tsx
+- useBusinessRules.tsx
+- freightForecast.ts
 - MapboxMap.tsx
+- Etapas
+- typecheck-ratchet.mjs
+- DbHealth.tsx
+- Changelog
+- 2. AS 20 DIMENSÕES
+- CSVImporter.tsx
+- manifest-summary-content-hash.unit.mjs
+- branch-podaveis.unit.mjs
+- sidebar.tsx
+- CotacaoMultiCanal
+- hooks/ui/use-toast.ts
+- cenarios.mjs
+- .estado
+- Any
+- Fase 6 — Feedback visual, transições e estados (107–130)
+- GlobalSearch.tsx
+- RTESLOAlertsPanel.tsx
+- Configuração de Integrações - Loggi Flow
+- parse_sql_schema
+- OfflineConnection
+- compilerOptions
+- Regras de domínio que o código não deixa óbvio — referência para agentes
+- 🧩 Componentes Disponíveis
+- DORAMetrics.tsx
+- hooks/rodonaves/index.ts
+- ErrorBoundary
+- .collect
+- 03-ACHADOS.md
+- LazyProviders.tsx
+- ref_node_fs
+- 20260712110947_cd208ebc-a32f-4ecd-8785-012269a3b0e1.sql
+- github-settings-guard.unit.mjs
+- db-observability/types/index.ts
+- formatters.ts
+- SnapshotPostgresTests
+- 20251231115844_28abc076-33b6-4500-bdea-6cb172ea1ba8.sql
+- useSLANotifications.tsx
+- main
+- PreferencePanel.tsx
+- WhatIfPanel.tsx
+- gatewaySLO.ts
+- sloReport.ts
+- ANÁLISE TÉCNICA DEFINITIVA — API RODONAVES TRANSPORTES
+- MapaRotas
+- formatCurrency
 - 20260314181126_b72d596a-19e5-467c-89c5-5c5f25f8bca5.sql
 - 20251215123841_69fdc13e-5215-49b0-abfb-1c49d264c2a0.sql
 - gerar.unit.mjs
 - simulator.ts
 - digest.ts
+- Plano Braspress + Multitransportadora — 200 etapas
 - modulos
-- OfflineConnection
-- sloAlerts.ts
+- whatIfScenarios.ts
 - compilerOptions
 - SnapshotCallerFreshnessTests
-- Plano Braspress + Multitransportadora — 200 etapas
-- manifest-summary-content-hash.unit.mjs
+- PasswordStrengthIndicator.tsx
+- 01 — INVENTÁRIO DO SISTEMA E REGISTRO DE COBERTURA
+- .onSuccess
+- github-settings-guard.mjs
 - mudou-conteudo.mjs
 - accessibility/index.ts
-- gatewaySLO.ts
+- useLocalStorage
 - rootCauseAnalyzer.ts
-- ConciliacaoExport.tsx
+- .error
+- Fase 5 — Rastreio Rodonaves automatizado (051–064)
 - Plano Google Maps Platform — 150 etapas
 - 20251215143615_33d220a2-7a32-4889-b3a5-4bcf83b059b3.sql
 - sql.unit.mjs
-- AIFreightForecasting.tsx
 - components.json
 - 🚀 Guia de Migração Mock → Produção
 - readText
 - uniq
 - publish.sh
-- channelHealth.ts
+- GestaoMelhorEnvio.tsx
 - 20260711153045_42d1824a-1b6a-485d-bb4f-0b19e2064e9b.sql
-- LazyProviders.tsx
-- latencyTrend.ts
-- useGamification
+- 🛡️ INVENTÁRIO DE FUNCIONALIDADES LOGIFLOW — 10/10
+- channelHealth.ts
+- mitigationRerank.test.ts
 - 20251220173204_comments_table.sql
 - compilerOptions
 - Decision
-- 🛡️ INVENTÁRIO DE FUNCIONALIDADES LOGIFLOW — 10/10
 - Fase 15 — Automações e comunicação (165–176)
 - Fase 7 — Coleta Rodonaves (075–086)
 - Fase 4 — Cotação Rodonaves completa (037–050)
 - Fase 11 — Lalamove (117–130)
 - Fase 17 — Qualidade, segurança e entrada em produção (187–200)
+- Grupo H — Higiene, CI e documentação que engana
 - ESTADO ATUAL DO SISTEMA — LogiFlow / loggi-flow-v2
 - carousel.tsx
+- avatar.tsx
+- form.tsx
 - check-warning-budget.mjs
-- MEAddressBlock.tsx
+- scripts/ci — guardas do CI
+- latencyTrend.ts
 - capabilities.ts
-- accuracy-meta-monitor/index.ts
 - 20251220131539_fa5f8650-9dcb-4a17-bd00-f7ee9de61e27.sql
-- NexusCoverageMap.tsx
-- Fase 5 — Rastreio Rodonaves automatizado (051–064)
+- Fase 2 — Camada de provedor alternável (011–020)
 - EVIDÊNCIAS — Auditoria de Estado do LogiFlow
 - 20251220140342_379b1bd3-1c54-4a5d-b031-d7c0a1e4eee7.sql
 - manifest.json
 - 🚚 Loggi-Flow
 - gerar-repo.mjs
-- sla-code-scanning.unit.mjs
+- mitigationRecommender.ts
 - 20260515142608_7bf7e54e-425a-4dc0-bcd8-ff0527257413.sql
-- Fase 2, item 3 - previsao de frete inventada (PR #159)
-- 📋 PLANO EXAUSTIVO DE MELHORIAS — LogiFlow 2026
+- NexusCoverageMap.tsx
+- WidgetErrorBoundary.tsx
 - Fase 2 — Modelo de dados multitransportadora (013–024)
+- Fase 3 — Camada única de transportadoras (025–036)
 - Fase 12 — Melhor Envio (131–142)
 - Fase 14 — Motor de decisão multicanal (153–164)
 - db-health-weekly-report/index.ts
-- form.tsx
-- MECartValidation.ts
+- main
+- RootCausePanel.tsx
+- CircuitBreaker.ts
 - 20251220115808_create_fretes_internos.sql
 - 20260102100002_lalamove_orders.sql
 - 20260314175252_9ad9c620-ffeb-4a32-adc6-b187db448e3b.sql
 - ADR 0010: Post-Perfection Maintenance Loop (Sprints 26-30)
 - ✅ MELHORIAS IMPLEMENTADAS - LOGGI-FLOW v4.0
 - _ordem.md
-- Plano Front‑End Sênior + Contratos de API — 190 etapas
-- Fase 1 — Correções críticas da Rodonaves (001–012)
-- Fase 3 — Camada única de transportadoras (025–036)
-- useKeyboardShortcuts.ts
+- 📋 PLANO EXAUSTIVO DE MELHORIAS — LogiFlow 2026
 - Fase 9 — Financeiro e auditoria (097–108)
 - 1. Inventário e cobertura
+- 02 — MATRIZ DE CENÁRIOS
 - usePredictionAccuracySettings.ts
 - 20251215162356_35cbc8c7-ef9f-4c75-bb60-1ab23b1b5b33.sql
 - 20260711194400_061dbcee-f05a-40a7-9170-a84b97569707.sql
 - 20260513192119_576f26e1-4fc3-45a6-8d21-fee1ab0d3360.sql
-- generate-quality-report.mjs
+- supabase-snapshot
 - chart.tsx
 - useMapIntelligence.ts
 - 20251220122500_notifications_table.sql
@@ -220,17 +222,18 @@
 - 20251228190317_cfb847d5-881c-4051-b663-c9d4a442b045.sql
 - 20260515144557_e569d99c-18c0-4124-ba95-74049a31eaac.sql
 - ADR 0012: In-App Database Observability (Sprints 34-36)
+- ADR 0013: Real Metrics, Anomaly Detection & SLO (Sprints 37-39)
 - Regras de negócio — preencha o que o código não diz
-- useWebAuthn.tsx
 - Fase 1 — Fundação, contas e segurança (001–010)
 - Fase 6 — Paridade com Mapbox (051–060)
-- Fase 7 — Rotas, distância e ETA (061–070)
 - Fase 8 — Roteirização (071–080)
 - Fase 9 — Rastreamento e motorista (081–090)
+- Fase 10 — Cotação e decisão de modal (091–100)
 - Fase 11 — Portal público e comunicação (101–110)
 - Fase 12 — Ambiente e risco de rota (111–120)
 - Fase 14 — Recursos de IA do Maps (131–140)
 - Fase 15 — Qualidade, segurança e entrada em produção (141–150)
+- Fase 1 — Correções críticas da Rodonaves (001–012)
 - Fase 6 — Comprovante e ocorrências (065–074)
 - Fase 8 — Clientes, endereços e malha (087–096)
 - Fase 13 — Total Express (143–152)
@@ -240,40 +243,41 @@
 - Runbook — Investigação de Performance de Banco
 - 20260712183625_ed8a21e5-2aa1-4965-bdce-5831f0729248.sql
 - 20261117120000_fix_rpcs_observabilidade.sql
-- jspdf
 - exists
-- check-claude-md-integrity.unit.mjs
+- bump-toolchain.unit.mjs
 - supabase-usage-guard.unit.mjs
 - set_missing_secrets.sh
-- supabase-snapshot
 - SnapshotDBStatsTests
 - SnapshotFunctionCallerTests
 - SnapshotHeartbeatTests
 - .collect_with_api
-- useAuditLogs.tsx
-- whatIfCompare.ts
+- Auth.tsx
+- QuotationHistory.tsx
 - 20241231000000_saved_filters.sql
 - 20260512142743_5457eba7-7f29-480c-973a-51029770f273.sql
 - 20260902120000_hardening_pos_auditoria.sql
 - 📥 Instalação de Dependências
-- MaterialLabelPrinter.tsx
-- ADR 0013: Real Metrics, Anomaly Detection & SLO (Sprints 37-39)
+- AGENTS.md — Loggi Flow V2
 - 🏗️ Arquitetura do Loggi-Flow
-- Fase 4 — Endereços (031–040)
+- Fase 3 — Modelo de dados geográfico (021–030)
 - Fase 5 — Mapa do Google (041–050)
-- Fase 10 — Cotação e decisão de modal (091–100)
 - Fase 13 — Análise geográfica e conjuntos de dados (121–130)
 - auth
 - 📑 Runbook: Backup & Disaster Recovery - LogiFlow
 - 6. INVENTÁRIO DE FUNCIONALIDADES
 - scrub
 - 20251215125853_8293a0b4-7a49-4600-ae63-dcb1e921209b.sql
+- DraggableDashboard.tsx
 - check-claude-md-integrity.mjs
-- SnapshotCatalogQueryTests
+- backup_origem.unit.mjs
 - validate-csp.mjs
+- useKeyboardShortcuts.ts
 - StatusBadge.tsx
+- MECartValidation.ts
+- OnboardingTooltip.tsx
 - whatIfSimulator.ts
 - statusTransitions.ts
+- secure-store/index.ts
 - public.alertas_custo
 - 20251215184000_113427b8-eb1e-4e73-b01e-76ff27adee4d.sql
 - 20251231024957_3a8f7163-cfe2-446c-9638-1a25aba7c5de.sql
@@ -283,37 +287,34 @@
 - ADR 0011: Query Baseline & Defensive Timeouts (Sprints 31-32)
 - Contexto para agentes de IA — como ler o estado real do projeto
 - Vercel e deploy — referência para agentes
-- useGamification.tsx
 - Auditoria de migração — Loggi Flow V2 — 2026-08-31 (pós-remediação)
-- auditoria-recuperacao-branches.md
 - Plano Transportadoras — 200 etapas (Rodonaves a fundo + multitransportadora)
 - Fase 10 — Escopo e relacionamento com a Rodonaves (109–116)
-- useMediaQuery.ts
 - Auditoria de qualidade do Loggi Flow V2 — resumo para o dono
 - ETAPAS
+- LogisticsService
 - 3. RISCOS ESTRUTURAIS, POR GRAVIDADE
+- navigation-menu.tsx
 - toggle-group.tsx
-- check-grants-fresh.mjs
-- AchievementBadge.tsx
+- useMediaQuery.ts
+- StepProgress.tsx
 - 20251220122236_gamification_triggers.sql
 - public.mitigation_actions
 - 20261118220000_fix_notif_type_enum_cast.sql
 - Mapa do repositório — referência para agentes
 - Auditoria Técnica Exaustiva — Loggi Flow V2 — 2026-09-02
-- Relatorios
-- RecentAlert
-- useVirtualTable.ts
-- DeliveryReceiptUpload.tsx
+- Grupo S — Segurança (quem consegue fazer o quê)
 - 🚀 MELHORIAS IMPLEMENTADAS (Sessão Final)
-- Política de Soft Delete — LogiFlow
 - 2. RUNTIME — O QUE FOI POSSÍVEL MEDIR
 - Plano de Auditoria Exaustiva — LogiFlow
 - 20260515144449_7b704312-b9da-4f9c-91bf-0f0e98702fec.sql
 - 20260712195636_5a4fbf15-cea4-4b1d-9ec6-b9b2131c2d15.sql
 - 20260519122701_bf370c87-0135-4d9e-9ba9-2a917b6419e1.sql
 - 20260513164426_aecb90e0-5d51-4f64-aca7-ac57c61139af.sql
-- renderWithQuery.tsx
-- crypto.ts
+- useMitigationActions.ts
+- useLongRunningQueries.ts
+- useRemediationActions.ts
+- RankingPodium.tsx
 - 20251215170138_24ca6dc5-0aff-4551-a6d2-d7b1d566a81e.sql
 - 20260102100001_gamification_real.sql
 - 20260513174922_9974adc4-1b13-4e2a-9176-7afde0d02c4d.sql
@@ -329,6 +330,7 @@
 - ADR 0014: SECURITY DEFINER Functions as First-Class RLS Building Blocks
 - Regras de negócio — Loggi Flow V2
 - 📓 Post-Mortem de Incidentes
+- Grupo P — Performance
 - Loggi_Flow_V2 — Regras da Casa (Hermes) — suplemento
 - 20260519180115_2a639fb5-0349-42c5-acc5-5194d9b1a8e2.sql
 - 20260712110825_53cc394a-b8cf-4066-8cab-ab9f0c27f83e.sql
@@ -336,11 +338,10 @@
 - 20260512142527_53747bb3-b7f1-4e5d-9ad0-fdb4b22cabf7.sql
 - scripts/graphify — grafo de código (graphify)
 - regras_negocio — regras de negócio para agentes de IA
-- useAnalytics.tsx
+- Timeline.tsx
 - useAnalyticsFeature.ts
-- useLalamoveTracking.tsx
+- useWebAuthn.tsx
 - api-schemas.ts
-- centroDistribuicao.ts
 - mapFallback.ts
 - 20260512162404_351faab8-6435-4e92-9873-8cfacfdf2462.sql
 - public.logistica_reversa
@@ -356,7 +357,7 @@
 - ADR 0001: Stack Choice
 - ADR 0002: Row Level Security (RLS) Strategy
 - ADR 0003: Multi-Carrier Integration Pattern
-- 🛠️ LogiFlow Incident Playbook
+- Integrações externas e edge functions — referência para agentes
 - 🛡️ LGPD COMPLIANCE & PRIVACY POLICY
 - 📈 Service Level Objectives (SLOs) — LogiFlow
 - 🚒 LOGIFLOW SRE & ON-CALL HANDBOOK
@@ -368,7 +369,8 @@
 - 20260513193015_33ace41a-8a59-4265-ac72-aa74b6b89d8f.sql
 - scripts/seed — teste do seed do banco
 - is_caller_source
-- useBulkActions.ts
+- useQueryDetail.ts
+- sanitizarUrlSupabase
 - activity_logs
 - 20251228184823_f22f6b82-8ef3-4375-9b50-5752c416685c.sql
 - 20251231124450_1019d14d-6c2b-4cc5-bcc3-c26c9c58a2dd.sql
@@ -380,11 +382,13 @@
 - 20260520161759_74baccd0-28da-4076-916d-ffcde0ac6407.sql
 - 20260712113806_128106dc-ca72-4cb2-8ebb-e7e3df5d3b99.sql
 - Loggi_Flow_V2 — mapa de integração (12/11/2026)
+- useGamification
 - C4 Architecture Model - LogiFlow
 - Disaster Recovery Runbook
 - 🚑 Plano de Resposta a Incidentes (IRP)
 - Linha de base de regressão — Loggi Flow V2
 - CERTIFICADO DE PERFEIÇÃO 10/10 — LOGIFLOW
+- VirtualizedList.tsx
 - 🕵️ SECURITY PEN-TEST REPORT (SELF-AUDIT)
 - 4. TESTES — O QUE PROTEGE E O QUE NÃO PROTEGE
 - 20260522125611_63624b77-b52c-40d0-a1fd-4c8d282aa208.sql
@@ -395,6 +399,12 @@
 - gen-types.sh
 - scripts/ops — operação
 - origem_remediacao_2026-08-31.sql
+- LoadingSpinner.tsx
+- ExportHealthReportButton.tsx
+- useMaintenanceWindows.ts
+- useUnindexedForeignKeys.ts
+- usePredictionAccuracy.ts
+- LogLevel
 - public.entity_versions
 - 20251220131157_984216cb-75a5-455e-b120-bf0418972c95.sql
 - saved_filters
@@ -421,8 +431,17 @@
 - 6. CI — CONCLUSÃO REAL, NÃO O QUE O YAML APARENTA
 - overrides
 - @playwright/test
+- sonner.tsx
+- MaterialLabelPrinter
+- Auditoria de paridade origem → destino (in-DB diff)
 - scripts/gates — testes dos gates da raiz de `scripts/`
-- _shared/schemas/common.ts
+- AutomacaoRegras.tsx
+- GestaoWebhooks.tsx
+- BulkRouteImport.tsx
+- BloatHotspotsCard
+- TopTablesBySizeCard
+- fileSignature.ts
+- lib/schemas/common.ts
 - 20251220164816_audit_log_triggers.sql
 - 20251228173937_3ced2e89-47d9-47f8-b1e4-afab0c1a7139.sql
 - 20260314203713_95f85fe5-f0ed-44fb-8a0f-5c2157deda07.sql
@@ -445,12 +464,16 @@
 - 🧪 Testes
 - session-start.sh
 - extends
+- 3.7 — BiometricConsentModal scan falso
 - Resumo
 - public.delivery_receipt_audit
 - public.purchase_reward
 - ai-context — contexto de código para agentes de IA
 - backup_origem.sh
-- GatewaySLOResult
+- ActionButton
+- AnomaliesCard
+- ReplicationStatusCard
+- TransactionHealthCard
 - idx_entregas_coordinates
 - achievements
 - 20251220183946_e1853d11-807f-46f3-b3f3-706068a19216.sql
@@ -812,6 +835,8 @@
 10. `CardContent` - 151 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Fluxo Git — detalhe em `docs/agentes/github-ci.md`` --references--> `gh()`  [INFERRED]
+  AGENTS.md → scripts/ci/github-settings-guard.mjs
 - `Etapa 284 — Subir os pisos de cobertura para travar o que as etapas 275-282 conquistaram` --references--> `environment()`  [INFERRED]
   docs/qa/04-PLANO.md → scripts/graphify-local.mjs
 - `2. Auditoria do pacote MCP Braspress enviado` --references--> `status()`  [INFERRED]
@@ -820,617 +845,615 @@
   docs/qa/03-ACHADOS.md → scripts/graphify-local.mjs
 - `Etapa 012 — `health`: trocar `service_role` por uma verificação sem privilégio` --references--> `status()`  [INFERRED]
   docs/qa/04-PLANO.md → scripts/graphify-local.mjs
-- `Etapa 023 — Consultar o banco ao vivo e decidir o estado de RLS das três tabelas suspeitas` --references--> `status()`  [INFERRED]
-  docs/qa/04-PLANO.md → scripts/graphify-local.mjs
 
 ## Import Cycles
 - 2-file cycle: `src/components/common/ConfirmDialog.tsx -> src/components/common/DeleteButton.tsx -> src/components/common/ConfirmDialog.tsx`
 
-## Communities (907 total, 478 thin omitted)
+## Communities (930 total, 482 thin omitted)
 
-### Community 0 - "Envios.tsx"
-Cohesion: 0.03
-Nodes (211): Etapa 214 — `Notificacoes.tsx`: trocar a barra de paginação em memória pela do servidor, react-confetti, react-use, AuditTrailViewerProps, BreadcrumbItem, Breadcrumbs, BreadcrumbsProps, routeCategories (+203 more)
-
-### Community 1 - "lucide-react"
-Cohesion: 0.04
-Nodes (144): date-fns, lucide-react, recharts, formatBucketTime(), getBucketMs(), TelemetryCharts(), TelemetryChartsProps, TelemetryRow (+136 more)
-
-### Community 2 - "react"
-Cohesion: 0.03
-Nodes (123): framer-motion, react, react-day-picker, react-router-dom, AutomacaoRegras, BioSyncConfig(), TelemetryViewer(), Message (+115 more)
-
-### Community 3 - "sonner"
-Cohesion: 0.04
-Nodes (112): Etapa 224 — `Coletas.tsx`: trocar `select("*")` por colunas explícitas em `coletas`, class-variance-authority, react-map-gl, sonner, ConfiguracoesFrete, CotacaoMultiCanal, ExportacaoDados, KanbanEntregas (+104 more)
-
-### Community 4 - "db-observability/index.ts"
+### Community 0 - "client.ts"
 Cohesion: 0.02
-Nodes (136): ActiveSessionsCard(), fmtSec(), AnomaliesCard(), severityVariant(), AutovacuumHealthCard(), fmtDate(), BloatHotspotsCard(), formatBytes() (+128 more)
+Nodes (155): Etapa 077 — Remover `uploadDocument` de `storageService.ts`, Etapa 231 — Índice parcial para a desigualdade de status do Kanban, sonner, @supabase/supabase-js, @tanstack/react-query, RealtimeStatus(), CotacoesFreteManager(), DeliveryReceiptUpload() (+147 more)
 
-### Community 5 - "client.ts"
+### Community 1 - "input.tsx"
 Cohesion: 0.03
-Nodes (90): Etapa 269 — **FAÇA ISTO PRIMEIRO (3/3)** — pagar os seis avisos do Dashboard Executivo e registrar a margem reservada, @tanstack/react-query, DashboardExecutivo, OperationalPulse(), PulseEvent, StepCardProps, AutovacuumHealth, BloatHotspot (+82 more)
+Nodes (149): class-variance-authority, react-confetti, react-use, actionIcons, RuleEditorProps, ColetaInsert, ColetaUpdate, Fornecedor (+141 more)
 
-### Community 6 - "ui/index.ts"
+### Community 2 - "lucide-react"
+Cohesion: 0.05
+Nodes (120): date-fns, lucide-react, recharts, AnalyticsChartsProps, COLORS, DrillDownData, DrillDownModalProps, statusColors (+112 more)
+
+### Community 3 - "react"
 Cohesion: 0.03
-Nodes (109): input-otp, @radix-ui/react-context-menu, react-resizable-panels, src_components_ui_accordion_accordion, AlertDialogOverlay, src_components_ui_alert_dialog_alertdialogportal, src_components_ui_aspect_ratio_aspectratio, Breadcrumb (+101 more)
+Nodes (123): framer-motion, react, react-day-picker, react-router-dom, AchievementBadgeData, AchievementBadgeProps, rarityConfig, CompactAchievementBadgeProps (+115 more)
 
-### Community 7 - "ref_node_path"
+### Community 4 - "Transportadoras.tsx"
 Cohesion: 0.03
-Nodes (77): ref_node_assert, ref_node_child_process, ref_node_http, ref_node_os, ref_node_path, ref_node_test, ref_node_url, fixture() (+69 more)
+Nodes (97): Fase 3 — Histórico, breadcrumbs e orientação (045–062), Etapa 268 — **FAÇA ISTO PRIMEIRO (2/3)** — usar o `SortIcon` compartilhado nas outras sete telas, BoxDetailModal(), BoxGrid(), BreadcrumbItem, Breadcrumbs, BreadcrumbsProps, routeCategories (+89 more)
 
-### Community 8 - "cn"
-Cohesion: 0.03
-Nodes (92): 4.5 — Botões sem handler, 101 — Rastreamento público com mapa e ETA, @radix-ui/react-accordion, @radix-ui/react-hover-card, @radix-ui/react-menubar, @radix-ui/react-navigation-menu, @radix-ui/react-radio-group, vaul (+84 more)
+### Community 5 - "Onda 2 e seguintes — interface, hooks e robustez (062-131)"
+Cohesion: 0.04
+Nodes (107): 4. Botões, controles e telas sem efeito (PARCIAL), 4.5 — Botões sem handler, Fase 7 — Front: rotas, estados, formulários, mutações (125–146), Fase 8 — Acessibilidade (147–160), 129 — Painéis por geografia, 106 — Painel financeiro de frete, 14.1 Por camada, A-07 — `Coletas` não tem editar nem excluir, e o editar já existe sem porta de entrada (+99 more)
 
-### Community 9 - "Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31)"
+### Community 6 - "MainLayout.tsx"
+Cohesion: 0.04
+Nodes (80): 0. Resumo executivo, 3.15 — DashboardExecutivo alertas/metas fixos, Fase 2 — Botão Voltar: um padrão, comportamento previsível (021–044), Configuracoes, DistributionChart, PerformanceChart, EmptyState(), PageBackButton() (+72 more)
+
+### Community 7 - "Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31)"
 Cohesion: 0.02
 Nodes (102): Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31), internal.query_baseline, public.account_lockouts, public.achievements, public.ai_chat_messages, public.ai_delay_predictions, public.alertas_custo, public.allowed_ips (+94 more)
 
-### Community 10 - "Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201)"
+### Community 8 - "Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201)"
+Cohesion: 0.02
+Nodes (87): B-01 — Dois webhooks de transportadora deduplicam de forma não atômica, e marcam depois de gravar, B-02 — Chave de deduplicação com valor de reserva que anula a própria deduplicação, B-05 — Chamadas internas entre funções sem tempo limite, inclusive dentro do webhook, B-06 — Vinte e duas funções devolvem a mensagem de erro interna ao cliente, B-07 — Vinte e cinco funções fixam `Access-Control-Allow-Origin: "*"` e ignoram a lista de origens, B-08 — `ingest-biosync` grava telemetria de dispositivo sem nenhuma deduplicação, B-09 — `push-send` chama o provedor de push sem tempo limite nem disjuntor, B-10 — Comentário promete retentativa que o código não tem (+79 more)
+
+### Community 9 - "Envios.tsx"
+Cohesion: 0.06
+Nodes (71): 7. Segurança parcial, ConfirmDialogProps, ConfirmType, ConfirmContext, ConfirmContextType, ConfirmOptions, ConfirmType, typeConfig (+63 more)
+
+### Community 10 - "ui/index.ts"
 Cohesion: 0.03
-Nodes (77): Etapa 132 — Confirmar no banco ao vivo que a unicidade da tabela de marcador existe, Etapa 135 — `rodonaves-webhook`: trocar "consulta e depois grava" por "grava primeiro e trata o conflito", Etapa 136 — `rodonaves-webhook`: remover a gravação tardia do marcador, Etapa 137 — Teste automatizado: o mesmo evento enviado duas vezes grava o dado de negócio uma vez, Etapa 142 — Gate de `grep`: nenhuma chave de dedupe pode conter valor aleatório ou relógio, Etapa 144 — `scheduled-reports`: a mesma lista de campos permitidos no `update`, Etapa 145 — `scheduled-reports`: validar `action` e `reportId`, e testar o descarte de campo não permitido, Etapa 148 — `ingest-biosync`: validar `heart_rate` como número antes de comparar com o limite (+69 more)
+Nodes (83): input-otp, @radix-ui/react-accordion, @radix-ui/react-context-menu, react-resizable-panels, vaul, src_components_ui_accordion_accordion, AccordionContent, AccordionItem (+75 more)
 
-### Community 11 - "useAuth"
+### Community 11 - "_shared/logger.ts"
+Cohesion: 0.05
+Nodes (54): ADR-0014, Regras que valem para todas, Fase 1 — Correções críticas de segurança e integridade (001–018), S-03 — Qualquer usuário autenticado envia WhatsApp para qualquer número, Etapa 003 — Criar `requireRole` em `_shared/auth.ts`, Entrega, handler(), Ocorrencia (+46 more)
+
+### Community 12 - "cn"
 Cohesion: 0.04
-Nodes (65): 📉 7. STATUS DAS FUNCIONALIDADES (INVENTÁRIO DETALHADO), @supabase/supabase-js, AIAssistant(), NewDeviceDetector(), ScheduledReport, ScheduledReportFormData, useScheduledReports(), AuthContext (+57 more)
+Nodes (76): @radix-ui/react-hover-card, @radix-ui/react-menubar, @radix-ui/react-radio-group, OperationalPulse(), QuotationResults(), BrowserNotificationPrompt(), NotificationCenter(), SLANotificationSettings() (+68 more)
 
-### Community 12 - "App.tsx"
-Cohesion: 0.03
-Nodes (72): AdminADR, AdminDbHealth, AdminQualityGate, AdminTelemetria, AlertasCusto, Analytics, APIDocumentation, AprovacaoResetSenha (+64 more)
-
-### Community 13 - "Onda 6 — performance (202-240)"
-Cohesion: 0.04
-Nodes (78): Dados mockados ainda existem, 1. Documentado como pronto e inexistente no código (AUSENTE), 9. Banco de dados, 🔄 Mapeamento Mock → Real, 3.15 — DashboardExecutivo alertas/metas fixos, H-02 — `DOCUMENTATION.md` cita 29 caminhos errados e 10 componentes que não existem, Etapa 202 — Criar `useServerPagination` e **definir** o contrato de paginação no servidor, Etapa 203 — Documentar o contrato de paginação e marcar `usePagination` como "só memória" (+70 more)
+### Community 13 - "rodonaves-api/index.ts"
+Cohesion: 0.05
+Nodes (78): 🟠 CATEGORIA 2: INTEGRAÇÕES — ✅ COMPLETO, 001 — Cotação com o payload da API v3, useWhatsAppNotification(), apiGet(), apiMutate(), buildQS(), cancelPickup(), checkCoverage() (+70 more)
 
 ### Community 14 - "gerar.mjs"
 Cohesion: 0.03
 Nodes (69): AGG_KEYS, aliasesByBase, ALL, allDocs, ambiguos, apiHttp, args, banco (+61 more)
 
-### Community 15 - "rodonaves-api/index.ts"
-Cohesion: 0.05
-Nodes (75): 001 — Cotação com o payload da API v3, apiGet(), apiMutate(), buildQS(), cancelPickup(), checkCoverage(), classifyStatus(), createAddress() (+67 more)
+### Community 15 - "ref_node_path"
+Cohesion: 0.03
+Nodes (59): ref_node_child_process, ref_node_path, ref_node_url, agentsMd(), escrever(), git(), GIT_ENV, GUARD (+51 more)
 
 ### Community 16 - "dependencies"
 Cohesion: 0.03
 Nodes (77): dependencies, class-variance-authority, clsx, cmdk, date-fns, date-fns-tz, @dnd-kit/core, @dnd-kit/sortable (+69 more)
 
-### Community 17 - "_shared/logger.ts"
-Cohesion: 0.06
-Nodes (43): Entrega, handler(), Ocorrencia, fn(), Transportadora, corsHeaders, mapCarrierStatus(), corsHeaders (+35 more)
+### Community 17 - "Onda 6 — performance (202-240)"
+Cohesion: 0.05
+Nodes (68): Dados mockados ainda existem, 1. Documentado como pronto e inexistente no código (AUSENTE), 9. Banco de dados, 🔄 Mapeamento Mock → Real, H-02 — `DOCUMENTATION.md` cita 29 caminhos errados e 10 componentes que não existem, Etapa 204 — `useTrackingAnalytics`: pôr teto no servidor na leitura de `rastreamento_historico`, Etapa 205 — `Analytics.tsx`: passar o intervalo de datas que a tela já tem para `useTrackingAnalytics`, Etapa 206 — `useTrackingAnalytics`: tornar a janela de datas obrigatória na assinatura (+60 more)
 
-### Community 18 - "package.json"
+### Community 18 - "ImportacaoMassa.tsx"
+Cohesion: 0.04
+Nodes (64): 13. Código morto (MORTO), 8. Gamificação, 1. Veredito, 2. Problemas priorizados (impacto × esforço), 3.1 Registro único de rotas, 3.2 Um Voltar por viewport, com destino previsível, 3.3 O endereço guarda o que a tela mostra, 3.4 Nada irreversível sem confirmação, nada confirmado sem desfazer (+56 more)
+
+### Community 19 - ".write"
+Cohesion: 0.06
+Nodes (24): Aguardando decisao do dono, Branches deletadas (2026-11-17), Branches mantidas, Descartado por ser regressao, Fase 2, item 2 - alertas reais invisiveis na home (PR #158), Fase 2 - trabalho inacabado dentro da `main`, `MapIntelligenceOverlay` - telemetria inventada apresentada como real, Metodo (+16 more)
+
+### Community 20 - "package.json"
 Cohesion: 0.03
 Nodes (62): @commitlint/config-conventional, name, private, type, version, autoprefixer, clsx, @commitlint/cli (+54 more)
 
-### Community 19 - "MEEtiquetasPanel.tsx"
-Cohesion: 0.07
-Nodes (48): 038 — Consulta de CEP pelo servidor, GestaoMelhorEnvio, DataExporter(), PageHeader(), PageHeaderProps, Anomaly, AnomalyList(), AnomalyListProps (+40 more)
+### Community 21 - "Coletas.tsx"
+Cohesion: 0.06
+Nodes (53): 109 — Relatórios com mapa, 0. Suposições declaradas, Achados descartados (e por quê), Etapa 035 — `Despachos` passa a usar o mapa compartilhado, Etapa 036 — `KanbanEntregas` valida a transição antes de gravar, Etapa 062 — Abrir o diálogo de edição de coleta a partir do cartão, Etapa 063 — Ação "Editar" dentro do diálogo de detalhes da coleta, Etapa 085 — `KanbanEntregas`: callbacks de tempo real estáveis (+45 more)
 
-### Community 20 - "check-fresh.unit.mjs"
+### Community 22 - "check-fresh.unit.mjs"
 Cohesion: 0.05
 Nodes (43): ref_node_net, A, B, errosDestino, SECOES, ambiente(), AQUI, comAmbiente() (+35 more)
 
-### Community 21 - "github-settings-guard.mjs"
-Cohesion: 0.06
-Nodes (53): AGENTS.md — Loggi Flow V2, Banco — ler `docs/agentes/banco.md` antes de SQL, migration ou deploy, Bugs e funcionalidades, Comunicação, Fluxo Git — detalhe em `docs/agentes/github-ci.md`, Grafo de código (graphify), Postura, Serviços (+45 more)
+### Community 23 - "EmptyState.tsx"
+Cohesion: 0.07
+Nodes (45): EmptyStateProps, EmptyStateVariant, variantConfig, CepConfig, errClass(), MEAddressBlock(), MEAddressBlockProps, Updater (+37 more)
 
-### Community 22 - "lib.mjs"
+### Community 24 - "ref_https"
+Cohesion: 0.04
+Nodes (14): ref_https, decideEscalation(), DEFAULT_ESCALATION, EscalationConfig, EscalationDecision, HistoricalNotification, NOW, handler() (+6 more)
+
+### Community 25 - "App.tsx"
+Cohesion: 0.03
+Nodes (57): AdminADR, AdminDbHealth, AdminQualityGate, AdminTelemetria, AlertasCusto, Analytics, APIDocumentation, AprovacaoResetSenha (+49 more)
+
+### Community 26 - "requireString"
+Cohesion: 0.10
+Nodes (42): Fase 4 — Schemas Zod nas demais edge functions e cliente tipado (053–084), B-03 — `scheduled-reports` deixa o cliente gravar qualquer coluna da tabela, B-04 — Validação de entrada existe como helper e é usada por 8 de 32 funções, Etapa 143 — `scheduled-reports`: lista de campos permitidos no `insert`, Etapa 146 — `smart-carrier-selection`: validar `peso_kg` e os números do cálculo de frete, Etapa 147 — `webhook-status`: exigir `data` antes de desestruturar, Etapa 150 — `resend-email`: validar `to`, `subject` e `html` antes de entregar ao provedor, Etapa 151 — `melhor-envio-api`: validar o corpo da cotação (+34 more)
+
+### Community 27 - "ref_node_assert"
+Cohesion: 0.08
+Nodes (42): 2. J2/J3 — Criar coleta e conferir na expedição, Etapa 299 — Rodar a bateria completa de gates e comparar com os números do começo, ref_node_assert, ref_node_test, audit(), falha(), passa(), root (+34 more)
+
+### Community 28 - "lib.mjs"
 Cohesion: 0.12
 Nodes (50): ref_node_events, ref_node_module, ref_node_string_decoder, acquire(), activeChildren, checked(), commitWithHooks(), dependencyFingerprint() (+42 more)
 
-### Community 23 - "Plano de UX de navegação — 200 etapas"
-Cohesion: 0.05
-Nodes (49): 1. Veredito, 2. Problemas priorizados (impacto × esforço), 3.1 Registro único de rotas, 3.2 Um Voltar por viewport, com destino previsível, 3.3 O endereço guarda o que a tela mostra, 3.4 Nada irreversível sem confirmação, nada confirmado sem desfazer, 3.5 Fluxo longo que sobrevive à interrupção, 3.6 Medir a navegação no canal que já existe (+41 more)
+### Community 29 - "automation.mjs"
+Cohesion: 0.10
+Nodes (50): Automação local — Loggi_Flow_V2, Comandos, Gatilhos e ativação, Hooks e workflows anteriores, Registro exato dos demais scripts, Suites efetivamente executadas, adapter(), appendExclude() (+42 more)
 
-### Community 24 - "helpers.mjs"
-Cohesion: 0.08
-Nodes (41): 2. J2/J3 — Criar coleta e conferir na expedição, Etapa 299 — Rodar a bateria completa de gates e comparar com os números do começo, audit(), falha(), passa(), root, gate(), orcamentoInvalido() (+33 more)
+### Community 30 - "CotacaoMultiCanal.tsx"
+Cohesion: 0.06
+Nodes (40): comparisonText(), NegotiationAssistant(), NegotiationAssistantProps, percentBelow(), CarrierAccuracyPanel(), progressColor(), trendIcon(), DigestPreviewPanel() (+32 more)
 
-### Community 25 - "generate.py"
+### Community 31 - "Onda 8 — higiene, CI, observabilidade e fechamento (241-300)"
+Cohesion: 0.04
+Nodes (52): Etapa 241 — Pôr aviso de obsolescência no alto de `ESTADO_ATUAL.md`, dizendo qual banco ele descreve, Etapa 242 — Corrigir no corpo de `ESTADO_ATUAL.md` as três afirmações refutadas por medição, Etapa 243 — Avisar e corrigir `ESTADO_ATUAL_EVIDENCIAS.md`: banco medido e contagem de migrations, Etapa 244 — Pôr aviso de obsolescência e nota de método no alto de `DOCUMENTATION.md`, Etapa 246 — Marcar em `DOCUMENTATION.md` os 10 componentes que não existem, Etapa 248 — Criar verificação automática dos caminhos citados na documentação, Etapa 249 — `AGENTS.md`: corrigir a regra de merge para 10 required checks e nomear o décimo, Etapa 250 — `AGENTS.md`: dizer que o repositório é público (+44 more)
+
+### Community 32 - "generate.py"
 Cohesion: 0.12
 Nodes (50): collections, build_access(), build_audit(), build_dataflow(), chain(), collect_existing_docs(), collect_rules(), detect_features() (+42 more)
 
-### Community 26 - "requireUser"
+### Community 33 - "fila-merge.unit.mjs"
+Cohesion: 0.07
+Nodes (37): checksObrigatorios(), classificar(), confirmarCandidato(), decidir(), decisaoAtual(), erroTransitorio(), estadoDoCheck(), execComRetry() (+29 more)
+
+### Community 34 - "ref_node_os"
 Cohesion: 0.05
-Nodes (45): ADR-0014, Antes de dizer que uma integração está pronta, CRM, mensageria e e-mail, IA, dados e mapas, Integrações externas e edge functions — referência para agentes, Regras que valem para todas, Transportadoras e frete, Fase 1 — Correções críticas de segurança e integridade (001–018) (+37 more)
+Nodes (33): ref_node_http, ref_node_os, esperaSincrona(), isTransportFailure(), parseConnection(), QUERY_ENV, retryPolicy(), TRANSPORT_FAILURE (+25 more)
 
-### Community 27 - "PainelSLA.tsx"
-Cohesion: 0.05
-Nodes (40): ImportacaoMassa, PainelSLA, AccuracyMetaAuditPanel(), ChannelHealthPanel(), MitigationHistoryPanel(), Props, MitigationROIPanel(), MitigationListProps (+32 more)
-
-### Community 28 - "automation.mjs"
-Cohesion: 0.11
-Nodes (47): Automação local — Loggi_Flow_V2, Comandos, Gatilhos e ativação, Hooks e workflows anteriores, Registro exato dos demais scripts, Suites efetivamente executadas, adapter(), appendExclude() (+39 more)
-
-### Community 29 - "13. Código morto (MORTO)"
-Cohesion: 0.06
-Nodes (39): 10. Observabilidade e SRE, 12. Documentação aspiracional ou desatualizada, 13. Código morto (MORTO), 3. Simulações exibidas como dado real (SIMULADO), 5. Integrações parciais, 7. Segurança parcial, 8. Gamificação, 🟠 CATEGORIA 2: INTEGRAÇÕES — ✅ COMPLETO (+31 more)
-
-### Community 30 - "requireString"
-Cohesion: 0.11
-Nodes (36): Fase 4 — Schemas Zod nas demais edge functions e cliente tipado (053–084), B-03 — `scheduled-reports` deixa o cliente gravar qualquer coluna da tabela, B-04 — Validação de entrada existe como helper e é usada por 8 de 32 funções, Etapa 143 — `scheduled-reports`: lista de campos permitidos no `insert`, Etapa 146 — `smart-carrier-selection`: validar `peso_kg` e os números do cálculo de frete, Etapa 147 — `webhook-status`: exigir `data` antes de desestruturar, Etapa 150 — `resend-email`: validar `to`, `subject` e `html` antes de entregar ao provedor, Etapa 151 — `melhor-envio-api`: validar o corpo da cotação (+28 more)
-
-### Community 31 - "seed-database.ts"
+### Community 35 - "seed-database.ts"
 Cohesion: 0.09
 Nodes (47): Incorporado e superado (branch pode fechar), abortar(), args, carregarUsuarios(), CIDADES_BRASIL, COMPANY_FANTASIAS, COMPANY_RAZOES, DAYS_AGO() (+39 more)
 
-### Community 32 - "Onda 8 — higiene, CI, observabilidade e fechamento (241-300)"
-Cohesion: 0.04
-Nodes (48): Etapa 241 — Pôr aviso de obsolescência no alto de `ESTADO_ATUAL.md`, dizendo qual banco ele descreve, Etapa 242 — Corrigir no corpo de `ESTADO_ATUAL.md` as três afirmações refutadas por medição, Etapa 243 — Avisar e corrigir `ESTADO_ATUAL_EVIDENCIAS.md`: banco medido e contagem de migrations, Etapa 244 — Pôr aviso de obsolescência e nota de método no alto de `DOCUMENTATION.md`, Etapa 246 — Marcar em `DOCUMENTATION.md` os 10 componentes que não existem, Etapa 248 — Criar verificação automática dos caminhos citados na documentação, Etapa 249 — `AGENTS.md`: corrigir a regra de merge para 10 required checks e nomear o décimo, Etapa 250 — `AGENTS.md`: dizer que o repositório é público (+40 more)
+### Community 36 - "AIAssistant.tsx"
+Cohesion: 0.07
+Nodes (36): 3.8 — AlertsPanel latência fixa, Etapa 131 — `useNexusHealth`: canal da sonda de latência com nome único, e fim do achado, react-markdown, AIAssistant(), Message, AlertsPanel, LiveStatusBar(), pingStatus() (+28 more)
 
-### Community 33 - "4. Botões, controles e telas sem efeito (PARCIAL)"
-Cohesion: 0.06
-Nodes (45): 16. Achados descartados pela verificação adversarial, 4. Botões, controles e telas sem efeito (PARCIAL), 6. Automação, webhooks de saída, relatórios e flags, Fase 5 — Rastreio Braspress automático (065–092), 019 — Componente `MapCanvas` com três adaptadores, 129 — Painéis por geografia, 064 — Central de rastreamento Rodonaves, Etapa 057 — `FretesInternos`: exclusão lógica e filtro em todas as leituras da tabela (+37 more)
-
-### Community 34 - "Onda 1 — Segurança e risco de perda de dado (001-061)"
-Cohesion: 0.04
-Nodes (46): 3.19 — "Cotar via API" não chama API real, Etapa 001 — Remover a condicional que desliga a verificação de assinatura do webhook do Nexus, Etapa 002 — Confirmar com o dono se `NEXUS_WEBHOOK_SECRET` está configurado em produção, Etapa 004 — `webhook-status`: exigir chamador interno ou papel de admin, Etapa 005 — `webhook-status`: filtrar `client_webhooks` por dono e registrar quem disparou, Etapa 007 — `evolution-whatsapp`: registrar quem enviou cada mensagem, Etapa 008 — `melhor-envio-api`: o ambiente (produção/teste) passa a ser decidido pelo servidor, Etapa 009 — `melhor-envio-api`: exigir papel para cotar (+38 more)
-
-### Community 35 - "📋 Documentação Técnica - Loggi-Flow"
+### Community 37 - "📋 Documentação Técnica - Loggi-Flow"
 Cohesion: 0.04
 Nodes (46): 📊 Analytics & Relatórios, Animações & Interações, 🔧 Automação & Integrações, Backend & State, 📚 Cadastros, Configuração Mapbox, Configuração Vitest, Core (+38 more)
 
-### Community 36 - "eventCodes.ts"
+### Community 38 - "eventCodes.ts"
 Cohesion: 0.09
 Nodes (40): collectExceptions(), EVENT_CODE_PHASE, EXCEPTION_LABELS, EXCEPTION_SEVERITY, exceptionFromProcedaCode(), isDelivered(), lastNormalizedEvent(), normalizeCode() (+32 more)
 
-### Community 37 - "snapshot.py"
+### Community 39 - "snapshot.py"
 Cohesion: 0.12
 Nodes (44): Connection, decimal, hashlib, psycopg, psycopg_rows, excluded_sql(), get_columns(), get_constraints() (+36 more)
 
-### Community 38 - "Grupo H — Higiene, CI e documentação que engana"
-Cohesion: 0.04
-Nodes (45): 03 — ACHADOS, A-08 — "Nexus Self-Healing": uma funcionalidade que finge trabalhar, A-09 — Duas edge functions publicadas que ninguém chama, A-10 — Três buckets de storage criados e nunca usados pelo código, A-11 — Dois caminhos de upload com padrões de segurança diferentes, A-12 — Oito arquivos de hook que ninguém importa, A-13 — `_shared/service-wrapper.ts` existe e nenhuma função o usa, C-01 — A máquina de estados do negócio existe só na tela, e incompleta (+37 more)
-
-### Community 39 - "gerar-rotas.unit.mjs"
+### Community 40 - "gerar-rotas.unit.mjs"
 Cohesion: 0.09
 Nodes (42): ./components/LazyProviders, atributos(), casaRota(), constantesDeString(), ehTeste(), ENVOLTORIOS, EXTENSOES, extrairChamadas() (+34 more)
 
-### Community 40 - ".publish"
+### Community 41 - ".publish"
 Cohesion: 0.15
 Nodes (7): DerivedBranchTests, DirectPushTests, PublishFixture, skipUnless, MODE=push/pr: só em branch que não é a padrão., Outro produtor grava docs/contexto/codigo na branch derivada, por fora deste…, MODE=branch (default): a branch gerada recebe a saída; a branch padrão nunca é…
 
-### Community 41 - "Index.tsx"
-Cohesion: 0.07
-Nodes (36): @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, Index, AlertsPanel, AvailableWidget, DashboardWidget, DraggableDashboard() (+28 more)
-
-### Community 42 - "LiveStatusBar.tsx"
-Cohesion: 0.08
-Nodes (33): 3.8 — AlertsPanel latência fixa, Etapa 013 — `health-check`: parar de chamar a API administrativa de usuários e exigir sessão, Etapa 131 — `useNexusHealth`: canal da sonda de latência com nome único, e fim do achado, @radix-ui/react-tooltip, RealtimeStatus(), LiveStatusBar(), pingStatus(), checkStatus() (+25 more)
-
-### Community 43 - "Onda 2 e seguintes — interface, hooks e robustez (062-131)"
-Cohesion: 0.06
-Nodes (43): Etapa 046 — BOX: não registrar alocação no histórico quando a alocação não aconteceu, Etapa 062 — Abrir o diálogo de edição de coleta a partir do cartão, Etapa 063 — Ação "Editar" dentro do diálogo de detalhes da coleta, Etapa 064 — Resincronizar "reversa" e "urgente" quando o diálogo recebe uma coleta, Etapa 065 — Criar a mutation de exclusão lógica de coleta, Etapa 067 — Conferir que toda consulta de Coletas ignora registro excluído, Etapa 068 — Remover o hook `useSelfHealing`, Etapa 069 — Remover o hook `useNexusSimulator` (+35 more)
-
-### Community 44 - "graphify-local.mjs"
+### Community 42 - "graphify-local.mjs"
 Cohesion: 0.14
 Nodes (39): ref_node_crypto, acquire(), acquireGlobal(), active, adoptInitial(), assertResources(), atomic(), canonical() (+31 more)
 
-### Community 45 - "useToast"
-Cohesion: 0.08
-Nodes (38): @radix-ui/react-toast, Auth, Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription, ToastProps (+30 more)
-
-### Community 46 - "gerar-banco.mjs"
+### Community 43 - "gerar-banco.mjs"
 Cohesion: 0.08
 Nodes (40): baseDaApi(), CAMPO_TODO, chamarApi(), compararEdges(), conferirOrigem(), consultar(), contarUsoNoCodigo(), diagnosticarConsulta() (+32 more)
 
-### Community 47 - "cors.ts"
+### Community 44 - "Onda 1 — Segurança e risco de perda de dado (001-061)"
+Cohesion: 0.05
+Nodes (43): Etapa 001 — Remover a condicional que desliga a verificação de assinatura do webhook do Nexus, Etapa 002 — Confirmar com o dono se `NEXUS_WEBHOOK_SECRET` está configurado em produção, Etapa 004 — `webhook-status`: exigir chamador interno ou papel de admin, Etapa 005 — `webhook-status`: filtrar `client_webhooks` por dono e registrar quem disparou, Etapa 007 — `evolution-whatsapp`: registrar quem enviou cada mensagem, Etapa 008 — `melhor-envio-api`: o ambiente (produção/teste) passa a ser decidido pelo servidor, Etapa 009 — `melhor-envio-api`: exigir papel para cotar, Etapa 010 — Confirmar com o dono que `ALLOW_TEST_MODE` não está ligado em produção (+35 more)
+
+### Community 45 - "useRealtime"
+Cohesion: 0.07
+Nodes (38): Etapa 083 — Estabilizar os callbacks dentro de `useRealtime` (corrige as 12 telas de uma vez), Etapa 086 — `Index` (painel): estabilizar a primeira assinatura, de `entregas`, Etapa 087 — `Index` (painel): estabilizar a segunda assinatura, de `coletas`, Etapa 090 — `RastreamentoMotorista`: callback de tempo real estável, Etapa 096 — Escrever o contrato no alto de `useRealtime` e varrer os chamadores, Etapa 216 — `Notificacoes.tsx`: o tempo real deixa de rebaixar a lista inteira a cada aviso, Registro - etapas 068-096 (2026-11-23), Resumo do andamento (+30 more)
+
+### Community 46 - "cors.ts"
 Cohesion: 0.07
 Nodes (30): Etapa 179 — `secure-store`: trocar o CORS `*` fixo por `getCorsHeaders(req)`, Etapa 192 — `ingest-biosync`: trocar o CORS `*` fixo por `getCorsHeaders(req)`, ALLOWED_ACTIONS, ALLOWED_OPERATORS, ALLOWED_RPCS, ALLOWED_TABLES, TelemetryMeta, generateSignature() (+22 more)
 
-### Community 48 - "ref_https"
-Cohesion: 0.05
-Nodes (4): ref_https, corsHeaders, corsHeaders, corsHeaders
-
-### Community 49 - "useRealtime"
+### Community 47 - "AdminTelemetria.tsx"
 Cohesion: 0.07
-Nodes (39): 15. Não verificável nesta sessão (precisa do banco/serviços ao vivo), 2. Existe, mas está quebrado (QUEBRADO), 106 — Painel financeiro de frete, A-07 — `Coletas` não tem editar nem excluir, e o editar já existe sem porta de entrada, Etapa 083 — Estabilizar os callbacks dentro de `useRealtime` (corrige as 12 telas de uma vez), Etapa 084 — `Envios`: callbacks de tempo real estáveis, Etapa 086 — `Index` (painel): estabilizar a primeira assinatura, de `entregas`, Etapa 088 — `Coletas`: estabilizar a chave da assinatura (+31 more)
+Nodes (32): RelatorioPDF, BioSyncConfig(), formatBucketTime(), getBucketMs(), TelemetryCharts(), TelemetryChartsProps, TelemetryRow, TelemetryViewer() (+24 more)
 
-### Community 50 - "devDependencies"
+### Community 48 - "vitest"
+Cohesion: 0.06
+Nodes (22): @testing-library/jest-dom, @testing-library/react, vitest, ButtonProps, Children, Inputs, deleteMock, items (+14 more)
+
+### Community 49 - "devDependencies"
 Cohesion: 0.05
 Nodes (40): devDependencies, autoprefixer, @commitlint/cli, @commitlint/config-conventional, decimal.js, eslint, @eslint/js, eslint-plugin-react-hooks (+32 more)
 
-### Community 51 - "scripts"
+### Community 50 - "scripts"
 Cohesion: 0.05
 Nodes (40): scripts, automation:check, automation:doctor, automation:graph, automation:heal, automation:install-hooks, automation:nightly, automation:status (+32 more)
 
-### Community 52 - "micro-interactions.tsx"
+### Community 51 - "micro-interactions.tsx"
 Cohesion: 0.05
-Nodes (35): AnimatedNumber, AnimatedNumberProps, AnimatedProgressRing(), FlipCounter(), AnimatedCounter(), AnimatedCounterProps, FadeIn, FadeInProps (+27 more)
+Nodes (34): AnimatedNumber, AnimatedNumberProps, AnimatedProgressRing(), FlipCounter(), AnimatedCounter(), AnimatedCounterProps, FadeInProps, Floating() (+26 more)
 
-### Community 53 - "ConfirmDialog"
-Cohesion: 0.07
-Nodes (39): Fase 7 — Front: rotas, estados, formulários, mutações (125–146), Etapa 045 — `Despachos`: avisar quando a autorização de despacho final não gravou, Etapa 049 — `BulkActions`: ação destrutiva passa a pedir confirmação, Etapa 050 — Deixar cada tela escrever o texto da própria confirmação, Etapa 051 — Exigir digitação para confirmar exclusão em massa de cadastro, Etapa 052 — Teste do `BulkActions`: ação destrutiva não executa sem confirmação, Etapa 055 — Migration: acrescentar `deleted_at` a `fretes_internos`, Etapa 059 — Pedir confirmação ao cancelar uma logística reversa (+31 more)
-
-### Community 54 - "mitigationRecommender.ts"
-Cohesion: 0.10
-Nodes (26): RowProps, BucketRowProps, MitigationList(), WhatIfPanelProps, CreateMitigationInput, MitigationActionRow, buildMitigations(), MitigationPriority (+18 more)
-
-### Community 55 - "20260711183937_7adf3502-c7f0-4ada-9709-d2e23efebb5b.sql"
+### Community 52 - "20260711183937_7adf3502-c7f0-4ada-9709-d2e23efebb5b.sql"
 Cohesion: 0.08
 Nodes (38): idx_coletas_created_at, idx_coletas_fornecedor, idx_coletas_prevista, idx_coletas_status, idx_coletas_transportadora, idx_cotacoes_multi_created, idx_cotacoes_multi_status, idx_entregas_cliente (+30 more)
 
-### Community 56 - "adr/README.md"
+### Community 53 - "adr/README.md"
 Cohesion: 0.05
 Nodes (30): ADR 0001: Strict TypeScript and Data Integrity, Contexto, Decisão, ADR 0002: Observabilidade e Segurança de Edge Functions, Contexto, Decisão, ADR 0003: Validação Runtime e Schemas Compartilhados, Contexto (+22 more)
 
-### Community 57 - "CotacaoFrete.tsx"
+### Community 54 - "useSmartAlerts.tsx"
 Cohesion: 0.08
-Nodes (32): 3.16 — CotacaoFrete 'Economia Garantida' fixa, CotacaoFrete, CargoTemplates(), CargoTemplatesProps, CotacoesFreteManager(), DecisionAudit(), FreightAudit(), comparisonText() (+24 more)
+Nodes (33): 11. Inventário: hooks, componentes e serviços, Etapa 128 — `useBoxManagement`: canal de tempo real com nome único, Etapa 129 — `useMapWeatherSync`: canal de zonas de risco com nome único, Etapa 130 — `useSmartAlerts`: canal de alertas táticos com nome único, Etapa 277 — Teste da checagem de `count` no controle de concorrência (trava a correção de C-03), Registro - etapas 128 a 131 (2026-11-23) - achado R-09, Varredura de fechamento do R-09 (exigida pela etapa 131), BulkAction (+25 more)
 
-### Community 58 - "RuleEditor.tsx"
-Cohesion: 0.10
-Nodes (31): Etapa 210 — `useCotacoesMulticanal`: teto no servidor e colunas explícitas, actionIcons, RuleEditor(), RuleEditorProps, SearchOptions, TableNames, useDebouncedValue(), useLocalSearch() (+23 more)
+### Community 55 - "GestaoRodonaves.tsx"
+Cohesion: 0.13
+Nodes (27): 5. Integrações parciais, 038 — Consulta de CEP pelo servidor, 005 — Rastreio unitário na tela, Etapa 110 — Rodonaves: mostrar a falha da sincronização em vez de engoli-la, RTEAdvancedPickup(), RTEAdvancedQuotation(), RTECepAutoFill(), RTECepAutoFillProps (+19 more)
 
-### Community 59 - "Header.tsx"
-Cohesion: 0.08
-Nodes (30): @radix-ui/react-avatar, RecentlyVisited(), Header, NotificationCenter, SLANotificationSettings, UserNotificationCenter, mainNavItems, MobileBottomNav() (+22 more)
-
-### Community 60 - "20260711194640_5e12417b-ead1-4fa9-b0e2-7d6942c6132b.sql"
+### Community 56 - "20260711194640_5e12417b-ead1-4fa9-b0e2-7d6942c6132b.sql"
 Cohesion: 0.07
 Nodes (35): idx_audit_logs_table_action_created, idx_audit_logs_user_created, idx_coletas_prevista_pendente, idx_coletas_status_created_at, idx_coletas_transp_status, idx_cotacoes_multicanal_transp_valor, idx_entregas_active, idx_entregas_cliente_status (+27 more)
 
-### Community 61 - "test_indice.py"
+### Community 57 - "test_indice.py"
 Cohesion: 0.11
 Nodes (29): argparse, contextlib, datetime, importlib_util, io, json, os, pathlib (+21 more)
 
-### Community 62 - "actions-kpi.unit.mjs"
+### Community 58 - "Plano Front‑End Sênior + Contratos de API — 190 etapas"
+Cohesion: 0.09
+Nodes (31): 1. Veredito, 3. Sugestões de correção (forma final dos contratos), 4. Riscos, 5. Premissas (confirmar), Fase 2 — Fundação de contratos: envelope 422, Zod no Deno, versionamento (019–036), Fase 3 — Webhooks de terceiro com Zod (037–052), Fase 5 — Testes de contrato (085–112), Fase 6 — Versionamento v1/v2 e compatibilidade retroativa (113–124) (+23 more)
+
+### Community 59 - "actions-kpi.unit.mjs"
 Cohesion: 0.11
 Nodes (27): agregar(), CABECALHOS(), CANCELADOS, coletarJobs(), coletarRuns(), corpoDoKpi(), duracaoMinutos(), FALHAS (+19 more)
 
-### Community 63 - "useLocalStorage"
-Cohesion: 0.08
-Nodes (27): WidgetPickerProps, DEFAULT_PREFERENCES, AccessibilitySettings, ThemeMode, UIDensity, UserPreferences, useDashboardData(), useTransportadoraPerformance() (+19 more)
+### Community 60 - "db-observability/index.ts"
+Cohesion: 0.09
+Nodes (33): CronJobsCard(), ExtensionsAuditCard(), HealthRegressionAlert(), HealthScoreHistoryChart(), IndexProposalsCard(), IndexRoiCard(), RlsAuditCard(), SloTrendCard() (+25 more)
 
-### Community 64 - "test_snapshot.py"
+### Community 61 - "lib/index.ts"
+Cohesion: 0.11
+Nodes (32): ACHIEVEMENT_RARITIES, API_ENDPOINTS, APP_CONFIG, CHART_COLORS, DATE_FORMATS, ESTADOS_BR, KEYBOARD_SHORTCUTS, LEVEL_CONFIG (+24 more)
+
+### Community 62 - "test_snapshot.py"
 Cohesion: 0.08
 Nodes (16): copy, db_stats_case(), Regressões offline: uma coleta parcial não pode destruir o SQL já publicado., 24 sequências: seção × histórico/SQL disponível × repetição × recuperação., recovery_case(), run(), SnapshotCommandLineTests, SnapshotConfigurationTests (+8 more)
 
-### Community 65 - "vitest"
-Cohesion: 0.06
-Nodes (17): @testing-library/jest-dom, @testing-library/react, vitest, ButtonProps, Children, Inputs, deleteMock, items (+9 more)
+### Community 63 - "celebrationSounds.ts"
+Cohesion: 0.20
+Nodes (31): useBulkActions(), getAudioContext(), getVolume(), isSoundEnabled(), playAchievementSound(), playCelebrationSound(), playChord(), playClickSound() (+23 more)
 
-### Community 66 - "celebrationSounds.ts"
-Cohesion: 0.21
-Nodes (31): useAudioFeedback(), getAudioContext(), getVolume(), isSoundEnabled(), playAchievementSound(), playCelebrationSound(), playChord(), playClickSound() (+23 more)
-
-### Community 67 - ".error"
-Cohesion: 0.07
-Nodes (28): Fixtures e ambientes, Máquinas de estado (enums do banco — mudar o enum é migration), Papéis, Regras de domínio que o código não deixa óbvio — referência para agentes, Segurança que o CI cobra, 11. Qualidade, testes e CI, Fase 10 — Qualidade, CI, dependências e observabilidade (177–190), Fase 8 — Acessibilidade (147–160) (+20 more)
-
-### Community 68 - "AppSidebar.tsx"
-Cohesion: 0.08
-Nodes (23): 🔵 CATEGORIA 4: PERFORMANCE & ESCALABILIDADE — ✅ COMPLETO, @radix-ui/react-collapsible, DetailField, DetailSheetProps, WidgetErrorBoundary, adminItems, AIAssistant, AppSidebar (+15 more)
-
-### Community 69 - "supabase-usage-guard.mjs"
+### Community 64 - "supabase-usage-guard.mjs"
 Cohesion: 0.10
 Nodes (29): enumsCitados(), ler(), main(), objetos(), ROOT, scanSqlSegments(), sqlTokens(), stripSqlComments() (+21 more)
 
-### Community 70 - "2. Detalhamento por Categoria"
+### Community 65 - "2. Detalhamento por Categoria"
 Cohesion: 0.06
 Nodes (31): 1. Sumário Executivo, 2.1 🔒 Segurança, 2.2 ⚡ Performance & Banco de Dados, 2.3 🌐 Edge Functions, 2.4 📊 Observabilidade, 2.5 🔌 Integrações Externas, 2.6 💰 Custos, 2.7 🧪 Manutenibilidade & Qualidade (+23 more)
 
-### Community 71 - "useDelayPrediction.tsx"
-Cohesion: 0.09
-Nodes (24): QuickQuoteWidget(), SmartCarrierSelectorProps, DelayPredictionPanel(), usePerformanceMonitor(), TelemetryLog, TelemetrySeverity, useTelemetry(), useResilientMutation() (+16 more)
-
-### Community 72 - "lib/index.ts"
-Cohesion: 0.12
-Nodes (29): ACHIEVEMENT_RARITIES, API_ENDPOINTS, APP_CONFIG, CHART_COLORS, DATE_FORMATS, ESTADOS_BR, KEYBOARD_SHORTCUTS, LEVEL_CONFIG (+21 more)
-
-### Community 73 - "Documentação de Hooks e Componentes Reutilizáveis"
+### Community 66 - "Documentação de Hooks e Componentes Reutilizáveis"
 Cohesion: 0.06
 Nodes (30): Atualizações, BulkActions, Checklist de Erros Comuns, Documentação de Hooks e Componentes Reutilizáveis, Exemplo de Uso, Exemplo de Uso, Exemplo de Uso, Exemplo de Uso (+22 more)
 
-### Community 74 - "ref_node_fs"
-Cohesion: 0.08
-Nodes (23): ref_node_fs, FERRAMENTAS, headers, latestRelease(), main(), maisNova(), semver(), TOOLCHAIN_PATH (+15 more)
+### Community 67 - "useBusinessRules.tsx"
+Cohesion: 0.09
+Nodes (24): Fase 11 — Métricas, validação e iteração (194–200), TelemetryLog, TelemetrySeverity, useTelemetry(), useResilientMutation(), useBusinessRuleEngine(), ACTION_TYPES, ActionType (+16 more)
 
-### Community 75 - "typecheck-ratchet.mjs"
+### Community 68 - "freightForecast.ts"
+Cohesion: 0.11
+Nodes (28): 14. Itens de auditorias anteriores que continuam abertos, 2.4 Pino de entrega sem geocodificacao saltava no mapa (PR #160, mergeada em `8ea7b1f3`), 2.5 Origem da rota no mapa era uma constante marcada como "Mock", Fase 2 - encerramento, Fase 2, item 3 - previsao de frete inventada (PR #159), AIFreightForecasting(), AIFreightForecastingProps, EntradaFrete (+20 more)
+
+### Community 69 - "MapboxMap.tsx"
+Cohesion: 0.09
+Nodes (25): 043 — Marcadores avançados, Diagnóstico que originou o plano, Etapa 019 — Mapbox: confirmar a restrição do token e remover a variável que ninguém mais usa, Etapa 291 — `MapboxMap`: parar de interpolar dado de rastreamento dentro de `innerHTML`, Etapa 292 — `MapboxMap`: escapar o texto dos balões do mapa, Onda 7, maplibre-gl, LogisticsMapWidget() (+17 more)
+
+### Community 70 - "Etapas"
+Cohesion: 0.07
+Nodes (29): 05 — PROGRESSO, Achados novos encontrados durante a execução, Antes da etapa 001, Como marcar, Etapas, Etapas que não correspondiam mais ao código, Onda 0, Onda 0 (+21 more)
+
+### Community 71 - "typecheck-ratchet.mjs"
 Cohesion: 0.14
 Nodes (27): assertUsableCompilerResult(), compareBaseline(), contextHashForLine(), createBaseline(), createSourceLineReader(), diffMultisets(), formatIssue(), issueKey() (+19 more)
 
-### Community 76 - "Changelog"
+### Community 72 - "DbHealth.tsx"
+Cohesion: 0.07
+Nodes (29): ActiveSessionsCard(), fmtSec(), AutovacuumHealthCard(), fmtDate(), CacheHitRatioCard(), fmtBytes(), pct(), sevVariant() (+21 more)
+
+### Community 73 - "Changelog"
 Cohesion: 0.07
 Nodes (28): [0.1.0] - 2024-11-01, [0.2.0] - 2024-11-05, [0.3.0] - 2024-11-10, [0.4.0] - 2024-11-15, [0.5.0] - 2024-11-20, [0.6.0] - 2024-11-28, [0.7.0] - 2024-12-05, [0.8.0] - 2024-12-10 (+20 more)
 
-### Community 77 - "buildEventKey"
-Cohesion: 0.11
-Nodes (26): B-01 — Dois webhooks de transportadora deduplicam de forma não atômica, e marcam depois de gravar, B-02 — Chave de deduplicação com valor de reserva que anula a própria deduplicação, B-05 — Chamadas internas entre funções sem tempo limite, inclusive dentro do webhook, B-06 — Vinte e duas funções devolvem a mensagem de erro interna ao cliente, B-07 — Vinte e cinco funções fixam `Access-Control-Allow-Origin: "*"` e ignoram a lista de origens, B-08 — `ingest-biosync` grava telemetria de dispositivo sem nenhuma deduplicação, B-09 — `push-send` chama o provedor de push sem tempo limite nem disjuntor, B-10 — Comentário promete retentativa que o código não tem (+18 more)
+### Community 74 - "2. AS 20 DIMENSÕES"
+Cohesion: 0.08
+Nodes (27): 10. Observabilidade — **7/10** (peso ×1), 11. Lógica de Negócio — **7/10** (peso ×1), 12. Manutenibilidade — **7/10** (peso ×1), 13. Operacionalidade — **7/10** (peso ×1), 14. Performance — **8/10** (peso ×1), 15. Qualidade de Código — **7/10** (peso ×1), 16. Segurança — **5/10** (peso ×3), 17. Testes — **6/10** (peso ×2) (+19 more)
 
-### Community 78 - "branch-podaveis.unit.mjs"
+### Community 75 - "CSVImporter.tsx"
+Cohesion: 0.11
+Nodes (23): 19. Validação — **7/10** (peso ×2), xlsx, zod, CSVImporter(), CSVImporterProps, ExcelImporter(), ImportError, ImportResult (+15 more)
+
+### Community 76 - "manifest-summary-content-hash.unit.mjs"
+Cohesion: 0.09
+Nodes (17): AQUI, BANCOS, HASH, hashes(), I(), L, ok(), psql() (+9 more)
+
+### Community 77 - "branch-podaveis.unit.mjs"
 Cohesion: 0.12
 Nodes (21): argumentos(), DIAS_MINIMOS, executar(), FIXAS, lerEquivalentes(), lerProtegidas(), lerPrsAbertas(), main() (+13 more)
 
-### Community 79 - "2. AS 20 DIMENSÕES"
-Cohesion: 0.08
-Nodes (26): 10. Observabilidade — **7/10** (peso ×1), 11. Lógica de Negócio — **7/10** (peso ×1), 12. Manutenibilidade — **7/10** (peso ×1), 13. Operacionalidade — **7/10** (peso ×1), 14. Performance — **8/10** (peso ×1), 15. Qualidade de Código — **7/10** (peso ×1), 16. Segurança — **5/10** (peso ×3), 17. Testes — **6/10** (peso ×2) (+18 more)
+### Community 78 - "sidebar.tsx"
+Cohesion: 0.09
+Nodes (27): Sidebar, SidebarContent, SidebarContext, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel (+19 more)
 
-### Community 80 - "Etapas"
-Cohesion: 0.07
-Nodes (27): Etapa 053 — `Transportadoras`: trocar exclusão real por exclusão lógica, 05 — PROGRESSO, Achados novos encontrados durante a execução, Antes da etapa 001, Como marcar, Etapas, Etapas que não correspondiam mais ao código, Onda 0 (+19 more)
+### Community 79 - "CotacaoMultiCanal"
+Cohesion: 0.08
+Nodes (24): 10. Observabilidade e SRE, 12. Documentação aspiracional ou desatualizada, 15. Não verificável nesta sessão (precisa do banco/serviços ao vivo), 2. Existe, mas está quebrado (QUEBRADO), 3. Simulações exibidas como dado real (SIMULADO), 6. Automação, webhooks de saída, relatórios e flags, 3.10 — NegotiationAssistant '12% abaixo' fixo, 3.19 — "Cotar via API" não chama API real (+16 more)
+
+### Community 80 - "hooks/ui/use-toast.ts"
+Cohesion: 0.11
+Nodes (24): @radix-ui/react-toast, Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription, ToastProps, src_components_ui_toast_toastprovider (+16 more)
 
 ### Community 81 - "cenarios.mjs"
 Cohesion: 0.08
 Nodes (21): base(), comp(), fails, GERADOR, JS, KEEP, PKG(), scenarios (+13 more)
 
-### Community 82 - "fila-merge.unit.mjs"
-Cohesion: 0.13
-Nodes (22): checksObrigatorios(), classificar(), confirmarCandidato(), decidir(), decisaoAtual(), erroTransitorio(), estadoDoCheck(), execComRetry() (+14 more)
-
-### Community 83 - ".estado"
+### Community 82 - ".estado"
 Cohesion: 0.20
 Nodes (4): FreshnessTests, IndexFixture, WorkflowContractTests, WritingTests
 
-### Community 84 - "DORAMetrics.tsx"
-Cohesion: 0.11
-Nodes (22): badgeClass(), cnBadge(), DerivedLabels, deriveLabels(), DORAIndicatorProps, DORAMetrics(), fmtHours(), HealthDetails (+14 more)
-
-### Community 85 - "Any"
+### Community 83 - "Any"
 Cohesion: 0.15
 Nodes (27): Any, api(), approx(), banner(), callers_status_table(), code(), cron_message(), dumps() (+19 more)
 
-### Community 86 - "CSVImporter.tsx"
-Cohesion: 0.12
-Nodes (22): 19. Validação — **7/10** (peso ×2), xlsx, zod, CSVImporter(), CSVImporterProps, ExcelImporter(), ImportError, ImportResult (+14 more)
+### Community 84 - "Fase 6 — Feedback visual, transições e estados (107–130)"
+Cohesion: 0.10
+Nodes (21): 🛠️ LogiFlow Incident Playbook, 🚨 Nível 1 — Indisponibilidade Total do Sistema, 🔌 Nível 2 — Falha em Integração Externa (Lalamove/Rodonaves), 🔑 Nível 3 — Possível Incidente de Segurança (Leaks), 📉 Nível 4 — Performance Degradada, A.1 Recursos que existem e nunca funcionaram, A.2 Caminhos que enganam o usuário, Apêndice A — achados verificados que mudam a prioridade (+13 more)
 
-### Community 87 - "Despachos"
-Cohesion: 0.09
-Nodes (24): 3.10 — NegotiationAssistant '12% abaixo' fixo, 3.20 — DashboardCotacoes "Simular Resposta WA" insere dado falso, Fase 4 — Cotação Braspress (041–064), 14.1 Por camada, 14.2 As cinco lacunas que mudam o que esta auditoria pode afirmar, 14.3 O que a auditoria mediu de fato (lista completa), 14. REGISTRO DE COBERTURA, Etapa 033 — Aplicar as migrações da máquina de estados no banco, com o dono presente (+16 more)
+### Community 85 - "GlobalSearch.tsx"
+Cohesion: 0.15
+Nodes (22): Fase 7 — Teclado, busca e atalhos (131–148), cmdk, @radix-ui/react-dialog, SearchCommand(), GlobalSearch, SearchCommand, GlobalSearch(), Command (+14 more)
 
-### Community 88 - "useSLANotifications.tsx"
-Cohesion: 0.13
-Nodes (22): Etapa 123 — `useSLANotifications`: cancelar os cinco temporizadores de aviso e de som, Etapa 126 — `useImportData`: cancelar o reset de dois segundos, Etapa 127 — `useDocumentUpload` e `useSecurityPushNotifications`: os dois últimos temporizadores, Onda 5, Registro - etapas 123 a 127 (2026-11-23) - achado R-08, Varredura de fechamento do R-08 (exigida pela etapa 127), SecurityPushNotificationProvider(), useImportData() (+14 more)
+### Community 86 - "RTESLOAlertsPanel.tsx"
+Cohesion: 0.15
+Nodes (21): SLORowProps, RTESLOAlertsPanel(), RTESLOAlertsPanelProps, SEVERITY_TONE, GatewaySLOResult, AlertSeverity, AlertState, AlertSummary (+13 more)
 
-### Community 89 - "hooks/rodonaves/index.ts"
-Cohesion: 0.13
-Nodes (19): GatewayRowProps, useRole(), aggregateUptime(), GatewayCheck, GatewayDowntime, GatewayHealthResult, GatewayHealthRow, GatewayUptime (+11 more)
-
-### Community 90 - "Configuração de Integrações - Loggi Flow"
+### Community 87 - "Configuração de Integrações - Loggi Flow"
 Cohesion: 0.08
 Nodes (25): ✅ Checklist de Configuração, Como Verificar, Configurar no Supabase, Configurar no Supabase, Configuração de Integrações - Loggi Flow, Erro "LALAMOVE_API_KEY not set", Eventos Disponíveis, Exemplo de Trigger para n8n (+17 more)
 
-### Community 91 - "GlobalSearch.tsx"
-Cohesion: 0.15
-Nodes (22): Fase 7 — Teclado, busca e atalhos (131–148), cmdk, next-themes, @radix-ui/react-dialog, KeyboardShortcutsHelp(), SearchCommand(), GlobalSearch, SearchCommand (+14 more)
-
-### Community 92 - "parse_sql_schema"
+### Community 88 - "parse_sql_schema"
 Cohesion: 0.12
 Nodes (26): analyze_code_file(), balanced(), drop_table_objects(), extract_html_constraints(), extract_zod(), is_archived_sql(), is_test_file(), iter_sql_statements() (+18 more)
 
-### Community 93 - "formatters.ts"
-Cohesion: 0.10
-Nodes (22): useConciliacao(), ConciliacaoImportItem, parseImportRows(), readSheetRows(), toISODate(), capitalize(), DateInput, formatCEP() (+14 more)
+### Community 89 - "OfflineConnection"
+Cohesion: 0.11
+Nodes (5): OfflineConnection, Todo SQL que o módulo envia ao banco: 2º argumento de q() e 1º de…, SnapshotCatalogQueryTests, SnapshotCronPrivacyTests, query()
 
-### Community 94 - "compilerOptions"
+### Community 90 - "compilerOptions"
 Cohesion: 0.08
 Nodes (25): compilerOptions, allowImportingTsExtensions, allowJs, allowSyntheticDefaultImports, forceConsistentCasingInFileNames, isolatedModules, jsx, lib (+17 more)
 
-### Community 95 - "01 — INVENTÁRIO DO SISTEMA E REGISTRO DE COBERTURA"
+### Community 91 - "Regras de domínio que o código não deixa óbvio — referência para agentes"
 Cohesion: 0.08
-Nodes (24): Fase 9 — Endereço, link direto e várias abas (169–186), 01 — INVENTÁRIO DO SISTEMA E REGISTRO DE COBERTURA, 0. Suposições declaradas, 10. Inventário: variáveis de ambiente e segredos, 12. Inventário: integrações externas, 13. Regras de negócio localizadas, 1. Stack e como isso roda, 2. Ambientes (+16 more)
+Nodes (22): Auditoria e manifestos, Banco de dados — referência para agentes, Banco OFICIAL, Jobs agendados (pg_cron), Onde se trabalha, Projetos que NÃO são o destino (não escrever neles), Regras de migration, RLS, exclusão e versionamento (+14 more)
 
-### Community 96 - "🧩 Componentes Disponíveis"
+### Community 92 - "🧩 Componentes Disponíveis"
 Cohesion: 0.08
 Nodes (24): ActivityTimeline, AdvancedFilter, 🧩 Componentes Disponíveis, CSVImporter / ExcelImporter, DataExporter, DataImporter, 📚 Documentação CRUD - Loggi-Flow, DuplicateDialog (+16 more)
 
-### Community 97 - "sql-banco-local.unit.mjs"
-Cohesion: 0.12
-Nodes (16): esperaSincrona(), isTransportFailure(), parseConnection(), QUERY_ENV, retryPolicy(), TRANSPORT_FAILURE, AQUI, RAIZ (+8 more)
+### Community 93 - "DORAMetrics.tsx"
+Cohesion: 0.11
+Nodes (22): badgeClass(), cnBadge(), DerivedLabels, deriveLabels(), DORAIndicatorProps, DORAMetrics(), fmtHours(), HealthDetails (+14 more)
 
-### Community 98 - "CliContractTests"
-Cohesion: 0.15
-Nodes (6): CliContractTests, ExtractionNoiseTests, FixtureRepo, Repositório temporário + atalhos; sem testes próprios, para as classes abaixo…, Fatos errados ou ruído evidente que saíam no 07/11 deste repo., Contrato de linha de comando usado pelo job `regras` de…
+### Community 94 - "hooks/rodonaves/index.ts"
+Cohesion: 0.14
+Nodes (17): GatewayRowProps, useRole(), aggregateUptime(), GatewayCheck, GatewayDowntime, GatewayHealthResult, GatewayHealthRow, GatewayUptime (+9 more)
 
-### Community 99 - ".collect"
+### Community 95 - "ErrorBoundary"
+Cohesion: 0.09
+Nodes (11): 9. Logging / Monitoring — **7/10** (peso ×1), 2. Problemas críticos (priorizados por impacto), Registro - etapas 099-103 (2026-11-23) - achado R-01, @sentry/react, App(), AsyncBoundaryProps, ErrorBoundary, Props (+3 more)
+
+### Community 96 - ".collect"
 Cohesion: 0.26
 Nodes (5): 2.14 — webhook-status insere `metadata` não existente em webhook_deliveries, function(), migration(), SnapshotSQLRecoveryTests, structural_records()
+
+### Community 97 - "03-ACHADOS.md"
+Cohesion: 0.08
+Nodes (23): 03 — ACHADOS, A-08 — "Nexus Self-Healing": uma funcionalidade que finge trabalhar, A-09 — Duas edge functions publicadas que ninguém chama, A-10 — Três buckets de storage criados e nunca usados pelo código, A-11 — Dois caminhos de upload com padrões de segurança diferentes, A-12 — Oito arquivos de hook que ninguém importa, A-13 — `_shared/service-wrapper.ts` existe e nenhuma função o usa, C-01 — A máquina de estados do negócio existe só na tela, e incompleta (+15 more)
+
+### Community 98 - "LazyProviders.tsx"
+Cohesion: 0.12
+Nodes (16): Etapa 125 — `useAchievementNotifications`: cancelar o auto-descarte da notificação, LazyProviders, AchievementNotificationContainer(), rarityConfig, Props, NewDeviceDetector(), DeviceInfo, getClientIP() (+8 more)
+
+### Community 99 - "ref_node_fs"
+Cohesion: 0.14
+Nodes (19): ref_node_fs, FERRAMENTAS, headers, latestRelease(), main(), maisNova(), semver(), TOOLCHAIN_PATH (+11 more)
 
 ### Community 100 - "20260712110947_cd208ebc-a32f-4ecd-8785-012269a3b0e1.sql"
 Cohesion: 0.09
 Nodes (23): public.geo_blocked_attempts, brin_audit_logs_created_at, brin_bio_sync_telemetry_created_at, brin_geo_blocked_attempts_created_at, brin_login_attempts_created_at, brin_nexus_tactical_logs_created_at, brin_notifications_created_at, brin_query_telemetry_created_at (+15 more)
 
-### Community 101 - ".write"
-Cohesion: 0.20
-Nodes (3): CurrentSqlSourcesTests, O histórico de migrations é reproduzido como o Postgres o executaria (casos…, SqlReplayTests
+### Community 101 - "github-settings-guard.unit.mjs"
+Cohesion: 0.11
+Nodes (21): problemasDoBaseline(), AMBIENTES, BASELINE, baselineReal(), baselinesQuebrados, casosDeMerge, casosDeProtecao, CHECKS (+13 more)
 
-### Community 102 - "ErrorBoundary"
-Cohesion: 0.09
-Nodes (10): 9. Logging / Monitoring — **7/10** (peso ×1), 2. Problemas críticos (priorizados por impacto), @sentry/react, App(), AsyncBoundaryProps, ErrorBoundary, Props, State (+2 more)
+### Community 102 - "db-observability/types/index.ts"
+Cohesion: 0.11
+Nodes (16): CapacityForecastCard(), formatEta(), variant(), RegressionsCard(), useCapacityForecast(), useDbRegressions(), useHealthSnapshots(), CapacityForecast (+8 more)
 
-### Community 103 - "Fase 6 — Feedback visual, transições e estados (107–130)"
-Cohesion: 0.13
-Nodes (18): A.1 Recursos que existem e nunca funcionaram, A.2 Caminhos que enganam o usuário, Apêndice A — achados verificados que mudam a prioridade, Fase 3 — Histórico, breadcrumbs e orientação (045–062), Fase 6 — Feedback visual, transições e estados (107–130), nprogress, GlobalLoadingBar(), NavigationProgressBar() (+10 more)
+### Community 103 - "formatters.ts"
+Cohesion: 0.11
+Nodes (20): ConciliacaoImportItem, parseImportRows(), toISODate(), capitalize(), DateInput, formatCEP(), formatCNPJ(), formatCPF() (+12 more)
 
-### Community 104 - "useSmartAlerts.tsx"
-Cohesion: 0.15
-Nodes (20): 11. Inventário: hooks, componentes e serviços, Etapa 128 — `useBoxManagement`: canal de tempo real com nome único, Etapa 129 — `useMapWeatherSync`: canal de zonas de risco com nome único, Etapa 130 — `useSmartAlerts`: canal de alertas táticos com nome único, Etapa 277 — Teste da checagem de `count` no controle de concorrência (trava a correção de C-03), Registro - etapas 128 a 131 (2026-11-23) - achado R-09, Varredura de fechamento do R-09 (exigida pela etapa 131), useBoxManagement() (+12 more)
-
-### Community 105 - "github-settings-guard.unit.mjs"
-Cohesion: 0.12
-Nodes (20): AMBIENTES, BASELINE, baselineReal(), baselinesQuebrados, casosDeMerge, casosDeProtecao, CHECKS, divergindo() (+12 more)
-
-### Community 106 - "SnapshotPostgresTests"
+### Community 104 - "SnapshotPostgresTests"
 Cohesion: 0.16
 Nodes (5): local_admin_url(), skipUnless, Só banco local: este teste cria objetos e não pode nem por engano encostar no…, URL postgresql:// (o formato que o workflow entrega) para o banco de fixture., SnapshotPostgresTests
 
-### Community 107 - "whatIfScenarios.ts"
-Cohesion: 0.17
-Nodes (16): getStore(), WhatIfPanel(), toScenarioLike(), clearScenarios(), cryptoRandom(), deleteScenario(), isValidScenario(), listScenarios() (+8 more)
-
-### Community 108 - "sloReport.ts"
-Cohesion: 0.14
-Nodes (19): RTEGatewaySLOPanelProps, RTESLOReportPanel(), RTESLOReportPanelProps, GatewaySLOTarget, SLOStatus, buildSLOReport(), CSV_HEADER, csvField() (+11 more)
-
-### Community 109 - "20251231115844_28abc076-33b6-4500-bdea-6cb172ea1ba8.sql"
+### Community 105 - "20251231115844_28abc076-33b6-4500-bdea-6cb172ea1ba8.sql"
 Cohesion: 0.17
 Nodes (22): idx_account_lockouts_email, idx_email_verification_token, idx_rate_limit_logs_blocked, idx_rate_limit_logs_created_at, idx_rate_limit_logs_ip, idx_security_events_created, idx_security_events_severity, idx_security_events_type (+14 more)
 
-### Community 110 - "Fase 3 — Modelo de dados geográfico (021–030)"
-Cohesion: 0.09
-Nodes (21): Auditoria e manifestos, Banco de dados — referência para agentes, Banco OFICIAL, Jobs agendados (pg_cron), Onde se trabalha, Projetos que NÃO são o destino (não escrever neles), Regras de migration, RLS, exclusão e versionamento (+13 more)
+### Community 106 - "useSLANotifications.tsx"
+Cohesion: 0.17
+Nodes (20): Etapa 123 — `useSLANotifications`: cancelar os cinco temporizadores de aviso e de som, Etapa 126 — `useImportData`: cancelar o reset de dois segundos, Etapa 127 — `useDocumentUpload` e `useSecurityPushNotifications`: os dois últimos temporizadores, Etapa 226 — `useSLANotifications`: colunas explícitas nas duas verificações de SLA, Onda 5, Registro - etapas 123 a 127 (2026-11-23) - achado R-08, Varredura de fechamento do R-08 (exigida pela etapa 127), SecurityPushNotificationProvider() (+12 more)
 
-### Community 111 - "CircuitBreaker.ts"
-Cohesion: 0.15
-Nodes (9): Etapa 227 — `RelatorioPDF`, `LogisticsService` e `useCotacoesMulticanal`: os três `select("*")` restantes, CircuitState, IncidentReport, ResilienceConfig, LogisticsService, BaseService, authBreaker, CircuitBreaker (+1 more)
-
-### Community 112 - "main"
+### Community 107 - "main"
 Cohesion: 0.14
 Nodes (21): api_section(), build_function_callers(), cli(), diff_fingerprints(), introspect_api(), introspect_db(), log(), main() (+13 more)
 
-### Community 113 - "ANÁLISE TÉCNICA DEFINITIVA — API RODONAVES TRANSPORTES"
+### Community 108 - "PreferencePanel.tsx"
+Cohesion: 0.15
+Nodes (16): mainNavItems, moreCategories, NavCategory, NavItem, src_components_ui_sheet_sheettrigger, AnimationSpeed, FontSize, PreferencePanel() (+8 more)
+
+### Community 109 - "WhatIfPanel.tsx"
+Cohesion: 0.17
+Nodes (16): getStore(), Metric(), MetricProps, WhatIfPanel(), WhatIfPanelProps, MitigationSuggestion, RankedMitigation, RootCauseCategory (+8 more)
+
+### Community 110 - "gatewaySLO.ts"
+Cohesion: 0.19
+Nodes (17): RTEGatewaySLOPanel(), RTEGatewaySLOPanelProps, GLOBAL_SLO_GATEWAY, QUERY_KEY, rowToTarget(), SLOTargetRow, useSLOTargets(), clamp() (+9 more)
+
+### Community 111 - "sloReport.ts"
+Cohesion: 0.15
+Nodes (18): RTESLOReportPanel(), RTESLOReportPanelProps, GatewaySLOTarget, SLOStatus, buildSLOReport(), CSV_HEADER, csvField(), dayKey() (+10 more)
+
+### Community 112 - "ANÁLISE TÉCNICA DEFINITIVA — API RODONAVES TRANSPORTES"
 Cohesion: 0.10
 Nodes (20): 1. CANCELAMENTO DE COLETA EXISTE (contradiz documentação), 2. REAGENDAMENTO DE COLETA EXISTE, 3. CONSULTA DE DATAS DISPONÍVEIS PARA COLETA, 4. API SelfAttendance — API INTEIRA NÃO DOCUMENTADA (20 endpoints), 5. TRANSPORTADORA DIGITAL — API SEPARADA, 6. FATOR DE CUBAGEM POR CLIENTE, 7. DataStudio/CRM COMPLETO (83 campos), ANÁLISE TÉCNICA DEFINITIVA — API RODONAVES TRANSPORTES (+12 more)
 
-### Community 114 - "PasswordStrengthIndicator.tsx"
+### Community 113 - "MapaRotas"
 Cohesion: 0.10
-Nodes (13): 2. Autenticação — **8/10** (peso ×3), 0. Resumo executivo, 1. J1 — Entrar no sistema, PasswordCriteria, PasswordStrengthIndicator(), PasswordStrengthIndicatorProps, sha1Hex(), ProtectedRouteProps (+5 more)
+Nodes (20): 16. Achados descartados pela verificação adversarial, 061 — Routes API no gateway, 062 — Política de trânsito por caso de uso `[CUSTO]`, 063 — Distância, duração e ETA na entrega `[DDL]`, 064 — Pedágio, 065 — Rota de moto, 066 — Rotas alternativas e rota econômica, 067 — Várias paradas em ordem ótima simples (+12 more)
 
-### Community 115 - "MapboxMap.tsx"
-Cohesion: 0.13
-Nodes (18): 043 — Marcadores avançados, Diagnóstico que originou o plano, Etapa 019 — Mapbox: confirmar a restrição do token e remover a variável que ninguém mais usa, Etapa 291 — `MapboxMap`: parar de interpolar dado de rastreamento dentro de `innerHTML`, Etapa 292 — `MapboxMap`: escapar o texto dos balões do mapa, Onda 7, maplibre-gl, escapeHtml() (+10 more)
+### Community 114 - "formatCurrency"
+Cohesion: 0.14
+Nodes (18): 3.6 — MissionDetail mockTimeline, 3.16 — CotacaoFrete 'Economia Garantida' fixa, DecisionAudit(), ScenarioSimulator(), StrategySimulator(), src_hooks_index_itemimportado, formatCurrency(), formatDate() (+10 more)
 
-### Community 116 - "20260314181126_b72d596a-19e5-467c-89c5-5c5f25f8bca5.sql"
+### Community 115 - "20260314181126_b72d596a-19e5-467c-89c5-5c5f25f8bca5.sql"
 Cohesion: 0.11
 Nodes (20): information_schema.columns, public.fn_audit_trigger, idx_audit_logs_table_record, idx_coletas_status_data, idx_entregas_status_created, idx_notifications_user_read, idx_ocorrencias_entrega_id, idx_rate_limit_ip_endpoint (+12 more)
 
-### Community 117 - "20251215123841_69fdc13e-5215-49b0-abfb-1c49d264c2a0.sql"
+### Community 116 - "20251215123841_69fdc13e-5215-49b0-abfb-1c49d264c2a0.sql"
 Cohesion: 0.15
 Nodes (17): public.generate_coleta_numero, public.generate_entrega_numero, generate_coleta_numero_trigger, generate_entrega_numero_trigger, public.clientes, public.coletas, public.cotacoes_frete, public.entregas (+9 more)
 
-### Community 118 - "gerar.unit.mjs"
+### Community 117 - "gerar.unit.mjs"
 Cohesion: 0.11
 Nodes (17): fixture(), GERADOR, isolatedFixture(), mini(), out, PKG_MIN, root, TS_MIN (+9 more)
 
-### Community 119 - "simulator.ts"
+### Community 118 - "simulator.ts"
 Cohesion: 0.12
 Nodes (16): Action, ActionKind, CRON_HOUR_UTC, CRON_MINUTE_UTC, EvalContext, EvalResult, evaluate(), ExternalChannels (+8 more)
 
-### Community 120 - "digest.ts"
+### Community 119 - "digest.ts"
 Cohesion: 0.15
 Nodes (16): buildDigest(), CARRIER_ALL_LABEL, CarrierDigest, ChannelDigest, DigestNotification, DigestReport, escapeHtml(), fmtDate() (+8 more)
+
+### Community 120 - "Plano Braspress + Multitransportadora — 200 etapas"
+Cohesion: 0.10
+Nodes (19): 1. Veredito, 2. Auditoria do pacote MCP Braspress enviado, 3. O documento de análise contra a documentação oficial, 4. Matriz das transportadoras, 5. Premissas (confirmar), 6. Dependências do plano Rodonaves, Fase 10 — Demais transportadoras fora do plano RTE (143–174), Fase 12 — Qualidade e entrada em produção (189–200) (+11 more)
 
 ### Community 121 - "modulos"
 Cohesion: 0.16
 Nodes (20): aggregate(), anyFile(), camadaDe(), cap(), closure(), componentes, dominioDe(), edges (+12 more)
 
-### Community 122 - "OfflineConnection"
-Cohesion: 0.13
-Nodes (6): Auditoria de paridade origem → destino (in-DB diff), Resumo e hash de conteúdo (comparação manual entre dois bancos), Testes, OfflineConnection, SnapshotCronPrivacyTests, query()
+### Community 122 - "whatIfScenarios.ts"
+Cohesion: 0.20
+Nodes (13): clearScenarios(), cryptoRandom(), deleteScenario(), isValidScenario(), listScenarios(), safeParse(), SaveInput, saveScenario() (+5 more)
 
-### Community 123 - "sloAlerts.ts"
-Cohesion: 0.18
-Nodes (17): RTESLOAlertsPanel(), AlertSeverity, AlertState, AlertSummary, applyAlerts(), buildMessage(), DEFAULT_COOLDOWN_MS, evaluateSLOAlerts() (+9 more)
-
-### Community 124 - "compilerOptions"
+### Community 123 - "compilerOptions"
 Cohesion: 0.10
 Nodes (19): compilerOptions, allowImportingTsExtensions, isolatedModules, jsx, lib, module, moduleDetection, moduleResolution (+11 more)
 
-### Community 125 - "SnapshotCallerFreshnessTests"
+### Community 124 - "SnapshotCallerFreshnessTests"
 Cohesion: 0.18
 Nodes (10): Escrita no GitHub, GitHub (perímetro, CI, workflows) — referência para agentes, Guards que você pode rodar antes do PR, Perímetro do GitHub — estado canônico, Workflows (6 arquivos em `.github/workflows/`), 3.1 Observação, 3.2 Causa provável, versionada no repositório, 3.3 Ressalva explícita (+2 more)
 
-### Community 126 - "Plano Braspress + Multitransportadora — 200 etapas"
+### Community 125 - "PasswordStrengthIndicator.tsx"
+Cohesion: 0.13
+Nodes (14): Fase 9 — Endereço, link direto e várias abas (169–186), 4. Atores e papéis, 1. J1 — Entrar no sistema, Como rodar, Limites conhecidos, O que cada um garante, scripts/inventario — inventário do estado real (banco, rotas, edge functions), Testes (+6 more)
+
+### Community 126 - "01 — INVENTÁRIO DO SISTEMA E REGISTRO DE COBERTURA"
 Cohesion: 0.11
-Nodes (18): 1. Veredito, 2. Auditoria do pacote MCP Braspress enviado, 3. O documento de análise contra a documentação oficial, 4. Matriz das transportadoras, 5. Premissas (confirmar), 6. Dependências do plano Rodonaves, Fase 10 — Demais transportadoras fora do plano RTE (143–174), Fase 12 — Qualidade e entrada em produção (189–200) (+10 more)
+Nodes (18): 01 — INVENTÁRIO DO SISTEMA E REGISTRO DE COBERTURA, 10. Inventário: variáveis de ambiente e segredos, 12. Inventário: integrações externas, 13. Regras de negócio localizadas, 14.2 As cinco lacunas que mudam o que esta auditoria pode afirmar, 14.3 O que a auditoria mediu de fato (lista completa), 14. REGISTRO DE COBERTURA, 1. Stack e como isso roda (+10 more)
 
-### Community 127 - "manifest-summary-content-hash.unit.mjs"
-Cohesion: 0.16
-Nodes (12): AQUI, BANCOS, HASH, hashes(), I(), L, ok(), psql() (+4 more)
+### Community 127 - ".onSuccess"
+Cohesion: 0.11
+Nodes (18): Grupo R — Robustez: erros, estados e concorrência, R-01 — Cinco telas mostram erro como texto solto; uma não mostra nada, R-02 — A assinatura de tempo real é derrubada e reaberta a cada render, em 12 telas, R-03 — "Nexus Blast" marca 100% mesmo com todas as transportadoras falhando, R-04 — Sincronização com a Rodonaves: erro invisível e lista que não atualiza, R-05 — Nenhuma proteção verificada contra duplo clique em formulário de criação, R-06 — Cinco gravações de configuração descartam o erro, e a tela mostra o contrário do banco, R-08 — Dez temporizadores sem cancelamento no desmonte (+10 more)
 
-### Community 128 - "mudou-conteudo.mjs"
+### Community 128 - "github-settings-guard.mjs"
+Cohesion: 0.19
+Nodes (17): abrirOuAtualizarIssue(), ADMIN_TOKEN_DEDICADO, CHAVES_DO_BASELINE, escritoPeloGuard(), esperaDoRateLimit(), esperar(), fecharIssue(), fetchComRetry() (+9 more)
+
+### Community 129 - "mudou-conteudo.mjs"
 Cohesion: 0.16
 Nodes (16): CARIMBOS, cli(), comoTexto(), git(), IGNORADOS, limparHistoricoCron(), mudou(), normalizarAlerta() (+8 more)
 
-### Community 129 - "accessibility/index.ts"
+### Community 130 - "accessibility/index.ts"
 Cohesion: 0.16
 Nodes (15): LiveRegionContext, LiveRegionContextValue, LiveRegionProvider(), Politeness, useLiveRegion(), useRouteAnnouncer(), ReducedMotionContext, ReducedMotionContextValue (+7 more)
 
-### Community 130 - "gatewaySLO.ts"
-Cohesion: 0.24
-Nodes (14): RTEGatewaySLOPanel(), QUERY_KEY, rowToTarget(), useSLOTargets(), clamp(), DEFAULT_SLO_TARGET, evaluateAllSLO(), evaluateSLO() (+6 more)
+### Community 131 - "useLocalStorage"
+Cohesion: 0.16
+Nodes (14): AVAILABLE_WIDGETS, DEFAULT_LAYOUT, useDashboardWidgets(), WidgetConfig, AVAILABLE_METRICS, DEFAULT_FAVORITES, FavoriteMetric, useFavoriteMetrics() (+6 more)
 
-### Community 131 - "rootCauseAnalyzer.ts"
+### Community 132 - "rootCauseAnalyzer.ts"
 Cohesion: 0.22
 Nodes (16): useRootCauseAnalysis(), UseRootCauseAnalysisOptions, accumulateBucket(), analyzeRootCauses(), classifyMotivo(), collectCategories(), delayHoursOf(), hasDelay() (+8 more)
 
-### Community 132 - "ConciliacaoExport.tsx"
-Cohesion: 0.17
-Nodes (15): 3.6 — MissionDetail mockTimeline, src_hooks_index_conciliacao, Conciliacao, formatDate(), formatDateTime(), NovaConciliacaoDialogProps, ConciliacaoStats, exportToExcel() (+7 more)
+### Community 133 - ".error"
+Cohesion: 0.14
+Nodes (13): Máquinas de estado (enums do banco — mudar o enum é migration), 11. Qualidade, testes e CI, Fase 10 — Qualidade, CI, dependências e observabilidade (177–190), 8.1 Enums de domínio (as máquinas de estado do negócio), 4. J5 — Despachar entrega, R-07 — Importação em massa não diz quais linhas falharam, e conta o lote inteiro como erro, Etapa 042 — Mostrar carregando, erro e vazio na tela de cotação multicanal, Etapa 117 — Importação em massa: guardar a mensagem de erro de cada lote (+5 more)
 
-### Community 133 - "Plano Google Maps Platform — 150 etapas"
+### Community 134 - "Fase 5 — Rastreio Rodonaves automatizado (051–064)"
 Cohesion: 0.11
-Nodes (17): 011 — Definir o contrato único de provedor, 012 — Tabela de configuração do provedor `[DDL]`, 013 — Hook `useMapProvider`, 014 — Tela "Provedor de mapas" em Configurações, 015 — Edge function `maps-gateway` `[SEGREDO]`, 016 — Medidor de uso por SKU `[DDL]`, 017 — Guarda de custo automática `[CUSTO]`, 018 — Guarda de licença (+9 more)
+Nodes (18): Fase 5 — Rastreio Braspress automático (065–092), 051 — Cron de sincronização, 052 — Janelas e paginação seguras, 053 — Busca pela chave da NF-e, 054 — Descoberta de fretes não cadastrados, 055 — Varredura por data de ocorrência, 056 — Carga histórica, 057 — Etapas detalhadas (+10 more)
 
-### Community 134 - "20251215143615_33d220a2-7a32-4889-b3a5-4bcf83b059b3.sql"
+### Community 135 - "Plano Google Maps Platform — 150 etapas"
+Cohesion: 0.11
+Nodes (17): 031 — Geocoding API no gateway, 032 — Geocodificação reversa, 033 — Address Validation API `[CUSTO]`, 034 — Selo de confiança do endereço, 035 — Autocomplete de endereço (Places API nova), 036 — Places UI Kit e componente web de autocomplete, 037 — Place Details para preencher o cadastro, 039 — Fila de endereços problemáticos (+9 more)
+
+### Community 136 - "20251215143615_33d220a2-7a32-4889-b3a5-4bcf83b059b3.sql"
 Cohesion: 0.19
 Nodes (17): public.audit_trigger_func, audit_clientes, audit_coletas, audit_cotacoes_frete, audit_entregas, audit_fornecedores, audit_ocorrencias, audit_transportadoras (+9 more)
 
-### Community 135 - "sql.unit.mjs"
+### Community 137 - "sql.unit.mjs"
 Cohesion: 0.14
 Nodes (11): AQUI, banco(), bancos, consulta(), JWT, origem(), psql(), retrato() (+3 more)
 
-### Community 136 - "AIFreightForecasting.tsx"
-Cohesion: 0.18
-Nodes (16): AIFreightForecastingProps, ESTILO_INSIGHT, ICONE_INSIGHT, EntradaFrete, FonteInsights, gerarInsightsFrete(), insightAbusivos(), insightConsolidacao() (+8 more)
-
-### Community 137 - "components.json"
+### Community 138 - "components.json"
 Cohesion: 0.12
 Nodes (16): aliases, components, hooks, lib, ui, utils, rsc, $schema (+8 more)
 
-### Community 138 - "🚀 Guia de Migração Mock → Produção"
+### Community 139 - "🚀 Guia de Migração Mock → Produção"
 Cohesion: 0.12
 Nodes (16): 🧪 Checklist de Validação, 🛠️ Como Migrar, Erro: "Bitrix24 401 Unauthorized", Erro: "Lalamove signature invalid", Erro: "Supabase connection failed", 🚀 Guia de Migração Mock → Produção, 🔗 Links Úteis, 📊 Migrations Necessárias (+8 more)
 
-### Community 139 - "readText"
+### Community 140 - "readText"
 Cohesion: 0.14
 Nodes (17): allMatches(), changelogTopo, composes, countLines(), dockerfiles, docsRaiz, docTitle(), envExample (+9 more)
 
-### Community 140 - "uniq"
+### Community 141 - "uniq"
 Cohesion: 0.20
 Nodes (17): baseOf(), byCount(), convencoes, flags, git(), gitInfo, gitInfoCommit(), graphify (+9 more)
 
-### Community 141 - "publish.sh"
+### Community 142 - "publish.sh"
 Cohesion: 0.18
 Nodes (15): assert_no_foreign_staged_changes(), discard_generated_output_commit(), fail_usage(), generated_commit_is_head(), generated_output_conflict_is_recoverable(), GIT_AUTHOR_EMAIL, GIT_AUTHOR_NAME, GIT_COMMITTER_EMAIL (+7 more)
 
-### Community 142 - "channelHealth.ts"
-Cohesion: 0.21
-Nodes (13): Meta, useChannelHealth(), aggregateChannelHealth(), AggregateOptions, CHANNEL_LIST, ChannelHealthReport, ChannelName, ChannelRecord (+5 more)
+### Community 143 - "GestaoMelhorEnvio.tsx"
+Cohesion: 0.18
+Nodes (15): GestaoMelhorEnvio, MECotacaoPanel(), MEEtiquetasPanel(), MERastreamentoPanel(), METransportadorasPanel(), MEUsuarioPanel(), MEWebhookPanel(), getSnapshot() (+7 more)
 
-### Community 143 - "20260711153045_42d1824a-1b6a-485d-bb4f-0b19e2064e9b.sql"
+### Community 144 - "20260711153045_42d1824a-1b6a-485d-bb4f-0b19e2064e9b.sql"
 Cohesion: 0.14
 Nodes (11): idx_coletas_status_active, idx_entregas_previsao_active, idx_entregas_status_active, public.notify_entrega_concluida(), public.notify_frete_interno_concluido(), public.notify_ocorrencia_registrada(), coletas, entregas (+3 more)
 
-### Community 144 - "LazyProviders.tsx"
+### Community 145 - "🛡️ INVENTÁRIO DE FUNCIONALIDADES LOGIFLOW — 10/10"
+Cohesion: 0.12
+Nodes (15): 📊 1. VISÃO GERAL DO SISTEMA (Stack & Arquitetura), 2.1 Gestão de Coletas (Pickups), 2.2 Gestão de Entregas (Shipping & Kanban), 2.3 Gestão Financeira e Inteligência de Frete, 2.4 Gamificação (Task Gifts), 📦 2. MÓDULOS FUNCIONAIS (Domínios de Negócio), 3.1 Assistente Logístico (IA), 3.2 Motor de Automação (+7 more)
+
+### Community 146 - "channelHealth.ts"
+Cohesion: 0.22
+Nodes (12): Meta, aggregateChannelHealth(), AggregateOptions, CHANNEL_LIST, ChannelHealthReport, ChannelName, ChannelRecord, ChannelSample (+4 more)
+
+### Community 147 - "mitigationRerank.test.ts"
 Cohesion: 0.17
-Nodes (11): Etapa 125 — `useAchievementNotifications`: cancelar o auto-descarte da notificação, LazyProviders, AchievementNotificationContainer(), rarityConfig, Props, Achievement, AchievementContext, AchievementContextType (+3 more)
+Nodes (8): CATEGORIES, CategoryROI, clamp(), computeROI(), MitigationRecord, ROIReport, CATS, PRIS
 
-### Community 145 - "latencyTrend.ts"
-Cohesion: 0.19
-Nodes (11): RTELatencyTrendChartProps, buildLatencyTrend(), computeDrift(), formatLabel(), isValidSample(), LatencySample, LatencyTrend, LatencyTrendOptions (+3 more)
-
-### Community 146 - "useGamification"
-Cohesion: 0.16
-Nodes (14): removerBarrasFinais(), resizeImage(), UploadOptions, UploadResult, useImageUpload(), BadgeRarity, BadgeTier, RankBadge (+6 more)
-
-### Community 147 - "20251220173204_comments_table.sql"
+### Community 148 - "20251220173204_comments_table.sql"
 Cohesion: 0.17
 Nodes (13): idx_comments_created, idx_comments_entity, idx_comments_user, public.comments, auth.users, trigger_comments_updated_at, idx_comments_created, idx_comments_entity (+5 more)
 
-### Community 148 - "compilerOptions"
+### Community 149 - "compilerOptions"
 Cohesion: 0.12
 Nodes (15): compilerOptions, allowImportingTsExtensions, composite, isolatedModules, lib, module, moduleDetection, moduleResolution (+7 more)
 
-### Community 149 - "Decision"
+### Community 150 - "Decision"
 Cohesion: 0.13
 Nodes (14): ADR 0009: Database Performance Perfection (Sprints 18-24), Consequences, Context, Decision, Métricas Alcançadas, Sprint 18 — Foreign Key Indexes (58 índices), Sprint 19 — Composite & Partial Indexes (20 índices), Sprint 20 — ANALYZE + CHECK Constraints (10 CHECKs) (+6 more)
-
-### Community 150 - "🛡️ INVENTÁRIO DE FUNCIONALIDADES LOGIFLOW — 10/10"
-Cohesion: 0.13
-Nodes (14): 📊 1. VISÃO GERAL DO SISTEMA (Stack & Arquitetura), 2.1 Gestão de Coletas (Pickups), 2.2 Gestão de Entregas (Shipping & Kanban), 2.3 Gestão Financeira e Inteligência de Frete, 2.4 Gamificação (Task Gifts), 📦 2. MÓDULOS FUNCIONAIS (Domínios de Negócio), 3.1 Assistente Logístico (IA), 3.2 Motor de Automação (+6 more)
 
 ### Community 151 - "Fase 15 — Automações e comunicação (165–176)"
 Cohesion: 0.13
@@ -1452,1117 +1475,1193 @@ Nodes (15): 117 — Recriar o registro de pedidos `[DDL]`, 118 — Adaptador Lal
 Cohesion: 0.13
 Nodes (15): 187 — Trocar credenciais expostas `[SEGREDO]`, 188 — Documentação sem segredos, 189 — Pipeline verde antes de tudo, 190 — Testes unitários dos adaptadores, 191 — Testes de contrato, 192 — Teste controlado em produção, 193 — Testes ponta a ponta, 194 — Observabilidade por transportadora (+7 more)
 
-### Community 156 - "ESTADO ATUAL DO SISTEMA — LogiFlow / loggi-flow-v2"
+### Community 156 - "Grupo H — Higiene, CI e documentação que engana"
+Cohesion: 0.13
+Nodes (15): Grupo H — Higiene, CI e documentação que engana, H-01 — `ESTADO_ATUAL.md` descreve o banco errado, de três meses atrás, e manda consertar o que já está certo, H-03 — `AGENTS.md` erra em quatro pontos, um deles é a regra de merge, H-04 — `docs/prod-readiness.md` afirma paridade que já não existe, H-05 — Dois documentos declaram "perfeição 10/10" enquanto a dívida está congelada, H-06 — `docs/MELHORIAS.md` e `PLANO_MELHORIAS_2026.md`: o aviso está no alto, o erro está no meio, H-07 — `TEMPLATE_STRUCTURE.md` ensina a violar a convenção do próprio repositório, H-08 — Imprecisão menor nos planos de etapas (+7 more)
+
+### Community 157 - "ESTADO ATUAL DO SISTEMA — LogiFlow / loggi-flow-v2"
 Cohesion: 0.13
 Nodes (15): 1. VEREDITO EM UMA TELA, 2. CONTAGEM POR CLASSIFICAÇÃO, 4. O QUE ESTÁ BOM (sem distorcer o quadro), 5.1-b Segunda rodada de validação — o que ela derrubou, 5.1 Correções aplicadas ao próprio trabalho, 5.2 Limites de acesso — `NAO_VERIFICADO`, 5.3 Fora de escopo por decisão, 5. O QUE ESTA AUDITORIA **NÃO** COBRIU — declarado, não escondido (+7 more)
 
-### Community 157 - "carousel.tsx"
+### Community 158 - "carousel.tsx"
 Cohesion: 0.17
 Nodes (14): embla-carousel-react, Carousel, CarouselApi, CarouselContent, CarouselContext, CarouselContextProps, CarouselItem, CarouselNext (+6 more)
 
-### Community 158 - "check-warning-budget.mjs"
+### Community 159 - "avatar.tsx"
+Cohesion: 0.15
+Nodes (14): @radix-ui/react-avatar, Avatar, AvatarBadge(), AvatarBadgeProps, AvatarFallback, AvatarFallbackProps, avatarFallbackVariants, AvatarGroup() (+6 more)
+
+### Community 160 - "form.tsx"
+Cohesion: 0.17
+Nodes (14): @radix-ui/react-label, @radix-ui/react-slot, react-hook-form, FormControl, FormDescription, FormField(), FormFieldContext, FormFieldContextValue (+6 more)
+
+### Community 161 - "check-warning-budget.mjs"
 Cohesion: 0.14
 Nodes (11): budget, budgetPath, configError(), defaults, __dirname, failures, fromFile, lint (+3 more)
 
-### Community 159 - "MEAddressBlock.tsx"
-Cohesion: 0.23
-Nodes (13): CepConfig, errClass(), MEAddressBlock(), MEAddressBlockProps, Updater, AddressFormValues, MaskedInput, MaskedInputProps (+5 more)
+### Community 162 - "scripts/ci — guardas do CI"
+Cohesion: 0.13
+Nodes (14): `actions-kpi.mjs` — KPI semanal do GitHub Actions, `branch-podaveis.mjs` — comando de poda de branches, `bump-toolchain.mjs` — versões novas da toolchain, `check-claude-md-integrity.mjs`, Como rodar, `fila-merge.mjs` — fila de merge serial, `github-settings-guard.mjs` — perímetro do GitHub contra o baseline, `install-postgresql-client.sh` e `install-pgbouncer.sh` (+6 more)
 
-### Community 160 - "capabilities.ts"
+### Community 163 - "latencyTrend.ts"
+Cohesion: 0.21
+Nodes (11): RTELatencyTrendChartProps, buildLatencyTrend(), computeDrift(), formatLabel(), isValidSample(), LatencySample, LatencyTrend, LatencyTrendOptions (+3 more)
+
+### Community 164 - "capabilities.ts"
 Cohesion: 0.25
 Nodes (13): CAPABILITIES, capabilitiesByGateway(), CAPABILITY_INDEX, CAPABILITY_STATUS_LABELS, capabilityCoverage, capabilityReason(), GATEWAY_LATENCY, getCapability() (+5 more)
 
-### Community 161 - "accuracy-meta-monitor/index.ts"
-Cohesion: 0.22
-Nodes (9): decideEscalation(), DEFAULT_ESCALATION, EscalationConfig, EscalationDecision, HistoricalNotification, NOW, handler(), resolveChannels() (+1 more)
-
-### Community 162 - "20251220131539_fa5f8650-9dcb-4a17-bd00-f7ee9de61e27.sql"
+### Community 165 - "20251220131539_fa5f8650-9dcb-4a17-bd00-f7ee9de61e27.sql"
 Cohesion: 0.13
 Nodes (10): notify_coleta_atrasada, notify_conquista_desbloqueada, notify_entrega_concluida, notify_frete_interno_concluido, notify_ocorrencia_registrada, trigger_notify_coleta_atrasada, trigger_notify_conquista, trigger_notify_entrega_concluida (+2 more)
 
-### Community 163 - "NexusCoverageMap.tsx"
-Cohesion: 0.20
-Nodes (10): 3.9 — NexusCoverageMap usa SAMPLE_DATA fixo, 095 — Mapa de cobertura real, addToEntry(), collectPracas(), coverageGrid(), descriptiveText(), NexusCoverageMap(), Praça (+2 more)
-
-### Community 164 - "Fase 5 — Rastreio Rodonaves automatizado (051–064)"
+### Community 166 - "Fase 2 — Camada de provedor alternável (011–020)"
 Cohesion: 0.14
-Nodes (14): 051 — Cron de sincronização, 052 — Janelas e paginação seguras, 053 — Busca pela chave da NF-e, 054 — Descoberta de fretes não cadastrados, 055 — Varredura por data de ocorrência, 056 — Carga histórica, 057 — Etapas detalhadas, 058 — Fim do rastreio (+6 more)
+Nodes (14): 011 — Definir o contrato único de provedor, 012 — Tabela de configuração do provedor `[DDL]`, 013 — Hook `useMapProvider`, 014 — Tela "Provedor de mapas" em Configurações, 015 — Edge function `maps-gateway` `[SEGREDO]`, 016 — Medidor de uso por SKU `[DDL]`, 017 — Guarda de custo automática `[CUSTO]`, 018 — Guarda de licença (+6 more)
 
-### Community 165 - "EVIDÊNCIAS — Auditoria de Estado do LogiFlow"
+### Community 167 - "EVIDÊNCIAS — Auditoria de Estado do LogiFlow"
 Cohesion: 0.14
 Nodes (14): 10. GUARD-RAILS CUMPRIDOS, 1. RECONTAGEM DE COBERTURA, 7.1 Jobs versionados no repositório, 7.2 Agendamento que existe no ambiente mas **não** no repositório, 7.3 Edge Functions de perfil agendado, sem agendador versionado, 7. AGENDAMENTOS (pg_cron), 8. DADOS FICTÍCIOS — VARREDURA, 9.1 Segredos exigidos pelas Edge Functions (+6 more)
 
-### Community 166 - "20251220140342_379b1bd3-1c54-4a5d-b031-d7c0a1e4eee7.sql"
+### Community 168 - "20251220140342_379b1bd3-1c54-4a5d-b031-d7c0a1e4eee7.sql"
 Cohesion: 0.14
 Nodes (13): notify_entrega_atrasada, public.notify_entrega_atrasada(), notify_coleta_atrasada, notify_conquista_desbloqueada, notify_entrega_concluida, notify_frete_interno_concluido, notify_ocorrencia_registrada, trigger_notify_coleta_atrasada (+5 more)
 
-### Community 167 - "manifest.json"
+### Community 169 - "manifest.json"
 Cohesion: 0.14
 Nodes (13): background_color, categories, description, display, icons, lang, name, orientation (+5 more)
 
-### Community 168 - "🚚 Loggi-Flow"
+### Community 170 - "🚚 Loggi-Flow"
 Cohesion: 0.14
 Nodes (13): 📊 Analytics & IA, 📋 Auditoria e Relatórios, 🤝 Contribuição, 📁 Estrutura, ✨ Funcionalidades, 🔧 Funcionalidades Técnicas, 🏆 Gamificação, 📦 Gestão de Operações (+5 more)
 
-### Community 169 - "gerar-repo.mjs"
+### Community 171 - "gerar-repo.mjs"
 Cohesion: 0.19
 Nodes (12): ref_node_tty, edges, executarRg(), existentes(), FDIR, inventario, OUT, RAIZ (+4 more)
 
-### Community 170 - "sla-code-scanning.unit.mjs"
-Cohesion: 0.25
-Nodes (11): avaliarSla(), emUmaLinha(), main(), nivel(), relatorio(), SLA_DIAS, AGORA, alerta() (+3 more)
+### Community 172 - "mitigationRecommender.ts"
+Cohesion: 0.24
+Nodes (9): MitigationList(), buildMitigations(), PLAYBOOK, priorityFromScore(), rerankByROI(), scoreImpact(), CATEGORIES, topCarrier() (+1 more)
 
-### Community 171 - "20260515142608_7bf7e54e-425a-4dc0-bcd8-ff0527257413.sql"
+### Community 173 - "20260515142608_7bf7e54e-425a-4dc0-bcd8-ff0527257413.sql"
 Cohesion: 0.21
 Nodes (12): idx_clientes_deleted_at, idx_coletas_fornecedor_id, idx_coletas_numero_coleta_trgm, idx_coletas_transportadora_id, idx_fornecedores_cnpj, idx_fornecedores_deleted_at, idx_transportadoras_cnpj, idx_transportadoras_deleted_at (+4 more)
 
-### Community 172 - "Fase 2, item 3 - previsao de frete inventada (PR #159)"
+### Community 174 - "NexusCoverageMap.tsx"
 Cohesion: 0.22
-Nodes (12): 2.4 Pino de entrega sem geocodificacao saltava no mapa (PR #160, mergeada em `8ea7b1f3`), 2.5 Origem da rota no mapa era uma constante marcada como "Mock", Fase 2 - encerramento, Fase 2, item 3 - previsao de frete inventada (PR #159), MESES_PROJECAO, montarPrevisaoFrete(), projetarTendencia(), proximosRotulos() (+4 more)
+Nodes (9): 3.9 — NexusCoverageMap usa SAMPLE_DATA fixo, addToEntry(), collectPracas(), coverageGrid(), descriptiveText(), NexusCoverageMap(), Praça, RotaComTransportadora (+1 more)
 
-### Community 173 - "📋 PLANO EXAUSTIVO DE MELHORIAS — LogiFlow 2026"
-Cohesion: 0.15
-Nodes (12): Arquivos criados nesta sprint final:, Arquivos modificados:, 🔴 CATEGORIA 1: BUGS CRÍTICOS — ✅ COMPLETO, 🟡 CATEGORIA 3: FUNCIONALIDADES — ✅ COMPLETO, 🟣 CATEGORIA 5: UX & ACESSIBILIDADE — ✅ COMPLETO, 🟢 CATEGORIA 6: QUALIDADE DE CÓDIGO — ✅ COMPLETO, 🔶 CATEGORIA 7: SEGURANÇA — ✅ COMPLETO, 🎉 PLANO 100% CONCLUÍDO (+4 more)
+### Community 175 - "WidgetErrorBoundary.tsx"
+Cohesion: 0.17
+Nodes (6): 🔵 CATEGORIA 4: PERFORMANCE & ESCALABILIDADE — ✅ COMPLETO, Props, State, WidgetErrorBoundary, AppSidebar, usePrefetch()
 
-### Community 174 - "Fase 2 — Modelo de dados multitransportadora (013–024)"
+### Community 176 - "Fase 2 — Modelo de dados multitransportadora (013–024)"
 Cohesion: 0.15
 Nodes (13): 013 — Dados fiscais e físicos na entrega `[DDL]`, 014 — Envio por transportadora `[DDL]`, 015 — Eventos de rastreio de qualquer transportadora `[DDL]`, 016 — Dicionário de códigos no banco `[DDL]`, 017 — Cotações completas `[DDL]`, 018 — Coletas com vínculo à transportadora `[DDL]`, 019 — Faturas e conciliação de frete `[DDL]`, 020 — Cadastro real de transportadoras `[DDL]` (+5 more)
 
-### Community 175 - "Fase 12 — Melhor Envio (131–142)"
+### Community 177 - "Fase 3 — Camada única de transportadoras (025–036)"
+Cohesion: 0.15
+Nodes (13): 025 — Contrato `CarrierAdapter`, 026 — Edge `carrier-gateway`, 027 — Adaptador Rodonaves, 028 — Status canônico único, 029 — Idempotência nas escritas, 030 — Timeouts e retentativas por perfil, 031 — Credenciais por transportadora `[SEGREDO]`, 032 — Registro de chamadas (+5 more)
+
+### Community 178 - "Fase 12 — Melhor Envio (131–142)"
 Cohesion: 0.15
 Nodes (13): 131 — Produção ou sandbox `[SEGREDO]`, 132 — Adaptador Melhor Envio, 133 — Cotação com dimensões reais, 134 — Carrinho, compra e etiqueta automáticos, 135 — Etiqueta impressa na expedição, 136 — Rastreio Melhor Envio, 137 — Saldo, 138 — Cancelamento de etiqueta (+5 more)
 
-### Community 176 - "Fase 14 — Motor de decisão multicanal (153–164)"
+### Community 179 - "Fase 14 — Motor de decisão multicanal (153–164)"
 Cohesion: 0.15
 Nodes (13): 153 — Cotação real em paralelo, 154 — Simulação na venda, protocolo no fechamento, 155 — Pontuação custo × prazo × desempenho, 156 — Restrições duras, 157 — Regra por cliente e por produto, 158 — Registro da decisão, 159 — Tela de cotação multicanal, 160 — Várias origens (+5 more)
 
-### Community 177 - "db-health-weekly-report/index.ts"
+### Community 180 - "db-health-weekly-report/index.ts"
 Cohesion: 0.18
 Nodes (9): ref_npm_supabase, AnomalyRow, buildHtml(), escapeHtml(), ForecastRow, sevColor(), SloRow, SuggestionRow (+1 more)
 
-### Community 178 - "form.tsx"
-Cohesion: 0.21
-Nodes (12): @radix-ui/react-slot, FormControl, FormDescription, FormField(), FormFieldContext, FormFieldContextValue, FormItem, FormItemContext (+4 more)
+### Community 181 - "main"
+Cohesion: 0.28
+Nodes (12): assinaturaDe(), checarActions(), checarBranchProtection(), checarEnvironments(), checarRepo(), checarRulesets(), checarSelectedActions(), checarWorkflowPermissions() (+4 more)
 
-### Community 179 - "MECartValidation.ts"
-Cohesion: 0.22
-Nodes (11): emptyReceiverForm(), formatCEPValue(), MECartDialog(), collectOptionalFormatErrors(), collectRequiredErrors(), FieldRule, REQUIRED_TEXT_RULES, validateAddressForm() (+3 more)
+### Community 182 - "RootCausePanel.tsx"
+Cohesion: 0.17
+Nodes (10): BucketRowProps, MitigationListProps, PRIORITY_BADGE, PRIORITY_STYLES, RootCausePanel(), RootCausePanelProps, SummaryCardProps, topCarrierOf() (+2 more)
 
-### Community 180 - "20251220115808_create_fretes_internos.sql"
+### Community 183 - "CircuitBreaker.ts"
+Cohesion: 0.27
+Nodes (5): CircuitState, IncidentReport, ResilienceConfig, authBreaker, CircuitBreaker
+
+### Community 184 - "20251220115808_create_fretes_internos.sql"
 Cohesion: 0.21
 Nodes (10): fretes_internos, fretes_internos_updated_at, idx_fretes_internos_created_at, idx_fretes_internos_status, auth.users, idx_fretes_internos_created_at, idx_fretes_internos_status, public.fretes_internos (+2 more)
 
-### Community 181 - "20260102100002_lalamove_orders.sql"
+### Community 185 - "20260102100002_lalamove_orders.sql"
 Cohesion: 0.26
 Nodes (12): idx_lalamove_entrega, idx_lalamove_history_order, idx_lalamove_order_id, idx_lalamove_status, idx_lalamove_stops_order, lalamove_orders, lalamove_orders_updated_at, lalamove_status_history (+4 more)
 
-### Community 182 - "20260314175252_9ad9c620-ffeb-4a32-adc6-b187db448e3b.sql"
+### Community 186 - "20260314175252_9ad9c620-ffeb-4a32-adc6-b187db448e3b.sql"
 Cohesion: 0.18
 Nodes (12): idx_audit_logs_table_created, idx_coletas_status_data, idx_coletas_transportadora, idx_entregas_status_created, idx_entregas_transportadora, idx_notifications_user_read, idx_ocorrencias_entrega, public.audit_logs (+4 more)
 
-### Community 183 - "ADR 0010: Post-Perfection Maintenance Loop (Sprints 26-30)"
+### Community 187 - "ADR 0010: Post-Perfection Maintenance Loop (Sprints 26-30)"
 Cohesion: 0.17
 Nodes (11): ADR 0010: Post-Perfection Maintenance Loop (Sprints 26-30), Consequences, Context, Decision, Sprint 26 — Autovacuum tuning + estatísticas ampliadas, Sprint 27 — Fillfactor para HOT updates, Sprint 28 — Compressão LZ4, Sprint 29 — Extended statistics multivariadas (+3 more)
 
-### Community 184 - "✅ MELHORIAS IMPLEMENTADAS - LOGGI-FLOW v4.0"
+### Community 188 - "✅ MELHORIAS IMPLEMENTADAS - LOGGI-FLOW v4.0"
 Cohesion: 0.17
 Nodes (11): ✅ Checklist de Produção, 📈 COMMITS DESTA SESSÃO, Edge Functions, 📁 ESTRUTURA COMPLETA, Hooks Reais Implementados, ✅ MELHORIAS IMPLEMENTADAS - LOGGI-FLOW v4.0, Migrations SQL Adicionadas, 🚀 MIGRAÇÃO MOCK → PRODUÇÃO (+3 more)
 
-### Community 185 - "_ordem.md"
+### Community 189 - "_ordem.md"
 Cohesion: 0.17
 Nodes (11): Fase A — Itens QUEBRADOS (seção 2) que alteram dado/mentem ao usuário, Fase B — Simulações exibidas como dado real (seção 3) — ENCERRADA (2026-11-21), Fase C — Botões/telas sem efeito (seção 4), Fase D — Integrações parciais (seção 5), Fase E — Automação (seção 6), Fase F — Segurança (seção 7: MFA feito nº209, restante), Fase G — Gamificação (seção 8), Fase H — Banco (seção 9) (+3 more)
 
-### Community 186 - "Plano Front‑End Sênior + Contratos de API — 190 etapas"
+### Community 190 - "📋 PLANO EXAUSTIVO DE MELHORIAS — LogiFlow 2026"
 Cohesion: 0.17
-Nodes (11): 1. Veredito, 3. Sugestões de correção (forma final dos contratos), 4. Riscos, 5. Premissas (confirmar), Fase 2 — Fundação de contratos: envelope 422, Zod no Deno, versionamento (019–036), Fase 5 — Testes de contrato (085–112), Fase 6 — Versionamento v1/v2 e compatibilidade retroativa (113–124), Marcas (+3 more)
+Nodes (11): Arquivos criados nesta sprint final:, Arquivos modificados:, 🔴 CATEGORIA 1: BUGS CRÍTICOS — ✅ COMPLETO, 🟡 CATEGORIA 3: FUNCIONALIDADES — ✅ COMPLETO, 🟣 CATEGORIA 5: UX & ACESSIBILIDADE — ✅ COMPLETO, 🟢 CATEGORIA 6: QUALIDADE DE CÓDIGO — ✅ COMPLETO, 🔶 CATEGORIA 7: SEGURANÇA — ✅ COMPLETO, 🎉 PLANO 100% CONCLUÍDO (+3 more)
 
-### Community 187 - "Fase 1 — Correções críticas da Rodonaves (001–012)"
-Cohesion: 0.17
-Nodes (12): 002 — Sincronização lendo `Events[]`, 003 — Tirar o domínio `01wapi` do código, 004 — Malha de atendimento no caminho certo, 005 — Rastreio unitário na tela, 006 — Neutralizar o webhook Rodonaves, 007 — Corrigir health dos gateways, 008 — Endereço por CEP no endpoint real, 009 — Token com validade real e compartilhado (+4 more)
-
-### Community 188 - "Fase 3 — Camada única de transportadoras (025–036)"
-Cohesion: 0.17
-Nodes (12): 025 — Contrato `CarrierAdapter`, 026 — Edge `carrier-gateway`, 027 — Adaptador Rodonaves, 028 — Status canônico único, 029 — Idempotência nas escritas, 030 — Timeouts e retentativas por perfil, 031 — Credenciais por transportadora `[SEGREDO]`, 032 — Registro de chamadas (+4 more)
-
-### Community 189 - "useKeyboardShortcuts.ts"
-Cohesion: 0.20
-Nodes (9): 035 — Tela "Integrações de transportadoras", AppRoutes(), ShortcutOptions, shortcutsList, useGlobalShortcuts(), useKeyboardShortcut(), useKeyboardShortcuts(), GestaoMelhorEnvio() (+1 more)
-
-### Community 190 - "Fase 9 — Financeiro e auditoria (097–108)"
+### Community 191 - "Fase 9 — Financeiro e auditoria (097–108)"
 Cohesion: 0.17
 Nodes (12): 097 — Pedidos com frete cobrado `[RTE]`, 098 — Reserva pelo portal `[AVALIAR]` `[SEGREDO]`, 099 — Faturas e boletos, 100 — Anomalias de frete, 101 — Cotado × cobrado, 102 — Conferência de peso, 103 — Contestação de frete, 104 — Integração com o financeiro (+4 more)
 
-### Community 191 - "1. Inventário e cobertura"
+### Community 192 - "1. Inventário e cobertura"
 Cohesion: 0.17
 Nodes (11): 1. Inventário e cobertura, 2. Qualidade (main fee186d3, local), 3. Produção no ar, 4. Sem "pela metade", 5. Aguardando / a decidir, Banco — 135 objetos public (129 tabelas + 2 particionadas + 4 views), Edge Functions — 43 deployadas + `_shared`, Front (rotas/telas) — 61 rotas · 60 páginas (`src/App.tsx`) (+3 more)
 
-### Community 192 - "usePredictionAccuracySettings.ts"
+### Community 193 - "02 — MATRIZ DE CENÁRIOS"
+Cohesion: 0.17
+Nodes (11): 02 — MATRIZ DE CENÁRIOS, 0. O que foi EXECUTADO (a totalidade), 10. Cenários que NÃO foi possível avaliar (e o que cada um exige), 3. J4 — Cotar frete, 5. J6/J7 — Rastrear e tratar ocorrência (entrada por webhook), 6. J8 — Avisar o cliente, 7. J9/J13 — Cadastros e administração, 8. Performance (J2, J5, J6, J11) (+3 more)
+
+### Community 194 - "usePredictionAccuracySettings.ts"
 Cohesion: 0.21
 Nodes (11): Etapa 105 — Meta de acurácia e dias de alerta: parar de engolir o erro, PredictionAccuracyTimeline(), useCarrierDaily(), useCarrierList(), usePredictionAccuracyDaily(), AccuracySettings, DEFAULT, keyFor() (+3 more)
 
-### Community 193 - "20251215162356_35cbc8c7-ef9f-4c75-bb60-1ab23b1b5b33.sql"
+### Community 195 - "20251215162356_35cbc8c7-ef9f-4c75-bb60-1ab23b1b5b33.sql"
 Cohesion: 0.20
 Nodes (8): public.handle_new_user_levels, on_auth_user_created_levels, public.achievements, public.user_achievements, public.user_levels, auth.users, public.update_updated_at_column, update_user_levels_updated_at
 
-### Community 194 - "20260711194400_061dbcee-f05a-40a7-9170-a84b97569707.sql"
+### Community 196 - "20260711194400_061dbcee-f05a-40a7-9170-a84b97569707.sql"
 Cohesion: 0.21
 Nodes (11): public.tabelas_frete, idx_coletas_fornecedor_id, idx_coletas_transportadora_id, idx_driver_badges_driver_id, idx_logistica_reversa_cliente_id, idx_logistica_reversa_created_by, idx_logistica_reversa_entrega_id, idx_tabelas_frete_transportadora_id (+3 more)
 
-### Community 195 - "20260513192119_576f26e1-4fc3-45a6-8d21-fee1ab0d3360.sql"
+### Community 197 - "20260513192119_576f26e1-4fc3-45a6-8d21-fee1ab0d3360.sql"
 Cohesion: 0.18
 Nodes (9): public.tr_increment_version, idx_audit_logs_record_composite, idx_entregas_status_composite, public.idempotency_keys, public.system_adr, public.audit_logs, public.entregas, tr_cotacoes_version (+1 more)
 
-### Community 196 - "generate-quality-report.mjs"
+### Community 198 - "supabase-snapshot"
 Cohesion: 0.17
-Nodes (9): budgetPath, __dirname, eslintReport, files, outPath, repoRoot, report, ruleTotals (+1 more)
+Nodes (11): Comportamento, Integração com Postgres de verdade (opcional), O que é coletado, Onde está o resultado (neste repo), Rodar localmente, Role somente leitura (opcional — não enxerga pg_cron), Secret necessário, Status neste repo (+3 more)
 
-### Community 197 - "chart.tsx"
+### Community 199 - "chart.tsx"
 Cohesion: 0.23
 Nodes (11): ChartConfig, ChartContainer, ChartContext, ChartContextProps, ChartLegendContent, ChartPayloadItem, ChartStyle(), ChartTooltipContent (+3 more)
 
-### Community 198 - "useMapIntelligence.ts"
+### Community 200 - "useMapIntelligence.ts"
 Cohesion: 0.23
 Nodes (11): Agregado, agregar(), apuraEmRota(), apuraFinalizada(), bucketsDiarios(), EM_ROTA, FINALIZADAS, LinhaEntrega (+3 more)
 
-### Community 199 - "20251220122500_notifications_table.sql"
+### Community 201 - "20251220122500_notifications_table.sql"
 Cohesion: 0.24
 Nodes (9): broadcast_notification(), idx_notifications_created_at, idx_notifications_read, idx_notifications_user_id, notifications, notify_ocorrencia_trigger, notify_on_ocorrencia(), auth.users (+1 more)
 
-### Community 200 - "20251224023625_cb7c0f38-8bb9-4611-8c3b-c3b13cabed0a.sql"
+### Community 202 - "20251224023625_cb7c0f38-8bb9-4611-8c3b-c3b13cabed0a.sql"
 Cohesion: 0.29
 Nodes (11): idx_conciliacao_itens_conciliacao_id, idx_conciliacao_itens_referencia, idx_conciliacao_itens_status, idx_conciliacoes_created_by, idx_conciliacoes_status, idx_conciliacoes_tipo, public.conciliacao_itens_importados, public.conciliacoes (+3 more)
 
-### Community 201 - "20251228190317_cfb847d5-881c-4051-b663-c9d4a442b045.sql"
+### Community 203 - "20251228190317_cfb847d5-881c-4051-b663-c9d4a442b045.sql"
 Cohesion: 0.26
 Nodes (11): idx_chat_user, idx_rotas_cep_destino, idx_rotas_cep_origem, idx_rotas_destino, idx_rotas_origem, idx_rotas_transportadora, public.ai_chat_messages, public.transportadora_rotas (+3 more)
 
-### Community 202 - "20260515144557_e569d99c-18c0-4124-ba95-74049a31eaac.sql"
+### Community 204 - "20260515144557_e569d99c-18c0-4124-ba95-74049a31eaac.sql"
 Cohesion: 0.24
 Nodes (11): idx_coletas_fornecedor, idx_coletas_status, idx_coletas_transportadora, idx_entregas_cliente, idx_entregas_status, idx_entregas_transportadora, idx_ocorrencias_coleta, idx_ocorrencias_entrega (+3 more)
 
-### Community 203 - "ADR 0012: In-App Database Observability (Sprints 34-36)"
+### Community 205 - "ADR 0012: In-App Database Observability (Sprints 34-36)"
 Cohesion: 0.18
 Nodes (10): ADR 0012: In-App Database Observability (Sprints 34-36), Consequences, Context, Correção Colateral, Decision, Sprint 34 — Painel `/admin/db-health`, Sprint 35 — Alertas realtime, Sprint 36 — Runbook interativo + histórico (+2 more)
 
-### Community 204 - "Regras de negócio — preencha o que o código não diz"
+### Community 206 - "ADR 0013: Real Metrics, Anomaly Detection & SLO (Sprints 37-39)"
+Cohesion: 0.20
+Nodes (10): ADR 0013: Real Metrics, Anomaly Detection & SLO (Sprints 37-39), Consequences, Context, Decision, Sprint 37 — Coleta real de métricas, Sprint 38 — Anomalias por z-score, Sprint 39 — SLO diário, Status (+2 more)
+
+### Community 207 - "Regras de negócio — preencha o que o código não diz"
 Cohesion: 0.18
 Nodes (10): 1. O que o sistema faz e para quem (1 parágrafo), 2. Atores / perfis e o que cada um pode fazer, 3. Entidades principais e o que significam (glossário do negócio), 4. Ciclo de vida / estados e transições permitidas, 5. Regras de cálculo (fórmulas, arredondamento, moeda, impostos, comissões, descontos máximos), 6. Prazos, limites e quotas (ex.: expira em 7 dias, máximo 3 tentativas, limite por plano), 7. Integrações: o que entra, o que sai, o que acontece se falhar, 8. Exceções comerciais e decisões já tomadas (o que NÃO mudar e por quê) (+2 more)
 
-### Community 205 - "useWebAuthn.tsx"
-Cohesion: 0.29
-Nodes (9): 3.7 — BiometricConsentModal scan falso, BiometricConsentModal(), scanButtonLabel(), base64URLDecode(), base64URLEncode(), generateChallenge(), getDeviceType(), useWebAuthn() (+1 more)
-
-### Community 206 - "Fase 1 — Fundação, contas e segurança (001–010)"
+### Community 208 - "Fase 1 — Fundação, contas e segurança (001–010)"
 Cohesion: 0.18
 Nodes (11): 001 — Criar o projeto no Google Cloud com faturamento `[CUSTO]` `[SEGREDO]`, 002 — Ativar as APIs por lote, 003 — Criar chaves separadas por uso `[SEGREDO]`, 004 — Guardar segredos nos serviços certos `[SEGREDO]`, 005 — Cotas e alertas de orçamento `[CUSTO]`, 006 — Tirar o `.env` do repositório público `[SEGREDO]`, 007 — Atualizar a CSP `[SEGREDO]`, 008 — Registrar a arquitetura em ADR (+3 more)
 
-### Community 207 - "Fase 6 — Paridade com Mapbox (051–060)"
+### Community 209 - "Fase 6 — Paridade com Mapbox (051–060)"
 Cohesion: 0.18
 Nodes (11): 051 — Conta e token Mapbox `[CUSTO]` `[SEGREDO]`, 052 — Adaptador de mapa Mapbox, 053 — Geocodificação Mapbox, 054 — Rotas Mapbox (Directions), 055 — Matriz Mapbox, 056 — Otimização Mapbox, 057 — Isócronas Mapbox, 058 — Ajuste de trajeto Mapbox (Map Matching) (+3 more)
 
-### Community 208 - "Fase 7 — Rotas, distância e ETA (061–070)"
-Cohesion: 0.18
-Nodes (11): 061 — Routes API no gateway, 062 — Política de trânsito por caso de uso `[CUSTO]`, 063 — Distância, duração e ETA na entrega `[DDL]`, 064 — Pedágio, 065 — Rota de moto, 066 — Rotas alternativas e rota econômica, 067 — Várias paradas em ordem ótima simples, 068 — Matriz de rotas (+3 more)
-
-### Community 209 - "Fase 8 — Roteirização (071–080)"
+### Community 210 - "Fase 8 — Roteirização (071–080)"
 Cohesion: 0.18
 Nodes (11): 071 — Modelo de frota e roteiro `[DDL]`, 072 — Route Optimization para um veículo `[CUSTO]`, 073 — Janelas de horário, 074 — Capacidade, 075 — Coleta e entrega no mesmo roteiro, 076 — Vários veículos `[CUSTO]`, 077 — Custos e penalidades, 078 — Tela "Planejar roteiro do dia" (+3 more)
 
-### Community 210 - "Fase 9 — Rastreamento e motorista (081–090)"
+### Community 211 - "Fase 9 — Rastreamento e motorista (081–090)"
 Cohesion: 0.18
 Nodes (11): 081 — Página do motorista com GPS, 082 — Geolocation API, 083 — Roads API e rumo real, 084 — Serviços de mobilidade e rastreamento de ativos `[AVALIAR]` `[CUSTO]`, 085 — Abrir navegação no celular, 086 — Navigation Connect `[PRÉ-GA]` `[AVALIAR]`, 087 — App nativo: Navigation SDK e SDKs móveis `[CUSTO]` `[AVALIAR]`, 088 — Cerca de chegada (+3 more)
 
-### Community 211 - "Fase 11 — Portal público e comunicação (101–110)"
+### Community 212 - "Fase 10 — Cotação e decisão de modal (091–100)"
 Cohesion: 0.18
-Nodes (11): 102 — Proteção da página pública `[SEGREDO]` `[CUSTO]`, 103 — Mapa estático em mensagens e PDF, 104 — Fachada do destino, 105 — Maps Embed, 106 — Aerial View `[AVALIAR]`, 107 — ETA e chegada por WhatsApp, 108 — Confirmação de endereço pelo cliente, 109 — Relatórios com mapa (+3 more)
+Nodes (11): 091 — Coordenadas validadas na cotação Lalamove, 092 — Escolha de transportadora com distância real, 093 — Regras de modal por distância `[DDL]`, 094 — Área de mesmo dia com Isochrones `[PRÉ-GA]`, 095 — Mapa de cobertura real, 096 — Custo do frete interno, 097 — Cotação multicanal com km e tempo, 098 — Auditoria de frete pela distância (+3 more)
 
-### Community 212 - "Fase 12 — Ambiente e risco de rota (111–120)"
+### Community 213 - "Fase 11 — Portal público e comunicação (101–110)"
+Cohesion: 0.18
+Nodes (11): 101 — Rastreamento público com mapa e ETA, 102 — Proteção da página pública `[SEGREDO]` `[CUSTO]`, 103 — Mapa estático em mensagens e PDF, 104 — Fachada do destino, 105 — Maps Embed, 106 — Aerial View `[AVALIAR]`, 107 — ETA e chegada por WhatsApp, 108 — Confirmação de endereço pelo cliente (+3 more)
+
+### Community 214 - "Fase 12 — Ambiente e risco de rota (111–120)"
 Cohesion: 0.18
 Nodes (11): 111 — Weather API, 112 — Camada de clima real no mapa, 113 — Zonas de risco com dados reais, 114 — Air Quality API `[AVALIAR]`, 115 — Pollen API `[AVALIAR]`, 116 — Elevation API, 117 — Solar API `[AVALIAR]`, 118 — Insights de gestão de vias `[AVALIAR]` `[CUSTO]` (+3 more)
 
-### Community 213 - "Fase 14 — Recursos de IA do Maps (131–140)"
+### Community 215 - "Fase 14 — Recursos de IA do Maps (131–140)"
 Cohesion: 0.18
 Nodes (11): 131 — Grounding with Google Maps no assistente, 132 — Ferramentas de agente do Maps via MCP, 133 — Code Assist do Maps no desenvolvimento, 134 — Habilidades de agente do Maps, 135 — Kit de interface agêntica `[PRÉ-GA]` `[AVALIAR]`, 136 — Token de visualização de dados agênticos `[PRÉ-GA]` `[AVALIAR]`, 137 — Agente de otimização de rotas e AI Studio, 138 — Agente de estilo de mapa (+3 more)
 
-### Community 214 - "Fase 15 — Qualidade, segurança e entrada em produção (141–150)"
+### Community 216 - "Fase 15 — Qualidade, segurança e entrada em produção (141–150)"
 Cohesion: 0.18
 Nodes (11): 141 — Testes unitários, 142 — Testes de contrato do gateway, 143 — Testes ponta a ponta, 144 — Observabilidade e painel de custo, 145 — Revisão de segurança, 146 — LGPD da localização do motorista, 147 — Desempenho, 148 — Guia de incidente (+3 more)
 
-### Community 215 - "Fase 6 — Comprovante e ocorrências (065–074)"
+### Community 217 - "Fase 1 — Correções críticas da Rodonaves (001–012)"
+Cohesion: 0.18
+Nodes (11): 002 — Sincronização lendo `Events[]`, 003 — Tirar o domínio `01wapi` do código, 004 — Malha de atendimento no caminho certo, 006 — Neutralizar o webhook Rodonaves, 007 — Corrigir health dos gateways, 008 — Endereço por CEP no endpoint real, 009 — Token com validade real e compartilhado, 010 — Erros da API traduzidos (+3 more)
+
+### Community 218 - "Fase 6 — Comprovante e ocorrências (065–074)"
 Cohesion: 0.18
 Nodes (11): 065 — Baixar comprovante na entrega, 066 — Comprovante bloqueado, 067 — Validação do comprovante, 068 — Comprovante para o cliente, 069 — Comprovante em alta qualidade `[RTE]`, 070 — Comprovantes em lote `[RTE]`, 071 — Comprovante de ocorrência `[RTE]`, 072 — Informação do destino `[RTE]` (+3 more)
 
-### Community 216 - "Fase 8 — Clientes, endereços e malha (087–096)"
+### Community 219 - "Fase 8 — Clientes, endereços e malha (087–096)"
 Cohesion: 0.18
 Nodes (11): 087 — Destinatário cadastrado na RTE, 088 — Cadastro automático de destinatário, 089 — Dados da própria conta, 090 — Endereços e pessoa `[RTE]`, 091 — Malha completa, 092 — Cobertura no cadastro do cliente, 093 — Estados com cobertura, 094 — Rota interna e prazo realista (+3 more)
 
-### Community 217 - "Fase 13 — Total Express (143–152)"
+### Community 220 - "Fase 13 — Total Express (143–152)"
 Cohesion: 0.18
 Nodes (11): 143 — Credenciais e contrato `[SEGREDO]`, 144 — Adaptador Total Express, 145 — Validar CEP e previsão, 146 — Cotação e simulação de custo, 147 — Registrar coleta, 148 — Rastreio Total Express, 149 — Link de rastreio ao cliente, 150 — Ocorrências Total Express (+3 more)
 
-### Community 218 - "Fase 16 — Etiquetas, EDI e documentos (177–186)"
+### Community 221 - "Fase 16 — Etiquetas, EDI e documentos (177–186)"
 Cohesion: 0.18
 Nodes (11): 177 — Etiqueta Rodonaves CODE-128C, 178 — Setor e filial pelo CEP, 179 — Homologação da etiqueta `[RTE]`, 180 — EDI NOTFIS `[RTE]` `[AVALIAR]`, 181 — EDI OCOREN `[RTE]` `[AVALIAR]`, 182 — Leitura do XML da NF-e, 183 — EDI CONEMB `[RTE]` `[AVALIAR]`, 184 — EDI DOCCOB/PREFAT `[RTE]` `[AVALIAR]` (+3 more)
 
-### Community 219 - "useTimezone.tsx"
+### Community 222 - "useTimezone.tsx"
 Cohesion: 0.22
 Nodes (10): Etapa 247 — Corrigir a seção de internacionalização de `DOCUMENTATION.md`, date-fns-tz, brazilianTimezones, createTimezoneFormatters(), defaultTimezone, TimezoneContext, TimezoneContextType, TimezoneProvider() (+2 more)
 
-### Community 220 - "audit-gate.mjs"
+### Community 223 - "audit-gate.mjs"
 Cohesion: 0.27
 Nodes (9): Etapa 270 — Remover as três entradas obsoletas da allowlist de vulnerabilidades, activeRoots, ALLOWLIST, coveringRoots(), ignored, isCovered(), offenders, rootsOf() (+1 more)
 
-### Community 221 - "Runbook — Investigação de Performance de Banco"
+### Community 224 - "Runbook — Investigação de Performance de Banco"
 Cohesion: 0.18
 Nodes (10): Passo 1 — Regressões conhecidas, Passo 2 — Top ofensores em tempo real, Passo 3 — Investigar plano de execução, Passo 4 — Health snapshot, Passo 5 — Índices ausentes, Passo 6 — Bloat, Passo 7 — Timeouts atingindo o teto, Quando usar (+2 more)
 
-### Community 222 - "20260712183625_ed8a21e5-2aa1-4965-bdce-5831f0729248.sql"
+### Community 225 - "20260712183625_ed8a21e5-2aa1-4965-bdce-5831f0729248.sql"
 Cohesion: 0.20
 Nodes (8): pg_settings, pg_stat_activity, pg_stat_database, db_slo_daily_day_idx, internal.collect_db_health(), public.compute_db_slo_for(), public.db_slo_daily, public.db_health_snapshots
 
-### Community 223 - "20261117120000_fix_rpcs_observabilidade.sql"
+### Community 226 - "20261117120000_fix_rpcs_observabilidade.sql"
 Cohesion: 0.18
 Nodes (4): pg_statio_user_tables, public.get_cache_hit_ratios(), public.get_capacity_forecast_fast(), public.db_health_snapshots
 
-### Community 224 - "jspdf"
-Cohesion: 0.22
-Nodes (10): jspdf, jspdf-autotable, papaparse, qrcode.react, react-dom, entregaToLabel(), MaterialLabelPrinter(), ExportRow (+2 more)
-
-### Community 225 - "exists"
+### Community 227 - "exists"
 Cohesion: 0.18
 Nodes (11): aliasesFor(), componentFile(), dirOf(), exists(), gerenciadorJs(), isAliasSpec(), isCurrentSql(), migDir (+3 more)
 
-### Community 226 - "check-claude-md-integrity.unit.mjs"
-Cohesion: 0.24
-Nodes (8): agentsMd(), escrever(), git(), GIT_ENV, GUARD, repositorio(), SECOES, temporarios
+### Community 228 - "bump-toolchain.unit.mjs"
+Cohesion: 0.20
+Nodes (8): AQUI, caminho(), EM_DIA, PINADAS, RAIZ, REPOS, tags(), temporarios
 
-### Community 227 - "supabase-usage-guard.unit.mjs"
+### Community 229 - "supabase-usage-guard.unit.mjs"
 Cohesion: 0.22
 Nodes (8): AQUI, caso(), catalogo(), CONSUMIDORES, GATE3, GUARD, RAIZ, repo()
 
-### Community 228 - "set_missing_secrets.sh"
+### Community 230 - "set_missing_secrets.sh"
 Cohesion: 0.40
 Nodes (10): catalogo(), conhecido(), eh_placeholder(), erro(), ler_ambiente(), ler_arquivo(), nomes(), recusar_arquivo_versionavel() (+2 more)
 
-### Community 229 - "supabase-snapshot"
-Cohesion: 0.18
-Nodes (10): Integração com Postgres de verdade (opcional), O que é coletado, Onde está o resultado (neste repo), Rodar localmente, Role somente leitura (opcional — não enxerga pg_cron), Secret necessário, Status neste repo, supabase-snapshot (+2 more)
+### Community 235 - "Auth.tsx"
+Cohesion: 0.33
+Nodes (9): Auth, Auth(), AuthFormPanel(), getClientIP(), loginSchema, logLoginAttempt(), signupSchema, validateLoginIP() (+1 more)
 
-### Community 234 - "useAuditLogs.tsx"
+### Community 236 - "QuotationHistory.tsx"
 Cohesion: 0.24
-Nodes (9): ActivityTimeline(), ActivityTimelineProps, LogDataWithStatus, actionLabels, AuditLog, AuditLogFilters, fieldNameLabels, tableNameLabels (+1 more)
+Nodes (10): CargoTemplatesProps, HistoryEntry, QuotationHistory(), QuotationHistoryProps, QuotationResultsProps, src_hooks_index_cargodata, src_hooks_index_quotationresult, QuotationResult (+2 more)
 
-### Community 235 - "whatIfCompare.ts"
-Cohesion: 0.25
-Nodes (7): compareScenarios(), decideWinner(), r2(), ScenarioDiff, ScenarioLike, CATS, SavedScenario
-
-### Community 236 - "20241231000000_saved_filters.sql"
+### Community 237 - "20241231000000_saved_filters.sql"
 Cohesion: 0.29
 Nodes (10): ensure_single_default_filter(), idx_saved_filters_default, idx_saved_filters_entity_type, idx_saved_filters_user_entity, idx_saved_filters_user_id, public.saved_filters, auth.users, trigger_saved_filters_updated_at (+2 more)
 
-### Community 237 - "20260512142743_5457eba7-7f29-480c-973a-51029770f273.sql"
+### Community 238 - "20260512142743_5457eba7-7f29-480c-973a-51029770f273.sql"
 Cohesion: 0.18
 Nodes (10): idx_clientes_deleted_at, idx_coletas_deleted_at, idx_entregas_deleted_at, idx_fornecedores_deleted_at, idx_transportadoras_deleted_at, public.clientes, public.coletas, public.entregas (+2 more)
 
-### Community 238 - "20260902120000_hardening_pos_auditoria.sql"
+### Community 239 - "20260902120000_hardening_pos_auditoria.sql"
 Cohesion: 0.20
 Nodes (10): idx_index_proposals_applied_by, idx_index_proposals_proposed_by, idx_remediation_actions_applied_by, idx_scheduled_reports_user_id, public.ensure_monthly_partition(), pg_class, pg_namespace, public.index_proposals (+2 more)
 
-### Community 239 - "📥 Instalação de Dependências"
+### Community 240 - "📥 Instalação de Dependências"
 Cohesion: 0.18
 Nodes (11): Animações, Datas, Dependências Core, Drag & Drop, Exportação, Gráficos, 📥 Instalação de Dependências, Mapas (opcional) (+3 more)
 
-### Community 240 - "MaterialLabelPrinter.tsx"
-Cohesion: 0.31
-Nodes (4): LabelData, LabelPreview(), LabelPreviewProps, EntregaRow
-
-### Community 241 - "ADR 0013: Real Metrics, Anomaly Detection & SLO (Sprints 37-39)"
+### Community 241 - "AGENTS.md — Loggi Flow V2"
 Cohesion: 0.20
-Nodes (9): ADR 0013: Real Metrics, Anomaly Detection & SLO (Sprints 37-39), Consequences, Context, Decision, Sprint 37 — Coleta real de métricas, Sprint 38 — Anomalias por z-score, Sprint 39 — SLO diário, Status (+1 more)
+Nodes (9): AGENTS.md — Loggi Flow V2, Banco — ler `docs/agentes/banco.md` antes de SQL, migration ou deploy, Bugs e funcionalidades, Comunicação, Fluxo Git — detalhe em `docs/agentes/github-ci.md`, Grafo de código (graphify), Postura, Serviços (+1 more)
 
 ### Community 242 - "🏗️ Arquitetura do Loggi-Flow"
 Cohesion: 0.20
 Nodes (9): 🏗️ Arquitetura do Loggi-Flow, Banco de Dados (PostgreSQL), Componentes de Listagem, Estrutura de Diretórios, Fluxo de Dados, Hooks Padrão, Padrões de Código, Tabelas Principais (+1 more)
 
-### Community 243 - "Fase 4 — Endereços (031–040)"
+### Community 243 - "Fase 3 — Modelo de dados geográfico (021–030)"
 Cohesion: 0.20
-Nodes (10): 031 — Geocoding API no gateway, 032 — Geocodificação reversa, 033 — Address Validation API `[CUSTO]`, 034 — Selo de confiança do endereço, 035 — Autocomplete de endereço (Places API nova), 036 — Places UI Kit e componente web de autocomplete, 037 — Place Details para preencher o cadastro, 039 — Fila de endereços problemáticos (+2 more)
+Nodes (10): 021 — Cadastro de pontos de origem `[DDL]`, 022 — Coordenadas em clientes e fornecedores `[DDL]`, 023 — Coordenadas em coletas e origem em entregas `[DDL]`, 024 — Distância e custo em fretes internos `[DDL]`, 025 — Cache de geocodificação com validade `[DDL]`, 026 — Suporte espacial no banco `[DDL]`, 027 — Revalidação automática das coordenadas, 029 — Sincronizar `types.ts` sem conflito (+2 more)
 
 ### Community 244 - "Fase 5 — Mapa do Google (041–050)"
 Cohesion: 0.20
 Nodes (10): 041 — Maps JavaScript API, 042 — Estilo de mapa na nuvem, 044 — Agrupamento de marcadores, 045 — Trânsito real, 046 — Rotas reais e popups seguros, 047 — Street View no detalhe, 048 — Componentes web do Maps, 049 — Mapas 3D e blocos 3D fotorrealistas `[CUSTO]` `[AVALIAR]` (+2 more)
 
-### Community 245 - "Fase 10 — Cotação e decisão de modal (091–100)"
-Cohesion: 0.20
-Nodes (10): 091 — Coordenadas validadas na cotação Lalamove, 092 — Escolha de transportadora com distância real, 093 — Regras de modal por distância `[DDL]`, 094 — Área de mesmo dia com Isochrones `[PRÉ-GA]`, 096 — Custo do frete interno, 097 — Cotação multicanal com km e tempo, 098 — Auditoria de frete pela distância, 099 — Unidades de transportadora próximas (+2 more)
-
-### Community 246 - "Fase 13 — Análise geográfica e conjuntos de dados (121–130)"
+### Community 245 - "Fase 13 — Análise geográfica e conjuntos de dados (121–130)"
 Cohesion: 0.20
 Nodes (10): 121 — Maps Datasets API, 122 — Estilo orientado por dados, 123 — Mapas de calor, 124 — Places Aggregate API `[CUSTO]`, 125 — Places Insights `[AVALIAR]` `[CUSTO]`, 126 — Population Dynamics Insights `[AVALIAR]`, 127 — Street View Insights e imagens aéreas `[AVALIAR]`, 128 — Google Earth e Earth Engine (+2 more)
 
-### Community 247 - "auth"
+### Community 246 - "auth"
 Cohesion: 0.27
-Nodes (9): Etapa 032 — Testar função, triggers e regra da NF num Postgres descartável, antes de produção, comFake(), ErroPg, iniciarFake(), auth(), rest(), listaIn(), validarLinha() (+1 more)
+Nodes (9): Etapa 013 — `health-check`: parar de chamar a API administrativa de usuários e exigir sessão, Etapa 032 — Testar função, triggers e regra da NF num Postgres descartável, antes de produção, comFake(), ErroPg, iniciarFake(), auth(), rest(), listaIn() (+1 more)
 
-### Community 248 - "📑 Runbook: Backup & Disaster Recovery - LogiFlow"
+### Community 247 - "📑 Runbook: Backup & Disaster Recovery - LogiFlow"
 Cohesion: 0.20
 Nodes (9): 1.1 Backups Automatizados, 1.2 Backups Manuais (Snapshots), 1. Estratégia de Backup, 2.1 Cenário: Corrupção de Dados Pequena, 2.2 Cenário: Falha Total do Banco, 2. Protocolo de Restauração (Restore), 3. Teste de Integridade Semestral, 4. Contatos de Emergência (+1 more)
 
-### Community 249 - "6. INVENTÁRIO DE FUNCIONALIDADES"
+### Community 248 - "6. INVENTÁRIO DE FUNCIONALIDADES"
 Cohesion: 0.20
 Nodes (10): 6.1 Núcleo logístico, 6.2 Frete, custos e financeiro, 6.3 Integrações, 6.4 Inteligência artificial e predição, 6.5 Automação e webhooks, 6.6 Segurança e conformidade, 6.7 Gamificação, 6.8 Observabilidade do banco (+2 more)
 
-### Community 250 - "scrub"
+### Community 249 - "scrub"
 Cohesion: 0.22
 Nodes (10): Exception, connect_db(), connection_error_text(), DatabaseUnavailable, Redige segredos em texto vindo do banco (comandos de cron, corpos de função,…, Conexão não abriu; a mensagem já vem sem a connection string., Erro de conexão em uma linha, sem a URL nem pedaços da senha, com a correção…, redact() (+2 more)
 
-### Community 251 - "20251215125853_8293a0b4-7a49-4600-ae63-dcb1e921209b.sql"
+### Community 250 - "20251215125853_8293a0b4-7a49-4600-ae63-dcb1e921209b.sql"
 Cohesion: 0.24
 Nodes (8): public.handle_new_user, on_auth_user_created, public.has_role(), public.profiles, public.user_roles, auth.users, public.update_updated_at_column, update_profiles_updated_at
+
+### Community 251 - "DraggableDashboard.tsx"
+Cohesion: 0.20
+Nodes (9): @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, AvailableWidget, DashboardWidget, DraggableDashboardProps, SortableWidget, SortableWidgetProps (+1 more)
 
 ### Community 252 - "check-claude-md-integrity.mjs"
 Cohesion: 0.22
 Nodes (8): atual, base, bytesAtuais(), CONJUNTO_RAIZ, linhas, mdsAtuais(), missing, REQUIRED_SECTIONS
 
+### Community 253 - "backup_origem.unit.mjs"
+Cohesion: 0.22
+Nodes (4): abertos, ambiente(), exe(), SCRIPT
+
 ### Community 254 - "validate-csp.mjs"
 Cohesion: 0.22
 Nodes (8): cspContents, directives, __dirname, errors, INDEX, isKeyword(), REQUIRED, tokenMatches()
 
-### Community 255 - "StatusBadge.tsx"
+### Community 255 - "useKeyboardShortcuts.ts"
+Cohesion: 0.24
+Nodes (7): AppRoutes(), ShortcutOptions, shortcutsList, useGlobalShortcuts(), useKeyboardShortcut(), useKeyboardShortcuts(), GestaoMelhorEnvio()
+
+### Community 256 - "StatusBadge.tsx"
 Cohesion: 0.24
 Nodes (6): StatusBadge(), StatusBadgeProps, StatusConfig, statusConfigs, statusOptions, StatusType
 
-### Community 256 - "whatIfSimulator.ts"
+### Community 257 - "MECartValidation.ts"
+Cohesion: 0.31
+Nodes (8): collectOptionalFormatErrors(), collectRequiredErrors(), FieldRule, REQUIRED_TEXT_RULES, validateAddressForm(), validateCartForms(), isValidEmail(), isValidPhone()
+
+### Community 258 - "OnboardingTooltip.tsx"
+Cohesion: 0.29
+Nodes (8): OnboardingProgress(), FeatureSpotlight(), FeatureSpotlightProps, OnboardingTooltip(), OnboardingTooltipProps, PulsingBeacon(), PulsingBeaconProps, readDismissedTooltips()
+
+### Community 259 - "whatIfSimulator.ts"
 Cohesion: 0.31
 Nodes (6): clamp(), estimateGain(), simulateWhatIf(), CATEGORIES, WHATIF_MAX_CAP, WhatIfContribution
 
-### Community 257 - "statusTransitions.ts"
+### Community 260 - "statusTransitions.ts"
 Cohesion: 0.33
 Nodes (8): ColetaStatus, EntregaStatus, podeTransicionarColeta(), podeTransicionarEntrega(), COLETA_STATUS_TODOS, ENTREGA_STATUS_TODOS, TRANSICOES_COLETA, TRANSICOES_ENTREGA
 
-### Community 258 - "public.alertas_custo"
+### Community 261 - "secure-store/index.ts"
+Cohesion: 0.38
+Nodes (7): corsHeaders, ALG, b64decode(), b64encode(), decryptField(), encryptField(), getKey()
+
+### Community 262 - "public.alertas_custo"
 Cohesion: 0.29
 Nodes (9): idx_alertas_custo_estado, idx_alertas_custo_tipo, idx_alertas_custo_transportadora, public.alertas_custo, public.notificacoes_custo, auth.users, public.transportadoras, public.update_updated_at_column (+1 more)
 
-### Community 259 - "20251215184000_113427b8-eb1e-4e73-b01e-76ff27adee4d.sql"
+### Community 263 - "20251215184000_113427b8-eb1e-4e73-b01e-76ff27adee4d.sql"
 Cohesion: 0.36
 Nodes (9): idx_rastreamento_alertas_coleta, idx_rastreamento_alertas_created_at, idx_rastreamento_alertas_order, idx_rastreamento_historico_coleta, idx_rastreamento_historico_order, idx_rastreamento_historico_recorded_at, public.rastreamento_alertas, public.rastreamento_historico (+1 more)
 
-### Community 260 - "20251231024957_3a8f7163-cfe2-446c-9638-1a25aba7c5de.sql"
+### Community 264 - "20251231024957_3a8f7163-cfe2-446c-9638-1a25aba7c5de.sql"
 Cohesion: 0.31
 Nodes (9): idx_allowed_ips_user, idx_ip_access_rules_type, idx_login_attempts_created, idx_login_attempts_email, idx_login_attempts_ip, public.allowed_ips, public.ip_access_rules, public.login_attempts (+1 more)
 
-### Community 261 - "20260513190713_539a1d7f-c7ff-4612-85a0-576446f3fbca.sql"
+### Community 265 - "20260513190713_539a1d7f-c7ff-4612-85a0-576446f3fbca.sql"
 Cohesion: 0.24
 Nodes (8): idx_audit_logs_created_at, idx_audit_logs_record_id, idx_audit_logs_table_name, idx_cotacoes_frete_created_at, idx_rastreamento_historico_coleta_id, public.audit_logs, public.cotacoes_frete, public.rastreamento_historico
 
-### Community 262 - "20260513192805_c7742f02-9ec6-4409-b26a-d680014ec97d.sql"
+### Community 266 - "20260513192805_c7742f02-9ec6-4409-b26a-d680014ec97d.sql"
 Cohesion: 0.22
 Nodes (8): idx_audit_logs_created_at_brin, idx_audit_logs_record_id_table, idx_cotacoes_multicanal_user_status, public.webhook_events_processed, public.audit_logs, public.cotacoes_multicanal, public.increment_version, trg_increment_logistica_reversa_version
 
-### Community 263 - "🚀 Template de Estrutura - Guia de Setup"
+### Community 267 - "🚀 Template de Estrutura - Guia de Setup"
 Cohesion: 0.20
 Nodes (9): 🛣️ Configuração de Rotas, Estrutura Completa, 📁 Estrutura de Pastas, 🔗 Links Úteis, 📦 Pré-requisitos, src/App.tsx, src/components/auth/ProtectedRoute.tsx, 🚀 Template de Estrutura - Guia de Setup (+1 more)
 
-### Community 264 - "ADR 0011: Query Baseline & Defensive Timeouts (Sprints 31-32)"
+### Community 268 - "ADR 0011: Query Baseline & Defensive Timeouts (Sprints 31-32)"
 Cohesion: 0.22
 Nodes (8): ADR 0011: Query Baseline & Defensive Timeouts (Sprints 31-32), Consequences, Context, Decision, Sprint 31 — Baseline de queries, Sprint 32 — Timeouts defensivos por role, Status, Status Final: 10/10 blindado end-to-end 🏆
 
-### Community 265 - "Contexto para agentes de IA — como ler o estado real do projeto"
+### Community 269 - "Contexto para agentes de IA — como ler o estado real do projeto"
 Cohesion: 0.22
 Nodes (8): Contexto para agentes de IA — como ler o estado real do projeto, Em uma linha, Enquanto isso: o banco real pelo MCP, O que ainda falta ligar, Quem roda isso, Regras que só o negócio sabe, Rodar local, Três fontes, cada fato com um dono
 
-### Community 266 - "Vercel e deploy — referência para agentes"
+### Community 270 - "Vercel e deploy — referência para agentes"
 Cohesion: 0.22
 Nodes (8): Deploy, Edge functions (Supabase), Env vars no Vercel, Front (Vercel), O que está lá hoje (lido em 2026-11-08, só nomes), Pendências de deploy (dependem de decisão do dono), Regras, Vercel e deploy — referência para agentes
 
-### Community 267 - "useGamification.tsx"
-Cohesion: 0.36
-Nodes (8): Gamificação, Achievement, calculateLevel(), calculateLevelProgress(), useGamification(), UserAchievement, UserLevel, xpForLevel()
-
-### Community 268 - "Auditoria de migração — Loggi Flow V2 — 2026-08-31 (pós-remediação)"
+### Community 271 - "Auditoria de migração — Loggi Flow V2 — 2026-08-31 (pós-remediação)"
 Cohesion: 0.22
 Nodes (5): Auditoria de migração — Loggi Flow V2 — 2026-08-31 (pós-remediação), Correções aplicadas nesta auditoria, Dados (Fase 5 ainda não executada), Itens abertos, Resultado por camada (após as correções desta sessão)
 
-### Community 269 - "auditoria-recuperacao-branches.md"
-Cohesion: 0.22
-Nodes (8): Aguardando decisao do dono, Branches deletadas (2026-11-17), Branches mantidas, Descartado por ser regressao, Metodo, Recuperado, Regressao de infra encontrada e corrigida durante a auditoria, Resultado global
-
-### Community 270 - "Plano Transportadoras — 200 etapas (Rodonaves a fundo + multitransportadora)"
+### Community 272 - "Plano Transportadoras — 200 etapas (Rodonaves a fundo + multitransportadora)"
 Cohesion: 0.22
 Nodes (8): 1. Veredito, 2. Diagnóstico com evidência, 3. O que a Rodonaves oferece e o que o sistema usa, 4. Premissas (pendentes de confirmação do dono), Como ler, Itens que dependem só do dono, Ordem recomendada de execução, Plano Transportadoras — 200 etapas (Rodonaves a fundo + multitransportadora)
 
-### Community 271 - "Fase 10 — Escopo e relacionamento com a Rodonaves (109–116)"
+### Community 273 - "Fase 10 — Escopo e relacionamento com a Rodonaves (109–116)"
 Cohesion: 0.22
 Nodes (9): 109 — Pedido formal de liberação de escopo `[RTE]`, 110 — Matriz de escopo viva, 111 — Contato técnico e comercial, 112 — Descoberta semanal de endpoints, 113 — Monitor do DNE, 114 — Relato de bugs à RTE, 115 — DataStudio `[RTE]` `[AVALIAR]`, 116 — PIX de frete `[RTE]` `[AVALIAR]` (+1 more)
 
-### Community 272 - "useMediaQuery.ts"
-Cohesion: 0.36
-Nodes (8): Fase 8 — Celular, tablet e gestos (149–168), ResponsiveTable(), useIsDesktop(), useIsMobile(), useIsTablet(), useMediaQuery(), usePrefersDarkMode(), usePrefersReducedMotion()
-
-### Community 273 - "Auditoria de qualidade do Loggi Flow V2 — resumo para o dono"
+### Community 274 - "Auditoria de qualidade do Loggi Flow V2 — resumo para o dono"
 Cohesion: 0.22
 Nodes (8): Auditoria de qualidade do Loggi Flow V2 — resumo para o dono, Contagem por gravidade, Dois riscos de processo, que afetam o próprio trabalho de corrigir, Estado geral, em três frases, O que não foi coberto (e isso importa), Onde está cada coisa, Os 10 maiores riscos, em linguagem de negócio, Uma observação sobre o que **não** está quebrado
 
-### Community 274 - "ETAPAS"
+### Community 275 - "ETAPAS"
 Cohesion: 0.22
 Nodes (8): 04 — PLANO DE CORREÇÃO EM 300 ETAPAS, Antes da etapa 001: cinco coisas que você precisa saber, As sete regras, Como ler uma etapa, Convenções dos campos, ETAPAS, Instruções para o agente executor, Ondas
 
-### Community 275 - "3. RISCOS ESTRUTURAIS, POR GRAVIDADE"
+### Community 276 - "LogisticsService"
+Cohesion: 0.31
+Nodes (4): Etapa 227 — `RelatorioPDF`, `LogisticsService` e `useCotacoesMulticanal`: os três `select("*")` restantes, LogisticsService, BaseService, logisticsBreaker
+
+### Community 277 - "3. RISCOS ESTRUTURAIS, POR GRAVIDADE"
 Cohesion: 0.22
 Nodes (9): 3. RISCOS ESTRUTURAIS, POR GRAVIDADE, R1 — 🔴 CRÍTICO · Validação de formulários estoura em produção, R2 — 🔴 CRÍTICO · Nenhum portão de qualidade funciona há ~3 meses, R3 — 🟠 ALTO · O ambiente não nasce do repositório, R3-b — 🟡 MÉDIO · Duas gerações de cron convivendo, agendando o mesmo trabalho, R4 — 🟠 ALTO · Heartbeat morto e função incompatível com o schema, R5 — 🟠 ALTO · Parte da suíte de testes não protege nada, R6 — 🟡 MÉDIO · Job de CI aponta para arquivo inexistente (+1 more)
 
-### Community 276 - "toggle-group.tsx"
+### Community 278 - "navigation-menu.tsx"
+Cohesion: 0.25
+Nodes (8): @radix-ui/react-navigation-menu, NavigationMenu, NavigationMenuContent, NavigationMenuIndicator, NavigationMenuList, NavigationMenuTrigger, navigationMenuTriggerStyle, NavigationMenuViewport
+
+### Community 279 - "toggle-group.tsx"
 Cohesion: 0.31
 Nodes (7): @radix-ui/react-toggle, @radix-ui/react-toggle-group, ToggleGroup, ToggleGroupContext, ToggleGroupItem, Toggle, toggleVariants
 
-### Community 277 - "check-grants-fresh.mjs"
-Cohesion: 0.25
-Nodes (6): canon(), committed, fresh, isSortedUniqueStrings(), METADADOS, valid()
+### Community 280 - "useMediaQuery.ts"
+Cohesion: 0.36
+Nodes (7): DrillDownModal(), useIsDesktop(), useIsMobile(), useIsTablet(), useMediaQuery(), usePrefersDarkMode(), usePrefersReducedMotion()
 
-### Community 278 - "AchievementBadge.tsx"
-Cohesion: 0.39
-Nodes (6): AchievementBadge(), AchievementBadgeData, AchievementBadgeProps, rarityConfig, CompactAchievementBadge(), CompactAchievementBadgeProps
+### Community 281 - "StepProgress.tsx"
+Cohesion: 0.22
+Nodes (8): LinearProgress(), LinearProgressProps, sizeConfig, Step, StepConfig, StepIndicator(), StepProgressProps, variantColors
 
-### Community 279 - "20251220122236_gamification_triggers.sql"
+### Community 282 - "20251220122236_gamification_triggers.sql"
 Cohesion: 0.31
 Nodes (8): add_user_xp(), coleta_xp_trigger, entrega_xp_trigger, frete_interno_xp_trigger, user_levels, trigger_coleta_xp(), trigger_entrega_xp(), trigger_frete_interno_xp()
 
-### Community 280 - "public.mitigation_actions"
+### Community 283 - "public.mitigation_actions"
 Cohesion: 0.33
 Nodes (8): idx_mitigation_actions_category, idx_mitigation_actions_executed_at, idx_mitigation_actions_status, idx_mitigation_actions_user, public.mitigation_actions, auth.users, public.update_updated_at_column, update_mitigation_actions_updated_at
 
-### Community 281 - "20261118220000_fix_notif_type_enum_cast.sql"
+### Community 284 - "20261118220000_fix_notif_type_enum_cast.sql"
 Cohesion: 0.33
 Nodes (8): public.notify_coleta_atrasada(), public.notify_entrega_atrasada(), public.notify_entrega_concluida(), public.notify_frete_interno_concluido(), public.notify_ocorrencia_registrada(), coletas, entregas, user_roles
 
-### Community 282 - "Mapa do repositório — referência para agentes"
+### Community 285 - "Mapa do repositório — referência para agentes"
 Cohesion: 0.25
 Nodes (7): Automações (`scripts/`), Comandos, Grafo de código (graphify) — detalhes, Mapa do repositório — referência para agentes, Mapa rápido, Onde olhar primeiro, Testes — onde o vitest realmente olha
 
-### Community 283 - "Auditoria Técnica Exaustiva — Loggi Flow V2 — 2026-09-02"
+### Community 286 - "Auditoria Técnica Exaustiva — Loggi Flow V2 — 2026-09-02"
 Cohesion: 0.25
 Nodes (8): 1. INVENTÁRIO DO SISTEMA (Fase 0), 3. SCORECARD CONSOLIDADO, 4. TOP 10 AÇÕES POR ROI (impacto ÷ esforço), 5. ROADMAP EM 3 ONDAS, 6. NOTA FINAL — 7,1/10, 7. ADENDO — correções executadas em 03/09/2026 (mesma sessão), ⚠️ ALERTA PRÉVIO — risco de cutover (verificar antes de qualquer outra coisa), Auditoria Técnica Exaustiva — Loggi Flow V2 — 2026-09-02
 
-### Community 284 - "Relatorios"
+### Community 287 - "Grupo S — Segurança (quem consegue fazer o quê)"
 Cohesion: 0.25
-Nodes (8): 14. Itens de auditorias anteriores que continuam abertos, Fase 2 - trabalho inacabado dentro da `main`, `MapIntelligenceOverlay` - telemetria inventada apresentada como real, AIFreightForecasting(), MapIntelligenceOverlay(), rotuloConexao(), rotuloSla(), Relatorios()
-
-### Community 285 - "RecentAlert"
-Cohesion: 0.32
-Nodes (5): Fase 2, item 2 - alertas reais invisiveis na home (PR #158), filtrarPorLimiar(), AlertsPanelProps, RecentAlert, AlertasPreditosCardProps
-
-### Community 286 - "useVirtualTable.ts"
-Cohesion: 0.25
-Nodes (6): Fase 9 — Performance, PWA, SEO e headers (161–176), @tanstack/react-virtual, VirtualizedList(), VirtualizedListProps, useVirtualTable(), UseVirtualTableOptions
-
-### Community 287 - "DeliveryReceiptUpload.tsx"
-Cohesion: 0.36
-Nodes (5): Etapa 077 — Remover `uploadDocument` de `storageService.ts`, DeliveryReceiptUpload(), DeliveryReceiptUploadProps, getSignedAvatarUrl(), getSignedDocumentUrl()
+Nodes (8): Grupo S — Segurança (quem consegue fazer o quê), S-01 — O webhook do Nexus deixa de verificar assinatura quando o segredo não está configurado, S-02 — `webhook-status` aceita qualquer usuário autenticado e dispara POST assinado para todos os clientes, S-04 — Qualquer usuário autenticado cota na Melhor Envio, e o ambiente (produção/sandbox) vem do corpo, S-05 — Modo de teste dos webhooks pula o HMAC e grava de verdade, S-06 — Duas funções públicas usam `service_role` para responder a anônimos, S-07 — Repositório é público, a documentação diz que é privado, e o `.env` está versionado, S-08 — O token do Mapbox no `.env` é dívida morta: nada no sistema o usa
 
 ### Community 288 - "🚀 MELHORIAS IMPLEMENTADAS (Sessão Final)"
 Cohesion: 0.25
 Nodes (7): 1. 📊 Dashboard 100% Real-Time, 2. 📈 Analytics de Alta Precisão, 3. 🔍 Global Search Inteligente, 4. 🛠️ Blindagem Administrativa, 📊 ESTADO ATUAL DO SISTEMA, 🚀 MELHORIAS IMPLEMENTADAS (Sessão Final), 🏆 RELATÓRIO DE PERFEIÇÃO 10/10 — LogiFlow
 
-### Community 289 - "Política de Soft Delete — LogiFlow"
-Cohesion: 0.25
-Nodes (7): Hook de Consumo, 🛠️ Implementação Técnica, Política de Soft Delete — LogiFlow, ♻️ Purge Policy, 🔍 Regras de Consulta, 📋 Tabelas com Soft Delete, 📝 Visão Geral
-
-### Community 290 - "2. RUNTIME — O QUE FOI POSSÍVEL MEDIR"
+### Community 289 - "2. RUNTIME — O QUE FOI POSSÍVEL MEDIR"
 Cohesion: 0.25
 Nodes (8): 2.1 Discriminador correto para "Edge Function implantada", 2.2 Resultado da sondagem completa, 2.3 A ferramenta MCP estava desatualizada, 2.4 Saúde real do ambiente, 2.5 Postura de segurança verificada, 2.6 Por que a contagem de linhas ficou `NAO_VERIFICADO`, 2.7 Dados reais efetivamente observados (206), 2. RUNTIME — O QUE FOI POSSÍVEL MEDIR
 
-### Community 291 - "Plano de Auditoria Exaustiva — LogiFlow"
+### Community 290 - "Plano de Auditoria Exaustiva — LogiFlow"
 Cohesion: 0.25
 Nodes (7): Deliverable, Escopo da Análise (10 dimensões), Metodologia de Coleta, Objetivo, Observação sobre GitHub, Plano de Auditoria Exaustiva — LogiFlow, Tempo estimado
 
-### Community 292 - "20260515144449_7b704312-b9da-4f9c-91bf-0f0e98702fec.sql"
+### Community 291 - "20260515144449_7b704312-b9da-4f9c-91bf-0f0e98702fec.sql"
 Cohesion: 0.29
 Nodes (7): public.ai_chat_messages, public.ai_delay_predictions, idx_ai_chat_messages_metadata_gin, idx_ai_delay_predictions_data_gin, idx_audit_logs_new_data_gin, idx_audit_logs_old_data_gin, public.audit_logs
 
-### Community 293 - "20260712195636_5a4fbf15-cea4-4b1d-9ec6-b9b2131c2d15.sql"
+### Community 292 - "20260712195636_5a4fbf15-cea4-4b1d-9ec6-b9b2131c2d15.sql"
 Cohesion: 0.29
 Nodes (6): public.db_slo_daily, idx_health_score_history_captured, public.db_health_score_history, public.persist_global_health_score(), public.db_health_snapshots, public.remediation_actions
 
-### Community 294 - "20260519122701_bf370c87-0135-4d9e-9ba9-2a917b6419e1.sql"
+### Community 293 - "20260519122701_bf370c87-0135-4d9e-9ba9-2a917b6419e1.sql"
 Cohesion: 0.25
 Nodes (6): public.update_carrier_ranking, public.carrier_rankings, public.driver_badges, auth.users, public.transportadoras, trigger_update_carrier_ranking
 
-### Community 295 - "20260513164426_aecb90e0-5d51-4f64-aca7-ac57c61139af.sql"
+### Community 294 - "20260513164426_aecb90e0-5d51-4f64-aca7-ac57c61139af.sql"
 Cohesion: 0.32
 Nodes (7): public.webhook_events_processed, idx_entregas_status, idx_webhook_events_lookup, increment_version(), public.entregas, tr_increment_version_cotacoes_frete, tr_increment_version_entregas
 
-### Community 296 - "renderWithQuery.tsx"
-Cohesion: 0.39
-Nodes (5): makeQueryClient(), renderHookWithQuery(), withQuery(), createSupabaseMock(), MockSupabaseResult
+### Community 295 - "useMitigationActions.ts"
+Cohesion: 0.32
+Nodes (7): RowProps, CreateMitigationInput, KEY, MeasureMitigationInput, MitigationActionRow, MitigationStatus, MitigationPriority
 
-### Community 297 - "crypto.ts"
-Cohesion: 0.46
-Nodes (6): ALG, b64decode(), b64encode(), decryptField(), encryptField(), getKey()
+### Community 296 - "useLongRunningQueries.ts"
+Cohesion: 0.29
+Nodes (7): LockConflictsCard(), LongRunningQueriesCard(), severityVariant(), useLockConflicts(), LongRunningQuery, useCancelQuery(), useLongRunningQueries()
 
-### Community 298 - "20251215170138_24ca6dc5-0aff-4551-a6d2-d7b1d566a81e.sql"
+### Community 297 - "useRemediationActions.ts"
+Cohesion: 0.25
+Nodes (7): RemediationHistoryCard(), statusVariant(), variant(), QK, RemediationAction, useApplyRemediation(), useUpdateRemediationStatus()
+
+### Community 298 - "RankingPodium.tsx"
+Cohesion: 0.25
+Nodes (7): podiumBg, podiumColors, podiumHeights, podiumIcons, RankingPodium(), RankingPodiumProps, RankUser
+
+### Community 299 - "20251215170138_24ca6dc5-0aff-4551-a6d2-d7b1d566a81e.sql"
 Cohesion: 0.36
 Nodes (7): idx_tabelas_frete_estado, idx_tabelas_frete_peso, idx_tabelas_frete_transportadora, public.tabelas_frete, public.transportadoras, public.update_updated_at_column, update_tabelas_frete_updated_at
 
-### Community 299 - "20260102100001_gamification_real.sql"
+### Community 300 - "20260102100001_gamification_real.sql"
 Cohesion: 0.39
 Nodes (7): idx_gamification_user, idx_gamification_xp, idx_redemptions_user, reward_redemptions, rewards, auth.users, user_gamification
 
-### Community 300 - "20260513174922_9974adc4-1b13-4e2a-9176-7afde0d02c4d.sql"
+### Community 301 - "20260513174922_9974adc4-1b13-4e2a-9176-7afde0d02c4d.sql"
 Cohesion: 0.36
 Nodes (6): idx_webhook_event_lookup, public.webhook_events_processed, public.increment_version_column, tr_version_coletas, tr_version_entregas, tr_version_transportadoras
 
-### Community 301 - "20260513193049_0a485d7c-c79c-4f1a-b422-4ca88426c5f5.sql"
+### Community 302 - "20260513193049_0a485d7c-c79c-4f1a-b422-4ca88426c5f5.sql"
 Cohesion: 0.25
 Nodes (6): idx_audit_logs_record_id_created, idx_cotacoes_frete_entrega_id, idx_entregas_status_created, public.audit_logs, public.cotacoes_frete, public.entregas
 
-### Community 302 - "20260711164249_85ab67fb-34fe-4b68-bd84-387588e490e2.sql"
+### Community 303 - "20260711164249_85ab67fb-34fe-4b68-bd84-387588e490e2.sql"
 Cohesion: 0.36
 Nodes (7): idx_freight_decisions_selected_carrier_id, idx_freight_decisions_user_id, idx_logistica_reversa_cliente_id, idx_logistica_reversa_created_by, idx_logistica_reversa_entrega_id, public.freight_decisions, public.logistica_reversa
 
-### Community 303 - "20260723131130_e168be83-467b-49a6-b778-9d47f3f08cc8.sql"
+### Community 304 - "20260723131130_e168be83-467b-49a6-b778-9d47f3f08cc8.sql"
 Cohesion: 0.39
 Nodes (5): idx_dph_entity, idx_dph_predicted_at, idx_dph_risco, idx_dph_unconfirmed, public.delay_predictions_history
 
-### Community 304 - "✅ Checklist Final"
+### Community 305 - "✅ Checklist Final"
 Cohesion: 0.25
 Nodes (8): ✅ Checklist Final, Design System, Estrutura, PWA, Qualidade, Rotas, Setup Inicial, Supabase
 
-### Community 305 - "🪝 Hooks Base"
+### Community 306 - "🪝 Hooks Base"
 Cohesion: 0.25
 Nodes (8): 🪝 Hooks Base, src/hooks/auth/useAuth.tsx, src/hooks/common/useDebounce.ts, src/hooks/common/useFilters.ts, src/hooks/common/useLocalStorage.ts, src/hooks/common/usePagination.ts, src/hooks/common/useSorting.ts, src/hooks/index.ts
 
-### Community 306 - "Como Contribuir"
+### Community 307 - "Como Contribuir"
 Cohesion: 0.29
 Nodes (6): Como Contribuir, Contribuindo para o Loggi-Flow, Desenvolvimento Local, Estrutura de Commits, Padrões de Código, Pull Requests
 
-### Community 307 - "ADR 0004: Gestão de Estado e Validação"
+### Community 308 - "ADR 0004: Gestão de Estado e Validação"
 Cohesion: 0.29
 Nodes (6): ADR 0004: Gestão de Estado e Validação, Consequências, Contexto, Data, Decisão, Status
 
-### Community 308 - "ADR 0005: Observabilidade e Resiliência"
+### Community 309 - "ADR 0005: Observabilidade e Resiliência"
 Cohesion: 0.29
 Nodes (6): ADR 0005: Observabilidade e Resiliência, Consequências, Contexto, Data, Decisão, Status
 
-### Community 309 - "ADR 0008: Arquitetura Baseada em Features (Feature-Driven Architecture)"
+### Community 310 - "ADR 0008: Arquitetura Baseada em Features (Feature-Driven Architecture)"
 Cohesion: 0.29
 Nodes (6): ADR 0008: Arquitetura Baseada em Features (Feature-Driven Architecture), Consequências, Contexto, Data, Decisão, Status
 
-### Community 310 - "ADR 0014: SECURITY DEFINER Functions as First-Class RLS Building Blocks"
+### Community 311 - "ADR 0014: SECURITY DEFINER Functions as First-Class RLS Building Blocks"
 Cohesion: 0.29
 Nodes (6): ADR 0014: SECURITY DEFINER Functions as First-Class RLS Building Blocks, Consequences, Context, Decision, References, Status
 
-### Community 311 - "Regras de negócio — Loggi Flow V2"
+### Community 312 - "Regras de negócio — Loggi Flow V2"
 Cohesion: 0.29
 Nodes (6): Entidades e ciclo de vida, Gamificação, Integrações, Notificações, Regras de negócio — Loggi Flow V2, Segurança / acesso
 
-### Community 312 - "📓 Post-Mortem de Incidentes"
+### Community 313 - "📓 Post-Mortem de Incidentes"
 Cohesion: 0.29
 Nodes (6): ✅ Ações Preventivas, 🧠 Causa Raiz (5 Whys), 📝 Informações Gerais, 🔍 O Que Aconteceu?, 📓 Post-Mortem de Incidentes, ⏳ Timeline de Eventos
 
-### Community 313 - "Loggi_Flow_V2 — Regras da Casa (Hermes) — suplemento"
+### Community 314 - "Grupo P — Performance"
+Cohesion: 0.29
+Nodes (7): Grupo P — Performance, P-01 — Cinco leituras que baixam a tabela inteira, sem teto nenhum, P-02 — Notificações baixa o histórico inteiro e pagina no navegador, e o tempo real rebaixa tudo a cada aviso, P-03 — Consulta por item de lista em três hooks de indicadores, P-04 — `select("*")` em tabelas largas, P-05 — Dois filtros muito usados sem índice que sirva, P-06 — Índices duplicados: a maior parte **já foi removida**; sobram cinco candidatos
+
+### Community 315 - "Loggi_Flow_V2 — Regras da Casa (Hermes) — suplemento"
 Cohesion: 0.29
 Nodes (6): Barreiras (cadeado físico), Comandos usuais, Identidade, Loggi_Flow_V2 — Regras da Casa (Hermes) — suplemento, Padrão de Chat (Hermes) — subpasta por sessão, Regra de Ouro (casa do Joaquim)
 
-### Community 314 - "20260519180115_2a639fb5-0349-42c5-acc5-5194d9b1a8e2.sql"
+### Community 316 - "20260519180115_2a639fb5-0349-42c5-acc5-5194d9b1a8e2.sql"
 Cohesion: 0.29
 Nodes (5): public.handle_updated_at, public.get_current_organization_id(), public.organizations, set_updated_at, public.profiles
 
-### Community 315 - "20260712110825_53cc394a-b8cf-4066-8cab-ab9f0c27f83e.sql"
+### Community 317 - "20260712110825_53cc394a-b8cf-4066-8cab-ab9f0c27f83e.sql"
 Cohesion: 0.33
 Nodes (5): public.mv_carrier_performance, public.mv_dashboard_metrics, idx_mv_carrier_performance_otif, idx_mv_carrier_performance_pk, idx_mv_dashboard_metrics_singleton
 
-### Community 316 - "20251231122656_7582cddf-ba09-4ac8-923b-326123a07baa.sql"
+### Community 318 - "20251231122656_7582cddf-ba09-4ac8-923b-326123a07baa.sql"
 Cohesion: 0.38
 Nodes (5): public.update_device_last_seen, idx_known_devices_fingerprint, idx_known_devices_user_id, public.known_devices, update_known_devices_last_seen
 
-### Community 317 - "20260512142527_53747bb3-b7f1-4e5d-9ad0-fdb4b22cabf7.sql"
+### Community 319 - "20260512142527_53747bb3-b7f1-4e5d-9ad0-fdb4b22cabf7.sql"
 Cohesion: 0.29
 Nodes (4): public.validate_frete_values, public.update_updated_at_column, update_entregas_updated_at, validate_entregas_frete
 
-### Community 318 - "scripts/graphify — grafo de código (graphify)"
+### Community 320 - "scripts/graphify — grafo de código (graphify)"
 Cohesion: 0.29
 Nodes (6): Como gerar, Como usar, Em sessão de nuvem, O que fica fora do Git, O que NÃO entra no grafo, scripts/graphify — grafo de código (graphify)
 
-### Community 319 - "regras_negocio — regras de negócio para agentes de IA"
+### Community 321 - "regras_negocio — regras de negócio para agentes de IA"
 Cohesion: 0.29
 Nodes (6): Arquivos, Fontes SQL, Regras humanas, regras_negocio — regras de negócio para agentes de IA, Rodar local, Testes de regressão
 
-### Community 320 - "useAnalytics.tsx"
+### Community 322 - "Timeline.tsx"
 Cohesion: 0.29
-Nodes (6): AnalyticsChartsProps, DateRange, DemandForecast, HeatmapData, MonthlyData, TransportadoraStats
+Nodes (6): statusColors, statusIcons, StatusTimeline(), StatusTimelineProps, TimelineEvent, TimelineProps
 
-### Community 321 - "useAnalyticsFeature.ts"
+### Community 323 - "useAnalyticsFeature.ts"
 Cohesion: 0.38
 Nodes (3): BenchmarkPeriod, SummaryMetrics, TrackingMetrics
 
-### Community 322 - "useLalamoveTracking.tsx"
-Cohesion: 0.29
-Nodes (6): DriverLocation, LocationHistory, OrderDetails, OrderStop, TrackingAlert, TrackingHistoryRecord
+### Community 324 - "useWebAuthn.tsx"
+Cohesion: 0.52
+Nodes (6): base64URLDecode(), base64URLEncode(), generateChallenge(), getDeviceType(), useWebAuthn(), WebAuthnCredential
 
-### Community 323 - "api-schemas.ts"
+### Community 325 - "api-schemas.ts"
 Cohesion: 0.29
 Nodes (6): BitrixDeal, BitrixDealSchema, LalamoveOrder, LalamoveOrderSchema, RodonavesTracking, RodonavesTrackingSchema
 
-### Community 324 - "centroDistribuicao.ts"
-Cohesion: 0.43
-Nodes (5): CD_PADRAO, CENTRO_DISTRIBUICAO, CoordenadaCD, numeroValido(), resolverCentroDistribuicao()
-
-### Community 325 - "mapFallback.ts"
+### Community 326 - "mapFallback.ts"
 Cohesion: 0.52
 Nodes (5): deslocamentoEstavel(), fracao(), hashEstavel(), RAIO_DISPERSAO_GRAUS, SP
 
-### Community 326 - "20260512162404_351faab8-6435-4e92-9873-8cfacfdf2462.sql"
+### Community 327 - "20260512162404_351faab8-6435-4e92-9873-8cfacfdf2462.sql"
 Cohesion: 0.43
 Nodes (5): idx_telemetry_logs_category, idx_telemetry_logs_created_at, idx_telemetry_logs_severity, public.telemetry_logs, auth.users
 
-### Community 327 - "public.logistica_reversa"
+### Community 328 - "public.logistica_reversa"
 Cohesion: 0.29
 Nodes (6): public.logistica_reversa, auth.users, public.clientes, public.entregas, update_logistica_reversa_updated_at, update_updated_at_column
 
-### Community 328 - "20260513142952_c34bc56e-6183-4ca7-86b9-f9bc565b6d84.sql"
+### Community 329 - "20260513142952_c34bc56e-6183-4ca7-86b9-f9bc565b6d84.sql"
 Cohesion: 0.38
 Nodes (5): public.audit_logs, public.increment_version, tr_cotacoes_frete_version, tr_entregas_version, tr_transportadoras_version
 
-### Community 329 - "20260513175320_093173d8-1626-41fb-ad5a-d2e479f076b2.sql"
+### Community 330 - "20260513175320_093173d8-1626-41fb-ad5a-d2e479f076b2.sql"
 Cohesion: 0.29
 Nodes (6): idx_coletas_deleted_at, idx_entregas_deleted_at, public.error_events, auth.users, public.coletas, public.entregas
 
-### Community 330 - "20260513191627_9d6faddc-1741-4c0c-80c9-7952c00f4f4f.sql"
+### Community 331 - "20260513191627_9d6faddc-1741-4c0c-80c9-7952c00f4f4f.sql"
 Cohesion: 0.43
 Nodes (5): public.increment_version, tr_version_coletas, tr_version_cotacoes, tr_version_entregas, tr_version_transportadoras
 
-### Community 331 - "20260513194636_679a589c-a767-4a0d-a224-76a121c40fc3.sql"
+### Community 332 - "20260513194636_679a589c-a767-4a0d-a224-76a121c40fc3.sql"
 Cohesion: 0.43
 Nodes (5): public.increment_version, tr_cotacoes_frete_version, tr_cotacoes_multicanal_version, tr_entregas_version, tr_transportadoras_version
 
-### Community 332 - "20260519115243_0d5c4ad5-1b88-43d7-9ba5-45c972c45d70.sql"
+### Community 333 - "20260519115243_0d5c4ad5-1b88-43d7-9ba5-45c972c45d70.sql"
 Cohesion: 0.33
 Nodes (5): public.bitrix_sync_config, public.bitrix_sync_logs, public.notification_templates, public.performance_metrics, public.sla_alerts
 
-### Community 333 - "20260723133405_ebfce3e7-8edf-4f2f-a1a1-2520fdee28ef.sql"
+### Community 334 - "20260723133405_ebfce3e7-8edf-4f2f-a1a1-2520fdee28ef.sql"
 Cohesion: 0.29
 Nodes (6): public.count_prediction_breach_days(), public.prediction_accuracy_settings, auth.users, public.delay_predictions_history, public.update_updated_at_column, update_prediction_accuracy_settings_updated_at
-
-### Community 334 - "Loggi Flow V2 — convenções"
-Cohesion: 0.33
-Nodes (5): Commits, Código, Lint, Loggi Flow V2 — convenções, Testes
 
 ### Community 335 - "Loggi Flow V2 — convenções"
 Cohesion: 0.33
 Nodes (5): Commits, Código, Lint, Loggi Flow V2 — convenções, Testes
 
-### Community 336 - "ECC for Codex CLI"
+### Community 336 - "Loggi Flow V2 — convenções"
+Cohesion: 0.33
+Nodes (5): Commits, Código, Lint, Loggi Flow V2 — convenções, Testes
+
+### Community 337 - "ECC for Codex CLI"
 Cohesion: 0.33
 Nodes (5): ECC for Codex CLI, MCP Baseline, Multi-Agent Support, Repo Skill, Workflow Files
 
-### Community 337 - "ADR 0001: Stack Choice"
+### Community 338 - "ADR 0001: Stack Choice"
 Cohesion: 0.33
 Nodes (5): ADR 0001: Stack Choice, Consequences, Context, Decision, Status
 
-### Community 338 - "ADR 0002: Row Level Security (RLS) Strategy"
+### Community 339 - "ADR 0002: Row Level Security (RLS) Strategy"
 Cohesion: 0.33
 Nodes (5): ADR 0002: Row Level Security (RLS) Strategy, Consequences, Context, Decision, Status
 
-### Community 339 - "ADR 0003: Multi-Carrier Integration Pattern"
+### Community 340 - "ADR 0003: Multi-Carrier Integration Pattern"
 Cohesion: 0.33
 Nodes (5): ADR 0003: Multi-Carrier Integration Pattern, Consequences, Context, Decision, Status
 
-### Community 340 - "🛠️ LogiFlow Incident Playbook"
+### Community 341 - "Integrações externas e edge functions — referência para agentes"
 Cohesion: 0.33
-Nodes (5): 🛠️ LogiFlow Incident Playbook, 🚨 Nível 1 — Indisponibilidade Total do Sistema, 🔌 Nível 2 — Falha em Integração Externa (Lalamove/Rodonaves), 🔑 Nível 3 — Possível Incidente de Segurança (Leaks), 📉 Nível 4 — Performance Degradada
+Nodes (5): Antes de dizer que uma integração está pronta, CRM, mensageria e e-mail, IA, dados e mapas, Integrações externas e edge functions — referência para agentes, Transportadoras e frete
 
-### Community 341 - "🛡️ LGPD COMPLIANCE & PRIVACY POLICY"
+### Community 342 - "🛡️ LGPD COMPLIANCE & PRIVACY POLICY"
 Cohesion: 0.33
 Nodes (5): 🔍 AUDIT TRAIL, 📝 CONTROLE DE DADOS (PII), 🧹 DIREITO AO ESQUECIMENTO, 🛡️ LGPD COMPLIANCE & PRIVACY POLICY, 📜 REGISTRO DE DPO
 
-### Community 342 - "📈 Service Level Objectives (SLOs) — LogiFlow"
+### Community 343 - "📈 Service Level Objectives (SLOs) — LogiFlow"
 Cohesion: 0.33
 Nodes (5): 🎯 Disponibilidade (Availability), 💾 Integridade & Durabilidade, ⚡ Performance (Latency), 🛡️ Segurança, 📈 Service Level Objectives (SLOs) — LogiFlow
 
-### Community 343 - "🚒 LOGIFLOW SRE & ON-CALL HANDBOOK"
+### Community 344 - "🚒 LOGIFLOW SRE & ON-CALL HANDBOOK"
 Cohesion: 0.33
 Nodes (5): 📞 ESCALONAMENTO, 🚒 LOGIFLOW SRE & ON-CALL HANDBOOK, 🚨 MATRIZ DE SEVERIDADE, 🔄 POST-MORTEM POLICY, 📊 SLOs (Service Level Objectives)
 
-### Community 344 - "5. CADEIA DE FALHA DAS DEPENDÊNCIAS"
+### Community 345 - "5. CADEIA DE FALHA DAS DEPENDÊNCIAS"
 Cohesion: 0.33
 Nodes (6): 5.1 Causa raiz única, 5.2 Efeito 1 — instalação limpa impossível, 5.3 Efeito 2 — lint não executa, 5.4 Efeito 3 — 21 erros de typecheck, 5.5 Efeito 4 — falha em runtime (o mais grave), 5. CADEIA DE FALHA DAS DEPENDÊNCIAS
 
-### Community 345 - "20260712110919_2772614a-8b54-4b13-9dc1-72b5e30145a0.sql"
+### Community 346 - "20260712110919_2772614a-8b54-4b13-9dc1-72b5e30145a0.sql"
 Cohesion: 0.33
 Nodes (4): internal.mv_carrier_performance, internal.mv_dashboard_metrics, public.get_carrier_performance_fast(), public.refresh_dashboard_views()
 
-### Community 346 - "internal.reindex_hot_indexes"
+### Community 347 - "internal.reindex_hot_indexes"
 Cohesion: 0.33
 Nodes (5): pg_am, pg_index, internal.reindex_hot_indexes(), pg_class, pg_namespace
 
-### Community 347 - "20260522135837_361e17dd-e98f-4f3d-8665-a46233f12375.sql"
+### Community 348 - "20260522135837_361e17dd-e98f-4f3d-8665-a46233f12375.sql"
 Cohesion: 0.33
 Nodes (5): public.bitrix_sync_config, public.trigger_bitrix_alert_notification, on_critical_alert_bitrix_sync, public.bio_sync_alert_rules, public.trigger_bitrix_alert_notification()
 
-### Community 348 - "public.check_and_alert_health_regression"
+### Community 349 - "public.check_and_alert_health_regression"
 Cohesion: 0.33
 Nodes (5): public.db_health_score_history, public.check_and_alert_health_regression(), public.detect_health_score_regression(), public.nexus_tactical_logs, public.user_roles
 
-### Community 349 - "20260513193015_33ace41a-8a59-4265-ac72-aa74b6b89d8f.sql"
+### Community 350 - "20260513193015_33ace41a-8a59-4265-ac72-aa74b6b89d8f.sql"
 Cohesion: 0.47
 Nodes (4): public.handle_optimistic_locking, tr_cotacoes_frete_optimistic_locking, tr_entregas_optimistic_locking, tr_transportadoras_optimistic_locking
 
-### Community 350 - "scripts/seed — teste do seed do banco"
+### Community 351 - "scripts/seed — teste do seed do banco"
 Cohesion: 0.33
 Nodes (5): Como rodar, O que o seed faz, Produção, scripts/seed — teste do seed do banco, Teste
 
-### Community 351 - "is_caller_source"
+### Community 352 - "is_caller_source"
 Cohesion: 0.33
 Nodes (6): is_caller_source(), prepare_output_directory(), Path, Histórico, testes e fixtures não demonstram uso atual pela aplicação., Recusa alvos amplos ou alheios antes de qualquer coleta/limpeza., valid_previous_snapshot()
 
-### Community 352 - "useBulkActions.ts"
-Cohesion: 0.33
-Nodes (5): BulkAction, BulkActionOptions, DynamicTable, TableNames, useBulkActions()
+### Community 353 - "useQueryDetail.ts"
+Cohesion: 0.40
+Nodes (5): QueryDetailDialog(), QueryDetail, QueryIndexSuggestion, useQueryDetail(), useQueryIndexSuggestion()
 
-### Community 353 - "activity_logs"
+### Community 354 - "sanitizarUrlSupabase"
+Cohesion: 0.67
+Nodes (4): limparValorEnv(), refDoProjeto(), sanitizarUrlSupabase(), FreightConfig()
+
+### Community 355 - "activity_logs"
 Cohesion: 0.53
 Nodes (5): activity_logs, idx_activity_date, idx_activity_entity, idx_activity_user, auth.users
 
-### Community 354 - "20251228184823_f22f6b82-8ef3-4375-9b50-5752c416685c.sql"
+### Community 356 - "20251228184823_f22f6b82-8ef3-4375-9b50-5752c416685c.sql"
 Cohesion: 0.40
 Nodes (5): public.business_rules, public.rule_execution_logs, auth.users, public.update_updated_at_column, update_business_rules_updated_at
 
-### Community 355 - "20251231124450_1019d14d-6c2b-4cc5-bcc3-c26c9c58a2dd.sql"
+### Community 357 - "20251231124450_1019d14d-6c2b-4cc5-bcc3-c26c9c58a2dd.sql"
 Cohesion: 0.53
 Nodes (5): idx_webauthn_challenges_expires, idx_webauthn_credentials_user_id, public.webauthn_challenges, public.webauthn_credentials, auth.users
 
-### Community 356 - "20260102100003_n8n_workflows.sql"
+### Community 358 - "20260102100003_n8n_workflows.sql"
 Cohesion: 0.60
 Nodes (5): idx_n8n_logs_date, idx_n8n_logs_workflow, idx_n8n_workflows_active, n8n_execution_logs, n8n_workflows
 
-### Community 357 - "20260512162618_e6477c9d-6ae1-4576-97a5-400716e4992c.sql"
+### Community 359 - "20260512162618_e6477c9d-6ae1-4576-97a5-400716e4992c.sql"
 Cohesion: 0.40
 Nodes (5): idx_push_subscriptions_user, public.push_subscriptions, auth.users, public.update_updated_at_column, update_push_subscriptions_updated_at
 
-### Community 358 - "20260513193143_5c7903cf-02b1-4f53-a91a-6c8fa3aebaf7.sql"
+### Community 360 - "20260513193143_5c7903cf-02b1-4f53-a91a-6c8fa3aebaf7.sql"
 Cohesion: 0.47
 Nodes (4): public.increment_version_column, trigger_increment_version_cotacoes, trigger_increment_version_entregas, trigger_increment_version_transportadoras
 
-### Community 359 - "20260513194303_7282779d-01ef-433b-b87e-6e391079d8d2.sql"
+### Community 361 - "20260513194303_7282779d-01ef-433b-b87e-6e391079d8d2.sql"
 Cohesion: 0.47
 Nodes (4): public.increment_version_column, tr_increment_version_cotacoes_frete, tr_increment_version_entregas, tr_increment_version_transportadoras
 
-### Community 360 - "20260517185441_cccd2868-4a5b-490c-9ca8-6352e7241d95.sql"
+### Community 362 - "20260517185441_cccd2868-4a5b-490c-9ca8-6352e7241d95.sql"
 Cohesion: 0.33
 Nodes (5): idx_transportadora_rotas_cep_range, public.automation_audit_logs, public.freight_webhooks, public.transportadora_rotas, public.transportadoras
 
-### Community 361 - "20260520161759_74baccd0-28da-4076-916d-ffcde0ac6407.sql"
+### Community 363 - "20260520161759_74baccd0-28da-4076-916d-ffcde0ac6407.sql"
 Cohesion: 0.53
 Nodes (5): idx_bio_time, idx_logs_time, idx_logs_vehicle, public.bio_sync_telemetry, public.nexus_tactical_logs
 
-### Community 362 - "20260712113806_128106dc-ca72-4cb2-8ebb-e7e3df5d3b99.sql"
+### Community 364 - "20260712113806_128106dc-ca72-4cb2-8ebb-e7e3df5d3b99.sql"
 Cohesion: 0.53
 Nodes (4): idx_query_baseline_captured_at, idx_query_baseline_queryid, internal.query_baseline, internal.snapshot_query_baseline()
 
-### Community 363 - "Loggi_Flow_V2 — mapa de integração (12/11/2026)"
+### Community 365 - "Loggi_Flow_V2 — mapa de integração (12/11/2026)"
 Cohesion: 0.40
 Nodes (4): Arquivos disputados (mais de um trabalho pendente mexe neles — risco de conflito), Loggi_Flow_V2 — mapa de integração (12/11/2026), Podem ser apagadas sem perda (16), Trabalhos pendentes únicos (ordem sugerida: com PR primeiro, depois menores)
 
-### Community 364 - "C4 Architecture Model - LogiFlow"
+### Community 366 - "useGamification"
+Cohesion: 0.60
+Nodes (5): Gamificação, calculateLevel(), calculateLevelProgress(), useGamification(), xpForLevel()
+
+### Community 367 - "C4 Architecture Model - LogiFlow"
 Cohesion: 0.40
 Nodes (4): C4 Architecture Model - LogiFlow, Level 1: System Context Diagram, Level 2: Container Diagram, Level 3: Component Diagram (Logistics Feature)
 
-### Community 365 - "Disaster Recovery Runbook"
+### Community 368 - "Disaster Recovery Runbook"
 Cohesion: 0.40
 Nodes (4): Disaster Recovery Runbook, Health Monitoring, Recovery Steps, RPO & RTO
 
-### Community 366 - "🚑 Plano de Resposta a Incidentes (IRP)"
+### Community 369 - "🚑 Plano de Resposta a Incidentes (IRP)"
 Cohesion: 0.40
 Nodes (4): 🛠️ Escalabilidade de Resposta, 🔄 Fluxo de On-Call, 📊 Matriz de Severidade, 🚑 Plano de Resposta a Incidentes (IRP)
 
-### Community 367 - "Linha de base de regressão — Loggi Flow V2"
+### Community 370 - "Linha de base de regressão — Loggi Flow V2"
 Cohesion: 0.40
 Nodes (4): Build/typecheck, Erros herdados conhecidos (baseline), Inventário do que funciona (fluxos críticos), Linha de base de regressão — Loggi Flow V2
 
-### Community 368 - "CERTIFICADO DE PERFEIÇÃO 10/10 — LOGIFLOW"
+### Community 371 - "CERTIFICADO DE PERFEIÇÃO 10/10 — LOGIFLOW"
 Cohesion: 0.40
 Nodes (4): Assinatura, CERTIFICADO DE PERFEIÇÃO 10/10 — LOGIFLOW, Resultado, Sprints Executadas (18 → 33)
 
-### Community 369 - "🕵️ SECURITY PEN-TEST REPORT (SELF-AUDIT)"
+### Community 372 - "VirtualizedList.tsx"
+Cohesion: 0.40
+Nodes (4): Fase 9 — Performance, PWA, SEO e headers (161–176), @tanstack/react-virtual, VirtualizedList(), VirtualizedListProps
+
+### Community 373 - "🕵️ SECURITY PEN-TEST REPORT (SELF-AUDIT)"
 Cohesion: 0.40
 Nodes (4): 📅 DATA: 13/05/2026, 🏆 SCORE FINAL: 10/10, 🕵️ SECURITY PEN-TEST REPORT (SELF-AUDIT), 🛡️ VULNERABILIDADES TESTADAS
 
-### Community 370 - "4. TESTES — O QUE PROTEGE E O QUE NÃO PROTEGE"
+### Community 374 - "4. TESTES — O QUE PROTEGE E O QUE NÃO PROTEGE"
 Cohesion: 0.40
 Nodes (5): 4.1 Resultado da execução local, 4.2 Classificação por importação do alvo, 4.3 Os 7 testes-espelho, com citação, 4.4 Contraexemplo positivo, 4. TESTES — O QUE PROTEGE E O QUE NÃO PROTEGE
 
-### Community 371 - "20260522125611_63624b77-b52c-40d0-a1fd-4c8d282aa208.sql"
+### Community 375 - "20260522125611_63624b77-b52c-40d0-a1fd-4c8d282aa208.sql"
 Cohesion: 0.40
 Nodes (3): public.log_biometric_anomaly, public.risk_zones, tr_log_biometric_anomaly
 
-### Community 372 - "20260726150554_2c369f79-a2cb-447c-a366-3bce9a9555c2.sql"
+### Community 376 - "20260726150554_2c369f79-a2cb-447c-a366-3bce9a9555c2.sql"
 Cohesion: 0.50
 Nodes (3): public.rte_gateway_health, idx_rte_gateway_health_gateway_checked_at, public.rte_gateway_sustained_downtime()
 
-### Community 373 - "20260517191652_096dc9e8-604b-46f8-b774-bccf0864b8c0.sql"
+### Community 377 - "20260517191652_096dc9e8-604b-46f8-b774-bccf0864b8c0.sql"
 Cohesion: 0.50
 Nodes (4): public.update_user_rank, on_user_level_up, public.update_user_rank(), public.user_ranks
 
-### Community 374 - "isApp"
+### Community 378 - "isApp"
 Cohesion: 0.40
 Nodes (5): appFiles, envUsadas, isApp(), isSrc(), routeFiles
 
-### Community 375 - "cleanup_triggers_source.sql"
+### Community 379 - "cleanup_triggers_source.sql"
 Cohesion: 0.40
 Nodes (4): public.increment_version_column, public.update_updated_at_column, tr_increment_cotacoes_frete_version, update_cotacoes_frete_updated_at
 
-### Community 376 - "gen-types.sh"
+### Community 380 - "gen-types.sh"
 Cohesion: 0.60
 Nodes (3): gerar(), gen-types.sh script, uso()
 
-### Community 377 - "scripts/ops — operação"
+### Community 381 - "scripts/ops — operação"
 Cohesion: 0.40
 Nodes (4): backup_origem.sh, pos_deploy_functions.sql, scripts/ops — operação, set_missing_secrets.sh
 
-### Community 378 - "origem_remediacao_2026-08-31.sql"
+### Community 382 - "origem_remediacao_2026-08-31.sql"
 Cohesion: 0.40
 Nodes (4): public.increment_version_column, public.update_updated_at_column, tr_increment_cotacoes_frete_version, update_cotacoes_frete_updated_at
 
-### Community 379 - "public.entity_versions"
+### Community 384 - "ExportHealthReportButton.tsx"
+Cohesion: 0.60
+Nodes (4): download(), ExportHealthReportButton(), Row, toCsv()
+
+### Community 385 - "useMaintenanceWindows.ts"
+Cohesion: 0.40
+Nodes (4): fmtHour(), MaintenanceWindowsCard(), MaintenanceWindow, useMaintenanceWindows()
+
+### Community 386 - "useUnindexedForeignKeys.ts"
+Cohesion: 0.40
+Nodes (4): formatBytes(), UnindexedFksCard(), UnindexedFk, useUnindexedForeignKeys()
+
+### Community 387 - "usePredictionAccuracy.ts"
+Cohesion: 0.50
+Nodes (4): AccuracySummary, PredictionAccuracyRow, summarize(), usePredictionAccuracy()
+
+### Community 388 - "LogLevel"
+Cohesion: 0.40
+Nodes (5): LogLevel, DEBUG, ERROR, INFO, WARN
+
+### Community 389 - "public.entity_versions"
 Cohesion: 0.60
 Nodes (4): idx_versions_date, idx_versions_entity, public.entity_versions, auth.users
 
-### Community 380 - "20251220131157_984216cb-75a5-455e-b120-bf0418972c95.sql"
+### Community 390 - "20251220131157_984216cb-75a5-455e-b120-bf0418972c95.sql"
 Cohesion: 0.70
 Nodes (4): idx_notifications_created_at, idx_notifications_user_id, idx_notifications_user_read, public.notifications
 
-### Community 381 - "saved_filters"
+### Community 391 - "saved_filters"
 Cohesion: 0.60
 Nodes (4): idx_saved_filters_entity, idx_saved_filters_user, saved_filters, auth.users
 
-### Community 382 - "entity_versions"
+### Community 392 - "entity_versions"
 Cohesion: 0.60
 Nodes (4): entity_versions, idx_versions_date, idx_versions_entity, auth.users
 
-### Community 383 - "public.password_reset_requests"
+### Community 393 - "public.password_reset_requests"
 Cohesion: 0.60
 Nodes (4): idx_password_reset_requests_email, idx_password_reset_requests_status, public.password_reset_requests, auth.users
 
-### Community 384 - "20260513185625_76e51105-3336-49de-b123-057943b5e42c.sql"
+### Community 394 - "20260513185625_76e51105-3336-49de-b123-057943b5e42c.sql"
 Cohesion: 0.40
 Nodes (4): public.business_rules_config, auth.users, public.update_updated_at_column, update_business_rules_updated_at
 
-### Community 385 - "public.get_carrier_performance_stats"
+### Community 395 - "public.get_carrier_performance_stats"
 Cohesion: 0.40
 Nodes (3): public.get_carrier_performance_stats(), entregas, transportadoras
 
-### Community 386 - "public.get_monthly_analytics"
+### Community 396 - "public.get_monthly_analytics"
 Cohesion: 0.40
 Nodes (4): public.get_monthly_analytics(), public.coletas, public.entregas, public.ocorrencias
 
-### Community 387 - "public.freight_decisions"
+### Community 397 - "public.freight_decisions"
 Cohesion: 0.50
 Nodes (4): idx_freight_decisions_created_at, public.freight_decisions, auth.users, public.transportadoras
 
-### Community 388 - "public.kanban_history"
+### Community 398 - "public.kanban_history"
 Cohesion: 0.50
 Nodes (4): idx_kanban_history_delivery_id, public.kanban_history, auth.users, public.entregas
 
-### Community 389 - "public.delivery_receipt_audit"
+### Community 399 - "public.delivery_receipt_audit"
 Cohesion: 0.50
 Nodes (4): idx_delivery_receipt_audit_delivery_id, public.delivery_receipt_audit, auth.users, public.entregas
 
-### Community 390 - "public.drop_old_partitions"
+### Community 400 - "public.drop_old_partitions"
 Cohesion: 0.40
 Nodes (3): public.drop_old_partitions(), pg_class, pg_namespace
 
-### Community 391 - "public.ensure_monthly_partition"
+### Community 401 - "public.ensure_monthly_partition"
 Cohesion: 0.40
 Nodes (3): public.ensure_monthly_partition(), pg_class, pg_namespace
 
-### Community 392 - "public.get_remediation_suggestions_fast"
+### Community 402 - "public.get_remediation_suggestions_fast"
 Cohesion: 0.40
 Nodes (4): public.get_remediation_suggestions_fast(), extensions.pg_stat_statements, pg_extension, public.db_health_snapshots
 
-### Community 393 - "public.remediation_actions"
+### Community 403 - "public.remediation_actions"
 Cohesion: 0.60
 Nodes (4): idx_remediation_status, idx_remediation_suggestion, public.remediation_actions, auth.users
 
-### Community 395 - "20260723132054_9de9aeb1-7fbc-40f0-8c93-e443f0eeba3e.sql"
+### Community 405 - "20260723132054_9de9aeb1-7fbc-40f0-8c93-e443f0eeba3e.sql"
 Cohesion: 0.60
 Nodes (4): idx_delay_pred_hist_transp, public.get_calibrated_tolerance(), public.v_prediction_accuracy_by_carrier, public.delay_predictions_history
 
-### Community 396 - "20260726165713_13b8fdbe-4732-4be8-953c-9e616f80724e.sql"
+### Community 406 - "20260726165713_13b8fdbe-4732-4be8-953c-9e616f80724e.sql"
 Cohesion: 0.60
 Nodes (3): idx_rte_slo_daily_snapshots_day, idx_rte_slo_daily_snapshots_gateway_day, public.rte_slo_daily_snapshots
 
-### Community 397 - "🧩 Componentes Comuns"
+### Community 407 - "🧩 Componentes Comuns"
 Cohesion: 0.40
 Nodes (5): 🧩 Componentes Comuns, src/components/common/EmptyState.tsx, src/components/common/index.ts, src/components/common/LoadingSpinner.tsx, src/components/common/PageHeader.tsx
 
-### Community 398 - "📱 PWA Setup"
+### Community 408 - "📱 PWA Setup"
 Cohesion: 0.40
 Nodes (5): index.html (adicionar no head), public/manifest.json, public/offline.html, public/sw.js, 📱 PWA Setup
 
-### Community 399 - "public.auto_revert_ineffective_indexes"
+### Community 409 - "public.auto_revert_ineffective_indexes"
 Cohesion: 0.50
 Nodes (3): cron.job, public.auto_revert_ineffective_indexes(), pg_extension
 
-### Community 401 - "Onboarding do Desenvolvedor (LogiFlow 10/10)"
+### Community 411 - "Onboarding do Desenvolvedor (LogiFlow 10/10)"
 Cohesion: 0.50
 Nodes (3): Checklist Inicial (Objetivo: < 4h), Onboarding do Desenvolvedor (LogiFlow 10/10), Padrões de Código
 
-### Community 402 - "6. CI — CONCLUSÃO REAL, NÃO O QUE O YAML APARENTA"
+### Community 412 - "6. CI — CONCLUSÃO REAL, NÃO O QUE O YAML APARENTA"
 Cohesion: 0.50
 Nodes (4): 6.1 Amostragem, 6.1-b Três regimes de falha — leitura passo a passo, 6.2 Problemas estruturais nos workflows, 6. CI — CONCLUSÃO REAL, NÃO O QUE O YAML APARENTA
 
-### Community 403 - "overrides"
+### Community 413 - "overrides"
 Cohesion: 0.50
 Nodes (4): overrides, glob, minimatch, postcss-selector-parser
 
-### Community 405 - "scripts/gates — testes dos gates da raiz de `scripts/`"
+### Community 415 - "sonner.tsx"
+Cohesion: 0.50
+Nodes (3): next-themes, Toaster(), ToasterProps
+
+### Community 416 - "MaterialLabelPrinter"
+Cohesion: 0.50
+Nodes (4): qrcode.react, react-dom, entregaToLabel(), MaterialLabelPrinter()
+
+### Community 417 - "Auditoria de paridade origem → destino (in-DB diff)"
+Cohesion: 0.50
+Nodes (3): Auditoria de paridade origem → destino (in-DB diff), Resumo e hash de conteúdo (comparação manual entre dois bancos), Testes
+
+### Community 418 - "scripts/gates — testes dos gates da raiz de `scripts/`"
 Cohesion: 0.50
 Nodes (3): Como funcionam, Como rodar, scripts/gates — testes dos gates da raiz de `scripts/`
 
-### Community 406 - "_shared/schemas/common.ts"
+### Community 420 - "GestaoWebhooks.tsx"
+Cohesion: 0.50
+Nodes (3): GestaoWebhooks, WebhookManager(), GestaoWebhooks()
+
+### Community 421 - "BulkRouteImport.tsx"
+Cohesion: 0.67
+Nodes (3): BulkRouteImport(), parseCSVRow(), RFC-4180
+
+### Community 422 - "BloatHotspotsCard"
+Cohesion: 0.50
+Nodes (4): BloatHotspotsCard(), formatBytes(), formatWhen(), useBloatHotspots()
+
+### Community 423 - "TopTablesBySizeCard"
+Cohesion: 0.50
+Nodes (4): formatBytes(), severityVariant(), TopTablesBySizeCard(), useTopTablesBySize()
+
+### Community 425 - "lib/schemas/common.ts"
 Cohesion: 0.50
 Nodes (3): addressSchema, carrierSchema, deliverySchema
 
-### Community 408 - "20251220164816_audit_log_triggers.sql"
+### Community 427 - "20251220164816_audit_log_triggers.sql"
 Cohesion: 0.83
 Nodes (3): audit_coletas, audit_entregas, audit_log_trigger()
 
-### Community 409 - "20251228173937_3ced2e89-47d9-47f8-b1e4-afab0c1a7139.sql"
+### Community 428 - "20251228173937_3ced2e89-47d9-47f8-b1e4-afab0c1a7139.sql"
 Cohesion: 0.50
 Nodes (3): public.user_onboarding, public.update_updated_at_column, update_user_onboarding_updated_at
 
-### Community 411 - "20260323120632_7d4d174f-91ee-42bc-a29c-8e8e094b1a6c.sql"
+### Community 430 - "20260323120632_7d4d174f-91ee-42bc-a29c-8e8e094b1a6c.sql"
 Cohesion: 0.83
 Nodes (3): idx_query_telemetry_created_at, idx_query_telemetry_severity, public.query_telemetry
 
-### Community 412 - "20260403110821_5be888c5-1e55-4838-a341-ad3e8bb832c7.sql"
+### Community 431 - "20260403110821_5be888c5-1e55-4838-a341-ad3e8bb832c7.sql"
 Cohesion: 0.50
 Nodes (3): public.user_notification_preferences, public.update_updated_at_column, update_user_notification_preferences_updated_at
 
-### Community 413 - "public.get_carrier_performance_stats"
+### Community 432 - "public.get_carrier_performance_stats"
 Cohesion: 0.50
 Nodes (3): public.get_carrier_performance_stats(), entregas, transportadoras
 
-### Community 414 - "20260513140444_404202a6-3542-453c-a350-45dffffb2313.sql"
+### Community 433 - "20260513140444_404202a6-3542-453c-a350-45dffffb2313.sql"
 Cohesion: 0.50
 Nodes (3): public.feature_flags, public.update_updated_at_column, update_feature_flags_updated_at
 
-### Community 416 - "20260514210812_5f9f9e63-7b97-48ae-a86a-fafce7a586a2.sql"
+### Community 435 - "20260514210812_5f9f9e63-7b97-48ae-a86a-fafce7a586a2.sql"
 Cohesion: 0.83
 Nodes (3): idx_ai_delay_predictions_analyzed, idx_ai_delay_predictions_entity, public.ai_delay_predictions
 
-### Community 417 - "public.get_dashboard_metrics"
+### Community 436 - "public.get_dashboard_metrics"
 Cohesion: 0.50
 Nodes (3): public.get_dashboard_metrics(), public.coletas, public.entregas
 
-### Community 418 - "20260517125030_a6238132-5170-4055-9346-ca83006e9b51.sql"
+### Community 437 - "20260517125030_a6238132-5170-4055-9346-ca83006e9b51.sql"
 Cohesion: 0.50
 Nodes (3): public.freight_integration_mappings, public.freight_selection_rules, public.transportadoras
 
-### Community 419 - "20260517130051_ed84f541-8a5b-4134-a575-664859194fff.sql"
+### Community 438 - "20260517130051_ed84f541-8a5b-4134-a575-664859194fff.sql"
 Cohesion: 0.50
 Nodes (3): public.freight_integration_mappings, public.freight_selection_rules, public.transportadoras
 
-### Community 420 - "20260519171908_e2e501b1-2672-4217-8c4e-dc0ee5a7582d.sql"
+### Community 439 - "20260519171908_e2e501b1-2672-4217-8c4e-dc0ee5a7582d.sql"
 Cohesion: 0.67
 Nodes (3): public.contract_test_logs, public.system_contract_schemas, public.validate_payload_schema()
 
-### Community 421 - "public.ensure_monthly_partition"
+### Community 440 - "public.ensure_monthly_partition"
 Cohesion: 0.50
 Nodes (3): public.ensure_monthly_partition(), pg_class, pg_namespace
 
-### Community 423 - "20260726144527_3331276b-7cfb-40d6-8060-6c6bb9452cb9.sql"
+### Community 442 - "20260726144527_3331276b-7cfb-40d6-8060-6c6bb9452cb9.sql"
 Cohesion: 0.83
 Nodes (3): idx_rte_gateway_health_checked_at, idx_rte_gateway_health_gateway_checked, public.rte_gateway_health
 
-### Community 424 - "public.ensure_monthly_partition"
+### Community 443 - "public.ensure_monthly_partition"
 Cohesion: 0.50
 Nodes (3): public.ensure_monthly_partition(), pg_class, pg_namespace
 
-### Community 425 - "public.user_panel_preferences"
+### Community 444 - "public.user_panel_preferences"
 Cohesion: 0.67
 Nodes (3): idx_user_panel_preferences_user_id, public.user_panel_preferences, auth.users
 
-### Community 426 - "⚡ Configuração do Supabase"
+### Community 445 - "⚡ Configuração do Supabase"
 Cohesion: 0.50
 Nodes (4): ⚡ Configuração do Supabase, .env.example, src/integrations/supabase/client.ts, Tabelas Base (SQL Migration)
 
-### Community 427 - "🧪 Testes"
+### Community 446 - "🧪 Testes"
 Cohesion: 0.50
 Nodes (4): package.json (scripts), src/test/setup.ts, 🧪 Testes, vitest.config.ts
 
-### Community 431 - "public.delivery_receipt_audit"
+### Community 451 - "public.delivery_receipt_audit"
 Cohesion: 0.67
 Nodes (3): public.delivery_receipt_audit, idx_delivery_receipt_audit_delivery_id, idx_delivery_receipt_audit_user_id
 
-### Community 435 - "GatewaySLOResult"
+### Community 456 - "AnomaliesCard"
 Cohesion: 0.67
-Nodes (3): SLORowProps, RTESLOAlertsPanelProps, GatewaySLOResult
+Nodes (3): AnomaliesCard(), severityVariant(), useHealthAnomalies()
 
-### Community 437 - "achievements"
+### Community 457 - "ReplicationStatusCard"
+Cohesion: 0.67
+Nodes (3): fmtBytes(), ReplicationStatusCard(), useReplicationStatus()
+
+### Community 458 - "TransactionHealthCard"
+Cohesion: 0.67
+Nodes (3): formatBytes(), TransactionHealthCard(), useTransactionHealth()
+
+### Community 460 - "achievements"
 Cohesion: 0.67
 Nodes (3): public.notify_conquista_desbloqueada(), achievements, public.notify_conquista_desbloqueada()
 
-### Community 447 - "idx_alertas_custo_created_by"
+### Community 470 - "idx_alertas_custo_created_by"
 Cohesion: 0.67
 Nodes (3): idx_alertas_custo_created_by, idx_alertas_custo_transportadora_id, public.alertas_custo
 
-### Community 448 - "idx_conciliacao_itens_importados_conciliacao_id"
+### Community 471 - "idx_conciliacao_itens_importados_conciliacao_id"
 Cohesion: 0.67
 Nodes (3): idx_conciliacao_itens_importados_conciliacao_id, idx_conciliacao_itens_importados_conciliado_por, public.conciliacao_itens_importados
 
-### Community 449 - "idx_cotacoes_frete_entrega_id"
+### Community 472 - "idx_cotacoes_frete_entrega_id"
 Cohesion: 0.67
 Nodes (3): idx_cotacoes_frete_entrega_id, idx_cotacoes_frete_transportadora_id, public.cotacoes_frete
 
-### Community 450 - "idx_entregas_cliente_id"
+### Community 473 - "idx_entregas_cliente_id"
 Cohesion: 0.67
 Nodes (3): idx_entregas_cliente_id, idx_entregas_transportadora_id, public.entregas
 
-### Community 451 - "idx_freight_decisions_selected_carrier_id"
+### Community 474 - "idx_freight_decisions_selected_carrier_id"
 Cohesion: 0.67
 Nodes (3): idx_freight_decisions_selected_carrier_id, idx_freight_decisions_user_id, public.freight_decisions
 
-### Community 452 - "idx_kanban_history_action_by"
+### Community 475 - "idx_kanban_history_action_by"
 Cohesion: 0.67
 Nodes (3): idx_kanban_history_action_by, idx_kanban_history_delivery_id, public.kanban_history
 
-### Community 453 - "idx_ocorrencias_coleta_id"
+### Community 476 - "idx_ocorrencias_coleta_id"
 Cohesion: 0.67
 Nodes (3): idx_ocorrencias_coleta_id, idx_ocorrencias_entrega_id, public.ocorrencias
 
-### Community 454 - "idx_user_levels_rank_id"
+### Community 477 - "idx_user_levels_rank_id"
 Cohesion: 0.67
 Nodes (3): idx_user_levels_rank_id, idx_user_levels_user_id, public.user_levels
 
-### Community 462 - "🎨 Configuração do Design System"
+### Community 485 - "🎨 Configuração do Design System"
 Cohesion: 0.67
 Nodes (3): 🎨 Configuração do Design System, src/index.css (Variáveis CSS), tailwind.config.ts
 
-### Community 463 - "🎯 Criação do Projeto"
+### Community 486 - "🎯 Criação do Projeto"
 Cohesion: 0.67
 Nodes (3): 🎯 Criação do Projeto, Opção 1: Via Lovable (Recomendado), Opção 2: Via Terminal (Local)
 
 ## Knowledge Gaps
-- **3149 isolated node(s):** `session-start.sh script`, `PATH`, `@commitlint/config-conventional`, `$schema`, `style` (+3144 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4489 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **478 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **3151 isolated node(s):** `session-start.sh script`, `PATH`, `@commitlint/config-conventional`, `$schema`, `style` (+3146 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4491 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **482 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `vitest` to `whatIfSimulator.ts`, `statusTransitions.ts`, `gatewaySLO.ts`, `rootCauseAnalyzer.ts`, `useAuth`, `latencyTrend.ts`, `package.json`, `RecentAlert`, `requireString`, `capabilities.ts`, `eventCodes.ts`, `renderWithQuery.tsx`, `LiveStatusBar.tsx`, `Fase 2, item 3 - previsao de frete inventada (PR #159)`, `MECartValidation.ts`, `mitigationRecommender.ts`, `centroDistribuicao.ts`, `mapFallback.ts`, `ref_node_fs`, `buildEventKey`, `2. AS 20 DIMENSÕES`, `useSLANotifications.tsx`, `hooks/rodonaves/index.ts`, `formatters.ts`, `whatIfCompare.ts`, `whatIfScenarios.ts`, `sloReport.ts`, `sloAlerts.ts`?**
-  _High betweenness centrality (0.121) - this node is a cross-community bridge._
-- **Why does `cn()` connect `cn` to `Envios.tsx`, `lucide-react`, `react`, `sonner`, `gatewaySLO.ts`, `client.ts`, `ui/index.ts`, `ConciliacaoExport.tsx`, `useAuth`, `App.tsx`, `Onda 6 — performance (202-240)`, `useMediaQuery.ts`, `MEEtiquetasPanel.tsx`, `toggle-group.tsx`, `AchievementBadge.tsx`, `Plano de UX de navegação — 200 etapas`, `Fase 7 — Coleta Rodonaves (075–086)`, `PainelSLA.tsx`, `Relatorios`, `13. Código morto (MORTO)`, `carousel.tsx`, `DeliveryReceiptUpload.tsx`, `MEAddressBlock.tsx`, `4. Botões, controles e telas sem efeito (PARCIAL)`, `Index.tsx`, `LiveStatusBar.tsx`, `Onda 2 e seguintes — interface, hooks e robustez (062-131)`, `useToast`, `useRealtime`, `form.tsx`, `micro-interactions.tsx`, `ConfirmDialog`, `CotacaoFrete.tsx`, `Header.tsx`, `useLocalStorage`, `.error`, `AppSidebar.tsx`, `chart.tsx`, `lib/index.ts`, `Etapas`, `Fase 11 — Portal público e comunicação (101–110)`, `CSVImporter.tsx`, `Despachos`, `GlobalSearch.tsx`, `jspdf`, `useAuditLogs.tsx`, `whatIfScenarios.ts`, `sloReport.ts`, `PasswordStrengthIndicator.tsx`, `MapboxMap.tsx`, `sloAlerts.ts`, `StatusBadge.tsx`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
-- **Why does `react` connect `react` to `Envios.tsx`, `accessibility/index.ts`, `lucide-react`, `sonner`, `db-observability/index.ts`, `client.ts`, `ui/index.ts`, `AIFreightForecasting.tsx`, `cn`, `useAuth`, `App.tsx`, `useGamification.tsx`, `LazyProviders.tsx`, `useMediaQuery.ts`, `package.json`, `MEEtiquetasPanel.tsx`, `toggle-group.tsx`, `useGamification`, `Plano de UX de navegação — 200 etapas`, `PainelSLA.tsx`, `13. Código morto (MORTO)`, `useVirtualTable.ts`, `DeliveryReceiptUpload.tsx`, `carousel.tsx`, `MEAddressBlock.tsx`, `4. Botões, controles e telas sem efeito (PARCIAL)`, `NexusCoverageMap.tsx`, `renderWithQuery.tsx`, `Index.tsx`, `LiveStatusBar.tsx`, `useToast`, `useRealtime`, `form.tsx`, `micro-interactions.tsx`, `CotacaoFrete.tsx`, `RuleEditor.tsx`, `Header.tsx`, `useKeyboardShortcuts.ts`, `useLocalStorage`, `usePredictionAccuracySettings.ts`, `vitest`, `useLalamoveTracking.tsx`, `celebrationSounds.ts`, `AppSidebar.tsx`, `chart.tsx`, `useDelayPrediction.tsx`, `useWebAuthn.tsx`, `DORAMetrics.tsx`, `CSVImporter.tsx`, `useSLANotifications.tsx`, `hooks/rodonaves/index.ts`, `GlobalSearch.tsx`, `useTimezone.tsx`, `useBulkActions.ts`, `ErrorBoundary`, `Fase 6 — Feedback visual, transições e estados (107–130)`, `useSmartAlerts.tsx`, `MaterialLabelPrinter.tsx`, `PasswordStrengthIndicator.tsx`, `MapboxMap.tsx`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+- **Why does `vitest` connect `vitest` to `client.ts`, `MECartValidation.ts`, `whatIfSimulator.ts`, `rootCauseAnalyzer.ts`, `statusTransitions.ts`, `.write`, `package.json`, `mitigationRerank.test.ts`, `requireString`, `latencyTrend.ts`, `capabilities.ts`, `eventCodes.ts`, `fileSignature.ts`, `mitigationRecommender.ts`, `Plano Front‑End Sênior + Contratos de API — 190 etapas`, `freightForecast.ts`, `MapboxMap.tsx`, `mapFallback.ts`, `2. AS 20 DIMENSÕES`, `CSVImporter.tsx`, `RTESLOAlertsPanel.tsx`, `hooks/rodonaves/index.ts`, `sanitizarUrlSupabase`, `formatters.ts`, `WhatIfPanel.tsx`, `gatewaySLO.ts`, `sloReport.ts`, `whatIfScenarios.ts`?**
+  _High betweenness centrality (0.125) - this node is a cross-community bridge._
+- **Why does `cn()` connect `cn` to `client.ts`, `input.tsx`, `lucide-react`, `react`, `Transportadoras.tsx`, `Onda 2 e seguintes — interface, hooks e robustez (062-131)`, `MainLayout.tsx`, `StatusBadge.tsx`, `OnboardingTooltip.tsx`, `Envios.tsx`, `ui/index.ts`, `Fase 5 — Rastreio Rodonaves automatizado (051–064)`, `Onda 6 — performance (202-240)`, `ImportacaoMassa.tsx`, `Coletas.tsx`, `navigation-menu.tsx`, `EmptyState.tsx`, `toggle-group.tsx`, `StepProgress.tsx`, `Fase 7 — Coleta Rodonaves (075–086)`, `CotacaoMultiCanal.tsx`, `avatar.tsx`, `carousel.tsx`, `form.tsx`, `Onda 8 — higiene, CI, observabilidade e fechamento (241-300)`, `AutomacaoRegras.tsx`, `AIAssistant.tsx`, `Fase 2 — Camada de provedor alternável (011–020)`, `RankingPodium.tsx`, `useRealtime`, `AdminTelemetria.tsx`, `WidgetErrorBoundary.tsx`, `micro-interactions.tsx`, `useSmartAlerts.tsx`, `GestaoRodonaves.tsx`, `lib/index.ts`, `📋 PLANO EXAUSTIVO DE MELHORIAS — LogiFlow 2026`, `Timeline.tsx`, `MapboxMap.tsx`, `ActionButton`, `chart.tsx`, `CSVImporter.tsx`, `sidebar.tsx`, `hooks/ui/use-toast.ts`, `GlobalSearch.tsx`, `RTESLOAlertsPanel.tsx`, `Fase 11 — Portal público e comunicação (101–110)`, `PreferencePanel.tsx`, `WhatIfPanel.tsx`, `gatewaySLO.ts`, `sloReport.ts`, `MapaRotas`, `formatCurrency`, `DraggableDashboard.tsx`, `PasswordStrengthIndicator.tsx`, `LoadingSpinner.tsx`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `client.ts`, `input.tsx`, `accessibility/index.ts`, `lucide-react`, `Transportadoras.tsx`, `Onda 2 e seguintes — interface, hooks e robustez (062-131)`, `MainLayout.tsx`, `OnboardingTooltip.tsx`, `useLocalStorage`, `Envios.tsx`, `ui/index.ts`, `cn`, `GestaoMelhorEnvio.tsx`, `Onda 6 — performance (202-240)`, `ImportacaoMassa.tsx`, `package.json`, `Coletas.tsx`, `navigation-menu.tsx`, `EmptyState.tsx`, `toggle-group.tsx`, `App.tsx`, `useMediaQuery.ts`, `CotacaoMultiCanal.tsx`, `avatar.tsx`, `carousel.tsx`, `form.tsx`, `sonner.tsx`, `AIAssistant.tsx`, `BulkRouteImport.tsx`, `useRealtime`, `NexusCoverageMap.tsx`, `AdminTelemetria.tsx`, `vitest`, `WidgetErrorBoundary.tsx`, `micro-interactions.tsx`, `RootCausePanel.tsx`, `GestaoRodonaves.tsx`, `useSmartAlerts.tsx`, `celebrationSounds.ts`, `usePredictionAccuracySettings.ts`, `useBusinessRules.tsx`, `useWebAuthn.tsx`, `MapboxMap.tsx`, `chart.tsx`, `CSVImporter.tsx`, `sidebar.tsx`, `hooks/ui/use-toast.ts`, `Fase 6 — Feedback visual, transições e estados (107–130)`, `GlobalSearch.tsx`, `RTESLOAlertsPanel.tsx`, `DORAMetrics.tsx`, `useTimezone.tsx`, `ErrorBoundary`, `hooks/rodonaves/index.ts`, `LazyProviders.tsx`, `useSLANotifications.tsx`, `Auth.tsx`, `PreferencePanel.tsx`, `WhatIfPanel.tsx`, `VirtualizedList.tsx`, `DraggableDashboard.tsx`, `PasswordStrengthIndicator.tsx`, `useKeyboardShortcuts.ts`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **What connects `session-start.sh script`, `PATH`, `@commitlint/config-conventional` to the rest of the system?**
-  _3149 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Envios.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.025972002181648184 - nodes in this community are weakly interconnected._
+  _3151 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `client.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.020242914979757085 - nodes in this community are weakly interconnected._
+- **Should `input.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.03159141766486771 - nodes in this community are weakly interconnected._
 - **Should `lucide-react` be split into smaller, more focused modules?**
-  _Cohesion score 0.036394106115221654 - nodes in this community are weakly interconnected._
-- **Should `react` be split into smaller, more focused modules?**
-  _Cohesion score 0.03322708393702308 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04570821153335105 - nodes in this community are weakly interconnected._

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fd419b18f44f41bfe7e7dfc30577258b0a0406e3` (2026-11-23T20:26:31-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ca15101abbb97feeec8885227d3ee7e602dd6c39` (2026-11-23T20:56:48-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (807), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (809), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1500 |
-| arquivos_codigo | 894 |
-| linhas_codigo | 176591 |
+| arquivos_total | 1502 |
+| arquivos_codigo | 896 |
+| linhas_codigo | 176765 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 250 |
 | cron_jobs | 28 |
-| testes | 139 |
+| testes | 140 |
 | workflows | 17 |
 | scripts | 62 |
 | docs_md | 262 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (121), src/features (41), src/components (14)
 - servicos_logica: src/lib (34), src/services (5), src/utils (5)
-- testes: co-localizado (*.test) (78), outro (47), tests/ (14)
+- testes: co-localizado (*.test) (78), outro (47), tests/ (15)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
@@ -275,15 +275,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9605 nós · 23032 arestas · 907 comunidades · grafo do commit `fd419b18`
-- comunidades maiores: Envios.tsx (278), lucide-react (252), react (204), sonner (160), db-observability/index.ts (160), client.ts (155), ui/index.ts (117), ref_node_path (116), cn (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (90), useAuth (86)
+- 9613 nós · 23069 arestas · 930 comunidades · grafo do commit `ca15101a`
+- comunidades maiores: client.ts (248), input.tsx (214), lucide-react (213), react (194), Transportadoras.tsx (125), Onda 2 e seguintes — interface, hooks e robustez (062-131) (113), MainLayout.tsx (107), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (100), Envios.tsx (95), ui/index.ts (90), _shared/logger.ts (88)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), playNote() (src/utils/celebrationSounds.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- package-lock.json (26)
-- package.json (26)
-- docs/qa/05-PROGRESSO.md (22)
+- package-lock.json (25)
+- package.json (25)
+- docs/qa/05-PROGRESSO.md (23)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - .github/workflows/contexto-ia.yml (8)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-23 `ca15101` fix: valida peso e UF na smart-carrier-selection antes do calculo (etapa 146)
 - 2026-11-23 `fd419b1` fix: allowlist de campos e validacao de action/reportId no scheduled-reports (etapas 143-145)
 - 2026-11-23 `232c7d5` fix: chave de dedupe deterministica nos webhooks lalamove, nexus e carrier (etapas 138-141) (#348)
 - 2026-11-23 `21a5d27` fix: grava o marcador de idempotencia antes do write nos webhooks (etapas 132-137) (#347)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-23 `0b42fec` infra: adiciona concurrency ao ci.yml para cancelar runs obsoletos (#319)
 - 2026-11-23 `5229a52` docs: etapas 241-243 — avisos de obsolescencia e correcao das tres afirmacoes refutadas (#327)
 - 2026-11-23 `035b73d` feat: etapa 036 — KanbanEntregas valida a transicao antes de gravar (#324)
-- 2026-11-23 `2e3e3b6` chore: sincroniza 05-PROGRESSO com etapas ja mergeadas (#326)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

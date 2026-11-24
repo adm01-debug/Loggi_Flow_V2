@@ -4451,7 +4451,12 @@
   ],
   "supabase/functions/smart-carrier-selection/index.ts": [
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/validate.ts",
+   "supabase/functions/smart-carrier-selection/parse.ts"
+  ],
+  "supabase/functions/smart-carrier-selection/parse.ts": [
+   "supabase/functions/_shared/validate.ts"
   ],
   "supabase/functions/validate-login/index.ts": [
    "supabase/functions/_shared/logger.ts",

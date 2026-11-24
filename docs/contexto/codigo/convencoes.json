@@ -23,7 +23,7 @@
   "testes": [
    "co-localizado (*.test) (78)",
    "outro (47)",
-   "tests/ (14)"
+   "tests/ (15)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: valida peso e UF na smart-carrier-selection antes do calculo (etapa 146)",
    "fix: allowlist de campos e validacao de action/reportId no scheduled-reports (etapas 143-145)",
    "fix: chave de dedupe deterministica nos webhooks lalamove, nexus e carrier (etapas 138-141) (#348)",
    "fix: grava o marcador de idempotencia antes do write nos webhooks (etapas 132-137) (#347)",
-   "fix: nome unico por instancia nos canais realtime de quatro hooks (etapas 128-131) (#346)",
-   "fix: cancela temporizadores sem referencia em seis hooks (etapas 123-127) (#345)"
+   "fix: nome unico por instancia nos canais realtime de quatro hooks (etapas 128-131) (#346)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

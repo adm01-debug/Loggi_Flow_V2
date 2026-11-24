@@ -1600,8 +1600,8 @@
   {
    "nome": "smart-carrier-selection",
    "entrada": "supabase/functions/smart-carrier-selection/index.ts",
-   "arquivos": 1,
-   "linhas": 251,
+   "arquivos": 2,
+   "linhas": 307,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1625,7 +1625,8 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
-    "logger.ts"
+    "logger.ts",
+    "validate.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/logistics/useSmartCarrierSelection.tsx",
