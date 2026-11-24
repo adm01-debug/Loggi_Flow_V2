@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2c4ff205f12aef1b99e21d77b4a86c89a99369ec",
+  "commit": "843364a25e3382ae03e4cb41365f497b6cb0e535",
   "branch": "main",
-  "data_commit": "2026-11-24T15:25:42-03:00",
+  "data_commit": "2026-11-24T15:36:48-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "843364a",
+    "data": "2026-11-24",
+    "assunto": "fix: payload de bloqueio da RTE nao vira linha nem dado na UI (#452)"
+   },
    {
     "sha": "2c4ff20",
     "data": "2026-11-24",
@@ -126,11 +131,6 @@
     "sha": "b721b85",
     "data": "2026-11-24",
     "assunto": "fix: exclusão lógica em Fretes Internos (etapa 057) (#427)"
-   },
-   {
-    "sha": "fb0f0ef",
-    "data": "2026-11-24",
-    "assunto": "chore(db): sincronizar artefatos com o banco [auto] (#426)"
    }
   ],
   "arquivos_mudados_7d": 697,
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/hooks/logistics",
-    "mudancas": 85
+    "mudancas": 86
    },
    {
     "pasta": "src/features/db-observability",
@@ -156,6 +156,10 @@
     "mudancas": 53
    },
    {
+    "pasta": "src/lib/rodonaves",
+    "mudancas": 32
+   },
+   {
     "pasta": "supabase/functions/_shared",
     "mudancas": 32
    },
@@ -165,10 +169,6 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 30
-   },
-   {
-    "pasta": "src/lib/rodonaves",
     "mudancas": 30
    },
    {
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "src/components/rodonaves",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "pasta": "src/hooks/analytics",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/pages/Despachos.tsx",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 281
+    "commits": 282
    },
    {
     "autor": "github-actions[bot]",
@@ -309,14 +309,14 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 9
+    "commits": 8
    }
   ]
  },
  "contagens": {
   "arquivos_total": 1609,
   "arquivos_codigo": 990,
-  "linhas_codigo": 189342,
+  "linhas_codigo": 189406,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -452,7 +452,7 @@
   },
   "src/components": {
    "arquivos": 302,
-   "linhas": 52025
+   "linhas": 52045
   },
   "src/features": {
    "arquivos": 90,
@@ -460,7 +460,7 @@
   },
   "src/hooks": {
    "arquivos": 131,
-   "linhas": 20750
+   "linhas": 20757
   },
   "src/i18n.ts": {
    "arquivos": 1,
@@ -472,7 +472,7 @@
   },
   "src/lib": {
    "arquivos": 66,
-   "linhas": 7970
+   "linhas": 8007
   },
   "src/main.tsx": {
    "arquivos": 1,

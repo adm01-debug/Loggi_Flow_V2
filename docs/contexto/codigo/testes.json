@@ -683,11 +683,11 @@
   {
    "arquivo": "src/lib/rodonaves/fallbackNotice.test.ts",
    "tipo": "unit",
-   "linhas": 58,
+   "linhas": 85,
    "testa": [
     "src/lib/rodonaves/fallbackNotice.ts"
    ],
-   "casos": 7
+   "casos": 10
   },
   {
    "arquivo": "src/lib/rodonaves/freightHealth.test.ts",

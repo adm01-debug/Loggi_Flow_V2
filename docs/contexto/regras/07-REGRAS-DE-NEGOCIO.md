@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2c4ff205f1` · branch `main` · 2026-11-24 18:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `843364a25e` · branch `main` · 2026-11-24 18:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2256,7 +2256,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (956 testes em 111 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (960 testes em 111 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2277,6 +2277,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/ai-logistics-assistant-texto.spec.ts` | 15 | parseAssistantRequest · aceita o pedido mínimo e assume histórico vazio e stream desligado · apara espaços das pontas da pergunta · mantém o alias prompt aceito pelo app antigo … |
 | `tests/contracts/evolution-whatsapp-envio.spec.ts` | 15 | parseSendTextRequest · aceita o envio real do hook com instance da lista e E.164 · aceita telefone com DDI sem o + e recusa o que não é E.164 · recusa telefone curto, com máscara ou com letras em vez de normalizar … |
 | `src/components/security/SecurityOverviewPanel.regression.test.ts` | 14 | SecurityOverviewPanel — score computation · baseline score is 50 with no signals and MFA disabled · MFA adds 20 points · trusted-devices ratio adds up to 10 rounded … |
+| `src/lib/rodonaves/fallbackNotice.test.ts` | 13 | extractFallbackNotice · devolve null quando a rota principal respondeu · acha o aviso dentro de data · marca blocked quando nenhuma alternativa existia … |
 | `tests/contracts/melhor-envio-cotacao.spec.ts` | 12 | melhor-envio-api: corpo da cotação (etapa 151 / B-04) · aceita o payload do painel e normaliza os CEPs para 8 dígitos · recusa cotação sem CEP de destino, nomeando o campo · recusa CEP que não tem 8 dígitos … |
 | `tests/contracts/notificacoes-realtime-agrupado.spec.ts` | 12 | Notificacoes: tempo real agrupado (etapa 216 / P-02) · a tela mantem o tempo real e nao recarrega a listagem por aviso · o payload do tempo real traz a linha — e por isso o update pode ser pontual · acumula a rajada numa janela de 300 a 500 ms … |
 | `tests/contracts/ocr-receipt-entrada.spec.ts` | 12 | parseReceiptRequest · aceita o caminho que o componente de upload grava · aceita imagem com qualquer extensão do upload (HEIC, JPEG, PNG) · recusa caminho fora da pasta receipts … |
@@ -2291,7 +2292,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/hooks/rodonaves/useGatewayHealth.test.ts` | 9 | aggregateUptime · retorna vazio para histórico vazio · calcula uptime percentual corretamente · separa métricas por gateway … |
 | `src/lib/predictions/whatIfCompare.test.ts` | 9 | compareScenarios — base · calcula deltas simples e vencedor por OTIF · empate em OTIF → desempata por confiança · empate total → tie … |
 | `src/lib/predictions/whatIfSimulator.test.ts` | 9 | simulateWhatIf — comportamento base · retorna projeção neutra sem seleção · usa Δ histórico quando measured>0 · usa estimativa conservadora quando sem histórico … |
-| `src/lib/rodonaves/fallbackNotice.test.ts` | 9 | extractFallbackNotice · devolve null quando a rota principal respondeu · acha o aviso dentro de data · marca blocked quando nenhuma alternativa existia … |
 | `tests/contracts/event-key.spec.ts` | 9 | buildEventKey (etapa 138, achado B-02) · o mesmo evento gera sempre a mesma chave · descarta partes vazias e devolve null quando nada identifica o evento · sem identificador, entra o hash do corpo - deterministico, nunca aleatorio … |
 | `tests/contracts/ingest-biosync-input.spec.ts` | 9 | ingest-biosync: heart_rate validado (etapa 148 / B-04) · aceita leitura válida e preserva os campos do contrato · aceita os limites fisiológicos 20 e 300 · recusa texto no batimento em vez de decidir o alerta por coerção … |
 | `tests/contracts/invoke-function-timeout.spec.ts` | 9 | invokeFunction · chama o gateway do projeto com o token de serviço e devolve o corpo · não repete a barra quando a URL já termina em / · devolve ok:false com status quando a função responde erro … |
@@ -2530,6 +2530,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | envio apenas do prefixo de 5 hex. A senha nunca sai do navegador. | `src/components/auth/PasswordStrengthIndicator.tsx` |
 | Validação de cor para evitar XSS via atributo de estilo (etapa 292) | `src/components/map/MapboxMap.tsx` |
 | Show prompt after a short delay if permission not granted and not dismissed | `src/components/notifications/BrowserNotificationPrompt.tsx` |
+| bloqueio do gateway não pode ser tratado como resultado. | `src/components/rodonaves/RTECustomerManager.tsx` |
 | apenas por administradores) e consumo de error budget por gateway. | `src/components/rodonaves/RTEGatewaySLOPanel.tsx` |
 | Check single permission | `src/components/security/PermissionGate.tsx` |
 | Check if role has permission | `src/components/security/PermissionMatrix.tsx` |
@@ -2563,6 +2564,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `Invalid supabaseUrl: Must be a valid HTTP or HTTPS URL` porque o valor | `src/lib/supabaseEnv.ts` |
 | * Painel de env nao tem validacao; o codigo precisa ter. | `src/lib/supabaseEnv.ts` |
 | Custom CNPJ validation with digit verification | `src/lib/validations.ts` |
+| portanto, não carrega dado nenhum — esse payload não pode virar registro ou | `src/lib/rodonaves/fallbackNotice.ts` |
 | * Implementa as três regras de negócio derivadas do mapa de EventCodes: | `src/lib/rodonaves/freightHealth.ts` |
 | - ATRASADO: dias úteis decorridos desde a emissão > prazo previsto, | `src/lib/rodonaves/freightHealth.ts` |
 | Guarda de segurança: no máximo 10 anos de iteração. | `src/lib/rodonaves/freightHealth.ts` |
