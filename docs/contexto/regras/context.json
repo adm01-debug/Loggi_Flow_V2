@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "330f6d328e5e21ad5c786704755725234d77dc43",
+  "sha": "24d37a452621c0da9ebaf938df028ba5b720833b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 05:22 UTC",
-  "files_total": 1555,
-  "code_files": 1203,
-  "code_lines": 197419,
+  "generated_at": "2026-11-24 05:32 UTC",
+  "files_total": 1556,
+  "code_files": 1204,
+  "code_lines": 197484,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "ead530b33ffd2fd6",
+ "facts_hash": "f636375a508bc762",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 394,
+   ".ts": 395,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30341,7 +30341,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15248,
+   "lines": 15244,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30622,8 +30622,8 @@
   },
   {
    "module": "tests",
-   "files": 47,
-   "lines": 4182,
+   "files": 48,
+   "lines": 4251,
    "tables": [
     "audit_logs",
     "freight_selection_rules",
@@ -30682,6 +30682,7 @@
     "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
     "tests/contracts/scheduled-reports-erro-interno.spec.ts",
     "tests/contracts/scheduled-reports-fields.spec.ts",
+    "tests/contracts/secure-store-cors.spec.ts",
     "tests/contracts/send-password-reset-envio.spec.ts",
     "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
     "tests/contracts/smart-carrier-selection-input.spec.ts",
@@ -50655,6 +50656,38 @@
    {
     "file": "tests/contracts/scheduled-reports-fields.spec.ts",
     "name": "a edge usa o payload validado e devolve 400/422, nunca 500"
+   },
+   {
+    "file": "tests/contracts/secure-store-cors.spec.ts",
+    "name": "secure-store: CORS resolvido pela origem da requisicao"
+   },
+   {
+    "file": "tests/contracts/secure-store-cors.spec.ts",
+    "name": "nao tem mais o curinga de CORS escrito a mao"
+   },
+   {
+    "file": "tests/contracts/secure-store-cors.spec.ts",
+    "name": "usa o helper compartilhado, nao a constante estatica"
+   },
+   {
+    "file": "tests/contracts/secure-store-cors.spec.ts",
+    "name": "resolve a origem antes do preflight, senao o OPTIONS sai sem CORS"
+   },
+   {
+    "file": "tests/contracts/secure-store-cors.spec.ts",
+    "name": "todas as respostas usam os cabecalhos resolvidos"
+   },
+   {
+    "file": "tests/contracts/secure-store-cors.spec.ts",
+    "name": "o 429 continua com Retry-After e a origem resolvida"
+   },
+   {
+    "file": "tests/contracts/secure-store-cors.spec.ts",
+    "name": "o limite de taxa e a autenticacao continuam antes de ler o corpo"
+   },
+   {
+    "file": "tests/contracts/secure-store-cors.spec.ts",
+    "name": "o erro interno do padrao B-06 continua intacto (500, sem dado sensivel)"
    },
    {
     "file": "tests/contracts/send-password-reset-envio.spec.ts",
@@ -89077,7 +89110,7 @@
   },
   "supabase/functions/secure-store/index.ts": {
    "path": "supabase/functions/secure-store/index.ts",
-   "lines": 97,
+   "lines": 93,
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
@@ -91363,6 +91396,21 @@
     "a edge usa o payload validado e devolve 400/422, nunca 500"
    ]
   },
+  "tests/contracts/secure-store-cors.spec.ts": {
+   "path": "tests/contracts/secure-store-cors.spec.ts",
+   "lines": 69,
+   "is_test": true,
+   "tests": [
+    "secure-store: CORS resolvido pela origem da requisicao",
+    "nao tem mais o curinga de CORS escrito a mao",
+    "usa o helper compartilhado, nao a constante estatica",
+    "resolve a origem antes do preflight, senao o OPTIONS sai sem CORS",
+    "todas as respostas usam os cabecalhos resolvidos",
+    "o 429 continua com Retry-After e a origem resolvida",
+    "o limite de taxa e a autenticacao continuam antes de ler o corpo",
+    "o erro interno do padrao B-06 continua intacto (500, sem dado sensivel)"
+   ]
+  },
   "tests/contracts/send-password-reset-envio.spec.ts": {
    "path": "tests/contracts/send-password-reset-envio.spec.ts",
    "lines": 53,
@@ -91599,10 +91647,21 @@
   }
  },
  "git": {
-  "sha": "330f6d328e5e21ad5c786704755725234d77dc43",
+  "sha": "24d37a452621c0da9ebaf938df028ba5b720833b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "24d37a4",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: secure-store resolve o CORS pela origem da requisicao (etapa 179) (#383)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/secure-store/index.ts",
+     "tests/contracts/secure-store-cors.spec.ts"
+    ]
+   },
    {
     "sha": "330f6d3",
     "date": "2026-11-24",
@@ -91940,18 +91999,6 @@
      "supabase/functions/resend-email/parse.ts",
      "tests/contracts/resend-email-contrato.spec.ts"
     ]
-   },
-   {
-    "sha": "5347200",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: fecha path e method da lalamove-api em lista de rotas (etapa 149) (#353)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/lalamove-api/index.ts",
-     "supabase/functions/lalamove-api/parse.ts",
-     "tests/contracts/lalamove-api-route.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -91988,12 +92035,16 @@
     2
    ],
    [
-    "supabase/functions/lalamove-api/index.ts",
+    "supabase/functions/ingest-biosync/index.ts",
     2
    ],
    [
-    "supabase/functions/ingest-biosync/index.ts",
-    2
+    "supabase/functions/secure-store/index.ts",
+    1
+   ],
+   [
+    "tests/contracts/secure-store-cors.spec.ts",
+    1
    ],
    [
     "supabase/functions/bitrix24-integration/index.ts",
@@ -92029,10 +92080,6 @@
    ],
    [
     "supabase/functions/smart-carrier-selection/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
     1
    ]
   ]

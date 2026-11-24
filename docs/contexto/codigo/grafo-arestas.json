@@ -4512,6 +4512,7 @@
    "supabase/functions/scheduled-reports/fields.ts"
   ],
   "supabase/functions/secure-store/index.ts": [
+   "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/crypto.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts"

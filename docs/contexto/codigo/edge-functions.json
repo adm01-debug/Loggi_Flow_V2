@@ -1537,7 +1537,7 @@
    "nome": "secure-store",
    "entrada": "supabase/functions/secure-store/index.ts",
    "arquivos": 1,
-   "linhas": 97,
+   "linhas": 93,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1549,6 +1549,7 @@
     "SUPABASE_URL"
    ],
    "env_via_shared": [
+    "ALLOWED_ORIGINS",
     "FIELD_ENCRYPTION_KEY",
     "SUPABASE_SERVICE_ROLE_KEY"
    ],
@@ -1556,6 +1557,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "cors.ts",
     "crypto.ts",
     "logger.ts",
     "rateLimiter.ts"

@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 172,
+ "total": 173,
  "por_tipo": {
-  "contrato": 37,
+  "contrato": 38,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -18,11 +18,11 @@
    "arquivos": 78
   },
   {
-   "padrao": "outro",
-   "arquivos": 47
+   "padrao": "tests/",
+   "arquivos": 48
   },
   {
-   "padrao": "tests/",
+   "padrao": "outro",
    "arquivos": 47
   }
  ],
@@ -1310,6 +1310,13 @@
     "supabase/functions/_shared/validate.ts",
     "supabase/functions/scheduled-reports/fields.ts"
    ],
+   "casos": 7
+  },
+  {
+   "arquivo": "tests/contracts/secure-store-cors.spec.ts",
+   "tipo": "contrato",
+   "linhas": 69,
+   "testa": [],
    "casos": 7
   },
   {
