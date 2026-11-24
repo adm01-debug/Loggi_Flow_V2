@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 63,
+ "total": 64,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -190,6 +190,17 @@
    "workflows": [
     "ci.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/check-dedupe-keys.mjs",
+   "descricao": "Etapa 142 do plano QA (achado B-02): chave de dedupe nao pode conter valor aleatorio ou relogio. O defeito original: `crypto.randomUUID()` ou `Date.now()` dentro da chave do evento faz cada",
+   "linhas": 95,
+   "env": [],
+   "npm_scripts": [
+    "validate:dedupe-keys"
+   ],
+   "workflows": [],
    "orfao": false
   },
   {

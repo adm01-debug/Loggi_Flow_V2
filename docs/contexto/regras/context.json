@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "9058c25355e0161707d577e59836a635148c66f9",
+  "sha": "1d25b926a0f06ecf475f0f0f15aae52b0bf5ef84",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 15:14 UTC",
-  "files_total": 1599,
-  "code_files": 1244,
-  "code_lines": 203178,
+  "generated_at": "2026-11-24 15:47 UTC",
+  "files_total": 1601,
+  "code_files": 1246,
+  "code_lines": 203389,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "aa91ec3095426093",
+ "facts_hash": "4d2cd13f9bb84d8d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -118,6 +118,7 @@
    "build": "vite build",
    "build:dev": "vite build --mode development",
    "validate:csp": "node scripts/validate-csp.mjs",
+   "validate:dedupe-keys": "node scripts/ci/check-dedupe-keys.mjs",
    "validate:no-console": "node scripts/validate-no-console.mjs",
    "validate:query-limits": "node scripts/ci/validate-query-limits.mjs",
    "test:rls": "vitest run tests/security/rls-access.spec.ts tests/security/integrations-access.spec.ts",
@@ -307,7 +308,7 @@
    ".tsx": 461,
    ".ts": 423,
    ".sql": 270,
-   ".mjs": 79,
+   ".mjs": 81,
    ".py": 8,
    ".js": 3
   },
@@ -29055,8 +29056,8 @@
   },
   {
    "module": "scripts",
-   "files": 100,
-   "lines": 36629,
+   "files": 102,
+   "lines": 36840,
    "tables": [
     "a",
     "apos_glob",
@@ -29224,6 +29225,8 @@
     "scripts/ci/bump-toolchain.unit.mjs",
     "scripts/ci/check-claude-md-integrity.mjs",
     "scripts/ci/check-claude-md-integrity.unit.mjs",
+    "scripts/ci/check-dedupe-keys.mjs",
+    "scripts/ci/check-dedupe-keys.unit.mjs",
     "scripts/ci/fila-merge.mjs",
     "scripts/ci/fila-merge.unit.mjs",
     "scripts/ci/github-settings-guard.mjs",
@@ -29272,9 +29275,7 @@
     "scripts/inventario/gerar-banco.unit.mjs",
     "scripts/inventario/gerar-repo.mjs",
     "scripts/inventario/gerar-repo.unit.mjs",
-    "scripts/inventario/gerar-rotas.mjs",
-    "scripts/inventario/gerar-rotas.unit.mjs",
-    "scripts/inventario/mudou-conteudo.mjs"
+    "scripts/inventario/gerar-rotas.mjs"
    ]
   },
   {
@@ -68844,6 +68845,32 @@
     "escrever(root, rel, texto.slice(0, Math.floor(texto.length * 0.6)) + (rel === 'AGENTS.md' ? `\\n${SECOES.join('\\n')}\\n` : ''));"
    ]
   },
+  "scripts/ci/check-dedupe-keys.mjs": {
+   "path": "scripts/ci/check-dedupe-keys.mjs",
+   "lines": 95,
+   "params": [
+    {
+     "name": "ALVO",
+     "value": "\"supabase/functions\""
+    },
+    {
+     "name": "NOME",
+     "value": "\"index.ts\""
+    }
+   ],
+   "rule_comments": [
+    "Etapa 142 do plano QA (achado B-02): chave de dedupe nao pode conter valor aleatorio ou relogio."
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/ci/check-dedupe-keys.unit.mjs": {
+   "path": "scripts/ci/check-dedupe-keys.unit.mjs",
+   "lines": 116,
+   "doc": "Teste do gate de chave de dedupe (scripts/ci/check-dedupe-keys.mjs). Cada caso monta um `supabase/functions/<nome>/index.ts` num diretorio temporario e roda o CLI como subprocesso: o script nao expoe funcao, o contrato e a saida e o codigo de saida. Rodar: node --test scripts/ci/check-dedupe-keys.un …",
+   "temporal": [
+    "\"monitor/index.ts\": \"const windowStart = new Date(Date.now() - 30 * 60 * 1000).toISOString();\\n\","
+   ]
+  },
   "scripts/ci/fila-merge.mjs": {
    "path": "scripts/ci/fila-merge.mjs",
    "lines": 254,
@@ -94127,10 +94154,36 @@
   }
  },
  "git": {
-  "sha": "9058c25355e0161707d577e59836a635148c66f9",
+  "sha": "1d25b926a0f06ecf475f0f0f15aae52b0bf5ef84",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "1d25b92",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "chore: etapa 142 - gate de chave de dedupe (#439)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "package.json",
+     "scripts/automation.config.json",
+     "scripts/ci/README.md",
+     "scripts/ci/check-dedupe-keys.mjs",
+     "scripts/ci/check-dedupe-keys.unit.mjs"
+    ]
+   },
+   {
+    "sha": "3729591",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "docs: plano B quando a fonte do banco nao existir no protocolo dos agentes (#431)",
+    "files": [
+     "AGENTS.md",
+     "docs/agentes/banco.md",
+     "docs/agentes/contexto-ia.md",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "9058c25",
     "date": "2026-11-24",
@@ -94551,24 +94604,6 @@
      "src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx",
      "src/pages/cotacao-multicanal/CotacaoResultsTable.tsx"
     ]
-   },
-   {
-    "sha": "38d1316",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "docs: registra as etapas 223 a 227 (colunas explicitas ja no main) e o achado A-05 (#406)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "489c89d",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "docs: registra a etapa 222 e o achado A-04 (migration de metas de SLA nunca aplicada) (#405)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -94579,6 +94614,30 @@
    [
     "docs/qa/03-ACHADOS.md",
     4
+   ],
+   [
+    "package.json",
+    2
+   ],
+   [
+    "scripts/automation.config.json",
+    2
+   ],
+   [
+    "scripts/ci/README.md",
+    2
+   ],
+   [
+    "AGENTS.md",
+    2
+   ],
+   [
+    "docs/agentes/banco.md",
+    2
+   ],
+   [
+    "docs/agentes/contexto-ia.md",
+    2
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -94621,35 +94680,11 @@
     2
    ],
    [
-    "src/hooks/analytics/useDrillDown.tsx",
+    "scripts/ci/check-dedupe-keys.mjs",
     1
    ],
    [
-    "src/pages/ExportacaoDados.tsx",
-    1
-   ],
-   [
-    "src/pages/FretesInternos.tsx",
-    1
-   ],
-   [
-    "src/pages/Relatorios.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20261124130000_fretes_internos_deleted_at.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261124130000_rollback_fretes_internos_deleted_at.sql",
-    1
-   ],
-   [
-    ".github/workflows/contexto-ia.yml",
-    1
-   ],
-   [
-    "src/hooks/logistics/useBoxManagement.test.ts",
+    "scripts/ci/check-dedupe-keys.unit.mjs",
     1
    ]
   ]

@@ -23,13 +23,13 @@
   "testes": [
    "co-localizado (*.test) (86)",
    "tests/ (67)",
-   "outro (48)"
+   "outro (49)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
    "scripts/db-audit (15)",
-   "scripts/ci (11)",
+   "scripts/ci (12)",
    "scripts/audit (5)"
   ],
   "docs": [
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: etapa 142 - gate de chave de dedupe (#439)",
+   "docs: plano B quando a fonte do banco nao existir no protocolo dos agentes (#431)",
    "docs: bateria de gates do fim comparada com a linha de base (etapa 299) (#435)",
    "docs: fecha quatro dos seis achados HIPOTESE com consulta ao banco (etapa 295) (#434)",
-   "docs: fecha a etapa 296 com a branch contexto regerada (#432)",
-   "docs: registra DDL aplicada, tipos sincronizados e censo de índices (ondas 1, 6 e 8) (#429)",
-   "fix: exclusão lógica em Fretes Internos (etapa 057) (#427)"
+   "docs: fecha a etapa 296 com a branch contexto regerada (#432)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9058c25355e0161707d577e59836a635148c66f9",
+  "commit": "1d25b926a0f06ecf475f0f0f15aae52b0bf5ef84",
   "branch": "main",
-  "data_commit": "2026-11-24T12:07:06-03:00",
+  "data_commit": "2026-11-24T12:46:37-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "1d25b92",
+    "data": "2026-11-24",
+    "assunto": "chore: etapa 142 - gate de chave de dedupe (#439)"
+   },
+   {
+    "sha": "3729591",
+    "data": "2026-11-24",
+    "assunto": "docs: plano B quando a fonte do banco nao existir no protocolo dos agentes (#431)"
+   },
    {
     "sha": "9058c25",
     "data": "2026-11-24",
@@ -121,23 +131,13 @@
     "sha": "933b59a",
     "data": "2026-11-24",
     "assunto": "chore: marca etapas 267-269, 276 e 278 concluidas com evidencia (#411)"
-   },
-   {
-    "sha": "1ca11dd",
-    "data": "2026-11-24",
-    "assunto": "fix: checagem de conflito de versao em um utilitario unico (etapas 044-048) (#410)"
-   },
-   {
-    "sha": "044af36",
-    "data": "2026-11-24",
-    "assunto": "feat: escolha da cotacao, gravacao do blast e estados de leitura (etapas 040-042) (#409)"
    }
   ],
-  "arquivos_mudados_7d": 686,
+  "arquivos_mudados_7d": 683,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 97
+    "mudancas": 99
    },
    {
     "pasta": "src/features/db-observability",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 97
+    "mudancas": 99
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "package-lock.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1589,
-  "arquivos_codigo": 973,
-  "linhas_codigo": 186430,
+  "arquivos_total": 1591,
+  "arquivos_codigo": 975,
+  "linhas_codigo": 186641,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,9 +328,9 @@
   "tabelas": 143,
   "migrations": 255,
   "cron_jobs": 28,
-  "testes": 201,
+  "testes": 202,
   "workflows": 17,
-  "scripts": 63,
+  "scripts": 64,
   "docs_md": 264
  },
  "por_pasta": {
@@ -375,8 +375,8 @@
    "linhas": 154
   },
   "scripts/ci": {
-   "arquivos": 19,
-   "linhas": 7428
+   "arquivos": 21,
+   "linhas": 7639
   },
   "scripts/db-audit": {
    "arquivos": 19,
@@ -643,7 +643,7 @@
  ],
  "qualidade": {
   "any": 62,
-  "console_log": 154,
+  "console_log": 155,
   "ts_ignore": 0,
   "eslint_disable": 3,
   "todos": 2,
