@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "0b8a3cb4744dbba9b16ba195bbf49f0c45acb0cd",
+  "sha": "e6f7bed8c075e742b0332e09c6460e033d6d1a47",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 05:42 UTC",
-  "files_total": 1557,
-  "code_files": 1205,
-  "code_lines": 197498,
+  "generated_at": "2026-11-24 05:48 UTC",
+  "files_total": 1558,
+  "code_files": 1206,
+  "code_lines": 197553,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "8f406028501c22e3",
+ "facts_hash": "7c40c515a4b18f63",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 396,
+   ".ts": 397,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30341,7 +30341,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15172,
+   "lines": 15155,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30622,8 +30622,8 @@
   },
   {
    "module": "tests",
-   "files": 49,
-   "lines": 4337,
+   "files": 50,
+   "lines": 4409,
    "tables": [
     "audit_logs",
     "freight_selection_rules",
@@ -30654,6 +30654,7 @@
     "tests/contracts/accuracy-weekly-digest-timeout.spec.ts",
     "tests/contracts/ai-logistics-assistant-texto.spec.ts",
     "tests/contracts/cors-onda5.spec.ts",
+    "tests/contracts/cors-restantes.spec.ts",
     "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
     "tests/contracts/erro-generico-varredura.spec.ts",
     "tests/contracts/event-key.spec.ts",
@@ -49769,6 +49770,34 @@
    {
     "file": "tests/contracts/cors-onda5.spec.ts",
     "name": "nenhuma das dezenove ficou com o curinga em qualquer cabecalho"
+   },
+   {
+    "file": "tests/contracts/cors-restantes.spec.ts",
+    "name": "B-07 fechado: as cinco ultimas funcoes tampouco escrevem o curinga"
+   },
+   {
+    "file": "tests/contracts/cors-restantes.spec.ts",
+    "name": "nao tem mais cabecalho de CORS escrito a mao"
+   },
+   {
+    "file": "tests/contracts/cors-restantes.spec.ts",
+    "name": "usa o helper compartilhado, nao a constante estatica"
+   },
+   {
+    "file": "tests/contracts/cors-restantes.spec.ts",
+    "name": "resolve a origem antes do preflight, senao o OPTIONS sai sem CORS"
+   },
+   {
+    "file": "tests/contracts/cors-restantes.spec.ts",
+    "name": "nenhuma resposta perdeu o CORS resolvido"
+   },
+   {
+    "file": "tests/contracts/cors-restantes.spec.ts",
+    "name": "o preflight responde com os cabecalhos resolvidos"
+   },
+   {
+    "file": "tests/contracts/cors-restantes.spec.ts",
+    "name": "nenhuma das cinco ficou com o curinga em qualquer cabecalho"
    },
    {
     "file": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
@@ -87013,7 +87042,7 @@
   },
   "supabase/functions/carrier-webhook-receiver/index.ts": {
    "path": "supabase/functions/carrier-webhook-receiver/index.ts",
-   "lines": 243,
+   "lines": 239,
    "exports": [
     "function mapCarrierStatus"
    ],
@@ -87528,7 +87557,7 @@
   },
   "supabase/functions/get-weather-data/index.ts": {
    "path": "supabase/functions/get-weather-data/index.ts",
-   "lines": 52,
+   "lines": 49,
    "env": [
     "OPENWEATHER_API_KEY",
     "SUPABASE_ANON_KEY",
@@ -87553,7 +87582,7 @@
   },
   "supabase/functions/health/index.ts": {
    "path": "supabase/functions/health/index.ts",
-   "lines": 83,
+   "lines": 80,
    "tables": [
     {
      "table": "profiles",
@@ -88200,7 +88229,7 @@
   },
   "supabase/functions/nexus-webhook-receiver/index.ts": {
    "path": "supabase/functions/nexus-webhook-receiver/index.ts",
-   "lines": 207,
+   "lines": 204,
    "tables": [
     {
      "table": "transportadoras",
@@ -88935,7 +88964,7 @@
   },
   "supabase/functions/rodonaves-webhook/index.ts": {
    "path": "supabase/functions/rodonaves-webhook/index.ts",
-   "lines": 252,
+   "lines": 248,
    "tables": [
     {
      "table": "entregas",
@@ -90848,6 +90877,20 @@
     "nenhuma das dezenove ficou com o curinga em qualquer cabecalho"
    ]
   },
+  "tests/contracts/cors-restantes.spec.ts": {
+   "path": "tests/contracts/cors-restantes.spec.ts",
+   "lines": 72,
+   "is_test": true,
+   "tests": [
+    "B-07 fechado: as cinco ultimas funcoes tampouco escrevem o curinga",
+    "nao tem mais cabecalho de CORS escrito a mao",
+    "usa o helper compartilhado, nao a constante estatica",
+    "resolve a origem antes do preflight, senao o OPTIONS sai sem CORS",
+    "nenhuma resposta perdeu o CORS resolvido",
+    "o preflight responde com os cabecalhos resolvidos",
+    "nenhuma das cinco ficou com o curinga em qualquer cabecalho"
+   ]
+  },
   "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts": {
    "path": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
    "lines": 77,
@@ -91693,10 +91736,27 @@
   }
  },
  "git": {
-  "sha": "0b8a3cb4744dbba9b16ba195bbf49f0c45acb0cd",
+  "sha": "e6f7bed8c075e742b0332e09c6460e033d6d1a47",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "e6f7bed",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: tira o curinga de CORS das 5 funcoes restantes do achado B-07 (#385)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/carrier-webhook-receiver/index.ts",
+     "supabase/functions/get-weather-data/index.ts",
+     "supabase/functions/health/index.ts",
+     "supabase/functions/nexus-webhook-receiver/index.ts",
+     "supabase/functions/rodonaves-webhook/index.ts",
+     "tests/contracts/cors-restantes.spec.ts",
+     "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
+     "tests/contracts/rodonaves-webhook-erro-generico.spec.ts"
+    ]
+   },
    {
     "sha": "0b8a3cb",
     "date": "2026-11-24",
@@ -92058,24 +92118,16 @@
      "supabase/functions/lalamove-tracking/parse.ts",
      "tests/contracts/lalamove-tracking-id.spec.ts"
     ]
-   },
-   {
-    "sha": "c40222c",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: valida o corpo da cotacao na melhor-envio-api (etapa 151) (#355)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/melhor-envio-api/index.ts",
-     "supabase/functions/melhor-envio-api/parse.ts",
-     "tests/contracts/melhor-envio-cotacao.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
     30
+   ],
+   [
+    "supabase/functions/nexus-webhook-receiver/index.ts",
+    3
    ],
    [
     "supabase/functions/accuracy-weekly-digest/index.ts",
@@ -92092,6 +92144,22 @@
    [
     "supabase/functions/ocr-receipt-processor/index.ts",
     3
+   ],
+   [
+    "supabase/functions/get-weather-data/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/rodonaves-webhook/index.ts",
+    2
+   ],
+   [
+    "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
+    2
+   ],
+   [
+    "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
+    2
    ],
    [
     "supabase/functions/bitrix24-integration/index.ts",
@@ -92131,26 +92199,6 @@
    ],
    [
     "tests/contracts/ingest-biosync-erro-interno.spec.ts",
-    2
-   ],
-   [
-    "tests/contracts/ingest-biosync-input.spec.ts",
-    2
-   ],
-   [
-    "tests/contracts/ocr-receipt-entrada.spec.ts",
-    2
-   ],
-   [
-    "tests/contracts/resend-email-erro-provedor.spec.ts",
-    2
-   ],
-   [
-    "supabase/functions/predict-delays/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/nexus-webhook-receiver/index.ts",
     2
    ]
   ]

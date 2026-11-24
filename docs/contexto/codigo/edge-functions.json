@@ -213,7 +213,7 @@
    "nome": "carrier-webhook-receiver",
    "entrada": "supabase/functions/carrier-webhook-receiver/index.ts",
    "arquivos": 1,
-   "linhas": 243,
+   "linhas": 239,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -228,12 +228,15 @@
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
-   "env_via_shared": [],
+   "env_via_shared": [
+    "ALLOWED_ORIGINS"
+   ],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
     "contract-validator.ts",
+    "cors.ts",
     "idempotency.ts",
     "logger.ts",
     "rateLimiter.ts",
@@ -618,7 +621,7 @@
    "nome": "get-weather-data",
    "entrada": "supabase/functions/get-weather-data/index.ts",
    "arquivos": 1,
-   "linhas": 52,
+   "linhas": 49,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -630,13 +633,16 @@
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
-   "env_via_shared": [],
+   "env_via_shared": [
+    "ALLOWED_ORIGINS"
+   ],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [
     "api.openweathermap.org"
    ],
    "usa_shared": [
+    "cors.ts",
     "logger.ts",
     "safeFetch.ts"
    ],
@@ -652,7 +658,7 @@
    "nome": "health",
    "entrada": "supabase/functions/health/index.ts",
    "arquivos": 1,
-   "linhas": 83,
+   "linhas": 80,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -665,11 +671,15 @@
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
    ],
-   "env_via_shared": [],
+   "env_via_shared": [
+    "ALLOWED_ORIGINS"
+   ],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],
-   "usa_shared": [],
+   "usa_shared": [
+    "cors.ts"
+   ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
@@ -1131,7 +1141,7 @@
    "nome": "nexus-webhook-receiver",
    "entrada": "supabase/functions/nexus-webhook-receiver/index.ts",
    "arquivos": 1,
-   "linhas": 207,
+   "linhas": 204,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1145,12 +1155,15 @@
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
-   "env_via_shared": [],
+   "env_via_shared": [
+    "ALLOWED_ORIGINS"
+   ],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
     "contract-validator.ts",
+    "cors.ts",
     "httpError.ts",
     "idempotency.ts",
     "invokeFunction.ts",
@@ -1493,7 +1506,7 @@
    "nome": "rodonaves-webhook",
    "entrada": "supabase/functions/rodonaves-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 252,
+   "linhas": 248,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1509,12 +1522,15 @@
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
-   "env_via_shared": [],
+   "env_via_shared": [
+    "ALLOWED_ORIGINS"
+   ],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
     "contract-validator.ts",
+    "cors.ts",
     "httpError.ts",
     "logger.ts",
     "rateLimiter.ts",

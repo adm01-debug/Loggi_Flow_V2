@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 174,
+ "total": 175,
  "por_tipo": {
-  "contrato": 39,
+  "contrato": 40,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 49
+   "arquivos": 50
   },
   {
    "padrao": "outro",
@@ -1082,6 +1082,13 @@
    "arquivo": "tests/contracts/cors-onda5.spec.ts",
    "tipo": "contrato",
    "linhas": 86,
+   "testa": [],
+   "casos": 6
+  },
+  {
+   "arquivo": "tests/contracts/cors-restantes.spec.ts",
+   "tipo": "contrato",
+   "linhas": 72,
    "testa": [],
    "casos": 6
   },

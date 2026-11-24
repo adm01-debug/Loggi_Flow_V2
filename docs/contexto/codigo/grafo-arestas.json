@@ -4292,6 +4292,7 @@
   ],
   "supabase/functions/carrier-webhook-receiver/index.ts": [
    "supabase/functions/_shared/contract-validator.ts",
+   "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/idempotency.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
@@ -4344,6 +4345,7 @@
    "supabase/functions/_shared/cors.ts"
   ],
   "supabase/functions/get-weather-data/index.ts": [
+   "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/safeFetch.ts"
   ],
@@ -4352,6 +4354,9 @@
    "supabase/functions/_shared/circuitBreaker.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts"
+  ],
+  "supabase/functions/health/index.ts": [
+   "supabase/functions/_shared/cors.ts"
   ],
   "supabase/functions/ingest-biosync/index.ts": [
    "supabase/functions/_shared/cors.ts",
@@ -4438,6 +4443,7 @@
   ],
   "supabase/functions/nexus-webhook-receiver/index.ts": [
    "supabase/functions/_shared/contract-validator.ts",
+   "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/httpError.ts",
    "supabase/functions/_shared/idempotency.ts",
    "supabase/functions/_shared/invokeFunction.ts",
@@ -4509,6 +4515,7 @@
   ],
   "supabase/functions/rodonaves-webhook/index.ts": [
    "supabase/functions/_shared/contract-validator.ts",
+   "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/httpError.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
