@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0ec1969c551403435d7b79f57502882e7e7d804f",
+  "commit": "5a0257bc62f5750a0521d0afde14224041615da1",
   "branch": "main",
-  "data_commit": "2026-11-24T03:15:28-03:00",
+  "data_commit": "2026-11-24T03:19:24-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "5a0257b",
+    "data": "2026-11-24",
+    "assunto": "feat: cria useServerPagination e fecha o contrato de paginacao no servidor (etapa 202) (#389)"
+   },
    {
     "sha": "0ec1969",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "fb17198",
     "data": "2026-11-24",
     "assunto": "fix: predict-delays e predict-delays-scheduled com tempo limite (etapa 161) (#365)"
-   },
-   {
-    "sha": "ebba4a8",
-    "data": "2026-11-24",
-    "assunto": "fix: send-password-reset usa invokeFunction com 5s e nao expoe falha do envio (etapa 160) (#364)"
    }
   ],
-  "arquivos_mudados_7d": 539,
+  "arquivos_mudados_7d": 541,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 61
+    "mudancas": 62
    },
    {
     "pasta": "src/components/ui",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/hooks/common",
-    "mudancas": 22
+    "mudancas": 24
    },
    {
     "pasta": "src/components/rodonaves",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 61
+    "mudancas": 62
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1551,
-  "arquivos_codigo": 945,
-  "linhas_codigo": 181294,
+  "arquivos_total": 1553,
+  "arquivos_codigo": 947,
+  "linhas_codigo": 181593,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 81,
   "modulos": 75,
   "componentes": 382,
-  "hooks": 176,
+  "hooks": 177,
   "edge_functions": 44,
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 178,
+  "testes": 179,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -459,8 +459,8 @@
    "linhas": 6359
   },
   "src/hooks": {
-   "arquivos": 125,
-   "linhas": 19814
+   "arquivos": 127,
+   "linhas": 20113
   },
   "src/i18n.ts": {
    "arquivos": 1,

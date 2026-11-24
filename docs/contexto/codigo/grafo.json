@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 767,
+ "nos": 768,
  "arestas": 3274,
  "hubs": [
   {
@@ -218,6 +218,7 @@
   "src/components/transportadoras/index.ts",
   "src/features/analytics/index.ts",
   "src/features/logistics/services/LogisticsService.ts",
+  "src/hooks/common/useServerPagination.ts",
   "src/hooks/gamification/useGamification.tsx",
   "src/hooks/rodonaves/index.ts",
   "src/integrations/shared/api-schemas.ts",

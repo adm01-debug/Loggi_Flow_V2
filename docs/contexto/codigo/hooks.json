@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 176,
+ "total": 177,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/index.ts",
@@ -2283,6 +2283,25 @@
     "src/pages/Transportadoras.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/common/useServerPagination.ts",
+   "hooks_exportados": [
+    "useServerPagination"
+   ],
+   "linhas": 158,
+   "dominio": "hooks/common",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery",
+    "useState"
+   ],
+   "canais_realtime": [],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/common/useSorting.ts",

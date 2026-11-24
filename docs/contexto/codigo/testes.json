@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 178,
+ "total": 179,
  "por_tipo": {
   "contrato": 43,
   "e2e": 2,
   "pytest": 5,
-  "unit": 128
+  "unit": 129
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 78
+   "arquivos": 79
   },
   {
    "padrao": "tests/",
@@ -426,6 +426,15 @@
     "src/hooks/common/useBulkActions.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/hooks/common/useServerPagination.test.ts",
+   "tipo": "unit",
+   "linhas": 141,
+   "testa": [
+    "src/hooks/common/useServerPagination.ts"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "src/hooks/logistics/useRuleTriggers.test.tsx",
@@ -1504,6 +1513,7 @@
   "src/components/ui/index.ts": 1,
   "src/hooks/analytics/useDashboardMetrics.tsx": 1,
   "src/hooks/common/useBulkActions.ts": 1,
+  "src/hooks/common/useServerPagination.ts": 1,
   "src/hooks/logistics/useRuleTriggers.ts": 1,
   "src/hooks/rodonaves/useGatewayHealth.ts": 1,
   "src/hooks/rodonaves/useSLOSnapshots.ts": 1,

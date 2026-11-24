@@ -11,7 +11,7 @@
    "src/features (41)"
   ],
   "hooks": [
-   "src/hooks (121)",
+   "src/hooks (122)",
    "src/features (41)",
    "src/components (14)"
   ],
@@ -21,7 +21,7 @@
    "src/utils (5)"
   ],
   "testes": [
-   "co-localizado (*.test) (78)",
+   "co-localizado (*.test) (79)",
    "tests/ (53)",
    "outro (47)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: cria useServerPagination e fecha o contrato de paginacao no servidor (etapa 202) (#389)",
    "fix: fetch-with-timeout deixa de prometer retentativa que nao existe (etapa 201) (#388)",
    "fix: push-send poe tempo limite no envio ao provedor de push (etapa 200) (#387)",
    "fix: ingest-biosync deduplica a telemetria do dispositivo (etapa 199) (#386)",
-   "fix: tira o curinga de CORS das 5 funcoes restantes do achado B-07 (#385)",
-   "fix: onda 5 de CORS tira o curinga de 19 funcoes (etapas 180-198) (#384)"
+   "fix: tira o curinga de CORS das 5 funcoes restantes do achado B-07 (#385)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

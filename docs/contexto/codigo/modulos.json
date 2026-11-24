@@ -3287,9 +3287,9 @@
   },
   {
    "modulo": "hooks/common",
-   "arquivos": 19,
-   "testes": 1,
-   "linhas": 2464,
+   "arquivos": 20,
+   "testes": 2,
+   "linhas": 2622,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3348,6 +3348,7 @@
     "useLocalSearch",
     "useSearch",
     "useSelection",
+    "useServerPagination",
     "useSorting",
     "useDateFormatter",
     "useTimezone"
