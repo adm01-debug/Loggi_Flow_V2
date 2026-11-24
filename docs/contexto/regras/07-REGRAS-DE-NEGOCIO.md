@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e4f471ad59` · branch `main` · 2026-11-24 06:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6ea9415155` · branch `main` · 2026-11-24 06:45 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1714,6 +1714,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `export const DEFAULT_COOLDOWN_MS = 60 * 60 * 1000;` | `src/lib/rodonaves/sloAlerts.ts` |
 | `setTimeout(() => setCopied(null), 2000);` | `src/pages/APIDocumentation.tsx` |
 | `const threshold = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();` | `src/pages/AdminTelemetria.tsx` |
+| `from: dateRange?.from ?? subDays(new Date(), 30),` | `src/pages/Analytics.tsx` |
 | `from: subDays(new Date(), 30),` | `src/pages/Analytics.tsx` |
 | `setDateRange({ from: subDays(new Date(), 30), to: new Date() })` | `src/pages/Analytics.tsx` |
 | `onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}` | `src/pages/CalendarioLogistico.tsx` |
@@ -2228,7 +2229,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (744 testes em 88 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (752 testes em 89 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2277,6 +2278,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/scheduled-reports-fields.spec.ts` | 8 | scheduled-reports: allowlist do corpo (etapas 143-145) · descarta campos fora da allowlist e recusa user_id/id/timestamps vindos do corpo · update parcial só inclui o que o cliente enviou · normaliza os campos opcionais válidos e aceita null para limpar dia … |
 | `tests/contracts/secure-store-cors.spec.ts` | 8 | secure-store: CORS resolvido pela origem da requisicao · nao tem mais o curinga de CORS escrito a mao · usa o helper compartilhado, nao a constante estatica · resolve a origem antes do preflight, senao o OPTIONS sai sem CORS … |
 | `tests/contracts/smart-carrier-selection-erro-generico.spec.ts` | 8 | smart-carrier-selection: erro generico na resposta da cotacao · a resposta de erro nao carrega a mensagem interna · o catch usa o helper da etapa 164, mantendo 500 · erro de validacao continua respondendo 400 com o campo, antes do 500 … |
+| `tests/contracts/tracking-janela-obrigatoria.spec.ts` | 8 | useTrackingAnalytics: janela de datas obrigatoria (etapa 206, P-01) · recebe um objeto com from e to, sem parametros opcionais · aplica os dois filtros sem if · monta a queryKey com a janela em ISO … |
 | `tests/security/integrations-access.spec.ts` | 8 | Integração: freight_webhooks — RLS · SELECT anônimo é vazio (secret_key protegido) · INSERT anônimo é rejeitado · Integração: bitrix_sync_config — RLS … |
 | `src/lib/centroDistribuicao.test.ts` | 7 | resolverCentroDistribuicao · usa o CD padrao quando o ambiente nao define nada · usa as coordenadas configuradas quando sao validas · ignora configuracao pela metade … |
 | `src/lib/formatters.parse.test.ts` | 7 | parseLocaleNumber · parses Brazilian format with thousands separator · parses US format when both separators are present · treats a lone comma as the decimal separator (BR-first) … |
@@ -2299,7 +2301,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/tracking-teto-5000.spec.ts` | 6 | useTrackingAnalytics: teto na leitura de rastreamento_historico (etapa 204, P-01) · passa um teto para o servidor na mesma cadeia do select · define o teto em 5000 · usa o mesmo teto ja adotado nas outras leituras analiticas grandes … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
-| `tests/contracts/analytics-janela-tracking.spec.ts` | 5 | Analytics.tsx: passa o intervalo de datas da tela para useTrackingAnalytics (etapa 205, P-01) · nao chama o hook sem argumentos · passa o inicio do periodo selecionado · usa o inicio como fim quando o periodo so tem uma ponta … |
+| `tests/contracts/analytics-janela-tracking.spec.ts` | 5 | Analytics.tsx: passa o intervalo de datas da tela para useTrackingAnalytics (etapa 205, P-01) · nao chama o hook sem argumentos · entrega a janela da tela ao hook · usa o inicio como fim quando o periodo so tem uma ponta … |
 | `tests/contracts/erro-generico-varredura.spec.ts` | 5 | etapa 178: nenhuma funcao devolve a mensagem interna do erro · $fn: corpo generico e status preservado · o status unhealthy do health-check continua visivel ao monitor · as chaves de estado consumidas por quem chama continuam no corpo … |
 | `tests/contracts/fetch-with-timeout-comentario.spec.ts` | 5 | fetch-with-timeout: o comentario descreve o que o codigo faz (etapa 201) · nao promete retentativa · declara o tempo limite que o codigo realmente aplica · sem referencias de auditoria sem lastro … |
 | `tests/contracts/ingest-biosync-bitrix-interno.spec.ts` | 5 | ingest-biosync: aviso crítico ao Bitrix24 · usa o helper com tempo limite e não tem fetch cru · mantém o corpo que o CRM já recebia · falha do CRM só registra o motivo, sem lançar e sem batimento no log … |

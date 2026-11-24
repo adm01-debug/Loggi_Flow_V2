@@ -3807,7 +3807,7 @@
    "hooks_exportados": [
     "useTrackingAnalytics"
    ],
-   "linhas": 188,
+   "linhas": 187,
    "dominio": "hooks/logistics",
    "tabelas": [
     "rastreamento_historico"
@@ -3824,7 +3824,7 @@
     "src/hooks/index.ts",
     "src/pages/Analytics.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/logistics/useTransportadoraRotas.tsx",

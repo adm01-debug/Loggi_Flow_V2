@@ -3674,7 +3674,7 @@
    "modulo": "hooks/logistics",
    "arquivos": 41,
    "testes": 1,
-   "linhas": 7941,
+   "linhas": 7940,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4720,7 +4720,7 @@
    "modulo": "pages",
    "arquivos": 59,
    "testes": 0,
-   "linhas": 31205,
+   "linhas": 31206,
    "itens_menu": [
     "Administração",
     "Administração",
