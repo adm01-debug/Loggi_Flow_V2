@@ -732,7 +732,7 @@
    "nome": "lalamove-api",
    "entrada": "supabase/functions/lalamove-api/index.ts",
    "arquivos": 2,
-   "linhas": 284,
+   "linhas": 302,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

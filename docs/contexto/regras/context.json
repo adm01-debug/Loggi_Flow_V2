@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "d351a4af25503b45b4ab986e426d45d1e0b4eeba",
+  "sha": "fbaa128e001681525179c31f27a01a250880deb0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 04:18 UTC",
-  "files_total": 1545,
-  "code_files": 1193,
-  "code_lines": 196557,
+  "generated_at": "2026-11-24 04:24 UTC",
+  "files_total": 1546,
+  "code_files": 1194,
+  "code_lines": 196634,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "1892f86b1a4dc5a6",
+ "facts_hash": "5016fcbff25195a7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 384,
+   ".ts": 385,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30339,7 +30339,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15177,
+   "lines": 15195,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30620,8 +30620,8 @@
   },
   {
    "module": "tests",
-   "files": 37,
-   "lines": 3391,
+   "files": 38,
+   "lines": 3450,
    "tables": [
     "audit_logs",
     "profiles",
@@ -30659,6 +30659,7 @@
     "tests/contracts/ingest-biosync-input.spec.ts",
     "tests/contracts/invoke-function-timeout.spec.ts",
     "tests/contracts/lalamove-api-route.spec.ts",
+    "tests/contracts/lalamove-api-upstream-erro.spec.ts",
     "tests/contracts/lalamove-tracking-id.spec.ts",
     "tests/contracts/lgpd-erase-user-erro-interno.spec.ts",
     "tests/contracts/melhor-envio-cotacao.spec.ts",
@@ -50014,6 +50015,30 @@
    {
     "file": "tests/contracts/lalamove-api-route.spec.ts",
     "name": "a edge roteia pela rota validada, não por substring do corpo"
+   },
+   {
+    "file": "tests/contracts/lalamove-api-upstream-erro.spec.ts",
+    "name": "lalamove-api: resposta de erro do parceiro nao chega ao chamador"
+   },
+   {
+    "file": "tests/contracts/lalamove-api-upstream-erro.spec.ts",
+    "name": "o 4xx do parceiro nao devolve o corpo cru"
+   },
+   {
+    "file": "tests/contracts/lalamove-api-upstream-erro.spec.ts",
+    "name": "o corpo do parceiro vai para o log, com o status HTTP dele"
+   },
+   {
+    "file": "tests/contracts/lalamove-api-upstream-erro.spec.ts",
+    "name": "o catch nao ecoa a mensagem do erro nem texto do parceiro"
+   },
+   {
+    "file": "tests/contracts/lalamove-api-upstream-erro.spec.ts",
+    "name": "o disjuntor continua sendo disparado pelo erro do parceiro"
+   },
+   {
+    "file": "tests/contracts/lalamove-api-upstream-erro.spec.ts",
+    "name": "payload invalido segue 422 e a chamada ao parceiro nao mudou"
    },
    {
     "file": "tests/contracts/lalamove-tracking-id.spec.ts",
@@ -87329,7 +87354,7 @@
   },
   "supabase/functions/lalamove-api/index.ts": {
    "path": "supabase/functions/lalamove-api/index.ts",
-   "lines": 179,
+   "lines": 197,
    "env": [
     "LALAMOVE_API_KEY",
     "LALAMOVE_API_SECRET",
@@ -90632,6 +90657,22 @@
     "a edge roteia pela rota validada, não por substring do corpo"
    ]
   },
+  "tests/contracts/lalamove-api-upstream-erro.spec.ts": {
+   "path": "tests/contracts/lalamove-api-upstream-erro.spec.ts",
+   "lines": 59,
+   "is_test": true,
+   "errors": [
+    "Lalamove Server Error: ${response.status}"
+   ],
+   "tests": [
+    "lalamove-api: resposta de erro do parceiro nao chega ao chamador",
+    "o 4xx do parceiro nao devolve o corpo cru",
+    "o corpo do parceiro vai para o log, com o status HTTP dele",
+    "o catch nao ecoa a mensagem do erro nem texto do parceiro",
+    "o disjuntor continua sendo disparado pelo erro do parceiro",
+    "payload invalido segue 422 e a chamada ao parceiro nao mudou"
+   ]
+  },
   "tests/contracts/lalamove-tracking-id.spec.ts": {
    "path": "tests/contracts/lalamove-tracking-id.spec.ts",
    "lines": 97,
@@ -91095,10 +91136,21 @@
   }
  },
  "git": {
-  "sha": "d351a4af25503b45b4ab986e426d45d1e0b4eeba",
+  "sha": "fbaa128e001681525179c31f27a01a250880deb0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "fbaa128",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: lalamove-api nao repassa mais o corpo de erro do parceiro (etapa 169) (#373)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/lalamove-api/index.ts",
+     "tests/contracts/lalamove-api-upstream-erro.spec.ts"
+    ]
+   },
    {
     "sha": "d351a4a",
     "date": "2026-11-24",
@@ -91442,17 +91494,6 @@
      "docs/qa/05-PROGRESSO.md",
      "src/pages/AdminADR.tsx"
     ]
-   },
-   {
-    "sha": "65fa3e1",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: para de engolir erro no Nexus Blast e na importacao em massa (etapas 115-119) (#343)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/pages/CotacaoMultiCanal.tsx",
-     "src/pages/ImportacaoMassa.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -91463,6 +91504,10 @@
    [
     "supabase/functions/ingest-biosync/index.ts",
     3
+   ],
+   [
+    "supabase/functions/lalamove-api/index.ts",
+    2
    ],
    [
     "supabase/functions/scheduled-reports/index.ts",
@@ -91483,6 +91528,10 @@
    [
     "supabase/functions/lalamove-webhook/index.ts",
     2
+   ],
+   [
+    "tests/contracts/lalamove-api-upstream-erro.spec.ts",
+    1
    ],
    [
     "supabase/functions/execute-protocol/index.ts",
@@ -91526,14 +91575,6 @@
    ],
    [
     "supabase/functions/accuracy-meta-monitor/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/accuracy-meta-monitor-timeout.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/predict-delays-scheduled/index.ts",
     1
    ]
   ]

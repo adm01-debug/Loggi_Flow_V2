@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 162,
+ "total": 163,
  "por_tipo": {
-  "contrato": 27,
+  "contrato": 28,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 37
+   "arquivos": 38
   }
  ],
  "arquivos": [
@@ -1156,6 +1156,13 @@
     "supabase/functions/lalamove-api/parse.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "tests/contracts/lalamove-api-upstream-erro.spec.ts",
+   "tipo": "contrato",
+   "linhas": 59,
+   "testa": [],
+   "casos": 5
   },
   {
    "arquivo": "tests/contracts/lalamove-tracking-id.spec.ts",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d351a4af25` · branch `main` · 2026-11-24 04:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fbaa128e00` · branch `main` · 2026-11-24 04:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2222,7 +2222,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (607 testes em 69 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (613 testes em 70 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2274,6 +2274,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/accuracy-weekly-digest-timeout.spec.ts` | 6 | accuracy-weekly-digest: envio com tempo limite · nao usa mais functions.invoke e importa o helper · envia pelo helper com tempo limite e o mesmo corpo · registra o motivo curto da falha em vez da mensagem crua … |
 | `tests/contracts/execute-protocol-erro-interno.spec.ts` | 6 | execute-protocol: erro do banco nao vaza para o chamador · o catch delega para o helper e nao devolve a mensagem do Postgres · o rpc nao lanca o erro cru do PostgREST · o log registra o protocolo que falhou, so codigo e mensagem … |
 | `tests/contracts/http-error.spec.ts` | 6 | internalErrorResponse · devolve 500 com código genérico e sem o texto do Postgres · registra o detalhe no log, com a tag da função · não devolve pilha de execução … |
+| `tests/contracts/lalamove-api-upstream-erro.spec.ts` | 6 | lalamove-api: resposta de erro do parceiro nao chega ao chamador · o 4xx do parceiro nao devolve o corpo cru · o corpo do parceiro vai para o log, com o status HTTP dele · o catch nao ecoa a mensagem do erro nem texto do parceiro … |
 | `tests/contracts/predict-delays-timeout.spec.ts` | 6 | predict-delays: aviso interno com tempo limite · nao usa mais functions.invoke nos dois arquivos · mantem o corpo do aviso e conta cada envio que falhou · registra o resumo dos avisos que falharam, sem lancar … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
