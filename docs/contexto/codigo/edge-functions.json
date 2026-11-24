@@ -1341,7 +1341,7 @@
    "nome": "resend-email",
    "entrada": "supabase/functions/resend-email/index.ts",
    "arquivos": 2,
-   "linhas": 148,
+   "linhas": 149,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1364,6 +1364,8 @@
    ],
    "usa_shared": [
     "auth.ts",
+    "httpError.ts",
+    "logger.ts",
     "safeFetch.ts",
     "validate.ts"
    ],

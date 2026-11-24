@@ -4466,6 +4466,8 @@
   ],
   "supabase/functions/resend-email/index.ts": [
    "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/httpError.ts",
+   "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/safeFetch.ts",
    "supabase/functions/_shared/validate.ts",
    "supabase/functions/resend-email/parse.ts"

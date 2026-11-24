@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "855770930a3a38ca4ea2e47b0dac92a447de1856",
+  "sha": "0b8bd19e4d5176a1afe4bf05facfe691868692f4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 04:39 UTC",
-  "files_total": 1548,
-  "code_files": 1196,
-  "code_lines": 196824,
+  "generated_at": "2026-11-24 04:49 UTC",
+  "files_total": 1549,
+  "code_files": 1197,
+  "code_lines": 196896,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "98efd9912cda04f5",
+ "facts_hash": "f610e815066f92f5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 387,
+   ".ts": 388,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -26546,6 +26546,7 @@
     "invokes": [],
     "doc": "",
     "errors": [
+     "Falha ao enviar o e-mail pelo provedor",
      "RESEND_API_KEY not configured"
     ],
     "side_effects": [],
@@ -30339,7 +30340,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15229,
+   "lines": 15230,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30620,8 +30621,8 @@
   },
   {
    "module": "tests",
-   "files": 40,
-   "lines": 3606,
+   "files": 41,
+   "lines": 3677,
    "tables": [
     "audit_logs",
     "profiles",
@@ -30669,6 +30670,7 @@
     "tests/contracts/ocr-receipt-entrada.spec.ts",
     "tests/contracts/predict-delays-timeout.spec.ts",
     "tests/contracts/resend-email-contrato.spec.ts",
+    "tests/contracts/resend-email-erro-provedor.spec.ts",
     "tests/contracts/rodonaves-api-auth-erro.spec.ts",
     "tests/contracts/rodonaves-api-erro-generico.spec.ts",
     "tests/contracts/scheduled-reports-erro-interno.spec.ts",
@@ -35637,6 +35639,10 @@
    {
     "file": "supabase/functions/predict-delays/index.ts",
     "msg": "AI Gateway Error: ${response.status}"
+   },
+   {
+    "file": "supabase/functions/resend-email/index.ts",
+    "msg": "Falha ao enviar o e-mail pelo provedor"
    },
    {
     "file": "supabase/functions/resend-email/index.ts",
@@ -50339,6 +50345,34 @@
     "name": "a edge valida antes do safeFetch e mantém o bloco de auth"
    },
    {
+    "file": "tests/contracts/resend-email-erro-provedor.spec.ts",
+    "name": "resend-email: erro do provedor de e-mail nao chega ao chamador"
+   },
+   {
+    "file": "tests/contracts/resend-email-erro-provedor.spec.ts",
+    "name": "a resposta do Resend nao vira mensagem da excecao"
+   },
+   {
+    "file": "tests/contracts/resend-email-erro-provedor.spec.ts",
+    "name": "o corpo do provedor vai para o log, com o status e corte de tamanho"
+   },
+   {
+    "file": "tests/contracts/resend-email-erro-provedor.spec.ts",
+    "name": "o catch usa o helper da etapa 164, sem ecoar mensagem interna"
+   },
+   {
+    "file": "tests/contracts/resend-email-erro-provedor.spec.ts",
+    "name": "o ramo de entrada invalida (etapa 150) continua antes do helper"
+   },
+   {
+    "file": "tests/contracts/resend-email-erro-provedor.spec.ts",
+    "name": "o envio continua autenticado e validado antes de gastar chamada"
+   },
+   {
+    "file": "tests/contracts/resend-email-erro-provedor.spec.ts",
+    "name": "o caminho de sucesso nao mudou"
+   },
+   {
     "file": "tests/contracts/rodonaves-api-auth-erro.spec.ts",
     "name": "rodonaves-api: erro de login nao carrega dado do parceiro"
    },
@@ -60868,6 +60902,7 @@
    "supabase/migrations/20260902120000_hardening_pos_auditoria.sql",
    "tests/contracts/invoke-function-timeout.spec.ts",
    "tests/contracts/resend-email-contrato.spec.ts",
+   "tests/contracts/resend-email-erro-provedor.spec.ts",
    "tests/security/integrations-access.spec.ts"
   ],
   "security_definer_fns": [
@@ -88433,11 +88468,12 @@
   },
   "supabase/functions/resend-email/index.ts": {
    "path": "supabase/functions/resend-email/index.ts",
-   "lines": 78,
+   "lines": 79,
    "env": [
     "RESEND_API_KEY"
    ],
    "errors": [
+    "Falha ao enviar o e-mail pelo provedor",
     "RESEND_API_KEY not configured"
    ],
    "status_values": [
@@ -90946,6 +90982,27 @@
    ],
    "uses_service_role": true
   },
+  "tests/contracts/resend-email-erro-provedor.spec.ts": {
+   "path": "tests/contracts/resend-email-erro-provedor.spec.ts",
+   "lines": 71,
+   "is_test": true,
+   "errors": [
+    "Falha ao enviar o e-mail pelo provedor"
+   ],
+   "role_checks": [
+    "service_role"
+   ],
+   "tests": [
+    "resend-email: erro do provedor de e-mail nao chega ao chamador",
+    "a resposta do Resend nao vira mensagem da excecao",
+    "o corpo do provedor vai para o log, com o status e corte de tamanho",
+    "o catch usa o helper da etapa 164, sem ecoar mensagem interna",
+    "o ramo de entrada invalida (etapa 150) continua antes do helper",
+    "o envio continua autenticado e validado antes de gastar chamada",
+    "o caminho de sucesso nao mudou"
+   ],
+   "uses_service_role": true
+  },
   "tests/contracts/rodonaves-api-auth-erro.spec.ts": {
    "path": "tests/contracts/rodonaves-api-auth-erro.spec.ts",
    "lines": 60,
@@ -91228,10 +91285,21 @@
   }
  },
  "git": {
-  "sha": "855770930a3a38ca4ea2e47b0dac92a447de1856",
+  "sha": "0b8bd19e4d5176a1afe4bf05facfe691868692f4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "0b8bd19",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: resend-email nao repassa mais o erro do provedor de e-mail (etapa 172) (#376)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/resend-email/index.ts",
+     "tests/contracts/resend-email-erro-provedor.spec.ts"
+    ]
+   },
    {
     "sha": "8557709",
     "date": "2026-11-24",
@@ -91569,20 +91637,6 @@
      "supabase/functions/rodonaves-webhook/index.ts",
      "tests/contracts/webhook-idempotencia.spec.ts"
     ]
-   },
-   {
-    "sha": "9ac856a",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: nome unico por instancia nos canais realtime de quatro hooks (etapas 128-131) (#346)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/logistics/useBoxManagement.tsx",
-     "src/hooks/logistics/useMapWeatherSync.ts",
-     "src/hooks/logistics/useSmartAlerts.tsx",
-     "src/hooks/system/useNexusHealth.ts",
-     "src/lib/realtimeChannel.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -91593,6 +91647,10 @@
    [
     "supabase/functions/ingest-biosync/index.ts",
     3
+   ],
+   [
+    "supabase/functions/resend-email/index.ts",
+    2
    ],
    [
     "supabase/functions/rodonaves-api/index.ts",
@@ -91621,6 +91679,10 @@
    [
     "supabase/functions/lalamove-webhook/index.ts",
     2
+   ],
+   [
+    "tests/contracts/resend-email-erro-provedor.spec.ts",
+    1
    ],
    [
     "tests/contracts/rodonaves-api-erro-generico.spec.ts",
@@ -91656,14 +91718,6 @@
    ],
    [
     "tests/contracts/ingest-biosync-erro-interno.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/httpError.ts",
-    1
-   ],
-   [
-    "tests/contracts/http-error.spec.ts",
     1
    ]
   ]

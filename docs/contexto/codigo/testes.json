@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 165,
+ "total": 166,
  "por_tipo": {
-  "contrato": 30,
+  "contrato": 31,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 40
+   "arquivos": 41
   }
  ],
  "arquivos": [
@@ -1238,6 +1238,13 @@
     "supabase/functions/resend-email/parse.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "tests/contracts/resend-email-erro-provedor.spec.ts",
+   "tipo": "contrato",
+   "linhas": 71,
+   "testa": [],
+   "casos": 6
   },
   {
    "arquivo": "tests/contracts/rodonaves-api-auth-erro.spec.ts",
