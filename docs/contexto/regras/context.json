@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "e65af9d8af8e35e1c47d55e08f9700e65b470091",
+  "sha": "9058c25355e0161707d577e59836a635148c66f9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 14:09 UTC",
+  "generated_at": "2026-11-24 15:14 UTC",
   "files_total": 1599,
   "code_files": 1244,
   "code_lines": 203178,
@@ -94127,10 +94127,37 @@
   }
  },
  "git": {
-  "sha": "e65af9d8af8e35e1c47d55e08f9700e65b470091",
+  "sha": "9058c25355e0161707d577e59836a635148c66f9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "9058c25",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "docs: bateria de gates do fim comparada com a linha de base (etapa 299) (#435)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "ffaa3ef",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "docs: fecha quatro dos seis achados HIPOTESE com consulta ao banco (etapa 295) (#434)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "e42bbf8",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "docs: fecha a etapa 296 com a branch contexto regerada (#432)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "e65af9d",
     "date": "2026-11-24",
@@ -94542,42 +94569,6 @@
     "files": [
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "894b67e",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "perf: metricas executivas passam de 18 consultas para 3 (etapa 221) (#404)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/analytics/useExecutiveMetrics.tsx",
-     "tests/contracts/executive-metrics-consulta-unica.spec.ts",
-     "tests/contracts/executive-metrics-fixtures.ts"
-    ]
-   },
-   {
-    "sha": "6087eee",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "perf: uma consulta por tabela no benchmark de KPI em vez de 18 (etapa 220) (#403)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/analytics/useKPIBenchmark.tsx",
-     "tests/contracts/kpi-benchmark-consulta-unica.spec.ts",
-     "tests/contracts/kpi-benchmark-fixtures.ts",
-     "tests/contracts/kpi-benchmark-paralelo.spec.ts"
-    ]
-   },
-   {
-    "sha": "4f18e69",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "perf: meses do benchmark de KPI em paralelo em vez de 18 consultas em serie (etapa 219) (#402)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/analytics/useKPIBenchmark.tsx",
-     "tests/contracts/kpi-benchmark-paralelo.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -94630,14 +94621,6 @@
     2
    ],
    [
-    "src/hooks/analytics/useKPIBenchmark.tsx",
-    2
-   ],
-   [
-    "tests/contracts/kpi-benchmark-paralelo.spec.ts",
-    2
-   ],
-   [
     "src/hooks/analytics/useDrillDown.tsx",
     1
    ],
@@ -94659,6 +94642,14 @@
    ],
    [
     "supabase/rollbacks/20261124130000_rollback_fretes_internos_deleted_at.sql",
+    1
+   ],
+   [
+    ".github/workflows/contexto-ia.yml",
+    1
+   ],
+   [
+    "src/hooks/logistics/useBoxManagement.test.ts",
     1
    ]
   ]

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e65af9d8af8e35e1c47d55e08f9700e65b470091` (2026-11-24T10:57:58-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9058c25355e0161707d577e59836a635148c66f9` (2026-11-24T12:07:06-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -276,17 +276,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 10159 nós · 24381 arestas · 941 comunidades · grafo do commit `e65af9d8`
-- comunidades maiores: sonner (241), cn (229), react (226), lucide-react (222), ref_node_fs (172), ref_https (142), vitest (129), ref_node_child_process (106), client.ts (106), ui/index.ts (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), rodonaves-api/index.ts (93)
+- 10162 nós · 24385 arestas · 958 comunidades · grafo do commit `9058c253`
+- comunidades maiores: cn (260), client.ts (224), lucide-react (219), Envios.tsx (193), ref_node_fs (192), Transportadoras.tsx (176), react (176), ref_https (136), Coletas.tsx (133), ValidationError (121), ui/index.ts (112), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (94)
+- docs/qa/05-PROGRESSO.md (97)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package.json (15)
-- package-lock.json (14)
+- package-lock.json (13)
 - .github/workflows/contexto-ia.yml (9)
 - src/pages/Despachos.tsx (8)
 - src/pages/KanbanEntregas.tsx (8)
@@ -408,6 +408,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `9058c25` docs: bateria de gates do fim comparada com a linha de base (etapa 299) (#435)
+- 2026-11-24 `ffaa3ef` docs: fecha quatro dos seis achados HIPOTESE com consulta ao banco (etapa 295) (#434)
+- 2026-11-24 `e42bbf8` docs: fecha a etapa 296 com a branch contexto regerada (#432)
 - 2026-11-24 `e65af9d` docs: registra DDL aplicada, tipos sincronizados e censo de índices (ondas 1, 6 e 8) (#429)
 - 2026-11-24 `b721b85` fix: exclusão lógica em Fretes Internos (etapa 057) (#427)
 - 2026-11-24 `fb0f0ef` chore(db): sincronizar artefatos com o banco [auto] (#426)
@@ -420,9 +423,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `325f6a7` chore(db): sincronizar artefatos com o banco [auto] (#419)
 - 2026-11-24 `3a89bfd` chore: guard de CI reprova consulta de listagem sem teto (etapa 211) (#398)
 - 2026-11-24 `99eb2c3` fix: registra mocks do smoke test no baseline do usage-guard (#418)
-- 2026-11-24 `171f858` chore: etapa 060 - SQL historico sai da raiz de scripts (#340)
-- 2026-11-24 `dc3aa71` feat: leva a maquina de estados e a trava de NF para o banco (etapas 028-032) (#417)
-- 2026-11-24 `17f1977` docs: fecha o estado dos 65 achados e o relatorio final do QA (etapas 297, 298 e 300) (#416)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

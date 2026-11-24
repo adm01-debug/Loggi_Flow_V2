@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e65af9d8af8e35e1c47d55e08f9700e65b470091",
+  "commit": "9058c25355e0161707d577e59836a635148c66f9",
   "branch": "main",
-  "data_commit": "2026-11-24T10:57:58-03:00",
+  "data_commit": "2026-11-24T12:07:06-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "9058c25",
+    "data": "2026-11-24",
+    "assunto": "docs: bateria de gates do fim comparada com a linha de base (etapa 299) (#435)"
+   },
+   {
+    "sha": "ffaa3ef",
+    "data": "2026-11-24",
+    "assunto": "docs: fecha quatro dos seis achados HIPOTESE com consulta ao banco (etapa 295) (#434)"
+   },
+   {
+    "sha": "e42bbf8",
+    "data": "2026-11-24",
+    "assunto": "docs: fecha a etapa 296 com a branch contexto regerada (#432)"
+   },
    {
     "sha": "e65af9d",
     "data": "2026-11-24",
@@ -116,28 +131,13 @@
     "sha": "044af36",
     "data": "2026-11-24",
     "assunto": "feat: escolha da cotacao, gravacao do blast e estados de leitura (etapas 040-042) (#409)"
-   },
-   {
-    "sha": "98a792d",
-    "data": "2026-11-24",
-    "assunto": "fix: traduz a recusa de transicao em mensagem de operacao (etapa 037) (#408)"
-   },
-   {
-    "sha": "fe89f8c",
-    "data": "2026-11-24",
-    "assunto": "docs: etapas 249-254 — AGENTS.md e docs/agentes alinhados ao estado real (#329)"
-   },
-   {
-    "sha": "b4d2556",
-    "data": "2026-11-24",
-    "assunto": "fix: tela de cotacao multicanal le e grava no banco (etapas 038 e 039) (#407)"
    }
   ],
-  "arquivos_mudados_7d": 701,
+  "arquivos_mudados_7d": 686,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 94
+    "mudancas": 97
    },
    {
     "pasta": "src/features/db-observability",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 58
+    "mudancas": 57
    },
    {
     "pasta": "src/components/common",
@@ -176,30 +176,30 @@
     "mudancas": 27
    },
    {
-    "pasta": "src/components/freight",
-    "mudancas": 26
-   },
-   {
     "pasta": "src/hooks/common",
     "mudancas": 25
+   },
+   {
+    "pasta": "src/components/freight",
+    "mudancas": 24
    },
    {
     "pasta": "src/hooks/analytics",
     "mudancas": 21
    },
    {
-    "pasta": "src/components/rodonaves",
+    "pasta": "src/hooks/data",
     "mudancas": 20
    },
    {
-    "pasta": "src/hooks/data",
-    "mudancas": 20
+    "pasta": "docs/pendencias/_ordem.md",
+    "mudancas": 19
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 94
+    "mudancas": 97
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
     "arquivo": ".github/workflows/contexto-ia.yml",
