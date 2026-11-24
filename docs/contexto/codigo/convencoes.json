@@ -21,7 +21,7 @@
    "src/utils (5)"
   ],
   "testes": [
-   "co-localizado (*.test) (85)",
+   "co-localizado (*.test) (86)",
    "tests/ (67)",
    "outro (48)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test: cobre o controle de concorrencia do BOX e fecha a base de teste (275/277) (#424)",
+   "docs(qa): fecha as etapas 023, 024, 025, 026 e 287 com o banco ao vivo (#422)",
    "docs(qa): fecha as etapas 028-033, 037 e 222 e os achados A-04 e C-01 (#421)",
    "fix: traduz recusa de transicao no envio e nao engole erro de regra (#420)",
-   "chore(db): sincronizar artefatos com o banco [auto] (#419)",
-   "chore: guard de CI reprova consulta de listagem sem teto (etapa 211) (#398)",
-   "fix: registra mocks do smoke test no baseline do usage-guard (#418)"
+   "chore(db): sincronizar artefatos com o banco [auto] (#419)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

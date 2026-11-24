@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ebe0299f79d9734aa8bd05aa097e5db4aa48ecd7",
+  "commit": "2d955b03f05225b916e32d048a220d2d3a0921a2",
   "branch": "main",
-  "data_commit": "2026-11-24T10:06:23-03:00",
+  "data_commit": "2026-11-24T10:29:16-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "2d955b0",
+    "data": "2026-11-24",
+    "assunto": "test: cobre o controle de concorrencia do BOX e fecha a base de teste (275/277) (#424)"
+   },
+   {
+    "sha": "7d9ad71",
+    "data": "2026-11-24",
+    "assunto": "docs(qa): fecha as etapas 023, 024, 025, 026 e 287 com o banco ao vivo (#422)"
+   },
    {
     "sha": "ebe0299",
     "data": "2026-11-24",
@@ -121,23 +131,13 @@
     "sha": "4f18e69",
     "data": "2026-11-24",
     "assunto": "perf: meses do benchmark de KPI em paralelo em vez de 18 consultas em serie (etapa 219) (#402)"
-   },
-   {
-    "sha": "df6b3e2",
-    "data": "2026-11-24",
-    "assunto": "fix: tempo real de notificacoes deixa de recarregar a cada aviso (etapa 216) (#401)"
-   },
-   {
-    "sha": "63247e9",
-    "data": "2026-11-24",
-    "assunto": "perf: uma consulta a notifications em vez de uma por transportadora (etapa 217) (#400)"
    }
   ],
-  "arquivos_mudados_7d": 700,
+  "arquivos_mudados_7d": 701,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 91
+    "mudancas": 93
    },
    {
     "pasta": "src/features/db-observability",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/hooks/logistics",
-    "mudancas": 81
+    "mudancas": 82
    },
    {
     "pasta": "src/components/ui",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 91
+    "mudancas": 93
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1586,
-  "arquivos_codigo": 972,
-  "linhas_codigo": 186288,
+  "arquivos_total": 1587,
+  "arquivos_codigo": 973,
+  "linhas_codigo": 186420,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 254,
   "cron_jobs": 28,
-  "testes": 200,
+  "testes": 201,
   "workflows": 17,
   "scripts": 63,
   "docs_md": 264
@@ -459,8 +459,8 @@
    "linhas": 6359
   },
   "src/hooks": {
-   "arquivos": 129,
-   "linhas": 20413
+   "arquivos": 130,
+   "linhas": 20545
   },
   "src/i18n.ts": {
    "arquivos": 1,

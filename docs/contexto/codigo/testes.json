@@ -5,17 +5,17 @@
   "vitest",
   "playwright"
  ],
- "total": 200,
+ "total": 201,
  "por_tipo": {
   "contrato": 57,
   "e2e": 2,
   "pytest": 5,
-  "unit": 136
+  "unit": 137
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 85
+   "arquivos": 86
   },
   {
    "padrao": "tests/",
@@ -451,6 +451,15 @@
     "src/hooks/common/useServerPagination.ts"
    ],
    "casos": 9
+  },
+  {
+   "arquivo": "src/hooks/logistics/useBoxManagement.test.ts",
+   "tipo": "unit",
+   "linhas": 132,
+   "testa": [
+    "src/hooks/logistics/useBoxManagement.tsx"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/hooks/logistics/useRuleTriggers.test.tsx",
@@ -1685,6 +1694,7 @@
   "src/hooks/analytics/useKPIBenchmark.tsx": 1,
   "src/hooks/common/useBulkActions.ts": 1,
   "src/hooks/common/useServerPagination.ts": 1,
+  "src/hooks/logistics/useBoxManagement.tsx": 1,
   "src/hooks/logistics/useCotacoesMulticanal.tsx": 1,
   "src/hooks/logistics/useLogisticsCalendar.tsx": 1,
   "src/hooks/logistics/useRuleTriggers.ts": 1,
@@ -1922,7 +1932,6 @@
    "src/hooks/logistics/useAccuracyMetaAudit.ts",
    "src/hooks/logistics/useAccuracyMetaCycle.ts",
    "src/hooks/logistics/useBiometricAnomalies.ts",
-   "src/hooks/logistics/useBoxManagement.tsx",
    "src/hooks/logistics/useBusinessRuleEngine.tsx",
    "src/hooks/logistics/useBusinessRules.tsx",
    "src/hooks/logistics/useCarrierAccuracy.ts",
