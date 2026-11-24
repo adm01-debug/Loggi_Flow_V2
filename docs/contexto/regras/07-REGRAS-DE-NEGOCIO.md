@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6087eee130` · branch `main` · 2026-11-24 08:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `894b67e3d1` · branch `main` · 2026-11-24 08:27 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -912,7 +912,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `atencao` | compara | `src/components/rodonaves/RTEGatewaySLOPanel.tsx`<br>`src/components/rodonaves/RTESLOHistoryPanel.tsx`<br>`src/lib/rodonaves/gatewaySLO.ts`<br>`src/lib/rodonaves/sloAlerts.ts` |
 | `status` | `below` | compara | `src/pages/Analytics.tsx` |
 | `status` | `bloqueado` | escreve | `src/lib/rodonaves/capabilities.ts` |
-| `status` | `cancelada` | escreve | `tests/contracts/kpi-benchmark-fixtures.ts` |
+| `status` | `cancelada` | escreve | `tests/contracts/executive-metrics-fixtures.ts`<br>`tests/contracts/kpi-benchmark-fixtures.ts` |
 | `status` | `cancelado` | escreve | `src/pages/LogisticaReversa.tsx` |
 | `status` | `canceled` | compara | `src/components/melhorenvio/MEEtiquetasPanel.tsx` |
 | `status` | `chegou_expedicao` | compara, escreve | `src/components/coletas/PickupDetailsDialog.tsx`<br>`supabase/functions/lalamove-webhook/index.ts` |
@@ -936,15 +936,15 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `elite` | escreve | `src/components/admin/DORAMetrics.tsx` |
 | `status` | `em_andamento` | compara, escreve | `src/hooks/logistics/useConciliacao.tsx`<br>`src/pages/conciliacao/ConciliacaoList.tsx` |
 | `status` | `em_execucao` | escreve | `src/hooks/predictions/useMitigationActions.ts` |
-| `status` | `em_transito` | compara, escreve | `src/components/coletas/PickupDetailsDialog.tsx`<br>`src/components/common/ActivityTimeline.tsx`<br>`src/hooks/analytics/useDashboardData.tsx`<br>`src/hooks/logistics/useDeliveryRoutes.tsx`<br>`src/pages/Coletas.tsx`<br>… +5 |
+| `status` | `em_transito` | compara, escreve | `src/components/coletas/PickupDetailsDialog.tsx`<br>`src/components/common/ActivityTimeline.tsx`<br>`src/hooks/analytics/useDashboardData.tsx`<br>`src/hooks/logistics/useDeliveryRoutes.tsx`<br>`src/pages/Coletas.tsx`<br>… +6 |
 | `status` | `empty` | compara, escreve | `supabase/functions/accuracy-weekly-digest/index.ts` |
-| `status` | `entregue` | compara, escreve, filtra | `src/components/analytics/OperationalPulse.tsx`<br>`src/components/common/ActivityTimeline.tsx`<br>`src/hooks/analytics/useExecutiveMetrics.tsx`<br>`src/hooks/analytics/useKPIBenchmark.tsx`<br>`src/pages/CalendarioLogistico.tsx`<br>… +14 |
+| `status` | `entregue` | compara, escreve, filtra | `src/components/analytics/OperationalPulse.tsx`<br>`src/components/common/ActivityTimeline.tsx`<br>`src/hooks/analytics/useExecutiveMetrics.tsx`<br>`src/hooks/analytics/useKPIBenchmark.tsx`<br>`src/pages/CalendarioLogistico.tsx`<br>… +15 |
 | `status` | `error` | compara, escreve | `src/components/analytics/OperationalPulse.tsx`<br>`src/components/freight/FreightAudit.tsx`<br>`src/hooks/security/useIntegrationValidation.tsx`<br>`src/pages/Configuracoes.tsx`<br>`supabase/functions/accuracy-meta-monitor/channelHealth.ts`<br>… +2 |
 | `status` | `exceeded` | compara | `src/hooks/logistics/useCostAlerts.tsx` |
 | `status` | `expirado` | compara | `src/hooks/logistics/useCotacoesMulticanal.tsx`<br>`src/pages/DashboardCotacoes.tsx`<br>`src/pages/cotacao-multicanal/CotacaoResultsTable.tsx` |
 | `status` | `falhou` | compara | `src/hooks/analytics/useDashboardMetrics.tsx`<br>`src/pages/DashboardCotacoes.tsx` |
-| `status` | `finalizada` | compara, escreve | `src/components/common/ActivityTimeline.tsx`<br>`src/hooks/analytics/useKPIBenchmark.tsx`<br>`src/pages/CalendarioLogistico.tsx`<br>`src/pages/Coletas.tsx`<br>`src/pages/Relatorios.tsx`<br>… +3 |
-| `status` | `finalizado` | compara, escreve | `src/hooks/analytics/useExecutiveMetrics.tsx`<br>`src/hooks/analytics/useKPIBenchmark.tsx`<br>`src/pages/DashboardExecutivo.tsx`<br>`src/pages/Envios.tsx`<br>`src/pages/RelatorioPDF.tsx`<br>… +1 |
+| `status` | `finalizada` | compara, escreve | `src/components/common/ActivityTimeline.tsx`<br>`src/hooks/analytics/useKPIBenchmark.tsx`<br>`src/pages/CalendarioLogistico.tsx`<br>`src/pages/Coletas.tsx`<br>`src/pages/Relatorios.tsx`<br>… +4 |
+| `status` | `finalizado` | compara, escreve | `src/hooks/analytics/useExecutiveMetrics.tsx`<br>`src/hooks/analytics/useKPIBenchmark.tsx`<br>`src/pages/DashboardExecutivo.tsx`<br>`src/pages/Envios.tsx`<br>`src/pages/RelatorioPDF.tsx`<br>… +2 |
 | `status` | `healthy` | compara, escreve | `src/components/dashboard/LiveStatusBar.tsx`<br>`src/hooks/system/useNexusHealth.ts`<br>`src/utils/systemTester.ts`<br>`supabase/functions/health/index.ts` |
 | `status` | `ignorado` | compara, escreve | `src/pages/ConciliacaoFinanceira.tsx`<br>`src/pages/conciliacao/ConciliacaoItensTable.tsx` |
 | `status` | `ignored` | compara, escreve | `src/features/db-observability/components/RemediationHistoryCard.tsx`<br>`src/features/db-observability/hooks/useRemediationActions.ts` |
@@ -967,7 +967,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `status` | `online` | compara, escreve | `src/components/layout/SystemPulse.tsx`<br>`src/components/ui/badge.tsx` |
 | `status` | `operational` | compara, escreve | `src/components/dashboard/SystemHealthWidget.tsx`<br>`supabase/functions/nexus-auto-healing/index.ts` |
 | `status` | `parsing` | compara | `src/hooks/common/useImportData.ts` |
-| `status` | `pendente` | compara, escreve, filtra | `src/hooks/logistics/useConciliacao.tsx`<br>`src/hooks/logistics/useCotacoesMulticanal.tsx`<br>`src/hooks/logistics/useLogisticaReversaReal.tsx`<br>`src/lib/conciliacaoImport.ts`<br>`src/pages/CalendarioLogistico.tsx`<br>… +9 |
+| `status` | `pendente` | compara, escreve, filtra | `src/hooks/logistics/useConciliacao.tsx`<br>`src/hooks/logistics/useCotacoesMulticanal.tsx`<br>`src/hooks/logistics/useLogisticaReversaReal.tsx`<br>`src/lib/conciliacaoImport.ts`<br>`src/pages/CalendarioLogistico.tsx`<br>… +10 |
 | `status` | `pending` | compara, escreve | `src/components/common/Timeline.tsx`<br>`src/features/db-observability/components/RemediationHistoryCard.tsx`<br>`src/features/db-observability/hooks/useRemediationActions.ts`<br>`src/hooks/logistics/useAccuracyMetaCycle.ts`<br>`src/pages/AprovacaoResetSenha.tsx`<br>… +3 |
 | `status` | `planejada` | escreve | `src/lib/predictions/mitigationROI.ts` |
 | `status` | `posted` | compara | `src/components/melhorenvio/MEEtiquetasPanel.tsx` |
@@ -1679,7 +1679,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `const startDate = dateRange?.from \|\| subMonths(new Date(), 6);` | `src/hooks/analytics/useAnalytics.tsx` |
 | `(now.getTime() - created.getTime()) / (1000 * 60 * 60);` | `src/hooks/analytics/useDashboardMetrics.tsx` |
 | `now.getTime() - 6 * 60 * 60 * 1000,` | `src/hooks/analytics/useDashboardMetrics.tsx` |
-| `const monthDate = subMonths(now, 5 - i); // Reversed order to build chronologically` | `src/hooks/analytics/useExecutiveMetrics.tsx` |
 | `(1000 * 60 * 60 * 24),` | `src/hooks/analytics/useKPIBenchmark.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/analytics/useKPIBenchmark.tsx` |
 | `expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),` | `src/hooks/auth/useDeviceSessions.ts` |
@@ -1782,6 +1781,10 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `SELECT cron.schedule('compute-db-slo-daily', '15 3 * * *', $$ SELECT public.compute_db_slo_for((now() - interval '1 day')::date); $$);` | `supabase/migrations/20260901000000_cron_jobs_canonical.sql` |
 | `EXTRACT(EPOCH FROM (s.created_at - (now() - interval '7 days'))) / 3600.0 AS x_hours,` | `supabase/migrations/20261117120000_fix_rpcs_observabilidade.sql` |
 | `WHERE s.created_at >= now() - interval '7 days'` | `supabase/migrations/20261117120000_fix_rpcs_observabilidade.sql` |
+| `const monthDate = subMonths(hoje, 5 - i);` | `tests/contracts/executive-metrics-fixtures.ts` |
+| `created_at: addDays(endOfMonth(agora), 1).toISOString(),` | `tests/contracts/executive-metrics-fixtures.ts` |
+| `data_despacho: addDays(criado, 1).toISOString(),` | `tests/contracts/executive-metrics-fixtures.ts` |
+| `previsao_entrega: addDays(criado, 2).toISOString(),` | `tests/contracts/executive-metrics-fixtures.ts` |
 | `(1000 * 60 * 60 * 24),` | `tests/contracts/kpi-benchmark-fixtures.ts` |
 | `created_at: addDays(endOfMonth(agora), 1).toISOString(),` | `tests/contracts/kpi-benchmark-fixtures.ts` |
 | `data_despacho: addDays(criado, 1).toISOString(),` | `tests/contracts/kpi-benchmark-fixtures.ts` |
@@ -1820,7 +1823,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | 100 | `src/hooks/analytics/useExecutiveMetrics.tsx` |
 | 1000 | `src/hooks/analytics/useExecutiveMetrics.tsx` |
 | 2000 | `src/hooks/analytics/useExecutiveMetrics.tsx` |
-| 500 | `src/hooks/analytics/useExecutiveMetrics.tsx` |
 | 5 | `src/hooks/common/useGlobalSearch.tsx` |
 | 1 | `src/hooks/data/usePrefetch.ts` |
 | 200 | `src/hooks/data/usePrefetch.ts` |
@@ -2239,7 +2241,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (828 testes em 97 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (836 testes em 98 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2282,6 +2284,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/predictions/mitigationROI.test.ts` | 8 | mitigationROI · retorna relatório vazio sem registros · ignora ações não concluídas · calcula avg/best/worst e taxa de sucesso … |
 | `src/lib/predictions/whatIfScenarios.test.ts` | 8 | whatIfScenarios · retorna lista vazia quando storage está vazio ou corrompido · salva um cenário e recupera na lista · rejeita salvar sem nome ou sem seleção … |
 | `tests/contracts/db-health-weekly-report-erro-provedor.spec.ts` | 8 | db-health-weekly-report: erro do provedor nao sai no relatorio · a resposta do provedor nao vira mensagem da excecao · o corpo do provedor vai para o log, com o status e corte de tamanho · o texto do provedor nao entra na mensagem nem no log do catch … |
+| `tests/contracts/executive-metrics-consulta-unica.spec.ts` | 8 | useExecutiveMetrics: uma consulta por tabela (etapa 221 / P-03) · faz exatamente 3 consultas — uma por tabela — e nao 18 · as tres consultas cobrem os seis meses de uma vez, com teto proporcional · repete os seis meses do codigo anterior, campo por campo, com as bordas do mes … |
 | `tests/contracts/ingest-biosync-dedupe.spec.ts` | 8 | ingest-biosync: dedupe da telemetria (etapa 199, B-08) · usa o helper compartilhado em vez de dedupe proprio · a chave vem de identificadores estaveis e do horario DO EVENTO · sem horario de evento a identidade e o hash do corpo, nao o fallback do helper … |
 | `tests/contracts/lalamove-webhook-erro-generico.spec.ts` | 8 | lalamove-webhook: erro generico na resposta ao webhook · a resposta de erro nao carrega a mensagem interna · o catch usa o helper da etapa 164, mantendo 500 para a Lalamove reenviar · nao engole o evento: o catch nao responde 2xx nem finge sucesso … |
 | `tests/contracts/nexus-contracts.spec.ts` | 8 | Nexus Contract Verification Suite · Carrier Webhook Contract · should validate a perfect payload · should reject payload with invalid status … |
@@ -2603,5 +2606,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Use ip-api.com (free, no API key required, 45 req/min limit) | `supabase/functions/validate-login/index.ts` |
 | Handles notifying external clients about shipment status changes with HMAC signature validation. | `supabase/functions/webhook-status/index.ts` |
 | P15: smoke test — webhook-status must not leak secrets | `supabase/functions/webhook-status/index_test.ts` |
+| `limit` de verdade e projeta apenas as colunas que o `select` pediu. Projetar importa: se o hook | `tests/contracts/executive-metrics-fixtures.ts` |
+| mes corrente: 5 linhas, 3 entregues/finalizadas, 2 no prazo, frete 100/200/300/40/20 | `tests/contracts/executive-metrics-fixtures.ts` |
 | `limit` de verdade e projeta apenas as colunas que o `select` pediu. Projetar importa: se o hook | `tests/contracts/kpi-benchmark-fixtures.ts` |
 | mes corrente: 3 entregas, 2 no prazo, frete 100/200/300 | `tests/contracts/kpi-benchmark-fixtures.ts` |

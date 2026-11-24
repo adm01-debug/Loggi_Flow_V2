@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "6087eee1300cac3293347f80311bb35e54d5e701",
+  "sha": "894b67e3d1a8b1f5cf61876fe745ddacb2893b6f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 08:18 UTC",
-  "files_total": 1577,
-  "code_files": 1225,
-  "code_lines": 199798,
+  "generated_at": "2026-11-24 08:27 UTC",
+  "files_total": 1579,
+  "code_files": 1227,
+  "code_lines": 200301,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "4bd3ef452c9ac886",
+ "facts_hash": "da686cdb7752b113",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 416,
+   ".ts": 418,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -29674,7 +29674,7 @@
   {
    "module": "src/hooks",
    "files": 129,
-   "lines": 20393,
+   "lines": 20411,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -30636,8 +30636,8 @@
   },
   {
    "module": "tests",
-   "files": 65,
-   "lines": 6028,
+   "files": 67,
+   "lines": 6513,
    "tables": [
     "audit_logs",
     "cotacoes_multicanal",
@@ -30648,11 +30648,13 @@
     "tabelas_frete"
    ],
    "exports": [
+    "executive-metrics-fixtures.ts: Chamada, chamadas, linhasAtuais, definirLinhas, reiniciar, resultado",
     "kpi-benchmark-fixtures.ts: Estado, Chamada, chamadas, linhasAtuais, definirLinhas, reiniciar",
     "massive-simulation.spec.ts: simulateWebhookPayload",
     "webhooks.spec.ts: simulateWebhookPayload"
    ],
    "docs": [
+    "executive-metrics-fixtures.ts: Servidor de mentira e espelho do codigo anterior do `useExecutiveMetrics` (etapa 221). Fica fora do `.spec.ts` so para respeitar o teto de linhas por arquivo.",
     "kpi-benchmark-fixtures.ts: Servidor de mentira e espelho do codigo anterior do `useKPIBenchmark`, usados pelos contratos das etapas 219/220. Fica fora do `.spec.ts` so para respeitar o teto de linhas por arquivo.",
     "critical-paths.spec.ts: eslint-disable sonarjs/slow-regex",
     "integrations-access.spec.ts: Testes de segurança de integrações: - freight_webhooks e bitrix_sync_config: leitura/escrita anônima devem ser bloqueadas por RLS. - Endpoints de webhook públicos (rodonaves-webhook, lalamove-webhook, carrier-webhook-receiver) devem rejeitar payloads inválidos e não vazarem dados sensíveis.",
@@ -30689,6 +30691,8 @@
     "tests/contracts/event-key.spec.ts",
     "tests/contracts/evolution-whatsapp-envio.spec.ts",
     "tests/contracts/execute-protocol-erro-interno.spec.ts",
+    "tests/contracts/executive-metrics-consulta-unica.spec.ts",
+    "tests/contracts/executive-metrics-fixtures.ts",
     "tests/contracts/fetch-with-timeout-comentario.spec.ts",
     "tests/contracts/http-error.spec.ts",
     "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
@@ -36792,6 +36796,14 @@
    {
     "file": "supabase/functions/webhook-status/index_test.ts",
     "text": "P15: smoke test — webhook-status must not leak secrets"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "text": "`limit` de verdade e projeta apenas as colunas que o `select` pediu. Projetar importa: se o hook"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "text": "mes corrente: 5 linhas, 3 entregues/finalizadas, 2 no prazo, frete 100/200/300/40/20"
    },
    {
     "file": "tests/contracts/kpi-benchmark-fixtures.ts",
@@ -47187,6 +47199,108 @@
     "kind": "compara"
    },
    {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "finalizado",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "em_transito",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "pendente",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "finalizada",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "cancelada",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "finalizada",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "finalizada",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "finalizada",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "finalizada",
+    "kind": "escreve"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "entregue",
+    "kind": "compara"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "field": "status",
+    "value": "finalizado",
+    "kind": "compara"
+   },
+   {
     "file": "tests/contracts/kpi-benchmark-fixtures.ts",
     "field": "status",
     "value": "entregue",
@@ -47793,10 +47907,6 @@
     "line": "now.getTime() - 6 * 60 * 60 * 1000,"
    },
    {
-    "file": "src/hooks/analytics/useExecutiveMetrics.tsx",
-    "line": "const monthDate = subMonths(now, 5 - i); // Reversed order to build chronologically"
-   },
-   {
     "file": "src/hooks/analytics/useKPIBenchmark.tsx",
     "line": "(1000 * 60 * 60 * 24),"
    },
@@ -48203,6 +48313,22 @@
    {
     "file": "supabase/migrations/20261117120000_fix_rpcs_observabilidade.sql",
     "line": "WHERE s.created_at >= now() - interval '7 days'"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "line": "const monthDate = subMonths(hoje, 5 - i);"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "line": "created_at: addDays(endOfMonth(agora), 1).toISOString(),"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "line": "data_despacho: addDays(criado, 1).toISOString(),"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-fixtures.ts",
+    "line": "previsao_entrega: addDays(criado, 2).toISOString(),"
    },
    {
     "file": "tests/contracts/kpi-benchmark-fixtures.ts",
@@ -50431,6 +50557,38 @@
    {
     "file": "tests/contracts/execute-protocol-erro-interno.spec.ts",
     "name": "auth e a chamada do protocolo nao mudaram"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-consulta-unica.spec.ts",
+    "name": "useExecutiveMetrics: uma consulta por tabela (etapa 221 / P-03)"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-consulta-unica.spec.ts",
+    "name": "faz exatamente 3 consultas — uma por tabela — e nao 18"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-consulta-unica.spec.ts",
+    "name": "as tres consultas cobrem os seis meses de uma vez, com teto proporcional"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-consulta-unica.spec.ts",
+    "name": "repete os seis meses do codigo anterior, campo por campo, com as bordas do mes"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-consulta-unica.spec.ts",
+    "name": "continua igual ao codigo anterior com setenta linhas espalhadas por oito meses"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-consulta-unica.spec.ts",
+    "name": "devolve os meses em ordem cronologica com o rotulo MMM/yy"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-consulta-unica.spec.ts",
+    "name": "o teto corta o excesso em vez de carregar tudo (9000 ocorrencias viram 3000)"
+   },
+   {
+    "file": "tests/contracts/executive-metrics-consulta-unica.spec.ts",
+    "name": "nao sobra consulta por mes, "
    },
    {
     "file": "tests/contracts/fetch-with-timeout-comentario.spec.ts",
@@ -58343,10 +58501,6 @@
     "limit": "2000"
    },
    {
-    "file": "src/hooks/analytics/useExecutiveMetrics.tsx",
-    "limit": "500"
-   },
-   {
     "file": "src/hooks/common/useGlobalSearch.tsx",
     "limit": "5"
    },
@@ -59341,10 +59495,12 @@
       "compara:supabase/functions/scheduled-reports/index.ts",
       "compara:supabase/migrations/20251220122236_gamification_triggers.sql",
       "compara:supabase/migrations/20251220131539_fa5f8650-9dcb-4a17-bd00-f7ee9de61e27.sql",
+      "compara:tests/contracts/executive-metrics-fixtures.ts",
       "compara:tests/contracts/kpi-benchmark-fixtures.ts",
       "escreve:src/pages/Envios.tsx",
       "escreve:src/pages/FretesInternos.tsx",
       "escreve:src/pages/Relatorios.tsx",
+      "escreve:tests/contracts/executive-metrics-fixtures.ts",
       "escreve:tests/contracts/kpi-benchmark-fixtures.ts",
       "filtra:src/hooks/analytics/useExecutiveMetrics.tsx",
       "filtra:src/pages/PainelOTIF.tsx",
@@ -59386,6 +59542,7 @@
       "escreve:src/pages/Envios.tsx",
       "escreve:src/pages/FretesInternos.tsx",
       "escreve:src/pages/LogisticaReversa.tsx",
+      "escreve:tests/contracts/executive-metrics-fixtures.ts",
       "escreve:tests/contracts/kpi-benchmark-fixtures.ts"
      ],
      "aguardando_liberacao": [
@@ -59421,6 +59578,7 @@
       "compara:supabase/migrations/20251220122236_gamification_triggers.sql",
       "compara:tests/contracts/kpi-benchmark-fixtures.ts",
       "escreve:src/pages/Relatorios.tsx",
+      "escreve:tests/contracts/executive-metrics-fixtures.ts",
       "escreve:tests/contracts/kpi-benchmark-fixtures.ts"
      ],
      "ocorrencia": [
@@ -59613,7 +59771,9 @@
       "compara:src/pages/DashboardExecutivo.tsx",
       "compara:src/pages/Envios.tsx",
       "compara:src/pages/RelatorioPDF.tsx",
+      "compara:tests/contracts/executive-metrics-fixtures.ts",
       "compara:tests/contracts/kpi-benchmark-fixtures.ts",
+      "escreve:tests/contracts/executive-metrics-fixtures.ts",
       "escreve:tests/contracts/kpi-benchmark-fixtures.ts"
      ],
      "conferencia_ok": [
@@ -59671,6 +59831,7 @@
       "escreve:src/pages/CotacaoMultiCanal.tsx",
       "escreve:src/pages/FretesInternos.tsx",
       "escreve:src/pages/cotacao-multicanal/types.ts",
+      "escreve:tests/contracts/executive-metrics-fixtures.ts",
       "escreve:tests/contracts/kpi-benchmark-fixtures.ts",
       "filtra:src/hooks/logistics/useConciliacao.tsx",
       "filtra:supabase/functions/nexus-webhook-receiver/index.ts"
@@ -59848,6 +60009,7 @@
       "escreve:supabase/functions/smart-carrier-selection/index.ts"
      ],
      "cancelada": [
+      "escreve:tests/contracts/executive-metrics-fixtures.ts",
       "escreve:tests/contracts/kpi-benchmark-fixtures.ts"
      ]
     },
@@ -76656,7 +76818,7 @@
   },
   "src/hooks/analytics/useExecutiveMetrics.tsx": {
    "path": "src/hooks/analytics/useExecutiveMetrics.tsx",
-   "lines": 205,
+   "lines": 223,
    "exports": [
     "interface MonthlyTrend",
     "interface CarrierOTIF",
@@ -76745,14 +76907,10 @@
    "hooks": [
     "useExecutiveMetrics"
    ],
-   "temporal": [
-    "const monthDate = subMonths(now, 5 - i); // Reversed order to build chronologically"
-   ],
    "pagination": [
     "100",
     "1000",
-    "2000",
-    "500"
+    "2000"
    ]
   },
   "src/hooks/analytics/useFavoriteMetrics.tsx": {
@@ -92059,6 +92217,151 @@
     "auth e a chamada do protocolo nao mudaram"
    ]
   },
+  "tests/contracts/executive-metrics-consulta-unica.spec.ts": {
+   "path": "tests/contracts/executive-metrics-consulta-unica.spec.ts",
+   "lines": 140,
+   "is_test": true,
+   "rule_comments": [
+    "valores do mes corrente conferidos a mao: 5 entregas, 2 no prazo de 3 entregues, frete 660"
+   ],
+   "temporal": [
+    ".map((_, i) => format(subMonths(agora, 5 - i), \"MMM/yy\"))",
+    "const esperadoInicio = startOfMonth(subMonths(agora, 5)).toISOString();"
+   ],
+   "tests": [
+    "useExecutiveMetrics: uma consulta por tabela (etapa 221 / P-03)",
+    "faz exatamente 3 consultas — uma por tabela — e nao 18",
+    "as tres consultas cobrem os seis meses de uma vez, com teto proporcional",
+    "repete os seis meses do codigo anterior, campo por campo, com as bordas do mes",
+    "continua igual ao codigo anterior com setenta linhas espalhadas por oito meses",
+    "devolve os meses em ordem cronologica com o rotulo MMM/yy",
+    "o teto corta o excesso em vez de carregar tudo (9000 ocorrencias viram 3000)",
+    "nao sobra consulta por mes, "
+   ],
+   "pagination": [
+    "100",
+    "2000"
+   ]
+  },
+  "tests/contracts/executive-metrics-fixtures.ts": {
+   "path": "tests/contracts/executive-metrics-fixtures.ts",
+   "lines": 345,
+   "exports": [
+    "interface Chamada",
+    "const chamadas",
+    "function linhasAtuais",
+    "function definirLinhas",
+    "function reiniciar",
+    "function resultado",
+    "function consultaMock",
+    "function oracle",
+    "function mes",
+    "function em",
+    "function bordaFimMes",
+    "function bordaInicioMes",
+    "function montarCenarioBordas",
+    "function montarCenarioGrande",
+    "function montarCenarioTeto"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "finalizado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "em_transito",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pendente",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "finalizada",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "cancelada",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "finalizada",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "finalizada",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "finalizada",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "finalizada",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "entregue",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "finalizado",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "`limit` de verdade e projeta apenas as colunas que o `select` pediu. Projetar importa: se o hook",
+    "mes corrente: 5 linhas, 3 entregues/finalizadas, 2 no prazo, frete 100/200/300/40/20"
+   ],
+   "doc": "Servidor de mentira e espelho do codigo anterior do `useExecutiveMetrics` (etapa 221). Fica fora do `.spec.ts` so para respeitar o teto de linhas por arquivo.",
+   "temporal": [
+    "const monthDate = subMonths(hoje, 5 - i);",
+    "created_at: addDays(endOfMonth(agora), 1).toISOString(),",
+    "data_despacho: addDays(criado, 1).toISOString(),",
+    "previsao_entrega: addDays(criado, 2).toISOString(),"
+   ]
+  },
   "tests/contracts/fetch-with-timeout-comentario.spec.ts": {
    "path": "tests/contracts/fetch-with-timeout-comentario.spec.ts",
    "lines": 48,
@@ -93108,10 +93411,22 @@
   }
  },
  "git": {
-  "sha": "6087eee1300cac3293347f80311bb35e54d5e701",
+  "sha": "894b67e3d1a8b1f5cf61876fe745ddacb2893b6f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "894b67e",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "perf: metricas executivas passam de 18 consultas para 3 (etapa 221) (#404)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/hooks/analytics/useExecutiveMetrics.tsx",
+     "tests/contracts/executive-metrics-consulta-unica.spec.ts",
+     "tests/contracts/executive-metrics-fixtures.ts"
+    ]
+   },
    {
     "sha": "6087eee",
     "date": "2026-11-24",
@@ -93480,17 +93795,6 @@
      "docs/qa/05-PROGRESSO.md",
      "supabase/functions/rodonaves-api/index.ts",
      "tests/contracts/rodonaves-api-auth-erro.spec.ts"
-    ]
-   },
-   {
-    "sha": "fbaa128",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "fix: lalamove-api nao repassa mais o corpo de erro do parceiro (etapa 169) (#373)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/lalamove-api/index.ts",
-     "tests/contracts/lalamove-api-upstream-erro.spec.ts"
     ]
    }
   ],

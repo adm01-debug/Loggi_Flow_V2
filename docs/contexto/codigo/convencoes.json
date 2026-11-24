@@ -22,7 +22,7 @@
   ],
   "testes": [
    "co-localizado (*.test) (79)",
-   "tests/ (65)",
+   "tests/ (67)",
    "outro (47)"
   ],
   "edge_functions": "supabase/functions",
@@ -47,7 +47,7 @@
  },
  "barrels_index": 25,
  "extensao_componentes": [
-  ".tsx (383)"
+  ".tsx (384)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "perf: metricas executivas passam de 18 consultas para 3 (etapa 221) (#404)",
    "perf: uma consulta por tabela no benchmark de KPI em vez de 18 (etapa 220) (#403)",
    "perf: meses do benchmark de KPI em paralelo em vez de 18 consultas em serie (etapa 219) (#402)",
    "fix: tempo real de notificacoes deixa de recarregar a cada aviso (etapa 216) (#401)",
-   "perf: uma consulta a notifications em vez de uma por transportadora (etapa 217) (#400)",
-   "feat: paginacao, filtro e busca de notificacoes no servidor (etapas 213-215) (#399)"
+   "perf: uma consulta a notifications em vez de uma por transportadora (etapa 217) (#400)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

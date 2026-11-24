@@ -3067,11 +3067,11 @@
    "modulo": "hooks/analytics",
    "arquivos": 11,
    "testes": 0,
-   "linhas": 1975,
+   "linhas": 1993,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 1,
+   "componentes": 2,
    "hooks_locais": [
     "useAnalytics",
     "useAuth",

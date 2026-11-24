@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 383,
+ "total": 384,
  "orfaos": 2,
  "nomes_duplicados": {
   "ConfirmProvider": [
@@ -4971,6 +4971,29 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/hooks/analytics/useExecutiveMetrics.tsx",
+   "exports": [
+    "CarrierOTIF",
+    "MonthlyTrend"
+   ],
+   "export_default": null,
+   "linhas": 223,
+   "dominio": "hooks/analytics",
+   "hooks_locais": [
+    "useAuth",
+    "useExecutiveMetrics"
+   ],
+   "tabelas": [
+    "coletas",
+    "entregas",
+    "ocorrencias",
+    "transportadoras"
+   ],
+   "edges": [],
+   "usado_por": 3,
    "orfao": false
   },
   {
