@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 168,
+ "total": 169,
  "por_tipo": {
-  "contrato": 33,
+  "contrato": 34,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 43
+   "arquivos": 44
   }
  ],
  "arquivos": [
@@ -1180,6 +1180,13 @@
     "supabase/functions/lalamove-tracking/parse.ts"
    ],
    "casos": 10
+  },
+  {
+   "arquivo": "tests/contracts/lalamove-webhook-erro-generico.spec.ts",
+   "tipo": "contrato",
+   "linhas": 70,
+   "testa": [],
+   "casos": 7
   },
   {
    "arquivo": "tests/contracts/lgpd-erase-user-erro-interno.spec.ts",

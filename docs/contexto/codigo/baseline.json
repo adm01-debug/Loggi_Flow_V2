@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "caf7287596b2a00861e76e3d5f0c156a1ed4bc7b",
+  "commit": "ae3a036fb5728db84f275dbaf7211578a608837b",
   "branch": "main",
-  "data_commit": "2026-11-24T01:58:53-03:00",
+  "data_commit": "2026-11-24T02:04:38-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "ae3a036",
+    "data": "2026-11-24",
+    "assunto": "fix: lalamove-webhook responde erro generico ao webhook (etapa 175) (#379)"
+   },
    {
     "sha": "caf7287",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "c40222c",
     "data": "2026-11-23",
     "assunto": "fix: valida o corpo da cotacao na melhor-envio-api (etapa 151) (#355)"
-   },
-   {
-    "sha": "9f770b5",
-    "data": "2026-11-23",
-    "assunto": "fix: valida destinatario, assunto e corpo na resend-email (etapa 150) (#354)"
    }
   ],
-  "arquivos_mudados_7d": 524,
+  "arquivos_mudados_7d": 525,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 51
+    "mudancas": 52
    },
    {
     "pasta": "src/components/dashboard",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 51
+    "mudancas": 52
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1541,
-  "arquivos_codigo": 935,
-  "linhas_codigo": 180494,
+  "arquivos_total": 1542,
+  "arquivos_codigo": 936,
+  "linhas_codigo": 180564,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 168,
+  "testes": 169,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -503,8 +503,8 @@
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 33,
-   "linhas": 3237
+   "arquivos": 34,
+   "linhas": 3307
   },
   "tests/e2e": {
    "arquivos": 2,
@@ -642,7 +642,7 @@
   }
  ],
  "qualidade": {
-  "any": 60,
+  "any": 61,
   "console_log": 151,
   "ts_ignore": 0,
   "eslint_disable": 3,

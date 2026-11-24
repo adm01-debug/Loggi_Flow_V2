@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "caf7287596b2a00861e76e3d5f0c156a1ed4bc7b",
+  "sha": "ae3a036fb5728db84f275dbaf7211578a608837b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 04:59 UTC",
-  "files_total": 1551,
-  "code_files": 1199,
-  "code_lines": 197052,
+  "generated_at": "2026-11-24 05:05 UTC",
+  "files_total": 1552,
+  "code_files": 1200,
+  "code_lines": 197122,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "651cdde4572a3cca",
+ "facts_hash": "e68280a0f5563eeb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 390,
+   ".ts": 391,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30621,8 +30621,8 @@
   },
   {
    "module": "tests",
-   "files": 43,
-   "lines": 3831,
+   "files": 44,
+   "lines": 3901,
    "tables": [
     "audit_logs",
     "profiles",
@@ -30663,6 +30663,7 @@
     "tests/contracts/lalamove-api-route.spec.ts",
     "tests/contracts/lalamove-api-upstream-erro.spec.ts",
     "tests/contracts/lalamove-tracking-id.spec.ts",
+    "tests/contracts/lalamove-webhook-erro-generico.spec.ts",
     "tests/contracts/lgpd-erase-user-erro-interno.spec.ts",
     "tests/contracts/melhor-envio-cotacao.spec.ts",
     "tests/contracts/nexus-contracts.spec.ts",
@@ -50126,6 +50127,38 @@
    {
     "file": "tests/contracts/lalamove-tracking-id.spec.ts",
     "name": "../etc"
+   },
+   {
+    "file": "tests/contracts/lalamove-webhook-erro-generico.spec.ts",
+    "name": "lalamove-webhook: erro generico na resposta ao webhook"
+   },
+   {
+    "file": "tests/contracts/lalamove-webhook-erro-generico.spec.ts",
+    "name": "a resposta de erro nao carrega a mensagem interna"
+   },
+   {
+    "file": "tests/contracts/lalamove-webhook-erro-generico.spec.ts",
+    "name": "o catch usa o helper da etapa 164, mantendo 500 para a Lalamove reenviar"
+   },
+   {
+    "file": "tests/contracts/lalamove-webhook-erro-generico.spec.ts",
+    "name": "nao engole o evento: o catch nao responde 2xx nem finge sucesso"
+   },
+   {
+    "file": "tests/contracts/lalamove-webhook-erro-generico.spec.ts",
+    "name": "o detalhe vai para o log como texto, nao como objeto do erro"
+   },
+   {
+    "file": "tests/contracts/lalamove-webhook-erro-generico.spec.ts",
+    "name": "a assinatura HMAC e o 401 continuam antes de qualquer gravacao"
+   },
+   {
+    "file": "tests/contracts/lalamove-webhook-erro-generico.spec.ts",
+    "name": "a chave de idempotencia (etapa 139) segue deterministica e o marcador vem antes do switch"
+   },
+   {
+    "file": "tests/contracts/lalamove-webhook-erro-generico.spec.ts",
+    "name": "o limite de taxa (429) continua antes da verificacao de assinatura"
    },
    {
     "file": "tests/contracts/lgpd-erase-user-erro-interno.spec.ts",
@@ -90877,6 +90910,21 @@
     "../etc"
    ]
   },
+  "tests/contracts/lalamove-webhook-erro-generico.spec.ts": {
+   "path": "tests/contracts/lalamove-webhook-erro-generico.spec.ts",
+   "lines": 70,
+   "is_test": true,
+   "tests": [
+    "lalamove-webhook: erro generico na resposta ao webhook",
+    "a resposta de erro nao carrega a mensagem interna",
+    "o catch usa o helper da etapa 164, mantendo 500 para a Lalamove reenviar",
+    "nao engole o evento: o catch nao responde 2xx nem finge sucesso",
+    "o detalhe vai para o log como texto, nao como objeto do erro",
+    "a assinatura HMAC e o 401 continuam antes de qualquer gravacao",
+    "a chave de idempotencia (etapa 139) segue deterministica e o marcador vem antes do switch",
+    "o limite de taxa (429) continua antes da verificacao de assinatura"
+   ]
+  },
   "tests/contracts/lgpd-erase-user-erro-interno.spec.ts": {
    "path": "tests/contracts/lgpd-erase-user-erro-interno.spec.ts",
    "lines": 81,
@@ -91389,10 +91437,21 @@
   }
  },
  "git": {
-  "sha": "caf7287596b2a00861e76e3d5f0c156a1ed4bc7b",
+  "sha": "ae3a036fb5728db84f275dbaf7211578a608837b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "ae3a036",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: lalamove-webhook responde erro generico ao webhook (etapa 175) (#379)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/lalamove-webhook/index.ts",
+     "tests/contracts/lalamove-webhook-erro-generico.spec.ts"
+    ]
+   },
    {
     "sha": "caf7287",
     "date": "2026-11-24",
@@ -91724,18 +91783,6 @@
      "supabase/functions/smart-carrier-selection/parse.ts",
      "tests/contracts/smart-carrier-selection-input.spec.ts"
     ]
-   },
-   {
-    "sha": "fd419b1",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: allowlist de campos e validacao de action/reportId no scheduled-reports (etapas 143-145)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/scheduled-reports/fields.ts",
-     "supabase/functions/scheduled-reports/index.ts",
-     "tests/contracts/scheduled-reports-fields.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -91764,16 +91811,16 @@
     2
    ],
    [
-    "supabase/functions/scheduled-reports/index.ts",
-    2
-   ],
-   [
-    "tests/contracts/scheduled-reports-fields.spec.ts",
-    2
-   ],
-   [
     "tests/contracts/ingest-biosync-input.spec.ts",
     2
+   ],
+   [
+    "supabase/functions/lalamove-webhook/index.ts",
+    1
+   ],
+   [
+    "tests/contracts/lalamove-webhook-erro-generico.spec.ts",
+    1
    ],
    [
     "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",

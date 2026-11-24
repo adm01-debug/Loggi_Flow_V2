@@ -844,6 +844,7 @@
    "usa_shared": [
     "contract-validator.ts",
     "cors.ts",
+    "httpError.ts",
     "idempotency.ts",
     "logger.ts",
     "rateLimiter.ts",
