@@ -50,7 +50,6 @@
 | idx_audit_logs_old_data_gin | gin | old_data | não | sim |  | `CREATE INDEX idx_audit_logs_old_data_gin ON ONLY public.audit_logs USING gin (old_data)` |
 | idx_audit_logs_record_composite | btree | record_id, table_name, created_at | não | sim |  | `CREATE INDEX idx_audit_logs_record_composite ON ONLY public.audit_logs USING btree (record_id, table_name, created_at DESC)` |
 | idx_audit_logs_record_id_created | btree | record_id, created_at | não | sim |  | `CREATE INDEX idx_audit_logs_record_id_created ON ONLY public.audit_logs USING btree (record_id, created_at DESC)` |
-| idx_audit_logs_record_id_table | btree | record_id, table_name | não | sim |  | `CREATE INDEX idx_audit_logs_record_id_table ON ONLY public.audit_logs USING btree (record_id, table_name)` |
 | idx_audit_logs_table_action_created | btree | table_name, action, created_at | não | sim |  | `CREATE INDEX idx_audit_logs_table_action_created ON ONLY public.audit_logs USING btree (table_name, action, created_at DESC)` |
 | idx_audit_logs_user_created | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` | `CREATE INDEX idx_audit_logs_user_created ON ONLY public.audit_logs USING btree (user_id, created_at DESC) WHERE (user_id IS NOT NULL)` |
 

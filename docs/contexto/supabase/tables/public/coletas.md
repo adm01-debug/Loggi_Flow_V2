@@ -106,7 +106,6 @@
 | idx_coletas_status_created_at | btree | status, created_at | não | sim |  | `CREATE INDEX idx_coletas_status_created_at ON public.coletas USING btree (status, created_at DESC)` |
 | idx_coletas_status_data | btree | status, data_prevista_coleta | não | sim |  | `CREATE INDEX idx_coletas_status_data ON public.coletas USING btree (status, data_prevista_coleta DESC)` |
 | idx_coletas_transp_status | btree | transportadora_id, status | não | sim |  | `CREATE INDEX idx_coletas_transp_status ON public.coletas USING btree (transportadora_id, status)` |
-| idx_coletas_transportadora | btree | transportadora_id | não | sim | `(transportadora_id IS NOT NULL)` | `CREATE INDEX idx_coletas_transportadora ON public.coletas USING btree (transportadora_id) WHERE (transportadora_id IS NOT NULL)` |
 | idx_coletas_transportadora_id | btree | transportadora_id | não | sim |  | `CREATE INDEX idx_coletas_transportadora_id ON public.coletas USING btree (transportadora_id)` |
 
 

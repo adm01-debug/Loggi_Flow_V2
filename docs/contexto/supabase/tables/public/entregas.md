@@ -99,7 +99,6 @@
 | idx_entregas_status_composite | btree | status, created_at | não | sim | `(deleted_at IS NULL)` | `CREATE INDEX idx_entregas_status_composite ON public.entregas USING btree (status, created_at DESC) WHERE (deleted_at IS NULL)` |
 | idx_entregas_status_created_at | btree | status, created_at | não | sim |  | `CREATE INDEX idx_entregas_status_created_at ON public.entregas USING btree (status, created_at DESC)` |
 | idx_entregas_transp_status | btree | transportadora_id, status | não | sim |  | `CREATE INDEX idx_entregas_transp_status ON public.entregas USING btree (transportadora_id, status)` |
-| idx_entregas_transportadora | btree | transportadora_id | não | sim | `(transportadora_id IS NOT NULL)` | `CREATE INDEX idx_entregas_transportadora ON public.entregas USING btree (transportadora_id) WHERE (transportadora_id IS NOT NULL)` |
 | idx_entregas_transportadora_id | btree | transportadora_id | não | sim |  | `CREATE INDEX idx_entregas_transportadora_id ON public.entregas USING btree (transportadora_id)` |
 
 

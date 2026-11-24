@@ -39,7 +39,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs | idx_audit_logs_old_data_gin | gin | old_data | não | sim |  |
 | public.audit_logs | idx_audit_logs_record_composite | btree | record_id, table_name, created_at | não | sim |  |
 | public.audit_logs | idx_audit_logs_record_id_created | btree | record_id, created_at | não | sim |  |
-| public.audit_logs | idx_audit_logs_record_id_table | btree | record_id, table_name | não | sim |  |
 | public.audit_logs | idx_audit_logs_table_action_created | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs | idx_audit_logs_user_created | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.audit_logs_y2026m07 | audit_logs_y2026m07_changed_fields_idx | gin | changed_fields | não | sim |  |
@@ -49,7 +48,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs_y2026m07 | audit_logs_y2026m07_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_logs_y2026m07 | audit_logs_y2026m07_record_id_created_at_idx | btree | record_id, created_at | não | sim |  |
 | public.audit_logs_y2026m07 | audit_logs_y2026m07_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  |
-| public.audit_logs_y2026m07 | audit_logs_y2026m07_record_id_table_name_idx | btree | record_id, table_name | não | sim |  |
 | public.audit_logs_y2026m07 | audit_logs_y2026m07_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs_y2026m07 | audit_logs_y2026m07_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.audit_logs_y2026m08 | audit_logs_y2026m08_changed_fields_idx | gin | changed_fields | não | sim |  |
@@ -59,7 +57,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs_y2026m08 | audit_logs_y2026m08_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_logs_y2026m08 | audit_logs_y2026m08_record_id_created_at_idx | btree | record_id, created_at | não | sim |  |
 | public.audit_logs_y2026m08 | audit_logs_y2026m08_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  |
-| public.audit_logs_y2026m08 | audit_logs_y2026m08_record_id_table_name_idx | btree | record_id, table_name | não | sim |  |
 | public.audit_logs_y2026m08 | audit_logs_y2026m08_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs_y2026m08 | audit_logs_y2026m08_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.audit_logs_y2026m09 | audit_logs_y2026m09_changed_fields_idx | gin | changed_fields | não | sim |  |
@@ -69,7 +66,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs_y2026m09 | audit_logs_y2026m09_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_logs_y2026m09 | audit_logs_y2026m09_record_id_created_at_idx | btree | record_id, created_at | não | sim |  |
 | public.audit_logs_y2026m09 | audit_logs_y2026m09_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  |
-| public.audit_logs_y2026m09 | audit_logs_y2026m09_record_id_table_name_idx | btree | record_id, table_name | não | sim |  |
 | public.audit_logs_y2026m09 | audit_logs_y2026m09_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs_y2026m09 | audit_logs_y2026m09_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.audit_logs_y2026m10 | audit_logs_y2026m10_changed_fields_idx | gin | changed_fields | não | sim |  |
@@ -79,7 +75,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs_y2026m10 | audit_logs_y2026m10_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_logs_y2026m10 | audit_logs_y2026m10_record_id_created_at_idx | btree | record_id, created_at | não | sim |  |
 | public.audit_logs_y2026m10 | audit_logs_y2026m10_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  |
-| public.audit_logs_y2026m10 | audit_logs_y2026m10_record_id_table_name_idx | btree | record_id, table_name | não | sim |  |
 | public.audit_logs_y2026m10 | audit_logs_y2026m10_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs_y2026m10 | audit_logs_y2026m10_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.audit_logs_y2026m11 | audit_logs_y2026m11_changed_fields_idx | gin | changed_fields | não | sim |  |
@@ -89,7 +84,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs_y2026m11 | audit_logs_y2026m11_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_logs_y2026m11 | audit_logs_y2026m11_record_id_created_at_idx | btree | record_id, created_at | não | sim |  |
 | public.audit_logs_y2026m11 | audit_logs_y2026m11_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  |
-| public.audit_logs_y2026m11 | audit_logs_y2026m11_record_id_table_name_idx | btree | record_id, table_name | não | sim |  |
 | public.audit_logs_y2026m11 | audit_logs_y2026m11_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs_y2026m11 | audit_logs_y2026m11_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.audit_logs_y2026m12 | audit_logs_y2026m12_changed_fields_idx | gin | changed_fields | não | sim |  |
@@ -99,7 +93,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs_y2026m12 | audit_logs_y2026m12_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_logs_y2026m12 | audit_logs_y2026m12_record_id_created_at_idx | btree | record_id, created_at | não | sim |  |
 | public.audit_logs_y2026m12 | audit_logs_y2026m12_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  |
-| public.audit_logs_y2026m12 | audit_logs_y2026m12_record_id_table_name_idx | btree | record_id, table_name | não | sim |  |
 | public.audit_logs_y2026m12 | audit_logs_y2026m12_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs_y2026m12 | audit_logs_y2026m12_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.audit_logs_y2027m01 | audit_logs_y2027m01_changed_fields_idx | gin | changed_fields | não | sim |  |
@@ -109,7 +102,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs_y2027m01 | audit_logs_y2027m01_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_logs_y2027m01 | audit_logs_y2027m01_record_id_created_at_idx | btree | record_id, created_at | não | sim |  |
 | public.audit_logs_y2027m01 | audit_logs_y2027m01_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  |
-| public.audit_logs_y2027m01 | audit_logs_y2027m01_record_id_table_name_idx | btree | record_id, table_name | não | sim |  |
 | public.audit_logs_y2027m01 | audit_logs_y2027m01_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs_y2027m01 | audit_logs_y2027m01_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.audit_logs_y2027m02 | audit_logs_y2027m02_changed_fields_idx | gin | changed_fields | não | sim |  |
@@ -119,7 +111,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs_y2027m02 | audit_logs_y2027m02_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_logs_y2027m02 | audit_logs_y2027m02_record_id_created_at_idx | btree | record_id, created_at | não | sim |  |
 | public.audit_logs_y2027m02 | audit_logs_y2027m02_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  |
-| public.audit_logs_y2027m02 | audit_logs_y2027m02_record_id_table_name_idx | btree | record_id, table_name | não | sim |  |
 | public.audit_logs_y2027m02 | audit_logs_y2027m02_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs_y2027m02 | audit_logs_y2027m02_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.audit_logs_y2027m03 | audit_logs_y2027m03_changed_fields_idx | gin | changed_fields | não | sim |  |
@@ -129,7 +120,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs_y2027m03 | audit_logs_y2027m03_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_logs_y2027m03 | audit_logs_y2027m03_record_id_created_at_idx | btree | record_id, created_at | não | sim |  |
 | public.audit_logs_y2027m03 | audit_logs_y2027m03_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  |
-| public.audit_logs_y2027m03 | audit_logs_y2027m03_record_id_table_name_idx | btree | record_id, table_name | não | sim |  |
 | public.audit_logs_y2027m03 | audit_logs_y2027m03_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs_y2027m03 | audit_logs_y2027m03_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.audit_logs_y2027m04 | audit_logs_y2027m04_changed_fields_idx | gin | changed_fields | não | sim |  |
@@ -139,7 +129,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs_y2027m04 | audit_logs_y2027m04_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_logs_y2027m04 | audit_logs_y2027m04_record_id_created_at_idx | btree | record_id, created_at | não | sim |  |
 | public.audit_logs_y2027m04 | audit_logs_y2027m04_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  |
-| public.audit_logs_y2027m04 | audit_logs_y2027m04_record_id_table_name_idx | btree | record_id, table_name | não | sim |  |
 | public.audit_logs_y2027m04 | audit_logs_y2027m04_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs_y2027m04 | audit_logs_y2027m04_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.audit_logs_y2027m05 | audit_logs_y2027m05_changed_fields_idx | gin | changed_fields | não | sim |  |
@@ -149,7 +138,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs_y2027m05 | audit_logs_y2027m05_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_logs_y2027m05 | audit_logs_y2027m05_record_id_created_at_idx | btree | record_id, created_at | não | sim |  |
 | public.audit_logs_y2027m05 | audit_logs_y2027m05_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  |
-| public.audit_logs_y2027m05 | audit_logs_y2027m05_record_id_table_name_idx | btree | record_id, table_name | não | sim |  |
 | public.audit_logs_y2027m05 | audit_logs_y2027m05_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs_y2027m05 | audit_logs_y2027m05_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.audit_logs_y2027m06 | audit_logs_y2027m06_changed_fields_idx | gin | changed_fields | não | sim |  |
@@ -159,7 +147,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs_y2027m06 | audit_logs_y2027m06_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_logs_y2027m06 | audit_logs_y2027m06_record_id_created_at_idx | btree | record_id, created_at | não | sim |  |
 | public.audit_logs_y2027m06 | audit_logs_y2027m06_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  |
-| public.audit_logs_y2027m06 | audit_logs_y2027m06_record_id_table_name_idx | btree | record_id, table_name | não | sim |  |
 | public.audit_logs_y2027m06 | audit_logs_y2027m06_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs_y2027m06 | audit_logs_y2027m06_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.audit_logs_y2027m07 | audit_logs_y2027m07_changed_fields_idx | gin | changed_fields | não | sim |  |
@@ -169,7 +156,6 @@ Uso e tamanho em `stats.md`.
 | public.audit_logs_y2027m07 | audit_logs_y2027m07_pkey | btree | id, created_at | sim | sim |  |
 | public.audit_logs_y2027m07 | audit_logs_y2027m07_record_id_created_at_idx | btree | record_id, created_at | não | sim |  |
 | public.audit_logs_y2027m07 | audit_logs_y2027m07_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  |
-| public.audit_logs_y2027m07 | audit_logs_y2027m07_record_id_table_name_idx | btree | record_id, table_name | não | sim |  |
 | public.audit_logs_y2027m07 | audit_logs_y2027m07_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  |
 | public.audit_logs_y2027m07 | audit_logs_y2027m07_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` |
 | public.automation_audit_logs | automation_audit_logs_pkey | btree | id | sim | sim |  |
@@ -202,7 +188,6 @@ Uso e tamanho em `stats.md`.
 | public.coletas | idx_coletas_status_created_at | btree | status, created_at | não | sim |  |
 | public.coletas | idx_coletas_status_data | btree | status, data_prevista_coleta | não | sim |  |
 | public.coletas | idx_coletas_transp_status | btree | transportadora_id, status | não | sim |  |
-| public.coletas | idx_coletas_transportadora | btree | transportadora_id | não | sim | `(transportadora_id IS NOT NULL)` |
 | public.coletas | idx_coletas_transportadora_id | btree | transportadora_id | não | sim |  |
 | public.comments | comments_pkey | btree | id | sim | sim |  |
 | public.comments | idx_comments_created | btree | created_at | não | sim |  |
@@ -267,7 +252,6 @@ Uso e tamanho em `stats.md`.
 | public.entregas | idx_entregas_status_composite | btree | status, created_at | não | sim | `(deleted_at IS NULL)` |
 | public.entregas | idx_entregas_status_created_at | btree | status, created_at | não | sim |  |
 | public.entregas | idx_entregas_transp_status | btree | transportadora_id, status | não | sim |  |
-| public.entregas | idx_entregas_transportadora | btree | transportadora_id | não | sim | `(transportadora_id IS NOT NULL)` |
 | public.entregas | idx_entregas_transportadora_id | btree | transportadora_id | não | sim |  |
 | public.error_events | error_events_pkey | btree | id | sim | sim |  |
 | public.error_events | idx_error_events_user_id | btree | user_id | não | sim |  |

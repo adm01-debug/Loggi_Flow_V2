@@ -51,7 +51,6 @@
 | audit_logs_y2027m01_pkey | btree | id, created_at | sim | sim |  | `CREATE UNIQUE INDEX audit_logs_y2027m01_pkey ON public.audit_logs_y2027m01 USING btree (id, created_at)` |
 | audit_logs_y2027m01_record_id_created_at_idx | btree | record_id, created_at | não | sim |  | `CREATE INDEX audit_logs_y2027m01_record_id_created_at_idx ON public.audit_logs_y2027m01 USING btree (record_id, created_at DESC)` |
 | audit_logs_y2027m01_record_id_table_name_created_at_idx | btree | record_id, table_name, created_at | não | sim |  | `CREATE INDEX audit_logs_y2027m01_record_id_table_name_created_at_idx ON public.audit_logs_y2027m01 USING btree (record_id, table_name, created_at DESC)` |
-| audit_logs_y2027m01_record_id_table_name_idx | btree | record_id, table_name | não | sim |  | `CREATE INDEX audit_logs_y2027m01_record_id_table_name_idx ON public.audit_logs_y2027m01 USING btree (record_id, table_name)` |
 | audit_logs_y2027m01_table_name_action_created_at_idx | btree | table_name, action, created_at | não | sim |  | `CREATE INDEX audit_logs_y2027m01_table_name_action_created_at_idx ON public.audit_logs_y2027m01 USING btree (table_name, action, created_at DESC)` |
 | audit_logs_y2027m01_user_id_created_at_idx | btree | user_id, created_at | não | sim | `(user_id IS NOT NULL)` | `CREATE INDEX audit_logs_y2027m01_user_id_created_at_idx ON public.audit_logs_y2027m01 USING btree (user_id, created_at DESC) WHERE (user_id IS NOT NULL)` |
 

@@ -258,3 +258,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261124090200_fn_valida_transicao_coleta.sql | [](migrations/20261124090200_fn_valida_transicao_coleta.sql.sql) | 0 |
 | 20261124090300_trigger_entrega_nf_obrigatoria.sql | [](migrations/20261124090300_trigger_entrega_nf_obrigatoria.sql.sql) | 0 |
 | 20261124130000_fretes_internos_deleted_at.sql | [](migrations/20261124130000_fretes_internos_deleted_at.sql.sql) | 0 |
+| 20261124133000_count_prediction_breach_days_bulk.sql | [](migrations/20261124133000_count_prediction_breach_days_bulk.sql.sql) | 0 |
+| 20261124150000_index_dedupe_transportadora_audit.sql | [](migrations/20261124150000_index_dedupe_transportadora_audit.sql.sql) | 0 |

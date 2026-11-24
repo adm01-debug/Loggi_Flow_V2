@@ -27850,6 +27850,41 @@
         "volatility": "stable"
       },
       {
+        "args": "_pairs jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/logistics/useAccuracyMetaCycle.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Etapa 218/P-03: count_prediction_breach_days para varios pares (carrier, target) numa chamada. carrier nulo = todas as transportadoras; par sem historico = 0.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "294a0a6157302aa6",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "count_prediction_breach_days_bulk",
+        "owner": "postgres",
+        "returns": "TABLE(carrier text, target numeric, breach_days integer)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "p_threshold numeric",
         "callers": {
           "code": [
@@ -35397,21 +35432,6 @@
       },
       {
         "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX idx_audit_logs_record_id_table ON ONLY public.audit_logs USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "idx_audit_logs_record_id_table",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs"
-      },
-      {
-        "columns": [
           "table_name",
           "action",
           "created_at"
@@ -35539,21 +35559,6 @@
         "is_valid": true,
         "method": "btree",
         "name": "audit_logs_y2026m07_record_id_table_name_created_at_idx",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs_y2026m07"
-      },
-      {
-        "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX audit_logs_y2026m07_record_id_table_name_idx ON public.audit_logs_y2026m07 USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "audit_logs_y2026m07_record_id_table_name_idx",
         "predicate": null,
         "schema": "public",
         "table": "audit_logs_y2026m07"
@@ -35693,21 +35698,6 @@
       },
       {
         "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX audit_logs_y2026m08_record_id_table_name_idx ON public.audit_logs_y2026m08 USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "audit_logs_y2026m08_record_id_table_name_idx",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs_y2026m08"
-      },
-      {
-        "columns": [
           "table_name",
           "action",
           "created_at"
@@ -35835,21 +35825,6 @@
         "is_valid": true,
         "method": "btree",
         "name": "audit_logs_y2026m09_record_id_table_name_created_at_idx",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs_y2026m09"
-      },
-      {
-        "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX audit_logs_y2026m09_record_id_table_name_idx ON public.audit_logs_y2026m09 USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "audit_logs_y2026m09_record_id_table_name_idx",
         "predicate": null,
         "schema": "public",
         "table": "audit_logs_y2026m09"
@@ -35989,21 +35964,6 @@
       },
       {
         "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX audit_logs_y2026m10_record_id_table_name_idx ON public.audit_logs_y2026m10 USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "audit_logs_y2026m10_record_id_table_name_idx",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs_y2026m10"
-      },
-      {
-        "columns": [
           "table_name",
           "action",
           "created_at"
@@ -36131,21 +36091,6 @@
         "is_valid": true,
         "method": "btree",
         "name": "audit_logs_y2026m11_record_id_table_name_created_at_idx",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs_y2026m11"
-      },
-      {
-        "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX audit_logs_y2026m11_record_id_table_name_idx ON public.audit_logs_y2026m11 USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "audit_logs_y2026m11_record_id_table_name_idx",
         "predicate": null,
         "schema": "public",
         "table": "audit_logs_y2026m11"
@@ -36285,21 +36230,6 @@
       },
       {
         "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX audit_logs_y2026m12_record_id_table_name_idx ON public.audit_logs_y2026m12 USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "audit_logs_y2026m12_record_id_table_name_idx",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs_y2026m12"
-      },
-      {
-        "columns": [
           "table_name",
           "action",
           "created_at"
@@ -36427,21 +36357,6 @@
         "is_valid": true,
         "method": "btree",
         "name": "audit_logs_y2027m01_record_id_table_name_created_at_idx",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs_y2027m01"
-      },
-      {
-        "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX audit_logs_y2027m01_record_id_table_name_idx ON public.audit_logs_y2027m01 USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "audit_logs_y2027m01_record_id_table_name_idx",
         "predicate": null,
         "schema": "public",
         "table": "audit_logs_y2027m01"
@@ -36581,21 +36496,6 @@
       },
       {
         "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX audit_logs_y2027m02_record_id_table_name_idx ON public.audit_logs_y2027m02 USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "audit_logs_y2027m02_record_id_table_name_idx",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs_y2027m02"
-      },
-      {
-        "columns": [
           "table_name",
           "action",
           "created_at"
@@ -36723,21 +36623,6 @@
         "is_valid": true,
         "method": "btree",
         "name": "audit_logs_y2027m03_record_id_table_name_created_at_idx",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs_y2027m03"
-      },
-      {
-        "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX audit_logs_y2027m03_record_id_table_name_idx ON public.audit_logs_y2027m03 USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "audit_logs_y2027m03_record_id_table_name_idx",
         "predicate": null,
         "schema": "public",
         "table": "audit_logs_y2027m03"
@@ -36877,21 +36762,6 @@
       },
       {
         "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX audit_logs_y2027m04_record_id_table_name_idx ON public.audit_logs_y2027m04 USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "audit_logs_y2027m04_record_id_table_name_idx",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs_y2027m04"
-      },
-      {
-        "columns": [
           "table_name",
           "action",
           "created_at"
@@ -37019,21 +36889,6 @@
         "is_valid": true,
         "method": "btree",
         "name": "audit_logs_y2027m05_record_id_table_name_created_at_idx",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs_y2027m05"
-      },
-      {
-        "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX audit_logs_y2027m05_record_id_table_name_idx ON public.audit_logs_y2027m05 USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "audit_logs_y2027m05_record_id_table_name_idx",
         "predicate": null,
         "schema": "public",
         "table": "audit_logs_y2027m05"
@@ -37173,21 +37028,6 @@
       },
       {
         "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX audit_logs_y2027m06_record_id_table_name_idx ON public.audit_logs_y2027m06 USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "audit_logs_y2027m06_record_id_table_name_idx",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs_y2027m06"
-      },
-      {
-        "columns": [
           "table_name",
           "action",
           "created_at"
@@ -37315,21 +37155,6 @@
         "is_valid": true,
         "method": "btree",
         "name": "audit_logs_y2027m07_record_id_table_name_created_at_idx",
-        "predicate": null,
-        "schema": "public",
-        "table": "audit_logs_y2027m07"
-      },
-      {
-        "columns": [
-          "record_id",
-          "table_name"
-        ],
-        "definition": "CREATE INDEX audit_logs_y2027m07_record_id_table_name_idx ON public.audit_logs_y2027m07 USING btree (record_id, table_name)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "audit_logs_y2027m07_record_id_table_name_idx",
         "predicate": null,
         "schema": "public",
         "table": "audit_logs_y2027m07"
@@ -37788,20 +37613,6 @@
         "method": "btree",
         "name": "idx_coletas_transp_status",
         "predicate": null,
-        "schema": "public",
-        "table": "coletas"
-      },
-      {
-        "columns": [
-          "transportadora_id"
-        ],
-        "definition": "CREATE INDEX idx_coletas_transportadora ON public.coletas USING btree (transportadora_id) WHERE (transportadora_id IS NOT NULL)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "idx_coletas_transportadora",
-        "predicate": "(transportadora_id IS NOT NULL)",
         "schema": "public",
         "table": "coletas"
       },
@@ -38708,20 +38519,6 @@
         "method": "btree",
         "name": "idx_entregas_transp_status",
         "predicate": null,
-        "schema": "public",
-        "table": "entregas"
-      },
-      {
-        "columns": [
-          "transportadora_id"
-        ],
-        "definition": "CREATE INDEX idx_entregas_transportadora ON public.entregas USING btree (transportadora_id) WHERE (transportadora_id IS NOT NULL)",
-        "is_primary": false,
-        "is_unique": false,
-        "is_valid": true,
-        "method": "btree",
-        "name": "idx_entregas_transportadora",
-        "predicate": "(transportadora_id IS NOT NULL)",
         "schema": "public",
         "table": "entregas"
       },
@@ -44592,6 +44389,12 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
+        "object": "public.count_prediction_breach_days_bulk(_pairs jsonb)",
+        "severity": "INFO"
+      },
+      {
+        "code": "rpc_anon_executable",
+        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.fn_valida_transicao_coleta(p_de coleta_status, p_para coleta_status)",
         "severity": "INFO"
       },
@@ -45878,6 +45681,16 @@
         "name": null,
         "statements": [],
         "version": "20261124130000_fretes_internos_deleted_at.sql"
+      },
+      {
+        "name": null,
+        "statements": [],
+        "version": "20261124133000_count_prediction_breach_days_bulk.sql"
+      },
+      {
+        "name": null,
+        "statements": [],
+        "version": "20261124150000_index_dedupe_transportadora_audit.sql"
       }
     ],
     "policies": [
