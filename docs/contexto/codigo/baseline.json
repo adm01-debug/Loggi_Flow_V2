@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "417422e4929146900afb69c01e222c748add6687",
+  "commit": "0ec1969c551403435d7b79f57502882e7e7d804f",
   "branch": "main",
-  "data_commit": "2026-11-24T03:06:46-03:00",
+  "data_commit": "2026-11-24T03:15:28-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "0ec1969",
+    "data": "2026-11-24",
+    "assunto": "fix: fetch-with-timeout deixa de prometer retentativa que nao existe (etapa 201) (#388)"
+   },
    {
     "sha": "417422e",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "ebba4a8",
     "data": "2026-11-24",
     "assunto": "fix: send-password-reset usa invokeFunction com 5s e nao expoe falha do envio (etapa 160) (#364)"
-   },
-   {
-    "sha": "a7c6e10",
-    "data": "2026-11-23",
-    "assunto": "fix: nexus-webhook-receiver usa invokeFunction com 5s nas chamadas internas (#363)"
    }
   ],
-  "arquivos_mudados_7d": 537,
+  "arquivos_mudados_7d": 539,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 60
+    "mudancas": 61
    },
    {
     "pasta": "src/components/ui",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "pasta": "src/components/security",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 60
+    "mudancas": 61
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1550,
-  "arquivos_codigo": 944,
-  "linhas_codigo": 181247,
+  "arquivos_total": 1551,
+  "arquivos_codigo": 945,
+  "linhas_codigo": 181294,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 177,
+  "testes": 178,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -496,15 +496,15 @@
   },
   "supabase/functions": {
    "arquivos": 125,
-   "linhas": 15233
+   "linhas": 15232
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 42,
-   "linhas": 3989
+   "arquivos": 43,
+   "linhas": 4037
   },
   "tests/e2e": {
    "arquivos": 2,

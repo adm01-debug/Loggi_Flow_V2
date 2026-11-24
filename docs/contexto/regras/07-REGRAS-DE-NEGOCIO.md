@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `417422e492` · branch `main` · 2026-11-24 06:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0ec1969c55` · branch `main` · 2026-11-24 06:18 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2223,7 +2223,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (718 testes em 84 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (723 testes em 85 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2293,6 +2293,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
 | `tests/contracts/erro-generico-varredura.spec.ts` | 5 | etapa 178: nenhuma funcao devolve a mensagem interna do erro · $fn: corpo generico e status preservado · o status unhealthy do health-check continua visivel ao monitor · as chaves de estado consumidas por quem chama continuam no corpo … |
+| `tests/contracts/fetch-with-timeout-comentario.spec.ts` | 5 | fetch-with-timeout: o comentario descreve o que o codigo faz (etapa 201) · nao promete retentativa · declara o tempo limite que o codigo realmente aplica · sem referencias de auditoria sem lastro … |
 | `tests/contracts/ingest-biosync-bitrix-interno.spec.ts` | 5 | ingest-biosync: aviso crítico ao Bitrix24 · usa o helper com tempo limite e não tem fetch cru · mantém o corpo que o CRM já recebia · falha do CRM só registra o motivo, sem lançar e sem batimento no log … |
 | `tests/contracts/nexus-webhook-normalizacao.spec.ts` | 5 | nexus-webhook-receiver: normalizacao interna com tempo limite · nao usa mais functions.invoke e chama as duas vezes com 5 s · responde 200 com a normalizacao nula quando o gateway nao responde · registra o motivo da falha sem lancar excecao … |
 | `tests/contracts/normalize-freight-alerta-interno.spec.ts` | 5 | normalize-freight-response: alerta por WhatsApp · chama a função interna pelo helper com tempo limite, sem fetch cru · mantém a mensagem e os campos que a função de WhatsApp já recebia · falha de um usuário não interrompe os outros e é contada … |
