@@ -1372,8 +1372,7 @@
    ],
    "chamada_por_edges": [
     "accuracy-meta-monitor",
-    "accuracy-weekly-digest",
-    "send-password-reset"
+    "accuracy-weekly-digest"
    ],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
@@ -1566,7 +1565,7 @@
    "nome": "send-password-reset",
    "entrada": "supabase/functions/send-password-reset/index.ts",
    "arquivos": 1,
-   "linhas": 212,
+   "linhas": 208,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1582,13 +1581,12 @@
    ],
    "env_via_shared": [],
    "buckets": [],
-   "chama_edges": [
-    "resend-email"
-   ],
+   "chama_edges": [],
    "hosts_externos": [
     "loggi-flow-v2.vercel.app"
    ],
    "usa_shared": [
+    "invokeFunction.ts",
     "logger.ts"
    ],
    "chamada_pelo_front": [

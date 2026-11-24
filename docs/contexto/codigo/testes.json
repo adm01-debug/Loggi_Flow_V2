@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 153,
+ "total": 154,
  "por_tipo": {
-  "contrato": 18,
+  "contrato": 19,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 28
+   "arquivos": 29
   }
  ],
  "arquivos": [
@@ -1189,6 +1189,13 @@
     "supabase/functions/scheduled-reports/fields.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "tests/contracts/send-password-reset-envio.spec.ts",
+   "tipo": "contrato",
+   "linhas": 53,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "tests/contracts/smart-carrier-selection-input.spec.ts",

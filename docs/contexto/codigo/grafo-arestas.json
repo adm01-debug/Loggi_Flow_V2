@@ -4493,6 +4493,7 @@
    "supabase/functions/_shared/rateLimiter.ts"
   ],
   "supabase/functions/send-password-reset/index.ts": [
+   "supabase/functions/_shared/invokeFunction.ts",
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/smart-carrier-selection/index.ts": [

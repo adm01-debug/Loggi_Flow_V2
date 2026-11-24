@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "a7c6e1024f7c2a5421e5c3e195e8f0300d0f636d",
+  "sha": "ebba4a8a567e1eaf7a6cd81a6333ce304a633320",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 02:47 UTC",
-  "files_total": 1535,
-  "code_files": 1183,
-  "code_lines": 195816,
+  "generated_at": "2026-11-24 03:08 UTC",
+  "files_total": 1536,
+  "code_files": 1184,
+  "code_lines": 195865,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "50496da3a89133b9",
+ "facts_hash": "0555f34cff612870",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 374,
+   ".ts": 375,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -26694,14 +26694,10 @@
      "SUPABASE_URL"
     ],
     "external": [],
-    "invokes": [
-     "resend-email"
-    ],
+    "invokes": [],
     "doc": "",
     "errors": [],
-    "side_effects": [
-     "invoke("
-    ],
+    "side_effects": [],
     "webhook_events": [],
     "idempotency": false
    },
@@ -30353,7 +30349,7 @@
   {
    "module": "supabase/functions",
    "files": 124,
-   "lines": 15090,
+   "lines": 15086,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30634,8 +30630,8 @@
   },
   {
    "module": "tests",
-   "files": 28,
-   "lines": 2737,
+   "files": 29,
+   "lines": 2790,
    "tables": [
     "tabelas_frete"
    ],
@@ -30674,6 +30670,7 @@
     "tests/contracts/ocr-receipt-entrada.spec.ts",
     "tests/contracts/resend-email-contrato.spec.ts",
     "tests/contracts/scheduled-reports-fields.spec.ts",
+    "tests/contracts/send-password-reset-envio.spec.ts",
     "tests/contracts/smart-carrier-selection-input.spec.ts",
     "tests/contracts/webhook-idempotencia.spec.ts",
     "tests/contracts/webhook-status-input.spec.ts",
@@ -33283,8 +33280,7 @@
    ],
    "resend-email": [
     "supabase/functions/accuracy-meta-monitor/index.ts",
-    "supabase/functions/accuracy-weekly-digest/index.ts",
-    "supabase/functions/send-password-reset/index.ts"
+    "supabase/functions/accuracy-weekly-digest/index.ts"
    ],
    "rodonaves-api": [
     "src/components/rodonaves/RTECustomerManager.tsx",
@@ -41883,6 +41879,11 @@
     "file": "supabase/functions/rodonaves-api/index.ts",
     "name": "DEFAULT_TIMEOUT",
     "value": "15_000"
+   },
+   {
+    "file": "supabase/functions/send-password-reset/index.ts",
+    "name": "SEND_EMAIL_TIMEOUT_MS",
+    "value": "5_000"
    }
   ],
   "transition_maps": [],
@@ -50130,6 +50131,26 @@
     "name": "a edge usa o payload validado e devolve 400/422, nunca 500"
    },
    {
+    "file": "tests/contracts/send-password-reset-envio.spec.ts",
+    "name": "send-password-reset: envio do e-mail com tempo limite"
+   },
+   {
+    "file": "tests/contracts/send-password-reset-envio.spec.ts",
+    "name": "nao usa mais functions.invoke e chama o helper com 5 s"
+   },
+   {
+    "file": "tests/contracts/send-password-reset-envio.spec.ts",
+    "name": "nao devolve o erro do envio para a tela"
+   },
+   {
+    "file": "tests/contracts/send-password-reset-envio.spec.ts",
+    "name": "registra o motivo da falha em log, sem lancar"
+   },
+   {
+    "file": "tests/contracts/send-password-reset-envio.spec.ts",
+    "name": "mantem o corpo e o link que o resend-email ja recebia"
+   },
+   {
     "file": "tests/contracts/smart-carrier-selection-input.spec.ts",
     "name": "smart-carrier-selection: entrada validada (etapa 146 / B-04)"
    },
@@ -50676,10 +50697,6 @@
    {
     "file": "supabase/functions/push-send/index.ts",
     "call": "sendNotification"
-   },
-   {
-    "file": "supabase/functions/send-password-reset/index.ts",
-    "call": "invoke("
    },
    {
     "file": "supabase/functions/webhook-status/index.ts",
@@ -88520,7 +88537,7 @@
   },
   "supabase/functions/send-password-reset/index.ts": {
    "path": "supabase/functions/send-password-reset/index.ts",
-   "lines": 212,
+   "lines": 208,
    "tables": [
     {
      "table": "user_roles",
@@ -88544,12 +88561,15 @@
      "id"
     ]
    },
-   "invokes": [
-    "resend-email"
-   ],
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
+   ],
+   "params": [
+    {
+     "name": "SEND_EMAIL_TIMEOUT_MS",
+     "value": "5_000"
+    }
    ],
    "status_values": [
     {
@@ -88572,9 +88592,6 @@
      "value": "admin",
      "kind": "filtra"
     }
-   ],
-   "side_effects": [
-    "invoke("
    ],
    "uses_service_role": true
   },
@@ -90469,6 +90486,24 @@
     "a edge usa o payload validado e devolve 400/422, nunca 500"
    ]
   },
+  "tests/contracts/send-password-reset-envio.spec.ts": {
+   "path": "tests/contracts/send-password-reset-envio.spec.ts",
+   "lines": 53,
+   "is_test": true,
+   "params": [
+    {
+     "name": "SEND_EMAIL_TIMEOUT_MS",
+     "value": "5_000"
+    }
+   ],
+   "tests": [
+    "send-password-reset: envio do e-mail com tempo limite",
+    "nao usa mais functions.invoke e chama o helper com 5 s",
+    "nao devolve o erro do envio para a tela",
+    "registra o motivo da falha em log, sem lancar",
+    "mantem o corpo e o link que o resend-email ja recebia"
+   ]
+  },
   "tests/contracts/smart-carrier-selection-input.spec.ts": {
    "path": "tests/contracts/smart-carrier-selection-input.spec.ts",
    "lines": 118,
@@ -90666,10 +90701,21 @@
   }
  },
  "git": {
-  "sha": "a7c6e1024f7c2a5421e5c3e195e8f0300d0f636d",
+  "sha": "ebba4a8a567e1eaf7a6cd81a6333ce304a633320",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "ebba4a8",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: send-password-reset usa invokeFunction com 5s e nao expoe falha do envio (etapa 160) (#364)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/send-password-reset/index.ts",
+     "tests/contracts/send-password-reset-envio.spec.ts"
+    ]
+   },
    {
     "sha": "a7c6e10",
     "date": "2026-11-23",
@@ -91013,27 +91059,6 @@
     "files": [
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "71cbe45",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: estabiliza callbacks de realtime em 11 telas e documenta o contrato (#331)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/components/audit/AuditTrailViewer.tsx",
-     "src/hooks/data/useRealtime.tsx",
-     "src/pages/Coletas.tsx",
-     "src/pages/CustosDashboard.tsx",
-     "src/pages/Despachos.tsx",
-     "src/pages/Envios.tsx",
-     "src/pages/Index.tsx",
-     "src/pages/KanbanEntregas.tsx",
-     "src/pages/Notificacoes.tsx",
-     "src/pages/Ranking.tsx",
-     "src/pages/RastreamentoMotorista.tsx",
-     "src/pages/SLADashboard.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -91058,16 +91083,12 @@
     2
    ],
    [
-    "src/pages/Despachos.tsx",
-    2
+    "supabase/functions/send-password-reset/index.ts",
+    1
    ],
    [
-    "src/pages/Envios.tsx",
-    2
-   ],
-   [
-    "src/pages/KanbanEntregas.tsx",
-    2
+    "tests/contracts/send-password-reset-envio.spec.ts",
+    1
    ],
    [
     "tests/contracts/nexus-webhook-normalizacao.spec.ts",
@@ -91115,6 +91136,10 @@
    ],
    [
     "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    1
+   ],
+   [
+    "supabase/functions/ai-logistics-assistant/index.ts",
     1
    ]
   ]

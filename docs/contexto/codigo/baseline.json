@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a7c6e1024f7c2a5421e5c3e195e8f0300d0f636d",
+  "commit": "ebba4a8a567e1eaf7a6cd81a6333ce304a633320",
   "branch": "main",
-  "data_commit": "2026-11-23T23:47:15-03:00",
+  "data_commit": "2026-11-24T00:06:26-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "ebba4a8",
+    "data": "2026-11-24",
+    "assunto": "fix: send-password-reset usa invokeFunction com 5s e nao expoe falha do envio (etapa 160) (#364)"
+   },
    {
     "sha": "a7c6e10",
     "data": "2026-11-23",
@@ -126,80 +131,75 @@
     "sha": "a740bdb",
     "data": "2026-11-23",
     "assunto": "feat: etapa 059 - cancelar logistica reversa passa a pedir confirmacao (#339)"
-   },
-   {
-    "sha": "e2c9575",
-    "data": "2026-11-23",
-    "assunto": "feat: etapas 015, 049-054, 062-067, 097-103 e onda 1 de seguranca (#338)"
    }
   ],
-  "arquivos_mudados_7d": 504,
+  "arquivos_mudados_7d": 505,
   "pastas_mais_mudadas_30d": [
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 36
+    "pasta": "src/features/db-observability",
+    "mudancas": 82
    },
    {
     "pasta": "src/hooks/logistics",
-    "mudancas": 33
+    "mudancas": 72
+   },
+   {
+    "pasta": "src/components/ui",
+    "mudancas": 58
+   },
+   {
+    "pasta": "src/components/common",
+    "mudancas": 55
+   },
+   {
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 37
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 30
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 28
+   },
+   {
+    "pasta": "src/components/security",
+    "mudancas": 27
+   },
+   {
+    "pasta": "src/components/freight",
+    "mudancas": 26
+   },
+   {
+    "pasta": "src/hooks/common",
+    "mudancas": 22
+   },
+   {
+    "pasta": "src/components/rodonaves",
+    "mudancas": 20
    },
    {
     "pasta": "docs/pendencias/_ordem.md",
     "mudancas": 19
    },
    {
-    "pasta": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
-    "mudancas": 16
-   },
-   {
-    "pasta": "src/components/dashboard",
-    "mudancas": 14
-   },
-   {
-    "pasta": "package-lock.json",
-    "mudancas": 13
-   },
-   {
-    "pasta": "package.json",
-    "mudancas": 13
+    "pasta": "src/components/melhorenvio",
+    "mudancas": 18
    },
    {
     "pasta": "src/hooks/data",
-    "mudancas": 11
+    "mudancas": 18
    },
    {
-    "pasta": "src/components/common",
-    "mudancas": 10
-   },
-   {
-    "pasta": "src/components/coletas",
-    "mudancas": 9
-   },
-   {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 9
-   },
-   {
-    "pasta": ".github/workflows/contexto-ia.yml",
-    "mudancas": 8
-   },
-   {
-    "pasta": "src/components/freight",
-    "mudancas": 8
-   },
-   {
-    "pasta": "supabase/functions/ai-logistics-assistant",
-    "mudancas": 7
-   },
-   {
-    "pasta": ".github/workflows/types-sync.yml",
-    "mudancas": 6
+    "pasta": "src/hooks/analytics",
+    "mudancas": 17
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 36
+    "mudancas": 37
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -278,10 +278,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "scripts/audit-gate.mjs",
-    "mudancas": 5
-   },
-   {
     "arquivo": "src/components/map/MapboxMap.tsx",
     "mudancas": 5
    },
@@ -296,12 +292,16 @@
    {
     "arquivo": "src/pages/ConfiguracoesFrete.tsx",
     "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/CotacaoMultiCanal.tsx",
+    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 282
+    "commits": 283
    },
    {
     "autor": "dependabot[bot]",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1525,
-  "arquivos_codigo": 919,
-  "linhas_codigo": 179258,
+  "arquivos_total": 1526,
+  "arquivos_codigo": 920,
+  "linhas_codigo": 179307,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 153,
+  "testes": 154,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -496,15 +496,15 @@
   },
   "supabase/functions": {
    "arquivos": 124,
-   "linhas": 15090
+   "linhas": 15086
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 18,
-   "linhas": 2143
+   "arquivos": 19,
+   "linhas": 2196
   },
   "tests/e2e": {
    "arquivos": 2,

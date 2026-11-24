@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a7c6e1024f` · branch `main` · 2026-11-24 02:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ebba4a8a56` · branch `main` · 2026-11-24 03:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1616,6 +1616,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `PAYMENTS_GATEWAY` | `"https://payments-apigateway.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
 | `DNE_GATEWAY` | `"https://dne-apigateway.rte.com.br"` | `supabase/functions/rodonaves-api/index.ts` |
 | `DEFAULT_TIMEOUT` | `15_000` | `supabase/functions/rodonaves-api/index.ts` |
+| `SEND_EMAIL_TIMEOUT_MS` | `5_000` | `supabase/functions/send-password-reset/index.ts` |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -2218,7 +2219,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (551 testes em 60 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (556 testes em 61 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2268,6 +2269,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/ingest-biosync-bitrix-interno.spec.ts` | 5 | ingest-biosync: aviso crítico ao Bitrix24 · usa o helper com tempo limite e não tem fetch cru · mantém o corpo que o CRM já recebia · falha do CRM só registra o motivo, sem lançar e sem batimento no log … |
 | `tests/contracts/nexus-webhook-normalizacao.spec.ts` | 5 | nexus-webhook-receiver: normalizacao interna com tempo limite · nao usa mais functions.invoke e chama as duas vezes com 5 s · responde 200 com a normalizacao nula quando o gateway nao responde · registra o motivo da falha sem lancar excecao … |
 | `tests/contracts/normalize-freight-alerta-interno.spec.ts` | 5 | normalize-freight-response: alerta por WhatsApp · chama a função interna pelo helper com tempo limite, sem fetch cru · mantém a mensagem e os campos que a função de WhatsApp já recebia · falha de um usuário não interrompe os outros e é contada … |
+| `tests/contracts/send-password-reset-envio.spec.ts` | 5 | send-password-reset: envio do e-mail com tempo limite · nao usa mais functions.invoke e chama o helper com 5 s · nao devolve o erro do envio para a tela · registra o motivo da falha em log, sem lancar … |
 | `tests/contracts/webhook-idempotencia.spec.ts` | 5 | Contrato de idempotencia - $nome (B-01) · grava o marcador antes do primeiro write de negocio · trata a violacao de unicidade (23505) como duplicata · nao faz consulta previa nem gravacao tardia do marcador … |
 | `tests/unit/modules-integrity.spec.ts` | 5 | Freight-Quest Module Integrity · Logistics Engine · should correctly calculate delivery dates with margin · Financial Core … |
 | `src/components/common/BulkActions.test.tsx` | 4 | BulkActions - acao destrutiva · nao executa a acao ao clicar no botao: apenas abre a confirmacao · nao confirma enquanto a palavra exigida nao for digitada · acao nao destrutiva executa direto, sem confirmacao |
@@ -2363,7 +2365,6 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `notify_whatsapp` | `supabase/functions/predict-delays/index.ts` |
 | `invoke(` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `sendNotification` | `supabase/functions/push-send/index.ts` |
-| `invoke(` | `supabase/functions/send-password-reset/index.ts` |
 | `notify_status_change` | `supabase/functions/webhook-status/index.ts` |
 | `notifying` | `supabase/functions/webhook-status/index.ts` |
 | `notify_status_change` | `supabase/functions/webhook-status/parse.ts` |
