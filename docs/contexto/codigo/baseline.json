@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8406f688c1ba365bcea5a94b48aa4686fa0a184e",
+  "commit": "ebe0299f79d9734aa8bd05aa097e5db4aa48ecd7",
   "branch": "main",
-  "data_commit": "2026-11-24T09:54:47-03:00",
+  "data_commit": "2026-11-24T10:06:23-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "ebe0299",
+    "data": "2026-11-24",
+    "assunto": "docs(qa): fecha as etapas 028-033, 037 e 222 e os achados A-04 e C-01 (#421)"
+   },
    {
     "sha": "8406f68",
     "data": "2026-11-24",
@@ -126,18 +131,13 @@
     "sha": "63247e9",
     "data": "2026-11-24",
     "assunto": "perf: uma consulta a notifications em vez de uma por transportadora (etapa 217) (#400)"
-   },
-   {
-    "sha": "5b4bbf3",
-    "data": "2026-11-24",
-    "assunto": "feat: paginacao, filtro e busca de notificacoes no servidor (etapas 213-215) (#399)"
    }
   ],
   "arquivos_mudados_7d": 700,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 90
+    "mudancas": 91
    },
    {
     "pasta": "src/features/db-observability",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 90
+    "mudancas": 91
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",

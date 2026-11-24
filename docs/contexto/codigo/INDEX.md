@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8406f688c1ba365bcea5a94b48aa4686fa0a184e` (2026-11-24T09:54:47-03:00).
+Publicado pelo workflow .github/workflows/contexto-ia.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ebe0299f79d9734aa8bd05aa097e5db4aa48ecd7` (2026-11-24T10:06:23-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -276,13 +276,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 10144 nós · 24359 arestas · 953 comunidades · grafo do commit `8406f688`
-- comunidades maiores: react (249), ref_node_fs (220), client.ts (217), Envios.tsx (196), lucide-react (194), ref_https (189), date-fns (178), input.tsx (132), ValidationError (120), ref_node_child_process (113), useAuth (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103)
+- 10145 nós · 24363 arestas · 910 comunidades · grafo do commit `ebe0299f`
+- comunidades maiores: cn (243), lucide-react (201), Envios.tsx (198), ref_node_fs (193), utils.ts (157), client.ts (156), db-observability/index.ts (152), button.tsx (150), ref_node_child_process (130), ValidationError (117), useAuth (105), ref_https (105)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (90)
+- docs/qa/05-PROGRESSO.md (91)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package.json (15)
@@ -408,6 +408,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `ebe0299` docs(qa): fecha as etapas 028-033, 037 e 222 e os achados A-04 e C-01 (#421)
 - 2026-11-24 `8406f68` fix: traduz recusa de transicao no envio e nao engole erro de regra (#420)
 - 2026-11-24 `325f6a7` chore(db): sincronizar artefatos com o banco [auto] (#419)
 - 2026-11-24 `3a89bfd` chore: guard de CI reprova consulta de listagem sem teto (etapa 211) (#398)
@@ -422,7 +423,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `933b59a` chore: marca etapas 267-269, 276 e 278 concluidas com evidencia (#411)
 - 2026-11-24 `1ca11dd` fix: checagem de conflito de versao em um utilitario unico (etapas 044-048) (#410)
 - 2026-11-24 `044af36` feat: escolha da cotacao, gravacao do blast e estados de leitura (etapas 040-042) (#409)
-- 2026-11-24 `98a792d` fix: traduz a recusa de transicao em mensagem de operacao (etapa 037) (#408)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

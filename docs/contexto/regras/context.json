@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "8406f688c1ba365bcea5a94b48aa4686fa0a184e",
+  "sha": "ebe0299f79d9734aa8bd05aa097e5db4aa48ecd7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 12:55 UTC",
+  "generated_at": "2026-11-24 13:16 UTC",
   "files_total": 1596,
   "code_files": 1241,
   "code_lines": 203015,
@@ -94076,10 +94076,20 @@
   }
  },
  "git": {
-  "sha": "8406f688c1ba365bcea5a94b48aa4686fa0a184e",
+  "sha": "ebe0299f79d9734aa8bd05aa097e5db4aa48ecd7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "ebe0299",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "docs(qa): fecha as etapas 028-033, 037 e 222 e os achados A-04 e C-01 (#421)",
+    "files": [
+     "docs/qa/03-ACHADOS.md",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "8406f68",
     "date": "2026-11-24",
@@ -94526,25 +94536,16 @@
      "src/hooks/logistics/useLogisticsCalendar.tsx",
      "tests/contracts/calendar-teto-coletas.spec.ts"
     ]
-   },
-   {
-    "sha": "6ea9415",
-    "date": "2026-11-24",
-    "author": "adm01-debug",
-    "subject": "feat: torna obrigatoria a janela de datas do useTrackingAnalytics (etapa 206) (#393)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/hooks/logistics/useTrackingAnalytics.tsx",
-     "src/pages/Analytics.tsx",
-     "tests/contracts/analytics-janela-tracking.spec.ts",
-     "tests/contracts/tracking-janela-obrigatoria.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
     25
+   ],
+   [
+    "docs/qa/03-ACHADOS.md",
+    3
    ],
    [
     "src/hooks/logistics/useLogisticsCalendar.tsx",
@@ -94556,10 +94557,6 @@
    ],
    [
     "scripts/audit/sql.unit.mjs",
-    2
-   ],
-   [
-    "docs/qa/03-ACHADOS.md",
     2
    ],
    [

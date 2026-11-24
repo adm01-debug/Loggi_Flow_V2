@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(qa): fecha as etapas 028-033, 037 e 222 e os achados A-04 e C-01 (#421)",
    "fix: traduz recusa de transicao no envio e nao engole erro de regra (#420)",
    "chore(db): sincronizar artefatos com o banco [auto] (#419)",
    "chore: guard de CI reprova consulta de listagem sem teto (etapa 211) (#398)",
-   "fix: registra mocks do smoke test no baseline do usage-guard (#418)",
-   "chore: etapa 060 - SQL historico sai da raiz de scripts (#340)"
+   "fix: registra mocks do smoke test no baseline do usage-guard (#418)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
