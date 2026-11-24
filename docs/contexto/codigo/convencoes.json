@@ -22,7 +22,7 @@
   ],
   "testes": [
    "co-localizado (*.test) (78)",
-   "tests/ (48)",
+   "tests/ (49)",
    "outro (47)"
   ],
   "edge_functions": "supabase/functions",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: onda 5 de CORS tira o curinga de 19 funcoes (etapas 180-198) (#384)",
    "fix: secure-store resolve o CORS pela origem da requisicao (etapa 179) (#383)",
    "fix: varredura final tira a mensagem interna do erro de 11 funcoes (etapa 178) (#382)",
    "fix: smart-carrier-selection responde erro generico na cotacao (etapa 177) (#381)",
-   "fix: rodonaves-webhook responde erro generico (etapa 176) (#380)",
-   "fix: lalamove-webhook responde erro generico ao webhook (etapa 175) (#379)"
+   "fix: rodonaves-webhook responde erro generico (etapa 176) (#380)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

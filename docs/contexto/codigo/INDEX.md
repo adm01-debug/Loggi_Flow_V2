@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `24d37a452621c0da9ebaf938df028ba5b720833b` (2026-11-24T02:31:52-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0b8a3cb4744dbba9b16ba195bbf49f0c45acb0cd` (2026-11-24T02:42:13-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (853), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (854), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1546 |
-| arquivos_codigo | 940 |
-| linhas_codigo | 180926 |
+| arquivos_total | 1547 |
+| arquivos_codigo | 941 |
+| linhas_codigo | 180940 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 250 |
 | cron_jobs | 28 |
-| testes | 173 |
+| testes | 174 |
 | workflows | 17 |
 | scripts | 62 |
 | docs_md | 262 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (121), src/features (41), src/components (14)
 - servicos_logica: src/lib (34), src/services (5), src/utils (5)
-- testes: co-localizado (*.test) (78), tests/ (48), outro (47)
+- testes: co-localizado (*.test) (78), tests/ (49), outro (47)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
@@ -275,19 +275,20 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9883 nós · 23801 arestas · 926 comunidades · grafo do commit `24d37a45`
-- comunidades maiores: cn (276), lucide-react (210), utils.ts (178), button.tsx (160), ref_node_fs (124), _shared/logger.ts (123), ValidationError (106), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), client.ts (103), useAuth (100), rodonaves-api/index.ts (100), date-fns (99)
+- 9868 nós · 23829 arestas · 919 comunidades · grafo do commit `0b8a3cb4`
+- comunidades maiores: cn (180), Button (177), lucide-react (162), Envios.tsx (157), ref_https (145), ref_node_fs (144), ui/index.ts (142), client.ts (134), react (116), card.tsx (116), ValidationError (110), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (109)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (56)
+- docs/qa/05-PROGRESSO.md (57)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package-lock.json (14)
 - package.json (14)
 - .github/workflows/contexto-ia.yml (8)
 - src/pages/Coletas.tsx (7)
+- supabase/functions/new-device-alert/index.ts (7)
 - supabase/functions/nexus-webhook-receiver/index.ts (7)
 - .github/workflows/ci.yml (6)
 - .github/workflows/types-sync.yml (6)
@@ -295,7 +296,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/pages/Envios.tsx (6)
 - src/pages/KanbanEntregas.tsx (6)
 - supabase/functions/ai-logistics-assistant/index.ts (6)
-- supabase/functions/new-device-alert/index.ts (6)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `0b8a3cb` fix: onda 5 de CORS tira o curinga de 19 funcoes (etapas 180-198) (#384)
 - 2026-11-24 `24d37a4` fix: secure-store resolve o CORS pela origem da requisicao (etapa 179) (#383)
 - 2026-11-24 `330f6d3` fix: varredura final tira a mensagem interna do erro de 11 funcoes (etapa 178) (#382)
 - 2026-11-24 `f48a57a` fix: smart-carrier-selection responde erro generico na cotacao (etapa 177) (#381)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `d351a4a` fix: execute-protocol nao devolve mais o erro do Postgres (etapa 168) (#372)
 - 2026-11-24 `ff8cc50` fix: lgpd-erase-user nao devolve mais o erro do Postgres (etapa 167) (#371)
 - 2026-11-24 `8b872ab` fix: scheduled-reports nao devolve mais o erro do Postgres (etapa 166) (#370)
-- 2026-11-24 `4334adb` fix: ingest-biosync nao devolve mais o erro do Postgres (etapa 165) (#369)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

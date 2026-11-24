@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `24d37a4526` · branch `main` · 2026-11-24 05:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0b8a3cb474` · branch `main` · 2026-11-24 05:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2222,7 +2222,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (688 testes em 80 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (695 testes em 81 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2273,6 +2273,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/formatters.parse.test.ts` | 7 | parseLocaleNumber · parses Brazilian format with thousands separator · parses US format when both separators are present · treats a lone comma as the decimal separator (BR-first) … |
 | `src/lib/predictions/mitigationRerank.test.ts` | 7 | rerankByROI — comportamento base · retorna score original quando ROI é null · aplica boost para categorias com Δ OTIF positivo · penaliza categorias com Δ OTIF negativo … |
 | `src/test/testInfra.smoke.test.ts` | 7 | renderWithQuery · renderHookWithQuery executa hook com QueryClientProvider · supabaseMock · from().select() resolve com data e error controlados … |
+| `tests/contracts/cors-onda5.spec.ts` | 7 | onda 5 de CORS: nenhuma funcao escreve mais o curinga a mao · nao tem mais cabecalho de CORS escrito a mao · usa o helper compartilhado, nao a constante estatica · resolve a origem antes do preflight, senao o OPTIONS sai sem CORS … |
 | `tests/contracts/ingest-biosync-erro-interno.spec.ts` | 7 | ingest-biosync: erro do banco não vaza para o chamador · a resposta de erro passa pelo helper, sem montar o corpo à mão · não sobra ramo de validação duplicado no catch · falha do insert não lança o erro cru do PostgREST … |
 | `tests/contracts/lgpd-erase-user-erro-interno.spec.ts` | 7 | lgpd-erase-user: erro do banco nao vaza para o chamador · o catch delega para o helper e nao devolve a mensagem do Postgres · cada passo do apagamento registra em qual passo a rotina parou · o detalhe do Postgres vai para o log, so codigo e mensagem … |
 | `tests/contracts/resend-email-erro-provedor.spec.ts` | 7 | resend-email: erro do provedor de e-mail nao chega ao chamador · a resposta do Resend nao vira mensagem da excecao · o corpo do provedor vai para o log, com o status e corte de tamanho · o catch usa o helper da etapa 164, sem ecoar mensagem interna … |

@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "24d37a452621c0da9ebaf938df028ba5b720833b",
+  "sha": "0b8a3cb4744dbba9b16ba195bbf49f0c45acb0cd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 05:32 UTC",
-  "files_total": 1556,
-  "code_files": 1204,
-  "code_lines": 197484,
+  "generated_at": "2026-11-24 05:42 UTC",
+  "files_total": 1557,
+  "code_files": 1205,
+  "code_lines": 197498,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "f636375a508bc762",
+ "facts_hash": "8f406028501c22e3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 395,
+   ".ts": 396,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30341,7 +30341,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15244,
+   "lines": 15172,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30622,8 +30622,8 @@
   },
   {
    "module": "tests",
-   "files": 48,
-   "lines": 4251,
+   "files": 49,
+   "lines": 4337,
    "tables": [
     "audit_logs",
     "freight_selection_rules",
@@ -30653,6 +30653,7 @@
     "tests/contracts/accuracy-meta-monitor-timeout.spec.ts",
     "tests/contracts/accuracy-weekly-digest-timeout.spec.ts",
     "tests/contracts/ai-logistics-assistant-texto.spec.ts",
+    "tests/contracts/cors-onda5.spec.ts",
     "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
     "tests/contracts/erro-generico-varredura.spec.ts",
     "tests/contracts/event-key.spec.ts",
@@ -49740,6 +49741,34 @@
    {
     "file": "tests/contracts/ai-logistics-assistant-texto.spec.ts",
     "name": "responde 400 com o campo inválido antes de chamar o provedor"
+   },
+   {
+    "file": "tests/contracts/cors-onda5.spec.ts",
+    "name": "onda 5 de CORS: nenhuma funcao escreve mais o curinga a mao"
+   },
+   {
+    "file": "tests/contracts/cors-onda5.spec.ts",
+    "name": "nao tem mais cabecalho de CORS escrito a mao"
+   },
+   {
+    "file": "tests/contracts/cors-onda5.spec.ts",
+    "name": "usa o helper compartilhado, nao a constante estatica"
+   },
+   {
+    "file": "tests/contracts/cors-onda5.spec.ts",
+    "name": "resolve a origem antes do preflight, senao o OPTIONS sai sem CORS"
+   },
+   {
+    "file": "tests/contracts/cors-onda5.spec.ts",
+    "name": "nenhuma resposta perdeu o CORS resolvido (todas as respostas, menos o OPTIONS)"
+   },
+   {
+    "file": "tests/contracts/cors-onda5.spec.ts",
+    "name": "o preflight responde com os cabecalhos resolvidos"
+   },
+   {
+    "file": "tests/contracts/cors-onda5.spec.ts",
+    "name": "nenhuma das dezenove ficou com o curinga em qualquer cabecalho"
    },
    {
     "file": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
@@ -86683,7 +86712,7 @@
   },
   "supabase/functions/accuracy-weekly-digest/index.ts": {
    "path": "supabase/functions/accuracy-weekly-digest/index.ts",
-   "lines": 249,
+   "lines": 246,
    "tables": [
     {
      "table": "notifications",
@@ -86935,7 +86964,7 @@
   },
   "supabase/functions/bitrix24-integration/index.ts": {
    "path": "supabase/functions/bitrix24-integration/index.ts",
-   "lines": 413,
+   "lines": 409,
    "tables": [
     {
      "table": "bitrix_sync_config",
@@ -87042,7 +87071,7 @@
   },
   "supabase/functions/check-password-breach/index.ts": {
    "path": "supabase/functions/check-password-breach/index.ts",
-   "lines": 72,
+   "lines": 68,
    "rule_comments": [
     "k-anonymity: o cliente envia apenas o prefixo de 5 hex do SHA-1 (etapa 007)."
    ]
@@ -87354,7 +87383,7 @@
   },
   "supabase/functions/execute-protocol/index.ts": {
    "path": "supabase/functions/execute-protocol/index.ts",
-   "lines": 79,
+   "lines": 75,
    "rpc": [
     "execute_nexus_protocol"
    ],
@@ -87459,7 +87488,7 @@
   },
   "supabase/functions/geocode-address/index.ts": {
    "path": "supabase/functions/geocode-address/index.ts",
-   "lines": 182,
+   "lines": 178,
    "rule_comments": [
     "Mesma base de dados (OSM), sem token e sem limite de faturamento.",
     "A politica de uso do Nominatim pede no maximo 1 consulta por segundo."
@@ -87480,7 +87509,7 @@
   },
   "supabase/functions/get-mapbox-token/index.ts": {
    "path": "supabase/functions/get-mapbox-token/index.ts",
-   "lines": 35,
+   "lines": 32,
    "env": [
     "MAPBOX_PUBLIC_TOKEN"
    ]
@@ -87628,7 +87657,7 @@
   },
   "supabase/functions/ingest-biosync/index.ts": {
    "path": "supabase/functions/ingest-biosync/index.ts",
-   "lines": 99,
+   "lines": 96,
    "tables": [
     {
      "table": "bio_sync_alert_rules",
@@ -87941,7 +87970,7 @@
   },
   "supabase/functions/log-login-attempt/index.ts": {
    "path": "supabase/functions/log-login-attempt/index.ts",
-   "lines": 81,
+   "lines": 77,
    "tables": [
     {
      "table": "login_attempts",
@@ -87966,7 +87995,7 @@
   },
   "supabase/functions/log-security-event/index.ts": {
    "path": "supabase/functions/log-security-event/index.ts",
-   "lines": 177,
+   "lines": 173,
    "tables": [
     {
      "table": "security_events",
@@ -88053,7 +88082,7 @@
   },
   "supabase/functions/new-device-alert/index.ts": {
    "path": "supabase/functions/new-device-alert/index.ts",
-   "lines": 210,
+   "lines": 206,
    "tables": [
     {
      "table": "security_events",
@@ -88085,7 +88114,7 @@
   },
   "supabase/functions/nexus-auto-healing/index.ts": {
    "path": "supabase/functions/nexus-auto-healing/index.ts",
-   "lines": 119,
+   "lines": 115,
    "tables": [
     {
      "table": "entregas",
@@ -88247,7 +88276,7 @@
   },
   "supabase/functions/normalize-freight-response/index.ts": {
    "path": "supabase/functions/normalize-freight-response/index.ts",
-   "lines": 232,
+   "lines": 228,
    "tables": [
     {
      "table": "transportadoras",
@@ -88334,7 +88363,7 @@
   },
   "supabase/functions/ocr-receipt-processor/index.ts": {
    "path": "supabase/functions/ocr-receipt-processor/index.ts",
-   "lines": 95,
+   "lines": 92,
    "tables": [
     {
      "table": "delivery_receipt_audit",
@@ -88661,7 +88690,7 @@
   },
   "supabase/functions/push-send/index.ts": {
    "path": "supabase/functions/push-send/index.ts",
-   "lines": 210,
+   "lines": 206,
    "tables": [
     {
      "table": "push_subscriptions",
@@ -88701,7 +88730,7 @@
   },
   "supabase/functions/resend-email/index.ts": {
    "path": "supabase/functions/resend-email/index.ts",
-   "lines": 79,
+   "lines": 75,
    "env": [
     "RESEND_API_KEY"
    ],
@@ -89131,7 +89160,7 @@
   },
   "supabase/functions/send-password-reset/index.ts": {
    "path": "supabase/functions/send-password-reset/index.ts",
-   "lines": 208,
+   "lines": 204,
    "tables": [
     {
      "table": "user_roles",
@@ -89292,7 +89321,7 @@
   },
   "supabase/functions/validate-login/index.ts": {
    "path": "supabase/functions/validate-login/index.ts",
-   "lines": 350,
+   "lines": 346,
    "tables": [
     {
      "table": "ip_access_rules",
@@ -89378,7 +89407,7 @@
   },
   "supabase/functions/webhook-status/index.ts": {
    "path": "supabase/functions/webhook-status/index.ts",
-   "lines": 219,
+   "lines": 215,
    "tables": [
     {
      "table": "client_webhooks",
@@ -89458,7 +89487,7 @@
   },
   "supabase/functions/whatsapp-notification/index.ts": {
    "path": "supabase/functions/whatsapp-notification/index.ts",
-   "lines": 348,
+   "lines": 344,
    "tables": [
     {
      "table": "entregas",
@@ -90802,6 +90831,23 @@
     "responde 400 com o campo inválido antes de chamar o provedor"
    ]
   },
+  "tests/contracts/cors-onda5.spec.ts": {
+   "path": "tests/contracts/cors-onda5.spec.ts",
+   "lines": 86,
+   "is_test": true,
+   "errors": [
+    ": 4,\n  "
+   ],
+   "tests": [
+    "onda 5 de CORS: nenhuma funcao escreve mais o curinga a mao",
+    "nao tem mais cabecalho de CORS escrito a mao",
+    "usa o helper compartilhado, nao a constante estatica",
+    "resolve a origem antes do preflight, senao o OPTIONS sai sem CORS",
+    "nenhuma resposta perdeu o CORS resolvido (todas as respostas, menos o OPTIONS)",
+    "o preflight responde com os cabecalhos resolvidos",
+    "nenhuma das dezenove ficou com o curinga em qualquer cabecalho"
+   ]
+  },
   "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts": {
    "path": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
    "lines": 77,
@@ -91647,10 +91693,47 @@
   }
  },
  "git": {
-  "sha": "24d37a452621c0da9ebaf938df028ba5b720833b",
+  "sha": "0b8a3cb4744dbba9b16ba195bbf49f0c45acb0cd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "0b8a3cb",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: onda 5 de CORS tira o curinga de 19 funcoes (etapas 180-198) (#384)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/accuracy-weekly-digest/index.ts",
+     "supabase/functions/bitrix24-integration/index.ts",
+     "supabase/functions/check-password-breach/index.ts",
+     "supabase/functions/execute-protocol/index.ts",
+     "supabase/functions/geocode-address/index.ts",
+     "supabase/functions/get-mapbox-token/index.ts",
+     "supabase/functions/ingest-biosync/index.ts",
+     "supabase/functions/log-login-attempt/index.ts",
+     "supabase/functions/log-security-event/index.ts",
+     "supabase/functions/new-device-alert/index.ts",
+     "supabase/functions/nexus-auto-healing/index.ts",
+     "supabase/functions/normalize-freight-response/index.ts",
+     "supabase/functions/ocr-receipt-processor/index.ts",
+     "supabase/functions/push-send/index.ts",
+     "supabase/functions/resend-email/index.ts",
+     "supabase/functions/send-password-reset/index.ts",
+     "supabase/functions/validate-login/index.ts",
+     "supabase/functions/webhook-status/index.ts",
+     "supabase/functions/whatsapp-notification/index.ts",
+     "tests/contracts/cors-onda5.spec.ts",
+     "tests/contracts/erro-generico-varredura.spec.ts",
+     "tests/contracts/execute-protocol-erro-interno.spec.ts",
+     "tests/contracts/ingest-biosync-erro-interno.spec.ts",
+     "tests/contracts/ingest-biosync-input.spec.ts",
+     "tests/contracts/ocr-receipt-entrada.spec.ts",
+     "tests/contracts/resend-email-contrato.spec.ts",
+     "tests/contracts/resend-email-erro-provedor.spec.ts",
+     "tests/contracts/webhook-status-input.spec.ts"
+    ]
+   },
    {
     "sha": "24d37a4",
     "date": "2026-11-24",
@@ -91987,18 +92070,6 @@
      "supabase/functions/melhor-envio-api/parse.ts",
      "tests/contracts/melhor-envio-cotacao.spec.ts"
     ]
-   },
-   {
-    "sha": "9f770b5",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: valida destinatario, assunto e corpo na resend-email (etapa 150) (#354)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/resend-email/index.ts",
-     "supabase/functions/resend-email/parse.ts",
-     "tests/contracts/resend-email-contrato.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -92008,14 +92079,70 @@
    ],
    [
     "supabase/functions/accuracy-weekly-digest/index.ts",
-    2
+    3
+   ],
+   [
+    "supabase/functions/ingest-biosync/index.ts",
+    3
    ],
    [
     "supabase/functions/normalize-freight-response/index.ts",
-    2
+    3
    ],
    [
     "supabase/functions/ocr-receipt-processor/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/bitrix24-integration/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/execute-protocol/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/new-device-alert/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/nexus-auto-healing/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/resend-email/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/send-password-reset/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/whatsapp-notification/index.ts",
+    2
+   ],
+   [
+    "tests/contracts/erro-generico-varredura.spec.ts",
+    2
+   ],
+   [
+    "tests/contracts/execute-protocol-erro-interno.spec.ts",
+    2
+   ],
+   [
+    "tests/contracts/ingest-biosync-erro-interno.spec.ts",
+    2
+   ],
+   [
+    "tests/contracts/ingest-biosync-input.spec.ts",
+    2
+   ],
+   [
+    "tests/contracts/ocr-receipt-entrada.spec.ts",
+    2
+   ],
+   [
+    "tests/contracts/resend-email-erro-provedor.spec.ts",
     2
    ],
    [
@@ -92025,62 +92152,6 @@
    [
     "supabase/functions/nexus-webhook-receiver/index.ts",
     2
-   ],
-   [
-    "supabase/functions/resend-email/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/rodonaves-api/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/ingest-biosync/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/secure-store/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/secure-store-cors.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/bitrix24-integration/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/check-rate-limit/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/get-weather-data/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/health-check/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/new-device-alert/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/nexus-auto-healing/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/whatsapp-notification/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/erro-generico-varredura.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/smart-carrier-selection/index.ts",
-    1
    ]
   ]
  }

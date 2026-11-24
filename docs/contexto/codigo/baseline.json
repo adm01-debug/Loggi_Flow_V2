@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "24d37a452621c0da9ebaf938df028ba5b720833b",
+  "commit": "0b8a3cb4744dbba9b16ba195bbf49f0c45acb0cd",
   "branch": "main",
-  "data_commit": "2026-11-24T02:31:52-03:00",
+  "data_commit": "2026-11-24T02:42:13-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "0b8a3cb",
+    "data": "2026-11-24",
+    "assunto": "fix: onda 5 de CORS tira o curinga de 19 funcoes (etapas 180-198) (#384)"
+   },
    {
     "sha": "24d37a4",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "c753792",
     "data": "2026-11-23",
     "assunto": "feat: cria chamada entre funcoes com tempo limite (etapa 156) (#360)"
-   },
-   {
-    "sha": "1e2e0b4",
-    "data": "2026-11-23",
-    "assunto": "fix: valida caminho e entrega no OCR de comprovante (etapa 155) (#359)"
    }
   ],
-  "arquivos_mudados_7d": 532,
+  "arquivos_mudados_7d": 534,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "pasta": "src/components/common",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -223,6 +223,10 @@
    },
    {
     "arquivo": "src/pages/Coletas.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/new-device-alert/index.ts",
     "mudancas": 7
    },
    {
@@ -254,7 +258,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/new-device-alert/index.ts",
+    "arquivo": "supabase/functions/normalize-freight-response/index.ts",
     "mudancas": 6
    },
    {
@@ -262,7 +266,19 @@
     "mudancas": 6
    },
    {
+    "arquivo": "supabase/functions/resend-email/index.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": "supabase/functions/scheduled-reports/index.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/send-password-reset/index.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/webhook-status/index.ts",
     "mudancas": 6
    },
    {
@@ -279,22 +295,6 @@
    },
    {
     "arquivo": "docs/auditoria-recuperacao-branches.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "index.html",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/components/map/MapboxMap.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/hooks/data/useDocumentUpload.ts",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/hooks/data/useRealtime.tsx",
     "mudancas": 5
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1546,
-  "arquivos_codigo": 940,
-  "linhas_codigo": 180926,
+  "arquivos_total": 1547,
+  "arquivos_codigo": 941,
+  "linhas_codigo": 180940,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 173,
+  "testes": 174,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -496,15 +496,15 @@
   },
   "supabase/functions": {
    "arquivos": 125,
-   "linhas": 15244
+   "linhas": 15172
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 38,
-   "linhas": 3657
+   "arquivos": 39,
+   "linhas": 3743
   },
   "tests/e2e": {
    "arquivos": 2,
