@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "9f4dd96a699f393b5b159fe0b0c3be67001202a4",
+  "sha": "4334adb475a784185ad7e3996fc5ee26f8bcf44c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 03:50 UTC",
-  "files_total": 1541,
-  "code_files": 1189,
-  "code_lines": 196208,
+  "generated_at": "2026-11-24 03:55 UTC",
+  "files_total": 1542,
+  "code_files": 1190,
+  "code_lines": 196283,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "00ebcf8a21063579",
+ "facts_hash": "cd575ebbcbe55082",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 380,
+   ".ts": 381,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -26122,7 +26122,8 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     ",\n          deal_data: {\n            message: "
+     ",\n          deal_data: {\n            message: ",
+     "Falha ao gravar telemetria"
     ],
     "side_effects": [
      "notify",
@@ -30335,7 +30336,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15140,
+   "lines": 15141,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30616,8 +30617,8 @@
   },
   {
    "module": "tests",
-   "files": 33,
-   "lines": 3079,
+   "files": 34,
+   "lines": 3153,
    "tables": [
     "tabelas_frete"
    ],
@@ -30648,6 +30649,7 @@
     "tests/contracts/evolution-whatsapp-envio.spec.ts",
     "tests/contracts/http-error.spec.ts",
     "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
+    "tests/contracts/ingest-biosync-erro-interno.spec.ts",
     "tests/contracts/ingest-biosync-input.spec.ts",
     "tests/contracts/invoke-function-timeout.spec.ts",
     "tests/contracts/lalamove-api-route.spec.ts",
@@ -35553,6 +35555,10 @@
    {
     "file": "supabase/functions/ingest-biosync/index.ts",
     "msg": ",\n          deal_data: {\n            message: "
+   },
+   {
+    "file": "supabase/functions/ingest-biosync/index.ts",
+    "msg": "Falha ao gravar telemetria"
    },
    {
     "file": "supabase/functions/lalamove-api/index.ts",
@@ -49825,6 +49831,34 @@
    {
     "file": "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
     "name": "a resposta de sucesso continua sendo a telemetria gravada"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-erro-interno.spec.ts",
+    "name": "ingest-biosync: erro do banco não vaza para o chamador"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-erro-interno.spec.ts",
+    "name": "a resposta de erro passa pelo helper, sem montar o corpo à mão"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-erro-interno.spec.ts",
+    "name": "não sobra ramo de validação duplicado no catch"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-erro-interno.spec.ts",
+    "name": "falha do insert não lança o erro cru do PostgREST"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-erro-interno.spec.ts",
+    "name": "o detalhe do Postgres vai para o log, só código e mensagem"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-erro-interno.spec.ts",
+    "name": "o log da falha não carrega batimento nem identificador de motorista"
+   },
+   {
+    "file": "tests/contracts/ingest-biosync-erro-interno.spec.ts",
+    "name": "o caminho de sucesso segue devolvendo a telemetria gravada"
    },
    {
     "file": "tests/contracts/ingest-biosync-input.spec.ts",
@@ -87140,7 +87174,7 @@
   },
   "supabase/functions/ingest-biosync/index.ts": {
    "path": "supabase/functions/ingest-biosync/index.ts",
-   "lines": 98,
+   "lines": 99,
    "tables": [
     {
      "table": "bio_sync_alert_rules",
@@ -87160,7 +87194,8 @@
     "SUPABASE_URL"
    ],
    "errors": [
-    ",\n          deal_data: {\n            message: "
+    ",\n          deal_data: {\n            message: ",
+    "Falha ao gravar telemetria"
    ],
    "side_effects": [
     "notify",
@@ -90395,9 +90430,26 @@
     "notify_alert"
    ]
   },
+  "tests/contracts/ingest-biosync-erro-interno.spec.ts": {
+   "path": "tests/contracts/ingest-biosync-erro-interno.spec.ts",
+   "lines": 73,
+   "is_test": true,
+   "errors": [
+    "Falha ao gravar telemetria"
+   ],
+   "tests": [
+    "ingest-biosync: erro do banco não vaza para o chamador",
+    "a resposta de erro passa pelo helper, sem montar o corpo à mão",
+    "não sobra ramo de validação duplicado no catch",
+    "falha do insert não lança o erro cru do PostgREST",
+    "o detalhe do Postgres vai para o log, só código e mensagem",
+    "o log da falha não carrega batimento nem identificador de motorista",
+    "o caminho de sucesso segue devolvendo a telemetria gravada"
+   ]
+  },
   "tests/contracts/ingest-biosync-input.spec.ts": {
    "path": "tests/contracts/ingest-biosync-input.spec.ts",
-   "lines": 112,
+   "lines": 113,
    "is_test": true,
    "errors": [
     "esperava ValidationError"
@@ -90871,10 +90923,22 @@
   }
  },
  "git": {
-  "sha": "9f4dd96a699f393b5b159fe0b0c3be67001202a4",
+  "sha": "4334adb475a784185ad7e3996fc5ee26f8bcf44c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "4334adb",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: ingest-biosync nao devolve mais o erro do Postgres (etapa 165) (#369)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/ingest-biosync/index.ts",
+     "tests/contracts/ingest-biosync-erro-interno.spec.ts",
+     "tests/contracts/ingest-biosync-input.spec.ts"
+    ]
+   },
    {
     "sha": "9f4dd96",
     "date": "2026-11-24",
@@ -91218,23 +91282,6 @@
      "docs/qa/05-PROGRESSO.md",
      "src/pages/LogisticaReversa.tsx"
     ]
-   },
-   {
-    "sha": "e2c9575",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "feat: etapas 015, 049-054, 062-067, 097-103 e onda 1 de seguranca (#338)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/components/common/BulkActions.test.tsx",
-     "src/components/common/BulkActions.tsx",
-     "src/pages/Clientes.tsx",
-     "src/pages/Despachos.tsx",
-     "src/pages/Envios.tsx",
-     "src/pages/Fornecedores.tsx",
-     "src/pages/FretesInternos.tsx",
-     "src/pages/Ocorrencias.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -91243,11 +91290,15 @@
     30
    ],
    [
-    "supabase/functions/nexus-webhook-receiver/index.ts",
+    "supabase/functions/ingest-biosync/index.ts",
+    3
+   ],
+   [
+    "tests/contracts/ingest-biosync-input.spec.ts",
     2
    ],
    [
-    "supabase/functions/ingest-biosync/index.ts",
+    "supabase/functions/nexus-webhook-receiver/index.ts",
     2
    ],
    [
@@ -91257,6 +91308,10 @@
    [
     "src/hooks/data/useDocumentUpload.ts",
     2
+   ],
+   [
+    "tests/contracts/ingest-biosync-erro-interno.spec.ts",
+    1
    ],
    [
     "supabase/functions/_shared/httpError.ts",
@@ -91308,14 +91363,6 @@
    ],
    [
     "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/normalize-freight-response/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/normalize-freight-alerta-interno.spec.ts",
     1
    ]
   ]

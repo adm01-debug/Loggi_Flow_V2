@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9f4dd96a69` · branch `main` · 2026-11-24 03:50 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4334adb475` · branch `main` · 2026-11-24 03:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2188,7 +2188,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | A nova senha precisa ter pelo menos 8 caracteres | `src/pages/Profile.tsx` |
 | Erro:  | `src/pages/Profile.tsx` |
 | Erro ao gerar PDF | `src/pages/RelatorioPDF.tsx` |
-| … +181 linhas — lista completa em `context.json` | |
+| … +182 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -2222,7 +2222,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (580 testes em 65 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (587 testes em 66 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2266,6 +2266,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/lib/formatters.parse.test.ts` | 7 | parseLocaleNumber · parses Brazilian format with thousands separator · parses US format when both separators are present · treats a lone comma as the decimal separator (BR-first) … |
 | `src/lib/predictions/mitigationRerank.test.ts` | 7 | rerankByROI — comportamento base · retorna score original quando ROI é null · aplica boost para categorias com Δ OTIF positivo · penaliza categorias com Δ OTIF negativo … |
 | `src/test/testInfra.smoke.test.ts` | 7 | renderWithQuery · renderHookWithQuery executa hook com QueryClientProvider · supabaseMock · from().select() resolve com data e error controlados … |
+| `tests/contracts/ingest-biosync-erro-interno.spec.ts` | 7 | ingest-biosync: erro do banco não vaza para o chamador · a resposta de erro passa pelo helper, sem montar o corpo à mão · não sobra ramo de validação duplicado no catch · falha do insert não lança o erro cru do PostgREST … |
 | `src/hooks/rodonaves/useSLOSnapshots.test.ts` | 6 | aggregateSnapshots · retorna vazio sem linhas · agrupa por gateway e conta dias · conta dias violados e pior P95 … |
 | `tests/contracts/accuracy-meta-monitor-timeout.spec.ts` | 6 | accuracy-meta-monitor: canais externos com tempo limite · nao usa mais functions.invoke e importa o helper · o e-mail sai pelo helper com tempo limite e o mesmo corpo · o whatsapp sai pelo helper com tempo limite e o mesmo corpo … |
 | `tests/contracts/accuracy-weekly-digest-timeout.spec.ts` | 6 | accuracy-weekly-digest: envio com tempo limite · nao usa mais functions.invoke e importa o helper · envia pelo helper com tempo limite e o mesmo corpo · registra o motivo curto da falha em vez da mensagem crua … |

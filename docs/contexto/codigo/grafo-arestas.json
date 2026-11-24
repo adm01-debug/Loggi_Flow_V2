@@ -4339,9 +4339,9 @@
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/ingest-biosync/index.ts": [
+   "supabase/functions/_shared/httpError.ts",
    "supabase/functions/_shared/invokeFunction.ts",
    "supabase/functions/_shared/logger.ts",
-   "supabase/functions/_shared/validate.ts",
    "supabase/functions/ingest-biosync/parse.ts"
   ],
   "supabase/functions/ingest-biosync/parse.ts": [

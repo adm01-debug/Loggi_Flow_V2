@@ -49,15 +49,15 @@
    "importado_por": 53
   },
   {
-   "arquivo": "supabase/functions/_shared/validate.ts",
-   "importado_por": 46
-  },
-  {
    "arquivo": "src/components/ui/select.tsx",
    "importado_por": 45
   },
   {
    "arquivo": "src/components/ui/tabs.tsx",
+   "importado_por": 45
+  },
+  {
+   "arquivo": "supabase/functions/_shared/validate.ts",
    "importado_por": 45
   },
   {

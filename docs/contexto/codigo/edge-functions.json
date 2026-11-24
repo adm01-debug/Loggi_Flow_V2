@@ -694,7 +694,7 @@
    "nome": "ingest-biosync",
    "entrada": "supabase/functions/ingest-biosync/index.ts",
    "arquivos": 2,
-   "linhas": 128,
+   "linhas": 129,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -714,6 +714,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "httpError.ts",
     "invokeFunction.ts",
     "logger.ts",
     "validate.ts"
