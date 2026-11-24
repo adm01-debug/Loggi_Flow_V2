@@ -7,18 +7,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-24 18:00:00 | succeeded | 0.59 | 1 row |
 | 2026-11-24 12:00:00 | succeeded | 0.69 | 1 row |
 | 2026-11-24 06:00:00 | succeeded | 0.64 | 1 row |
-| 2026-11-24 00:00:00 | succeeded | 0.57 | 1 row |
 
 
 ## 45 · migration-delta-load
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-24 18:05:00 | succeeded | 0.11 | 1 row |
 | 2026-11-24 12:05:00 | succeeded | 0.13 | 1 row |
 | 2026-11-24 06:05:00 | succeeded | 0.11 | 1 row |
-| 2026-11-24 00:05:00 | succeeded | 0.11 | 1 row |
 
 
 ## 46 · cleanup-security-logs-daily
@@ -78,18 +78,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-24 17:10:00 | succeeded | 0.09 | 1 row |
-| 2026-11-24 17:05:00 | succeeded | 0.21 | 1 row |
-| 2026-11-24 17:00:00 | succeeded | 0.10 | 1 row |
+| 2026-11-24 18:15:00 | succeeded | 0.10 | 1 row |
+| 2026-11-24 18:10:00 | succeeded | 0.07 | 1 row |
+| 2026-11-24 18:05:00 | succeeded | 0.16 | 1 row |
 
 
 ## 55 · system-heartbeat-1m
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-24 17:13:00 | succeeded | 0.00 | 1 row |
-| 2026-11-24 17:12:00 | succeeded | 0.00 | 1 row |
-| 2026-11-24 17:11:00 | succeeded | 0.01 | 1 row |
+| 2026-11-24 18:16:00 | succeeded | 0.00 | 1 row |
+| 2026-11-24 18:15:00 | succeeded | 0.03 | 1 row |
+| 2026-11-24 18:14:00 | succeeded | 0.01 | 1 row |
 
 
 ## 56 · auto-revert-ineffective-indexes-daily
@@ -105,9 +105,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-24 18:15:00 | succeeded | 0.02 | 1 row |
+| 2026-11-24 17:15:00 | succeeded | 0.01 | 1 row |
 | 2026-11-24 16:15:00 | succeeded | 0.02 | 1 row |
-| 2026-11-24 15:15:00 | succeeded | 0.01 | 1 row |
-| 2026-11-24 14:15:00 | succeeded | 0.03 | 1 row |
 
 
 ## 58 · reindex-hot-indexes-weekly
@@ -184,18 +184,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-24 17:00:00 | succeeded | 0.08 | 1 row |
-| 2026-11-24 16:45:00 | succeeded | 0.05 | 1 row |
-| 2026-11-24 16:30:00 | succeeded | 0.06 | 1 row |
+| 2026-11-24 18:15:00 | succeeded | 0.07 | 1 row |
+| 2026-11-24 18:00:00 | succeeded | 0.04 | 1 row |
+| 2026-11-24 17:45:00 | succeeded | 0.09 | 1 row |
 
 
 ## 90 · db-health-snapshot-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-24 18:00:00 | succeeded | 0.08 | 1 row |
 | 2026-11-24 17:00:00 | succeeded | 0.06 | 1 row |
 | 2026-11-24 16:00:00 | succeeded | 0.07 | 1 row |
-| 2026-11-24 15:00:00 | succeeded | 0.03 | 1 row |
 
 
 ## 91 · db-health-weekly-report
@@ -225,15 +225,15 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-24 17:00:00 | succeeded | 0.10 | 1 row |
-| 2026-11-24 16:45:00 | succeeded | 0.06 | 1 row |
-| 2026-11-24 16:30:00 | succeeded | 0.05 | 1 row |
+| 2026-11-24 18:15:00 | succeeded | 0.05 | 1 row |
+| 2026-11-24 18:00:00 | succeeded | 0.06 | 1 row |
+| 2026-11-24 17:45:00 | succeeded | 0.10 | 1 row |
 
 
 ## 99 · predict-delays-every-30min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-24 18:00:00 | succeeded | 0.07 | 1 row |
+| 2026-11-24 17:30:00 | succeeded | 0.08 | 1 row |
 | 2026-11-24 17:00:00 | succeeded | 0.05 | 1 row |
-| 2026-11-24 16:30:00 | succeeded | 0.05 | 1 row |
-| 2026-11-24 16:00:00 | succeeded | 0.04 | 1 row |
