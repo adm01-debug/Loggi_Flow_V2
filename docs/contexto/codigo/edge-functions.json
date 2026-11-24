@@ -27,6 +27,7 @@
   "supabase/functions/_shared/crypto_test.ts",
   "supabase/functions/_shared/eventKey.ts",
   "supabase/functions/_shared/fetch-with-timeout.ts",
+  "supabase/functions/_shared/httpError.ts",
   "supabase/functions/_shared/idempotency.ts",
   "supabase/functions/_shared/invokeFunction.ts",
   "supabase/functions/_shared/logger.ts",

@@ -4231,6 +4231,10 @@
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/validate.ts"
   ],
+  "supabase/functions/_shared/httpError.ts": [
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/validate.ts"
+  ],
   "supabase/functions/_shared/idempotency.ts": [
    "supabase/functions/_shared/eventKey.ts",
    "supabase/functions/_shared/logger.ts"

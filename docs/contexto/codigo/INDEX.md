@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5c752ab4b6c330590fcaec5cf4f839d3e1616e24` (2026-11-24T00:36:52-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9f4dd96a699f393b5b159fe0b0c3be67001202a4` (2026-11-24T00:49:36-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (836), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (838), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1529 |
-| arquivos_codigo | 923 |
-| linhas_codigo | 179517 |
+| arquivos_total | 1531 |
+| arquivos_codigo | 925 |
+| linhas_codigo | 179650 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 250 |
 | cron_jobs | 28 |
-| testes | 157 |
+| testes | 158 |
 | workflows | 17 |
 | scripts | 62 |
 | docs_md | 262 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (121), src/features (41), src/components (14)
 - servicos_logica: src/lib (34), src/services (5), src/utils (5)
-- testes: co-localizado (*.test) (78), outro (47), tests/ (32)
+- testes: co-localizado (*.test) (78), outro (47), tests/ (33)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
@@ -275,13 +275,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9777 nós · 23576 arestas · 912 comunidades · grafo do commit `5c752ab4`
-- comunidades maiores: button.tsx (228), lucide-react (224), Envios.tsx (188), client.ts (176), Button (173), react (161), ValidationError (111), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ui/index.ts (99), cn (97), package.json (93), Onda 3 e 5 — backend: integridade e robustez das edge functions (132-201) (90)
+- 9783 nós · 23597 arestas · 918 comunidades · grafo do commit `9f4dd96a`
+- comunidades maiores: Transportadoras.tsx (169), db-observability/index.ts (146), client.ts (137), ref_node_child_process (117), cn (110), react (110), Envios.tsx (110), Badge (108), ValidationError (104), input.tsx (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), useAuth (101)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (40)
+- docs/qa/05-PROGRESSO.md (41)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package-lock.json (14)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `9f4dd96` feat: helper _shared/httpError.ts sem vazar detalhe interno (etapa 164) (#368)
 - 2026-11-24 `5c752ab` fix: accuracy-weekly-digest usa invokeFunction com 10s no envio (etapa 163) (#367)
 - 2026-11-24 `e9af646` fix: accuracy-meta-monitor com tempo limite nos dois envios (etapa 162) (#366)
 - 2026-11-24 `fb17198` fix: predict-delays e predict-delays-scheduled com tempo limite (etapa 161) (#365)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-23 `4ef5bbc` fix: valida o identificador de rastreio na lalamove-tracking (etapa 152) (#356)
 - 2026-11-23 `c40222c` fix: valida o corpo da cotacao na melhor-envio-api (etapa 151) (#355)
 - 2026-11-23 `9f770b5` fix: valida destinatario, assunto e corpo na resend-email (etapa 150) (#354)
-- 2026-11-23 `5347200` fix: fecha path e method da lalamove-api em lista de rotas (etapa 149) (#353)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

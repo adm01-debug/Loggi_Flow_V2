@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "5c752ab4b6c330590fcaec5cf4f839d3e1616e24",
+  "sha": "9f4dd96a699f393b5b159fe0b0c3be67001202a4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 03:37 UTC",
-  "files_total": 1539,
-  "code_files": 1187,
-  "code_lines": 196075,
+  "generated_at": "2026-11-24 03:50 UTC",
+  "files_total": 1541,
+  "code_files": 1189,
+  "code_lines": 196208,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "b6e989aef9c3c2d9",
+ "facts_hash": "00ebcf8a21063579",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 378,
+   ".ts": 380,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30334,8 +30334,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 124,
-   "lines": 15110,
+   "files": 125,
+   "lines": 15140,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30391,6 +30391,7 @@
     "crypto.ts: encryptField, decryptField",
     "eventKey.ts: EventKeyPart, EventKey, bodyHash, buildEventKey",
     "fetch-with-timeout.ts: fetchWithTimeout",
+    "httpError.ts: internalErrorResponse",
     "idempotency.ts: IdempotencyResult, claimIdempotencyKey",
     "invokeFunction.ts: DEFAULT_INVOKE_TIMEOUT_MS, InvokeFunctionOptions, InvokeFunctionFailureReason, InvokeFunctionResult, invokeFunction",
     "logger.ts: LogLevel, log, redact",
@@ -30422,8 +30423,7 @@
     "parse.ts: MAX_RECIPIENTS, MAX_SUBJECT_LENGTH, MAX_HTML_LENGTH, EmailRequest, parseEmailRequest",
     "fields.ts: ALLOWED_ACTIONS, AllowedAction, isAllowedAction, asRecord, buildReportFields",
     "index.ts: handler",
-    "parse.ts: SmartSelectionInput, parseSmartSelectionInput",
-    "parse.ts: ALLOWED_ACTIONS, StatusChangeData, ParsedWebhookStatusRequest, parseWebhookStatusInput, requireRecord"
+    "parse.ts: SmartSelectionInput, parseSmartSelectionInput"
    ],
    "docs": [
     "auth.ts: Helpers de autenticação in-code para functions públicas (verify_jwt=false). FAIL-CLOSED: env ausente ou claims ambíguas ⇒ acesso negado.",
@@ -30449,6 +30449,7 @@
     "supabase/functions/_shared/crypto_test.ts",
     "supabase/functions/_shared/eventKey.ts",
     "supabase/functions/_shared/fetch-with-timeout.ts",
+    "supabase/functions/_shared/httpError.ts",
     "supabase/functions/_shared/idempotency.ts",
     "supabase/functions/_shared/invokeFunction.ts",
     "supabase/functions/_shared/logger.ts",
@@ -30518,8 +30519,7 @@
     "supabase/functions/lgpd-erase-user/index.ts",
     "supabase/functions/lgpd-erase-user/index_test.ts",
     "supabase/functions/log-login-attempt/index.ts",
-    "supabase/functions/log-login-attempt/index_test.ts",
-    "supabase/functions/log-security-event/index.ts"
+    "supabase/functions/log-login-attempt/index_test.ts"
    ]
   },
   {
@@ -30616,8 +30616,8 @@
   },
   {
    "module": "tests",
-   "files": 32,
-   "lines": 2976,
+   "files": 33,
+   "lines": 3079,
    "tables": [
     "tabelas_frete"
    ],
@@ -30646,6 +30646,7 @@
     "tests/contracts/ai-logistics-assistant-texto.spec.ts",
     "tests/contracts/event-key.spec.ts",
     "tests/contracts/evolution-whatsapp-envio.spec.ts",
+    "tests/contracts/http-error.spec.ts",
     "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
     "tests/contracts/ingest-biosync-input.spec.ts",
     "tests/contracts/invoke-function-timeout.spec.ts",
@@ -36424,6 +36425,10 @@
    {
     "file": "supabase/functions/_shared/eventKey.ts",
     "text": "@param fallbackBody corpo do payload - entra como hash (deterministico) apenas"
+   },
+   {
+    "file": "supabase/functions/_shared/httpError.ts",
+    "text": "o cliente recebe apenas um código genérico (sem texto do Postgres/PostgREST,"
    },
    {
     "file": "supabase/functions/_shared/invokeFunction.ts",
@@ -49776,6 +49781,30 @@
    {
     "file": "tests/contracts/evolution-whatsapp-envio.spec.ts",
     "name": "monta a lista fechada de instâncias e responde 400 com o campo"
+   },
+   {
+    "file": "tests/contracts/http-error.spec.ts",
+    "name": "internalErrorResponse"
+   },
+   {
+    "file": "tests/contracts/http-error.spec.ts",
+    "name": "devolve 500 com código genérico e sem o texto do Postgres"
+   },
+   {
+    "file": "tests/contracts/http-error.spec.ts",
+    "name": "registra o detalhe no log, com a tag da função"
+   },
+   {
+    "file": "tests/contracts/http-error.spec.ts",
+    "name": "não devolve pilha de execução"
+   },
+   {
+    "file": "tests/contracts/http-error.spec.ts",
+    "name": "preserva os headers recebidos e sobrescreve só o Content-Type"
+   },
+   {
+    "file": "tests/contracts/http-error.spec.ts",
+    "name": "ValidationError vira 422 com o campo e não vai para o log de erro"
    },
    {
     "file": "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
@@ -85608,6 +85637,17 @@
     "const { timeout = 10000 } = options;"
    ]
   },
+  "supabase/functions/_shared/httpError.ts": {
+   "path": "supabase/functions/_shared/httpError.ts",
+   "lines": 30,
+   "exports": [
+    "function internalErrorResponse"
+   ],
+   "rule_comments": [
+    "o cliente recebe apenas um código genérico (sem texto do Postgres/PostgREST,"
+   ],
+   "doc": "Resposta de erro padrão das edge functions: o detalhe do erro fica no log e o cliente recebe apenas um código genérico (sem texto do Postgres/PostgREST, que nomearia tabela, coluna, restrição e policy de RLS)."
+  },
   "supabase/functions/_shared/idempotency.ts": {
    "path": "supabase/functions/_shared/idempotency.ts",
    "lines": 67,
@@ -90326,6 +90366,19 @@
     "monta a lista fechada de instâncias e responde 400 com o campo"
    ]
   },
+  "tests/contracts/http-error.spec.ts": {
+   "path": "tests/contracts/http-error.spec.ts",
+   "lines": 103,
+   "is_test": true,
+   "tests": [
+    "internalErrorResponse",
+    "devolve 500 com código genérico e sem o texto do Postgres",
+    "registra o detalhe no log, com a tag da função",
+    "não devolve pilha de execução",
+    "preserva os headers recebidos e sobrescreve só o Content-Type",
+    "ValidationError vira 422 com o campo e não vai para o log de erro"
+   ]
+  },
   "tests/contracts/ingest-biosync-bitrix-interno.spec.ts": {
    "path": "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
    "lines": 59,
@@ -90818,10 +90871,21 @@
   }
  },
  "git": {
-  "sha": "5c752ab4b6c330590fcaec5cf4f839d3e1616e24",
+  "sha": "9f4dd96a699f393b5b159fe0b0c3be67001202a4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "9f4dd96",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "feat: helper _shared/httpError.ts sem vazar detalhe interno (etapa 164) (#368)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/_shared/httpError.ts",
+     "tests/contracts/http-error.spec.ts"
+    ]
+   },
    {
     "sha": "5c752ab",
     "date": "2026-11-24",
@@ -91171,21 +91235,12 @@
      "src/pages/FretesInternos.tsx",
      "src/pages/Ocorrencias.tsx"
     ]
-   },
-   {
-    "sha": "0b42fec",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "infra: adiciona concurrency ao ci.yml para cancelar runs obsoletos (#319)",
-    "files": [
-     ".github/workflows/ci.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    29
+    30
    ],
    [
     "supabase/functions/nexus-webhook-receiver/index.ts",
@@ -91202,6 +91257,14 @@
    [
     "src/hooks/data/useDocumentUpload.ts",
     2
+   ],
+   [
+    "supabase/functions/_shared/httpError.ts",
+    1
+   ],
+   [
+    "tests/contracts/http-error.spec.ts",
+    1
    ],
    [
     "supabase/functions/accuracy-weekly-digest/index.ts",
@@ -91253,14 +91316,6 @@
    ],
    [
     "tests/contracts/normalize-freight-alerta-interno.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/invokeFunction.ts",
-    1
-   ],
-   [
-    "tests/contracts/invoke-function-timeout.spec.ts",
     1
    ]
   ]

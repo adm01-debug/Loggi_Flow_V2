@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5c752ab4b6` · branch `main` · 2026-11-24 03:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9f4dd96a69` · branch `main` · 2026-11-24 03:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2222,7 +2222,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (574 testes em 64 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (580 testes em 65 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2269,6 +2269,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `src/hooks/rodonaves/useSLOSnapshots.test.ts` | 6 | aggregateSnapshots · retorna vazio sem linhas · agrupa por gateway e conta dias · conta dias violados e pior P95 … |
 | `tests/contracts/accuracy-meta-monitor-timeout.spec.ts` | 6 | accuracy-meta-monitor: canais externos com tempo limite · nao usa mais functions.invoke e importa o helper · o e-mail sai pelo helper com tempo limite e o mesmo corpo · o whatsapp sai pelo helper com tempo limite e o mesmo corpo … |
 | `tests/contracts/accuracy-weekly-digest-timeout.spec.ts` | 6 | accuracy-weekly-digest: envio com tempo limite · nao usa mais functions.invoke e importa o helper · envia pelo helper com tempo limite e o mesmo corpo · registra o motivo curto da falha em vez da mensagem crua … |
+| `tests/contracts/http-error.spec.ts` | 6 | internalErrorResponse · devolve 500 com código genérico e sem o texto do Postgres · registra o detalhe no log, com a tag da função · não devolve pilha de execução … |
 | `tests/contracts/predict-delays-timeout.spec.ts` | 6 | predict-delays: aviso interno com tempo limite · nao usa mais functions.invoke nos dois arquivos · mantem o corpo do aviso e conta cada envio que falhou · registra o resumo dos avisos que falharam, sem lancar … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
@@ -2491,6 +2492,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | Logs validation attempts to the database for auditing and monitoring. | `supabase/functions/_shared/contract-validator.ts` |
 | Regra: o mesmo evento tem de gerar sempre a mesma chave. Sem identificador estavel | `supabase/functions/_shared/eventKey.ts` |
 | @param fallbackBody corpo do payload - entra como hash (deterministico) apenas | `supabase/functions/_shared/eventKey.ts` |
+| o cliente recebe apenas um código genérico (sem texto do Postgres/PostgREST, | `supabase/functions/_shared/httpError.ts` |
 | Chama outra edge function do mesmo projeto com tempo limite. | `supabase/functions/_shared/invokeFunction.ts` |
 | Lightweight validation helpers for edge functions (no Zod dependency in Deno). | `supabase/functions/_shared/validate.ts` |
 | Busca clima de um conjunto de coordenadas únicas (com limite de requisições), | `supabase/functions/_shared/weather.ts` |

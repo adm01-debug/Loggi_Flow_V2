@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 157,
+ "total": 158,
  "por_tipo": {
-  "contrato": 22,
+  "contrato": 23,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 32
+   "arquivos": 33
   }
  ],
  "arquivos": [
@@ -1098,6 +1098,16 @@
    "casos": 12
   },
   {
+   "arquivo": "tests/contracts/http-error.spec.ts",
+   "tipo": "contrato",
+   "linhas": 103,
+   "testa": [
+    "supabase/functions/_shared/httpError.ts",
+    "supabase/functions/_shared/validate.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "tests/contracts/ingest-biosync-bitrix-interno.spec.ts",
    "tipo": "contrato",
    "linhas": 59,
@@ -1382,9 +1392,10 @@
   "supabase/functions/_shared/circuitBreaker.ts": 1,
   "supabase/functions/_shared/crypto.ts": 1,
   "supabase/functions/_shared/eventKey.ts": 1,
+  "supabase/functions/_shared/httpError.ts": 1,
   "supabase/functions/_shared/invokeFunction.ts": 1,
   "supabase/functions/_shared/number.ts": 1,
-  "supabase/functions/_shared/validate.ts": 14,
+  "supabase/functions/_shared/validate.ts": 15,
   "supabase/functions/accuracy-meta-monitor/channelHealth.ts": 1,
   "supabase/functions/accuracy-meta-monitor/escalation.ts": 1,
   "supabase/functions/accuracy-meta-monitor/index.ts": 1,

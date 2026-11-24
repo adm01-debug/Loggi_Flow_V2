@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5c752ab4b6c330590fcaec5cf4f839d3e1616e24",
+  "commit": "9f4dd96a699f393b5b159fe0b0c3be67001202a4",
   "branch": "main",
-  "data_commit": "2026-11-24T00:36:52-03:00",
+  "data_commit": "2026-11-24T00:49:36-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "9f4dd96",
+    "data": "2026-11-24",
+    "assunto": "feat: helper _shared/httpError.ts sem vazar detalhe interno (etapa 164) (#368)"
+   },
    {
     "sha": "5c752ab",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "3a383e1",
     "data": "2026-11-23",
     "assunto": "fix: protege o botao de salvar ADR contra duplo clique (etapas 121 e 122) (#344)"
-   },
-   {
-    "sha": "65fa3e1",
-    "data": "2026-11-23",
-    "assunto": "fix: para de engolir erro no Nexus Blast e na importacao em massa (etapas 115-119) (#343)"
    }
   ],
-  "arquivos_mudados_7d": 511,
+  "arquivos_mudados_7d": 513,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 40
+    "mudancas": 41
    },
    {
     "pasta": "src/components/dashboard",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 28
+    "mudancas": 29
    },
    {
     "pasta": "src/components/security",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 40
+    "mudancas": 41
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1529,
-  "arquivos_codigo": 923,
-  "linhas_codigo": 179517,
+  "arquivos_total": 1531,
+  "arquivos_codigo": 925,
+  "linhas_codigo": 179650,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 157,
+  "testes": 158,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -495,16 +495,16 @@
    "linhas": 687
   },
   "supabase/functions": {
-   "arquivos": 124,
-   "linhas": 15110
+   "arquivos": 125,
+   "linhas": 15140
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 22,
-   "linhas": 2382
+   "arquivos": 23,
+   "linhas": 2485
   },
   "tests/e2e": {
    "arquivos": 2,
