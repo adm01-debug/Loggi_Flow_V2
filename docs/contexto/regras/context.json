@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "d66daf3878114167fb700e1da528e3dc1fa8a6d7",
+  "sha": "0e29a9eb2354a4eea49632a152a3d0c55682cd95",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 06:22 UTC",
-  "files_total": 1563,
-  "code_files": 1211,
-  "code_lines": 198153,
+  "generated_at": "2026-11-24 06:29 UTC",
+  "files_total": 1564,
+  "code_files": 1212,
+  "code_lines": 198230,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "a82ab47e9190fe71",
+ "facts_hash": "e60975488b861366",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 402,
+   ".ts": 403,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -29666,7 +29666,7 @@
   {
    "module": "src/hooks",
    "files": 127,
-   "lines": 20115,
+   "lines": 20124,
    "tables": [
     "achievements",
     "ai_delay_predictions",
@@ -30628,12 +30628,13 @@
   },
   {
    "module": "tests",
-   "files": 53,
-   "lines": 4631,
+   "files": 54,
+   "lines": 4699,
    "tables": [
     "audit_logs",
     "freight_selection_rules",
     "profiles",
+    "rastreamento_historico",
     "tabelas_frete"
    ],
    "exports": [
@@ -30697,6 +30698,7 @@
     "tests/contracts/send-password-reset-envio.spec.ts",
     "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
     "tests/contracts/smart-carrier-selection-input.spec.ts",
+    "tests/contracts/tracking-teto-5000.spec.ts",
     "tests/contracts/webhook-idempotencia.spec.ts",
     "tests/contracts/webhook-status-input.spec.ts",
     "tests/e2e/critical-paths.spec.ts",
@@ -31577,6 +31579,9 @@
     "select": [
      "src/hooks/logistics/useLalamoveTracking.tsx",
      "src/hooks/logistics/useTrackingAnalytics.tsx"
+    ],
+    "ref": [
+     "tests/contracts/tracking-teto-5000.spec.ts"
     ]
    },
    "rate_limit_logs": {
@@ -41712,6 +41717,11 @@
     "value": "120"
    },
    {
+    "file": "src/hooks/logistics/useTrackingAnalytics.tsx",
+    "name": "TRACKING_POINTS_LIMIT",
+    "value": "5000"
+   },
+   {
     "file": "src/hooks/rodonaves/useSLOTargets.ts",
     "name": "GLOBAL_SLO_GATEWAY",
     "value": "\"*\""
@@ -50999,6 +51009,30 @@
    {
     "file": "tests/contracts/smart-carrier-selection-input.spec.ts",
     "name": "a edge valida antes de consultar as tabelas e devolve 422, nunca 500"
+   },
+   {
+    "file": "tests/contracts/tracking-teto-5000.spec.ts",
+    "name": "useTrackingAnalytics: teto na leitura de rastreamento_historico (etapa 204, P-01)"
+   },
+   {
+    "file": "tests/contracts/tracking-teto-5000.spec.ts",
+    "name": "passa um teto para o servidor na mesma cadeia do select"
+   },
+   {
+    "file": "tests/contracts/tracking-teto-5000.spec.ts",
+    "name": "define o teto em 5000"
+   },
+   {
+    "file": "tests/contracts/tracking-teto-5000.spec.ts",
+    "name": "usa o mesmo teto ja adotado nas outras leituras analiticas grandes"
+   },
+   {
+    "file": "tests/contracts/tracking-teto-5000.spec.ts",
+    "name": "ordena do mais novo para o mais antigo antes de cortar"
+   },
+   {
+    "file": "tests/contracts/tracking-teto-5000.spec.ts",
+    "name": "reinverte para ordem cronologica antes de agrupar"
    },
    {
     "file": "tests/contracts/webhook-idempotencia.spec.ts",
@@ -79798,7 +79832,7 @@
   },
   "src/hooks/logistics/useTrackingAnalytics.tsx": {
    "path": "src/hooks/logistics/useTrackingAnalytics.tsx",
-   "lines": 179,
+   "lines": 188,
    "exports": [
     "const useTrackingAnalytics"
    ],
@@ -79816,6 +79850,10 @@
     {
      "name": "STOP_TIME_THRESHOLD_SECONDS",
      "value": "120"
+    },
+    {
+     "name": "TRACKING_POINTS_LIMIT",
+     "value": "5000"
     }
    ],
    "doc": "eslint-disable sonarjs/cognitive-complexity",
@@ -91835,6 +91873,41 @@
     "a edge valida antes de consultar as tabelas e devolve 422, nunca 500"
    ]
   },
+  "tests/contracts/tracking-teto-5000.spec.ts": {
+   "path": "tests/contracts/tracking-teto-5000.spec.ts",
+   "lines": 68,
+   "is_test": true,
+   "tables": [
+    {
+     "table": "rastreamento_historico",
+     "op": "ref"
+    },
+    {
+     "table": "rastreamento_historico",
+     "op": "ref"
+    }
+   ],
+   "params": [
+    {
+     "name": "TRACKING_POINTS_LIMIT",
+     "value": "5000"
+    }
+   ],
+   "rule_comments": [
+    "o array original nao pode ser consumido direto, nem mutado pelo reverse"
+   ],
+   "tests": [
+    "useTrackingAnalytics: teto na leitura de rastreamento_historico (etapa 204, P-01)",
+    "passa um teto para o servidor na mesma cadeia do select",
+    "define o teto em 5000",
+    "usa o mesmo teto ja adotado nas outras leituras analiticas grandes",
+    "ordena do mais novo para o mais antigo antes de cortar",
+    "reinverte para ordem cronologica antes de agrupar"
+   ],
+   "pagination": [
+    "5000"
+   ]
+  },
   "tests/contracts/webhook-idempotencia.spec.ts": {
    "path": "tests/contracts/webhook-idempotencia.spec.ts",
    "lines": 71,
@@ -92007,10 +92080,21 @@
   }
  },
  "git": {
-  "sha": "d66daf3878114167fb700e1da528e3dc1fa8a6d7",
+  "sha": "0e29a9eb2354a4eea49632a152a3d0c55682cd95",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "0e29a9e",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: useTrackingAnalytics poe teto de 5000 na leitura de rastreamento_historico (etapa 204) (#391)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/hooks/logistics/useTrackingAnalytics.tsx",
+     "tests/contracts/tracking-teto-5000.spec.ts"
+    ]
+   },
    {
     "sha": "d66daf3",
     "date": "2026-11-24",
@@ -92376,17 +92460,6 @@
      "supabase/functions/ingest-biosync/index.ts",
      "tests/contracts/ingest-biosync-bitrix-interno.spec.ts"
     ]
-   },
-   {
-    "sha": "03a907a",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: alerta de falha da normalizacao com tempo limite (etapa 157) (#361)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/normalize-freight-response/index.ts",
-     "tests/contracts/normalize-freight-alerta-interno.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -92408,10 +92481,6 @@
    ],
    [
     "supabase/functions/accuracy-weekly-digest/index.ts",
-    3
-   ],
-   [
-    "supabase/functions/normalize-freight-response/index.ts",
     3
    ],
    [
@@ -92452,6 +92521,10 @@
    ],
    [
     "supabase/functions/nexus-auto-healing/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/normalize-freight-response/index.ts",
     2
    ],
    [

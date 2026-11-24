@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 179,
+ "total": 180,
  "por_tipo": {
-  "contrato": 43,
+  "contrato": 44,
   "e2e": 2,
   "pytest": 5,
   "unit": 129
@@ -19,7 +19,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 53
+   "arquivos": 54
   },
   {
    "padrao": "outro",
@@ -1388,6 +1388,13 @@
     "supabase/functions/smart-carrier-selection/parse.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "tests/contracts/tracking-teto-5000.spec.ts",
+   "tipo": "contrato",
+   "linhas": 68,
+   "testa": [],
+   "casos": 5
   },
   {
    "arquivo": "tests/contracts/webhook-idempotencia.spec.ts",

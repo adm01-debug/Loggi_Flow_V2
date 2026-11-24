@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d66daf3878114167fb700e1da528e3dc1fa8a6d7",
+  "commit": "0e29a9eb2354a4eea49632a152a3d0c55682cd95",
   "branch": "main",
-  "data_commit": "2026-11-24T03:22:26-03:00",
+  "data_commit": "2026-11-24T03:28:42-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "0e29a9e",
+    "data": "2026-11-24",
+    "assunto": "fix: useTrackingAnalytics poe teto de 5000 na leitura de rastreamento_historico (etapa 204) (#391)"
+   },
    {
     "sha": "d66daf3",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "5c752ab",
     "data": "2026-11-24",
     "assunto": "fix: accuracy-weekly-digest usa invokeFunction com 10s no envio (etapa 163) (#367)"
-   },
-   {
-    "sha": "e9af646",
-    "data": "2026-11-24",
-    "assunto": "fix: accuracy-meta-monitor com tempo limite nos dois envios (etapa 162) (#366)"
    }
   ],
-  "arquivos_mudados_7d": 543,
+  "arquivos_mudados_7d": 545,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -141,11 +141,11 @@
    },
    {
     "pasta": "src/hooks/logistics",
-    "mudancas": 72
+    "mudancas": 73
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 63
+    "mudancas": 64
    },
    {
     "pasta": "src/components/ui",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 63
+    "mudancas": 64
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1553,
-  "arquivos_codigo": 947,
-  "linhas_codigo": 181595,
+  "arquivos_total": 1554,
+  "arquivos_codigo": 948,
+  "linhas_codigo": 181672,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 179,
+  "testes": 180,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -460,7 +460,7 @@
   },
   "src/hooks": {
    "arquivos": 127,
-   "linhas": 20115
+   "linhas": 20124
   },
   "src/i18n.ts": {
    "arquivos": 1,
@@ -503,8 +503,8 @@
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 43,
-   "linhas": 4037
+   "arquivos": 44,
+   "linhas": 4105
   },
   "tests/e2e": {
    "arquivos": 2,

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d66daf3878` · branch `main` · 2026-11-24 06:22 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0e29a9eb23` · branch `main` · 2026-11-24 06:29 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1569,6 +1569,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `CACHE_TTL` | `1000 * 60 * 10` | `src/hooks/logistics/useSmartCarrierSelection.tsx` |
 | `STOP_THRESHOLD_METERS` | `50` | `src/hooks/logistics/useTrackingAnalytics.tsx` |
 | `STOP_TIME_THRESHOLD_SECONDS` | `120` | `src/hooks/logistics/useTrackingAnalytics.tsx` |
+| `TRACKING_POINTS_LIMIT` | `5000` | `src/hooks/logistics/useTrackingAnalytics.tsx` |
 | `GLOBAL_SLO_GATEWAY` | `"*"` | `src/hooks/rodonaves/useSLOTargets.ts` |
 | `MOBILE_BREAKPOINT` | `768` | `src/hooks/ui/use-mobile.tsx` |
 | `TOAST_LIMIT` | `1` | `src/hooks/ui/use-toast.ts` |
@@ -2227,7 +2228,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `service_role` | `supabase/functions/predict-delays-scheduled/index.ts` |
 | `service_role` | `supabase/functions/resend-email/index.ts` |
 
-## K. Testes como especificação (733 testes em 86 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (739 testes em 87 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2295,6 +2296,7 @@ _nenhum mapa explícito encontrado — transições só existem implicitamente n
 | `tests/contracts/lalamove-api-upstream-erro.spec.ts` | 6 | lalamove-api: resposta de erro do parceiro nao chega ao chamador · o 4xx do parceiro nao devolve o corpo cru · o corpo do parceiro vai para o log, com o status HTTP dele · o catch nao ecoa a mensagem do erro nem texto do parceiro … |
 | `tests/contracts/predict-delays-timeout.spec.ts` | 6 | predict-delays: aviso interno com tempo limite · nao usa mais functions.invoke nos dois arquivos · mantem o corpo do aviso e conta cada envio que falhou · registra o resumo dos avisos que falharam, sem lancar … |
 | `tests/contracts/rodonaves-api-auth-erro.spec.ts` | 6 | rodonaves-api: erro de login nao carrega dado do parceiro · a mensagem do erro de login nao interpola status nem corpo do parceiro · o status e o corpo do parceiro vao para o log, com corte de tamanho · o erro de login mantem codigo, status HTTP e gateway do contrato … |
+| `tests/contracts/tracking-teto-5000.spec.ts` | 6 | useTrackingAnalytics: teto na leitura de rastreamento_historico (etapa 204, P-01) · passa um teto para o servidor na mesma cadeia do select · define o teto em 5000 · usa o mesmo teto ja adotado nas outras leituras analiticas grandes … |
 | `tests/security/rls-access.spec.ts` | 6 | RLS · leitura anônima bloqueada em tabelas sensíveis · SELECT em ${table} retorna [] ou 401/403 · RLS · escrita anônima bloqueada em tabelas sensíveis · INSERT em ${table} é rejeitado … |
 | `src/components/dashboard/alertsFilter.test.ts` | 5 | filtrarPorLimiar · nunca esconde alerta sem delta medido · aplica o limiar so a quem tem delta · mantem alerta cujo delta empata com o limiar … |
 | `tests/contracts/erro-generico-varredura.spec.ts` | 5 | etapa 178: nenhuma funcao devolve a mensagem interna do erro · $fn: corpo generico e status preservado · o status unhealthy do health-check continua visivel ao monitor · as chaves de estado consumidas por quem chama continuam no corpo … |

@@ -3807,7 +3807,7 @@
    "hooks_exportados": [
     "useTrackingAnalytics"
    ],
-   "linhas": 179,
+   "linhas": 188,
    "dominio": "hooks/logistics",
    "tabelas": [
     "rastreamento_historico"
