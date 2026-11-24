@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f48a57a9ecdc4e00a708283d0fa2e7b07b692c8b` (2026-11-24T02:14:49-03:00).
+Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ da branch `contexto`. Leia: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `330f6d328e5e21ad5c786704755725234d77dc43` (2026-11-24T02:22:09-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado pelo workflow .github/workflows/contexto.yml em docs/contexto/codigo/ 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (851), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
+- linguagens: TypeScript (852), SQL (263), Markdown (262), JavaScript (80), JSON (33), YAML (21), Shell (9), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1544 |
-| arquivos_codigo | 938 |
-| linhas_codigo | 180711 |
+| arquivos_total | 1545 |
+| arquivos_codigo | 939 |
+| linhas_codigo | 180861 |
 | rotas | 61 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 250 |
 | cron_jobs | 28 |
-| testes | 171 |
+| testes | 172 |
 | workflows | 17 |
 | scripts | 62 |
 | docs_md | 262 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (258), src/pages (77), src/features (41)
 - hooks: src/hooks (121), src/features (41), src/components (14)
 - servicos_logica: src/lib (34), src/services (5), src/utils (5)
-- testes: co-localizado (*.test) (78), outro (47), tests/ (46)
+- testes: co-localizado (*.test) (78), outro (47), tests/ (47)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/db-audit (15), scripts/ci (10), scripts/audit (5)
@@ -275,13 +275,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: tests/security/integrations-access.spec.ts:12, tests/security/rls-access.spec.ts:13
 
 ## Grafo de código (graphify)
-- 9876 nós · 23782 arestas · 924 comunidades · grafo do commit `f48a57a9`
-- comunidades maiores: App.tsx (202), Coletas.tsx (157), cn (155), react (143), db-observability/index.ts (142), ref_node_fs (133), MainLayout.tsx (124), button.tsx (119), client.ts (116), ValidationError (115), snapshot.py (110), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103)
+- 9881 nós · 23793 arestas · 924 comunidades · grafo do commit `330f6d32`
+- comunidades maiores: button.tsx (224), react (194), cn (180), Coletas.tsx (168), safeFetch (163), ref_node_fs (139), common/index.ts (135), db-observability/index.ts (114), client.ts (107), ValidationError (104), Dicionário de dados — Loggi Flow V2 (gerado do catálogo em 2026-08-31) (103), ref_node_child_process (103)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/auth/useAuth.tsx), apiGet() (supabase/functions/rodonaves-api/index.ts), q() (scripts/supabase_snapshot/snapshot.py), .write() (scripts/regras_negocio/test_generate.py), .publish() (scripts/regras_negocio/test_publish.py), .git() (scripts/regras_negocio/test_publish.py), .remote() (scripts/regras_negocio/test_publish.py), apiMutate() (supabase/functions/rodonaves-api/index.ts), ValidationError (supabase/functions/_shared/validate.ts), getAudioContext() (src/utils/celebrationSounds.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (54)
+- docs/qa/05-PROGRESSO.md (55)
 - docs/pendencias/_ordem.md (19)
 - docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (16)
 - package-lock.json (14)
@@ -295,7 +295,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/pages/Envios.tsx (6)
 - src/pages/KanbanEntregas.tsx (6)
 - supabase/functions/ai-logistics-assistant/index.ts (6)
-- supabase/functions/scheduled-reports/index.ts (6)
+- supabase/functions/new-device-alert/index.ts (6)
 
 ## Workflows
 - `aplicar-migration.yml` — Aplicar Migration (workflow_dispatch)
@@ -406,6 +406,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.1.0] - 2026-09-02
 
 ## Últimos commits
+- 2026-11-24 `330f6d3` fix: varredura final tira a mensagem interna do erro de 11 funcoes (etapa 178) (#382)
 - 2026-11-24 `f48a57a` fix: smart-carrier-selection responde erro generico na cotacao (etapa 177) (#381)
 - 2026-11-24 `133fb8f` fix: rodonaves-webhook responde erro generico (etapa 176) (#380)
 - 2026-11-24 `ae3a036` fix: lalamove-webhook responde erro generico ao webhook (etapa 175) (#379)
@@ -420,7 +421,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-24 `8b872ab` fix: scheduled-reports nao devolve mais o erro do Postgres (etapa 166) (#370)
 - 2026-11-24 `4334adb` fix: ingest-biosync nao devolve mais o erro do Postgres (etapa 165) (#369)
 - 2026-11-24 `9f4dd96` feat: helper _shared/httpError.ts sem vazar detalhe interno (etapa 164) (#368)
-- 2026-11-24 `5c752ab` fix: accuracy-weekly-digest usa invokeFunction com 10s no envio (etapa 163) (#367)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

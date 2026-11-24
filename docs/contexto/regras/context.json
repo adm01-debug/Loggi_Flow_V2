@@ -1,16 +1,16 @@
 {
  "meta": {
-  "sha": "f48a57a9ecdc4e00a708283d0fa2e7b07b692c8b",
+  "sha": "330f6d328e5e21ad5c786704755725234d77dc43",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
-  "generated_at": "2026-11-24 05:15 UTC",
-  "files_total": 1554,
-  "code_files": 1202,
-  "code_lines": 197269,
+  "generated_at": "2026-11-24 05:22 UTC",
+  "files_total": 1555,
+  "code_files": 1203,
+  "code_lines": 197419,
   "schema_ref": "`docs/contexto/supabase/` (snapshot do banco real)"
  },
  "version": "1.3.2",
- "facts_hash": "4cdc452d1a06f3ac",
+ "facts_hash": "ead530b33ffd2fd6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -304,7 +304,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 458,
-   ".ts": 393,
+   ".ts": 394,
    ".sql": 263,
    ".mjs": 77,
    ".py": 8,
@@ -30341,7 +30341,7 @@
   {
    "module": "supabase/functions",
    "files": 125,
-   "lines": 15231,
+   "lines": 15248,
    "tables": [
     "ai_delay_predictions",
     "audit_logs",
@@ -30622,8 +30622,8 @@
   },
   {
    "module": "tests",
-   "files": 46,
-   "lines": 4049,
+   "files": 47,
+   "lines": 4182,
    "tables": [
     "audit_logs",
     "freight_selection_rules",
@@ -30654,6 +30654,7 @@
     "tests/contracts/accuracy-weekly-digest-timeout.spec.ts",
     "tests/contracts/ai-logistics-assistant-texto.spec.ts",
     "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
+    "tests/contracts/erro-generico-varredura.spec.ts",
     "tests/contracts/event-key.spec.ts",
     "tests/contracts/evolution-whatsapp-envio.spec.ts",
     "tests/contracts/execute-protocol-erro-interno.spec.ts",
@@ -49770,6 +49771,26 @@
    {
     "file": "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
     "name": "a chave do provedor continua obrigatoria antes do envio"
+   },
+   {
+    "file": "tests/contracts/erro-generico-varredura.spec.ts",
+    "name": "etapa 178: nenhuma funcao devolve a mensagem interna do erro"
+   },
+   {
+    "file": "tests/contracts/erro-generico-varredura.spec.ts",
+    "name": "$fn: corpo generico e status preservado"
+   },
+   {
+    "file": "tests/contracts/erro-generico-varredura.spec.ts",
+    "name": "o status unhealthy do health-check continua visivel ao monitor"
+   },
+   {
+    "file": "tests/contracts/erro-generico-varredura.spec.ts",
+    "name": "as chaves de estado consumidas por quem chama continuam no corpo"
+   },
+   {
+    "file": "tests/contracts/erro-generico-varredura.spec.ts",
+    "name": "a validacao de entrada continua respondendo 400 com o campo (etapa 146)"
    },
    {
     "file": "tests/contracts/event-key.spec.ts",
@@ -86629,7 +86650,7 @@
   },
   "supabase/functions/accuracy-weekly-digest/index.ts": {
    "path": "supabase/functions/accuracy-weekly-digest/index.ts",
-   "lines": 242,
+   "lines": 249,
    "tables": [
     {
      "table": "notifications",
@@ -87445,7 +87466,7 @@
   },
   "supabase/functions/get-weather-data/index.ts": {
    "path": "supabase/functions/get-weather-data/index.ts",
-   "lines": 48,
+   "lines": 52,
    "env": [
     "OPENWEATHER_API_KEY",
     "SUPABASE_ANON_KEY",
@@ -88031,7 +88052,7 @@
   },
   "supabase/functions/nexus-auto-healing/index.ts": {
    "path": "supabase/functions/nexus-auto-healing/index.ts",
-   "lines": 116,
+   "lines": 119,
    "tables": [
     {
      "table": "entregas",
@@ -88280,7 +88301,7 @@
   },
   "supabase/functions/ocr-receipt-processor/index.ts": {
    "path": "supabase/functions/ocr-receipt-processor/index.ts",
-   "lines": 92,
+   "lines": 95,
    "tables": [
     {
      "table": "delivery_receipt_audit",
@@ -90770,6 +90791,27 @@
     "a chave do provedor continua obrigatoria antes do envio"
    ]
   },
+  "tests/contracts/erro-generico-varredura.spec.ts": {
+   "path": "tests/contracts/erro-generico-varredura.spec.ts",
+   "lines": 133,
+   "is_test": true,
+   "errors": [
+    ",\n    status: 500,\n    corpo: "
+   ],
+   "params": [
+    {
+     "name": "MARCA",
+     "value": "\"JSON.stringify(\""
+    }
+   ],
+   "tests": [
+    "etapa 178: nenhuma funcao devolve a mensagem interna do erro",
+    "$fn: corpo generico e status preservado",
+    "o status unhealthy do health-check continua visivel ao monitor",
+    "as chaves de estado consumidas por quem chama continuam no corpo",
+    "a validacao de entrada continua respondendo 400 com o campo (etapa 146)"
+   ]
+  },
   "tests/contracts/event-key.spec.ts": {
    "path": "tests/contracts/event-key.spec.ts",
    "lines": 100,
@@ -91557,10 +91599,31 @@
   }
  },
  "git": {
-  "sha": "f48a57a9ecdc4e00a708283d0fa2e7b07b692c8b",
+  "sha": "330f6d328e5e21ad5c786704755725234d77dc43",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "commits": [
+   {
+    "sha": "330f6d3",
+    "date": "2026-11-24",
+    "author": "adm01-debug",
+    "subject": "fix: varredura final tira a mensagem interna do erro de 11 funcoes (etapa 178) (#382)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/accuracy-weekly-digest/index.ts",
+     "supabase/functions/bitrix24-integration/index.ts",
+     "supabase/functions/check-rate-limit/index.ts",
+     "supabase/functions/get-weather-data/index.ts",
+     "supabase/functions/health-check/index.ts",
+     "supabase/functions/new-device-alert/index.ts",
+     "supabase/functions/nexus-auto-healing/index.ts",
+     "supabase/functions/normalize-freight-response/index.ts",
+     "supabase/functions/ocr-receipt-processor/index.ts",
+     "supabase/functions/predict-delays/index.ts",
+     "supabase/functions/whatsapp-notification/index.ts",
+     "tests/contracts/erro-generico-varredura.spec.ts"
+    ]
+   },
    {
     "sha": "f48a57a",
     "date": "2026-11-24",
@@ -91889,18 +91952,6 @@
      "supabase/functions/lalamove-api/parse.ts",
      "tests/contracts/lalamove-api-route.spec.ts"
     ]
-   },
-   {
-    "sha": "21eaedf",
-    "date": "2026-11-23",
-    "author": "adm01-debug",
-    "subject": "fix: valida heart_rate e identificadores na ingest-biosync (etapa 148) (#352)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/ingest-biosync/index.ts",
-     "supabase/functions/ingest-biosync/parse.ts",
-     "tests/contracts/ingest-biosync-input.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -91909,8 +91960,20 @@
     30
    ],
    [
-    "supabase/functions/ingest-biosync/index.ts",
-    3
+    "supabase/functions/accuracy-weekly-digest/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/normalize-freight-response/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/ocr-receipt-processor/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/predict-delays/index.ts",
+    2
    ],
    [
     "supabase/functions/nexus-webhook-receiver/index.ts",
@@ -91929,8 +91992,40 @@
     2
    ],
    [
-    "tests/contracts/ingest-biosync-input.spec.ts",
+    "supabase/functions/ingest-biosync/index.ts",
     2
+   ],
+   [
+    "supabase/functions/bitrix24-integration/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/check-rate-limit/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/get-weather-data/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/health-check/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/new-device-alert/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/nexus-auto-healing/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/whatsapp-notification/index.ts",
+    1
+   ],
+   [
+    "tests/contracts/erro-generico-varredura.spec.ts",
+    1
    ],
    [
     "supabase/functions/smart-carrier-selection/index.ts",
@@ -91938,50 +92033,6 @@
    ],
    [
     "tests/contracts/smart-carrier-selection-erro-generico.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/rodonaves-webhook/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/rodonaves-webhook-erro-generico.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/lalamove-webhook/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/lalamove-webhook-erro-generico.spec.ts",
-    1
-   ],
-   [
-    "tests/contracts/nexus-webhook-receiver-erro-generico.spec.ts",
-    1
-   ],
-   [
-    "supabase/functions/db-health-weekly-report/index.ts",
-    1
-   ],
-   [
-    "tests/contracts/db-health-weekly-report-erro-provedor.spec.ts",
-    1
-   ],
-   [
-    "tests/contracts/resend-email-erro-provedor.spec.ts",
-    1
-   ],
-   [
-    "tests/contracts/rodonaves-api-erro-generico.spec.ts",
-    1
-   ],
-   [
-    "tests/contracts/rodonaves-api-auth-erro.spec.ts",
-    1
-   ],
-   [
-    "tests/contracts/lalamove-api-upstream-erro.spec.ts",
     1
    ]
   ]

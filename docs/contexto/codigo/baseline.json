@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f48a57a9ecdc4e00a708283d0fa2e7b07b692c8b",
+  "commit": "330f6d328e5e21ad5c786704755725234d77dc43",
   "branch": "main",
-  "data_commit": "2026-11-24T02:14:49-03:00",
+  "data_commit": "2026-11-24T02:22:09-03:00",
   "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
   "ultimos_commits": [
+   {
+    "sha": "330f6d3",
+    "data": "2026-11-24",
+    "assunto": "fix: varredura final tira a mensagem interna do erro de 11 funcoes (etapa 178) (#382)"
+   },
    {
     "sha": "f48a57a",
     "data": "2026-11-24",
@@ -126,14 +131,9 @@
     "sha": "32632b0",
     "data": "2026-11-23",
     "assunto": "fix: valida instance, phone e message no evolution-whatsapp (#358)"
-   },
-   {
-    "sha": "6d29e6a",
-    "data": "2026-11-23",
-    "assunto": "fix: valida e limita o texto enviado ao modelo no ai-logistics-assistant (#357)"
    }
   ],
-  "arquivos_mudados_7d": 527,
+  "arquivos_mudados_7d": 530,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/db-observability",
@@ -148,12 +148,12 @@
     "mudancas": 58
    },
    {
-    "pasta": "src/components/common",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 55
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 54
+    "pasta": "src/components/common",
+    "mudancas": 55
    },
    {
     "pasta": "src/components/dashboard",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 54
+    "mudancas": 55
    },
    {
     "arquivo": "docs/pendencias/_ordem.md",
@@ -254,6 +254,14 @@
     "mudancas": 6
    },
    {
+    "arquivo": "supabase/functions/new-device-alert/index.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/predict-delays/index.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": "supabase/functions/scheduled-reports/index.ts",
     "mudancas": 6
    },
@@ -288,14 +296,6 @@
    {
     "arquivo": "src/hooks/data/useRealtime.tsx",
     "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/ConfiguracoesFrete.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/CotacaoMultiCanal.tsx",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1544,
-  "arquivos_codigo": 938,
-  "linhas_codigo": 180711,
+  "arquivos_total": 1545,
+  "arquivos_codigo": 939,
+  "linhas_codigo": 180861,
   "rotas": 61,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 143,
   "migrations": 250,
   "cron_jobs": 28,
-  "testes": 171,
+  "testes": 172,
   "workflows": 17,
   "scripts": 62,
   "docs_md": 262
@@ -496,15 +496,15 @@
   },
   "supabase/functions": {
    "arquivos": 125,
-   "linhas": 15231
+   "linhas": 15248
   },
   "tailwind.config.ts": {
    "arquivos": 1,
    "linhas": 296
   },
   "tests/contracts": {
-   "arquivos": 36,
-   "linhas": 3455
+   "arquivos": 37,
+   "linhas": 3588
   },
   "tests/e2e": {
    "arquivos": 2,

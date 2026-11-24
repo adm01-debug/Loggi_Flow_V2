@@ -5,9 +5,9 @@
   "vitest",
   "playwright"
  ],
- "total": 171,
+ "total": 172,
  "por_tipo": {
-  "contrato": 36,
+  "contrato": 37,
   "e2e": 2,
   "pytest": 5,
   "unit": 128
@@ -23,7 +23,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 46
+   "arquivos": 47
   }
  ],
  "arquivos": [
@@ -1084,6 +1084,13 @@
    "linhas": 77,
    "testa": [],
    "casos": 7
+  },
+  {
+   "arquivo": "tests/contracts/erro-generico-varredura.spec.ts",
+   "tipo": "contrato",
+   "linhas": 133,
+   "testa": [],
+   "casos": 5
   },
   {
    "arquivo": "tests/contracts/event-key.spec.ts",
