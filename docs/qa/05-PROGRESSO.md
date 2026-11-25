@@ -60,7 +60,7 @@
 - [x] **024** — Habilitar RLS em `scheduled_reports` — onda 1 — Crítica · **não se aplica: já habilitado (etapa 023)**
 - [x] **025** — Habilitar RLS nas duas tabelas de geo-blocking, depois de conferir o caminho de escrita da tela — onda 1 — Crítica · **não se aplica: já habilitado (etapa 023)**
 - [x] **026** — Confirmar no banco ao vivo a unicidade de `numero_coleta`, `numero_entrega` e do código de rastreio — onda 1 — Alta (se ausente) — **UNIQUE presente nos números; ausente no código de rastreio**
-- [~] **027** — Criar a unicidade que faltar nos números e no código de rastreio — onda 1 — Alta · **aguarda o dono**
+- [~] **027** — Criar a unicidade que faltar nos números e no código de rastreio — onda 1 — Alta · **aguarda o dono**: a 026 provou no banco ao vivo que `numero_coleta` e `numero_entrega` ja tem UNIQUE e que **so `logistica_reversa.codigo_rastreio_reverso` ficou sem** - migration `20261125154000` escrita com indice unico **parcial** e guarda de duplicata, testada em Postgres 16 local, **PR #473 aberta** (Regra 8: aguarda o dono aplicar)
 
 ### Onda 3
 
@@ -118,7 +118,7 @@
 
 - [x] **068** — Remover o hook `useSelfHealing` — onda 4 — Média
 - [x] **069** — Remover o hook `useNexusSimulator` — onda 4 — Média
-- [~] **070** — Decidir o destino da RPC `reconcile_pending_freights` e da tabela que ela não tem — onda 4 — Média · — **levantado em 2026-11-25, aguarda o dono**: `reconcile_pending_freights()` existe no banco (`schema-manifest` → `/functions/f:reconcile_pending_freights()`), mas **a tabela `freights` não existe** (só a coluna `performance_metrics.total_freights`) — a função é inoperante; recomendação = `DROP FUNCTION` por migration (Regra 8)
+- [~] **070** — Decidir o destino da RPC `reconcile_pending_freights` e da tabela que ela não tem — onda 4 — Média · — **levantado em 2026-11-25, aguarda o dono**: `reconcile_pending_freights()` existe no banco (`schema-manifest` → `/functions/f:reconcile_pending_freights()`), mas **a tabela `freights` não existe** (só a coluna `performance_metrics.total_freights`) — a função é inoperante; recomendação = `DROP FUNCTION` por migration (Regra 8) - migration `20261125154100` escrita com rollback que recria a funcao e testada em Postgres 16 local, **PR #473 aberta** (Regra 8: aguarda o dono aplicar)
 - [x] **071** — Levar ao dono a decisão sobre `push-send` — onda 4 — Média · — **fechada em 2026-11-25** (levantamento): `push-send` **não é órfã** — `src/pages/Notificacoes.tsx:183` monta `PushNotificationCard`, que usa `usePushNotifications` (`src/hooks/notifications/usePushNotifications.tsx:211` → `functions.invoke('push-send')`); decisão: manter
 - [x] **072** — Executar a decisão sobre `push-send` — onda 4 — Média · — **fechada em 2026-11-25**: decisão sobre `push-send` = **manter**; a tabela `push_subscriptions` existe no banco (schema-manifest) e o chamador está ligado à tela de Notificações — nada a remover
 - [~] **073** — `ingest-biosync`: decidir o destino de uma função que recebe dado de biometria e ninguém usa — onda 4 — Média · — **levantado em 2026-11-25, aguarda o dono**: `ingest-biosync` grava em `bio_sync_telemetry` (tabela existe) e **não tem chamador**; `index.ts:43` inventa batimento com `Math.random()`. Recomendação = remover a função; falta saber se há linhas gravadas (consulta ao banco)
@@ -4801,3 +4801,34 @@ Postgres de verdade; 3 casos novos na 257: sem `rotas.json` -> `null`, com `rota
 `coletado_em 2026-11-25`, `edges 44`, `migrations_no_repo 259`, `rotas_no_app 61` (bate com o `AGENTS.md`);
 `actionlint` no workflow -> `exit=0`; `npm run automation:test` -> **103 testes, 0 falhas**; gate do
 `mudou-conteudo` (carimbo + numero novo) verde.
+
+### Registro - etapas 027 e 070 (2026-11-25) - as duas migrations de banco escritas e testadas, aguardando aplicar
+
+**027 - unicidade do codigo de rastreio reverso.** A 026 ja tinha conferido no banco ao vivo que
+`logistica_reversa.numero_coleta` e `numero_entrega` tem UNIQUE; a unica coluna que ficou sem protecao e
+`codigo_rastreio_reverso` (`20260512191343_9d4eff37-...sql:10`, `TEXT`, aceita nulo) - e ela e digitada a
+mao, entao dois registros com o mesmo codigo fazem o rastreamento apontar para a devolucao errada.
+
+Migration `20261125154000_codigo_rastreio_reverso_unico.sql`: um bloco `DO` conta as duplicatas e
+`RAISE EXCEPTION` com mensagem legivel antes de qualquer coisa, e so entao
+`CREATE UNIQUE INDEX IF NOT EXISTS ux_logistica_reversa_codigo_rastreio ... WHERE codigo_rastreio_reverso IS NOT NULL`.
+Indice **parcial** de proposito (a coluna aceita nulo, sem exclusao logica nela) e **sem `CONCURRENTLY`**,
+porque o `aplicar-migration.yml` roda a migration dentro de uma transacao.
+
+**070 - a RPC orfa.** `reconcile_pending_freights()` faz `UPDATE public.freights`, tabela que nenhuma das
+259 migrations cria, e o proprio corpo admite "Simula uma logica de reconciliacao real". O `EXECUTE` ja foi
+revogado de `authenticated` em tres migrations e nao ha chamador no `src/`. Migration
+`20261125154100_drop_reconcile_pending_freights.sql` = `DROP FUNCTION IF EXISTS public.reconcile_pending_freights();`,
+sem tocar nas migrations de REVOKE.
+
+**Provas (Postgres 16 local, banco descartavel `mig_test`, `ON_ERROR_STOP=1`):** com duplicata presente a 027
+aborta com `ERROR: Etapa 027 abortada: 1 codigo(s) de rastreio reverso repetido(s)` e nada muda; sem duplicata
+o indice nasce como `CREATE UNIQUE INDEX ux_logistica_reversa_codigo_rastreio ... WHERE (codigo_rastreio_reverso IS NOT NULL)`;
+`INSERT` repetido e recusado (`duplicate key value violates unique constraint`); varios `NULL` continuam aceitos;
+reaplicar a 027 e idempotente (`relation ... already exists, skipping`); a 070 aplica e reaplica sem erro
+(`does not exist, skipping`); o rollback da 070 recria a funcao (`pg_proc` volta a 1) e o rollback da 027
+remove o indice (`pg_indexes` volta a 0).
+
+**Estado:** PR **#473** aberta e **nao mergeada** - DDL em producao e Regra 8. Aplicacao pelo `Aplicar Migration`
+com `arquivo=supabase/migrations/20261125154000_...sql` (depois `..._154100_...sql`) e `confirmacao=APLICAR`;
+se o banco tiver duplicata, o run falha com a mensagem da etapa 027 e nada e alterado.
