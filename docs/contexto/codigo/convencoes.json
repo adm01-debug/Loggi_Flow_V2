@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (61)"
+  ],
+  "componentes": [
+   "src/components (259)",
+   "src/pages (77)",
+   "src/features (41)"
+  ],
+  "hooks": [
+   "src/hooks (124)",
+   "src/features (41)",
+   "src/components (14)"
+  ],
+  "servicos_logica": [
+   "src/lib (38)",
+   "src/services (5)",
+   "src/utils (5)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (91)",
+   "tests/ (68)",
+   "outro (51)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/db-audit (15)",
+   "scripts/ci (14)",
+   "scripts/audit (5)"
+  ],
+  "docs": [
+   "docs (34)",
+   "(raiz) (9)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (85%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (95%)",
+  "edge_functions": "kebab-case (98%)",
+  "tabelas": "snake_case (89%)"
+ },
+ "barrels_index": 25,
+ "extensao_componentes": [
+  ".tsx (385)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "chore: recupera trabalho parcial nao mergeado (faltaNfRemessa + spec 205) (#457)",
+   "chore: branch contexto deixa de acumular commits a cada publicacao (#455)",
+   "fix: fecha leitura anônima em bio_sync_alert_rules, system_heartbeat e user_ranks (#454)",
+   "feat: estado de erro com botão \"Tentar novamente\" em Clientes e Fornecedores (#453)",
+   "fix: payload de bloqueio da RTE nao vira linha nem dado na UI (#452)"
+  ]
+ },
+ "pr_template": ".github/pull_request_template.md",
+ "codeowners": null,
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
