@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (61)"
+  ],
+  "componentes": [
+   "src/components (259)",
+   "src/pages (77)",
+   "src/features (41)"
+  ],
+  "hooks": [
+   "src/hooks (124)",
+   "src/features (41)",
+   "src/components (14)"
+  ],
+  "servicos_logica": [
+   "src/lib (38)",
+   "src/services (5)",
+   "src/utils (5)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (92)",
+   "tests/ (70)",
+   "outro (54)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (17)",
+   "scripts/db-audit (15)",
+   "scripts/audit (5)"
+  ],
+  "docs": [
+   "docs (34)",
+   "(raiz) (9)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (85%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (95%)",
+  "edge_functions": "kebab-case (98%)",
+  "tabelas": "snake_case (89%)"
+ },
+ "barrels_index": 25,
+ "extensao_componentes": [
+  ".tsx (385)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "fix: cria bucket ocorrencias-fotos, libera comprovantes em documents e fecha escrita do anon (#507)",
+   "fix: remove 4 indices de entregas/coletas sem uso e ja cobertos (#477)",
+   "docs: recontagem do inventário de PRs em 2026-11-25 (#505)",
+   "docs: prova byte a byte o destino dos 90 commits fora da main (#504)",
+   "docs: audita as 22 etapas abertas do plano uma a uma (#503)"
+  ]
+ },
+ "pr_template": ".github/pull_request_template.md",
+ "codeowners": null,
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
