@@ -79,7 +79,7 @@
 - [x] **040** — Marcar no banco qual cotação foi a escolhida — onda 3 — Alta
 - [~] **041** — "Nexus Blast" e o envio por e-mail passam a criar a cotação no banco — onda 3 — Alta — **código já entregue na 038; verificação em runtime depende de credencial de transportadora (dono)**
 - [x] **042** — Mostrar carregando, erro e vazio na tela de cotação multicanal — onda 3 — Média
-- [~] **043** — Decidir com o dono o que fazer com as duas telas de cotação — onda 3 — Alta · — **levantado em 2026-11-25, aguarda o dono**: `CotacaoMultiCanal` (é a de *disparar*) e `DashboardCotacoes` (é a de *acompanhar*) seguem no menu; recomendação = manter as duas com papel explícito e remover de cada uma o que é do outro papel
+- [x] **043** — Decidir com o dono o que fazer com as duas telas de cotação — onda 3 — Alta · **decidido e executado em 2026-11-25**: as duas telas ficam, com papel explícito — `CotacaoMultiCanal` **dispara e responde** (subtítulo na tela + botão renomeado para “Acompanhar cotações”) e `DashboardCotacoes` **acompanha e decide** (ganhou o botão “Nova cotação”, que não existia). O que era do outro papel saiu: registrar resposta deixou de exigir que a transportadora estivesse na busca atual (`onRegistrar` agora depende só da cotação), que era o beco sem saída de quem vinha do dashboard
 - [x] **044** — `Despachos`: avisar quando o avanço de status não gravou — onda 3 — Alta
 - [x] **045** — `Despachos`: avisar quando a autorização de despacho final não gravou — onda 3 — Alta
 - [x] **046** — BOX: não registrar alocação no histórico quando a alocação não aconteceu — onda 3 — Alta
@@ -4996,3 +4996,21 @@ Contadores apos estas etapas (grep em `docs/qa/05-PROGRESSO.md`): **287 `[x]` / 
 - **073 tem resposta**: `bio_sync_telemetry` tem **0 linhas**, entao remover `ingest-biosync` nao perde dado.
 - **039/041 seguem abertas**: `cotacoes_multicanal` tem **0 linhas** em producao - nada nunca foi registrado -,
   entao nao ha como provar em runtime sem credencial de transportadora.
+
+## Registro 2026-11-25 (4) - etapa 043: as duas telas de cotacao
+
+- **043 fechada.** As duas telas ficam, com papel explicito: `CotacaoMultiCanal` (disparar e responder) e
+  `DashboardCotacoes` (acompanhar e decidir).
+- **O que era do outro papel saiu.** `onRegistrar` da `CotacaoMultiCanal` exigia que a transportadora da
+  cotacao estivesse na busca de rota atual (`toast.error("Transportadora desta cotacao nao esta na busca
+  atual")`): quem estava no dashboard nao conseguia registrar a resposta de uma cotacao pendente antiga.
+  Agora a acao depende so da cotacao (`setSelectedCarrier(... ?? null)`) e o titulo do dialogo cai para o nome
+  da propria cotacao quando o carrier nao esta na busca.
+- **Beco sem saida fechado no dashboard.** `DashboardCotacoes` nao tinha nenhuma entrada para criar cotacao;
+  ganhou o botao **Nova cotacao** -> `/cotacao-multicanal`. O caminho de volta ja existia e foi renomeado de
+  "Insights de Custo" para **Acompanhar cotacoes**.
+- **Verificacao:** `npx tsc --noEmit` exit 0; `npx eslint` nos dois arquivos sem erro (1 aviso herdado de
+  `Date.now` em `TimeRemaining`, ja no orcamento); `npx vitest run
+  src/pages/cotacao-multicanal/CotacaoResultsTable.test.tsx` -> 6/6.
+
+Contadores apos esta etapa (grep em `docs/qa/05-PROGRESSO.md`): **292 `[x]` / 8 `[~]`**.
