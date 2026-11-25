@@ -2,9 +2,9 @@ name: CI Quality Gate Nexus
 
 on:
   push:
-    branches: [ main, master, develop ]
+    branches: [main, master, develop]
   pull_request:
-    branches: [ main, master, develop ]
+    branches: [main, master, develop]
 
 permissions:
   contents: read
@@ -19,8 +19,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7.1.0
         with:
-          node-version: '22'
-          cache: 'npm'
+          node-version: "22"
+          cache: "npm"
 
       - name: Install Dependencies
         run: npm ci
@@ -47,7 +47,6 @@ jobs:
       - name: Validate Soft Delete (exclusão lógica)
         run: npm run validate:soft-delete
 
-
       # 🔒 Dependency audit (high+critical)
       - name: Security Scan (npm audit)
         run: npm run security-scan
@@ -65,7 +64,6 @@ jobs:
       - name: Deno Edge Function Smoke Tests
         run: deno test --allow-net --allow-env --no-check supabase/functions/**/index_test.ts || true
 
-
       - name: Run Unit & Integration Tests
         run: npm run test -- --run
 
@@ -74,6 +72,10 @@ jobs:
 
       - name: Check Coverage
         run: npm run test:coverage -- --run
+
+      # ?? Os numeros que o AGENTS.md afirma (required checks, migrations, workflows) tem de bater (etapa 255)
+      - name: Validate Agents Facts (AGENTS.md)
+        run: npm run validate:agents-facts
 
       # E2E nao e gate (nao roda no CI): specs de tests/e2e usam credenciais
       # ficticias e sem webServer; o workflow e2e.yml foi removido em 20/11/2026.
