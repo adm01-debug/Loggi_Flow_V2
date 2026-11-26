@@ -131,15 +131,15 @@
 - [x] **079** — Teste unitário da validação de assinatura de arquivo — onda 4 — Média
 - [x] **080** — Provar, arquivo por arquivo, quais dos oito "hooks sem importador" estão realmente mortos — onda 4 — Baixa
   <!-- Veredictos (261123):
-                                      1. components/accessibility/index.ts — VIVO por caminho direto (SkipLinks, LiveRegionProvider, ReducedMotionProvider importados em MainLayout.tsx:13, LazyProviders.tsx:8-9)
-                                      2. components/common/index.ts — VIVO (barril; exports EmptyState, ConfirmDialog, Pagination… em uso por caminhos diretos)
-                                      3. components/pwa/index.ts — VIVO por caminho direto (OfflineBanner, InstallPrompt, UpdatePrompt em MainLayout.tsx:14,47,52)
-                                      4. hooks/gamification/useGamification.ts — VIVO (importado por GamificationPanel, LevelUpModal, AppSidebar, Header, FavoriteMetricsBar via caminho sem extensão)
-                                         hooks/gamification/useGamification.tsx — INDEFINIDO: 349 linhas vs .ts 259, implementações divergem; comentário P18 em authService.ts:43 indica .tsx como schema em uso; aguarda decisão do dono
-                                      5. hooks/rodonaves/index.ts — VIVO por caminho direto (useSLOTargets, useSLOSnapshots, useGatewayHealth importados em RTEGateway* panels)
-                                      6. hooks/ai/useNexusSimulator.ts — REMOVIDO em etapa 069 (PR #300)
-                                      7. hooks/security/useSelfHealing.ts — REMOVIDO em etapa 068 (PR #300)
-                                      8. utils/performance.ts — MORTO: useRenderingMonitor e measureAction sem nenhum importador (grep -rn "useRenderingMonitor\|measureAction" src/ → vazio) -->
+                                          1. components/accessibility/index.ts — VIVO por caminho direto (SkipLinks, LiveRegionProvider, ReducedMotionProvider importados em MainLayout.tsx:13, LazyProviders.tsx:8-9)
+                                          2. components/common/index.ts — VIVO (barril; exports EmptyState, ConfirmDialog, Pagination… em uso por caminhos diretos)
+                                          3. components/pwa/index.ts — VIVO por caminho direto (OfflineBanner, InstallPrompt, UpdatePrompt em MainLayout.tsx:14,47,52)
+                                          4. hooks/gamification/useGamification.ts — VIVO (importado por GamificationPanel, LevelUpModal, AppSidebar, Header, FavoriteMetricsBar via caminho sem extensão)
+                                             hooks/gamification/useGamification.tsx — INDEFINIDO: 349 linhas vs .ts 259, implementações divergem; comentário P18 em authService.ts:43 indica .tsx como schema em uso; aguarda decisão do dono
+                                          5. hooks/rodonaves/index.ts — VIVO por caminho direto (useSLOTargets, useSLOSnapshots, useGatewayHealth importados em RTEGateway* panels)
+                                          6. hooks/ai/useNexusSimulator.ts — REMOVIDO em etapa 069 (PR #300)
+                                          7. hooks/security/useSelfHealing.ts — REMOVIDO em etapa 068 (PR #300)
+                                          8. utils/performance.ts — MORTO: useRenderingMonitor e measureAction sem nenhum importador (grep -rn "useRenderingMonitor\|measureAction" src/ → vazio) -->
 - [x] **081** — Remover só o que a etapa 080 provou morto — onda 4 — Baixa
   <!-- Removido: src/utils/performance.ts (useRenderingMonitor + measureAction, zero importadores) -->
 - [x] **082** — Remover `_shared/service-wrapper.ts`, que nenhuma função usa — onda 4 — Baixa
@@ -5057,7 +5057,6 @@ Contadores apos estas etapas (grep em `docs/qa/05-PROGRESSO.md`): **295 `[x]` / 
 
 Contadores apos esta etapa (grep em `docs/qa/05-PROGRESSO.md`): **296 `[x]` / 4 `[~]`**.
 
-
 ## Registro 2026-11-26 (4) - etapas 039, 041 e 283: prova em runtime do registro da cotacao e suites E2E reais
 
 - **O que mudou (043/041 e 039):** nada de codigo de tela. O que faltava era **prova em runtime** de que a
@@ -5128,3 +5127,26 @@ tetos; `npx vitest run tests/security/` -> `19 passed`.
 
 **NAO VERIFICADO:** (1) o efeito do job de E2E depois de mergeado, que so se confirma em push futuro da
 `main`; (2) os valores de painel (S-05, S-08) e o DSN do Sentry, que nao sao legiveis do repositorio.
+
+## Registro 2026-11-26 (6) - auditoria de cobertura UI: todos os objetos de banco tem consumidor
+
+**Fonte:** `docs/qa/08-AUDITORIA-COBERTURA-UI.md`. Censo ao vivo de producao (137 relacoes, 116 funcoes, 28 cron jobs)
+cruzado com `src/`, `supabase/functions/`, `supabase/migrations/` e `tests/`.
+
+**Resultado:** 0 objetos totalmente orfaos. `db_health_score_history` tem tela (RPC `get_health_score_history_fast`);
+`xp_for_level` e usada por `calculate_level`; `mcp_exec_many` e interface do MCP restrita a `postgres`/`service_role`.
+Sobras reais: 9 tabelas vazias (seguranca/multi-tenant) e 2 duplicatas (`system_adr`, `system_contract_schemas`),
+`business_rules_config` com 24 chaves sem nenhum leitor e 7 funcoes sem trigger nem chamador.
+
+**Acao tomada nesta data:** a PR #526 removeu os 6 modulos de `src/` sem importador (650 linhas), incluindo o
+veredicto da etapa 080 sobre `useGamification.tsx` (resolucao do tsc sempre para o `.ts`; helpers do `.tsx` sem
+chamador; `.ts` alinhado ao banco real).
+
+**Prova:** `npm run typecheck` 0 erros; `npx vitest run` 112 arquivos / 1010 testes; `npm run lint:budget` OK;
+`npm run build` conclui; `npm run test:security` 19 testes; catalogo do banco conferido por `psql`.
+
+**NAO VERIFICADO:** (1) clique autenticado nas telas de gamificacao e de saude do banco; (2) intencao de negocio
+das 9 tabelas vazias; (3) `inventario/estado/*` e `.tools/graphify/output/*` seguem de 24/11 e citam arquivos ja
+removidos.
+
+Contadores do plano: **299 `[x]` / 1 `[~]`** (nenhuma etapa alterada por esta auditoria).
