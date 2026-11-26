@@ -9,36 +9,6 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      account_lockouts: {
-        Row: {
-          created_at: string
-          email: string
-          failed_attempts: number
-          id: string
-          locked_until: string
-          reason: string | null
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          email: string
-          failed_attempts?: number
-          id?: string
-          locked_until: string
-          reason?: string | null
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          email?: string
-          failed_attempts?: number
-          id?: string
-          locked_until?: string
-          reason?: string | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
       achievements: {
         Row: {
           category: string
@@ -193,39 +163,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      allowed_ips: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          description: string | null
-          id: string
-          ip_address: string
-          is_active: boolean
-          updated_at: string
-          user_id: string | null
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          id?: string
-          ip_address: string
-          is_active?: boolean
-          updated_at?: string
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          id?: string
-          ip_address?: string
-          is_active?: boolean
-          updated_at?: string
-          user_id?: string | null
-        }
-        Relationships: []
       }
       architecture_decisions: {
         Row: {
@@ -1989,60 +1926,6 @@ export type Database = {
           },
         ]
       }
-      driver_badges: {
-        Row: {
-          badge_type: string
-          driver_id: string
-          id: string
-          level: number | null
-          metadata: Json | null
-          unlocked_at: string | null
-        }
-        Insert: {
-          badge_type: string
-          driver_id: string
-          id?: string
-          level?: number | null
-          metadata?: Json | null
-          unlocked_at?: string | null
-        }
-        Update: {
-          badge_type?: string
-          driver_id?: string
-          id?: string
-          level?: number | null
-          metadata?: Json | null
-          unlocked_at?: string | null
-        }
-        Relationships: []
-      }
-      email_verification_tokens: {
-        Row: {
-          created_at: string
-          expires_at: string
-          id: string
-          token: string
-          user_id: string
-          verified_at: string | null
-        }
-        Insert: {
-          created_at?: string
-          expires_at: string
-          id?: string
-          token: string
-          user_id: string
-          verified_at?: string | null
-        }
-        Update: {
-          created_at?: string
-          expires_at?: string
-          id?: string
-          token?: string
-          user_id?: string
-          verified_at?: string | null
-        }
-        Relationships: []
-      }
       entregas: {
         Row: {
           box_alocado: string | null
@@ -3059,45 +2942,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      notification_templates: {
-        Row: {
-          body_html: string | null
-          body_text: string
-          channels: string[] | null
-          code: string
-          created_at: string | null
-          id: string
-          is_active: boolean | null
-          name: string
-          subject: string | null
-          updated_at: string | null
-        }
-        Insert: {
-          body_html?: string | null
-          body_text: string
-          channels?: string[] | null
-          code: string
-          created_at?: string | null
-          id?: string
-          is_active?: boolean | null
-          name: string
-          subject?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          body_html?: string | null
-          body_text?: string
-          channels?: string[] | null
-          code?: string
-          created_at?: string | null
-          id?: string
-          is_active?: boolean | null
-          name?: string
-          subject?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
       }
       notifications: {
         Row: {
@@ -4914,66 +4758,6 @@ export type Database = {
           message?: string | null
           resolved_at?: string | null
           severity?: string | null
-        }
-        Relationships: []
-      }
-      system_adr: {
-        Row: {
-          consequences: string | null
-          context: string | null
-          created_at: string | null
-          decision: string | null
-          id: string
-          status: string
-          title: string
-          updated_at: string | null
-        }
-        Insert: {
-          consequences?: string | null
-          context?: string | null
-          created_at?: string | null
-          decision?: string | null
-          id?: string
-          status: string
-          title: string
-          updated_at?: string | null
-        }
-        Update: {
-          consequences?: string | null
-          context?: string | null
-          created_at?: string | null
-          decision?: string | null
-          id?: string
-          status?: string
-          title?: string
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
-      system_contract_schemas: {
-        Row: {
-          created_at: string | null
-          entity_name: string
-          id: string
-          schema: Json
-          updated_at: string | null
-          version: number | null
-        }
-        Insert: {
-          created_at?: string | null
-          entity_name: string
-          id?: string
-          schema: Json
-          updated_at?: string | null
-          version?: number | null
-        }
-        Update: {
-          created_at?: string | null
-          entity_name?: string
-          id?: string
-          schema?: Json
-          updated_at?: string | null
-          version?: number | null
         }
         Relationships: []
       }
