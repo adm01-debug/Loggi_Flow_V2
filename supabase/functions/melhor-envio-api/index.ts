@@ -5,13 +5,17 @@ import { getRedisClient } from "../_shared/redis.ts";
 import { log } from "../_shared/logger.ts";
 import { requireRole } from "../_shared/auth.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
-import { ValidationError, validationErrorResponse } from "../_shared/validate.ts";
+import {
+  ValidationError,
+  validationErrorResponse,
+} from "../_shared/validate.ts";
 import { parseMelhorEnvioQuote } from "./parse.ts";
+import { resolveMelhorEnvioAmbiente } from "./ambiente.ts";
 
 const SANDBOX_URL = "https://sandbox.melhorenvio.com.br/api/v2";
 const PRODUCTION_URL = "https://melhorenvio.com.br/api/v2";
 
-const meBreaker = getCircuitBreaker('melhor-envio', {
+const meBreaker = getCircuitBreaker("melhor-envio", {
   failureThreshold: 5,
   resetTimeoutMs: 60000, // 1 minute
 });
@@ -29,44 +33,74 @@ Deno.serve(async (req) => {
       windowMs: 60_000,
     });
     if (!rl.allowed) {
-      return new Response(
-        JSON.stringify({ error: "rate_limited" }),
-        {
-          status: 429,
-          headers: {
-            ...corsHeaders,
-            "Content-Type": "application/json",
-            "Retry-After": "60",
-          },
-        }
-      );
+      return new Response(JSON.stringify({ error: "rate_limited" }), {
+        status: 429,
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json",
+          "Retry-After": "60",
+        },
+      });
     }
 
     // Etapa 009: cotar e enviar exige papel de colaborador (admin ou user); autenticado sem papel nao passa
     const auth = await requireRole(req, ["admin", "user"]);
     if (!auth.ok) {
       return new Response(
-        JSON.stringify({ error: auth.status === 403 ? "Forbidden" : "Unauthorized" }),
-        { status: auth.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({
+          error: auth.status === 403 ? "Forbidden" : "Unauthorized",
+        }),
+        {
+          status: auth.status,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
       );
+    }
+
+    const body = await req.json();
+    const { action, params, useSandbox } = body ?? {};
+
+    // Etapa 008: quem decide o ambiente e o servidor. A acao `ambiente` so devolve a configuracao - nao
+    // chama o parceiro nem depende do token -, para o aviso do painel nao mentir quando falta credencial.
+    const ambiente = resolveMelhorEnvioAmbiente({
+      sandbox: Deno.env.get("MELHOR_ENVIO_SANDBOX"),
+      supabaseUrl: Deno.env.get("SUPABASE_URL"),
+    });
+
+    if (action === "ambiente") {
+      return new Response(JSON.stringify({ ambiente }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const token = Deno.env.get("MELHOR_ENVIO_TOKEN");
     if (!token) {
       return new Response(
         JSON.stringify({ error: "MELHOR_ENVIO_TOKEN not configured" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
       );
     }
 
-    const body = await req.json();
-    const { action, params, useSandbox = true } = body;
-    const baseUrl = useSandbox ? SANDBOX_URL : PRODUCTION_URL;
+    // Campo aceito por compatibilidade e ignorado de proposito: o log aponta quem ainda o envia.
+    if (typeof useSandbox === "boolean") {
+      log.info(
+        "melhor-envio: campo useSandbox do corpo ignorado (o ambiente vem do servidor)",
+        {
+          useSandbox,
+          ambiente,
+        },
+      );
+    }
+
+    const baseUrl = ambiente === "sandbox" ? SANDBOX_URL : PRODUCTION_URL;
 
     const headers: Record<string, string> = {
-      "Accept": "application/json",
+      Accept: "application/json",
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${token}`,
+      Authorization: `Bearer ${token}`,
       "User-Agent": "LogiFlow (adm04@promobrindes.com.br)",
     };
 
@@ -85,11 +119,19 @@ Deno.serve(async (req) => {
             const cached = await redis.get(cacheKey);
             if (cached) {
               return new Response(JSON.stringify(cached), {
-                headers: { ...corsHeaders, "Content-Type": "application/json", "X-Cache": "HIT" },
+                headers: {
+                  ...corsHeaders,
+                  "Content-Type": "application/json",
+                  "X-Cache": "HIT",
+                },
               });
             }
           } catch (e) {
-            log({ level: 'WARN', message: 'Redis cache fail', meta: { error: e.message } });
+            log({
+              level: "WARN",
+              message: "Redis cache fail",
+              meta: { error: e.message },
+            });
           }
         }
 
@@ -98,8 +140,13 @@ Deno.serve(async (req) => {
         fetchBody = JSON.stringify(quote);
 
         const response = await meBreaker.execute(async () => {
-          const res = await safeFetch(url, { method, headers, body: fetchBody });
-          if (!res.ok && res.status >= 500) throw new Error(`ME API Server Error: ${res.status}`);
+          const res = await safeFetch(url, {
+            method,
+            headers,
+            body: fetchBody,
+          });
+          if (!res.ok && res.status >= 500)
+            throw new Error(`ME API Server Error: ${res.status}`);
           return res;
         });
 
@@ -112,7 +159,11 @@ Deno.serve(async (req) => {
 
         return new Response(JSON.stringify(data), {
           status: response.status,
-          headers: { ...corsHeaders, "Content-Type": "application/json", "X-Cache": "MISS" },
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json",
+            "X-Cache": "MISS",
+          },
         });
       }
 
@@ -158,7 +209,10 @@ Deno.serve(async (req) => {
       case "imprimirEtiquetas":
         url = `${baseUrl}/me/shipment/print`;
         method = "POST";
-        fetchBody = JSON.stringify({ orders: params.orders, mode: params.mode || "public" });
+        fetchBody = JSON.stringify({
+          orders: params.orders,
+          mode: params.mode || "public",
+        });
         break;
 
       case "imprimirEtiquetasArquivo":
@@ -201,7 +255,10 @@ Deno.serve(async (req) => {
       case "cancelarEtiquetas":
         url = `${baseUrl}/me/shipment/cancel`;
         method = "POST";
-        fetchBody = JSON.stringify({ orders: params.orders, description: params.description });
+        fetchBody = JSON.stringify({
+          orders: params.orders,
+          description: params.description,
+        });
         break;
 
       // === RASTREAMENTO ===
@@ -299,10 +356,12 @@ Deno.serve(async (req) => {
       default:
         return new Response(
           JSON.stringify({ error: `Unknown action: ${action}` }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
         );
     }
-
 
     // For calcularFrete, we already returned early with cache or custom response
     if (action === "calcularFrete") return new Response(null); // Should not reach here
@@ -330,34 +389,47 @@ Deno.serve(async (req) => {
     }
 
     if (!response.ok) {
-      log({ level: 'WARN', message: `Melhor Envio API error: ${response.status}`, meta: { action, data } });
+      log({
+        level: "WARN",
+        message: `Melhor Envio API error: ${response.status}`,
+        meta: { action, data },
+      });
       return new Response(
-        JSON.stringify({ 
-          error: data.message || data.error || "API error", 
-          details: data 
+        JSON.stringify({
+          error: data.message || data.error || "API error",
+          details: data,
         }),
-        { status: response.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        {
+          status: response.status,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
       );
     }
 
-    return new Response(
-      JSON.stringify(data),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify(data), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   } catch (error) {
     if (error instanceof ValidationError) {
       return validationErrorResponse(error, corsHeaders);
     }
 
-    const isBreaker = (error as Error).message.includes('Circuit Breaker');
-    log({ level: 'ERROR', message: `Melhor Envio function failure`, meta: { error: (error as Error).message } });
-    
+    const isBreaker = (error as Error).message.includes("Circuit Breaker");
+    log({
+      level: "ERROR",
+      message: `Melhor Envio function failure`,
+      meta: { error: (error as Error).message },
+    });
+
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         error: (error as Error).message,
-        circuitOpen: isBreaker 
+        circuitOpen: isBreaker,
       }),
-      { status: isBreaker ? 503 : 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      {
+        status: isBreaker ? 503 : 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
     );
   }
 });
