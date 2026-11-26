@@ -5314,3 +5314,36 @@ tem FK entrante (`profiles`, `fretes_internos`) e 3 policies ativas; apagar isso
 **Conferido no catalogo de producao antes do `DROP`:** 0 FK entrante, 0 view dependente, 0 funcao citando o nome no
 corpo, 0 policy de outra tabela citando o nome e nenhuma mencao em `src/`, `supabase/functions/` ou `scripts/`.
 Linhas: 0 em todas, menos `system_contract_schemas` (3 fixtures, preservadas no rollback).
+
+## Registro 2026-11-26 (13) - `ai_chat_messages` ligada ao chat de IA
+
+**Gatilho:** ultimo veredicto `DECIDIR` de tabela do doc 08 - "nao existe chat de IA na UI". Errado: existe tela, o
+que faltava era persistencia.
+
+**Antes:** `src/components/ai/AIAssistant.tsx` ja fazia streaming real pela edge function `ai-logistics-assistant`
+(`transportadoras`, `entregas`, `ocorrencias`), mas o historico vivia so em memoria
+(`conversationHistory.slice(-10)`) e o `Trash2` fazia apenas `setMessages([])`. Nenhum uso da tabela em `src/`.
+
+**Agora:** `src/hooks/ai/useHistoricoChat.ts` grava um turno por mensagem (`user_id`, `role`, `content`), recarrega os
+ultimos 50 turnos (`created_at desc` + `reverse()`) ao abrir o painel e apaga so as linhas do usuario no `Trash2`.
+A RLS da tabela (SELECT/INSERT/DELETE com `auth.uid() = user_id`, TO authenticated) define o escopo.
+
+**Testes:** `tests/contracts/ia-historico-persistente.spec.tsx` (5 casos, duplo do cliente em
+`tests/contracts/ia-historico-fixtures.ts`): teto de 50 no select, `user_id`/`role`/`content` dos dois turnos,
+exclusao escopada, conversa seguindo quando a gravacao falha e nenhuma consulta sem sessao.
+
+**Sem regressao:** falha de leitura ou gravacao nao interrompe o streaming; o usuario recebe um `toast` unico por
+sessao.
+
+## Registro 2026-11-26 (14) - as 7 tabelas mortas sairam do banco oficial
+
+**Aplicado:** `Aplicar Migration` (run `45884665628`) rodou
+`20261126170000_remove_tabelas_mortas_sem_consumidor.sql` em transacao com `ON_ERROR_STOP=1`; a versao esta
+registrada em `supabase_migrations.schema_migrations`.
+
+**Provas no banco oficial:** `pg_class` - 0 das 7 tabelas (`account_lockouts`, `allowed_ips`, `driver_badges`,
+`email_verification_tokens`, `notification_templates`, `system_adr`, `system_contract_schemas`).
+
+**Rollback testado de verdade:** `supabase/rollbacks/20261126170000_rollback_remove_tabelas_mortas.sql` rodado com
+`commit;` trocado por `rollback;` - recriou as 7 tabelas (sonda `RECRIADAS=7`), indices, 14 policies, grants, RLS e as
+3 linhas de fixture; o `ROLLBACK` devolveu o banco ao estado pos-migration.
