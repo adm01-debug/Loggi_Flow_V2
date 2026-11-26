@@ -17,7 +17,9 @@ const FUNCOES: Record<string, number> = {
   "log-login-attempt": 4,
   "log-security-event": 6,
   "check-password-breach": 5,
-  "bitrix24-integration": 18,
+  // falha do webhook no test-connection (inalcancavel / corpo nao-JSON / HTTP sem
+  // detalhe) acrescentou 3 respostas
+  "bitrix24-integration": 21,
   "execute-protocol": 5,
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
   "ocr-receipt-processor": 4,
@@ -29,7 +31,10 @@ const FUNCOES: Record<string, number> = {
 };
 
 const ler = (fn: string) =>
-  readFileSync(join(process.cwd(), `supabase/functions/${fn}/index.ts`), "utf8");
+  readFileSync(
+    join(process.cwd(), `supabase/functions/${fn}/index.ts`),
+    "utf8",
+  );
 
 describe("onda 5 de CORS: nenhuma funcao escreve mais o curinga a mao", () => {
   for (const [fn, respostas] of Object.entries(FUNCOES)) {
@@ -43,7 +48,9 @@ describe("onda 5 de CORS: nenhuma funcao escreve mais o curinga a mao", () => {
       });
 
       it("usa o helper compartilhado, nao a constante estatica", () => {
-        expect(src).toContain('import { getCorsHeaders } from "../_shared/cors.ts";');
+        expect(src).toContain(
+          'import { getCorsHeaders } from "../_shared/cors.ts";',
+        );
         expect(src).toContain("const headers = getCorsHeaders(req);");
         expect(src).not.toMatch(/\bcorsHeaders\b/);
         expect(src).not.toContain("corsResponse");
