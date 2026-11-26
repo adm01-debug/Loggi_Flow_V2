@@ -5807,6 +5807,10 @@ export type Database = {
         Returns: boolean
       }
       check_and_alert_health_regression: { Args: never; Returns: Json }
+      cleanup_old_contract_test_logs: {
+        Args: { days_to_keep?: number }
+        Returns: number
+      }
       cleanup_old_delay_predictions: { Args: never; Returns: undefined }
       cleanup_old_health_snapshots: {
         Args: { days_to_keep?: number }

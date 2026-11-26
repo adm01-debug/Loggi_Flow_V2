@@ -1604,6 +1604,7 @@
         "calculate_level",
         "cancel_long_running_query",
         "check_and_alert_health_regression",
+        "cleanup_old_contract_test_logs",
         "cleanup_old_delay_predictions",
         "cleanup_old_health_snapshots",
         "cleanup_old_notifications",
@@ -1682,7 +1683,7 @@
         "validate_payload_schema",
         "xp_for_level"
     ],
-    "generated_at": "2026-11-25",
+    "generated_at": "2026-11-26",
     "format_version": 2,
     "check_constraints": [
         "achievements.achievements_rarity_check:CHECK ((rarity = ANY (ARRAY['common'::text, 'rare'::text, 'epic'::text, 'legendary'::text])))",
@@ -1784,6 +1785,7 @@
         "calculate_level(xp integer)->integer|kind=f",
         "cancel_long_running_query(p_pid integer, p_terminate boolean)->boolean|kind=f",
         "check_and_alert_health_regression()->jsonb|kind=f",
+        "cleanup_old_contract_test_logs(days_to_keep integer)->integer|kind=f",
         "cleanup_old_delay_predictions()->void|kind=f",
         "cleanup_old_health_snapshots(days_to_keep integer)->integer|kind=f",
         "cleanup_old_notifications(days_to_keep integer)->integer|kind=f",
