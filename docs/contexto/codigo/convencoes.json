@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (61)"
+  ],
+  "componentes": [
+   "src/components (257)",
+   "src/pages (77)",
+   "src/features (41)"
+  ],
+  "hooks": [
+   "src/hooks (123)",
+   "src/features (41)",
+   "src/components (14)"
+  ],
+  "servicos_logica": [
+   "src/lib (38)",
+   "src/services (5)",
+   "src/utils (4)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (92)",
+   "tests/ (73)",
+   "outro (54)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (17)",
+   "scripts/db-audit (15)",
+   "scripts/audit (5)"
+  ],
+  "docs": [
+   "docs (34)",
+   "(raiz) (9)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (85%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (96%)",
+  "edge_functions": "kebab-case (98%)",
+  "tabelas": "snake_case (89%)"
+ },
+ "barrels_index": 25,
+ "extensao_componentes": [
+  ".tsx (383)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "chore: remove codigo morto sem importador (6 modulos, veredicto da etapa 080) (#526)",
+   "docs: reescreve o relatorio final (etapa 300) sobre a main de hoje (#525)",
+   "fix: suites E2E contra o produto real e prova das etapas 039/041/283 (#523)",
+   "feat: ambiente do Melhor Envio passa a ser decidido pelo servidor (etapa 008) (#522)",
+   "docs: fecha 016, 017 e 274 (visibilidade do repositório) (#521)"
+  ]
+ },
+ "pr_template": ".github/pull_request_template.md",
+ "codeowners": null,
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
