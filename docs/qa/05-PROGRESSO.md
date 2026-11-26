@@ -5461,3 +5461,21 @@ gravado com o contexto da tela; nada gravado quando nao ha erro; rejeicao do ban
 RLS e continua so no console — cobrir isso exige policy nova para `anon` (DDL) ou DSN ativo (etapa 285).
 
 **Etapa 285:** segue ABERTA apenas quanto a existir ou nao `VITE_SENTRY_DSN` no Vercel e ao custo do servico.
+
+## Registro 2026-11-26 (19)
+
+**O que foi decidido:** a decisao 5 do censo (`docs/qa/08-AUDITORIA-COBERTURA-UI.md`, ultima da lista DECIDIR)
+foi fechada como **MANTER** - `organizations`, `get_current_organization_id()` e `has_permission` ficam no
+banco, dormentes. Nao houve DDL: o registro e a decisao, com a medicao que a sustenta.
+
+**Evidencia medida no catalogo de producao:** `organizations` com 0 linhas; `profiles` com 7 usuarios e
+`organization_id` nulo nos 7, logo `get_current_organization_id()` devolve NULL hoje; `fretes_internos` tem
+2 policies permissivas de SELECT e 2 de INSERT, entao as duas policies de organizacao entram em `OR` com
+`auth.uid() IS NOT NULL` e nao bloqueiam nada; em `audit_logs` a leitura de admin sobrevive pela policy
+`Allow admins to view audit logs`; `has_permission` tem 0 policies, 0 chamadas em corpo de funcao e 0 triggers.
+Nenhuma dessas funcoes aparece em `src/`, `supabase/functions/` ou `scripts/`.
+
+**Por que nao remover:** derrubar a FK entrante e 3 policies em producao muda o risco sem mudar comportamento
+observavel. Fica registrado no Adendo 7 do doc 08.
+
+**Censo:** com isso a lista DECIDIR do doc 08 fica sem pendencia (decisoes 1, 2, 2b, 3, 4 e 5 fechadas).
