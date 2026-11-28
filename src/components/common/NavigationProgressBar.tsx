@@ -3,12 +3,12 @@ import { useLocation } from "react-router-dom";
 import nprogress from "nprogress";
 
 // Configure nprogress for premium feel
-nprogress.configure({ 
+nprogress.configure({
   showSpinner: false,
   trickleSpeed: 150,
   minimum: 0.1,
-  easing: 'ease',
-  speed: 400
+  easing: "ease",
+  speed: 400,
 });
 
 export function NavigationProgressBar() {
@@ -16,7 +16,7 @@ export function NavigationProgressBar() {
 
   useEffect(() => {
     nprogress.start();
-    
+
     // Smooth completion
     const timer = setTimeout(() => {
       nprogress.done();
