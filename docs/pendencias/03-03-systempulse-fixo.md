@@ -17,3 +17,11 @@
   verde (Lint, Type Check, Warning Budget Gate, Unit & Integration Tests, Security Scan,
   Dependency Review, quality-gate, Devin Review); deploy de produção confirmado em
   `d952137` ("Deployment has completed").
+- **Correção (revisão de regressão 2026-11-29)**: PARCIAL, não CONCLUÍDO — sobrou um resíduo que a correção
+  do PR #229 não cobriu. `src/components/layout/SystemPulse.tsx:58` ainda tem `status: "online"` fixo no
+  card "Motor de IA" (hoje a única fonte real é `NexusHealthChecks`, `src/hooks/system/useNexusHealth.ts:5-9`,
+  que não cobre IA). Os outros itens do widget usam estado honesto; este não.
+- **Falta (revisão de regressão 2026-11-29)**: adicionar um check de "IA" em `NexusHealthChecks` e na edge
+  `health-check`, estender `checkStatus`/`ComponentKey` em `SystemPulse.tsx:17-25` para essa chave nova, e
+  trocar o `status: "online"` fixo da linha 58 pelo valor real — ou, sem fonte real, usar "indeterminado"
+  como os demais 3 itens do card.

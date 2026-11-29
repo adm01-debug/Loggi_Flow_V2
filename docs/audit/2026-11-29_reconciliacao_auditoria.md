@@ -7,8 +7,11 @@ Consolida três reconciliações feitas nesta sessão contra o `main` atual (bas
 2. Os **940 passos** dos 5 planos especulativos novos (Google Maps, Transportadoras/Rodonaves, Braspress,
    Front-End/Contratos de API, UX de navegação).
 3. Os **300 passos** do plano de QA, que `docs/qa/05-PROGRESSO.md` reivindica como 299/300 `[x]`.
+4. Os **45 itens** do backlog 2026-11-20 que rounds anteriores já tinham marcado RESOLVIDO/CONCLUÍDO —
+   reverificados agora contra o código atual (não só contra o status gravado), para checar regressão.
 
 Fonte completa, item a item (`{id, plan, verify, skeptic}`), dos itens 2 e 3: `docs/audit/2026-11-29_planos_verificacao.json`.
+Fonte do item 4: `docs/audit/2026-11-29_regressao_backlog_45.json`.
 Fonte do item 1: `docs/pendencias/_ordem.md` + os 116 arquivos individuais em `docs/pendencias/*.md`
 (cada um já traz seu próprio bloco `Status`/`Evidência`/`Falta` datado de 2026-11-29). Notas de lote avulsas
 geradas durante a passagem pelos planos futuros estão em `docs/audit/2026-11-29_auditoria_*.md` — este
@@ -188,6 +191,34 @@ localizada:
 - Os 2 Sentry (`QA-285`/`QA-286`) e os itens de custo/contrato (Google Cloud, Mapbox, Route Optimization,
   Braspress, Total Express, Correios, Jadlog) não puderam ser confirmados além do que está documentado —
   são ações fora do alcance de qualquer MCP desta sessão.
+
+## 5. Revisão de regressão — os 45 itens já fechados em rounds anteriores
+
+As seções 1-4 cobrem os itens que ainda precisavam de primeira verificação. Faltava checar se os 45 itens
+que rounds de 2026-11-20/21 já tinham marcado RESOLVIDO/CONCLUÍDO continuam corretos hoje, em vez de
+confiar só no status gravado. Reverificados agora, verificador + cético independente, contra o código
+atual (não contra a ficha):
+
+| Veredito                              | Itens |
+| ------------------------------------- | ----- |
+| CONFIRMADO (correção intacta)         | 41    |
+| PARCIAL (resíduo pequeno não coberto) | 4     |
+| REGRESSÃO (voltou ao estado ruim)     | 0     |
+
+Nenhuma regressão real. Os 4 PARCIAL são resíduos pequenos que a correção original não cobriu por
+completo:
+
+| ID                               | O que sobrou                                                                                                                                                                                                                                  |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `03-03-systempulse-fixo`         | Card "Motor de IA" em `src/components/layout/SystemPulse.tsx:58` ainda tem `status: "online"` fixo — os outros itens do widget já usam estado honesto, este não                                                                               |
+| `03-17-coletas-otif`             | Badges `+12%` (`Coletas.tsx:402`) e `-5% REDUÇÃO` (`:446`) continuam literais, sem calcular a variação real                                                                                                                                   |
+| `03-23-uselogisticsintelligence` | O botão "Iniciar Processamento" (`IntelligentLogisticsWidget.tsx:190-196`) continua sem `onClick` — a ficha original citava dois problemas, o PR #243 só corrigiu um                                                                          |
+| `03-29-qualitygate-estatico`     | `public/quality-gate-report.json` não era regenerado por CI desde o PR #249 (parado em 2026-11-21, budget 105/103, já defasado do teto real de 80); **regenerado nesta revisão** (`npm run quality:report` → 59 arquivos, 78 avisos, 0 erros) |
+
+`AGENTS.md:33` também estava com o número do orçamento de lint desatualizado (105, o real é 80 desde o
+ratchet de 2026-11-25); corrigido nesta revisão.
+
+Dataset completo das 45 reverificações: `docs/audit/2026-11-29_regressao_backlog_45.json`.
 
 ## Próximos passos
 

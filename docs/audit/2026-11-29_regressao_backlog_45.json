@@ -1,0 +1,814 @@
+{
+  "rows": [
+    {
+      "id": "02-05-predict-delays-whatsapp",
+      "verify": {
+        "id": "02-05-predict-delays-whatsapp",
+        "titulo": "predict-delays usa profiles(phone) inexistente + fallback morto",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Lido agora `supabase/functions/predict-delays/index.ts` (405 linhas). Linhas 327-344: busca telefone via `user_notification_preferences` (`.eq(\"notifications_whatsapp\", true).eq(\"notifications_sla\", true)`, linhas 328-332) e `prediction_accuracy_settings` (`select(\"user_id, whatsapp_phone\").eq(\"notify_whatsapp\", true)`, linhas 336-340) — monta `phoneByUser` map (341-344). Envio real nas linhas 357-368: `await invokeFunction(\"whatsapp-notification\", { action: \"send_delay_alert\", phone, ... })`. `grep -n \"profiles\"` no arquivo: 0 ocorrências — não há mais subquery `profiles(phone)`. `grep` pelos refs de projeto morto/alias (`uwbpzfcysppwikfpnzok`, `hgicfqjayrjurivtygqf`): 0 ocorrências neste arquivo. Confirmado também que `invokeFunction` (`supabase/functions/_shared/invokeFunction.ts:50-123`) faz POST HTTP real para `${SUPABASE_URL}/functions/v1/${name}` com `Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}` (linhas 76-88) — não é stub/mock, é envio efetivo.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "02-05-predict-delays-whatsapp",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Lido agora, independentemente, `supabase/functions/predict-delays/index.ts` (405 linhas) e `docs/pendencias/02-05-predict-delays-whatsapp.md`. Linhas 327-344: busca usuários via `user_notification_preferences.eq(\"notifications_whatsapp\", true).eq(\"notifications_sla\", true)` (328-332), depois telefone via `prediction_accuracy_settings.select(\"user_id, whatsapp_phone\").in(\"user_id\", userIds).eq(\"notify_whatsapp\", true)` (336-340), montando `phoneByUser` (341-344) — nenhuma subquery `profiles(phone)`. `grep -n \"profiles\"` no arquivo: 0 ocorrências. `grep` por `uwbpzfcysppwikfpnzok`/`hgicfqjayrjurivtygqf`: 0 ocorrências neste arquivo. Envio real nas linhas 357-368: `await invokeFunction(\"whatsapp-notification\", { action: \"send_delay_alert\", phone, entrega_id/coleta_id, variables })`, e falha é contada (`falhasAlerta`, linha 370) e logada (375-377) — não há fallback morto residual nesse trecho. Confirmei `supabase/functions/_shared/invokeFunction.ts:50-123`: faz POST real para `${SUPABASE_URL}/functions/v1/${name}` com `Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}` (linhas 76-88), trata erro HTTP/timeout/rede e retorna `{ok:false,...}` — é chamada HTTP efetiva, não stub. Isso bate com o que `docs/pendencias/02-05-predict-delays-whatsapp.md` já registra como \"resolvido\" (fix via #211, verificado em `index.ts:314-343`).",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "02-06-nexus-auto-healing-coluna",
+      "verify": {
+        "id": "02-06",
+        "titulo": "nexus-auto-healing usa data_coleta_efetiva (inexistente)",
+        "verdict": "CONFIRMADO",
+        "evidencia": "supabase/functions/nexus-auto-healing/index.ts:50,56,63 usam `data_efetiva_coleta` (nome correto) em `.is(\"data_efetiva_coleta\", null)`, `.update({ data_efetiva_coleta: item.updated_at })` e na string de log \"Set data_efetiva_coleta from updated_at\" — lidos agora no arquivo. Grep em todo `supabase/functions/nexus-auto-healing/` por `data_coleta_efetiva` (nome errado citado no bug original) não retornou nenhuma ocorrência. Coluna confirmada como real em `supabase/migrations/20251215123841_69fdc13e...sql:55` (`data_efetiva_coleta TIMESTAMP WITH TIME ZONE,`) e no tipo `src/components/coletas/types.ts:20` (`data_efetiva_coleta: string | null;`). Linhas atuais (50/56/63) diferem levemente das citadas na ficha (54/60/67), provável drift por edição posterior do arquivo, mas o conteúdo e a correção são os mesmos.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "02-06",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "supabase/functions/nexus-auto-healing/index.ts:50 `.is(\"data_efetiva_coleta\", null)`; :56 `.update({ data_efetiva_coleta: item.updated_at })`; :63 `fix: \"Set data_efetiva_coleta from updated_at\"` — lidas agora, nome correto da coluna. Grep em `supabase/functions/nexus-auto-healing/` por `data_coleta_efetiva` (nome errado do bug original) retornou zero ocorrências. Coluna real confirmada em `supabase/migrations/20251215123841_69fdc13e-5215-49b0-abfb-1c49d264c2a0.sql:55` (`data_efetiva_coleta TIMESTAMP WITH TIME ZONE,`) e em `src/components/coletas/types.ts:20` (`data_efetiva_coleta: string | null;`).",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "02-07-fretes-internos-deleted-at",
+      "verify": {
+        "id": "02-07-fretes-internos-deleted-at",
+        "titulo": "FretesInternos consulta deleted_at em fretes_internos (sem coluna)",
+        "verdict": "CONFIRMADO",
+        "evidencia": "O problema original (filtrar `deleted_at` numa tabela sem essa coluna) está resolvido — mas não do jeito que a ficha descreve hoje, e sim porque a coluna passou a existir de verdade depois.\n\nCódigo atual (lido agora):\n- `src/pages/FretesInternos.tsx:166-168` select com `.is(\"deleted_at\", null)`; `:230-241` update com o mesmo filtro; `:254-261` delete é soft (`update({deleted_at: new Date().toISOString()})`, não `.delete()`); `:290-295` bulk update também filtra `deleted_at`.\n- `src/pages/Relatorios.tsx:129-132` — query em `fretes_internos` com `.is(\"deleted_at\", null)`.\n- `src/hooks/analytics/useDrillDown.tsx:105-108` — idem.\n\nOu seja, o filtro `.is('deleted_at', null)` está de volta nos 3 arquivos citados pela ficha como \"removido\". Isso pareceria regressão, mas:\n\n- `src/integrations/supabase/types.ts:2328-2348` — o tipo `fretes_internos.Row` hoje tem `deleted_at: string | null`, confirmando que a coluna existe no banco (tipos gerados a partir do schema real).\n- `supabase/migrations/20261124130000_fretes_internos_deleted_at.sql:1-15` — migration de 2026-11-24 (`ALTER TABLE public.fretes_internos ADD COLUMN IF NOT EXISTS deleted_at timestamp with time zone`), com o próprio comentário da migration dizendo que em 2026-11-24 a tabela \"NÃO tem deleted_at\" e que a correção da etapa 057 depende dela.\n- `git log --oneline --grep=fretes_internos`: a sequência real é `db8f658 fix(audit): corrige itens 2.7, 2.8 e 2.10 da secao 2 (#213)` (o fix original, que a ficha chama de \"PR #212\" — número levemente diferente, mas é este commit) → depois `9be9e1f feat: adiciona exclusao logica em fretes_internos (coluna deleted_at) (#423)` e `b721b85 fix: exclusão lógica em Fretes Internos (etapa 057) (#427)`, que adicionaram a coluna de verdade e reintroduziram o filtro, agora válido, substituindo o DELETE físico por soft delete.\n\nEntão: o filtro voltou, mas porque a coluna passou a existir legitimamente (etapa 055/057, achado D-02 do QA) — não é regressão do bug 2.7, é evolução correta: o estado \"ruim\" (coluna inexistente sendo filtrada) não existe mais hoje.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "02-07-fretes-internos-deleted-at",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Verificação própria, código e histórico lidos agora (não repeti a leitura do outro agente):\n\n- `src/pages/FretesInternos.tsx:168` select com `.is(\"deleted_at\", null)`; `:241` update com mesmo filtro; `:258` delete é soft (`update({ deleted_at: new Date().toISOString() })`, sem `.delete()`); `:280` updateStatus e `:294` bulkUpdateStatus também filtram `deleted_at`. (Números de linha levemente diferentes dos citados pelo outro agente — 166-168/230-241/254-261/290-295 — mas é o mesmo conjunto de 5 ocorrências, mesma lógica.)\n- `src/pages/Relatorios.tsx:129` — query em `fretes_internos` com `.is(\"deleted_at\", null)`.\n- `src/hooks/analytics/useDrillDown.tsx:107` — idem.\n- `supabase/migrations/20261124130000_fretes_internos_deleted_at.sql` (lido na íntegra): comentário da própria migration confirma que em 2026-11-24 `information_schema.columns` mostrava `fretes_internos` com 13 colunas e SEM `deleted_at`; migration faz `ALTER TABLE public.fretes_internos ADD COLUMN IF NOT EXISTS deleted_at timestamp with time zone`.\n- `src/integrations/supabase/types.ts:2328-2355` — `fretes_internos.Row`/`Insert` hoje têm `deleted_at: string | null`, consistente com a coluna existindo após a migration (tipos gerados a partir do schema).\n- `git log --oneline --all --grep=\"fretes_internos\" -i`: sequência confirmada — `db8f658 fix(audit): corrige itens 2.7, 2.8 e 2.10 da secao 2 (#213)` (fix original que removeu o filtro) → `9be9e1f feat: adiciona exclusao logica em fretes_internos (coluna deleted_at) (#423)` → `b721b85 fix: exclusão lógica em Fretes Internos (etapa 057) (#427)` (reintroduziu o filtro, agora válido, e troca DELETE físico por soft delete) → `7c2e9c3 feat: gate de exclusao logica reprova .delete() em tabela com deleted_at (#430)`.\n\nÚnica ressalva: não consultei o banco ao vivo via MCP (não há MCP \"SUPABASE - LOGGI FLOW V2 - MCP\" disponível nesta sessão) para confirmar a coluna fisicamente — apoiei-me na migration aplicada + types.ts gerado + git log, que são consistentes entre si e com o relato do outro agente.\n\nConcordo integralmente com a análise: o estado \"ruim\" descrito pela ficha (filtro contra coluna inexistente) não existe mais; o filtro atual é legítimo porque a coluna passou a existir de verdade (etapas 055/057). Não é regressão do bug 2.7, é evolução correta — a ficha em `docs/pendencias/02-07-fretes-internos-deleted-at.md` está desatualizada ao não mencionar isso, mas o comportamento de produção está correto.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "02-08-ranking",
+      "verify": {
+        "id": "02-08-ranking",
+        "titulo": "Ranking com embed/user_levels inválido e período não tratado",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Código atual confere com o que a ficha descreve, lido agora:\n- src/pages/Ranking.tsx:69-71 chama `supabase.rpc(\"get_leaderboard\", { limit_count: 100 })`; a função viva no banco (única `CREATE OR REPLACE FUNCTION public.get_leaderboard` do repo, em supabase/migrations/20251228181717_767d69f0-60bc-473c-a2af-938767b9e2a3.sql:2-5) tem assinatura `get_leaderboard(limit_count INTEGER DEFAULT 100, period_filter TEXT DEFAULT 'all')` — nome do parâmetro bate. Migrations posteriores (20260513190419, 20260513190513, 20260515144449, 20260517195022, 20260711153637) só fazem REVOKE/GRANT/ALTER FUNCTION ... SET search_path sobre essa mesma função (identificada por tipos `(integer, text)`), nenhuma delas recria o corpo — a definição de 20251228181717 continua sendo a vigente.\n- A função retorna `user_id, full_name, avatar_url, total_xp, level, coins, streak_days, achievements_count, rank` (colunas reais de `user_levels`/`profiles`/`user_achievements`, via JOIN) — compatível com a interface `LeaderboardEntry` em Ranking.tsx:84-94 e o mapeamento em Ranking.tsx:139-150, incluindo `achievements: Number(u.achievements_count) || 0` (linha 147) tratando o `BIGINT` que chega como string.\n- Embed de badge: Ranking.tsx:104-107 faz `supabase.from(\"user_levels\").select(\"user_id, last_activity_date, rank_display:user_ranks(*)\")`. A FK que sustenta esse embed existe: `user_levels.rank_id REFERENCES user_ranks(id)` (supabase/migrations/20260517191652_096dc9e8-604b-46f8-b774-bccf0864b8c0.sql:30-31), e a tabela `user_ranks` com RLS de leitura pública (`USING (true)`) está na mesma migration (linhas 6-18).\n- Período: a RPC ignora `period_filter` (não é usado no corpo da função), e o filtro de weekly/monthly é feito no front por `last_activity_date` (coluna existente em `user_levels` desde supabase/migrations/20251215162356_...sql) — Ranking.tsx:118-138 calcula `periodCutoff` e filtra `extra.last_activity_date >= periodCutoff`, exatamente como a ficha descreve.\n- `git log --oneline -- src/pages/Ranking.tsx` não mostra nenhum commit revertendo a correção; o último commit que tocou o arquivo depois do fix (71cbe45, #331) só estabiliza o callback de realtime, sem alterar a query/RPC.\nObservação menor: a ficha cita \"PR #212\", mas o commit real no histórico é db8f658 (PR #213, \"corrige itens 2.7, 2.8 e 2.10 da secao 2\") — número de PR na ficha está errado, mas isso não afeta o veredito sobre o código.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "02-08-ranking",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Verificação independente, lida agora:\n- docs/pendencias/02-08-ranking.md: status \"resolvido\", fix cita RPC get_leaderboard + user_levels.rank_display + período no front.\n- src/pages/Ranking.tsx:69-71: `supabase.rpc(\"get_leaderboard\", { limit_count: 100 })`.\n- supabase/migrations/20251228181717_767d69f0-60bc-473c-a2af-938767b9e2a3.sql:2-21: `get_leaderboard(limit_count INTEGER DEFAULT 100, period_filter TEXT DEFAULT 'all')` retorna `user_id, full_name, avatar_url, total_xp, level, coins, streak_days, achievements_count, rank` via JOIN de `user_levels`/`profiles`/`user_achievements`; compatível com a interface `LeaderboardEntry` (Ranking.tsx:84-94) e o mapeamento (Ranking.tsx:139-150, incluindo `Number(u.achievements_count) || 0` na linha 147 tratando o BIGINT-como-string).\n- Confirmei por mim mesmo (`grep -rl \"get_leaderboard\" supabase/migrations/*.sql`) que as 5 migrations posteriores citadas (20260513190419, 20260513190513, 20260515144449, 20260517195022, 20260711153637) só fazem REVOKE/GRANT/ALTER FUNCTION ... SET search_path, identificando a função por `(integer, text)` — nenhuma recria o corpo. A linha 20260517195022:10 usa nomes de parâmetro diferentes (`p_limit, p_period`) na assinatura do ALTER FUNCTION, mas isso é só texto do comando (Postgres casa por tipo, não por nome de parâmetro) e não altera nem recria a função.\n- Embed de badge: Ranking.tsx:104-107 (`user_levels.select(\"user_id, last_activity_date, rank_display:user_ranks(*)\")`). Confirmei em supabase/migrations/20260517191652_096dc9e8-604b-46f8-b774-bccf0864b8c0.sql: linha 29-30 `ALTER TABLE public.user_levels ADD COLUMN IF NOT EXISTS rank_id UUID REFERENCES public.user_ranks(id)`, e linhas 16-17 `CREATE TABLE public.user_ranks` + `ENABLE ROW LEVEL SECURITY` + `CREATE POLICY \"Ranks são visíveis por todos\" ... USING (true)` — FK e RLS pública existem, embed é válido.\n- Período: a RPC não usa `period_filter` no corpo (confirmado lendo o corpo completo da função); Ranking.tsx:118-138 calcula `periodCutoff` e filtra localmente por `extra.last_activity_date`, exatamente como descrito.\n- `git log --oneline -- src/pages/Ranking.tsx`: db8f658 (#213, \"corrige itens 2.7, 2.8 e 2.10 da secao 2\") é o commit do fix; o commit seguinte que tocou o arquivo, 71cbe45 (#331, \"estabiliza callbacks de realtime\"), não altera query/RPC — consistente com \"nenhum commit revertendo a correção\".",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "02-09-ai-assistant-colunas",
+      "verify": {
+        "id": "2.9",
+        "titulo": "ai-logistics-assistant seleciona colunas inexistentes",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Lido agora supabase/functions/ai-logistics-assistant/index.ts (267 linhas, HEAD atual). Linhas 92-117: os 5 selects do Promise.all usam apenas colunas reais — `transportadoras` (id, nome_fantasia, score_performance, homologada; linhas 92-97), `entregas` com join `transportadoras(nome_fantasia)` (linhas 98-104), `entregas` para custo (valor_frete, created_at; linhas 105-111), `ocorrencias` (tipo_ocorrencia, resolvida; linhas 112-115) e RPC `get_carrier_performance_stats` (linha 116). `grep -rn \"score_frete\\|score_pontualidade\\|gravidade\" supabase/functions/ai-logistics-assistant/` e nas migrations não retornou nenhuma ocorrência — as colunas inválidas citadas no backlog não existem mais em lugar nenhum da function. `git log` confirma o commit `35d65b9 fix(audit): corrige 7 quebras da seção 2 (#211)` tocou este arquivo, e não houve commit posterior que as reintroduzisse (histórico do arquivo: 6d29e6a, c342a9d, 1a4c05a, a33c675, 35d65b9).",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "2.9",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Lido agora, independentemente, supabase/functions/ai-logistics-assistant/index.ts (267 linhas, HEAD atual). Confirmo a leitura do outro agente: os 5 selects do Promise.all (linhas 92-116) usam apenas colunas reais: `transportadoras` → id, nome_fantasia, score_performance, homologada (92-97); `entregas` ativas com join `transportadoras(nome_fantasia)` (98-104); `entregas` para custo → valor_frete, created_at (105-111); `ocorrencias` → tipo_ocorrencia, resolvida (112-115); RPC `get_carrier_performance_stats` (116). `grep -n \"score_frete\\|score_pontualidade\\|gravidade\" supabase/` não retornou nenhuma ocorrência em todo o diretório supabase/ (functions + migrations) — as colunas inválidas citadas no backlog não existem em lugar nenhum do código atual. Verdict do item específico \"seleciona colunas inexistentes\": CONFIRMADO.",
+        "falta": "Resíduo do Problema original não coberto pela verificação do outro agente nem pelo \"Verificado\" do backlog: o texto do item também dizia \"tráfego/clima fixos em vez de dinâmicos\". Hoje o clima foi corrigido (dinâmico via OpenWeather, `weather.summary`, linha 162), mas o campo `trafego` continua hardcoded como `\"Não avaliado no momento\"` tanto no default (linha 149) quanto no branch com dados reais (linha 163) — nunca é calculado dinamicamente, e o prompt (linha 186) ainda injeta esse valor fixo como se fosse contexto real. Não bloqueia o CONFIRMADO do item \"colunas\" (que é o foco do título 02-09), mas é um ponto do Problema original que ainda não foi fechado e que o \"Status: resolvido\" do backlog não menciona.",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "02-10-kanban-history-embed",
+      "verify": {
+        "id": "02-10",
+        "titulo": "kanban_history embed action_by_user:profiles(display_name, avatar_url)",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/components/shipping/ExpeditionDetailsDialog.tsx:96-101: fetchTimeline faz supabase.from(\"kanban_history\").select(\"*\") (sem embed). Linhas 116-128: coleta action_by dos eventos e busca separadamente supabase.from(\"profiles\").select(\"id, full_name, avatar_url\").in(\"id\", userIds). Linhas 130-140: monta manualmente action_by_user: { full_name, avatar_url } via profileMap. Nenhum embed PostgREST do tipo action_by_user:profiles(...) existe no código atual (grep por \"action_by_user\" só retorna este arquivo e a ficha). src/integrations/supabase/types.ts:5881 confirma que profiles tem full_name (não display_name), coerente com o diagnóstico original do problema.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "02-10",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "docs/pendencias/02-10-kanban-history-embed.md confirma status \"resolvido\" via PR #212. src/components/shipping/ExpeditionDetailsDialog.tsx:96-101 faz supabase.from(\"kanban_history\").select(\"*\") sem embed. Linhas 116-128: coleta userIds de action_by e busca em separado supabase.from(\"profiles\").select(\"id, full_name, avatar_url\").in(\"id\", userIds). Linhas 130-144: monta action_by_user manualmente via profileMap.get(e.action_by)?.full_name/avatar_url. grep por \"action_by_user\" no repo só retorna este arquivo, a própria ficha de pendência e docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (histórico) — nenhum embed PostgREST action_by_user:profiles(...) ativo. grep por \"display_name\" em src/integrations/supabase/types.ts não retorna nenhuma ocorrência, confirmando que profiles não tem display_name (só full_name).",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "02-11-rodonaves-clientes",
+      "verify": {
+        "verdict": "CONFIRMADO",
+        "id": "02-11-rodonaves-clientes",
+        "titulo": "Gestão de clientes Rodonaves (RTECustomerManager) — actions reais, wrapper {success,data}, handlers de ID e novo endereço",
+        "evidencia": "src/components/rodonaves/RTECustomerManager.tsx: handleSearch (l.237-253) chama \"customer-get-by-taxid\" (taxId) ou \"customer-search\" (key/description); handleSearchFull (l.255-266) chama \"customer-search-full\"; handleSearchById (l.268-276, botão \"Buscar por ID\" na l.422-431) chama \"customer-get-by-id\" com `id`; handleList (l.278-289) chama \"customer-list\"; handleListAddresses (l.291-310) usa \"address-list\" se disponível, senão cai para \"customer-get-by-taxid\" e extrai endereços aninhados (extractAddresses, l.53-73); handleSaveAddress (l.312-336) chama \"address-create\" com os campos do form. O form completo de novo endereço existe em NewAddressForm (l.85-189) e é acionado pelo botão \"Novo\" (l.513-521, showNewAddress). invoke() (l.207-235) lê `data?.success` e `data?.data` (wrapper {success,data}), e extractRows (l.32-44) lê `data.data`, não `data.Result`. Confirmado contra o backend: supabase/functions/rodonaves-api/index.ts tem case \"customer-get-by-id\" (l.1708), \"customer-list\" (l.1714), \"customer-get-by-taxid\" (l.1724), \"customer-search\" (l.1736), \"customer-search-full\" (l.1746), \"address-list\" (l.1756), \"address-create\" (l.1764) — todas as actions usadas pelo frontend existem de fato no backend, nenhuma órfã.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "02-11-rodonaves-clientes",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Verificação independente em src/components/rodonaves/RTECustomerManager.tsx e supabase/functions/rodonaves-api/index.ts. Frontend: handleSearch (l.237-253) chama \"customer-get-by-taxid\" (com taxIdRegistration) ou \"customer-search\" (key/description); handleSearchFull (l.255-266) chama \"customer-search-full\"; handleSearchById (l.268-276, botão l.422-431) chama \"customer-get-by-id\" com `id` numérico; handleList (l.278-289) chama \"customer-list\"; handleListAddresses (l.291-310) usa \"address-list\" quando isActionAvailable, senão cai para \"customer-get-by-taxid\" e extrai endereços via extractAddresses (l.53-73); handleSaveAddress (l.312-336) chama \"address-create\" com `{ body: {...} }`. NewAddressForm (l.85-189) é o form completo, acionado pelo botão \"Novo\" (l.513-521 / showNewAddress). invoke() (l.207-235) lança erro se `!data?.success` e repassa `data`; extractRows (l.32-44) lê `data.data` (não `data.Result`). Backend: todas as actions existem de fato — case \"customer-get-by-id\" (l.1708, exige `id` numérico via requireNumber), \"customer-list\" (l.1714, exige `lastChangedDate`), \"customer-get-by-taxid\" (l.1724, exige `taxIdRegistration` minLength 11), \"customer-search\" (l.1736, usa params.key/description), \"customer-search-full\" (l.1746, idem), \"address-list\" (l.1756, exige `taxIdRegistration`), \"address-create\" (l.1764, chama createAddress({body: params.body}) — compatível com o payload `{body:{...}}` enviado pelo front). Resposta do backend confirmada em l.2028: `new Response(JSON.stringify({ success: true, data: result }))`, batendo exatamente com o wrapper `{success,data}` lido pelo front em invoke()/extractRows. Nenhuma action órfã ou assinatura de parâmetro divergente encontrada.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "02-12-bitrix-test-connection",
+      "verify": {
+        "id": "02-12-bitrix-test-connection",
+        "titulo": "bitrix24-integration sem action test-connection",
+        "verdict": "CONFIRMADO",
+        "evidencia": "supabase/functions/bitrix24-integration/index.ts:89-90 — `switch (body.action) { case \"test-connection\": {` trata a ação de forma side-effect-free (chama crm.item.list com `start: -1`, só verifica alcançabilidade do webhook, comentário na linha 91-92 confirma a intenção). Tipo `BitrixRequest` já lista `\"test-connection\"` na linha 10. src/hooks/security/useIntegrationValidation.tsx:63-69 — `validateBitrix24` continua invocando `supabase.functions.invoke('bitrix24-integration', { body: { action: 'test-connection' } })` (linha 65-66) e tratando erro/sucesso normalmente. Não há `default`/fallback que devolva \"Unknown action\" para esse caso (o erro genérico do switch, linha 466, só dispara para ações não mapeadas, e `test-connection` está mapeada).",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "02-12-bitrix-test-connection",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Confirmado por leitura própria: docs/pendencias/02-12-bitrix-test-connection.md:7-9 já registra \"Status: resolvido\" (fix via PR #211). supabase/functions/bitrix24-integration/index.ts:8-16 — tipo `BitrixRequest.action` lista `\"test-connection\"`. index.ts:89-90 — `switch (body.action) { case \"test-connection\": {` trata a ação de forma side-effect-free: chama `crm.item.list` com `start: -1` (linha 102, comentário \"Bitrix returns only count, no items, for limit -1\") só para checar alcançabilidade do webhook (comentário linha 91-92 confirma a intenção). O fallback `Unknown action: ${body.action}` só existe no `default` do switch, em index.ts:466 — não é alcançado para `test-connection`, que está mapeada. src/hooks/security/useIntegrationValidation.tsx:63-73 — `validateBitrix24` invoca `supabase.functions.invoke('bitrix24-integration', { body: { action: 'test-connection' } })` (linha 65-66) e trata `error`/sucesso normalmente (linhas 68-69), sem nada hardcoded.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "02-13-add-user-xp-grant",
+      "verify": {
+        "id": "02-13-add-user-xp-grant",
+        "titulo": "2.13 — XP pelo front (add_user_xp)",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Migration do grant presente e correta: supabase/migrations/20261120120000_restore_grant_execute_add_user_xp.sql:9 — `GRANT EXECUTE ON FUNCTION public.add_user_xp(p_user_id uuid, p_xp_amount integer, p_coins_amount integer) TO authenticated;`. A assinatura (uuid, integer, integer) é exatamente a da função viva, definida em supabase/migrations/20260314203713_95f85fe5-f0ed-44fb-8a0f-5c2157deda07.sql:8 (`CREATE OR REPLACE FUNCTION public.add_user_xp(p_user_id uuid, p_xp_amount integer, p_coins_amount integer DEFAULT 0)`), então o GRANT bate com o overload real (GRANT ignora o DEFAULT, só compara tipos).\n\nNenhuma migration posterior revoga de novo: `grep -l \"add_user_xp\" supabase/migrations/202611*.sql` só retorna a própria 20261120120000 e a 20261120143337_reconcile_schema_migrations_tracking.sql — nenhuma das revogações de novembro (20261126140000_revoga_execute_publico_funcoes_internas.sql:14-20, que fecha EXECUTE de alert_slow_queries, count_prediction_breach_days(_bulk) e as 4 funções de transição) toca add_user_xp.\n\nEvidência de que o grant já estava aplicado em produção (contradiz o \"pendente de aplicação\" da ficha): supabase/migrations/20261120143337_reconcile_schema_migrations_tracking.sql:79-82 registra `20261120120000_restore_grant_execute_add_user_xp` na lista de \"migrations ja aplicadas (efeito comprovado no schema) ausentes do tracking\" (comentário na linha 62). O commit que corrigiu essa própria reconciliação, `a1da74b` (\"fix: reconcilia target dos inserts de schema_migrations em prod (#222)\", 2026-11-20 15:06:42 -0300), diz explicitamente que o INSERT \"quebrando com 'more target columns than expressions' na aplicacao em prod\" — ou seja, a reconciliação foi de fato rodada contra produção nesse dia.\n\nPontas de uso no front ainda intactas: src/hooks/gamification/useGamification.ts:174 chama `supabase.rpc(\"add_user_xp\", ...)`; src/hooks/ui/useOnboarding.tsx:156 chama `addXP({ amount: step.xpReward, reason: 'onboarding' })` (linha mudou de 148 para 156 só por reorganização do arquivo, chamada intacta).",
+        "falta": "Não houve consulta direta ao banco vivo via SQL nesta sessão para reconfirmar o GRANT no catálogo (pg_proc/information_schema) — o MCP correto para este projeto (\"SUPABASE - LOGGI FLOW V2 - MCP\", projeto jvfhclubfpxrtrrazrgr) não está disponível nesta sessão, só MCPs de outros bancos (Gestão de Clientes, Promo Gifts V4, Zapp Web V2), que a AGENTS.md proíbe usar como substituto. A confirmação acima é por evidência de código/histórico de migrations (a própria migration 20261120143337 registra o efeito do grant como \"comprovado no schema\" em produção), não por leitura ao vivo do catálogo do Postgres."
+      },
+      "skeptic": {
+        "id": "02-13-add-user-xp-grant",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Confirmei de forma independente a cadeia completa de migrations do add_user_xp:\n1) Revogações: supabase/migrations/20260711183644_f0a68bec-ea27-4334-8540-2f34861aa7b1.sql:42 (`REVOKE ALL ... FROM PUBLIC, anon, authenticated`) e supabase/migrations/20260711192237_49e178cc-4f6b-41e7-85a2-5cfa0613cfda.sql:25 (`REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated`) — ambas removem o acesso de `authenticated`.\n2) Regrant: supabase/migrations/20261120120000_restore_grant_execute_add_user_xp.sql:9 — `GRANT EXECUTE ON FUNCTION public.add_user_xp(p_user_id uuid, p_xp_amount integer, p_coins_amount integer) TO authenticated;`. Assinatura bate com a função viva em supabase/migrations/20260314203713_95f85fe5-f0ed-44fb-8a0f-5c2157deda07.sql:8 (uuid, integer, integer DEFAULT 0) — GRANT ignora DEFAULT.\n3) Nenhuma revogação posterior: busquei `add_user_xp` em todo `supabase/migrations/` e a migration 20261126140000_revoga_execute_publico_funcoes_internas.sql (linhas 14-20) só revoga `alert_slow_queries`, `count_prediction_breach_days(_bulk)` e as 4 funções `fn_tr_valida_transicao_*`/`fn_valida_transicao_*` — não toca `add_user_xp`.\n4) Evidência de aplicação em produção: supabase/migrations/20261120143337_reconcile_schema_migrations_tracking.sql:62 (comentário) e :79-82 (INSERT) registram `20261120120000_restore_grant_execute_add_user_xp` como migration \"ja aplicada (efeito comprovado no schema) ausente do tracking\". Confirmei o commit que fixou esse próprio reconcile: `git log -1 a1da74b` mostra \"fix: reconcilia target dos inserts de schema_migrations em prod (#222)\", 2026-11-20 15:06:42 -0300, cuja mensagem diz textualmente que o INSERT original \"quebrava com 'more target columns than expressions' na aplicacao em prod\" — ou seja, esse arquivo foi de fato executado contra produção nesse dia, horas depois da migration do grant (12:00 vs 14:33).\n5) Pontas de front intactas: `grep -n \"add_user_xp\\|addXP\"` confirma src/hooks/gamification/useGamification.ts:174 (`supabase.rpc(\"add_user_xp\", ...)`) e src/hooks/ui/useOnboarding.tsx:156 (`addXP({ amount: step.xpReward, reason: 'onboarding' })`), chamando `useGamification` importado na linha 80 do mesmo arquivo.\n6) A ficha docs/pendencias/02-13-add-user-xp-grant.md tem uma nota de status desatualizada (\"pendente de aplicação em produção — aguardando dono\") que o outro agente corretamente marcou como contradita pela evidência do item 4 — essa nota foi escrita antes da reconciliação de 20261120143337 existir.\nTodos os fatos citados pelo primeiro agente se sustentam na minha leitura independente dos mesmos arquivos (e do commit a1da74b).",
+        "falta": "Mesma lacuna identificada pelo outro agente, que também bate com esta sessão: não há MCP \"SUPABASE - LOGGI FLOW V2 - MCP\" (projeto jvfhclubfpxrtrrazrgr) disponível aqui — só os MCPs de outros bancos (Gestão de Clientes, Promo Gifts V4, Zapp Web V2), que a AGENTS.md proíbe usar como substituto. Não consultei pg_proc/information_schema em produção para confirmar o GRANT ao vivo; a confirmação é por evidência de código + histórico de migrations/commits, não por leitura direta do catálogo do Postgres.",
+        "motivo_divergencia": "Não há divergência — reproduzi de forma independente (greps próprios, leitura dos arquivos de migration citados e do commit a1da74b via git log/git show) os mesmos fatos e chego à mesma conclusão: o GRANT está presente, corresponde à assinatura real da função, nenhuma migration posterior o revoga, há evidência de aplicação em produção, e as chamadas do front permanecem intactas. A mesma limitação de acesso ao banco vivo (MCP correto indisponível nesta sessão) também se aplica aqui."
+      }
+    },
+    {
+      "id": "02-14-webhook-metadata",
+      "verify": {
+        "id": "02-14-webhook-metadata",
+        "titulo": "webhook-status insere metadata não existente em webhook_deliveries",
+        "verdict": "CONFIRMADO",
+        "evidencia": "supabase/functions/webhook-status/index.ts:126-133 (insert de sucesso) e :145-155 (insert de falha): ambos os `supabase.from(\"webhook_deliveries\").insert({...})` atuais usam apenas webhook_id, event_type, payload, response_status, success, error_message — nenhum campo `metadata` em nenhum dos dois inserts. Código lido agora, não a ficha.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "02-14-webhook-metadata",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "supabase/functions/webhook-status/index.ts:126-133 (insert de sucesso) e :145-155 (insert de falha): nenhum dos dois `supabase.from(\"webhook_deliveries\").insert({...})` usa campo `metadata` — só webhook_id, event_type, payload, response_status, success, error_message. Confirmado também pelo schema: supabase/migrations/20260317215104_154b5d22-37a6-4cc8-8919-e48967ba6ebd.sql:25-34 define a tabela sem coluna `metadata` (id/webhook_id/event_type/payload/response_status/success/error_message/created_at). Fix aplicado no commit 35d65b9 (PR #211, \"fix(audit): corrige 7 quebras da seção 2\"), git log confirma.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "02-15-cnpj-remetente-default",
+      "verify": {
+        "id": "02-15-cnpj-remetente-default",
+        "titulo": "Rodonaves: CNPJ remetente padrão",
+        "verdict": "CONFIRMADO",
+        "evidencia": "supabase/functions/rodonaves-api/index.ts:1396-1411 define hoje `const cnpjDefault = Deno.env.get(\"RODONAVES_CNPJ_REMETENTE\") || \"\"` e a função `resolveCnpj(params)`, que só lança ValidationError quando `resolved.length < 11` (ou seja, nem o param nem o default servem) — exatamente o comportamento descrito na ficha. `grep -n 'requireString(params, \"cnpjRemetente\"'` no arquivo não retorna nenhuma ocorrência, confirmando que o padrão antigo (que validava antes do fallback, nas linhas citadas pela ficha: 853/865/878/900/976/1052 da versão pré-fix) não existe mais. `resolveCnpj` é usado nos pontos de chamada (linhas 1447, 1461, 1477, 1499, 1595, 1686) e os demais usos diretos seguem o padrão `params.cnpjRemetente || cnpjDefault` (ex.: linhas 1417, 1490, 1517, 1527, 1537, 1869, 1879, 1935). `git log --all --oneline --grep=cnpj -i` mostra o commit 817700d (\"fix: corrige itens 2.11, 2.13 e 2.15 da secao 2 (#215)\") como origem do fix, e o estado atual do HEAD da branch corrente contém esse código.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "02-15-cnpj-remetente-default",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Confirmado por leitura direta e independente de supabase/functions/rodonaves-api/index.ts. Linha 1396: `const cnpjDefault = Deno.env.get(\"RODONAVES_CNPJ_REMETENTE\") || \"\";`. Linhas 1400-1411: `resolveCnpj(params)` só lê `params.cnpjRemetente`, cai para `cnpjDefault` quando ausente/vazio, e só lança `ValidationError` quando `resolved.length < 11` (nem param nem default servem) — valida DEPOIS do fallback, não antes. `grep -n 'requireString(params, \"cnpjRemetente\"'` no arquivo não retorna nada: o padrão antigo (valida antes do fallback) não existe mais. `resolveCnpj` é chamado em 6 pontos (linhas 1447, 1461, 1477, 1499, 1595, 1686) e os demais usos diretos de `cnpjRemetente` seguem `params.cnpjRemetente || cnpjDefault` sem validação prévia (linhas 1417, 1490, 1517, 1527, 1537, 1645, 1869, 1879, 1935) — nenhum bloqueia o fallback do secret.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "02-16-mission-detail-bitrix",
+      "verify": {
+        "id": "02-16",
+        "titulo": "MissionDetail consulta integracoes_bitrix inexistente",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Grep de `integracoes_bitrix` no repo todo não retorna nenhuma ocorrência em `src/` — só em docs históricos (`docs/pendencias/02-16...md`, `docs/audit/...`, `scripts/db-audit/known-violations.json`). Leitura completa de `src/components/dashboard/MissionDetail.tsx` (266 linhas): a timeline é montada por `buildEventTimeline` (linhas 58-71), que mapeia `shipment.events` reais (`ev.id`, `ev.statusLabel`, `ev.description`, `ev.timestamp`), com fallback em `buildSnapshotTimeline` (linhas 74-102) que usa `shipment.statusLabel`, `shipment.dataEfetiva`, `shipment.previsao` — todos campos reais de `UnifiedShipment` (importado de `@/hooks/logistics/useUnifiedTracking`, linha 15). Não há função `mockTimeline` nem qualquer dado fabricado tipo \"Agente Nexus Alpha\"/\"Agora mesmo\" (citados no pendência histórico 03-06) — os únicos placeholders estáticos são \"—\" para \"Responsável\"/\"Última Sinc.\" no bloco Bitrix (linhas 213-224), que são honestos (sem valor fake). O componente nunca consulta Supabase diretamente; não há import de `supabase` client nem chamada a `.from(\"integracoes_bitrix\")` em nenhum arquivo do repo.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "02-16",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Busca própria: `grep -rn \"integracoes_bitrix\"` no repo só retorna `scripts/db-audit/known-violations.json`, `docs/pendencias/02-16-mission-detail-bitrix.md` e `docs/audit/2026-11-20_funcionalidades_nao_implementadas.md` — nenhuma ocorrência em `src/`. Leitura completa de `src/components/dashboard/MissionDetail.tsx` (267 linhas, confirmada pelo grafo `graphify query` como o único node que define `buildEventTimeline()`/`buildSnapshotTimeline()`): não há import de `supabase` nesse arquivo (`grep -n \"supabase\" src/components/dashboard/MissionDetail.tsx` vazio); a timeline vem de `buildEventTimeline` (L58-71, mapeia `shipment.events` real: `ev.id`, `ev.statusLabel`, `ev.description`, `ev.timestamp`) com fallback `buildSnapshotTimeline` (L74-102, usa `shipment.statusLabel`/`dataEfetiva`/`previsao`, campos reais de `UnifiedShipment` importado de `@/hooks/logistics/useUnifiedTracking`, L15). `grep -rn \"mockTimeline\\|Nexus Alpha\\|Agora mesmo\" src/` não retorna nada. Os placeholders \"—\" para Responsável/Última Sinc. (L213-224) não fabricam dado. `git log --oneline --all | grep 211` confirma o commit `35d65b9 fix(audit): corrige 7 quebras da seção 2 (#211)` existe no histórico, consistente com o que `docs/pendencias/02-16-mission-detail-bitrix.md` cita como fix.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-01-dora-metrics-literal",
+      "verify": {
+        "id": "03-01-dora-metrics-literal",
+        "titulo": "DORAMetrics com métricas literais",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Li agora `src/components/admin/DORAMetrics.tsx:146-222`: o componente usa `useGlobalHealthScore()`, `useRemediationMttr()` e `useRemediationSuggestions()` (linhas 147-149) e deriva `deployLabel`/`sloLabel`/`anomaliesLabel`/`capacityLabel`/`mttrHours` (linhas 155-188, 213-221) a partir de `health.data`, `mttr.data` e `details` — nenhum valor numérico literal tipo \"4.2/dia\" aparece no arquivo. Estado de erro/empty honesto: quando `slo`/`anomaly`/`capacity`/`mttrHours` são `null`, os rótulos caem para \"—\" (ex.: `deriveLabels`, linhas 129-141) e há bloco de loading (224-231) e de erro (232-237). Confirmei que a fonte é real abrindo `src/features/db-observability/hooks/useGlobalHealthScore.ts:23-37`: o hook chama `supabase.rpc(\"get_global_health_score_fast\")` via TanStack Query — não há mock/hardcode. Os três hooks (`useGlobalHealthScore.ts`, `useRemediationMttr.ts`, `useRemediationSuggestions.ts`) existem em `src/features/db-observability/hooks/`.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "03-01-dora-metrics-literal",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Lida de forma independente: src/components/admin/DORAMetrics.tsx:147-149 chama useGlobalHealthScore(), useRemediationMttr(), useRemediationSuggestions(). deriveLabels (linhas 106-144) e fmtHours (83-88) caem para \"—\" quando slo/anomaly/capacity/mttrHours são null. Bloco de loading em 224-231 e de erro em 232-237 existem de fato. Nenhuma ocorrência de valor literal tipo \"4.2/dia\" no arquivo (grep vazio). Confirmado em src/features/db-observability/hooks/useGlobalHealthScore.ts:23-37 que o hook roda via useQuery do TanStack e chama supabase.rpc(\"get_global_health_score_fast\"), sem mock/hardcode. Os arquivos useRemediationMttr.ts e useRemediationSuggestions.ts existem em src/features/db-observability/hooks/ (ls confirmado).",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-02-postmortem-literal",
+      "verify": {
+        "id": "3.2",
+        "titulo": "PostMortemDashboard com incidentes literais",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/features/incidents/components/PostMortemDashboard.tsx:33-38 usa `useRemediationActions()` (hook real, query Supabase) e filtra por `severity === \"critical\" || \"warning\"`; não há mais strings literais \"INC-2026-001/002\" nem valores fabricados — `grep -r \"INC-2026-00\" src/` não retorna nenhum resultado. O componente tem 3 estados reais: loading (linhas 41-47), erro (48-53, \"Erro ao carregar incidentes reais.\") e vazio (54-67, \"Nenhum incidente registrado\"), além da listagem real (68-137) que renderiza campos vindos do hook (incident.id, severity, status, title, created_at, resolved_at, recommended_action/detail). src/features/db-observability/hooks/useRemediationActions.ts:26-40 confirma que os dados vêm de `supabase.from(\"remediation_actions\").select(\"*\")` — não é mock nem dado hardcoded. O commit da resolução (d952137, PR #229 \"feat: substitui metricas simuladas por dados reais nos widgets 3.1-3.5\") é o HEAD atual do arquivo (`git log --oneline -1 -- .../PostMortemDashboard.tsx` aponta para d952137); não há commit posterior que tenha revertido ou reintroduzido literais.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.2",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Verificação própria e independente: src/features/incidents/components/PostMortemDashboard.tsx:33 chama `useRemediationActions()`; linhas 36-38 filtram `a.severity === \"critical\" || a.severity === \"warning\"` (ambos os lados comparam `a.severity`, sem o bug de precedência que a descrição abreviada do outro agente poderia sugerir); linhas 41-67 cobrem loading/erro/vazio reais e linhas 68-153 renderizam campos vindos do hook (incident.id, severity, status, title, created_at, resolved_at, recommended_action/detail). `grep -r \"INC-2026-00\" src/` não retornou nenhum resultado. src/features/db-observability/hooks/useRemediationActions.ts:26-40 confirma `supabase.from(\"remediation_actions\" as never).select(\"*\").order(...).limit(200)` — dado real, não mock. `git log --oneline -3 -- .../PostMortemDashboard.tsx` mostra d952137 (\"feat: substitui metricas simuladas... #229\") como HEAD do arquivo, sem commit posterior revertendo. Arquivo tem 177 linhas, sem TODO/mock residual.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-03-systempulse-fixo",
+      "verify": {
+        "id": "3.3",
+        "titulo": "SystemPulse com status/latência fixos",
+        "verdict": "PARCIAL",
+        "evidencia": "Lido agora `src/components/layout/SystemPulse.tsx` (122 linhas) e `src/hooks/system/useNexusHealth.ts` (104 linhas), ambos inalterados desde o commit `d952137` (merge do PR #229, 2026-11-20 — `git log` confirma que é o único commit a tocar o arquivo). Os 3 componentes \"Base de Dados\", \"Armazenamento\" e \"Autenticação\" (SystemPulse.tsx:37-55) usam `checkStatus(checks, key)` e `latency` vindos de `useNexusHealth()`, que por sua vez chama a edge `health-check` via `supabase.functions.invoke` e mede round-trip real por canal realtime (`useNexusHealth.ts:22-42,65-83`); quando não há medição, `checkStatus` retorna \"indeterminado\" e a latência exibe \"—\" (SystemPulse.tsx:23-24,41). Isso confere com a resolução descrita na ficha para esses 3 itens.\nPorém o 4º componente, \"Motor de IA\" (SystemPulse.tsx:56-61), continua com `status: \"online\"` como literal fixo no código — não há nenhum check de \"Motor de IA\" em `NexusHealthChecks` (`useNexusHealth.ts:5-9`, só `database/storage/auth`), então esse status nunca reflete estado real, exatamente o padrão do bug original (\"Motor de IA online 42ms\" citado na própria ficha). A latência desse item (`latency` real, linha 59) deixou de ser fixa, mas o status continua fabricado.",
+        "falta": "Remover/substituir o `status: \"online\"` hardcoded de \"Motor de IA\" em `src/components/layout/SystemPulse.tsx:58` por um estado real (ex.: novo check de IA no `health-check`/`NexusHealthChecks`) ou, na ausência de fonte real, usar \"indeterminado\" como os demais itens — hoje esse card do widget ainda exibe um status fabricado permanentemente \"online\"."
+      },
+      "skeptic": {
+        "id": "3.3",
+        "concorda": true,
+        "verdict_final": "PARCIAL",
+        "evidencia": "Lidos agora `src/components/layout/SystemPulse.tsx` (122 linhas) e `src/hooks/system/useNexusHealth.ts` (104 linhas). `git log --oneline -- src/components/layout/SystemPulse.tsx` mostra único commit `d952137` (PR #229, 2026-11-20) — arquivo inalterado desde então. `git log --oneline -- src/hooks/system/useNexusHealth.ts` mostra dois commits, `d952137` e depois `9ac856a` (PR #346), mas esse segundo só alterou nome de canal realtime (comentário em `useNexusHealth.ts:25-26` cita \"achado R-09\"), sem adicionar check de IA.\n\nOs 3 itens \"Base de Dados\"/\"Armazenamento\"/\"Autenticação\" (`SystemPulse.tsx:37-55`) usam `checkStatus(checks, key)` tipado só para `ComponentKey = \"database\" | \"storage\" | \"auth\"` (linha 17) e `latency` real vindos de `useNexusHealth()`, que invoca a edge `health-check` (linha 71) e mede round-trip real via canal realtime (`measureLatency`, linhas 22-42); sem medição, `checks` fica `null` → `checkStatus` retorna \"indeterminado\" (linha 23) e `latency` exibe \"—\" (linhas 41,47,53). Confirma a resolução para esses 3.\n\nO 4º item \"Motor de IA\" (`SystemPulse.tsx:56-61`) tem `status: \"online\"` literal na linha 58, fora de qualquer fonte de `useNexusHealth()`. `NexusHealthChecks` (`useNexusHealth.ts:5-9`) só define `database`, `storage`, `auth` — não existe `ai` nem qualquer propriedade equivalente, e a edge `health-check` invocada na linha 71 do hook não é usada para esse item (só a latência genérica, linha 59, é reaproveitada). Logo o status desse card nunca reflete nada real — é exatamente o padrão do bug original citado na ficha.",
+        "falta": "Substituir `status: \"online\"` hardcoded em `src/components/layout/SystemPulse.tsx:58` por um estado real — exigiria adicionar um check de \"IA\" em `NexusHealthChecks` (`src/hooks/system/useNexusHealth.ts:5-9`) e na edge `health-check`, e estender `checkStatus`/`ComponentKey` em `SystemPulse.tsx:17-25` para aceitar essa nova chave — ou, na ausência de fonte real, usar \"indeterminado\" como os demais 3 itens. Hoje esse card do widget ainda exibe um status fabricado permanentemente \"online\", mesmo após o PR #229.",
+        "motivo_divergencia": "N/A — concordo integralmente com o verdict, a evidência e o \"falta\" do outro agente; minha leitura independente do código e do git log confirma cada ponto citado, sem achar nada que o outro agente tenha errado ou omitido."
+      }
+    },
+    {
+      "id": "03-04-livestatusbar-ping",
+      "verify": {
+        "id": "3.4",
+        "titulo": "LiveStatusBar com ping random walk",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/components/dashboard/LiveStatusBar.tsx:24-29,34,54-61 — `pingStatus()` e o item \"Ping\" usam `latency` vindo de `useNexusHealth()` (sem `Math.random` em lugar nenhum do arquivo, grep confirmou 0 ocorrências); quando `latency === null` mostra \"Ping: —\" / tooltip \"Latência não medida neste momento\" em vez de número fabricado. src/hooks/system/useNexusHealth.ts:22-42 (`measureLatency`) mede round-trip real via `supabase.channel(...).subscribe()`, cronometrando `Date.now()` até o evento `SUBSCRIBED` (timeout de 4s resolve `null` se não confirmar), e :65-83 (`refresh`) combina essa medição com a invocação real da edge function `health-check` para os `checks`. `git log --oneline -1 -- LiveStatusBar.tsx useNexusHealth.ts` mostra o toque mais recente é o commit `9ac856a` (PR #346), que endureceu a correção original (nome de canal único por instância para não falsear a latência medida entre hooks concorrentes) — ou seja, a correção não só está intacta, foi revisitada e melhorada depois do PR #229 citado na ficha.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.4",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "src/components/dashboard/LiveStatusBar.tsx:24-29 (`pingStatus`) e :54-61 (item \"Ping\") usam `latency`/`status` desestruturados de `useNexusHealth()` na linha 34; grep próprio por `Math.random` no arquivo retornou 0 ocorrências. Quando `latency === null`, label é \"Ping: —\" e tooltip \"Latência não medida neste momento\" (linhas 55-60) — nada fabricado.\nsrc/hooks/system/useNexusHealth.ts:22-42 — `measureLatency()` cria `supabase.channel(uniqueChannelName(\"nexus-latency-probe\"))`, marca `start = Date.now()` e só resolve o valor real (`Date.now() - start`) no callback `status === \"SUBSCRIBED\"` (linha 34-39); timeout de 4s (linha 28-32) resolve `null` se não confirmar — é round-trip medido, não randômico. Linhas 65-83 (`refresh`) combinam essa medição com `supabase.functions.invoke(\"health-check\", {})` real para compor `checks`.\n`git log --oneline -3 -- LiveStatusBar.tsx useNexusHealth.ts` (rodado por mim): `9ac856a` (PR #346, mais recente) > `d952137` (PR #229, fix original) > `a49bf31`. O commit 9ac856a trocou o nome do canal para `uniqueChannelName(...)` por instância (comentário nas linhas 25-26 do hook cita \"achado R-09\"), ou seja, é um hardening posterior ao fix, não uma regressão.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-05-logisticsmapwidget-kpis",
+      "verify": {
+        "id": "3.5",
+        "titulo": "LogisticsMapWidget com KPIs literais",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Lido agora src/components/dashboard/LogisticsMapWidget.tsx: modal \"Nexus Performance Engine\" (linhas 402-507, cobrindo a faixa citada 421-469) calcula seus 3 KPIs a partir de dados reais — `shipments.length` (L437), taxa de conclusão por filtro de status real (L450-465), contagem de atrasados `shipments.filter(s => s.atrasado).length` (L487-488) — e o gráfico usa `performanceData`, um `useMemo` (L99-120) que agrupa os próprios `shipments` em bins por hora. `shipments` vem de `useUnifiedTracking()` (L71), um hook de dados real, não mock local. Também confirmado: `anomalies` vem de `useBiometricAnomalies()` (L73), hook real. Grep no arquivo por `Math.random|faker|mock|FAKE|hardcod` não retornou nenhuma ocorrência. As linhas exatas 240-262 e 1069-1075 citadas na ficha hoje correspondem a outro trecho (input de busca e chamada `execute-protocol`, respectivamente) — evidência de deriva de números de linha desde a auditoria de 2026-11-20 (arquivo tem 1136 linhas hoje), não de regressão: o modal com os KPIs segue presente, íntegro e alimentado por dados reais.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.5",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Lido agora, independentemente: src/components/dashboard/LogisticsMapWidget.tsx (1136 linhas). Modal \"Nexus Performance Engine\" em L402-507: KPI 1 `{shipments.length}` (L437); KPI 2 taxa de conclusão calculada por filtro real de status (`[\"entregue\",\"finalizado\",\"recebido\",\"coletado\"].includes(s.status)` sobre `shipments`, L450-465); KPI 3 atrasos `shipments.filter(s => s.atrasado).length` (L487-488). Gráfico usa `performanceData` (useMemo, L99-120) que agrega `shipments` em bins por hora de `previsao`. `shipments` vem de `useUnifiedTracking()` (L71, import L46-48 de `@/hooks/logistics/useUnifiedTracking`); verifiquei o próprio hook (`src/hooks/logistics/useUnifiedTracking.tsx`): usa `useQuery` do TanStack Query com `.from(\"entregas\")` (L138) e `.from(\"coletas\")` (L167) via Supabase — dado real de tabela, não mock. `anomalies` vem de `useBiometricAnomalies()` (L73, import L50), hook separado real. Grep próprio por `Math.random|faker|mock|FAKE|hardcod` (case-insensitive) no arquivo: 0 ocorrências. Também confirmei a deriva de linhas citada na ficha: L240-262 hoje é o input de busca \"BUSCAR REMESSA...\" e o botão de troca de mapStyle (dark/satellite), não o modal de KPIs; L1069-1075 hoje é o corpo da chamada `supabase.functions.invoke(\"execute-protocol\", {...})` dentro do callback de ação de anomalia — nenhuma das duas é um KPI literal. docs/pendencias/03-05-logisticsmapwidget-kpis.md confirma status \"CONCLUÍDO em 2026-11-20 via PR #229 (commit b6710412)\" com a mesma resolução (RPCs reais de observabilidade).",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-06-missiondetail-timeline",
+      "verify": {
+        "id": "03-06-missiondetail-timeline",
+        "titulo": "MissionDetail mockTimeline",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Lido agora `src/components/dashboard/MissionDetail.tsx` (HEAD `3a906ee`, último commit no arquivo ainda é `24dbf919` de 21/11): `buildEventTimeline()` (L58-71) deriva a timeline de `shipment.events ?? []`, ordenada por data; `buildSnapshotTimeline()` (L74-102) é o fallback honesto com \"Status Atual\" (`shipment.statusLabel`/`stepIcon(shipment.status)`), \"Entrega Efetivada\" só se `dataEfetiva` existir, e \"Previsão\" só se `shipment.previsao` existir — nenhuma data/texto fabricado. Em L104-109, `timeline = real.length > 0 ? real : buildSnapshotTimeline(...)` e `isSnapshot` controla a legenda em L257-262 (\"Snapshot da missão — histórico em tempo real será exibido quando eventos disponíveis\"). No bloco Bitrix (L188-226), \"Responsável\" e \"Última Sinc.\" mostram \"—\" (L217, L223) e o rótulo é \"Sync: Manual\" (L200) — busquei `grep -n \"Agente Nexus Alpha\\|Agora mesmo\\|Status: Ativo\\|mockTimeline\"` no arquivo e não há nenhuma ocorrência. `git log -1 -- src/components/dashboard/MissionDetail.tsx` confirma que o commit `24dbf9192eef98ce5ddeabcb7c780a8abcd6757f` (21/11) é o último que tocou o arquivo, sem reversão posterior.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "03-06-missiondetail-timeline",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Lido diretamente `src/components/dashboard/MissionDetail.tsx` no HEAD `3a906ee`. `buildEventTimeline()` (L58-71) mapeia `shipment.events ?? []` para steps com `label: ev.statusLabel`, `date: ev.timestamp`, ordenados por data — nenhum dado inventado. `buildSnapshotTimeline()` (L74-102): L76-82 \"Status Atual\" via `shipment.statusLabel`/`stepIcon(shipment.status)`; L83-91 \"Entrega Efetivada\" condicionado a `if (shipment.dataEfetiva)`; L92-100 \"Previsão\" condicionado a `if (shipment.previsao)` — sem data/texto fabricado fora de campos reais do shipment. L105-109: `real = buildEventTimeline(shipment); timeline = real.length > 0 ? real : buildSnapshotTimeline(shipment)`, `isSnapshot = (shipment.events?.length ?? 0) === 0` controlando a legenda \"Snapshot da missão — histórico em tempo real será exibido quando eventos disponíveis\" em L257-262. Bloco Bitrix (L188-226): \"Responsável\" (L213-217) e \"Última Sinc.\" (L219-223) mostram \"—\"; rótulo \"Sync: Manual\" em L200. `Grep` (não grep raw) por `Agente Nexus Alpha|Agora mesmo|Status: Ativo|mockTimeline` no arquivo: 0 ocorrências. `git log --oneline -3 -- src/components/dashboard/MissionDetail.tsx` mostra `24dbf91 feat: (#231)` como último commit tocando o arquivo (seguido por commits anteriores de 2026-11-20/antes), sem commit posterior revertendo. Também confirmado via `graphify query \"MissionDetail timeline mockTimeline\"`: nós `buildEventTimeline()` em L58 e `buildSnapshotTimeline()` em L74, consistentes com a leitura direta.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-07-biometric-scan",
+      "verify": {
+        "id": "3.7",
+        "titulo": "BiometricConsentModal scan falso",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/components/dashboard/BiometricConsentModal.tsx:44 — `const { isSupported, checkSupport, authenticateWithPasskey } = useWebAuthn();` (import real na linha 20, não mock). Linha 55-73 `handleScan`: se `!isSupported` mostra toast de erro e sai (56-61); senão chama `await authenticateWithPasskey()` (63) e só avança para \"success\" se o resultado for verdadeiro (64) — nenhum `setTimeout` simulando scan biométrico. O único `setTimeout` restante é na linha 48-50, um debounce de 0ms para disparar `checkSupport()` no mount (não é o scan falso descrito na ficha), e o da linha 66 é um delay de 800ms de UX pós-sucesso real, não uma simulação de autenticação. Função pura `scanButtonLabel(step, supported)` em 30-36, incluindo \"NÃO SUPORTADO\" quando `supported === false` (31) e aviso de indisponibilidade renderizado em 162-166. Botão desabilitado quando `isSupported === false || isSupported === null` (180-182). Em src/hooks/auth/useWebAuthn.tsx:64-78, `checkSupport` usa `window.PublicKeyCredential` e `PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()` (linha 71) — API WebAuthn real do browser, não simulação. Confirmado via graphify query (BiometricConsentModal() L38 → useWebAuthn() L57, scanButtonLabel() L30) e leitura integral dos dois arquivos.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.7",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Leitura própria e integral de src/components/dashboard/BiometricConsentModal.tsx e src/hooks/auth/useWebAuthn.tsx confirma cada ponto do outro agente. Linha 20: `import { useWebAuthn } from \"@/hooks/auth/useWebAuthn\"` (real, não mock). Linha 44: `const { isSupported, checkSupport, authenticateWithPasskey } = useWebAuthn();`. `handleScan` (55-74): se `!isSupported` (56) mostra toast de erro e retorna (57-61, sem scan); senão `setStatus(\"scanning\")` (62), `await authenticateWithPasskey()` (63), só `setStatus(\"success\")` se `result` truthy (64-65) — sem `setTimeout` simulando a biometria. Único `setTimeout` de \"scan\" é o de 48-50, um debounce de 0ms só para disparar `checkSupport()` no mount (efeito de `isOpen`), não uma simulação de autenticação; o de 66 (`await new Promise((r) => setTimeout(r, 800))`) é delay de UX pós-sucesso real, depois de `authenticateWithPasskey()` já ter resolvido true. `scanButtonLabel` (30-36) é função pura, com \"NÃO SUPORTADO\" quando `supported === false` (31); aviso de indisponibilidade renderizado em 162-166 (`isSupported === false`); botão desabilitado em 180-182 quando `step !== \"idle\" || isSupported === false || isSupported === null`. Em useWebAuthn.tsx, `checkSupport` (64-78) usa `window.PublicKeyCredential` (65) e `await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()` (71) — API nativa do browser, não simulação. Todos os números de linha citados pelo outro agente coincidem exatamente com o que vi.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-08-alertspanel-latencia",
+      "verify": {
+        "id": "3.8",
+        "titulo": "AlertsPanel latência fixa",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/components/dashboard/AlertsPanel.tsx:19 importa useNexusHealth; linha 58 `const { latency } = useNexusHealth();`; linhas 61-64 `processingLabel` retorna \"Processamento em Tempo Real\" (sem número) quando `latency === null`, ou `Processamento em Tempo Real (${latency}ms latência)` quando há medição — zero valor fixo \"8ms\". Linha 429 renderiza `{processingLabel}` no rodapé do painel (dentro do bloco \"Diagnóstico Total\", linhas 422-431). src/hooks/system/useNexusHealth.ts:22-42 (`measureLatency`) mede round-trip real via `supabase.channel(uniqueChannelName(\"nexus-latency-probe\")).subscribe(...)`, com timeout de 4000ms (linha 28-32) que resolve `null` se não confirmar, e canal único (`uniqueChannelName`, linha 27, com comentário citando o achado R-09 de canais duplicados) — mitigação de uma regressão anterior já registrada no próprio hook. `git log --oneline -- src/components/dashboard/AlertsPanel.tsx` confirma o commit `a1e670f` (\"fix: dados reais de latência e cobertura no AlertsPanel e NexusCoverageMap (#233)\") na história e nenhum commit posterior reverteu o arquivo.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.8",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Verificação independente, lendo diretamente src/components/dashboard/AlertsPanel.tsx e src/hooks/system/useNexusHealth.ts: AlertsPanel.tsx:58 `const { latency } = useNexusHealth();`; linhas 61-64 `processingLabel` = \"Processamento em Tempo Real\" (sem número) quando `latency === null`, ou \"Processamento em Tempo Real (${latency}ms latência)\" quando há medição — nenhum literal \"8ms\" existe no arquivo (confirmado por leitura completa do arquivo, 454 linhas). Linha 429 renderiza `{processingLabel}` no rodapé \"Diagnóstico Total\" (linhas 422-431). useNexusHealth.ts:22-42 (`measureLatency`) mede latência real via `supabase.channel(uniqueChannelName(\"nexus-latency-probe\")).subscribe(...)` com `start = Date.now()` (linha 24) e resolve `Date.now() - start` só no callback `status === \"SUBSCRIBED\"` (linhas 34-39); timeout de 4000ms resolve `null` se não confirmar (linhas 28-32), com comentário citando achado R-09 de canais duplicados (linha 26). `git log --oneline -- src/components/dashboard/AlertsPanel.tsx` mostra o commit `a1e670f` (\"fix: dados reais de latência e cobertura...#233\") na história, e o commit mais recente que tocou o arquivo (`daa5f48`, #256, 2026-11-21) só adicionou `useNavigate`/`navigate(\"/admin/telemetria\")` ao botão \"ACESSAR TERMINAL COMPLETO\" — confirmado via `git show daa5f48 -- src/components/dashboard/AlertsPanel.tsx`, sem tocar em `processingLabel` ou `useNexusHealth`. Nenhuma regressão.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-09-nexuscoverage-fixo",
+      "verify": {
+        "id": "3.9",
+        "titulo": "NexusCoverageMap usa SAMPLE_DATA fixo",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Lido agora `src/components/freight/NexusCoverageMap.tsx` (257 linhas, HEAD 3a906ee3): nenhum `SAMPLE_DATA` no arquivo (grep em `src/components/freight` sem matches). `useCoveragePracas()` (linhas 76-101) consulta `supabase.from(\"transportadora_rotas\").select(...).eq(\"ativo\", true)` com embed `transportadora:transportadoras (nome_fantasia)` (linhas 80-94), e `collectPracas` (linhas 49-67) agrega praças por UF com cidades/transportadoras únicas via `addToEntry` (linhas 35-46). `descriptiveText` (linhas 70-74) e `coverageGrid` (linhas 148-181) cobrem explicitamente loading (spinner, linha 154-161), erro (texto \"Falha ao carregar...\" linha 72) e vazio (\"Nenhuma rota ativa cadastrada.\" linha 166) — nenhuma UF fantasma, só as derivadas de `pracas`. `git log --follow -- src/components/freight/NexusCoverageMap.tsx` mostra `a1e670f7` (2026-11-21, PR #233) como o commit mais recente a tocar o arquivo; nenhum commit posterior alterou ou revertou.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.9",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Verificação independente: `grep -rn \"SAMPLE_DATA\" src/components/freight/` sem matches. Leitura completa de `src/components/freight/NexusCoverageMap.tsx` (HEAD 3a906ee): `useCoveragePracas` (linhas 76-101) consulta `supabase.from(\"transportadora_rotas\").select(...).eq(\"ativo\", true)` com embed `transportadora:transportadoras (nome_fantasia)` (linha 89-91); `collectPracas` (linhas 49-67) agrega praças reais por UF via `addToEntry` (linhas 35-46), sem dado inventado. Estados explícitos: loading com spinner (linhas 154-161), erro (`descriptiveText`, linha 72: \"Falha ao carregar a malha de praças do banco de dados.\"), vazio (linha 166: \"Nenhuma rota ativa cadastrada.\"). `git log --oneline --follow -- src/components/freight/NexusCoverageMap.tsx` mostra `a1e670f` (\"fix: dados reais de latência e cobertura no AlertsPanel e NexusCoverageMap (#233)\") como commit mais recente, igual ao citado pelo outro agente; nenhum commit posterior reverteu ou alterou.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-10-negotiation-fixo",
+      "verify": {
+        "id": "03-10-negotiation-fixo",
+        "titulo": "NegotiationAssistant '12% abaixo' fixo",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/components/freight/NegotiationAssistant.tsx:6-35 hoje: prop `averageValue: number | null` recebida (linha 10); `percentBelow(bestValue, averageValue)` (linhas 14-20) calcula `pct = (averageValue-bestValue)/averageValue*100` e só retorna valor quando `pct > 0`; `comparisonText` (linhas 23-35) usa esse cálculo real e cai para \"é a melhor oferta desta consulta.\"/\"...disponível neste momento.\" quando não há base de comparação — nenhum percentual fixo no arquivo. src/pages/CotacaoMultiCanal.tsx:527-555 computa `respondidas` (cotações com status respondido/selecionado e valor_cotado != null) e `averageValue` como média real desses valores (`v.reduce(...)/v.length`, retornando `null` quando `respondidas.length === 0`); linha 854 passa `averageValue={averageValue}` ao componente. Busca por \"12%\"/\"abaixo da média mensal\" em src/ não retorna nenhuma ocorrência em NegotiationAssistant.tsx ou CotacaoMultiCanal.tsx (só hits não relacionados em outros arquivos: useLogisticsIntelligence.tsx:58, Coletas.tsx:402, index.css). `git log` confirma commit `e7cd1b4` presente no histórico local com mensagem \"fix: dados reais em NegotiationAssistant ... (#235)\", batendo com a ficha.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "03-10-negotiation-fixo",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Verificação própria confirma: src/components/freight/NegotiationAssistant.tsx:9-20 — prop `averageValue: number | null` (linha 10); `percentBelow` (linhas 14-20) calcula `pct = (averageValue-bestValue)/averageValue*100` e só retorna quando `pct > 0`. Linhas 23-35 (`comparisonText`): sem `averageValue` → \"é a melhor oferta disponível neste momento.\"; com `averageValue` mas sem economia → \"é a melhor oferta desta consulta.\"; com economia real → \"está {pct}% abaixo da média das cotações desta consulta.\" Nenhum percentual fixo no arquivo. src/pages/CotacaoMultiCanal.tsx:527 define `respondidas` (useMemo) e 549-555 define `averageValue` como média real (`v.reduce(...)/v.length`, retornando `null` quando `respondidas.length === 0`); linha 854 passa `averageValue={averageValue}` ao componente. `grep -rn \"12%\\|abaixo da média mensal\" src/` só retorna hits não relacionados (useLogisticsIntelligence.tsx:58, index.css, Coletas.tsx:402) — nenhum em NegotiationAssistant.tsx/CotacaoMultiCanal.tsx. `git show --stat e7cd1b44` confirma o commit presente no histórico local, mensagem \"fix: dados reais em NegotiationAssistant e conferencia honesta sem OCR simulado (#235)\", tocando exatamente os 3 arquivos citados na ficha (NegotiationAssistant.tsx, CotacaoMultiCanal.tsx, PickupConference.tsx).",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-11-pickupconference-ocr",
+      "verify": {
+        "id": "3.11",
+        "titulo": "PickupConference OCR simulado",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/components/coletas/PickupConference.tsx:130-138 define `onScanUnavailable` (sem setTimeout, sem simulateOCR): dispara toast \"Scanner de documento indisponível\" / \"A extração automática via OCR ainda não está implementada. Use a entrada manual blindada...\" e chama `setStep(\"blind_entry\")` imediatamente. Linha 153 liga o clique do card de scan a `onScanUnavailable` (não a nenhuma simulação). Linhas 162-165: texto do card diz \"Extração automática indisponível — prossegue para conferência manual blindada\". Grep no arquivo inteiro por `simulateOCR|setTimeout|98%|precis` retornou zero ocorrências. supabase/functions/ocr-receipt-processor/index.ts:59 e :68 confirmam `implemented: false` / `ocr_status: 'not_implemented'` ainda hoje.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.11",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Lido pessoalmente: src/components/coletas/PickupConference.tsx:130-138 define `onScanUnavailable` — sem setTimeout, sem campo preenchido automaticamente — que dispara toast \"Scanner de documento indisponível\" / \"A extração automática via OCR ainda não está implementada. Use a entrada manual blindada para conferir volumes e peso.\" e chama `setStep(\"blind_entry\")` de imediato (linha 137). Linha 153 liga o `onClick` do card de scan a `onScanUnavailable`. Linhas 162-165: texto do card é \"Extração automática indisponível — prossegue para conferência manual blindada\". Grep próprio em `src/components/coletas/PickupConference.tsx` por `simulateOCR|setTimeout|98%|precis` = zero ocorrências; grep repetido em todo `src/` por `simulateOCR|98% de precis` também = zero ocorrências. supabase/functions/ocr-receipt-processor/index.ts:57-61 e :66-71 confirmam `implemented: false` e `ocr_status: 'not_implemented'` com comentário explícito (linhas 50-54) dizendo que o bloco antigo fabricava confidence/receiver_name e aplicava efeitos colaterais falsos (marcar entrega como entregue) e que isso foi corrigido. docs/pendencias/03-11-pickupconference-ocr.md confirma status CONCLUÍDO via PR #235 (commit e7cd1b44) com a mesma descrição de resolução.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-12-pickupdetails-custo",
+      "verify": {
+        "id": "03-12-pickupdetails-custo",
+        "titulo": "PickupDetailsDialog custo fixo",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/components/coletas/PickupDetailsDialog.tsx:238-240 — `const custoEstimado = pickup.custo_estimado ?? null; const custoReal = pickup.custo_real ?? null; const custoExibido = custoReal ?? custoEstimado;` (sem fórmula fixa; comentário na linha 237 confirma intenção). Linhas 576-610 usam `custoExibido`/`custoEstimado`/`custoReal` na UI, exibindo \"—\" quando nulos (ex.: linha 580-582, 590-592, 598-600). Grep em src/ por `peso.*1\\.5|lalamove.*25.*15` não retornou nenhuma ocorrência — a fórmula simulada não existe mais em lugar nenhum do código. `custo_estimado`/`custo_real` são colunas reais da tabela `coletas` (src/integrations/supabase/types.ts:1281-1282, dentro do bloco `coletas: { Row: {...} }`), e são selecionadas em src/pages/Coletas.tsx:154 (`observacoes, is_reverse, is_urgent, custo_estimado, custo_real,`), confirmando que o dado vem do banco, não de hardcode. Bloco GED_Nexus em PickupDetailsDialog.tsx:486-500 mostra empty-state honesto (\"Nenhum documento anexado a esta coleta\"), sem qualquer referência a Nota_Fiscal.pdf/Romaneio_Grid.xlsx.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "03-12-pickupdetails-custo",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "src/components/coletas/PickupDetailsDialog.tsx:238-240 (custoEstimado/custoReal/custoExibido vindos de pickup.custo_estimado/custo_real, sem fórmula fixa, comentário linha 237 confirma); :576-610 usam custoExibido/custoEstimado/custoReal na UI com fallback \"—\" (linhas 580-582, 590-592, 598-600); :486-500 bloco GED_Nexus com empty-state \"Nenhum documento anexado a esta coleta\", sem Nota_Fiscal.pdf/Romaneio_Grid.xlsx. Grep próprio (ripgrep) em src/ por `peso.*1\\.5|lalamove.*25.*15|Nota_Fiscal|Romaneio_Grid`: 0 ocorrências. custo_estimado/custo_real confirmados como colunas reais da tabela coletas em src/integrations/supabase/types.ts:1281-1282 e selecionadas em src/pages/Coletas.tsx:154.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-13-cinemathic-hud",
+      "verify": {
+        "id": "03-13-cinemathic-hud",
+        "titulo": "CinematicHUD telemetria fixa",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/components/map/CinematicHUD.tsx (lido integralmente, 107 linhas, HEAD atual = commit 84f200d conforme `git log --oneline -1 -- src/components/map/CinematicHUD.tsx`): linhas 35-41 mostram texto condicional \"RESTORED\"/\"GPS_ATIVO\" (sem número fixo de satélites); linhas 47-55 mostram \"SINAL_OK\" ou `lastSync?.toLocaleTimeString(...)`; linha 64 mostra texto estático \"SIGNAL: NOMINAL\" (rótulo, não métrica inventada); linhas 72-84 (bloco \"Floating Coordinates\") não exibem mais coordenadas numéricas fixas, apenas o texto \"Coordenadas exibidas no mapa\" (linha 81). `grep -n \"SAT_LOCK|HDOP|Grid_Reference|14_FIXED\"` no repo não retorna nenhuma ocorrência em código-fonte (`src/`) — só aparece em `docs/audit/2026-11-20_funcionalidades_nao_implementadas.md` e na própria ficha `docs/pendencias/03-13-cinemathic-hud.md`, que são registros históricos, não código ativo.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "03-13-cinemathic-hud",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Leitura própria de src/components/map/CinematicHUD.tsx (107 linhas, HEAD atual): confirmo `git log --oneline -1 -- src/components/map/CinematicHUD.tsx` = commit 84f200d (\"fix: remove telemetria e coordenadas fixas do CinematicHUD (3.13) (#228)\"). Linhas 35-40: texto condicional \"RESTORED\"/\"GPS_ATIVO\" conforme `isLiveData`, sem contagem de satélites. Linhas 47-55: \"SINAL_OK\" ou `lastSync?.toLocaleTimeString(...)`, não um valor HDOP fixo. Linha 64: string estática \"SIGNAL: NOMINAL\" (rótulo visual, não métrica numérica inventada). Linhas 72-84 (bloco \"Floating Coordinates\"): linha 81 mostra apenas o texto \"Coordenadas exibidas no mapa\", sem coordenadas numéricas fixas (ex.: não há mais \"Grid_Reference_X_245\"). Rodei `grep -rnE \"SAT_LOCK|HDOP|Grid_Reference|14_FIXED\" --include=\"*.ts\" --include=\"*.tsx\" src/` nesta sessão: 0 ocorrências (exit code 1). Isso reproduz de forma independente a mesma checagem do outro agente e bate com a ficha `docs/pendencias/03-13-cinemathic-hud.md` (linha 5: \"commit 84f200d7 (PR #228) removeu a telemetria e as coordenadas fixas\").",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-14-label-qrcode",
+      "verify": {
+        "id": "3.14",
+        "titulo": "MaterialLabelPrinter PDF com placeholder",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/components/labels/MaterialLabelPrinter.tsx:184-208 (lido agora): dentro de handleGeneratePDF, o código importa dinamicamente `QRCodeCanvas` de `qrcode.react` (L184), renderiza-o fora da tela com `createRoot`/`flushSync` (L185-201), extrai o canvas real para data URL PNG (L202-203) e embute via `doc.addImage(qrDataUrl, \"PNG\", 0.8, 2.3, 2.6, 2.6)` (L208) — não há texto placeholder no lugar do QR. `git log -1 -- src/components/labels/MaterialLabelPrinter.tsx` mostra que o commit df04cb6c (PR #237, 2026-11-21) é o último a tocar o arquivo, ou seja, nada foi alterado/revertido depois dele. O commit em si (`git show df04cb6c --stat`) confirma o arquivo no diff com a mensagem \"QR Code real via dataURL no PDF (mesma lib do preview), sem placeholder desenhado\". Grafo (`graphify query`) confirma os edges `MaterialLabelPrinter.tsx --dynamic_import--> qrcode.react` e o import de `jspdf`, consistentes com o código lido.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.14",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Lido agora em src/components/labels/MaterialLabelPrinter.tsx:184-208: L184 importa dinamicamente `QRCodeCanvas` de `qrcode.react`; L185-201 monta um `<div>` fora da tela, cria root React (`createRoot`) e renderiza o QR síncrono com `flushSync`; L202-203 extrai o `<canvas>` real e converte para data URL PNG; L207-208 embute no PDF com `doc.addImage(qrDataUrl, \"PNG\", 0.8, 2.3, 2.6, 2.6)`. Nenhum texto/placeholder no lugar do QR nesse trecho. `grep -in \"placeholder\" MaterialLabelPrinter.tsx` só bate em placeholders de input de busca/select (L271, L279), não relacionados ao PDF/QR. `git log -1 -- src/components/labels/MaterialLabelPrinter.tsx` confirma que df04cb6c (09:48:50 -03, 21/11/2026, PR #237 \"fix: dados reais em custos/docs da coleta e QR real no PDF de etiquetas\") é o commit mais recente a tocar o arquivo — nada foi revertido depois. Essa evidência é equivalente e independente da do outro agente (mesmas linhas, confirmadas por leitura e grep próprios).",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-15-dashboard-executivo",
+      "verify": {
+        "id": "3.15",
+        "titulo": "DashboardExecutivo alertas/metas fixos",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/pages/DashboardExecutivo.tsx:67-115 — `AlertasPreditosCard` hoje trata loading (L68-75: spinner \"Carregando alertas preditivos...\") e vazio (L77-86: \"Sem alertas preditivos no momento\"), renderizando `alertas` reais; nenhum texto fixo como \"Obras na BR-116\" ou \"economia de 12%\" aparece no arquivo (grep sem resultado). L117-149 — `MetasEmFocoCard` calcula `faltantes = targetOtif - otifRate` e exibe `otifRate.toFixed(1)}%` dinâmico; não há mais \"92.4%\" hardcoded. L341-342 — `otifRate` é calculado a partir de `entregues`/`onTime` reais (dados do Supabase via `entregasData`), não um número fixo; L371 `targetOtif: 95` é meta de negócio (não é o bug relatado). L413 — `const { data: alertas, isLoading: alertasLoading } = useRecentAlerts();` consome o hook real. L511-519 — o card é instanciado com `alertas`, `loading={alertasLoading}` e `otifRate={kpis.otifRate}`, `targetOtif={kpis.targetOtif}` vindos do estado computado, não de literais. src/hooks/analytics/useDashboardMetrics.tsx:122-159 — `useRecentAlerts()` faz `Promise.all` com 4 queries reais ao Supabase (`coletas`, `entregas`, `ai_delay_predictions`, `sla_alerts`), sem nenhum dado mockado.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.15",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Verificação própria confirma: src/pages/DashboardExecutivo.tsx:67-86 `AlertasPreditosCard` trata loading (\"Carregando alertas preditivos...\") e vazio (\"Sem alertas preditivos no momento\") antes de renderizar `alertas.slice(0,3)` reais (L90-112). L122-148 `MetasEmFocoCard` calcula `faltantes = Math.max(targetOtif - otifRate, 0)` e exibe `{otifRate.toFixed(1)}%` dinâmico — nenhum \"92.4%\" fixo. Busca por `grep -n \"BR-116\\|economia de 12\\|92\\.4\"` no arquivo: zero resultados. L341-342: `otifRate = entregues.length > 0 ? (onTime.length/entregues.length)*100 : 0`, calculado a partir de `curr` (entregas filtradas por status \"entregue\"/\"finalizado\" com `data_entrega_efetiva` vs `previsao_entrega`) — dado real do Supabase, não literal. L371 `targetOtif: 95` é meta de negócio fixa (não é o bug relatado, que era o valor exibido/otifRate). L413: `const { data: alertas, isLoading: alertasLoading } = useRecentAlerts();`. L511-519: `<AlertasPreditosCard alertas={alertas} loading={alertasLoading} />` e `<MetasEmFocoCard otifRate={kpis.otifRate} targetOtif={kpis.targetOtif} />` — ambos vindos do estado computado. src/hooks/analytics/useDashboardMetrics.tsx:122-159: `useRecentAlerts()` faz `Promise.all` com 4 queries reais ao Supabase (`coletas`, `entregas`, `ai_delay_predictions`, `sla_alerts`), com `console.error` em caso de erro e sem nenhum literal mockado nos alertas gerados.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-16-cotacaofrete-economia",
+      "verify": {
+        "id": "3.16",
+        "titulo": "CotacaoFrete 'Economia Garantida' fixa",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/pages/CotacaoFrete.tsx:64-71 define `quotationStats` via `useMemo` a partir de `flow.quotationResults` (melhor = Math.min dos valores reais, média = soma/length, economia = média-melhor), sem nenhum valor fixo. No JSX, linhas 266-303: card \"Economia Garantida\" usa `formatCurrency(quotationStats.media)` (linha 280) e `formatCurrency(quotationStats.melhor)` (linha 288), e linha 291-296 só mostra a economia (`formatCurrency(quotationStats.economia)`) quando `economia > 0`. Quando não há `quotationResults`, linhas 298-303 renderizam estado honesto: \"Faça uma cotação para comparar transportadoras com dados reais.\" (texto difere ligeiramente do citado na ficha, mas mesmo comportamento: sem dado fixo, sem resultado = mensagem de vazio). Nenhuma ocorrência de \"12.450\" ou \"3.120\" no arquivo (grep vazio). `formatCurrency` importado de `@/lib/formatters` (linha 31); `flow.quotationResults` é dado real do hook (usado também em export, linha 74, e props do componente de resultados, linha 193).",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.16",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Confirmado por leitura própria de src/pages/CotacaoFrete.tsx (lido integralmente, linhas 1-314). Linhas 64-71: `quotationStats = useMemo(() => { const results = flow.quotationResults; if (!results || results.length === 0) return null; const values = results.map(r => r.valor_total); const melhor = Math.min(...values); const media = values.reduce((s,v)=>s+v,0)/values.length; return {melhor, media, economia: media-melhor, total: results.length}; }, [flow.quotationResults])` — cálculo real, sem constante. Linhas 266-304 (card \"Economia Garantida\"): linha 280 `formatCurrency(quotationStats.media)`, linha 288 `formatCurrency(quotationStats.melhor)`, linhas 291-296 mostram economia só `quotationStats.economia > 0`, e linhas 298-303 (ramo `else`, quando `quotationStats` é null) renderizam \"Faça uma cotação para comparar transportadoras com dados reais.\" — estado vazio honesto. `grep -n \"12.450\\|3.120\" src/pages/CotacaoFrete.tsx` retornou vazio, confirmando ausência dos valores fixos antigos. `flow.quotationResults` vem de `useQuotationFlow.tsx:33` (`useState<QuotationResult[]>`) e é usado também em `exportData` (linha 74) e como prop de `QuotationResults` (linha 193), reforçando que é dado real do fluxo de cotação, não mock local ao componente auditado.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-17-coletas-otif",
+      "verify": {
+        "id": "03-17-coletas-otif",
+        "titulo": "Coletas OTIF simulado",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/pages/Coletas.tsx (lido agora, estado atual na branch main): linha 228-235 calcula `leadTimeHoras` real a partir de `data_recebimento - data_prevista_coleta` (média em horas, `Math.max(...,0)`); linha 273 formata `leadTime: leadTimeHoras !== null ? \\`${leadTimeHoras.toFixed(1)}h\\` : \"—\"` (sem dado = \"—\", não mais string fixa \"18.4h\"). Linhas 237-263: agregação semanal real `porDia`/`diasSemana` construída com `diaIndex(c.created_at)` sobre o array `coletas` vindo da query Supabase (linhas 147-164, select com `data_prevista_coleta, data_efetiva_coleta, data_recebimento, created_at` reais da tabela `coletas`, `.is(\"deleted_at\", null)`), não array literal. Linha 426: badge `{stats.leadTime !== \"—\" ? \"ESTÁVEL\" : \"SEM DADO\"}` condicional à métrica. Linhas 455-465: mini-barras usam `stats.diasSemana.map(...)` com `height: ${d.divergencia}%`. Linha 513: `<AreaChart data={stats.diasSemana}>` consumindo a mesma agregação. Grep por \"Simulado|mock|hardcode|TODO\" no arquivo: nenhuma ocorrência. `git log -3 -- src/pages/Coletas.tsx` mostra commits posteriores (71cbe45, 1ec5135, bb22496) que não tocaram a lógica de OTIF/leadTime, consistente com ausência de regressão.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "03-17-coletas-otif",
+        "concorda": false,
+        "verdict_final": "PARCIAL",
+        "evidencia": "src/pages/Coletas.tsx (lido agora, main): confirmo o núcleo que o outro agente achou — leadTime real (228-235), agregação semanal real `porDia`/`diasSemana` (238-263) a partir do array `coletas` da query Supabase real (147-164), badge ESTÁVEL/SEM DADO condicional (426), AreaChart/mini-barras consumindo `stats.diasSemana` (456-465, 513). Porém a auditoria original que abriu este item (docs/audit/2026-11-20_funcionalidades_nao_implementadas.md:126, item 3.17) lista explicitamente \"badges `ESTÁVEL`/`-5% REDUÇÃO`\" como parte do que precisava sair de simulado. No código atual, dois badges de tendência continuam string fixa, sem nenhuma relação com `stats`: linha 401-403 `<Badge className=\"bg-success/10 ...\">+12%</Badge>` no card OTIF, e linha 445-447 `<Badge className=\"bg-destructive/10 ...\">-5% REDUÇÃO</Badge>` no card Taxa Divergência — nenhum dos dois lê `stats.otif`, `stats.taxaDivergencia` ou `stats.diasSemana`, são JSX literal. O grep \"Simulado|mock|hardcode|TODO\" (usado pelo outro agente) não captura isso porque não há comentário marcando — é hardcode sem flag, não ausência de hardcode.",
+        "falta": "Calcular de fato a variação (ex.: OTIF/divergência da semana atual vs. semana anterior a partir de `coletas`) e substituir os badges fixos \"+12%\" (linha 402) e \"-5% REDUÇÃO\" (linha 446) por esse valor real, ou remover o badge quando não houver base de comparação — mesmo padrão já aplicado ao badge ESTÁVEL/SEM DADO (linha 426). Arquivo: src/pages/Coletas.tsx.",
+        "motivo_divergencia": "O outro agente verificou corretamente o leadTime e a agregação semanal (que de fato saíram de simulado para real) e usou grep por palavras-chave (\"Simulado|mock|hardcode|TODO\") para confirmar ausência de resíduo — mas esse grep não pega hardcode sem comentário de aviso. Os badges \"+12%\" e \"-5% REDUÇÃO\" eram parte explícita do escopo original do item 3.17 (citados nominalmente na auditoria-fonte) e continuam JSX literal, nunca lidos de `stats`; a nota de resolução em docs/pendencias/03-17-coletas-otif.md só menciona o badge ESTÁVEL/SEM DADO como corrigido, nada sobre esses dois. Isso é resíduo de simulação dentro do próprio escopo do item, não um bug novo fora de escopo — por isso rebaixo de CONFIRMADO para PARCIAL em vez de concordar."
+      }
+    },
+    {
+      "id": "03-18-inteligenciafrete-acoes",
+      "verify": {
+        "id": "3.18",
+        "titulo": "InteligenciaFrete 'Ações Corretivas' estáticas",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/pages/InteligenciaFrete.tsx:647-709 — card 'Ações Corretivas' usa dados reais: `abusiveFreights[0].transportadora`/`.estado`/`.valor_frete - .avgForState` (L650-659) e `consolidationOpportunities.length`/`summary.consolidationSavings` (L683-690), cada um com estado honesto quando vazio ('Sem fretes abusivos' L672-677; 'Sem consolidação pendente' L701-706). Botões têm `onClick` real: L665 `onClick={() => setActiveTab(\"abusivos\")}` e L694 `onClick={() => setActiveTab(\"consolidacao\")}`. Tabs são controladas: L56 `const [activeTab, setActiveTab] = useState(\"impacto\")` e L244 `<Tabs value={activeTab} onValueChange={setActiveTab} ...>`. Grep no arquivo inteiro por `+40%` e `4.200`/`4200` não encontrou ocorrências — o hardcode antigo citado na auditoria não existe mais.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.18",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "src/pages/InteligenciaFrete.tsx:56 `const [activeTab, setActiveTab] = useState(\"impacto\")`; L244 `<Tabs value={activeTab} onValueChange={setActiveTab} className=\"w-full\">` (controlada); L647-679 card 'Ações Corretivas' renderiza dados reais do hook `useFreightIntelligence` (`abusiveFreights[0].transportadora`/`.estado`, `abusiveFreights[0].valor_frete - abusiveFreights[0].avgForState` via `formatCurrency`) com estado vazio honesto \"Sem fretes abusivos\" (L672-677) e botão real L661-668 `onClick={() => setActiveTab(\"abusivos\")}`; L681-708 bloco de consolidação usa `consolidationOpportunities.length` e `summary.consolidationSavings` com estado vazio \"Sem consolidação pendente\" (L700-707) e botão real L692-697 `onClick={() => setActiveTab(\"consolidacao\")}`. Grep case-insensitive no arquivo por `\\+40%|4\\.200|4200|TODO|mock` retornou zero ocorrências — confirma ausência do hardcode antigo.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-19-cotacao-api-simulada",
+      "verify": {
+        "id": "3.19",
+        "titulo": "\"Cotar via API\" não chama API real",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Lido agora em src/pages/CotacaoMultiCanal.tsx (HEAD 3a906ee, commits e4392b7 #226 e 97192d5 #252 presentes no histórico): (1) `handleCotarAPI` (linhas 415-441) continua calculando `valorCalculado = taxa_fixa + preco_por_kg*peso` localmente, mas grava `status: \"pendente\"` e `observacoes: \"Cotação via Nexus Blast (API) — aguardando resposta da transportadora\"` (linhas 435-439), não mais \"respondido\" calculado como falso-positivo de API real — resposta real segue por `handleRespond`/Registrar Resposta, como a ficha descreve. (2) `STRATEGY_WEIGHTS` (linhas 126-134) tem os pesos reais Normal 0.7/0.2/0.1, Urgente 0.2/0.6/0.2, Evento 0.4/0.4/0.2, usado em `weights` (linha 134) e aplicado tanto nos badges (linhas 685-697: Preço/Prazo/Perf) quanto no cálculo de ordenação \"Melhor Custo-Benefício\" (linhas 927-931). (3) `<Select value={nexusStrategy} onValueChange={setNexusStrategy}>` (linha 664) está controlado de fato. (4) `grep -n \"automation would trigger here\"` no arquivo não retornou nenhuma ocorrência — comentário falso foi removido.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.19",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Verificação própria em src/pages/CotacaoMultiCanal.tsx (HEAD 3a906ee): (1) `handleCotarAPI` começa na linha 415 e grava `status: \"pendente\"` com observação \"Cotação via Nexus Blast (API) — aguardando resposta da transportadora\" (confirmado via sed nas linhas ~415-441); o valor ainda é calculado localmente (`taxa_fixa + preco_por_kg*peso`), mas não é mais travestido de resposta real — fica como estimativa à espera de resposta, como a ficha 03-19 descreve na seção \"Resolução\". (2) `STRATEGY_WEIGHTS` nas linhas 126-134 tem Normal 0.7/0.2/0.1, Urgente 0.2/0.6/0.2, Evento 0.4/0.4/0.2; `weights` (linha 134) é usado nos badges Preço/Prazo/Perf (bloco por volta da linha 685, confirmado no sed) e no cálculo `bestValue` de \"Melhor Custo-Benefício\" (linha 925, `scoreA = valor_cotado*weights.price + prazo_dias*50*weights.time`). (3) `<Select value={nexusStrategy} onValueChange={setNexusStrategy}>` confirmado no bloco da \"Estratégia Nexus\". (4) `grep -n \"automation would trigger here\" src/pages/CotacaoMultiCanal.tsx` não retornou nada — comentário falso removido. (5) `git log --oneline` confirma e4392b7 (#226) e 97192d5 (#252) no histórico antes do HEAD 3a906ee. Todos os pontos do outro agente se sustentam de forma independente.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-20-dashboard-cotacoes-simula",
+      "verify": {
+        "id": "3.20",
+        "titulo": "DashboardCotacoes \"Simular Resposta WA\" insere dado falso",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/pages/DashboardCotacoes.tsx (665 linhas): grep por \"Simular\", \"[Simulado]\" e \"Retentativa disparada\" (toast isolado) não encontra nenhum — o botão \"Simular Resposta WA\" e a inserção fake em cotacoes_multicanal não existem mais no arquivo. Em DashboardCotacoes.tsx:635-657, o botão \"Forçar Retentativa\" (dentro do dialog de Histórico/Auditoria, status \"pendente\") chama updateCotacao.mutate({ id, retry_count: (retry_count??0)+1, workflow_logs: [...workflow_logs, {action:\"retentativa_manual\", timestamp, details:\"Retentativa disparada manualmente pelo usuário\"}] }) — não é mais um toast sem ação. O empty-state de logs (linhas 611-616) mostra \"Cotação registrada via {canal}. Aguardando resposta da transportadora.\", sem \"[Simulado]\". Em src/hooks/logistics/useCotacoesMulticanal.tsx:121-149, updateCotacao faz supabase.from(\"cotacoes_multicanal\").update(updateData).eq(\"id\", id) — UPDATE real na linha existente, não INSERT de linha fake; o único INSERT do hook é createCotacao (linhas 83-119, com transportadora_id vindo de `data`, não hardcoded) e esse mutation não é importado/usado em DashboardCotacoes.tsx (só updateCotacao é desestruturado, linha 183).",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.20",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "src/pages/DashboardCotacoes.tsx: grep por \"Simular\" e \"createCotacao\" no arquivo não encontra nenhum resultado. Linhas 183-185: apenas `updateCotacao` é desestruturado de `useCotacoesMulticanal()` (createCotacao não é importado/usado). Linhas 611-616: empty-state de logs mostra \"Cotação registrada via {canal}. Aguardando resposta da transportadora.\" (sem \"[Simulado]\"). Linhas 635-658: botão \"Forçar Retentativa\" (condicional a status===\"pendente\") chama `updateCotacao.mutate({ id, retry_count: (retry_count??0)+1, workflow_logs: [...workflow_logs, {action:\"retentativa_manual\", timestamp, details:\"Retentativa disparada manualmente pelo usuário\"}] })`. src/hooks/logistics/useCotacoesMulticanal.tsx:121-153 (updateCotacao): `supabase.from(\"cotacoes_multicanal\").update(updateData).eq(\"id\", id)` — UPDATE real, não insert fake. Linhas 83-119 (createCotacao): único INSERT do hook, com transportadora_id vindo do parâmetro `data` (não hardcoded), e confirmadamente não referenciado em DashboardCotacoes.tsx.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-21-rastreamento-interpolado",
+      "verify": {
+        "evidencia": "src/pages/RastreamentoRealTime.tsx:149-193 — marker \"truck\" só é adicionado quando `shipment.status` é \"em_transito\"/\"saiu_entrega\" E `shipment.coordinates` existe (linha 154); usa `gps.lat/gps.lng` reais (linha 156-160), popup mostra status/previsão reais e o rótulo \"Telemetria GPS: Somente posição de despacho\" (linha 186-187), sem velocidade nem qualidade de sinal GPS inventadas. Comentário na linha 149-150 confirma a intenção: \"Marker do veículo só quando há coordenada GPS real... Sem telemetria, não se inventa posição, velocidade ou sinal GPS.\" Em src/hooks/logistics/useUnifiedTracking.tsx:255-257, `coordinates` é derivado diretamente de `e.latitude`/`e.longitude` do banco (tabela entregas), sem nenhum cálculo de interpolação. Grep por \"interpolad|48 km|EXCELENTE|velocidade\" no arquivo da página não retornou nenhuma ocorrência de código (só o comentário mencionado). `git log --oneline -- src/pages/RastreamentoRealTime.tsx` confirma o commit 0f32426 (PR #242, \"fix: torna mapa de rotas e rastreamento em tempo real honestos\") presente no histórico da main, sem revert ou commit posterior que reintroduza o problema.",
+        "falta": "",
+        "id": "03-21",
+        "titulo": "RastreamentoRealTime posição interpolada",
+        "verdict": "CONFIRMADO"
+      },
+      "skeptic": {
+        "id": "03-21",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "src/pages/RastreamentoRealTime.tsx:151-154 — marker \"truck\" só entra em `markers` quando shipment.status é \"em_transito\"/\"saiu_entrega\" E shipment.coordinates existe; linhas 156-160 usam gps.lat/gps.lng reais, sem cálculo de interpolação; linhas 185-187 popup mostra \"Telemetria GPS: Somente posição de despacho\" (honesto); comentário linhas 149-150 confirma a intenção. Grep -i \"interpolad|48 km|EXCELENTE|velocidade\" no arquivo só retorna a linha 150 (comentário), nenhuma ocorrência em código. src/hooks/logistics/useUnifiedTracking.tsx:255-258 — coordinates = e.latitude && e.longitude ? {lat,lng} : undefined, direto da tabela entregas, sem interpolação. git log --oneline -- src/pages/RastreamentoRealTime.tsx mostra 0f32426 (PR #242, \"torna mapa de rotas e rastreamento em tempo real honestos\") seguido por fa1afdb e c3c72a9, nenhum dos quais reintroduz posição/velocidade/GPS inventados.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-22-mapa-rotas-time-travel",
+      "verify": {
+        "id": "3.22",
+        "titulo": "MapaRotas time travel",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Commit 0f32426 (\"fix: torna mapa de rotas e rastreamento em tempo real honestos (03-21/03-22) (#242)\") confirmado ancestor de origin/main (`git merge-base --is-ancestor 0f32426 origin/main` retornou true; origin/main hoje em 4bee01d). Lido src/pages/MapaRotas.tsx atual (597 linhas): (1) markers usam coordenadas reais — linhas 199-200 `lat: r.coordinates?.lat ?? r.latitude`, `lng: r.coordinates?.lng ?? r.longitude`, e mapMarkers (linhas 271-285) filtra `p.lat && p.lng` e usa `p.lat!`/`p.lng!` diretos, sem nenhuma interpolação de posição; (2) o slider de tempo (`timeTravelValue`, linha 65) só filtra `nexus_tactical_logs` por `event_time` real na query (linhas 98-116), não altera posições dos markers; (3) `lastSync` hoje é `const [lastSync] = useState<Date>(new Date())` (linha 77), fixo no mount — `git log -p -- src/pages/MapaRotas.tsx` mostra que o PR #242 removeu o `useEffect` anterior (visível no diff) que fazia `setLastSync(historyDate)` fabricando um timestamp de sync baseado no valor do slider de time-travel quando `timeTravelValue < 95`; esse useEffect fabricador não existe mais no arquivo atual (grep por \"interpolat\" em MapaRotas.tsx não retorna nada; a única ocorrência de \"interpolate\" no diretório de mapas é em src/components/map/MapboxMap.tsx:400, uma expressão de estilo Mapbox por zoom de `circle-radius`, não dado de posição/tempo fabricado).",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.22",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Verificação própria, independente: (1) `git merge-base --is-ancestor 0f32426 origin/main` retorna true; origin/main hoje em eefa37a3 (divergência do `4bee01d` citado pelo outro agente é só avanço normal da main entre as duas checagens, não afeta a conclusão). (2) Lido src/pages/MapaRotas.tsx atual: linha 77 `const [lastSync] = useState<Date>(new Date())` — fixo no mount, sem nenhum `setLastSync` no arquivo (`grep -n \"setLastSync\\|lastSync\"` só retorna a declaração e os dois usos de leitura, linhas 356 e 443); nenhum efeito recalcula `lastSync` a partir de `timeTravelValue`. (3) Linhas 199-200 `lat: r.coordinates?.lat ?? r.latitude ?? undefined`, `lng: r.coordinates?.lng ?? r.longitude ?? undefined` — coordenadas reais da rota. (4) `mapMarkers` (linhas 271-285) filtra `p.lat && p.lng` e usa `p.lat!`/`p.lng!` diretos, sem cálculo baseado em tempo. (5) `fetchLogs` (linhas 98-134) filtra `nexus_tactical_logs` por `event_time` real via `.lte`/`.gte` quando `timeTravelValue < 95` (linhas 104-113) — dado real, não fabricado. (6) `grep -rni \"interpolat\" src/pages/MapaRotas.tsx src/components/map/` só acerta `src/components/map/MapboxMap.tsx:400`, dentro de uma expressão de estilo Mapbox (`circle-radius` por zoom), não dado de posição/tempo. (7) `git show 0f32426 --stat` confirma o commit e sua mensagem: \"MapaRotas: markers usam lat/lng reais da rota, removida interpolacao temporal do historico e ultimo sync inventado\".",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-23-uselogisticsintelligence",
+      "verify": {
+        "id": "3.23",
+        "titulo": "useLogisticsIntelligence otif simulado",
+        "verdict": "PARCIAL",
+        "evidencia": "src/hooks/logistics/useLogisticsIntelligence.tsx:13 `const otif = metrics.otifRate;` (dado real da RPC via useDashboardMetrics, não mais otif=92 fixo) e linhas 27-30: `hasCriticals = (delaySummary?.criticos || 0) > 0` + `hasOperationalLoad = (metrics?.alertasCriticos || 0) + (metrics?.coletasAtrasadas || 0) >= 3` (condição real, sem highVolumeSP fabricado). Nenhuma ocorrência de \"Simulated\" ou \"highVolumeSP\" no arquivo hoje. Porém src/components/dashboard/IntelligentLogisticsWidget.tsx:190-196 ainda renderiza o `<Button>` \"Iniciar Processamento\" sem prop `onClick` (confirmado via grep: o único `onClick` do arquivo é na linha 225, para outro botão de biometria) — esse botão é consumido pelo mesmo widget que usa o hook (linha 18 import, linha 30 `const { healthScore, optimizations } = useLogisticsIntelligence();`).",
+        "falta": "A ficha descreve dois problemas em \"O que era falso\" (otif/highVolumeSP simulados E botão sem onClick), mas a seção \"Correção (PR #243)\" só cobre o primeiro. O botão \"Iniciar Processamento\" em src/components/dashboard/IntelligentLogisticsWidget.tsx:190-196 continua sem handler, decorativo — esse detalhe nunca foi corrigido e não está documentado como pendente separada."
+      },
+      "skeptic": {
+        "id": "3.23",
+        "concorda": true,
+        "verdict_final": "PARCIAL",
+        "evidencia": "src/hooks/logistics/useLogisticsIntelligence.tsx:13 `const otif = metrics.otifRate;` (dado real vindo de useDashboardMetrics, sem otif=92 fixo) e linhas 27-30 `hasCriticals = (delaySummary?.criticos || 0) > 0` / `hasOperationalLoad = (metrics?.alertasCriticos || 0) + (metrics?.coletasAtrasadas || 0) >= 3` — condição real, sem highVolumeSP fabricado; grep confirma ausência de \"Simulated\"/\"highVolumeSP\" no arquivo. Em src/components/dashboard/IntelligentLogisticsWidget.tsx, `grep -n \"onClick\"` retorna só a linha 225 (`onClick={() => setIsBiometricOpen(true)}`, botão de biometria); o `<Button>` \"Iniciar Processamento\" está na linha 195, dentro do bloco 190-196, sem prop onClick — confirmado lendo o trecho (linhas 170-230). O próprio docs/pendencias/03-23-uselogisticsintelligence.md:4 lista esse botão sem onClick em \"O que era falso\", mas a seção \"Correção (PR #243)\" (linha 5) só fala de otif/alertasCriticos/coletasAtrasadas, nada sobre o botão. `grep -rn \"Iniciar Processamento\" docs/pendencias/` só acerta esse mesmo arquivo (e dois outros arquivos que citam IntelligentLogisticsWidget por outro motivo: roteirização e passkeys), ou seja, não há pendência separada documentada para o botão.",
+        "falta": "Nenhuma lacuna na checagem do outro agente — a evidência própria reproduz o mesmo arquivo/linha e a mesma conclusão: botão decorativo não corrigido e não documentado como pendência separada.",
+        "motivo_divergencia": "Sem divergência — segunda leitura independente do hook, do widget e dos arquivos em docs/pendencias confirma integralmente o verdict PARCIAL e a evidência do primeiro agente."
+      }
+    },
+    {
+      "id": "03-24-ai-assistant-clima-fixo",
+      "verify": {
+        "id": "3.24",
+        "titulo": "ai-logistics-assistant clima/trânsito fixos",
+        "verdict": "CONFIRMADO",
+        "evidencia": "supabase/functions/_shared/weather.ts:65-109 implementa getWeather() que busca condição real na OpenWeather (api.openweathermap.org) por lat/lon via safeFetch, com fallback honesto \"Clima não avaliado (...)\" se faltar OPENWEATHER_API_KEY ou a chamada falhar. getWeatherForRoutes() (weather.ts:115-142) agrega summary + analyzedCount a partir das coordenadas das entregas ativas. Em supabase/functions/ai-logistics-assistant/index.ts:140-167, contextAmbiental começa com clima/trafego = \"Não avaliado no momento\" (defaults) e, quando entregasAtivas.length > 0, filtra entregas com latitude/longitude (linha 155) e chama getWeatherForRoutes(coords) (linha 160), setando contextAmbiental.clima = weather.summary e pontos_analisados = weather.analyzedCount (linhas 161-166); trafego permanece \"Não avaliado no momento\" (linha 163) — não há fonte de tráfego conectada, estado declarado honestamente. O systemPrompt consome esses valores dinâmicos em index.ts:185-186 (\"- Clima: ${contextAmbiental.clima}\" / \"- Tráfego: ${contextAmbiental.trafego}\"), não mais strings fixas apresentadas como \"tempo real\". Import de getWeatherForRoutes confirmado em index.ts:7.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.24",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Verifiquei diretamente (leitura própria): supabase/functions/_shared/weather.ts:65-109 (getWeather) busca lat/lon na OpenWeather via safeFetch com allowedHosts=[api.openweathermap.org]; sem OPENWEATHER_API_KEY (isSecretConfigured, linha 70) retorna available:false + \"Clima não avaliado (OPENWEATHER_API_KEY ausente)\" (linha 73); erro HTTP ou exceção também caem em fallback honesto (linhas 87-97 e 100-108) — nunca lança, nunca inventa dado. getWeatherForRoutes (weather.ts:115-142) itera coords, agrega summary só com snapshots available=true e retorna analyzedCount. Em supabase/functions/ai-logistics-assistant/index.ts: import de getWeatherForRoutes na linha 7; contextAmbiental (linhas 142-151) nasce com clima/trafego = \"Não avaliado no momento\"; se entregasAtivas.length>0 (linha 153), filtra entregas com latitude/longitude (linhas 154-159), chama getWeatherForRoutes(coords) (linha 160) e seta contextAmbiental.clima=weather.summary e pontos_analisados=weather.analyzedCount (linhas 161-166); trafego continua fixo em \"Não avaliado no momento\" (linha 163) — sem fonte de tráfego, estado declarado como tal. O systemPrompt usa esses valores dinamicamente em \"- Clima: ${contextAmbiental.clima}\" / \"- Tráfego: ${contextAmbiental.trafego}\" (linhas 185-186), não mais string fixa apresentada como tempo real. Todos os números de linha do outro agente conferem com o arquivo atual (pequeníssima diferença de +/-1 linha em um ponto, sem impacto na substância).",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-25-predict-delays-clima",
+      "verify": {
+        "id": "3.25",
+        "titulo": "predict-delays fator clima é rótulo",
+        "verdict": "CONFIRMADO",
+        "evidencia": "supabase/functions/predict-delays/index.ts:95-96 seleciona latitude/longitude de `entregas`; linhas 188-192 montam `coords` filtrando entregas com lat/lon e chamam `getWeatherForRoutes(coords)` antes do prompt; linha 200 injeta `clima: weather.summary` nos DADOS enviados ao LLM (não apenas no enunciado). supabase/functions/_shared/weather.ts:65-109 (`getWeather`) confirma fallback honesto: sem OPENWEATHER_API_KEY retorna \"Clima não avaliado (OPENWEATHER_API_KEY ausente)\" (linha 73); erro HTTP retorna \"Clima não avaliado (OpenWeather {status})\" (linha 95); exceção de rede retorna \"Clima não avaliado (falha na consulta externa)\" (linha 105); `getWeatherForRoutes` (linhas 115-141) sem nenhuma coordenada geocodificada retorna \"Sem coordenadas geocodificadas nas rotas ativas\" (linha 135) — mesma família de fallback honesto descrita na ficha. Migration `supabase/migrations/20251215181739_...sql:1-12` confirma que as colunas `latitude`/`longitude` existem de fato na tabela `entregas`. `git log` no arquivo mostra o commit `a33c675` (\"fix: clima real OpenWeather nas functions de IA (03-24/03-25) (#251)\") seguido só de commits posteriores de hardening (timeout, safeFetch, mensagem de erro, secret placeholder) — nenhum deles revertendo a lógica de clima; o código hoje no HEAD é o mesmo mecanismo descrito, sem regressão.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.25",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "predict-delays/index.ts:95-96 select inclui latitude/longitude de entregas; 189-192 monta coords (filtra lat&&lon) e chama getWeatherForRoutes(coords); 200 injeta clima: weather.summary dentro do objeto DADOS serializado para o LLM, não apenas no texto fixo do prompt. _shared/weather.ts:69-76 fallback \"OPENWEATHER_API_KEY ausente\"; 87-97 fallback \"OpenWeather {status}\"; 100-108 fallback \"falha na consulta externa\"; getWeatherForRoutes:131-139 fallback \"Sem coordenadas geocodificadas nas rotas ativas\" quando nenhuma coord disponível — todos honestos, sem simular clima. Migration 20251215181739_*.sql:1-12 cria de fato latitude/longitude (DECIMAL) em public.entregas com índice. git log --oneline -- supabase/functions/predict-delays/index.ts mostra a33c675 (#251, \"fix: clima real OpenWeather\") seguido só de b9ee6d1 (safeFetch), fb17198 (timeout) e 330f6d3 (mensagem de erro) — nenhum reverte a lógica de clima real.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-26-estatisticas-fixas",
+      "verify": {
+        "id": "03-26",
+        "titulo": "estatísticas fixas em 3 telas",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Código atual (HEAD, commit ba49b7b presente em `git log --oneline`) sem nenhum dos valores fixos antigos — grep por \"Latência média|OPTIMIZED|Conciliação 100%|145ms|94.8%\" em src/ só acha \"OPTIMIZED\" em src/components/dashboard/KPICard.tsx:134, arquivo não relacionado a este item (é uma tag de badge genérica, não a string fixa da auditoria). Nas 3 telas citadas: (1) src/pages/IntegracaoBitrix.tsx:287-289 renderiza `logs.length > 0 && logs[0].created_at ? \\`Último log: ${format(...)} (${logs[0].status})\\` : \"Nenhuma sincronização registrada ainda\"`, com `logs` vindo de query real em `bitrix_sync_logs` (linha 92-107, `.from(\"bitrix_sync_logs\")...order(\"created_at\")...limit(20)`) — dado real + fallback honesto, não valor fixo. (2) src/pages/ConfiguracoesFrete.tsx:593-595 renderiza `{selectedCarrier.regioes_atendidas?.length ?? 0} regiões configuradas`, contagem real do array `regioes_atendidas` do carrier selecionado (campo tipado na linha 69, usado em updates reais nas linhas 265-288). (3) src/pages/ConciliacaoAutomatica.tsx:194-201 calcula `pctConciliados` em runtime: `matchResults.length > 0 ? Math.round((conciliados.length / matchResults.length) * 100) : 0`, onde `conciliados`/`matchResults` vêm de `useState<MatchResult[]>` (linha 57) populado pelo processamento real, não constante fixa. Commit citado `ba49b7b1` existe em main: `git log --oneline | grep ba49b7b` → \"ba49b7b fix: substitui estatisticas fixas por dados reais (03-26) (#245)\". Últimas modificações dos 3 arquivos: 2026-11-26 (commit 1ca9d74), posterior ao fix e sem reversão.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "03-26",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Verificação independente confirma as 3 telas: (1) src/pages/IntegracaoBitrix.tsx:287-289 — `{logs.length > 0 && logs[0].created_at ? \\`Último log: ${format(...)} (${logs[0].status})\\` : \"Nenhuma sincronização registrada ainda\"}`, com `logs` de query real em `bitrix_sync_logs` (linhas 92-107: `.from(\"bitrix_sync_logs\").select(...).order(\"created_at\",{ascending:false}).limit(20)`). (2) src/pages/ConfiguracoesFrete.tsx:592-596 — `{selectedCarrier.regioes_atendidas?.length ?? 0} regiões configuradas`, contagem real do array do carrier selecionado. (3) src/pages/ConciliacaoAutomatica.tsx:194-201 — `pctConciliados = matchResults.length > 0 ? Math.round((conciliados.length / matchResults.length) * 100) : 0`, com `conciliados`/`matchResults` calculados em runtime a partir de `useState`. Grep próprio por \"Latência média|OPTIMIZED|Conciliação 100%|145ms|94.8%\" em src/ só retorna `src/components/dashboard/KPICard.tsx:134: tag: 'OPTIMIZED'`, string de badge genérica não relacionada ao item. `git log --oneline | grep ba49b7b` confirma commit \"ba49b7b fix: substitui estatisticas fixas por dados reais (03-26) (#245)\" presente no histórico de `main` (HEAD atual em 3a906ee, com ba49b7b no log ancestral), sem commits de reversão posteriores tocando esses 3 arquivos.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-27-authhero-depoimentos",
+      "verify": {
+        "id": "3.27",
+        "titulo": "AuthHeroSection depoimentos fixos",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Lido src/pages/auth/AuthHeroSection.tsx (447 linhas) integralmente hoje. Linhas 36-82: array `testimonials` não contém mais depoimentos fictícios de clientes externos — cada item descreve uma funcionalidade real do produto (rastreamento, previsão de atrasos, automação de frete, etc.), todos com `company: \"LogiFlow\"` (o próprio produto, não empresa-cliente inventada). Linhas 84-113: array `stats` não contém mais \"150 empresas\" nem \"99.9% Uptime\" — foi substituído por métricas auditáveis do próprio repo: `{value: 43, label: \"Edge functions\"}`, `{value: 78, label: \"Telas de gestão\"}`, `{value: 161, label: \"Tabelas com RLS\"}`, `{value: 17, label: \"Pipelines de deploy\"}`. Linhas 115-120: `trustBadges` também não cita uptime (\"RLS em 161 tabelas\", \"LGPD\", \"Edge isolation\", \"Suporte 24/7\"). Conferi o número 43 contra a realidade: `ls supabase/functions/ | wc -l` = 45 entradas, das quais `_shared/` e `import_map.json` não são funções → 43 funções reais, batendo com o stat. `git log --follow --oneline -- src/pages/auth/AuthHeroSection.tsx` mostra apenas dois commits: a48bf31 (anterior) e bf72eb8 \"fix: torna AuthHeroSection honesta (03-27) (#247)\" — nenhum commit posterior tocou o arquivo, ou seja, a correção do PR #247 não foi revertida.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.27",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Lido src/pages/auth/AuthHeroSection.tsx (447 linhas) integralmente. Linhas 36-82: `testimonials` traz 5 itens, todos com `company: \"LogiFlow\"` (produto, não cliente externo) e `content` descrevendo funcionalidades reais (rastreamento, previsão de atrasos, automação de frete, OTIF/gamificação, integrações). Linhas 84-113: `stats` = Edge functions 43, Telas de gestão 78, Tabelas com RLS 161, Pipelines de deploy 17 — nenhum \"150 empresas\" ou \"99.9% Uptime\". Linhas 115-120: `trustBadges` = \"RLS em 161 tabelas\", \"LGPD\", \"Edge isolation\", \"Suporte 24/7\" — sem menção a uptime. Verifiquei eu mesmo: `ls supabase/functions/ | wc -l` = 45; descontando `_shared/` e `import_map.json` (não são funções) = 43, batendo com o stat da linha 86. `git log --follow --oneline -- src/pages/auth/AuthHeroSection.tsx` (rodado por mim) retornou exatamente 2 commits: `bf72eb8 fix: torna AuthHeroSection honesta (03-27) (#247)` e `a49bf31 docs: fecha prod-readiness com inventario e evidencia (#147)` — nenhum commit tocou o arquivo depois do fix; a correção não foi revertida. (Nota: o outro agente grafou o hash do commit anterior como \"a48bf31\"; o real é \"a49bf31\" — erro de digitação sem efeito na conclusão.)",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "03-29-qualitygate-estatico",
+      "verify": {
+        "id": "3.29",
+        "titulo": "QualityGate lê JSON estático",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/pages/admin/QualityGate.tsx:33 ainda faz `fetch(\"/quality-gate-report.json\", { cache: \"no-store\" })` — isso não mudou, mas o ponto da auditoria original era que o arquivo continha dados simulados/hardcoded, não que a leitura fosse via fetch. A correção do PR #249 (commit f8c8fad, 2026-11-21) substituiu o conteúdo de public/quality-gate-report.json por dados reais: scripts/generate-quality-report.mjs:20-71 roda `npx eslint . --format json` e `npx tsc --noEmit` de verdade (com guard contra relatório vazio/falso-verde nas linhas 36-39 e 50-59) e grava o resultado real em public/quality-gate-report.json. Confirmei que o arquivo hoje no HEAD tem generatedAt=2026-11-21T15:44:53.936Z, totals={files:63, warnings:103, errors:0} e budget={lintWarnings:105, lintErrors:0, tsErrors:0} — exatamente os números que o próprio PR introduziu e que coincidem com o budget hoje documentado em AGENTS.md (lintWarnings 105 / lintErrors 0 / tsErrors 0). `git status --short public/quality-gate-report.json` está limpo (sem divergência do commit) e `git log` mostra que nem public/quality-gate-report.json, nem scripts/generate-quality-report.mjs, nem src/pages/admin/QualityGate.tsx tiveram qualquer commit depois de f8c8fad (#249) — ninguém reintroduziu dado fake nem revogou a correção.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.29",
+        "concorda": false,
+        "verdict_final": "PARCIAL",
+        "evidencia": "Confirmo o essencial do outro agente: src/pages/admin/QualityGate.tsx:33 ainda faz fetch(\"/quality-gate-report.json\"), e scripts/generate-quality-report.mjs (commit f8c8fad, PR #249, 2026-11-21) de fato roda eslint/tsc reais e gravou public/quality-gate-report.json com generatedAt=2026-11-21T15:44:53.936Z, totals={files:63,warnings:103,errors:0}, budget={lintWarnings:105,...} — isso bate com o que o outro agente achou. Divergência: esse budget de 105 já está obsoleto. `.warning-budget.json` hoje (fonte real da CI, usada por scripts/check-warning-budget.mjs) tem lintWarnings=80, não 105 — baixado pelo commit e8ad814 \"chore: crava o teto de avisos de lint em 80 (etapa 269/299) (#464)\", datado de 2026-11-25, ou seja 4 dias DEPOIS do f8c8fad que gerou o report.json. O próprio comentário em .warning-budget.json confirma: \"2026-11-25: ratchet ... medida 80 avisos, 0 erros ... o teto agora é a contagem real\". Logo, o JSON que o QualityGate.tsx exibe (103 avisos, teto 105) está defasado em relação ao estado real do repo (teto 80, ~80 avisos medidos); `git grep` em .github/workflows/*.yml não encontrou nenhum workflow que rode generate-quality-report.mjs — a regeneração é manual e nada a aciona quando o budget muda. O outro agente afirma que os números \"coincidem com o budget hoje documentado em AGENTS.md\" — isso é verdade, mas só porque o próprio AGENTS.md:33 também ainda cita 105 e está desatualizado frente à fonte real `.warning-budget.json` (80).",
+        "falta": "public/quality-gate-report.json não foi regenerado desde 2026-11-21 (commit f8c8fad) e ficou obsoleto depois do ratchet de budget em 2026-11-25 (commit e8ad814, #464, 80 avisos); não há workflow de CI que rode scripts/generate-quality-report.mjs automaticamente, então a página /admin/quality-gate pode mostrar números e status de orçamento que não refletem mais a realidade do repo, sem qualquer indicação de que o snapshot está velho. AGENTS.md:33 também precisa ser atualizado de 105 para 80.",
+        "motivo_divergencia": "O outro agente validou corretamente que o dado deixou de ser simulado/hardcoded (mecanismo real via eslint/tsc), mas tratou a coincidência entre o JSON de 2026-11-21 e o AGENTS.md como confirmação de que tudo está correto \"hoje\", sem checar a fonte de verdade atual (.warning-budget.json) nem o histórico de commits posteriores ao f8c8fad. Essa checagem revela que tanto o report.json quanto o AGENTS.md estão desatualizados frente ao teto real (80), e que não existe automação para manter o report sincronizado — um gap operacional que o outro agente não reportou (`falta` ficou vazio)."
+      }
+    },
+    {
+      "id": "03-30-analyticscharts-fallback",
+      "verify": {
+        "id": "3.30",
+        "titulo": "AnalyticsCharts fallback zerado",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/components/analytics/AnalyticsCharts.tsx:26 `const chartData = data ?? [];` e :36-39 renderiza \"Sem dados no período selecionado.\" quando `chartData.length === 0`. Segundo componente de gráfico no mesmo arquivo repete o padrão em :110 e :127-130. Busca por `visual stability`, geração de meses sintéticos (`Array.from`/`generateFallback`/placeholder) no arquivo retornou zero ocorrências — não existe mais o fallback com dados zerados citado na auditoria original.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "3.30",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "src/components/analytics/AnalyticsCharts.tsx:26 `const chartData = data ?? [];` com :36-39 renderizando \"Sem dados no período selecionado.\" quando `chartData.length === 0`; segundo componente (DistributionChart) repete o padrão em :110-117 e :127-130. Grep por `visual stability|generateFallback|Array.from.*month` no arquivo: zero ocorrências — não há mais geração de meses sintéticos zerados. `git log --oneline -- src/components/analytics/AnalyticsCharts.tsx` mostra o commit `2c38634 fix: remove fallback zerado do AnalyticsCharts (03-30) (#250)`, confirmando que a correção citada no pendências.md (CONCLUÍDO em 2026-11-21 via PR #250) está de fato aplicada no HEAD atual.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "04-05-botoes-sem-handler",
+      "verify": {
+        "id": "04-05-botoes-sem-handler",
+        "titulo": "4.5 — Botões sem handler",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Reconferidos contra o código atual (grep real em 2026-11-29, branch claude/docs-reauditoria-05-10-a-05-13-261129-1029): ExpeditionDetailsDialog.tsx:361 \"Log Detalhado\" presente; AuditTrailViewer.tsx:256-287 \"Restaurar Selecionados\" ainda chama `.upsert(log.old_data as Record<string, unknown>)` com contagem de falhas (linha 309); IntegracaoBitrix.tsx:261 \"Abrir CRM\" usa `webhookUrl` configurado (linha 525 mutation); RastreamentoPublico.tsx:473 \"CENTRAL\" ligado a `shareWhatsApp()` (wa.me, linha 173); FreightTableManager.tsx:88-310 \"Importar CSV\" chama `onAdd(...)`; RotaResultsList.tsx:271-307 exibe `contato_comercial`/`whatsapp_operacional`/`email_comercial` reais da transportadora; NotificationCenter.tsx:348 navega para `/configuracoes?tab=notifications`; AlertsPanel.tsx:436 navega para `/admin/telemetria`; PerformanceChart.tsx:75-94 tem `handleRefresh`/`handleMaximize` com Fullscreen API real; TelemetryViewer.tsx:213-227 chevron com `setExpandedId` funcional; LogisticaReversa.tsx:226 \"Nova Solicitação\" abre dialog, linha 329 `handleExport`; MobileQuickActions.tsx:157-179 abre `Sheet` real com `AIAssistant` lazy-loaded; Configuracoes.tsx:216 lê `tabFromUrl = searchParams.get(\"tab\")`. Todos os 13 itens do inventário citados na ficha seguem presentes e funcionais no código atual, sem reversão.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "04-05-botoes-sem-handler",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Reconferido com grep/Read independentes em 2026-11-29 no HEAD atual (sem repetir a leitura do outro agente): ExpeditionDetailsDialog.tsx:361 botão \"Log Detalhado\" existe. AuditTrailViewer.tsx (caminho real: src/components/audit/AuditTrailViewer.tsx, não src/components/admin/) linhas 255-287: ação \"Restaurar Selecionados\" chama `.upsert(log.old_data as Record<string, unknown>)` com contadores `restored`/`failed` e mensagem de erro agregando falhas (toast.error em 307-313). IntegracaoBitrix.tsx: \"Abrir CRM\" (linha 261) e `webhookUrl` usado em `updateConfigMutation.mutate(webhookUrl)` (linha 525) — webhook real, não mock. RastreamentoPublico.tsx:473 botão \"CENTRAL\" tem onClick próprio (461-471) que abre `https://wa.me/?text=...`; é funcionalmente equivalente a `shareWhatsApp()` (linha 166-173, usado por outro botão na linha 480), mas não é literalmente a mesma função — handler real existe, só a descrição da ligação está um pouco imprecisa. FreightTableManager.tsx: \"Importar CSV\" (linha 310) alimenta `onAdd` (linhas 152/218), prop real passada pelo componente pai. RotaResultsList.tsx:271-303 exibe `contato_comercial`, `whatsapp_operacional` (wa.me) e `email_comercial` (mailto) reais de `group.transportadora`. NotificationCenter.tsx:348 `navigate(\"/configuracoes?tab=notifications\")`. AlertsPanel.tsx:436 `navigate(\"/admin/telemetria\")`. PerformanceChart.tsx:75-96 `handleRefresh`/`handleMaximize` com `requestFullscreen`/`exitFullscreen` reais. TelemetryViewer.tsx:213 `setExpandedId` funcional. LogisticaReversa.tsx:228 \"Nova Solicitação\" (dialog em 486), `handleExport` definido em 154 e usado em 329. MobileQuickActions.tsx: `AIAssistant` lazy-loaded (16-18), renderizado dentro de `Sheet` real (157-179). Configuracoes.tsx:216 lê `tabFromUrl = searchParams.get(\"tab\")` e usa para abas (223-224). Todos os 13 itens do inventário seguem presentes e funcionais no código atual.",
+        "falta": "",
+        "motivo_divergencia": "Sem divergência de mérito. Única ressalva factual: o caminho real de AuditTrailViewer.tsx é src/components/audit/ (não src/components/admin/ como implícito na ficha original), e o botão \"CENTRAL\" em RastreamentoPublico.tsx chama um onClick inline equivalente, não literalmente a função nomeada `shareWhatsApp()` — detalhes de evidência, não afetam o veredito (CONFIRMADO) nem indicam regressão ou item pendente."
+      }
+    },
+    {
+      "id": "04-06-rotas-404",
+      "verify": {
+        "id": "04-06",
+        "titulo": "Rotas que dão 404",
+        "verdict": "CONFIRMADO",
+        "evidencia": "HEAD atual é 3a906ee (2026-11-29), commit do fix e271db7 (#255) está no histórico. Reverifiquei os 5 arquivos citados na ficha contra o código atual: src/components/search/GlobalSearch.tsx:129 navega para \"/central-rastreamento\" e :157 para \"/perfil\" (não mais /rastreamento ou /profile). src/components/dashboard/QuickActions.tsx:58 path \"/rastrear\" e :252 navigate(\"/audit-trail\") (não mais /rastreamento-publico ou /historico). src/components/common/Breadcrumbs.tsx:69,125 e src/hooks/common/useNavigationHistory.tsx:44 usam \"/melhor-envio\" (não /gestao-melhor-envio). src/components/layout/AppSidebar.tsx:197-200 tem as 4 entradas admin órfãs: Telemetria (/admin/telemetria), Rate Limit (/rate-limit), ADR (/admin/adr), Quality Gate (/admin/quality-gate). Confirmei ainda que todas as 8 rotas de destino existem de fato em src/App.tsx: linhas 134 (/perfil), 162 (/central-rastreamento), 164 (/audit-trail), 169 (/rate-limit), 170 (/admin/telemetria), 173 (/admin/adr), 175 (/admin/quality-gate), 178 (/rastrear) — nenhuma delas é 404.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "04-06",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "HEAD atual 3a906ee (2026-11-29); commit e271db7 (PR #255, 2026-11-21) está no histórico (`git log --oneline` confirma). Busquei de forma independente nos 5 arquivos citados: GlobalSearch.tsx:129 `navigate(\"/central-rastreamento\")`, :157 `navigate(\"/perfil\")` — nenhum resquício de `/rastreamento` ou `/profile`. QuickActions.tsx:58 `path: \"/rastrear\"`, :252 `navigate(\"/audit-trail\")`. Breadcrumbs.tsx:69 e :125 usam `/melhor-envio`; useNavigationHistory.tsx:44 idem — nenhuma referência a `/gestao-melhor-envio`. AppSidebar.tsx:197-200 tem as 4 entradas admin: Telemetria (`/admin/telemetria`), Rate Limit (`/rate-limit`), ADR (`/admin/adr`), Quality Gate (`/admin/quality-gate`). Confirmei em App.tsx que as 8 rotas existem: :134 `/perfil`, :162 `/central-rastreamento`, :164 `/audit-trail`, :169 `/rate-limit`, :170 `/admin/telemetria`, :173 `/admin/adr`, :175 `/admin/quality-gate`, :178 `/rastrear`. Todas as linhas e caminhos coincidem com o relatado pelo outro agente.",
+        "falta": "",
+        "motivo_divergencia": "Sem divergência — minha busca independente (grep direto nos 5 arquivos + App.tsx) reproduziu as mesmas linhas e valores reportados pelo outro agente."
+      }
+    },
+    {
+      "id": "04-07-mapas-sem-markers",
+      "verify": {
+        "id": "04-07-mapas-sem-markers",
+        "titulo": "4.7 — Mapas sem onMarkerClick",
+        "verdict": "CONFIRMADO",
+        "evidencia": "Código atual (HEAD 3a906ee) confere com a ficha: src/components/map/MapboxMap.tsx:47,70,536-537,550 expõe a prop `onMarkerClick` e dispara o callback no listener de clique do marcador. src/pages/MapaRotas.tsx:96 declara `selectedRouteId`, L208-211 deriva `selectedRoute`, L213-215 define `handleMarkerClick` que seta o id, L354 passa `onMarkerClick={handleMarkerClick}` ao MapboxMap, e L357-428 renderiza o painel \"Rota Selecionada\" (protocolo L380-382, destino L386-390, cliente L392-404, status via `getStatusColor`/`getStatusLabel` L409-415) com botão \"Abrir Tracking\" (L417-425) que chama `navigate(`/rastreamento/${selectedRoute.id}`)` em L420-421 — nada mockado, dados vêm de `routes` real. src/pages/RastreamentoRealTime.tsx:86 declara `focusedMarker`, L501 passa `onMarkerClick={(id) => setFocusedMarker(id)}`, e L503-512 renderiza o Badge \"Veículo GPS Selecionado\"/\"Destino Selecionado\" condicionado a `focusedMarker === \"truck\"`. `git log --oneline -- src/pages/MapaRotas.tsx` e o mesmo para RastreamentoRealTime.tsx confirmam o commit `fa1afdb` (\"liga onMarkerClick no mapa de rotas e rastreamento em tempo real (04-07) (#258)\") presente no histórico linear até o HEAD atual, sem revert posterior — o commit seguinte que tocou esses arquivos (`c3c72a9`, #260) foi sobre estados de erro, não sobre markers.",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "04-07-mapas-sem-markers",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "Verificação independente confirma cada citação do outro agente, lida diretamente no HEAD atual (3a906ee): src/components/map/MapboxMap.tsx:47 (`onMarkerClick?: (id: string) => void;`), :70 (prop desestruturada), :536-537 (`if (onMarkerClick) { el.addEventListener(\"click\", () => onMarkerClick(mk.id)); }`), :550 (dependência do useEffect). src/pages/MapaRotas.tsx:96 (`selectedRouteId`), :208-211 (`selectedRoute` via `routes.find`), :213-215 (`handleMarkerClick` seta o id), :354 (`onMarkerClick={handleMarkerClick}`), :357-428 painel \"Rota Selecionada\" com Protocolo (:380-382), Destino (:386-390), Cliente (:392-404), Status via `getStatusColor`/`getStatusLabel` (:409-415), botão \"Abrir Tracking\" (:417-425) chamando `navigate(`/rastreamento/${selectedRoute.id}`)` (:420-421). src/pages/RastreamentoRealTime.tsx:86 (`focusedMarker`), :501 (`onMarkerClick={(id) => setFocusedMarker(id)}`), :503-512 (Badge \"Veículo GPS Selecionado\"/\"Destino Selecionado\" condicionado a `focusedMarker === \"truck\"`). `git log --oneline -- <os 3 arquivos>` mostra fa1afdb presente no histórico linear, sem revert; o commit seguinte que tocou esses arquivos foi c3c72a9 (#260, estados de erro) e, mais recentemente, 72c8379 (#309, sanitização de innerHTML/noopener no mapa) — nenhum dos dois desfaz ou altera a lógica de onMarkerClick.",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "04-08-deep-link",
+      "verify": {
+        "id": "04-08-deep-link",
+        "titulo": "Deep link sem handler",
+        "verdict": "CONFIRMADO",
+        "evidencia": "src/pages/CentralRastreamento.tsx:68,95-104 — useEffect lê searchParams.get(\"entrega\") ?? searchParams.get(\"coleta\"), localiza shipment por s.id ou s.numero e faz navigate(`/rastreamento/${target.id}`) limpando a query (setSearchParams({}, {replace:true})). supabase/functions/predict-delays-scheduled/index.ts:131 — action_url: `/central-rastreamento?${p.tipo}=${p.id}`. src/App.tsx:162-163 — rotas /central-rastreamento e /rastreamento/:id registradas e protegidas. A branch da PR #259 (claude/fix-fase-c-0408-deeplink-261121-1457) não existe mais em `git log --all`, indicando que já foi mesclada à main (consistente com o código estar presente no HEAD atual).",
+        "falta": ""
+      },
+      "skeptic": {
+        "id": "04-08-deep-link",
+        "concorda": true,
+        "verdict_final": "CONFIRMADO",
+        "evidencia": "src/pages/CentralRastreamento.tsx:94-104 — useEffect lê `searchParams.get(\"entrega\") ?? searchParams.get(\"coleta\")`, localiza shipment por `s.id === targetId || s.numero === targetId` e, se encontrado, `setSearchParams({}, {replace:true})` + `navigate(/rastreamento/${target.id})`. supabase/functions/predict-delays-scheduled/index.ts:131 — `action_url: \\`/central-rastreamento?${p.tipo}=${p.id}\\``. src/App.tsx:162-163 — rotas `/central-rastreamento` e `/rastreamento/:id` registradas dentro de `<ProtectedRoute>`. Confirmação adicional (além da ausência da branch): `git log --all --oneline` mostra o commit de merge squash `bff564f fix: lê deep-link de predição no central de rastreamento (04-08) (#259)` no histórico do HEAD atual, provando o merge à `main` (não apenas inferindo pela ausência da branch).",
+        "falta": "",
+        "motivo_divergencia": ""
+      }
+    }
+  ]
+}
