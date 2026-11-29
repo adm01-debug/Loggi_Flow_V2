@@ -4,6 +4,14 @@ Fonte: docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (PR #206).
 Estado do main auditado: 08d5a138 (após merges #206-#210, 2026-11-20).
 Backlog completo (164 itens) consolidado na PR #225 (Fase 1 do GOAL).
 
+## Reconciliação 2026-11-29
+
+Os 116 itens que ainda estavam `inventariado` nesta data foram conferidos de novo contra o
+main atual (verificador + cético independente, por item), com evidência arquivo:linha em cada
+ficha de `docs/pendencias/*.md`. Resultado: **55 ABERTO · 45 PARCIAL · 15 RESOLVIDO · 1 DEPENDE_DONO**.
+Detalhe completo e cruzamento com os 5 planos especulativos novos e o plano de QA de 300 etapas:
+`docs/audit/2026-11-29_reconciliacao_auditoria.md`.
+
 ## Fase A — Itens QUEBRADOS (seção 2) que alteram dado/mentem ao usuário
 
 ENCERRADA. Feitos via #207/#208 (2.1-2.4), #211/#212 (2.5-2.10, 2.12, 2.14, 2.16), #215 (2.11, 2.13, 2.15). 02-05/02-06 atualizados como resolvidos com evidência.
@@ -30,7 +38,7 @@ Regra: nenhuma destas pode inserir linha em tabela real com dados simulados. Alt
 
 ## Fase C — Botões/telas sem efeito (seção 4)
 
-04-05 botoes-sem-handler (~~CONCLUÍDO #256~~), 04-06 rotas-404 (~~CONCLUÍDO #255~~), 04-07 mapas-sem-markers (~~CONCLUÍDO #258~~), 04-08 deep-link (~~CONCLUÍDO #259~~), 04-09 estados-erro-ausentes (~~CONCLUÍDO #260~~), 04-01 configuracoes-frete-estatico (~~CONCLUÍDO #262~~), 04-02 configuracoes-security (~~CONCLUÍDO #264~~), 04-03 profile-statico (~~CONCLUÍDO #266~~), 04-04 api-documentation (~~CONCLUÍDO #269~~). FASE C ENCERRADA.
+04-05 botoes-sem-handler (~~CONCLUÍDO #256~~), 04-06 rotas-404 (~~CONCLUÍDO #255~~), 04-07 mapas-sem-markers (~~CONCLUÍDO #258~~), 04-08 deep-link (~~CONCLUÍDO #259~~), 04-09 estados-erro-ausentes (~~CONCLUÍDO #260~~), 04-01 configuracoes-frete-estatico (CONCLUÍDO #262 nas abas malha/integrações), 04-02 configuracoes-security (~~CONCLUÍDO #264~~), 04-03 profile-statico (~~CONCLUÍDO #266~~), 04-04 api-documentation (~~CONCLUÍDO #269~~). FASE C ENCERRADA, **exceto** 04-01: a aba "automacao" de `ConfiguracoesFrete.tsx` (switches `autoRetries`/`autoOcr`, linhas 106-107,1194-1213) continua só em `useState` local, sem gravação nem consumidor — reconciliação 2026-11-29, ficha `docs/pendencias/04-01-configuracoes-frete-estatico.md`.
 
 ## Fase D — Integrações parciais (seção 5)
 
