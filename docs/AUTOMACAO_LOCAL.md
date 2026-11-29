@@ -138,20 +138,24 @@ Hooks inventariados: `.husky/_` era o hooksPath observado. A tabela registra os 
 | ------------------- | -------------------- | ----------------------------------------------------- |
 | `.husky/pre-commit` | `pre-commit`         | Hook preservado e encadeado antes do novo dispatcher. |
 
-Workflows anteriores preservados: 14. Os gatilhos e condições de cada arquivo continuam definidos no YAML original; esta listagem não os promove ao novo pipeline e não executa suas operações.
+Workflows anteriores preservados: 17. Os gatilhos e condições de cada arquivo continuam definidos no YAML original; esta listagem não os promove ao novo pipeline e não executa suas operações.
 
+- `.github/workflows/aplicar-migration.yml`
 - `.github/workflows/auto-update-pr-branch.yml`
 - `.github/workflows/branch-hygiene-audit.yml`
 - `.github/workflows/ci-nexus.yml`
 - `.github/workflows/ci.yml`
 - `.github/workflows/codeql.yml`
 - `.github/workflows/contexto-ia.yml`
+- `.github/workflows/dependency-review.yml`
 - `.github/workflows/deploy-functions.yml`
+- `.github/workflows/e2e.yml`
 - `.github/workflows/inventario-estado-semanal.yml`
 - `.github/workflows/notifica-falha-main.yml`
 - `.github/workflows/scripts-tests.yml`
 - `.github/workflows/security.yml`
 - `.github/workflows/settings-guard.yml`
+- `.github/workflows/sync-internal-secret.yml`
 - `.github/workflows/types-sync.yml`
 
 Os helpers dos corretores anteriores são cobertos por suites de regressão em fixtures; a chamada operacional original continua no respectivo hook/workflow. Os quatro registros principais e helpers ficam explícitos no JSON, sem globs para novos arquivos.

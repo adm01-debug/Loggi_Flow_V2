@@ -38,7 +38,7 @@ erDiagram
         uuid cliente_id FK
         string status
         numeric valor_frete
-        string codigo_rastreio
+        string codigo_rastreamento
         int version
     }
 
