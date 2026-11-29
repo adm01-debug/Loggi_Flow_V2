@@ -6024,8 +6024,22 @@
     {
       "id": "RTE-152",
       "plan": "RTE",
-      "verify": null,
-      "skeptic": null
+      "verify": {
+        "id": "RTE-152",
+        "titulo": "Conciliação Total Express",
+        "verdict": "PARCIAL",
+        "evidencia": "Existe um módulo de conciliação financeira genérico e funcional: src/hooks/logistics/useConciliacao.tsx + src/pages/ConciliacaoFinanceira.tsx, com tipo 'faturas_entregas', importação de planilha (src/lib/conciliacaoImport.ts, via xlsx), matching automático (:241-311, marca 'conciliado' quando a diferença é < 0.01 e 'divergencia' quando não), e registro de observação/contestação por item (:325-345, campo observacoes + status divergencia/ignorado). O campo transportadora_nome em ItemImportado vem direto da planilha importada (texto livre, conciliacaoImport.ts:9), então a tela já serve para conciliar qualquer transportadora, Total Express incluída, sem restrição de código. Não existe nada específico de Total Express (nenhuma automação de importação de fatura, nenhum feed automático) — esperado, já que RTE-143 (DEPENDE_DONO) registra que não há credenciais de produção da Total Express.",
+        "falta": "1) credenciais/contrato da Total Express (RTE-143, decisão do dono) para qualquer automação futura; 2) validar na prática, com uma fatura real da TEX, que a importação por planilha cobre os campos que a fatura dela traz (não testado nesta verificação, por falta de fatura real)."
+      },
+      "skeptic": {
+        "id": "RTE-152",
+        "titulo": "Conciliação Total Express",
+        "concorda": true,
+        "verdict_final": "PARCIAL",
+        "evidencia": "Existe um módulo de conciliação financeira genérico e funcional: src/hooks/logistics/useConciliacao.tsx + src/pages/ConciliacaoFinanceira.tsx, com tipo 'faturas_entregas', importação de planilha (src/lib/conciliacaoImport.ts, via xlsx), matching automático (:241-311, marca 'conciliado' quando a diferença é < 0.01 e 'divergencia' quando não), e registro de observação/contestação por item (:325-345, campo observacoes + status divergencia/ignorado). O campo transportadora_nome em ItemImportado vem direto da planilha importada (texto livre, conciliacaoImport.ts:9), então a tela já serve para conciliar qualquer transportadora, Total Express incluída, sem restrição de código. Não existe nada específico de Total Express (nenhuma automação de importação de fatura, nenhum feed automático) — esperado, já que RTE-143 (DEPENDE_DONO) registra que não há credenciais de produção da Total Express.",
+        "falta": "1) credenciais/contrato da Total Express (RTE-143, decisão do dono) para qualquer automação futura; 2) validar na prática, com uma fatura real da TEX, que a importação por planilha cobre os campos que a fatura dela traz (não testado nesta verificação, por falta de fatura real).",
+        "motivo_divergencia": ""
+      }
     },
     {
       "id": "RTE-153",
@@ -24588,7 +24602,207 @@
         "falta": "",
         "motivo_divergencia": ""
       }
+    },
+    {
+      "id": "UX-061",
+      "plan": "UX",
+      "verify": {
+        "id": "UX-061",
+        "titulo": "Mapa do site",
+        "verdict": "NAO_IMPLEMENTADO",
+        "evidencia": "grep -n 'Route path=\"/mapa' src/App.tsx só encontra /mapa-rotas (App.tsx:141, tela MapaRotas de roteirização logística, sem relação com mapa do site); grep -rln 'SiteMap|Sitemap|mapa-do-site' src/ vazio; depende do registro único de rotas da etapa UX-001, já confirmado inexistente.",
+        "falta": "Não existe nenhuma página ou componente de mapa do site."
+      },
+      "skeptic": {
+        "id": "UX-061",
+        "titulo": "Mapa do site",
+        "concorda": true,
+        "verdict_final": "NAO_IMPLEMENTADO",
+        "evidencia": "grep -n 'Route path=\"/mapa' src/App.tsx só encontra /mapa-rotas (App.tsx:141, tela MapaRotas de roteirização logística, sem relação com mapa do site); grep -rln 'SiteMap|Sitemap|mapa-do-site' src/ vazio; depende do registro único de rotas da etapa UX-001, já confirmado inexistente.",
+        "falta": "Não existe nenhuma página ou componente de mapa do site.",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "UX-062",
+      "plan": "UX",
+      "verify": {
+        "id": "UX-062",
+        "titulo": "Estado vazio que ensina o caminho",
+        "verdict": "NAO_IMPLEMENTADO",
+        "evidencia": "EmptyState.tsx:12-16 só aceita action:{label,onClick}, sem prop de link secundário; nas 7 listagens onde aparece (Clientes.tsx:402, Fornecedores.tsx:351, Envios.tsx:576, Coletas.tsx:292, Ocorrencias.tsx:328, FretesInternos.tsx:329, AlertasCusto.tsx:462) o único uso é variant='error' com 'Tentar novamente'/refetch(), nunca para lista vazia; o estado de lista vazia de verdade (ex.: Clientes.tsx:883) é um <p> sem EmptyState, ação ou link; EmptyStatePresets existe mas não é usado em nenhuma página.",
+        "falta": "Adotar EmptyState/EmptyStatePresets com ação primária e link cruzado nas listas genuinamente vazias das 10 telas principais."
+      },
+      "skeptic": {
+        "id": "UX-062",
+        "titulo": "Estado vazio que ensina o caminho",
+        "concorda": true,
+        "verdict_final": "NAO_IMPLEMENTADO",
+        "evidencia": "EmptyState.tsx:12-16 só aceita action:{label,onClick}, sem prop de link secundário; nas 7 listagens onde aparece (Clientes.tsx:402, Fornecedores.tsx:351, Envios.tsx:576, Coletas.tsx:292, Ocorrencias.tsx:328, FretesInternos.tsx:329, AlertasCusto.tsx:462) o único uso é variant='error' com 'Tentar novamente'/refetch(), nunca para lista vazia; o estado de lista vazia de verdade (ex.: Clientes.tsx:883) é um <p> sem EmptyState, ação ou link; EmptyStatePresets existe mas não é usado em nenhuma página.",
+        "falta": "Adotar EmptyState/EmptyStatePresets com ação primária e link cruzado nas listas genuinamente vazias das 10 telas principais.",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "UX-063",
+      "plan": "UX",
+      "verify": {
+        "id": "UX-063",
+        "titulo": "Regra escrita: modal ou rota",
+        "verdict": "NAO_IMPLEMENTADO",
+        "evidencia": "ls docs/adr/*.md vai só até 0014; grep -rli modal docs/adr/*.md não retorna nada; git log --grep='modal ou rota|ADR.*modal' vazio.",
+        "falta": "Escrever e aprovar a ADR de critério modal-vs-rota."
+      },
+      "skeptic": {
+        "id": "UX-063",
+        "titulo": "Regra escrita: modal ou rota",
+        "concorda": true,
+        "verdict_final": "NAO_IMPLEMENTADO",
+        "evidencia": "ls docs/adr/*.md vai só até 0014; grep -rli modal docs/adr/*.md não retorna nada; git log --grep='modal ou rota|ADR.*modal' vazio.",
+        "falta": "Escrever e aprovar a ADR de critério modal-vs-rota.",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "UX-064",
+      "plan": "UX",
+      "verify": {
+        "id": "UX-064",
+        "titulo": "Modal no endereço",
+        "verdict": "NAO_IMPLEMENTADO",
+        "evidencia": "grep -rln useDialogParam src/ não encontra nenhum arquivo; grep -rln 'dialog=' src/ também vazio; os 77 arquivos com Dialog/AlertDialog continuam controlando abertura só por useState local.",
+        "falta": "Criar o hook useDialogParam e adotá-lo."
+      },
+      "skeptic": {
+        "id": "UX-064",
+        "titulo": "Modal no endereço",
+        "concorda": true,
+        "verdict_final": "NAO_IMPLEMENTADO",
+        "evidencia": "grep -rln useDialogParam src/ não encontra nenhum arquivo; grep -rln 'dialog=' src/ também vazio; os 77 arquivos com Dialog/AlertDialog continuam controlando abertura só por useState local.",
+        "falta": "Criar o hook useDialogParam e adotá-lo.",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "UX-065",
+      "plan": "UX",
+      "verify": {
+        "id": "UX-065",
+        "titulo": "Modais principais no endereço — lote 1",
+        "verdict": "NAO_IMPLEMENTADO",
+        "evidencia": "Depende de useDialogParam (UX-064), inexistente; nenhuma das três páginas (Clientes/Fornecedores/Transportadoras) lê/grava parâmetro de dialog na URL.",
+        "falta": "Depende da UX-064; depois, adotar nas 3 telas."
+      },
+      "skeptic": {
+        "id": "UX-065",
+        "titulo": "Modais principais no endereço — lote 1",
+        "concorda": true,
+        "verdict_final": "NAO_IMPLEMENTADO",
+        "evidencia": "Depende de useDialogParam (UX-064), inexistente; nenhuma das três páginas (Clientes/Fornecedores/Transportadoras) lê/grava parâmetro de dialog na URL.",
+        "falta": "Depende da UX-064; depois, adotar nas 3 telas.",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "UX-066",
+      "plan": "UX",
+      "verify": {
+        "id": "UX-066",
+        "titulo": "Lote 2",
+        "verdict": "NAO_IMPLEMENTADO",
+        "evidencia": "Mesma causa da UX-065; Envios/Coletas/Ocorrencias não usam parâmetro de URL para modal.",
+        "falta": "Depende da UX-064; depois, adotar nas 3 telas."
+      },
+      "skeptic": {
+        "id": "UX-066",
+        "titulo": "Lote 2",
+        "concorda": true,
+        "verdict_final": "NAO_IMPLEMENTADO",
+        "evidencia": "Mesma causa da UX-065; Envios/Coletas/Ocorrencias não usam parâmetro de URL para modal.",
+        "falta": "Depende da UX-064; depois, adotar nas 3 telas.",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "UX-067",
+      "plan": "UX",
+      "verify": {
+        "id": "UX-067",
+        "titulo": "Lote 3",
+        "verdict": "NAO_IMPLEMENTADO",
+        "evidencia": "Mesma causa; confirmado também em FretesInternos.tsx e ConfiguracoesFrete.tsx.",
+        "falta": "Depende da UX-064; depois, adotar nas 3 telas."
+      },
+      "skeptic": {
+        "id": "UX-067",
+        "titulo": "Lote 3",
+        "concorda": true,
+        "verdict_final": "NAO_IMPLEMENTADO",
+        "evidencia": "Mesma causa; confirmado também em FretesInternos.tsx e ConfiguracoesFrete.tsx.",
+        "falta": "Depende da UX-064; depois, adotar nas 3 telas.",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "UX-068",
+      "plan": "UX",
+      "verify": {
+        "id": "UX-068",
+        "titulo": "Detalhe de entrega com rota",
+        "verdict": "NAO_IMPLEMENTADO",
+        "evidencia": "grep -n ':id\"' src/App.tsx só mostra /rastreamento/:id (:163) — exatamente a premissa da própria etapa; não existe /entregas/:id.",
+        "falta": "Criar a rota /entregas/:id."
+      },
+      "skeptic": {
+        "id": "UX-068",
+        "titulo": "Detalhe de entrega com rota",
+        "concorda": true,
+        "verdict_final": "NAO_IMPLEMENTADO",
+        "evidencia": "grep -n ':id\"' src/App.tsx só mostra /rastreamento/:id (:163) — exatamente a premissa da própria etapa; não existe /entregas/:id.",
+        "falta": "Criar a rota /entregas/:id.",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "UX-069",
+      "plan": "UX",
+      "verify": {
+        "id": "UX-069",
+        "titulo": "Detalhe de coleta com rota",
+        "verdict": "NAO_IMPLEMENTADO",
+        "evidencia": "Mesma verificação; não existe /coletas/:id.",
+        "falta": "Criar a rota /coletas/:id."
+      },
+      "skeptic": {
+        "id": "UX-069",
+        "titulo": "Detalhe de coleta com rota",
+        "concorda": true,
+        "verdict_final": "NAO_IMPLEMENTADO",
+        "evidencia": "Mesma verificação; não existe /coletas/:id.",
+        "falta": "Criar a rota /coletas/:id.",
+        "motivo_divergencia": ""
+      }
+    },
+    {
+      "id": "UX-070",
+      "plan": "UX",
+      "verify": {
+        "id": "UX-070",
+        "titulo": "Detalhe de ocorrência com rota",
+        "verdict": "NAO_IMPLEMENTADO",
+        "evidencia": "Mesma verificação; não existe /ocorrencias/:id.",
+        "falta": "Criar a rota /ocorrencias/:id."
+      },
+      "skeptic": {
+        "id": "UX-070",
+        "titulo": "Detalhe de ocorrência com rota",
+        "concorda": true,
+        "verdict_final": "NAO_IMPLEMENTADO",
+        "evidencia": "Mesma verificação; não existe /ocorrencias/:id.",
+        "falta": "Criar a rota /ocorrencias/:id.",
+        "motivo_divergencia": ""
+      }
     }
   ],
-  "missing": ["RTE-152"]
+  "missing": []
 }

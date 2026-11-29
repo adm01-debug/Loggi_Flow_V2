@@ -61,15 +61,19 @@ real e separar o que já foi adiantado por outras PRs do que de fato falta.
 | Plano                                 | Total | NAO_IMPLEMENTADO | PARCIAL | IMPLEMENTADO (adiantado) | DEPENDE_DONO |
 | ------------------------------------- | ----- | ---------------- | ------- | ------------------------ | ------------ |
 | Google Maps (GMAPS)                   | 150   | 127              | 12      | 0                        | 11           |
-| Transportadoras/Rodonaves (RTE)       | 200   | 112              | 81      | 1                        | 5            |
+| Transportadoras/Rodonaves (RTE)       | 200   | 112              | 82      | 1                        | 5            |
 | Braspress + multitransportadora (BRP) | 200   | 174              | 10      | 2                        | 14           |
 | Front-End + Contratos de API (FRONT)  | 190   | 119              | 49      | 21                       | 1            |
-| UX de navegação (UX)                  | 190\* | 149              | 30      | 10                       | 1            |
+| UX de navegação (UX)                  | 200   | 159              | 30      | 10                       | 1            |
 
-\* UX tem 200 passos no plano, mas **UX-061 a UX-070 (10 passos) nunca foram verificados**: a chamada em lote
-falhou ("tool call could not be parsed", sem sucesso no retry) e não há evidência própria para esses 10 —
-tratar como pendente de nova verificação, não como veredito. `RTE-152` também ficou sem verify/skeptic
-(perda isolada, não documentada pela própria execução) — mesma ressalva.
+Cobertura: **1240/1240 passos verificados, sem lacuna.** `RTE-152` e `UX-061` a `UX-070` haviam ficado sem
+veredito na execução em lote do workflow (perda isolada e falha de parsing do tool call, respectivamente)
+e foram verificados nesta revisão: `RTE-152` ficou **PARCIAL** (existe conciliação financeira genérica —
+`src/pages/ConciliacaoFinanceira.tsx` — que já serve para Total Express por planilha; falta só a
+automação, bloqueada por `RTE-143` DEPENDE_DONO) e `UX-061` a `UX-070` ficaram **NAO_IMPLEMENTADO**
+(nenhuma das 10 tem código correspondente — mapa do site, link cruzado no estado vazio, ADR modal/rota,
+`useDialogParam` e as rotas `/entregas|coletas|ocorrencias/:id` não existem). Detalhe de cada um:
+`docs/audit/2026-11-29_auditoria_rte_152.md` e `docs/audit/2026-11-29_auditoria_ux_061-070.md`.
 
 **O que isso significa:** nenhum dos 5 planos tem execução relevante no código ainda (NAO_IMPLEMENTADO
 domina em todos). PARCIAL, nesses planos, quase sempre significa "código pré-existente já toca o problema
@@ -174,9 +178,13 @@ localizada:
 
 ## 4. Lacunas de cobertura (sem corte silencioso)
 
-- `RTE-152` — sem verify nem skeptic; não verificado nesta rodada.
-- `UX-061` a `UX-070` (10 passos) — lote inteiro perdido por falha de parsing da chamada de ferramenta, sem
-  sucesso no retry; não verificado nesta rodada.
+- Os 1240 passos dos 5 planos futuros + QA estão todos verificados — `RTE-152` e `UX-061` a `UX-070`
+  (as duas lacunas que a execução em lote deixou) foram cobertas nesta revisão (seção 2).
+- Dos 161 itens de backlog com ficha própria em `docs/pendencias/` (164 arquivos menos 3 que são
+  registro/contexto, não item executável: `12-SEcoes-12a16-contexto.md`, `_linha-de-base.md`,
+  `_regras-de-negocio.md`), 116 estavam `inventariado` e foram reconciliados nesta rodada (seção 1); os
+  outros 45 já tinham sido fechados em rounds anteriores (2026-11-20/21, PRs #226-#269) e 1 tem PR aberta
+  aguardando CI (`03-28`, PR #248) — nenhum item ficou sem status.
 - Os 2 Sentry (`QA-285`/`QA-286`) e os itens de custo/contrato (Google Cloud, Mapbox, Route Optimization,
   Braspress, Total Express, Correios, Jadlog) não puderam ser confirmados além do que está documentado —
   são ações fora do alcance de qualquer MCP desta sessão.
