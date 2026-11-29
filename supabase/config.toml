@@ -45,9 +45,11 @@ verify_jwt = false
 [functions.webhook-status]
 verify_jwt = false
 
+# Etapa 012: pública de propósito (uptime externo); usa anon_key e nunca expõe erro crú do banco
 [functions.health]
 verify_jwt = false
 
+# Etapa 013: expõe métricas internas; auth in-code via _shared/auth.ts requireUser (JWT obrigatório)
 [functions.health-check]
 verify_jwt = false
 

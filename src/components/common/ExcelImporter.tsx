@@ -19,7 +19,7 @@ import { toast } from "sonner";
 
 interface ExcelImporterProps<T> {
   schema: z.ZodSchema<T>;
-  onImport: (data: T[]) => Promise<void>;
+  onImport: (data: T[], rows?: number[]) => Promise<void>;
   templateName?: string;
 }
 
@@ -82,7 +82,7 @@ export function ExcelImporter<T>({
     setIsImporting(true);
     setProgress(60);
     try {
-      await onImport(result.success);
+      await onImport(result.success, result.successRows);
       setProgress(100);
       setTimeout(() => {
         setFile(null);

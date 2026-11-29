@@ -11,3 +11,10 @@
 - **Falta (revisão de regressão 2026-11-29)**: calcular a variação real a partir de `coletas` e substituir
   os dois badges fixos, ou remover o badge quando não houver base de comparação — mesmo padrão já usado no
   badge ESTÁVEL/SEM DADO (`Coletas.tsx:426`).
+- **Status**: RESOLVIDO (fix 2026-11-29) — `calcularVariacaoSemanal` (novo, módulo `Coletas.tsx`) compara a
+  semana mais recente dos dados com a anterior (por `created_at`, ancorado no `created_at` mais recente da
+  lista, não em `Date.now()` — evita impureza durante o render) e devolve a variação real de OTIF e de
+  divergência; `null` sem base de comparação. Os dois badges (`:402`/`:446`, linhas atuais podem variar)
+  mostram "SEM BASE" ou o percentual real via `formatarVariacao`. `npx tsc --noEmit`, `npx eslint` e
+  `npx vitest run` (332/332) limpos; `npm run lint:budget` 78/80 (sem aviso novo — a mudança original teria
+  introduzido 4 avisos, corrigidos extraindo a lógica para funções puras de módulo).

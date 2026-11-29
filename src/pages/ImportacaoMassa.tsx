@@ -147,7 +147,7 @@ function motivoDoErro(error: { message: string; code?: string }): string {
 async function inserirLoteIndividualmente(
   entity: ImportEntity,
   batch: Record<string, unknown>[],
-  offset: number,
+  linhas: number[],
   falhas: ImportFailure[],
 ): Promise<{ ok: number; comErro: number }> {
   let ok = 0;
@@ -158,7 +158,7 @@ async function inserirLoteIndividualmente(
       .insert([batch[j]] as never[]);
     if (rowError) {
       comErro++;
-      falhas.push({ registro: offset + j + 1, motivo: motivoDoErro(rowError) });
+      falhas.push({ registro: linhas[j], motivo: motivoDoErro(rowError) });
     } else {
       ok++;
     }
@@ -194,7 +194,10 @@ export default function ImportacaoMassa() {
       },
     });
     if (error) {
-      console.warn("Falha ao registrar o historico da importacao:", error.message);
+      console.warn(
+        "Falha ao registrar o historico da importacao:",
+        error.message,
+      );
     }
   };
 
@@ -237,6 +240,7 @@ export default function ImportacaoMassa() {
   const handleImport = async (
     entity: ImportEntity,
     data: Record<string, unknown>[],
+    linhas: number[] = data.map((_, i) => i + 1),
   ) => {
     setIsImporting(true);
     setImportProgress(0);
@@ -251,10 +255,16 @@ export default function ImportacaoMassa() {
     try {
       for (let i = 0; i < data.length; i += batchSize) {
         const batch = data.slice(i, i + batchSize);
+        const linhasBatch = linhas.slice(i, i + batchSize);
         const { error } = await supabase.from(entity).insert(batch as never[]);
 
         if (error) {
-          const r = await inserirLoteIndividualmente(entity, batch, i, falhas);
+          const r = await inserirLoteIndividualmente(
+            entity,
+            batch,
+            linhasBatch,
+            falhas,
+          );
           successCount += r.ok;
           errorCount += r.comErro;
         } else {
@@ -385,7 +395,9 @@ export default function ImportacaoMassa() {
                     schema={entregaSchema}
                     columns={entregaCols}
                     templateName="entregas"
-                    onImport={(data) => handleImport("entregas", data)}
+                    onImport={(data, rows) =>
+                      handleImport("entregas", data, rows)
+                    }
                   />
                 </CardContent>
               </Card>
@@ -400,7 +412,9 @@ export default function ImportacaoMassa() {
                   <ExcelImporter
                     schema={entregaSchema}
                     templateName="entregas"
-                    onImport={(data) => handleImport("entregas", data)}
+                    onImport={(data, rows) =>
+                      handleImport("entregas", data, rows)
+                    }
                   />
                 </CardContent>
               </Card>
@@ -421,7 +435,9 @@ export default function ImportacaoMassa() {
                     schema={coletaSchema}
                     columns={coletaCols}
                     templateName="coletas"
-                    onImport={(data) => handleImport("coletas", data)}
+                    onImport={(data, rows) =>
+                      handleImport("coletas", data, rows)
+                    }
                   />
                 </CardContent>
               </Card>
@@ -436,7 +452,9 @@ export default function ImportacaoMassa() {
                   <ExcelImporter
                     schema={coletaSchema}
                     templateName="coletas"
-                    onImport={(data) => handleImport("coletas", data)}
+                    onImport={(data, rows) =>
+                      handleImport("coletas", data, rows)
+                    }
                   />
                 </CardContent>
               </Card>
@@ -457,7 +475,9 @@ export default function ImportacaoMassa() {
                     schema={fornecedorSchema}
                     columns={fornecedorCols}
                     templateName="fornecedores"
-                    onImport={(data) => handleImport("fornecedores", data)}
+                    onImport={(data, rows) =>
+                      handleImport("fornecedores", data, rows)
+                    }
                   />
                 </CardContent>
               </Card>
@@ -472,7 +492,9 @@ export default function ImportacaoMassa() {
                   <ExcelImporter
                     schema={fornecedorSchema}
                     templateName="fornecedores"
-                    onImport={(data) => handleImport("fornecedores", data)}
+                    onImport={(data, rows) =>
+                      handleImport("fornecedores", data, rows)
+                    }
                   />
                 </CardContent>
               </Card>
@@ -493,7 +515,9 @@ export default function ImportacaoMassa() {
                     schema={clienteSchema}
                     columns={clienteCols}
                     templateName="clientes"
-                    onImport={(data) => handleImport("clientes", data)}
+                    onImport={(data, rows) =>
+                      handleImport("clientes", data, rows)
+                    }
                   />
                 </CardContent>
               </Card>
@@ -508,7 +532,9 @@ export default function ImportacaoMassa() {
                   <ExcelImporter
                     schema={clienteSchema}
                     templateName="clientes"
-                    onImport={(data) => handleImport("clientes", data)}
+                    onImport={(data, rows) =>
+                      handleImport("clientes", data, rows)
+                    }
                   />
                 </CardContent>
               </Card>

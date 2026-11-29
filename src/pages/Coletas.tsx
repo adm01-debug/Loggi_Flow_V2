@@ -108,6 +108,63 @@ const statusConfig: Record<
 // reassina o canal a cada render (contrato em src/hooks/data/useRealtime.tsx).
 const COLETAS_QUERY_KEY = ["coletas-list"];
 
+const SEMANA_MS = 7 * 24 * 60 * 60 * 1000;
+
+function formatarVariacao(v: number | null): string {
+  if (v === null) return "SEM BASE";
+  const sinal = v >= 0 ? "+" : "";
+  return `${sinal}${v}%`;
+}
+
+function taxaNoPeriodo(
+  lista: Coleta[],
+  pred: (c: Coleta) => boolean,
+): number | null {
+  return lista.length > 0
+    ? (lista.filter(pred).length / lista.length) * 100
+    : null;
+}
+
+// Variação real: semana mais recente dos dados vs. a semana anterior a ela, por
+// created_at. A referência é o created_at mais recente em coletas (não Date.now(),
+// que é impuro durante o render) — equivalente na prática, já que a lista é
+// sincronizada em tempo real. Sem base na semana anterior, sem variação (null).
+function calcularVariacaoSemanal(coletas: Coleta[]): {
+  variacaoOtif: number | null;
+  variacaoDivergencia: number | null;
+} {
+  if (coletas.length === 0) {
+    return { variacaoOtif: null, variacaoDivergencia: null };
+  }
+  const maisRecente = Math.max(
+    ...coletas.map((c) => new Date(c.created_at).getTime()),
+  );
+  const idadeMs = (c: Coleta) => maisRecente - new Date(c.created_at).getTime();
+  const semanaAtual = coletas.filter((c) => idadeMs(c) <= SEMANA_MS);
+  const semanaAnterior = coletas.filter(
+    (c) => idadeMs(c) > SEMANA_MS && idadeMs(c) <= 2 * SEMANA_MS,
+  );
+  const ehConferida = (c: Coleta) =>
+    c.status === "conferencia_ok" || c.status === "finalizada";
+  const ehDivergencia = (c: Coleta) => c.status === "divergencia";
+
+  const otifAtual = taxaNoPeriodo(semanaAtual, ehConferida);
+  const otifAnterior = taxaNoPeriodo(semanaAnterior, ehConferida);
+  const variacaoOtif =
+    otifAtual !== null && otifAnterior !== null
+      ? Math.round(otifAtual - otifAnterior)
+      : null;
+
+  const divergenciaAtual = taxaNoPeriodo(semanaAtual, ehDivergencia);
+  const divergenciaAnterior = taxaNoPeriodo(semanaAnterior, ehDivergencia);
+  const variacaoDivergencia =
+    divergenciaAtual !== null && divergenciaAnterior !== null
+      ? Math.round(divergenciaAtual - divergenciaAnterior)
+      : null;
+
+  return { variacaoOtif, variacaoDivergencia };
+}
+
 export default function Coletas() {
   const { exportToCSV } = useExport();
 
@@ -128,7 +185,7 @@ export default function Coletas() {
       if (error) throw error;
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["coletas-list"] });
+      qc.invalidateQueries({ queryKey: COLETAS_QUERY_KEY });
       setPickupToDelete(null);
       toast.success("Coleta movida para lixeira!");
     },
@@ -142,7 +199,7 @@ export default function Coletas() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ["coletas-list"],
+    queryKey: COLETAS_QUERY_KEY,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("coletas")
@@ -216,6 +273,9 @@ export default function Coletas() {
         ? Math.round((divergencias / coletas.length) * 100)
         : 0;
 
+    const { variacaoOtif, variacaoDivergencia } =
+      calcularVariacaoSemanal(coletas);
+
     // Lead Time médio real (data_recebimento - data_prevista_coleta), em horas
     const comPrevistaERecebida = coletas.filter(
       (c) => c.data_prevista_coleta && c.data_recebimento,
@@ -270,6 +330,8 @@ export default function Coletas() {
       finalizadas: finalizadas.length,
       otif,
       taxaDivergencia,
+      variacaoOtif,
+      variacaoDivergencia,
       leadTime: leadTimeHoras !== null ? `${leadTimeHoras.toFixed(1)}h` : "—",
       diasSemana,
     };
@@ -399,7 +461,7 @@ export default function Coletas() {
                       <Target className="w-6 h-6" />
                     </div>
                     <Badge className="bg-success/10 text-success border-success/20">
-                      +12%
+                      {formatarVariacao(stats.variacaoOtif)}
                     </Badge>
                   </div>
                   <p className="text-3xl font-black tracking-tighter text-white">
@@ -443,7 +505,7 @@ export default function Coletas() {
                       <AlertTriangle className="w-6 h-6" />
                     </div>
                     <Badge className="bg-destructive/10 text-destructive border-destructive/20">
-                      -5% REDUÇÃO
+                      {formatarVariacao(stats.variacaoDivergencia)}
                     </Badge>
                   </div>
                   <p className="text-3xl font-black tracking-tighter text-white">
