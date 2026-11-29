@@ -2,4 +2,6 @@
 
 - **Origem**: seção 7 (SEGURANÇA) da auditoria 2026-11-20.
 - **Estado real**: verificar na execução.
-- **Status**: inventariado
+- **Status**: PARCIAL (reconciliação 2026-11-29)
+- **Evidência (2026-11-29)**: Leitura completa de `check-password-breach/index.ts`: linhas 29-32 chamam `safeFetch(...)` (timeout+breaker herdados, confirma resolução desse ponto). Linhas 34-40: `if (!response.ok)` loga erro e devolve `200` com `{hashes: []}`, com o comentário '// fail open: sem lista, sem parecer pwned' na linha 36 — exatamente como descrito. Bloco catch (linhas 58-66) devolve `500` em erro de rede/timeout. `git log` confirma PR #289 (3373d66) 'fix: senha nunca sai do navegador na checagem de breach (etapa 007)'. `PasswordStrengthIndicator.tsx` (lido, linhas 95-134): linha 116 `if (error || !data || cancelled) return` — em erro de rede/500 a função simplesmente retorna sem marcar nada, mantendo `isPwned=false` do estado anterior; linhas 118-124 calculam `match`/`count` a partir de `data.hashes ?? []`, então uma lista vazia (fail-open) também resulta em `isPwned=false`. Confirma que erro HTTP do HIBP e erro de rede ambos deixam a senha passar como não vazada.
+- **Falta (2026-11-29)**: Decisão do dono: manter fail-open ou mudar para fail-closed/aviso. Opção mínima sem bloquear o usuário: a edge devolver um erro identificável (ex. 503 com `unavailable:true`) em vez de 200 com `hashes:[]` (index.ts:34-40), e o PasswordStrengthIndicator mostrar uma mensagem de 'não foi possível verificar vazamento' em vez de simplesmente retornar (:116).

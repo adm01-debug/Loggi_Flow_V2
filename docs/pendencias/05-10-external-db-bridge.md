@@ -1,5 +1,22 @@
 # 5.10 — Banco externo (external-db-bridge) parcial
 
 - **Origem**: seção 5 (INTEGRAÇÕES PARCIAIS) da auditoria 2026-11-20.
-- **Estado real**: PARCIAL — verificar na execução o que existe e o que falta.
-- **Status**: inventariado
+- **Estado real**: PARCIAL — PR #291 (`128141e`) adicionou allowlist de tabela/RPC e validação de
+  operador/coluna dos filtros (`supabase/functions/external-db-bridge/index.ts:8-13` e `:128-154`), mas a
+  auth continua opcional: `:156-171` só lê o `Authorization` para telemetria (`userId`) e segue sem usuário
+  se falhar (`:169` "Continue without user ID"); não há `requireRole`/`getUser` obrigatório antes do
+  `createClient` externo com `EXTERNAL_SUPABASE_SERVICE_KEY` (`:103-112`). A allowlist só vale se o secret
+  existir — `ALLOWED_TABLES.length > 0 && ...` (`:137`) e `ALLOWED_RPCS.length > 0 && ...` (`:132`): vazio
+  libera tudo —, e `scripts/ops/set_missing_secrets.sh:58-59` marca
+  `EXTERNAL_DB_ALLOWED_TABLES`/`EXTERNAL_DB_ALLOWED_RPCS` como "opcional". A function não está em
+  `supabase/config.toml` (`verify_jwt` padrão = `true`, que a anon key pública satisfaz). O hook
+  `src/hooks/integrations/useExternalDbBridge.tsx:10` só é reexportado em `src/hooks/index.ts:138` e
+  nenhuma tela chama `useExternalDbBridge()`. Valor real dos secrets `EXTERNAL_DB_ALLOWED_*` em produção:
+  NÃO VERIFICADO.
+  **Falta**: 1) exigir usuário autenticado com papel (`requireRole admin`) antes de `:112`; 2) negar por
+  padrão quando `EXTERNAL_DB_ALLOWED_TABLES`/`RPCS` estiverem vazios (`:132`/`:137`) e tirar o "opcional" de
+  `set_missing_secrets.sh:58-59`; 3) decisão do dono: ligar `useExternalDbBridge` a uma tela ou remover
+  function + hook.
+- **Status**: PARCIAL (reconciliação 2026-11-29)
+- **Evidência (2026-11-29)**: Confirmado lendo supabase/functions/external-db-bridge/index.ts: :8-13 ALLOWED_TABLES/ALLOWED_RPCS/ALLOWED_OPERATORS; :128-154 valida action/table/rpcName/filtros (operador e coluna); :103-112 cria externalClient com EXTERNAL_SUPABASE_SERVICE_KEY sem checar papel; :156-171 lê o Authorization só para telemetria (userId) e no catch (:168-170) 'Continue without user ID' segue sem bloquear nada; :132 e :137 só aplicam a allowlist se ALLOWED_RPCS/ALLOWED_TABLES.length > 0 (vazio = tudo liberado). scripts/ops/set_missing_secrets.sh:58-59 confirma EXTERNAL_DB_ALLOWED_TABLES/RPCS como 'opcional'. src/hooks/index.ts:138 reexporta useExternalDbBridge e nenhum outro arquivo em src/ chama useExternalDbBridge() (grep -rn no repo todo). A function não aparece em supabase/config.toml (grep vazio), logo verify_jwt fica no default true, satisfeito pela anon key pública. Confere com git log: PR #291 (128141e) 'fix: allowlist e filtros seguros em external-db-bridge e nexus-webhook-receiver (013+014)'.
+- **Falta (2026-11-29)**: 1) Exigir usuário autenticado com papel (ex.: requireRole admin) antes do createClient externo em index.ts:112; 2) negar por padrão quando EXTERNAL_DB_ALLOWED_TABLES/RPCS estiverem vazios (index.ts:132/:137) e tirar 'opcional' de set_missing_secrets.sh:58-59; 3) decisão do dono: ligar useExternalDbBridge a uma tela real ou remover function + hook. Valor real dos secrets EXTERNAL_DB_ALLOWED_* em produção: NÃO VERIFICADO (sem acesso à Management API nesta sessão).

@@ -2,4 +2,6 @@
 
 - **Origem**: seção 11 (QUALIDADE/CI) da auditoria 2026-11-20.
 - **Estado real**: verificar na execução.
-- **Status**: inventariado
+- **Status**: ABERTO (reconciliação 2026-11-29)
+- **Evidência (2026-11-29)**: src/lib/csvImporter.ts chama `Papa.parse(file, ...)` direto no File, sem checar assinatura. src/lib/excelImporter.ts chama `XLSX.read(data, {type:'array'})` em `importExcel` (:15) e em `getSheetNames` (:59), ambos sem checagem. src/components/common/CSVImporter.tsx também chama `XLSX.read` direto em `processExcel` (linhas ~88-90) e seu `accept` é só extensão (`.csv,.xlsx,.xls`, :136); src/components/common/ExcelImporter.tsx:109 (`accept=.xlsx,.xls`) idem. `grep -n matchesMagicBytes -r src/` mostra que a função só é usada em src/hooks/data/useDocumentUpload.ts:3 e :49; nenhum importer a chama. `git log --oneline 99ca866..HEAD` para csvImporter.ts, excelImporter.ts, CSVImporter.tsx e ExcelImporter.tsx está vazio. O achado correlato A-11 (docs/qa/03-ACHADOS.md:811-834) é sobre `src/services/api/storageService.ts`, um caminho diferente — não resolve este item.
+- **Falta (2026-11-29)**: Chamar `matchesMagicBytes` (src/lib/fileSignature.ts) antes do parse em excelImporter.ts (assinatura ZIP 'PK' do xlsx / OLE do xls) e em CSVImporter.tsx antes do XLSX.read; em csvImporter.ts, recusar arquivo cuja assinatura seja binária (ZIP/OLE/PDF). Acrescentar teste com arquivo renomeado (extensão trocada, conteúdo real diferente).

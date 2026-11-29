@@ -2,4 +2,5 @@
 
 - **Origem**: seção 4 (blocos) da auditoria 2026-11-20.
 - **Estado real**: verificar na execução (lista os arquivos específicos).
-- **Status**: inventariado
+- **Status**: RESOLVIDO (reconciliação 2026-11-29)
+- **Evidência (2026-11-29)**: Conferido em main (HEAD 2850362): src/pages/APIDocumentation.tsx define 16 endpoints (array `endpoints`, linhas 30-160), todos com `path: "/functions/v1/<nome>"`, e os 16 nomes (`predict-delays`, `smart-carrier-selection`, `ai-logistics-assistant`, `geocode-address`, `get-weather-data`, `webhook-status`, `normalize-freight-response`, `resend-email`, `send-password-reset`, `secure-store`, `lgpd-erase-user`, `check-password-breach`, `rodonaves-api`, `lalamove-api`, `melhor-envio-api`, `carrier-webhook-receiver`) existem de fato como diretórios em supabase/functions/ (conferido um a um, todos OK). A base URL vem de `sanitizarUrlSupabase(import.meta.env.VITE_SUPABASE_URL)` (:184-185). `grep -n "api.loggi-flow\|/api/entregas\|/api/clientes\|Swagger"` no arquivo não retorna nada (só um `onClick` real em :343, do botão de copiar). Rota `/api-docs` protegida como admin em src/App.tsx:165. `git log --oneline -- src/pages/APIDocumentation.tsx` mostra só dois commits depois do baseline: `1e567d5` (PR #269, a reescrita) e `2968937` (#516, remoção de resíduo do token Mapbox) — nada desfez a correção.

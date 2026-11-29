@@ -3,4 +3,6 @@
 - **Origem**: seção 1 (AUSENTE) da auditoria 2026-11-20.
 - **O que falta**: Documentados; inexistentes.
 - **Estado real**: AUSENTE — verificar se ainda inexiste em main.
-- **Status**: inventariado
+- **Status**: ABERTO (reconciliação 2026-11-29)
+- **Evidência (2026-11-29)**: docs/INCIDENT_PLAYBOOK.md:9 manda fazer 'rollback via script de contingência', a :21 manda 'Invalidar chaves ... via `AdminSettings`' e a :22 manda usar a 'RPC `force_logout_all`'. O arquivo não tem nenhum commit em 99ca866..HEAD. `git grep -i 'force_logout|AdminSettings' -- src supabase/functions scripts` dá 0 resultados. O snapshot origin/contexto docs/contexto/supabase/functions.md tem 0 ocorrências de 'logout', e nenhum .sql de force_logout aparece em docs/contexto/supabase/functions/. scripts/ops/ tem só backup_origem.sh, set_missing_secrets.sh e pos_deploy_functions.sql. O único rollback é pos_deploy_functions.sql:83-88, que trata de edge function, não de migration.
+- **Falta (2026-11-29)**: Há dois caminhos. (a) Criar a RPC force_logout_all (SECURITY DEFINER, só admin, revogando as sessões de auth), uma tela de admin para trocar as chaves e um script de rollback de migration em scripts/ops/ com README. As chaves de edge ficam em supabase secrets, então a tela exigiria decisão de arquitetura. (b) Corrigir docs/INCIDENT_PLAYBOOK.md:9, :21 e :22 com o procedimento real: trocar segredos com `supabase secrets set` ou pelo painel, encerrar sessões pelo painel Auth do Supabase e registrar que não existe rollback automático de migration (a correção é uma migration nova).
