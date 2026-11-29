@@ -2,4 +2,5 @@
 
 - **Origem**: seção 4 (blocos) da auditoria 2026-11-20.
 - **Estado real**: verificar na execução (lista os arquivos específicos).
-- **Status**: inventariado
+- **Status**: RESOLVIDO (reconciliação 2026-11-29)
+- **Evidência (2026-11-29)**: Confirmado: git log --oneline 99ca866..HEAD -- src/pages/Configuracoes.tsx mostra 0a1f2b5 (PR #264, 04-02). Aba security em Configuracoes.tsx:414-457: <TwoFactorSetup/> na linha 415; TwoFactorSetup.tsx usa supabase.auth.mfa.listFactors (:63), .enroll (:80), .challengeAndVerify (:108), .unenroll (:137) — MFA real. 'Sessão atual' usa useSessionTimeout (import :41, uso :50), mostra sessionInfo.expiresAt (:421-426) e 'Estender' chama refreshSession() (:432-436). Card de API Key/Webhook Secret foi substituído por botão que navega para /seguranca (:449), rota confirmada em src/App.tsx:168 com ProtectedRoute requiredRole='admin'. 'Salvar' (handleSave, :63-75) não grava nada — só toast.success e setIsDirty(false), com comentário explícito nas linhas 66-67 dizendo que preferências de notificação já são salvas via updatePreference. Confirmado que updatePreference persiste de fato: src/hooks/notifications/useNotificationPreferences.tsx:114-121 faz UPDATE em user_notification_preferences a cada chamada.

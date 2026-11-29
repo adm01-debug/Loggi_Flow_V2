@@ -2,4 +2,6 @@
 
 - **Origem**: seção 9 (BANCO) da auditoria 2026-11-20.
 - **Estado real**: verificar na execução.
-- **Status**: inventariado
+- **Status**: ABERTO (reconciliação 2026-11-29)
+- **Evidência (2026-11-29)**: Confirmado: origin/contexto:docs/contexto/supabase/realtime.md lista só cotacoes_multicanal, entregas, nexus_tactical_logs, notifications e risk_zones na publication supabase_realtime; nenhuma menção a coletas, audit_logs ou user_levels. Código ainda assina essas tabelas via useRealtime (hooks/data/useRealtime.tsx): AuditTrailViewer.tsx:80 ('audit_logs'), Ranking.tsx:82 ('user_levels'), Coletas.tsx:170, Index.tsx:144 e RastreamentoMotorista.tsx:80 (todas 'coletas'). supabase/migrations/20260403174014__.sql:13 tira coletas da publication (`ALTER PUBLICATION supabase_realtime DROP TABLE public.coletas`); a 20260831130000__.sql:48 só readiciona notifications, entregas, nexus_tactical_logs, cotacoes_multicanal e risk_zones — coletas nunca volta. useRealtime.tsx não tem fallback de polling: o useEffect só abre canal supabase.channel(...).on('postgres_changes',...).subscribe() com retry exponencial em erro de canal, mas não refaz a busca por timer quando a tabela simplesmente não está na publication (o canal fica 'SUBSCRIBED' sem nunca receber evento).
+- **Falta (2026-11-29)**: Decidir tabela por tabela: (1) adicionar coletas, audit_logs e user_levels a supabase_realtime por migration (DDL em produção, decisão do dono) ou (2) remover as assinaturas mortas do front e trocar por refetch/polling. Nenhuma das 5 telas citadas atualiza sozinha hoje.

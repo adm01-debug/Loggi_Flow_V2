@@ -11,6 +11,6 @@
   **Falta**: migrar os hooks que fazem `queryKey: [...]` literal para `QUERY_KEYS`, ou corrigir
   `INVENTARIO_FUNCIONALIDADES.md:16` para não prometer uma factory usada por um único hook, e então decidir
   se `queryKeys.ts` continua como utilitário opcional ou é removido.
-- **Status**: 2026-11-29 (reauditoria independente, confere com a classificação anterior) — ABERTO: só
-  `useDashboardMetrics.tsx:5/59` usa `QUERY_KEYS`, há 349 `queryKey` literais em `src/` e
-  `INVENTARIO_FUNCIONALIDADES.md:16` ainda promete a factory.
+- **Status**: ABERTO (reconciliação 2026-11-29)
+- **Evidência (2026-11-29)**: src/lib/queryKeys.ts:4 define QUERY_KEYS; grep -rn 'from.*queryKeys|QUERY_KEYS' src/ só retorna src/hooks/analytics/useDashboardMetrics.tsx:5 (import) e :59 (uso em queryKey). grep -rn 'queryKey: \[' src/ conta 349 ocorrências. docs/INVENTARIO_FUNCIONALIDADES.md:16 = '- **Estado/Dados**: TanStack Query v5 (React Query), QUERY_KEYS Factory.'
+- **Falta (2026-11-29)**: Migrar os demais hooks para QUERY_KEYS, ou corrigir INVENTARIO_FUNCIONALIDADES.md:16 para não prometer uma factory usada por um único hook, e decidir o destino de queryKeys.ts.

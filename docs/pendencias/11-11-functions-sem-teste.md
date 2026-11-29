@@ -2,4 +2,6 @@
 
 - **Origem**: seção 11 (QUALIDADE/CI) da auditoria 2026-11-20.
 - **Estado real**: verificar na execução.
-- **Status**: inventariado
+- **Status**: ABERTO (reconciliação 2026-11-29)
+- **Evidência (2026-11-29)**: `ls` confirma: supabase/functions/db-health-snapshot/ e supabase/functions/db-regression-monitor/ só têm index.ts; supabase/functions/push-send/ (criado PR #279, alterado #387 — ambos depois da auditoria) também só tem index.ts. ai-logistics-assistant/index.test.ts e scheduled-reports/index.test.ts existem, mas usam `Deno.test` / imports de deno.land (não Vitest). O único runner Deno é .github/workflows/ci-nexus.yml:73: `deno test --allow-net --allow-env --no-check supabase/functions/**/index_test.ts || true` — glob exige `index_test.ts` (underscore), não casa com `index.test.ts` (ponto), e `|| true` nunca falha o step mesmo que algo rode. `grep -rl 'deno test' .github/workflows/` só acha ci-nexus.yml. vitest.config.ts só inclui `src/**` e `tests/**` (não supabase/functions), então o passo 'Run Unit & Integration Tests' (ci-nexus.yml) também não roda esses dois arquivos. Logo os dois `index.test.ts` existentes nunca executam em nenhum workflow.
+- **Falta (2026-11-29)**: Criar `index_test.ts` para db-health-snapshot, db-regression-monitor e push-send. Renomear os `index.test.ts` de ai-logistics-assistant/scheduled-reports para `index_test.ts` (ou ajustar o glob em ci-nexus.yml:73) para que a CI de fato os rode. Tirar o `|| true` de ci-nexus.yml:73 mexe em workflow -> PR fica aberta para o dono.

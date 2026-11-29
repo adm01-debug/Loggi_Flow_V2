@@ -2,4 +2,6 @@
 
 - **Origem**: seção 11 (QUALIDADE/CI) da auditoria 2026-11-20.
 - **Estado real**: verificar na execução.
-- **Status**: inventariado
+- **Status**: PARCIAL (reconciliação 2026-11-29)
+- **Evidência (2026-11-29)**: .warning-budget.json confirma `lintWarnings: 80`, `lintErrors: 0`, `tsErrors: 0`, com $comment detalhando o histórico: baseline 46 → 105 (eslint-plugin-react-hooks 7 expôs 97 violações do React Compiler) → 86 em c08b86b (#295, etapas 267-269, SortIcon extraído) → 80 em e8ad814 (#464, ratchet da etapa 299). O gate está ativo: .github/workflows/ci.yml:61 (`name: Warning Budget Gate`) e :71 (`run: npm run lint:budget`), executado por scripts/check-warning-budget.mjs. eslint.config.js linhas 38-44 confirmam as 7 regras do React Compiler (set-state-in-effect, static-components, refs, immutability, preserve-manual-memoization, purity, globals) ainda em "warn". AGENTS.md:33 de fato ainda diz `lintWarnings: 105`, desatualizado desde pelo menos #295. Não reexecutei o eslint completo (custo alto); confio na contagem documentada no próprio $comment do arquivo de budget, que é a fonte que o CI usa.
+- **Falta (2026-11-29)**: 1) Pagar os 80 avisos congelados (majoritariamente React Compiler), rodando `npm run lint:budget:ratchet` a cada lote pago. 2) Corrigir AGENTS.md:33 de 105 para 80 (a CI 'Agents Docs Integrity' confere fatos do AGENTS.md, então isso hoje é uma divergência documental ativa).
