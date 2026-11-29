@@ -4,4 +4,10 @@
 - **O que era falso**: `src/pages/Coletas.tsx` OTIF "simulado", `leadTime: "18.4h" // Simulado`, gráfico semanal inline, badges e mini-barras literais.
 - **Resolução**: lead time real (`data_recebimento - data_prevista_coleta`, média em horas, `—` sem dado); agregação semanal real por dia (OTIF, volume, divergência) a partir de `created_at`; mini-barras e AreaChart consomem a agregação; badge `ESTÁVEL`/`SEM DADO` conforme métrica.
 - **Evidência**: PR #240 (`d15ef794`) — CI 100% verde e deploy de produção "Deployment has completed".
-- **Status**: CONCLUÍDO
+- **Status**: PARCIAL (revisão de regressão 2026-11-29)
+- **Correção (revisão de regressão 2026-11-29)**: o lead time e a agregação semanal ficaram reais, mas
+  sobraram dois badges fixos: `src/pages/Coletas.tsx:402` ("+12%") e `:446` ("-5% REDUÇÃO") continuam
+  literais, sem calcular a variação de verdade (ex.: OTIF/divergência da semana atual vs. anterior).
+- **Falta (revisão de regressão 2026-11-29)**: calcular a variação real a partir de `coletas` e substituir
+  os dois badges fixos, ou remover o badge quando não houver base de comparação — mesmo padrão já usado no
+  badge ESTÁVEL/SEM DADO (`Coletas.tsx:426`).

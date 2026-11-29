@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-11-21T15:44:53.936Z",
+  "generatedAt": "2026-11-29T20:38:33.611Z",
   "budget": {
-    "lintWarnings": 105,
+    "lintWarnings": 80,
     "lintErrors": 0,
     "tsErrors": 0
   },
   "totals": {
-    "files": 63,
-    "warnings": 103,
+    "files": 59,
+    "warnings": 78,
     "errors": 0
   },
   "rules": [
@@ -18,7 +18,7 @@
     },
     {
       "rule": "react-hooks/static-components",
-      "warnings": 37,
+      "warnings": 8,
       "errors": 0
     },
     {
@@ -33,7 +33,12 @@
     },
     {
       "rule": "react-hooks/preserve-manual-memoization",
-      "warnings": 5,
+      "warnings": 4,
+      "errors": 0
+    },
+    {
+      "rule": "parse-error",
+      "warnings": 3,
       "errors": 0
     },
     {
@@ -53,6 +58,11 @@
     },
     {
       "rule": "sonarjs/cognitive-complexity",
+      "warnings": 2,
+      "errors": 0
+    },
+    {
+      "rule": "react-hooks/exhaustive-deps",
       "warnings": 1,
       "errors": 0
     },
@@ -62,74 +72,17 @@
       "errors": 0
     },
     {
-      "rule": "parse-error",
+      "rule": "sonarjs/no-nested-conditional",
       "warnings": 1,
       "errors": 0
     },
     {
-      "rule": "sonarjs/super-linear-regex",
+      "rule": "sonarjs/no-nested-template-literals",
       "warnings": 1,
       "errors": 0
     }
   ],
   "files": [
-    {
-      "file": "src/pages/DashboardExecutivo.tsx",
-      "warnings": 7,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/static-components",
-          "warnings": 5,
-          "errors": 0
-        },
-        {
-          "rule": "react-hooks/preserve-manual-memoization",
-          "warnings": 2,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/pages/Clientes.tsx",
-      "warnings": 5,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/static-components",
-          "warnings": 5,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/pages/Fornecedores.tsx",
-      "warnings": 5,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/static-components",
-          "warnings": 5,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/pages/FretesInternos.tsx",
-      "warnings": 5,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/static-components",
-          "warnings": 5,
-          "errors": 0
-        }
-      ]
-    },
     {
       "file": "src/hooks/ui/useQRScanner.tsx",
       "warnings": 4,
@@ -154,40 +107,24 @@
       ]
     },
     {
-      "file": "src/pages/Transportadoras.tsx",
-      "warnings": 4,
+      "file": "src/pages/MapaRotas.tsx",
+      "warnings": 3,
       "errors": 0,
       "tsErrors": 0,
       "rules": [
         {
-          "rule": "react-hooks/static-components",
-          "warnings": 4,
+          "rule": "react-hooks/set-state-in-effect",
+          "warnings": 1,
           "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/audit/AuditTrailViewer.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
+        },
         {
-          "rule": "react-hooks/static-components",
-          "warnings": 2,
+          "rule": "sonarjs/no-nested-conditional",
+          "warnings": 1,
           "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/freight/FreightTableManager.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
+        },
         {
-          "rule": "react-hooks/static-components",
-          "warnings": 2,
+          "rule": "sonarjs/no-nested-template-literals",
+          "warnings": 1,
           "errors": 0
         }
       ]
@@ -312,7 +249,7 @@
       ]
     },
     {
-      "file": "src/pages/AlertasCusto.tsx",
+      "file": "src/pages/Clientes.tsx",
       "warnings": 2,
       "errors": 0,
       "tsErrors": 0,
@@ -325,7 +262,33 @@
       ]
     },
     {
-      "file": "src/pages/Envios.tsx",
+      "file": "src/pages/DashboardExecutivo.tsx",
+      "warnings": 2,
+      "errors": 0,
+      "tsErrors": 0,
+      "rules": [
+        {
+          "rule": "react-hooks/preserve-manual-memoization",
+          "warnings": 2,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "file": "src/pages/Fornecedores.tsx",
+      "warnings": 2,
+      "errors": 0,
+      "tsErrors": 0,
+      "rules": [
+        {
+          "rule": "react-hooks/static-components",
+          "warnings": 2,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "file": "src/pages/FretesInternos.tsx",
       "warnings": 2,
       "errors": 0,
       "tsErrors": 0,
@@ -351,7 +314,7 @@
       ]
     },
     {
-      "file": "src/pages/LojaRecompensas.tsx",
+      "file": "src/pages/Transportadoras.tsx",
       "warnings": 2,
       "errors": 0,
       "tsErrors": 0,
@@ -364,21 +327,8 @@
       ]
     },
     {
-      "file": "src/pages/Ocorrencias.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/static-components",
-          "warnings": 2,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "tests/e2e/critical-paths.spec.ts",
-      "warnings": 2,
+      "file": "coverage/block-navigation.js",
+      "warnings": 1,
       "errors": 0,
       "tsErrors": 0,
       "rules": [
@@ -386,9 +336,30 @@
           "rule": "parse-error",
           "warnings": 1,
           "errors": 0
-        },
+        }
+      ]
+    },
+    {
+      "file": "coverage/prettify.js",
+      "warnings": 1,
+      "errors": 0,
+      "tsErrors": 0,
+      "rules": [
         {
-          "rule": "sonarjs/super-linear-regex",
+          "rule": "parse-error",
+          "warnings": 1,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "file": "coverage/sorter.js",
+      "warnings": 1,
+      "errors": 0,
+      "tsErrors": 0,
+      "rules": [
+        {
+          "rule": "parse-error",
           "warnings": 1,
           "errors": 0
         }
@@ -551,6 +522,19 @@
       ]
     },
     {
+      "file": "src/components/map/MapboxMap.tsx",
+      "warnings": 1,
+      "errors": 0,
+      "tsErrors": 0,
+      "rules": [
+        {
+          "rule": "sonarjs/cognitive-complexity",
+          "warnings": 1,
+          "errors": 0
+        }
+      ]
+    },
+    {
       "file": "src/components/map/TacticalTerminal.tsx",
       "warnings": 1,
       "errors": 0,
@@ -584,19 +568,6 @@
       "rules": [
         {
           "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/predictions/MitigationHistoryPanel.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/static-components",
           "warnings": 1,
           "errors": 0
         }
@@ -739,7 +710,7 @@
       "tsErrors": 0,
       "rules": [
         {
-          "rule": "react-hooks/preserve-manual-memoization",
+          "rule": "react-hooks/exhaustive-deps",
           "warnings": 1,
           "errors": 0
         }
@@ -896,19 +867,6 @@
       "rules": [
         {
           "rule": "react-hooks/purity",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/pages/MapaRotas.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
           "warnings": 1,
           "errors": 0
         }

@@ -30,7 +30,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - Antes da PR, no que tocou: `npx eslint <arquivos>`, `npm run typecheck`, `npx vitest run <caminho>`; mexeu
   em edge function → `npm run validate:no-console`; mexeu no `index.html` → `npm run validate:csp`; mexeu em
   RLS/policy → `npm run test:rls`. Só erro seu conta; erro herdado da `main` → "Próximos passos".
-- O gate de lint é orçamento, não zero: `.warning-budget.json` (hoje `lintWarnings: 105`, `lintErrors: 0`,
+- O gate de lint é orçamento, não zero: `.warning-budget.json` (hoje `lintWarnings: 80`, `lintErrors: 0`,
   `tsErrors: 0`). Subir o número exige decisão do dono; baixar é bem-vindo (`npm run lint:budget:ratchet`).
 - "Pronto" = PR mergeada + deploy confirmado (Vercel na `main`; edge function pelo `deploy-functions.yml`)
   - comportamento verificado (log, query ou request real); faltou um → diga onde parou.

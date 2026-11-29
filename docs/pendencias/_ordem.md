@@ -16,7 +16,16 @@ Detalhe completo e cruzamento com os 5 planos especulativos novos e o plano de Q
 
 ENCERRADA. Feitos via #207/#208 (2.1-2.4), #211/#212 (2.5-2.10, 2.12, 2.14, 2.16), #215 (2.11, 2.13, 2.15). 02-05/02-06 atualizados como resolvidos com evidência.
 
-## Fase B — Simulações exibidas como dado real (seção 3) — ENCERRADA (2026-11-21)
+## Fase B — Simulações exibidas como dado real (seção 3) — ENCERRADA (2026-11-21), **exceto** 4 resíduos pequenos
+
+Revisão de regressão 2026-11-29 (reverificação contra o código atual de todos os itens já marcados
+RESOLVIDO/CONCLUÍDO, 45 itens, verificador + cético independente): 41/45 confirmados intactos, 4 com
+resíduo pequeno não coberto pelo PR original — **03-03 systempulse-fixo** (card "Motor de IA" em
+`SystemPulse.tsx:58` ainda com `status: "online"` fixo), **03-17 coletas-otif** (badges `+12%`/`-5%` em
+`Coletas.tsx:402,446` ainda literais), **03-23 uselogisticsintelligence** (botão "Iniciar Processamento"
+em `IntelligentLogisticsWidget.tsx:190-196` continua sem `onClick`) e **03-29 qualitygate-estatico**
+(`public/quality-gate-report.json` não era regenerado por CI; regenerado nesta revisão). Detalhe e falta de
+cada um nas próprias fichas. Nenhuma regressão real encontrada nos outros 41.
 
 Maior impacto ao usuário: a UI mostra como real algo que é simulado localmente.
 
