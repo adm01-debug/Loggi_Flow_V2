@@ -14,10 +14,10 @@ permitir contestação. **Pronto quando:** "o gasto TEX do mês está conferido"
 **Veredito: PARCIAL**
 
 - Existe um módulo de conciliação financeira genérico e funcional: `src/hooks/logistics/useConciliacao.tsx`
-  - `src/pages/ConciliacaoFinanceira.tsx`, com tipo `"faturas_entregas"`, importação de planilha
-    (`src/lib/conciliacaoImport.ts`, via `xlsx`), matching automático (`:241-311`, marca `conciliado` quando a
-    diferença é `< 0.01` e `divergencia` quando não), e registro de observação/contestação por item
-    (`:325-345`, campo `observacoes` + status `divergencia`/`ignorado`).
+  e `src/pages/ConciliacaoFinanceira.tsx`, com tipo `"faturas_entregas"`, importação de planilha
+  (`src/lib/conciliacaoImport.ts`, via `xlsx`), matching automático (`:241-311`, marca `conciliado` quando a
+  diferença é `< 0.01` e `divergencia` quando não), e registro de observação/contestação por item
+  (`:325-345`, campo `observacoes` + status `divergencia`/`ignorado`).
 - O campo `transportadora_nome` em `ItemImportado` vem direto da planilha importada (texto livre,
   `src/lib/conciliacaoImport.ts:9`), então a tela já serve para conciliar qualquer transportadora, Total
   Express incluída, sem nenhuma restrição de código.
