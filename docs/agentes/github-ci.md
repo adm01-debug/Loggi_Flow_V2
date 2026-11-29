@@ -79,7 +79,7 @@ Fatos que já custaram retrabalho:
 - **E2E não é gate.** Nenhum workflow de PR roda Playwright; "passou o E2E" so vale com run manual.
   Os specs em tests/e2e seguem no repo (credenciais ficticias, sem webServer), sem workflow.
   O workflow e2e.yml foi removido em 20/11/2026 por nao haver usuario de teste em producao.
-- **`contexto.yml` publica numa branch, não na `main`.** Não edite a branch `contexto` nem abra PR dela: o
+- **`contexto-ia.yml` publica numa branch, não na `main`.** Não edite a branch `contexto` nem abra PR dela: o
   próximo run sobrescreve. O push dela usa `GITHUB_TOKEN`, que não dispara outros workflows.
 
 ## Guards que você pode rodar antes do PR

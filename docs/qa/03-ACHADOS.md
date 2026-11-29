@@ -230,13 +230,13 @@ As chaves são `anon`; o ganho não paga o risco. O que resolve é: corrigir o `
 
 → Etapas **015**, **016**, **017**, **018**
 
-**Estado (2026-11-24):** PARCIAL (feito 015; falta 016, 017, 018 — aguarda o dono).
-
-**Estado (2026-11-26):** FECHADO — 016 e 274 entraram na PR #519 (`25b8259fa`): os três comentários de workflow e o `docs/agentes/github-ci.md` não citam mais repositório privado. **017 decidida pelo dono:** o repositório fica **publico até todas as correções terminarem** e a visibilidade é reavaliada no fim do plano; o `.env` continua fora do rastreamento (gate `check-env-not-tracked`).
-própria linha, e os três comentários de workflow que repetiam a suposição (`ci.yml:11`, `security.yml:13`,
-`contexto-ia.yml:99-101`) foram reescritos — nenhum deles cita mais repositório privado. O `.env` deixou de ser
-rastreado e o gate `scripts/ci/check-env-not-tracked.mjs` (etapa 018) reprova se voltar. O que segue aberto é a
-**decisão de negócio sobre a visibilidade em si** (etapa 017): o repositório continua **público** até o dono decidir.
+**Estado (2026-11-26):** FECHADO — 015, 016 e 274 entraram na PR #519 (`25b8259fa`): `AGENTS.md` corrigido
+para dizer a característica certa do repositório na própria linha, e os três comentários de workflow que
+repetiam a suposição (`ci.yml:11`, `security.yml:13`, `contexto-ia.yml:99-101`) foram reescritos — nenhum
+deles cita mais repositório privado. O `.env` deixou de ser rastreado e o gate
+`scripts/ci/check-env-not-tracked.mjs` (etapa 018) reprova se voltar. **017 decidida pelo dono:** o
+repositório fica **público até todas as correções terminarem** e a visibilidade é reavaliada no fim do
+plano — o que segue aberto é só essa decisão de negócio sobre a visibilidade em si.
 
 ## S-08 — O token do Mapbox no `.env` é dívida morta: nada no sistema o usa
 
@@ -2017,14 +2017,13 @@ porta 8080 ocupada por outro projeto da máquina, rodavam contra o app errado. F
 produto real, passaram a rodar na porta 8099 com `--strictPort` e estão **6/6 verdes** (etapa 283). O usuário
 semeado existe (`e2e@promobrindes.com.br`, secrets `E2E_EMAIL`/`E2E_PASSWORD`). O que **continua aberto** é o
 miolo do achado: **nenhuma tela tem teste unitário** e não há cobertura das jornadas de negócio - o E2E cobre
-navegação e login, não criar coleta ou mover status.
+navegação e login, não criar coleta ou mover status. Das etapas 275-284: **275** (telas sem teste unitário)
+não executada; **284** (decisão de priorização da cobertura) aguarda o dono.
 
 **Impacto no negócio.** Toda correção deste plano vai ser verificada manualmente ou não vai ser verificada. É
 a razão pela qual cada etapa adiante traz um comando concreto de verificação em vez de "rode os testes".
 
 → Etapas **275** a **284**
-
-**Estado (2026-11-24):** ABERTO (275 — não executada; 284 — aguarda o dono).
 
 ## H-14 — Observabilidade: o que existe e o que ninguém vê
 

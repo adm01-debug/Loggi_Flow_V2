@@ -9,6 +9,8 @@ export interface ImportError {
 
 export interface ImportResult<T> {
   success: T[];
+  /** Número da linha na planilha (1-based, já conta o cabeçalho) de cada item de `success`, na mesma ordem. */
+  successRows: number[];
   errors: ImportError[];
   total: number;
 }
@@ -45,6 +47,7 @@ export async function importCSV<T>(
       error: (error) => reject(error),
       complete: (results) => {
         const success: T[] = [];
+        const successRows: number[] = [];
         const errors: ImportError[] = [];
 
         results.data.forEach((row, index) => {
@@ -53,12 +56,13 @@ export async function importCSV<T>(
           const parsed = schema.safeParse(row);
           if (parsed.success) {
             success.push(parsed.data);
+            successRows.push(rowNumber);
           } else {
             errors.push(...collectRowErrors(parsed.error, rowNumber));
           }
         });
 
-        resolve({ success, errors, total: results.data.length });
+        resolve({ success, successRows, errors, total: results.data.length });
       },
     });
   });

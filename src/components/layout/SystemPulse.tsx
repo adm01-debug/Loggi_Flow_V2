@@ -55,7 +55,7 @@ export function SystemPulse() {
     },
     {
       name: "Motor de IA",
-      status: "online",
+      status: "indeterminado",
       latency: latency === null ? "—" : `${latency}ms`,
       icon: Zap,
     },
@@ -74,9 +74,12 @@ export function SystemPulse() {
                     <div
                       className={cn(
                         "w-1.5 h-1.5 rounded-full",
-                        s.status === "offline"
-                          ? "bg-destructive shadow-[0_0_8px_rgba(239,68,68,0.6)]"
-                          : "bg-success shadow-[0_0_8px_rgba(34,197,94,0.6)]",
+                        s.status === "offline" &&
+                          "bg-destructive shadow-[0_0_8px_rgba(239,68,68,0.6)]",
+                        s.status === "indeterminado" &&
+                          "bg-muted-foreground/40",
+                        s.status === "online" &&
+                          "bg-success shadow-[0_0_8px_rgba(34,197,94,0.6)]",
                       )}
                     />
                     <Icon className="w-3.5 h-3.5 text-white/40 group-hover:text-primary transition-colors" />

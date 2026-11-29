@@ -163,21 +163,21 @@ CORS do `get-mapbox-token` corrigido e depois a função removida por outra etap
 dispensado por um índice melhor já existente) — não são falha, são o próprio plano reconhecendo que a
 etapa perdeu o objeto. Os 2 DEPENDE_DONO (`QA-285`/`QA-286`, Sentry) já estão listados em 2.1.
 
-**Os 10 PARCIAL são os únicos gaps reais que restam no plano de QA**, todos com correção pequena e já
-localizada:
+**Dos 10 PARCIAL, 7 já foram corrigidos nesta sessão** (fix 2026-11-29); os outros 3 ficam para o dono
+decidir ou precisam de acesso que esta sessão não tem:
 
-| ID     | Etapa                                              | Falta exatamente                                                                                                                                                                                                                       |
-| ------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| QA-014 | Decidir qual dos 2 health endpoints fica aberto    | `supabase/config.toml:48,51` tem os dois com `verify_jwt=false`; falta registrar a decisão em comentário e/ou fechar um dos dois                                                                                                       |
-| QA-088 | Coletas: chave de query estável                    | `Coletas.tsx:131,145` ainda usa o literal `"coletas-list"` em vez da constante `COLETAS_QUERY_KEY` (linha 109)                                                                                                                         |
-| QA-118 | Importação em massa: número de linha no erro       | `ImportacaoMassa.tsx:161` grava `offset + j + 1` (índice do array pós-filtro), não o número real da linha da planilha exigido pelo plano (`04-PLANO.md:4379-4380`)                                                                     |
-| QA-119 | Importação em massa: exportar linhas com falha     | Herda o mesmo defeito de numeração do QA-118 (`ImportacaoMassa.tsx:535-548`, `handleExportFalhas:303-312`)                                                                                                                             |
-| QA-253 | AGENTS.md: nome do workflow de contexto            | `docs/agentes/github-ci.md:82` ainda diz `contexto.yml`; a linha 64 já foi corrigida para `contexto-ia.yml`, falta replicar                                                                                                            |
-| QA-262 | Contagem de edge functions no plano Front-End      | `docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md:3` regrediu: ainda diz "43 edge functions", hoje são 44 (saiu `get-mapbox-token`, entrou `push-send`)                                                                                     |
-| QA-280 | Teste de idempotência atômica dos webhooks         | Falta `Deno.test` real em `lalamove-webhook/index_test.ts` e `rodonaves-webhook/index_test.ts` provando que o 2º POST com o mesmo `event_id` não duplica o insert/update de negócio (hoje só o registro do achado existe, não o teste) |
-| QA-292 | MapboxMap: escapar texto dos balões                | Falta registrar em `03-ACHADOS.md`/`05-PROGRESSO.md` o achado "popup com dado interpolado real" (`RastreamentoRealTime.tsx`) para decisão do dono                                                                                      |
-| QA-294 | Lint cobrindo `target="_blank"`/`innerHTML` em JSX | Nenhuma regra do ESLint hoje pega `<a target="_blank">` sem `rel` seguro em JSX; falta adicionar regra (`no-restricted-syntax` ou `eslint-plugin-react`, não instalado)                                                                |
-| QA-297 | Consolidar `03-ACHADOS.md`/`05-PROGRESSO.md`       | Duas entradas duplicadas (S-07 e H-13) a mais, cada uma deveria ser uma linha só                                                                                                                                                       |
+| ID     | Etapa                                              | Status                                                                                                                                                                                                                                       |
+| ------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| QA-014 | Decidir qual dos 2 health endpoints fica aberto    | **RESOLVIDO** — `supabase/config.toml:48,53` ganhou o comentário "Auth in-code via..." que faltava para `health`/`health-check` (os dois já estavam corretos no código, só sem o comentário padrão do arquivo)                               |
+| QA-088 | Coletas: chave de query estável                    | **RESOLVIDO** — `Coletas.tsx` passou a usar `COLETAS_QUERY_KEY` nas 3 ocorrências (useQuery, invalidateQueries, useRealtime), em vez do literal `"coletas-list"` repetido                                                                    |
+| QA-118 | Importação em massa: número de linha no erro       | **RESOLVIDO** — `CSVImporter`/`ExcelImporter`/`csvImporter.ts`/`excelImporter.ts` passaram a devolver `successRows` (linha real da planilha por item válido); `ImportacaoMassa.tsx` usa esse número em vez do índice do array                |
+| QA-119 | Importação em massa: exportar linhas com falha     | **RESOLVIDO** — mesma correção do QA-118 (fonte compartilhada), já cobre a exportação                                                                                                                                                        |
+| QA-253 | AGENTS.md: nome do workflow de contexto            | **RESOLVIDO** — `docs/agentes/github-ci.md:82` corrigido para `contexto-ia.yml`                                                                                                                                                              |
+| QA-262 | Contagem de edge functions no plano Front-End      | **RESOLVIDO** — `docs/PLANO_FRONTEND_CONTRATOS_190_ETAPAS.md:3` corrigido para 43 (real hoje: `push-send` entrou, `get-mapbox-token` saiu depois — a contagem tinha regredido de novo, para o lado contrário do que o achado original dizia) |
+| QA-280 | Teste de idempotência atômica dos webhooks         | **Não feito** — exigiria o secret real do HMAC do webhook para montar um POST assinado; esta sessão não tem acesso a esse secret                                                                                                             |
+| QA-292 | MapboxMap: escapar texto dos balões                | **Decisão do dono** — é registrar um achado para decisão de negócio, não corrigir código                                                                                                                                                     |
+| QA-294 | Lint cobrindo `target="_blank"`/`innerHTML` em JSX | **Não feito** — exigiria nova dependência (`eslint-plugin-react` ou regra customizada arriscada); avaliação de custo/risco deixada para o dono                                                                                               |
+| QA-297 | Consolidar `03-ACHADOS.md`/`05-PROGRESSO.md`       | **RESOLVIDO** — as duas entradas duplicadas de Estado (S-07, H-13) foram consolidadas numa só cada; `grep -c '^## [A-Z]-[0-9]'` e `grep -c '^\*\*Estado ('` em `03-ACHADOS.md` voltaram a bater em 65=65                                     |
 
 ## 4. Lacunas de cobertura (sem corte silencioso)
 
@@ -205,18 +205,19 @@ atual (não contra a ficha):
 | PARCIAL (resíduo pequeno não coberto) | 4     |
 | REGRESSÃO (voltou ao estado ruim)     | 0     |
 
-Nenhuma regressão real. Os 4 PARCIAL são resíduos pequenos que a correção original não cobriu por
-completo:
+Nenhuma regressão real. Os 4 PARCIAL eram resíduos pequenos que a correção original não cobriu por
+completo — **todos corrigidos nesta mesma revisão**:
 
-| ID                               | O que sobrou                                                                                                                                                                                                                                  |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `03-03-systempulse-fixo`         | Card "Motor de IA" em `src/components/layout/SystemPulse.tsx:58` ainda tem `status: "online"` fixo — os outros itens do widget já usam estado honesto, este não                                                                               |
-| `03-17-coletas-otif`             | Badges `+12%` (`Coletas.tsx:402`) e `-5% REDUÇÃO` (`:446`) continuam literais, sem calcular a variação real                                                                                                                                   |
-| `03-23-uselogisticsintelligence` | O botão "Iniciar Processamento" (`IntelligentLogisticsWidget.tsx:190-196`) continua sem `onClick` — a ficha original citava dois problemas, o PR #243 só corrigiu um                                                                          |
-| `03-29-qualitygate-estatico`     | `public/quality-gate-report.json` não era regenerado por CI desde o PR #249 (parado em 2026-11-21, budget 105/103, já defasado do teto real de 80); **regenerado nesta revisão** (`npm run quality:report` → 59 arquivos, 78 avisos, 0 erros) |
+| ID                               | O que sobrou → correção aplicada                                                                                                                                                                                           |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `03-03-systempulse-fixo`         | Card "Motor de IA" tinha `status: "online"` fixo → `SystemPulse.tsx:58` passou a `"indeterminado"` (sem fonte real), com indicador visual neutro em vez de verde                                                           |
+| `03-17-coletas-otif`             | Badges `+12%`/`-5% REDUÇÃO` eram literais → `Coletas.tsx` ganhou `calcularVariacaoSemanal` (função pura de módulo), badges mostram a variação real de OTIF/divergência semana atual vs. anterior, ou "SEM BASE"            |
+| `03-23-uselogisticsintelligence` | Botão "Iniciar Processamento" sem `onClick` → navega para a tela real de ação por tipo de recomendação (`IntelligentLogisticsWidget.tsx`: `resource`→`/despachos`, `process`→`/ocorrencias`, `cost`→`/cotacao-multicanal`) |
+| `03-29-qualitygate-estatico`     | `public/quality-gate-report.json` não era regenerado por CI (parado em 2026-11-21, budget 105/103) → regenerado (`npm run quality:report` → 59 arquivos, 78 avisos, 0 erros)                                               |
 
 `AGENTS.md:33` também estava com o número do orçamento de lint desatualizado (105, o real é 80 desde o
-ratchet de 2026-11-25); corrigido nesta revisão.
+ratchet de 2026-11-25); corrigido. Todas as correções: `npx tsc --noEmit`, `npx eslint` e
+`npx vitest run` (332/332) limpos; `npm run lint:budget` continua 78/80, sem aviso novo.
 
 Dataset completo das 45 reverificações: `docs/audit/2026-11-29_regressao_backlog_45.json`.
 

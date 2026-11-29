@@ -1,7 +1,7 @@
 # Plano Front‑End Sênior + Contratos de API — 190 etapas
 
-Análise exaustiva do Loggi Flow V2 (front `src/`, `index.html`, Vercel, PWA; 44 edge functions (43 na base
-`b9ee6d1` deste plano; `push-send` entrou em `d37ba30`) e webhooks;
+Análise exaustiva do Loggi Flow V2 (front `src/`, `index.html`, Vercel, PWA; 43 edge functions (43 na base
+`b9ee6d1` deste plano; `push-send` entrou em `d37ba30`, `get-mapbox-token` saiu em `2968937`, #516) e webhooks;
 testes e CI) e plano de correção em 190 etapas, com foco em **contratos**: schema Zod em todo endpoint, um
 único formato de erro 422, casos negativos (ausente / tipo errado / vazio) e versionamento v1/v2 com
 compatibilidade retroativa.

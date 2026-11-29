@@ -11,3 +11,8 @@
   continua sem handler, decorativo; isso nunca foi corrigido nem documentado como pendência separada.
 - **Falta (revisão de regressão 2026-11-29)**: dar um `onClick` real ao botão "Iniciar Processamento"
   (`IntelligentLogisticsWidget.tsx:190-196`) ou removê-lo se não houver ação a disparar.
+- **Status**: RESOLVIDO (fix 2026-11-29) — o botão agora navega para a tela real onde o operador age na
+  recomendação, por tipo (`rotaPorTipo`, novo mapa de módulo): `resource` → `/despachos`, `process` →
+  `/ocorrencias`, `cost` → `/cotacao-multicanal`. Não há endpoint de "processamento automático" no
+  backend, então a ação honesta é levar ao fluxo humano correspondente, não fabricar um processamento.
+  `npx tsc --noEmit` e `npx eslint` limpos, `npm run lint:budget` 78/80 (sem aviso novo).

@@ -25,3 +25,8 @@
   `health-check`, estender `checkStatus`/`ComponentKey` em `SystemPulse.tsx:17-25` para essa chave nova, e
   trocar o `status: "online"` fixo da linha 58 pelo valor real — ou, sem fonte real, usar "indeterminado"
   como os demais 3 itens do card.
+- **Status**: RESOLVIDO (fix 2026-11-29) — tomado o caminho honesto: `SystemPulse.tsx:58` passou de
+  `status: "online"` fixo para `status: "indeterminado"` (não há fonte real de saúde do "Motor de IA"
+  hoje); o indicador visual (`:79-84`) agora trata `"indeterminado"` como ponto cinza neutro
+  (`bg-muted-foreground/40`), em vez de aparecer verde como os demais itens saudáveis. `npx tsc --noEmit`
+  e `npx eslint` limpos, `npm run lint:budget` 78/80 (sem aviso novo).
