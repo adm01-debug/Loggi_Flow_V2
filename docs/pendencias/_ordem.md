@@ -79,4 +79,4 @@ Regra: nenhuma destas pode inserir linha em tabela real com dados simulados. Alt
 
 ## Fase K — Docs e contexto (seções 1, 12-16)
 
-1.1-1.24 (AUSENTE — hooks/componentes/tabelas documentados e inexistentes; conferir antes de executar para separar doc-falsa de codigo-falta). 12-16 registrados em contexto (não geram backlog falso). 02-05/02-06 e _regras-de-negocio revisados.
+1.1-1.24 (AUSENTE — hooks/componentes/tabelas documentados e inexistentes; conferir antes de executar para separar doc-falsa de codigo-falta). 1.25-1.27 (achados novos do sweep de documentação 2026-11-29, fora da auditoria 2026-11-20: caminhos de import errados em HOOKS_COMPONENTS_API.md, ONBOARDING.md mandando usar bun em vez de npm, contagem de workflows errada em AUTOMACAO_LOCAL.md — as 4 correções mecânicas já foram aplicadas nos próprios docs, a ficha registra a evidência). 12-16 registrados em contexto (não geram backlog falso). 02-05/02-06 e _regras-de-negocio revisados.

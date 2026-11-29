@@ -19,7 +19,7 @@ Este documento descreve a assinatura correta de todos os hooks e componentes uti
 
 ## useFilters
 
-**Arquivo:** `src/hooks/useFilters.ts`
+**Arquivo:** `src/hooks/common/useFilters.ts`
 
 Hook para gerenciar filtros de busca, status, data e filtros customizados.
 
@@ -28,20 +28,21 @@ Hook para gerenciar filtros de busca, status, data e filtros customizados.
 ```typescript
 interface FilterConfig<T> {
   search?: {
-    fields: (keyof T)[];        // Campos para busca textual
-    placeholder?: string;        // Placeholder do input (opcional)
+    fields: (keyof T)[]; // Campos para busca textual
+    placeholder?: string; // Placeholder do input (opcional)
   };
   dateRange?: {
-    field: keyof T;              // Campo de data para filtrar
-    label?: string;              // Label do date picker (opcional)
+    field: keyof T; // Campo de data para filtrar
+    label?: string; // Label do date picker (opcional)
   };
   status?: {
-    field: keyof T;              // Campo de status
-    options: { value: string; label: string }[];  // Opções de status
-    label?: string;              // Label do select (opcional)
+    field: keyof T; // Campo de status
+    options: { value: string; label: string }[]; // Opções de status
+    label?: string; // Label do select (opcional)
   };
   select?: {
-    [key: string]: {             // Filtros customizados por chave
+    [key: string]: {
+      // Filtros customizados por chave
       field: keyof T;
       options: { value: string; label: string }[];
       label?: string;
@@ -54,12 +55,12 @@ interface FilterConfig<T> {
 
 ```typescript
 interface UseFiltersReturn<T> {
-  filters: FilterState;          // Estado atual dos filtros
-  filteredData: T[];             // Dados filtrados
+  filters: FilterState; // Estado atual dos filtros
+  filteredData: T[]; // Dados filtrados
   setSearch: (value: string) => void;
   setDateRange: (value: DateRange | undefined) => void;
   setStatus: (value: string) => void;
-  setFilter: (key: string, value: any) => void;  // Para filtros customizados
+  setFilter: (key: string, value: any) => void; // Para filtros customizados
   clearFilters: () => void;
   hasActiveFilters: boolean;
   totalFiltered: number;
@@ -70,7 +71,7 @@ interface UseFiltersReturn<T> {
 ### Exemplo de Uso
 
 ```typescript
-import { useFilters } from "@/hooks/useFilters";
+import { useFilters } from "@/hooks/common/useFilters";
 
 // ✅ CORRETO: config é um OBJETO, não um array
 const filterConfig: FilterConfig<Cliente> = {
@@ -109,7 +110,7 @@ const filterConfig = [
 
 ## usePagination
 
-**Arquivo:** `src/hooks/usePagination.ts`
+**Arquivo:** `src/hooks/common/usePagination.ts`
 
 Hook para gerenciar paginação de dados.
 
@@ -117,9 +118,9 @@ Hook para gerenciar paginação de dados.
 
 ```typescript
 interface UsePaginationOptions {
-  initialPage?: number;          // Página inicial (default: 1)
-  initialPageSize?: number;      // Itens por página (default: 10)
-  pageSizeOptions?: number[];    // Opções de tamanho (default: [5, 10, 20, 50, 100])
+  initialPage?: number; // Página inicial (default: 1)
+  initialPageSize?: number; // Itens por página (default: 10)
+  pageSizeOptions?: number[]; // Opções de tamanho (default: [5, 10, 20, 50, 100])
 }
 ```
 
@@ -132,18 +133,18 @@ interface UsePaginationReturn<T> {
   pageSize: number;
   totalPages: number;
   totalItems: number;
-  
+
   // Dados paginados
   paginatedData: T[];
-  
+
   // Ações
-  setPage: (page: number) => void;      // ⚠️ NÃO existe goToPage!
+  setPage: (page: number) => void; // ⚠️ NÃO existe goToPage!
   setPageSize: (size: number) => void;
   nextPage: () => void;
   prevPage: () => void;
   firstPage: () => void;
   lastPage: () => void;
-  
+
   // Info
   hasNextPage: boolean;
   hasPrevPage: boolean;
@@ -156,7 +157,7 @@ interface UsePaginationReturn<T> {
 ### Exemplo de Uso
 
 ```typescript
-import { usePagination } from "@/hooks/usePagination";
+import { usePagination } from "@/hooks/common/usePagination";
 
 const {
   currentPage,
@@ -164,7 +165,7 @@ const {
   totalPages,
   totalItems,
   paginatedData,
-  setPage,           // ✅ Use setPage
+  setPage, // ✅ Use setPage
   setPageSize,
   nextPage,
   prevPage,
@@ -174,7 +175,7 @@ const {
   hasPrevPage,
   startIndex,
   endIndex,
-  pageSizeOptions
+  pageSizeOptions,
 } = usePagination(filteredData, { initialPageSize: 10 });
 
 // ✅ CORRETO
@@ -188,7 +189,7 @@ goToPage(5);
 
 ## useSorting
 
-**Arquivo:** `src/hooks/useSorting.ts`
+**Arquivo:** `src/hooks/common/useSorting.ts`
 
 Hook para gerenciar ordenação de dados.
 
@@ -198,8 +199,8 @@ Hook para gerenciar ordenação de dados.
 type SortDirection = "asc" | "desc" | null;
 
 interface UseSortingOptions<T> {
-  defaultKey?: keyof T;           // Chave padrão para ordenar
-  defaultDirection?: SortDirection;  // Direção padrão
+  defaultKey?: keyof T; // Chave padrão para ordenar
+  defaultDirection?: SortDirection; // Direção padrão
 }
 ```
 
@@ -222,7 +223,7 @@ interface UseSortingReturn<T> {
 ### Exemplo de Uso
 
 ```typescript
-import { useSorting } from "@/hooks/useSorting";
+import { useSorting } from "@/hooks/common/useSorting";
 
 const {
   sortedData,
@@ -231,9 +232,9 @@ const {
   setSort,
   clearSort,
   getSortDirection
-} = useSorting(data, { 
-  defaultKey: "created_at", 
-  defaultDirection: "desc" 
+} = useSorting(data, {
+  defaultKey: "created_at",
+  defaultDirection: "desc"
 });
 
 // Usar em um header de tabela
@@ -246,7 +247,7 @@ const {
 
 ## useSelection
 
-**Arquivo:** `src/components/common/BulkActions.tsx` (exportado junto com BulkActions)
+**Arquivo:** `src/hooks/common/useSelection.ts` (arquivo separado; não é exportado por `BulkActions.tsx`)
 
 Hook para gerenciar seleção de itens.
 
@@ -267,7 +268,7 @@ interface UseSelectionReturn {
 ### Exemplo de Uso
 
 ```typescript
-import { useSelection } from "@/components/common/BulkActions";
+import { useSelection } from "@/hooks/common/useSelection";
 
 // ⚠️ Itens devem ter { id: string }
 const {
@@ -281,9 +282,9 @@ const {
 } = useSelection(items);
 
 // Uso em checkbox
-<Checkbox 
-  checked={isSelected(item.id)} 
-  onCheckedChange={() => toggle(item.id)} 
+<Checkbox
+  checked={isSelected(item.id)}
+  onCheckedChange={() => toggle(item.id)}
 />
 ```
 
@@ -300,20 +301,20 @@ Componente de barra de filtros.
 ```typescript
 interface FilterBarProps {
   // Busca (OBRIGATÓRIO)
-  search: string;                          // ⚠️ NÃO é searchValue!
+  search: string; // ⚠️ NÃO é searchValue!
   onSearchChange: (value: string) => void;
   searchPlaceholder?: string;
-  
+
   // Status (opcional)
   status?: string;
   onStatusChange?: (value: string) => void;
   statusOptions?: { value: string; label: string }[];
   statusLabel?: string;
-  
+
   // Data (opcional)
   dateRange?: DateRange;
   onDateRangeChange?: (range: DateRange | undefined) => void;
-  
+
   // Filtros extras (opcional)
   extraFilters?: {
     key: string;
@@ -322,15 +323,15 @@ interface FilterBarProps {
     options: { value: string; label: string }[];
     label: string;
   }[];
-  
+
   // Controle (opcional)
   hasActiveFilters?: boolean;
   onClearFilters?: () => void;
-  
+
   // Contagem (opcional)
   totalFiltered?: number;
   totalOriginal?: number;
-  
+
   className?: string;
 }
 ```
@@ -376,17 +377,17 @@ interface PaginationProps {
   totalPages: number;
   totalItems: number;
   pageSize: number;
-  startIndex: number;              // ⚠️ OBRIGATÓRIO
-  endIndex: number;                // ⚠️ OBRIGATÓRIO
+  startIndex: number; // ⚠️ OBRIGATÓRIO
+  endIndex: number; // ⚠️ OBRIGATÓRIO
   hasNextPage: boolean;
   hasPrevPage: boolean;
-  pageSizeOptions: number[];       // ⚠️ OBRIGATÓRIO
+  pageSizeOptions: number[]; // ⚠️ OBRIGATÓRIO
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
-  onNextPage: () => void;          // ⚠️ OBRIGATÓRIO
-  onPrevPage: () => void;          // ⚠️ OBRIGATÓRIO
-  onFirstPage: () => void;         // ⚠️ OBRIGATÓRIO
-  onLastPage: () => void;          // ⚠️ OBRIGATÓRIO
+  onNextPage: () => void; // ⚠️ OBRIGATÓRIO
+  onPrevPage: () => void; // ⚠️ OBRIGATÓRIO
+  onFirstPage: () => void; // ⚠️ OBRIGATÓRIO
+  onLastPage: () => void; // ⚠️ OBRIGATÓRIO
 }
 ```
 
@@ -394,7 +395,7 @@ interface PaginationProps {
 
 ```typescript
 import { Pagination } from "@/components/common/Pagination";
-import { usePagination } from "@/hooks/usePagination";
+import { usePagination } from "@/hooks/common/usePagination";
 
 const pagination = usePagination(data, { initialPageSize: 10 });
 
@@ -457,7 +458,8 @@ interface BulkActionsProps {
 ### Exemplo de Uso
 
 ```typescript
-import { BulkActions, useSelection } from "@/components/common/BulkActions";
+import { BulkActions } from "@/components/common/BulkActions";
+import { useSelection } from "@/hooks/common/useSelection";
 import { Trash2, Download } from "lucide-react";
 
 const selection = useSelection(items);
@@ -493,12 +495,13 @@ const selection = useSelection(items);
 
 ```typescript
 import { useState } from "react";
-import { useFilters, FilterConfig } from "@/hooks/useFilters";
-import { usePagination } from "@/hooks/usePagination";
-import { useSorting } from "@/hooks/useSorting";
+import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
+import { usePagination } from "@/hooks/common/usePagination";
+import { useSorting } from "@/hooks/common/useSorting";
 import { FilterBar } from "@/components/common/FilterBar";
 import { Pagination } from "@/components/common/Pagination";
-import { BulkActions, useSelection } from "@/components/common/BulkActions";
+import { BulkActions } from "@/components/common/BulkActions";
+import { useSelection } from "@/hooks/common/useSelection";
 
 interface Item {
   id: string;
@@ -509,7 +512,7 @@ interface Item {
 
 export function MinhaPageCompleta() {
   const [data, setData] = useState<Item[]>([]);
-  
+
   // 1. Configurar filtros (OBJETO, não array!)
   const filterConfig: FilterConfig<Item> = {
     search: {
@@ -524,7 +527,7 @@ export function MinhaPageCompleta() {
       ]
     }
   };
-  
+
   // 2. Usar hooks na ordem correta
   const {
     filters,
@@ -536,15 +539,15 @@ export function MinhaPageCompleta() {
     totalFiltered,
     totalOriginal
   } = useFilters(data, filterConfig);
-  
+
   const { sortedData, toggleSort, getSortDirection } = useSorting(filteredData, {
     defaultKey: "created_at",
     defaultDirection: "desc"
   });
-  
+
   const pagination = usePagination(sortedData, { initialPageSize: 10 });
   const selection = useSelection(pagination.paginatedData);
-  
+
   return (
     <div>
       {/* Filtros */}
@@ -559,7 +562,7 @@ export function MinhaPageCompleta() {
         totalFiltered={totalFiltered}
         totalOriginal={totalOriginal}
       />
-      
+
       {/* Ações em Massa */}
       <BulkActions
         selectedIds={selection.selectedIds}
@@ -570,7 +573,7 @@ export function MinhaPageCompleta() {
           { id: "delete", label: "Excluir", onClick: handleDelete }
         ]}
       />
-      
+
       {/* Tabela */}
       <table>
         <thead>
@@ -594,7 +597,7 @@ export function MinhaPageCompleta() {
           ))}
         </tbody>
       </table>
-      
+
       {/* Paginação - TODAS as props! */}
       <Pagination
         currentPage={pagination.currentPage}
@@ -622,18 +625,18 @@ export function MinhaPageCompleta() {
 
 ## Checklist de Erros Comuns
 
-| Erro | Causa | Correção |
-|------|-------|----------|
-| `searchValue` não existe | Prop errada | Use `search` |
-| `goToPage` não existe | Método errado | Use `setPage` |
-| `FilterConfig` espera objeto | Passando array | Use objeto `{ search: {...}, status: {...} }` |
-| Props faltando em Pagination | Não passou todas | Passe `startIndex`, `endIndex`, `pageSizeOptions`, `onNextPage`, etc. |
-| `key` não existe em FilterConfig | Estrutura errada | FilterConfig não usa `key`, use campos nomeados |
+| Erro                             | Causa            | Correção                                                              |
+| -------------------------------- | ---------------- | --------------------------------------------------------------------- |
+| `searchValue` não existe         | Prop errada      | Use `search`                                                          |
+| `goToPage` não existe            | Método errado    | Use `setPage`                                                         |
+| `FilterConfig` espera objeto     | Passando array   | Use objeto `{ search: {...}, status: {...} }`                         |
+| Props faltando em Pagination     | Não passou todas | Passe `startIndex`, `endIndex`, `pageSizeOptions`, `onNextPage`, etc. |
+| `key` não existe em FilterConfig | Estrutura errada | FilterConfig não usa `key`, use campos nomeados                       |
 
 ---
 
 ## Atualizações
 
-| Data | Versão | Descrição |
-|------|--------|-----------|
-| 2025-12-22 | 1.0.0 | Documentação inicial |
+| Data       | Versão | Descrição            |
+| ---------- | ------ | -------------------- |
+| 2025-12-22 | 1.0.0  | Documentação inicial |

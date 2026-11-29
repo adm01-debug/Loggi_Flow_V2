@@ -9,9 +9,12 @@ Consolida três reconciliações feitas nesta sessão contra o `main` atual (bas
 3. Os **300 passos** do plano de QA, que `docs/qa/05-PROGRESSO.md` reivindica como 299/300 `[x]`.
 4. Os **45 itens** do backlog 2026-11-20 que rounds anteriores já tinham marcado RESOLVIDO/CONCLUÍDO —
    reverificados agora contra o código atual (não só contra o status gravado), para checar regressão.
+5. Os outros **21 `docs/*.md`** do repositório (runbooks, arquitetura, integração, onboarding etc.) que
+   ainda não tinham sido lidos na íntegra, varridos por promessa de funcionalidade não cumprida.
 
 Fonte completa, item a item (`{id, plan, verify, skeptic}`), dos itens 2 e 3: `docs/audit/2026-11-29_planos_verificacao.json`.
-Fonte do item 4: `docs/audit/2026-11-29_regressao_backlog_45.json`.
+Fonte do item 4: `docs/audit/2026-11-29_regressao_backlog_45.json`. Fonte do item 5:
+`docs/audit/2026-11-29_sweep_docs_restantes.json`.
 Fonte do item 1: `docs/pendencias/_ordem.md` + os 116 arquivos individuais em `docs/pendencias/*.md`
 (cada um já traz seu próprio bloco `Status`/`Evidência`/`Falta` datado de 2026-11-29). Notas de lote avulsas
 geradas durante a passagem pelos planos futuros estão em `docs/audit/2026-11-29_auditoria_*.md` — este
@@ -219,6 +222,52 @@ completo:
 ratchet de 2026-11-25); corrigido nesta revisão.
 
 Dataset completo das 45 reverificações: `docs/audit/2026-11-29_regressao_backlog_45.json`.
+
+## 6. Sweep dos outros 21 `docs/*.md` do repositório
+
+As seções 1-5 cobrem os 5 planos futuros, o QA, o backlog 2026-11-20 completo (116+45 itens) e os 3 docs
+de "promessa" já apontados pelo check-in (`MELHORIAS.md`, `INVENTARIO_FUNCIONALIDADES.md`,
+`PLANO_MELHORIAS_2026.md`). Faltava varrer os outros 21 `docs/*.md` do repositório (runbooks, arquitetura,
+integração, LGPD, onboarding etc.) que ainda não tinham sido lidos na íntegra. Cada um foi lido inteiro,
+toda afirmação concreta e verificável (hook/componente/tabela/endpoint/comportamento específico) checada
+contra o código atual, e cruzada com o backlog já existente antes de contar como achado novo.
+
+| Resultado                                          | Itens |
+| -------------------------------------------------- | ----- |
+| CONFIRMADO (afirmação verdadeira)                  | 46    |
+| FALSO_JA_COBERTO (falso, mas já tem ficha/dataset) | 54    |
+| FALSO_NOVO confirmado (sem ficha prévia)           | 10    |
+| NAO_VERIFICAVEL (fora do alcance do repo)          | 5     |
+
+**10 achados novos**, todos já corrigidos nesta revisão ou com ficha aberta:
+
+- `docs/ONBOARDING.md:5,9` mandava `bun install`/`bun dev` — bun foi removido do projeto (etapa 272); **já
+  corrigido** para `npm install`/`npm run dev` (`docs/pendencias/01-26-onboarding-bun.md`, RESOLVIDO).
+- `docs/HOOKS_COMPONENTS_API.md` documentava `useFilters`/`usePagination`/`useSorting`/`useSelection` em
+  caminhos que não existem (ex.: `src/hooks/useFilters.ts` em vez de `src/hooks/common/useFilters.ts`;
+  `useSelection` dito como exportado por `BulkActions.tsx`, quando é arquivo próprio) — **já corrigido**,
+  os 4 blocos e todos os `import` (`docs/pendencias/01-25-hooks-components-api-caminhos.md`, RESOLVIDO).
+- `docs/AUTOMACAO_LOCAL.md:141-155` dizia "14 workflows preservados" com uma lista de 13, faltando 4
+  workflows reais (`aplicar-migration.yml`, `dependency-review.yml`, `e2e.yml`,
+  `sync-internal-secret.yml`) — **já corrigido** para 17, lista completa
+  (`docs/pendencias/01-27-automacao-local-contagem.md`, RESOLVIDO).
+- `docs/ER_DIAGRAM.md:41` tinha a coluna `codigo_rastreio` — o nome real é `codigo_rastreamento` — **já
+  corrigido** (estende `docs/pendencias/01-24-diagramas-er-c4.md`, que já cobria esse arquivo).
+- `docs/ARCHITECTURE_C4.md:52-54` (diagrama de componentes nível 3) nomeia `Page: Entregas`,
+  `useEntregas` e `Entregas Service` — nenhum existe com esse nome (a tela real é `KanbanEntregas.tsx`,
+  sem hook/serviço dedicado único). **Não corrigido** — é decisão de estilo de documentação (nomes reais
+  vs. diagrama ilustrativo de padrão), deixada para o dono; registrado na extensão de
+  `docs/pendencias/01-24-diagramas-er-c4.md`.
+
+Um 11º candidato (`docs/INTEGRACAO_CONFIG.md:140-143`, tabela de SPAs do Bitrix24 com IDs 1502/1690 que
+não existem no código) foi descartado pelo cético: já está registrado em
+`docs/audit/2026-11-20_funcionalidades_nao_implementadas.md:173` e em
+`docs/audit/2026-11-29_planos_verificacao.json` (achado de `useBitrixEntregaSync`) — não é gap novo.
+
+Os 5 NAO_VERIFICAVEL são claims operacionais fora do alcance de qualquer leitura de código deste
+repositório (timer systemd noturno instalado no servidor, cronograma real de backup do Supabase,
+contato de DPO, resultado de uma ferramenta externa `supabase--db_health`) — não puderam ser confirmados
+nem refutados nesta sessão.
 
 ## Próximos passos
 
