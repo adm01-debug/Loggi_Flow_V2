@@ -79,7 +79,13 @@ export default function Ranking() {
     refetch();
   }, [refetch]);
 
-  useRealtime({ table: "user_levels", onUpdate: onLevelChange });
+  // `user_levels` não está na publication supabase_realtime: sem o `onPoll` o
+  // ranking nunca atualizava sozinho (ficha 09-04).
+  useRealtime({
+    table: "user_levels",
+    onUpdate: onLevelChange,
+    onPoll: onLevelChange,
+  });
 
   interface LeaderboardEntry {
     user_id: string;

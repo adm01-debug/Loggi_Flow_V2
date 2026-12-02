@@ -7,7 +7,10 @@ import {
 } from "@supabase/supabase-js";
 
 // Simple internal debounce function to avoid external dependencies
-function debounce<Args extends unknown[]>(func: (...args: Args) => void, wait: number): (...args: Args) => void;
+function debounce<Args extends unknown[]>(
+  func: (...args: Args) => void,
+  wait: number,
+): (...args: Args) => void;
 function debounce<T extends (...args: never[]) => void>(
   func: T,
   wait: number,
@@ -62,6 +65,33 @@ function isDuplicatePayload(table: string, payload: unknown): boolean {
   return false;
 }
 
+/**
+ * Tabelas que estão na publication `supabase_realtime` do banco oficial — medido
+ * em 2026-12-02 em `origin/contexto:docs/contexto/supabase/realtime.md`.
+ *
+ * Assinar uma tabela **fora** desta lista não dá erro: o canal fica
+ * `SUBSCRIBED` e simplesmente nunca recebe evento. Era o caso de `coletas`
+ * (removida da publication pela migration `20260403174014`), `audit_logs` e
+ * `user_levels`: cinco telas assinavam e nenhuma atualizava sozinha
+ * (`Coletas.tsx`, `Index.tsx`, `RastreamentoMotorista.tsx`, `AuditTrailViewer.tsx`,
+ * `Ranking.tsx`). Por isso existe o `pollIntervalMs` abaixo.
+ */
+export const REALTIME_PUBLISHED_TABLES = new Set([
+  "cotacoes_multicanal",
+  "entregas",
+  "nexus_tactical_logs",
+  "notifications",
+  "risk_zones",
+]);
+
+/** Intervalo do refetch de reserva para tabela fora da publication. */
+export const REALTIME_FALLBACK_POLL_MS = 60_000;
+
+/** `true` quando a tabela recebe evento de realtime de verdade. */
+export function isRealtimePublished(table: string): boolean {
+  return REALTIME_PUBLISHED_TABLES.has(table);
+}
+
 type PostgresChangesEvent = "INSERT" | "UPDATE" | "DELETE" | "*";
 
 interface UseRealtimeOptions<T> {
@@ -74,6 +104,18 @@ interface UseRealtimeOptions<T> {
   onUpdate?: (payload: { old: T; new: T }) => void;
   onDelete?: (payload: T) => void;
   enabled?: boolean;
+  /**
+   * Chamado pelo refetch de reserva (polling) quando a tabela não está na
+   * publication. Normalmente é o mesmo `refetch` usado nos callbacks de evento.
+   * Precisa ser referência estável (`useCallback`), como os outros callbacks.
+   */
+  onPoll?: () => void;
+  /**
+   * Refetch de reserva, em ms, para tabela que não está na publication
+   * (`REALTIME_PUBLISHED_TABLES`). Padrão: `REALTIME_FALLBACK_POLL_MS`.
+   * `0` desliga o fallback. Tabela publicada ignora este valor — o evento chega.
+   */
+  pollIntervalMs?: number;
 }
 
 // CONTRATO DE ESTABILIDADE: `queryKey`, `onInsert`, `onUpdate` e `onDelete`
@@ -93,6 +135,8 @@ export function useRealtime<T = Record<string, unknown>>({
   onUpdate,
   onDelete,
   enabled = true,
+  onPoll,
+  pollIntervalMs = REALTIME_FALLBACK_POLL_MS,
 }: UseRealtimeOptions<T>) {
   const queryClient = useQueryClient();
   const channelRef = useRef<RealtimeChannel | null>(null);
@@ -103,9 +147,9 @@ export function useRealtime<T = Record<string, unknown>>({
   // Estabiliza os valores que chegam inline (callbacks e queryKey).
   // Atualizado sem deps → sempre reflete o valor do render atual,
   // sem incluir onInsert/onUpdate/onDelete/queryKey nas deps do useCallback.
-  const cbRef = useRef({ onInsert, onUpdate, onDelete, queryKey });
+  const cbRef = useRef({ onInsert, onUpdate, onDelete, queryKey, onPoll });
   useEffect(() => {
-    cbRef.current = { onInsert, onUpdate, onDelete, queryKey };
+    cbRef.current = { onInsert, onUpdate, onDelete, queryKey, onPoll };
   });
 
   // Optimized invalidation with debounce to prevent rapid-fire refetches
@@ -141,7 +185,12 @@ export function useRealtime<T = Record<string, unknown>>({
       // Avoid processing identical sequential payloads (e.g., from multiple subscriptions)
       if (isDuplicatePayload(table, payload.new || payload.old)) return;
 
-      const { onInsert: cb_onInsert, onUpdate: cb_onUpdate, onDelete: cb_onDelete, queryKey: cb_queryKey } = cbRef.current;
+      const {
+        onInsert: cb_onInsert,
+        onUpdate: cb_onUpdate,
+        onDelete: cb_onDelete,
+        queryKey: cb_queryKey,
+      } = cbRef.current;
 
       if (cb_queryKey) {
         queryClient.invalidateQueries({ queryKey: cb_queryKey });
@@ -199,7 +248,11 @@ export function useRealtime<T = Record<string, unknown>>({
           if (status === "SUBSCRIBED") {
             attempt = 0; // reset on healthy connection
           }
-          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          if (
+            status === "CHANNEL_ERROR" ||
+            status === "TIMED_OUT" ||
+            status === "CLOSED"
+          ) {
             if (cancelled) return;
             const delay = Math.min(1000 * 2 ** attempt, 30_000);
             attempt += 1;
@@ -229,9 +282,33 @@ export function useRealtime<T = Record<string, unknown>>({
     };
   }, [table, schema, event, filter, enabled, handleChange]);
 
+  // Fallback de polling para tabela fora da publication: sem isto a tela fica
+  // parada para sempre, porque o canal conecta e nunca recebe evento. Só roda
+  // com a aba visível, para não gastar requisição em segundo plano.
+  const precisaPolling =
+    enabled && pollIntervalMs > 0 && !isRealtimePublished(table);
+  useEffect(() => {
+    if (!precisaPolling) return;
+
+    const refetch = () => {
+      if (
+        typeof document !== "undefined" &&
+        document.visibilityState === "hidden"
+      )
+        return;
+      const { queryKey: cb_queryKey, onPoll: cb_onPoll } = cbRef.current;
+      if (cb_queryKey) queryClient.invalidateQueries({ queryKey: cb_queryKey });
+      cb_onPoll?.();
+    };
+
+    const timer = setInterval(refetch, pollIntervalMs);
+    return () => clearInterval(timer);
+  }, [precisaPolling, pollIntervalMs, queryClient]);
 
   return {
     channel: channelRef.current,
+    /** `true` quando a tela depende do refetch de reserva, não de evento. */
+    usandoPolling: precisaPolling,
   };
 }
 
