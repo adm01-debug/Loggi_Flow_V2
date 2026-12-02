@@ -1,6 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isFlagDisabled, readNumericFlag } from "../_shared/featureFlags.ts";
+import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 
 const FLAG_ENABLED = "db_regression_alerts_enabled";
 const FLAG_THRESHOLD = "db_regression_threshold_pct";
@@ -8,9 +9,26 @@ const DEFAULT_THRESHOLD_PCT = 100;
 
 // Executado a cada 15min via pg_cron. Detecta regressões via get_query_regressions_fast
 // e emite notifications + nexus_tactical_logs para admins quando threshold é ultrapassado.
-Deno.serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
+  }
+
+  // Só o cron interno (x-internal-secret) ou Bearer service_role. Sem isto, a
+  // função ficava acessível a qualquer portador da anon key (que é pública) —
+  // ela não está em supabase/config.toml, então o verify_jwt da plataforma
+  // aceita justamente a anon key. O cron 89 já manda o x-internal-secret.
+  if (!requireInternalSecret(req)) {
+    const auth = await requireUser(req);
+    if (!auth.ok || auth.claims.role !== "service_role") {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Unauthorized" }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 401,
+        },
+      );
+    }
   }
 
   try {
@@ -100,4 +118,6 @@ Deno.serve(async (req) => {
       status: 500,
     });
   }
-});
+};
+
+Deno.serve(handler);

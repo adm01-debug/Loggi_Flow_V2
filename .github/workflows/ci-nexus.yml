@@ -63,14 +63,27 @@ jobs:
       - name: RLS Access Tests
         run: npm run test:rls
 
-      # 🦕 Deno smoke tests — 100% edge function coverage (secret leak guards)
+      # 🦕 Testes Deno das edge functions — gate de verdade desde 2026-12-02.
+      # Antes: `--allow-net --allow-env ... index_test.ts || true`. Três problemas,
+      # cada um medido (pendências 11-03 e 11-11):
+      #   1. faltava --allow-read: os testes que leem o fonte da função
+      #      (webhookSignature.test.ts) morriam com NotCapable;
+      #   2. o glob só pegava `*/index_test.ts`, deixando de fora _shared/*.test.ts
+      #      e os *_test.ts por módulo — passar o diretório deixa o Deno descobrir
+      #      todos os padrões de teste;
+      #   3. o `|| true` escondia 38 falhas, todas de infraestrutura do teste
+      #      (import de dotenv/load.ts estourando sem .env) mais 2 de verdade.
+      # Resolvidos, o resultado real é 89 passed / 0 failed / 48 ignored — os
+      # ignorados são os smoke tests contra instância real, que só rodam com
+      # VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY no ambiente
+      # (supabase/functions/_shared/smokeTarget.ts). Sem `|| true`: falha reprova.
       - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:
           deno-version: v1.x
 
-      - name: Deno Edge Function Smoke Tests
-        run: deno test --allow-net --allow-env --no-check supabase/functions/**/index_test.ts || true
+      - name: Deno Edge Function Tests
+        run: deno test --allow-net --allow-env --allow-read --no-check supabase/functions/
 
       - name: Run Unit & Integration Tests
         run: npm run test -- --run

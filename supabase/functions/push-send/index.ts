@@ -42,15 +42,25 @@ function bearerToken(req: Request): string {
   return h.startsWith("Bearer ") ? h.slice("Bearer ".length) : "";
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers });
   }
   try {
+    // Falha de infraestrutura do limitador nao pode derrubar o envio: sem
+    // alcancar `rate_limit_logs` ele nao sabe a contagem, e devolver 500 ali
+    // significaria "nenhuma notificacao sai" para todo mundo. Segue permitindo e
+    // registra - a autenticacao logo abaixo (e o verify_jwt da plataforma, que
+    // vale porque push-send nao esta em supabase/config.toml) continuam valendo.
     const rl = await checkRateLimit(req, "push-send", {
       maxRequests: 20,
       windowMs: 60_000,
+    }).catch((err) => {
+      log.warn("push-send: rate limiter indisponivel, seguindo sem limitar", {
+        error: err instanceof Error ? err.message : String(err),
+      });
+      return { allowed: true, remaining: 0 };
     });
     if (!rl.allowed) {
       return new Response(JSON.stringify({ error: "rate_limited" }), {
@@ -195,8 +205,8 @@ serve(async (req) => {
           error: estourou
             ? "timeout"
             : err?.statusCode
-            ? undefined
-            : (e as Error)?.message,
+              ? undefined
+              : (e as Error)?.message,
         });
       }
     }
@@ -224,4 +234,6 @@ serve(async (req) => {
       headers: { ...headers, "Content-Type": "application/json" },
     });
   }
-});
+};
+
+serve(handler);

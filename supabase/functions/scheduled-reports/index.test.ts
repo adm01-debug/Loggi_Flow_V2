@@ -16,16 +16,24 @@ Deno.test({
   sanitizeResources: false,
   async fn() {
     const fetchStub = stub(globalThis, "fetch", (_url: any) => {
-      return Promise.resolve(new Response(JSON.stringify({ id: 'new-report-id', title: 'New Report' }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" }
-      }));
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({ id: "new-report-id", title: "New Report" }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          },
+        ),
+      );
     });
 
     try {
       const payload = {
-        action: 'create',
-        reportData: { title: 'New Report', report_type: 'entregas' }
+        action: "create",
+        // A coluna obrigatoria de public.scheduled_reports e `name`, nao `title`
+        // (fields.ts:53 exige name no create). Com `title` a funcao devolvia 422
+        // e este teste falhava desde sempre, escondido pelo `|| true` da CI.
+        reportData: { name: "New Report", report_type: "entregas" },
       };
 
       const req = new Request("https://localhost/scheduled-reports", {
@@ -39,11 +47,11 @@ Deno.test({
 
       assertEquals(res.status, 200);
       assertEquals(data.success, true);
-      assertEquals(data.report.id, 'new-report-id');
+      assertEquals(data.report.id, "new-report-id");
     } finally {
       fetchStub.restore();
     }
-  }
+  },
 });
 
 Deno.test({
@@ -57,8 +65,8 @@ Deno.test({
 
     try {
       const payload = {
-        action: 'delete',
-        reportId: 'report-123'
+        action: "delete",
+        reportId: "report-123",
       };
 
       const req = new Request("https://localhost/scheduled-reports", {
@@ -75,7 +83,7 @@ Deno.test({
     } finally {
       fetchStub.restore();
     }
-  }
+  },
 });
 
 Deno.test({
@@ -86,7 +94,7 @@ Deno.test({
     const req = new Request("https://localhost/scheduled-reports", {
       method: "POST",
       headers: AUTH,
-      body: JSON.stringify({ action: 'unknown' }),
+      body: JSON.stringify({ action: "unknown" }),
     });
 
     const res = await handler(req);
@@ -95,7 +103,7 @@ Deno.test({
     assertEquals(res.status, 400);
     assertEquals(data.success, false);
     assertEquals(data.error, "Unknown action: unknown");
-  }
+  },
 });
 
 Deno.test({
@@ -105,10 +113,10 @@ Deno.test({
   async fn() {
     const req = new Request("https://localhost/scheduled-reports", {
       method: "POST",
-      body: JSON.stringify({ action: 'list' }),
+      body: JSON.stringify({ action: "list" }),
     });
 
     const res = await handler(req);
     assertEquals(res.status, 401);
-  }
+  },
 });

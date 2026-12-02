@@ -5,19 +5,21 @@ import { log } from "../_shared/logger.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { requireUser } from "../_shared/auth.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
-import {
-  requireString,
-  ValidationError,
-} from "../_shared/validate.ts";
+import { requireString, ValidationError } from "../_shared/validate.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
-import {
-  asRecord,
-  buildReportFields,
-  isAllowedAction,
-} from "./fields.ts";
+import { asRecord, buildReportFields, isAllowedAction } from "./fields.ts";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+// Lido por requisicao, nao no import: constante de modulo congela o valor no
+// momento em que o arquivo e carregado, o que (a) quebra qualquer teste que
+// configure o ambiente depois do import — `import` e hoisted — e (b) faz a
+// funcao subir com createClient recebendo undefined quando o secret chega
+// depois. Custo de ler do ambiente por chamada e irrelevante.
+function supabaseAdmin() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+}
 
 export const handler = async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -28,7 +30,10 @@ export const handler = async (req: Request) => {
   if (!auth.ok) {
     return new Response(
       JSON.stringify({ success: false, error: "Unauthorized" }),
-      { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
     );
   }
   // IDOR: userId vem das claims, nunca do body (etapa 011)
@@ -37,13 +42,19 @@ export const handler = async (req: Request) => {
   try {
     const body = asRecord(await req.json());
     const { action, reportData } = body;
-    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const supabase = supabaseAdmin();
 
     // Ação fora da allowlist é erro do cliente (400), nunca do servidor (500).
     if (!isAllowedAction(action)) {
       return new Response(
-        JSON.stringify({ success: false, error: `Unknown action: ${String(action)}` }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        JSON.stringify({
+          success: false,
+          error: `Unknown action: ${String(action)}`,
+        }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
       );
     }
 
@@ -52,7 +63,9 @@ export const handler = async (req: Request) => {
     // Handle different actions
     switch (action) {
       case "create": {
-        const campos = buildReportFields(reportData, { exigirObrigatorios: true });
+        const campos = buildReportFields(reportData, {
+          exigirObrigatorios: true,
+        });
         // Etapas 143/144: só campos da allowlist; user_id vem das claims.
         const { data, error } = await supabase
           .from("scheduled_reports")
@@ -75,9 +88,14 @@ export const handler = async (req: Request) => {
 
       case "update": {
         const id = requireString(body, "reportId", { maxLength: 64 });
-        const campos = buildReportFields(reportData, { exigirObrigatorios: false });
+        const campos = buildReportFields(reportData, {
+          exigirObrigatorios: false,
+        });
         if (Object.keys(campos).length === 0) {
-          throw new ValidationError("reportData", "reportData has no updatable field");
+          throw new ValidationError(
+            "reportData",
+            "reportData has no updatable field",
+          );
         }
         const { data, error } = await supabase
           .from("scheduled_reports")
@@ -131,8 +149,8 @@ export const handler = async (req: Request) => {
 
         const destinatarios = Array.isArray(geracao.recipients)
           ? geracao.recipients.filter(
-            (r): r is string => typeof r === "string" && r.trim().length > 0,
-          )
+              (r): r is string => typeof r === "string" && r.trim().length > 0,
+            )
           : [];
 
         // Send email if recipients are provided
@@ -140,11 +158,7 @@ export const handler = async (req: Request) => {
           const resendApiKey = Deno.env.get("RESEND_API_KEY");
           if (resendApiKey) {
             await withCircuitBreaker("resend-api", async () => {
-              await sendReportEmail(
-                destinatarios,
-                report,
-                resendApiKey,
-              );
+              await sendReportEmail(destinatarios, report, resendApiKey);
             });
           }
         }
@@ -156,8 +170,14 @@ export const handler = async (req: Request) => {
 
       default:
         return new Response(
-          JSON.stringify({ success: false, error: `Unknown action: ${action}` }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+          JSON.stringify({
+            success: false,
+            error: `Unknown action: ${action}`,
+          }),
+          {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
         );
     }
   } catch (error) {
@@ -354,10 +374,9 @@ async function sendReportEmail(
       const errorData = await res.json();
       log.error("[Scheduled Reports] Resend API error:", errorData);
     } else {
-      log.info(
-        "[Scheduled Reports] Email sent successfully to:",
-        { recipients: recipients.join(", ") },
-      );
+      log.info("[Scheduled Reports] Email sent successfully to:", {
+        recipients: recipients.join(", "),
+      });
     }
   } catch (err) {
     log.error("[Scheduled Reports] Failed to send email:", { err });
