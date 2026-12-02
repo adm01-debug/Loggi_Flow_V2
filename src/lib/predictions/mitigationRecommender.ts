@@ -3,10 +3,15 @@
  * priorizando pela severidade (contagem + horas acumuladas) e transportadora
  * dominante. Puro/determinístico para permitir simulação de centenas de cenários.
  */
-import type { CategoryBucket, RootCauseCategory, RootCauseReport } from "./rootCauseAnalyzer";
+import type {
+  CategoryBucket,
+  RootCauseCategory,
+  RootCauseReport,
+} from "./rootCauseAnalyzer";
 import type { ROIReport } from "./mitigationROI";
+import type { MitigationPriority } from "./mitigationPriority";
 
-export type MitigationPriority = "alta" | "media" | "baixa";
+export type { MitigationPriority } from "./mitigationPriority";
 
 export interface MitigationSuggestion {
   category: RootCauseCategory;
@@ -19,12 +24,15 @@ export interface MitigationSuggestion {
 
 export interface RankedMitigation extends MitigationSuggestion {
   effectiveScore: number; // impact ajustado pelo ROI histórico (0-100)
-  roiAdjustment: number;  // delta aplicado (-30..+30)
+  roiAdjustment: number; // delta aplicado (-30..+30)
   roiAvgDelta: number | null;
   roiMeasured: number;
 }
 
-const PLAYBOOK: Record<RootCauseCategory, { headline: string; actions: string[] }> = {
+const PLAYBOOK: Record<
+  RootCauseCategory,
+  { headline: string; actions: string[] }
+> = {
   clima: {
     headline: "Ativar contingência climática",
     actions: [
@@ -92,7 +100,9 @@ const PLAYBOOK: Record<RootCauseCategory, { headline: string; actions: string[] 
 };
 
 /** Compõe recomendações a partir de um relatório de causa raiz. */
-export function buildMitigations(report: RootCauseReport): MitigationSuggestion[] {
+export function buildMitigations(
+  report: RootCauseReport,
+): MitigationSuggestion[] {
   if (!report.buckets.length) return [];
 
   const maxCount = Math.max(...report.buckets.map((b) => b.count));
@@ -113,7 +123,11 @@ export function buildMitigations(report: RootCauseReport): MitigationSuggestion[
 }
 
 /** Score 0-100 combinando frequência (70%) e severidade horária (30%). */
-export function scoreImpact(bucket: CategoryBucket, maxCount: number, maxHours: number): number {
+export function scoreImpact(
+  bucket: CategoryBucket,
+  maxCount: number,
+  maxHours: number,
+): number {
   const safeMaxCount = Math.max(1, maxCount);
   const safeMaxHours = Math.max(1, maxHours);
   const freq = bucket.count / safeMaxCount;
@@ -150,10 +164,16 @@ export function rerankByROI(
   suggestions: readonly MitigationSuggestion[],
   roi: ROIReport | null | undefined,
 ): RankedMitigation[] {
-  const roiByCategory = new Map<RootCauseCategory, { avgDelta: number; measured: number }>();
+  const roiByCategory = new Map<
+    RootCauseCategory,
+    { avgDelta: number; measured: number }
+  >();
   if (roi) {
     for (const c of roi.byCategory) {
-      roiByCategory.set(c.category, { avgDelta: c.avgDelta, measured: c.measuredActions });
+      roiByCategory.set(c.category, {
+        avgDelta: c.avgDelta,
+        measured: c.measuredActions,
+      });
     }
   }
 
@@ -177,7 +197,8 @@ export function rerankByROI(
   });
 
   ranked.sort((a, b) => {
-    if (b.effectiveScore !== a.effectiveScore) return b.effectiveScore - a.effectiveScore;
+    if (b.effectiveScore !== a.effectiveScore)
+      return b.effectiveScore - a.effectiveScore;
     return a.category.localeCompare(b.category);
   });
   return ranked;

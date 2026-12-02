@@ -1,54 +1,9 @@
 import { motion } from "framer-motion";
-import { Lock, Zap, Coins, LucideIcon } from "lucide-react";
+import { Lock, Zap, Coins } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Progress } from "@/components/ui/progress";
 import { CompactAchievementBadge } from "./CompactAchievementBadge";
-
-export interface AchievementBadgeData {
-  id: string;
-  name: string;
-  description: string;
-  icon: LucideIcon;
-  rarity: "common" | "rare" | "epic" | "legendary";
-  xpReward: number;
-  coinsReward: number;
-  unlocked: boolean;
-  unlockedAt?: Date;
-  progress?: number;
-  maxProgress?: number;
-}
-
-// eslint-disable-next-line react-refresh/only-export-components
-export const rarityConfig = {
-  common: {
-    border: "border-muted-foreground/30",
-    bg: "bg-muted/30",
-    glow: "",
-    label: "Comum",
-    labelColor: "text-muted-foreground",
-  },
-  rare: {
-    border: "border-info/50",
-    bg: "bg-info/10",
-    glow: "shadow-[0_0_15px_hsl(var(--info)/0.3)]",
-    label: "Raro",
-    labelColor: "text-info",
-  },
-  epic: {
-    border: "border-primary/50",
-    bg: "bg-primary/10",
-    glow: "shadow-[0_0_20px_hsl(var(--primary)/0.4)]",
-    label: "Épico",
-    labelColor: "text-primary",
-  },
-  legendary: {
-    border: "border-coins/50",
-    bg: "bg-coins/10",
-    glow: "shadow-[0_0_25px_hsl(var(--coins)/0.5)]",
-    label: "Lendário",
-    labelColor: "text-coins",
-  },
-};
+import { rarityConfig, type AchievementBadgeData } from "./achievementRarity";
 
 interface AchievementBadgeProps {
   achievement: AchievementBadgeData;
