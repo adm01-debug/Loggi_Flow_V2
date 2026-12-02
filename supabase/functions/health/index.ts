@@ -8,8 +8,8 @@ import { getCorsHeaders } from "../_shared/cors.ts";
  */
 serve(async (req) => {
   const headers = getCorsHeaders(req);
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers });
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers });
   }
 
   const startTime = Date.now();
@@ -17,62 +17,79 @@ serve(async (req) => {
 
   try {
     // Etapa 012: health é pública (verify_jwt=false); usar anon_key para não expor service_role
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-    const supabaseKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+    const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
     const supabaseClient = createClient(supabaseUrl, supabaseKey);
 
     // 1. Database Check
     const { data: dbCheck, error: dbError } = await supabaseClient
-      .from('profiles')
-      .select('id')
+      .from("profiles")
+      .select("id")
       .limit(1)
       .maybeSingle();
-      
+
     // Etapa 014: health e publica; devolve estado, nunca a mensagem crua do banco
     checks.database = {
-      status: dbError ? 'unhealthy' : 'healthy',
-      latency_ms: Date.now() - startTime
+      status: dbError ? "unhealthy" : "healthy",
+      latency_ms: Date.now() - startTime,
     };
 
-    // 2. Auth Service Check
+    // 2. Auth Service Check — sonda o /auth/v1/health de verdade.
+    // auth.getSession() dentro da edge function nunca falha (nao ha sessao para
+    // buscar), ou seja, dava 'healthy' mesmo com o GoTrue fora do ar.
+    const authStart = Date.now();
     try {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      checks.auth = { status: 'healthy' };
-    } catch (e) {
-      checks.auth = { status: 'unhealthy', error: (e as Error).message };
+      const authRes = await fetch(
+        `${Deno.env.get("SUPABASE_URL")}/auth/v1/health`,
+        {
+          headers: { apikey: Deno.env.get("SUPABASE_ANON_KEY") ?? "" },
+          signal: AbortSignal.timeout(5000),
+        },
+      );
+      checks.auth = authRes.ok
+        ? { status: "healthy", latency_ms: Date.now() - authStart }
+        : { status: "unhealthy", latency_ms: Date.now() - authStart };
+    } catch {
+      // Health e publico: devolve estado, nunca a mensagem crua do erro.
+      checks.auth = { status: "unhealthy", latency_ms: Date.now() - authStart };
     }
 
     // 3. Storage Check
-    const { data: buckets, error: storageError } = await supabaseClient.storage.listBuckets();
-    checks.storage = { 
-      status: storageError ? 'unhealthy' : 'healthy',
-      buckets_count: buckets?.length || 0
+    const { data: buckets, error: storageError } =
+      await supabaseClient.storage.listBuckets();
+    checks.storage = {
+      status: storageError ? "unhealthy" : "healthy",
+      buckets_count: buckets?.length || 0,
     };
 
     // Overall Status
-    const isHealthy = checks.database.status === 'healthy' && checks.auth.status === 'healthy';
+    const isHealthy =
+      checks.database.status === "healthy" && checks.auth.status === "healthy";
     const statusCode = isHealthy ? 200 : 503;
 
     return new Response(
       JSON.stringify({
-        status: isHealthy ? 'healthy' : 'unhealthy',
-        version: '1.0.0-enterprise',
+        status: isHealthy ? "healthy" : "unhealthy",
+        version: "1.0.0-enterprise",
         timestamp: new Date().toISOString(),
         total_latency_ms: Date.now() - startTime,
-        services: checks
+        services: checks,
       }),
-      { 
-        headers: { ...headers, 'Content-Type': 'application/json' }, 
-        status: statusCode 
-      }
+      {
+        headers: { ...headers, "Content-Type": "application/json" },
+        status: statusCode,
+      },
     );
   } catch (err) {
     return new Response(
-      JSON.stringify({ 
-        status: 'critical_failure', 
-        timestamp: new Date().toISOString() 
+      JSON.stringify({
+        status: "critical_failure",
+        timestamp: new Date().toISOString(),
       }),
-      { headers: { ...headers, 'Content-Type': 'application/json' }, status: 500 }
+      {
+        headers: { ...headers, "Content-Type": "application/json" },
+        status: 500,
+      },
     );
   }
 });
