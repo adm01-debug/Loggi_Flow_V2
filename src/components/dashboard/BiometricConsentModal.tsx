@@ -41,7 +41,7 @@ export function BiometricConsentModal({
   onConfirm,
 }: BiometricConsentModalProps) {
   const [step, setStatus] = useState<ScanStep>("idle");
-  const { isSupported, checkSupport, authenticateWithPasskey } = useWebAuthn();
+  const { isSupported, checkSupport, confirmPasskeyPresence } = useWebAuthn();
 
   useEffect(() => {
     if (isOpen) {
@@ -60,7 +60,7 @@ export function BiometricConsentModal({
       return;
     }
     setStatus("scanning");
-    const result = await authenticateWithPasskey();
+    const result = await confirmPasskeyPresence();
     if (result) {
       setStatus("success");
       await new Promise((r) => setTimeout(r, 800));
