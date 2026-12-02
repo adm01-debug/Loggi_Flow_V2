@@ -1,16 +1,43 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
-import { requireEnum, requireString, ValidationError, validationErrorResponse } from "../_shared/validate.ts";
+import { requireUser } from "../_shared/auth.ts";
+import {
+  requireEnum,
+  requireString,
+  ValidationError,
+  validationErrorResponse,
+} from "../_shared/validate.ts";
 
 const SLOW_QUERY_THRESHOLD_MS = 3000;
 const VERY_SLOW_QUERY_THRESHOLD_MS = 8000;
-const ALLOWED_ACTIONS = ["select", "insert", "update", "delete", "rpc"] as const;
+const ALLOWED_ACTIONS = [
+  "select",
+  "insert",
+  "update",
+  "delete",
+  "rpc",
+] as const;
 const ALLOWED_TABLES = (Deno.env.get("EXTERNAL_DB_ALLOWED_TABLES") ?? "")
-  .split(",").map((s) => s.trim()).filter(Boolean);
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 const ALLOWED_RPCS = (Deno.env.get("EXTERNAL_DB_ALLOWED_RPCS") ?? "")
-  .split(",").map((s) => s.trim()).filter(Boolean);
-const ALLOWED_OPERATORS = new Set(["eq", "neq", "gt", "gte", "lt", "lte", "like", "ilike", "in", "is"]);
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+const ALLOWED_OPERATORS = new Set([
+  "eq",
+  "neq",
+  "gt",
+  "gte",
+  "lt",
+  "lte",
+  "like",
+  "ilike",
+  "in",
+  "is",
+]);
 
 interface TelemetryMeta {
   operation: string;
@@ -28,10 +55,13 @@ interface TelemetryMeta {
 
 function emitTelemetry(meta: TelemetryMeta) {
   const icon =
-    meta.status === "very_slow" ? "🔴"
-    : meta.status === "slow" ? "🟡"
-    : meta.status === "error" ? "❌"
-    : "✅";
+    meta.status === "very_slow"
+      ? "🔴"
+      : meta.status === "slow"
+        ? "🟡"
+        : meta.status === "error"
+          ? "❌"
+          : "✅";
 
   const target = meta.rpcName || meta.table || "unknown";
   const line =
@@ -75,7 +105,9 @@ function emitTelemetry(meta: TelemetryMeta) {
           })
           .then(({ error: insertErr }) => {
             if (insertErr)
-              log.warn("[telemetry-persist] Insert failed:", { error: insertErr.message });
+              log.warn("[telemetry-persist] Insert failed:", {
+                error: insertErr.message,
+              });
           });
       }
     } catch (_e) {
@@ -84,7 +116,10 @@ function emitTelemetry(meta: TelemetryMeta) {
   }
 }
 
-function classifyStatus(durationMs: number, hasError: boolean): TelemetryMeta["status"] {
+function classifyStatus(
+  durationMs: number,
+  hasError: boolean,
+): TelemetryMeta["status"] {
   if (hasError) return "error";
   if (durationMs >= VERY_SLOW_QUERY_THRESHOLD_MS) return "very_slow";
   if (durationMs >= SLOW_QUERY_THRESHOLD_MS) return "slow";
@@ -99,6 +134,18 @@ Deno.serve(async (req) => {
     "Content-Type": "application/json",
   };
 
+  // Autenticacao obrigatoria: a funcao faz ponte com um banco externo usando a
+  // service key dele. Antes a identidade era OPCIONAL (`if (authHeader)` mais
+  // abaixo), e como esta funcao nao esta em supabase/config.toml o verify_jwt da
+  // plataforma aceita a anon key, que e publica.
+  const auth = await requireUser(req);
+  if (!auth.ok) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers,
+    });
+  }
+
   try {
     const externalUrl = Deno.env.get("EXTERNAL_SUPABASE_URL");
     const externalKey = Deno.env.get("EXTERNAL_SUPABASE_SERVICE_KEY");
@@ -106,7 +153,7 @@ Deno.serve(async (req) => {
     if (!externalUrl || !externalKey) {
       return new Response(
         JSON.stringify({ error: "External database not configured" }),
-        { status: 500, headers }
+        { status: 500, headers },
       );
     }
 
@@ -130,40 +177,56 @@ Deno.serve(async (req) => {
     if (action === "rpc") {
       requireString(body, "rpcName");
       if (ALLOWED_RPCS.length > 0 && !ALLOWED_RPCS.includes(body.rpcName)) {
-        throw new ValidationError("rpcName", `rpcName must be one of: ${ALLOWED_RPCS.join(", ")}`);
+        throw new ValidationError(
+          "rpcName",
+          `rpcName must be one of: ${ALLOWED_RPCS.join(", ")}`,
+        );
       }
     } else {
       requireString(body, "table");
       if (ALLOWED_TABLES.length > 0 && !ALLOWED_TABLES.includes(body.table)) {
-        throw new ValidationError("table", `table must be one of: ${ALLOWED_TABLES.join(", ")}`);
+        throw new ValidationError(
+          "table",
+          `table must be one of: ${ALLOWED_TABLES.join(", ")}`,
+        );
       }
     }
     if (!Array.isArray(filters)) {
       throw new ValidationError("filters", "filters must be an array");
     }
     for (const f of filters) {
-      if (!f || typeof f !== "object") throw new ValidationError("filters", "each filter must be an object");
+      if (!f || typeof f !== "object")
+        throw new ValidationError("filters", "each filter must be an object");
       const op = (f as Record<string, unknown>).operator;
       const col = (f as Record<string, unknown>).column;
       if (typeof op !== "string" || !ALLOWED_OPERATORS.has(op)) {
-        throw new ValidationError("filters", `filter operator must be one of: ${[...ALLOWED_OPERATORS].join(", ")}`);
+        throw new ValidationError(
+          "filters",
+          `filter operator must be one of: ${[...ALLOWED_OPERATORS].join(", ")}`,
+        );
       }
       if (typeof col !== "string" || col.trim() === "") {
-        throw new ValidationError("filters", "filter column must be a non-empty string");
+        throw new ValidationError(
+          "filters",
+          "filter column must be a non-empty string",
+        );
       }
     }
 
-    // Extract user ID from auth header
-    let userId: string | null = null;
+    // userId vem das claims ja validadas acima; o bloco abaixo so resolve o id
+    // para o caso de token de usuario (service_role nao tem sub).
+    let userId: string | null = auth.claims.sub ?? null;
     const authHeader = req.headers.get("authorization");
-    if (authHeader) {
+    if (!userId && authHeader) {
       try {
         const localUrl = Deno.env.get("SUPABASE_URL")!;
         const localAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
         const localClient = createClient(localUrl, localAnonKey, {
           global: { headers: { Authorization: authHeader } },
         });
-        const { data: { user } } = await localClient.auth.getUser();
+        const {
+          data: { user },
+        } = await localClient.auth.getUser();
         userId = user?.id || null;
       } catch (_e) {
         // Continue without user ID
@@ -173,11 +236,12 @@ Deno.serve(async (req) => {
     // Handle different operations
     if (action === "select") {
       const start = performance.now();
-      let query = externalClient
-        .from(table)
-        .select(selectColumns, {
-          count: countMode === "none" ? undefined : countMode as "exact" | "planned" | "estimated",
-        });
+      let query = externalClient.from(table).select(selectColumns, {
+        count:
+          countMode === "none"
+            ? undefined
+            : (countMode as "exact" | "planned" | "estimated"),
+      });
 
       // Apply filters
       for (const f of filters) {
@@ -228,13 +292,16 @@ Deno.serve(async (req) => {
 
       return new Response(
         JSON.stringify({ data, count, duration_ms: durationMs }),
-        { status: 200, headers }
+        { status: 200, headers },
       );
     }
 
     if (action === "insert") {
       const start = performance.now();
-      const { data, error } = await externalClient.from(table).insert(payload).select();
+      const { data, error } = await externalClient
+        .from(table)
+        .insert(payload)
+        .select();
       const durationMs = Math.round(performance.now() - start);
       const status = classifyStatus(durationMs, !!error);
 
@@ -256,10 +323,10 @@ Deno.serve(async (req) => {
         });
       }
 
-      return new Response(
-        JSON.stringify({ data, duration_ms: durationMs }),
-        { status: 201, headers }
-      );
+      return new Response(JSON.stringify({ data, duration_ms: durationMs }), {
+        status: 201,
+        headers,
+      });
     }
 
     if (action === "update") {
@@ -290,10 +357,10 @@ Deno.serve(async (req) => {
         });
       }
 
-      return new Response(
-        JSON.stringify({ data, duration_ms: durationMs }),
-        { status: 200, headers }
-      );
+      return new Response(JSON.stringify({ data, duration_ms: durationMs }), {
+        status: 200,
+        headers,
+      });
     }
 
     if (action === "delete") {
@@ -324,10 +391,10 @@ Deno.serve(async (req) => {
         });
       }
 
-      return new Response(
-        JSON.stringify({ data, duration_ms: durationMs }),
-        { status: 200, headers }
-      );
+      return new Response(JSON.stringify({ data, duration_ms: durationMs }), {
+        status: 200,
+        headers,
+      });
     }
 
     if (action === "rpc") {
@@ -354,24 +421,24 @@ Deno.serve(async (req) => {
         });
       }
 
-      return new Response(
-        JSON.stringify({ data, duration_ms: durationMs }),
-        { status: 200, headers }
-      );
+      return new Response(JSON.stringify({ data, duration_ms: durationMs }), {
+        status: 200,
+        headers,
+      });
     }
 
     return new Response(
       JSON.stringify({ error: `Unknown action: ${action}` }),
-      { status: 400, headers }
+      { status: 400, headers },
     );
   } catch (err) {
     if (err instanceof ValidationError) {
       return validationErrorResponse(err, headers);
     }
     log.error("[external-db-bridge] Error:", { error: String(err) });
-    return new Response(
-      JSON.stringify({ error: "INTERNAL_ERROR" }),
-      { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
+      status: 500,
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+    });
   }
 });

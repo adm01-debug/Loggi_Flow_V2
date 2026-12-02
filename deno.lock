@@ -375,6 +375,7 @@
     "https://esm.sh/@supabase/supabase-js@2.120.0": "484d542d0bfa5fdc7cd2051ba452646d88c9d420128faf83d6a19f78d53c5e24",
     "https://esm.sh/@supabase/supabase-js@2.120.0/denonext/dist/tracingRegistry.mjs": "ae3da2ce4f5d55a7d9af203ca091a8efeab5039156579fd925f19c69cccc6471",
     "https://esm.sh/@supabase/supabase-js@2.120.0/denonext/supabase-js.mjs": "26ab6371b856250feb1ce1798824e56b88b38edc88863cffc697ca2e6fe424a7",
+    "https://esm.sh/@supabase/supabase-js@2.45.0": "36ae57c3f2dc3f94fd122a846b40a87114d29bb2f47e910cb46bee5575febf2e",
     "https://esm.sh/@supabase/supabase-js@2.45.4": "1108d69216995335d057dbd15907caaf514a4d1ef082f097050573b9d589a57c",
     "https://esm.sh/@supabase/supabase-js@2.45.4/denonext/supabase-js.mjs": "8d7c017f03473b9c0f9cd1be611dc51d8c4f359183ece1fcffda731ccc55aba3",
     "https://esm.sh/agent-base@7.1.4/deno/agent-base.mjs": "b33cddbe434f65fdb31058edf7195416dc072187f288b90b70644239d7d191cc",

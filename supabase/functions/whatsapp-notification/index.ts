@@ -3,6 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { requireUser } from "../_shared/auth.ts";
 
 interface WhatsAppRequest {
   action:
@@ -23,6 +24,18 @@ serve(async (req) => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
+  }
+
+  // Autenticacao obrigatoria. Chamadores reais: o front (usuario autenticado) e
+  // outras edge functions por invokeFunction, que manda Bearer do service_role —
+  // requireUser aceita os dois e recusa a anon key, que e publica (esta funcao
+  // nao esta em supabase/config.toml, logo o verify_jwt da plataforma aceitaria).
+  const auth = await requireUser(req);
+  if (!auth.ok) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { ...headers, "Content-Type": "application/json" },
+    });
   }
 
   try {

@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { requireRole } from "../_shared/auth.ts";
 
 serve(async (req) => {
   const headers = getCorsHeaders(req);
@@ -16,25 +17,24 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-    // Require authentication — protocol execution is a privileged action
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        headers: { ...headers, "Content-Type": "application/json" },
-        status: 401,
-      });
+    // Executar protocolo e acao privilegiada: exige papel admin, nao apenas um
+    // usuario valido. A RPC execute_nexus_protocol e SECURITY DEFINER e nao
+    // confere papel nenhum, entao a checagem tem de estar aqui.
+    // app_role so tem 'admin' e 'user' no banco oficial, logo 'admin' e o unico
+    // papel elevado possivel. service_role (chamador interno) passa direto.
+    const auth = await requireRole(req, ["admin"]);
+    if (!auth.ok) {
+      return new Response(
+        JSON.stringify({
+          error: auth.status === 403 ? "Forbidden" : "Unauthorized",
+        }),
+        {
+          headers: { ...headers, "Content-Type": "application/json" },
+          status: auth.status,
+        },
+      );
     }
-
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser(authHeader.replace("Bearer ", ""));
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        headers: { ...headers, "Content-Type": "application/json" },
-        status: 401,
-      });
-    }
+    const user = { id: auth.claims.sub ?? null };
 
     const { vehicle_id, protocol_name } = await req.json();
 

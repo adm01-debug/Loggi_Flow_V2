@@ -3,13 +3,28 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { log, LogLevel } from "../_shared/logger.ts";
-import { ValidationError, validationErrorResponse } from "../_shared/validate.ts";
+import {
+  ValidationError,
+  validationErrorResponse,
+} from "../_shared/validate.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { parseSmartSelectionInput } from "./parse.ts";
+import { requireUser } from "../_shared/auth.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Autenticacao obrigatoria: a selecao le transportadoras e grava historico.
+  // Antes a identidade era opcional (`if (authHeader)`) e a funcao nao esta em
+  // supabase/config.toml, logo a anon key publica bastava.
+  const auth = await requireUser(req);
+  if (!auth.ok) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   try {
@@ -22,8 +37,8 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    let userId = null;
-    if (authHeader) {
+    let userId: string | undefined = auth.claims.sub;
+    if (!userId && authHeader) {
       const {
         data: { user },
       } = await supabase.auth.getUser(authHeader.replace("Bearer ", ""));
