@@ -54,7 +54,7 @@
   (cache-first em assets, stale-while-revalidate em API, network-first em HTML) **não estão
   configuradas**: não há `workbox.runtimeCaching` em `vite.config.ts`
   (ficha `docs/pendencias/01-12-sw-manual.md`).
-- ✅ 5.1 Mobile Responsiveness — Tabelas (`MobileCardView`)
+- ✅ 5.1 Mobile Responsiveness — Tabelas por `ResponsiveTable` (`src/components/common/ResponsiveTable.tsx`). **Não existe** `MobileCardView`; o nome antigo nunca foi implementado (ficha `docs/pendencias/01-09-mobilecard-loading.md`).
 - ✅ 6.3 Error Boundaries Granulares (`WidgetErrorBoundary`)
 
 ---
@@ -65,7 +65,7 @@
   **G+C**, Ctrl+/ e **Shift+?** para o modal, Esc para fechar), listados em `GLOBAL_SHORTCUTS`
   (`src/hooks/common/useKeyboardShortcuts.ts`), que é o que o modal de ajuda mostra
 - ✅ 5.3 Dark Mode — Contraste (light mode reescrito com cores claras reais, WCAG AA)
-- ✅ 5.4 Feedback Visual em Ações Longas (`LoadingStates` com spinners, progress bars, skeletons)
+- ✅ 5.4 Feedback Visual em Ações Longas — `LoadingSpinner` e `GlobalLoadingBar` (`src/components/common/`), mais os `Skeleton` do shadcn nas telas. **Não existe** um componente `LoadingStates`.
 - ✅ 5.5 Onboarding Interativo (`OnboardingWizard` com steps e gamificação)
 
 ---
