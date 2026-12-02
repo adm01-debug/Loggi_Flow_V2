@@ -1,4 +1,4 @@
-﻿# Ordem de execução — backlog pendencias Loggi Flow V2
+# Ordem de execução — backlog pendencias Loggi Flow V2
 
 Fonte: docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (PR #206).
 Estado do main auditado: 08d5a138 (após merges #206-#210, 2026-11-20).
@@ -16,13 +16,20 @@ Detalhe completo e cruzamento com os 5 planos especulativos novos e o plano de Q
 
 **63 fichas** executadas nesta rodada. Contagem antes → depois:
 
-| Estado                                                     | Antes | Depois                       |
-| ---------------------------------------------------------- | ----- | ---------------------------- |
-| ABERTO                                                     | 55    | **0**                        |
-| PARCIAL                                                    | 48    | 51                           |
-| RESOLVIDO                                                  | 18    | 66 (+12 `resolvido` antigos) |
-| PRONTO PARA APLICAR (migration escrita, aplicar é do dono) | 0     | 4                            |
-| CONCLUÍDO / DEPENDE_DONO / PR (de rodadas anteriores)      | 31    | 31                           |
+| Estado                                                     | Antes | Depois do 1º lote | **Depois da PR #584 mergeada** |
+| ---------------------------------------------------------- | ----- | ----------------- | ------------------------------ |
+| ABERTO                                                     | 55    | 0                 | **0**                          |
+| PARCIAL                                                    | 48    | 51                | **32**                         |
+| RESOLVIDO                                                  | 18    | 66                | **98**                         |
+| PRONTO PARA APLICAR (migration escrita, aplicar é do dono) | 0     | 4                 | **4**                          |
+| CONCLUÍDO / DEPENDE_DONO / PR (de rodadas anteriores)      | 31    | 31                | **30**                         |
+
+Contagem da coluna da direita medida em 2026-12-02 depois do merge, pelo **último** `- **Status**:` de
+cada ficha (as fichas têm histórico: o primeiro Status é o antigo):
+
+```bash
+for f in docs/pendencias/[0-9]*.md; do grep '^- \*\*Status' "$f" | tail -1; done | sort | uniq -c
+```
 
 **Nenhuma ficha segue ABERTO.** A última (`05-12-ingestao-entregas-coletas`) virou PARCIAL porque a
 pergunta dela já estava respondida no próprio código: a fonte oficial **é o Bitrix24**, três SPAs com
@@ -32,7 +39,7 @@ terminado até onde dá sem acesso: os ids agora são gravados em `bitrix_sync_l
 integração já lê. O que falta não é decisão, é **acesso**: os campos `ufCrm_*` da conta do dono, para
 saber qual é endereço, peso, NF e prazo. Mapear por adivinhação inseriria dado errado em `entregas`.
 
-### Como ler as 51 PARCIAL
+### Como ler as 32 PARCIAL
 
 Nenhuma delas está parada por falta de engenharia. Em cada ficha, a seção "Falta" diz qual das três
 coisas trava, e são só três:
@@ -149,3 +156,58 @@ Regra: nenhuma destas pode inserir linha em tabela real com dados simulados. Alt
 ## Fase K — Docs e contexto (seções 1, 12-16)
 
 1.1-1.24 (AUSENTE — hooks/componentes/tabelas documentados e inexistentes; conferir antes de executar para separar doc-falsa de codigo-falta). 1.25-1.27 (achados novos do sweep de documentação 2026-11-29, fora da auditoria 2026-11-20: caminhos de import errados em HOOKS_COMPONENTS_API.md, ONBOARDING.md mandando usar bun em vez de npm, contagem de workflows errada em AUTOMACAO_LOCAL.md — as 4 correções mecânicas já foram aplicadas nos próprios docs, a ficha registra a evidência). 12-16 registrados em contexto (não geram backlog falso). 02-05/02-06 e _regras-de-negocio revisados.
+
+---
+
+## Merge em produção (2026-12-02)
+
+A PR [#584](https://github.com/adm01-debug/Loggi_Flow_V2/pull/584) foi mergeada na `main` como o commit
+squash **`c7fd21f0`** (47 commits, 366 arquivos). Deploy confirmado:
+
+| O quê               | Prova                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Vercel produção     | deployment `8225286520`, estado `success`, em `c7fd21f0` (2026-12-02 12:01 UTC)                              |
+| Edge functions (43) | workflow `Deploy Edge Functions` → `success` em `c7fd21f0`                                                   |
+| CI na `main`        | `CI Quality Gate Nexus`, `Scripts Tests`, `Security Scan`, `Automação local`, `types-sync` → todos `success` |
+
+**Comportamento verificado em produção, não só CI**: chamei `check-password-breach` pelo MCP do Supabase
+(prefixo inválido → 400; prefixo `5BAA6` → 200 com a lista real da HIBP) e depois conferi
+`public.rate_limit_logs`: há linhas novas com `endpoint = 'check-password-breach'` — endpoint que **não
+tinha limite nenhum** antes deste merge. Ou seja, o código novo está rodando, não só deployado.
+
+### Branches e PRs fechadas com prova byte a byte
+
+As **13 PRs de auditoria** (#558, #559, #562, #565, #567, #568, #569, #570, #571, #572, #574, #576, #577)
+foram fechadas **depois** de provar que o conteúdo está na `main`: para cada uma, o SHA-1 do blob do
+arquivo na PR é igual ao da `main`. Cada PR recebeu um comentário com o hash e o comando para repetir a
+conferência. Duas precisaram de nome novo porque o nome original já era de um arquivo **diferente** na
+`main` (sobrescrever teria apagado trabalho alheio):
+
+| PR   | Nome na PR                                       | Nome na `main`                 |
+| ---- | ------------------------------------------------ | ------------------------------ |
+| #558 | `docs/audit/2026-11-29_auditoria_rte_181_190.md` | `..._rte_181_190_detalhado.md` |
+| #577 | `docs/audit/2026-11-29_auditoria_ux_091-100.md`  | `..._ux_091-100_revisao2.md`   |
+
+Duas branches **sem PR nenhuma** também foram conferidas e apagadas, com o mesmo critério (blob idêntico
+na `main`): `claude/docs-auditoria-brp-051-060-261129-1347` e `claude/docs-auditoria-qa-241-250-261129-1700`.
+Elas eram trabalho de agente que ninguém tinha proposto — se a varredura fosse só pelas PRs, teriam
+sumido com a limpeza.
+
+A branch da sessão foi conferida com `git diff --name-only origin/main origin/claude_juca07/...`: **saída
+vazia**, isto é, o conteúdo da branch e da `main` é idêntico arquivo por arquivo depois do squash.
+
+### As 14 PRs do dependabot: por que não mergeiam
+
+Medido com `git merge-base origin/main origin/dependabot/...`: **não há merge base**. As branches do
+dependabot foram criadas sobre outra história do repositório (antes do cutover), e o diff de cada uma
+contra a `main` de hoje tem ~540 arquivos e ~58 mil linhas. Mergear qualquer uma delas **desfaria** o
+código atual. Não é conflito de arquivo: é história sem ancestral comum.
+
+Consequência prática: nenhuma delas pode ser mergeada, e fechar não resolve (o dependabot reabre). O
+caminho é reaplicar o bump à mão na `main` — quando a versão nova entra no `package.json`, o dependabot
+fecha a própria PR. Os 5 bumps seguros (patch/minor) são `@tanstack/react-query` 5.108.0→5.108.2,
+`@tanstack/react-virtual` 3.14.26→3.14.27, `react-resizable-panels` 4.24.0→4.24.1, `autoprefixer`
+10.6.2→10.7.0 e `recharts` 3.10.1→3.11.0. Os outros 6 são **major** (`sonner` 1→2, `tailwind-merge` 2→3,
+`lucide-react` 0.462→1.77, `framer-motion` 13→14, `react-i18next` 17→18, `@sentry/react` 10→11) e exigem
+migração de código — decisão do dono, pelo risco e pelo tempo. Os 3 restantes bumpam actions de CI
+(`codeql-action`, `dependency-review-action`), que é mexer em workflow.
