@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { log } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 
 serve(async (req: Request) => {
   const headers = getCorsHeaders(req);
@@ -10,16 +11,49 @@ serve(async (req: Request) => {
     return new Response(null, { headers });
   }
 
+  // Rate limit por IP (consulta de vazamento de senha: 20/min por IP). Esta funcao nao tinha limite nenhum, apesar de
+  // `docs/SECURITY_AUDIT_REPORT.md` afirmar que as funcoes sensiveis tinham
+  // (ficha docs/pendencias/07-09-rate-limiting.md). Versao `Safe`: se o limitador
+  // nao alcancar `rate_limit_logs`, segue permitindo e registra — indisponibilidade
+  // aqui machuca mais que excesso de chamada, e a auth da funcao continua valendo.
+  const rateLimit = await checkRateLimitSafe(req, "check-password-breach", {
+    maxRequests: 20,
+    windowMs: 60000,
+  });
+  if (!rateLimit.allowed) {
+    return new Response(
+      JSON.stringify({
+        error: "rate_limited",
+        message: "Muitas requisicoes. Tente novamente em alguns instantes.",
+      }),
+      {
+        status: 429,
+        headers: {
+          ...headers,
+          "Content-Type": "application/json",
+          "Retry-After": "60",
+        },
+      },
+    );
+  }
+
   try {
     const { prefix } = await req.json();
 
     // k-anonymity: o cliente envia apenas o prefixo de 5 hex do SHA-1 (etapa 007).
     // A senha completa nunca chega aqui. Devolvemos os sufixos + contagens para
     // o cliente comparar localmente.
-    if (!prefix || typeof prefix !== "string" || !/^[0-9A-Fa-f]{5}$/.test(prefix)) {
+    if (
+      !prefix ||
+      typeof prefix !== "string" ||
+      !/^[0-9A-Fa-f]{5}$/.test(prefix)
+    ) {
       return new Response(
         JSON.stringify({ error: "Valid 5-hex prefix is required" }),
-        { status: 400, headers: { ...headers, "Content-Type": "application/json" } },
+        {
+          status: 400,
+          headers: { ...headers, "Content-Type": "application/json" },
+        },
       );
     }
 
@@ -34,10 +68,10 @@ serve(async (req: Request) => {
     if (!response.ok) {
       log.error(`HIBP API error: ${response.status}`);
       // fail open: sem lista, sem parecer pwned
-      return new Response(
-        JSON.stringify({ hashes: [] }),
-        { status: 200, headers: { ...headers, "Content-Type": "application/json" } },
-      );
+      return new Response(JSON.stringify({ hashes: [] }), {
+        status: 200,
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
     }
 
     const text = await response.text();
@@ -46,15 +80,20 @@ serve(async (req: Request) => {
       .filter((l) => l.includes(":"))
       .map((l) => {
         const [suffix, count] = l.split(":");
-        return { suffix: suffix.trim(), count: parseInt(count.trim(), 10) || 0 };
+        return {
+          suffix: suffix.trim(),
+          count: parseInt(count.trim(), 10) || 0,
+        };
       });
 
-    log.info(`HIBP returned ${hashes.length} suffix entries for prefix ${normalized}`);
-
-    return new Response(
-      JSON.stringify({ hashes }),
-      { status: 200, headers: { ...headers, "Content-Type": "application/json" } },
+    log.info(
+      `HIBP returned ${hashes.length} suffix entries for prefix ${normalized}`,
     );
+
+    return new Response(JSON.stringify({ hashes }), {
+      status: 200,
+      headers: { ...headers, "Content-Type": "application/json" },
+    });
   } catch (error: unknown) {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown error";

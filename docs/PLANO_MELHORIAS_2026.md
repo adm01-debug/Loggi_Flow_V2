@@ -84,7 +84,7 @@
 
 ## 🔶 CATEGORIA 7: SEGURANÇA — ✅ COMPLETO
 
-- ✅ 7.1 Rate Limiting em Edge Functions
+- ✅ 7.1 Rate Limiting em Edge Functions — 18 de 44 funções limitam por IP (2026-12-02); as 6 sensíveis que faltavam entraram em `docs/pendencias/07-09-rate-limiting.md`
 - ✅ 7.2 Validação de Input nas Edge Functions
 - ✅ 7.3 Audit Trail para Operações Sensíveis
 - ✅ 7.4 CORS Restritivo em Produção

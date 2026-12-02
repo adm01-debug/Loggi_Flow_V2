@@ -6,7 +6,7 @@ import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import * as webpush from "https://esm.sh/web-push@3.6.7?target=deno";
 import { log } from "../_shared/logger.ts";
-import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 
 const MAX_BATCH = 100;
@@ -48,19 +48,12 @@ export const handler = async (req: Request): Promise<Response> => {
     return new Response("ok", { headers });
   }
   try {
-    // Falha de infraestrutura do limitador nao pode derrubar o envio: sem
-    // alcancar `rate_limit_logs` ele nao sabe a contagem, e devolver 500 ali
-    // significaria "nenhuma notificacao sai" para todo mundo. Segue permitindo e
-    // registra - a autenticacao logo abaixo (e o verify_jwt da plataforma, que
-    // vale porque push-send nao esta em supabase/config.toml) continuam valendo.
-    const rl = await checkRateLimit(req, "push-send", {
+    // checkRateLimitSafe: falha de infraestrutura do limitador nao pode derrubar
+    // o envio. Sem alcancar `rate_limit_logs` ele nao sabe a contagem, e devolver
+    // 500 significaria "nenhuma notificacao sai" para todo mundo.
+    const rl = await checkRateLimitSafe(req, "push-send", {
       maxRequests: 20,
       windowMs: 60_000,
-    }).catch((err) => {
-      log.warn("push-send: rate limiter indisponivel, seguindo sem limitar", {
-        error: err instanceof Error ? err.message : String(err),
-      });
-      return { allowed: true, remaining: 0 };
     });
     if (!rl.allowed) {
       return new Response(JSON.stringify({ error: "rate_limited" }), {

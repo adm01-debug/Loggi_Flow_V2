@@ -29,7 +29,7 @@ describe("service worker de push sobrevive ao build", () => {
 
   it("o hook registra o /sw.js, que é o único service worker do escopo", () => {
     const hook = fonte("src/hooks/notifications/usePushNotifications.tsx");
-    expect(hook).toContain("register('/sw.js')");
+    expect(hook).toContain('register("/sw.js")');
   });
 
   // A outra metade do push quebrado (ficha 05-06): o navegador assinava com uma
@@ -37,7 +37,7 @@ describe("service worker de push sobrevive ao build", () => {
   // assinar o envio. Inscrição com chave errada nunca recebe nada.
   it("a chave VAPID vem do servidor, não de constante no front", () => {
     const hook = fonte("src/hooks/notifications/usePushNotifications.tsx");
-    expect(hook).toContain("action: 'public-key'");
+    expect(hook).toContain('action: "public-key"');
     // A chave de demo pública do web-push não pode voltar para cá.
     expect(hook).not.toContain("BEl62iUYgUivxIkv69yViEuiBIa");
   });

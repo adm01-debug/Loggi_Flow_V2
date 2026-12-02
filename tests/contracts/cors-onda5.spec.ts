@@ -8,15 +8,15 @@ import { join } from "node:path";
 // Agora a origem e resolvida pelo helper compartilhado, que so devolve origem
 // quando ela esta na allowlist.
 const FUNCOES: Record<string, number> = {
-  "resend-email": 3,
-  "whatsapp-notification": 15, // +1: 401 do requireUser (07-06)
+  "resend-email": 4, // +1: o 429 do rate limit (07-09)
+  "whatsapp-notification": 16, // +1: 401 do requireUser (07-06) / +1: o 429 do rate limit (07-09)
   "push-send": 12, // +2: as duas respostas da acao public-key (ficha 05-06)
-  "new-device-alert": 4,
-  "send-password-reset": 10,
+  "new-device-alert": 5, // +1: o 429 do rate limit (07-09)
+  "send-password-reset": 11, // +1: o 429 do rate limit (07-09)
   "validate-login": 8,
-  "log-login-attempt": 4,
+  "log-login-attempt": 5, // +1: o 429 do rate limit (07-09)
   "log-security-event": 6,
-  "check-password-breach": 5,
+  "check-password-breach": 6, // +1: o 429 do rate limit (07-09)
   // test-connection passou a explicar a falha do webhook (inalcancavel, corpo nao-JSON
   // e HTTP sem detalhe): 3 respostas novas, todas com os headers resolvidos.
   "bitrix24-integration": 22, // +1: 401 do requireUser (07-06)

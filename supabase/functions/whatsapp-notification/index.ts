@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireUser } from "../_shared/auth.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 
 interface WhatsAppRequest {
   action:
@@ -24,6 +25,32 @@ serve(async (req) => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
+  }
+
+  // Rate limit por IP (envio de WhatsApp: 20/min por IP). Esta funcao nao tinha limite nenhum, apesar de
+  // `docs/SECURITY_AUDIT_REPORT.md` afirmar que as funcoes sensiveis tinham
+  // (ficha docs/pendencias/07-09-rate-limiting.md). Versao `Safe`: se o limitador
+  // nao alcancar `rate_limit_logs`, segue permitindo e registra — indisponibilidade
+  // aqui machuca mais que excesso de chamada, e a auth da funcao continua valendo.
+  const rateLimit = await checkRateLimitSafe(req, "whatsapp-notification", {
+    maxRequests: 20,
+    windowMs: 60000,
+  });
+  if (!rateLimit.allowed) {
+    return new Response(
+      JSON.stringify({
+        error: "rate_limited",
+        message: "Muitas requisicoes. Tente novamente em alguns instantes.",
+      }),
+      {
+        status: 429,
+        headers: {
+          ...headers,
+          "Content-Type": "application/json",
+          "Retry-After": "60",
+        },
+      },
+    );
   }
 
   // Autenticacao obrigatoria. Chamadores reais: o front (usuario autenticado) e
