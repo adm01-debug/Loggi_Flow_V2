@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { isFlagDisabled, readNumericFlag } from "./featureFlagValue";
+import {
+  isFlagDisabled,
+  isFlagEnabled,
+  readNumericFlag,
+} from "./featureFlagValue";
 
 const rows = [
   { key: "db_regression_alerts_enabled", is_enabled: true, metadata: {} },
@@ -67,5 +71,23 @@ describe("isFlagDisabled", () => {
     expect(isFlagDisabled([{ key: "k", is_enabled: false }], "k")).toBe(true);
     expect(isFlagDisabled(rows, "inexistente")).toBe(false);
     expect(isFlagDisabled(null, "k")).toBe(false);
+  });
+});
+
+describe("isFlagEnabled", () => {
+  it("só liga com a flag existente e is_enabled true", () => {
+    expect(isFlagEnabled(rows, "db_regression_alerts_enabled")).toBe(true);
+  });
+
+  it("flag ausente conta como desligada (capacidade que custa dinheiro)", () => {
+    expect(isFlagEnabled(rows, "predict_delays_force_refresh")).toBe(false);
+    expect(isFlagEnabled(null, "qualquer")).toBe(false);
+    expect(isFlagEnabled([], "qualquer")).toBe(false);
+  });
+
+  it("is_enabled false ou null conta como desligada", () => {
+    expect(isFlagEnabled([{ key: "k", is_enabled: false }], "k")).toBe(false);
+    expect(isFlagEnabled([{ key: "k", is_enabled: null }], "k")).toBe(false);
+    expect(isFlagEnabled([{ key: "k" }], "k")).toBe(false);
   });
 });

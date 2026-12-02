@@ -32,6 +32,18 @@ export function readNumericFlag(
   return parsed;
 }
 
+/**
+ * `true` só quando a flag existe **e** está ligada. Flag ausente conta como
+ * desligada — é o que vale para capacidade que custa dinheiro: só liga quando
+ * alguém ligou de propósito.
+ */
+export function isFlagEnabled(
+  rows: readonly FeatureFlagRow[] | null | undefined,
+  key: string,
+): boolean {
+  return rows?.find((candidate) => candidate.key === key)?.is_enabled === true;
+}
+
 /** `true` só quando existe a flag e ela está desligada — flag ausente não desliga nada. */
 export function isFlagDisabled(
   rows: readonly FeatureFlagRow[] | null | undefined,

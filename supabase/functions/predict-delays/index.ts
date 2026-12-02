@@ -32,6 +32,13 @@ export const handler = async (req: Request) => {
       );
     }
 
+    // `force: true` pula o cache de 6 h. O cron 99 roda a cada 30 min e, sem
+    // isto, 11 de 12 execucoes so devolviam o cache — a previsao era, na
+    // pratica, de 6 em 6 horas. Quem decide forcar e o predict-delays-scheduled,
+    // por feature flag, porque gerar previsao nova custa chamada de IA.
+    const body = await req.json().catch(() => null);
+    const force = (body as { force?: unknown } | null)?.force === true;
+
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -44,7 +51,7 @@ export const handler = async (req: Request) => {
       .select("*")
       .gte("analyzed_at", sixHoursAgo);
 
-    if (cachedPredictions && cachedPredictions.length > 0) {
+    if (!force && cachedPredictions && cachedPredictions.length > 0) {
       log("INFO", "Returning cached predictions", {
         count: cachedPredictions.length,
       });

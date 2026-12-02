@@ -5,6 +5,10 @@ import { corsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
+import { isFlagEnabled } from "../_shared/featureFlags.ts";
+
+/** Liga o refresh forcado a cada execucao do cron (custa chamada de IA). */
+const FLAG_FORCE_REFRESH = "predict_delays_force_refresh";
 
 // O cron roda a cada 30 min e ninguem esta esperando: limite folgado,
 // mas finito — sem ele a execucao agendada morria sem deixar rastro.
@@ -53,7 +57,10 @@ export const handler = async (req: Request): Promise<Response> => {
       .limit(1);
 
     if (recent && recent.length > 0) {
-      log("INFO", "Scheduled prediction skipped — recent run within 2min window");
+      log(
+        "INFO",
+        "Scheduled prediction skipped — recent run within 2min window",
+      );
       return new Response(
         JSON.stringify({ success: true, skipped: true, reason: "recent_run" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
@@ -71,10 +78,20 @@ export const handler = async (req: Request): Promise<Response> => {
       (previousHigh ?? []).map((p) => `${p.entity_id}:${p.risco}`),
     );
 
+    // Previsao nova custa chamada de IA, entao forcar e opt-in: a flag
+    // `predict_delays_force_refresh` precisa existir E estar ligada. Ausente ou
+    // desligada, o cron de 30 min continua devolvendo o cache de 6 h — mesmo
+    // comportamento (e mesmo custo) de antes desta mudanca. Ficha 06-08.
+    const { data: flags } = await supabase
+      .from("feature_flags")
+      .select("key, is_enabled, metadata")
+      .eq("key", FLAG_FORCE_REFRESH);
+    const force = isFlagEnabled(flags, FLAG_FORCE_REFRESH);
+
     // Invoca a função principal
     const predResp = await invokeFunction(
       "predict-delays",
-      {},
+      force ? { force: true } : {},
       { timeoutMs: PREDICT_TIMEOUT_MS },
     );
 
@@ -110,7 +127,11 @@ export const handler = async (req: Request): Promise<Response> => {
         total: predictions.length,
       });
       return new Response(
-        JSON.stringify({ success: true, total: predictions.length, new_alerts: 0 }),
+        JSON.stringify({
+          success: true,
+          total: predictions.length,
+          new_alerts: 0,
+        }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -129,7 +150,12 @@ export const handler = async (req: Request): Promise<Response> => {
         message: `${p.tipo === "entrega" ? "Entrega" : "Coleta"} ${p.numero} — ${p.probabilidade_atraso}% de probabilidade (+${p.horas_estimadas_atraso}h)`,
         type: p.risco === "critico" ? "error" : "warning",
         action_url: `/central-rastreamento?${p.tipo}=${p.id}`,
-        metadata: { source: "predict-delays-scheduled", entity_id: p.id, entity_type: p.tipo, risco: p.risco },
+        metadata: {
+          source: "predict-delays-scheduled",
+          entity_id: p.id,
+          entity_type: p.tipo,
+          risco: p.risco,
+        },
       })),
     );
 
@@ -158,13 +184,10 @@ export const handler = async (req: Request): Promise<Response> => {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     log("ERROR", "predict-delays-scheduled failure", { error: message });
-    return new Response(
-      JSON.stringify({ success: false, message }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
-    );
+    return new Response(JSON.stringify({ success: false, message }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 };
 
