@@ -35,6 +35,27 @@ Este documento define os objetivos de nível de serviço para garantir a excelê
 | Pentest Remediation | < 7 dias (Critico) | Padronizado |
 | MFA Usage Rate      | > 95% Users        | Recomendado |
 
+## ✅ O que é medido de fato (revisão 2026-12-02)
+
+As tabelas acima são **objetivos**, não medições. Estado real, medido no repositório e no banco oficial
+(ficha `docs/pendencias/10-01-slos.md`):
+
+| Item                         | Existe hoje?                           | Onde                                                                                                                                                       |
+| ---------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Uptime do app                | **Não.** Sem monitor externo           | — (contratar é decisão de custo do dono)                                                                                                                   |
+| Error budget / burn rate     | **Não.** Nenhum cálculo, nenhum alerta | —                                                                                                                                                          |
+| Latência P95/P99 de endpoint | **Não** no servidor                    | O front mede Web Vitals por sessão no Sentry, quando o DSN está configurado (`docs/pendencias/10-02-sentry-webvitals.md`)                                  |
+| Sucesso de edge function     | Parcial                                | Painel do Supabase (sem alerta automático)                                                                                                                 |
+| Saúde do banco               | Sim                                    | `/admin/db-health`, RPCs `get_wal_health`/`get_transaction_health`, cron 90 (`db-health-snapshot`) e cron 89 (`db-regression-monitor`, que notifica admin) |
+| Backup diário                | Sim, pelo Supabase                     | Painel do projeto `jvfhclubfpxrtrrazrgr` → Database → Backups                                                                                              |
+| RPO/RTO                      | **Nunca medidos**                      | Nenhum restore drill já rodou (`docs/pendencias/10-06-restore-drill.md`)                                                                                   |
+| RLS em 100% das tabelas      | Sim                                    | `npm run test:rls` na CI (`ci-nexus.yml`)                                                                                                                  |
+| Uso de MFA                   | Sim, implementado; **taxa não medida** | `docs/pendencias/07-01-mfa-2fa.md`                                                                                                                         |
+
+Enquanto um item estiver como **Não**, o número da tabela de objetivos é meta, não compromisso
+verificável — e não deve ser citado como se fosse medição.
+
 ---
 
-**Assinado:** Claude (SRE LogiFlow) — 13 de Maio de 2026.
+**Assinado:** Claude (SRE LogiFlow) — 13 de Maio de 2026. Seção "O que é medido de fato" revisada em
+2026-12-02.

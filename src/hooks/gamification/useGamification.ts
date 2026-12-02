@@ -13,10 +13,12 @@ type UserLevelRow = {
   [key: string]: unknown;
 };
 
-// P18: alinhado ao schema em uso por useGamification.ts.
-// Tabelas usadas no projeto: achievements, rewards, user_levels,
-// user_achievements, user_ranks. RPC: add_user_xp. As antigas
-// rank_badges/task_gifts/update_user_streak não existem (404/403).
+// P18 (revisado em 2026-12-02, ficha 08-04): tabelas que este hook le de fato,
+// conferidas no banco oficial: achievements, reward_items, user_levels,
+// user_achievements, user_ranks. RPC: add_user_xp. As antigas rank_badges,
+// task_gifts e rewards nao existem; update_user_streak existe como funcao mas
+// nao tem EXECUTE para `authenticated` (ficha 08-01). As queryKeys abaixo usam o
+// nome da tabela real, para a chave nao mentir sobre a origem do dado.
 
 export type BadgeTier = "bronze" | "silver" | "gold" | "platinum" | "diamond";
 export type BadgeRarity = "common" | "rare" | "epic" | "legendary";
@@ -92,7 +94,9 @@ export const useGamification = (userIdParam?: string) => {
     isLoading: loadingBadges,
     isError: isErrorBadges,
   } = useQuery({
-    queryKey: ["rank_badges"],
+    // Chave com o nome da tabela que a query le de verdade. Era "rank_badges",
+    // tabela que nao existe no banco — chave mentindo sobre a origem do dado.
+    queryKey: ["achievements"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("achievements")
@@ -127,7 +131,8 @@ export const useGamification = (userIdParam?: string) => {
     isLoading: loadingGifts,
     isError: isErrorGifts,
   } = useQuery({
-    queryKey: ["task_gifts"],
+    // Era "task_gifts", tabela inexistente. A query le `reward_items`.
+    queryKey: ["reward_items"],
     queryFn: async () => {
       // P18: tabela real no banco deployado é `reward_items` (ver types.ts).
       // Colunas: available, coins_cost, category, rarity, stock, etc.
