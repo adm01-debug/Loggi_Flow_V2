@@ -40,8 +40,16 @@ Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "test-key");
 
 const { claimIdempotencyKey } = await import("./idempotency.ts");
 
+// sanitizeOps/sanitizeResources desligados: o servidor HTTP de teste é criado no
+// topo do módulo (fora de qualquer teste) e encerrado no último, então o
+// sanitizador do Deno acusa "created before the test / completed during the
+// test". Era a falha que o `|| true` da CI escondia.
 Deno.test(
-  "primeira entrega do evento é processada e grava a chave antes de tudo",
+  {
+    name: "primeira entrega do evento é processada e grava a chave antes de tudo",
+    sanitizeOps: false,
+    sanitizeResources: false,
+  },
   async () => {
     modo = "ok";
     ultimaRequisicao = null;
@@ -87,6 +95,14 @@ Deno.test("helper não inventa identificador de reserva (B-02)", async () => {
   assertEquals(comId.key, "stripe:evt_3");
 });
 
-Deno.test("servidor de teste encerrado", async () => {
-  await servidor.shutdown();
-});
+// Mesma razão do teste acima: o servidor foi criado fora de qualquer teste.
+Deno.test(
+  {
+    name: "servidor de teste encerrado",
+    sanitizeOps: false,
+    sanitizeResources: false,
+  },
+  async () => {
+    await servidor.shutdown();
+  },
+);

@@ -28,3 +28,19 @@
 - **Resultado medido**: `deno test --allow-net --allow-env --allow-read --no-check supabase/functions/`
   → **97 passed · 0 failed · 51 ignored**. `.github/workflows/ci-nexus.yml` passou a rodar exatamente
   esse comando, sem `|| true`.
+- **Correção 2026-12-02 (depois do primeiro vermelho real)**: com o `|| true` fora, a CI reprovou com
+  **3 falhas que não aparecem no Deno 2.x** — todas de `Leaks detected`, o sanitizador de recursos do
+  Deno, e todas **pré-existentes**, escondidas pelo `|| true`:
+  1. `db-health-weekly-report/index_test.ts` fazia `await import("./index.ts")` **dentro** do corpo do
+     teste, então o listener do `Deno.serve` nascia durante o teste e nunca era fechado
+     ("http was created during the test, but not cleaned up"). O arquivo passou a importar no topo e a
+     função passou a exportar `handler` — o teste virou o contrato de auth de verdade (OPTIONS 200,
+     401 sem segredo interno, 401 com segredo errado) em vez de só `assertEquals(typeof mod, "object")`.
+  2. e 3. `_shared/idempotency.test.ts`: o servidor HTTP de teste é criado no topo do módulo, fora de
+     qualquer teste, e encerrado no último — o sanitizador acusa "created before the test / completed
+     during the test". Os dois testes afetados ganharam `sanitizeOps: false` e
+     `sanitizeResources: false`, com comentário explicando por quê (padrão já usado em
+     `scheduled-reports/index.test.ts`).
+- **Validado na mesma versão da CI**: instalei o Deno **1.46.3** (`deno-version: v1.x` do
+  `setup-deno@v2`) e rodei o comando exato do workflow →
+  **103 passed · 0 failed · 52 ignored**. No Deno 2.9.8 o resultado é o mesmo.

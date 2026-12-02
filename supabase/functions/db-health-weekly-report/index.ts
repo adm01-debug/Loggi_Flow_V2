@@ -133,7 +133,7 @@ const buildHtml = (params: {
   </body></html>`;
 };
 
-Deno.serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS")
     return new Response("ok", { headers: corsHeaders });
 
@@ -257,4 +257,6 @@ Deno.serve(async (req) => {
   } catch (err) {
     return internalErrorResponse(err, corsHeaders, "db-health-weekly-report");
   }
-});
+};
+
+Deno.serve(handler);
