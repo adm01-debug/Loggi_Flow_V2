@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
-import { requireUser } from "../_shared/auth.ts";
+import { requireRole } from "../_shared/auth.ts";
 import {
   requireEnum,
   requireString,
@@ -134,16 +134,21 @@ Deno.serve(async (req) => {
     "Content-Type": "application/json",
   };
 
-  // Autenticacao obrigatoria: a funcao faz ponte com um banco externo usando a
-  // service key dele. Antes a identidade era OPCIONAL (`if (authHeader)` mais
-  // abaixo), e como esta funcao nao esta em supabase/config.toml o verify_jwt da
-  // plataforma aceita a anon key, que e publica.
-  const auth = await requireUser(req);
+  // Papel admin obrigatorio: a funcao faz ponte com um banco EXTERNO usando a
+  // service key dele, ou seja, roda consulta privilegiada num banco de terceiro.
+  // Antes a identidade era OPCIONAL (`if (authHeader)` mais abaixo) e, como esta
+  // funcao nao esta em supabase/config.toml, o verify_jwt da plataforma aceita a
+  // anon key, que e publica. Em 2026-12-02 passou a exigir usuario autenticado
+  // (ficha 07-06) e agora exige **papel**: usuario comum nao precisa de ponte
+  // para banco externo (ficha 05-10).
+  const auth = await requireRole(req, ["admin"]);
   if (!auth.ok) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
-      headers,
-    });
+    return new Response(
+      JSON.stringify({
+        error: auth.status === 403 ? "Forbidden" : "Unauthorized",
+      }),
+      { status: auth.status, headers },
+    );
   }
 
   try {
@@ -176,7 +181,16 @@ Deno.serve(async (req) => {
     requireEnum(body, "action", ALLOWED_ACTIONS);
     if (action === "rpc") {
       requireString(body, "rpcName");
-      if (ALLOWED_RPCS.length > 0 && !ALLOWED_RPCS.includes(body.rpcName)) {
+      // FAIL-CLOSED: lista vazia **nega**. Antes era
+      // `ALLOWED_RPCS.length > 0 && ...`, ou seja, sem a variavel de ambiente
+      // configurada QUALQUER rpc do banco externo era permitida (ficha 05-10).
+      if (ALLOWED_RPCS.length === 0) {
+        throw new ValidationError(
+          "rpcName",
+          "EXTERNAL_DB_ALLOWED_RPCS nao configurado: nenhuma rpc e permitida",
+        );
+      }
+      if (!ALLOWED_RPCS.includes(body.rpcName)) {
         throw new ValidationError(
           "rpcName",
           `rpcName must be one of: ${ALLOWED_RPCS.join(", ")}`,
@@ -184,7 +198,14 @@ Deno.serve(async (req) => {
       }
     } else {
       requireString(body, "table");
-      if (ALLOWED_TABLES.length > 0 && !ALLOWED_TABLES.includes(body.table)) {
+      // FAIL-CLOSED, mesma razao do bloco de rpc acima.
+      if (ALLOWED_TABLES.length === 0) {
+        throw new ValidationError(
+          "table",
+          "EXTERNAL_DB_ALLOWED_TABLES nao configurado: nenhuma tabela e permitida",
+        );
+      }
+      if (!ALLOWED_TABLES.includes(body.table)) {
         throw new ValidationError(
           "table",
           `table must be one of: ${ALLOWED_TABLES.join(", ")}`,

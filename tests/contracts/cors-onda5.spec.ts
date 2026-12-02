@@ -10,7 +10,7 @@ import { join } from "node:path";
 const FUNCOES: Record<string, number> = {
   "resend-email": 3,
   "whatsapp-notification": 15, // +1: 401 do requireUser (07-06)
-  "push-send": 10,
+  "push-send": 12, // +2: as duas respostas da acao public-key (ficha 05-06)
   "new-device-alert": 4,
   "send-password-reset": 10,
   "validate-login": 8,

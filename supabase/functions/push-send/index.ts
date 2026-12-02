@@ -109,6 +109,26 @@ export const handler = async (req: Request): Promise<Response> => {
       targetUserId = body?.userId ?? null;
     }
 
+    // A chave publica VAPID e, por definicao, publica — ela vai no navegador para
+    // o `pushManager.subscribe`. Devolve-la aqui e o que faz o front assinar com o
+    // MESMO par que este servidor usa para assinar o envio. Antes o front usava
+    // uma chave de DEMO fixa (usePushNotifications.tsx), par diferente do
+    // VAPID_PUBLIC_KEY/PRIVATE do servidor: a inscricao ficava presa na chave de
+    // demonstracao e NENHUMA notificacao chegava, porque o push assinado com a
+    // outra chave e recusado pelo navegador. Ficha 05-06.
+    if (body?.action === "public-key") {
+      const vapidAtual = getVapid();
+      if (!vapidAtual) {
+        return new Response(JSON.stringify({ error: "vapid_not_configured" }), {
+          status: 503,
+          headers: { ...headers, "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify({ publicKey: vapidAtual.publicKey }), {
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
+    }
+
     if (
       !body ||
       typeof body?.title !== "string" ||

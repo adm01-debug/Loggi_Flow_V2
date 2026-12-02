@@ -31,4 +31,25 @@ describe("service worker de push sobrevive ao build", () => {
     const hook = fonte("src/hooks/notifications/usePushNotifications.tsx");
     expect(hook).toContain("register('/sw.js')");
   });
+
+  // A outra metade do push quebrado (ficha 05-06): o navegador assinava com uma
+  // chave VAPID de demonstração, par diferente do que o push-send usa para
+  // assinar o envio. Inscrição com chave errada nunca recebe nada.
+  it("a chave VAPID vem do servidor, não de constante no front", () => {
+    const hook = fonte("src/hooks/notifications/usePushNotifications.tsx");
+    expect(hook).toContain("action: 'public-key'");
+    // A chave de demo pública do web-push não pode voltar para cá.
+    expect(hook).not.toContain("BEl62iUYgUivxIkv69yViEuiBIa");
+  });
+
+  it("sem chave VAPID no servidor o hook não cria inscrição", () => {
+    const hook = fonte("src/hooks/notifications/usePushNotifications.tsx");
+    expect(hook).toContain("if (!vapidKey)");
+  });
+
+  it("push-send devolve a chave pública e 503 quando não há VAPID", () => {
+    const edge = fonte("supabase/functions/push-send/index.ts");
+    expect(edge).toContain('body?.action === "public-key"');
+    expect(edge).toContain('"vapid_not_configured"');
+  });
 });

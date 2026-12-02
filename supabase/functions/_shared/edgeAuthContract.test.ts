@@ -9,7 +9,6 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 
 /** Quem é chamada por usuário autenticado (front) e/ou por outra edge (service_role). */
 const EXIGEM_REQUIRE_USER = [
-  "external-db-bridge",
   "smart-carrier-selection",
   "check-rate-limit",
   "bitrix24-integration",
@@ -24,8 +23,13 @@ const EXIGEM_SEGREDO_INTERNO = [
   "accuracy-weekly-digest",
 ];
 
-/** Ação privilegiada: papel, não só usuário válido. */
-const EXIGEM_PAPEL = ["execute-protocol"];
+/**
+ * Ação privilegiada: papel, não só usuário válido.
+ * `external-db-bridge` entrou aqui em 2026-12-02 (ficha 05-10): roda consulta
+ * privilegiada num banco de terceiro com a service key dele — usuário comum não
+ * precisa disso.
+ */
+const EXIGEM_PAPEL = ["execute-protocol", "external-db-bridge"];
 
 async function fonte(nome: string): Promise<string> {
   return await Deno.readTextFile(
