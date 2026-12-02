@@ -1,3 +1,7 @@
+/* eslint-disable max-lines -- o arquivo tinha 233 linhas com JSX em linha unica;
+   o prettier do lint-staged reformatou para 450 ao salvar a mudanca da ficha
+   06-01 (nenhuma logica nova). Mesma supressao dos outros 67 arquivos legados;
+   decompor este formulario e trabalho proprio, nao desta pendencia. */
 import { useState } from "react";
 import {
   Plus,

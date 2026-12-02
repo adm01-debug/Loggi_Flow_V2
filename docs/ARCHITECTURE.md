@@ -85,11 +85,15 @@ src/
 │       ├── client.ts   # Supabase client
 │       └── types.ts    # TypeScript types
 │
-└── test/              # Testes unitários
-    ├── usePagination.test.ts
-    ├── useFilters.test.ts
-    ├── useSorting.test.ts
-    └── ...
+└── test/              # Infraestrutura de teste (setup, mocks, helpers)
+    ├── setup.ts
+    ├── supabaseMock.ts
+    ├── renderWithQuery.tsx
+    └── testInfra.smoke.test.ts
+
+Os testes moram ao lado do código (`src/**/*.test.ts(x)`) e em `tests/`
+(contratos, segurança, fuzzing, carga, e2e). Total: 128 arquivos de teste em
+2026-12-02 (`find src tests -name "*.test.*" -o -name "*.spec.*" | wc -l`).
 ```
 
 ## Fluxo de Dados
@@ -136,22 +140,22 @@ src/
 
 ### Tabelas Principais
 
-| Tabela | Descrição |
-|--------|-----------|
-| `profiles` | Perfis de usuários |
-| `coletas` | Coletas de fornecedores |
-| `entregas` | Entregas para clientes |
-| `ocorrencias` | Registro de problemas |
-| `clientes` | Cadastro de clientes |
-| `fornecedores` | Cadastro de fornecedores |
+| Tabela            | Descrição                   |
+| ----------------- | --------------------------- |
+| `profiles`        | Perfis de usuários          |
+| `coletas`         | Coletas de fornecedores     |
+| `entregas`        | Entregas para clientes      |
+| `ocorrencias`     | Registro de problemas       |
+| `clientes`        | Cadastro de clientes        |
+| `fornecedores`    | Cadastro de fornecedores    |
 | `transportadoras` | Cadastro de transportadoras |
-| `fretes_internos` | Movimentações internas |
-| `user_levels` | Níveis de gamificação |
-| `achievements` | Conquistas desbloqueáveis |
-| `rewards` | Recompensas da loja |
-| `comments` | Comentários em entidades |
-| `notifications` | Notificações do sistema |
-| `activity_logs` | Logs de atividades |
+| `fretes_internos` | Movimentações internas      |
+| `user_levels`     | Níveis de gamificação       |
+| `achievements`    | Conquistas desbloqueáveis   |
+| `rewards`         | Recompensas da loja         |
+| `comments`        | Comentários em entidades    |
+| `notifications`   | Notificações do sistema     |
+| `activity_logs`   | Logs de atividades          |
 
 ## Padrões de Código
 
@@ -170,6 +174,7 @@ const { selectedIds, toggle, selectAll, clearSelection } = useSelection(paginate
 ### Componentes de Listagem
 
 Toda página de listagem inclui:
+
 1. **Header** com título e botão de ação
 2. **Stats cards** com métricas
 3. **FilterBar** para busca e filtros

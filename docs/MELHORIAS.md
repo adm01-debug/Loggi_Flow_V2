@@ -4,15 +4,15 @@
 
 ## 📊 RESUMO EXECUTIVO FINAL
 
-| Categoria             | Total      | Status                                                                      |
-| --------------------- | ---------- | --------------------------------------------------------------------------- |
-| Páginas atualizadas   | 30/30      | 🟢 100%                                                                     |
-| Hooks CRUD            | 20+        | 🟢 100%                                                                     |
-| Hooks Real (Produção) | 15+        | 🟢 100%                                                                     |
-| Components CRUD       | 18+        | 🟢 100%                                                                     |
-| Migrations SQL        | 8          | 🟢 100%                                                                     |
-| Edge Functions        | 44         | 🟢 (corrigido 2026-11-23: dizia 1; mede-se com `ls -d supabase/functions/*/ | wc -l`= 45, menos`_shared`) |
-| Documentação          | 7 arquivos | 🟢                                                                          |
+| Categoria             | Total      | Status                                                                                                                                                                   |
+| --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Páginas atualizadas   | 30/30      | 🟢 100%                                                                                                                                                                  |
+| Hooks CRUD            | 20+        | 🟢 100%                                                                                                                                                                  |
+| Hooks Real (Produção) | 15+        | 🟢 100%                                                                                                                                                                  |
+| Components CRUD       | 5 reais    | 🟡 CSVImporter, ExcelImporter, DataExporter, ActivityTimeline, FilterBar/Pagination. Os outros 7 que `docs/README-CRUD.md` listava não existem (conferido em 2026-12-02) |
+| Migrations SQL        | 8          | 🟢 100%                                                                                                                                                                  |
+| Edge Functions        | 44         | 🟢 (corrigido 2026-11-23: dizia 1; mede-se com `ls -d supabase/functions/*/                                                                                              | wc -l`= 45, menos`_shared`) |
+| Documentação          | 7 arquivos | 🟢                                                                                                                                                                       |
 
 ---
 
@@ -100,7 +100,9 @@ src/
 │   └── excelImporter.ts
 │
 └── test/
-    └── (17 arquivos)
+    └── (4 arquivos de infraestrutura: setup, mock do Supabase, helper de render
+        e um smoke da própria infra — os testes ficam ao lado do código em
+        src/**/*.test.ts(x) e em tests/)
 
 supabase/
 ├── migrations/

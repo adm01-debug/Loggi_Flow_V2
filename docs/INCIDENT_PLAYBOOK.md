@@ -6,7 +6,11 @@ Protocolos de resposta rápida para manutenção da excelência 10/10.
 
 1. **Verificar Status Cloud:** painel do Supabase (projeto `jvfhclubfpxrtrrazrgr`) e dashboard do Vercel (projeto `loggi-flow-v2`, team `juca1`). **Não há Cloudflare** na frente da aplicação.
 2. **PWA Offline:** O sistema deve exibir o `OfflineBanner` automaticamente.
-3. **Rollback de Migration:** Se falha ocorreu após deploy, executar rollback via script de contingência.
+3. **Rollback de Migration:** **não há script de contingência automático.** Existem 11 arquivos em
+   `supabase/rollbacks/`, um por migration que ganhou rollback — aplicar é manual, pelo workflow
+   `aplicar-migration.yml` (`workflow_dispatch`, digitando `APLICAR`) apontando o arquivo de rollback,
+   ou direto no SQL editor do Supabase. Migration sem arquivo de rollback correspondente **não tem
+   volta automática** (ficha `docs/pendencias/09-07-migrations-sem-rollback.md`).
 4. **Comunicação:** Disparar alerta via Slack/WhatsApp para administradores.
 
 ## 🔌 Nível 2 — Falha em Integração Externa (Lalamove/Rodonaves)
@@ -18,8 +22,13 @@ Protocolos de resposta rápida para manutenção da excelência 10/10.
 
 ## 🔑 Nível 3 — Possível Incidente de Segurança (Leaks)
 
-1. **Regenerar Secrets:** Invalidar chaves de API do Rodonaves/Lalamove via `AdminSettings`.
-2. **Password Force Reset:** Se detecção de brecha em massa, forçar logout de todas as sessões via RPC `force_logout_all`.
+1. **Regenerar Secrets:** **não há tela para isso** (`AdminSettings` não existe). As chaves vivem como
+   secrets de edge function: trocar é `supabase secrets set <NOME>=<valor>` ou o painel do Supabase
+   (Edge Functions → Secrets). Os nomes esperados estão em `scripts/ops/set_missing_secrets.sh`.
+2. **Password Force Reset:** **a RPC `force_logout_all` não existe** (`grep` em `src/` e `supabase/` não
+   acha nada). Para encerrar sessões hoje: painel do Supabase → Authentication → Users (revogar
+   sessão por usuário) ou rotacionar o JWT secret do projeto, que invalida **todas** as sessões de uma
+   vez. Criar a RPC é trabalho em aberto (ficha `docs/pendencias/01-19-force-logout-admin.md`).
 3. **Audit Trail Review:** Exportar logs da última hora para análise forense.
 
 ## 📉 Nível 4 — Performance Degradada
