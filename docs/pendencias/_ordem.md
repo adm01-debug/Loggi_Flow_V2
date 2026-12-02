@@ -14,9 +14,32 @@ Detalhe completo e cruzamento com os 5 planos especulativos novos e o plano de Q
 
 ## Execução 2026-12-02 (sessão de nuvem, PR #584)
 
-**46 fichas** executadas nesta rodada. Contagem antes → depois:
-**55 ABERTO → 11**, **48 PARCIAL → 53** (alguns ABERTO viraram PARCIAL por sobrar só a parte do dono),
-**18 RESOLVIDO → 57**.
+**63 fichas** executadas nesta rodada. Contagem antes → depois:
+
+| Estado                                                     | Antes | Depois                       |
+| ---------------------------------------------------------- | ----- | ---------------------------- |
+| ABERTO                                                     | 55    | **1**                        |
+| PARCIAL                                                    | 48    | 50                           |
+| RESOLVIDO                                                  | 18    | 66 (+12 `resolvido` antigos) |
+| PRONTO PARA APLICAR (migration escrita, aplicar é do dono) | 0     | 4                            |
+| CONCLUÍDO / DEPENDE_DONO / PR (de rodadas anteriores)      | 31    | 31                           |
+
+A **única** ficha que segue ABERTO é `05-12-ingestao-entregas-coletas`, e de propósito: ela pede para
+**definir qual sistema é a fonte oficial dos pedidos** (negócio ganho no Bitrix24? ERP?) antes de criar
+a ingestão. Escolher errado enche `entregas`/`coletas` com dado de produção vindo da fonte errada —
+é decisão de negócio, não de engenharia.
+
+As 4 migrations escritas e **não aplicadas** (aplicar é escrita em produção):
+
+| Arquivo                                           | O que destrava                                                                  |
+| ------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `20261202120000_streak_por_auth_uid.sql`          | a sequência de dias passa a subir (hoje a tela mostra um número que nunca muda) |
+| `20261202130000_tempo_medio_coleta_real.sql`      | tempo médio de coleta por transportadora deixa de ser `NULL` fixo               |
+| `20261202140000_alerta_rollback_e_wal.sql`        | alerta de rollback (>100/h) e de WAL para os admins                             |
+| `20261202150000_produtor_performance_metrics.sql` | `performance_metrics` deixa de ter 0 linhas; o painel de SLA passa a ter dado   |
+
+Cada uma tem rollback em `supabase/rollbacks/` e é aplicada por
+`aplicar-migration.yml` (`workflow_dispatch`, `confirmacao=APLICAR`).
 
 Cada ficha traz a seção "Resolução (2026-12-02)" com o que foi medido e o que foi feito. Os achados que
 não estavam em nenhuma ficha e apareceram no caminho:
