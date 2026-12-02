@@ -333,3 +333,70 @@ Restam apenas ocorrencias ja analisadas e classificadas como falso positivo:
 | ------------------------- | ------------------------------------------------------------------------ |
 | `MissionDetail.tsx:69-70` | `mockTimeline` e nome ruim, mas a timeline deriva dos dados reais da entrega |
 | `AnalyticsCharts.tsx:26`  | fallback com zeros quando nao ha dado - estado vazio, nao numero inventado   |
+
+---
+
+# Segunda varredura (2026-12-02) — 41 branches remotas
+
+Repetição do método acima sobre o estado de 2026-12-02 (`main` @ `1a80c7d`), antes de fechar
+branch/PR. Cobertura: 41 branches remotas (24 `claude/*` + `automation/*` + `contexto` +
+`computador_local` + 14 `dependabot/*`) e as 34 PRs abertas.
+
+## Resultado
+
+| Classe                                                              | Branches | Ação                                   |
+| ------------------------------------------------------------------- | -------- | -------------------------------------- |
+| Conteúdo **ausente** na `main` → recuperado neste PR                | 15       | arquivos trazidos byte-a-byte          |
+| Conteúdo idêntico à `main` (hash de blob igual)                     | 3        | branch absorvida, pode fechar          |
+| Diferença só de formatação (prettier), semântica idêntica à `main`   | 5        | branch absorvida, pode fechar          |
+| Sem commit à frente da `main`                                       | 3        | `contexto` (gerada), `computador_local`, branch da sessão |
+| `dependabot/*` sem merge-base com a `main` (histórico reescrito)     | 14       | PR não mergeável; bump reaplicado à mão quando couber |
+
+## Recuperado neste PR (15 arquivos, nenhum existia na `main`)
+
+| Arquivo                                                   | Origem (branch)                                   | PR     |
+| --------------------------------------------------------- | ------------------------------------------------- | ------ |
+| `docs/audit/2026-11-29_auditoria_brp-051-060.md`          | `claude/docs-auditoria-brp-051-060-261129-1347`   | **nenhuma** |
+| `docs/audit/2026-11-29_auditoria_qa_241-250.md`           | `claude/docs-auditoria-qa-241-250-261129-1700`    | **nenhuma** |
+| `docs/audit/2026-11-29_auditoria_brp_091_100.md`          | `claude/docs-auditoria-brp-091-100-261129-1357`   | #559   |
+| `docs/audit/2026-11-29_auditoria_brp_091-100.md`          | `claude/docs-auditoria-brp-091-100-261129-1748`   | #576   |
+| `docs/audit/2026-11-29_auditoria_brp_181-190.md`          | `claude/docs-auditoria-brp-181-190-261129-1418`   | #562   |
+| `docs/qa/09-AUDITORIA-GMAPS-141-150.md`                   | `claude/docs-auditoria-gmaps-141-150-261129-0000` | #574   |
+| `docs/audit/2026-11-29_auditoria_qa_031-040.md`           | `claude/docs-auditoria-qa-031-040-261129-1552`    | #567   |
+| `docs/audit/2026-11-29_auditoria_qa_041-050.md`           | `claude/docs-auditoria-qa-041-050-261129-1553`    | #568   |
+| `docs/audit/2026-11-29_auditoria_qa_141-150.md`           | `claude/docs-auditoria-qa-141-150-261129-1605`    | #569   |
+| `docs/qa/auditoria/QA-171-a-QA-180.md`                    | `claude/docs-auditoria-qa-171-180-261129-2213`    | #571   |
+| `docs/qa/auditoria/QA-181-a-QA-190.md`                    | `claude/docs-auditoria-qa-181-190-261129-1610`    | #570   |
+| `docs/qa/auditoria/QA-281-a-QA-290.md`                    | `claude/docs-auditoria-qa-281-290-261129-1630`    | #572   |
+| `docs/audit/2026-11-29_auditoria_ux_121-130.md`           | `claude/docs-auditoria-ux-121-130-261129-1525`    | #565   |
+| `docs/audit/2026-11-29_auditoria_rte_181_190_detalhado.md`| `claude/docs-rte-181-190-261129-1331`             | #558   |
+| `docs/audit/2026-11-29_auditoria_ux_091-100_revisao2.md`  | `claude/docs-auditoria-ux-091-100-261129-1900`    | #577   |
+
+Dois arquivos entraram com nome novo para não sobrescrever auditoria já mergeada da mesma faixa,
+preservando as duas versões:
+
+- `..._rte_181_190_detalhado.md` (92 linhas, da branch) convive com `..._rte_181-190.md` (37 linhas,
+  já na `main`). Vereditos RTE-181 a RTE-190 **batem** nas duas; a da branch traz a evidência longa.
+- `..._ux_091-100_revisao2.md` (208 linhas, da branch) convive com `..._ux_091-100.md` (241 linhas,
+  já na `main`). Mesma faixa, auditada por dois agentes.
+
+## Branches absorvidas (conteúdo já na `main`, verificado por hash de blob ou diff semântico)
+
+| Branch                                            | PR   | Evidência                                                   |
+| ------------------------------------------------- | ---- | ----------------------------------------------------------- |
+| `claude/docs-auditoria-front-161-170-261129-1453` | #564 | blob idêntico ao da `main`                                  |
+| `claude/docs-regra-pastas-locais-261130-1000`     | —    | blob de `AGENTS.md` idêntico (mergeado na #582)             |
+| `claude/fix-cross-spawn-critico-261201-0752`      | —    | blob de `package-lock.json` idêntico (mergeado na #583)     |
+| `claude/docs-audit-rte-131-140-261129-1716`       | #575 | diff = só reformatação prettier de tabela; texto idêntico    |
+| `claude/docs-auditoria-brp-121-130-261129-1403`   | #560 | diff = só `_itálico_`→`*itálico*` e indentação              |
+| `claude/docs-auditoria-brp-141-150-261129-1408`   | #561 | vereditos BRP-141..150 idênticos; `main` tem 20 linhas a mais |
+| `claude/docs-auditoria-front-041-050-261129-1430` | #563 | diff = só reformatação                                      |
+| `claude/docs-auditoria-qa-271-280-261129-1631`    | #573 | diff = só reformatação                                      |
+
+## Dependabot — por que as 14 PRs não mergeiam
+
+`git diff origin/main...origin/dependabot/<x>` devolve `fatal: no merge base`: essas branches foram
+criadas antes de uma reescrita de histórico da `main`, então não compartilham nenhum commit com ela
+(`git rev-list --count origin/main..<branch>` = 4548). Mergear qualquer uma traria 4548 commits de
+história morta. O bump em si não se perde: é reaplicado à mão no `package.json`/`package-lock.json`
+quando vale a pena (e os majors ficam para decisão do dono, conforme `AGENTS.md`).
