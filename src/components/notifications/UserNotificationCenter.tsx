@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   X,
   Trophy,
@@ -25,6 +25,7 @@ import {
   useNotifications,
   Notification,
 } from "@/hooks/notifications/useNotifications";
+import { useNotificationPreferences } from "@/hooks/notifications/useNotificationPreferences";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
@@ -38,14 +39,41 @@ export function UserNotificationCenter() {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const {
-    notifications,
-    unreadNotifications,
-    unreadCount,
+    notifications: todasNotificacoes,
+    unreadNotifications: naoLidasBrutas,
     isLoading,
     markAsRead,
     markAllAsRead,
     deleteNotification,
   } = useNotifications();
+  const { shouldShowNotification } = useNotificationPreferences();
+
+  // As preferências de notificação (Configurações → Notificações) existiam com
+  // os filtros prontos (`shouldShowNotification`) e **nenhum chamador**: desligar
+  // uma categoria não mudava nada na tela. Aplicados aqui, no ponto de exibição,
+  // a escolha passa a valer para o que o sino mostra e para a contagem.
+  // Ficha: docs/pendencias/06-07-preferencias-notificacao.md
+  const notifications = useMemo(
+    () =>
+      todasNotificacoes.filter((n) =>
+        shouldShowNotification(
+          n.type,
+          n.metadata as Record<string, unknown> | undefined,
+        ),
+      ),
+    [todasNotificacoes, shouldShowNotification],
+  );
+  const unreadNotifications = useMemo(
+    () =>
+      naoLidasBrutas.filter((n) =>
+        shouldShowNotification(
+          n.type,
+          n.metadata as Record<string, unknown> | undefined,
+        ),
+      ),
+    [naoLidasBrutas, shouldShowNotification],
+  );
+  const unreadCount = unreadNotifications.length;
 
   const getTypeIcon = (type: Notification["type"]) => {
     switch (type) {

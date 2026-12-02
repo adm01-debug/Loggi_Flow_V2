@@ -23,7 +23,10 @@
 
 - ✅ 2.1 Rodonaves — Webhook de Notificação Automática
 - ✅ 2.2 Rodonaves — Cotação Integrada ao Fluxo de Despacho (já integrado em CotacaoFrete com `getQuotation`)
-- ✅ 2.3 Rodonaves — Prazo Integrado ao Calendário (via `getDeadline` mutation)
+- ⚠️ 2.3 Rodonaves — **prazo não chega ao calendário**. A mutation `getDeadline` existe e é usada na
+  tela de cotação (`RodonavesQuotation.tsx:44`), mas o prazo devolvido não é gravado em
+  `entregas.previsao_entrega` nem em nenhuma coluna, então `useLogisticsCalendar.tsx` não tem o que
+  mostrar (ficha `docs/pendencias/01-17-prazo-rodonaves-calendario.md`).
 - ✅ 2.4 Rodonaves — Comprovante de Entrega no Fluxo
 - ✅ 2.5 Bitrix24 — Sync Bidirecional (edge function com `sync_deals`, `update_deal`, `get_deals`)
 - ✅ 2.6 Lalamove — Rastreamento Real-Time em Mapa (RastreamentoMotorista.tsx)
