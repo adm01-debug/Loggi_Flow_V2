@@ -18,16 +18,30 @@ Detalhe completo e cruzamento com os 5 planos especulativos novos e o plano de Q
 
 | Estado                                                     | Antes | Depois                       |
 | ---------------------------------------------------------- | ----- | ---------------------------- |
-| ABERTO                                                     | 55    | **1**                        |
-| PARCIAL                                                    | 48    | 50                           |
+| ABERTO                                                     | 55    | **0**                        |
+| PARCIAL                                                    | 48    | 51                           |
 | RESOLVIDO                                                  | 18    | 66 (+12 `resolvido` antigos) |
 | PRONTO PARA APLICAR (migration escrita, aplicar é do dono) | 0     | 4                            |
 | CONCLUÍDO / DEPENDE_DONO / PR (de rodadas anteriores)      | 31    | 31                           |
 
-A **única** ficha que segue ABERTO é `05-12-ingestao-entregas-coletas`, e de propósito: ela pede para
-**definir qual sistema é a fonte oficial dos pedidos** (negócio ganho no Bitrix24? ERP?) antes de criar
-a ingestão. Escolher errado enche `entregas`/`coletas` com dado de produção vindo da fonte errada —
-é decisão de negócio, não de engenharia.
+**Nenhuma ficha segue ABERTO.** A última (`05-12-ingestao-entregas-coletas`) virou PARCIAL porque a
+pergunta dela já estava respondida no próprio código: a fonte oficial **é o Bitrix24**, três SPAs com
+os `entityTypeId` em `business_rules_config` — não existe integração de ERP em lugar nenhum do repo.
+O trabalho parcial que estava lá (`sync_deals` lendo as 3 SPAs e **descartando** o resultado) foi
+terminado até onde dá sem acesso: os ids agora são gravados em `bitrix_sync_logs`, tabela que a tela de
+integração já lê. O que falta não é decisão, é **acesso**: os campos `ufCrm_*` da conta do dono, para
+saber qual é endereço, peso, NF e prazo. Mapear por adivinhação inseriria dado errado em `entregas`.
+
+### Como ler as 51 PARCIAL
+
+Nenhuma delas está parada por falta de engenharia. Em cada ficha, a seção "Falta" diz qual das três
+coisas trava, e são só três:
+
+1. **DDL/escrita em produção** — migration escrita e esperando aplicação, ou mudança de cron/trigger.
+2. **Custo ou contrato** — monitor de uptime, DSN do Sentry, chamada de IA extra, projeto paralelo
+   para restore drill.
+3. **Decisão de produto ou acesso que só o dono tem** — o que cada permissão protege, quais campos do
+   Bitrix significam o quê, se passkey vira login, se os 7 componentes de CRUD entram no produto.
 
 As 4 migrations escritas e **não aplicadas** (aplicar é escrita em produção):
 
