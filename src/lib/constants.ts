@@ -31,7 +31,7 @@ export const ESTADOS_BR = [
   { uf: "TO", nome: "Tocantins" },
 ] as const;
 
-export const UFS = ESTADOS_BR.map(e => e.uf);
+export const UFS = ESTADOS_BR.map((e) => e.uf);
 
 // Tipos de frete
 export const TIPOS_FRETE = [
@@ -70,10 +70,20 @@ export const LEVEL_CONFIG = {
 
 // Achievement rarities
 export const ACHIEVEMENT_RARITIES = {
-  common: { label: "Comum", color: "text-muted-foreground", coins: 50, xp: 100 },
+  common: {
+    label: "Comum",
+    color: "text-muted-foreground",
+    coins: 50,
+    xp: 100,
+  },
   rare: { label: "Raro", color: "text-info", coins: 200, xp: 500 },
   epic: { label: "Épico", color: "text-purple-500", coins: 500, xp: 1000 },
-  legendary: { label: "Lendário", color: "text-warning", coins: 2000, xp: 5000 },
+  legendary: {
+    label: "Lendário",
+    color: "text-warning",
+    coins: 2000,
+    xp: 5000,
+  },
 } as const;
 
 // SLA thresholds (in hours)
@@ -139,12 +149,7 @@ export const CHART_COLORS = {
   muted: "hsl(var(--muted))",
 } as const;
 
-// Keyboard shortcuts
-export const KEYBOARD_SHORTCUTS = {
-  search: { key: "k", ctrl: true, description: "Busca global" },
-  dashboard: { key: "d", alt: true, description: "Dashboard" },
-  coletas: { key: "c", alt: true, description: "Coletas" },
-  entregas: { key: "e", alt: true, description: "Entregas" },
-  settings: { key: "s", alt: true, description: "Configurações" },
-  help: { key: "?", shift: true, description: "Ajuda" },
-} as const;
+// Atalhos de teclado: a fonte única é GLOBAL_SHORTCUTS em
+// src/hooks/common/useKeyboardShortcuts.ts, que fica junto do registro dos
+// handlers. A constante KEYBOARD_SHORTCUTS que morava aqui não tinha consumidor
+// e descrevia atalhos que não existiam (Alt+D, Alt+C, Alt+E, Alt+S).

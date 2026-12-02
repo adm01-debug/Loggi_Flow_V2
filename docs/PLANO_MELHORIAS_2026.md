@@ -61,7 +61,9 @@
 
 ## 🟣 CATEGORIA 5: UX & ACESSIBILIDADE — ✅ COMPLETO
 
-- ✅ 5.2 Keyboard Navigation Completa (10 atalhos globais + `Shift+?` modal)
+- ✅ 5.2 Keyboard Navigation — 11 atalhos globais reais (Ctrl+K, Alt+←/→/H/N/P, sequências **G+D** e
+  **G+C**, Ctrl+/ e **Shift+?** para o modal, Esc para fechar), listados em `GLOBAL_SHORTCUTS`
+  (`src/hooks/common/useKeyboardShortcuts.ts`), que é o que o modal de ajuda mostra
 - ✅ 5.3 Dark Mode — Contraste (light mode reescrito com cores claras reais, WCAG AA)
 - ✅ 5.4 Feedback Visual em Ações Longas (`LoadingStates` com spinners, progress bars, skeletons)
 - ✅ 5.5 Onboarding Interativo (`OnboardingWizard` com steps e gamificação)

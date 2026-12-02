@@ -91,7 +91,10 @@ O LogiFlow é uma plataforma de gestão logística de alta performance, constru�
 ## 🎨 6. DESIGN SYSTEM E UX
 
 - **Acessibilidade**: Conformidade WCAG AA, SkipLinks e suporte a leitores de tela.
-- **Navegação Power User**: Sistema de atalhos globais (⌘K) e sequências de teclado (G+D, G+C).
+- **Navegação Power User**: busca global (⌘/Ctrl+K), 5 atalhos com Alt (←, →, H, N, P), as sequências
+  **G+D** (Dashboard) e **G+C** (Coletas) e o modal de ajuda em Ctrl+/ ou Shift+?. A lista do modal
+  sai de `GLOBAL_SHORTCUTS` (`src/hooks/common/useKeyboardShortcuts.ts`), que só traz atalho com
+  handler registrado.
 - **Modos de Visualização**: Suporte a Dark/Light Mode e densidades Compact/Comfortable.
 - **Feedback Sensorial**: Web Audio API para confirmações de sucesso/erro e Global Loading Bar.
 
