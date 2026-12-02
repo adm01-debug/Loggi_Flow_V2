@@ -1,49 +1,52 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
-import { safeFetch } from "../_shared/safeFetch.ts";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { isSecretConfigured } from "../_shared/secretConfig.ts";
+import { getWeather } from "../_shared/weather.ts";
+
+// Padrão: São Paulo (mesmo de antes), usado quando lat/lon não são enviados.
+const PADRAO = { lat: -23.5505, lon: -46.6333 };
+
+/** Lê lat/lon da query ou do corpo JSON e valida faixa; null = coordenada inválida. */
+async function lerCoordenadas(req: Request): Promise<{ lat: number; lon: number } | null> {
+  const url = new URL(req.url);
+  let lat: unknown = url.searchParams.get("lat");
+  let lon: unknown = url.searchParams.get("lon");
+  if (lat == null && lon == null && req.method === "POST") {
+    const corpo = await req.json().catch(() => ({}));
+    lat = corpo?.lat;
+    lon = corpo?.lon;
+  }
+  if (lat == null && lon == null) return PADRAO;
+  const la = Number(lat);
+  const lo = Number(lon);
+  if (!Number.isFinite(la) || !Number.isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) {
+    return null;
+  }
+  return { lat: la, lon: lo };
+}
 
 serve(async (req) => {
-  const headers = getCorsHeaders(req);
+  const headers = { ...getCorsHeaders(req), "Content-Type": "application/json" };
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers });
+    return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
-    const supabaseClient = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_ANON_KEY") ?? ""
-    );
-
-    const WEATHER_API_KEY = Deno.env.get("OPENWEATHER_API_KEY");
-    if (!isSecretConfigured(WEATHER_API_KEY)) {
-      throw new Error("Missing OPENWEATHER_API_KEY");
+    const coords = await lerCoordenadas(req);
+    if (!coords) {
+      return new Response(
+        JSON.stringify({ error: "INVALID_COORDINATES", message: "lat deve estar entre -90 e 90 e lon entre -180 e 180" }),
+        { headers, status: 400 },
+      );
     }
-
-    // Get coordinates from query params (defaults to SP)
-    const url = new URL(req.url);
-    const lat = url.searchParams.get("lat") || "-23.5505";
-    const lon = url.searchParams.get("lon") || "-46.6333";
-
-    const response = await safeFetch(
-      `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${WEATHER_API_KEY}&units=metric`,
-      { timeout: 8000, allowedHosts: ["api.openweathermap.org"] },
-    );
-    const data = await response.json();
-
-    return new Response(JSON.stringify(data), {
-      headers: { ...headers, "Content-Type": "application/json" },
-      status: 200,
-    });
+    // Mesma fonte e normalização das functions de IA; sem chave ou com falha externa
+    // responde available:false em vez de derrubar a chamada.
+    const clima = await getWeather(coords.lat, coords.lon);
+    return new Response(JSON.stringify({ ...coords, ...clima }), { headers, status: 200 });
   } catch (error) {
     log.error("Weather lookup failed:", {
       error: error instanceof Error ? error.message : String(error),
     });
-    return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
-      headers: { ...headers, "Content-Type": "application/json" },
-      status: 400,
-    });
+    return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), { headers, status: 500 });
   }
 });

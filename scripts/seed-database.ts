@@ -3,11 +3,12 @@
  * para desenvolvimento, demos e o usuário de teste do E2E.
  *
  * Uso:
- *   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... npm run seed
+ *   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... npm run seed -- --apply
  *   npm run seed -- --dry-run     (mostra o plano; não exige chave e não faz nenhuma requisição)
  *
  * Flags:
  *   --dry-run              imprime o que seria semeado, sem tocar no banco.
+ *   --apply                obrigatória para gravar: sem ela (e sem --dry-run) o script recusa.
  *   --confirmar-producao   obrigatória quando a URL é o projeto de PRODUÇÃO
  *                          (jvfhclubfpxrtrrazrgr); exige também SEED_PASSWORD própria.
  *
@@ -17,6 +18,9 @@
  * IMPORTANTE: usa SERVICE ROLE KEY (admin). NUNCA exponha essa chave no
  * frontend nem commit ela no repositório. Use .env.local ou variável
  * de ambiente temporária. Não há URL padrão: sem SUPABASE_URL o script não roda.
+ *
+ * Reproduzível: os valores fictícios saem de um gerador com semente fixa, então dois bancos
+ * semeados recebem exatamente os mesmos dados.
  *
  * Idempotente: só acrescenta o que falta. Cada linha tem chave fixa (cnpj, numero_*,
  * code, name…) e só é inserida se ainda não existir; nada é apagado e linha já existente
@@ -34,7 +38,7 @@ const ORIGEM_REF = "hgicfqjayrjurivtygqf";
 // Credencial de seed local, nao de producao.
 const SENHA_PADRAO = "LoggiFlow@2026";
 
-const FLAGS = new Set(["--dry-run", "--confirmar-producao", "--help", "-h"]);
+const FLAGS = new Set(["--dry-run", "--apply", "--confirmar-producao", "--help", "-h"]);
 const args = process.argv.slice(2);
 
 function abortar(...linhas: string[]): never {
@@ -44,7 +48,7 @@ function abortar(...linhas: string[]): never {
 
 if (args.includes("--help") || args.includes("-h")) {
   console.log(
-    "Uso: SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... npm run seed -- [--dry-run] [--confirmar-producao]",
+    "Uso: SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... npm run seed -- (--dry-run | --apply) [--confirmar-producao]",
   );
   process.exit(0);
 }
@@ -53,7 +57,7 @@ if (desconhecidas.length > 0) {
   // Flag digitada errada (ex.: --dryrun) não pode virar escrita de verdade.
   abortar(
     `❌ Argumento desconhecido: ${desconhecidas.join(" ")}`,
-    "   Aceitos: --dry-run, --confirmar-producao, --help",
+    "   Aceitos: --dry-run, --apply, --confirmar-producao, --help",
   );
 }
 const DRY_RUN = args.includes("--dry-run");
@@ -105,7 +109,7 @@ function validarAlvo(): void {
     abortar(
       `🚫 A URL aponta para PRODUÇÃO (${PRODUCAO_REF}).`,
       "   O seed grava clientes, entregas e usuários FICTÍCIOS, com um usuário admin.",
-      "   Se é isso mesmo que você quer: npm run seed -- --confirmar-producao",
+      "   Se é isso mesmo que você quer: npm run seed -- --apply --confirmar-producao",
     );
   }
   if (SEED_PASSWORD === SENHA_PADRAO) {
@@ -121,7 +125,14 @@ if (!DRY_RUN) {
   if (!SERVICE_ROLE_KEY) {
     abortar(
       "❌ Defina SUPABASE_SERVICE_ROLE_KEY antes de rodar.",
-      "   Ex: SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... npm run seed",
+      "   Ex: SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... npm run seed -- --apply",
+    );
+  }
+  // Gravar exige pedido explícito: rodar sem flag nenhuma não pode virar escrita num banco.
+  if (!args.includes("--apply")) {
+    abortar(
+      "❌ Nada foi gravado: para gravar, confirme com --apply.",
+      "   Para só ver o plano: npm run seed -- --dry-run",
     );
   }
 }
@@ -150,8 +161,19 @@ const DAYS_AGO = (n: number) =>
 const DAYS_AHEAD = (n: number) =>
   new Date(Date.now() + n * 24 * 60 * 60 * 1000).toISOString();
 
+// Gerador com semente fixa (mulberry32): mesmos valores fictícios a cada execução e em
+// qualquer banco, em vez de Math.random (que mudava telefones e escolhas a cada rodada).
+let estadoAleatorio = 20261202;
+const aleatorio = (): number => {
+  estadoAleatorio = (estadoAleatorio + 0x6d2b79f5) >>> 0;
+  let t = estadoAleatorio;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
 const pick = <T>(arr: readonly T[]): T =>
-  arr[Math.floor(Math.random() * arr.length)];
+  arr[Math.floor(aleatorio() * arr.length)];
 
 // CNPJ fake (apenas para preencher campo — não é válido de verdade).
 // Fixo por (série, índice): é a chave que impede duplicar a cada execução.
@@ -159,7 +181,7 @@ const fakeCNPJ = (serie: number, indice: number): string =>
   `99.${String(serie).padStart(3, "0")}.${String(indice).padStart(3, "0")}/0001-00`;
 
 const fakePhone = (): string =>
-  `(${10 + Math.floor(Math.random() * 89)})${Math.floor(Math.random() * 90000) + 10000}-${Math.floor(Math.random() * 9000) + 1000}`;
+  `(${10 + Math.floor(aleatorio() * 89)})${Math.floor(aleatorio() * 90000) + 10000}-${Math.floor(aleatorio() * 9000) + 1000}`;
 
 const REAL_NAMES = [
   "Ana Silva",
