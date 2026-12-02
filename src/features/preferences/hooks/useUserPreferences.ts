@@ -1,6 +1,7 @@
 import { useEffect, useCallback } from "react";
 import { useLocalStorage } from "@/hooks/common/useLocalStorage";
 import { UserPreferences, AccessibilitySettings } from "../types";
+import { densityCssVars } from "../densityTokens";
 
 const DEFAULT_PREFERENCES: UserPreferences = {
   density: "standard",
@@ -63,21 +64,15 @@ export function useUserPreferences() {
   useEffect(() => {
     const root = document.documentElement;
 
-    // Apply Density
-    let padding = "1rem";
-    let baseFontSize = "0.875rem";
-    switch (preferences.density) {
-      case "compact":
-        padding = "0.5rem";
-        baseFontSize = "0.8125rem";
-        break;
-      case "comfortable":
-        padding = "1.5rem";
-        baseFontSize = "0.9375rem";
-        break;
+    // Apply Density — inclui --table-padding e --density-font-size, que sao as
+    // variaveis que src/components/ui/table.tsx le de fato. Antes so escrevia
+    // --ui-padding e --base-font-size (esta ultima sem nenhum leitor), entao a
+    // escolha de densidade nao mudava a tabela.
+    for (const [name, value] of Object.entries(
+      densityCssVars(preferences.density),
+    )) {
+      root.style.setProperty(name, value);
     }
-    root.style.setProperty("--ui-padding", padding);
-    root.style.setProperty("--base-font-size", baseFontSize);
 
     // Apply Accessibility: High Contrast
     if (preferences.accessibility.highContrast) {
@@ -94,7 +89,12 @@ export function useUserPreferences() {
     }
 
     // Apply Accessibility: Font Size
-    const fontScaleMap: Record<string, string> = { sm: "0.9", md: "1.0", lg: "1.15", xl: "1.3" };
+    const fontScaleMap: Record<string, string> = {
+      sm: "0.9",
+      md: "1.0",
+      lg: "1.15",
+      xl: "1.3",
+    };
     root.style.setProperty(
       "--font-scale",
       fontScaleMap[preferences.accessibility.fontSize] ?? "1.3",
