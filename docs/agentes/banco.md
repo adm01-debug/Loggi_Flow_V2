@@ -6,12 +6,12 @@ duplicados, policies fora de paridade).
 
 ## Onde se trabalha
 
-| Situação | Banco | Como |
-|---|---|---|
-| Diagnóstico | **produção, só leitura** | `SELECT` pelo MCP `SUPABASE - LOGGI FLOW V2 - MCP`; nunca escrita para "testar" |
-| Migration nova | arquivo em `supabase/migrations/` | PR com o `.sql` → merge → **chame o dono** para disparar `aplicar-migration.yml` (`workflow_dispatch`, inputs `arquivo` + `confirmacao=APLICAR`) |
-| Teste de comportamento | suíte do repo | `npm run test:rls` / `npm run test:security` batem no PostgREST de produção com a **anon key** (sem privilégio) |
-| Migration destrutiva, segredos, rotação de chaves | **só com o dono do projeto** | — |
+| Situação                                          | Banco                             | Como                                                                                                                                             |
+| ------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Diagnóstico                                       | **produção, só leitura**          | `SELECT` pelo MCP `SUPABASE - LOGGI FLOW V2 - MCP`; nunca escrita para "testar"                                                                  |
+| Migration nova                                    | arquivo em `supabase/migrations/` | PR com o `.sql` → merge → **chame o dono** para disparar `aplicar-migration.yml` (`workflow_dispatch`, inputs `arquivo` + `confirmacao=APLICAR`) |
+| Teste de comportamento                            | suíte do repo                     | `npm run test:rls` / `npm run test:security` batem no PostgREST de produção com a **anon key** (sem privilégio)                                  |
+| Migration destrutiva, segredos, rotação de chaves | **só com o dono do projeto**      | —                                                                                                                                                |
 
 **Não há staging.** O dev server aponta para o que estiver em `.env`
 (`VITE_SUPABASE_URL=https://jvfhclubfpxrtrrazrgr.supabase.co`), isto é, **produção** — confira antes de
@@ -19,15 +19,15 @@ testar tela e nunca rode script de escrita "só para ver".
 
 ## Banco OFICIAL
 
-| O que | Valor |
-|---|---|
-| Projeto Supabase | **`jvfhclubfpxrtrrazrgr`** (Supabase Cloud) — `supabase/config.toml:1`, `.env`, `deploy-functions.yml` |
-| URL | `https://jvfhclubfpxrtrrazrgr.supabase.co` |
-| Dashboard | https://supabase.com/dashboard/project/jvfhclubfpxrtrrazrgr |
-| PostgreSQL | 17.6 (`docs/audit/2026-08-31_auditoria_pos_remediacao.md`) |
-| MCP para SQL | **`SUPABASE - LOGGI FLOW V2 - MCP`** — conecta como `postgres`/`service_role`, ignora RLS e **aceita DDL** |
-| Ledger de migrations | `supabase_migrations.schema_migrations` |
-| Arquivos de migration | 244 `.sql` em `supabase/migrations/` |
+| O que                 | Valor                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Projeto Supabase      | **`jvfhclubfpxrtrrazrgr`** (Supabase Cloud) — `supabase/config.toml:1`, `.env`, `deploy-functions.yml`     |
+| URL                   | `https://jvfhclubfpxrtrrazrgr.supabase.co`                                                                 |
+| Dashboard             | https://supabase.com/dashboard/project/jvfhclubfpxrtrrazrgr                                                |
+| PostgreSQL            | 17.6 (`docs/audit/2026-08-31_auditoria_pos_remediacao.md`)                                                 |
+| MCP para SQL          | **`SUPABASE - LOGGI FLOW V2 - MCP`** — conecta como `postgres`/`service_role`, ignora RLS e **aceita DDL** |
+| Ledger de migrations  | `supabase_migrations.schema_migrations`                                                                    |
+| Arquivos de migration | 244 `.sql` em `supabase/migrations/`                                                                       |
 
 ### Projetos que NÃO são o destino (não escrever neles)
 
@@ -45,10 +45,10 @@ testar tela e nunca rode script de escrita "só para ver".
 **Não há DDL avulso pendente.** Os dois scripts abaixo já rodaram e estão guardados em
 `scripts/historico/` apenas como registro. Nenhum deles se reexecuta.
 
-| Caminho | Aplicado em | Projeto | Situação |
-| --- | --- | --- | --- |
-| `scripts/historico/origem_remediacao_2026-08-31.sql` | 2026-08-31 | `hgicfqjayrjurivtygqf` (origem, somente leitura desde o cutover) | Já aplicado — **não reexecutar** |
-| `scripts/historico/cleanup_triggers_source.sql` | 2026-08-31 (blocos 1-2) | `hgicfqjayrjurivtygqf` (origem, somente leitura desde o cutover) | Já aplicado — **não reexecutar**; o bloco 3 foi substituído por `cron.unschedule` na origem |
+| Caminho                                              | Aplicado em             | Projeto                                                          | Situação                                                                                    |
+| ---------------------------------------------------- | ----------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `scripts/historico/origem_remediacao_2026-08-31.sql` | 2026-08-31              | `hgicfqjayrjurivtygqf` (origem, somente leitura desde o cutover) | Já aplicado — **não reexecutar**                                                            |
+| `scripts/historico/cleanup_triggers_source.sql`      | 2026-08-31 (blocos 1-2) | `hgicfqjayrjurivtygqf` (origem, somente leitura desde o cutover) | Já aplicado — **não reexecutar**; o bloco 3 foi substituído por `cron.unschedule` na origem |
 
 Um agente que encontre um `.sql` chamado "remediação" ou "cleanup" e conclua que é
 tarefa pendente está errado: o registro está aqui, com data e projeto.
@@ -104,7 +104,7 @@ ORDER BY idx_scan ASC, tabela;
 
 - **`idx_scan = 0` não condena um índice sozinho:** estatística zerada por reinício, plano que não escolheu o índice
   na janela medida e índice de constraint aparecem assim. Cheque antes `SELECT conname, conindid::regclass
-  FROM pg_constraint WHERE conindid <> 0` — índice que sustenta `PK`/`UNIQUE`/`FK` **nunca** sai por "duplicidade".
+FROM pg_constraint WHERE conindid <> 0` — índice que sustenta `PK`/`UNIQUE`/`FK` **nunca** sai por "duplicidade".
 - `CREATE`/`DROP INDEX CONCURRENTLY` não rodam no `aplicar-migration.yml` (ele aplica em `--single-transaction`)
   nem em tabela particionada: esse caminho é pelo SQL Editor, com o dono.
 - **O caso que originou a regra:** em 2026-11, **7 dos 12 "índices duplicados"** lidos nas migrations já tinham sido
@@ -155,6 +155,25 @@ Vários desses jobs chamam **edge functions** por `pg_net`: mexer no nome, na ro
 dessas (`predict-delays-scheduled`, `db-health-snapshot`, `db-regression-monitor`, `accuracy-*`) quebra o job
 em silêncio. `predict-delays-scheduled` roda com `verify_jwt = false` e valida `x-internal-secret`
 (`INTERNAL_FN_SECRET`) ou `Bearer service_role` no código.
+
+## Rollback de migration — convenção (registrada em 2026-12-02)
+
+Toda migration nova vai acompanhada de um arquivo em `supabase/rollbacks/`, com o **mesmo timestamp** e
+o prefixo `rollback_`:
+
+```
+supabase/migrations/20261202120000_streak_por_auth_uid.sql
+supabase/rollbacks/20261202120000_rollback_streak_por_auth_uid.sql
+```
+
+- O rollback é aplicado pelo **mesmo** workflow (`aplicar-migration.yml`), apontando o arquivo de
+  rollback — não existe reversão automática.
+- Migration que **só adiciona** (função nova, coluna nullable, índice) tem rollback trivial (`DROP ...
+IF EXISTS`). Migration que **remove ou altera** dado precisa dizer no comentário do topo o que **não**
+  volta: dado apagado não retorna com `DROP`.
+- As migrations anteriores a 2026-11-24 (244 arquivos) **não** têm rollback e não vale criá-los: são
+  histórico já aplicado, e reverter qualquer uma delas hoje quebraria o schema em uso.
+- Ficha: `docs/pendencias/09-07-migrations-sem-rollback.md`.
 
 ## Auditoria e manifestos
 

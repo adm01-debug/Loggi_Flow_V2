@@ -12,14 +12,14 @@ Ler antes de mexer em coleta, entrega, frete, gamificação, papéis de usuário
 
 ## Máquinas de estado (enums do banco — mudar o enum é migration)
 
-| Entidade | Estados |
-|---|---|
-| **Coleta** (`coleta_status`) | `aguardando_liberacao` → `solicitada` → `em_transito` → `chegou_expedicao` → `conferencia_ok` \| `divergencia` → `finalizada` |
-| **Coleta** (`coleta_tipo`) | `lalamove` \| `transportadora` — o tipo decide qual integração é chamada |
-| **Entrega** (`entrega_status`) | `aguardando_producao` → `pronto_despacho` → `cotacao_frete` → `nf_emitida` → `despachado` → `em_transito` → `saiu_entrega` → `entregue` → `finalizado`, com `ocorrencia` como desvio |
-| **Frete interno** (`frete_interno_status`) | `pendente` \| `em_transito` \| `entregue` \| `atrasado` \| `cancelado` |
-| **Tipo de frete** (`frete_tipo`) | `cif` \| `fob` \| `cortesia` |
-| **Notificação** (`notification_type`) | `info` \| `success` \| `warning` \| `error` \| `achievement` |
+| Entidade                                   | Estados                                                                                                                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Coleta** (`coleta_status`)               | `aguardando_liberacao` → `solicitada` → `em_transito` → `chegou_expedicao` → `conferencia_ok` \| `divergencia` → `finalizada`                                                        |
+| **Coleta** (`coleta_tipo`)                 | `lalamove` \| `transportadora` — o tipo decide qual integração é chamada                                                                                                             |
+| **Entrega** (`entrega_status`)             | `aguardando_producao` → `pronto_despacho` → `cotacao_frete` → `nf_emitida` → `despachado` → `em_transito` → `saiu_entrega` → `entregue` → `finalizado`, com `ocorrencia` como desvio |
+| **Frete interno** (`frete_interno_status`) | `pendente` \| `em_transito` \| `entregue` \| `atrasado` \| `cancelado`                                                                                                               |
+| **Tipo de frete** (`frete_tipo`)           | `cif` \| `fob` \| `cortesia`                                                                                                                                                         |
+| **Notificação** (`notification_type`)      | `info` \| `success` \| `warning` \| `error` \| `achievement`                                                                                                                         |
 
 Status novo = migration no enum + ajuste em **todo** lugar que faz `switch`/mapa de cor/label. Status fora
 do enum não falha no front, falha no `INSERT` — e o erro aparece como "não salvou" sem explicação.
@@ -36,12 +36,10 @@ do enum não falha no front, falha no `INSERT` — e o erro aparece como "não s
 
 - `user_levels.nexus_score` é `numeric(5,2)` com `CHECK` de **0 a 100** (migration
   `20260813120000_add_nexus_score_to_user_levels.sql`) — valor fora da faixa é erro de banco, não de UI.
-- **Armadilha real:** existem dois arquivos com o mesmo export —
-  `src/hooks/gamification/useGamification.ts` (badges, tiers, presentes de tarefa) e
-  `.../useGamification.tsx` (níveis, `xpForLevel`, `calculateLevel`, conquistas). Os imports no código são
-  extensionless (`@/hooks/gamification/useGamification`), e a resolução do Vite pega o **`.ts`** — o `.tsx`
-  fica inacessível por esses imports. Antes de "corrigir" um bug de XP, confirme **qual** dos dois está
-  realmente em uso no caminho que você está lendo.
+- **Armadilha resolvida (medida em 2026-12-02):** existe **um só**
+  `src/hooks/gamification/useGamification.ts`. O `useGamification.tsx` que duplicava o export não existe
+  mais, então o import extensionless (`@/hooks/gamification/useGamification`) não tem ambiguidade.
+  A pasta tem `useGamification.ts`, `useAchievementNotifications.tsx` e `useRewardPurchases.tsx`.
 - Flags `VITE_ENABLE_GAMIFICATION`, `VITE_ENABLE_LALAMOVE`, `VITE_ENABLE_BITRIX24_SYNC` existem no Vercel:
   feature desligada por flag não é feature quebrada.
 

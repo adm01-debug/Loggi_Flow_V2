@@ -12,9 +12,13 @@ const fonte = readFileSync(
   "utf8",
 );
 
+// O prettier do lint-staged quebra chamada longa em varias linhas, entao as
+// asserções de cadeia comparam a fonte sem espaço nenhum.
+const semEspaco = fonte.replace(/\s+/g, "");
+
 describe("useDeviceSessions — contrato de revogação", () => {
   it('desconectar outras usa signOut({ scope: "others" })', () => {
-    expect(fonte).toContain('supabase.auth.signOut({ scope: "others" })');
+    expect(semEspaco).toContain('supabase.auth.signOut({scope:"others",})');
   });
 
   it("a sessão deste navegador é identificada por id guardado localmente", () => {
@@ -26,8 +30,6 @@ describe("useDeviceSessions — contrato de revogação", () => {
   });
 
   it("o insert devolve o id da linha (select/single) para poder guardá-lo", () => {
-    // Sem regex: `\s*\n?\s*` tem backtracking super-linear e o lint reprova.
-    const semEspaco = fonte.replace(/\s+/g, "");
     expect(semEspaco).toContain('.select("id").single()');
   });
 
