@@ -35,7 +35,19 @@ const VENDOR_CHUNKS: ReadonlyArray<readonly [string, readonly string[]]> = [
     ],
   ],
   ["vendor-cmdk", ["cmdk"]],
-  ["vendor-forms", ["zod", "react-hook-form", "@hookform"]],
+  // NAO volte a criar um chunk para `zod` + `react-hook-form` + `@hookform`.
+  // Media de 2026-12-02, no build de producao: com a entrada
+  // `["vendor-forms", ["zod", "react-hook-form", "@hookform"]]` aqui, o chunk
+  // `vendor-forms` executava ANTES de `vendor-react` terminar de inicializar.
+  // `react-hook-form` chama `React.createContext(null)` no topo do modulo, e a
+  // referencia a React ainda estava na zona morta temporal:
+  //     ReferenceError: Cannot access 'M' before initialization
+  //       at assets/vendor-forms-*.js
+  // Resultado: o React nunca montava e o site servia TELA BRANCA (`#root` com 0
+  // filhos). Isso nao aparece em `npm run dev` — o dev server entrega ESM sem
+  // chunk nenhum —, so no build. Sem a entrada, o Rollup decide onde essas
+  // bibliotecas ficam e a ordem sai certa: medido com Chromium real,
+  // `#root` com 6 filhos e a home renderizada.
 ];
 
 function resolveVendorChunk(id: string): string | undefined {

@@ -107,7 +107,9 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **Plano B da fonte do banco:** se `docs/contexto/supabase/` não existir ou o `manifest.json` dela acusar
   erro, consulte o banco pelo MCP `SUPABASE - LOGGI FLOW V2 - MCP` (só leitura) — e **não** use
   `docs/contexto/codigo/banco.json` como fonte de RLS nem de existência de objeto: ele não modela índice nem
-  DDL dinâmico e foi dele o falso positivo "36 tabelas sem RLS". O índice da branch (`00-INDEX.md`) publica a
+  DDL dinâmico e foi dele o falso positivo "36 tabelas sem RLS" — o número real, medido no catálogo em
+  2026-12-02, é **124 de 124 tabelas com RLS e 306 policies**, nenhuma tabela com RLS sem policy
+  (`docs/qa/2026-12-02_validacao_producao.md`). O índice da branch (`00-INDEX.md`) publica a
   idade de cada fonte; fonte velha se trata como ausente.
 
 ## Serviços
