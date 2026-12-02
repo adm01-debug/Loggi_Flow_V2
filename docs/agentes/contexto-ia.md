@@ -15,12 +15,12 @@ Sem clone (MCP ou navegador):
 
 ## Três fontes, cada fato com um dono
 
-| Pasta na branch `contexto` | Produtor (na main) | Dona de quais fatos |
-|---|---|---|
-| `docs/contexto/codigo/` | `scripts/ai-context/gerar.mjs` | rotas, menu, módulos, componentes, hooks, edge functions, grafo de dependências, testes, scripts, CI, convenções, baseline |
-| `docs/contexto/supabase/` | `scripts/supabase_snapshot/snapshot.py` | banco OFICIAL ao vivo: tabelas, colunas, RLS, constraints, índices, functions, triggers, cron, storage, lints, métricas |
-| `docs/contexto/regras/` | `scripts/regras_negocio/generate.py` | o que pode e o que não pode: RLS por operação, máquinas de estado, validações, fórmulas, prazos, mensagens de erro, lacunas e as regras humanas de `manual/` |
-| `docs/contexto/00-INDEX.md` | `scripts/regras_negocio/indice.py` | índice único: quem é dono de cada fato e se cada fonte está `ok`, `parcial` ou `desatualizada` |
+| Pasta na branch `contexto`  | Produtor (na main)                      | Dona de quais fatos                                                                                                                                          |
+| --------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `docs/contexto/codigo/`     | `scripts/ai-context/gerar.mjs`          | rotas, menu, módulos, componentes, hooks, edge functions, grafo de dependências, testes, scripts, CI, convenções, baseline                                   |
+| `docs/contexto/supabase/`   | `scripts/supabase_snapshot/snapshot.py` | banco OFICIAL ao vivo: tabelas, colunas, RLS, constraints, índices, functions, triggers, cron, storage, lints, métricas                                      |
+| `docs/contexto/regras/`     | `scripts/regras_negocio/generate.py`    | o que pode e o que não pode: RLS por operação, máquinas de estado, validações, fórmulas, prazos, mensagens de erro, lacunas e as regras humanas de `manual/` |
+| `docs/contexto/00-INDEX.md` | `scripts/regras_negocio/indice.py`      | índice único: quem é dono de cada fato e se cada fonte está `ok`, `parcial` ou `desatualizada`                                                               |
 
 Se duas fontes discordarem, vale a dona do fato. Tabela/coluna/política existe? → `supabase/` (migrations
 do repo são histórico, não estado). Onde fica e quem chama? → `codigo/`. Pode fazer isso? → `regras/`.
@@ -29,7 +29,7 @@ do repo são histórico, não estado). Onde fica e quem chama? → `codigo/`. Po
 
 `.github/workflows/contexto-ia.yml` — um workflow, três jobs produtores independentes, um job que monta o
 índice e publica. Dispara a cada push em `main` que toque `src/`, `supabase/`, os scripts das automações ou
-`docs/contexto/regras/manual/`, mais um agendamento a cada 10 min (minuto 7) e `workflow_dispatch`.
+`docs/contexto/regras/manual/`, mais um agendamento de hora em hora (minuto 7, `cron: '7 * * * *'`) e `workflow_dispatch`.
 
 - No agendamento, `codigo/` e `regras/` são puladas em segundos se a `main` não mudou desde a última
   publicação (comparação por commit nos `manifest.json`). `supabase/` sempre coleta, porque o banco muda

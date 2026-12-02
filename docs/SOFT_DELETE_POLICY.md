@@ -56,9 +56,21 @@ tempo de execução e pode ser qualquer uma desta lista. Cadeia citada em coment
 
 ## 🔍 Regras de Consulta
 
-1.  **Views:** Todas as tabelas com soft delete devem ter uma view `v_active_<tabela>` que filtra `deleted_at IS NULL`.
-2.  **RLS:** As políticas de RLS devem, por padrão, filtrar registros onde `deleted_at` não é nulo para usuários não-administradores.
+Regra real, medida no banco oficial em 2026-12-02
+(`origin/contexto:docs/contexto/supabase/`, pendência `docs/pendencias/01-18-views-ativas-purge.md`):
+
+1.  **Filtro no front, não em view.** Não existe nenhuma view `v_active_<tabela>` para as 6 tabelas
+    (a única view com `deleted_at` é `v_entregas_ativas`). Toda leitura que não quer registro na
+    lixeira filtra explicitamente: `.is("deleted_at", null)`.
+2.  **RLS não filtra `deleted_at`.** As policies de SELECT devolvem o registro excluído logicamente —
+    **de propósito**: é o que permite a tela de lixeira e o `restore`. Mudar isso quebraria a
+    restauração, então o filtro continua sendo responsabilidade da consulta.
 
 ## ♻️ Purge Policy
 
-Registros com `deleted_at` superior a **365 dias** são elegíveis para exclusão física via job de manutenção mensal, desde que não haja impedimento legal ou financeiro.
+**Não há purge automático hoje**: nenhuma função de purge nem job de pg_cron apaga registro antigo
+(verificado em `docs/contexto/supabase/cron.md`). O dado soft-deleted fica indefinidamente.
+
+Criar o purge é **decisão do dono**, porque apaga dado de verdade e sem volta: envolve prazo de
+retenção (a proposta antiga era 365 dias), impedimento legal/financeiro e ordem de exclusão entre
+tabelas com FK. Enquanto não houver essa decisão, esta seção descreve a ausência, não uma promessa.

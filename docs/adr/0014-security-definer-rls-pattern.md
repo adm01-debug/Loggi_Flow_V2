@@ -1,9 +1,11 @@
 # ADR 0014: SECURITY DEFINER Functions as First-Class RLS Building Blocks
 
 ## Status
+
 Accepted — 2026-07-12
 
 ## Context
+
 The Supabase database linter emits **57 `0028/0029` warnings** flagging `SECURITY DEFINER`
 functions in the `public` schema that are executable by `anon` and/or `authenticated`
 roles (e.g. `public.has_role(uuid, app_role)`, `public.get_query_regressions_fast()`,
@@ -12,7 +14,9 @@ roles (e.g. `public.has_role(uuid, app_role)`, `public.get_query_regressions_fas
 These are **false positives for our architecture**:
 
 1. **`has_role` is the RLS foundation.** Every policy in the system that discriminates by
-   role (`admin`, `moderator`, `user`) calls `public.has_role(auth.uid(), 'admin')`.
+   role calls `public.has_role(auth.uid(), 'admin')`. The `public.app_role` enum has exactly
+   two values in the official database — `admin` and `user` (verified 2026-12-02 in
+   `origin/contexto:docs/contexto/supabase/types-enums.md`); there is no `moderator`.
    If `has_role` were `SECURITY INVOKER`, each policy check would recursively trigger
    RLS on `user_roles`, causing infinite recursion — the exact anti-pattern documented in
    ADR 0002.
@@ -27,6 +31,7 @@ These are **false positives for our architecture**:
    every authenticated route would 500.
 
 ## Decision
+
 - **Accept the 57 linter warnings as design intent.** They are reviewed on every audit,
   not silenced globally.
 - **New `SECURITY DEFINER` functions must document why in a header comment**, e.g.:
@@ -42,12 +47,17 @@ These are **false positives for our architecture**:
   injection (`CVE-2018-1058` class).
 
 ## Consequences
+
 - Auditors can distinguish accepted warnings from new drift by cross-referencing this ADR.
-- Any *new* SECURITY DEFINER function without a justification comment fails PR review.
+- Any _new_ SECURITY DEFINER function without a justification comment fails PR review. This is a
+  **review convention, not an automated gate**: no CI job checks it today (measured 2026-12-02 —
+  `docs/pendencias/07-15-sec-definer.md`). Adding such a gate touches the workflows, which is the
+  owner's call.
 - The 57-warning baseline is tracked in `docs/PERFEICAO_10_10.md`; increases above 57
   require a follow-up ADR.
 
 ## References
+
 - ADR 0002 — RLS Strategy
 - ADR 0011 — Query Baseline & Defensive Timeouts
 - Supabase docs: https://supabase.com/docs/guides/database/database-linter
