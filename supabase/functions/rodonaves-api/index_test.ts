@@ -1,9 +1,10 @@
 // Carrega o .env local quando existir: o smoke test do endpoint precisa das
 // variaveis, mas a ausencia do arquivo nao deve derrubar os testes unitarios.
 try {
-  const { config } =
-    await import("https://deno.land/std@0.208.0/dotenv/mod.ts");
-  config({ export: true, allowEmptyValues: true });
+  // `load`, nao `config`: o std 0.208 nao exporta `config`, entao a chamada
+  // antiga lancava TypeError e caia no catch — o .env nunca era lido.
+  const { load } = await import("https://deno.land/std@0.208.0/dotenv/mod.ts");
+  await load({ export: true, allowEmptyValues: true });
 } catch {
   // sem .env: vale o que ja estiver exportado no ambiente
 }

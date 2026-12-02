@@ -66,7 +66,7 @@ export async function getWeather(
   lat: number,
   lon: number,
 ): Promise<WeatherSnapshot> {
-  const key = Deno.env.get("OPENWEATHER_API_KEY");
+  const key = Deno.env.get("OPENWEATHER_API_KEY") ?? "";
   if (!isSecretConfigured(key)) {
     return {
       available: false,

@@ -4,9 +4,14 @@ import { validateContract } from "../_shared/contract-validator.ts";
 import { requireString } from "../_shared/validate.ts";
 import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
-import { bodyHash, buildEventKey, claimIdempotencyKey } from "../_shared/idempotency.ts";
+import {
+  bodyHash,
+  buildEventKey,
+  claimIdempotencyKey,
+} from "../_shared/idempotency.ts";
 import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { UUID_V4 } from "../_shared/uuid.ts";
 
 /**
  * Mapeia status/evento livre de um webhook genérico para o enum entrega_status.
@@ -97,7 +102,10 @@ serve(async (req) => {
     }
 
     payload = JSON.parse(raw);
-    log.info("Carrier Webhook received:", redact(payload));
+    log.info(
+      "Carrier Webhook received:",
+      redact(payload) as Record<string, unknown>,
+    );
 
     // Contract Validation
     const { isValid, errors } = await validateContract(
@@ -124,6 +132,30 @@ serve(async (req) => {
       );
     }
 
+    // Ficha 09-10: a tela /configuracoes-frete liga e desliga o "gateway" por
+    // transportadora (`freight_integration_mappings.is_active`) e **nenhuma**
+    // function lia essa coluna — o botao nao afetava o processamento. Agora,
+    // quando o identificador da transportadora e um uuid e existe mapeamento
+    // desligado para ela, o evento e recusado. Sem mapeamento, nada muda: quem
+    // nunca cadastrou gateway continua sendo aceito como antes.
+    const idTransportadora = String(payload.carrier_id ?? "");
+    if (UUID_V4.test(idTransportadora)) {
+      const { data: mapeamento } = await supabaseClient
+        .from("freight_integration_mappings")
+        .select("is_active")
+        .eq("transportadora_id", idTransportadora)
+        .maybeSingle();
+      if (mapeamento && mapeamento.is_active === false) {
+        log.warn("gateway de frete desligado para a transportadora", {
+          transportadora_id: idTransportadora,
+        });
+        return new Response(JSON.stringify({ error: "gateway_inativo" }), {
+          status: 403,
+          headers: { ...headers, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     // Idempotency guard: dedupe by (carrier_id + event_id|timestamp)
     // Etapa 141 (B-02): sem `timestamp` a chave antiga virava
     // `carrier_id:event_type:` - a MESMA para todos os eventos daquele tipo, e o
@@ -139,13 +171,16 @@ serve(async (req) => {
     );
 
     if (!eventKey) {
-      log.error('Carrier webhook sem identificador estavel, recusando', {
+      log.error("Carrier webhook sem identificador estavel, recusando", {
         carrier_id: payload.carrier_id,
         event_type: payload.event_type,
       });
       return new Response(
-        JSON.stringify({ error: 'Event without stable identifier' }),
-        { status: 400, headers: { ...headers, 'Content-Type': 'application/json' } },
+        JSON.stringify({ error: "Event without stable identifier" }),
+        {
+          status: 400,
+          headers: { ...headers, "Content-Type": "application/json" },
+        },
       );
     }
 
@@ -248,17 +283,24 @@ serve(async (req) => {
       const origem = payload?.event_id ?? payload?.id;
       await failureClient.from("webhook_inbound_failures").insert({
         receiver: "carrier-webhook-receiver",
-        provider: typeof payload?.carrier_id === "string"
-          ? payload.carrier_id
-          : null,
+        provider:
+          typeof payload?.carrier_id === "string" ? payload.carrier_id : null,
         event_id: typeof origem === "string" ? origem : null,
         response_status: 500,
-        error_message: String(redact(error?.message ?? "unknown")).slice(0, 2000),
+        error_message: String(redact(error?.message ?? "unknown")).slice(
+          0,
+          2000,
+        ),
       });
     } catch (persistError) {
       log.error(
         "[carrier-webhook-receiver] Falha ao registrar webhook_inbound_failures:",
-        (persistError as Error).message,
+        {
+          error:
+            persistError instanceof Error
+              ? persistError.message
+              : String(persistError),
+        },
       );
     }
 

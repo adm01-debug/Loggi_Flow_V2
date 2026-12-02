@@ -82,8 +82,16 @@ jobs:
         with:
           deno-version: v1.x
 
+      # `--no-check` saiu em 2026-12-02: a checagem de tipos das edge functions
+      # nao era feita em lugar nenhum (o `npm run typecheck` so ve `src/`), e
+      # havia 3 erros parados ha tempo — logger chamado com string onde espera
+      # objeto (carrier-webhook-receiver), `OPENWEATHER_API_KEY` possivelmente
+      # undefined (_shared/weather.ts) e `config` inexistente no dotenv do
+      # std 0.208 (rodonaves-api/index_test.ts, que por isso nunca carregava o
+      # .env de verdade). Os tres foram corrigidos; medido com deno 1.46.3, a
+      # mesma major do `deno-version: v1.x`: 107 passed | 0 failed, 0 erro de tipo.
       - name: Deno Edge Function Tests
-        run: deno test --allow-net --allow-env --allow-read --no-check supabase/functions/
+        run: deno test --allow-net --allow-env --allow-read supabase/functions/
 
       - name: Run Unit & Integration Tests
         run: npm run test -- --run
