@@ -35,6 +35,24 @@ interface Ocorrencia {
   resolvida: boolean | null;
 }
 
+/**
+ * Linha de `public.get_carrier_performance_stats()`.
+ *
+ * A RPC já era chamada aqui e **o resultado era descartado**: só `.error` era
+ * lido, e o prompt dizia "Top Transportadoras (Performance)" mandando apenas os
+ * nomes — o modelo não recebia número de performance nenhum e opinava no vácuo.
+ * Ficha: docs/pendencias/09-09-carrier-performance.md
+ */
+interface CarrierStat {
+  transportadora_id: string;
+  nome_fantasia: string | null;
+  total_entregas: number | null;
+  entregas_no_prazo: number | null;
+  otif_percent: number | null;
+  /** Atraso médio da coleta em horas. `null` = sem coleta medível (não é zero). */
+  tempo_medio_coleta_horas: number | null;
+}
+
 export const handler = async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -71,7 +89,8 @@ export const handler = async (req: Request) => {
     const userId = auth.claims.sub;
 
     const body = await req.json();
-    const { message, conversationHistory, stream } = parseAssistantRequest(body);
+    const { message, conversationHistory, stream } =
+      parseAssistantRequest(body);
 
     const googleApiKey = Deno.env.get("GOOGLE_API_KEY");
     if (!googleApiKey) throw new Error("GOOGLE_API_KEY not configured");
@@ -122,10 +141,27 @@ export const handler = async (req: Request) => {
     const ocorrenciasAbertas =
       (resOcorrenciasAbertas.data as Ocorrencia[]) || [];
     const slaError = resSlaStats.error;
+    const slaStats = (resSlaStats.data as CarrierStat[]) || [];
 
     if (slaError) {
       log.warn("Aviso: Falha ao carregar estatísticas de performance via RPC.");
     }
+
+    // Performance de verdade no prompt, em vez de só a lista de nomes.
+    const linhasPerformance = slaStats
+      .slice(0, 5)
+      .map((s) => {
+        const otif =
+          s.otif_percent === null
+            ? "sem dado"
+            : `${Number(s.otif_percent).toFixed(1)}%`;
+        const coleta =
+          s.tempo_medio_coleta_horas === null
+            ? "sem coleta medida"
+            : `${Number(s.tempo_medio_coleta_horas).toFixed(1)}h de atraso medio na coleta`;
+        return `      • ${s.nome_fantasia ?? "(sem nome)"}: OTIF ${otif} em ${s.total_entregas ?? 0} entregas; ${coleta}`;
+      })
+      .join("\n");
 
     // Manual SLA calc fallback
     const totalFrete = custosRecentes.reduce(
@@ -176,10 +212,12 @@ export const handler = async (req: Request) => {
     - Custo Logístico (30 dias): R$ ${totalFrete.toLocaleString("pt-BR", {
       minimumFractionDigits: 2,
     })}
-    - Top Transportadoras (Performance): ${transportadoras
-      .slice(0, 3)
+    - Transportadoras cadastradas: ${transportadoras
+      .slice(0, 5)
       .map((t: Transportadora) => t.nome_fantasia)
       .join(", ")}
+    - Performance medida por transportadora (OTIF e coleta):
+${linhasPerformance || "      • sem dado de performance disponivel"}
 
     CONTEXTO EXTERNO:
     - Clima: ${contextAmbiental.clima}
