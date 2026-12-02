@@ -20,6 +20,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import * as XLSX from "xlsx";
 import { cn } from "@/lib/utils";
+import { assertSpreadsheetFile } from "@/lib/fileSignature";
 
 interface CSVImporterProps<T> {
   schema: z.ZodSchema<T>;
@@ -106,6 +107,8 @@ export function CSVImporter<T>({
   };
 
   const processExcel = async (file: File): Promise<ImportResult<T>> => {
+    await assertSpreadsheetFile(file);
+
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => {

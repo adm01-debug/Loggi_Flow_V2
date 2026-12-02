@@ -1,14 +1,14 @@
 // P15: Deno test — carrier-webhook-receiver fail-closed HMAC
-import "https://deno.land/std@0.208.0/dotenv/load.ts";
+import { SMOKE_ANON, SMOKE_URL, smokeTest } from "../_shared/smokeTarget.ts";
 import { assertEquals } from "https://deno.land/std@0.208.0/assert/mod.ts";
 import { mapCarrierStatus } from "./index.ts";
 
 const SUPABASE_URL =
   Deno.env.get("VITE_SUPABASE_URL") ?? "http://localhost:54321";
-const ANON = Deno.env.get("VITE_SUPABASE_PUBLISHABLE_KEY") ?? "anon";
+const ANON = SMOKE_ANON;
 const FN_URL = `${SUPABASE_URL}/functions/v1/carrier-webhook-receiver`;
 
-Deno.test("carrier-webhook-receiver: OPTIONS ok", async () => {
+smokeTest("carrier-webhook-receiver: OPTIONS ok", async () => {
   const res = await fetch(FN_URL, {
     method: "OPTIONS",
     headers: { apikey: ANON },
@@ -17,7 +17,7 @@ Deno.test("carrier-webhook-receiver: OPTIONS ok", async () => {
   assertEquals(res.status === 200 || res.status === 204, true);
 });
 
-Deno.test("carrier-webhook-receiver: rejects unsigned POST", async () => {
+smokeTest("carrier-webhook-receiver: rejects unsigned POST", async () => {
   const res = await fetch(FN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: ANON },
@@ -27,7 +27,7 @@ Deno.test("carrier-webhook-receiver: rejects unsigned POST", async () => {
   assertEquals([401, 429].includes(res.status), true);
 });
 
-Deno.test("carrier-webhook-receiver: rejects invalid signature", async () => {
+smokeTest("carrier-webhook-receiver: rejects invalid signature", async () => {
   const res = await fetch(FN_URL, {
     method: "POST",
     headers: {

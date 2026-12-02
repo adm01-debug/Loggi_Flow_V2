@@ -13,7 +13,6 @@ import { WidgetErrorBoundary } from "@/components/common/WidgetErrorBoundary";
 import { SkipLinks } from "@/components/accessibility/SkipLinks";
 import { OfflineBanner } from "@/components/pwa/OfflineBanner";
 import { LevelUpModal } from "@/components/gamification/LevelUpModal";
-import { AchievementNotificationContainer } from "@/components/achievements/AchievementNotification";
 import { useUserPreferences } from "@/features/preferences";
 import { useTouchGestures } from "@/hooks/ui/useTouchGestures";
 import { usePerformanceMonitor } from "@/hooks/analytics/usePerformanceMonitor";
@@ -114,7 +113,6 @@ export function MainLayout({ children }: MainLayoutProps) {
       <MobileBottomNav />
       <MobileQuickActions />
       <LevelUpModal />
-      <AchievementNotificationContainer />
       <ScrollToTop />
 
       <Suspense fallback={null}>

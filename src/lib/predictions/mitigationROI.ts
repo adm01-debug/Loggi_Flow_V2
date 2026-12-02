@@ -3,7 +3,7 @@
  * Puro/determinístico, coberto por testes com centenas de cenários fuzz.
  */
 import type { RootCauseCategory } from "./rootCauseAnalyzer";
-import type { MitigationPriority } from "./mitigationRecommender";
+import type { MitigationPriority } from "./mitigationPriority";
 
 export interface MitigationRecord {
   category: RootCauseCategory;
@@ -34,7 +34,8 @@ export interface ROIReport {
   worstCategory: RootCauseCategory | null;
 }
 
-const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
+const clamp = (v: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, v));
 
 export function computeROI(records: readonly MitigationRecord[]): ROIReport {
   const map = new Map<RootCauseCategory, MitigationRecord[]>();
@@ -75,13 +76,15 @@ export function computeROI(records: readonly MitigationRecord[]): ROIReport {
   }
 
   byCategory.sort((a, b) => b.roiScore - a.roiScore);
-  const overallAvgDelta = totalMeasured > 0 ? Number((totalDelta / totalMeasured).toFixed(2)) : 0;
+  const overallAvgDelta =
+    totalMeasured > 0 ? Number((totalDelta / totalMeasured).toFixed(2)) : 0;
 
   return {
     byCategory,
     totalMeasured,
     overallAvgDelta,
     topCategory: byCategory[0]?.category ?? null,
-    worstCategory: byCategory.length > 0 ? byCategory[byCategory.length - 1].category : null,
+    worstCategory:
+      byCategory.length > 0 ? byCategory[byCategory.length - 1].category : null,
   };
 }

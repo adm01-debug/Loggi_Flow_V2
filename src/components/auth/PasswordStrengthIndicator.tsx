@@ -34,6 +34,10 @@ export function PasswordStrengthIndicator({
   const [isPwned, setIsPwned] = useState(false);
   const [pwnedCount, setPwnedCount] = useState(0);
   const [isCheckingPwned, setIsCheckingPwned] = useState(false);
+  // A checagem de vazamento pode falhar (HIBP fora do ar, 503 da edge, rede do
+  // usuário). Antes isso virava o aviso verde "não encontrada em vazamentos" —
+  // afirmação que ninguém tinha verificado (ficha 07-11).
+  const [checagemFalhou, setChecagemFalhou] = useState(false);
   const debouncedPassword = useDebounce(password, 500);
 
   const analysis = useMemo(() => {
@@ -99,10 +103,12 @@ export function PasswordStrengthIndicator({
       if (debouncedPassword.length < 8) {
         setIsPwned(false);
         setPwnedCount(0);
+        setChecagemFalhou(false);
         return;
       }
 
       setIsCheckingPwned(true);
+      setChecagemFalhou(false);
       try {
         const fullHash = (await sha1Hex(debouncedPassword)).toUpperCase();
         const prefix = fullHash.slice(0, 5);
@@ -113,7 +119,13 @@ export function PasswordStrengthIndicator({
           { body: { prefix } },
         );
 
-        if (error || !data || cancelled) return;
+        if (cancelled) return;
+        if (error || !data || data.unavailable) {
+          setChecagemFalhou(true);
+          setIsPwned(false);
+          setPwnedCount(0);
+          return;
+        }
 
         // comparar o sufixo localmente contra o que a edge devolveu
         const match = (data.hashes ?? []).find(
@@ -123,7 +135,8 @@ export function PasswordStrengthIndicator({
         setIsPwned(count > 0);
         setPwnedCount(count);
       } catch {
-        // Silent fail - breach check is non-critical
+        // Não dá para afirmar nada sobre vazamento: diz isso na tela.
+        if (!cancelled) setChecagemFalhou(true);
       } finally {
         if (!cancelled) setIsCheckingPwned(false);
       }
@@ -233,6 +246,18 @@ export function PasswordStrengthIndicator({
                     vazamentos. Escolha outra.
                   </p>
                 </div>
+              </div>
+            );
+          }
+
+          if (checagemFalhou) {
+            return (
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <ShieldAlert className="h-3.5 w-3.5 flex-shrink-0" />
+                <span>
+                  Não foi possível verificar vazamentos agora. A senha continua
+                  válida, mas essa checagem não foi feita.
+                </span>
               </div>
             );
           }

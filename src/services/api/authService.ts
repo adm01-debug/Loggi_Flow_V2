@@ -37,12 +37,18 @@ export const authService = {
   },
 
   async updateStreak(userId: string): Promise<void> {
-    // P18: o RPC update_user_streak estava retornando 403 (permissão negada
-    // para o role anon). Como o debounce de 1x/dia já é feito no
-    // useAuth via localStorage, basta atualizar o last_activity_date em
-    // user_levels (schema em uso pelo useGamification.ts). Se a linha
-    // não existir para este user, ignora silenciosamente.
+    // Caminho certo: o RPC `update_user_streak()` (sem parâmetro, usa auth.uid())
+    // é o único que mexe em `streak_days`. Antes só se gravava
+    // `last_activity_date`, então a sequência exibida em Header/Ranking/Profile
+    // nunca subia (ficha docs/pendencias/08-01-streak.md).
+    //
+    // O fallback existe porque a sobrecarga sem parâmetro chega por migration
+    // (supabase/migrations/20261202120000_streak_por_auth_uid.sql): enquanto ela
+    // não estiver aplicada, o RPC devolve erro e o comportamento anterior vale.
     try {
+      const { error } = await supabase.rpc("update_user_streak");
+      if (!error) return;
+
       const today = new Date().toISOString().slice(0, 10);
       await supabase
         .from("user_levels")

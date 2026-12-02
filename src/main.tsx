@@ -12,6 +12,13 @@ if (sentryDsn) {
   Sentry.init({
     dsn: sentryDsn,
     environment: import.meta.env.MODE,
+    // `tracesSampleRate` sozinho nao produz trace nenhum: sem a integracao de
+    // browser tracing nao ha transacao de pageload/navegacao para amostrar — a
+    // configuracao prometia performance e so mandava erro (ficha
+    // docs/pendencias/10-02-sentry-webvitals.md). Com ela, o Sentry tambem passa
+    // a enviar os Web Vitals (LCP, CLS, INP) como medidas da transacao de
+    // pageload, sem dependencia nova.
+    integrations: [Sentry.browserTracingIntegration()],
     tracesSampleRate: 0.1,
   });
 }

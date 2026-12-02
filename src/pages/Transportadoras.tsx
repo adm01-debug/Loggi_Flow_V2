@@ -78,6 +78,7 @@ import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { cn } from "@/lib/utils";
+import { assertAtualizou } from "@/lib/conflitoVersao";
 
 interface CarrierCredentials {
   api_key: string;
@@ -118,6 +119,8 @@ interface Transportadora {
   credentials?: CarrierCredentials | null;
   non_api_config?: NonApiConfig | null;
   coverage_details?: CoverageDetails | null;
+  /** Travamento otimista (ficha 01-05). Nula em linha antiga: filtro omitido. */
+  version?: number | null;
 }
 
 const UFS = [
@@ -299,24 +302,35 @@ export default function Transportadoras() {
   const updateMutation = useMutation({
     mutationFn: async () => {
       if (!selected) return;
-      const { error } = await supabase
+      // Travamento otimista (ficha 01-05): este formulário reescreve o cadastro
+      // inteiro — sem conferir a versão, salvar apagava em silêncio a edição de
+      // outro usuário. `version` nula (linha anterior à coluna) segue sem filtro.
+      const consulta = supabase
         .from("transportadoras")
-        .update({
-          razao_social: form.razao_social,
-          nome_fantasia: form.nome_fantasia,
-          cnpj: form.cnpj || "",
-          contato_comercial: form.contato_comercial || "",
-          email_comercial: form.email_comercial || "",
-          whatsapp_operacional: form.whatsapp_operacional,
-          url_rastreamento: form.url_rastreamento,
-          observacoes: form.observacoes,
-          homologada: form.homologada,
-          credentials: form.credentials,
-          non_api_config: form.non_api_config,
-          coverage_details: form.coverage_details,
-        })
+        .update(
+          {
+            razao_social: form.razao_social,
+            nome_fantasia: form.nome_fantasia,
+            cnpj: form.cnpj || "",
+            contato_comercial: form.contato_comercial || "",
+            email_comercial: form.email_comercial || "",
+            whatsapp_operacional: form.whatsapp_operacional,
+            url_rastreamento: form.url_rastreamento,
+            observacoes: form.observacoes,
+            homologada: form.homologada,
+            credentials: form.credentials,
+            non_api_config: form.non_api_config,
+            coverage_details: form.coverage_details,
+          },
+          { count: "exact" },
+        )
         .eq("id", selected.id);
+      const { error, count } =
+        selected.version == null
+          ? await consulta
+          : await consulta.eq("version", selected.version);
       if (error) throw error;
+      assertAtualizou(count);
     },
     onSuccess: () => {
       toast({ title: "Sucesso", description: "Atualizado!" });

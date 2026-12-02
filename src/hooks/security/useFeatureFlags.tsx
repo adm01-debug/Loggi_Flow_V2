@@ -1,5 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 
 export function useFeatureFlag(key: string) {
   const { data, isLoading } = useQuery({
@@ -24,9 +26,7 @@ export function useFeatureFlags() {
   const { data, isLoading } = useQuery({
     queryKey: ["feature-flags"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("feature_flags")
-        .select("*");
+      const { data, error } = await supabase.from("feature_flags").select("*");
 
       if (error) throw error;
       return data ?? [];
@@ -35,4 +35,104 @@ export function useFeatureFlags() {
   });
 
   return { flags: data ?? [], isLoading };
+}
+
+export interface FeatureFlag {
+  id: string;
+  key: string;
+  is_enabled: boolean;
+  description: string | null;
+  metadata: Record<string, unknown> | null;
+  updated_at: string;
+}
+
+const FEATURE_FLAGS_QUERY_KEY = ["feature-flags"] as const;
+
+/**
+ * Lista completa das flags com metadata, para a tela de administração.
+ * RLS: SELECT liberado a qualquer autenticado; UPDATE só para admin.
+ */
+export function useFeatureFlagsAdmin() {
+  const queryClient = useQueryClient();
+
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: [...FEATURE_FLAGS_QUERY_KEY, "admin"],
+    queryFn: async (): Promise<FeatureFlag[]> => {
+      const { data, error } = await supabase
+        .from("feature_flags")
+        .select("id, key, is_enabled, description, metadata, updated_at")
+        .order("key");
+
+      if (error) throw error;
+      return (data ?? []) as FeatureFlag[];
+    },
+  });
+
+  const invalidate = () => {
+    void queryClient.invalidateQueries({ queryKey: FEATURE_FLAGS_QUERY_KEY });
+  };
+
+  const toggleFlag = useMutation({
+    mutationFn: async ({
+      id,
+      isEnabled,
+    }: {
+      id: string;
+      isEnabled: boolean;
+    }) => {
+      const { error } = await supabase
+        .from("feature_flags")
+        .update({ is_enabled: isEnabled, updated_at: new Date().toISOString() })
+        .eq("id", id);
+
+      if (error) throw error;
+      return isEnabled;
+    },
+    onSuccess: (isEnabled) => {
+      invalidate();
+      toast.success(isEnabled ? "Flag ativada" : "Flag desativada");
+    },
+    onError: (err: Error) =>
+      toast.error(`Não foi possível salvar: ${err.message}`),
+  });
+
+  const setMetadataNumber = useMutation({
+    mutationFn: async ({
+      id,
+      metadata,
+      field,
+      value,
+    }: {
+      id: string;
+      metadata: Record<string, unknown> | null;
+      field: string;
+      value: number;
+    }) => {
+      const { error } = await supabase
+        .from("feature_flags")
+        .update({
+          metadata: { ...(metadata ?? {}), [field]: value } as Json,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", id);
+
+      if (error) throw error;
+      return value;
+    },
+    onSuccess: (value) => {
+      invalidate();
+      toast.success(`Valor salvo: ${value}`);
+    },
+    onError: (err: Error) =>
+      toast.error(`Não foi possível salvar: ${err.message}`),
+  });
+
+  return {
+    flags: data ?? [],
+    isLoading,
+    error: error as Error | null,
+    refetch,
+    toggleFlag,
+    setMetadataNumber,
+  };
 }

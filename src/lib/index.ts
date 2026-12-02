@@ -67,7 +67,6 @@ export {
   APP_CONFIG,
   API_ENDPOINTS,
   CHART_COLORS,
-  KEYBOARD_SHORTCUTS,
 } from "./constants";
 
 // Query Configuration

@@ -63,7 +63,11 @@ describe("scheduled-reports: erro do banco não vaza para o chamador", () => {
   });
 
   it("IDOR e resposta de sucesso continuam como antes", () => {
-    expect(src).toContain("const userId = auth.claims.sub;");
+    // O `userId` deixou de ser `const` quando a acao `run_due` entrou (ficha
+    // 06-03): chamada interna nao tem usuario. O que este contrato cobra segue
+    // igual — o id vem das claims, nunca do corpo da request.
+    expect(src).toContain("userId = auth.claims.sub;");
+    expect(src).not.toMatch(/userId\s*=\s*(body|reportData|asRecord)/);
     expect(src).toContain('.eq("user_id", userId)');
     expect(src).toContain("JSON.stringify({ success: true, report: data })");
     expect(src).toContain("status: 400");

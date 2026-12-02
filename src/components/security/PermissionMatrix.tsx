@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Loader2, Shield, Save } from "lucide-react";
+import { Loader2, Shield, Save, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 
@@ -180,8 +180,26 @@ export function PermissionMatrix() {
               Matriz de Permissões
             </CardTitle>
             <CardDescription>
-              Configure quais permissões cada role possui no sistema
+              Configure quais permissões cada papel possui no sistema
             </CardDescription>
+            {/*
+              A matriz grava em `role_permissions`, mas **nada lê essa tabela
+              hoje**: nenhuma tela usa `PermissionGate` e nenhuma policy de RLS
+              chama `has_permission()`. Quem decide acesso é `has_role(admin)`.
+              Avisar é obrigatório: sem isto, o admin marca uma permissão, salva
+              com sucesso e acredita ter restringido algo.
+              Ficha: docs/pendencias/07-03-matriz-permissoes.md
+            */}
+            <p className="mt-2 flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 p-2 text-xs text-warning">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                <strong>Ainda sem efeito no acesso.</strong> O que você salva
+                aqui fica guardado, mas nenhuma tela ou política do banco
+                consulta esta matriz: hoje o acesso é decidido pelo papel (
+                <code>admin</code> ou <code>user</code>). Ligar permissão por
+                permissão depende de definir o que cada uma protege.
+              </span>
+            </p>
           </div>
           {pendingChanges.size > 0 && (
             <Button

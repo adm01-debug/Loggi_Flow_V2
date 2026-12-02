@@ -43,6 +43,7 @@ import {
   TrendingUp,
   Target,
   Clock,
+  AlertTriangle,
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -103,8 +104,13 @@ export default function FreightConfig() {
   const [novoGatewayTransp, setNovoGatewayTransp] = useState("");
   const [novoGatewayUrl, setNovoGatewayUrl] = useState("");
   const [parserCarrierId, setParserCarrierId] = useState("");
-  const [autoRetries, setAutoRetries] = useState(true);
-  const [autoOcr, setAutoOcr] = useState(true);
+  // Os dois interruptores desta aba eram `useState(true)` sem persistência e sem
+  // consumidor: o usuário ligava/desligava, nada acontecia e o estado se perdia
+  // no recarregamento. Não existe no backend nem retentativa automática de
+  // disparo nem captura automática de PDF/print — a edge `ocr-receipt-processor`
+  // existe mas ninguém a chama sozinha. Persistir a escolha sem quem a leia só
+  // guardaria a mentira, então os controles ficam desabilitados com o motivo à
+  // vista. Ficha: docs/pendencias/04-01-configuracoes-frete-estatico.md
 
   // 1. Selection Rules
   const { data: rules = [], refetch: refetchRules } = useQuery({
@@ -1175,6 +1181,17 @@ export default function FreightConfig() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
+                <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    <strong>Automação ainda não implementada.</strong> Não
+                    existe no sistema retentativa automática de disparo nem
+                    captura automática de PDF/print — os dois itens abaixo estão
+                    aqui como plano, não como funcionalidade. Antes, eram
+                    interruptores que ligavam e desligavam sem efeito nenhum e
+                    perdiam o estado ao recarregar a página.
+                  </span>
+                </div>
                 <div className="flex flex-col md:flex-row gap-6">
                   <div className="flex-1 space-y-4">
                     <div className="p-4 bg-white border-2 border-success/30 rounded-xl flex items-center justify-between group/auto transition-all">
@@ -1191,10 +1208,9 @@ export default function FreightConfig() {
                           </p>
                         </div>
                       </div>
-                      <Switch
-                        checked={autoRetries}
-                        onCheckedChange={setAutoRetries}
-                      />
+                      <Badge variant="outline" className="text-[10px]">
+                        Indisponível
+                      </Badge>
                     </div>
                     <div className="p-4 bg-white border-2 border-primary/30 rounded-xl flex items-center justify-between group/auto transition-all">
                       <div className="flex items-center gap-4">
@@ -1210,7 +1226,9 @@ export default function FreightConfig() {
                           </p>
                         </div>
                       </div>
-                      <Switch checked={autoOcr} onCheckedChange={setAutoOcr} />
+                      <Badge variant="outline" className="text-[10px]">
+                        Indisponível
+                      </Badge>
                     </div>
                   </div>
 

@@ -53,8 +53,8 @@ erDiagram
         uuid id PK
         text record_id
         string table_name
-        jsonb old_record
-        jsonb new_record
+        jsonb old_data
+        jsonb new_data
         timestamp created_at
     }
 ```

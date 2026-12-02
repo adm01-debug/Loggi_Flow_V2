@@ -18,10 +18,13 @@ ON CONFLICT (id) DO NOTHING;
 -- 2. Assign Roles
 INSERT INTO public.user_roles (user_id, role)
 VALUES 
+  -- public.app_role tem apenas 'admin' e 'user' (banco oficial). Os papeis
+  -- operacionais (operador, financeiro, motorista) nao existem no enum: o insert
+  -- antigo com 'operator'/'finance'/'driver' falhava com invalid input value.
   ('00000000-0000-0000-0000-000000000001', 'admin'),
-  ('00000000-0000-0000-0000-000000000002', 'operator'),
-  ('00000000-0000-0000-0000-000000000003', 'finance'),
-  ('00000000-0000-0000-0000-000000000004', 'driver')
+  ('00000000-0000-0000-0000-000000000002', 'user'),
+  ('00000000-0000-0000-0000-000000000003', 'user'),
+  ('00000000-0000-0000-0000-000000000004', 'user')
 ON CONFLICT (user_id, role) DO NOTHING;
 
 -- 3. Transportadoras (10 carriers)

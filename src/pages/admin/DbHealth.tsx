@@ -39,11 +39,11 @@ import {
   ExtensionsAuditCard,
   TransactionHealthCard,
   WalHealthCard,
-  useDbRegressionAlerts,
 } from "@/features/db-observability";
 
 export default function DbHealthPage() {
-  useDbRegressionAlerts();
+  // O alerta de regressao e montado globalmente em LazyProviders
+  // (DbRegressionAlerts): chamar aqui tambem duplicaria a inscricao realtime.
 
   return (
     <MainLayout>
@@ -54,7 +54,9 @@ export default function DbHealthPage() {
               <Database className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">Saúde do Banco</h1>
+              <h1 className="text-2xl font-bold tracking-tight">
+                Saúde do Banco
+              </h1>
               <p className="text-sm text-muted-foreground">
                 Observabilidade de queries, cron jobs, anomalias e SLOs.
               </p>
@@ -80,8 +82,6 @@ export default function DbHealthPage() {
         <RemediationSuggestionsCard />
         <RemediationHistoryCard />
         <MttrMetricsCard />
-
-
 
         <CronJobsCard />
 

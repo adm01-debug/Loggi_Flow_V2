@@ -8,15 +8,19 @@ import { join } from "node:path";
 // logado; agora a origem e resolvida pelo helper compartilhado, que so devolve
 // origem quando ela esta na allowlist.
 const FUNCOES: Record<string, { respostas: number; comHeaders: number }> = {
-  "health": { respostas: 3, comHeaders: 2 },
+  health: { respostas: 3, comHeaders: 2 },
   "rodonaves-webhook": { respostas: 8, comHeaders: 7 },
-  "carrier-webhook-receiver": { respostas: 8, comHeaders: 7 },
+  // +1: o 403 do gateway desligado (ficha 09-10)
+  "carrier-webhook-receiver": { respostas: 9, comHeaders: 8 },
   "nexus-webhook-receiver": { respostas: 13, comHeaders: 7 },
   "get-weather-data": { respostas: 3, comHeaders: 2 },
 };
 
 const ler = (fn: string) =>
-  readFileSync(join(process.cwd(), `supabase/functions/${fn}/index.ts`), "utf8");
+  readFileSync(
+    join(process.cwd(), `supabase/functions/${fn}/index.ts`),
+    "utf8",
+  );
 
 describe("B-07 fechado: as cinco ultimas funcoes tampouco escrevem o curinga", () => {
   for (const [fn, contagem] of Object.entries(FUNCOES)) {
@@ -30,7 +34,9 @@ describe("B-07 fechado: as cinco ultimas funcoes tampouco escrevem o curinga", (
       });
 
       it("usa o helper compartilhado, nao a constante estatica", () => {
-        expect(src).toContain('import { getCorsHeaders } from "../_shared/cors.ts";');
+        expect(src).toContain(
+          'import { getCorsHeaders } from "../_shared/cors.ts";',
+        );
         expect(src).toContain("const headers = getCorsHeaders(req);");
         expect(src).not.toMatch(/\bcorsHeaders\b/);
         expect(src).not.toContain("corsResponse");
@@ -44,8 +50,12 @@ describe("B-07 fechado: as cinco ultimas funcoes tampouco escrevem o curinga", (
       });
 
       it("nenhuma resposta perdeu o CORS resolvido", () => {
-        expect(src.match(/new Response\(/g) ?? []).toHaveLength(contagem.respostas);
-        expect(src.match(/\.\.\.headers/g) ?? []).toHaveLength(contagem.comHeaders);
+        expect(src.match(/new Response\(/g) ?? []).toHaveLength(
+          contagem.respostas,
+        );
+        expect(src.match(/\.\.\.headers/g) ?? []).toHaveLength(
+          contagem.comHeaders,
+        );
       });
     });
   }

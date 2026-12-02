@@ -77,7 +77,13 @@ export function AuditTrailViewer({
     refetch();
   }, [refetch]);
 
-  useRealtime({ table: "audit_logs", onInsert: onAuditLogInsert });
+  // `audit_logs` não está na publication supabase_realtime: sem o `onPoll` a
+  // trilha nunca atualizava sozinha (ficha 09-04).
+  useRealtime({
+    table: "audit_logs",
+    onInsert: onAuditLogInsert,
+    onPoll: onAuditLogInsert,
+  });
 
   const { filteredData, filters, setSearch, clearFilters, hasActiveFilters } =
     useFilters(logs, {

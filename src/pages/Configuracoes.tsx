@@ -33,6 +33,7 @@ import {
 import { PreferencePanel } from "@/features/preferences";
 import { OnboardingTooltip } from "@/components/onboarding/OnboardingTooltip";
 import { BusinessRulesManager } from "@/components/automation/BusinessRulesManager";
+import { FeatureFlagsManager } from "@/components/automation/FeatureFlagsManager";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -101,10 +102,15 @@ export default function Configuracoes() {
       status: findStatus("Lalamove"),
     },
     {
+      // Ficha 01-06: nao existe nenhum codigo de n8n no projeto (sem edge
+      // function, sem hook, sem tabela) — `grep -rn n8n src supabase` so acha
+      // este cartao e a variavel de exemplo. O status honesto e "nao
+      // configurado", nao "desconhecido": nao ha o que configurar ainda.
+      // Implementar ou tirar o cartao e decisao de produto do dono.
       id: "n8n",
       name: "n8n",
       icon: Settings,
-      status: findStatus("n8n", "unknown"),
+      status: findStatus("n8n", "not_configured"),
     },
     {
       id: "rodonaves",
@@ -373,8 +379,9 @@ export default function Configuracoes() {
                     <PreferencePanel />
                   </div>
                 </TabsContent>
-                <TabsContent value="automation" className="space-y-4">
+                <TabsContent value="automation" className="space-y-8">
                   <BusinessRulesManager />
+                  <FeatureFlagsManager />
                 </TabsContent>
                 <TabsContent value="notifications" className="space-y-4">
                   <div className="card-base p-4 space-y-4">

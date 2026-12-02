@@ -16,6 +16,7 @@ import {
   renderDigestEmail,
 } from "./digest.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 
 // Etapa 163 (achado B-05): o envio do digest passa pelo helper com tempo
 // limite — sem ele um resend-email lento prendia a funcao por destinatario.
@@ -108,8 +109,7 @@ async function handlePreview(req: Request): Promise<Response> {
 
 serve(async (req) => {
   const headers = getCorsHeaders(req);
-  if (req.method === "OPTIONS")
-    return new Response(null, { headers });
+  if (req.method === "OPTIONS") return new Response(null, { headers });
 
   // Modo preview — não envia email, retorna HTML pro usuário chamador.
   if (req.method === "POST") {
@@ -125,6 +125,22 @@ serve(async (req) => {
       }
     } catch {
       /* ignora e cai no fluxo padrão */
+    }
+  }
+
+  // Fluxo padrao = disparo em massa de e-mail (cron 93). So o cron
+  // (x-internal-secret) ou Bearer service_role. O modo preview acima segue
+  // exigindo o Bearer do usuario, em handlePreview.
+  if (!requireInternalSecret(req)) {
+    const auth = await requireUser(req);
+    if (!auth.ok || auth.claims.role !== "service_role") {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Unauthorized" }),
+        {
+          status: 401,
+          headers: { ...headers, "Content-Type": "application/json" },
+        },
+      );
     }
   }
 

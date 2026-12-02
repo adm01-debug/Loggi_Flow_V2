@@ -1,179 +1,71 @@
-# ✅ MELHORIAS IMPLEMENTADAS - LOGGI-FLOW v4.0
+# Histórico — "Melhorias implementadas" (documento revisado em 2026-12-02)
 
-> **ATENCAO**: este documento pode descrever funcionalidades NAO implementadas. Fonte autoritativa do estado real: docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (item 13). Consulte-a antes de procurar hooks/tabelas/funcoes citados aqui.
+> **LEIA ISTO ANTES DE USAR QUALQUER NÚMERO DAQUI.** A versão anterior deste arquivo (assinada
+> "v4.0, meta 10/10 atingida", 2026-05-12) descrevia uma árvore de hooks, componentes, tabelas e
+> migrations que **em grande parte nunca existiu**: 6 hooks CRUD, 11 hooks com sufixo `Real`,
+> 7 componentes e 3 tabelas foram conferidos um por um (`find`, catálogo do banco) e não existem.
+> Fichas: `docs/pendencias/01-01-hooks-real-ausentes.md`, `01-02-hooks-crud-ausentes.md`,
+> `01-03-componentes-ausentes.md`, `01-04-tabelas-ausentes.md`.
+>
+> O conteúdo fictício foi **removido** em vez de anotado linha por linha: um documento que precisa de
+> 15 notas de rodapé para ser lido com segurança custa mais do que vale. O que segue é o que foi
+> medido no repositório e no banco oficial.
 
-## 📊 RESUMO EXECUTIVO FINAL
+## Números medidos (2026-12-02)
 
-| Categoria             | Total      | Status                                                                      |
-| --------------------- | ---------- | --------------------------------------------------------------------------- |
-| Páginas atualizadas   | 30/30      | 🟢 100%                                                                     |
-| Hooks CRUD            | 20+        | 🟢 100%                                                                     |
-| Hooks Real (Produção) | 15+        | 🟢 100%                                                                     |
-| Components CRUD       | 18+        | 🟢 100%                                                                     |
-| Migrations SQL        | 8          | 🟢 100%                                                                     |
-| Edge Functions        | 44         | 🟢 (corrigido 2026-11-23: dizia 1; mede-se com `ls -d supabase/functions/*/ | wc -l`= 45, menos`_shared`) |
-| Documentação          | 7 arquivos | 🟢                                                                          |
+| Item                                    | Quantidade | Como medir de novo                                     |
+| --------------------------------------- | ---------- | ------------------------------------------------------ |
+| Páginas                                 | 60         | `ls src/pages/*.tsx \| wc -l`                          |
+| Hooks                                   | 136        | `find src/hooks -name "use*.ts*" \| wc -l`             |
+| Componentes em `src/components/common/` | 45         | `find src/components/common -name "*.tsx" \| wc -l`    |
+| Edge functions                          | 43         | `ls -d supabase/functions/*/ \| wc -l` menos `_shared` |
+| Migrations no repo                      | 276        | `ls supabase/migrations/*.sql \| wc -l`                |
 
----
+Quantidade não é qualidade: a lista do que está **pela metade** está em `docs/pendencias/` (uma ficha
+por item, com evidência) e a ordem de ataque em `docs/pendencias/_ordem.md`.
 
-## 🚀 MIGRAÇÃO MOCK → PRODUÇÃO
+## O que de fato mudou de mock para produção
 
-### Hooks Reais Implementados
+Não houve par `useX` → `useXReal`. Os hooks sempre tiveram um nome só e foram ligados ao Supabase no
+lugar, por domínio (ADR 0008):
 
-Nenhum hook `*Real` existe: os 11 nomes desta tabela foram checados com `find src -name "<Nome>*"`
-em 2026-11-23 e voltaram vazios. Os hooks que existem usam o nome sem sufixo, organizados por domínio
-(ADR 0008). Corrigido 2026-11-23.
+| Domínio     | Hook                                          | Fonte real                                    |
+| ----------- | --------------------------------------------- | --------------------------------------------- |
+| Analytics   | `src/hooks/analytics/useAnalytics.tsx`        | tabela `entregas`                             |
+| Dashboard   | `src/hooks/analytics/useDashboardMetrics.tsx` | RPC `get_dashboard_metrics()`                 |
+| SLA         | `src/hooks/logistics/useSLAMetrics.tsx`       | `entregas` + `transportadoras`                |
+| Custos      | `src/hooks/logistics/useLogisticsCosts.tsx`   | `entregas` + custos                           |
+| Gamificação | `src/hooks/gamification/useGamification.ts`   | `achievements`, `reward_items`, `user_levels` |
+| Lalamove    | `src/hooks/logistics/useLalamoveTracking.tsx` | edge `lalamove-tracking`                      |
 
-| Hook Mock           | Hook Real                                                                   | Fonte de Dados |
-| ------------------- | --------------------------------------------------------------------------- | -------------- |
-| useAnalytics        | `src/hooks/analytics/useAnalytics.tsx`                                      | Supabase       |
-| useDashboardMetrics | `src/hooks/analytics/useDashboardMetrics.tsx`                               | Supabase       |
-| useSLAMetrics       | `src/hooks/logistics/useSLAMetrics.tsx`                                     | Supabase       |
-| useLogisticsCosts   | `src/hooks/logistics/useLogisticsCosts.tsx`                                 | Supabase       |
-| useGamification     | `src/hooks/gamification/useGamification.tsx`                                | Supabase       |
-| useLalamoveTracking | `src/hooks/logistics/useLalamoveTracking.tsx`                               | API Lalamove   |
-| useBitrix24         | ❌ nunca existiu (verificado 2026-11-23)                                    | API Bitrix24   |
-| useN8n              | ❌ nunca existiu (verificado 2026-11-23)                                    | Webhooks n8n   |
-| —                   | ❌ nunca existiu (verificado 2026-11-23)                                    | Supabase       |
-| —                   | ❌ nunca existiu (verificado 2026-11-23)                                    | Supabase       |
-| —                   | ❌ nunca existiu; o real e `src/hooks/logistics/useTransportadoraRotas.tsx` | Supabase       |
+`useBitrix24` e `useN8n` **nunca existiram**: o Bitrix24 é falado só pela edge `bitrix24-integration`,
+e o n8n não tem código nenhum (ficha 01-06).
 
-### Migrations SQL Adicionadas
+## Componentes de CRUD que existem
 
-1. `gamification_real.sql` - Tabelas de gamificação
-2. `lalamove_orders.sql` - Tabelas Lalamove
-3. `n8n_workflows.sql` - Tabelas n8n
+`CSVImporter`, `ExcelImporter` (ambos conferem a **assinatura** do arquivo antes do parse, desde
+2026-12-02 — `src/lib/fileSignature.ts`), `DataExporter`, `ActivityTimeline`, `FilterBar` e
+`Pagination`. `SavedFiltersDropdown`, `VersionHistory`, `TrashBin`, `AdvancedFilter`,
+`DuplicateDialog`, `InfiniteList` e `BulkActionsBar` **não existem** — ver `docs/README-CRUD.md`.
 
-### Edge Functions
+## Variáveis de ambiente
 
-1. `lalamove-api/index.ts` - Proxy para API Lalamove
+A lista real está em `.env.example` e em `docs/agentes/deploy.md`. Duas armadilhas que a versão
+anterior deste arquivo repetia:
 
----
+- **`VITE_` vai para o bundle e é público.** Nada de chave de servidor com esse prefixo. O caso
+  `VITE_BITRIX24_WEBHOOK` (URL com token, publicada no bundle) está na ficha 05-14, incluindo a
+  rotação pendente.
+- **Não existe `MAPBOX_ACCESS_TOKEN`.** O token foi revogado e `get-mapbox-token` removida; os mapas
+  usam MapLibre com estilos sem token (`src/lib/mapStyles.ts`), ficha 05-08.
 
-## 📁 ESTRUTURA COMPLETA
+## Checklist de produção
 
-> **ATENCAO — ARVORE ASPIRACIONAL, NAO A ARVORE REAL**. Medido com `find src -name "<nome>*"` em
-> 2026-11-23, **nao existem** nesta arvore: `useSavedFilters`, `useAnalyticsReal`,
-> `useDashboardMetricsReal`, `useSLAMetricsReal`, `useLogisticsCostsReal`,
-> `useGamificationReal`, `useLalamoveTrackingReal`, `useBitrix24Real`, `useN8nReal`,
-> `useEntregasReal`, `useColetasReal`, `useTransportadorasReal`, `useVersions`,
-> `useDuplicate`, `useInfiniteScroll`, `useFulltextSearch`, `useActivityLog`, e as migrations
-> `saved_filters.sql`, `entity_versions.sql` e `activity_logs.sql`. Os que existem estao por dominio
-> (ADR 0008): `src/hooks/common/useBulkActions.ts`, `src/hooks/data/useSoftDelete.ts`, e os hooks de
-> analytics/logistics/gamification sem o sufixo `Real`. Arvore real: `ls -R src/hooks`. A secao de
-> Edge Functions acima lista 1 porque o documento é de quando havia 1; hoje sao 44.
-
-```
-src/
-├── hooks/
-│   ├── CRUD Hooks (20+)
-│   │   ├── useSavedFilters.ts
-│   │   ├── useVersions.ts
-│   │   ├── useDuplicate.ts
-│   │   ├── useInfiniteScroll.ts
-│   │   ├── useFulltextSearch.ts
-│   │   ├── useSoftDelete.ts
-│   │   ├── useBulkActions.ts
-│   │   └── useActivityLog.ts
-│   │
-│   ├── Real Data Hooks (15+)
-│   │   ├── useAnalyticsReal.tsx
-│   │   ├── useDashboardMetricsReal.tsx
-│   │   ├── useSLAMetricsReal.tsx
-│   │   ├── useLogisticsCostsReal.tsx
-│   │   ├── useGamificationReal.tsx
-│   │   ├── useLalamoveTrackingReal.tsx
-│   │   ├── useBitrix24Real.tsx
-│   │   ├── useN8nReal.tsx
-│   │   ├── useEntregasReal.tsx
-│   │   ├── useColetasReal.tsx
-│   │   └── useTransportadorasReal.tsx
-│   │
-│   └── index.ts (barrel export)
-│
-├── components/common/
-│   ├── CRUD Components (18+)
-│   └── index.ts
-│
-├── lib/
-│   ├── csvImporter.ts
-│   └── excelImporter.ts
-│
-└── test/
-    └── (17 arquivos)
-
-supabase/
-├── migrations/
-│   ├── saved_filters.sql
-│   ├── entity_versions.sql
-│   ├── activity_logs.sql
-│   ├── gamification_real.sql
-│   ├── lalamove_orders.sql
-│   └── n8n_workflows.sql
-│
-└── functions/
-    └── lalamove-api/index.ts
-
-docs/
-├── MELHORIAS.md
-├── README-CRUD.md
-├── MIGRATION-GUIDE.md
-├── ARCHITECTURE.md
-├── HOOKS_COMPONENTS_API.md
-└── INTEGRACAO_CONFIG.md
-```
+O checklist de ✅ que havia aqui afirmava "Integração n8n" e "Documentação completa" — ambos falsos.
+O estado por integração está em `docs/agentes/integracoes.md` (com o que cada uma exige de secret) e
+o que falta, por item, em `docs/pendencias/`.
 
 ---
 
-## 📈 COMMITS DESTA SESSÃO
-
-**Total: 78+ commits**
-
-### Principais Categorias:
-
-- CRUD Improvements: 30+ commits
-- Real Data Hooks: 15+ commits
-- Migrations: 8 commits
-- Documentation: 5+ commits
-
----
-
-## 🔐 Variáveis de Ambiente
-
-```env
-# Supabase
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
-
-# Bitrix24
-VITE_BITRIX24_WEBHOOK=
-
-# Lalamove
-LALAMOVE_API_KEY=
-LALAMOVE_API_SECRET=
-
-# n8n
-VITE_N8N_WEBHOOK_URL=
-
-# Google Maps
-VITE_GOOGLE_MAPS_API_KEY=
-```
-
----
-
-## ✅ Checklist de Produção
-
-- [x] Hooks CRUD funcionais
-- [x] Hooks Real com Supabase
-- [x] Integração Bitrix24
-- [x] Integração Lalamove
-- [x] Integração n8n
-- [x] Migrations SQL
-- [x] Edge Functions
-- [x] Documentação completa
-- [x] Variáveis de ambiente
-
----
-
-**Repositório:** https://github.com/adm01-debug/loggi-flow
-**Última atualização:** 2026-05-12 (Meta 10/10 atingida!)
+**Repositório:** https://github.com/adm01-debug/Loggi_Flow_V2 (o link anterior, `loggi-flow`, não é
+este repo). **Revisão:** 2026-12-02.

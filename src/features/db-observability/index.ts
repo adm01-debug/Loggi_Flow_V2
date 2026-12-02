@@ -45,7 +45,10 @@ export { useActiveSessions } from "./hooks/useActiveSessions";
 export { useTopTablesBySize } from "./hooks/useTopTablesBySize";
 export { useRlsAudit } from "./hooks/useRlsAudit";
 export { useExtensionsAudit } from "./hooks/useExtensionsAudit";
-export { useLongRunningQueries, useCancelQuery } from "./hooks/useLongRunningQueries";
+export {
+  useLongRunningQueries,
+  useCancelQuery,
+} from "./hooks/useLongRunningQueries";
 export { useLockConflicts } from "./hooks/useLockConflicts";
 export { useCacheHitRatios } from "./hooks/useCacheHitRatios";
 export { useReplicationStatus } from "./hooks/useReplicationStatus";
@@ -62,7 +65,10 @@ export { useRemediationMttr } from "./hooks/useRemediationMttr";
 export { useGlobalHealthScore } from "./hooks/useGlobalHealthScore";
 export { useHealthScoreHistory } from "./hooks/useHealthScoreHistory";
 export { useHealthScoreRegression } from "./hooks/useHealthScoreRegression";
-export { useQueryDetail, useQueryIndexSuggestion } from "./hooks/useQueryDetail";
+export {
+  useQueryDetail,
+  useQueryIndexSuggestion,
+} from "./hooks/useQueryDetail";
 export { useIndexRoi } from "./hooks/useIndexRoi";
 export {
   useIndexProposals,
@@ -85,4 +91,5 @@ export { useSloDaily } from "./hooks/useSloDaily";
 export { useCapacityForecast } from "./hooks/useCapacityForecast";
 export { useRemediationSuggestions } from "./hooks/useRemediationSuggestions";
 export { useDbRegressionAlerts } from "./hooks/useDbRegressionAlerts";
+export { DbRegressionAlerts } from "./components/DbRegressionAlerts";
 export * from "./types";

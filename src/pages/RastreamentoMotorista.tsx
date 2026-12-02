@@ -26,7 +26,6 @@ import Map, { Marker, NavigationControl } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_STYLE_DARK } from "@/lib/mapStyles";
 
-
 export default function RastreamentoMotorista() {
   const [selectedOrder, setSelectedOrder] = useState<string>("");
   const {
@@ -35,7 +34,7 @@ export default function RastreamentoMotorista() {
     isLoading,
     isTracking,
     startTracking,
-    
+
     refetchDriverLocation,
   } = useLalamoveTracking(selectedOrder || null);
   const [isLive, setIsLive] = useState(false);
@@ -77,21 +76,27 @@ export default function RastreamentoMotorista() {
     refetchOrders();
   }, [refetchOrders]);
 
-  useRealtime({ table: "coletas", onUpdate: onColetaTracking });
+  // `coletas` não está na publication supabase_realtime: sem o `onPoll` a tela
+  // nunca atualizava sozinha (ficha 09-04).
+  useRealtime({
+    table: "coletas",
+    onUpdate: onColetaTracking,
+    onPoll: onColetaTracking,
+  });
 
   useEffect(() => {
     if (isLive && selectedOrder) {
       const interval = setInterval(() => refetchDriverLocation?.(), 10000);
       return () => clearInterval(interval);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLive, selectedOrder]);
 
   useEffect(() => {
     if (selectedOrder && !isTracking) {
       startTracking();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedOrder]);
 
   const driver = driverLocation || {
@@ -187,69 +192,69 @@ export default function RastreamentoMotorista() {
                 }
                 if (location.lat !== 0) {
                   return (
-                <Map
-                  initialViewState={{
-                    latitude: location.lat,
-                    longitude: location.lng,
-                    zoom: 14,
-                  }}
-                  style={{ width: "100%", height: "100%" }}
-                  mapStyle={MAP_STYLE_DARK}
-                >
-                  <Marker
-                    latitude={location.lat}
-                    longitude={location.lng}
-                    anchor="bottom"
-                  >
-                    <div className="relative">
-                      <div className="absolute -inset-4 bg-primary/20 rounded-full animate-ping" />
-                      <div className="relative p-2 rounded-full bg-primary border-2 border-white shadow-lg">
-                        <Truck className="w-5 h-5 text-white" />
-                      </div>
-                    </div>
-                  </Marker>
-                  <NavigationControl position="top-right" />
-
-                  {/* Overlay Informativo */}
-                  <div className="absolute bottom-4 left-4 right-4 bg-black/80 backdrop-blur-xl border border-white/10 p-3 rounded-xl z-20 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
-                        <Radio className="w-4 h-4 text-primary animate-pulse" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-black text-primary uppercase tracking-widest">
-                          Sinal de Telemetria Ativo
-                        </p>
-                        <p className="text-xs font-bold text-white uppercase truncate max-w-[150px] md:max-w-none">
-                          Lat: {location.lat.toFixed(5)} • Lng:{" "}
-                          {location.lng.toFixed(5)}
-                        </p>
-                      </div>
-                    </div>
-                    {isLive && (
-                      <Badge
-                        variant="outline"
-                        className="bg-destructive/10 text-destructive border-destructive/30 animate-pulse uppercase text-[10px] font-black"
+                    <Map
+                      initialViewState={{
+                        latitude: location.lat,
+                        longitude: location.lng,
+                        zoom: 14,
+                      }}
+                      style={{ width: "100%", height: "100%" }}
+                      mapStyle={MAP_STYLE_DARK}
+                    >
+                      <Marker
+                        latitude={location.lat}
+                        longitude={location.lng}
+                        anchor="bottom"
                       >
-                        LIVE
-                      </Badge>
-                    )}
-                  </div>
-                </Map>
+                        <div className="relative">
+                          <div className="absolute -inset-4 bg-primary/20 rounded-full animate-ping" />
+                          <div className="relative p-2 rounded-full bg-primary border-2 border-white shadow-lg">
+                            <Truck className="w-5 h-5 text-white" />
+                          </div>
+                        </div>
+                      </Marker>
+                      <NavigationControl position="top-right" />
+
+                      {/* Overlay Informativo */}
+                      <div className="absolute bottom-4 left-4 right-4 bg-black/80 backdrop-blur-xl border border-white/10 p-3 rounded-xl z-20 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
+                            <Radio className="w-4 h-4 text-primary animate-pulse" />
+                          </div>
+                          <div>
+                            <p className="text-[10px] font-black text-primary uppercase tracking-widest">
+                              Sinal de Telemetria Ativo
+                            </p>
+                            <p className="text-xs font-bold text-white uppercase truncate max-w-[150px] md:max-w-none">
+                              Lat: {location.lat.toFixed(5)} • Lng:{" "}
+                              {location.lng.toFixed(5)}
+                            </p>
+                          </div>
+                        </div>
+                        {isLive && (
+                          <Badge
+                            variant="outline"
+                            className="bg-destructive/10 text-destructive border-destructive/30 animate-pulse uppercase text-[10px] font-black"
+                          >
+                            LIVE
+                          </Badge>
+                        )}
+                      </div>
+                    </Map>
                   );
                 }
                 return (
-                <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-4">
-                  <Navigation className="w-16 h-16 opacity-20" />
-                  <div className="text-center">
-                    <p className="font-bold uppercase tracking-widest text-sm">
-                      Aguardando coordenadas...
-                    </p>
-                    <p className="text-xs opacity-50">
-                      Integração Lalamove API 2.0
-                    </p>
+                  <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-4">
+                    <Navigation className="w-16 h-16 opacity-20" />
+                    <div className="text-center">
+                      <p className="font-bold uppercase tracking-widest text-sm">
+                        Aguardando coordenadas...
+                      </p>
+                      <p className="text-xs opacity-50">
+                        Integração Lalamove API 2.0
+                      </p>
+                    </div>
                   </div>
-                </div>
                 );
               })()}
             </div>

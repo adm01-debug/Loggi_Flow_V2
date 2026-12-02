@@ -15,12 +15,12 @@ Sem clone (MCP ou navegador):
 
 ## Três fontes, cada fato com um dono
 
-| Pasta na branch `contexto` | Produtor (na main) | Dona de quais fatos |
-|---|---|---|
-| `docs/contexto/codigo/` | `scripts/ai-context/gerar.mjs` | rotas, menu, módulos, componentes, hooks, edge functions, grafo de dependências, testes, scripts, CI, convenções, baseline |
-| `docs/contexto/supabase/` | `scripts/supabase_snapshot/snapshot.py` | banco OFICIAL ao vivo: tabelas, colunas, RLS, constraints, índices, functions, triggers, cron, storage, lints, métricas |
-| `docs/contexto/regras/` | `scripts/regras_negocio/generate.py` | o que pode e o que não pode: RLS por operação, máquinas de estado, validações, fórmulas, prazos, mensagens de erro, lacunas e as regras humanas de `manual/` |
-| `docs/contexto/00-INDEX.md` | `scripts/regras_negocio/indice.py` | índice único: quem é dono de cada fato e se cada fonte está `ok`, `parcial` ou `desatualizada` |
+| Pasta na branch `contexto`  | Produtor (na main)                      | Dona de quais fatos                                                                                                                                          |
+| --------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `docs/contexto/codigo/`     | `scripts/ai-context/gerar.mjs`          | rotas, menu, módulos, componentes, hooks, edge functions, grafo de dependências, testes, scripts, CI, convenções, baseline                                   |
+| `docs/contexto/supabase/`   | `scripts/supabase_snapshot/snapshot.py` | banco OFICIAL ao vivo: tabelas, colunas, RLS, constraints, índices, functions, triggers, cron, storage, lints, métricas                                      |
+| `docs/contexto/regras/`     | `scripts/regras_negocio/generate.py`    | o que pode e o que não pode: RLS por operação, máquinas de estado, validações, fórmulas, prazos, mensagens de erro, lacunas e as regras humanas de `manual/` |
+| `docs/contexto/00-INDEX.md` | `scripts/regras_negocio/indice.py`      | índice único: quem é dono de cada fato e se cada fonte está `ok`, `parcial` ou `desatualizada`                                                               |
 
 Se duas fontes discordarem, vale a dona do fato. Tabela/coluna/política existe? → `supabase/` (migrations
 do repo são histórico, não estado). Onde fica e quem chama? → `codigo/`. Pode fazer isso? → `regras/`.
@@ -29,7 +29,7 @@ do repo são histórico, não estado). Onde fica e quem chama? → `codigo/`. Po
 
 `.github/workflows/contexto-ia.yml` — um workflow, três jobs produtores independentes, um job que monta o
 índice e publica. Dispara a cada push em `main` que toque `src/`, `supabase/`, os scripts das automações ou
-`docs/contexto/regras/manual/`, mais um agendamento a cada 10 min (minuto 7) e `workflow_dispatch`.
+`docs/contexto/regras/manual/`, mais um agendamento de hora em hora (minuto 7, `cron: '7 * * * *'`) e `workflow_dispatch`.
 
 - No agendamento, `codigo/` e `regras/` são puladas em segundos se a `main` não mudou desde a última
   publicação (comparação por commit nos `manifest.json`). `supabase/` sempre coleta, porque o banco muda
@@ -42,12 +42,16 @@ do repo são histórico, não estado). Onde fica e quem chama? → `codigo/`. Po
   próximo run sobrescreve. Push com `GITHUB_TOKEN` não dispara outros workflows, e os CIs deste repo só
   escutam `main`/`master`/`develop`.
 
-## O que ainda falta ligar
+## A fonte do banco está ligada
 
-`docs/contexto/supabase/` fica **vazia** até existir o secret `SUPABASE_DB_URL` (Settings → Secrets and
-variables → Actions). Até lá o job `banco` sai verde com aviso e as outras duas fontes continuam normais.
-O `SUPABASE_ACCESS_TOKEN` que já existe no repo serve à Management API, não à introspecção do Postgres.
-Formato exigido e por quê (session pooler, usuário `postgres`): `scripts/supabase_snapshot/README.md`.
+Conferido em 2026-12-02 com `git ls-tree origin/contexto:docs/contexto/supabase`: a pasta tem
+`cron.md`, `cron-runs.md`, `auth.md`, `edge-functions.md`, `extensions.md`, `tables/` e o
+`manifest.json` — ou seja, o secret `SUPABASE_DB_URL` existe e a introspecção roda. O texto anterior
+dizia que a pasta ficava **vazia**, e isso levou agente a desconfiar da fonte oficial do banco e cair no
+`codigo/banco.json` (de onde saiu o falso positivo "36 tabelas sem RLS"). Se um dia o `manifest.json`
+acusar erro, trate a fonte como ausente e consulte o banco pelo MCP — ver o plano B em `AGENTS.md`.
+Formato exigido do secret (session pooler, usuário `postgres`): `scripts/supabase_snapshot/README.md`.
+O `SUPABASE_ACCESS_TOKEN` serve à Management API, não à introspecção do Postgres.
 
 ## Enquanto isso: o banco real pelo MCP
 

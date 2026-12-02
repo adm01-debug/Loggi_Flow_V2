@@ -76,9 +76,12 @@ Fatos que já custaram retrabalho:
 - **Allowlist do gitleaks (`.gitleaks.toml`) cobre só credencial pública por design**: anon key do Supabase
   (JWT com `role=anon`) e token `pk.` do Mapbox, em `.env`, `.env.example` e `tests/security/*.spec.ts`.
   Nunca adicione `service_role`, `sb_secret_`, senha ou token privado ali.
-- **E2E não é gate.** Nenhum workflow de PR roda Playwright; "passou o E2E" so vale com run manual.
-  Os specs em tests/e2e seguem no repo (credenciais ficticias, sem webServer), sem workflow.
-  O workflow e2e.yml foi removido em 20/11/2026 por nao haver usuario de teste em producao.
+- **E2E roda em toda PR, mas não é required check** (conferido em 2026-12-02): `.github/workflows/e2e.yml`
+  dispara em `pull_request` para `main` e em `workflow_dispatch` (etapa 283), e o run aparece como
+  `E2E (chromium)`. Ele **não** está na lista dos 10 checks obrigatórios, então uma PR mergeia com E2E
+  vermelho — leia o run antes de mergear. Precisa dos secrets `E2E_EMAIL`/`E2E_PASSWORD` e das variables
+  `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY`; sem eles o job falha de propósito. O texto anterior
+  dizia que o workflow tinha sido removido em 20/11/2026 — foi recriado depois (ficha 11-08).
 - **`contexto-ia.yml` publica numa branch, não na `main`.** Não edite a branch `contexto` nem abra PR dela: o
   próximo run sobrescreve. O push dela usa `GITHUB_TOKEN`, que não dispara outros workflows.
 

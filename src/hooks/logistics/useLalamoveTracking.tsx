@@ -1,7 +1,8 @@
 /* eslint-disable max-lines, sonarjs/cognitive-complexity */
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
+import { useState, useEffect, useCallback, useRef } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { assertCircuitoFechado } from "@/lib/circuitoAberto";
 
 interface DriverLocation {
   driverId: string;
@@ -40,10 +41,15 @@ interface OrderDetails {
 
 interface TrackingAlert {
   id: string;
-  type: 'route_deviation' | 'stopped' | 'speed_anomaly' | 'arrived_pickup' | 'arrived_delivery';
+  type:
+    | "route_deviation"
+    | "stopped"
+    | "speed_anomaly"
+    | "arrived_pickup"
+    | "arrived_delivery";
   message: string;
   timestamp: Date;
-  severity: 'info' | 'warning' | 'critical';
+  severity: "info" | "warning" | "critical";
 }
 
 interface LocationHistory {
@@ -62,8 +68,20 @@ interface TrackingHistoryRecord {
   order_status: string | null;
 }
 
-export const useLalamoveTracking = (orderId: string | null, useSandbox = true, coletaId?: string) => {
-  const [driverLocation, setDriverLocation] = useState<DriverLocation | null>(null);
+/**
+ * Rastreio Lalamove. O **ambiente não é mais parâmetro**: quem decide produção x
+ * sandbox é a edge function (`_shared/lalamoveAmbiente.ts`), como já era no Melhor
+ * Envio. Antes este hook tinha `useSandbox = true` por padrão e mandava isso no
+ * corpo, então a tela de rastreio em produção falava com `rest.sandbox.lalamove.com`
+ * e mostrava posição de motorista de ambiente de teste. Ficha 05-02.
+ */
+export const useLalamoveTracking = (
+  orderId: string | null,
+  coletaId?: string,
+) => {
+  const [driverLocation, setDriverLocation] = useState<DriverLocation | null>(
+    null,
+  );
   const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null);
   const [alerts, setAlerts] = useState<TrackingAlert[]>([]);
   const [isTracking, setIsTracking] = useState(false);
@@ -71,14 +89,25 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
   const [error, setError] = useState<string | null>(null);
   const [locationHistory, setLocationHistory] = useState<LocationHistory[]>([]);
   const [savedHistory, setSavedHistory] = useState<TrackingHistoryRecord[]>([]);
-  
+
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const lastLocationRef = useRef<{ lat: number; lng: number; timestamp: Date } | null>(null);
+  const lastLocationRef = useRef<{
+    lat: number;
+    lng: number;
+    timestamp: Date;
+  } | null>(null);
   const stoppedTimeRef = useRef<Date | null>(null);
-  const lastSavedLocationRef = useRef<{ lat: number; lng: number } | null>(null);
+  const lastSavedLocationRef = useRef<{ lat: number; lng: number } | null>(
+    null,
+  );
 
   // Calculate distance between two points (Haversine formula)
-  const calculateDistance = (lat1: number, lng1: number, lat2: number, lng2: number): number => {
+  const calculateDistance = (
+    lat1: number,
+    lng1: number,
+    lat2: number,
+    lng2: number,
+  ): number => {
     const R = 6371e3; // Earth radius in meters
     const φ1 = (lat1 * Math.PI) / 180;
     const φ2 = (lat2 * Math.PI) / 180;
@@ -97,7 +126,7 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
   const checkRouteDeviation = (
     driverLat: number,
     driverLng: number,
-    stops: OrderStop[]
+    stops: OrderStop[],
   ): boolean => {
     if (stops.length < 2) return false;
 
@@ -126,15 +155,20 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
       nearestLng = origin.lng + param * D;
     }
 
-    const distance = calculateDistance(driverLat, driverLng, nearestLat, nearestLng);
-    
+    const distance = calculateDistance(
+      driverLat,
+      driverLng,
+      nearestLat,
+      nearestLng,
+    );
+
     return distance > 500;
   };
 
   // Save location to database
   const saveLocationToDatabase = async (
     location: DriverLocation,
-    orderInfo: OrderDetails
+    orderInfo: OrderDetails,
   ) => {
     if (!orderId) return;
 
@@ -144,13 +178,13 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
         lastSavedLocationRef.current.lat,
         lastSavedLocationRef.current.lng,
         location.coordinates.lat,
-        location.coordinates.lng
+        location.coordinates.lng,
       );
       if (distance < 50) return;
     }
 
     try {
-      const { error } = await supabase.from('rastreamento_historico').insert({
+      const { error } = await supabase.from("rastreamento_historico").insert({
         coleta_id: coletaId || null,
         lalamove_order_id: orderId,
         driver_id: location.driverId,
@@ -166,9 +200,9 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
       if (error) {
         // Error saving location to database - silent fail
       } else {
-        lastSavedLocationRef.current = { 
-          lat: location.coordinates.lat, 
-          lng: location.coordinates.lng 
+        lastSavedLocationRef.current = {
+          lat: location.coordinates.lat,
+          lng: location.coordinates.lng,
         };
       }
     } catch {
@@ -182,12 +216,12 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
     severity: string,
     message: string,
     lat?: number,
-    lng?: number
+    lng?: number,
   ) => {
     if (!orderId) return;
 
     try {
-      const { error } = await supabase.from('rastreamento_alertas').insert({
+      const { error } = await supabase.from("rastreamento_alertas").insert({
         lalamove_order_id: orderId,
         coleta_id: coletaId || null,
         alert_type: type,
@@ -207,11 +241,11 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
 
   // Add alert
   const addAlert = (
-    type: TrackingAlert['type'],
+    type: TrackingAlert["type"],
     message: string,
-    severity: TrackingAlert['severity'],
+    severity: TrackingAlert["severity"],
     lat?: number,
-    lng?: number
+    lng?: number,
   ) => {
     const newAlert: TrackingAlert = {
       id: crypto.randomUUID(),
@@ -226,9 +260,9 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
     // Save alert to database
     saveAlertToDatabase(type, severity, message, lat, lng);
 
-    if (severity === 'critical') {
+    if (severity === "critical") {
       toast.error(message);
-    } else if (severity === 'warning') {
+    } else if (severity === "warning") {
       toast.warning(message);
     } else {
       toast.info(message);
@@ -246,10 +280,10 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
 
     try {
       const { data, error } = await supabase
-        .from('rastreamento_historico')
-        .select('*')
-        .eq('lalamove_order_id', orderId)
-        .order('recorded_at', { ascending: true });
+        .from("rastreamento_historico")
+        .select("*")
+        .eq("lalamove_order_id", orderId)
+        .order("recorded_at", { ascending: true });
 
       if (error) throw error;
 
@@ -264,11 +298,15 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
     if (!orderId) return null;
 
     try {
-      const { data, error } = await supabase.functions.invoke('lalamove-tracking', {
-        body: { action: 'getOrderDetails', orderId, useSandbox },
-      });
+      const { data, error } = await supabase.functions.invoke(
+        "lalamove-tracking",
+        {
+          body: { action: "getOrderDetails", orderId },
+        },
+      );
 
       if (error) throw error;
+      assertCircuitoFechado(data, "Rastreio Lalamove");
 
       const order = data.data;
       const orderInfo: OrderDetails = {
@@ -277,41 +315,52 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
         shareLink: order.shareLink,
         status: order.status,
         distance: order.distance,
-        stops: order.stops.map((stop: { coordinates: { lat: string; lng: string }; address: string; name: string; phone: string }) => ({
-          coordinates: {
-            lat: parseFloat(stop.coordinates.lat),
-            lng: parseFloat(stop.coordinates.lng),
-          },
-          address: stop.address,
-          name: stop.name,
-          phone: stop.phone,
-        })),
+        stops: order.stops.map(
+          (stop: {
+            coordinates: { lat: string; lng: string };
+            address: string;
+            name: string;
+            phone: string;
+          }) => ({
+            coordinates: {
+              lat: parseFloat(stop.coordinates.lat),
+              lng: parseFloat(stop.coordinates.lng),
+            },
+            address: stop.address,
+            name: stop.name,
+            phone: stop.phone,
+          }),
+        ),
       };
 
       setOrderDetails(orderInfo);
       return orderInfo;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro desconhecido';
+      const errorMessage =
+        err instanceof Error ? err.message : "Erro desconhecido";
       setError(errorMessage);
       return null;
     }
-  }, [orderId, useSandbox]);
+  }, [orderId]);
 
   // Fetch driver location
   const fetchDriverLocation = useCallback(async () => {
     if (!orderId || !orderDetails?.driverId) return;
 
     try {
-      const { data, error } = await supabase.functions.invoke('lalamove-tracking', {
-        body: { 
-          action: 'getDriverLocation', 
-          orderId, 
-          driverId: orderDetails.driverId,
-          useSandbox 
+      const { data, error } = await supabase.functions.invoke(
+        "lalamove-tracking",
+        {
+          body: {
+            action: "getDriverLocation",
+            orderId,
+            driverId: orderDetails.driverId,
+          },
         },
-      });
+      );
 
       if (error) throw error;
+      assertCircuitoFechado(data, "Rastreio Lalamove");
 
       const driver = data.data;
       const currentLat = parseFloat(driver.coordinates.lat);
@@ -331,10 +380,12 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
       };
 
       // Add to location history
-      setLocationHistory((prev) => [
-        ...prev,
-        { lat: currentLat, lng: currentLng, timestamp: new Date() },
-      ].slice(-50));
+      setLocationHistory((prev) =>
+        [
+          ...prev,
+          { lat: currentLat, lng: currentLng, timestamp: new Date() },
+        ].slice(-50),
+      );
 
       // Save to database
       await saveLocationToDatabase(location, orderDetails);
@@ -345,7 +396,7 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
           lastLocationRef.current.lat,
           lastLocationRef.current.lng,
           currentLat,
-          currentLng
+          currentLng,
         );
 
         // Check if stopped
@@ -353,14 +404,17 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
           if (!stoppedTimeRef.current) {
             stoppedTimeRef.current = new Date();
           } else {
-            const stoppedDuration = (new Date().getTime() - stoppedTimeRef.current.getTime()) / 1000 / 60;
+            const stoppedDuration =
+              (new Date().getTime() - stoppedTimeRef.current.getTime()) /
+              1000 /
+              60;
             if (stoppedDuration >= 2) {
               addAlert(
-                'stopped',
+                "stopped",
                 `Motorista parado há ${Math.round(stoppedDuration)} minutos`,
-                stoppedDuration >= 5 ? 'critical' : 'warning',
+                stoppedDuration >= 5 ? "critical" : "warning",
                 currentLat,
-                currentLng
+                currentLng,
               );
             }
           }
@@ -369,13 +423,16 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
         }
 
         // Check route deviation
-        if (orderDetails?.stops && checkRouteDeviation(currentLat, currentLng, orderDetails.stops)) {
+        if (
+          orderDetails?.stops &&
+          checkRouteDeviation(currentLat, currentLng, orderDetails.stops)
+        ) {
           addAlert(
-            'route_deviation',
-            'Motorista desviou da rota planejada',
-            'warning',
+            "route_deviation",
+            "Motorista desviou da rota planejada",
+            "warning",
             currentLat,
-            currentLng
+            currentLng,
           );
         }
 
@@ -386,30 +443,41 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
             currentLat,
             currentLng,
             destination.coordinates.lat,
-            destination.coordinates.lng
+            destination.coordinates.lng,
           );
           if (distanceToDestination < 100) {
-            addAlert('arrived_delivery', 'Motorista chegou ao destino!', 'info', currentLat, currentLng);
+            addAlert(
+              "arrived_delivery",
+              "Motorista chegou ao destino!",
+              "info",
+              currentLat,
+              currentLng,
+            );
           }
         }
       }
 
-      lastLocationRef.current = { lat: currentLat, lng: currentLng, timestamp: new Date() };
+      lastLocationRef.current = {
+        lat: currentLat,
+        lng: currentLng,
+        timestamp: new Date(),
+      };
       setDriverLocation(location);
       setError(null);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro desconhecido';
-      if (!errorMessage.includes('403')) {
+      const errorMessage =
+        err instanceof Error ? err.message : "Erro desconhecido";
+      if (!errorMessage.includes("403")) {
         setError(errorMessage);
       }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orderId, orderDetails, useSandbox, coletaId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderId, orderDetails, coletaId]);
 
   // Start tracking
   const startTracking = useCallback(async () => {
     if (!orderId) {
-      toast.error('ID do pedido é obrigatório');
+      toast.error("ID do pedido é obrigatório");
       return;
     }
 
@@ -421,13 +489,13 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
       await fetchSavedHistory();
 
       const order = await fetchOrderDetails();
-      
+
       if (!order) {
-        throw new Error('Não foi possível obter detalhes do pedido');
+        throw new Error("Não foi possível obter detalhes do pedido");
       }
 
       if (!order.driverId) {
-        toast.warning('Aguardando motorista aceitar o pedido...');
+        toast.warning("Aguardando motorista aceitar o pedido...");
       }
 
       setIsTracking(true);
@@ -440,9 +508,10 @@ export const useLalamoveTracking = (orderId: string | null, useSandbox = true, c
       // Initial fetch
       fetchDriverLocation();
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro desconhecido';
+      const errorMessage =
+        err instanceof Error ? err.message : "Erro desconhecido";
       setError(errorMessage);
-      toast.error('Erro ao iniciar rastreamento');
+      toast.error("Erro ao iniciar rastreamento");
     } finally {
       setIsLoading(false);
     }

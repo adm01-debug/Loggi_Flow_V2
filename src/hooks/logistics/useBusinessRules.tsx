@@ -102,12 +102,17 @@ export const ENTITY_FIELDS: Record<
   ],
 };
 
+/**
+ * Gatilhos **oferecidos na UI**. Só `on_status_change` dispara de verdade hoje:
+ * `useRuleTriggers.onStatusChange` é o único ponto que chama `evaluateRules`, a
+ * partir de 17 telas. `on_create`, `on_update`, `low_performance` e `high_cost`
+ * continuam no tipo `TriggerEvent` (regra antiga no banco pode usá-los) mas saíram
+ * do seletor: oferecer gatilho que nunca dispara é prometer automação que não
+ * existe. Fazê-los disparar é trabalho de servidor (trigger/edge) — ficha
+ * `docs/pendencias/06-01-motor-regras.md`.
+ */
 export const TRIGGER_EVENTS: { value: TriggerEvent; label: string }[] = [
-  { value: "on_create", label: "Quando criado" },
-  { value: "on_update", label: "Quando atualizado" },
   { value: "on_status_change", label: "Quando status mudar" },
-  { value: "low_performance", label: "Baixa Performance (Nexus Score)" },
-  { value: "high_cost", label: "Custo Acima da Média" },
 ];
 
 export const CONDITION_OPERATORS: {
@@ -123,6 +128,14 @@ export const CONDITION_OPERATORS: {
   { value: "is_not_empty", label: "não está vazio" },
 ];
 
+/**
+ * Ações **oferecidas na UI**, todas com implementação em
+ * `useBusinessRuleEngine.runAction`. `add_tag`, `assign_user` e `block_carrier`
+ * seguem no tipo `ActionType` (regra antiga no banco pode usá-las) mas saíram do
+ * seletor: não têm implementação, e o motor agora **falha alto** nelas em vez de
+ * registrar como executadas. `block_carrier` em especial mexeria em homologação de
+ * transportadora sozinho — decisão de negócio, não de código.
+ */
 export const ACTION_TYPES: {
   value: ActionType;
   label: string;
@@ -132,7 +145,6 @@ export const ACTION_TYPES: {
   { value: "change_status", label: "Alterar Status", icon: "RefreshCw" },
   { value: "send_email", label: "Enviar Email", icon: "Mail" },
   { value: "create_alert", label: "Criar Alerta", icon: "AlertTriangle" },
-  { value: "block_carrier", label: "Bloquear Transportadora", icon: "Shield" },
 ];
 
 export function useBusinessRules() {

@@ -80,15 +80,15 @@ $$;
 
 ## 🎮 Gamificação
 
-| Funcionalidade                  | Ferramenta/Biblioteca          | Arquivos Principais                                                                                                                     | Descrição                                      |
-| ------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| **Sistema de XP e Níveis**      | Supabase + React Query         | `src/hooks/gamification/useGamification.ts`, `src/components/gamification/`                                                            | XP progressivo com cálculo de nível automático |
-| **Conquistas/Achievements**     | Supabase + Framer Motion       | `src/components/achievements/`, `src/hooks/gamification/useAchievementNotifications.tsx`                                                | Badges desbloqueáveis por ações                |
-| **Loja de Recompensas**         | Supabase + React Query         | `src/pages/LojaRecompensas.tsx`                                                                                                         | Troca de moedas por itens                      |
-| **Ranking de Usuários**         | Supabase RPC (get_leaderboard) | `src/pages/Ranking.tsx`, `src/components/dashboard/TransportadoraRanking.tsx`                                                           | Leaderboard com filtros de período             |
-| **Streak de Dias Consecutivos** | Supabase (user_levels)         | `src/hooks/gamification/useGamification.ts`                                                                                            | Contador de dias consecutivos de atividade     |
-| **Barra de Progresso XP**       | Framer Motion                  | `src/components/dashboard/XPProgressBar.tsx`, `src/components/gamification/❌ XPProgressCard.tsx nao existe (verificado em 2026-11-23)` | Animação de progresso para próximo nível       |
-| **Notificações de Conquistas**  | Framer Motion + Sonner         | `src/components/achievements/AchievementNotification.tsx`, `AchievementUnlockModal.tsx`                                                 | Modal animado ao desbloquear conquista         |
+| Funcionalidade                  | Ferramenta/Biblioteca          | Arquivos Principais                                                                                                                           | Descrição                                      |
+| ------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| **Sistema de XP e Níveis**      | Supabase + React Query         | `src/hooks/gamification/useGamification.ts`, `src/components/gamification/`                                                                   | XP progressivo com cálculo de nível automático |
+| **Conquistas/Achievements**     | Supabase + Framer Motion       | `src/components/achievements/`, `src/hooks/gamification/useAchievementNotifications.tsx`                                                      | Badges desbloqueáveis por ações                |
+| **Loja de Recompensas**         | Supabase + React Query         | `src/pages/LojaRecompensas.tsx`                                                                                                               | Troca de moedas por itens                      |
+| **Ranking de Usuários**         | Supabase RPC (get_leaderboard) | `src/pages/Ranking.tsx`, `src/components/dashboard/TransportadoraRanking.tsx`                                                                 | Leaderboard com filtros de período             |
+| **Streak de Dias Consecutivos** | Supabase (user_levels)         | `src/hooks/gamification/useGamification.ts`                                                                                                   | Contador de dias consecutivos de atividade     |
+| **Barra de Progresso XP**       | Framer Motion                  | `src/components/dashboard/XPProgressBar.tsx`, `src/components/gamification/❌ XPProgressCard.tsx nao existe (verificado em 2026-11-23)`       | Animação de progresso para próximo nível       |
+| **Notificações de Conquistas**  | Framer Motion + Sonner         | `src/components/achievements/AchievementNotification.tsx` (`AchievementNotificationContainer`, montado em `src/components/LazyProviders.tsx`) | Toast animado ao desbloquear conquista         |
 
 ### Tabelas de Gamificação
 
@@ -224,26 +224,28 @@ create type public.frete_tipo as enum ('cif', 'fob', 'cortesia');
 
 | Funcionalidade                | Ferramenta/Biblioteca   | Arquivos Principais                                                                                                             | Descrição                         |
 | ----------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| **Mapa de Entregas**          | Mapbox GL               | `src/components/map/❌ DeliveryMap.tsx nao existe (verificado em 2026-11-23)`                                                   | Visualização de pontos de entrega |
-| **Rastreamento de Motorista** | Mapbox GL + Supabase    | `src/components/tracking/❌ DriverTrackingMap.tsx nao existe (verificado em 2026-11-23)`, `src/pages/RastreamentoMotorista.tsx` | Tracking em tempo real            |
-| **Rastreamento Público**      | Mapbox GL               | `src/pages/RastreamentoPublico.tsx`                                                                                             | Link compartilhável para cliente  |
-| **Mapa de Rotas**             | Mapbox GL               | `src/pages/MapaRotas.tsx`                                                                                                       | Visualização de rotas             |
+| **Mapa de Entregas**          | MapLibre GL             | `src/components/map/❌ DeliveryMap.tsx nao existe (verificado em 2026-11-23)`                                                   | Visualização de pontos de entrega |
+| **Rastreamento de Motorista** | MapLibre GL + Supabase  | `src/components/tracking/❌ DriverTrackingMap.tsx nao existe (verificado em 2026-11-23)`, `src/pages/RastreamentoMotorista.tsx` | Tracking em tempo real            |
+| **Rastreamento Público**      | MapLibre GL             | `src/pages/RastreamentoPublico.tsx`                                                                                             | Link compartilhável para cliente  |
+| **Mapa de Rotas**             | MapLibre GL             | `src/pages/MapaRotas.tsx`                                                                                                       | Visualização de rotas             |
 | **Geocoding de Endereços**    | Supabase Edge Functions | `supabase/functions/geocode-address/`, `src/hooks/integrations/useGeocoding.tsx`                                                | Conversão endereço → coordenadas  |
-| **Heatmap de Rastreamento**   | Mapbox GL               | `src/components/tracking/❌ TrackingHeatmap.tsx nao existe (verificado em 2026-11-23)`                                          | Densidade de entregas             |
+| **Heatmap de Rastreamento**   | MapLibre GL             | `src/components/tracking/❌ TrackingHeatmap.tsx nao existe (verificado em 2026-11-23)`                                          | Densidade de entregas             |
 | **Integração Lalamove**       | Supabase Edge Functions | `supabase/functions/lalamove-tracking/`, `supabase/functions/lalamove-webhook/`                                                 | API de entregas rápidas           |
 
-### Configuração Mapbox
+### Configuração de mapas (MapLibre, sem token)
+
+Não há Mapbox nem token de mapa. Depois da revogação do token herdado do Lovable, os mapas usam
+**MapLibre GL** com estilos gratuitos e sem chave (CARTO/OpenStreetMap e ESRI). A edge function
+`get-mapbox-token` **não existe mais**.
 
 ```typescript
-// Obter token via Edge Function
-const { data } = await supabase.functions.invoke("get-mapbox-token");
+// src/components/map/MapboxMap.tsx (o nome do arquivo ficou, a biblioteca mudou)
+import * as maplibregl from "maplibre-gl";
+import { MAP_STYLE_DARK } from "@/lib/mapStyles"; // CARTO dark-matter, sem token
 
-// Inicializar mapa
-import mapboxgl from "mapbox-gl";
-mapboxgl.accessToken = data.token;
-const map = new mapboxgl.Map({
+const map = new maplibregl.Map({
   container: "map",
-  style: "mapbox://styles/mapbox/streets-v12",
+  style: MAP_STYLE_DARK,
   center: [-46.6333, -23.5505], // São Paulo
   zoom: 12,
 });
@@ -259,7 +261,7 @@ const map = new mapboxgl.Map({
 | **Push Notifications**      | Web Push API           | `src/hooks/notifications/usePushNotifications.tsx`, `src/components/notifications/❌ PushNotificationSettings.tsx nao existe (verificado em 2026-11-23)` | Notificações do navegador      |
 | **Notificações de SLA**     | Supabase + React Query | `src/hooks/logistics/useSLANotifications.tsx`, `src/components/notifications/SLANotificationSettings.tsx`                                                | Alertas de prazos              |
 | **Notificações de Atraso**  | Supabase + React Query | `src/hooks/useDelayNotifications.tsx (nao localizado em 2026-11-23)`                                                                                     | Alertas preditivos             |
-| **Toast Notifications**     | Sonner                 | `src/components/ui/sonner.tsx`, `src/hooks/ui/use-toast.ts`                                                                           | Feedback visual instantâneo    |
+| **Toast Notifications**     | Sonner                 | `src/components/ui/sonner.tsx`, `src/hooks/ui/use-toast.ts`                                                                                              | Feedback visual instantâneo    |
 | **Alertas Inteligentes**    | Supabase + React Query | `src/hooks/logistics/useSmartAlerts.tsx`, `src/components/dashboard/AlertsPanel.tsx`                                                                     | Alertas baseados em regras     |
 
 ### Tipos de Notificação
@@ -333,32 +335,32 @@ serve(async (req) => {
 
 ## 🎨 UI/UX Components
 
-| Funcionalidade             | Ferramenta/Biblioteca       | Arquivos Principais                                                                                                | Descrição                    |
-| -------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
-| **Design System**          | Tailwind CSS + Shadcn/UI    | `src/index.css`, `tailwind.config.ts`, `src/components/ui/`                                                        | Tokens CSS customizados      |
-| **Animações**              | Framer Motion               | `src/components/ui/micro-interactions.tsx`                                                                         | Transições suaves            |
-| **Dark Mode**              | next-themes                 | `src/components/layout/Header.tsx`                                                                                 | Toggle claro/escuro          |
-| **Tabelas de Dados**       | Shadcn/UI Table             | `src/components/common/ResponsiveTable.tsx`                                                                              | Tabela com sorting/filtering |
-| **Paginação**              | React + Supabase            | `src/hooks/common/usePagination.ts`, `src/components/common/Pagination.tsx`                                        | Navegação de páginas         |
-| **Filtros Dinâmicos**      | React + Supabase            | `src/hooks/common/useFilters.ts`, `src/components/common/FilterBar.tsx`                                            | Filtros multi-campo          |
-| **Ordenação Multi-coluna** | React + Supabase            | `src/hooks/common/useSorting.ts`                                                                                   | Sort por múltiplas colunas   |
-| **Ações em Lote**          | React + Supabase            | `src/components/common/BulkActions.tsx`                                                                            | Seleção múltipla + ações     |
-| **Date Range Picker**      | react-day-picker + date-fns | `src/components/common/DateRangePicker.tsx`                                                                        | Seletor de período           |
-| **Upload de Imagens**      | Supabase Storage            | `src/hooks/data/useImageUpload.tsx`, `src/components/common/ImageUploader.tsx`                                     | Upload com preview           |
-| **Comentários**            | Supabase Realtime           | `src/hooks/common/useComments.tsx`, `src/components/common/CommentSection.tsx`                                     | Sistema de comentários       |
+| Funcionalidade             | Ferramenta/Biblioteca       | Arquivos Principais                                                                                    | Descrição                    |
+| -------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| **Design System**          | Tailwind CSS + Shadcn/UI    | `src/index.css`, `tailwind.config.ts`, `src/components/ui/`                                            | Tokens CSS customizados      |
+| **Animações**              | Framer Motion               | `src/components/ui/micro-interactions.tsx`                                                             | Transições suaves            |
+| **Dark Mode**              | next-themes                 | `src/components/layout/Header.tsx`                                                                     | Toggle claro/escuro          |
+| **Tabelas de Dados**       | Shadcn/UI Table             | `src/components/common/ResponsiveTable.tsx`                                                            | Tabela com sorting/filtering |
+| **Paginação**              | React + Supabase            | `src/hooks/common/usePagination.ts`, `src/components/common/Pagination.tsx`                            | Navegação de páginas         |
+| **Filtros Dinâmicos**      | React + Supabase            | `src/hooks/common/useFilters.ts`, `src/components/common/FilterBar.tsx`                                | Filtros multi-campo          |
+| **Ordenação Multi-coluna** | React + Supabase            | `src/hooks/common/useSorting.ts`                                                                       | Sort por múltiplas colunas   |
+| **Ações em Lote**          | React + Supabase            | `src/components/common/BulkActions.tsx`                                                                | Seleção múltipla + ações     |
+| **Date Range Picker**      | react-day-picker + date-fns | `src/components/common/DateRangePicker.tsx`                                                            | Seletor de período           |
+| **Upload de Imagens**      | Supabase Storage            | `src/hooks/data/useImageUpload.tsx`, `src/components/common/ImageUploader.tsx`                         | Upload com preview           |
+| **Comentários**            | Supabase Realtime           | `src/hooks/common/useComments.tsx`, `src/components/common/CommentSection.tsx`                         | Sistema de comentários       |
 | **Menções @usuário**       | Supabase + React            | `src/hooks/useMentions.tsx (nao localizado em 2026-11-23)`, `src/components/common/CommentSection.tsx` | Autocomplete de usuários     |
-| **Timeline/Histórico**     | Supabase + React Query      | `src/hooks/security/useEntityHistory.tsx`, `src/components/common/Timeline.tsx`                                    | Histórico de alterações      |
-| **Skeleton Loading**       | Shadcn/UI                   | `src/components/ui/skeleton.tsx`, `src/components/ui/skeletons.tsx`                                                | Placeholders animados        |
-| **Command Palette (⌘K)**   | cmdk                        | `src/components/common/SearchCommand.tsx`                                                                          | Busca global rápida          |
-| **Atalhos de Teclado**     | React Hooks                 | `src/hooks/common/useKeyboardShortcuts.ts`, `src/components/common/KeyboardShortcutsHelp.tsx`                      | Hotkeys customizáveis        |
-| **Tooltips**               | Radix UI                    | `src/components/onboarding/OnboardingTooltip.tsx`, `src/components/ui/tooltip.tsx`                                        | Dicas contextuais            |
-| **Dialogs/Modals**         | Radix UI                    | `src/components/ui/dialog.tsx`, `src/components/common/ConfirmDialog.tsx`                                          | Modais acessíveis            |
-| **Sheets (Side Panel)**    | Radix UI + Vaul             | `src/components/ui/sheet.tsx`, `src/components/common/DetailSheet.tsx`                                             | Painéis laterais             |
-| **Sidebar Responsiva**     | Radix UI                    | `src/components/ui/sidebar.tsx`, `src/components/layout/AppSidebar.tsx`                                            | Menu colapsável              |
-| **Carrossel**              | embla-carousel-react        | `src/components/ui/carousel.tsx`                                                                                   | Slider de conteúdo           |
-| **Formulários**            | react-hook-form + zod       | `src/hooks/useForm.tsx (nao localizado em 2026-11-23)`, `src/components/ui/form.tsx`                               | Validação tipada             |
-| **Input OTP**              | input-otp                   | `src/components/ui/input-otp.tsx`                                                                                  | Campos de código             |
-| **Resizable Panels**       | react-resizable-panels      | `src/components/ui/resizable.tsx`                                                                                  | Painéis ajustáveis           |
+| **Timeline/Histórico**     | Supabase + React Query      | `src/hooks/security/useEntityHistory.tsx`, `src/components/common/Timeline.tsx`                        | Histórico de alterações      |
+| **Skeleton Loading**       | Shadcn/UI                   | `src/components/ui/skeleton.tsx`, `src/components/ui/skeletons.tsx`                                    | Placeholders animados        |
+| **Command Palette (⌘K)**   | cmdk                        | `src/components/common/SearchCommand.tsx`                                                              | Busca global rápida          |
+| **Atalhos de Teclado**     | React Hooks                 | `src/hooks/common/useKeyboardShortcuts.ts`, `src/components/common/KeyboardShortcutsHelp.tsx`          | Hotkeys customizáveis        |
+| **Tooltips**               | Radix UI                    | `src/components/onboarding/OnboardingTooltip.tsx`, `src/components/ui/tooltip.tsx`                     | Dicas contextuais            |
+| **Dialogs/Modals**         | Radix UI                    | `src/components/ui/dialog.tsx`, `src/components/common/ConfirmDialog.tsx`                              | Modais acessíveis            |
+| **Sheets (Side Panel)**    | Radix UI + Vaul             | `src/components/ui/sheet.tsx`, `src/components/common/DetailSheet.tsx`                                 | Painéis laterais             |
+| **Sidebar Responsiva**     | Radix UI                    | `src/components/ui/sidebar.tsx`, `src/components/layout/AppSidebar.tsx`                                | Menu colapsável              |
+| **Carrossel**              | embla-carousel-react        | `src/components/ui/carousel.tsx`                                                                       | Slider de conteúdo           |
+| **Formulários**            | react-hook-form + zod       | `src/hooks/useForm.tsx (nao localizado em 2026-11-23)`, `src/components/ui/form.tsx`                   | Validação tipada             |
+| **Input OTP**              | input-otp                   | `src/components/ui/input-otp.tsx`                                                                      | Campos de código             |
+| **Resizable Panels**       | react-resizable-panels      | `src/components/ui/resizable.tsx`                                                                      | Painéis ajustáveis           |
 
 ### Hook de Paginação
 
@@ -403,12 +405,12 @@ export function useFilters<T extends Record<string, any>>(initialFilters: T) {
 
 ## 📱 PWA & Mobile
 
-| Funcionalidade                | Ferramenta/Biblioteca | Arquivos Principais                                                          | Descrição           |
-| ----------------------------- | --------------------- | ---------------------------------------------------------------------------- | ------------------- |
-| **PWA (Progressive Web App)** | Service Worker        | `public/sw.js`, `public/manifest.json`                                       | Instalável como app |
-| **Modo Offline**              | Service Worker        | `public/offline.html`, `src/hooks/common/useOnlineStatus.tsx`                | Cache de recursos   |
-| **Scanner QR/Barcode**        | Web APIs              | `src/hooks/ui/useQRScanner.tsx`, `src/components/scanner/QRScannerModal.tsx` | Câmera para leitura |
-| **Detecção Mobile**           | React Hooks           | `src/hooks/ui/use-mobile.tsx`, `src/hooks/common/useMediaQuery.ts`           | Responsividade      |
+| Funcionalidade                | Ferramenta/Biblioteca | Arquivos Principais                                                                             | Descrição                                                            |
+| ----------------------------- | --------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **PWA (Progressive Web App)** | Service Worker        | gerado pelo `vite-plugin-pwa` (workbox) + `public/push-sw.js` (Web Push, importado pelo gerado) | Instalável como app; precache do bundle, sem `runtimeCaching` de API |
+| **Modo Offline**              | Service Worker        | `public/offline.html`, `src/hooks/common/useOnlineStatus.tsx`                                   | Cache de recursos                                                    |
+| **Scanner QR/Barcode**        | Web APIs              | `src/hooks/ui/useQRScanner.tsx`, `src/components/scanner/QRScannerModal.tsx`                    | Câmera para leitura                                                  |
+| **Detecção Mobile**           | React Hooks           | `src/hooks/ui/use-mobile.tsx`, `src/hooks/common/useMediaQuery.ts`                              | Responsividade                                                       |
 
 ### Manifest PWA
 
@@ -439,13 +441,13 @@ export function useFilters<T extends Record<string, any>>(initialFilters: T) {
 
 ## 🔧 Automação & Integrações
 
-| Funcionalidade                        | Ferramenta/Biblioteca   | Arquivos Principais                                                                                    | Descrição                |
-| ------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------ |
-| **Regras de Negócio (Se X, então Y)** | Supabase + React Query  | `src/hooks/logistics/useBusinessRules.tsx`, `src/components/automation/BusinessRulesManager.tsx`       | Automação configurável   |
-| **Integração Bitrix24**               | Supabase Edge Functions | `supabase/functions/bitrix24-integration/`, `src/hooks/useBitrix24.tsx (nao localizado em 2026-11-23)` | CRM sync                 |
-| **Integração n8n**                    | Supabase Edge Functions | `docs/pendencias/01-06-n8n-integration.md` (function nao existe), `src/hooks/useN8n.tsx (nao localizado em 2026-11-23)`           | Workflows externos       |
-| **API Pública**                       | Supabase Edge Functions | `docs/pendencias/01-07-public-api.md` (function nao existe)                                                                       | Endpoints para terceiros |
-| **Webhooks Lalamove**                 | Supabase Edge Functions | `supabase/functions/lalamove-webhook/`                                                                 | Receber eventos externos |
+| Funcionalidade                        | Ferramenta/Biblioteca   | Arquivos Principais                                                                                                     | Descrição                |
+| ------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| **Regras de Negócio (Se X, então Y)** | Supabase + React Query  | `src/hooks/logistics/useBusinessRules.tsx`, `src/components/automation/BusinessRulesManager.tsx`                        | Automação configurável   |
+| **Integração Bitrix24**               | Supabase Edge Functions | `supabase/functions/bitrix24-integration/`, `src/hooks/useBitrix24.tsx (nao localizado em 2026-11-23)`                  | CRM sync                 |
+| **Integração n8n**                    | Supabase Edge Functions | `docs/pendencias/01-06-n8n-integration.md` (function nao existe), `src/hooks/useN8n.tsx (nao localizado em 2026-11-23)` | Workflows externos       |
+| **API Pública**                       | Supabase Edge Functions | `docs/pendencias/01-07-public-api.md` (function nao existe)                                                             | Endpoints para terceiros |
+| **Webhooks Lalamove**                 | Supabase Edge Functions | `supabase/functions/lalamove-webhook/`                                                                                  | Receber eventos externos |
 
 ### Estrutura de Regras de Negócio
 
@@ -716,7 +718,7 @@ src/
 │   ├── transportadoras/ # Rotas
 │   └── ui/              # Shadcn components
 ├── hooks/               # Custom hooks (48+)
-├── i18n/                # Internacionalização
+├── i18n.ts              # Internacionalização (ARQUIVO, não pasta — ver seção de i18n)
 ├── integrations/
 │   └── supabase/        # Cliente Supabase
 ├── lib/                 # Utilitários
@@ -746,8 +748,9 @@ VITE_SUPABASE_URL=https://xxx.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=eyJ...
 VITE_SUPABASE_PROJECT_ID=xxx
 
-# Mapbox (secrets no Supabase)
-MAPBOX_ACCESS_TOKEN=pk.xxx
+# Mapbox: NAO EXISTE MAIS (2026-12-02). O token herdado do Lovable foi revogado e
+# `get-mapbox-token` removida (etapa 295 / S-08); os mapas usam MapLibre com
+# estilos sem token (`src/lib/mapStyles.ts`). Nao recrie MAPBOX_ACCESS_TOKEN.
 
 # OpenAI (secrets no Supabase)
 OPENAI_API_KEY=sk-xxx

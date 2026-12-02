@@ -257,17 +257,17 @@ Acesso lido da prop real em `src/App.tsx` (`requiredRole="admin"`), não do wrap
 
 **Números (de `docs/contexto/codigo/banco.json`, reconstruído de 248 migrations + `types.ts`):**
 
-| Objeto                                                     | Quantidade                     |
-| ---------------------------------------------------------- | ------------------------------ |
-| Tabelas (sem contar partições)                             | **105**                        |
-| Partições mensais (`audit_logs`, `rastreamento_historico`) | 37                             |
-| Funções SQL                                                | **112**                        |
-| Triggers                                                   | **86**                         |
-| Cron jobs (`pg_cron`)                                      | **28**                         |
-| Views (2 materializadas em `internal`)                     | 6                              |
-| Buckets de storage                                         | 5                              |
-| Enums de domínio                                           | 7                              |
-| Extensões                                                  | `pg_cron`, `pg_net`, `pg_trgm` |
+| Objeto                                                     | Quantidade                                                                      |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Tabelas (sem contar partições)                             | **105**                                                                         |
+| Partições mensais (`audit_logs`, `rastreamento_historico`) | 37                                                                              |
+| Funções SQL                                                | **112**                                                                         |
+| Triggers                                                   | **86**                                                                          |
+| Cron jobs (`pg_cron`)                                      | **29** (medido em `origin/contexto:docs/contexto/supabase/cron.md`, 2026-12-02) |
+| Views (2 materializadas em `internal`)                     | 6                                                                               |
+| Buckets de storage                                         | 5                                                                               |
+| Enums de domínio                                           | 7                                                                               |
+| Extensões                                                  | `pg_cron`, `pg_net`, `pg_trgm`                                                  |
 
 **Aviso emitido pelo próprio gerador, que vale como armadilha para o executor:**
 `"52 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas
@@ -303,7 +303,7 @@ assunto de `03-ACHADOS.md`.
 Três buckets existem e **nenhum código os usa** — ou a funcionalidade de foto/comprovante não foi
 ligada, ou é feita por outro caminho. Ver `03-ACHADOS.md`.
 
-### 8.3 Cron jobs (28)
+### 8.3 Cron jobs (29 — contados no snapshot do banco oficial em 2026-12-02)
 
 | Job                                     | Agenda         | Chama edge                 |
 | --------------------------------------- | -------------- | -------------------------- |

@@ -31,6 +31,10 @@ export interface Coleta {
   custo_estimado?: number;
   custo_real?: number;
   created_at: string;
+  /** Travamento otimista (ficha 01-05): a tela manda a versão que leu e o
+   * update só casa se ninguém salvou no meio. Pode ser nulo em linha criada
+   * antes da coluna existir — nesse caso o filtro é omitido. */
+  version?: number | null;
   fornecedores?: {
     razao_social: string;
     nome_fantasia: string | null;

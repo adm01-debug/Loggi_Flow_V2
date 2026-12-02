@@ -1,4 +1,7 @@
-/* eslint-disable max-lines, sonarjs/cognitive-complexity */
+/* eslint-disable max-lines -- arquivo legado grande; a supressao de
+   sonarjs/cognitive-complexity saiu em 2026-12-02 porque a simplificacao do
+   confirmPasskeyPresence (ficha 07-02) derrubou a complexidade abaixo do
+   limite e o proprio lint passou a acusar a supressao como inutil. */
 import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -68,7 +71,8 @@ export function useWebAuthn() {
     }
 
     try {
-      const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+      const available =
+        await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
       setIsSupported(available);
       return available;
     } catch {
@@ -96,121 +100,155 @@ export function useWebAuthn() {
   }, [user]);
 
   // Register a new passkey
-  const registerPasskey = useCallback(async (friendlyName?: string) => {
-    if (!user) {
-      toast.error("Você precisa estar logado para registrar uma passkey");
-      return false;
-    }
-
-    const supported = await checkSupport();
-    if (!supported) {
-      toast.error("Seu dispositivo não suporta autenticação biométrica");
-      return false;
-    }
-
-    setIsLoading(true);
-
-    try {
-      // Generate and store challenge
-      const challenge = generateChallenge();
-      
-      const { error: challengeError } = await supabase
-        .from("webauthn_challenges")
-        .insert({
-          user_id: user.id,
-          challenge,
-          type: "registration",
-        });
-
-      if (challengeError) throw challengeError;
-
-      // Create credential options
-      const publicKeyCredentialCreationOptions: PublicKeyCredentialCreationOptions = {
-        challenge: base64URLDecode(challenge),
-        rp: {
-          name: "LogiFlow",
-          id: window.location.hostname,
-        },
-        user: {
-          id: new TextEncoder().encode(user.id),
-          name: user.email || "user",
-          displayName: user.email?.split("@")[0] || "User",
-        },
-        pubKeyCredParams: [
-          { alg: -7, type: "public-key" },  // ES256
-          { alg: -257, type: "public-key" }, // RS256
-        ],
-        authenticatorSelection: {
-          authenticatorAttachment: "platform",
-          userVerification: "required",
-          residentKey: "preferred",
-        },
-        timeout: 60000,
-        attestation: "none",
-      };
-
-      // Create credential
-      const credential = await navigator.credentials.create({
-        publicKey: publicKeyCredentialCreationOptions,
-      }) as PublicKeyCredential;
-
-      if (!credential) {
-        throw new Error("Falha ao criar credencial");
+  const registerPasskey = useCallback(
+    async (friendlyName?: string) => {
+      if (!user) {
+        toast.error("Você precisa estar logado para registrar uma passkey");
+        return false;
       }
 
-      const response = credential.response as AuthenticatorAttestationResponse;
-      
-      // Extract public key
-      const publicKeyBuffer = response.getPublicKey?.();
-      const publicKey = publicKeyBuffer ? base64URLEncode(publicKeyBuffer) : base64URLEncode(response.attestationObject);
+      const supported = await checkSupport();
+      if (!supported) {
+        toast.error("Seu dispositivo não suporta autenticação biométrica");
+        return false;
+      }
 
-      // Get transports if available
-      const transports = response.getTransports?.() || [];
+      setIsLoading(true);
 
-      // Store credential in database
-      const { error: insertError } = await supabase
-        .from("webauthn_credentials")
-        .insert({
-          user_id: user.id,
-          credential_id: base64URLEncode(credential.rawId),
-          public_key: publicKey,
-          counter: 0,
-          device_type: getDeviceType(),
-          transports,
-          friendly_name: friendlyName || `${getDeviceType()} - ${new Date().toLocaleDateString()}`,
-        });
+      try {
+        // Generate and store challenge
+        const challenge = generateChallenge();
 
-      if (insertError) throw insertError;
+        const { error: challengeError } = await supabase
+          .from("webauthn_challenges")
+          .insert({
+            user_id: user.id,
+            challenge,
+            type: "registration",
+          });
 
-      // Log security event
-      await supabase.from("security_events").insert({
-        user_id: user.id,
-        event_type: "passkey_registered",
-        description: `Nova passkey registrada: ${friendlyName || getDeviceType()}`,
-        severity: "info",
-      });
+        if (challengeError) throw challengeError;
 
-      toast.success("Passkey registrada com sucesso!");
-      await fetchCredentials();
-      return true;
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        if (error.name === "NotAllowedError") {
-          toast.error("Registro cancelado pelo usuário");
-        } else if (error.name === "SecurityError") {
-          toast.error("Erro de segurança. Verifique se está usando HTTPS");
-        } else {
-          toast.error("Erro ao registrar passkey");
+        // Create credential options
+        const publicKeyCredentialCreationOptions: PublicKeyCredentialCreationOptions =
+          {
+            challenge: base64URLDecode(challenge),
+            rp: {
+              name: "LogiFlow",
+              id: window.location.hostname,
+            },
+            user: {
+              id: new TextEncoder().encode(user.id),
+              name: user.email || "user",
+              displayName: user.email?.split("@")[0] || "User",
+            },
+            pubKeyCredParams: [
+              { alg: -7, type: "public-key" }, // ES256
+              { alg: -257, type: "public-key" }, // RS256
+            ],
+            authenticatorSelection: {
+              authenticatorAttachment: "platform",
+              userVerification: "required",
+              residentKey: "preferred",
+            },
+            timeout: 60000,
+            attestation: "none",
+          };
+
+        // Create credential
+        const credential = (await navigator.credentials.create({
+          publicKey: publicKeyCredentialCreationOptions,
+        })) as PublicKeyCredential;
+
+        if (!credential) {
+          throw new Error("Falha ao criar credencial");
         }
-      }
-      return false;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user, checkSupport, fetchCredentials]);
 
-  // Authenticate with passkey
-  const authenticateWithPasskey = useCallback(async (email?: string) => {
+        const response =
+          credential.response as AuthenticatorAttestationResponse;
+
+        // Extract public key
+        const publicKeyBuffer = response.getPublicKey?.();
+        const publicKey = publicKeyBuffer
+          ? base64URLEncode(publicKeyBuffer)
+          : base64URLEncode(response.attestationObject);
+
+        // Get transports if available
+        const transports = response.getTransports?.() || [];
+
+        // Store credential in database
+        const { error: insertError } = await supabase
+          .from("webauthn_credentials")
+          .insert({
+            user_id: user.id,
+            credential_id: base64URLEncode(credential.rawId),
+            public_key: publicKey,
+            counter: 0,
+            device_type: getDeviceType(),
+            transports,
+            friendly_name:
+              friendlyName ||
+              `${getDeviceType()} - ${new Date().toLocaleDateString()}`,
+          });
+
+        if (insertError) throw insertError;
+
+        // Log security event
+        await supabase.from("security_events").insert({
+          user_id: user.id,
+          event_type: "passkey_registered",
+          description: `Nova passkey registrada: ${friendlyName || getDeviceType()}`,
+          severity: "info",
+        });
+
+        toast.success("Passkey registrada com sucesso!");
+        await fetchCredentials();
+        return true;
+      } catch (error: unknown) {
+        if (error instanceof Error) {
+          if (error.name === "NotAllowedError") {
+            toast.error("Registro cancelado pelo usuário");
+          } else if (error.name === "SecurityError") {
+            toast.error("Erro de segurança. Verifique se está usando HTTPS");
+          } else {
+            toast.error("Erro ao registrar passkey");
+          }
+        }
+        return false;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [user, checkSupport, fetchCredentials],
+  );
+
+  /**
+   * Confirma a **presença** do dono da passkey — NÃO é login.
+   *
+   * Antes isto se chamava `authenticateWithPasskey`, aceitava um e-mail, buscava
+   * a credencial **por `credential_id` em todos os usuários** e devolvia o
+   * `user_id` encontrado, **sem verificar a assinatura** (`response.signature`
+   * nunca era lido). Nada autenticava: o retorno era o id de quem tivesse aquela
+   * credencial no banco. Como login, isso seria bypass — e o formato convidava o
+   * próximo agente a ligar no `Auth.tsx`.
+   *
+   * O que existe de verdade é o uso atual: confirmar biometria de **quem já está
+   * logado** (`BiometricConsentModal`). Então a função passou a:
+   *   - exigir sessão (`user`) e recusar sem ela;
+   *   - procurar a credencial **restrita ao usuário da sessão**, para não poder
+   *     resolver no id de outra pessoa;
+   *   - devolver só `credentialId` — não há `userId` para alguém "virar".
+   *
+   * Login por passkey de verdade exige edge function com challenge guardado no
+   * servidor, verificação da assinatura contra a chave pública e emissão de
+   * sessão; nada disso existe aqui. Ficha: docs/pendencias/07-02-passkeys.md
+   */
+  const confirmPasskeyPresence = useCallback(async () => {
+    if (!user) {
+      toast.error("Entre na sua conta antes de confirmar a biometria");
+      return null;
+    }
+
     const supported = await checkSupport();
     if (!supported) {
       toast.error("Seu dispositivo não suporta autenticação biométrica");
@@ -222,57 +260,48 @@ export function useWebAuthn() {
     try {
       // Generate challenge
       const challenge = generateChallenge();
-      
-      // Store challenge without user_id (for login)
+
       const { error: challengeError } = await supabase
         .from("webauthn_challenges")
         .insert({
           challenge,
+          user_id: user.id,
           type: "authentication",
         });
 
       if (challengeError) throw challengeError;
 
-      // Get allowed credentials if we have the email
+      // Só as credenciais DESTE usuário entram em `allowCredentials`: o
+      // navegador nem oferece passkey de outra pessoa.
       let allowCredentials: PublicKeyCredentialDescriptor[] | undefined;
-      
-      if (email) {
-        // Try to find user's credentials by looking up their profile
-        const { data: profileData } = await supabase
-          .from("profiles")
-          .select("id")
-          .eq("email", email)
-          .maybeSingle();
+      const { data: userCredentials } = await supabase
+        .from("webauthn_credentials")
+        .select("credential_id, transports")
+        .eq("user_id", user.id);
 
-        if (profileData) {
-          const { data: userCredentials } = await supabase
-            .from("webauthn_credentials")
-            .select("credential_id, transports")
-            .eq("user_id", profileData.id);
-
-          if (userCredentials && userCredentials.length > 0) {
-            allowCredentials = userCredentials.map((cred) => ({
-              type: "public-key" as const,
-              id: base64URLDecode(cred.credential_id),
-              transports: (cred.transports as AuthenticatorTransport[]) || undefined,
-            }));
-          }
-        }
+      if (userCredentials && userCredentials.length > 0) {
+        allowCredentials = userCredentials.map((cred) => ({
+          type: "public-key" as const,
+          id: base64URLDecode(cred.credential_id),
+          transports:
+            (cred.transports as AuthenticatorTransport[]) || undefined,
+        }));
       }
 
       // Create authentication options
-      const publicKeyCredentialRequestOptions: PublicKeyCredentialRequestOptions = {
-        challenge: base64URLDecode(challenge),
-        rpId: window.location.hostname,
-        userVerification: "required",
-        timeout: 60000,
-        allowCredentials,
-      };
+      const publicKeyCredentialRequestOptions: PublicKeyCredentialRequestOptions =
+        {
+          challenge: base64URLDecode(challenge),
+          rpId: window.location.hostname,
+          userVerification: "required",
+          timeout: 60000,
+          allowCredentials,
+        };
 
       // Get credential
-      const credential = await navigator.credentials.get({
+      const credential = (await navigator.credentials.get({
         publicKey: publicKeyCredentialRequestOptions,
-      }) as PublicKeyCredential;
+      })) as PublicKeyCredential;
 
       if (!credential) {
         throw new Error("Autenticação falhou");
@@ -280,21 +309,28 @@ export function useWebAuthn() {
 
       const credentialId = base64URLEncode(credential.rawId);
 
-      // Find the credential in database
+      // Restrito ao usuário da sessão. O embed
+      // `profiles!webauthn_credentials_user_id_fkey(email)` saiu: a FK aponta
+      // para `auth.users(id)`, não para `profiles`, então aquele join nunca
+      // devolveu e-mail nenhum.
       const { data: storedCredential, error: findError } = await supabase
         .from("webauthn_credentials")
-        .select("*, profiles!webauthn_credentials_user_id_fkey(email)")
+        .select("id, user_id, credential_id")
         .eq("credential_id", credentialId)
+        .eq("user_id", user.id)
         .maybeSingle();
 
       if (findError || !storedCredential) {
-        throw new Error("Credencial não encontrada");
+        throw new Error("Credencial não encontrada para este usuário");
       }
 
       // Update counter and last_used_at
       const response = credential.response as AuthenticatorAssertionResponse;
       const authenticatorData = new Uint8Array(response.authenticatorData);
-      const counter = new DataView(authenticatorData.buffer).getUint32(33, false);
+      const counter = new DataView(authenticatorData.buffer).getUint32(
+        33,
+        false,
+      );
 
       await supabase
         .from("webauthn_credentials")
@@ -304,20 +340,19 @@ export function useWebAuthn() {
         })
         .eq("id", storedCredential.id);
 
-      // Log security event
+      // O evento dizia "Login realizado com passkey", que nunca foi verdade.
       await supabase.from("security_events").insert({
         user_id: storedCredential.user_id,
-        event_type: "passkey_authentication",
-        description: "Login realizado com passkey",
+        event_type: "passkey_presence_confirmed",
+        description: "Presenca confirmada por passkey (nao e login)",
         severity: "info",
       });
 
-      toast.success("Autenticação biométrica bem-sucedida!");
-      
-      return {
-        userId: storedCredential.user_id,
-        credentialId: storedCredential.credential_id,
-      };
+      toast.success("Biometria confirmada!");
+
+      // Sem `userId` de propósito: não há identidade a devolver, porque nada
+      // aqui autentica — a sessão já é a do próprio usuário.
+      return { credentialId: storedCredential.credential_id };
     } catch (error: unknown) {
       if (error instanceof Error) {
         if (error.name === "NotAllowedError") {
@@ -330,63 +365,69 @@ export function useWebAuthn() {
     } finally {
       setIsLoading(false);
     }
-  }, [checkSupport]);
+  }, [checkSupport, user]);
 
   // Delete a passkey
-  const deletePasskey = useCallback(async (credentialId: string) => {
-    if (!user) return false;
+  const deletePasskey = useCallback(
+    async (credentialId: string) => {
+      if (!user) return false;
 
-    setIsLoading(true);
+      setIsLoading(true);
 
-    try {
-      const { error } = await supabase
-        .from("webauthn_credentials")
-        .delete()
-        .eq("id", credentialId)
-        .eq("user_id", user.id);
+      try {
+        const { error } = await supabase
+          .from("webauthn_credentials")
+          .delete()
+          .eq("id", credentialId)
+          .eq("user_id", user.id);
 
-      if (error) throw error;
+        if (error) throw error;
 
-      // Log security event
-      await supabase.from("security_events").insert({
-        user_id: user.id,
-        event_type: "passkey_deleted",
-        description: "Passkey removida",
-        severity: "warning",
-      });
+        // Log security event
+        await supabase.from("security_events").insert({
+          user_id: user.id,
+          event_type: "passkey_deleted",
+          description: "Passkey removida",
+          severity: "warning",
+        });
 
-      toast.success("Passkey removida com sucesso");
-      await fetchCredentials();
-      return true;
-    } catch {
-      toast.error("Erro ao remover passkey");
-      return false;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user, fetchCredentials]);
+        toast.success("Passkey removida com sucesso");
+        await fetchCredentials();
+        return true;
+      } catch {
+        toast.error("Erro ao remover passkey");
+        return false;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [user, fetchCredentials],
+  );
 
   // Rename a passkey
-  const renamePasskey = useCallback(async (credentialId: string, newName: string) => {
-    if (!user) return false;
+  const renamePasskey = useCallback(
+    async (credentialId: string, newName: string) => {
+      if (!user) return false;
 
-    try {
-      const { error } = await supabase
-        .from("webauthn_credentials")
-        .update({ friendly_name: newName })
-        .eq("id", credentialId)
-        .eq("user_id", user.id);
+      try {
+        const { error } = await supabase
+          .from("webauthn_credentials")
+          .update({ friendly_name: newName })
+          .eq("id", credentialId)
+          .eq("user_id", user.id);
 
-      if (error) throw error;
+        if (error) throw error;
 
-      toast.success("Nome atualizado");
-      await fetchCredentials();
-      return true;
-    } catch {
-      toast.error("Erro ao renomear passkey");
-      return false;
-    }
-  }, [user, fetchCredentials]);
+        toast.success("Nome atualizado");
+        await fetchCredentials();
+        return true;
+      } catch {
+        toast.error("Erro ao renomear passkey");
+        return false;
+      }
+    },
+    [user, fetchCredentials],
+  );
 
   return {
     isLoading,
@@ -395,7 +436,7 @@ export function useWebAuthn() {
     checkSupport,
     fetchCredentials,
     registerPasskey,
-    authenticateWithPasskey,
+    confirmPasskeyPresence,
     deletePasskey,
     renamePasskey,
   };

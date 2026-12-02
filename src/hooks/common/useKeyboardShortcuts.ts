@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 export interface ShortcutOptions {
@@ -9,14 +9,89 @@ export interface ShortcutOptions {
   disabled?: boolean;
 }
 
-export const shortcutsList = [
-  { key: "K", label: "Busca Global", modifier: "Cmd/Ctrl" },
-  { key: "H", label: "Início", modifier: "Alt" },
-  { key: "←", label: "Voltar", modifier: "Alt" },
-  { key: "→", label: "Avançar", modifier: "Alt" },
-  { key: "N", label: "Novo Despacho", modifier: "Alt" },
-  { key: "P", label: "Meu Perfil", modifier: "Alt" },
+export interface GlobalShortcut {
+  /** Teclas como mostrar na tela. Sequência usa "então": ["G", "então", "D"]. */
+  keys: string[];
+  description: string;
+  category: string;
+}
+
+/**
+ * Fonte única dos atalhos **que existem de verdade**. O modal de ajuda
+ * (`KeyboardShortcutsHelp`) lê daqui.
+ *
+ * Antes havia duas listas e nenhuma batia com o código: `shortcutsList` aqui
+ * (6 itens) e um array próprio no modal com 13, anunciando Ctrl+B, Ctrl+N,
+ * Ctrl+S, Ctrl+E e Delete — nenhum deles implementado. Quem entra numa lista
+ * destas tem de ter handler registrado.
+ */
+export const GLOBAL_SHORTCUTS: GlobalShortcut[] = [
+  {
+    keys: ["Alt", "←"],
+    description: "Voltar para a tela anterior",
+    category: "Navegação",
+  },
+  { keys: ["Alt", "→"], description: "Avançar", category: "Navegação" },
+  {
+    keys: ["Alt", "H"],
+    description: "Ir para o início",
+    category: "Navegação",
+  },
+  {
+    keys: ["Alt", "N"],
+    description: "Ir para Despachos",
+    category: "Navegação",
+  },
+  {
+    keys: ["Alt", "P"],
+    description: "Ir para Meu perfil",
+    category: "Navegação",
+  },
+  {
+    keys: ["G", "então", "D"],
+    description: "Ir para o Dashboard",
+    category: "Sequências",
+  },
+  {
+    keys: ["G", "então", "C"],
+    description: "Ir para Coletas",
+    category: "Sequências",
+  },
+  {
+    keys: ["Ctrl", "K"],
+    description: "Abrir a busca global",
+    category: "Navegação",
+  },
+  {
+    keys: ["Ctrl", "/"],
+    description: "Mostrar estes atalhos",
+    category: "Ajuda",
+  },
+  {
+    keys: ["Shift", "?"],
+    description: "Mostrar estes atalhos",
+    category: "Ajuda",
+  },
+  { keys: ["Esc"], description: "Fechar o diálogo aberto", category: "Geral" },
 ];
+
+/** Sequências registradas pelo `useGlobalShortcuts`: prefixo G + segunda tecla. */
+export const SHORTCUT_SEQUENCE_PREFIX = "g";
+
+/** Janela para digitar a segunda tecla da sequência. */
+export const SHORTCUT_SEQUENCE_TIMEOUT_MS = 1500;
+
+/**
+ * `true` quando o foco está num campo de digitação — atalho de letra isolada
+ * (como a sequência G+D) não pode roubar a tecla de quem está escrevendo.
+ */
+export function isTypingTarget(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el || typeof el.tagName !== "string") return false;
+  const tag = el.tagName.toUpperCase();
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return el.isContentEditable === true;
+}
 
 export function formatShortcut(key: string, options: ShortcutOptions) {
   const parts = [];
@@ -60,6 +135,73 @@ export function useKeyboardShortcut(
   }, [key, callback, options]);
 }
 
+/**
+ * Sequência de duas teclas (estilo Gmail): pressione `prefix`, depois a segunda
+ * tecla dentro de `SHORTCUT_SEQUENCE_TIMEOUT_MS`. Ignora quando o foco está num
+ * campo de digitação e quando há modificador (Ctrl/Alt/Meta) pressionado.
+ */
+export function useKeySequence(
+  prefix: string,
+  actions: Record<string, () => void>,
+  options: { disabled?: boolean } = {},
+) {
+  // Ref atualizada em efeito, nao no corpo do render: escrever em ref durante o
+  // render e impuro e o lint reprova. O objeto `actions` e recriado a cada render,
+  // entao este efeito roda sempre — e so uma atribuicao.
+  const actionsRef = useRef(actions);
+  useEffect(() => {
+    actionsRef.current = actions;
+  }, [actions]);
+
+  useEffect(() => {
+    if (options.disabled) return;
+
+    let armed = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const disarm = () => {
+      armed = false;
+      if (timer) clearTimeout(timer);
+      timer = undefined;
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!event.key) return;
+      if (event.ctrlKey || event.altKey || event.metaKey) {
+        disarm();
+        return;
+      }
+      if (isTypingTarget(event.target)) {
+        disarm();
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+
+      if (armed) {
+        const action = actionsRef.current[key];
+        disarm();
+        if (action) {
+          event.preventDefault();
+          action();
+        }
+        return;
+      }
+
+      if (key === prefix.toLowerCase()) {
+        armed = true;
+        timer = setTimeout(disarm, SHORTCUT_SEQUENCE_TIMEOUT_MS);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      disarm();
+    };
+  }, [prefix, options.disabled]);
+}
+
 export function useGlobalShortcuts() {
   const navigate = useNavigate();
 
@@ -76,6 +218,13 @@ export function useGlobalShortcuts() {
   useKeyboardShortcut("h", () => navigate("/"), { alt: true });
   useKeyboardShortcut("n", () => navigate("/despachos"), { alt: true });
   useKeyboardShortcut("p", () => navigate("/perfil"), { alt: true });
+
+  // Sequências G+D e G+C, prometidas em docs/INVENTARIO_FUNCIONALIDADES.md e
+  // docs/PLANO_MELHORIAS_2026.md e até aqui inexistentes (ficha 01-15).
+  useKeySequence(SHORTCUT_SEQUENCE_PREFIX, {
+    d: () => navigate("/"),
+    c: () => navigate("/coletas"),
+  });
 }
 
 export function useShortcutsDialog() {

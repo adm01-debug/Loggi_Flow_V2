@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, redact } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 
 // Curto de proposito: a tela do admin espera a resposta.
 const SEND_EMAIL_TIMEOUT_MS = 5_000;
@@ -16,6 +17,32 @@ serve(async (req: Request) => {
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
+  }
+
+  // Rate limit por IP (pedido de redefinicao de senha: 5/min por IP). Esta funcao nao tinha limite nenhum, apesar de
+  // `docs/SECURITY_AUDIT_REPORT.md` afirmar que as funcoes sensiveis tinham
+  // (ficha docs/pendencias/07-09-rate-limiting.md). Versao `Safe`: se o limitador
+  // nao alcancar `rate_limit_logs`, segue permitindo e registra — indisponibilidade
+  // aqui machuca mais que excesso de chamada, e a auth da funcao continua valendo.
+  const rateLimit = await checkRateLimitSafe(req, "send-password-reset", {
+    maxRequests: 5,
+    windowMs: 60000,
+  });
+  if (!rateLimit.allowed) {
+    return new Response(
+      JSON.stringify({
+        error: "rate_limited",
+        message: "Muitas requisicoes. Tente novamente em alguns instantes.",
+      }),
+      {
+        status: 429,
+        headers: {
+          ...headers,
+          "Content-Type": "application/json",
+          "Retry-After": "60",
+        },
+      },
+    );
   }
 
   try {
@@ -117,7 +144,9 @@ serve(async (req: Request) => {
       req.headers.get("origin") || "https://loggi-flow-v2.vercel.app";
     const redirectTo = `${origin}/reset-password`;
 
-    log.info(`Generating password reset link for: ${redact(resetRequest.email)}`);
+    log.info(
+      `Generating password reset link for: ${redact(resetRequest.email)}`,
+    );
     log.info(`Redirect URL: ${redirectTo}`);
 
     // generateLink só gera o link de recuperação — NÃO envia e-mail. O envio
@@ -180,9 +209,7 @@ serve(async (req: Request) => {
       log.error("Error updating request status:", updateError);
     }
 
-    log.info(
-      `Password reset approved for request: ${requestId}`,
-    );
+    log.info(`Password reset approved for request: ${requestId}`);
 
     return new Response(
       JSON.stringify({ success: true, message: "Password reset email sent" }),

@@ -4,6 +4,7 @@ import { log, redact } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { requireUser } from "../_shared/auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 
 interface NewDeviceAlertRequest {
   user_id: string;
@@ -25,6 +26,32 @@ const handler = async (req: Request): Promise<Response> => {
     return new Response(null, { headers });
   }
 
+  // Rate limit por IP (alerta de novo aparelho: 10/min por IP). Esta funcao nao tinha limite nenhum, apesar de
+  // `docs/SECURITY_AUDIT_REPORT.md` afirmar que as funcoes sensiveis tinham
+  // (ficha docs/pendencias/07-09-rate-limiting.md). Versao `Safe`: se o limitador
+  // nao alcancar `rate_limit_logs`, segue permitindo e registra — indisponibilidade
+  // aqui machuca mais que excesso de chamada, e a auth da funcao continua valendo.
+  const rateLimit = await checkRateLimitSafe(req, "new-device-alert", {
+    maxRequests: 10,
+    windowMs: 60000,
+  });
+  if (!rateLimit.allowed) {
+    return new Response(
+      JSON.stringify({
+        error: "rate_limited",
+        message: "Muitas requisicoes. Tente novamente em alguns instantes.",
+      }),
+      {
+        status: 429,
+        headers: {
+          ...headers,
+          "Content-Type": "application/json",
+          "Retry-After": "60",
+        },
+      },
+    );
+  }
+
   const auth = await requireUser(req);
   if (!auth.ok) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -36,10 +63,7 @@ const handler = async (req: Request): Promise<Response> => {
   const userEmail = String(auth.claims.email ?? "");
 
   try {
-    const {
-      device_info,
-      login_time,
-    }: NewDeviceAlertRequest = await req.json();
+    const { device_info, login_time }: NewDeviceAlertRequest = await req.json();
 
     log.info(`Sending new device alert to ${redact(userEmail)}`);
 

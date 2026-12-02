@@ -35,6 +35,7 @@ MELHOR_ENVIO_SANDBOX|opcional; true liga o sandbox fora do projeto de producao
 LALAMOVE_API_KEY|
 LALAMOVE_API_SECRET|tambem e' o HMAC do lalamove-webhook
 LALAMOVE_BASE_URL|opcional; padrao https://rest.lalamove.com
+LALAMOVE_SANDBOX|opcional; true liga o sandbox fora do projeto de producao
 CARRIER_WEBHOOK_SECRET|HMAC do carrier-webhook-receiver (sem ele o webhook recusa tudo)
 # ── IA ──
 GOOGLE_API_KEY|predict-delays e ai-logistics-assistant
@@ -55,10 +56,11 @@ BITRIX24_WEBHOOK_URL|https://promobrindes.bitrix24.com.br/rest/1/...
 NEXUS_WEBHOOK_SECRET|HMAC do nexus-webhook-receiver (obrigatorio quando definido)
 EXTERNAL_SUPABASE_URL|external-db-bridge: OUTRO projeto Supabase, nunca o oficial
 EXTERNAL_SUPABASE_SERVICE_KEY|external-db-bridge
-EXTERNAL_DB_ALLOWED_TABLES|opcional; tabelas liberadas no bridge (virgula)
-EXTERNAL_DB_ALLOWED_RPCS|opcional; RPCs liberadas no bridge (virgula)
+EXTERNAL_DB_ALLOWED_TABLES|tabelas liberadas no bridge (virgula); vazio = nega tudo
+EXTERNAL_DB_ALLOWED_RPCS|RPCs liberadas no bridge (virgula); vazio = nega tudo
 # ── Cache (Upstash Redis) ──
-# Sem UPSTASH_REDIS_REST_*: rate limiting usa fallback em memoria (funciona, sem persistencia entre cold starts)
+# UPSTASH_REDIS_REST_*: cache de cotacao em lalamove-api, rodonaves-api e melhor-envio-api.
+# O rate limit NAO usa Redis - conta em public.rate_limit_logs (_shared/rateLimiter.ts).
 UPSTASH_REDIS_REST_URL|https://...upstash.io
 UPSTASH_REDIS_REST_TOKEN|
 # ── Push (Web Push) ──

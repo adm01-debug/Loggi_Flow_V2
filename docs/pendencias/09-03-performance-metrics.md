@@ -2,6 +2,32 @@
 
 - **Origem**: seção 9 (BANCO) da auditoria 2026-11-20.
 - **Estado real**: verificar na execução.
-- **Status**: ABERTO (reconciliação 2026-11-29)
+- **Status**: PRONTO PARA APLICAR (2026-12-02) — front corrigido; produtor escrito, aplicar é decisão do dono
 - **Evidência (2026-11-29)**: Confirmado: PR #529 (7e81171) removeu update_performance_metrics (mensagem do commit cita 'nenhum chamador em src/, supabase/functions/ ou scripts/, nenhum trigger... nenhum cron job'). docs/contexto/supabase/stats.md:147,149 mostra performance_metrics e sla_alerts com 0 linhas. docs/contexto/supabase/triggers.md:89 só tem trg_performance_metrics_updated_at (ajusta updated_at, não grava métrica). grep em supabase/functions/, src/, scripts/ não acha nenhum INSERT nessas tabelas; as únicas ocorrências fora de types.ts/grants-baseline.json são leituras em useSLAMetrics.tsx, useDashboardMetrics.tsx e Relatorios.tsx. src/hooks/logistics/useSLAMetrics.tsx:38 ainda tem `nome: \`Entity ${c.entity_id.slice(0,8)}\``e :51`tendenciaSemanal: []`.
 - **Falta (2026-11-29)**: Falta um produtor real (função + cron ou trigger, como migration aprovada pelo dono) que calcule performance_metrics e gere sla_alerts a partir de entregas/coletas reais. Falta trocar o placeholder 'Entity {id}' por join com transportadoras e preencher tendenciaSemanal em useSLAMetrics.tsx:38,51.
+- **Resolução (2026-12-02)**: os dois lados da ficha.
+  1. **Front, já valendo** (`src/hooks/logistics/useSLAMetrics.tsx`):
+     - `nome: \`Entity ${'$'}{c.entity_id.slice(0,8)}\``virou o **nome real** da transportadora, por
+uma consulta única em`transportadoras` com os ids que apareceram nas métricas. Id que não
+       resolve mostra "Transportadora removida" — a métrica sobrevive à exclusão lógica.
+     - `tendenciaSemanal: []` (placeholder) virou a **tendência real**: agrupa as métricas por
+       `period_end` e devolve `{ data, total, taxaOTIF }`, exatamente a forma que
+       `SLADashboard.tsx:30-34` **já esperava**. A tela do gráfico existia pronta e só recebia lista
+       vazia.
+  2. **Produtor, escrito**: `supabase/migrations/20261202150000_produtor_performance_metrics.sql`
+     (+ rollback) cria `public.rebuild_performance_metrics(p_referencia date)`, que recalcula a semana
+     ISO fechada por transportadora a partir de `entregas`:
+     - só entrega com `data_entrega_efetiva` na janela, `transportadora_id` preenchido e
+       `deleted_at IS NULL`;
+     - entrega **sem** `previsao_entrega` não conta como no prazo nem como atrasada, e fica fora do
+       denominador da taxa — chamá-la de pontual inflaria o OTIF;
+     - `average_lead_time_hours` = horas entre `data_despacho` e `data_entrega_efetiva`, só onde as
+       duas existem;
+     - `efficiency_score` = a mesma taxa de SLA, para não inventar segunda fórmula da mesma coisa;
+     - idempotente (apaga a janela antes de inserir), `EXECUTE` só para `service_role`.
+       O `cron.schedule` semanal e a **carga inicial das últimas 8 semanas** ficam comentados no fim do
+       arquivo, prontos para rodar.
+- **Falta (do dono)**: aplicar a migration (`aplicar-migration.yml` com
+  `arquivo=supabase/migrations/20261202150000_produtor_performance_metrics.sql`), rodar a carga inicial
+  e agendar o cron. Até lá as telas seguem vazias — mas agora porque não há dado, não porque o código
+  mente.

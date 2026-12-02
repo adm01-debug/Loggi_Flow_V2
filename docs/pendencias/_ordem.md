@@ -12,6 +12,74 @@ ficha de `docs/pendencias/*.md`. Resultado: **55 ABERTO · 45 PARCIAL · 15 RESO
 Detalhe completo e cruzamento com os 5 planos especulativos novos e o plano de QA de 300 etapas:
 `docs/audit/2026-11-29_reconciliacao_auditoria.md`.
 
+## Execução 2026-12-02 (sessão de nuvem, PR #584)
+
+**63 fichas** executadas nesta rodada. Contagem antes → depois:
+
+| Estado                                                     | Antes | Depois                       |
+| ---------------------------------------------------------- | ----- | ---------------------------- |
+| ABERTO                                                     | 55    | **0**                        |
+| PARCIAL                                                    | 48    | 51                           |
+| RESOLVIDO                                                  | 18    | 66 (+12 `resolvido` antigos) |
+| PRONTO PARA APLICAR (migration escrita, aplicar é do dono) | 0     | 4                            |
+| CONCLUÍDO / DEPENDE_DONO / PR (de rodadas anteriores)      | 31    | 31                           |
+
+**Nenhuma ficha segue ABERTO.** A última (`05-12-ingestao-entregas-coletas`) virou PARCIAL porque a
+pergunta dela já estava respondida no próprio código: a fonte oficial **é o Bitrix24**, três SPAs com
+os `entityTypeId` em `business_rules_config` — não existe integração de ERP em lugar nenhum do repo.
+O trabalho parcial que estava lá (`sync_deals` lendo as 3 SPAs e **descartando** o resultado) foi
+terminado até onde dá sem acesso: os ids agora são gravados em `bitrix_sync_logs`, tabela que a tela de
+integração já lê. O que falta não é decisão, é **acesso**: os campos `ufCrm_*` da conta do dono, para
+saber qual é endereço, peso, NF e prazo. Mapear por adivinhação inseriria dado errado em `entregas`.
+
+### Como ler as 51 PARCIAL
+
+Nenhuma delas está parada por falta de engenharia. Em cada ficha, a seção "Falta" diz qual das três
+coisas trava, e são só três:
+
+1. **DDL/escrita em produção** — migration escrita e esperando aplicação, ou mudança de cron/trigger.
+2. **Custo ou contrato** — monitor de uptime, DSN do Sentry, chamada de IA extra, projeto paralelo
+   para restore drill.
+3. **Decisão de produto ou acesso que só o dono tem** — o que cada permissão protege, quais campos do
+   Bitrix significam o quê, se passkey vira login, se os 7 componentes de CRUD entram no produto.
+
+As 4 migrations escritas e **não aplicadas** (aplicar é escrita em produção):
+
+| Arquivo                                           | O que destrava                                                                  |
+| ------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `20261202120000_streak_por_auth_uid.sql`          | a sequência de dias passa a subir (hoje a tela mostra um número que nunca muda) |
+| `20261202130000_tempo_medio_coleta_real.sql`      | tempo médio de coleta por transportadora deixa de ser `NULL` fixo               |
+| `20261202140000_alerta_rollback_e_wal.sql`        | alerta de rollback (>100/h) e de WAL para os admins                             |
+| `20261202150000_produtor_performance_metrics.sql` | `performance_metrics` deixa de ter 0 linhas; o painel de SLA passa a ter dado   |
+
+Cada uma tem rollback em `supabase/rollbacks/` e é aplicada por
+`aplicar-migration.yml` (`workflow_dispatch`, `confirmacao=APLICAR`).
+
+Cada ficha traz a seção "Resolução (2026-12-02)" com o que foi medido e o que foi feito. Os achados que
+não estavam em nenhuma ficha e apareceram no caminho:
+
+| Achado novo                                                                                                                                | Onde                                          | Gravidade                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- | --------------------------------------------------- |
+| **Push notification morta em produção**: o `sw.js` do workbox sobrescrevia o `public/sw.js` de push; o publicado tinha 0 handler de `push` | `vite.config.ts`, `public/push-sw.js`         | alta — funcionalidade anunciada e inoperante        |
+| **Exclusão física em lote invisível ao gate**: `useBulkActions.bulkDelete` fazia `.from(table).delete()` com tabela em variável            | `src/hooks/common/useBulkActions.ts`          | alta — perda de dado                                |
+| **2 edge functions de cron sem auth nenhuma**, fora da lista da ficha 07-06                                                                | `db-health-snapshot`, `db-regression-monitor` | alta — qualquer um com a anon key pública disparava |
+| **`requireNumber` aceitava `null`/`""`/`true`/`[]` como número** (vira 0)                                                                  | `supabase/functions/_shared/validate.ts`      | média — `peso_kg: null` virava 0 kg                 |
+| **`push-send` devolvia 500 em toda requisição** quando o rate limiter não alcançava o banco                                                | `supabase/functions/push-send/index.ts`       | média — nenhuma notificação sairia                  |
+| **Gate Deno escondia 38 falhas** com `\|\| true`, 2 delas reais                                                                            | `.github/workflows/ci-nexus.yml`              | média — gate que não gateia                         |
+| **Gate de RLS passava verde sem rodar** quando o Supabase estava inalcançável                                                              | `tests/security/*.spec.ts`                    | média — idem                                        |
+| **`seed.sql` abortava**: inseria papéis que não existem no enum `app_role`                                                                 | `supabase/seed.sql`                           | baixa                                               |
+| **Modal de atalhos anunciava 5 atalhos inexistentes**                                                                                      | `KeyboardShortcutsHelp.tsx`                   | baixa                                               |
+
+O que **continua pendendo do dono**, por tipo (detalhe na ficha de cada um):
+
+- **DDL/migration em produção**: 08-01 (streak), 09-03, 09-09, 10-04, 06-07, 09-04 (publicar 3 tabelas),
+  07-13 (sonda real), 10-03 (coluna de `error_events`), 01-18 (purge).
+- **Custo/contrato**: 01-21 (monitor de uptime), 10-02 (DSN do Sentry no Vercel), 06-08 (ligar o refresh
+  de 30 min, 12x mais chamada de IA), 10-06 (restore drill), 11-04 (se quiser `size-limit`).
+- **Produto/arquitetura**: 05-12 (fonte oficial dos pedidos), 06-01 item 2 (gatilhos no servidor),
+  07-02 (passkeys), 07-03 (matriz de permissões), 07-05 (gestão de sessões), 07-20 (login social),
+  01-03 (7 componentes CRUD), 01-19 (RPC `force_logout_all` + tela de chaves).
+
 ## Fase A — Itens QUEBRADOS (seção 2) que alteram dado/mentem ao usuário
 
 ENCERRADA. Feitos via #207/#208 (2.1-2.4), #211/#212 (2.5-2.10, 2.12, 2.14, 2.16), #215 (2.11, 2.13, 2.15). 02-05/02-06 atualizados como resolvidos com evidência.

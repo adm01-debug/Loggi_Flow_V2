@@ -209,7 +209,7 @@ export default function Coletas() {
            data_efetiva_coleta, data_recebimento, qtd_volumes, qtd_recebida,
            peso_estimado_kg, peso_efetivo, codigo_rastreamento, status,
            observacoes, is_reverse, is_urgent, custo_estimado, custo_real,
-           created_at,
+           created_at, version,
            fornecedores!fk_coletas_fornecedor(razao_social, nome_fantasia),
            transportadoras!fk_coletas_transportadora(nome_fantasia)`,
         )

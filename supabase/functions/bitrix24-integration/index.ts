@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
+import { requireUser } from "../_shared/auth.ts";
 
 interface BitrixRequest {
   action:
@@ -25,6 +26,18 @@ serve(async (req) => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
+  }
+
+  // Autenticacao obrigatoria. Chamadores reais: o front (usuario autenticado) e
+  // outras edge functions por invokeFunction, que manda Bearer do service_role —
+  // requireUser aceita os dois e recusa a anon key, que e publica (esta funcao
+  // nao esta em supabase/config.toml, logo o verify_jwt da plataforma aceitaria).
+  const auth = await requireUser(req);
+  if (!auth.ok) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { ...headers, "Content-Type": "application/json" },
+    });
   }
 
   try {
@@ -377,20 +390,60 @@ serve(async (req) => {
         );
         const ocorrenciasData = await ocorrenciasResponse.json();
 
+        // Guarda os IDs trazidos, nao so a contagem: antes os itens das 3 SPAs
+        // eram buscados e DESCARTADOS — o `sync_deals` contava e devolvia o
+        // numero, e nenhuma linha ia para lugar nenhum. Com os ids gravados, a
+        // ingestao em entregas/coletas (ficha 05-12) tem de onde partir, e o
+        // operador ve na tela o que veio.
+        const idsDe = (data: { result?: { items?: { id?: unknown }[] } }) =>
+          (data.result?.items ?? [])
+            .map((item) => item?.id)
+            .filter(
+              (id): id is string | number => id !== undefined && id !== null,
+            )
+            .map(String);
+
+        const coletasIds = idsDe(coletasData);
+        const entregasIds = idsDe(entregasData);
+        const ocorrenciasIds = idsDe(ocorrenciasData);
+
         const syncResults = {
-          coletas_synced: coletasData.result?.items?.length || 0,
-          entregas_synced: entregasData.result?.items?.length || 0,
-          ocorrencias_synced: ocorrenciasData.result?.items?.length || 0,
+          coletas_synced: coletasIds.length,
+          entregas_synced: entregasIds.length,
+          ocorrencias_synced: ocorrenciasIds.length,
           synced_at: new Date().toISOString(),
         };
 
-        // Log sync event
-        await supabase.from("audit_logs").insert({
-          table_name: "bitrix24_sync",
-          record_id: "sync_" + Date.now(),
-          action: "SYNC",
-          new_data: syncResults,
-        });
+        const totalItens =
+          coletasIds.length + entregasIds.length + ocorrenciasIds.length;
+
+        // `bitrix_sync_logs` e a tabela propria para isto, e a tela
+        // IntegracaoBitrix.tsx:96 ja a le. Antes o registro ia para `audit_logs`,
+        // que ninguem consulta para sync, entao a tela mostrava vazio.
+        const { error: erroLog } = await supabase
+          .from("bitrix_sync_logs")
+          .insert({
+            status: "success",
+            synced_items_count: totalItens,
+            details: {
+              ...syncResults,
+              spa_ids: spaIds,
+              // Ids brutos, por entidade: e o que permite ligar o item do Bitrix
+              // ao registro do sistema quando o mapeamento de campos for definido.
+              coletas_ids: coletasIds,
+              entregas_ids: entregasIds,
+              ocorrencias_ids: ocorrenciasIds,
+              // Deixa explicito que o sync so LE do Bitrix; nada e inserido em
+              // entregas/coletas ainda (ficha 05-12).
+              ingestao: "somente_leitura",
+            },
+          });
+
+        if (erroLog) {
+          log.warn("sync_deals: falha ao gravar bitrix_sync_logs", {
+            error: erroLog.message,
+          });
+        }
 
         return new Response(JSON.stringify({ success: true, ...syncResults }), {
           headers: { ...headers, "Content-Type": "application/json" },

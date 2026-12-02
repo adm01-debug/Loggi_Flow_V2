@@ -156,8 +156,10 @@ describe("ai-logistics-assistant/index.ts", () => {
   const src = readFileSync(EDGE, "utf8");
 
   it("usa o parse no lugar do corpo cru", () => {
-    expect(src).toContain(
-      "const { message, conversationHistory, stream } = parseAssistantRequest(body);",
+    // Sem espaço: o prettier do lint-staged quebra a linha quando o arquivo
+    // cresce, e a asserção não pode depender de onde ele decide quebrar.
+    expect(src.replace(/\s+/g, "")).toContain(
+      "const{message,conversationHistory,stream}=parseAssistantRequest(body);",
     );
     expect(src).not.toContain("body.message || body.prompt");
     expect(src).not.toContain("body.conversationHistory");

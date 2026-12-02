@@ -1,11 +1,12 @@
 # C4 Architecture Model - LogiFlow
 
 ## Level 1: System Context Diagram
+
 ```mermaid
 graph TD
     User((Usuário LogiFlow))
     System[LogiFlow System]
-    Supabase[Lovable Cloud / Supabase]
+    Supabase[Supabase Cloud jvfhclubfpxrtrrazrgr]
     Bitrix24[Bitrix24 CRM]
     Lalamove[Lalamove API]
     Rodonaves[Rodonaves API]
@@ -22,6 +23,7 @@ graph TD
 ```
 
 ## Level 2: Container Diagram
+
 ```mermaid
 graph TD
     subgraph Frontend [React Application]
@@ -30,7 +32,7 @@ graph TD
         Services[API Services / Supabase Client]
     end
 
-    subgraph Backend [Lovable Cloud]
+    subgraph Backend [Supabase Cloud jvfhclubfpxrtrrazrgr + Vercel loggi-flow-v2]
         EdgeFuncs[Edge Functions / Deno]
         DB[(PostgreSQL)]
         Storage[Storage / Buckets]
@@ -47,6 +49,7 @@ graph TD
 ```
 
 ## Level 3: Component Diagram (Logistics Feature)
+
 ```mermaid
 graph TD
     UI_Entregas[Page: Entregas]

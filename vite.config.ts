@@ -2,29 +2,40 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
-import { VitePWA } from 'vite-plugin-pwa';
+import { VitePWA } from "vite-plugin-pwa";
 
 // Data-driven vendor chunk mapping keeps `manualChunks` cognitive complexity low.
 // Order matters: first match wins.
 const VENDOR_CHUNKS: ReadonlyArray<readonly [string, readonly string[]]> = [
-  ['vendor-router', ['react-router']],
-  ['vendor-react', ['react-dom', '/react/']],
-  ['vendor-query', ['@tanstack/react-query']],
-  ['vendor-supabase', ['@supabase']],
-  ['vendor-ui', ['@radix-ui']],
-  ['vendor-charts', ['recharts', 'd3-']],
-  ['vendor-motion', ['framer-motion']],
-  ['vendor-maplibre', ['maplibre-gl']],
-  ['vendor-pdf', ['jspdf', 'jspdf-autotable']],
-  ['vendor-html2canvas', ['html2canvas']],
-  ['vendor-xlsx', ['xlsx']],
-  ['vendor-purify', ['dompurify', 'purify']],
-  ['vendor-dates', ['date-fns']],
-  ['vendor-carousel', ['embla-carousel']],
-  ['vendor-dnd', ['@dnd-kit']],
-  ['vendor-markdown', ['react-markdown', 'remark', 'rehype', 'unified', 'mdast', 'hast', 'micromark']],
-  ['vendor-cmdk', ['cmdk']],
-  ['vendor-forms', ['zod', 'react-hook-form', '@hookform']],
+  ["vendor-router", ["react-router"]],
+  ["vendor-react", ["react-dom", "/react/"]],
+  ["vendor-query", ["@tanstack/react-query"]],
+  ["vendor-supabase", ["@supabase"]],
+  ["vendor-ui", ["@radix-ui"]],
+  ["vendor-charts", ["recharts", "d3-"]],
+  ["vendor-motion", ["framer-motion"]],
+  ["vendor-maplibre", ["maplibre-gl"]],
+  ["vendor-pdf", ["jspdf", "jspdf-autotable"]],
+  ["vendor-html2canvas", ["html2canvas"]],
+  ["vendor-xlsx", ["xlsx"]],
+  ["vendor-purify", ["dompurify", "purify"]],
+  ["vendor-dates", ["date-fns"]],
+  ["vendor-carousel", ["embla-carousel"]],
+  ["vendor-dnd", ["@dnd-kit"]],
+  [
+    "vendor-markdown",
+    [
+      "react-markdown",
+      "remark",
+      "rehype",
+      "unified",
+      "mdast",
+      "hast",
+      "micromark",
+    ],
+  ],
+  ["vendor-cmdk", ["cmdk"]],
+  ["vendor-forms", ["zod", "react-hook-form", "@hookform"]],
 ];
 
 function resolveVendorChunk(id: string): string | undefined {
@@ -36,43 +47,49 @@ function resolveVendorChunk(id: string): string | undefined {
   return undefined;
 }
 
-
 export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
   },
   plugins: [
-    react(), 
+    react(),
     mode === "development" && componentTagger(),
     VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
+      registerType: "autoUpdate",
+      includeAssets: ["favicon.ico", "apple-touch-icon.png", "masked-icon.svg"],
+      workbox: {
+        // O service worker gerado passa a importar os handlers de Web Push.
+        // Sem isto, dist/sw.js (workbox) sobrescrevia o public/sw.js de push e a
+        // notificacao push nao chegava: uma pagina so tem UM service worker por
+        // escopo, e quem ficava publicado era o do workbox, sem handler 'push'.
+        importScripts: ["/push-sw.js"],
+      },
       manifest: {
-        name: 'LogiFlow - Gestão Logística',
-        short_name: 'LogiFlow',
-        description: 'Sistema avançado de gestão logística e rastreamento',
-        theme_color: '#ffffff',
+        name: "LogiFlow - Gestão Logística",
+        short_name: "LogiFlow",
+        description: "Sistema avançado de gestão logística e rastreamento",
+        theme_color: "#ffffff",
         icons: [
           {
-            src: 'pwa-192x192.png',
-            sizes: '192x192',
-            type: 'image/png'
+            src: "pwa-192x192.png",
+            sizes: "192x192",
+            type: "image/png",
           },
           {
-            src: 'pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png'
+            src: "pwa-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
           },
           {
-            src: 'pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable'
-          }
-        ]
-      }
-    })
+            src: "pwa-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any maskable",
+          },
+        ],
+      },
+    }),
   ].filter(Boolean),
   resolve: {
     alias: {
@@ -87,8 +104,8 @@ export default defineConfig(({ mode }) => ({
         },
       },
     },
-    target: 'esnext',
-    minify: 'esbuild',
+    target: "esnext",
+    minify: "esbuild",
     cssMinify: true,
     reportCompressedSize: true,
     // Vendor chunks like maplibre are large but lazy-loaded; suppress warnings
@@ -96,17 +113,11 @@ export default defineConfig(({ mode }) => ({
   },
 
   optimizeDeps: {
-    include: ['react', 'react-dom', 'react-router-dom', '@tanstack/react-query'],
-  },
-  test: {
-    globals: true,
-    testTimeout: 60000,
-    environment: 'jsdom',
-    setupFiles: './tests/test-utils.tsx',
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'json', 'html'],
-      exclude: ['node_modules/', 'tests/'],
-    },
+    include: [
+      "react",
+      "react-dom",
+      "react-router-dom",
+      "@tanstack/react-query",
+    ],
   },
 }));

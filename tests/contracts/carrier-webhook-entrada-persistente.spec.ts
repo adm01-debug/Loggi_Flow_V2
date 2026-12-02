@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { semEspaco } from "./_fonte";
 
 const EDGE = join(
   process.cwd(),
@@ -17,6 +18,9 @@ function entre(inicio: string, fim: string): string {
 }
 
 const blocoCatch = entre("  } catch (error: any) {", "\n});");
+// Sem espaco nenhum: o prettier do lint-staged reparte chamadas longas em
+// varias linhas, e este contrato e sobre o que o catch faz, nao sobre o formato.
+const catchCompacto = semEspaco(blocoCatch);
 
 const TABELA = "webhook_inbound_failures";
 
@@ -37,11 +41,16 @@ describe("etapa 288: a falha do webhook de entrada tem destino persistente", () 
     expect(blocoCatch.indexOf("} catch (persistError) {")).toBeLessThan(
       blocoCatch.lastIndexOf("status: 500,"),
     );
-    expect(blocoCatch).toContain("(persistError as Error).message");
+    // A mensagem do erro de gravacao vai para o log, nunca para a resposta.
+    expect(catchCompacto).toContain(
+      "persistErrorinstanceofError?persistError.message:String(persistError)",
+    );
   });
 
   it("nao engole o evento: a resposta continua 500 e sem fingir sucesso", () => {
-    expect(blocoCatch).toContain('JSON.stringify({ error: "Internal Server Error" })');
+    expect(blocoCatch).toContain(
+      'JSON.stringify({ error: "Internal Server Error" })',
+    );
     expect(blocoCatch).toContain("status: 500,");
     expect(blocoCatch).not.toMatch(/status:\s*2\d\d/);
     expect(blocoCatch).not.toContain("success: true");
@@ -51,7 +60,8 @@ describe("etapa 288: a falha do webhook de entrada tem destino persistente", () 
     expect(blocoCatch).not.toMatch(/payload\s*[,:]/);
     expect(blocoCatch).not.toContain("raw");
     expect(blocoCatch).toContain("redact(");
-    expect(blocoCatch).toContain(".slice(0, 2000)");
+    // Sem depender da virgula final que o prettier acrescenta ao repartir.
+    expect(catchCompacto).toMatch(/\.slice\(0,2000,?\)/);
   });
 
   it("o payload sai do escopo do try para o catch poder identificar a origem", () => {
@@ -68,7 +78,7 @@ describe("etapa 288: a falha do webhook de entrada tem destino persistente", () 
   it("a identidade do evento vem do payload sem quebrar quando ele e ilegivel", () => {
     expect(blocoCatch).toContain("payload?.event_id");
     expect(blocoCatch).toContain("payload?.carrier_id");
-    expect(blocoCatch).toContain("typeof origem === \"string\" ? origem : null");
+    expect(blocoCatch).toContain('typeof origem === "string" ? origem : null');
   });
 
   it("a tabela tem migration com RLS fechada e retencao sem pg_cron", () => {

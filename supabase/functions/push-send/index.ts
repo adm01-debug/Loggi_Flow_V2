@@ -6,7 +6,7 @@ import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 import * as webpush from "https://esm.sh/web-push@3.6.7?target=deno";
 import { log } from "../_shared/logger.ts";
-import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 
 const MAX_BATCH = 100;
@@ -42,13 +42,16 @@ function bearerToken(req: Request): string {
   return h.startsWith("Bearer ") ? h.slice("Bearer ".length) : "";
 }
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers });
   }
   try {
-    const rl = await checkRateLimit(req, "push-send", {
+    // checkRateLimitSafe: falha de infraestrutura do limitador nao pode derrubar
+    // o envio. Sem alcancar `rate_limit_logs` ele nao sabe a contagem, e devolver
+    // 500 significaria "nenhuma notificacao sai" para todo mundo.
+    const rl = await checkRateLimitSafe(req, "push-send", {
       maxRequests: 20,
       windowMs: 60_000,
     });
@@ -97,6 +100,26 @@ serve(async (req) => {
       targetUserId = user.id;
     } else {
       targetUserId = body?.userId ?? null;
+    }
+
+    // A chave publica VAPID e, por definicao, publica — ela vai no navegador para
+    // o `pushManager.subscribe`. Devolve-la aqui e o que faz o front assinar com o
+    // MESMO par que este servidor usa para assinar o envio. Antes o front usava
+    // uma chave de DEMO fixa (usePushNotifications.tsx), par diferente do
+    // VAPID_PUBLIC_KEY/PRIVATE do servidor: a inscricao ficava presa na chave de
+    // demonstracao e NENHUMA notificacao chegava, porque o push assinado com a
+    // outra chave e recusado pelo navegador. Ficha 05-06.
+    if (body?.action === "public-key") {
+      const vapidAtual = getVapid();
+      if (!vapidAtual) {
+        return new Response(JSON.stringify({ error: "vapid_not_configured" }), {
+          status: 503,
+          headers: { ...headers, "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify({ publicKey: vapidAtual.publicKey }), {
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
     }
 
     if (
@@ -195,8 +218,8 @@ serve(async (req) => {
           error: estourou
             ? "timeout"
             : err?.statusCode
-            ? undefined
-            : (e as Error)?.message,
+              ? undefined
+              : (e as Error)?.message,
         });
       }
     }
@@ -224,4 +247,6 @@ serve(async (req) => {
       headers: { ...headers, "Content-Type": "application/json" },
     });
   }
-});
+};
+
+serve(handler);

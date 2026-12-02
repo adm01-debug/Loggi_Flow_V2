@@ -1,0 +1,27 @@
+# CODEOWNERS — pedido automático de revisão nos caminhos sensíveis.
+#
+# Efeito hoje: a branch protection da `main` **não exige revisor**
+# (`scripts/ci/github-settings-baseline.json`), então isto só faz o GitHub
+# **pedir** a revisão do dono — não bloqueia merge. Se o dono quiser que bloqueie,
+# é ligar "Require review from Code Owners" na branch protection.
+#
+# Ficha: docs/pendencias/11-09-codeowners.md
+
+# Padrão: tudo que não casar abaixo
+*                       @adm01-debug
+
+# DDL e estado do banco oficial (jvfhclubfpxrtrrazrgr) — merge aqui mexe em produção
+/supabase/migrations/   @adm01-debug
+/supabase/rollbacks/    @adm01-debug
+/supabase/config.toml   @adm01-debug
+
+# Merge em edge function dispara deploy de produção pelo deploy-functions.yml
+/supabase/functions/    @adm01-debug
+
+# CI, segredos e regras de merge
+/.github/               @adm01-debug
+
+# Regras que todo agente de IA obedece
+/AGENTS.md              @adm01-debug
+/CLAUDE.md              @adm01-debug
+/docs/agentes/          @adm01-debug

@@ -1,109 +1,154 @@
-import { describe, it, expect } from 'vitest';
-import { z } from 'zod';
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  addressSchema,
+  carrierSchema,
+  COLETA_STATUS,
+  deliverySchema,
+  ENTREGA_STATUS,
+} from "../../supabase/functions/_shared/schemas/common";
 
-// Define the contract for standard carrier webhooks
-const CarrierWebhookSchema = z.object({
-  tracking_code: z.string().min(5),
-  status: z.enum(['PENDING', 'IN_TRANSIT', 'DELIVERED', 'CANCELLED', 'RETURNED', 'OCCURRENCE']),
-  timestamp: z.string().datetime(),
-  carrier_id: z.string().uuid(),
-  metadata: z.record(z.string(), z.unknown()).optional(),
-});
+// Antes este arquivo definia os schemas dentro dele mesmo e validava a si
+// próprio: nenhum código de produção era exercitado (ficha 11-01). Agora importa
+// os schemas reais de supabase/functions/_shared/schemas/common.ts e serve de
+// gate de deriva contra o enum do banco oficial (ficha 09-11).
 
-// Define the contract for freight calculation responses
-const FreightCalculationSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  price: z.number().nonnegative(),
-  currency: z.string().length(3),
-  delivery_range: z.object({
-    min: z.number().int().nonnegative(),
-    max: z.number().int().nonnegative(),
-  }),
-  company: z.object({
-    id: z.number().int(),
-    name: z.string(),
-    picture: z.string().url(),
-  }),
-});
+/** Enums do banco oficial, como o snapshot de `origin/contexto` os publica. */
+const ENUMS_DO_BANCO = {
+  entrega_status: [
+    "aguardando_producao",
+    "pronto_despacho",
+    "cotacao_frete",
+    "nf_emitida",
+    "despachado",
+    "em_transito",
+    "saiu_entrega",
+    "entregue",
+    "ocorrencia",
+    "finalizado",
+  ],
+  coleta_status: [
+    "aguardando_liberacao",
+    "solicitada",
+    "em_transito",
+    "chegou_expedicao",
+    "conferencia_ok",
+    "divergencia",
+    "finalizada",
+  ],
+};
 
-describe('Nexus Contract Verification Suite', () => {
-  describe('Carrier Webhook Contract', () => {
-    it('should validate a perfect payload', () => {
-      const validPayload = {
-        tracking_code: 'BR123456789',
-        status: 'IN_TRANSIT',
-        timestamp: new Date().toISOString(),
-        carrier_id: crypto.randomUUID(),
-        metadata: {
-          location: 'São Paulo',
-          hub: 'HUB-SOUTH-01'
-        }
-      };
-      
-      const result = CarrierWebhookSchema.safeParse(validPayload);
-      expect(result.success).toBe(true);
-    });
-
-    it('should reject payload with invalid status', () => {
-      const invalidPayload = {
-        tracking_code: 'BR123456789',
-        status: 'FLYING_TO_MARS', // Invalid status
-        timestamp: new Date().toISOString(),
-        carrier_id: crypto.randomUUID(),
-      };
-      
-      const result = CarrierWebhookSchema.safeParse(invalidPayload);
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        expect(result.error.issues[0].path).toContain('status');
-      }
-    });
-
-    it('should reject payload with malformed UUID', () => {
-      const invalidPayload = {
-        tracking_code: 'BR123456789',
-        status: 'DELIVERED',
-        timestamp: new Date().toISOString(),
-        carrier_id: 'not-a-uuid',
-      };
-      
-      const result = CarrierWebhookSchema.safeParse(invalidPayload);
-      expect(result.success).toBe(false);
-    });
+describe("schemas compartilhados x banco oficial", () => {
+  it("ENTREGA_STATUS é exatamente o enum entrega_status", () => {
+    expect([...ENTREGA_STATUS]).toEqual(ENUMS_DO_BANCO.entrega_status);
   });
 
-  describe('Freight Calculation Response Contract', () => {
-    it('should validate a standard calculation response', () => {
-      const validResponse = {
-        id: '123',
-        name: 'Sedex Premium',
-        price: 45.50,
-        currency: 'BRL',
-        delivery_range: { min: 1, max: 3 },
-        company: {
-          id: 1,
-          name: 'Correios',
-          picture: 'https://example.com/logo.png'
-        }
-      };
-      
-      const result = FreightCalculationSchema.safeParse(validResponse);
-      expect(result.success).toBe(true);
-    });
+  it("COLETA_STATUS é exatamente o enum coleta_status", () => {
+    expect([...COLETA_STATUS]).toEqual(ENUMS_DO_BANCO.coleta_status);
+  });
 
-    it('should reject negative prices', () => {
-      const invalidResponse = {
-        id: '123',
-        name: 'Freebie',
-        price: -10, // Invalid
-        currency: 'BRL',
-        delivery_range: { min: 1, max: 3 },
-        company: { id: 1, name: 'Test', picture: 'https://test.com/img.png' }
-      };
-      
-      const result = FreightCalculationSchema.safeParse(invalidResponse);
-      expect(result.success).toBe(false);
+  it("os status do schema também existem no types.ts gerado do banco", () => {
+    const types = readFileSync(
+      join(process.cwd(), "src/integrations/supabase/types.ts"),
+      "utf8",
+    );
+    for (const status of ENTREGA_STATUS) {
+      expect(types).toContain(`"${status}"`);
+    }
+  });
+});
+
+describe("deliverySchema", () => {
+  it("aceita status real do banco", () => {
+    const r = deliverySchema.safeParse({
+      status: "nf_emitida",
+      valor_frete: 125.5,
+      previsao_entrega: new Date().toISOString(),
     });
+    expect(r.success).toBe(true);
+  });
+
+  it("recusa status que não existe no banco", () => {
+    for (const invalido of [
+      "pendente",
+      "coletado",
+      "atrasado",
+      "cancelado",
+      "FLYING_TO_MARS",
+    ]) {
+      const r = deliverySchema.safeParse({ status: invalido, valor_frete: 1 });
+      expect(r.success).toBe(false);
+    }
+  });
+
+  it("recusa frete negativo e uuid malformado", () => {
+    expect(
+      deliverySchema.safeParse({ status: "entregue", valor_frete: -1 }).success,
+    ).toBe(false);
+    expect(
+      deliverySchema.safeParse({
+        id: "nao-e-uuid",
+        status: "entregue",
+        valor_frete: 1,
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("carrierSchema", () => {
+  it("aceita CNPJ formatado e com 14 dígitos, como o front", () => {
+    expect(
+      carrierSchema.safeParse({
+        nome_fantasia: "ACME",
+        cnpj: "12.345.678/0001-95",
+      }).success,
+    ).toBe(true);
+    expect(
+      carrierSchema.safeParse({ nome_fantasia: "ACME", cnpj: "12345678000195" })
+        .success,
+    ).toBe(true);
+  });
+
+  it("recusa CNPJ com formato inválido e nome curto", () => {
+    expect(
+      carrierSchema.safeParse({ nome_fantasia: "ACME", cnpj: "123" }).success,
+    ).toBe(false);
+    expect(
+      carrierSchema.safeParse({ nome_fantasia: "A", cnpj: "12345678000195" })
+        .success,
+    ).toBe(false);
+  });
+
+  it("homologada tem default false", () => {
+    const r = carrierSchema.parse({
+      nome_fantasia: "ACME",
+      cnpj: "12345678000195",
+    });
+    expect(r.homologada).toBe(false);
+  });
+});
+
+describe("addressSchema", () => {
+  it("aceita CEP com e sem hífen, como o front", () => {
+    const base = {
+      logradouro: "Rua das Flores",
+      numero: "100",
+      bairro: "Centro",
+      cidade: "São Paulo",
+      estado: "SP",
+    };
+    expect(addressSchema.safeParse({ ...base, cep: "01310-100" }).success).toBe(
+      true,
+    );
+    expect(addressSchema.safeParse({ ...base, cep: "01310100" }).success).toBe(
+      true,
+    );
+    expect(addressSchema.safeParse({ ...base, cep: "1310-100" }).success).toBe(
+      false,
+    );
+    expect(
+      addressSchema.safeParse({ ...base, estado: "São Paulo" }).success,
+    ).toBe(false);
   });
 });

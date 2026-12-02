@@ -1,4 +1,18 @@
-# 🏗️ INFRASTRUCTURE AS CODE — SUPABASE & LOVABLE
+# ⚠️ ILUSTRATIVO — NÃO É INFRAESTRUTURA APLICADA (revisado em 2026-12-02)
+#
+# Este arquivo NUNCA foi aplicado e não descreve o projeto real:
+#   - nenhum workflow em .github/workflows/ cita terraform ou este arquivo;
+#   - o recurso `lovable_project` abaixo não corresponde a nada hoje (o cutover
+#     saiu do Lovable Cloud);
+#   - o projeto oficial é o Supabase Cloud `jvfhclubfpxrtrrazrgr`
+#     (supabase/config.toml:1) e o deploy do front é o Vercel `loggi-flow-v2`.
+#
+# A fonte de verdade do que existe no banco é o snapshot ao vivo em
+# `origin/contexto:docs/contexto/supabase/`. Mantido só como esboço de referência;
+# mudar infraestrutura por aqui não tem efeito nenhum.
+# Ficha: docs/pendencias/01-24-diagramas-er-c4.md
+#
+# 🏗️ INFRASTRUCTURE AS CODE (esboço) — SUPABASE & LOVABLE
 
 resource "supabase_project" "logiflow_prod" {
   name             = "LogiFlow Production"

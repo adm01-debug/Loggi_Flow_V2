@@ -5,17 +5,17 @@
  * Usa fetch direto no PostgREST para escapar do mock global do supabase-js
  * definido em src/test/setup.ts.
  */
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll } from "vitest";
 
-const SUPABASE_URL = 'https://jvfhclubfpxrtrrazrgr.supabase.co';
+const SUPABASE_URL = "https://jvfhclubfpxrtrrazrgr.supabase.co";
 // anon key (pública) do projeto jvfhclubfpxrtrrazrgr
 const ANON_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp2ZmhjbHViZnB4cnRycmF6cmdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NzUxNzksImV4cCI6MjEwMTI1MTE3OX0.nqc4_idYS8m172fRiSD_OXuEzWJkaIrA61Q61mmrwEo';
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp2ZmhjbHViZnB4cnRycmF6cmdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NzUxNzksImV4cCI6MjEwMTI1MTE3OX0.nqc4_idYS8m172fRiSD_OXuEzWJkaIrA61Q61mmrwEo";
 
 const headers = {
   apikey: ANON_KEY,
   Authorization: `Bearer ${ANON_KEY}`,
-  'Content-Type': 'application/json',
+  "Content-Type": "application/json",
 };
 
 // Começa como offline: beforeAll confirma conectividade antes de liberar.
@@ -34,8 +34,25 @@ beforeAll(async () => {
   }
 });
 
+// Na CI, inalcançável é FALHA, não "pulado": antes, se o runner não chegasse ao
+// Supabase, os 3 (ou 5) testes de RLS eram pulados e o passo `npm run test:rls`
+// passava verde sem ter verificado nada — gate de segurança que não gateia
+// (ficha docs/pendencias/11-02-teste-rls.md). Localmente segue pulando, para
+// não travar quem roda offline.
+describe("pré-condição", () => {
+  it("o Supabase está alcançável (obrigatório na CI)", (ctx) => {
+    if (!online && !process.env.CI) {
+      ctx.skip();
+      return;
+    }
+    expect(online).toBe(true);
+  });
+});
+
 async function readTable(table: string) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&limit=1`, { headers });
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&limit=1`, {
+    headers,
+  });
   const body = await r.text();
   let json: unknown = null;
   try {
@@ -48,7 +65,7 @@ async function readTable(table: string) {
 
 async function insertRow(table: string, row: Record<string, unknown>) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
-    method: 'POST',
+    method: "POST",
     headers,
     body: JSON.stringify(row),
   });
@@ -56,31 +73,38 @@ async function insertRow(table: string, row: Record<string, unknown>) {
 }
 
 const SENSITIVE = [
-  'bitrix_sync_config',
-  'freight_webhooks',
-  'delivery_receipt_audit',
-  'bio_sync_telemetry',
-  'nexus_tactical_logs',
-  'kanban_history',
-  'carrier_rankings',
+  "bitrix_sync_config",
+  "freight_webhooks",
+  "delivery_receipt_audit",
+  "bio_sync_telemetry",
+  "nexus_tactical_logs",
+  "kanban_history",
+  "carrier_rankings",
 ] as const;
 
-describe('RLS · leitura anônima bloqueada em tabelas sensíveis', () => {
+describe("RLS · leitura anônima bloqueada em tabelas sensíveis", () => {
   for (const table of SENSITIVE) {
     it(`SELECT em ${table} retorna [] ou 401/403`, async (ctx) => {
       if (!online) ctx.skip();
       const { status, json } = await readTable(table);
-      const denied = status === 401 || status === 403 || (Array.isArray(json) && json.length === 0);
+      const denied =
+        status === 401 ||
+        status === 403 ||
+        (Array.isArray(json) && json.length === 0);
       expect(denied).toBe(true);
     });
   }
 });
 
-describe('RLS · escrita anônima bloqueada em tabelas sensíveis', () => {
-  for (const table of ['bitrix_sync_config', 'freight_webhooks', 'delivery_receipt_audit'] as const) {
+describe("RLS · escrita anônima bloqueada em tabelas sensíveis", () => {
+  for (const table of [
+    "bitrix_sync_config",
+    "freight_webhooks",
+    "delivery_receipt_audit",
+  ] as const) {
     it(`INSERT em ${table} é rejeitado`, async (ctx) => {
       if (!online) ctx.skip();
-      const { status } = await insertRow(table, { dummy: 'x' });
+      const { status } = await insertRow(table, { dummy: "x" });
       // Esperado: 401/403 (RLS/permission) ou 400 (schema) — nunca 201
       expect(status).not.toBe(201);
       expect(status).toBeGreaterThanOrEqual(400);
@@ -88,13 +112,13 @@ describe('RLS · escrita anônima bloqueada em tabelas sensíveis', () => {
   }
 });
 
-describe('RLS · endpoint público continua acessível', () => {
-  it('RPC get_public_tracking não devolve permission denied', async (ctx) => {
+describe("RLS · endpoint público continua acessível", () => {
+  it("RPC get_public_tracking não devolve permission denied", async (ctx) => {
     if (!online) ctx.skip();
     const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_tracking`, {
-      method: 'POST',
+      method: "POST",
       headers,
-      body: JSON.stringify({ p_code: '__nonexistent__' }),
+      body: JSON.stringify({ p_code: "__nonexistent__" }),
     });
     const body = await r.text();
     expect(r.status).toBeLessThan(500);

@@ -9,6 +9,7 @@ import { MFAVerify } from "@/components/security/MFAVerify";
 import { AnimatedBackground, AuthHeroSection } from "./auth/AuthHeroSection";
 import { AuthFormPanel } from "./auth/AuthFormPanel";
 import { AuthForgotPassword } from "./auth/AuthForgotPassword";
+import { type NivelAal, decidirGateMfa } from "@/lib/gateMfa";
 import {
   getClientIP,
   validateLoginIP,
@@ -64,9 +65,12 @@ export default function Auth() {
     return () => clearInterval(interval);
   }, [lockoutEndsAt]);
 
+  // `pendingMfa` tem de bloquear este redirect: o login por senha ja cria
+  // sessao (AAL1), e sem a guarda o app navegava para "/" antes de o MFAVerify
+  // renderizar — o segundo fator nunca era pedido (ficha 07-01).
   useEffect(() => {
-    if (!authLoading && user) navigate("/");
-  }, [user, authLoading, navigate]);
+    if (!authLoading && user && !pendingMfa) navigate("/");
+  }, [user, authLoading, navigate, pendingMfa]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,17 +120,42 @@ export default function Auth() {
     // sessão completa (AAL1); só avançamos após verificar o código no
     // MFAVerify. Contas sem fator verified seguem direto.
     let mfaFactorId: string | null = null;
+    let mfaIndeterminado = false;
     try {
       const level = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (level.data?.currentLevel === "aal1") {
-        const { data: factors } = await supabase.auth.mfa.listFactors();
-        const verified = factors?.totp.find((f) => f.status === "verified");
-        mfaFactorId = verified?.id ?? null;
+      const decisao = decidirGateMfa({
+        currentLevel: level.data?.currentLevel as NivelAal,
+        nextLevel: level.data?.nextLevel as NivelAal,
+        erro: level.error,
+      });
+      if (decisao === "exigir_segundo_fator") {
+        const { data: factors, error } = await supabase.auth.mfa.listFactors();
+        if (error) {
+          mfaIndeterminado = true;
+        } else {
+          const verified = factors?.totp.find((f) => f.status === "verified");
+          mfaFactorId = verified?.id ?? null;
+          mfaIndeterminado = !mfaFactorId;
+        }
+      } else if (decisao === "indeterminado") {
+        mfaIndeterminado = true;
       }
     } catch {
-      // Se a consulta de MFA falhar, preservamos o comportamento atual
-      // (login sem 2FA) em vez de travar o usuário fora.
-      mfaFactorId = null;
+      // Antes isto virava "conta sem 2FA" e liberava o login — saída silenciosa
+      // que bastava provocar para burlar o segundo fator (ficha 07-01).
+      mfaIndeterminado = true;
+    }
+
+    if (mfaIndeterminado) {
+      await supabase.auth.signOut();
+      setIsLoading(false);
+      toast({
+        title: "Não foi possível verificar a segunda etapa",
+        description:
+          "Sua sessão foi encerrada por segurança. Verifique a conexão e entre de novo.",
+        variant: "destructive",
+      });
+      return;
     }
 
     if (mfaFactorId) {
@@ -224,7 +253,12 @@ export default function Auth() {
           <MFAVerify
             factorId={pendingMfa.factorId}
             onSuccess={handleLoginMfaSuccess}
-            onCancel={() => setPendingMfa(null)}
+            onCancel={() => {
+              // Cancelar nao pode deixar a sessao AAL1 viva: sem o signOut, o
+              // usuario ficava logado sem ter passado pelo segundo fator.
+              void supabase.auth.signOut();
+              setPendingMfa(null);
+            }}
           />
         </div>
       </div>

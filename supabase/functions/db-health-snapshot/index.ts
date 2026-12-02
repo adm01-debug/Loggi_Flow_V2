@@ -1,54 +1,87 @@
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+import { log } from "../_shared/logger.ts";
 
 // Coleta métricas REAIS via RPC internal.collect_db_health() e opcionalmente persiste.
 // Persiste quando ?persist=true (cron horário) OU retorna somente snapshot atual (painel admin).
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+export const handler = async (req: Request): Promise<Response> => {
+  // Ficha 07-08: antes vinha de `npm:@supabase/supabase-js@2/cors`, que devolve
+  // origem curinga fixa e ignora a allowlist do projeto. Agora a origem e
+  // resolvida por `_shared/cors.ts` a partir de ALLOWED_ORIGINS.
+  const corsHeaders = getCorsHeaders(req);
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  // Só o cron interno (x-internal-secret) ou Bearer service_role. Sem isto, a
+  // função ficava acessível a qualquer portador da anon key (que é pública) —
+  // ela não está em supabase/config.toml, então o verify_jwt da plataforma
+  // aceita justamente a anon key. O cron 90 já manda o x-internal-secret.
+  if (!requireInternalSecret(req)) {
+    const auth = await requireUser(req);
+    if (!auth.ok || auth.claims.role !== "service_role") {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Unauthorized" }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 401,
+        },
+      );
+    }
   }
 
   try {
-    const persist = new URL(req.url).searchParams.get('persist') === 'true';
+    const persist = new URL(req.url).searchParams.get("persist") === "true";
 
     const admin = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     if (persist) {
-      const { data: id, error } = await admin.rpc('persist_db_health_snapshot');
+      const { data: id, error } = await admin.rpc("persist_db_health_snapshot");
       if (error) throw error;
 
       const { data: snap } = await admin
-        .from('db_health_snapshots')
-        .select('*')
-        .eq('id', id as unknown as string)
+        .from("db_health_snapshots")
+        .select("*")
+        .eq("id", id as unknown as string)
         .maybeSingle();
 
       return new Response(JSON.stringify({ ok: true, id, snapshot: snap }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     // Modo leitura: retorna último snapshot (rápido, sem escrita)
     const { data: latest, error: rErr } = await admin
-      .from('db_health_snapshots')
-      .select('*')
-      .order('created_at', { ascending: false })
+      .from("db_health_snapshots")
+      .select("*")
+      .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
     if (rErr) throw rErr;
 
     return new Response(JSON.stringify({ ok: true, snapshot: latest }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return new Response(JSON.stringify({ ok: false, error: msg }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 500,
+    // Ficha 10-09: o catch nao logava nada (falha invisivel no painel) e
+    // devolvia a mensagem crua do erro ao chamador. Agora loga estruturado e
+    // responde generico.
+    log.error(`${"db-health-snapshot"}: falha inesperada`, {
+      error: err instanceof Error ? err.message : String(err),
     });
+    return new Response(
+      JSON.stringify({ ok: false, error: "INTERNAL_ERROR" }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      },
+    );
   }
-});
+};
+
+Deno.serve(handler);

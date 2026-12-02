@@ -1,8 +1,9 @@
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { log } from "../_shared/logger.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
+import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 
 // Sprint 43 — Envia um relatório semanal (HTML) de saúde do banco para todos os admins.
 // Consolida: SLO diário (últimos 7d), anomalias, sugestões de remediação e forecast.
@@ -132,9 +133,29 @@ const buildHtml = (params: {
   </body></html>`;
 };
 
-Deno.serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
+  // Ficha 07-08: antes vinha de `npm:@supabase/supabase-js@2/cors`, que devolve
+  // origem curinga fixa e ignora a allowlist do projeto. Agora a origem e
+  // resolvida por `_shared/cors.ts` a partir de ALLOWED_ORIGINS.
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS")
     return new Response("ok", { headers: corsHeaders });
+
+  // So o cron 91 (x-internal-secret) ou Bearer service_role: a funcao manda
+  // e-mail por Resend para a lista de admins. Sem checagem, a anon key publica
+  // bastava para disparar envio (esta funcao nao esta em supabase/config.toml).
+  if (!requireInternalSecret(req)) {
+    const auth = await requireUser(req);
+    if (!auth.ok || auth.claims.role !== "service_role") {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Unauthorized" }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          status: 401,
+        },
+      );
+    }
+  }
 
   try {
     const admin = createClient(
@@ -240,4 +261,6 @@ Deno.serve(async (req) => {
   } catch (err) {
     return internalErrorResponse(err, corsHeaders, "db-health-weekly-report");
   }
-});
+};
+
+Deno.serve(handler);

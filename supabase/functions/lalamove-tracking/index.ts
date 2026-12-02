@@ -1,9 +1,13 @@
 import { safeFetch } from "../_shared/safeFetch.ts";
+import { resolveLalamoveAmbiente } from "../_shared/lalamoveAmbiente.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { log } from "../_shared/logger.ts";
 import { corsHeaders } from "../_shared/cors.ts";
-import { ValidationError, validationErrorResponse } from "../_shared/validate.ts";
+import {
+  ValidationError,
+  validationErrorResponse,
+} from "../_shared/validate.ts";
 import { parseDriverId, parseOrderId } from "./parse.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 
@@ -45,8 +49,15 @@ async function lalamoveRequest(
   method: string,
   path: string,
   body?: object,
-  useSandbox = true,
 ): Promise<Response> {
+  // Ambiente decidido no servidor (ficha 05-02). Antes era o 4o parametro
+  // `useSandbox = true`, vindo do corpo da requisicao: producao falava com o
+  // sandbox por padrao.
+  const useSandbox =
+    resolveLalamoveAmbiente({
+      sandbox: Deno.env.get("LALAMOVE_SANDBOX"),
+      supabaseUrl: Deno.env.get("SUPABASE_URL"),
+    }) === "sandbox";
   const apiKey = Deno.env.get("LALAMOVE_API_KEY");
   const apiSecret = Deno.env.get("LALAMOVE_API_SECRET");
 
@@ -93,7 +104,9 @@ serve(async (req) => {
   try {
     const body = await req.json();
     action = body.action;
-    const { useSandbox = true } = body;
+    // `useSandbox` do corpo e IGNORADO de proposito: quem decide o ambiente e o
+    // servidor (resolveLalamoveAmbiente). Mantido fora do destructuring para que
+    // chamador antigo mandando `useSandbox: true` nao mude mais nada.
 
     log.info(`Lalamove tracking action: ${action}`);
 
@@ -110,8 +123,6 @@ serve(async (req) => {
           const response = await lalamoveRequest(
             "GET",
             `/v3/orders/${orderId}`,
-            undefined,
-            useSandbox,
           );
 
           if (!response.ok) {
@@ -135,8 +146,6 @@ serve(async (req) => {
           const response = await lalamoveRequest(
             "GET",
             `/v3/orders/${orderId}/drivers/${driverId}`,
-            undefined,
-            useSandbox,
           );
 
           if (!response.ok) {

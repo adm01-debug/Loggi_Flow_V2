@@ -3,47 +3,74 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
-import { requireUser } from "../_shared/auth.ts";
+import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
-import {
-  requireString,
-  ValidationError,
-} from "../_shared/validate.ts";
+import { requireString, ValidationError } from "../_shared/validate.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
-import {
-  asRecord,
-  buildReportFields,
-  isAllowedAction,
-} from "./fields.ts";
+import { asRecord, buildReportFields, isAllowedAction } from "./fields.ts";
+import { proximoEnvio } from "./agenda.ts";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+// Lido por requisicao, nao no import: constante de modulo congela o valor no
+// momento em que o arquivo e carregado, o que (a) quebra qualquer teste que
+// configure o ambiente depois do import — `import` e hoisted — e (b) faz a
+// funcao subir com createClient recebendo undefined quando o secret chega
+// depois. Custo de ler do ambiente por chamada e irrelevante.
+function supabaseAdmin() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+}
 
 export const handler = async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
-  const auth = await requireUser(req);
-  if (!auth.ok) {
-    return new Response(
-      JSON.stringify({ success: false, error: "Unauthorized" }),
-      { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+  // Ficha 06-03: a acao `run_due` e do agendador (cron), nao de um usuario —
+  // ela gera e envia relatorio de TODO mundo. Por isso aceita `x-internal-secret`
+  // e exige que seja interna; as outras acoes seguem exigindo usuario, com o
+  // userId vindo das claims (IDOR, etapa 011).
+  let chamadaInterna = requireInternalSecret(req);
+  // `string | undefined` de proposito: e o que `auth.claims.sub` devolve, e as
+  // acoes de usuario se comportam exatamente como antes desta mudanca.
+  let userId: string | undefined;
+  if (!chamadaInterna) {
+    const auth = await requireUser(req);
+    if (!auth.ok) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Unauthorized" }),
+        {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
+    userId = auth.claims.sub;
+    if (!userId) {
+      // Bearer do service_role: `requireUser` aceita e nao ha `sub`. E chamada
+      // de servidor, nao de usuario — vale para `run_due` do mesmo jeito que o
+      // `x-internal-secret`.
+      chamadaInterna = true;
+    }
   }
-  // IDOR: userId vem das claims, nunca do body (etapa 011)
-  const userId = auth.claims.sub;
 
   try {
     const body = asRecord(await req.json());
     const { action, reportData } = body;
-    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const supabase = supabaseAdmin();
 
     // Ação fora da allowlist é erro do cliente (400), nunca do servidor (500).
     if (!isAllowedAction(action)) {
       return new Response(
-        JSON.stringify({ success: false, error: `Unknown action: ${String(action)}` }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        JSON.stringify({
+          success: false,
+          error: `Unknown action: ${String(action)}`,
+        }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
       );
     }
 
@@ -52,7 +79,9 @@ export const handler = async (req: Request) => {
     // Handle different actions
     switch (action) {
       case "create": {
-        const campos = buildReportFields(reportData, { exigirObrigatorios: true });
+        const campos = buildReportFields(reportData, {
+          exigirObrigatorios: true,
+        });
         // Etapas 143/144: só campos da allowlist; user_id vem das claims.
         const { data, error } = await supabase
           .from("scheduled_reports")
@@ -75,9 +104,14 @@ export const handler = async (req: Request) => {
 
       case "update": {
         const id = requireString(body, "reportId", { maxLength: 64 });
-        const campos = buildReportFields(reportData, { exigirObrigatorios: false });
+        const campos = buildReportFields(reportData, {
+          exigirObrigatorios: false,
+        });
         if (Object.keys(campos).length === 0) {
-          throw new ValidationError("reportData", "reportData has no updatable field");
+          throw new ValidationError(
+            "reportData",
+            "reportData has no updatable field",
+          );
         }
         const { data, error } = await supabase
           .from("scheduled_reports")
@@ -131,8 +165,8 @@ export const handler = async (req: Request) => {
 
         const destinatarios = Array.isArray(geracao.recipients)
           ? geracao.recipients.filter(
-            (r): r is string => typeof r === "string" && r.trim().length > 0,
-          )
+              (r): r is string => typeof r === "string" && r.trim().length > 0,
+            )
           : [];
 
         // Send email if recipients are provided
@@ -140,11 +174,7 @@ export const handler = async (req: Request) => {
           const resendApiKey = Deno.env.get("RESEND_API_KEY");
           if (resendApiKey) {
             await withCircuitBreaker("resend-api", async () => {
-              await sendReportEmail(
-                destinatarios,
-                report,
-                resendApiKey,
-              );
+              await sendReportEmail(destinatarios, report, resendApiKey);
             });
           }
         }
@@ -154,10 +184,31 @@ export const handler = async (req: Request) => {
         });
       }
 
+      case "run_due": {
+        if (!chamadaInterna) {
+          // Um usuario logado nao pode disparar o envio dos relatorios dos
+          // outros: isso manda e-mail em nome de quem nao pediu.
+          return new Response(
+            JSON.stringify({ success: false, error: "Forbidden" }),
+            {
+              status: 403,
+              headers: { ...corsHeaders, "Content-Type": "application/json" },
+            },
+          );
+        }
+        return await executarVencidos(supabase);
+      }
+
       default:
         return new Response(
-          JSON.stringify({ success: false, error: `Unknown action: ${action}` }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+          JSON.stringify({
+            success: false,
+            error: `Unknown action: ${action}`,
+          }),
+          {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
         );
     }
   } catch (error) {
@@ -354,10 +405,9 @@ async function sendReportEmail(
       const errorData = await res.json();
       log.error("[Scheduled Reports] Resend API error:", errorData);
     } else {
-      log.info(
-        "[Scheduled Reports] Email sent successfully to:",
-        { recipients: recipients.join(", ") },
-      );
+      log.info("[Scheduled Reports] Email sent successfully to:", {
+        recipients: recipients.join(", "),
+      });
     }
   } catch (err) {
     log.error("[Scheduled Reports] Failed to send email:", { err });
@@ -365,3 +415,106 @@ async function sendReportEmail(
 }
 
 serve(handler);
+
+/**
+ * Gera e envia os relatorios vencidos, e reagenda cada um (ficha 06-03).
+ *
+ * Vencido = `is_active` e (`next_send_at <= now()` ou `next_send_at` nulo — o
+ * caso de quem foi criado antes de existir agendamento). O lote e pequeno de
+ * proposito: o cron roda de novo em seguida e pega o resto, em vez de uma
+ * chamada longa correr o risco de estourar o tempo da function no meio.
+ */
+async function executarVencidos(supabase: ReturnType<typeof supabaseAdmin>) {
+  const agora = new Date();
+  const { data: vencidos, error } = await supabase
+    .from("scheduled_reports")
+    .select(
+      "id, user_id, name, report_type, frequency, time_of_day, day_of_week, day_of_month, recipients, filters, next_send_at",
+    )
+    .eq("is_active", true)
+    .or(`next_send_at.lte.${agora.toISOString()},next_send_at.is.null`)
+    .order("next_send_at", { ascending: true, nullsFirst: true })
+    .limit(25);
+
+  if (error) throw error;
+
+  const resendApiKey = Deno.env.get("RESEND_API_KEY");
+  const resultado: Array<{ id: string; enviado: boolean; motivo?: string }> =
+    [];
+
+  for (const relatorio of vencidos ?? []) {
+    try {
+      const report = await generateReportData(
+        supabase,
+        String(relatorio.report_type ?? ""),
+        relatorio.filters,
+      );
+      const destinatarios = Array.isArray(relatorio.recipients)
+        ? relatorio.recipients.filter(
+            (r: unknown): r is string =>
+              typeof r === "string" && r.trim().length > 0,
+          )
+        : [];
+
+      let enviado = false;
+      let motivo: string | undefined;
+      if (destinatarios.length === 0) {
+        motivo = "sem destinatario";
+      } else if (!resendApiKey) {
+        // Sem a chave nao se finge envio: o relatorio continua vencido ate a
+        // proxima rodada, e o motivo fica no log e na resposta.
+        motivo = "RESEND_API_KEY ausente";
+      } else {
+        await withCircuitBreaker("resend-api", async () => {
+          await sendReportEmail(destinatarios, report, resendApiKey);
+        });
+        enviado = true;
+      }
+
+      if (enviado) {
+        const proximo = proximoEnvio(agora, {
+          frequency: String(relatorio.frequency ?? "daily"),
+          time_of_day: relatorio.time_of_day as string | null,
+          day_of_week: relatorio.day_of_week as number | null,
+          day_of_month: relatorio.day_of_month as number | null,
+        });
+        const { error: erroUpdate } = await supabase
+          .from("scheduled_reports")
+          .update({
+            last_sent_at: agora.toISOString(),
+            next_send_at: proximo.toISOString(),
+          })
+          .eq("id", relatorio.id);
+        if (erroUpdate) throw erroUpdate;
+      }
+
+      resultado.push({ id: String(relatorio.id), enviado, motivo });
+      log.info("[Scheduled Reports] relatorio processado", {
+        id: String(relatorio.id),
+        enviado,
+        motivo,
+      });
+    } catch (erro) {
+      // Um relatorio com problema nao pode impedir os outros de sair.
+      log.error("[Scheduled Reports] falha ao processar relatorio", {
+        id: String(relatorio.id),
+        error: erro instanceof Error ? erro.message : String(erro),
+      });
+      resultado.push({
+        id: String(relatorio.id),
+        enviado: false,
+        motivo: "erro ao gerar ou enviar",
+      });
+    }
+  }
+
+  return new Response(
+    JSON.stringify({
+      success: true,
+      vencidos: (vencidos ?? []).length,
+      enviados: resultado.filter((r) => r.enviado).length,
+      detalhe: resultado,
+    }),
+    { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+  );
+}

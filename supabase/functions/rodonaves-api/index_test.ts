@@ -1,10 +1,10 @@
 // Carrega o .env local quando existir: o smoke test do endpoint precisa das
 // variaveis, mas a ausencia do arquivo nao deve derrubar os testes unitarios.
 try {
-  const { config } = await import(
-    "https://deno.land/std@0.208.0/dotenv/mod.ts"
-  );
-  config({ export: true, allowEmptyValues: true });
+  // `load`, nao `config`: o std 0.208 nao exporta `config`, entao a chamada
+  // antiga lancava TypeError e caia no catch — o .env nunca era lido.
+  const { load } = await import("https://deno.land/std@0.208.0/dotenv/mod.ts");
+  await load({ export: true, allowEmptyValues: true });
 } catch {
   // sem .env: vale o que ja estiver exportado no ambiente
 }
@@ -13,6 +13,7 @@ import {
   assertEquals,
   assertRejects,
 } from "https://deno.land/std@0.208.0/assert/mod.ts";
+import { SMOKE_ANON, SMOKE_URL, smokeTest } from "../_shared/smokeTarget.ts";
 import {
   blockedPayload,
   isScopeBlockedError,
@@ -22,36 +23,51 @@ import {
 } from "./fallback.ts";
 
 const blocked = () =>
-  Promise.reject(Object.assign(new Error("GET failed"), {
-    code: "RTE_SCOPE_BLOCKED",
-  }));
+  Promise.reject(
+    Object.assign(new Error("GET failed"), {
+      code: "RTE_SCOPE_BLOCKED",
+    }),
+  );
 
-Deno.test("withFallback: 403 usa a rota alternativa e marca o payload", async () => {
-  const result = await withFallback(blocked, {
-    fallback: "delivery-proof",
-    note: "sem compressão bloqueado",
-  }, () => Promise.resolve({ Data: "ok" })) as Record<string, unknown>;
+Deno.test(
+  "withFallback: 403 usa a rota alternativa e marca o payload",
+  async () => {
+    const result = (await withFallback(
+      blocked,
+      {
+        fallback: "delivery-proof",
+        note: "sem compressão bloqueado",
+      },
+      () => Promise.resolve({ Data: "ok" }),
+    )) as Record<string, unknown>;
 
-  assertEquals(result.Data, "ok");
-  assertEquals(result._fallback, "delivery-proof");
-  assertEquals(result._note, "sem compressão bloqueado");
-});
+    assertEquals(result.Data, "ok");
+    assertEquals(result._fallback, "delivery-proof");
+    assertEquals(result._note, "sem compressão bloqueado");
+  },
+);
 
-Deno.test("withFallback: 403 sem alternativa devolve payload orientativo", async () => {
-  const result = await withFallback(blocked, {
-    fallback: "local",
-    note: "exige liberação comercial",
-  }) as Record<string, unknown>;
+Deno.test(
+  "withFallback: 403 sem alternativa devolve payload orientativo",
+  async () => {
+    const result = (await withFallback(blocked, {
+      fallback: "local",
+      note: "exige liberação comercial",
+    })) as Record<string, unknown>;
 
-  assertEquals(result._status, 403);
-  assertEquals(result._note, "exige liberação comercial");
-});
+    assertEquals(result._status, 403);
+    assertEquals(result._note, "exige liberação comercial");
+  },
+);
 
 Deno.test("withFallback: erro que não é 403 continua subindo", async () => {
   await assertRejects(
     () =>
       withFallback(
-        () => Promise.reject(Object.assign(new Error("boom"), { code: "RTE_TIMEOUT" })),
+        () =>
+          Promise.reject(
+            Object.assign(new Error("boom"), { code: "RTE_TIMEOUT" }),
+          ),
         { fallback: "x", note: "y" },
         () => Promise.resolve(1),
       ),
@@ -60,14 +76,17 @@ Deno.test("withFallback: erro que não é 403 continua subindo", async () => {
   );
 });
 
-Deno.test("withFallbackMeta: lista vai em data para não perder registros", () => {
-  const payload = withFallbackMeta([{ id: 1 }], {
-    fallback: "delivery-proof",
-    note: "lote bloqueado",
-  });
-  assertEquals(payload.data, [{ id: 1 }]);
-  assertEquals(payload._fallback, "delivery-proof");
-});
+Deno.test(
+  "withFallbackMeta: lista vai em data para não perder registros",
+  () => {
+    const payload = withFallbackMeta([{ id: 1 }], {
+      fallback: "delivery-proof",
+      note: "lote bloqueado",
+    });
+    assertEquals(payload.data, [{ id: 1 }]);
+    assertEquals(payload._fallback, "delivery-proof");
+  },
+);
 
 Deno.test("mapWithLimit: respeita o limite e preserva a ordem", async () => {
   let running = 0;
@@ -92,16 +111,19 @@ Deno.test("blockedPayload e isScopeBlockedError", () => {
 });
 
 // ===== P15: smoke test do endpoint publicado (preservado) =====
-const SUPABASE_URL = Deno.env.get("VITE_SUPABASE_URL") ?? "http://localhost:54321";
-const ANON = Deno.env.get("VITE_SUPABASE_PUBLISHABLE_KEY") ?? "anon";
+const SUPABASE_URL = SMOKE_URL;
+const ANON = SMOKE_ANON;
 
-Deno.test("rodonaves-api: rejects invalid payload without 5xx / no secret leak", async () => {
-  const res = await fetch(`${SUPABASE_URL}/functions/v1/rodonaves-api`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", apikey: ANON },
-    body: JSON.stringify({ __fuzz__: true }),
-  });
-  const body = await res.text();
-  assertEquals(res.status < 500, true);
-  assert(!/RODONAVES_CNPJ_REMETENTE|service_role/i.test(body));
-});
+smokeTest(
+  "rodonaves-api: rejects invalid payload without 5xx / no secret leak",
+  async () => {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/rodonaves-api`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: ANON },
+      body: JSON.stringify({ __fuzz__: true }),
+    });
+    const body = await res.text();
+    assertEquals(res.status < 500, true);
+    assert(!/RODONAVES_CNPJ_REMETENTE|service_role/i.test(body));
+  },
+);
