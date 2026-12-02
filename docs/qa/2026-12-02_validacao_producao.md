@@ -130,7 +130,124 @@ diferente de propósito — o arquivo trata inalcançável como **falha** quando
 (`tests/security/rls-access.spec.ts:38-50`), e o passo `RLS Access Tests` saiu `success` no run da `main`.
 Ou seja: o gate é real onde importa, e silencioso onde não dá para medir.
 
-## 6. Dois achados que não estavam em ficha nenhuma
+## 6. Saúde de produção, medida (não inferida)
+
+| O quê                         | Medido em 2026-12-02 12:16 UTC | Significa                                                                                                                     |
+| ----------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `cron.job`                    | **29 jobs, 29 ativos**         | bate com o que `AGENTS.md` e `docs/agentes/banco.md` afirmam                                                                  |
+| Falhas de cron em 7 dias      | **0**                          | nenhum job com `status='failed'`; o último run de cada um dos 29 saiu `succeeded`                                             |
+| `system_heartbeat.last_check` | **34 s atrás**                 | o cron de 1 min está vivo — e o `STALE_AFTER_MS` de 3 min de `src/lib/systemHealth.ts` classifica isso como fresco, como deve |
+| `db_health_snapshots`         | **715 linhas**, última 12:00   | o snapshot horário (cron 90) está gravando                                                                                    |
+| `notifications`               | 11.643 linhas                  | a cadeia de notificação do banco funciona                                                                                     |
+| `security_events` (7 dias)    | 2.999 linhas                   | a trilha de segurança está registrando                                                                                        |
+
+Query da saúde dos crons (a que vale, porque olha `cron.job_run_details`, não a lista de jobs):
+
+```sql
+SELECT j.jobname,
+       (SELECT r.status FROM cron.job_run_details r WHERE r.jobid=j.jobid ORDER BY r.start_time DESC LIMIT 1) AS ultimo,
+       (SELECT count(*) FROM cron.job_run_details r WHERE r.jobid=j.jobid AND r.status='failed'
+          AND r.start_time > now()-interval '7 days') AS falhas_7d
+  FROM cron.job j
+ ORDER BY falhas_7d DESC;
+```
+
+## 7. TELA BRANCA EM PRODUÇÃO — achado grave, causa raiz e correção
+
+Esta é a parte mais importante do documento.
+
+### O que estava acontecendo
+
+O build de produção **não montava o React**. Abrindo o artefato num Chromium de verdade:
+
+```
+#root existe: sim | filhos: 0
+pageerror: ReferenceError: Cannot access 'M' before initialization
+            at assets/vendor-forms-*.js:57:28357
+texto visível: "LogiFlow / LOGÍSTICA GAMIFICADA"   <- só o splash do index.html
+```
+
+`#root` com **zero filhos** é tela branca: o usuário via o splash estático do `index.html` e nada mais.
+
+### Causa raiz
+
+Lendo o código minificado na posição exata do erro:
+
+```js
+const Xf = M.createContext(null);
+Xf.displayName = "HookFormControlContext";
+```
+
+`M` é o React, e `react-hook-form` chama `React.createContext` **no topo do módulo**. O `manualChunks`
+de `vite.config.ts` tinha a entrada:
+
+```ts
+["vendor-forms", ["zod", "react-hook-form", "@hookform"]],
+```
+
+Esse agrupamento fazia o chunk `vendor-forms` executar **antes** de `vendor-react` terminar de
+inicializar. A referência a React ainda estava na zona morta temporal (TDZ) → `ReferenceError` →
+nenhum componente montava.
+
+### Não foi o merge de hoje
+
+Build do commit anterior ao merge (`c7fd21f0~1`), extraído e compilado separadamente: **mesmo erro, mesmo
+chunk, mesma posição** (`vendor-forms-CMfIV0Ji.js:57:28357`). O defeito é anterior à PR #584 — a #584
+mexeu em `vite.config.ts` apenas em aspas (prettier) e no `workbox.importScripts`, sem tocar na lista de
+chunks (`git diff c7fd21f0~1 c7fd21f0 -- vite.config.ts`).
+
+Isso também explica a seção 4: o banco está vazio de operação porque **ninguém conseguia usar o sistema**.
+
+### Por que todos os gates passavam
+
+| Gate                    | Por que não pegou                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `vitest` (1.178 testes) | roda em jsdom, importando módulos direto. Não existe build, nem chunk                                                           |
+| `Build Artifact`        | confere que o build **termina**, não que ele **abre**                                                                           |
+| `E2E (chromium)`        | o `webServer` subia **`npm run dev`**. O dev server entrega ESM sem `manualChunks`, então o erro de ordem **não existe** em dev |
+| `Type Check` / `Lint`   | erro de ordem de execução entre chunks não é erro de tipo nem de estilo                                                         |
+
+Ou seja: cada gate olhava um artefato que não é o que o usuário recebe.
+
+### A correção (medida, não suposta)
+
+Experimento controlado, uma variável por vez, com `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY`
+definidos nos três casos:
+
+| Build                                        | `#root` filhos | Erro                                      |
+| -------------------------------------------- | -------------- | ----------------------------------------- |
+| `manualChunks` original                      | **0**          | `Cannot access 'M' before initialization` |
+| `manualChunks: undefined` (sem split nenhum) | monta          | —                                         |
+| **só sem a entrada `vendor-forms`**          | **6**          | **nenhum**                                |
+
+A correção aplicada é a terceira: remover **uma linha** de `vite.config.ts`, mantendo os outros 17
+chunks de vendor. Resultado medido no `vite preview` (o mesmo servidor que a CI vai usar):
+
+```
+root_filhos: 6 | tamanho_texto: 1006 | montou: true | erros_fatais: [] | total_pageerrors: 0
+texto: "LOGIFLOW ENTERPRISE EDITION  A Logística Redefinida pela IA ..."
+```
+
+Bundle depois da correção: 261 chunks, 7,7 MB em `dist/assets` (maiores: maplibre 1,1 MB, xlsx 852 KB,
+charts 444 KB) — o split de vendor continua valendo.
+
+### O gate que faltava
+
+Duas mudanças para esta classe de defeito não passar de novo:
+
+1. `playwright.config.ts`: na CI o `webServer` passa a ser **`npm run build && vite preview`**, não o dev
+   server. (`--host 127.0.0.1` de propósito: o `server.host: "::"` do vite.config vale para o preview e
+   morre com `EAFNOSUPPORT` em runner sem IPv6 — medido neste container.)
+2. `tests/e2e/build-monta.spec.ts` (novo): abre a home e exige `#root` com filho, nenhum erro de
+   inicialização e texto acima de 200 caracteres (separa "montou" de "só o splash").
+
+**NÃO VERIFICADO localmente**: a execução do spec pelo `npx playwright test`. O navegador pré-instalado
+deste container é a build 1243 e o `@playwright/test` do projeto pede a 1255, e as instruções do ambiente
+proíbem instalar outro. O que foi verificado é o **comportamento que o spec cobra**, com as mesmas
+asserções, rodando o Chromium pré-instalado contra o `vite preview` (saída acima) — e o inverso, o
+`#root` vazio com o bug. A execução do spec em si acontece na CI desta PR.
+
+## 8. Dois achados que não estavam em ficha nenhuma
 
 - **`entregas` tem dois triggers fazendo a mesma coisa**: `tr_entregas_optimistic_locking`
   (`handle_optimistic_locking`) e `tr_increment_entregas_version` (`increment_version_column`), os dois
