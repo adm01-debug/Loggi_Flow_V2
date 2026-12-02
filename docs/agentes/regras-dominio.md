@@ -53,7 +53,7 @@ do enum não falha no front, falha no `INSERT` — e o erro aparece como "não s
 **Não existe hook com sufixo `Real`** (conferido com `find src -name "*Real*"` em 2026-12-02: vazio). O
 par `useX` (mock) → `useXReal` (Supabase) que `docs/MIGRATION-GUIDE.md` descrevia nunca foi criado: os
 hooks reais usam o nome sem sufixo, por domínio (ADR 0008) — `src/hooks/analytics/useAnalytics.tsx`,
-`src/hooks/gamification/useGamification.tsx`, `src/hooks/logistics/useSLAMetrics.tsx`. `useBitrix24` e
+`src/hooks/gamification/useGamification.ts`, `src/hooks/logistics/useSLAMetrics.tsx`. `useBitrix24` e
 `useN8n` não existem em nenhuma forma. Antes de debugar número errado em dashboard, leia o hook que a tela
 importa — não procure uma versão `Real` que não vai achar (ficha 01-01).
 

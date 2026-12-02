@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { useMFA } from "@/hooks/auth/useMFA";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,7 +39,7 @@ export function MFAVerify({
     }
 
     setError(null);
-    
+
     try {
       await verifyCode(factorId, code);
       onSuccess?.();
@@ -41,9 +47,11 @@ export function MFAVerify({
       setAttempts((prev) => prev + 1);
       setError("Código inválido. Tente novamente.");
       setCode("");
-      
+
       if (attempts >= 2) {
-        setError("Múltiplas tentativas falhas. Verifique se o relógio do seu dispositivo está correto.");
+        setError(
+          "Múltiplas tentativas falhas. Verifique se o relógio do seu dispositivo está correto.",
+        );
       }
     }
   };
@@ -102,8 +110,11 @@ export function MFAVerify({
             Verificar
           </Button>
           {onCancel && (
+            // Ficha 07-01: quem monta este componente encerra a sessao no
+            // onCancel (ProtectedRoute e Auth chamam signOut). O rotulo diz
+            // isso para o usuario nao achar que "Cancelar" o deixa logado.
             <Button variant="outline" onClick={onCancel} disabled={isLoading}>
-              Cancelar
+              Cancelar e sair
             </Button>
           )}
         </div>

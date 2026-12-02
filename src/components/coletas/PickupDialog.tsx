@@ -36,6 +36,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Coleta as Pickup, ColetaStatus, ColetaTipo } from "./types";
 import { Database } from "@/integrations/supabase/types";
+import { assertAtualizou } from "@/lib/conflitoVersao";
 
 type ColetaInsert = Database["public"]["Tables"]["coletas"]["Insert"];
 type ColetaUpdate = Database["public"]["Tables"]["coletas"]["Update"];
@@ -158,13 +159,24 @@ export function PickupDialog({
       let error;
       let updatedStatus: string | null = null;
       if (pickup?.id) {
-        const { error: err } = await supabase
+        // Travamento otimista (ficha 01-05): este formulário reescreve o
+        // registro inteiro, então salvar sem conferir a versão apagava em
+        // silêncio a edição de outro usuário. `version` nula (linha anterior à
+        // coluna) cai no caminho sem filtro, para não travar o salvamento.
+        const consulta = supabase
           .from("coletas")
-          .update(payload as ColetaUpdate)
+          .update(payload as ColetaUpdate, { count: "exact" })
           .eq("id", pickup.id);
+        const { error: err, count } =
+          pickup.version == null
+            ? await consulta
+            : await consulta.eq("version", pickup.version);
         error = err;
-        if (!err && payload.status) {
-          updatedStatus = payload.status as string;
+        if (!err) {
+          assertAtualizou(count);
+          if (payload.status) {
+            updatedStatus = payload.status as string;
+          }
         }
       } else {
         const { error: err } = await supabase
