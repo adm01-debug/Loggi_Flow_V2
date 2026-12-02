@@ -46,7 +46,6 @@ import {
   useUnifiedTracking,
   UnifiedShipment,
 } from "@/hooks/logistics/useUnifiedTracking";
-import { useMapWeatherSync } from "@/hooks/logistics/useMapWeatherSync";
 import { useBiometricAnomalies } from "@/hooks/logistics/useBiometricAnomalies";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -69,7 +68,6 @@ import { MapIntelligenceOverlay } from "../map/MapIntelligenceOverlay";
 
 export function LogisticsMapWidget() {
   const { allShipments: shipments, isLoading } = useUnifiedTracking();
-  useMapWeatherSync();
   const { data: anomalies = [] } = useBiometricAnomalies();
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<string>("all");

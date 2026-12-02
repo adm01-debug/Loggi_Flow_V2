@@ -144,7 +144,10 @@ abra PR dela**.
 
 ## Jobs agendados (pg_cron)
 
-27 jobs catalogados em `docs/ops/cron_jobs_origem.json`; a versão canônica no destino está em
+**29 jobs ativos no banco oficial** (medido em 2026-12-02 por
+`SELECT jobid, jobname, schedule, active FROM cron.job`: 29 linhas, todas `active = true`; lista reconciliada em
+`docs/qa/01-INVENTARIO.md`, seção 8.3). O catálogo histórico da origem tem 27 em
+`docs/ops/cron_jobs_origem.json`; a versão canônica no destino está em
 `supabase/migrations/20260901000000_cron_jobs_canonical.sql`. Famílias: observabilidade do banco
 (`db-health-snapshot-hourly`, `db-regression-monitor-15m`, `compute-db-slo-daily`,
 `check-health-score-regression-hourly`, `auto-revert-ineffective-indexes-daily`), limpeza/retenção
@@ -152,6 +155,15 @@ abra PR dela**.
 `nexus_partition_retention`), partições (`ensure-future-partitions-monthly`), previsão
 (`predict-delays-every-30min`, `accuracy-meta-monitor-daily`, `accuracy-weekly-digest-monday`) e gateway RTE
 (`rte-gateway-health-check`, `rte-slo-daily-rollup`).
+
+**Risco se o banco for reconstruído pelas migrations (ficha `docs/pendencias/09-08-crons-duplicados.md`,
+item (a)):** três jobs antigos — `nexus_heartbeat`, `nexus_notifications_ttl` e `nexus_telemetry_cleanup` —
+são agendados por migrations anteriores (`20260711153319_*.sql:42-43` e `20260711152903_*.sql:88-98`) e **não
+estão** no array de `cron.unschedule` da canônica (`20260901000000_cron_jobs_canonical.sql:10-23`, lido
+inteiro). No banco de hoje eles não existem, então não há duplicata em produção; mas um rebuild a partir das
+migrations os recria **ao lado** dos equivalentes atuais (`system-heartbeat-1m`,
+`cleanup-notifications-weekly`, `cleanup-telemetry-daily`) e a limpeza passa a rodar em dobro. Fechar isso é
+DDL em produção, decisão do dono: acrescentar os 3 nomes ao unschedule da canônica, em migration idempotente.
 
 Vários desses jobs chamam **edge functions** por `pg_net`: mexer no nome, na rota ou na auth de uma função
 dessas (`predict-delays-scheduled`, `db-health-snapshot`, `db-regression-monitor`, `accuracy-*`) quebra o job

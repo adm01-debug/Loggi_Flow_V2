@@ -100,7 +100,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **Não escrever** em `hgicfqjayrjurivtygqf` (Lovable Cloud, origem do cutover — só referência de paridade).
   `uwbpzfcysppwikfpnzok` é ref morto ainda citado em `index.html` e em
   `supabase/functions/send-password-reset/index.ts` — dívida, não destino.
-- As migrations do repo (hoje **277** em 2026-12-02; confira com `ls supabase/migrations/*.sql | wc -l`) são
+- As migrations do repo (hoje **283** em 2026-12-02; confira com `ls supabase/migrations/*.sql | wc -l`) são
   histórico; o estado real é o banco ao vivo (e, quando ela existir, a fonte `supabase/` da branch
   `contexto`). RLS segue o padrão `SECURITY DEFINER` (`docs/adr/0014-security-definer-rls-pattern.md`);
   exclusão é lógica, por `deleted_at` (`docs/SOFT_DELETE_POLICY.md`).
@@ -117,7 +117,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **Vercel** — ler `docs/agentes/deploy.md` ao confirmar deploy ou mexer em env/domínio. Projeto
   `loggi-flow-v2` (team `juca1`), Vite, Node 24.x, `https://loggi-flow-v2.vercel.app`; **merge em `main` =
   deploy de produção**. Nunca segredo de servidor no Vercel; `VITE_*` vai para o bundle e é público.
-- **Edge functions** — 43 em `supabase/functions/` (medido 2026-12-02: `ls -d supabase/functions/*/ | wc -l` = 44, menos `_shared`); deploy **automatico em merge para a `main`**
+- **Edge functions** — 44 em `supabase/functions/` (medido 2026-12-02: `ls -d supabase/functions/*/ | wc -l` = 45, menos `_shared`); deploy **automatico em merge para a `main`**
   quando o diff toca `supabase/functions/**` (e tambem manual por `workflow_dispatch`), pelo
   `deploy-functions.yml`. Exige o secret `SUPABASE_ACCESS_TOKEN`. Merge em edge function **e deploy em producao**:
   confirme o run e registre o horario. Nunca `supabase functions deploy` direto.

@@ -12,7 +12,9 @@ const FUNCOES: Record<string, { respostas: number; comHeaders: number }> = {
   "rodonaves-webhook": { respostas: 8, comHeaders: 7 },
   // +1: o 403 do gateway desligado (ficha 09-10)
   "carrier-webhook-receiver": { respostas: 9, comHeaders: 8 },
-  "nexus-webhook-receiver": { respostas: 13, comHeaders: 7 },
+  // +1: o 403 do gateway desligado (`respostaGatewayInativo`, ficha 09-10), usado nos dois
+  // caminhos tratados (messages.upsert e generic_api) e com `...headers` espalhado.
+  "nexus-webhook-receiver": { respostas: 14, comHeaders: 8 },
   "get-weather-data": { respostas: 3, comHeaders: 2 },
 };
 

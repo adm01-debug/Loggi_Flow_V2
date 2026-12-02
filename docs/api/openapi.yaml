@@ -2,7 +2,16 @@ openapi: 3.1.0
 info:
   title: LogiFlow Edge Functions API
   description: |
-    Documentação OpenAPI de todas as 36 Edge Functions do LogiFlow.
+    Documentação OpenAPI de 35 das 43 Edge Functions do LogiFlow (contagem medida em
+    2026-12-02 com `ls -d supabase/functions/*/ | grep -v _shared | wc -l`). As 8 sem entrada
+    aqui se dividem em dois casos, medidos em 2026-12-02 por grep de chamador em `src/`:
+    - **agendadas, sem chamador no front** (cron): accuracy-meta-monitor, db-health-snapshot,
+      db-health-weekly-report, db-regression-monitor, predict-delays-scheduled.
+    - **ainda não documentadas, apesar de alcançáveis pelo cliente** — não são internas:
+      push-send (`src/hooks/notifications/usePushNotifications.tsx:26,256`),
+      accuracy-weekly-digest (`src/components/predictions/DigestPreviewPanel.tsx:32`) e
+      secure-store, que a própria tela de documentação do app publica como rota
+      (`src/pages/APIDocumentation.tsx:106-108`). Documentar as três é dívida desta spec.
     Base URL: `https://<project-ref>.functions.supabase.co/functions/v1`
     Todas as rotas requerem header `apikey: <VITE_SUPABASE_PUBLISHABLE_KEY>`.
     Rotas marcadas com `verify_jwt=true` requerem também `Authorization: Bearer <JWT>`.
@@ -94,7 +103,7 @@ paths:
       responses: { '200': { description: OK } }
   /check-rate-limit:
     post:
-      summary: Consulta rate limit (Upstash Redis)
+      summary: Consulta rate limit (tabela `rate_limit_logs` no Postgres; o Upstash Redis é usado só por `_shared/redis.ts`)
       responses: { '200': { description: OK }, '429': { $ref: '#/components/responses/RateLimited' } }
   /lgpd-erase-user:
     post:
@@ -105,7 +114,7 @@ paths:
   # ============ AI / ML ============
   /ai-logistics-assistant:
     post:
-      summary: Assistente logístico (Lovable AI)
+      summary: Assistente logístico (Google Gemini via `generativelanguage.googleapis.com`, `GOOGLE_API_KEY`)
       security: [{ ApiKey: [], BearerAuth: [] }]
       responses: { '200': { description: OK } }
   /predict-delays:
@@ -120,7 +129,7 @@ paths:
       responses: { '200': { description: OK } }
   /ocr-receipt-processor:
     post:
-      summary: OCR de comprovantes (Lovable AI vision)
+      summary: Registra comprovante para revisão manual — OCR automático NÃO implementado (a resposta traz `implemented=false`)
       responses: { '200': { description: OK } }
 
   # ============ CARRIERS ============
@@ -149,11 +158,10 @@ paths:
   /melhor-envio-api:
     post:
       summary: Proxy Melhor Envio (34 acoes; medido em 2026-12-02 com `grep -oE 'case "[a-zA-Z]+"' supabase/functions/melhor-envio-api/index.ts | wc -l`)
-      security: []
-      responses: { '200': { description: OK } }
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /carrier-webhook-receiver:
     post:
-      summary: Webhook genérico multi-transportadora
+      summary: Webhook genérico multi-transportadora (HMAC `x-webhook-signature`/`CARRIER_WEBHOOK_SECRET`)
       security: []
       responses: { '200': { description: OK } }
   /normalize-freight-response:
@@ -168,29 +176,23 @@ paths:
       responses: { '200': { description: OK } }
   /whatsapp-notification:
     post:
-      summary: Notificação via A-Ticket
-      responses: { '200': { description: OK } }
+      summary: Notificação WhatsApp via Evolution API (saída; exige JWT de usuário ou service_role)
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /evolution-whatsapp:
     post:
-      summary: Webhook Evolution API WhatsApp
-      security: []
-      responses: { '200': { description: OK } }
+      summary: Gestão/envio Evolution API WhatsApp — NÃO é webhook público; exige papel `admin` ou `user`
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' }, '403': { description: Papel insuficiente } }
   /resend-email:
     post:
-      summary: Envio transacional (Resend)
-      security: []
-      responses: { '200': { description: OK } }
+      summary: Envio transacional (Resend) — só chamada interna, com Bearer service_role ou header `x-internal-secret`
+      responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /external-db-bridge:
     post:
       summary: Ponte para Supabase externo (catálogo)
       responses: { '200': { description: OK } }
   /geocode-address:
     post:
-      summary: Geocoding via Mapbox
-      responses: { '200': { description: OK } }
-  /get-mapbox-token:
-    get:
-      summary: Emite token Mapbox público
+      summary: Geocoding via OpenStreetMap/Nominatim (normalização por ViaCEP, fallback Photon) — sem Mapbox e sem token
       responses: { '200': { description: OK } }
   /get-weather-data:
     post:

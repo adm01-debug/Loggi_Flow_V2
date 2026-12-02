@@ -32,6 +32,7 @@ RODONAVES_CNPJ_REMETENTE|CNPJ sem mascara
 RODONAVES_WEBHOOK_SECRET|HMAC do rodonaves-webhook (sem ele o webhook recusa tudo)
 MELHOR_ENVIO_TOKEN|token Melhor Envio
 MELHOR_ENVIO_SANDBOX|opcional; true liga o sandbox fora do projeto de producao
+MELHOR_ENVIO_CONTACT_EMAIL|opcional; e-mail de contato no User-Agent das chamadas (sem ele, o padrao do codigo)
 LALAMOVE_API_KEY|
 LALAMOVE_API_SECRET|tambem e' o HMAC do lalamove-webhook
 LALAMOVE_BASE_URL|opcional; padrao https://rest.lalamove.com

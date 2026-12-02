@@ -11,32 +11,6 @@ serve(async (req: Request) => {
     return new Response(null, { headers });
   }
 
-  // Rate limit por IP (consulta de vazamento de senha: 20/min por IP). Esta funcao nao tinha limite nenhum, apesar de
-  // `docs/SECURITY_AUDIT_REPORT.md` afirmar que as funcoes sensiveis tinham
-  // (ficha docs/pendencias/07-09-rate-limiting.md). Versao `Safe`: se o limitador
-  // nao alcancar `rate_limit_logs`, segue permitindo e registra — indisponibilidade
-  // aqui machuca mais que excesso de chamada, e a auth da funcao continua valendo.
-  const rateLimit = await checkRateLimitSafe(req, "check-password-breach", {
-    maxRequests: 20,
-    windowMs: 60000,
-  });
-  if (!rateLimit.allowed) {
-    return new Response(
-      JSON.stringify({
-        error: "rate_limited",
-        message: "Muitas requisicoes. Tente novamente em alguns instantes.",
-      }),
-      {
-        status: 429,
-        headers: {
-          ...headers,
-          "Content-Type": "application/json",
-          "Retry-After": "60",
-        },
-      },
-    );
-  }
-
   try {
     const { prefix } = await req.json();
 
@@ -53,6 +27,37 @@ serve(async (req: Request) => {
         {
           status: 400,
           headers: { ...headers, "Content-Type": "application/json" },
+        },
+      );
+    }
+
+    // Rate limit por IP (consulta de vazamento de senha: 20/min por IP). Esta funcao nao tinha limite nenhum, apesar de
+    // `docs/SECURITY_AUDIT_REPORT.md` afirmar que as funcoes sensiveis tinham
+    // (ficha docs/pendencias/07-09-rate-limiting.md). Versao `Safe`: se o limitador
+    // nao alcancar `rate_limit_logs`, segue permitindo e registra — indisponibilidade
+    // aqui machuca mais que excesso de chamada, e a auth da funcao continua valendo.
+    //
+    // O endpoint e legitimamente publico (k-anonymity, chamado no cadastro antes
+    // de haver sessao), por isso o limite continua antes do recurso caro (a HIBP)
+    // — mas DEPOIS da validacao do prefixo: requisicao sem corpo valido nao grava
+    // linha permanente em `rate_limit_logs` com o service_role.
+    const rateLimit = await checkRateLimitSafe(req, "check-password-breach", {
+      maxRequests: 20,
+      windowMs: 60000,
+    });
+    if (!rateLimit.allowed) {
+      return new Response(
+        JSON.stringify({
+          error: "rate_limited",
+          message: "Muitas requisicoes. Tente novamente em alguns instantes.",
+        }),
+        {
+          status: 429,
+          headers: {
+            ...headers,
+            "Content-Type": "application/json",
+            "Retry-After": "60",
+          },
         },
       );
     }

@@ -15,7 +15,32 @@ const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
 const MAX_REQUESTS_PER_WINDOW = 100; // 100 requests per minute
 const BLOCK_DURATION_MS = 15 * 60 * 1000; // 15 minutes block
 
-serve(async (req: Request) => {
+// Namespace do ledger desta funcao dentro de `public.rate_limit_logs`.
+//
+// Esta funcao recebe `ip_address` e `endpoint` do CORPO da requisicao e grava
+// `blocked=true` na MESMA tabela que `_shared/rateLimiter.ts` le para as 18
+// funcoes que usam o limitador compartilhado (medido: grep
+// `checkRateLimit(Safe)?\(` em supabase/functions/*/index.ts). Enquanto a
+// contagem estava quebrada esse insert era codigo morto (0 linha `blocked` em
+// 27.738, medido no banco oficial em 2026-12-02); com o bloqueio funcionando,
+// qualquer usuario autenticado — `requireUser` aceita role `authenticated` de
+// QUALQUER papel, e o unico chamador no front e o painel admin
+// (src/hooks/security/useSecurityEvents.ts:110-117) — poderia mandar o IP de
+// outra pessoa e o nome de um endpoint protegido e prende-la por
+// BLOCK_DURATION_MS.
+//
+// Prefixar a chave isola o ledger: `_shared/rateLimiter.ts:66-68` e `:84-86`
+// filtram `.eq("endpoint", endpoint)` com o slug cru que cada function passa
+// ("push-send", "resend-email", ...), nunca com um valor prefixado — logo a
+// linha gravada aqui nao e lida como bloqueio por nenhuma delas. Nenhum dos 18
+// slugs tem ":" e nenhuma das 27.738 linhas historicas tambem (medido), entao o
+// namespace nao colide com nada. A alternativa (ignorar o `ip_address` do corpo
+// e usar o IP da conexao) nao fecharia: o unico IP disponivel vem de
+// `x-forwarded-for`, a ponta que o cliente controla (ver a LIMITACAO CONHECIDA
+// em _shared/rateLimiter.ts:26-35), e ainda quebraria o contrato da funcao.
+const LEDGER_PREFIX = "check-rate-limit:";
+
+export async function handler(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -43,7 +68,7 @@ serve(async (req: Request) => {
       await req.json();
 
     if (!ip_address || !endpoint) {
-      log("WARN", "ip_address and endpoint are required for rate limiting");
+      log.warn("ip_address and endpoint are required for rate limiting");
       return new Response(
         JSON.stringify({ error: "ip_address and endpoint are required" }),
         {
@@ -53,38 +78,44 @@ serve(async (req: Request) => {
       );
     }
 
-    log(
-      "INFO",
-      `Rate limit check for IP: ${ip_address}, endpoint: ${endpoint}`,
-    );
+    log.info(`Rate limit check for IP: ${ip_address}, endpoint: ${endpoint}`);
 
-    const windowStart = new Date(
-      Date.now() - RATE_LIMIT_WINDOW_MS,
-    ).toISOString();
+    // Chave do ledger desta funcao (ver LEDGER_PREFIX). Todas as leituras e
+    // escritas em `rate_limit_logs` abaixo usam esta chave, nunca o `endpoint`
+    // cru do corpo.
+    const chaveLedger = `${LEDGER_PREFIX}${endpoint}`;
 
-    // Check if IP is currently blocked
+    const agora = Date.now();
+    // Limite inferior da janela: a contagem abaixo so olha o que entrou nos
+    // ultimos RATE_LIMIT_WINDOW_MS.
+    const windowStart = new Date(agora - RATE_LIMIT_WINDOW_MS).toISOString();
+    // Instante desta requisicao — e o que vai para a coluna `window_start`.
+    // Gravar ali o limite inferior (como era antes) fazia o filtro
+    // `.gte("window_start", windowStart)` da contagem significar "instante da
+    // linha >= agora": casava so no mesmo milissegundo, a contagem dava 0 em
+    // toda chamada e `requestCount` nunca passava de 1. Esta segunda porta de
+    // rate limit era inerte pelo mesmo motivo que a de _shared/rateLimiter.ts.
+    const requestAt = new Date(agora).toISOString();
+
+    // Bloqueio em vigor — por IP **e endpoint**. Sem o filtro de endpoint esta
+    // consulta le as linhas `blocked=true` de QUALQUER endpoint, inclusive as
+    // que _shared/rateLimiter.ts grava para as suas 19 funcoes: estourar um
+    // endpoint derrubava o IP em todos os outros por BLOCK_DURATION_MS.
     const { data: existingBlock } = await supabaseAdmin
       .from("rate_limit_logs")
       .select("*")
       .eq("ip_address", ip_address)
+      .eq("endpoint", chaveLedger)
       .eq("blocked", true)
-      .gte("created_at", new Date(Date.now() - BLOCK_DURATION_MS).toISOString())
+      .gte("created_at", new Date(agora - BLOCK_DURATION_MS).toISOString())
       .limit(1);
 
     if (existingBlock && existingBlock.length > 0) {
-      log("WARN", `IP ${ip_address} is already blocked`, { endpoint });
-
-      // Log the blocked attempt
-      await supabaseAdmin.from("rate_limit_logs").insert([
-        {
-          ip_address,
-          endpoint,
-          user_id: user_id || null,
-          request_count: 1,
-          blocked: true,
-          window_start: windowStart,
-        },
-      ]);
+      // Sem gravar linha nova: a tentativa recusada gravava outro
+      // `blocked=true` com `created_at` = agora, o que empurrava para frente a
+      // janela de BLOCK_DURATION_MS lida acima e tornava o bloqueio perpetuo
+      // enquanto o cliente insistisse. O registro da tentativa fica no log.
+      log.warn(`IP ${ip_address} is already blocked`, { endpoint });
 
       return new Response(
         JSON.stringify({
@@ -105,18 +136,18 @@ serve(async (req: Request) => {
       .from("rate_limit_logs")
       .select("id")
       .eq("ip_address", ip_address)
-      .eq("endpoint", endpoint)
+      .eq("endpoint", chaveLedger)
       .gte("window_start", windowStart);
 
     if (countError) {
-      log("ERROR", "Error counting requests", { error: countError.message });
+      log.error("Error counting requests", { error: countError.message });
       throw countError;
     }
 
     const requestCount = (recentRequests?.length || 0) + 1;
 
     if (requestCount > MAX_REQUESTS_PER_WINDOW) {
-      log("ERROR", `Rate limit exceeded for IP: ${ip_address}`, {
+      log.error(`Rate limit exceeded for IP: ${ip_address}`, {
         endpoint,
         count: requestCount,
       });
@@ -125,11 +156,11 @@ serve(async (req: Request) => {
       await supabaseAdmin.from("rate_limit_logs").insert([
         {
           ip_address,
-          endpoint,
+          endpoint: chaveLedger,
           user_id: user_id || null,
           request_count: requestCount,
           blocked: true,
-          window_start: windowStart,
+          window_start: requestAt,
         },
       ]);
 
@@ -164,11 +195,11 @@ serve(async (req: Request) => {
     await supabaseAdmin.from("rate_limit_logs").insert([
       {
         ip_address,
-        endpoint,
+        endpoint: chaveLedger,
         user_id: user_id || null,
         request_count: requestCount,
         blocked: false,
-        window_start: windowStart,
+        window_start: requestAt,
       },
     ]);
 
@@ -180,10 +211,12 @@ serve(async (req: Request) => {
       },
     );
   } catch (error) {
-    log("ERROR", "Rate limit function error", { error: error.message });
+    log.error("Rate limit function error", { error: error.message });
     return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}
+
+serve(handler);

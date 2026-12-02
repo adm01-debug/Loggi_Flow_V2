@@ -26,6 +26,17 @@ const handler = async (req: Request): Promise<Response> => {
     return new Response(null, { headers });
   }
 
+  // Auth antes do rate limit: o limitador escreve em `rate_limit_logs` com o
+  // service_role, e quem nem passou pela auth nao pode gravar linha permanente
+  // no banco.
+  const auth = await requireUser(req);
+  if (!auth.ok) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { "Content-Type": "application/json", ...headers },
+    });
+  }
+
   // Rate limit por IP (alerta de novo aparelho: 10/min por IP). Esta funcao nao tinha limite nenhum, apesar de
   // `docs/SECURITY_AUDIT_REPORT.md` afirmar que as funcoes sensiveis tinham
   // (ficha docs/pendencias/07-09-rate-limiting.md). Versao `Safe`: se o limitador
@@ -50,14 +61,6 @@ const handler = async (req: Request): Promise<Response> => {
         },
       },
     );
-  }
-
-  const auth = await requireUser(req);
-  if (!auth.ok) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
-      headers: { "Content-Type": "application/json", ...headers },
-    });
   }
   const userId = auth.claims.sub ?? "";
   const userEmail = String(auth.claims.email ?? "");
