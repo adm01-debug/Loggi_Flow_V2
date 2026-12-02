@@ -56,9 +56,16 @@ describe("db-health-weekly-report: erro do provedor nao sai no relatorio", () =>
     );
   });
 
-  it("a funcao continua sem CORS proprio (chamada por agendamento)", () => {
-    expect(src).not.toContain("Access-Control-Allow-Origin");
-    expect(src).not.toContain("getCorsHeaders");
+  it("o CORS vem do helper compartilhado, nao do curinga do pacote npm", () => {
+    // Ficha 07-08: a funcao importava `corsHeaders` de
+    // `npm:@supabase/supabase-js@2/cors`, que responde origem curinga fixa e
+    // ignora ALLOWED_ORIGINS. Nenhum cabecalho de CORS escrito a mao aqui.
+    expect(src).not.toMatch(/Access-Control-Allow-[A-Za-z]+/);
+    expect(src).not.toContain('supabase-js@2/cors"');
+    expect(src).toContain(
+      'import { getCorsHeaders } from "../_shared/cors.ts";',
+    );
+    expect(src).toContain("const corsHeaders = getCorsHeaders(req);");
   });
 
   it("o conteúdo do relatorio nao mudou", () => {

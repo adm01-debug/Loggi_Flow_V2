@@ -1,10 +1,15 @@
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+import { log } from "../_shared/logger.ts";
 
 // Coleta métricas REAIS via RPC internal.collect_db_health() e opcionalmente persiste.
 // Persiste quando ?persist=true (cron horário) OU retorna somente snapshot atual (painel admin).
 export const handler = async (req: Request): Promise<Response> => {
+  // Ficha 07-08: antes vinha de `npm:@supabase/supabase-js@2/cors`, que devolve
+  // origem curinga fixa e ignora a allowlist do projeto. Agora a origem e
+  // resolvida por `_shared/cors.ts` a partir de ALLOWED_ORIGINS.
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -63,11 +68,19 @@ export const handler = async (req: Request): Promise<Response> => {
       status: 200,
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return new Response(JSON.stringify({ ok: false, error: msg }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 500,
+    // Ficha 10-09: o catch nao logava nada (falha invisivel no painel) e
+    // devolvia a mensagem crua do erro ao chamador. Agora loga estruturado e
+    // responde generico.
+    log.error(`${"db-health-snapshot"}: falha inesperada`, {
+      error: err instanceof Error ? err.message : String(err),
     });
+    return new Response(
+      JSON.stringify({ ok: false, error: "INTERNAL_ERROR" }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      },
+    );
   }
 };
 

@@ -60,18 +60,33 @@ serve(async (req: Request) => {
     const normalized = prefix.toUpperCase();
     log.info(`Checking password hash prefix: ${normalized}...`);
 
+    // Falha da HIBP tem de ser distinguivel de "senha limpa" (ficha 07-11): antes
+    // devolvia 200 com `hashes: []`, e o front mostrava "Senha nao encontrada em
+    // vazamentos conhecidos" — uma afirmacao que ninguem checou. Agora e 503 com
+    // `unavailable: true`, e o front diz que nao deu para verificar. Continua sem
+    // bloquear o cadastro (fail open quanto a decisao, nao quanto a mensagem).
     const response = await safeFetch(
       `https://api.pwnedpasswords.com/range/${normalized}`,
       { headers: { "User-Agent": "LogiFlow-PasswordCheck" } },
-    );
-
-    if (!response.ok) {
-      log.error(`HIBP API error: ${response.status}`);
-      // fail open: sem lista, sem parecer pwned
-      return new Response(JSON.stringify({ hashes: [] }), {
-        status: 200,
-        headers: { ...headers, "Content-Type": "application/json" },
+    ).catch((erroRede: unknown) => {
+      log.error("HIBP inalcancavel", {
+        error: erroRede instanceof Error ? erroRede.message : String(erroRede),
       });
+      return null;
+    });
+
+    if (!response || !response.ok) {
+      log.error(`HIBP API error: ${response?.status ?? "inalcancavel"}`);
+      return new Response(
+        JSON.stringify({
+          error: "breach_check_unavailable",
+          unavailable: true,
+        }),
+        {
+          status: 503,
+          headers: { ...headers, "Content-Type": "application/json" },
+        },
+      );
     }
 
     const text = await response.text();
@@ -95,10 +110,8 @@ serve(async (req: Request) => {
       headers: { ...headers, "Content-Type": "application/json" },
     });
   } catch (error: unknown) {
-    const errorMessage =
-      error instanceof Error ? error.message : "Unknown error";
     log.error("Unexpected error", { error: String(error) });
-    return new Response(JSON.stringify({ error: errorMessage }), {
+    return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
       status: 500,
       headers: { ...headers, "Content-Type": "application/json" },
     });

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { log } from "../_shared/logger.ts";
 
 /**
  * Global Health Check Edge Function
@@ -81,6 +82,10 @@ serve(async (req) => {
       },
     );
   } catch (err) {
+    // Ficha 10-09: `critical_failure` saia sem nenhum registro de por que.
+    log.error("health: falha critica", {
+      error: err instanceof Error ? err.message : String(err),
+    });
     return new Response(
       JSON.stringify({
         status: "critical_failure",

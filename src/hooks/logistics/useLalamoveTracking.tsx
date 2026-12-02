@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { assertCircuitoFechado } from "@/lib/circuitoAberto";
 
 interface DriverLocation {
   driverId: string;
@@ -305,6 +306,7 @@ export const useLalamoveTracking = (
       );
 
       if (error) throw error;
+      assertCircuitoFechado(data, "Rastreio Lalamove");
 
       const order = data.data;
       const orderInfo: OrderDetails = {
@@ -358,6 +360,7 @@ export const useLalamoveTracking = (
       );
 
       if (error) throw error;
+      assertCircuitoFechado(data, "Rastreio Lalamove");
 
       const driver = data.data;
       const currentLat = parseFloat(driver.coordinates.lat);

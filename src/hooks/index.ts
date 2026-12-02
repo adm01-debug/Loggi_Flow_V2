@@ -113,7 +113,6 @@ export * from "./logistics/useConciliacao";
 export * from "./logistics/useBusinessRules";
 export * from "./logistics/useTransportadoraRotas";
 export * from "./logistics/useRodonavesTracking";
-export * from "./logistics/useRodonavesWebhook";
 export * from "./logistics/useMelhorEnvio";
 export * from "./logistics/useCotacoesFrete";
 export * from "./logistics/useCotacoesMulticanal";

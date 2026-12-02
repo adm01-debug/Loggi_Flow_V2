@@ -55,7 +55,10 @@ serve(async (req) => {
     const auth = await requireRole(req, ["admin", "user"]);
     if (!auth.ok) {
       return new Response(
-        JSON.stringify({ success: false, error: auth.status === 403 ? "Forbidden" : "Unauthorized" }),
+        JSON.stringify({
+          success: false,
+          error: auth.status === 403 ? "Forbidden" : "Unauthorized",
+        }),
         {
           status: auth.status,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -121,13 +124,22 @@ serve(async (req) => {
           Deno.env.get("SUPABASE_URL")!,
           Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
         );
-        await supabaseAudit.from("audit_logs").insert({
-          action: "whatsapp_send_text",
-          table_name: "evolution_whatsapp",
-          record_id: data.instance ?? "unknown",
-          user_id: auth.claims.sub ?? null,
-          new_data: { phone: data.phone, instance: data.instance, action: "send_text" },
-        }).then(() => {/* best-effort */});
+        await supabaseAudit
+          .from("audit_logs")
+          .insert({
+            action: "whatsapp_send_text",
+            table_name: "evolution_whatsapp",
+            record_id: data.instance ?? "unknown",
+            user_id: auth.claims.sub ?? null,
+            new_data: {
+              phone: data.phone,
+              instance: data.instance,
+              action: "send_text",
+            },
+          })
+          .then(() => {
+            /* best-effort */
+          });
 
         return new Response(JSON.stringify({ success: true, data: result }), {
           status: 200,
@@ -207,6 +219,26 @@ serve(async (req) => {
             headers: { apikey: EVOLUTION_API_KEY },
           },
         );
+
+        // Ficha 05-05: sem conferir `response.ok`, um 401/500 da Evolution
+        // voltava como success:true e a tela mostrava a instancia "ok".
+        if (!response.ok) {
+          log.error("evolution check_status: resposta nao-ok", {
+            status: response.status,
+            instance,
+          });
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "evolution_unavailable",
+              status: response.status,
+            }),
+            {
+              status: 502,
+              headers: { ...corsHeaders, "Content-Type": "application/json" },
+            },
+          );
+        }
 
         const result = await response.json();
         return new Response(JSON.stringify({ success: true, data: result }), {

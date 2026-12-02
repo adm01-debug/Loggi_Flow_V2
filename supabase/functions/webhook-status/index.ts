@@ -32,13 +32,19 @@ serve(async (req) => {
     const roleAuth = isInternal ? null : await requireRole(req, ["admin"]);
     if (!isInternal && (!roleAuth || !roleAuth.ok)) {
       const status = roleAuth && !roleAuth.ok ? roleAuth.status : 401;
-      return new Response(JSON.stringify({ error: status === 403 ? "Forbidden" : "Unauthorized" }), {
-        status,
-        headers: { ...headers, "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({
+          error: status === 403 ? "Forbidden" : "Unauthorized",
+        }),
+        {
+          status,
+          headers: { ...headers, "Content-Type": "application/json" },
+        },
+      );
     }
     // sub do usuário autenticado (nulo para chamadas internas)
-    const callerSub = (!isInternal && roleAuth?.ok) ? roleAuth.claims.sub : undefined;
+    const callerSub =
+      !isInternal && roleAuth?.ok ? roleAuth.claims.sub : undefined;
 
     const parsed = parseWebhookStatusInput(
       (await req.json()) as Record<string, unknown>,
@@ -157,13 +163,18 @@ serve(async (req) => {
         }
 
         // Auditoria: registrar quem disparou notificação e para quantos webhooks
-        await supabase.from("audit_logs").insert({
-          action: "webhook_notify_status_change",
-          table_name: "client_webhooks",
-          record_id: entrega_id,
-          user_id: callerSub ?? null,
-          new_data: { processed: relevantWebhooks.length, new_status },
-        }).then(() => {/* best-effort */});
+        await supabase
+          .from("audit_logs")
+          .insert({
+            action: "webhook_notify_status_change",
+            table_name: "client_webhooks",
+            record_id: entrega_id,
+            user_id: callerSub ?? null,
+            new_data: { processed: relevantWebhooks.length, new_status },
+          })
+          .then(() => {
+            /* best-effort */
+          });
 
         return new Response(
           JSON.stringify({
@@ -194,17 +205,16 @@ serve(async (req) => {
           headers: { ...headers, "Content-Type": "application/json" },
         });
       }
-
     }
   } catch (error) {
     if (error instanceof ValidationError) {
       return validationErrorResponse(error, headers);
     }
-    log.error("Webhook dispatcher critical failure:", error);
-    const errorMessage =
-      error instanceof Error ? error.message : "Unknown error";
+    log.error("Webhook dispatcher critical failure:", {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return new Response(
-      JSON.stringify({ success: false, error: errorMessage }),
+      JSON.stringify({ success: false, error: "INTERNAL_ERROR" }),
       {
         status: 500,
         headers: { ...headers, "Content-Type": "application/json" },

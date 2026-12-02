@@ -1,4 +1,4 @@
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { log } from "../_shared/logger.ts";
@@ -134,6 +134,10 @@ const buildHtml = (params: {
 };
 
 export const handler = async (req: Request): Promise<Response> => {
+  // Ficha 07-08: antes vinha de `npm:@supabase/supabase-js@2/cors`, que devolve
+  // origem curinga fixa e ignora a allowlist do projeto. Agora a origem e
+  // resolvida por `_shared/cors.ts` a partir de ALLOWED_ORIGINS.
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS")
     return new Response("ok", { headers: corsHeaders });
 
