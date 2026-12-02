@@ -97,7 +97,40 @@ cadastrou uma coleta ou uma entrega até agora. Três consequências práticas:
    por cadastro — o sistema continua correto e vazio. E essa ficha está travada em **acesso**: faltam
    os nomes dos campos `ufCrm_*` da conta do dono para saber qual é endereço, peso, NF e prazo.
 
-## 5. Dois achados que não estavam em ficha nenhuma
+## 5. Cobertura de RLS: o número definitivo
+
+A auditoria de 2026-11 carregou por semanas um falso positivo — "36 tabelas sem RLS" — que saiu de
+`docs/contexto/codigo/banco.json`, uma fonte que não modela DDL dinâmico. Medido agora **no catálogo do
+banco oficial**, que é a fonte que vale:
+
+```sql
+SELECT count(*) AS tabelas, count(*) FILTER (WHERE c.relrowsecurity) AS com_rls,
+       count(*) FILTER (WHERE NOT c.relrowsecurity) AS sem_rls,
+       (SELECT count(*) FROM pg_policies WHERE schemaname='public') AS policies
+  FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+ WHERE n.nspname='public' AND c.relkind='r';
+-- tabelas=124 | com_rls=124 | sem_rls=0 | policies=306
+```
+
+E nenhuma tabela está com RLS ligada **sem policy** (o caso em que a RLS tranca a própria aplicação):
+
+```sql
+SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+ WHERE n.nspname='public' AND c.relkind='r' AND c.relrowsecurity
+   AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname='public' AND p.tablename=c.relname);
+-- 0 linhas
+```
+
+**124 de 124 tabelas com RLS, 306 policies, nenhuma tabela trancada.** O "36 sem RLS" está morto: era
+erro de fonte, não de banco.
+
+Nota sobre o gate: `npm run test:rls` **pula** os testes nesta máquina porque o container não alcança o
+host REST do Supabase (a política de rede libera `api.supabase.com`, não `*.supabase.co`). Na CI isso é
+diferente de propósito — o arquivo trata inalcançável como **falha** quando `process.env.CI` existe
+(`tests/security/rls-access.spec.ts:38-50`), e o passo `RLS Access Tests` saiu `success` no run da `main`.
+Ou seja: o gate é real onde importa, e silencioso onde não dá para medir.
+
+## 6. Dois achados que não estavam em ficha nenhuma
 
 - **`entregas` tem dois triggers fazendo a mesma coisa**: `tr_entregas_optimistic_locking`
   (`handle_optimistic_locking`) e `tr_increment_entregas_version` (`increment_version_column`), os dois
