@@ -13,10 +13,13 @@
 // com as tabelas em memoria, para que a linha gravada pela funcao seja a mesma
 // que a chamada seguinte conta. Mesmo molde de `_shared/rateLimiter_test.ts`.
 import {
+  assert,
   assertEquals,
   assertFalse,
+  assertStringIncludes,
 } from "https://deno.land/std@0.208.0/assert/mod.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { log } from "../_shared/logger.ts";
 
 const CHAVE = "chave-de-servico-sem-valor";
 Deno.env.set("SUPABASE_URL", "http://postgrest.invalido");
@@ -36,6 +39,12 @@ interface Linha {
 
 let rateLimitLogs: Linha[] = [];
 let securityEvents: Record<string, unknown>[] = [];
+/**
+ * Faz o PostgREST falso recusar os INSERT em `rate_limit_logs` como a RLS
+ * recusaria. `.insert()` do supabase-js nao lanca: devolve `{ error }`, que a
+ * funcao descartava.
+ */
+let recusarInsertLogs = false;
 
 /** Aplica os filtros `eq.` e `gte.` da query string sobre a tabela em memoria. */
 function filtrar(params: URLSearchParams): Linha[] {
@@ -68,6 +77,18 @@ globalThis.fetch = ((
   const alvo = url.pathname.split("/").pop();
 
   if (metodo === "POST") {
+    if (recusarInsertLogs && alvo === "rate_limit_logs") {
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            code: "42501",
+            message:
+              'new row violates row-level security policy for table "rate_limit_logs"',
+          }),
+          { status: 403, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+    }
     const corpo = JSON.parse(String(init?.body)) as Record<string, unknown>[];
     for (const nova of corpo) {
       if (alvo === "security_events") {
@@ -156,6 +177,29 @@ function semear(linha: Partial<Linha>): void {
 function zerar(): void {
   rateLimitLogs = [];
   securityEvents = [];
+  recusarInsertLogs = false;
+}
+
+/**
+ * Roda `fn` capturando os avisos. Intercepta pelo proprio `log.warn`, nao pelo
+ * objeto global de log: o gate `npm run validate:no-console` varre tambem os
+ * `*_test.ts`, porque o filtro dele e `.test.` e nao `_test.`
+ * (scripts/validate-no-console, linha 19 — o caminho vai sem a extensao de
+ * proposito: o proprio gate casaria com ela). Mesmo molde de
+ * `_shared/rateLimiter_test.ts:197-203`.
+ */
+async function comAvisos(fn: () => Promise<void>): Promise<string[]> {
+  const avisos: string[] = [];
+  const original = log.warn;
+  log.warn = (mensagem: string, meta?: Record<string, unknown>) => {
+    avisos.push(`${mensagem} ${JSON.stringify(meta ?? {})}`);
+  };
+  try {
+    await fn();
+  } finally {
+    log.warn = original;
+  }
+  return avisos;
 }
 
 Deno.test({
@@ -270,5 +314,77 @@ Deno.test({
     const sobChaveCrua = rateLimitLogs.filter((l) => l.endpoint === alvo);
     assertEquals(sobChaveCrua.length, 1);
     assertEquals(sobChaveCrua.filter((l) => l.blocked).length, 0);
+  },
+});
+
+// REPARO 2 (revisao adversarial): os dois `insert` em `rate_limit_logs`
+// descartavam o resultado. `.insert()` do supabase-js nao lanca — se a escrita
+// for recusada (RLS, coluna, tabela), a funcao respondia 200/429 como se
+// tivesse gravado. E a mesma guarda que `_shared/rateLimiter.ts:117-121`
+// ganhou do outro lado da mesma tabela.
+Deno.test({
+  name: "check-rate-limit: insert de sucesso recusado registra aviso e nao derruba a requisicao",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    zerar();
+    recusarInsertLogs = true;
+
+    let res: Response | undefined;
+    const avisos = await comAvisos(async () => {
+      res = await chamar("endpoint-silencioso");
+    });
+
+    // Fail-open de proposito: a falha de registro nao vira 500 para o chamador.
+    assertEquals(res!.status, 200);
+    assertEquals((await res!.json()).allowed, true);
+    // Nada foi gravado — e justamente o que faz a contagem nunca subir e o
+    // limite voltar a nao limitar.
+    assertEquals(rateLimitLogs.length, 0);
+
+    const aviso = avisos.find((linha) =>
+      linha.includes("Falha ao registrar tentativa em rate_limit_logs"),
+    );
+    assert(
+      aviso !== undefined,
+      `sem aviso da falha do insert; avisos: ${JSON.stringify(avisos)}`,
+    );
+    // O motivo do banco tem de chegar ao log, senao o aviso nao diagnostica.
+    assertStringIncludes(aviso, "row-level security");
+  },
+});
+
+Deno.test({
+  name: "check-rate-limit: insert do bloqueio recusado registra aviso",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    zerar();
+    // MAX_REQUESTS_PER_WINDOW = 100: com 100 linhas na janela, esta chamada
+    // chega a 101 e entra no caminho do bloqueio.
+    for (let i = 0; i < 100; i++) semear({ endpoint: "endpoint-bloqueio" });
+    recusarInsertLogs = true;
+
+    let res: Response | undefined;
+    const avisos = await comAvisos(async () => {
+      res = await chamar("endpoint-bloqueio");
+    });
+
+    assertEquals(res!.status, 429);
+    assertEquals((await res!.json()).blocked, true);
+    // O 429 saiu, mas o bloqueio NAO existe no ledger: sem o aviso, a proxima
+    // chamada passa e ninguem fica sabendo.
+    assertEquals(rateLimitLogs.filter((l) => l.blocked).length, 0);
+
+    const aviso = avisos.find((linha) =>
+      linha.includes("Falha ao gravar bloqueio em rate_limit_logs"),
+    );
+    assert(
+      aviso !== undefined,
+      `sem aviso da falha do insert de bloqueio; avisos: ${JSON.stringify(
+        avisos,
+      )}`,
+    );
+    assertStringIncludes(aviso, "row-level security");
   },
 });

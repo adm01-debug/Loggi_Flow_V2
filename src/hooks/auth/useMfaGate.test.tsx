@@ -351,4 +351,49 @@ describe("useMfaGate — prazo da avaliacao", () => {
     expect(lido()).toBe("exigir_segundo_fator");
     expect(screen.getByTestId("portao").dataset.fator).toBe("t1");
   });
+
+  const avanca = (ms: number) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+
+  // REPARO 1: os testes acima passavam com `RECUO_MS = [0]`, que faz a rede
+  // caida virar laco quente (medido: 60002 consultas em 60s simulados).
+  it("rede caida: o recuo limita as consultas em 60s simulados", async () => {
+    vi.useFakeTimers();
+    entra("u-custo", "sessao-A", "aal1");
+    mocks.nivel.mockRejectedValue(new Error("network"));
+    mocks.fatores.mockRejectedValue(new Error("network"));
+
+    render(<Arvore />);
+    await avanca(60_000);
+
+    // RECUO_MS = [1s, 3s, 8s, 20s, 60s] => consultas em 0, 1s, 4s, 12s, 32s.
+    expect(mocks.nivel.mock.calls.length).toBeLessThanOrEqual(6);
+    expect(mocks.nivel.mock.calls.length).toBeGreaterThanOrEqual(3);
+    expect(lido()).toBe("falha_transitoria");
+  });
+
+  // REPARO 1, 2a mutacao verde: sem o `if (r.decisao !== "falha_transitoria")
+  // return;` o retry nunca para — poll eterno em toda sessao autenticada.
+  it("resposta conclusiva encerra o retry: a contagem para de crescer", async () => {
+    vi.useFakeTimers();
+    entra("u-para", "sessao-A", "aal1");
+    mocks.nivel.mockRejectedValueOnce(new Error("network"));
+    mocks.fatores.mockRejectedValueOnce(new Error("network"));
+    mocks.nivel.mockImplementation(() => nivelOk("aal1", "aal1"));
+
+    render(<Arvore />);
+    await avanca(0);
+    expect(lido()).toBe("falha_transitoria");
+
+    // Primeiro recuo (1s): a rede responde e o veredito e conclusivo.
+    await avanca(1_000);
+    expect(lido()).toBe("liberado");
+    const aposConclusiva = mocks.nivel.mock.calls.length;
+
+    await avanca(300_000);
+    expect(mocks.nivel.mock.calls).toHaveLength(aposConclusiva);
+    expect(lido()).toBe("liberado");
+  });
 });

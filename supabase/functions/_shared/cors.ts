@@ -6,9 +6,14 @@
  * contrário cai no primeiro item configurado ou em `*`.
  */
 
+import { REQUEST_ID_HEADER, registrarRequestId } from "./requestId.ts";
+
 const BASE_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-request-id",
+  // Sem o `Expose-Headers` o navegador recebe o `x-request-id` mas proíbe o
+  // front de lê-lo: o id não aparece para quem está diagnosticando.
+  "Access-Control-Expose-Headers": REQUEST_ID_HEADER,
   "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
   "Access-Control-Max-Age": "86400",
 };
@@ -26,23 +31,41 @@ export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": allowedOrigins()[0] || "*",
 };
 
-/** Headers CORS resolvidos a partir da origem da requisição. */
+/**
+ * Headers CORS resolvidos a partir da origem da requisição.
+ *
+ * Com `req`, devolve também o `x-request-id` desta requisição (o recebido do
+ * cliente ou um gerado aqui) e o registra para o logger — é o ponto por onde
+ * toda função já passa, então a correlação não exige mudança função por função.
+ */
 export function getCorsHeaders(req?: Request): Record<string, string> {
   const list = allowedOrigins();
   const origin = req?.headers.get("origin") || "";
+  const correlacao: Record<string, string> = req
+    ? { [REQUEST_ID_HEADER]: registrarRequestId(req) }
+    : {};
 
   if (list.includes("*")) {
-    return { ...BASE_HEADERS, "Access-Control-Allow-Origin": "*" };
+    return {
+      ...BASE_HEADERS,
+      ...correlacao,
+      "Access-Control-Allow-Origin": "*",
+    };
   }
   if (origin && list.includes(origin)) {
     return {
       ...BASE_HEADERS,
+      ...correlacao,
       "Access-Control-Allow-Origin": origin,
-      "Vary": "Origin",
+      Vary: "Origin",
     };
-
   }
-  return { ...BASE_HEADERS, "Access-Control-Allow-Origin": list[0] || "*", "Vary": "Origin" };
+  return {
+    ...BASE_HEADERS,
+    ...correlacao,
+    "Access-Control-Allow-Origin": list[0] || "*",
+    Vary: "Origin",
+  };
 }
 
 /**
@@ -50,16 +73,26 @@ export function getCorsHeaders(req?: Request): Record<string, string> {
  * Sobrecarga 2: `corsResponse(payload, extraHeaders?)` → JSON 200 com CORS.
  */
 export function corsResponse(req: Request): Response;
-export function corsResponse(payload: unknown, extraHeaders?: Record<string, string>): Response;
+export function corsResponse(
+  payload: unknown,
+  extraHeaders?: Record<string, string>,
+): Response;
 export function corsResponse(
   reqOrPayload: Request | unknown,
   extraHeaders: Record<string, string> = {},
 ): Response {
   if (reqOrPayload instanceof Request) {
-    return new Response(null, { status: 204, headers: getCorsHeaders(reqOrPayload) });
+    return new Response(null, {
+      status: 204,
+      headers: getCorsHeaders(reqOrPayload),
+    });
   }
   return new Response(JSON.stringify(reqOrPayload), {
     status: 200,
-    headers: { ...getCorsHeaders(), "Content-Type": "application/json", ...extraHeaders },
+    headers: {
+      ...getCorsHeaders(),
+      "Content-Type": "application/json",
+      ...extraHeaders,
+    },
   });
 }

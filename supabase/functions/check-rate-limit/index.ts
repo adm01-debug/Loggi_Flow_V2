@@ -153,16 +153,30 @@ export async function handler(req: Request): Promise<Response> {
       });
 
       // Block the IP
-      await supabaseAdmin.from("rate_limit_logs").insert([
-        {
-          ip_address,
+      const { error: erroBloqueio } = await supabaseAdmin
+        .from("rate_limit_logs")
+        .insert([
+          {
+            ip_address,
+            endpoint: chaveLedger,
+            user_id: user_id || null,
+            request_count: requestCount,
+            blocked: true,
+            window_start: requestAt,
+          },
+        ]);
+
+      // E esta linha que a consulta de bloqueio (`:104-111`) le para recusar as
+      // chamadas seguintes. Falhando calada (RLS, coluna, tabela), o 429 sai
+      // uma vez e o bloqueio nunca existe. Registra e segue: o limitador e
+      // fail-open de proposito — `.insert()` nao lanca e o resultado era
+      // descartado, a mesma guarda que `_shared/rateLimiter.ts:117-121` ganhou.
+      if (erroBloqueio) {
+        log.warn("Falha ao gravar bloqueio em rate_limit_logs", {
           endpoint: chaveLedger,
-          user_id: user_id || null,
-          request_count: requestCount,
-          blocked: true,
-          window_start: requestAt,
-        },
-      ]);
+          error: erroBloqueio.message,
+        });
+      }
 
       // Log security event
       await supabaseAdmin.from("security_events").insert([
@@ -192,16 +206,30 @@ export async function handler(req: Request): Promise<Response> {
     }
 
     // Log successful attempt
-    await supabaseAdmin.from("rate_limit_logs").insert([
-      {
-        ip_address,
+    const { error: erroRegistro } = await supabaseAdmin
+      .from("rate_limit_logs")
+      .insert([
+        {
+          ip_address,
+          endpoint: chaveLedger,
+          user_id: user_id || null,
+          request_count: requestCount,
+          blocked: false,
+          window_start: requestAt,
+        },
+      ]);
+
+    // Todo o limite depende desta linha existir: e ela que a chamada seguinte
+    // conta (`:135-140`). Se a escrita falhar em silencio a contagem nunca
+    // sobe, `requestCount` fica em 1 e o limitador volta a nao limitar — o
+    // mesmo sintoma que a contagem quebrada produziu por meses, agora sem
+    // rastro nenhum. Registra e segue, sem derrubar a requisicao.
+    if (erroRegistro) {
+      log.warn("Falha ao registrar tentativa em rate_limit_logs", {
         endpoint: chaveLedger,
-        user_id: user_id || null,
-        request_count: requestCount,
-        blocked: false,
-        window_start: requestAt,
-      },
-    ]);
+        error: erroRegistro.message,
+      });
+    }
 
     return new Response(
       JSON.stringify({ allowed: true, current_count: requestCount }),

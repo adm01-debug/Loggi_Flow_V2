@@ -3,14 +3,15 @@
 Os gates antigos ficam soltos na raiz de `scripts/` por histórico; os testes deles moram aqui para não
 somar mais arquivo solto lá.
 
-| Teste                              | Gate                                  | Quem roda o gate                                                          |
-| ---------------------------------- | ------------------------------------- | ------------------------------------------------------------------------- |
-| `validate-csp.unit.mjs`            | `scripts/validate-csp.mjs`            | `npm run validate:csp`, `prebuild` (todo build do Vercel), `ci-nexus.yml` |
-| `validate-no-console.unit.mjs`     | `scripts/validate-no-console.mjs`     | `npm run validate:no-console`, `ci-nexus.yml`                             |
-| `audit-gate.unit.mjs`              | `scripts/audit-gate.mjs`              | `npm run security-scan`, `ci.yml`, `security.yml`, `ci-nexus.yml`         |
-| `check-warning-budget.unit.mjs`    | `scripts/check-warning-budget.mjs`    | `npm run lint:budget`, `ci.yml`                                           |
-| `ratchet-warning-budget.unit.mjs`  | `scripts/ratchet-warning-budget.mjs`  | `npm run lint:budget:ratchet` (manual)                                    |
-| `generate-quality-report.unit.mjs` | `scripts/generate-quality-report.mjs` | `npm run quality:report` (manual)                                         |
+| Teste                                 | Gate                                     | Quem roda o gate                                                              |
+| ------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------- |
+| `validate-csp.unit.mjs`               | `scripts/validate-csp.mjs`               | `npm run validate:csp`, `prebuild` (todo build do Vercel), `ci-nexus.yml`     |
+| `validate-no-console.unit.mjs`        | `scripts/validate-no-console.mjs`        | `npm run validate:no-console`, `ci-nexus.yml`                                 |
+| `audit-gate.unit.mjs`                 | `scripts/audit-gate.mjs`                 | `npm run security-scan`, `ci.yml`, `security.yml`, `ci-nexus.yml`             |
+| `check-warning-budget.unit.mjs`       | `scripts/check-warning-budget.mjs`       | `npm run lint:budget`, `ci.yml`                                               |
+| `ratchet-warning-budget.unit.mjs`     | `scripts/ratchet-warning-budget.mjs`     | `npm run lint:budget:ratchet` (manual)                                        |
+| `generate-quality-report.unit.mjs`    | `scripts/generate-quality-report.mjs`    | `npm run quality:report` (manual)                                             |
+| `check-quality-report-fresh.unit.mjs` | `scripts/check-quality-report-fresh.mjs` | `node scripts/check-quality-report-fresh.mjs` (manual; sem passo de CI ainda) |
 
 ## Como rodar
 

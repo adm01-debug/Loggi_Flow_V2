@@ -16,9 +16,18 @@ type UserLevelRow = {
 // P18 (revisado em 2026-12-02, ficha 08-04): tabelas que este hook le de fato,
 // conferidas no banco oficial: achievements, reward_items, user_levels,
 // user_achievements, user_ranks. RPC: add_user_xp. As antigas rank_badges,
-// task_gifts e rewards nao existem; update_user_streak existe como funcao mas
-// nao tem EXECUTE para `authenticated` (ficha 08-01). As queryKeys abaixo usam o
-// nome da tabela real, para a chave nao mentir sobre a origem do dado.
+// task_gifts e rewards nao existem. Sobre `update_user_streak` (ficha 08-01):
+// hoje existe so a versao `update_user_streak(p_user_id uuid)`, com EXECUTE
+// apenas para `postgres, service_role` — medido no catalogo do banco oficial em
+// 2026-12-02 (`information_schema.routine_privileges`), e e por isso que a
+// chamada do front devolvia 403. A migration
+// `supabase/migrations/20261202120000_streak_por_auth_uid.sql` ainda NAO foi
+// aplicada (nao ha sobrecarga sem argumento no catalogo); quando for, ela cria
+// `update_user_streak()`, que resolve o dono por `auth.uid()` e tem EXECUTE
+// para `authenticated` — ou seja, o front passa a poder chamar a versao SEM
+// argumento, e so ela; a de `p_user_id` continua restrita ao `service_role`.
+// As queryKeys abaixo usam o nome da tabela real, para a chave nao mentir sobre
+// a origem do dado.
 
 export type BadgeTier = "bronze" | "silver" | "gold" | "platinum" | "diamond";
 export type BadgeRarity = "common" | "rare" | "epic" | "legendary";
