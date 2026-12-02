@@ -102,10 +102,15 @@ export default function Configuracoes() {
       status: findStatus("Lalamove"),
     },
     {
+      // Ficha 01-06: nao existe nenhum codigo de n8n no projeto (sem edge
+      // function, sem hook, sem tabela) — `grep -rn n8n src supabase` so acha
+      // este cartao e a variavel de exemplo. O status honesto e "nao
+      // configurado", nao "desconhecido": nao ha o que configurar ainda.
+      // Implementar ou tirar o cartao e decisao de produto do dono.
       id: "n8n",
       name: "n8n",
       icon: Settings,
-      status: findStatus("n8n", "unknown"),
+      status: findStatus("n8n", "not_configured"),
     },
     {
       id: "rodonaves",

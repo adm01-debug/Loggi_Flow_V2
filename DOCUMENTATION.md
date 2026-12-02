@@ -718,7 +718,7 @@ src/
 │   ├── transportadoras/ # Rotas
 │   └── ui/              # Shadcn components
 ├── hooks/               # Custom hooks (48+)
-├── i18n/                # Internacionalização
+├── i18n.ts              # Internacionalização (ARQUIVO, não pasta — ver seção de i18n)
 ├── integrations/
 │   └── supabase/        # Cliente Supabase
 ├── lib/                 # Utilitários
@@ -748,8 +748,9 @@ VITE_SUPABASE_URL=https://xxx.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=eyJ...
 VITE_SUPABASE_PROJECT_ID=xxx
 
-# Mapbox (secrets no Supabase)
-MAPBOX_ACCESS_TOKEN=pk.xxx
+# Mapbox: NAO EXISTE MAIS (2026-12-02). O token herdado do Lovable foi revogado e
+# `get-mapbox-token` removida (etapa 295 / S-08); os mapas usam MapLibre com
+# estilos sem token (`src/lib/mapStyles.ts`). Nao recrie MAPBOX_ACCESS_TOKEN.
 
 # OpenAI (secrets no Supabase)
 OPENAI_API_KEY=sk-xxx

@@ -1,87 +1,16 @@
 import { useSyncExternalStore } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
-import { assertCircuitoFechado } from "@/lib/circuitoAberto";
 
-// --- Singleton: todas as instâncias do hook compartilham um único health check ---
-// Evita N chamadas simultâneas quando N componentes usam useMelhorEnvio().
-
-// Module-level cache (persiste entre instâncias do hook, mesmo em StrictMode)
-const _healthCache = (() => {
-  if (typeof window === "undefined") return { fetched: false, ok: false };
-  try {
-    const stored = window.sessionStorage.getItem("me-available");
-    return { fetched: true, ok: stored !== "false" };
-  } catch {
-    return { fetched: false, ok: false };
-  }
-})();
-
-// Flag reativa que todas as instâncias leem para decidir se disparam queries.
-let _meAvailable = _healthCache.ok;
-
-// Helper to chamar a edge function. Quando recebe "MELHOR_ENVIO_TOKEN not
-// configured", marca indisponibilidade e persiste no sessionStorage.
-async function meApi(action: string, params: Record<string, unknown>) {
-  const { data, error } = await supabase.functions.invoke("melhor-envio-api", {
-    // O ambiente (producao/teste) e decisao do servidor (etapa 008), nao do corpo da request.
-    body: { action, params },
-  });
-  if (error) throw new Error(error.message);
-  assertCircuitoFechado(data, "Melhor Envio");
-  if (data?.error) {
-    if (
-      typeof data.error === "string" &&
-      data.error.toLowerCase().includes("melhor_envio_token not configured")
-    ) {
-      _meAvailable = false;
-      if (typeof window !== "undefined") {
-        try {
-          window.sessionStorage.setItem("me-available", "false");
-        } catch {
-          /* ignore */
-        }
-      }
-      throw new Error(
-        "Melhor Envio indisponível: token não configurado no Supabase.",
-      );
-    }
-    throw new Error(data.error);
-  }
-  return data;
-}
-
-// Singleton: health check executa uma única vez por processo.
-// Injetado dentro do hook para manter acesso ao queryClient do React Query.
-let _healthCheckQueryKey: string[] | null = null;
-
-// Mapeia _meAvailable para subscribers do useSyncExternalStore.
-const _subscribers = new Set<() => void>();
-const _notify = () => _subscribers.forEach((s: () => void) => s());
-
-// Atualiza a flag e notifica todos os subscribers.
-function setMeAvailable(ok: boolean) {
-  _meAvailable = ok;
-  if (typeof window !== "undefined") {
-    try {
-      window.sessionStorage.setItem("me-available", ok ? "true" : "false");
-    } catch {
-      /* ignore */
-    }
-  }
-  _notify();
-}
-
-function subscribe(fn: () => void) {
-  _subscribers.add(fn);
-  return () => _subscribers.delete(fn);
-}
-
-function getSnapshot() {
-  return _meAvailable;
-}
+import {
+  CHAVE_SAUDE,
+  SESSAO_LEGIVEL,
+  getSnapshot,
+  meApi,
+  setMeAvailable,
+  subscribe,
+} from "@/hooks/logistics/melhorEnvioStore";
 
 export function useMelhorEnvio() {
   const queryClient = useQueryClient();
@@ -92,25 +21,13 @@ export function useMelhorEnvio() {
   // componentes usem o hook na mesma página.
   const meAvailable = useSyncExternalStore(subscribe, getSnapshot, () => false);
 
-  // Singleton: só o primeiro hook a montar dispara o health check.
-  // Subsequent instances skip because _healthCheckQueryKey is already set.
-  if (!_healthCheckQueryKey) {
-    _healthCheckQueryKey = ["me-health"];
-  }
-
+  // Chave fixa: o React Query deduplica, então só uma chamada sai por página.
   useQuery({
-    queryKey: _healthCheckQueryKey,
+    queryKey: CHAVE_SAUDE,
     queryFn: async () => {
       try {
-        const { data, error } = await supabase.functions.invoke(
-          "melhor-envio-api",
-          {
-            body: { action: "infoUsuario", params: {} },
-          },
-        );
-        if (error) throw new Error(error.message);
-        assertCircuitoFechado(data, "Melhor Envio");
-        if (data?.error) throw new Error(String(data.error));
+        // `meApi` já trata circuito aberto e token ausente.
+        await meApi("infoUsuario", {});
         setMeAvailable(true);
         return { ok: true };
       } catch {
@@ -118,12 +35,9 @@ export function useMelhorEnvio() {
         return { ok: false };
       }
     },
-    // Só dispara se:
-    // 1. user está logado
-    // 2. sessionStorage ainda não marcou como indisponível (evita 500 na 1ª vez)
-    // 3. é a instância que vai registrar o singleton (todas executam, só uma
-    //    é a "primeira" — as outras acham que o queryKey já existe e pulam)
-    enabled: enabled && _healthCache.fetched,
+    // Só dispara com usuário logado e sessionStorage legível (sem isso a
+    // primeira chamada tomava 500 e o usuário via erro antes de usar a tela).
+    enabled: enabled && SESSAO_LEGIVEL,
     staleTime: 60 * 60 * 1000,
     retry: false,
     meta: { silent: true },

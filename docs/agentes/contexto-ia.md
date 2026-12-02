@@ -42,12 +42,16 @@ do repo são histórico, não estado). Onde fica e quem chama? → `codigo/`. Po
   próximo run sobrescreve. Push com `GITHUB_TOKEN` não dispara outros workflows, e os CIs deste repo só
   escutam `main`/`master`/`develop`.
 
-## O que ainda falta ligar
+## A fonte do banco está ligada
 
-`docs/contexto/supabase/` fica **vazia** até existir o secret `SUPABASE_DB_URL` (Settings → Secrets and
-variables → Actions). Até lá o job `banco` sai verde com aviso e as outras duas fontes continuam normais.
-O `SUPABASE_ACCESS_TOKEN` que já existe no repo serve à Management API, não à introspecção do Postgres.
-Formato exigido e por quê (session pooler, usuário `postgres`): `scripts/supabase_snapshot/README.md`.
+Conferido em 2026-12-02 com `git ls-tree origin/contexto:docs/contexto/supabase`: a pasta tem
+`cron.md`, `cron-runs.md`, `auth.md`, `edge-functions.md`, `extensions.md`, `tables/` e o
+`manifest.json` — ou seja, o secret `SUPABASE_DB_URL` existe e a introspecção roda. O texto anterior
+dizia que a pasta ficava **vazia**, e isso levou agente a desconfiar da fonte oficial do banco e cair no
+`codigo/banco.json` (de onde saiu o falso positivo "36 tabelas sem RLS"). Se um dia o `manifest.json`
+acusar erro, trate a fonte como ausente e consulte o banco pelo MCP — ver o plano B em `AGENTS.md`.
+Formato exigido do secret (session pooler, usuário `postgres`): `scripts/supabase_snapshot/README.md`.
+O `SUPABASE_ACCESS_TOKEN` serve à Management API, não à introspecção do Postgres.
 
 ## Enquanto isso: o banco real pelo MCP
 

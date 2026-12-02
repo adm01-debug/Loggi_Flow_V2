@@ -29,8 +29,13 @@ do enum não falha no front, falha no `INSERT` — e o erro aparece como "não s
 - **Nada é apagado de verdade:** coluna `deleted_at` + hook `useSoftDelete` (`docs/SOFT_DELETE_POLICY.md`).
   Query nova em tabela com histórico **filtra `deleted_at IS NULL`**; esquecer isso faz registro excluído
   reaparecer em lista, KPI e export.
-- **Edição concorrente** usa `entity_versions` (migration `20241231000001_entity_versions.sql`): quem salva
-  manda a versão que leu. Ignorar isso volta a permitir sobrescrever alteração de outro usuário.
+- **Edição concorrente** (conferido em 2026-12-02): coluna `version` na tabela + trigger
+  `increment_version_column()` + `assertAtualizou` de `src/lib/conflitoVersao.ts` — o update manda
+  `.eq("version", versaoLida)` e, se 0 linha voltou, o app avisa que outro usuário salvou antes. **Não
+  existe tabela `entity_versions`** (o texto anterior a citava; conferido no banco oficial, ficha 01-04).
+  Hoje só os 4 updates de `entregas` usam o padrão; `coletas`, `cotacoes_frete`, `logistica_reversa` e
+  `transportadoras` têm a coluna e o trigger mas nenhuma tela manda a versão — nelas quem salva por último
+  sobrescreve (ficha `docs/pendencias/01-05-edicao-concorrente.md`).
 
 ## Gamificação
 
@@ -45,10 +50,12 @@ do enum não falha no front, falha no `INSERT` — e o erro aparece como "não s
 
 ## Dados mockados ainda existem
 
-`docs/MIGRATION-GUIDE.md` mapeia pares `useX` (mock) → `useXReal` (Supabase): `useAnalytics`,
-`useDashboardMetrics`, `useSLAMetrics`, `useLogisticsCosts`, `useGamification`, `useLalamoveTracking`,
-`useBitrix24`. Antes de debugar número errado em dashboard, **confira se a tela está consumindo o hook
-`Real`** — número de mock não tem bug, tem mock.
+**Não existe hook com sufixo `Real`** (conferido com `find src -name "*Real*"` em 2026-12-02: vazio). O
+par `useX` (mock) → `useXReal` (Supabase) que `docs/MIGRATION-GUIDE.md` descrevia nunca foi criado: os
+hooks reais usam o nome sem sufixo, por domínio (ADR 0008) — `src/hooks/analytics/useAnalytics.tsx`,
+`src/hooks/gamification/useGamification.tsx`, `src/hooks/logistics/useSLAMetrics.tsx`. `useBitrix24` e
+`useN8n` não existem em nenhuma forma. Antes de debugar número errado em dashboard, leia o hook que a tela
+importa — não procure uma versão `Real` que não vai achar (ficha 01-01).
 
 ## Segurança que o CI cobra
 
@@ -67,5 +74,6 @@ do enum não falha no front, falha no `INSERT` — e o erro aparece como "não s
 
 Não há staging: `tests/security/*.spec.ts` e `tests/contracts/` batem no **PostgREST de produção** com a
 anon key e esperam bloqueio/contrato. `tests/e2e/` (Playwright) espera usuário de teste semeado no ambiente
-alvo — por isso o E2E é `workflow_dispatch` e não gate. Semente: `npm run seed`
+alvo; o workflow `e2e.yml` roda a cada PR para `main` (e por `workflow_dispatch`), mas **não é required
+check** — PR mergeia com ele vermelho (conferido em 2026-12-02, ficha 11-08). Semente: `npm run seed`
 (`scripts/seed-database.ts`, exige `SUPABASE_SERVICE_ROLE_KEY` **local**, nunca commitado).

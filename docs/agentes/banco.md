@@ -134,7 +134,9 @@ abra PR dela**.
   aceito** — não "corrija".
 - **Exclusão é lógica:** coluna `deleted_at` e hook `useSoftDelete` (`docs/SOFT_DELETE_POLICY.md`). Query
   nova em tabela com histórico filtra `deleted_at IS NULL`.
-- **Concorrência otimista** por `entity_versions` (`20241231000001_entity_versions.sql`).
+- **Concorrência otimista** por coluna `version` + trigger `increment_version_column()`, conferida no
+  cliente por `assertAtualizou` (`src/lib/conflitoVersao.ts`). Não há tabela `entity_versions`
+  (conferido em 2026-12-02; ver `docs/pendencias/01-05-edicao-concorrente.md`).
 - **Teste de RLS real:** `tests/security/rls-access.spec.ts` bate no PostgREST com a anon key do projeto
   **atual** e espera bloqueio nas tabelas sensíveis. Se você mudar policy, rode `npm run test:rls`. (Esse
   teste já esteve "viciado" usando a anon key do projeto antigo contra a URL nova — tudo dava 401 e passava

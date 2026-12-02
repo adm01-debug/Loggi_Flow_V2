@@ -1,6 +1,12 @@
 # 🚀 Guia de Migração Mock → Produção
 
-> **ATENCAO**: este documento pode descrever funcionalidades NAO implementadas. Fonte autoritativa do estado real: docs/audit/2026-11-20_funcionalidades_nao_implementadas.md (item 13). Consulte-a antes de procurar hooks/tabelas/funcoes citados aqui.
+> **DOCUMENTO HISTÓRICO — A MIGRAÇÃO QUE ELE DESCREVE NUNCA ACONTECEU ASSIM (revisado em 2026-12-02).**
+> Não existe nenhum hook com sufixo `Real` (`find src -name "*Real*"` → vazio), e as migrations
+> `saved_filters.sql`, `entity_versions.sql` e `activity_logs.sql` não existem no repo nem as tabelas no
+> banco oficial. Os hooks reais usam o nome **sem** sufixo, por domínio (ADR 0008). Para o estado real:
+> `origin/contexto:docs/contexto/00-INDEX.md` (banco e código) e as fichas
+> `docs/pendencias/01-01-hooks-real-ausentes.md` e `01-04-tabelas-ausentes.md`.
+> As tabelas abaixo foram corrigidas para dizer o que existe; o resto do texto é registro histórico.
 
 ## 📋 Visão Geral
 
@@ -8,15 +14,18 @@ Este guia documenta o processo de migração dos hooks com dados mockados para h
 
 ## 🔄 Mapeamento Mock → Real
 
-| Hook Mock             | Hook Real                 | Fonte de Dados                             |
-| --------------------- | ------------------------- | ------------------------------------------ |
-| `useAnalytics`        | `useAnalyticsReal`        | Supabase (entregas)                        |
-| `useDashboardMetrics` | `useDashboardMetricsReal` | Supabase (entregas, coletas, ocorrencias)  |
-| `useSLAMetrics`       | `useSLAMetricsReal`       | Supabase (entregas + transportadoras)      |
-| `useLogisticsCosts`   | `useLogisticsCostsReal`   | Supabase (entregas + custos)               |
-| `useGamification`     | `useGamificationReal`     | Supabase (user_gamification, achievements) |
-| `useLalamoveTracking` | `useLalamoveTrackingReal` | API Lalamove + Supabase (cache)            |
-| `useBitrix24`         | `useBitrix24Real`         | API Bitrix24 REST                          |
+Conferido com `find src -name "<Nome>*"` em 2026-12-02. **Não há par mock/real: há um hook só, já ligado
+ao Supabase.**
+
+| Nome citado no guia       | Hook que existe de fato                       | Fonte de dados                                           |
+| ------------------------- | --------------------------------------------- | -------------------------------------------------------- |
+| `useAnalyticsReal`        | `src/hooks/analytics/useAnalytics.tsx`        | Supabase (entregas)                                      |
+| `useDashboardMetricsReal` | `src/hooks/analytics/useDashboardMetrics.tsx` | RPC `get_dashboard_metrics()`                            |
+| `useSLAMetricsReal`       | `src/hooks/logistics/useSLAMetrics.tsx`       | Supabase (entregas + transportadoras)                    |
+| `useLogisticsCostsReal`   | `src/hooks/logistics/useLogisticsCosts.tsx`   | Supabase (entregas + custos)                             |
+| `useGamificationReal`     | `src/hooks/gamification/useGamification.ts`   | Supabase (`achievements`, `reward_items`, `user_levels`) |
+| `useLalamoveTrackingReal` | `src/hooks/logistics/useLalamoveTracking.tsx` | edge `lalamove-tracking`                                 |
+| `useBitrix24Real`         | ❌ nunca existiu                              | o Bitrix24 é falado só pela edge `bitrix24-integration`  |
 
 ## 🛠️ Como Migrar
 
@@ -28,8 +37,9 @@ cp .env.example .env
 
 # Preencher com valores reais
 VITE_SUPABASE_URL=https://xxx.supabase.co
-VITE_SUPABASE_ANON_KEY=xxx
-VITE_BITRIX24_WEBHOOK=https://promobrindes.bitrix24.com.br/rest/1/xxx/
+VITE_SUPABASE_PUBLISHABLE_KEY=xxx
+# NAO defina VITE_BITRIX24_WEBHOOK: a URL carrega o token e `VITE_` vai para o
+# bundle publico. O webhook do Bitrix24 e secret de edge (BITRIX24_WEBHOOK_URL).
 ```
 
 ### Passo 2: Executar Migrations
@@ -51,11 +61,8 @@ supabase db push
 ### Passo 3: Substituir Imports
 
 ```tsx
-// ANTES (Mock)
+// Não há "antes e depois": o import correto é, e sempre foi, o hook sem sufixo.
 import { useAnalytics } from "@/hooks";
-
-// DEPOIS (Real)
-import { useAnalyticsReal as useAnalytics } from "@/hooks";
 ```
 
 ### Passo 4: Testar em Ambiente de Dev
@@ -68,23 +75,29 @@ npm run dev
 
 ## 📊 Migrations Necessárias
 
-| Migration               | Descrição                   | Status |
-| ----------------------- | --------------------------- | ------ |
-| `gamification_real.sql` | Tabelas de gamificação      | ✅     |
-| `lalamove_orders.sql`   | Tabelas de pedidos Lalamove | ✅     |
-| `saved_filters.sql`     | Filtros salvos              | ✅     |
-| `entity_versions.sql`   | Versionamento               | ✅     |
-| `activity_logs.sql`     | Logs de atividade           | ✅     |
+Conferido em 2026-12-02 com `ls supabase/migrations/` e com
+`origin/contexto:docs/contexto/supabase/tables/`. **Nenhum destes arquivos existe no repo**; os nomes eram
+aspiracionais. O histórico real são as 276 migrations datadas em `supabase/migrations/`.
+
+| Migration citada        | Existe? | O que existe no banco                                                                                                                                   |
+| ----------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gamification_real.sql` | ❌      | as tabelas `achievements`, `user_achievements`, `reward_items`, `reward_purchases`, `user_levels`, `user_ranks` existem, criadas por migrations datadas |
+| `lalamove_orders.sql`   | ❌      | o rastreio grava em `rastreamento_historico` / `rastreamento_alertas`; pedido/cotação da Lalamove **não** tem tabela (ficha 05-02)                      |
+| `saved_filters.sql`     | ❌      | nada (ficha 01-04)                                                                                                                                      |
+| `entity_versions.sql`   | ❌      | coluna `version` + trigger `increment_version_column()`                                                                                                 |
+| `activity_logs.sql`     | ❌      | `audit_logs`                                                                                                                                            |
 
 ## 🔐 Variáveis de Ambiente
 
-| Variável                 | Obrigatória | Descrição               |
-| ------------------------ | ----------- | ----------------------- |
-| `VITE_SUPABASE_URL`      | ✅          | URL do projeto Supabase |
-| `VITE_SUPABASE_ANON_KEY` | ✅          | Chave anônima Supabase  |
-| `VITE_BITRIX24_WEBHOOK`  | ✅          | Webhook Bitrix24        |
-| `LALAMOVE_API_KEY`       | ⚠️          | Chave API Lalamove      |
-| `LALAMOVE_API_SECRET`    | ⚠️          | Secret API Lalamove     |
+Nomes conferidos em `.env.example` e `src/integrations/supabase/client.ts` em 2026-12-02.
+**Tudo que começa com `VITE_` vai para o bundle e é público** — por isso chave de servidor nunca é `VITE_`.
+
+| Variável                                   | Onde vive                   | Observação                                                                                                                                                                                                                            |
+| ------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_SUPABASE_URL`                        | Vercel (build)              | pública                                                                                                                                                                                                                               |
+| `VITE_SUPABASE_PUBLISHABLE_KEY`            | Vercel (build)              | pública; é o nome atual — `VITE_SUPABASE_ANON_KEY` é o nome antigo                                                                                                                                                                    |
+| `LALAMOVE_API_KEY` / `LALAMOVE_API_SECRET` | **secret de edge function** | nunca no Vercel, nunca `VITE_`                                                                                                                                                                                                        |
+| ~~`VITE_BITRIX24_WEBHOOK`~~                | **não usar**                | a URL do webhook contém o token; como `VITE_` ela foi publicada no bundle. O destino certo é o secret de edge `BITRIX24_WEBHOOK_URL`, e a URL antiga precisa ser rotacionada (ficha `docs/pendencias/05-14-vite-bitrix24-webhook.md`) |
 
 ## 🧪 Checklist de Validação
 
@@ -104,7 +117,7 @@ npm run dev
 # Verificar URL e chave
 echo $VITE_SUPABASE_URL
 # Testar conexão
-curl -H "apikey: $VITE_SUPABASE_ANON_KEY" "$VITE_SUPABASE_URL/rest/v1/"
+curl -H "apikey: $VITE_SUPABASE_PUBLISHABLE_KEY" "$VITE_SUPABASE_URL/rest/v1/"
 ```
 
 ### Erro: "Bitrix24 401 Unauthorized"

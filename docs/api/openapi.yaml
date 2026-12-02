@@ -148,7 +148,7 @@ paths:
       responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /melhor-envio-api:
     post:
-      summary: Proxy Melhor Envio (36 endpoints)
+      summary: Proxy Melhor Envio (34 acoes; medido em 2026-12-02 com `grep -oE 'case "[a-zA-Z]+"' supabase/functions/melhor-envio-api/index.ts | wc -l`)
       security: []
       responses: { '200': { description: OK } }
   /carrier-webhook-receiver:

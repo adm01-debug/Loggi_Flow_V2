@@ -115,7 +115,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **Vercel** — ler `docs/agentes/deploy.md` ao confirmar deploy ou mexer em env/domínio. Projeto
   `loggi-flow-v2` (team `juca1`), Vite, Node 24.x, `https://loggi-flow-v2.vercel.app`; **merge em `main` =
   deploy de produção**. Nunca segredo de servidor no Vercel; `VITE_*` vai para o bundle e é público.
-- **Edge functions** — 44 em `supabase/functions/`; deploy **automatico em merge para a `main`**
+- **Edge functions** — 43 em `supabase/functions/` (medido 2026-12-02: `ls -d supabase/functions/*/ | wc -l` = 44, menos `_shared`); deploy **automatico em merge para a `main`**
   quando o diff toca `supabase/functions/**` (e tambem manual por `workflow_dispatch`), pelo
   `deploy-functions.yml`. Exige o secret `SUPABASE_ACCESS_TOKEN`. Merge em edge function **e deploy em producao**:
   confirme o run e registre o horario. Nunca `supabase functions deploy` direto.
@@ -145,8 +145,8 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   `bun.lockb` foram removidos (etapa 272): nenhum workflow usava bun e o lock estava defasado do `package.json`.
 - `npx vitest run <caminho>` (suíte inteira é longa); `npm run typecheck`; `npx eslint <arquivos>`;
   `npm run lint:budget`; `npm run test:rls`; `npm run test:security`; `npm run validate:csp`;
-  `npm run validate:no-console`; `npm run security-scan`; `npm run test:e2e` (manual, precisa de usuário
-  semeado); `node scripts/ci/check-claude-md-integrity.mjs` se mexer em `AGENTS.md` ou `docs/agentes/`.
+  `npm run validate:no-console`; `npm run security-scan`; `npm run test:e2e` (local é manual, precisa de
+  usuário semeado; na CI o `e2e.yml` roda a cada PR sem ser required check); `node scripts/ci/check-claude-md-integrity.mjs` se mexer em `AGENTS.md` ou `docs/agentes/`.
 - Antes de qualquer tarefa: `git show origin/contexto:docs/contexto/00-INDEX.md`. `docs/agentes/mapa-repo.md`
   antes de grep.
 - Automação em `scripts/<nome>/` com README (leia antes de alterar); nunca em `supabase/` nem `src/`.

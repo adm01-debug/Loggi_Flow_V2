@@ -59,7 +59,8 @@ EXTERNAL_SUPABASE_SERVICE_KEY|external-db-bridge
 EXTERNAL_DB_ALLOWED_TABLES|tabelas liberadas no bridge (virgula); vazio = nega tudo
 EXTERNAL_DB_ALLOWED_RPCS|RPCs liberadas no bridge (virgula); vazio = nega tudo
 # ── Cache (Upstash Redis) ──
-# Sem UPSTASH_REDIS_REST_*: rate limiting usa fallback em memoria (funciona, sem persistencia entre cold starts)
+# UPSTASH_REDIS_REST_*: cache de cotacao em lalamove-api, rodonaves-api e melhor-envio-api.
+# O rate limit NAO usa Redis - conta em public.rate_limit_logs (_shared/rateLimiter.ts).
 UPSTASH_REDIS_REST_URL|https://...upstash.io
 UPSTASH_REDIS_REST_TOKEN|
 # ── Push (Web Push) ──
