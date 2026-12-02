@@ -3,9 +3,20 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ShieldCheck, Zap, Server } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  formatAge,
+  heartbeatAgeMs,
+  resolveServiceState,
+  summarizeHealth,
+  type ServiceState,
+} from "@/lib/systemHealth";
 
 export function SystemHealthWidget() {
-  const { data: heartbeats = [], isLoading } = useQuery({
+  const {
+    data: heartbeats = [],
+    isLoading,
+    dataUpdatedAt,
+  } = useQuery({
     queryKey: ["system-heartbeat"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -19,11 +30,17 @@ export function SystemHealthWidget() {
     refetchInterval: 30000, // Refresh every 30s
   });
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
+  // Instante da ultima resposta da query (refetch a cada 30s), nao Date.now():
+  // ler o relogio durante o render e impuro e o lint reprova.
+  const now = dataUpdatedAt;
+  const summary = summarizeHealth(heartbeats, now);
+
+  const getStatusColor = (state: ServiceState) => {
+    switch (state) {
       case "operational":
         return "text-success";
       case "degraded":
+      case "stale":
         return "text-warning";
       case "down":
         return "text-destructive";
@@ -32,17 +49,26 @@ export function SystemHealthWidget() {
     }
   };
 
-  const getStatusBg = (status: string) => {
-    switch (status) {
+  const getStatusBg = (state: ServiceState) => {
+    switch (state) {
       case "operational":
         return "bg-success/10";
       case "degraded":
+      case "stale":
         return "bg-warning/10";
       case "down":
         return "bg-destructive/10";
       default:
         return "bg-muted";
     }
+  };
+
+  const STATE_LABEL: Record<ServiceState, string> = {
+    operational: "Stable",
+    degraded: "Degradado",
+    down: "Fora do ar",
+    stale: "Sem medição",
+    unknown: "Indeterminado",
   };
 
   return (
@@ -52,10 +78,22 @@ export function SystemHealthWidget() {
           <CardTitle className="text-xs font-black uppercase tracking-[0.4em] text-primary flex items-center gap-2">
             <ShieldCheck className="w-4 h-4" /> Nexus_System_Core
           </CardTitle>
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20">
-            <div className="w-1.5 h-1.5 rounded-full bg-success animate-ping" />
+          <div
+            className={cn(
+              "flex items-center gap-1.5 px-2 py-0.5 rounded-full border",
+              summary.allHealthy
+                ? "bg-success/10 text-success border-success/20"
+                : "bg-warning/10 text-warning border-warning/20",
+            )}
+          >
+            <div
+              className={cn(
+                "w-1.5 h-1.5 rounded-full",
+                summary.allHealthy ? "bg-success animate-ping" : "bg-warning",
+              )}
+            />
             <span className="text-[9px] font-black uppercase tracking-widest">
-              Shield_Active
+              {summary.allHealthy ? "Shield_Active" : "Atenção"}
             </span>
           </div>
         </div>
@@ -72,48 +110,51 @@ export function SystemHealthWidget() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3">
-            {heartbeats.map((service) => (
-              <div
-                key={service.service_name}
-                className="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/5 group-hover:border-primary/20 transition-all"
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={cn(
-                      "p-2 rounded-xl",
-                      getStatusBg(service.status),
-                    )}
-                  >
-                    <Server
-                      className={cn("w-4 h-4", getStatusColor(service.status))}
-                    />
+            {heartbeats.map((service) => {
+              const state = resolveServiceState(service, now);
+              const age = heartbeatAgeMs(service.last_check, now);
+              return (
+                <div
+                  key={service.service_name}
+                  className="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/5 group-hover:border-primary/20 transition-all"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={cn("p-2 rounded-xl", getStatusBg(state))}>
+                      <Server
+                        className={cn("w-4 h-4", getStatusColor(state))}
+                      />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-white">
+                        {service.service_name}
+                      </p>
+                      <p className="text-[8px] font-bold text-white/30 uppercase tracking-tighter">
+                        v{service.version || "1.0.0"} · medido há{" "}
+                        {formatAge(age)}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-white">
-                      {service.service_name}
+                  <div className="text-right">
+                    <p
+                      className={cn(
+                        "text-[10px] font-black uppercase tracking-tighter italic",
+                        getStatusColor(state),
+                      )}
+                    >
+                      {STATE_LABEL[state]}
                     </p>
-                    <p className="text-[8px] font-bold text-white/30 uppercase tracking-tighter">
-                      v{service.version || "1.0.0"}
+                    <p className="text-[8px] font-bold text-white/20 uppercase tracking-widest">
+                      {service.latency_ms ? `${service.latency_ms}ms` : "--"}
                     </p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p
-                    className={cn(
-                      "text-[10px] font-black uppercase tracking-tighter italic",
-                      getStatusColor(service.status),
-                    )}
-                  >
-                    {service.status === "operational"
-                      ? "Stable"
-                      : service.status}
-                  </p>
-                  <p className="text-[8px] font-bold text-white/20 uppercase tracking-widest">
-                    {service.latency_ms ? `${service.latency_ms}ms` : "--"}
-                  </p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
+            {heartbeats.length === 0 && (
+              <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 text-center py-4">
+                Nenhum serviço registrado em system_heartbeat.
+              </p>
+            )}
           </div>
         )}
 
@@ -123,7 +164,22 @@ export function SystemHealthWidget() {
           </div>
           <p className="text-[10px] font-black uppercase tracking-widest text-primary/80 leading-relaxed">
             Auto-Healing Protocol <span className="text-white">Enabled</span>.
-            System Integrity: <span className="text-success">10/10</span>.
+            Serviços operacionais:{" "}
+            <span
+              className={summary.allHealthy ? "text-success" : "text-warning"}
+            >
+              {summary.operational}/{summary.total}
+            </span>
+            {summary.stale > 0 && (
+              <>
+                {" "}
+                ·{" "}
+                <span className="text-warning">
+                  {summary.stale} sem medição recente
+                </span>
+              </>
+            )}
+            .
           </p>
         </div>
       </CardContent>
