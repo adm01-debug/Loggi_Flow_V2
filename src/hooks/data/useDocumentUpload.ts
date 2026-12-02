@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { matchesMagicBytes } from "@/lib/fileSignature";
+import { matchesMagicBytes, readHeaderHex } from "@/lib/fileSignature";
 import { toast } from "sonner";
 
 interface UseDocumentUploadOptions {
@@ -22,29 +22,23 @@ export function useDocumentUpload(options: UseDocumentUploadOptions = {}) {
 
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState(0);
-  const progressResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const progressResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
 
   // Cancela o reset de progresso pendente ao desmontar
   useEffect(() => {
     return () => {
-      if (progressResetTimerRef.current) clearTimeout(progressResetTimerRef.current);
+      if (progressResetTimerRef.current)
+        clearTimeout(progressResetTimerRef.current);
     };
   }, []);
 
   // Magic byte validation for basic types
   const validateMagicBytes = async (file: File): Promise<boolean> => {
-    const header = await new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onloadend = (e) => {
-        const arr = (new Uint8Array(e.target?.result as ArrayBuffer)).subarray(0, 4);
-        let header = "";
-        for (let i = 0; i < arr.length; i++) {
-          header += arr[i].toString(16);
-        }
-        resolve(header.toUpperCase());
-      };
-      reader.readAsArrayBuffer(file.slice(0, 4));
-    });
+    // readHeaderHex preenche cada byte com 2 digitos: sem isso um byte < 0x10
+    // encurtaria o cabecalho e a comparacao daria falso-negativo.
+    const header = await readHeaderHex(file, 4);
 
     return matchesMagicBytes(header, file.type);
   };
@@ -66,7 +60,9 @@ export function useDocumentUpload(options: UseDocumentUploadOptions = {}) {
       // Validate Magic Bytes (Security)
       const isValid = await validateMagicBytes(file);
       if (!isValid) {
-        toast.error("Assinatura de arquivo inválida. O arquivo pode estar corrompido ou falsificado.");
+        toast.error(
+          "Assinatura de arquivo inválida. O arquivo pode estar corrompido ou falsificado.",
+        );
         return null;
       }
 
@@ -96,7 +92,8 @@ export function useDocumentUpload(options: UseDocumentUploadOptions = {}) {
           .from(bucket)
           .createSignedUrl(data.path, 60 * 60 * 24 * 365);
 
-        if (urlError || !urlData) throw urlError ?? new Error("Falha ao gerar URL assinada");
+        if (urlError || !urlData)
+          throw urlError ?? new Error("Falha ao gerar URL assinada");
 
         setProgress(100);
         toast.success("Arquivo enviado com sucesso!");
@@ -106,21 +103,26 @@ export function useDocumentUpload(options: UseDocumentUploadOptions = {}) {
         return null;
       } finally {
         setIsUploading(false);
-        if (progressResetTimerRef.current) clearTimeout(progressResetTimerRef.current);
+        if (progressResetTimerRef.current)
+          clearTimeout(progressResetTimerRef.current);
         progressResetTimerRef.current = setTimeout(() => setProgress(0), 1000);
       }
     },
-    [bucket, maxSizeMB, allowedTypes]
+    [bucket, maxSizeMB, allowedTypes],
   );
 
   const remove = useCallback(
     async (filePath: string): Promise<boolean> => {
       try {
         // Extract path from full URL
-        const pathMatch = filePath.match(/\/storage\/v1\/object\/(?:public|sign)\/[^/]+\/([^?]+)/);
+        const pathMatch = filePath.match(
+          /\/storage\/v1\/object\/(?:public|sign)\/[^/]+\/([^?]+)/,
+        );
         const storagePath = pathMatch ? pathMatch[1] : filePath;
 
-        const { error } = await supabase.storage.from(bucket).remove([storagePath]);
+        const { error } = await supabase.storage
+          .from(bucket)
+          .remove([storagePath]);
         if (error) throw error;
         toast.success("Arquivo removido.");
         return true;
@@ -129,7 +131,7 @@ export function useDocumentUpload(options: UseDocumentUploadOptions = {}) {
         return false;
       }
     },
-    [bucket]
+    [bucket],
   );
 
   return { upload, remove, isUploading, progress };

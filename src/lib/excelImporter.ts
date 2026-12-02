@@ -1,12 +1,15 @@
 import * as XLSX from "xlsx";
 import { z } from "zod";
 import { ImportResult } from "./csvImporter";
+import { assertSpreadsheetFile } from "./fileSignature";
 
 export async function importExcel<T>(
   file: File,
   schema: z.ZodSchema<T>,
   sheetName?: string,
 ): Promise<ImportResult<T>> {
+  await assertSpreadsheetFile(file);
+
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
 
@@ -64,7 +67,9 @@ export function exportToExcel<T extends Record<string, unknown>>(
   XLSX.writeFile(workbook, `${filename}.xlsx`);
 }
 
-export function getSheetNames(file: File): Promise<string[]> {
+export async function getSheetNames(file: File): Promise<string[]> {
+  await assertSpreadsheetFile(file);
+
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {

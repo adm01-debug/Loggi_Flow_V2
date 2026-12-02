@@ -1,5 +1,6 @@
 import Papa from "papaparse";
 import { z } from "zod";
+import { assertTextFile } from "./fileSignature";
 
 export interface ImportError {
   row: number;
@@ -37,6 +38,8 @@ export async function importCSV<T>(
   schema: z.ZodSchema<T>,
   options?: { skipFirstRow?: boolean; delimiter?: string },
 ): Promise<ImportResult<T>> {
+  await assertTextFile(file);
+
   return new Promise((resolve, reject) => {
     Papa.parse<Record<string, unknown>>(file, {
       header: true,
