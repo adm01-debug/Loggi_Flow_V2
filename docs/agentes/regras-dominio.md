@@ -75,5 +75,5 @@ importa — não procure uma versão `Real` que não vai achar (ficha 01-01).
 Não há staging: `tests/security/*.spec.ts` e `tests/contracts/` batem no **PostgREST de produção** com a
 anon key e esperam bloqueio/contrato. `tests/e2e/` (Playwright) espera usuário de teste semeado no ambiente
 alvo; o workflow `e2e.yml` roda a cada PR para `main` (e por `workflow_dispatch`), mas **não é required
-check** — PR mergeia com ele vermelho (conferido em 2026-12-02, ficha 11-08). Semente: `npm run seed`
+check** — PR mergeia com ele vermelho (conferido em 2026-12-02, ficha 11-08). Semente: `npm run seed -- --apply`
 (`scripts/seed-database.ts`, exige `SUPABASE_SERVICE_ROLE_KEY` **local**, nunca commitado).
