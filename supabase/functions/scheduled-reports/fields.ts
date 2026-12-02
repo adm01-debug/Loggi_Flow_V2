@@ -18,6 +18,8 @@ export const ALLOWED_ACTIONS = [
   "delete",
   "list",
   "generate",
+  // Ficha 06-03: acao do agendador (so com x-internal-secret), nao da tela.
+  "run_due",
 ] as const;
 export type AllowedAction = (typeof ALLOWED_ACTIONS)[number];
 
@@ -25,8 +27,10 @@ const FREQUENCIES = ["daily", "weekly", "monthly"] as const;
 const TIME_OF_DAY_PATTERN = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 
 export function isAllowedAction(value: unknown): value is AllowedAction {
-  return typeof value === "string" &&
-    (ALLOWED_ACTIONS as readonly string[]).includes(value);
+  return (
+    typeof value === "string" &&
+    (ALLOWED_ACTIONS as readonly string[]).includes(value)
+  );
 }
 
 export function asRecord(value: unknown): Record<string, unknown> {
@@ -65,19 +69,22 @@ export function buildReportFields(
   }
 
   if ("day_of_week" in fonte) {
-    campos.day_of_week = fonte.day_of_week === null
-      ? null
-      : requireNumber(fonte, "day_of_week", { min: 0, max: 6 });
+    campos.day_of_week =
+      fonte.day_of_week === null
+        ? null
+        : requireNumber(fonte, "day_of_week", { min: 0, max: 6 });
   }
 
   if ("day_of_month" in fonte) {
-    campos.day_of_month = fonte.day_of_month === null
-      ? null
-      : requireNumber(fonte, "day_of_month", { min: 1, max: 31 });
+    campos.day_of_month =
+      fonte.day_of_month === null
+        ? null
+        : requireNumber(fonte, "day_of_month", { min: 1, max: 31 });
   }
 
   if (
-    "time_of_day" in fonte && fonte.time_of_day !== null &&
+    "time_of_day" in fonte &&
+    fonte.time_of_day !== null &&
     fonte.time_of_day !== ""
   ) {
     campos.time_of_day = requireString(fonte, "time_of_day", {
