@@ -12,6 +12,37 @@ ficha de `docs/pendencias/*.md`. Resultado: **55 ABERTO · 45 PARCIAL · 15 RESO
 Detalhe completo e cruzamento com os 5 planos especulativos novos e o plano de QA de 300 etapas:
 `docs/audit/2026-11-29_reconciliacao_auditoria.md`.
 
+## Execução 2026-12-02 (sessão de nuvem, PR #584)
+
+**46 fichas** executadas nesta rodada. Contagem antes → depois:
+**55 ABERTO → 11**, **48 PARCIAL → 53** (alguns ABERTO viraram PARCIAL por sobrar só a parte do dono),
+**18 RESOLVIDO → 57**.
+
+Cada ficha traz a seção "Resolução (2026-12-02)" com o que foi medido e o que foi feito. Os achados que
+não estavam em nenhuma ficha e apareceram no caminho:
+
+| Achado novo                                                                                                                                | Onde                                          | Gravidade                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- | --------------------------------------------------- |
+| **Push notification morta em produção**: o `sw.js` do workbox sobrescrevia o `public/sw.js` de push; o publicado tinha 0 handler de `push` | `vite.config.ts`, `public/push-sw.js`         | alta — funcionalidade anunciada e inoperante        |
+| **Exclusão física em lote invisível ao gate**: `useBulkActions.bulkDelete` fazia `.from(table).delete()` com tabela em variável            | `src/hooks/common/useBulkActions.ts`          | alta — perda de dado                                |
+| **2 edge functions de cron sem auth nenhuma**, fora da lista da ficha 07-06                                                                | `db-health-snapshot`, `db-regression-monitor` | alta — qualquer um com a anon key pública disparava |
+| **`requireNumber` aceitava `null`/`""`/`true`/`[]` como número** (vira 0)                                                                  | `supabase/functions/_shared/validate.ts`      | média — `peso_kg: null` virava 0 kg                 |
+| **`push-send` devolvia 500 em toda requisição** quando o rate limiter não alcançava o banco                                                | `supabase/functions/push-send/index.ts`       | média — nenhuma notificação sairia                  |
+| **Gate Deno escondia 38 falhas** com `\|\| true`, 2 delas reais                                                                            | `.github/workflows/ci-nexus.yml`              | média — gate que não gateia                         |
+| **Gate de RLS passava verde sem rodar** quando o Supabase estava inalcançável                                                              | `tests/security/*.spec.ts`                    | média — idem                                        |
+| **`seed.sql` abortava**: inseria papéis que não existem no enum `app_role`                                                                 | `supabase/seed.sql`                           | baixa                                               |
+| **Modal de atalhos anunciava 5 atalhos inexistentes**                                                                                      | `KeyboardShortcutsHelp.tsx`                   | baixa                                               |
+
+O que **continua pendendo do dono**, por tipo (detalhe na ficha de cada um):
+
+- **DDL/migration em produção**: 08-01 (streak), 09-03, 09-09, 10-04, 06-07, 09-04 (publicar 3 tabelas),
+  07-13 (sonda real), 10-03 (coluna de `error_events`), 01-18 (purge).
+- **Custo/contrato**: 01-21 (monitor de uptime), 10-02 (DSN do Sentry no Vercel), 06-08 (ligar o refresh
+  de 30 min, 12x mais chamada de IA), 10-06 (restore drill), 11-04 (se quiser `size-limit`).
+- **Produto/arquitetura**: 05-12 (fonte oficial dos pedidos), 06-01 item 2 (gatilhos no servidor),
+  07-02 (passkeys), 07-03 (matriz de permissões), 07-05 (gestão de sessões), 07-20 (login social),
+  01-03 (7 componentes CRUD), 01-19 (RPC `force_logout_all` + tela de chaves).
+
 ## Fase A — Itens QUEBRADOS (seção 2) que alteram dado/mentem ao usuário
 
 ENCERRADA. Feitos via #207/#208 (2.1-2.4), #211/#212 (2.5-2.10, 2.12, 2.14, 2.16), #215 (2.11, 2.13, 2.15). 02-05/02-06 atualizados como resolvidos com evidência.
