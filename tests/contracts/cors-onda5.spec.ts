@@ -9,7 +9,7 @@ import { join } from "node:path";
 // quando ela esta na allowlist.
 const FUNCOES: Record<string, number> = {
   "resend-email": 3,
-  "whatsapp-notification": 14,
+  "whatsapp-notification": 15, // +1: 401 do requireUser (07-06)
   "push-send": 10,
   "new-device-alert": 4,
   "send-password-reset": 10,
@@ -19,19 +19,22 @@ const FUNCOES: Record<string, number> = {
   "check-password-breach": 5,
   // test-connection passou a explicar a falha do webhook (inalcancavel, corpo nao-JSON
   // e HTTP sem detalhe): 3 respostas novas, todas com os headers resolvidos.
-  "bitrix24-integration": 21,
-  "execute-protocol": 5,
+  "bitrix24-integration": 22, // +1: 401 do requireUser (07-06)
+  "execute-protocol": 4, // -1: os dois 401 viraram um, com requireRole (07-06)
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
   "ocr-receipt-processor": 4,
   "webhook-status": 5,
   "normalize-freight-response": 4,
   "nexus-auto-healing": 3,
-  "accuracy-weekly-digest": 7,
+  "accuracy-weekly-digest": 8, // +1: 401 do disparo em massa (07-06)
   "geocode-address": 2,
 };
 
 const ler = (fn: string) =>
-  readFileSync(join(process.cwd(), `supabase/functions/${fn}/index.ts`), "utf8");
+  readFileSync(
+    join(process.cwd(), `supabase/functions/${fn}/index.ts`),
+    "utf8",
+  );
 
 describe("onda 5 de CORS: nenhuma funcao escreve mais o curinga a mao", () => {
   for (const [fn, respostas] of Object.entries(FUNCOES)) {
@@ -45,7 +48,9 @@ describe("onda 5 de CORS: nenhuma funcao escreve mais o curinga a mao", () => {
       });
 
       it("usa o helper compartilhado, nao a constante estatica", () => {
-        expect(src).toContain('import { getCorsHeaders } from "../_shared/cors.ts";');
+        expect(src).toContain(
+          'import { getCorsHeaders } from "../_shared/cors.ts";',
+        );
         expect(src).toContain("const headers = getCorsHeaders(req);");
         expect(src).not.toMatch(/\bcorsHeaders\b/);
         expect(src).not.toContain("corsResponse");

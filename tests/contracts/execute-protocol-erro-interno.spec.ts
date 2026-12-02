@@ -61,9 +61,11 @@ describe("execute-protocol: erro do banco nao vaza para o chamador", () => {
   });
 
   it("auth e a chamada do protocolo nao mudaram", () => {
-    expect(src).toContain(
-      'await supabase.auth.getUser(authHeader.replace("Bearer ", ""));',
-    );
+    // Desde 2026-12-02 a auth e requireRole(["admin"]) em vez de "qualquer
+    // usuario valido": executar protocolo e acao privilegiada e a RPC
+    // execute_nexus_protocol e SECURITY DEFINER sem conferir papel (ficha 07-06).
+    expect(src).toContain('const auth = await requireRole(req, ["admin"]);');
+    expect(src).toContain('from "../_shared/auth.ts"');
     expect(src).toContain(
       "const { vehicle_id, protocol_name } = await req.json();",
     );
