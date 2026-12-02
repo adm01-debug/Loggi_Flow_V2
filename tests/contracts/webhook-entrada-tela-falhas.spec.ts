@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { normaliza } from "./_fonte";
 
 // Etapa 289: registrar a falha de webhook de entrada (etapa 288) sem mostrar nao
 // resolve o achado H-14. A tela de /webhooks passa a listar as falhas de entrada.
@@ -15,7 +16,9 @@ describe("etapa 289 - falhas de webhook de entrada na tela de /webhooks", () => 
   );
 
   it("a consulta le webhook_inbound_failures com teto explicito de linhas", () => {
-    const bloco = hook.slice(hook.indexOf(".from('webhook_inbound_failures')"));
+    const bloco = normaliza(hook).slice(
+      normaliza(hook).indexOf('.from("webhook_inbound_failures")'),
+    );
     expect(bloco.length).toBeGreaterThan(0);
     expect(bloco.indexOf(".limit(")).toBeGreaterThan(0);
     expect(bloco.indexOf(".limit(")).toBeLessThan(bloco.indexOf("enabled:"));

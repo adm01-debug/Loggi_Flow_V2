@@ -9,6 +9,8 @@ const LALAMOVE = "supabase/functions/lalamove-webhook/index.ts";
 const NEXUS = "supabase/functions/nexus-webhook-receiver/index.ts";
 const CARRIER = "supabase/functions/carrier-webhook-receiver/index.ts";
 
+import { normaliza } from "./_fonte";
+
 const fonte = (caminho: string) => readFileSync(caminho, "utf8");
 
 describe("buildEventKey (etapa 138, achado B-02)", () => {
@@ -25,7 +27,9 @@ describe("buildEventKey (etapa 138, achado B-02)", () => {
   });
 
   it("descarta partes vazias e devolve null quando nada identifica o evento", async () => {
-    expect(await buildEventKey("lalamove", [undefined, null, "", "   "])).toBeNull();
+    expect(
+      await buildEventKey("lalamove", [undefined, null, "", "   "]),
+    ).toBeNull();
     expect(await buildEventKey("carrier:R1", ["id-1", "", undefined])).toEqual({
       provider: "carrier:R1",
       id: "id-1",
@@ -66,34 +70,44 @@ describe("buildEventKey (etapa 138, achado B-02)", () => {
 
 describe("contrato na fonte dos webhooks (etapas 139, 140, 141)", () => {
   it("139 - lalamove nao inventa chave aleatoria e recusa evento sem identificador", () => {
-    const src = fonte(LALAMOVE);
+    const src = normaliza(fonte(LALAMOVE));
 
     expect(src).not.toMatch(/crypto\.randomUUID/);
-    expect(src).toMatch(/buildEventKey\('lalamove'/);
-    expect(src).toMatch(/const finalEventId = eventKey\.id;/);
+    expect(src).toContain('buildEventKey("lalamove"');
+    expect(src).toContain("const finalEventId = eventKey.id;");
     expect(src).toMatch(/status: 400/);
-    expect(src).toMatch(
-      /if \(!eventId && data\?\.orderId\) \{\s*const quando = data\?\.timestamp \|\| \(await bodyHash\(data\)\);/,
+    expect(src).toContain(
+      "if (!eventId && data?.orderId) { const quando = data?.timestamp || (await bodyHash(data));",
     );
-    expect(src).toMatch(/const partesEvento: Array<string \| undefined> = \[eventId\];/);
+    expect(src).toContain(
+      "const partesEvento: Array<string | undefined> = [eventId];",
+    );
   });
 
   it("140 - nexus nao usa o relogio do servidor na chave de dedupe", () => {
     const src = fonte(NEXUS);
 
     expect(src).not.toMatch(/Date\.now\(\)/);
-    expect(src).toMatch(/buildEventKey\(\s*`nexus:\$\{body\.event \?\? body\.source \?\? "unknown"\}`/);
-    expect(src).toMatch(/claimIdempotencyKey\(eventKey\.provider, eventKey\.id\)/);
+    expect(src).toMatch(
+      /buildEventKey\(\s*`nexus:\$\{body\.event \?\? body\.source \?\? "unknown"\}`/,
+    );
+    expect(src).toMatch(
+      /claimIdempotencyKey\(eventKey\.provider, eventKey\.id\)/,
+    );
   });
 
   it("141 - carrier nao colapsa eventos sem timestamp numa unica chave", () => {
     const src = fonte(CARRIER);
 
     expect(src).not.toMatch(/\$\{payload\.timestamp \?\? ""\}/);
-    expect(src).toMatch(/buildEventKey\(\s*`carrier:\$\{payload\.carrier_id\}`/);
+    expect(src).toMatch(
+      /buildEventKey\(\s*`carrier:\$\{payload\.carrier_id\}`/,
+    );
     expect(src).toMatch(
       /\[payload\.event_type, payload\.timestamp \|\| \(await bodyHash\(payload\)\)\]/,
     );
-    expect(src).toMatch(/claimIdempotencyKey\(eventKey\.provider, eventKey\.id\)/);
+    expect(src).toMatch(
+      /claimIdempotencyKey\(eventKey\.provider, eventKey\.id\)/,
+    );
   });
 });
