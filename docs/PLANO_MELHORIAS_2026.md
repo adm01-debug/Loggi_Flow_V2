@@ -49,7 +49,11 @@
 - ✅ 4.2 Índices de Banco de Dados
 - ✅ 4.3 Stale Time Padronizado (`QUERY_STALE_TIME` / `QUERY_REFETCH_INTERVAL`)
 - ✅ 4.4 Prefetch de Rotas Frequentes (`usePrefetch` no AppSidebar)
-- ✅ 4.5 Service Worker — Cache (cache-first assets, stale-while-revalidate API, network-first HTML)
+- ⚠️ 4.5 Service Worker — o `vite-plugin-pwa` (workbox) faz **precache** dos assets do build e o
+  `public/push-sw.js` (importado por ele) trata Web Push. As três estratégias de runtime
+  (cache-first em assets, stale-while-revalidate em API, network-first em HTML) **não estão
+  configuradas**: não há `workbox.runtimeCaching` em `vite.config.ts`
+  (ficha `docs/pendencias/01-12-sw-manual.md`).
 - ✅ 5.1 Mobile Responsiveness — Tabelas (`MobileCardView`)
 - ✅ 6.3 Error Boundaries Granulares (`WidgetErrorBoundary`)
 

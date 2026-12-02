@@ -47,3 +47,6 @@ graphify-out/
 *.rej
 *.tmp
 *.log
+
+# Lock gerado por rodar `deno test` local; a CI nao usa (ver scripts/ci/check-root-files.mjs)
+deno.lock

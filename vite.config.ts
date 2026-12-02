@@ -58,6 +58,13 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "apple-touch-icon.png", "masked-icon.svg"],
+      workbox: {
+        // O service worker gerado passa a importar os handlers de Web Push.
+        // Sem isto, dist/sw.js (workbox) sobrescrevia o public/sw.js de push e a
+        // notificacao push nao chegava: uma pagina so tem UM service worker por
+        // escopo, e quem ficava publicado era o do workbox, sem handler 'push'.
+        importScripts: ["/push-sw.js"],
+      },
       manifest: {
         name: "LogiFlow - Gestão Logística",
         short_name: "LogiFlow",

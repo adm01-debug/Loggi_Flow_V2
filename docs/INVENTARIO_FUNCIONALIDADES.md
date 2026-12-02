@@ -66,15 +66,15 @@ O LogiFlow é uma plataforma de gestão logística de alta performance, constru�
 
 ## 🔌 4. CATÁLOGO DE INTEGRAÇÕES
 
-| Parceiro                 | Funcionalidades Integradas                                    |
-| ------------------------ | ------------------------------------------------------------- |
-| **Rodonaves RTE**        | Cotação, Coleta, Rastreamento e Webhooks.                     |
-| **Lalamove**             | Rastreamento real-time no mapa, criação de pedidos on-demand. |
-| **Melhor Envio**         | Cotação em massa e geração de etiquetas de postagem.          |
-| **Bitrix24**             | Sincronização bidirecional de Deals (Negócios) e Contatos.    |
-| **WhatsApp (Evolution)** | Notificações automáticas de status para o cliente final.      |
-| **Resend**               | Envio de e-mails transacionais (Auditoria, Login, Alertas).   |
-| **Mapbox**               | Telemetria, roteirização e visualização de frotas.            |
+| Parceiro                 | Funcionalidades Integradas                                                                                                                                                                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Rodonaves RTE**        | Cotação, Coleta, Rastreamento e Webhooks.                                                                                                                                                                                                                                                               |
+| **Lalamove**             | Rastreamento real-time no mapa, criação de pedidos on-demand.                                                                                                                                                                                                                                           |
+| **Melhor Envio**         | Cotação em massa e geração de etiquetas de postagem.                                                                                                                                                                                                                                                    |
+| **Bitrix24**             | Sincronização bidirecional de Deals (Negócios) e Contatos.                                                                                                                                                                                                                                              |
+| **WhatsApp (Evolution)** | Notificações automáticas de status para o cliente final.                                                                                                                                                                                                                                                |
+| **Resend**               | Envio de e-mails transacionais (Auditoria, Login, Alertas).                                                                                                                                                                                                                                             |
+| **MapLibre GL**          | Visualização de frotas e entregas em mapa, com estilos **gratuitos e sem token** (CARTO/OpenStreetMap e ESRI — `src/lib/mapStyles.ts`), depois da revogação do token herdado do Lovable. **Não há roteirização**: nenhum cálculo de rota é feito hoje (`docs/pendencias/01-16-roteirizacao-mapbox.md`). |
 
 ---
 
@@ -101,18 +101,18 @@ O LogiFlow é uma plataforma de gestão logística de alta performance, constru�
 
 Este guia indica a localização e o estado de implementação de cada recurso.
 
-| Módulo          | Funcionalidade        | Status      | Localização/Componente                               |
-| --------------- | --------------------- | ----------- | ---------------------------------------------------- |
-| **Core**        | Dashboard Real-time   | ✅ Produção | `Dashboard.tsx`, `useDashboardMetricsReal`           |
-| **Core**        | Kanban de Entregas    | ✅ Produção | `KanbanEntregas.tsx`, `useShipping`                  |
-| **Logística**   | Rastreamento Lalamove | ✅ Produção | `RastreamentoMotorista.tsx`                          |
-| **Logística**   | Cotação Rodonaves     | ✅ Produção | `CotacaoFrete.tsx`, `useRodonaves`                   |
-| **Financeiro**  | Auditoria de Fretes   | ✅ Produção | `ConciliacaoFinanceira.tsx`, `useLogisticsCostsReal` |
-| **AI**          | Assistente Contextual | ✅ Produção | `AIAssistant.tsx`, `useAIAssistant`                  |
-| **Gamificação** | Loja de Prêmios       | ✅ Produção | `LojaRecompensas.tsx`, `useGamificationReal`         |
-| **Segurança**   | Gestão de Sessões     | ✅ Produção | `Seguranca.tsx`, `useDeviceSessions`                 |
-| **Admin**       | Documentação API      | ✅ Produção | `APIDocumentation.tsx`                               |
-| **Mobile**      | PWA / Offline         | ✅ Produção | `public/sw.js`, `manifest.json`                      |
+| Módulo          | Funcionalidade        | Status      | Localização/Componente                                                                                                                                                                                                                                                                                                                  |
+| --------------- | --------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Core**        | Dashboard Real-time   | ✅ Produção | `Dashboard.tsx`, `useDashboardMetricsReal`                                                                                                                                                                                                                                                                                              |
+| **Core**        | Kanban de Entregas    | ✅ Produção | `KanbanEntregas.tsx`, `useShipping`                                                                                                                                                                                                                                                                                                     |
+| **Logística**   | Rastreamento Lalamove | ✅ Produção | `RastreamentoMotorista.tsx`                                                                                                                                                                                                                                                                                                             |
+| **Logística**   | Cotação Rodonaves     | ✅ Produção | `CotacaoFrete.tsx`, `useRodonaves`                                                                                                                                                                                                                                                                                                      |
+| **Financeiro**  | Auditoria de Fretes   | ✅ Produção | `ConciliacaoFinanceira.tsx`, `useLogisticsCostsReal`                                                                                                                                                                                                                                                                                    |
+| **AI**          | Assistente Contextual | ✅ Produção | `AIAssistant.tsx`, `useAIAssistant`                                                                                                                                                                                                                                                                                                     |
+| **Gamificação** | Loja de Prêmios       | ✅ Produção | `LojaRecompensas.tsx`, `useGamificationReal`                                                                                                                                                                                                                                                                                            |
+| **Segurança**   | Gestão de Sessões     | ✅ Produção | `Seguranca.tsx`, `useDeviceSessions`                                                                                                                                                                                                                                                                                                    |
+| **Admin**       | Documentação API      | ✅ Produção | `APIDocumentation.tsx`                                                                                                                                                                                                                                                                                                                  |
+| **Mobile**      | PWA / Offline         | ✅ Produção | Service worker gerado pelo `vite-plugin-pwa` (workbox, precache do bundle) + `public/push-sw.js` com os handlers de Web Push, importado por ele (`vite.config.ts`, `workbox.importScripts`). **Não há `runtimeCaching` configurado** — o precache cobre os assets do build, não chamadas de API (`docs/pendencias/01-12-sw-manual.md`). |
 
 ---
 

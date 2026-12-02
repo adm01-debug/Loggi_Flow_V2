@@ -224,26 +224,28 @@ create type public.frete_tipo as enum ('cif', 'fob', 'cortesia');
 
 | Funcionalidade                | Ferramenta/Biblioteca   | Arquivos Principais                                                                                                             | Descrição                         |
 | ----------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| **Mapa de Entregas**          | Mapbox GL               | `src/components/map/❌ DeliveryMap.tsx nao existe (verificado em 2026-11-23)`                                                   | Visualização de pontos de entrega |
-| **Rastreamento de Motorista** | Mapbox GL + Supabase    | `src/components/tracking/❌ DriverTrackingMap.tsx nao existe (verificado em 2026-11-23)`, `src/pages/RastreamentoMotorista.tsx` | Tracking em tempo real            |
-| **Rastreamento Público**      | Mapbox GL               | `src/pages/RastreamentoPublico.tsx`                                                                                             | Link compartilhável para cliente  |
-| **Mapa de Rotas**             | Mapbox GL               | `src/pages/MapaRotas.tsx`                                                                                                       | Visualização de rotas             |
+| **Mapa de Entregas**          | MapLibre GL             | `src/components/map/❌ DeliveryMap.tsx nao existe (verificado em 2026-11-23)`                                                   | Visualização de pontos de entrega |
+| **Rastreamento de Motorista** | MapLibre GL + Supabase  | `src/components/tracking/❌ DriverTrackingMap.tsx nao existe (verificado em 2026-11-23)`, `src/pages/RastreamentoMotorista.tsx` | Tracking em tempo real            |
+| **Rastreamento Público**      | MapLibre GL             | `src/pages/RastreamentoPublico.tsx`                                                                                             | Link compartilhável para cliente  |
+| **Mapa de Rotas**             | MapLibre GL             | `src/pages/MapaRotas.tsx`                                                                                                       | Visualização de rotas             |
 | **Geocoding de Endereços**    | Supabase Edge Functions | `supabase/functions/geocode-address/`, `src/hooks/integrations/useGeocoding.tsx`                                                | Conversão endereço → coordenadas  |
-| **Heatmap de Rastreamento**   | Mapbox GL               | `src/components/tracking/❌ TrackingHeatmap.tsx nao existe (verificado em 2026-11-23)`                                          | Densidade de entregas             |
+| **Heatmap de Rastreamento**   | MapLibre GL             | `src/components/tracking/❌ TrackingHeatmap.tsx nao existe (verificado em 2026-11-23)`                                          | Densidade de entregas             |
 | **Integração Lalamove**       | Supabase Edge Functions | `supabase/functions/lalamove-tracking/`, `supabase/functions/lalamove-webhook/`                                                 | API de entregas rápidas           |
 
-### Configuração Mapbox
+### Configuração de mapas (MapLibre, sem token)
+
+Não há Mapbox nem token de mapa. Depois da revogação do token herdado do Lovable, os mapas usam
+**MapLibre GL** com estilos gratuitos e sem chave (CARTO/OpenStreetMap e ESRI). A edge function
+`get-mapbox-token` **não existe mais**.
 
 ```typescript
-// Obter token via Edge Function
-const { data } = await supabase.functions.invoke("get-mapbox-token");
+// src/components/map/MapboxMap.tsx (o nome do arquivo ficou, a biblioteca mudou)
+import * as maplibregl from "maplibre-gl";
+import { MAP_STYLE_DARK } from "@/lib/mapStyles"; // CARTO dark-matter, sem token
 
-// Inicializar mapa
-import mapboxgl from "mapbox-gl";
-mapboxgl.accessToken = data.token;
-const map = new mapboxgl.Map({
+const map = new maplibregl.Map({
   container: "map",
-  style: "mapbox://styles/mapbox/streets-v12",
+  style: MAP_STYLE_DARK,
   center: [-46.6333, -23.5505], // São Paulo
   zoom: 12,
 });
@@ -403,12 +405,12 @@ export function useFilters<T extends Record<string, any>>(initialFilters: T) {
 
 ## 📱 PWA & Mobile
 
-| Funcionalidade                | Ferramenta/Biblioteca | Arquivos Principais                                                          | Descrição           |
-| ----------------------------- | --------------------- | ---------------------------------------------------------------------------- | ------------------- |
-| **PWA (Progressive Web App)** | Service Worker        | `public/sw.js`, `public/manifest.json`                                       | Instalável como app |
-| **Modo Offline**              | Service Worker        | `public/offline.html`, `src/hooks/common/useOnlineStatus.tsx`                | Cache de recursos   |
-| **Scanner QR/Barcode**        | Web APIs              | `src/hooks/ui/useQRScanner.tsx`, `src/components/scanner/QRScannerModal.tsx` | Câmera para leitura |
-| **Detecção Mobile**           | React Hooks           | `src/hooks/ui/use-mobile.tsx`, `src/hooks/common/useMediaQuery.ts`           | Responsividade      |
+| Funcionalidade                | Ferramenta/Biblioteca | Arquivos Principais                                                                             | Descrição                                                            |
+| ----------------------------- | --------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **PWA (Progressive Web App)** | Service Worker        | gerado pelo `vite-plugin-pwa` (workbox) + `public/push-sw.js` (Web Push, importado pelo gerado) | Instalável como app; precache do bundle, sem `runtimeCaching` de API |
+| **Modo Offline**              | Service Worker        | `public/offline.html`, `src/hooks/common/useOnlineStatus.tsx`                                   | Cache de recursos                                                    |
+| **Scanner QR/Barcode**        | Web APIs              | `src/hooks/ui/useQRScanner.tsx`, `src/components/scanner/QRScannerModal.tsx`                    | Câmera para leitura                                                  |
+| **Detecção Mobile**           | React Hooks           | `src/hooks/ui/use-mobile.tsx`, `src/hooks/common/useMediaQuery.ts`                              | Responsividade                                                       |
 
 ### Manifest PWA
 
