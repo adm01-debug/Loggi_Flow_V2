@@ -140,3 +140,51 @@ test("delete depois de ponto e virgula dentro de string nao escapa", () => {
   const r = run(raiz);
   assert.equal(r.status, 1, r.stderr);
 });
+
+test(".delete() com tabela em variavel falha (buraco do bulkDelete)", () => {
+  const raiz = repo({
+    "src/hooks/useBulk.ts":
+      'export const x = (supabase: any, table: string, ids: string[]) =>\n  supabase.from(table).delete().in("id", ids);\n',
+  });
+  const r = run(raiz);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /src\/hooks\/useBulk\.ts:2/);
+  assert.match(r.stderr, /variável: table/);
+});
+
+test(".delete() com tabela em propriedade de objeto tambem falha", () => {
+  const raiz = repo({
+    "src/pages/C.tsx": 'export const x = (supabase: any, log: any) => supabase.from(log.table_name).delete();\n',
+  });
+  const r = run(raiz);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /variável: log\.table_name/);
+});
+
+test("supabase.storage.from(bucket) nao e tabela e nao reprova", () => {
+  const raiz = repo({
+    "src/hooks/useUpload.ts":
+      'export const x = async (supabase: any, bucket: string, path: string) => {\n  await supabase.storage.from(bucket).remove([path]);\n  await supabase.from("audit_logs").delete().eq("id", path);\n};\n',
+  });
+  const r = run(raiz);
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test("cadeia citada em comentario nao reprova (JSDoc com exemplo)", () => {
+  const raiz = repo({
+    "src/hooks/useDoc.ts":
+      '/**\n * Nao use supabase.from(table).delete() aqui.\n */\n// supabase.from("entregas").delete();\nexport const x = 1;\n',
+  });
+  const r = run(raiz);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /OK/);
+});
+
+test("cadeia dentro de string nao escapa do gate", () => {
+  const raiz = repo({
+    "src/pages/D.tsx": 'export const sql = "nao e codigo";\nexport const x = (supabase: any) => supabase.from("entregas").delete();\n',
+  });
+  const r = run(raiz);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /src\/pages\/D\.tsx:2/);
+});

@@ -8,20 +8,26 @@
  *  - failure → error toast, selection preserved
  *  - edge cases: empty selection, duplicate toggle, unmount mid-flight
  */
-import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { act, renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useBulkActions } from './useBulkActions';
+import React from "react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useBulkActions } from "./useBulkActions";
 
 const deleteMock = vi.fn();
 const updateMock = vi.fn();
 
-vi.mock('@/integrations/supabase/client', () => {
+vi.mock("@/integrations/supabase/client", () => {
   const chain = () => {
     const api = {
-      delete: (...args: unknown[]) => { deleteMock(...args); return api; },
-      update: (...args: unknown[]) => { updateMock(...args); return api; },
+      delete: (...args: unknown[]) => {
+        deleteMock(...args);
+        return api;
+      },
+      update: (...args: unknown[]) => {
+        updateMock(...args);
+        return api;
+      },
       in: vi.fn().mockResolvedValue({ error: null }),
     };
     return api;
@@ -29,51 +35,61 @@ vi.mock('@/integrations/supabase/client', () => {
   return { supabase: { from: vi.fn(() => chain()) } };
 });
 
-vi.mock('@/utils/celebrationSounds', () => ({
+vi.mock("@/utils/celebrationSounds", () => ({
   playSuccessSound: vi.fn(),
   playErrorSound: vi.fn(),
 }));
 
-vi.mock('sonner', () => ({
+vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
 function wrap() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
   const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     React.createElement(QueryClientProvider, { client }, children);
   return { client, Wrapper };
 }
 
-const items = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+const items = [{ id: "a" }, { id: "b" }, { id: "c" }];
 
 beforeEach(() => {
   deleteMock.mockClear();
   updateMock.mockClear();
 });
 
-describe('useBulkActions — selection state', () => {
-  it('toggle adds and removes an id idempotently', () => {
+describe("useBulkActions — selection state", () => {
+  it("toggle adds and removes an id idempotently", () => {
     const { Wrapper } = wrap();
     const { result } = renderHook(
-      () => useBulkActions<{ id: string }>({ table: 'audit_logs' as never, queryKey: ['k'] }),
+      () =>
+        useBulkActions<{ id: string }>({
+          table: "audit_logs" as never,
+          queryKey: ["k"],
+        }),
       { wrapper: Wrapper },
     );
 
-    act(() => result.current.toggle('a'));
-    expect(result.current.selectedIds).toEqual(['a']);
-    expect(result.current.isSelected('a')).toBe(true);
+    act(() => result.current.toggle("a"));
+    expect(result.current.selectedIds).toEqual(["a"]);
+    expect(result.current.isSelected("a")).toBe(true);
     expect(result.current.selectedCount).toBe(1);
 
-    act(() => result.current.toggle('a'));
+    act(() => result.current.toggle("a"));
     expect(result.current.selectedIds).toEqual([]);
-    expect(result.current.isSelected('a')).toBe(false);
+    expect(result.current.isSelected("a")).toBe(false);
   });
 
-  it('selectAll captures every id; clearSelection resets to empty', () => {
+  it("selectAll captures every id; clearSelection resets to empty", () => {
     const { Wrapper } = wrap();
     const { result } = renderHook(
-      () => useBulkActions<{ id: string }>({ table: 'audit_logs' as never, queryKey: ['k'] }),
+      () =>
+        useBulkActions<{ id: string }>({
+          table: "audit_logs" as never,
+          queryKey: ["k"],
+        }),
       { wrapper: Wrapper },
     );
 
@@ -86,38 +102,51 @@ describe('useBulkActions — selection state', () => {
   });
 });
 
-describe('useBulkActions — mutation dispatch', () => {
-  it('bulkDelete calls Supabase delete().in("id", selectedIds)', async () => {
+describe("useBulkActions — mutation dispatch", () => {
+  it("nao expoe exclusao fisica: bulkDelete nao existe e delete() nunca e chamado", async () => {
     const { Wrapper } = wrap();
     const { result } = renderHook(
-      () => useBulkActions<{ id: string }>({ table: 'audit_logs' as never, queryKey: ['k'] }),
+      () =>
+        useBulkActions<{ id: string }>({
+          table: "audit_logs" as never,
+          queryKey: ["k"],
+        }),
       { wrapper: Wrapper },
     );
 
     act(() => result.current.selectAll(items));
-    act(() => result.current.bulkDelete());
+    expect("bulkDelete" in result.current).toBe(false);
 
-    await waitFor(() => expect(deleteMock).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(result.current.isProcessing).toBe(false));
+    act(() => result.current.bulkSoftDelete());
+    await waitFor(() => expect(updateMock).toHaveBeenCalledTimes(1));
+    expect(deleteMock).not.toHaveBeenCalled();
   });
 
-  it('bulkUpdate passes partial data through the chain', async () => {
+  it("bulkUpdate passes partial data through the chain", async () => {
     const { Wrapper } = wrap();
     const { result } = renderHook(
-      () => useBulkActions<{ id: string; name?: string }>({ table: 'audit_logs' as never, queryKey: ['k'] }),
+      () =>
+        useBulkActions<{ id: string; name?: string }>({
+          table: "audit_logs" as never,
+          queryKey: ["k"],
+        }),
       { wrapper: Wrapper },
     );
 
     act(() => result.current.selectAll(items));
-    act(() => result.current.bulkUpdate({ name: 'X' }));
+    act(() => result.current.bulkUpdate({ name: "X" }));
 
-    await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ name: 'X' }));
+    await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ name: "X" }));
   });
 
-  it('bulkSoftDelete writes deleted_at ISO timestamp', async () => {
+  it("bulkSoftDelete writes deleted_at ISO timestamp", async () => {
     const { Wrapper } = wrap();
     const { result } = renderHook(
-      () => useBulkActions<{ id: string }>({ table: 'audit_logs' as never, queryKey: ['k'] }),
+      () =>
+        useBulkActions<{ id: string }>({
+          table: "audit_logs" as never,
+          queryKey: ["k"],
+        }),
       { wrapper: Wrapper },
     );
 
@@ -129,27 +158,37 @@ describe('useBulkActions — mutation dispatch', () => {
     expect(payload.deleted_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
-  it('bulkRestore clears deleted_at to null', async () => {
+  it("bulkRestore clears deleted_at to null", async () => {
     const { Wrapper } = wrap();
     const { result } = renderHook(
-      () => useBulkActions<{ id: string }>({ table: 'audit_logs' as never, queryKey: ['k'] }),
+      () =>
+        useBulkActions<{ id: string }>({
+          table: "audit_logs" as never,
+          queryKey: ["k"],
+        }),
       { wrapper: Wrapper },
     );
 
     act(() => result.current.selectAll(items));
     act(() => result.current.bulkRestore());
 
-    await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ deleted_at: null }));
+    await waitFor(() =>
+      expect(updateMock).toHaveBeenCalledWith({ deleted_at: null }),
+    );
   });
 
-  it('empty selection still fires mutation with []', async () => {
+  it("empty selection still fires mutation with []", async () => {
     const { Wrapper } = wrap();
     const { result } = renderHook(
-      () => useBulkActions<{ id: string }>({ table: 'audit_logs' as never, queryKey: ['k'] }),
+      () =>
+        useBulkActions<{ id: string }>({
+          table: "audit_logs" as never,
+          queryKey: ["k"],
+        }),
       { wrapper: Wrapper },
     );
-    act(() => result.current.bulkDelete());
-    await waitFor(() => expect(deleteMock).toHaveBeenCalledTimes(1));
+    act(() => result.current.bulkSoftDelete());
+    await waitFor(() => expect(updateMock).toHaveBeenCalledTimes(1));
     expect(result.current.selectedIds).toEqual([]);
   });
 });

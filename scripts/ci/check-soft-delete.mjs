@@ -7,8 +7,11 @@
 //
 // Escopo é src/ (front). supabase/functions/ fica de fora de propósito: edge function usa service_role e
 // tem `.delete()` legítimo (limpeza, idempotência de webhook).
-// Limite conhecido: só reconhece a chamada literal `.from("<tabela>")` na mesma cadeia; nome de tabela em
-// variável ou query montada em duas etapas escapa — aí o ajuste é no padrão, nunca afrouxar o gate.
+// Tabela em variável (`.from(tabela).delete()`) também reprova, porque o nome só se conhece em tempo de
+// execução e pode ser qualquer uma das que têm `deleted_at` — foi o buraco por onde passou o `bulkDelete`
+// de src/hooks/common/useBulkActions.ts. Exclusão física legítima vive em edge function (service_role).
+// Limite que resta: query montada em duas etapas (variável intermediária) escapa — aí o ajuste é no
+// padrão, nunca afrouxar o gate.
 //
 // Modos:
 //   node scripts/ci/check-soft-delete.mjs        -> sai 1 quando encontra violação
@@ -52,6 +55,39 @@ export function tablesWithSoftDelete(text) {
     if (/^\s+deleted_at\??: /m.test(row)) tabelas.add(m[1]);
   });
   return tabelas;
+}
+
+// Comentário não é código: mascara `//` e bloco por espaço, preservando offsets (as linhas e as
+// posições continuam valendo) para que um exemplo citado em JSDoc não reprove a CI.
+export function maskComments(text) {
+  const out = text.split("");
+  let i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (c === '"' || c === "'" || c === "`") {
+      const quote = c;
+      i += 1;
+      while (i < text.length) {
+        if (text[i] === "\\") { i += 2; continue; }
+        if (text[i] === quote) { i += 1; break; }
+        i += 1;
+      }
+      continue;
+    }
+    if (c === "/" && text[i + 1] === "/") {
+      while (i < text.length && text[i] !== "\n") { out[i] = " "; i += 1; }
+      continue;
+    }
+    if (c === "/" && text[i + 1] === "*") {
+      const close = text.indexOf("*/", i + 2);
+      const end = close < 0 ? text.length : close + 2;
+      for (let j = i; j < end; j += 1) if (text[j] !== "\n") out[j] = " ";
+      i = end;
+      continue;
+    }
+    i += 1;
+  }
+  return out.join("");
 }
 
 function* walk(dir) {
@@ -115,6 +151,9 @@ function chainEnd(text, start) {
 }
 
 const FROM = /\.from\(\s*["'`]([A-Za-z0-9_]+)["'`]\s*\)/g;
+// `.from(x)` / `.from(x.y)` — tabela em variável, sem literal. `supabase.storage.from(bucket)` não é
+// tabela: a cadeia de storage usa `.remove()`, nunca `.delete()`, então não chega a ser avaliada aqui.
+const FROM_DYNAMIC = /\.from\(\s*([A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z0-9_$]+)*)\s*\)/g;
 const DELETE = /\.delete\(\)/;
 
 function main() {
@@ -130,7 +169,7 @@ function main() {
   const tabelas = tablesWithSoftDelete(tipos);
   const violacoes = [];
   for (const arquivo of walk(SRC)) {
-    const texto = readFileSync(arquivo, "utf8");
+    const texto = maskComments(readFileSync(arquivo, "utf8"));
     if (!texto.includes(".delete()")) continue;
     for (const m of texto.matchAll(FROM)) {
       const tabela = m[1];
@@ -141,6 +180,18 @@ function main() {
         arquivo: relative(ROOT, arquivo),
         linha: texto.slice(0, m.index).split("\n").length,
         tabela,
+      });
+    }
+    for (const m of texto.matchAll(FROM_DYNAMIC)) {
+      const expressao = m[1];
+      if (NOT_A_QUERY.has(expressao.split(".")[0])) continue;
+      if (texto.slice(Math.max(0, m.index - 20), m.index).includes("storage")) continue;
+      const trecho = texto.slice(m.index, chainEnd(texto, m.index));
+      if (!DELETE.test(trecho)) continue;
+      violacoes.push({
+        arquivo: relative(ROOT, arquivo),
+        linha: texto.slice(0, m.index).split("\n").length,
+        tabela: `<variável: ${expressao}>`,
       });
     }
   }

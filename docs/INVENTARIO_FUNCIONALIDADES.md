@@ -13,7 +13,7 @@ O LogiFlow é uma plataforma de gestão logística de alta performance, constru�
 - **Frontend**: React 18+, Vite, TypeScript 5 (Strict Mode).
 - **Backend/DB**: Supabase (PostgreSQL), Edge Functions (Deno).
 - **UI/UX**: Tailwind CSS, Shadcn/UI, Lucide Icons, Framer Motion.
-- **Estado/Dados**: TanStack Query v5 (React Query), QUERY_KEYS Factory.
+- **Estado/Dados**: TanStack Query v5 (React Query). As chaves de query são literais por hook; `src/lib/queryKeys.ts` (`QUERY_KEYS`) é utilitário opcional para invalidação cruzada entre módulos, não o padrão obrigatório (decisão registrada em `docs/pendencias/09-12-query-keys.md`, 2026-12-02).
 - **Segurança**: RLS (Row Level Security), MFA, Geo-Blocking, Audit Trail.
 - **PWA**: Suporte Offline, Service Workers, Manifesto Mobile.
 
