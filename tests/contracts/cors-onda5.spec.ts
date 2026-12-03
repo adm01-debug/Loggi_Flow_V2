@@ -21,7 +21,7 @@ const FUNCOES: Record<string, number> = {
   "check-password-breach": 6, // +1: o 429 do rate limit (07-09)
   // test-connection passou a explicar a falha do webhook (inalcancavel, corpo nao-JSON
   // e HTTP sem detalhe): 3 respostas novas, todas com os headers resolvidos.
-  "bitrix24-integration": 22, // +1: 401 do requireUser (07-06)
+  "bitrix24-integration": 25, // +3: 503 sem token, 401 assinatura invalida, 503 sem owner_id (05-01)
   "execute-protocol": 4, // -1: os dois 401 viraram um, com requireRole (07-06)
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
   "ocr-receipt-processor": 4,
