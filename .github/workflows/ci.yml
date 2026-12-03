@@ -44,6 +44,9 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run lint
+      # O retrato publicado em public/quality-gate-report.json só é regerado à mão;
+      # este passo reprova quando ele passa de 7 dias ou diverge do teto atual (ficha 03-29).
+      - run: node scripts/check-quality-report-fresh.mjs
 
   typecheck:
     name: Type Check
