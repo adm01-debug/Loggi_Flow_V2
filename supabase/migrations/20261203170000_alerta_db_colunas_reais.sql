@@ -28,6 +28,8 @@
 -- (restaura a definicao anterior das duas funcoes, quebrada — o rollback existe
 --  para voltar ao byte exato, nao porque a versao anterior funcione).
 
+-- SECURITY DEFINER justificado: roda por cron (pg_cron, papel postgres) e agrega
+-- health_scores de todos os usuarios; nao pode depender de RLS do chamador.
 CREATE OR REPLACE FUNCTION public.check_and_alert_health_regression()
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -95,6 +97,8 @@ BEGIN
 END;
 $function$;
 
+-- SECURITY DEFINER justificado: roda por cron e le pg_stat_database / funcoes
+-- de observabilidade; sem privilegio de leitura ampla nao enxerga o cluster.
 CREATE OR REPLACE FUNCTION public.check_and_alert_rollback_wal()
  RETURNS jsonb
  LANGUAGE plpgsql
