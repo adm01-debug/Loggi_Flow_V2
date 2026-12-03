@@ -37,7 +37,14 @@ O que o texto anterior afirmava e **não acontece**:
 com histórico, e a gravação explícita do `lgpd_erase`. Visível em `/auditoria`
 (`AuditTrailViewer.tsx`).
 
-**O que não existe (revisado em 2026-12-02, ficha 01-20):** registro de **leitura** de PII e
-_correlation id_. Nenhuma consulta de leitura é registrada, e `audit_logs` não tem coluna de
-correlação. Implementar isso é migration (coluna nova) mais gravação nas edges e RPCs — DDL em
-produção, decisão do dono. Até então, **não afirme a terceiros que toda consulta a PII é auditada.**
+**Leitura de PII (2026-12-03, ficha 01-20):** existe o registro de **leitura**. A RPC
+`public.fn_registrar_leitura_pii(p_tabela, p_record_id, p_correlation_id, p_campos)`
+(`migrations/20261203210000_lgpd_fks_e_leitura_pii.sql`) grava `action = 'READ_PII'` em `audit_logs`
+com o autor (`auth.uid()`), a tabela, o registro, os campos consultados e o `correlation_id` em
+`new_data`. É `SECURITY DEFINER` e só `authenticated` pode executar. O visualizador `/auditoria`
+(`AuditTrailViewer.tsx`) chama essa RPC ao abrir a trilha (com `gerarRequestId()` como correlação) e
+exibe as leituras no filtro "Leitura de Dados Pessoais".
+
+**Cobertura:** o registro é feito **pelo front** ao abrir a trilha de auditoria. Consultas diretas ao
+banco ou por edges que não passem pela RPC **não** são registradas automaticamente — não afirme a
+terceiros que toda e qualquer consulta a PII é auditada.

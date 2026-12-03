@@ -5844,6 +5844,15 @@ export type Database = {
           z_score: number
         }[]
       }
+      fn_registrar_leitura_pii: {
+        Args: {
+          p_tabela: string
+          p_record_id: string
+          p_correlation_id?: string | null
+          p_campos?: string[] | null
+        }
+        Returns: string | null
+      }
       get_health_score_history_fast: {
         Args: { p_days?: number }
         Returns: {
