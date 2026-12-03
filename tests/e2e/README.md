@@ -10,7 +10,9 @@ E2E_EMAIL=... E2E_PASSWORD=... npm run test:e2e -- --project=chromium
 ```
 
 - `playwright.config.ts` sobe `npm run dev -- --port 8099 --strictPort` e usa
-  `baseURL=http://127.0.0.1:8099`. **Nao** rode com a porta 8080: ela e a porta padrao do
+  `baseURL=http://127.0.0.1:8099`. Com `CI=true` o config troca o `dev` por `npm run build && vite preview`,
+  o que exige um `.env.local` com `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (git-ignored); sem
+  ele o build nao monta e **todas** as suites falham. **Nao** rode com a porta 8080: ela e a porta padrao do
   `vite.config.ts` e, se estiver ocupada por outro projeto da mesma maquina, o
   `reuseExistingServer` faz o Playwright testar o app errado. Foi exatamente o que aconteceu antes
   (havia um WordPress de outro produto servindo a 8080 e as suites "passavam" contra ele).
@@ -21,10 +23,12 @@ E2E_EMAIL=... E2E_PASSWORD=... npm run test:e2e -- --project=chromium
 
 ## O que cada suite exige
 
-| Suite                    | O que faz                                                                                                                                                                                                                                         | Precisa de login? |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `critical-paths.spec.ts` | `/coletas` sem sessao redireciona para `/auth` com `#login-email` visivel; login real chega na home com `#main-navigation` e sem Error Boundary; `/coletas`, `/transportadoras`, `/despachos` e `/configuracoes` abrem sem cair no Error Boundary | 2 de 3 testes     |
-| `dashboard.spec.ts`      | home autenticada com titulo contendo `LogiFlow` e `#main-navigation`; rota inexistente mostra `404`; formulario de login em viewport 375x667                                                                                                      | 1 de 3 testes     |
+| Suite                       | O que faz                                                                                                                                                                                                                                         | Precisa de login? |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `critical-paths.spec.ts`    | `/coletas` sem sessao redireciona para `/auth` com `#login-email` visivel; login real chega na home com `#main-navigation` e sem Error Boundary; `/coletas`, `/transportadoras`, `/despachos` e `/configuracoes` abrem sem cair no Error Boundary | 2 de 3 testes     |
+| `dashboard.spec.ts`         | home autenticada com titulo contendo `LogiFlow` e `#main-navigation`; rota inexistente mostra `404`; formulario de login em viewport 375x667                                                                                                      | 1 de 3 testes     |
+| `build-monta.spec.ts`       | com `CI=true` o build de producao monta: `#root` recebe conteudo e nenhum erro de inicializacao (`supabaseUrl is required`) aparece. Sem `.env.local` no worktree todas as suites falham — nao e falha do produto                                 | nenhum            |
+| `business-journeys.spec.ts` | jornadas de negocio: cotacao de frete chega a preco ou ao vazio explicito; "Novo Envio" abre o dialogo "Nova Entrega" e "Cancelar" fecha; Kanban mostra as 5 etapas do fluxo. Somente leitura: nao cria linha                                     | 3 de 3 testes     |
 
 `tests/e2e/helpers.ts` centraliza tudo: le `E2E_EMAIL`/`E2E_PASSWORD`, falha com mensagem explicita
 quando faltam (`exigirCredenciais()`), faz o login de verdade (`autenticar()`) e exporta o texto do

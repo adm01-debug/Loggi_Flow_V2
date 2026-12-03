@@ -1,0 +1,106 @@
+import { expect, test } from "@playwright/test";
+import { FALHA_CRITICA, autenticar, exigirCredenciais } from "./helpers";
+
+/**
+ * Ficha 11-08 (item 3): jornadas de negocio.
+ *
+ * As suites originais provavam navegacao e login — "o app abre". Estas provam que as telas de
+ * dinheiro e de operacao **respondem a acao do usuario**: a cotacao calcula, o envio abre o
+ * formulario, o kanban pinta as etapas. Um 404 de edge function ou uma tela em branco dentro do
+ * modulo passava despercebido pelos 6 testes antigos.
+ *
+ * Regra de escrita (tests/e2e/README.md): nada de criar linha em producao. Por isso a jornada de
+ * envio para no **formulario aberto** (nao clica em "Criar") e o kanban so le. O unico efeito
+ * externo da cotacao e uma chamada de leitura a RPC de calculo.
+ */
+test.describe("jornadas de negocio", () => {
+  test("cotacao de frete calcula e devolve resultado ou vazio explicito", async ({
+    page,
+  }) => {
+    exigirCredenciais();
+    await autenticar(page);
+
+    await page.goto("/cotacao-frete");
+
+    // Aba "Cotacao" e a primeira; o formulario tem os 4 campos da tabela de frete.
+    const peso = page.getByPlaceholder(/Ex: 10/);
+    await expect(peso).toBeVisible({ timeout: 20_000 });
+    await page.getByPlaceholder(/Ex: 10/).fill("5");
+    await page.getByPlaceholder("1").first().fill("1");
+    await page.getByPlaceholder("1000").fill("500");
+
+    // UF destino: combobox do <Select> do formulario (nao o da barra lateral).
+    await page
+      .getByRole("combobox")
+      .filter({ hasText: /^(UF|Selecione)$/ })
+      .first()
+      .click();
+    await page.getByRole("option", { name: "SP", exact: true }).click();
+
+    await page.getByRole("button", { name: "Calcular" }).click();
+
+    // A tela so chega a um destes dois estados depois de falar com o servidor:
+    // lista de transportadoras (com preco) ou vazio explicito. Qualquer outro =
+    // erro silencioso ou spinner eterno.
+    // `first()`: varias transportadoras devolvem preco; o matcher so precisa
+    // de um elemento, nao de unicidade.
+    const resultado = page
+      .getByText(/R\$ \d/)
+      .or(page.getByText("Nenhuma cotação encontrada"))
+      .first();
+    await expect(resultado).toBeVisible({ timeout: 30_000 });
+
+    await expect(page.locator("body")).not.toContainText(FALHA_CRITICA);
+  });
+
+  test("envios abre o formulario de nova entrega com os campos obrigatorios", async ({
+    page,
+  }) => {
+    exigirCredenciais();
+    await autenticar(page);
+
+    await page.goto("/envios");
+    // `exact`: a tela tambem tem o objetivo de onboarding "Crie sua primeira entrega",
+    // que e botao e casaria com o regex.
+    await page.getByRole("button", { name: "Novo Envio", exact: true }).click();
+
+    const dialogo = page.getByRole("dialog");
+    await expect(dialogo).toBeVisible({ timeout: 15_000 });
+    await expect(dialogo.getByText("Nova Entrega")).toBeVisible();
+    // O <Label> do formulario nao tem htmlFor, entao getByLabel nao associa.
+    await expect(
+      dialogo.getByText("Endereço", { exact: false }).first(),
+    ).toBeVisible();
+    await expect(dialogo.getByText("Tipo Frete")).toBeVisible();
+
+    // Nao clica em "Criar" de proposito: criaria uma entrega real em producao.
+    await dialogo.getByRole("button", { name: /Cancelar/i }).click();
+    await expect(dialogo).toBeHidden();
+
+    await expect(page.locator("body")).not.toContainText(FALHA_CRITICA);
+  });
+
+  test("kanban de entregas mostra as cinco etapas do fluxo", async ({
+    page,
+  }) => {
+    exigirCredenciais();
+    await autenticar(page);
+
+    await page.goto("/kanban-entregas");
+
+    for (const etapa of [
+      "Pronto Despacho",
+      "NF Emitida",
+      "Despachado",
+      "Em Trânsito",
+      "Entregue",
+    ]) {
+      await expect(
+        page.getByText(etapa, { exact: true }).first(),
+        `etapa "${etapa}" nao apareceu no kanban`,
+      ).toBeVisible({ timeout: 20_000 });
+    }
+
+    await expect(page.locator("body")).not.toContainText(FALHA_CRITICA);
+  });
+});
