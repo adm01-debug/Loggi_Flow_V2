@@ -263,7 +263,7 @@ Acesso lido da prop real em `src/App.tsx` (`requiredRole="admin"`), não do wrap
 | Partições mensais (`audit_logs`, `rastreamento_historico`) | 37                                                                   |
 | Funções SQL                                                | **112**                                                              |
 | Triggers                                                   | **86**                                                               |
-| Cron jobs (`pg_cron`)                                      | **29** (lidos em `cron.job` no banco oficial, 2026-12-02 — ver §8.3) |
+| Cron jobs (`pg_cron`)                                      | **33** (lidos em `cron.job` no banco oficial, 2026-12-03 — ver §8.3) |
 | Views (2 materializadas em `internal`)                     | 6                                                                    |
 | Buckets de storage                                         | 5                                                                    |
 | Enums de domínio                                           | 7                                                                    |
@@ -303,43 +303,47 @@ assunto de `03-ACHADOS.md`.
 Três buckets existem e **nenhum código os usa** — ou a funcionalidade de foto/comprovante não foi
 ligada, ou é feita por outro caminho. Ver `03-ACHADOS.md`.
 
-### 8.3 Cron jobs (29 — lidos no banco oficial em 2026-12-02)
+### 8.3 Cron jobs (33 — lidos no banco oficial em 2026-12-03)
 
-| Job                                     | Agenda         | Chama edge                 |
-| --------------------------------------- | -------------- | -------------------------- |
-| `accuracy-meta-monitor-daily`           | `15 8 * * *`   | `accuracy-meta-monitor`    |
-| `accuracy-weekly-digest-monday`         | `0 9 * * 1`    | `accuracy-weekly-digest`   |
-| `auto-revert-ineffective-indexes-daily` | `30 4 * * *`   | —                          |
-| `check-health-score-regression-hourly`  | `15 * * * *`   | —                          |
-| `cleanup-contract-test-logs-daily`      | `45 3 * * *`   | —                          |
-| `cleanup-cron-job-run-details`          | `30 2 * * *`   | —                          |
-| `cleanup-health-snapshots-daily`        | `30 3 * * *`   | —                          |
-| `cleanup-notifications-weekly`          | `0 4 * * 0`    | —                          |
-| `cleanup-old-delay-predictions`         | `0 3 * * *`    | —                          |
-| `cleanup-security-logs-daily`           | `40 3 * * *`   | —                          |
-| `cleanup-telemetry-daily`               | `0 3 * * *`    | —                          |
-| `compute-db-slo-daily`                  | `15 3 * * *`   | —                          |
-| `db-health-snapshot-hourly`             | `0 * * * *`    | `db-health-snapshot`       |
-| `db-health-weekly-report`               | `0 8 * * 1`    | `db-health-weekly-report`  |
-| `db-regression-monitor-15m`             | `*/15 * * * *` | `db-regression-monitor`    |
-| `ensure-future-partitions-monthly`      | `0 2 1 * *`    | —                          |
-| `migration-delta-load`                  | `5 */6 * * *`  | —                          |
-| `migration-delta-pull`                  | `0 */6 * * *`  | —                          |
-| `nexus_partition_retention`             | `0 3 1 * *`    | —                          |
-| `nexus_slow_queries`                    | `0 6 * * *`    | —                          |
-| `persist-global-health-score-daily`     | `0 6 * * *`    | —                          |
-| `predict-delays-every-30min`            | `*/30 * * * *` | `predict-delays-scheduled` |
-| `purge-webhook-inbound-failures-daily`  | `35 3 * * *`   | —                          |
-| `reindex-hot-indexes-weekly`            | `0 5 * * 0`    | —                          |
-| `rte-gateway-health-check`              | `*/15 * * * *` | `rodonaves-api`            |
-| `rte-gateway-health-purge`              | `20 3 * * *`   | —                          |
-| `rte-slo-daily-rollup`                  | `20 0 * * *`   | —                          |
-| `snapshot-query-baseline-daily`         | `30 4 * * *`   | —                          |
-| `system-heartbeat-1m`                   | `* * * * *`    | —                          |
+| Job                                     | Agenda            | Chama edge                 |
+| --------------------------------------- | ----------------- | -------------------------- |
+| `accuracy-meta-monitor-daily`           | `15 8 * * *`      | `accuracy-meta-monitor`    |
+| `accuracy-weekly-digest-monday`         | `0 9 * * 1`       | `accuracy-weekly-digest`   |
+| `auto-revert-ineffective-indexes-daily` | `30 4 * * *`      | —                          |
+| `check-health-score-regression-hourly`  | `15 * * * *`      | —                          |
+| `cleanup-contract-test-logs-daily`      | `45 3 * * *`      | —                          |
+| `cleanup-cron-job-run-details`          | `30 2 * * *`      | —                          |
+| `cleanup-health-snapshots-daily`        | `30 3 * * *`      | —                          |
+| `cleanup-notifications-weekly`          | `0 4 * * 0`       | —                          |
+| `cleanup-old-delay-predictions`         | `0 3 * * *`       | —                          |
+| `cleanup-rate-limit-logs-daily`         | `40 3 * * *`      | —                          |
+| `cleanup-security-logs-daily`           | `40 3 * * *`      | —                          |
+| `cleanup-telemetry-daily`               | `0 3 * * *`       | —                          |
+| `compute-db-slo-daily`                  | `15 3 * * *`      | —                          |
+| `db-health-snapshot-hourly`             | `0 * * * *`       | `db-health-snapshot`       |
+| `db-health-weekly-report`               | `0 8 * * 1`       | `db-health-weekly-report`  |
+| `db-regression-monitor-15m`             | `*/15 * * * *`    | `db-regression-monitor`    |
+| `db-rollback-wal-alert-hourly`          | `23 * * * *`      | —                          |
+| `ensure-future-partitions-monthly`      | `0 2 1 * *`       | —                          |
+| `migration-delta-load`                  | `5 */6 * * *`     | —                          |
+| `migration-delta-pull`                  | `0 */6 * * *`     | —                          |
+| `nexus_partition_retention`             | `0 3 1 * *`       | —                          |
+| `nexus_slow_queries`                    | `0 6 * * *`       | —                          |
+| `performance-metrics-weekly`            | `41 5 * * 1`      | —                          |
+| `persist-global-health-score-daily`     | `0 6 * * *`       | —                          |
+| `predict-delays-every-30min`            | `*/30 * * * *`    | `predict-delays-scheduled` |
+| `purge-webhook-inbound-failures-daily`  | `35 3 * * *`      | —                          |
+| `reindex-hot-indexes-weekly`            | `0 5 * * 0`       | —                          |
+| `rte-gateway-health-check`              | `*/15 * * * *`    | `rodonaves-api`            |
+| `rte-gateway-health-purge`              | `20 3 * * *`      | —                          |
+| `rte-slo-daily-rollup`                  | `20 0 * * *`      | —                          |
+| `scheduled-reports-run-due`             | `7-57/10 * * * *` | `scheduled-reports`        |
+| `snapshot-query-baseline-daily`         | `30 4 * * *`      | —                          |
+| `system-heartbeat-probe-5m`             | `2-57/5 * * * *`  | `health-probe`             |
 
-**Medição (2026-12-02):** a tabela acima é a lista do banco oficial `jvfhclubfpxrtrrazrgr`, lida pelo
-MCP `SUPABASE - LOGGI FLOW V2 - MCP` com
-`SELECT jobid, jobname, schedule, active FROM cron.job ORDER BY jobname;` — 29 linhas, **todas com
+**Medição (2026-12-03):** a tabela acima é a lista do banco oficial `jvfhclubfpxrtrrazrgr`, lida pela
+Management API com
+`SELECT jobname, schedule, command FROM cron.job ORDER BY jobname;` — 33 linhas, **todas com
 `active = true`**. A versão anterior desta tabela vinha de `docs/contexto/codigo/banco.json`
 (reconstruído das migrations) e estava errada em 9 jobs: listava 4 que não existem mais no banco
 (`nexus_heartbeat`, `nexus_notifications_ttl`, `nexus_telemetry_cleanup` e
@@ -347,6 +351,12 @@ MCP `SUPABASE - LOGGI FLOW V2 - MCP` com
 faltavam 5 que existem (`cleanup-contract-test-logs-daily`, `cleanup-security-logs-daily`,
 `migration-delta-load`, `migration-delta-pull`, `purge-webhook-inbound-failures-daily`). Os 5 novos
 são chamadas de função SQL, não de edge function (conferido na coluna `command` do mesmo `cron.job`).
+
+**Correção (2026-12-03):** a lista de 29 ainda errava 4 nomes/agendas — dizia `system-heartbeat-1m`
+(`* * * * *`) em vez do job real `system-heartbeat-probe-5m` (`2-57/5 * * * *` → `health-probe`) e não
+tinha `cleanup-rate-limit-logs-daily`, `db-rollback-wal-alert-hourly`, `performance-metrics-weekly` e
+`scheduled-reports-run-due`. Todos os 33 foram cruzados com `pg_proc` (schemas `public`, `internal`,
+`audit_tmp`): nenhum job chama função inexistente.
 
 ### 8.4 Tabelas (105, sem partições)
 
