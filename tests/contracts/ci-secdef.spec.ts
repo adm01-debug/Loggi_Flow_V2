@@ -22,7 +22,13 @@ const DEFINER_JUSTIFICADO =
   "-- SECURITY DEFINER justificado: policy de rls precisa chamar sem recursao.\n" +
   DEFINER_SEM_COMENTARIO;
 
-function montarRepo({ migrations = {}, baseline = [] }) {
+function montarRepo({
+  migrations = {},
+  baseline = [],
+}: {
+  migrations?: Record<string, string>;
+  baseline?: string[];
+} = {}) {
   const raiz = mkdtempSync(join(tmpdir(), "secdef-"));
   mkdirSync(join(raiz, "supabase/migrations"), { recursive: true });
   mkdirSync(join(raiz, "scripts/ci"), { recursive: true });
@@ -36,16 +42,23 @@ function montarRepo({ migrations = {}, baseline = [] }) {
   return raiz;
 }
 
-function rodar(raiz) {
+type ErroExec = {
+  status?: number | null;
+  stdout?: string | null;
+  stderr?: string | null;
+};
+
+function rodar(raiz: string): { codigo: number | null; saida: string } {
   try {
     const saida = execFileSync(process.execPath, [GATE, "--root", raiz], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     });
     return { codigo: 0, saida };
-  } catch (erro) {
+  } catch (bruto) {
+    const erro = bruto as ErroExec;
     return {
-      codigo: erro.status,
+      codigo: erro.status ?? null,
       saida: `${erro.stdout ?? ""}${erro.stderr ?? ""}`,
     };
   }

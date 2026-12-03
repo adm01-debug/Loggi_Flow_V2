@@ -9,7 +9,23 @@ import { fileURLToPath } from "node:url";
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const GATE = resolve(AQUI, "../../scripts/ci/check-rollbacks.mjs");
 
-function montarRepo({ migrations = [], rollbacks = [], baseline = [] }) {
+type OpcoesRepo = {
+  migrations?: string[];
+  rollbacks?: string[];
+  baseline?: string[];
+};
+
+type ErroExec = {
+  status?: number | null;
+  stdout?: string | null;
+  stderr?: string | null;
+};
+
+function montarRepo({
+  migrations = [],
+  rollbacks = [],
+  baseline = [],
+}: OpcoesRepo = {}) {
   const raiz = mkdtempSync(join(tmpdir(), "rollbacks-"));
   mkdirSync(join(raiz, "supabase/migrations"), { recursive: true });
   mkdirSync(join(raiz, "supabase/rollbacks"), { recursive: true });
@@ -25,16 +41,17 @@ function montarRepo({ migrations = [], rollbacks = [], baseline = [] }) {
   return raiz;
 }
 
-function rodar(raiz) {
+function rodar(raiz: string): { codigo: number | null; saida: string } {
   try {
     const saida = execFileSync(process.execPath, [GATE, "--root", raiz], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     });
     return { codigo: 0, saida };
-  } catch (erro) {
+  } catch (bruto) {
+    const erro = bruto as ErroExec;
     return {
-      codigo: erro.status,
+      codigo: erro.status ?? null,
       saida: `${erro.stdout ?? ""}${erro.stderr ?? ""}`,
     };
   }
