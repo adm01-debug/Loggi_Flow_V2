@@ -31,7 +31,10 @@ export function formatRelativeTime(date: DateInput): string {
 // ===== NUMBER FORMATTERS =====
 
 export function formatCurrency(value: NumberInput): string {
-  if (value === null || value === undefined) return "-";
+  // NaN e Infinity precisam do mesmo traco do vazio: uma divisao por zero em
+  // qualquer KPI fazia o card mostrar "R$ NaN" para o usuario.
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return "-";
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: "BRL",
@@ -39,15 +42,21 @@ export function formatCurrency(value: NumberInput): string {
 }
 
 export function formatNumber(value: NumberInput, decimals: number = 0): string {
-  if (value === null || value === undefined) return "-";
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return "-";
+  // Valor que arredonda para zero sai como zero sem sinal: o Intl devolvia
+  // "-0" para -0,4 com zero casas, e "-0" num indicador so confunde.
+  const fator = 10 ** decimals;
+  const arredondado = Math.round(value * fator) / fator;
   return new Intl.NumberFormat("pt-BR", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
-  }).format(value);
+  }).format(arredondado === 0 ? 0 : value);
 }
 
 export function formatPercent(value: NumberInput): string {
-  if (value === null || value === undefined) return "-";
+  if (value === null || value === undefined || !Number.isFinite(value))
+    return "-";
   return `${formatNumber(value, 1)}%`;
 }
 
@@ -55,8 +64,22 @@ export function formatPercent(value: NumberInput): string {
 
 // Parses a string/number into a number, tolerating BR ("1.250,00") and US
 // ("1,250.00") formats. Heuristic: the right-most separator is the decimal one.
-// Note: an integer with only thousands separators ("1.250") is ambiguous and
-// treated as decimal-less BR thousands only when no comma is present.
+//
+// So com ponto o texto e ambiguo, e aqui ele vale dinheiro: `valor` da
+// importacao de conciliacao (src/lib/conciliacaoImport.ts) e preco de frete
+// (src/components/transportadoras/NormalizationMapping.tsx). O codigo antigo
+// deixava a string intacta, entao "1.250" virava 1,25 e "1.250.000" virava
+// 1,25 — erro de 1000x (e de 1.000.000x) silencioso, contra o que este proprio
+// comentario prometia. A regra agora e a do agrupamento estrito: so e milhar o
+// texto em que cada grupo depois de um ponto tem exatamente 3 digitos e o
+// primeiro tem 1 a 3 (`1.250`, `12.500`, `1.250.000`). Fora disso o ponto e
+// decimal (`1.25`, `1.2500`, `0.35`).
+// Ambiguidade que sobra, assumida de proposito: um arquivo em formato US com
+// exatamente 3 casas decimais e no maximo 3 digitos inteiros ("0.500") e lido
+// como 500. E raro em coluna de dinheiro (preco tem 2 casas) e o erro oposto
+// atingia qualquer valor com milhar, que num sistema brasileiro e o caso comum.
+const AGRUPAMENTO_MILHAR_BR = /^-?\d{1,3}(?:\.\d{3})+$/;
+
 export function parseLocaleNumber(input: unknown): number | null {
   if (input === null || input === undefined) return null;
   if (typeof input === "number") return Number.isFinite(input) ? input : null;
@@ -73,7 +96,9 @@ export function parseLocaleNumber(input: unknown): number | null {
         : s.replace(/,/g, ""); // US: comma=thousands, dot=decimal
   } else if (lastComma > -1) {
     s = s.replace(/\./g, "").replace(",", "."); // only comma => decimal separator
-  } // only dot or none => leave as-is
+  } else if (AGRUPAMENTO_MILHAR_BR.test(s)) {
+    s = s.replace(/\./g, ""); // "1.250" / "1.250.000" => milhar BR
+  } // ponto decimal ou nenhum separador => segue como esta
   const n = parseFloat(s);
   return Number.isFinite(n) ? n : null;
 }
@@ -147,13 +172,20 @@ export function formatFileSize(bytes: number): string {
 // ===== DURATION =====
 
 export function formatDuration(minutes: number): string {
-  if (minutes < 60) return `${minutes}min`;
-  const hours = Math.floor(minutes / 60);
-  const mins = minutes % 60;
+  // Sem esta guarda, `NaN < 60` e false e o NaN caia no ramo de HORAS: a saida
+  // era "NaNh", mentindo tambem a unidade. E o minuto fracionario saia com
+  // ponto decimal ("1h 30.5min"), fora do pt-BR; agora arredonda.
+  if (!Number.isFinite(minutes)) return "-";
+  const total = Math.round(minutes);
+  if (total < 60) return `${total}min`;
+  const hours = Math.floor(total / 60);
+  const mins = total % 60;
   return mins > 0 ? `${hours}h ${mins}min` : `${hours}h`;
 }
 
 export function formatHours(hours: number): string {
+  // Mesmo motivo de formatDuration: `NaN < 24` e false e a saida era "NaNd".
+  if (!Number.isFinite(hours)) return "-";
   if (hours < 24) return `${formatNumber(hours, 1)}h`;
   const days = Math.floor(hours / 24);
   const h = hours % 24;

@@ -456,8 +456,18 @@ test('CLI: --help e argumento desconhecido nao geram nada', (t) => {
 
 test('repo real: o parser enxerga todas as <Route> de src/App.tsx e todos os itens do menu', () => {
   const app = fs.readFileSync(path.join(REPO, 'src/App.tsx'), 'utf8');
-  // Contagem independente do parser: linhas de <Route ... path=...> que nao estao comentadas.
-  const esperadas = app.split('\n').filter((l) => /<Route\s[^>]*\bpath=/.test(l) && !/^\s*(\/\/|\{\/\*)/.test(l)).length;
+  // Contagem independente do parser, sobre o TEXTO INTEIRO e nao linha a linha.
+  //
+  // Por que nao por linha: o prettier quebra a tag quando ela nao cabe em 80 colunas, e
+  // entao `<Route` e `path=` caem em linhas diferentes. Em 2026-12-02 um nivel de
+  // aninhamento novo em src/App.tsx (o provider do portao de 2FA) fez isso com 57 das
+  // 61 rotas: a contagem por linha caiu para 4 e este teste ficou vermelho enquanto o
+  // parser continuava certo, achando as 61. Contagem que depende de onde o prettier
+  // quebra a linha nao mede rota nenhuma.
+  //
+  // `[^>]*` atravessa as quebras de linha de proposito: atributo de JSX nao contem `>`
+  // fora de string, logo o trecho entre `<Route` e `path=` nunca pula para a tag seguinte.
+  const esperadas = (app.match(/<Route\b[^>]*\bpath=/g) ?? []).length;
   const inv = gerarRotas(REPO);
   assert.ok(esperadas > 0);
   assert.equal(inv.resumo.urls, esperadas);

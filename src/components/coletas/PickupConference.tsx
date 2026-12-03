@@ -17,11 +17,17 @@ import { useToast } from "@/hooks/ui/use-toast";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useRuleTriggers } from "@/hooks/logistics/useRuleTriggers";
 import { Coleta as Pickup, ColetaStatus } from "./types";
+import { assertAtualizou } from "@/lib/conflitoVersao";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface PickupConferenceProps {
   pickup: Pickup;
-  onSuccess: () => void;
+  /**
+   * Avisa o dono do estado que a linha foi gravada. Pode devolver promessa: a
+   * conferência espera por ela para que a releitura da coleta (e da `version`
+   * nova) termine antes de a tela voltar aos botões de status.
+   */
+  onSuccess: () => void | Promise<void>;
 }
 
 export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
@@ -69,22 +75,34 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
       const hasDivergence = checkDivergences();
       const status = hasDivergence ? "divergencia" : "conferencia_ok";
 
-      const { error } = await supabase
+      // Travamento otimista (ficha 01-05), mesmo padrao de PickupDialog: a
+      // divergencia e calculada contra o peso esperado que esta tela leu, logo
+      // gravar sem conferir a versao fecharia a conferencia sobre manifesto
+      // velho. `version` nula (linha anterior a coluna) segue sem filtro.
+      const consulta = supabase
         .from("coletas")
-        .update({
-          qtd_recebida: Number(qtdRecebida),
-          peso_efetivo: Number(pesoEfetivo),
-          status: status as ColetaStatus,
-          data_recebimento: new Date().toISOString(),
-          divergencia_percentual: pickup.peso_estimado_kg
-            ? (Math.abs(Number(pesoEfetivo) - pickup.peso_estimado_kg) /
-                pickup.peso_estimado_kg) *
-              100
-            : 0,
-        })
+        .update(
+          {
+            qtd_recebida: Number(qtdRecebida),
+            peso_efetivo: Number(pesoEfetivo),
+            status: status as ColetaStatus,
+            data_recebimento: new Date().toISOString(),
+            divergencia_percentual: pickup.peso_estimado_kg
+              ? (Math.abs(Number(pesoEfetivo) - pickup.peso_estimado_kg) /
+                  pickup.peso_estimado_kg) *
+                100
+              : 0,
+          },
+          { count: "exact" },
+        )
         .eq("id", pickup.id);
+      const { error, count } =
+        pickup.version == null
+          ? await consulta
+          : await consulta.eq("version", pickup.version);
 
       if (error) throw error;
+      assertAtualizou(count);
 
       await onStatusChange("coleta", pickup.id, {
         status,
@@ -113,7 +131,9 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
         playSuccess();
       }
 
-      onSuccess();
+      // A releitura do snapshot é do dono do estado; se ela falhar, a gravação
+      // desta tela não deixou de acontecer — não vira "Erro na conferência".
+      await Promise.resolve(onSuccess()).catch(() => undefined);
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Erro desconhecido";
@@ -122,6 +142,14 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
         description: errorMessage,
         variant: "destructive",
       });
+      // Relê o snapshot TAMBEM quando deu erro — sem ramo, para nao subir a
+      // complexidade da funcao (o orcamento de lint esta em 77/77, sem margem).
+      // Motivo: erro de conflito de versao (`MENSAGEM_CONFLITO_VERSAO`) significa
+      // que a versao desta tela esta velha, e sem reler a 2a tentativa bate com a
+      // MESMA versao velha — a ficha trava acusando "alterado por outro usuario"
+      // sem ninguem ter mexido junto. Nos outros erros a releitura e inofensiva:
+      // `onSuccess` so refaz a consulta.
+      await Promise.resolve(onSuccess()).catch(() => undefined);
     } finally {
       setLoading(false);
     }

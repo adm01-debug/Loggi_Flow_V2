@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { semEspaco } from "./_fonte";
 
 const EDGE = join(
   process.cwd(),
@@ -37,8 +38,13 @@ describe("nexus-webhook-receiver: erro generico na resposta ao webhook", () => {
   });
 
   it("o detalhe vai para o log como texto, nao como objeto do erro", () => {
-    expect(blocoCatch).toContain(
-      "log.error('[nexus-webhook-receiver] Webhook processing error:', {",
+    // `semEspaco` porque o prettier do pre-commit troca aspa simples por dupla e
+    // reparte a chamada em varias linhas: a asseracao literal ficava vermelha por
+    // reformatacao, sem o comportamento ter mudado.
+    expect(semEspaco(blocoCatch)).toContain(
+      semEspaco(
+        "log.error('[nexus-webhook-receiver] Webhook processing error:',{",
+      ),
     );
     expect(blocoCatch).toContain(
       "message: error instanceof Error ? error.message : String(error),",
@@ -58,17 +64,23 @@ describe("nexus-webhook-receiver: erro generico na resposta ao webhook", () => {
 
   it("a chave de idempotencia (etapa 140) segue deterministica e antes do invoke", () => {
     expect(src).toContain("buildEventKey(");
-    expect(src).toContain("claimIdempotencyKey(eventKey.provider, eventKey.id)");
+    expect(src).toContain(
+      "claimIdempotencyKey(eventKey.provider, eventKey.id)",
+    );
     expect(src.indexOf("claimIdempotencyKey(")).toBeLessThan(
       src.indexOf("await invokeFunction("),
     );
   });
 
   it("o limite de taxa (429) continua no inicio do handler", () => {
-    expect(src).toContain(
-      'checkRateLimit(req, "nexus-webhook-receiver", { maxRequests: 200, windowMs: 60_000 })',
+    // Idem: o prettier reparte o objeto de opcoes em varias linhas e acrescenta a
+    // virgula final. O que este contrato trava e a chamada com 200/60s antes do HMAC.
+    expect(semEspaco(src)).toMatch(
+      /checkRateLimit\(req,"nexus-webhook-receiver",\{maxRequests:200,windowMs:60_000,?\}\)/,
     );
-    expect(src).toContain('JSON.stringify({ error: "rate_limited" })');
+    expect(semEspaco(src)).toContain(
+      semEspaco('JSON.stringify({ error: "rate_limited" })'),
+    );
     expect(src.indexOf("checkRateLimit(req,")).toBeLessThan(
       src.indexOf("await verifyWebhookHmac("),
     );

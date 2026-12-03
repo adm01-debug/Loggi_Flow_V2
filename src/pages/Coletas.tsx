@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { EmptyState } from "@/components/common/EmptyState";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -222,6 +222,25 @@ export default function Coletas() {
     },
     staleTime: QUERY_STALE_TIME.DYNAMIC,
   });
+
+  /**
+   * Releitura da coleta aberta, e não só da lista.
+   *
+   * `selectedPickup` é o snapshot com que os diálogos montam o travamento
+   * otimista (`.eq("version", ...)`), e o banco bumpa `version` em TODA escrita
+   * (trigger `tr_increment_coletas_version`). `refetch` sozinho renova a lista
+   * e deixa o snapshot aberto na versão antiga: a segunda escrita da mesma
+   * ficha — outro status, ou a aba Conferência — bateria com versão velha,
+   * afetaria 0 linha e acusaria conflito sem ninguém ter mexido junto. Aqui o
+   * snapshot volta a apontar para a linha recém-lida (versão, status e peso
+   * esperado inclusive).
+   */
+  const recarregarSelecionada = useCallback(async () => {
+    const { data } = await refetch();
+    setSelectedPickup((atual) =>
+      atual ? (data?.find((c) => c.id === atual.id) ?? atual) : atual,
+    );
+  }, [refetch]);
 
   // Constante de modulo pela mesma razao do Index (contrato no hook).
   useRealtime({ table: "coletas", queryKey: COLETAS_QUERY_KEY });
@@ -1000,7 +1019,7 @@ export default function Coletas() {
       <PickupDialog
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
-        onSuccess={refetch}
+        onSuccess={recarregarSelecionada}
         pickup={selectedPickup}
       />
 
@@ -1009,7 +1028,7 @@ export default function Coletas() {
         onOpenChange={setIsDetailsOpen}
         pickup={selectedPickup}
         statusConfig={statusConfig}
-        onStatusUpdate={refetch}
+        onStatusUpdate={recarregarSelecionada}
         onEdit={(c) => {
           setIsDetailsOpen(false);
           setSelectedPickup(c);

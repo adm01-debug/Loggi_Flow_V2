@@ -8,12 +8,12 @@ const cepRegex = /^\d{5}-?\d{3}$/;
 // Função para validar dígitos verificadores do CNPJ
 export function validateCNPJDigits(cnpj: string): boolean {
   const numbers = cnpj.replace(/\D/g, "");
-  
+
   if (numbers.length !== 14) return false;
-  
+
   // Check for known invalid patterns
   if (/^(\d)\1+$/.test(numbers)) return false;
-  
+
   // Calculate first check digit
   let sum = 0;
   let weight = 5;
@@ -23,9 +23,9 @@ export function validateCNPJDigits(cnpj: string): boolean {
   }
   let remainder = sum % 11;
   const digit1 = remainder < 2 ? 0 : 11 - remainder;
-  
+
   if (parseInt(numbers[12]) !== digit1) return false;
-  
+
   // Calculate second check digit
   sum = 0;
   weight = 6;
@@ -35,46 +35,81 @@ export function validateCNPJDigits(cnpj: string): boolean {
   }
   remainder = sum % 11;
   const digit2 = remainder < 2 ? 0 : 11 - remainder;
-  
+
   return parseInt(numbers[13]) === digit2;
 }
 
 // Custom CNPJ validation with digit verification
-const cnpjSchema = z.string().refine((val) => {
-  if (!val || val === "") return true; // Allow empty
-  const formatted = val.replace(/\D/g, "");
-  if (formatted.length !== 14) return false;
-  return validateCNPJDigits(formatted);
-}, { message: "CNPJ inválido - dígitos verificadores incorretos" });
+const cnpjSchema = z.string().refine(
+  (val) => {
+    if (!val || val === "") return true; // Allow empty
+    const formatted = val.replace(/\D/g, "");
+    if (formatted.length !== 14) return false;
+    return validateCNPJDigits(formatted);
+  },
+  { message: "CNPJ inválido - dígitos verificadores incorretos" },
+);
 
 // Schema para Cliente
 export const clienteSchema = z.object({
-  razao_social: z.string().min(3, "Razão social deve ter no mínimo 3 caracteres"),
+  razao_social: z
+    .string()
+    .min(3, "Razão social deve ter no mínimo 3 caracteres"),
   nome_fantasia: z.string().optional(),
   cnpj: cnpjSchema.optional().or(z.literal("")),
-  endereco_completo: z.string().min(10, "Endereço deve ter no mínimo 10 caracteres"),
+  endereco_completo: z
+    .string()
+    .min(10, "Endereço deve ter no mínimo 10 caracteres"),
   cidade: z.string().optional(),
-  estado: z.string().length(2, "UF deve ter 2 caracteres").optional().or(z.literal("")),
+  estado: z
+    .string()
+    .length(2, "UF deve ter 2 caracteres")
+    .optional()
+    .or(z.literal("")),
   cep: z.string().regex(cepRegex, "CEP inválido").optional().or(z.literal("")),
   contato_nome: z.string().optional(),
-  contato_email: z.string().email("Email inválido").optional().or(z.literal("")),
-  contato_telefone: z.string().regex(phoneRegex, "Telefone inválido").optional().or(z.literal("")),
+  contato_email: z
+    .string()
+    .email("Email inválido")
+    .optional()
+    .or(z.literal("")),
+  contato_telefone: z
+    .string()
+    .regex(phoneRegex, "Telefone inválido")
+    .optional()
+    .or(z.literal("")),
   horario_entrega: z.string().optional(),
   restricoes_entrega: z.string().optional(),
 });
 
 // Schema para Fornecedor
 export const fornecedorSchema = z.object({
-  razao_social: z.string().min(3, "Razão social deve ter no mínimo 3 caracteres"),
+  razao_social: z
+    .string()
+    .min(3, "Razão social deve ter no mínimo 3 caracteres"),
   nome_fantasia: z.string().optional(),
   cnpj: cnpjSchema.optional().or(z.literal("")),
-  endereco_completo: z.string().min(10, "Endereço deve ter no mínimo 10 caracteres"),
+  endereco_completo: z
+    .string()
+    .min(10, "Endereço deve ter no mínimo 10 caracteres"),
   cidade: z.string().optional(),
-  estado: z.string().length(2, "UF deve ter 2 caracteres").optional().or(z.literal("")),
+  estado: z
+    .string()
+    .length(2, "UF deve ter 2 caracteres")
+    .optional()
+    .or(z.literal("")),
   cep: z.string().regex(cepRegex, "CEP inválido").optional().or(z.literal("")),
   contato_nome: z.string().optional(),
-  contato_email: z.string().email("Email inválido").optional().or(z.literal("")),
-  contato_telefone: z.string().regex(phoneRegex, "Telefone inválido").optional().or(z.literal("")),
+  contato_email: z
+    .string()
+    .email("Email inválido")
+    .optional()
+    .or(z.literal("")),
+  contato_telefone: z
+    .string()
+    .regex(phoneRegex, "Telefone inválido")
+    .optional()
+    .or(z.literal("")),
 });
 
 // Schema para Transportadora
@@ -83,9 +118,17 @@ export const transportadoraSchema = z.object({
   cnpj: cnpjSchema.optional().or(z.literal("")),
   endereco: z.string().optional(),
   cidade: z.string().optional(),
-  uf: z.string().length(2, "UF deve ter 2 caracteres").optional().or(z.literal("")),
+  uf: z
+    .string()
+    .length(2, "UF deve ter 2 caracteres")
+    .optional()
+    .or(z.literal("")),
   cep: z.string().regex(cepRegex, "CEP inválido").optional().or(z.literal("")),
-  telefone: z.string().regex(phoneRegex, "Telefone inválido").optional().or(z.literal("")),
+  telefone: z
+    .string()
+    .regex(phoneRegex, "Telefone inválido")
+    .optional()
+    .or(z.literal("")),
   email: z.string().email("Email inválido").optional().or(z.literal("")),
   website: z.string().url("URL inválida").optional().or(z.literal("")),
   prazo_medio_dias: z.number().min(0).optional(),
@@ -96,7 +139,9 @@ export const transportadoraSchema = z.object({
 // Schema para Coleta
 export const coletaSchema = z.object({
   fornecedor_id: z.string().uuid("Selecione um fornecedor"),
-  endereco_coleta: z.string().min(10, "Endereço deve ter no mínimo 10 caracteres"),
+  endereco_coleta: z
+    .string()
+    .min(10, "Endereço deve ter no mínimo 10 caracteres"),
   observacoes: z.string().optional(),
   tipo_coleta: z.enum(["lalamove", "transportadora"]),
   transportadora_id: z.string().uuid().optional(),
@@ -105,7 +150,9 @@ export const coletaSchema = z.object({
 // Schema para Entrega
 export const entregaSchema = z.object({
   cliente_id: z.string().uuid("Selecione um cliente").optional(),
-  endereco_entrega: z.string().min(10, "Endereço deve ter no mínimo 10 caracteres"),
+  endereco_entrega: z
+    .string()
+    .min(10, "Endereço deve ter no mínimo 10 caracteres"),
   transportadora_id: z.string().uuid().optional(),
   tipo_frete: z.enum(["cif", "fob", "cortesia"]),
   previsao_entrega: z.string().optional(),
@@ -142,20 +189,32 @@ export type OcorrenciaForm = z.infer<typeof ocorrenciaSchema>;
 export type FreteInternoForm = z.infer<typeof freteInternoSchema>;
 
 // Helper para validar e retornar erros
-export function validateForm<T>(schema: z.ZodSchema<T>, data: unknown): { success: true; data: T } | { success: false; errors: Record<string, string> } {
+export function validateForm<T>(
+  schema: z.ZodSchema<T>,
+  data: unknown,
+):
+  | { success: true; data: T }
+  | { success: false; errors: Record<string, string> } {
   const result = schema.safeParse(data);
-  
+
   if (result.success) {
     return { success: true, data: result.data };
   }
-  
+
   const errors: Record<string, string> = {};
   result.error.issues.forEach((err) => {
     if (err.path.length > 0) {
       errors[err.path[0].toString()] = err.message;
     }
   });
-  
+
+  // Erro sem caminho de campo (entrada que nem e objeto) devolvia `{}`: o
+  // formulario recusava o envio e nao mostrava mensagem nenhuma — o usuario
+  // ficava sem saber o que corrigir. Agora sobra ao menos a mensagem geral.
+  if (Object.keys(errors).length === 0) {
+    errors._geral = result.error.issues[0]?.message ?? "Dados invalidos";
+  }
+
   return { success: false, errors };
 }
 
@@ -164,8 +223,10 @@ export function formatCNPJ(value: string): string {
   const numbers = value.replace(/\D/g, "");
   if (numbers.length <= 2) return numbers;
   if (numbers.length <= 5) return `${numbers.slice(0, 2)}.${numbers.slice(2)}`;
-  if (numbers.length <= 8) return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5)}`;
-  if (numbers.length <= 12) return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5, 8)}/${numbers.slice(8)}`;
+  if (numbers.length <= 8)
+    return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5)}`;
+  if (numbers.length <= 12)
+    return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5, 8)}/${numbers.slice(8)}`;
   return `${numbers.slice(0, 2)}.${numbers.slice(2, 5)}.${numbers.slice(5, 8)}/${numbers.slice(8, 12)}-${numbers.slice(12, 14)}`;
 }
 
@@ -174,7 +235,8 @@ export function formatCPF(value: string): string {
   const numbers = value.replace(/\D/g, "");
   if (numbers.length <= 3) return numbers;
   if (numbers.length <= 6) return `${numbers.slice(0, 3)}.${numbers.slice(3)}`;
-  if (numbers.length <= 9) return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
+  if (numbers.length <= 9)
+    return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
   return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6, 9)}-${numbers.slice(9, 11)}`;
 }
 
@@ -188,9 +250,11 @@ export function formatCPFCNPJ(value: string): string {
 // Helper para formatar telefone
 export function formatPhone(value: string): string {
   const numbers = value.replace(/\D/g, "");
-  if (numbers.length <= 2) return numbers.length > 0 ? `(${numbers}` : '';
-  if (numbers.length <= 6) return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
-  if (numbers.length <= 10) return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 6)}-${numbers.slice(6)}`;
+  if (numbers.length <= 2) return numbers.length > 0 ? `(${numbers}` : "";
+  if (numbers.length <= 6)
+    return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+  if (numbers.length <= 10)
+    return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 6)}-${numbers.slice(6)}`;
   return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
 }
 
@@ -203,21 +267,21 @@ export function formatCEP(value: string): string {
 
 // Helper para validar email
 export function isValidEmail(email: string): boolean {
-  if (!email || email.trim() === '') return true; // empty is ok (optional)
+  if (!email || email.trim() === "") return true; // empty is ok (optional)
   // Varredura linear: a regex anterior (/^[^\s@]+@[^\s@]+\.[^\s@]+$/) tinha
   // backtracking super-linear e podia travar a UI com texto longo.
   const valor = email.trim();
   if (/\s/.test(valor)) return false;
-  const arroba = valor.indexOf('@');
-  if (arroba <= 0 || arroba !== valor.lastIndexOf('@')) return false;
+  const arroba = valor.indexOf("@");
+  if (arroba <= 0 || arroba !== valor.lastIndexOf("@")) return false;
   const dominio = valor.slice(arroba + 1);
-  const ponto = dominio.indexOf('.');
+  const ponto = dominio.indexOf(".");
   return ponto > 0 && ponto < dominio.length - 1;
 }
 
 // Helper para validar telefone
 export function isValidPhone(phone: string): boolean {
-  if (!phone || phone.trim() === '') return true;
-  const numbers = phone.replace(/\D/g, '');
+  if (!phone || phone.trim() === "") return true;
+  const numbers = phone.replace(/\D/g, "");
   return numbers.length >= 10 && numbers.length <= 11;
 }

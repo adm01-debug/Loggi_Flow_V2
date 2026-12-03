@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { blocoDe, semEspaco } from "./_fonte";
 
 const fonte = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
 
@@ -22,9 +23,48 @@ describe("service worker de push sobrevive ao build", () => {
     expect(sw).toContain('addEventListener("notificationclick"');
   });
 
-  it("o VitePWA importa o push-sw.js no service worker gerado", () => {
-    const config = fonte("vite.config.ts");
-    expect(config).toMatch(/importScripts:\s*\["\/push-sw\.js"\]/);
+  // Ancorado no ANINHAMENTO, não no texto solto. `importScripts` é opção do
+  // generateSW do workbox: fora do bloco `workbox` o vite-plugin-pwa a ignora
+  // em silêncio. Medido no build em 2026-12-02, com a chave movida para o nível
+  // das opções do VitePWA (`workbox: {}` + `importScripts` ao lado): build
+  // passa, e o dist/sw.js sai com ZERO ocorrências de
+  // `importScripts("/push-sw.js")` — só a entrada de precache
+  // `{url:"push-sw.js"}`, que não executa nada. Com a chave dentro de
+  // `workbox`, o mesmo build gera 1. O regex antigo casava igual nos dois
+  // casos, então os 7 testes ficavam verdes com o push morto em produção.
+  it("o importScripts do push mora DENTRO do bloco workbox do VitePWA", () => {
+    const workbox = blocoDe(fonte("vite.config.ts"), "workbox");
+    expect(workbox).not.toBe("");
+    expect(semEspaco(workbox)).toContain('importScripts:["/push-sw.js"]');
+  });
+
+  // Comentário continua sendo texto: sem removê-lo, dois arranjos que matam o
+  // push passavam pelo gate. Medidos com `vite build` de verdade em 2026-12-02,
+  // nos dois arranjos (`VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY` de
+  // placeholder): `grep -o 'importScripts("/push-sw.js")' dist/sw.js | wc -l` =
+  // 1 com a opção DENTRO de `workbox` e 0 com ela ao lado. Logo os dois
+  // arranjos abaixo TÊM de reprovar.
+  it.each([
+    [
+      "importScripts comentado dentro e o de verdade fora do workbox",
+      (v: string) =>
+        v.replace(
+          '        importScripts: ["/push-sw.js"],',
+          '        // importScripts: ["/push-sw.js"], // movido para fora\n      },\n      importScripts: ["/push-sw.js"],\n      naoUsado: {',
+        ),
+    ],
+    [
+      "bloco workbox inteiro comentado linha a linha",
+      (v: string) =>
+        v.replace(/\n( *)workbox: \{[\s\S]*?\n\1\},/, (bloco) =>
+          bloco.replace(/\n/g, "\n// "),
+        ),
+    ],
+  ])("o gate reprova: %s", (_nome, driblar) => {
+    const driblado = driblar(fonte("vite.config.ts"));
+    expect(driblado).not.toBe(fonte("vite.config.ts"));
+    const workbox = blocoDe(driblado, "workbox");
+    expect(semEspaco(workbox)).not.toContain('importScripts:["/push-sw.js"]');
   });
 
   it("o hook registra o /sw.js, que é o único service worker do escopo", () => {

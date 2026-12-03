@@ -59,3 +59,8 @@ verify_jwt = false
 
 [functions.secure-store]
 verify_jwt = true
+
+# Ficha 07-13: sonda de saude chamada pelo cron, sem usuario — auth in-code por
+# x-internal-secret (INTERNAL_FN_SECRET) ou Bearer service_role
+[functions.health-probe]
+verify_jwt = false

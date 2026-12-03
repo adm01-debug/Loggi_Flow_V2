@@ -1,8 +1,10 @@
+import { requestIdAtual } from "./requestId.ts";
+
 export enum LogLevel {
-  INFO = 'INFO',
-  WARN = 'WARN',
-  ERROR = 'ERROR',
-  DEBUG = 'DEBUG'
+  INFO = "INFO",
+  WARN = "WARN",
+  ERROR = "ERROR",
+  DEBUG = "DEBUG",
 }
 
 interface LogEntry {
@@ -14,25 +16,35 @@ interface LogEntry {
   timestamp: string;
 }
 
-export const log = (level: LogLevel | Omit<LogEntry, 'timestamp'>, message?: string, meta?: Record<string, any>) => {
+export const log = (
+  level: LogLevel | Omit<LogEntry, "timestamp">,
+  message?: string,
+  meta?: Record<string, any>,
+) => {
   let entry: LogEntry;
 
-  if (typeof level === 'string') {
+  if (typeof level === "string") {
     entry = {
       level: level as LogLevel,
-      message: message || '',
+      message: message || "",
       meta,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
   } else {
     entry = {
-      ...(level as Omit<LogEntry, 'timestamp'>),
-      timestamp: new Date().toISOString()
+      ...(level as Omit<LogEntry, "timestamp">),
+      timestamp: new Date().toISOString(),
     };
   }
-  
+
+  // Toda linha de log da requisição sai com o mesmo `x-request-id`, sem que a
+  // função precise repassá-lo: quem já informa `requestId` explicitamente ganha
+  // prioridade. Sem requisição em curso, o campo continua ausente como antes.
+  const requestId = entry.requestId ?? requestIdAtual();
+  if (requestId) entry.requestId = requestId;
+
   const logStr = JSON.stringify(entry);
-  
+
   if (entry.level === LogLevel.ERROR) {
     console.error(logStr);
   } else if (entry.level === LogLevel.WARN) {
@@ -43,17 +55,28 @@ export const log = (level: LogLevel | Omit<LogEntry, 'timestamp'>, message?: str
 };
 
 // Add convenience methods
-log.info = (message: string, meta?: Record<string, any>) => log(LogLevel.INFO, message, meta);
-log.warn = (message: string, meta?: Record<string, any>) => log(LogLevel.WARN, message, meta);
-log.error = (message: string, meta?: Record<string, any>) => log(LogLevel.ERROR, message, meta);
-log.debug = (message: string, meta?: Record<string, any>) => log(LogLevel.DEBUG, message, meta);
+log.info = (message: string, meta?: Record<string, any>) =>
+  log(LogLevel.INFO, message, meta);
+log.warn = (message: string, meta?: Record<string, any>) =>
+  log(LogLevel.WARN, message, meta);
+log.error = (message: string, meta?: Record<string, any>) =>
+  log(LogLevel.ERROR, message, meta);
+log.debug = (message: string, meta?: Record<string, any>) =>
+  log(LogLevel.DEBUG, message, meta);
 
 const MASK = "***";
 
 function maskPII(value: string): string {
   return value
-    .replace(/([^\s@]+)@([^\s@]+)/g, (_m: string, local: string) => `${String(local).slice(0, 2)}${MASK}@${MASK}`)
-    .replace(/(\+?\d{1,3}[\s.-]?)?\(?\d{2,3}\)?[\s.-]?\d{4,5}[\s.-]?\d{4}(?!\d)/g, MASK)
+    .replace(
+      /([^\s@]+)@([^\s@]+)/g,
+      (_m: string, local: string) =>
+        `${String(local).slice(0, 2)}${MASK}@${MASK}`,
+    )
+    .replace(
+      /(\+?\d{1,3}[\s.-]?)?\(?\d{2,3}\)?[\s.-]?\d{4,5}[\s.-]?\d{4}(?!\d)/g,
+      MASK,
+    )
     .replace(/\d{3}\.\d{3}\.\d{3}-\d{2}/g, MASK)
     .replace(/\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/g, MASK);
 }

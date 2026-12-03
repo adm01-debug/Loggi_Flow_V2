@@ -4,12 +4,9 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useToast } from "@/hooks/ui/use-toast";
 import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
-import { supabase } from "@/integrations/supabase/client";
-import { MFAVerify } from "@/components/security/MFAVerify";
 import { AnimatedBackground, AuthHeroSection } from "./auth/AuthHeroSection";
 import { AuthFormPanel } from "./auth/AuthFormPanel";
 import { AuthForgotPassword } from "./auth/AuthForgotPassword";
-import { type NivelAal, decidirGateMfa } from "@/lib/gateMfa";
 import {
   getClientIP,
   validateLoginIP,
@@ -35,9 +32,6 @@ export default function Auth() {
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [activeTab, setActiveTab] = useState("login");
-  const [pendingMfa, setPendingMfa] = useState<{ factorId: string } | null>(
-    null,
-  );
 
   const { signIn, signUp, user, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
@@ -65,12 +59,15 @@ export default function Auth() {
     return () => clearInterval(interval);
   }, [lockoutEndsAt]);
 
-  // `pendingMfa` tem de bloquear este redirect: o login por senha ja cria
-  // sessao (AAL1), e sem a guarda o app navegava para "/" antes de o MFAVerify
-  // renderizar — o segundo fator nunca era pedido (ficha 07-01).
+  // O portao de 2FA mora no ProtectedRoute (useMfaGate), nao aqui. Nenhuma
+  // guarda nesta tela funcionava: signInWithPassword notifica SIGNED_IN antes de
+  // resolver, o useAuth faz setUser e este efeito roda antes de o handleLogin
+  // terminar seus awaits — a guarda de segundo fator que existia aqui sempre via
+  // o estado vazio, a tela de codigo do login nunca renderizava e seu onSuccess
+  // era codigo morto. Entra-se em "/" e la o portao pede o codigo.
   useEffect(() => {
-    if (!authLoading && user && !pendingMfa) navigate("/");
-  }, [user, authLoading, navigate, pendingMfa]);
+    if (!authLoading && user) navigate("/");
+  }, [user, authLoading, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,64 +112,13 @@ export default function Auth() {
       return;
     }
 
-    // Exige o segundo fator (TOTP) quando a conta tem 2FA configurado.
-    // O supabase-js retorna o login do password de primeira etapa sem a
-    // sessão completa (AAL1); só avançamos após verificar o código no
-    // MFAVerify. Contas sem fator verified seguem direto.
-    let mfaFactorId: string | null = null;
-    let mfaIndeterminado = false;
-    try {
-      const level = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      const decisao = decidirGateMfa({
-        currentLevel: level.data?.currentLevel as NivelAal,
-        nextLevel: level.data?.nextLevel as NivelAal,
-        erro: level.error,
-      });
-      if (decisao === "exigir_segundo_fator") {
-        const { data: factors, error } = await supabase.auth.mfa.listFactors();
-        if (error) {
-          mfaIndeterminado = true;
-        } else {
-          const verified = factors?.totp.find((f) => f.status === "verified");
-          mfaFactorId = verified?.id ?? null;
-          mfaIndeterminado = !mfaFactorId;
-        }
-      } else if (decisao === "indeterminado") {
-        mfaIndeterminado = true;
-      }
-    } catch {
-      // Antes isto virava "conta sem 2FA" e liberava o login — saída silenciosa
-      // que bastava provocar para burlar o segundo fator (ficha 07-01).
-      mfaIndeterminado = true;
-    }
-
-    if (mfaIndeterminado) {
-      await supabase.auth.signOut();
-      setIsLoading(false);
-      toast({
-        title: "Não foi possível verificar a segunda etapa",
-        description:
-          "Sua sessão foi encerrada por segurança. Verifique a conexão e entre de novo.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (mfaFactorId) {
-      await logLoginAttempt(loginEmail, clientIP, true);
-      setIsLoading(false);
-      setPendingMfa({ factorId: mfaFactorId });
-      return;
-    }
-
+    // Quem exige o segundo fator e o ProtectedRoute: a sessao criada aqui e
+    // AAL1 e o useMfaGate pede o codigo na primeira rota protegida. Sondar o
+    // nivel aqui tambem, como se fazia antes, so produzia dano: qualquer falha
+    // de rede no caminho marcava duvida, chamava signOut e a conta nao
+    // entrava — e quando o fator verificado nao era TOTP, nunca mais entraria.
     await logLoginAttempt(loginEmail, clientIP, true);
     setIsLoading(false);
-    toast({ title: "Login realizado com sucesso!" });
-    navigate("/");
-  };
-
-  const handleLoginMfaSuccess = () => {
-    setPendingMfa(null);
     toast({ title: "Login realizado com sucesso!" });
     navigate("/");
   };
@@ -242,27 +188,6 @@ export default function Auth() {
 
   if (showForgotPassword) {
     return <AuthForgotPassword onBack={() => setShowForgotPassword(false)} />;
-  }
-
-  if (pendingMfa) {
-    return (
-      <div className="min-h-[100dvh] flex flex-col lg:flex-row bg-background relative overflow-hidden">
-        <AnimatedBackground />
-        <AuthHeroSection />
-        <div className="w-full lg:w-1/2 xl:w-[45%] flex flex-col items-center justify-center gap-4 p-4 sm:p-6 md:p-8 relative z-10 min-h-[100dvh]">
-          <MFAVerify
-            factorId={pendingMfa.factorId}
-            onSuccess={handleLoginMfaSuccess}
-            onCancel={() => {
-              // Cancelar nao pode deixar a sessao AAL1 viva: sem o signOut, o
-              // usuario ficava logado sem ter passado pelo segundo fator.
-              void supabase.auth.signOut();
-              setPendingMfa(null);
-            }}
-          />
-        </div>
-      </div>
-    );
   }
 
   return (

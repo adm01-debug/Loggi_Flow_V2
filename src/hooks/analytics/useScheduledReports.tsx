@@ -29,8 +29,39 @@ export interface ScheduledReportFormData {
   day_of_month?: number;
   time_of_day: string;
   recipients: string[];
-  filters?: Record<string, unknown>;
+  // `filters` saiu daqui de proposito: nenhuma consulta de relatorio o aplica
+  // (supabase/functions/scheduled-reports/index.ts, generateReportData), e a
+  // edge recusa a gravacao com filtro (422 `filters`). Enquanto ele nao
+  // funcionar de verdade, a tela nao tem como oferecer o campo — aceitar e
+  // dizer "Relatorio agendado criado!" para um agendamento que nunca envia e
+  // pior do que nao ter o filtro.
   is_active?: boolean;
+}
+
+/**
+ * Mensagem que a edge function devolveu, em vez de um texto genérico.
+ *
+ * Cadastro recusado volta como 422 `{ error, field, message }`
+ * (supabase/functions/_shared/validate.ts). O `FunctionsHttpError` do
+ * supabase-js guarda a resposta em `context`: sem ler esse corpo, o dono via
+ * só "Erro ao criar relatório" e não ficava sabendo o que corrigir.
+ */
+async function mensagemDoErro(erro: unknown, padrao: string): Promise<string> {
+  const contexto = (erro as { context?: unknown } | null)?.context;
+  if (contexto instanceof Response) {
+    try {
+      const corpo = (await contexto.clone().json()) as { message?: unknown };
+      if (
+        typeof corpo.message === "string" &&
+        corpo.message.trim().length > 0
+      ) {
+        return corpo.message;
+      }
+    } catch {
+      // Corpo não-JSON (ou já consumido): fica o texto padrão.
+    }
+  }
+  return padrao;
 }
 
 export const useScheduledReports = () => {
@@ -39,7 +70,6 @@ export const useScheduledReports = () => {
   const authHeaders = {
     Authorization: `Bearer ${session?.access_token ?? ""}`,
   };
-
 
   const { data: reports, isLoading } = useQuery({
     queryKey: ["scheduled-reports", user?.id],
@@ -69,15 +99,17 @@ export const useScheduledReports = () => {
           headers: authHeaders,
         },
       );
-      if (error) throw error;
+      if (error) {
+        throw new Error(await mensagemDoErro(error, "Erro ao criar relatório"));
+      }
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["scheduled-reports"] });
       toast.success("Relatório agendado criado!");
     },
-    onError: () => {
-      toast.error("Erro ao criar relatório");
+    onError: (erro) => {
+      toast.error(erro.message || "Erro ao criar relatório");
     },
   });
 
@@ -97,15 +129,19 @@ export const useScheduledReports = () => {
           headers: authHeaders,
         },
       );
-      if (error) throw error;
+      if (error) {
+        throw new Error(
+          await mensagemDoErro(error, "Erro ao atualizar relatório"),
+        );
+      }
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["scheduled-reports"] });
       toast.success("Relatório atualizado!");
     },
-    onError: () => {
-      toast.error("Erro ao atualizar relatório");
+    onError: (erro) => {
+      toast.error(erro.message || "Erro ao atualizar relatório");
     },
   });
 

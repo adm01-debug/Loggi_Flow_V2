@@ -142,6 +142,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: scripts/audit/manifest-summary-content-hash.unit.mjs. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-qualityreportfresh01",
+      "kind": "legacy",
+      "files": ["scripts/check-quality-report-fresh.mjs"],
+      "manual": ["node", "scripts/check-quality-report-fresh.mjs"],
+      "triggers": ["manual"],
+      "reason": "Guarda de frescor do retrato do Quality Gate; execucao manual (ou passo de CI a criar pelo dono). O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-cbc1563ca4c4b5fb",
       "kind": "legacy",
       "files": ["scripts/check-warning-budget.mjs"],
@@ -516,6 +524,18 @@
       "manual": ["node", "--test", "scripts/gates/audit-gate.unit.mjs"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-qualityreportfresh02",
+      "kind": "legacy",
+      "files": ["scripts/gates/check-quality-report-fresh.unit.mjs"],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/gates/check-quality-report-fresh.unit.mjs"
+      ],
+      "triggers": ["manual"],
+      "reason": "Legado sem chamador literal no inventario; execucao manual controlada apos revisar parametros e ambiente. O dispatcher nao executa esta operacao."
     },
     {
       "id": "legacy-61e3e5b36d810856",

@@ -75,6 +75,25 @@ const rarityColors: Record<string, string> = {
   legendary: "from-coins to-coins/80",
 };
 
+// A sobrecarga `purchase_reward(p_reward_item_id)` chega por migration
+// (supabase/migrations/20261202200000_purchase_reward_por_auth_uid.sql).
+// Enquanto ela não estiver aplicada no banco, o PostgREST devolve PGRST202/42883
+// (função inexistente) ou 42501 (sem EXECUTE) — nos dois casos nada foi debitado,
+// e a tela precisa dizer isso em vez de mostrar erro cru.
+const CODIGOS_RPC_INDISPONIVEL = new Set([
+  "PGRST202",
+  "PGRST203",
+  "42883",
+  "42501",
+]);
+
+function mensagemDeResgate(erro: { code?: string; message?: string }): string {
+  if (erro.code && CODIGOS_RPC_INDISPONIVEL.has(erro.code)) {
+    return "Resgate indisponível no momento: a liberação do resgate ainda não foi aplicada no banco. Nenhuma moeda foi debitada.";
+  }
+  return erro.message || "Não foi possível concluir o resgate.";
+}
+
 const filterConfig: FilterConfig<RewardItem> = {
   search: {
     fields: ["name", "description"],
@@ -152,11 +171,13 @@ export default function LojaRecompensas() {
   const redeemMutation = useMutation({
     mutationFn: async (reward: RewardItem) => {
       if (!user?.id) throw new Error("Não autenticado");
+      // Forma segura: o dono do resgate é `auth.uid()` dentro da função, nunca um
+      // id vindo do cliente. O cast cai quando os tipos gerados em
+      // src/integrations/supabase/types.ts incluírem esta sobrecarga.
       const { data, error } = await supabase.rpc("purchase_reward", {
-        p_user_id: user.id,
         p_reward_item_id: reward.id,
-      });
-      if (error) throw error;
+      } as never);
+      if (error) throw new Error(mensagemDeResgate(error));
       const result = data as unknown as {
         success: boolean;
         error?: string;
@@ -167,8 +188,13 @@ export default function LojaRecompensas() {
       return { reward, result };
     },
     onSuccess: ({ reward, result }) => {
-      qc.invalidateQueries({ queryKey: ["user-level"] });
-      qc.invalidateQueries({ queryKey: ["gamification-user"] });
+      // Chaves reais das queries que mostram saldo, catálogo e histórico
+      // (useGamification.ts:78 e :135, useRewardPurchases.tsx:19); as antigas
+      // ["user-level"]/["gamification-user"] não existiam, então o saldo exibido
+      // ficava velho depois do resgate.
+      qc.invalidateQueries({ queryKey: ["userLevel", user?.id] });
+      qc.invalidateQueries({ queryKey: ["reward_items"] });
+      qc.invalidateQueries({ queryKey: ["reward-purchases", user?.id] });
       qc.invalidateQueries({ queryKey: ["reward-items"] });
       toast.success(`${reward.name} resgatado! -${result.coins_spent} moedas`);
       setConfirmDialog(false);
@@ -330,6 +356,7 @@ export default function LojaRecompensas() {
             {pagination.paginatedData.map((r, i) => {
               const Icon = iconMap[r.icon] || Gift;
               const canAfford = coins >= r.coins_cost;
+              const semEstoque = r.stock !== null && r.stock <= 0;
               return (
                 <div
                   key={r.id}
@@ -375,13 +402,17 @@ export default function LojaRecompensas() {
                       <Button
                         size="sm"
                         disabled={
-                          !r.available || !canAfford || redeemMutation.isPending
+                          !r.available ||
+                          semEstoque ||
+                          !canAfford ||
+                          redeemMutation.isPending
                         }
                         onClick={() => handleRedeem(r)}
                       >
                         {(() => {
-                          if (!canAfford) return "Sem moedas";
                           if (!r.available) return "Indisponível";
+                          if (semEstoque) return "Sem estoque";
+                          if (!canAfford) return "Sem moedas";
                           return "Resgatar";
                         })()}
                       </Button>

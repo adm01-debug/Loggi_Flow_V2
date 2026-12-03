@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-11-29T20:38:33.611Z",
+  "generatedAt": "2026-12-02T16:19:29.840Z",
   "budget": {
-    "lintWarnings": 80,
+    "lintWarnings": 74,
     "lintErrors": 0,
     "tsErrors": 0
   },
   "totals": {
-    "files": 59,
-    "warnings": 78,
+    "files": 55,
+    "warnings": 74,
     "errors": 0
   },
   "rules": [
@@ -37,11 +37,6 @@
       "errors": 0
     },
     {
-      "rule": "parse-error",
-      "warnings": 3,
-      "errors": 0
-    },
-    {
       "rule": "react-hooks/incompatible-library",
       "warnings": 3,
       "errors": 0
@@ -63,11 +58,6 @@
     },
     {
       "rule": "react-hooks/exhaustive-deps",
-      "warnings": 1,
-      "errors": 0
-    },
-    {
-      "rule": "react-hooks/globals",
       "warnings": 1,
       "errors": 0
     },
@@ -322,45 +312,6 @@
         {
           "rule": "react-hooks/static-components",
           "warnings": 2,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "coverage/block-navigation.js",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "parse-error",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "coverage/prettify.js",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "parse-error",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "coverage/sorter.js",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "parse-error",
-          "warnings": 1,
           "errors": 0
         }
       ]
@@ -789,19 +740,6 @@
       "rules": [
         {
           "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/hooks/logistics/useMelhorEnvio.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/globals",
           "warnings": 1,
           "errors": 0
         }

@@ -14,7 +14,9 @@ const FUNCOES: Record<string, number> = {
   "new-device-alert": 5, // +1: o 429 do rate limit (07-09)
   "send-password-reset": 11, // +1: o 429 do rate limit (07-09)
   "validate-login": 8,
-  "log-login-attempt": 5, // +1: o 429 do rate limit (07-09)
+  // -1: o 500 virou `internalErrorResponse` (grupo A, achado 4), que monta a
+  // resposta dentro de _shared/httpError.ts; o 400 agora cobre email e success.
+  "log-login-attempt": 4, // +1: o 429 do rate limit (07-09)
   "log-security-event": 6,
   "check-password-breach": 6, // +1: o 429 do rate limit (07-09)
   // test-connection passou a explicar a falha do webhook (inalcancavel, corpo nao-JSON

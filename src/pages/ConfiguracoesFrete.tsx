@@ -90,6 +90,10 @@ interface FreightMapping {
   is_active: boolean;
   mapping_config?: {
     endpoint_url?: string | null;
+    // Ficha 09-10: codigo com que a transportadora se identifica no webhook (ex. "RTE").
+    // `public.transportadoras` nao tem coluna de codigo, e e por este campo que os
+    // receptores reconhecem quem mandou o evento para honrar o interruptor abaixo.
+    codigo_externo?: string | null;
   } | null;
   transportadora?: { nome_fantasia?: string } | null;
 }
@@ -103,6 +107,7 @@ export default function FreightConfig() {
   const [novoGatewayModal, setNovoGatewayModal] = useState(false);
   const [novoGatewayTransp, setNovoGatewayTransp] = useState("");
   const [novoGatewayUrl, setNovoGatewayUrl] = useState("");
+  const [novoGatewayCodigo, setNovoGatewayCodigo] = useState("");
   const [parserCarrierId, setParserCarrierId] = useState("");
   // Os dois interruptores desta aba eram `useState(true)` sem persistência e sem
   // consumidor: o usuário ligava/desligava, nada acontecia e o estado se perdia
@@ -226,6 +231,44 @@ export default function FreightConfig() {
   const addMapping = useMutation({
     mutationFn: async () => {
       if (!novoGatewayTransp) throw new Error("Selecione uma transportadora");
+      // Ficha 09-10: dois gateways de webhook para a mesma transportadora deixavam o
+      // interruptor sem efeito no receptor (a consulta por transportadora_id devolvia
+      // varias linhas). Guarda aqui + UNIQUE no banco (migration 20261202180000).
+      if (
+        mappings.some(
+          (m) =>
+            m.transportadora_id === novoGatewayTransp &&
+            m.source_type === "webhook",
+        )
+      ) {
+        throw new Error(
+          "Esta transportadora já tem um gateway de webhook. Desligue ou exclua o existente antes de criar outro.",
+        );
+      }
+      // Ficha 09-10: o código é como a transportadora se identifica no webhook (ex. "RTE").
+      // Sem ele o interruptor só vale para quem manda o uuid interno, que transportadora
+      // nenhuma conhece. Normalizado em maiúsculas para casar sem ambiguidade no receptor.
+      const codigo = novoGatewayCodigo.trim().toUpperCase();
+      if (codigo && !/^[A-Z0-9.-]{2,40}$/.test(codigo)) {
+        throw new Error(
+          "Código inválido: use de 2 a 40 letras, números, ponto ou hífen (ex. RTE).",
+        );
+      }
+      // Dois gateways com o mesmo código tornam a decisão ambígua (o receptor só recusa
+      // quando TODAS as linhas estão desligadas). Guarda aqui + índice único na migration
+      // 20261202190000.
+      if (
+        codigo &&
+        mappings.some(
+          (m) =>
+            m.source_type === "webhook" &&
+            m.mapping_config?.codigo_externo?.toUpperCase() === codigo,
+        )
+      ) {
+        throw new Error(
+          `O código ${codigo} já está em uso por outro gateway de webhook.`,
+        );
+      }
       const { data, error } = await supabase
         .from("freight_integration_mappings")
         .insert({
@@ -234,6 +277,7 @@ export default function FreightConfig() {
           mapping_config: {
             endpoint_url:
               novoGatewayUrl || "/functions/v1/nexus-webhook-receiver",
+            codigo_externo: codigo || null,
           },
           is_active: true,
         })
@@ -246,6 +290,7 @@ export default function FreightConfig() {
       setNovoGatewayModal(false);
       setNovoGatewayTransp("");
       setNovoGatewayUrl("");
+      setNovoGatewayCodigo("");
       queryClient.invalidateQueries({
         queryKey: ["freight-integration-mappings"],
       });
@@ -1047,6 +1092,9 @@ export default function FreightConfig() {
                             </p>
                             <p className="text-[10px] font-mono text-muted-foreground">
                               NX-WH-{m.id.slice(0, 8)}
+                              {m.mapping_config?.codigo_externo
+                                ? ` · código ${m.mapping_config.codigo_externo}`
+                                : " · sem código (interruptor não barra eventos)"}
                             </p>
                           </div>
                           <div className="flex gap-1">
@@ -1357,6 +1405,22 @@ export default function FreightConfig() {
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] uppercase font-bold">
+                  Código da transportadora no webhook
+                </Label>
+                <Input
+                  value={novoGatewayCodigo}
+                  onChange={(e) => setNovoGatewayCodigo(e.target.value)}
+                  placeholder="RTE"
+                  className="font-mono text-xs uppercase"
+                />
+                <p className="text-[10px] text-muted-foreground">
+                  É o código que a transportadora envia no campo{" "}
+                  <code>carrier_id</code>. Sem ele, desligar este gateway não
+                  barra os eventos dela.
+                </p>
               </div>
               <div className="space-y-2">
                 <Label className="text-[10px] uppercase font-bold">

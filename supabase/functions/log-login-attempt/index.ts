@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
+import { internalErrorResponse } from "../_shared/httpError.ts";
 
 interface LogAttemptRequest {
   email: string;
@@ -17,6 +18,33 @@ serve(async (req: Request) => {
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
+  }
+
+  // Validacao do corpo ANTES do limitador: o endpoint e legitimamente publico
+  // (o front registra a tentativa antes de existir sessao), por isso o limite
+  // segue na frente do insert em `login_attempts` — mas requisicao sem corpo
+  // valido nao pode fazer o service_role gravar linha permanente em
+  // `rate_limit_logs`. Antes daqui a funcao so exigia `email` presente e
+  // repassava o resto direto ao insert: `success` e boolean NOT NULL, logo
+  // objeto ou string virava erro do Postgres.
+  const bruto: unknown = await req.json().catch(() => null);
+  const corpo = bruto as Partial<LogAttemptRequest> | null;
+  const email = typeof corpo?.email === "string" ? corpo.email.trim() : "";
+  const success = corpo?.success;
+  /** Campo opcional de texto: qualquer outro tipo vira null, nao erro de insert. */
+  const texto = (valor: unknown): string | null =>
+    typeof valor === "string" && valor.trim() !== "" ? valor : null;
+
+  if (!email || typeof success !== "boolean") {
+    return new Response(
+      JSON.stringify({
+        error: "email (string) and success (boolean) are required",
+      }),
+      {
+        status: 400,
+        headers: { ...headers, "Content-Type": "application/json" },
+      },
+    );
   }
 
   // Rate limit por IP (registro de tentativa de login: 30/min por IP). Esta funcao nao tinha limite nenhum, apesar de
@@ -57,31 +85,16 @@ serve(async (req: Request) => {
       },
     });
 
-    const {
-      email,
-      ip_address,
-      user_agent,
-      success,
-      failure_reason,
-    }: LogAttemptRequest = await req.json();
-
-    if (!email) {
-      return new Response(JSON.stringify({ error: "Email is required" }), {
-        status: 400,
-        headers: { ...headers, "Content-Type": "application/json" },
-      });
-    }
-
     log.info(
       `Logging login attempt for: ${redact(email)}, success: ${success}`,
     );
 
     const { error } = await supabaseAdmin.from("login_attempts").insert({
       email,
-      ip_address,
-      user_agent,
+      ip_address: texto(corpo?.ip_address),
+      user_agent: texto(corpo?.user_agent),
       success,
-      failure_reason: failure_reason || null,
+      failure_reason: texto(corpo?.failure_reason),
     });
 
     if (error) {
@@ -94,12 +107,8 @@ serve(async (req: Request) => {
       headers: { ...headers, "Content-Type": "application/json" },
     });
   } catch (error: unknown) {
-    const errorMessage =
-      error instanceof Error ? error.message : "Unknown error";
-    log.error("Unexpected error:", error);
-    return new Response(JSON.stringify({ error: errorMessage }), {
-      status: 500,
-      headers: { ...headers, "Content-Type": "application/json" },
-    });
+    // A mensagem crua do Postgres nomeia tabela, coluna, restricao e policy de
+    // RLS: fica no log, nao no corpo da resposta (padrao _shared/httpError.ts).
+    return internalErrorResponse(error, headers, "log-login-attempt");
   }
 });
