@@ -1,0 +1,735 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "git": {
+  "commit": "68845f5678aec4eeb772e26de219cb02c348eecc",
+  "branch": "main",
+  "data_commit": "2026-12-03T12:08:29-03:00",
+  "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
+  "ultimos_commits": [
+   {
+    "sha": "68845f5",
+    "data": "2026-12-03",
+    "assunto": "chore(deps): Bump framer-motion from 13.5.1 to 14.14.0 (#489)"
+   },
+   {
+    "sha": "08ff566",
+    "data": "2026-12-03",
+    "assunto": "chore(deps): Bump actions/dependency-review-action from 5.0.0 to 5.0.1 (#487)"
+   },
+   {
+    "sha": "d8f6c92",
+    "data": "2026-12-03",
+    "assunto": "chore(deps): Bump lucide-react from 0.462.0 to 1.77.0 (#486)"
+   },
+   {
+    "sha": "6773ca0",
+    "data": "2026-12-03",
+    "assunto": "chore(deps-dev): Bump autoprefixer from 10.6.2 to 10.7.0 (#484)"
+   },
+   {
+    "sha": "e0adfa8",
+    "data": "2026-12-03",
+    "assunto": "chore(deps): Bump github/codeql-action/init from 4.39.3 to 4.39.4 (#483)"
+   },
+   {
+    "sha": "68645fe",
+    "data": "2026-12-03",
+    "assunto": "chore(deps): Bump react-resizable-panels from 4.24.0 to 4.24.1 (#481)"
+   },
+   {
+    "sha": "c15680e",
+    "data": "2026-12-03",
+    "assunto": "chore(deps): Bump sonner from 1.7.4 to 2.0.8 (#479)"
+   },
+   {
+    "sha": "f5c4540",
+    "data": "2026-12-03",
+    "assunto": "chore(deps): Bump @tanstack/react-query from 5.108.0 to 5.108.2 (#494)"
+   },
+   {
+    "sha": "387b56d",
+    "data": "2026-12-03",
+    "assunto": "chore(deps): Bump @sentry/react from 10.78.0 to 11.16.0 (#495)"
+   },
+   {
+    "sha": "85dceb8",
+    "data": "2026-12-03",
+    "assunto": "fix(plataforma): limitador inerte, milhar lido 1000x menor, correlacao x-request-id e 14 fichas (#587)"
+   },
+   {
+    "sha": "0ff0abb",
+    "data": "2026-12-02",
+    "assunto": "fix(seed,clima): seed só grava com --apply e é reproduzível; get-weather-data valida coordenadas (#590)"
+   },
+   {
+    "sha": "30de056",
+    "data": "2026-12-02",
+    "assunto": "fix(build): tira o chunk vendor-forms que deixava a producao em TELA BRANCA (#585)"
+   },
+   {
+    "sha": "c7fd21f",
+    "data": "2026-12-02",
+    "assunto": "feat: 55 pendencias abertas viram 0 — 14 bugs de producao, 2FA exigido de verdade e 18 documentos corrigidos (#584)"
+   },
+   {
+    "sha": "1a80c7d",
+    "data": "2026-12-01",
+    "assunto": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#583)"
+   },
+   {
+    "sha": "0c28da2",
+    "data": "2026-11-30",
+    "assunto": "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#582)"
+   },
+   {
+    "sha": "b417f7a",
+    "data": "2026-11-29",
+    "assunto": "Merge pull request #580 from adm01-debug/claude/fix-residuos-qa-regressao-261129-2130"
+   },
+   {
+    "sha": "b22e37f",
+    "data": "2026-11-29",
+    "assunto": "Merge pull request #579 from adm01-debug/claude/docs-sweep-21-docs-261129-2106"
+   },
+   {
+    "sha": "49f3e77",
+    "data": "2026-11-29",
+    "assunto": "fix: corrige 7 residuos de regressao e 7 dos 10 PARCIAL do plano de QA"
+   },
+   {
+    "sha": "0588470",
+    "data": "2026-11-29",
+    "assunto": "docs: varre os 21 docs/*.md restantes por promessa nao cumprida e corrige 4 achados"
+   },
+   {
+    "sha": "5c95d55",
+    "data": "2026-11-29",
+    "assunto": "Merge pull request #578 from adm01-debug/claude/docs-regressao-backlog-45-261129-2039"
+   },
+   {
+    "sha": "df7309e",
+    "data": "2026-11-29",
+    "assunto": "docs(auditoria): revisao de regressao dos 45 itens ja fechados do backlog 2026-11-20"
+   },
+   {
+    "sha": "eefa37a",
+    "data": "2026-11-29",
+    "assunto": "Merge pull request #557 from adm01-debug/claude/docs-reauditoria-05-10-a-05-13-261129-1029"
+   },
+   {
+    "sha": "3a906ee",
+    "data": "2026-11-29",
+    "assunto": "fix(auditoria): corrige lista quebrada em docs/audit/2026-11-29_auditoria_rte_152.md"
+   },
+   {
+    "sha": "c9c794a",
+    "data": "2026-11-29",
+    "assunto": "fix(auditoria): fecha lacunas reais da reconciliacao 2026-11-29"
+   },
+   {
+    "sha": "65667f7",
+    "data": "2026-11-29",
+    "assunto": "Merge branch 'claude/docs-reauditoria-05-10-a-05-13-261129-1029' of https://github.com/adm01-debug/Loggi_Flow_V2 into cl"
+   }
+  ],
+  "arquivos_mudados_7d": 671,
+  "pastas_mais_mudadas_30d": [
+   {
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 154
+   },
+   {
+    "pasta": "src/hooks/logistics",
+    "mudancas": 87
+   },
+   {
+    "pasta": "src/features/db-observability",
+    "mudancas": 85
+   },
+   {
+    "pasta": "src/components/common",
+    "mudancas": 61
+   },
+   {
+    "pasta": "coverage/supabase/functions",
+    "mudancas": 60
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 57
+   },
+   {
+    "pasta": "src/components/ui",
+    "mudancas": 55
+   },
+   {
+    "pasta": "coverage/src/lib",
+    "mudancas": 54
+   },
+   {
+    "pasta": "src/hooks/common",
+    "mudancas": 36
+   },
+   {
+    "pasta": "src/lib/rodonaves",
+    "mudancas": 32
+   },
+   {
+    "pasta": "coverage/src/hooks",
+    "mudancas": 28
+   },
+   {
+    "pasta": "src/components/security",
+    "mudancas": 28
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 27
+   },
+   {
+    "pasta": "AGENTS.md",
+    "mudancas": 22
+   },
+   {
+    "pasta": "src/components/freight",
+    "mudancas": 21
+   }
+  ],
+  "arquivos_mais_mudados_90d": [
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 154
+   },
+   {
+    "arquivo": "AGENTS.md",
+    "mudancas": 22
+   },
+   {
+    "arquivo": "docs/pendencias/_ordem.md",
+    "mudancas": 14
+   },
+   {
+    "arquivo": "docs/qa/03-ACHADOS.md",
+    "mudancas": 14
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 14
+   },
+   {
+    "arquivo": "supabase/schema-manifest.json",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "docs/qa/07-AUDITORIA-BRANCHES.md",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "supabase/schema-catalog.json",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "docs/qa/08-AUDITORIA-COBERTURA-UI.md",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/pages/Coletas.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/nexus-webhook-receiver/index.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "docs/agentes/banco.md",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "docs/agentes/integracoes.md",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "docs/audit/2026-11-20_funcionalidades_nao_implementadas.md",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "scripts/db-audit/grants-baseline.json",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/bitrix24-integration/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/carrier-webhook-receiver/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/new-device-alert/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/rodonaves-api/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/pages/Despachos.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/KanbanEntregas.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/ingest-biosync/index.ts",
+    "mudancas": 7
+   }
+  ],
+  "autores_30d": [
+   {
+    "autor": "adm01-debug",
+    "commits": 305
+   },
+   {
+    "autor": "Claude",
+    "commits": 49
+   },
+   {
+    "autor": "github-actions[bot]",
+    "commits": 12
+   },
+   {
+    "autor": "dependabot[bot]",
+    "commits": 9
+   }
+  ]
+ },
+ "contagens": {
+  "arquivos_total": 1826,
+  "arquivos_codigo": 1078,
+  "linhas_codigo": 208006,
+  "rotas": 61,
+  "rotas_http_backend": 0,
+  "vistas_por_id": 0,
+  "itens_menu": 87,
+  "modulos": 74,
+  "componentes": 382,
+  "hooks": 179,
+  "edge_functions": 44,
+  "tabelas": 137,
+  "migrations": 283,
+  "cron_jobs": 33,
+  "testes": 280,
+  "workflows": 18,
+  "scripts": 70,
+  "docs_md": 342
+ },
+ "por_pasta": {
+  "eslint.config.js": {
+   "arquivos": 1,
+   "linhas": 147
+  },
+  "playwright.config.ts": {
+   "arquivos": 1,
+   "linhas": 56
+  },
+  "postcss.config.js": {
+   "arquivos": 1,
+   "linhas": 7
+  },
+  "public/push-sw.js": {
+   "arquivos": 1,
+   "linhas": 41
+  },
+  "scripts/ai-context": {
+   "arquivos": 3,
+   "linhas": 1931
+  },
+  "scripts/audit": {
+   "arquivos": 2,
+   "linhas": 887
+  },
+  "scripts/audit-gate.mjs": {
+   "arquivos": 1,
+   "linhas": 126
+  },
+  "scripts/automation.mjs": {
+   "arquivos": 1,
+   "linhas": 1170
+  },
+  "scripts/automation.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 689
+  },
+  "scripts/check-quality-report-fresh.mjs": {
+   "arquivos": 1,
+   "linhas": 124
+  },
+  "scripts/check-warning-budget.mjs": {
+   "arquivos": 1,
+   "linhas": 154
+  },
+  "scripts/ci": {
+   "arquivos": 31,
+   "linhas": 8817
+  },
+  "scripts/db-audit": {
+   "arquivos": 19,
+   "linhas": 3755
+  },
+  "scripts/gates": {
+   "arquivos": 8,
+   "linhas": 936
+  },
+  "scripts/generate-quality-report.mjs": {
+   "arquivos": 1,
+   "linhas": 143
+  },
+  "scripts/graphify": {
+   "arquivos": 1,
+   "linhas": 234
+  },
+  "scripts/graphify-local.mjs": {
+   "arquivos": 1,
+   "linhas": 1247
+  },
+  "scripts/graphify-local.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 577
+  },
+  "scripts/inventario": {
+   "arquivos": 8,
+   "linhas": 2980
+  },
+  "scripts/lib": {
+   "arquivos": 2,
+   "linhas": 411
+  },
+  "scripts/maintenance": {
+   "arquivos": 4,
+   "linhas": 3044
+  },
+  "scripts/ops": {
+   "arquivos": 3,
+   "linhas": 749
+  },
+  "scripts/ratchet-warning-budget.mjs": {
+   "arquivos": 1,
+   "linhas": 110
+  },
+  "scripts/regras_negocio": {
+   "arquivos": 5,
+   "linhas": 3702
+  },
+  "scripts/seed": {
+   "arquivos": 1,
+   "linhas": 669
+  },
+  "scripts/seed-database.ts": {
+   "arquivos": 1,
+   "linhas": 1004
+  },
+  "scripts/supabase_snapshot": {
+   "arquivos": 3,
+   "linhas": 3525
+  },
+  "scripts/validate-csp.mjs": {
+   "arquivos": 1,
+   "linhas": 116
+  },
+  "scripts/validate-no-console.mjs": {
+   "arquivos": 1,
+   "linhas": 72
+  },
+  "src/App.tsx": {
+   "arquivos": 1,
+   "linhas": 242
+  },
+  "src/components": {
+   "arquivos": 305,
+   "linhas": 54794
+  },
+  "src/features": {
+   "arquivos": 94,
+   "linhas": 6826
+  },
+  "src/hooks": {
+   "arquivos": 145,
+   "linhas": 24293
+  },
+  "src/i18n.ts": {
+   "arquivos": 1,
+   "linhas": 38
+  },
+  "src/integrations": {
+   "arquivos": 3,
+   "linhas": 6549
+  },
+  "src/lib": {
+   "arquivos": 80,
+   "linhas": 10504
+  },
+  "src/main.tsx": {
+   "arquivos": 1,
+   "linhas": 71
+  },
+  "src/pages": {
+   "arquivos": 84,
+   "linhas": 35542
+  },
+  "src/services": {
+   "arquivos": 6,
+   "linhas": 513
+  },
+  "src/test": {
+   "arquivos": 4,
+   "linhas": 198
+  },
+  "src/utils": {
+   "arquivos": 5,
+   "linhas": 618
+  },
+  "supabase/functions": {
+   "arquivos": 157,
+   "linhas": 21698
+  },
+  "tailwind.config.ts": {
+   "arquivos": 1,
+   "linhas": 296
+  },
+  "tests/contracts": {
+   "arquivos": 72,
+   "linhas": 7317
+  },
+  "tests/e2e": {
+   "arquivos": 4,
+   "linhas": 169
+  },
+  "tests/fuzzing": {
+   "arquivos": 1,
+   "linhas": 151
+  },
+  "tests/integration": {
+   "arquivos": 3,
+   "linhas": 219
+  },
+  "tests/load": {
+   "arquivos": 1,
+   "linhas": 76
+  },
+  "tests/security": {
+   "arquivos": 2,
+   "linhas": 283
+  },
+  "vite.config.ts": {
+   "arquivos": 1,
+   "linhas": 136
+  },
+  "vitest.config.ts": {
+   "arquivos": 1,
+   "linhas": 50
+  }
+ },
+ "maiores_arquivos": [
+  {
+   "arquivo": "src/integrations/supabase/types.ts",
+   "linhas": 6476
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linhas": 2253
+  },
+  {
+   "arquivo": "supabase/functions/rodonaves-api/index.ts",
+   "linhas": 2064
+  },
+  {
+   "arquivo": "scripts/supabase_snapshot/snapshot.py",
+   "linhas": 1909
+  },
+  {
+   "arquivo": "src/pages/ConfiguracoesFrete.tsx",
+   "linhas": 1458
+  },
+  {
+   "arquivo": "src/pages/Transportadoras.tsx",
+   "linhas": 1259
+  },
+  {
+   "arquivo": "src/pages/Envios.tsx",
+   "linhas": 1258
+  },
+  {
+   "arquivo": "scripts/graphify-local.mjs",
+   "linhas": 1247
+  },
+  {
+   "arquivo": "scripts/automation.mjs",
+   "linhas": 1170
+  },
+  {
+   "arquivo": "src/pages/CotacaoMultiCanal.tsx",
+   "linhas": 1144
+  },
+  {
+   "arquivo": "src/components/dashboard/LogisticsMapWidget.tsx",
+   "linhas": 1135
+  },
+  {
+   "arquivo": "src/pages/Clientes.tsx",
+   "linhas": 1103
+  },
+  {
+   "arquivo": "src/pages/DashboardExecutivo.tsx",
+   "linhas": 1087
+  },
+  {
+   "arquivo": "src/pages/Ocorrencias.tsx",
+   "linhas": 1056
+  },
+  {
+   "arquivo": "src/pages/Coletas.tsx",
+   "linhas": 1041
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linhas": 1024
+  },
+  {
+   "arquivo": "scripts/seed-database.ts",
+   "linhas": 1004
+  },
+  {
+   "arquivo": "scripts/maintenance/lib.mjs",
+   "linhas": 937
+  },
+  {
+   "arquivo": "scripts/maintenance/run.mjs",
+   "linhas": 899
+  },
+  {
+   "arquivo": "src/pages/Fornecedores.tsx",
+   "linhas": 885
+  },
+  {
+   "arquivo": "src/pages/Relatorios.tsx",
+   "linhas": 885
+  },
+  {
+   "arquivo": "src/components/melhorenvio/MECarrinhoPanel.tsx",
+   "linhas": 840
+  },
+  {
+   "arquivo": "src/pages/FretesInternos.tsx",
+   "linhas": 831
+  },
+  {
+   "arquivo": "scripts/ci/github-settings-guard.mjs",
+   "linhas": 829
+  },
+  {
+   "arquivo": "src/pages/RastreamentoRealTime.tsx",
+   "linhas": 810
+  }
+ ],
+ "qualidade": {
+  "any": 85,
+  "console_log": 163,
+  "ts_ignore": 0,
+  "eslint_disable": 3,
+  "todos": 3,
+  "arquivos_acima_500_linhas": 56
+ },
+ "todos": [
+  {
+   "arquivo": "scripts/ai-context/cenarios.mjs",
+   "linha": 154,
+   "tipo": "FIXME",
+   "texto": "rever\\nexport const A = () => <div role=\\\"alert\\\">{supabase.rpc('get_seq_scan_x')}</div>;\"); }, (J)"
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.unit.mjs",
+   "linha": 617,
+   "tipo": "TODO",
+   "texto": "trocar a API\\nconst re = /\\\\b(TODO|FIXME)\\\\b/;\\nconst s = 'TODO';\\nexport const A = () => <p>\\n  {/*"
+  },
+  {
+   "arquivo": "supabase/functions/scheduled-reports/index.ts",
+   "linha": 37,
+   "tipo": "TODO",
+   "texto": "mundo. Por isso aceita `x-internal-secret`"
+  }
+ ],
+ "alertas": {
+  "rotas_sem_arquivo": [],
+  "componentes_ambiguos": [],
+  "menu_sem_destino": [
+   "Atrasados -> atrasado",
+   "Com exceção -> excecao",
+   "Entregues -> entregue",
+   "Parados -> parado",
+   "Só com anomalia -> risco",
+   "Todos -> todos"
+  ],
+  "edges_orfas": [
+   "ingest-biosync"
+  ],
+  "edges_chamadas_sem_pasta": [],
+  "tabelas_sem_rls": [],
+  "tabelas_rls_indeterminado": [
+   "audit_logs_y2026m01",
+   "audit_logs_y2026m02",
+   "audit_logs_y2026m03",
+   "audit_logs_y2026m04",
+   "audit_logs_y2026m05",
+   "audit_logs_y2026m06",
+   "audit_logs_y2026m07",
+   "audit_logs_y2026m08",
+   "audit_logs_y2026m09",
+   "audit_logs_y2026m10",
+   "audit_logs_y2026m11",
+   "audit_logs_y2026m12"
+  ],
+  "tabelas_usadas_sem_definicao": [],
+  "tabelas_com_drift_migration_vs_types": [
+   "business_rules_config",
+   "feature_flags",
+   "freight_integration_mappings"
+  ],
+  "rpcs_sem_definicao": [],
+  "componentes_orfaos": [],
+  "componentes_com_nome_duplicado": [
+   "ConfirmProvider",
+   "InlineConfirm",
+   "Pagination",
+   "PerformanceChart",
+   "SearchInput",
+   "Skeleton",
+   "Toaster"
+  ],
+  "scripts_orfaos": [],
+  "env_usadas_nao_declaradas": [
+   "MODE",
+   "NODE_ENV"
+  ],
+  "ciclos_de_import": 0,
+  "possiveis_segredos_no_codigo": [
+   "tests/security/integrations-access.spec.ts:12",
+   "tests/security/rls-access.spec.ts:13"
+  ]
+ },
+ "erros_do_gerador": []
+}
