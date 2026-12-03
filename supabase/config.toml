@@ -64,3 +64,8 @@ verify_jwt = true
 # x-internal-secret (INTERNAL_FN_SECRET) ou Bearer service_role
 [functions.health-probe]
 verify_jwt = false
+
+# Ficha 05-09: produtor das zonas de risco do mapa (cron risk-zones-sync).
+# Auth in-code: x-internal-secret (INTERNAL_FN_SECRET) ou Bearer service_role.
+[functions.sync-risk-zones]
+verify_jwt = false

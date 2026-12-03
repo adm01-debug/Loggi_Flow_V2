@@ -9,20 +9,16 @@ export interface RiskZone {
   severity: "low" | "medium" | "high" | "critical";
   cause?: string;
   action?: string;
+  expiresAt: string | null;
 }
 
 /**
- * ATENCAO: apesar do nome, este hook NAO busca clima (nenhuma chamada a
- * OpenWeather/get-weather-data). Ele so le a tabela `risk_zones` e assina os
- * INSERTs dela.
+ * Zonas de risco que o produtor (`sync-risk-zones`, cron `risk-zones-sync`)
+ * grava a partir do clima real do OpenWeather nos pontos das rotas abertas.
  *
- * Sem consumidor hoje: `LogisticsMapWidget` chamava o hook e descartava o
- * retorno, pagando um canal realtime por aba sem desenhar nada (removido).
- * Medido em 2026-12-02 no banco oficial: `risk_zones` tem 0 linhas e so a
- * policy de SELECT ("Users can view risk zones"), ou seja, nenhum caminho de
- * INSERT pelo app e nenhuma edge function escreve nela. Enquanto nao existir
- * esse produtor, qualquer camada no mapa fica vazia para sempre.
- * Detalhe e proximos passos: docs/pendencias/05-09-openweather.md.
+ * O nome do hook é histórico — ele NÃO chama o OpenWeather; lê `risk_zones` e
+ * assina os INSERTs. Zona vencida (`expires_at` no passado) não entra na lista.
+ * Detalhe: docs/pendencias/05-09-openweather.md.
  */
 export function useMapWeatherSync() {
   const [riskZones, setRiskZones] = useState<RiskZone[]>([]);
@@ -34,6 +30,7 @@ export function useMapWeatherSync() {
       const { data, error } = await supabase
         .from("risk_zones")
         .select("*")
+        .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
@@ -48,6 +45,7 @@ export function useMapWeatherSync() {
               "low" | "medium" | "high" | "critical",
             cause: z.cause || undefined,
             action: z.suggested_action || undefined,
+            expiresAt: z.expires_at ?? null,
           })),
         );
       }
@@ -65,7 +63,6 @@ export function useMapWeatherSync() {
   useEffect(() => {
     fetchRiskZones();
 
-    // Subscribe to new risk zones
     const channel = supabase
       .channel(canalZonas)
       .on(
