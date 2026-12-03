@@ -2,7 +2,7 @@
 
 - **Origem**: seção 8 (GAMIFICAÇÃO) da auditoria 2026-11-20.
 - **Estado real**: verificar na execução.
-- **Status**: PARCIAL — chaves corrigidas e tela/migration do resgate prontas (2026-12-02); falta **aplicar a migration no banco** (DDL em produção, decisão do dono)
+- **Status**: RESOLVIDO — migration aplicada e resgate validado em producao (2026-12-03)
 - **Evidência (2026-11-29)**: Confirmado: src/hooks/gamification/useGamification.ts:95 queryKey ["rank_badges"] (lê de `achievements`) e :130 queryKey ["task_gifts"] (lê de `reward_items`); comentário em :16-19 já descreve que rank_badges/task_gifts/update_user_streak 'não existem (404/403)' mas as queryKeys não foram renomeadas. `git log --oneline 99ca866..HEAD -- src/hooks/gamification/useGamification.ts src/pages/LojaRecompensas.tsx` mostra só 3 commits (SortIcon/budget, estados de erro 04-09, auditoria de cobertura UI) — nenhum tocou essas queryKeys. Banco ao vivo: `docs/contexto/supabase/tables/public/` só tem reward_items.md e reward_purchases.md — rewards, reward_redemptions, user_gamification, task_gifts, rank_badges de fato não existem como tabelas. Achado adicional confirmado: src/pages/LojaRecompensas.tsx:155 chama `supabase.rpc('purchase_reward', {p_user_id: user.id, ...})`, e purchase_reward (functions.md:121) tem grantees = `service_role` apenas, sem `authenticated` — ou seja, uma chamada de usuário logado deveria ser negada por falta de EXECUTE. Não executei a chamada real (sem sessão de usuário autenticado disponível nesta tarefa somente-leitura), então o efeito em runtime fica NÃO VERIFICADO por request real, mas a ausência de EXECUTE para authenticated no snapshot é evidência direta de bloqueio.
 - **Falta (2026-11-29)**: 1) Renomear as queryKeys em useGamification.ts:95 e :130 para nomes reais (achievements/reward_items, ou as chaves de src/lib/queryKeys.ts:57) e corrigir o comentário em :16-19. 2) Confirmar com request real (login de usuário comum) se o resgate na Loja falha por falta de EXECUTE em purchase_reward; se falhar, é preciso migration com GRANT EXECUTE para authenticated e a função validando p_user_id = auth.uid() (DDL em produção, decisão do dono).
 - **Resolução parcial (2026-12-02)** — item 1 da ficha:
@@ -60,3 +60,27 @@ public.purchase_reward(uuid)`).
   `jvfhclubfpxrtrrazrgr` (DDL em produção) e, depois, confirmar um resgate real com usuário comum
   (saldo cai, linha em `reward_purchases`, estoque decrementado). Até isso, a Loja mostra a mensagem
   honesta e nenhum resgate conclui.
+
+## Aplicação (2026-12-03) — RESOLVIDO
+
+Migration `20261202200000_purchase_reward_por_auth_uid.sql` aplicada em produção e registrada em
+`schema_migrations` (284 versões). Teste real, em transação revertida (nada ficou gravado — conferido
+depois: `reward_purchases` com 0 linhas e saldo de volta em 250):
+
+```sql
+begin;
+set local request.jwt.claims = '{"sub":"d4de4b33-…","role":"authenticated"}';
+set local role authenticated;
+select public.purchase_reward((select id from reward_items
+  where available and (stock is null or stock > 0) and coins_cost <= 250 order by coins_cost limit 1));
+rollback;
+```
+
+Resultado com a **versão de 1 argumento que a tela chama**:
+`{"success":true,"coins_spent":75,"purchase_id":"…","remaining_coins":175}` — mesma saída da versão
+antiga de 2 argumentos. Ou seja: a Loja resgata de verdade, o saldo cai e o registro da compra é
+inserido, com `auth.uid()` no lugar do id vindo do cliente.
+
+Sem sessão, fail-closed continua: `select public.purchase_reward(gen_random_uuid())` →
+`purchase_reward: sem usuario autenticado`. A versão de 2 argumentos segue existindo para
+`service_role`.

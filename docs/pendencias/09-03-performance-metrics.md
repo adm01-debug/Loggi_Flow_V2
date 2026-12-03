@@ -31,3 +31,14 @@ uma consulta única em`transportadoras` com os ids que apareceram nas métricas.
   `arquivo=supabase/migrations/20261202150000_produtor_performance_metrics.sql`), rodar a carga inicial
   e agendar o cron. Até lá as telas seguem vazias — mas agora porque não há dado, não porque o código
   mente.
+
+## Aplicação (2026-12-03) — RESOLVIDO
+
+`20261202150000_produtor_performance_metrics.sql` aplicada: `rebuild_performance_metrics(date)` existe,
+e o job 109 `performance-metrics-weekly` (`41 5 * * 1`) chama a versão sem argumento. Carga inicial das
+últimas 8 semanas rodada.
+
+O produtor **executa** (testado com data e sem data) e devolve, por exemplo,
+`{"carriers":0,"period_start":"2026-11-23","period_end":"2026-11-29"}`. Zero linhas em
+`performance_metrics` não é defeito do produtor: o banco tem 0 entregas, então não há o que agregar.
+A tabela passa a ter dado no primeiro período com entrega registrada.
