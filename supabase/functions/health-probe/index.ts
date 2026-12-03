@@ -64,7 +64,11 @@ function probeAuth(supabaseUrl: string, anonKey: string): Promise<unknown> {
  */
 function probeApi(supabaseUrl: string, anonKey: string): Promise<unknown> {
   return (async () => {
-    const res = await fetch(`${supabaseUrl}/rest/v1/`, {
+    // A raiz `/rest/v1/` nao serve: ela passou a exigir secret key e devolve 401
+    // ("Secret API key required") para a anon key — medido em 2026-12-03, com o app
+    // funcionando (mesma anon key + select de tabela -> 200). O caminho real do
+    // usuario e tabela com apikey, entao a sonda usa a mesma forma.
+    const res = await fetch(`${supabaseUrl}/rest/v1/profiles?select=id&limit=1`, {
       headers: { apikey: anonKey },
       signal: AbortSignal.timeout(CHECK_TIMEOUT_MS),
     });
