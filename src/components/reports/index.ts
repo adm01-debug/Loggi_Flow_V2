@@ -1,4 +1,4 @@
 // Reports Components - barrel export
 // ============================================
 
-export { ScheduledReportsManager } from './ScheduledReportsManager';
+export { ScheduledReportsManager } from "./ScheduledReportsManager";

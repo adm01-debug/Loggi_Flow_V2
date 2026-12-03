@@ -11,10 +11,10 @@ interface PageBackButtonProps {
   showLabel?: boolean;
 }
 
-export function PageBackButton({ 
-  label = "Voltar", 
+export function PageBackButton({
+  label = "Voltar",
   className,
-  showLabel = true 
+  showLabel = true,
 }: PageBackButtonProps) {
   const { goBack, canGoBack } = useNavigationHistory();
 
@@ -32,7 +32,7 @@ export function PageBackButton({
         onClick={goBack}
         className={cn(
           "gap-2 text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all font-bold uppercase tracking-wider text-[11px] group active:scale-95 px-3 py-1.5 h-auto rounded-lg border border-border/50 bg-background/50 backdrop-blur-sm",
-          className
+          className,
         )}
 
         aria-label="Voltar à página anterior"

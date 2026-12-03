@@ -62,13 +62,23 @@ vi.mock("@/components/ui/alert-dialog", async () => {
       react.createElement("p", null, children),
     AlertDialogFooter: ({ children }: Children) =>
       react.createElement("div", null, children),
-    AlertDialogCancel: ({ className, onClick, disabled, children }: ButtonProps) =>
+    AlertDialogCancel: ({
+      className,
+      onClick,
+      disabled,
+      children,
+    }: ButtonProps) =>
       react.createElement(
         "button",
         { type: "button", className, onClick, disabled },
         children,
       ),
-    AlertDialogAction: ({ className, onClick, disabled, children }: ButtonProps) =>
+    AlertDialogAction: ({
+      className,
+      onClick,
+      disabled,
+      children,
+    }: ButtonProps) =>
       react.createElement(
         "button",
         { type: "button", className, onClick, disabled },
@@ -110,8 +120,12 @@ vi.mock("@/components/common/ConfirmProvider", () => {
   };
 });
 
-vi.mock("@/components/common/DeleteButton", () => ({ DeleteButton: () => null }));
-vi.mock("@/components/common/InlineConfirm", () => ({ InlineConfirm: () => null }));
+vi.mock("@/components/common/DeleteButton", () => ({
+  DeleteButton: () => null,
+}));
+vi.mock("@/components/common/InlineConfirm", () => ({
+  InlineConfirm: () => null,
+}));
 
 const renderBulk = () => {
   const onClick = vi.fn();
@@ -137,7 +151,9 @@ const renderBulk = () => {
 };
 
 const abrirConfirmacao = () => {
-  fireEvent.click(screen.getByRole("button", { name: /excluir selecionados/i }));
+  fireEvent.click(
+    screen.getByRole("button", { name: /excluir selecionados/i }),
+  );
   return within(screen.getByRole("dialog"));
 };
 
