@@ -87,6 +87,42 @@ O que **continua pendendo do dono**, por tipo (detalhe na ficha de cada um):
   07-02 (passkeys), 07-03 (matriz de permissões), 07-05 (gestão de sessões), 07-20 (login social),
   01-03 (7 componentes CRUD), 01-19 (RPC `force_logout_all` + tela de chaves).
 
+## Aplicação 2026-12-03 (produção)
+
+As **11 migrations** que estavam escritas e não aplicadas foram aplicadas em produção pelo caminho da
+Management API, verificadas no banco e registradas em `supabase_migrations.schema_migrations`
+(284 versões). Nenhuma das 4 listadas acima segue pendente — mais 7 do mesmo lote:
+
+| Versão                         | O que entrou                                               | Ficha |
+| ------------------------------ | ---------------------------------------------------------- | ----- |
+| `20261202120000`               | `update_user_streak()` via `auth.uid()`                    | 08-01 |
+| `20261202130000`               | `tempo_medio_coleta_horas` real em `get_carrier_performance_stats()` | 09-09 |
+| `20261202140000` + `20261203130000` | alerta de rollback/WAL (a `140000` sozinha falhava, ver abaixo) | 10-04 |
+| `20261202150000`               | `rebuild_performance_metrics(date)` + cron semanal           | 09-03 |
+| `20261202160000`               | cron `scheduled-reports-run-due` (10 min) e relatorios agendados | 06-03 |
+| `20261202170000`               | `cleanup_old_rate_limit_logs()` + cron diário 03:40         | 07-09 |
+| `20261202180000` / `20261202190000` | índices únicos de `freight_integration_mappings`      | 09-10 |
+| `20261202190500`               | versiona `mcp_exec`/`mcp_exec_many`                         | 07-14 |
+| `20261202200000`               | `purchase_reward(uuid)` via `auth.uid()`                    | 08-04 |
+| `20261202210000`               | remove job 55 (carimbo cego) e cria sonda real `health-probe` a cada 5 min | 07-13 |
+
+Crons novos, todos executados de verdade no mesmo dia: 105 (`scheduled-reports`, HTTP 200
+`vencidos:0`), 106 (expurgo — 24.625 linhas de `rate_limit_logs` liberadas; sobram 3.309),
+107 (`system-heartbeat-probe-5m`, 3 serviços gravados em `system_heartbeat`), 108 (alerta
+rollback/WAL), 109 (`performance-metrics-weekly`).
+
+**Defeito encontrado e corrigido na 10-04** (PR #591): a função chamava RPCs com guarda
+`has_role(auth.uid(),'admin')`, mas o cron roda sem JWT — `auth.uid()` NULL e `42501 forbidden`
+antes de avaliar qualquer limite. A mesma migration também gravava colunas que não existem em
+`nexus_tactical_logs` (`module`/`level`), sem cast no enum `notification_type`, e calculava
+`rollbacks_per_hour` com `stats_reset` NULL, o que inflava a taxa para 7.614.900/h. Corrigido; a
+função medida devolve 30,44 rollbacks/h. As **RPCs de tela não mudaram** (a guarda de admin
+continua no caminho do cliente) — a suíte de RLS não é afetada.
+
+Ficam como débito herdado, fora do escopo desta correção: `get_transaction_health()` e
+`get_wal_health()` têm o mesmo defeito de `stats_reset` NULL, mas só afetam o número exibido na
+tela `/admin/db-health`, nunca disparo de alerta.
+
 ## Fase A — Itens QUEBRADOS (seção 2) que alteram dado/mentem ao usuário
 
 ENCERRADA. Feitos via #207/#208 (2.1-2.4), #211/#212 (2.5-2.10, 2.12, 2.14, 2.16), #215 (2.11, 2.13, 2.15). 02-05/02-06 atualizados como resolvidos com evidência.
