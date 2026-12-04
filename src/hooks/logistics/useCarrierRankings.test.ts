@@ -21,6 +21,7 @@ vi.mock("@/integrations/supabase/client", () => {
     eq: (coluna: string, valor: string) => Chain;
     order: (coluna: string, opcoes?: { ascending?: boolean }) => Chain;
     in: (coluna: string, valores: string[]) => Chain;
+    limit: (n: number) => Chain;
     then: (
       aceitar: (valor: unknown) => unknown,
       recusar?: (erro: unknown) => unknown,
@@ -40,6 +41,7 @@ vi.mock("@/integrations/supabase/client", () => {
         return chain;
       },
       in: () => chain,
+      limit: () => chain,
       then: (aceitar, recusar) => {
         let resultado: unknown = { data: [], error: null };
         if (tabela === "carrier_rankings") {
