@@ -32,8 +32,8 @@ test.describe("jornadas de negocio", () => {
     await peso.click();
     await peso.pressSequentially("1");
     await expect(peso).toHaveValue("1");
-    await painel.getByPlaceholder("1").fill("1");
-    await painel.getByPlaceholder("1000").fill("500");
+    await painel.getByLabel("volumes").fill("1");
+    await painel.getByLabel("valor-mercadoria").fill("500");
 
     // UF destino: combobox do <Select> do formulario (nao o da barra lateral).
     // Seletor pelo rotulo da secao, nao pelo primeiro `<button role=combobox>` da
