@@ -16,8 +16,12 @@ interface SecurityEvent {
 
 export function useSecurityPushNotifications() {
   const { user, isAdmin } = useAuth();
-  const [isEnabled, setIsEnabled] = useState(false);
-  const [permission, setPermission] = useState<NotificationPermission>('default');
+  const [permission, setPermission] = useState<NotificationPermission>(() =>
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'default',
+  );
+  const [isEnabled, setIsEnabled] = useState(
+    () => typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted',
+  );
   const autoCloseTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // Cancela os fechamentos automaticos pendentes quando o hook desmonta

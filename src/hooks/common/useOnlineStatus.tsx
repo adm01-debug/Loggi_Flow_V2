@@ -96,20 +96,20 @@ interface PendingOperation {
 // eslint-disable-next-line react-refresh/only-export-components
 export function useOfflineSync() {
   const { isOnline } = useOnlineStatus();
-  const [pendingOperations, setPendingOperations] = useState<PendingOperation[]>([]);
   const [isSyncing, setIsSyncing] = useState(false);
 
-  // Load pending operations from localStorage
-  useEffect(() => {
+  // Load pending operations from localStorage (sincrono, no inicializador)
+  const [pendingOperations, setPendingOperations] = useState<PendingOperation[]>(() => {
+    if (typeof window === "undefined") return [];
     const stored = localStorage.getItem("pendingOperations");
-    if (stored) {
-      try {
-        setPendingOperations(JSON.parse(stored));
-      } catch {
-        localStorage.removeItem("pendingOperations");
-      }
+    if (!stored) return [];
+    try {
+      return JSON.parse(stored) as PendingOperation[];
+    } catch {
+      localStorage.removeItem("pendingOperations");
+      return [];
     }
-  }, []);
+  });
 
   // Save pending operations to localStorage
   useEffect(() => {

@@ -15,7 +15,6 @@ interface RealtimeBadgeProps {
  * Monitores the actual Supabase channel status for production feedback.
  */
 export function RealtimeBadge({ isSyncing = false, className }: RealtimeBadgeProps) {
-  const [pulse, setPulse] = useState(false);
   const [status, setStatus] = useState<string>('JOINING');
 
   useEffect(() => {
@@ -30,14 +29,16 @@ export function RealtimeBadge({ isSyncing = false, className }: RealtimeBadgePro
     };
   }, []);
 
+  // Pulso derivado do status + sinal de sincronizacao; o timer so marca o fim do
+  // pulso (evento), sem `setState` sincrono no corpo do efeito.
+  const devePulsar = isSyncing || status === 'JOINING';
+  const [pulsoEncerrado, setPulsoEncerrado] = useState(false);
   useEffect(() => {
-    if (isSyncing || status === 'JOINING') {
-      setPulse(true);
-      const timer = setTimeout(() => setPulse(false), 2000);
-      return () => clearTimeout(timer);
-    }
-    return undefined;
-  }, [isSyncing, status]);
+    if (!devePulsar) return undefined;
+    const timer = setTimeout(() => setPulsoEncerrado(true), 2000);
+    return () => clearTimeout(timer);
+  }, [devePulsar, status]);
+  const pulse = devePulsar && !pulsoEncerrado;
 
   const getStatusConfig = () => {
     switch (status) {

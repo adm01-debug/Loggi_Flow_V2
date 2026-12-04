@@ -16,12 +16,12 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
   const { startEnrollment, verifyEnrollment, enrollmentData, isLoading } = useMFA();
   const [verificationCode, setVerificationCode] = useState("");
   const [copied, setCopied] = useState(false);
-  const [step, setStep] = useState<"start" | "verify">("start");
-
+  // O passo "verify" aparece quando os dados de enrollment chegam (derivado, nao
+  // em efeito); o estado manual so permite voltar para "start".
+  const [voltouParaInicio, setVoltouParaInicio] = useState(false);
+  const step: "start" | "verify" = enrollmentData && !voltouParaInicio ? "verify" : "start";
   useEffect(() => {
-    if (enrollmentData) {
-      setStep("verify");
-    }
+    if (enrollmentData) setVoltouParaInicio(false);
   }, [enrollmentData]);
 
   const handleStartEnrollment = async () => {

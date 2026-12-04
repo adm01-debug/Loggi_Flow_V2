@@ -32,10 +32,19 @@ const buscarChaveVapid = async (): Promise<string | null> => {
 };
 
 export const usePushNotifications = () => {
-  const [permission, setPermission] =
-    useState<NotificationPermission>("default");
+  const [permission, setPermission] = useState<NotificationPermission>(() =>
+    typeof window !== "undefined" && "Notification" in window
+      ? Notification.permission
+      : "default",
+  );
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const [isSupported, setIsSupported] = useState(false);
+  const [isSupported] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      "Notification" in window &&
+      "serviceWorker" in navigator &&
+      "PushManager" in window,
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [subscription, setSubscription] = useState<PushSubscription | null>(
     null,
@@ -73,14 +82,11 @@ export const usePushNotifications = () => {
   }, []);
 
   useEffect(() => {
-    const supported =
+    if (
       "Notification" in window &&
       "serviceWorker" in navigator &&
-      "PushManager" in window;
-    setIsSupported(supported);
-
-    if (supported) {
-      setPermission(Notification.permission);
+      "PushManager" in window
+    ) {
       checkSubscription();
     }
   }, [checkSubscription]);
