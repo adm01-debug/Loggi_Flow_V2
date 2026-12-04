@@ -1,8 +1,7 @@
 -- Fecha o EXECUTE publico das funcoes de gatilho criadas nas fichas 06-01/06-02/06-03.
 -- Medido no censo de grants de 04/12 (scripts/db-audit/grants-baseline.sql): as funcoes
 -- abaixo apareceram em `anon_execute`, ou seja, alcancaveis por POST /rest/v1/rpc/ sem
--- sessao. Todas sao SECURITY DEFINER e rodam como gatilho (contexto do dono da tabela),
--- nao por RPC -- mesmo padrao aplicado em
+-- sessao. Todas rodam como gatilho (contexto do dono da tabela) e nao por RPC -- mesmo padrao aplicado em
 -- 20261126140000_revoga_execute_publico_funcoes_internas.sql.
 --
 -- Risco concreto se ficassem abertas:
