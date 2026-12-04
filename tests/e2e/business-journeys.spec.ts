@@ -23,7 +23,8 @@ test.describe("jornadas de negocio", () => {
     await page.goto("/cotacao-frete");
 
     // Aba "Cotacao" e a primeira; o formulario tem os 4 campos da tabela de frete.
-    const peso = page.getByPlaceholder(/Ex: 10/);
+    const painel = page.getByRole("tabpanel", { name: "Cotação" });
+    const peso = painel.getByPlaceholder(/Ex: 10/);
     await expect(peso).toBeVisible({ timeout: 20_000 });
     // `pressSequentially` em vez de `fill`: o formulario guarda o valor em
     // localStorage a cada mudanca e um remount durante o `fill` deixava o campo
@@ -31,18 +32,18 @@ test.describe("jornadas de negocio", () => {
     await peso.click();
     await peso.pressSequentially("1");
     await expect(peso).toHaveValue("1");
-    await page.getByPlaceholder("1").first().fill("1");
-    await page.getByPlaceholder("1000").fill("500");
+    await painel.getByPlaceholder("1").fill("1");
+    await painel.getByPlaceholder("1000").fill("500");
 
     // UF destino: combobox do <Select> do formulario (nao o da barra lateral).
-    await page
-      .getByRole("combobox")
-      .filter({ hasText: /^(UF|Selecione)$/ })
-      .first()
-      .click();
+    // Seletor pelo rotulo da secao, nao pelo primeiro `<button role=combobox>` da
+    // pagina: a barra lateral tambem tem comboboxes e ela renderizou por ultimo
+    // depois do login, mudando qual elemento era o "primeiro".
+    await painel.getByRole("combobox").click();
     await page.getByRole("option", { name: "SP", exact: true }).click();
+    await expect(painel.getByRole("combobox")).toHaveText("SP");
 
-    await page.getByRole("button", { name: "Calcular" }).click();
+    await painel.getByRole("button", { name: "Calcular" }).click();
 
     // A tela so chega a um destes dois estados depois de falar com o servidor:
     // lista de transportadoras (com preco) ou vazio explicito. Qualquer outro =
