@@ -20,7 +20,34 @@ export async function autenticar(page: Page) {
   await page.fill("#login-email", EMAIL);
   await page.fill("#login-password", SENHA);
   await page.locator('form:has(#login-email) button[type="submit"]').click();
-  await expect(page).not.toHaveURL(/\/auth/, { timeout: 20_000 });
+  await sairDoLogin(page);
+}
+
+/**
+ * Espera a sessão sair de /auth. "Login realizado com sucesso!" marca o instante
+ * em que a credencial foi aceita; a navegação é do router. A expectativa pura de
+ * URL estourava com timeout de 20s sem dizer se o login falhou ou se a rota não
+ * trocou — daí o despejo do que a tela está mostrando na falha.
+ */
+export async function sairDoLogin(page: Page) {
+  const sucesso = page.getByText("Login realizado com sucesso!");
+  try {
+    await Promise.race([
+      page.waitForURL((url) => !url.pathname.startsWith("/auth"), {
+        timeout: 20_000,
+      }),
+      sucesso.waitFor({ state: "visible", timeout: 20_000 }),
+    ]);
+    await expect(page).not.toHaveURL(/\/auth/, { timeout: 10_000 });
+  } catch (erro) {
+    const corpo = await page
+      .locator("body")
+      .innerText()
+      .catch(() => "<sem texto: pagina nao respondeu>");
+    throw new Error(
+      `login nao saiu de /auth (url=${page.url()}):\n${corpo.slice(0, 1200)}\n${String(erro)}`,
+    );
+  }
 }
 
 /** Titulo da tela de falha do ErrorBoundary - a suite usa a ausencia dele como sinal de saude. */
