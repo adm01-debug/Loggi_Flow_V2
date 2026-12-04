@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-02T16:19:29.840Z",
+  "generatedAt": "2026-12-04T02:02:35.312Z",
   "budget": {
-    "lintWarnings": 74,
+    "lintWarnings": 48,
     "lintErrors": 0,
     "tsErrors": 0
   },
   "totals": {
-    "files": 55,
-    "warnings": 74,
+    "files": 34,
+    "warnings": 48,
     "errors": 0
   },
   "rules": [
     {
       "rule": "react-hooks/set-state-in-effect",
-      "warnings": 38,
+      "warnings": 15,
       "errors": 0
     },
     {
@@ -38,11 +38,6 @@
     },
     {
       "rule": "react-hooks/incompatible-library",
-      "warnings": 3,
-      "errors": 0
-    },
-    {
-      "rule": "react-hooks/purity",
       "warnings": 3,
       "errors": 0
     },
@@ -120,50 +115,6 @@
       ]
     },
     {
-      "file": "src/components/notifications/BrowserNotificationPrompt.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 2,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/predictions/WhatIfPanel.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        },
-        {
-          "rule": "max-lines",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/pwa/InstallPrompt.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 2,
-          "errors": 0
-        }
-      ]
-    },
-    {
       "file": "src/components/security/SecurityOverviewPanel.tsx",
       "warnings": 2,
       "errors": 0,
@@ -189,19 +140,6 @@
       "rules": [
         {
           "rule": "react-hooks/refs",
-          "warnings": 2,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/hooks/common/useOnlineStatus.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
           "warnings": 2,
           "errors": 0
         }
@@ -291,19 +229,6 @@
       ]
     },
     {
-      "file": "src/pages/Index.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 2,
-          "errors": 0
-        }
-      ]
-    },
-    {
       "file": "src/pages/Transportadoras.tsx",
       "warnings": 2,
       "errors": 0,
@@ -330,32 +255,6 @@
       ]
     },
     {
-      "file": "src/components/accessibility/ReducedMotion.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/analytics/OperationalPulse.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
       "file": "src/components/coletas/PickupDetailsDialog.tsx",
       "warnings": 1,
       "errors": 0,
@@ -376,58 +275,6 @@
       "rules": [
         {
           "rule": "react-hooks/incompatible-library",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/common/ConfirmDialog.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/common/GlobalLoadingBar.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/common/RealtimeBadge.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/common/SearchInput.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
           "warnings": 1,
           "errors": 0
         }
@@ -486,19 +333,6 @@
       ]
     },
     {
-      "file": "src/components/map/TacticalTerminal.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
       "file": "src/components/melhorenvio/MECartDialog.tsx",
       "warnings": 1,
       "errors": 0,
@@ -512,39 +346,13 @@
       ]
     },
     {
-      "file": "src/components/onboarding/OnboardingTooltip.tsx",
+      "file": "src/components/predictions/WhatIfPanel.tsx",
       "warnings": 1,
       "errors": 0,
       "tsErrors": 0,
       "rules": [
         {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/predictions/PredictionAccuracyTimeline.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/rodonaves/RTESLOAlertsPanel.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
+          "rule": "max-lines",
           "warnings": 1,
           "errors": 0
         }
@@ -603,32 +411,6 @@
       ]
     },
     {
-      "file": "src/components/ui/sidebar.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/purity",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/ui/skeleton.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/purity",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
       "file": "src/hooks/analytics/usePerformanceMonitor.ts",
       "warnings": 1,
       "errors": 0,
@@ -681,7 +463,7 @@
       ]
     },
     {
-      "file": "src/hooks/common/useMediaQuery.ts",
+      "file": "src/hooks/common/useOnlineStatus.tsx",
       "warnings": 1,
       "errors": 0,
       "tsErrors": 0,
@@ -720,32 +502,6 @@
       ]
     },
     {
-      "file": "src/hooks/logistics/useDeliveryRoutes.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/hooks/logistics/useMapWeatherSync.ts",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
       "file": "src/hooks/logistics/useSLANotifications.tsx",
       "warnings": 1,
       "errors": 0,
@@ -772,19 +528,6 @@
       ]
     },
     {
-      "file": "src/hooks/ui/use-mobile.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
       "file": "src/hooks/ui/useVirtualTable.ts",
       "warnings": 1,
       "errors": 0,
@@ -792,32 +535,6 @@
       "rules": [
         {
           "rule": "react-hooks/incompatible-library",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/pages/DashboardCotacoes.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/purity",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/pages/Profile.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
           "warnings": 1,
           "errors": 0
         }

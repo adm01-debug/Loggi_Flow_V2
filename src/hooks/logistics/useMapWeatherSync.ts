@@ -61,7 +61,11 @@ export function useMapWeatherSync() {
   const [canalZonas] = useState(() => uniqueChannelName("risk-zones-changes"));
 
   useEffect(() => {
-    fetchRiskZones();
+    // O fetch e a primeira coisa que muda estado; disparado no timer para nao
+    // chamar setState sincrono no corpo do efeito.
+    const disparo = setTimeout(() => {
+      void fetchRiskZones();
+    }, 0);
 
     const channel = supabase
       .channel(canalZonas)
@@ -75,6 +79,7 @@ export function useMapWeatherSync() {
       .subscribe();
 
     return () => {
+      clearTimeout(disparo);
       supabase.removeChannel(channel);
     };
   }, [canalZonas]);
