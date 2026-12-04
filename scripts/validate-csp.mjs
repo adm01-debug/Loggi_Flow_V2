@@ -28,7 +28,9 @@ const REQUIRED = {
 // (preload de fonte que vira stylesheet); quando aquela linha deixar de usar handler inline, acrescente
 // "'unsafe-inline'" aqui — é o que fecha a proteção contra XSS.
 const PROIBIDO = {
-  'script-src': ["'unsafe-eval'"],
+  // script-src sem tokens inseguros: com qualquer um deles a CSP não barra script injetado.
+  // style-src mantém 'unsafe-inline' por necessidade medida (atributo style= em 94 pontos do src).
+  'script-src': ["'unsafe-eval'", "'unsafe-inline'"],
 };
 
 /** Keywords CSP ('self', 'unsafe-inline', ...) são case-sensitive; hosts e schemes não. */

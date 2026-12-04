@@ -15,7 +15,7 @@ after(() => limpa(root));
 
 const BOA = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://*.supabase.co",
+  "script-src 'self' https://*.supabase.co",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.cartocdn.com https://*.sentry.io",
   "img-src 'self' data: blob: https://*.supabase.co https://*.cartocdn.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
@@ -56,6 +56,20 @@ falha('sem meta CSP', pagina('<meta charset="utf-8">'), /CSP meta tag not found/
 falha('index.html vazio', '', /CSP meta tag not found/);
 falha('só Content-Security-Policy-Report-Only', pagina(meta(BOA, 'Content-Security-Policy-Report-Only')), /CSP meta tag not found/);
 falha('meta CSP só dentro de comentário HTML', pagina(`<!-- ${meta(BOA)} -->`), /CSP meta tag not found/);
+falha(
+  'script-src com unsafe-inline (handler/script inline reabre XSS)',
+  pagina(meta(BOA.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'"))),
+  /script-src não pode ter "'unsafe-inline'"/,
+);
+falha(
+  'script-src com unsafe-eval',
+  pagina(meta(BOA.replace("script-src 'self'", "script-src 'self' 'unsafe-eval'"))),
+  /script-src não pode ter "'unsafe-eval'"/,
+);
+passa(
+  'style-src mantém unsafe-inline (atributo style= exige)',
+  pagina(meta(BOA)),
+);
 falha('meta CSP só dentro de string de <script>', pagina(`<script>const m = '${meta(BOA).replaceAll("'", "\\'")}';</script>`), /CSP meta tag not found/);
 falha('duas metas CSP', pagina(meta(BOA) + meta(BOA)), /Mais de uma meta CSP/);
 falha('meta sem atributo content', pagina('<meta http-equiv="Content-Security-Policy">'), /style-src está sem/);
