@@ -69,3 +69,8 @@ verify_jwt = false
 # Auth in-code: x-internal-secret (INTERNAL_FN_SECRET) ou Bearer service_role.
 [functions.sync-risk-zones]
 verify_jwt = false
+
+# Ficha 05-05: notificação de status ao cliente final (trigger entregas_notify_client_status).
+# Auth in-code: x-internal-secret (INTERNAL_FN_SECRET) ou Bearer service_role.
+[functions.notify-client-status]
+verify_jwt = false
