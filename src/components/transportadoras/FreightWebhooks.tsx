@@ -72,7 +72,8 @@ export function FreightWebhooksTab({
         .from("freight_webhooks")
         .select("id, endpoint_url, event_type, is_active, last_called_at")
         .eq("transportadora_id", transportadoraId!)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(50);
       if (error) throw error;
       return data ?? [];
     },

@@ -34,7 +34,8 @@ export function useCarrierRankings(period = "all_time") {
         )
         .eq("period", period)
         .order("sla_percentage", { ascending: false })
-        .order("total_shipments", { ascending: false });
+        .order("total_shipments", { ascending: false })
+        .limit(100);
 
       if (error) throw error;
       if (!data || data.length === 0) return [];
