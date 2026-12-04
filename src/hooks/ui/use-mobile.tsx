@@ -2,18 +2,20 @@ import * as React from "react";
 
 const MOBILE_BREAKPOINT = 768;
 
+// Derivado do `matchMedia` a cada render: sem `useState` corrigido dentro de efeito,
+// e sem piscar o layout de desktop no primeiro render de um celular.
 export function useIsMobile() {
-  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined);
-
-  React.useEffect(() => {
+  const subscribe = React.useCallback((notificar: () => void) => {
     const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
-    const onChange = () => {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    };
-    mql.addEventListener("change", onChange);
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    return () => mql.removeEventListener("change", onChange);
+    mql.addEventListener("change", notificar);
+    return () => mql.removeEventListener("change", notificar);
   }, []);
 
-  return !!isMobile;
+  return React.useSyncExternalStore(
+    subscribe,
+    () =>
+      typeof window !== "undefined" &&
+      window.innerWidth < MOBILE_BREAKPOINT,
+    () => false,
+  );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useRef } from "react";
+import { useEffect, useCallback, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -140,6 +140,10 @@ export function useRealtime<T = Record<string, unknown>>({
 }: UseRealtimeOptions<T>) {
   const queryClient = useQueryClient();
   const channelRef = useRef<RealtimeChannel | null>(null);
+  // O canal e publicado em estado para poder ser devolvido pelo hook (o React
+  // Compiler proibe ler ref durante o render). A ref segue controlando o
+  // cleanup para nao depender do array de deps.
+  const [channel, setChannel] = useState<RealtimeChannel | null>(null);
   // Tópico único por invocação: evita que dois hooks na mesma tabela colidam
   // no mesmo canal do supabase-js (que reusa canal por topic).
   const topicRef = useRef(hookInstanceId());
@@ -266,6 +270,7 @@ export function useRealtime<T = Record<string, unknown>>({
         });
 
       channelRef.current = channel;
+      setChannel(channel);
       cleanup = () => {
         if (retryTimer) clearTimeout(retryTimer);
         supabase.removeChannel(channel);
@@ -278,6 +283,7 @@ export function useRealtime<T = Record<string, unknown>>({
       cancelled = true;
       cleanup?.();
       channelRef.current = null;
+      setChannel(null);
       releaseChannelTopic(topicId);
     };
   }, [table, schema, event, filter, enabled, handleChange]);
@@ -306,7 +312,7 @@ export function useRealtime<T = Record<string, unknown>>({
   }, [precisaPolling, pollIntervalMs, queryClient]);
 
   return {
-    channel: channelRef.current,
+    channel,
     /** `true` quando a tela depende do refetch de reserva, não de evento. */
     usandoPolling: precisaPolling,
   };

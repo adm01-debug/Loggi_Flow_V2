@@ -141,11 +141,17 @@ export function ExpeditionDetailsDialog({
     setLoadingTimeline(false);
   }, [delivery]);
 
+  // Ao abrir outra entrega a aba volta para "detalhes"; o efeito so agenda o
+  // fetch, que roda depois do render.
+  const [entregaAnterior, setEntregaAnterior] = useState(delivery);
+  if (entregaAnterior !== delivery) {
+    setEntregaAnterior(delivery);
+    if (delivery) setActiveTab("detalhes");
+  }
   useEffect(() => {
-    if (open && delivery) {
-      setActiveTab("detalhes");
-      fetchTimeline();
-    }
+    if (!open || !delivery) return;
+    const timer = setTimeout(fetchTimeline, 0);
+    return () => clearTimeout(timer);
   }, [open, delivery, fetchTimeline]);
 
   if (!delivery) return null;

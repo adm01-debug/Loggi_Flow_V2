@@ -19,26 +19,26 @@ const ReducedMotionContext = createContext<ReducedMotionContextValue>({
 });
 
 export function ReducedMotionProvider({ children }: { children: ReactNode }) {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [userPreference, setUserPreference] = useState<boolean | null>(null);
+  // Lido no inicializador, não dentro de um efeito: o primeiro render já respeita a
+  // preferência do sistema e a escolha salva, sem `setState` síncrono no efeito.
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [userPreference, setUserPreference] = useState<boolean | null>(() => {
+    if (typeof window === "undefined") return null;
+    const saved = localStorage.getItem("motion-preference");
+    return saved === null ? null : saved === "enabled";
+  });
 
   useEffect(() => {
-    // Check system preference
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mediaQuery.matches);
-
     const handleChange = (e: MediaQueryListEvent) => {
       setPrefersReducedMotion(e.matches);
     };
 
     mediaQuery.addEventListener("change", handleChange);
-
-    // Check saved user preference
-    const saved = localStorage.getItem("motion-preference");
-    if (saved !== null) {
-      setUserPreference(saved === "enabled");
-    }
-
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
