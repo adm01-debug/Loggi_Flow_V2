@@ -44,14 +44,11 @@ test.describe("jornadas de negocio", () => {
     // item nunca ficava "stable" para o clique; o trigger nao e `<select>`
     // nativo, entao `selectOption` recusa. `End` + `Up` = ultimo item (TO) menos
     // um = SP, independente de como o Radix tipa a busca por letras.
-    const escolherUf = async () => {
-      await painel.getByRole("combobox").click();
-      await page.keyboard.press("End");
-      await page.keyboard.press("ArrowUp");
-      await page.keyboard.press("Enter");
-      await expect(painel.getByRole("combobox")).toHaveText("SP");
-    };
-    await escolherUf();
+    await painel.getByRole("combobox").click();
+    await page.keyboard.press("End");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("Enter");
+    await expect(painel.getByRole("combobox")).toHaveText("SP");
 
     await painel.getByRole("button", { name: "Calcular" }).click();
 

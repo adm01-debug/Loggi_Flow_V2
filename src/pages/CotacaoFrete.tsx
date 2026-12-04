@@ -188,10 +188,7 @@ export default function CotacaoFrete() {
           </TabsList>
 
           <TabsContent value="cotacao" className="space-y-4">
-            <QuotationForm
-              key={flow.hasSearched ? "resultados" : "entrada"}
-              onSubmit={handleCalculate}
-            />
+            <QuotationForm onSubmit={handleCalculate} />
             <QuotationResults
               results={flow.quotationResults}
               hasSearched={flow.hasSearched}
