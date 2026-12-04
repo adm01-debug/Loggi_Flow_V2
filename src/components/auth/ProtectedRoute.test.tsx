@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Regressão do E2E de jornadas: com o portão ainda avaliando, o
 // `ProtectedRoute` devolvia spinner de tela cheia e a página esperada nunca
-// aparecia (o `Auth` só troca de rota ao subir para AAL2). Sem fator já
-// verificado não há código a digitar, então a rota precisa renderizar.
+// aparecia (o `Auth` navega para "/" assim que a sessão AAL1 existe). Quem
+// bloqueia a rota é o desafio do segundo fator, não a avaliação.
 const mocks = vi.hoisted(() => ({
   gate: { decisao: "carregando", fatorId: null as string | null },
   auth: { user: { id: "u-1" }, isLoading: false, isAdmin: false },
@@ -47,10 +47,10 @@ describe("ProtectedRoute com o portão de 2FA", () => {
     expect(screen.getByText("conteudo protegido")).toBeInTheDocument();
   });
 
-  it("segura a rota enquanto avalia quando há fator já verificado", () => {
+  it("não segura a rota enquanto avalia, mesmo com fator verificado", () => {
     mocks.gate = { decisao: "carregando", fatorId: "f-1" };
     renderizar();
-    expect(screen.queryByText("conteudo protegido")).not.toBeInTheDocument();
+    expect(screen.getByText("conteudo protegido")).toBeInTheDocument();
   });
 
   it("pede o código quando a decisão é exigir_segundo_fator", () => {
