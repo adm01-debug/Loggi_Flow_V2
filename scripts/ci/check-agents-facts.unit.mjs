@@ -27,7 +27,7 @@ const BASELINE = {
   },
 };
 
-function repo({ agents, migrations = 3, workflows = ["ci-nexus.yml"] }) {
+function repo({ agents, migrations = 3, workflows = ["ci-nexus.yml"], lintWarnings = 0 }) {
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "agents-facts-"));
   temporarios.push(raiz);
   fs.writeFileSync(path.join(raiz, "AGENTS.md"), agents);
@@ -43,6 +43,11 @@ function repo({ agents, migrations = 3, workflows = ["ci-nexus.yml"] }) {
       "",
     );
   }
+  if (lintWarnings !== null)
+    fs.writeFileSync(
+      path.join(raiz, ".warning-budget.json"),
+      JSON.stringify({ lintWarnings, lintErrors: 0, tsErrors: 0 }),
+    );
   fs.mkdirSync(path.join(raiz, ".github", "workflows"), { recursive: true });
   for (const nome of workflows)
     fs.writeFileSync(path.join(raiz, ".github", "workflows", nome), "");
@@ -57,12 +62,12 @@ function rodar(raiz) {
 }
 
 const CERTO =
-  "Mergeie quando os 3 required checks estiverem verdes.\nAs migrations (hoje **3** em 2026-11-25).\nCI em `.github/workflows/ci-nexus.yml`.\n";
+  "Mergeie quando os 3 required checks estiverem verdes.\nAs migrations (hoje **3** em 2026-11-25).\nO teto e `lintWarnings: 0`.\nCI em `.github/workflows/ci-nexus.yml`.\n";
 
 test("fatos conferidos passam", () => {
   const r = rodar(repo({ agents: CERTO }));
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /agents-facts] OK: 3 required checks e 3 migrations/);
+  assert.match(r.out, /agents-facts] OK: 3 required checks, 3 migrations e 0 avisos/);
 });
 
 test("numero de required checks divergente reprova", () => {
@@ -92,4 +97,16 @@ test("frase removida do AGENTS.md reprova em vez de passar em silencio", () => {
   assert.equal(r.code, 1);
   assert.match(r.out, /nao afirma mais "os N required checks"/);
   assert.match(r.out, /nao afirma mais a contagem de migrations/);
+  assert.match(r.out, /nao afirma mais o teto de avisos/);
+});
+
+test("teto de avisos divergente reprova", () => {
+  const r = rodar(repo({ agents: CERTO, lintWarnings: 7 }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /diz "lintWarnings: 0", e .warning-budget.json tem 7/);
+});
+
+test("sem .warning-budget.json a conferencia do teto e pulada", () => {
+  const r = rodar(repo({ agents: CERTO, lintWarnings: null }));
+  assert.equal(r.code, 0, r.out);
 });

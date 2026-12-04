@@ -34,6 +34,12 @@ export function migrationsNoDisco(root) {
   return fs.readdirSync(pasta).filter((nome) => nome.endsWith(".sql")).length;
 }
 
+export function lintWarningsDoBudget(root) {
+  const arquivo = path.join(root, ".warning-budget.json");
+  if (!fs.existsSync(arquivo)) return null;
+  return JSON.parse(fs.readFileSync(arquivo, "utf8"))?.lintWarnings ?? null;
+}
+
 export function workflowsCitados(texto) {
   const nomes = [
     ...texto.matchAll(/\.github\/workflows\/([A-Za-z0-9._-]+\.ya?ml)/g),
@@ -69,6 +75,21 @@ function conferirMigrations(texto, noDisco) {
   ];
 }
 
+function conferirBudget(texto, lintWarnings) {
+  if (lintWarnings === null) return [];
+  const citado = texto.match(/lintWarnings: (\d+)/);
+  if (!citado) {
+    return [
+      'AGENTS.md nao afirma mais o teto de avisos ("lintWarnings: N").',
+    ];
+  }
+  const numero = Number(citado[1]);
+  if (numero === lintWarnings) return [];
+  return [
+    `AGENTS.md diz "lintWarnings: ${numero}", e .warning-budget.json tem ${lintWarnings}: atualize o texto.`,
+  ];
+}
+
 function conferirWorkflows(texto, root) {
   const erros = [];
   for (const nome of workflowsCitados(texto)) {
@@ -87,10 +108,12 @@ export function main() {
   const texto = fs.readFileSync(arquivo, "utf8");
   const baseline = requiredChecksDoBaseline(ROOT);
   const migrations = migrationsNoDisco(ROOT);
+  const lintWarnings = lintWarningsDoBudget(ROOT);
 
   const erros = [
     ...conferirRequiredChecks(texto, baseline),
     ...conferirMigrations(texto, migrations),
+    ...conferirBudget(texto, lintWarnings),
     ...conferirWorkflows(texto, ROOT),
   ];
 
@@ -100,6 +123,7 @@ export function main() {
         {
           requiredChecksNoBaseline: baseline.length,
           migrationsNoDisco: migrations,
+          lintWarningsNoBudget: lintWarnings,
           erros,
         },
         null,
@@ -108,7 +132,7 @@ export function main() {
     );
   } else if (erros.length === 0) {
     console.log(
-      `[agents-facts] OK: ${baseline.length} required checks e ${migrations} migrations batem com o AGENTS.md; todo workflow citado existe.`,
+      `[agents-facts] OK: ${baseline.length} required checks, ${migrations} migrations e ${lintWarnings ?? "?"} avisos de lint batem com o AGENTS.md; todo workflow citado existe.`,
     );
   } else {
     console.error(
