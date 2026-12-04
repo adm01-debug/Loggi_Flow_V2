@@ -23,26 +23,34 @@ test.describe("jornadas de negocio", () => {
     await page.goto("/cotacao-frete");
 
     // Aba "Cotacao" e a primeira; o formulario tem os 4 campos da tabela de frete.
-    const peso = page.getByPlaceholder(/Ex: 10/);
+    const painel = page.getByRole("tabpanel", { name: "Cotação" });
+    const peso = painel.getByPlaceholder(/Ex: 10/);
     await expect(peso).toBeVisible({ timeout: 20_000 });
-    // `pressSequentially` em vez de `fill`: o formulario guarda o valor em
-    // localStorage a cada mudanca e um remount durante o `fill` deixava o campo
-    // vazio (a tela seguia sem preco e sem vazio).
-    await peso.click();
-    await peso.pressSequentially("1");
+
+    // UF destino primeiro: o <Select> do formulario e o do painel, nao o da
+    // barra lateral (que tambem tem comboboxes e renderiza depois do login).
+    // `evaluate` em vez de clique: o popup do Radix reposiciona durante a
+    // animacao e o item nunca fica "stable"; o trigger nao e `<select>`
+    // nativo, entao `selectOption` recusa.
+    const combobox = painel.getByRole("combobox");
+    await combobox.evaluate((el: HTMLElement) => el.click());
+    const opcaoSP = page.getByRole("option", { name: "SP", exact: true });
+    await expect(opcaoSP).toBeAttached({ timeout: 10_000 });
+    await opcaoSP.evaluate((el: HTMLElement) => el.click());
+    await expect(combobox).toHaveText("SP");
+
+    // `fill` de uma vez: se o formulario remontar no meio do preenchimento (o
+    // bug da selecao de UF/peso perdida), o valor fica vazio e o teste acusa.
+    await peso.fill("1");
     await expect(peso).toHaveValue("1");
-    await page.getByPlaceholder("1").first().fill("1");
-    await page.getByPlaceholder("1000").fill("500");
+    await painel.getByLabel("volumes").fill("1");
+    await painel.getByLabel("valor-mercadoria").fill("500");
+    // A UF continua escolhida depois de digitar: prova que nada remontou.
+    await expect(combobox).toHaveText("SP");
 
-    // UF destino: combobox do <Select> do formulario (nao o da barra lateral).
-    await page
-      .getByRole("combobox")
-      .filter({ hasText: /^(UF|Selecione)$/ })
-      .first()
-      .click();
-    await page.getByRole("option", { name: "SP", exact: true }).click();
-
-    await page.getByRole("button", { name: "Calcular" }).click();
+    await painel
+      .getByRole("button", { name: "Calcular" })
+      .evaluate((el: HTMLElement) => el.click());
 
     // A tela so chega a um destes dois estados depois de falar com o servidor:
     // lista de transportadoras (com preco) ou vazio explicito. Qualquer outro =

@@ -35,8 +35,40 @@ describe("webhook-status: entrada validada (etapa 147 / B-04)", () => {
 
     expect(out).toEqual({
       action: "notify_status_change",
-      data: dataCompleto,
+      // sem `entity` no corpo o chamador antigo continua valendo como entrega
+      data: {
+        ...dataCompleto,
+        entity: "entrega",
+        coleta_id: undefined,
+        numero_coleta: undefined,
+      },
     });
+  });
+
+  it("aceita entity=coleta e preserva numero_coleta", () => {
+    const out = parseWebhookStatusInput({
+      action: "notify_status_change",
+      data: {
+        entity: "coleta",
+        entrega_id: "c1",
+        coleta_id: "c1",
+        new_status: "em_transito",
+        numero_coleta: "C-1",
+      },
+    });
+
+    expect(out).toMatchObject({
+      data: { entity: "coleta", coleta_id: "c1", numero_coleta: "C-1" },
+    });
+  });
+
+  it("recusa entity fora da lista", () => {
+    expect(
+      erro({
+        action: "notify_status_change",
+        data: { ...dataCompleto, new_status: "entregue", entity: "veiculo" },
+      }).field,
+    ).toBe("entity");
   });
 
   it("recusa corpo sem data em vez de devolver 500", () => {
@@ -85,10 +117,13 @@ describe("webhook-status: entrada validada (etapa 147 / B-04)", () => {
     expect(out).toEqual({
       action: "notify_status_change",
       data: {
+        entity: "entrega",
         entrega_id: "e1",
+        coleta_id: undefined,
         new_status: "entregue",
         old_status: undefined,
         numero_entrega: undefined,
+        numero_coleta: undefined,
         codigo_rastreamento: undefined,
       },
     });
@@ -136,8 +171,6 @@ describe("webhook-status: entrada validada (etapa 147 / B-04)", () => {
     expect(fonte).toContain("} = parsed.data;");
     expect(fonte).not.toContain("} = data;");
     expect(fonte).toContain("if (error instanceof ValidationError) {");
-    expect(fonte).toContain(
-      "return validationErrorResponse(error, headers);",
-    );
+    expect(fonte).toContain("return validationErrorResponse(error, headers);");
   });
 });

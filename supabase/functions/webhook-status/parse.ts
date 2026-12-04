@@ -10,11 +10,16 @@ export const ALLOWED_ACTIONS = [
   "list_webhooks",
 ] as const;
 
+export const ALLOWED_ENTITIES = ["entrega", "coleta"] as const;
+
 export interface StatusChangeData {
+  entity: "entrega" | "coleta";
   entrega_id: string;
+  coleta_id?: string;
   new_status: string;
   old_status?: string;
   numero_entrega?: string;
+  numero_coleta?: string;
   codigo_rastreamento?: string;
 }
 
@@ -34,13 +39,22 @@ export function parseWebhookStatusInput(
   if (action === "list_webhooks") return { action };
 
   const data = requireRecord(body, "data");
+  // `entity` ausente = entrega: os chamadores antigos (e o front) não mandam o campo.
+  const entity = optionalString(data, "entity") ?? "entrega";
+  if (!(ALLOWED_ENTITIES as readonly string[]).includes(entity)) {
+    throw new ValidationError("entity", "entity must be entrega or coleta");
+  }
   return {
     action,
     data: {
+      entity: entity as "entrega" | "coleta",
+      // O id chega em `entrega_id` ou `coleta_id`; o contrato antigo só conhecia o primeiro.
       entrega_id: requireString(data, "entrega_id"),
+      coleta_id: optionalString(data, "coleta_id"),
       new_status: requireString(data, "new_status"),
       old_status: optionalString(data, "old_status"),
       numero_entrega: optionalString(data, "numero_entrega"),
+      numero_coleta: optionalString(data, "numero_coleta"),
       codigo_rastreamento: optionalString(data, "codigo_rastreamento"),
     },
   };

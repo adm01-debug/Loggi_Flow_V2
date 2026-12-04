@@ -53,10 +53,13 @@ serve(async (req) => {
     switch (parsed.action) {
       case "notify_status_change": {
         const {
+          entity,
           entrega_id,
+          coleta_id,
           old_status,
           new_status,
           numero_entrega,
+          numero_coleta,
           codigo_rastreamento,
         } = parsed.data;
 
@@ -68,21 +71,43 @@ serve(async (req) => {
 
         if (whError) throw whError;
 
+        // Ficha 06-02 item 4: coleta ganhou o mesmo canal da entrega. Webhook
+        // cadastrado com `<entidade>.<status>` só recebe aquela entidade; sem
+        // prefixo vale para as duas, para não silenciar cadastro antigo.
+        const eventName = `${entity}.status_changed`;
+        const matchesEvent = (events: string[] | null) =>
+          (events || []).some(
+            (e) =>
+              e === "*" ||
+              e === new_status ||
+              e === `${entity}.*` ||
+              e === eventName ||
+              (entity === "coleta" && e === new_status),
+          );
+
         // Filter webhooks that match the event
-        const relevantWebhooks = (webhooks || []).filter(
-          (wh) => wh.events.includes("*") || wh.events.includes(new_status),
+        const relevantWebhooks = (webhooks || []).filter((wh) =>
+          matchesEvent(wh.events),
         );
 
         const payload = {
-          event: "entrega.status_changed",
+          event: eventName,
           timestamp: new Date().toISOString(),
-          data: {
-            entrega_id,
-            numero_entrega,
-            old_status,
-            new_status,
-            codigo_rastreamento,
-          },
+          data:
+            entity === "coleta"
+              ? {
+                  coleta_id: coleta_id ?? entrega_id,
+                  numero_coleta,
+                  old_status,
+                  new_status,
+                }
+              : {
+                  entrega_id,
+                  numero_entrega,
+                  old_status,
+                  new_status,
+                  codigo_rastreamento,
+                },
         };
 
         const results = [];
@@ -114,7 +139,7 @@ serve(async (req) => {
               headers: {
                 "Content-Type": "application/json",
                 "X-Webhook-Signature": signatureHex,
-                "X-Webhook-Event": "entrega.status_changed",
+                "X-Webhook-Event": eventName,
                 "User-Agent": "LogiFlow-Webhook-Dispatcher/1.0",
               },
               body: JSON.stringify(payload),
@@ -131,14 +156,16 @@ serve(async (req) => {
             // Log delivery attempt with details for auditing
             await supabase.from("webhook_deliveries").insert({
               webhook_id: webhook.id,
-              event_type: "entrega.status_changed",
+              event_type: eventName,
               payload,
               response_status: response.status,
               success: response.ok,
               error_message: response.ok ? null : `HTTP ${response.status}`,
             });
           } catch (err) {
-            log.error(`Failed to deliver webhook ${webhook.id}:`, err);
+            log.error(`Failed to deliver webhook ${webhook.id}:`, {
+              erro: String(err),
+            });
             results.push({
               webhook_id: webhook.id,
               status: 0,
@@ -150,7 +177,7 @@ serve(async (req) => {
             // Log failed delivery
             await supabase.from("webhook_deliveries").insert({
               webhook_id: webhook.id,
-              event_type: "entrega.status_changed",
+              event_type: eventName,
               payload,
               response_status: 0,
               success: false,
@@ -168,7 +195,8 @@ serve(async (req) => {
           .insert({
             action: "webhook_notify_status_change",
             table_name: "client_webhooks",
-            record_id: entrega_id,
+            record_id:
+              entity === "coleta" ? (coleta_id ?? entrega_id) : entrega_id,
             user_id: callerSub ?? null,
             new_data: { processed: relevantWebhooks.length, new_status },
           })
