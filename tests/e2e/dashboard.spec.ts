@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { autenticar, exigirCredenciais } from "./helpers";
+import { abrirSessao, exigirCredenciais } from "./helpers";
 
 test.describe("LogiFlow E2E - shell e dashboard", () => {
   test("a home autentica e carrega o shell do produto", async ({ page }) => {
     exigirCredenciais();
-    await autenticar(page);
+    await abrirSessao(page);
 
     await expect(page).toHaveTitle(/LogiFlow/i, { timeout: 20_000 });
     await expect(page.locator("#main-navigation")).toBeVisible();
