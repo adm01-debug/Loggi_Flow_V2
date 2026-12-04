@@ -3,7 +3,7 @@
  * Determinístico (via simulateWhatIf), sem I/O.
  */
 import { useCallback, useMemo, useState } from "react";
-import { FlaskConical, Sparkles, Star, Trash2, TrendingUp } from "lucide-react";
+import { FlaskConical, Sparkles, Star, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,20 +30,14 @@ import {
 } from "@/lib/predictions/whatIfCompare";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { CatList, Metric } from "./WhatIfPanel.parts";
+import { getStore } from "./whatIfStore";
+import { WhatIfScenarioList } from "./WhatIfScenarioList";
 
 interface WhatIfPanelProps {
   ranked: readonly RankedMitigation[];
   baselineOtif: number | null | undefined;
 }
-
-const getStore = (): Storage | null => {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-};
 
 export function WhatIfPanel({ ranked, baselineOtif }: WhatIfPanelProps) {
   const [selected, setSelected] = useState<Set<RootCauseCategory>>(new Set());
@@ -257,54 +251,11 @@ export function WhatIfPanel({ ranked, baselineOtif }: WhatIfPanelProps) {
                   comparar projeções depois.
                 </p>
               ) : (
-                <ul className="space-y-2">
-                  {scenarios.map((s) => {
-                    const gain = s.totalGain;
-                    return (
-                      <li
-                        key={s.id}
-                        className="flex items-start justify-between gap-2 rounded-md border bg-background p-2"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => handleRestore(s)}
-                          className="min-w-0 flex-1 text-left"
-                        >
-                          <p className="truncate text-sm font-medium">
-                            {s.name}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {new Date(s.createdAt).toLocaleString("pt-BR")} ·{" "}
-                            {s.categories.length} mitigação(ões)
-                          </p>
-                          <div className="mt-1 flex flex-wrap gap-1 text-[11px]">
-                            <Badge variant="outline">
-                              Base {s.baselineOtif.toFixed(1)}%
-                            </Badge>
-                            <Badge
-                              variant={gain >= 0 ? "default" : "destructive"}
-                            >
-                              Proj {s.projectedOtif.toFixed(1)}% (
-                              {gain >= 0 ? "+" : ""}
-                              {gain.toFixed(1)})
-                            </Badge>
-                            <Badge variant="secondary">
-                              Conf {Math.round(s.confidence * 100)}%
-                            </Badge>
-                          </div>
-                        </button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleDelete(s.id)}
-                          aria-label={`Remover cenário ${s.name}`}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <WhatIfScenarioList
+                  scenarios={scenarios}
+                  onRestore={handleRestore}
+                  onDelete={handleDelete}
+                />
               )}
             </div>
 
@@ -425,67 +376,5 @@ export function WhatIfPanel({ ranked, baselineOtif }: WhatIfPanelProps) {
         )}
       </CardContent>
     </Card>
-  );
-}
-
-interface MetricProps {
-  label: string;
-  value: number;
-  suffix?: string;
-  digits?: number;
-  neutral?: boolean;
-}
-function Metric({
-  label,
-  value,
-  suffix = "",
-  digits = 2,
-  neutral = false,
-}: MetricProps) {
-  const positive = value > 0.005;
-  const negative = value < -0.005;
-  let color: string;
-  if (neutral) color = "text-foreground";
-  else if (positive) color = "text-success";
-  else if (negative) color = "text-destructive";
-  else color = "text-muted-foreground";
-  return (
-    <div className="rounded border bg-muted/20 p-2">
-      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
-      <p className={cn("font-semibold tabular-nums", color)}>
-        {positive ? "+" : ""}
-        {value.toFixed(digits)}
-        {suffix}
-      </p>
-    </div>
-  );
-}
-
-function CatList({
-  title,
-  items,
-}: {
-  title: string;
-  items: readonly RootCauseCategory[];
-}) {
-  return (
-    <div className="rounded border bg-muted/10 p-2">
-      <p className="mb-1 text-[10px] uppercase tracking-wide text-muted-foreground">
-        {title}
-      </p>
-      {items.length === 0 ? (
-        <p className="text-[11px] text-muted-foreground">—</p>
-      ) : (
-        <div className="flex flex-wrap gap-1">
-          {items.map((c) => (
-            <Badge key={c} variant="outline" className="text-[10px]">
-              {ROOT_CAUSE_LABELS[c]}
-            </Badge>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }

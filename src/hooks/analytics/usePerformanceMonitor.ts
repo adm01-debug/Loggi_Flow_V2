@@ -3,8 +3,12 @@ import { useTelemetry } from "@/hooks/analytics/useTelemetry";
 
 export function usePerformanceMonitor() {
   const { logTelemetry } = useTelemetry();
+  // A ref acompanha a ultima versao do callback fora do render (React Compiler
+  // proibe escrever em ref durante a renderizacao).
   const logRef = useRef(logTelemetry);
-  logRef.current = logTelemetry;
+  useEffect(() => {
+    logRef.current = logTelemetry;
+  }, [logTelemetry]);
 
   useEffect(() => {
     if (!("PerformanceObserver" in window)) return;
@@ -21,7 +25,8 @@ export function usePerformanceMonitor() {
         metadata: {
           metric: "LCP",
           value: lastEntry.startTime,
-          element: (lastEntry as PerformanceEntry & { element?: Element }).element?.tagName,
+          element: (lastEntry as PerformanceEntry & { element?: Element })
+            .element?.tagName,
         },
       });
     });
@@ -29,7 +34,9 @@ export function usePerformanceMonitor() {
     // Observe First Input Delay (FID)
     const fidObserver = new PerformanceObserver((entryList) => {
       entryList.getEntries().forEach((entry) => {
-        const delay = (entry as PerformanceEntry & { processingStart: number }).processingStart - entry.startTime;
+        const delay =
+          (entry as PerformanceEntry & { processingStart: number })
+            .processingStart - entry.startTime;
         logRef.current({
           severity: "info",
           category: "performance_fid",
@@ -46,11 +53,20 @@ export function usePerformanceMonitor() {
     // Observe Cumulative Layout Shift (CLS)
     const clsObserver = new PerformanceObserver((entryList) => {
       let clsValue = 0;
-      entryList.getEntries().forEach((entry: PerformanceEntry & { hadRecentInput?: boolean; value?: number }) => {
-        if (!entry.hadRecentInput) {
-          clsValue += entry.value ?? 0;
-        }
-      });
+      entryList
+        .getEntries()
+        .forEach(
+          (
+            entry: PerformanceEntry & {
+              hadRecentInput?: boolean;
+              value?: number;
+            },
+          ) => {
+            if (!entry.hadRecentInput) {
+              clsValue += entry.value ?? 0;
+            }
+          },
+        );
 
       if (clsValue > 0.1) {
         logRef.current({

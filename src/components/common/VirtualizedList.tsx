@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { useVirtualizer } from '@tanstack/react-virtual';
+import React, { useRef } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 
 interface VirtualizedListProps<T> {
   items: T[];
@@ -15,11 +15,15 @@ export function VirtualizedList<T>({
   renderItem,
   estimateSize = 100,
   overscan = 5,
-  className = '',
-  onScroll
+  className = "",
+  onScroll,
 }: VirtualizedListProps<T>) {
   const parentRef = useRef<HTMLDivElement>(null);
 
+  // @tanstack/react-virtual devolve funcoes fechadas sobre estado interno que o
+  // React Compiler nao consegue memoizar com seguranca; o componente funciona
+  // normalmente, apenas fica fora da otimizacao automatica.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: () => parentRef.current,
@@ -31,14 +35,14 @@ export function VirtualizedList<T>({
     <div
       ref={parentRef}
       className={`overflow-auto relative ${className}`}
-      style={{ height: '100%', width: '100%' }}
+      style={{ height: "100%", width: "100%" }}
       onScroll={onScroll}
     >
       <div
         style={{
           height: `${virtualizer.getTotalSize()}px`,
-          width: '100%',
-          position: 'relative',
+          width: "100%",
+          position: "relative",
         }}
       >
         {virtualizer.getVirtualItems().map((virtualItem) => (
@@ -47,10 +51,10 @@ export function VirtualizedList<T>({
             data-index={virtualItem.index}
             ref={virtualizer.measureElement}
             style={{
-              position: 'absolute',
+              position: "absolute",
               top: 0,
               left: 0,
-              width: '100%',
+              width: "100%",
               transform: `translateY(${virtualItem.start}px)`,
             }}
           >

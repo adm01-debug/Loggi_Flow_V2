@@ -211,6 +211,16 @@ export default function MapaRotas() {
     [routes, selectedRouteId],
   );
 
+  // Sufixo " — Cidade/UF" do cliente da rota selecionada (extraído do JSX: ternário aninhado).
+  const clienteLocalizacao = useMemo(() => {
+    const cliente = selectedRoute?.cliente;
+    if (!cliente) return "";
+    if (!cliente.cidade) return "";
+    return cliente.estado
+      ? " — " + cliente.cidade + "/" + cliente.estado
+      : " — " + cliente.cidade;
+  }, [selectedRoute]);
+
   const handleMarkerClick = useCallback((id: string) => {
     setSelectedRouteId(id);
   }, []);
@@ -397,9 +407,7 @@ export default function MapaRotas() {
                       </p>
                       <p className="text-[11px] text-white/70 font-bold line-clamp-1 uppercase">
                         {selectedRoute.cliente.razao_social}
-                        {selectedRoute.cliente.cidade
-                          ? ` — ${selectedRoute.cliente.cidade}${selectedRoute.cliente.estado ? `/${selectedRoute.cliente.estado}` : ""}`
-                          : ""}
+                        {clienteLocalizacao}
                       </p>
                     </div>
                   )}

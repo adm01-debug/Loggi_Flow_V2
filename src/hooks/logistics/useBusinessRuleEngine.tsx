@@ -48,6 +48,111 @@ async function sendRuleEmail(
  * Business Rule Engine — evaluates rules against entity data and executes actions.
  * Used by operational hooks to auto-trigger notifications, status changes, alerts.
  */
+function resolveActionUrl(entityType: string): string {
+  if (entityType === "coleta") return "/coletas";
+  if (entityType === "entrega") return "/envios";
+  return "/ocorrencias";
+}
+
+function resolveEntityTable(entityType: string) {
+  if (entityType === "coleta") return "coletas" as const;
+  if (entityType === "entrega") return "entregas" as const;
+  return "ocorrencias" as const;
+}
+
+/**
+ * Executa uma acao de regra de negocio. Extraida do hook para reduzir a
+ * complexidade cognitiva do useCallback (limite sonarjs: 15).
+ */
+async function executarAcaoRegra(
+  action: BusinessRule["actions"][number],
+  rule: BusinessRule,
+  entityId: string,
+): Promise<void> {
+  if (action.type === "send_notification" || action.type === "create_alert") {
+    await acaoNotificar(action, rule);
+    return;
+  }
+  if (action.type === "send_email") {
+    await sendRuleEmail(action, rule, entityId);
+    return;
+  }
+  if (action.type === "change_status" && action.config.new_status) {
+    await acaoAlterarStatus(action.config.new_status, rule, entityId);
+    return;
+  }
+  // Acao sem implementacao nao pode passar em silencio: o log registrava como
+  // executada. `add_tag`, `assign_user` e `block_carrier` nao sao oferecidos na
+  // UI (ACTION_TYPES), mas regra antiga no banco pode ter sido criada com eles.
+  throw new Error(
+    `regra "${rule.name}": acao "${action.type}" nao tem implementacao`,
+  );
+}
+
+/** Cria a notificacao in-app de uma regra (send_notification / create_alert). */
+async function acaoNotificar(
+  action: BusinessRule["actions"][number],
+  rule: BusinessRule,
+): Promise<void> {
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData?.user) return;
+  const isAlert = action.type === "create_alert";
+  await supabase.from("notifications").insert({
+    user_id: userData.user.id,
+    title: isAlert ? `⚠️ Alerta: ${rule.name}` : `Regra: ${rule.name}`,
+    message:
+      (isAlert ? action.config.alert_message : action.config.message) ||
+      (isAlert
+        ? `Alerta disparado pela regra "${rule.name}"`
+        : `Regra "${rule.name}" acionada`),
+    type: isAlert ? ("warning" as const) : ("info" as const),
+    ...(isAlert ? {} : { action_url: resolveActionUrl(rule.entity_type) }),
+  });
+}
+
+/** Aplica a mudanca de status da acao change_status na tabela da entidade. */
+async function acaoAlterarStatus(
+  novoStatus: string,
+  rule: BusinessRule,
+  entityId: string,
+): Promise<void> {
+  const table = resolveEntityTable(rule.entity_type);
+  if (table === "coletas") {
+    const { error } = await supabase
+      .from("coletas")
+      .update({
+        status: novoStatus as Database["public"]["Enums"]["coleta_status"],
+      })
+      .eq("id", entityId);
+    if (error) console.warn("regra change_status (coleta):", error.message);
+  } else if (table === "entregas") {
+    const { error } = await supabase
+      .from("entregas")
+      .update({
+        status: novoStatus as Database["public"]["Enums"]["entrega_status"],
+      })
+      .eq("id", entityId);
+    if (error) console.warn("regra change_status (entrega):", error.message);
+  } else {
+    // ocorrencias nao tem coluna status: o estado e o booleano resolvida.
+    const resolvida = [
+      "resolvida",
+      "resolvido",
+      "concluida",
+      "concluido",
+      "fechada",
+      "fechado",
+    ].includes(novoStatus.toLowerCase());
+    await supabase
+      .from("ocorrencias")
+      .update({
+        resolvida,
+        data_resolucao: resolvida ? new Date().toISOString() : null,
+      })
+      .eq("id", entityId);
+  }
+}
+
 export function useBusinessRuleEngine() {
   const { rules } = useBusinessRules();
   const { logTelemetry } = useTelemetry();
@@ -151,101 +256,13 @@ export function useBusinessRuleEngine() {
     [evaluateCondition],
   );
 
-  const resolveActionUrl = useCallback((entityType: string) => {
-    if (entityType === "coleta") return "/coletas";
-    if (entityType === "entrega") return "/envios";
-    return "/ocorrencias";
-  }, []);
-
-  const resolveEntityTable = useCallback((entityType: string) => {
-    if (entityType === "coleta") return "coletas" as const;
-    if (entityType === "entrega") return "entregas" as const;
-    return "ocorrencias" as const;
-  }, []);
-
   const runAction = useCallback(
     async (
       action: BusinessRule["actions"][number],
       rule: BusinessRule,
       entityId: string,
-    ) => {
-      if (
-        action.type === "send_notification" ||
-        action.type === "create_alert"
-      ) {
-        const { data: userData } = await supabase.auth.getUser();
-        if (!userData?.user) return;
-        const isAlert = action.type === "create_alert";
-        await supabase.from("notifications").insert({
-          user_id: userData.user.id,
-          title: isAlert ? `⚠️ Alerta: ${rule.name}` : `Regra: ${rule.name}`,
-          message:
-            (isAlert ? action.config.alert_message : action.config.message) ||
-            (isAlert
-              ? `Alerta disparado pela regra "${rule.name}"`
-              : `Regra "${rule.name}" acionada`),
-          type: isAlert ? ("warning" as const) : ("info" as const),
-          ...(isAlert
-            ? {}
-            : { action_url: resolveActionUrl(rule.entity_type) }),
-        });
-        return;
-      }
-      if (action.type === "send_email") {
-        await sendRuleEmail(action, rule, entityId);
-        return;
-      }
-      if (action.type === "change_status" && action.config.new_status) {
-        const table = resolveEntityTable(rule.entity_type);
-        const novoStatus = action.config.new_status;
-        if (table === "coletas") {
-          const { error } = await supabase
-            .from("coletas")
-            .update({
-              status:
-                novoStatus as Database["public"]["Enums"]["coleta_status"],
-            })
-            .eq("id", entityId);
-          if (error)
-            console.warn("regra change_status (coleta):", error.message);
-        } else if (table === "entregas") {
-          const { error } = await supabase
-            .from("entregas")
-            .update({
-              status:
-                novoStatus as Database["public"]["Enums"]["entrega_status"],
-            })
-            .eq("id", entityId);
-          if (error)
-            console.warn("regra change_status (entrega):", error.message);
-        } else {
-          // ocorrencias nao tem coluna status: o estado e o booleano resolvida.
-          const resolvida = [
-            "resolvida",
-            "resolvido",
-            "concluida",
-            "concluido",
-            "fechada",
-            "fechado",
-          ].includes(novoStatus.toLowerCase());
-          await supabase
-            .from("ocorrencias")
-            .update({
-              resolvida,
-              data_resolucao: resolvida ? new Date().toISOString() : null,
-            })
-            .eq("id", entityId);
-        }
-        return;
-      }
-      // Acao sem implementacao nao pode passar em silencio: o log registrava como
-      // executada. `add_tag`, `assign_user` e `block_carrier` nao sao oferecidos na
-      // UI (ACTION_TYPES), mas regra antiga no banco pode ter sido criada com eles.
-      throw new Error(
-        `regra "${rule.name}": acao "${action.type}" nao tem implementacao`,
-      );
-    },
-    [resolveActionUrl, resolveEntityTable],
+    ) => executarAcaoRegra(action, rule, entityId),
+    [],
   );
 
   const executeActions = useCallback(
