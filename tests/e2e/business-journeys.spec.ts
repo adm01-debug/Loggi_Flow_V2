@@ -42,9 +42,10 @@ test.describe("jornadas de negocio", () => {
     await painel.getByRole("combobox").click();
     // Tecla em vez de clique: o popup do Radix reposiciona durante a animacao e o
     // item nunca ficava "stable" para o clique; o trigger nao e `<select>`
-    // nativo, entao `selectOption` recusa.
-    await page.keyboard.press("s");
-    await page.keyboard.press("p");
+    // nativo, entao `selectOption` recusa. `End` + `Up` = ultimo item (TO) menos
+    // um = SP, independente de como o Radix tipa a busca por letras.
+    await page.keyboard.press("End");
+    await page.keyboard.press("ArrowUp");
     await page.keyboard.press("Enter");
     await expect(painel.getByRole("combobox")).toHaveText("SP");
 
