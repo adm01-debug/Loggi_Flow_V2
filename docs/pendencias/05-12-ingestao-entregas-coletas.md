@@ -43,3 +43,51 @@
   `crm.item.fields?entityTypeId=<id da SPA de entregas>` (e a da SPA de coletas) do Bitrix dele, ou
   simplesmente a lista "campo do Bitrix → coluna do sistema". Com isso, a ingestão é uma edge function
   de uma rodada: já existem a leitura, os ids guardados e a tabela de log com tela.
+
+## Bloqueio medido (2026-12-05) — não é falta de mapa, é falta de credencial válida
+
+Tentei ir até o fim em vez de parar no "o dono precisa mandar". Resultado, com evidência:
+
+1. **O webhook do Bitrix existe como secret**: `supabase secrets list` mostra `BITRIX24_WEBHOOK_URL`.
+2. **Mas o valor é placeholder**. O `DIGEST` listado para `BITRIX24_WEBHOOK_URL` é
+   `5c6bf8d4020333ea13342e62560fc92f2ab73899901c49cecd60ad72dd979a39` — **exatamente o mesmo** de
+   `ATICKET_API_KEY`, `LALAMOVE_API_KEY`, `LALAMOVE_API_SECRET`, `MELHOR_ENVIO_TOKEN`, `OPENAI_API_KEY`,
+   `OPENWEATHER_API_KEY`, `RODONAVES_*`, `SECURITY_SLACK_WEBHOOK_URL` e `UPSTASH_REDIS_REST_*`. Doze secrets
+   com o mesmo hash: são todas preenchidas com o mesmo texto de exemplo.
+3. **A function confirma**: chamei a `bitrix24-integration` autenticada (`/functions/v1/bitrix24-integration`,
+   `Authorization: Bearer <service_role>`) com `{"action":"get_deals","spa_id":1234}` e a resposta foi
+   `{"success":false,"error":"BITRIX24_WEBHOOK_URL not configured"}`. Mesmo havendo linha em
+   `supabase secrets list`, o valor não serve.
+4. `bitrix_sync_config` está **vazia** (0 linhas) — não há webhook salvo pela tela como alternativa.
+5. O `vault.secrets` do banco tem só `anon_key`, `internal_fn_secret`, `project_url`, `service_role_key` e
+   `src_service_key`: nenhum webhook do Bitrix guardado lá.
+
+**Consequência**: ler os campos reais das SPAs (`crm.item.fields`) e montar o mapa "campo do Bitrix →
+coluna de `entregas`" não é possível sem uma credencial válida. Não é o mapa que falta — é a chave.
+
+**O que o dono faz (1 passo, no painel do Supabase)**: trocar o valor de `BITRIX24_WEBHOOK_URL` por uma URL
+inteira de webhook de entrada do Bitrix (`https://<conta>.bitrix24.com.br/rest/<user_id>/<token>/`). Com isso,
+na mesma sessão eu chamo `crm.item.fields` das SPAs 1234 e 1186, monto o mapa e escrevo a ingestão.
+
+## Correção (2026-12-05) — a ingestão de entregas existe; a ficha estava velha
+
+O agente que fechou a 05-01 (item 1) implementou exatamente o que esta ficha pedia, e esta ficha não
+foi atualizada. Lido agora em `supabase/functions/bitrix24-integration/index.ts:439-478`:
+
+- cada card da SPA de **entregas** vira ou atualiza linha em `entregas`;
+- a chave é o **ID do card** como `codigo_rastreamento` — a mesma chave que o webhook de entrada usa;
+- card sem título não é ingerível (`entregas.numero_entrega` é NOT NULL) e entra em `entregas_ignoradas`;
+- o retorno carrega `entregas_inseridas`, `entregas_atualizadas` e `entregas_ignoradas`.
+
+Portanto **`entregas` não depende mais só de cadastro manual**: `sync_deals` ingere. O que continua dependendo
+do mapa de campos é:
+
+- **coletas** — a SPA 1186 é lida e os ids são gravados em `bitrix_sync_logs`, mas não há insert em `coletas`;
+- **qualidade do campo de entrega** — hoje `endereco_entrega` recebe o literal `"Importado do Bitrix24"`
+  porque não se sabe qual `ufCrm_*` é o endereço. A linha existe, mas o endereço real não vem.
+
+Ou seja: a ingestão **existe e roda**; o que falta é o **mapa de campos** para preencher endereço, peso,
+nota fiscal e status reais — e isso depende da credencial válida descrita na seção acima.
+
+**Status revisado**: PARCIAL — `entregas` tem ingestão (ID do card como chave; endereço ainda genérico),
+`coletas` não. Bloqueio único: `BITRIX24_WEBHOOK_URL` com valor placeholder.

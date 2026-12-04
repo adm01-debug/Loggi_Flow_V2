@@ -21,7 +21,10 @@ interface BitrixRequest {
     | "get_deals"
     | "create_deal"
     | "webhook"
-    | "notify_alert";
+    | "notify_alert"
+    | "process_pending_alerts";
+  /** Quantos alertas da fila `PENDING_ALERT` consumir (1..100, padrão 20). */
+  limit?: number;
   deal_id?: string;
   deal_data?: Record<string, unknown>;
   spa_id?: number;
@@ -696,6 +699,126 @@ serve(async (req) => {
         const data = await response.json();
         return new Response(
           JSON.stringify({ success: !data.error, result: data.result }),
+          { headers: { ...headers, "Content-Type": "application/json" } },
+        );
+      }
+
+      // Ficha 05-01 item 5. O trigger `on_critical_alert_bitrix_sync` enfileira
+      // alertas criticos em `bitrix_sync_logs` com status 'PENDING_ALERT' e
+      // ninguem consumia: alerta critico de producao morria na fila. Esta acao
+      // e o consumidor. Nao precisa de DDL — so da fila ao mesmo caminho que
+      // `notify_alert` ja usa (atividade no CRM).
+      case "process_pending_alerts": {
+        if (!bitrixWebhookUrl) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "BITRIX24_WEBHOOK_URL not configured",
+            }),
+            {
+              status: 503,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        const limite = Math.min(Math.max(Number(body.limit ?? 20), 1), 100);
+        const { data: pendentes, error: erroFila } = await supabase
+          .from("bitrix_sync_logs")
+          .select("id, error_message, created_at")
+          .eq("status", "PENDING_ALERT")
+          .order("created_at", { ascending: true })
+          .limit(limite);
+
+        if (erroFila) {
+          return new Response(
+            JSON.stringify({ success: false, error: "fila_indisponivel" }),
+            {
+              status: 500,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        // Sem dono configurado nao ha onde criar a atividade; os alertas ficam na
+        // fila (nao somem) e a resposta diz por que. Marcar como enviado sem
+        // enviar seria perder o alerta em silencio.
+        if (!configOperacional.ownerId) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "bitrix_owner_id_not_configured",
+              pendentes: pendentes?.length ?? 0,
+            }),
+            {
+              status: 503,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        let enviados = 0;
+        const falhas: string[] = [];
+
+        for (const alerta of pendentes ?? []) {
+          // Vem sempre do proprio trigger: 'Critical Alert: <mensagem>'.
+          const mensagem = String(alerta.error_message ?? "").replace(
+            /^Critical Alert:\s*/,
+            "",
+          );
+          const resposta = await safeFetch(
+            `${bitrixWebhookUrl}/crm.activity.add`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                fields: {
+                  OWNER_TYPE_ID: 2,
+                  OWNER_ID: configOperacional.ownerId,
+                  TYPE_ID: 2,
+                  SUBJECT: "BIO_SYNC ALERT: CRITICAL",
+                  COMPLETED: "N",
+                  PRIORITY: 2,
+                  DESCRIPTION: `${mensagem}\nOrigem: nexus_tactical_logs\nFila: ${alerta.created_at}`,
+                  RESPONSIBLE_ID:
+                    configOperacional.responsibleId ??
+                    configOperacional.ownerId,
+                },
+              }),
+            },
+          );
+
+          let corpo: { error?: string; result?: unknown } = {};
+          try {
+            corpo = await resposta.json();
+          } catch {
+            corpo = { error: `http_${resposta.status}` };
+          }
+
+          if (corpo.error) {
+            falhas.push(alerta.id);
+            continue;
+          }
+
+          // Sai da fila so depois de o CRM confirmar.
+          const { error: erroStatus } = await supabase
+            .from("bitrix_sync_logs")
+            .update({ status: "ALERT_ENVIADO", details: corpo.result ?? null })
+            .eq("id", alerta.id);
+          if (erroStatus) {
+            falhas.push(alerta.id);
+            continue;
+          }
+          enviados++;
+        }
+
+        return new Response(
+          JSON.stringify({
+            success: falhas.length === 0,
+            pendentes: pendentes?.length ?? 0,
+            enviados,
+            falhas,
+          }),
           { headers: { ...headers, "Content-Type": "application/json" } },
         );
       }

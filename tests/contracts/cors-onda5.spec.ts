@@ -23,7 +23,7 @@ const FUNCOES: Record<string, number> = {
   // e HTTP sem detalhe): 3 respostas novas, todas com os headers resolvidos.
   // +3: o webhook do Bitrix (ficha 05-01 item 2): 400 sem dados, 503 sem
   // application_token e 401 de assinatura — todas com os headers resolvidos.
-  "bitrix24-integration": 25, // +1: 401 do requireUser (07-06)
+  "bitrix24-integration": 29, // +4: fila PENDING_ALERT consumida (05-01 item 5)
   "execute-protocol": 4, // -1: os dois 401 viraram um, com requireRole (07-06)
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
   "ocr-receipt-processor": 4,
