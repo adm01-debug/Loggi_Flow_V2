@@ -39,8 +39,10 @@ test.describe("jornadas de negocio", () => {
     // Seletor pelo rotulo da secao, nao pelo primeiro `<button role=combobox>` da
     // pagina: a barra lateral tambem tem comboboxes e ela renderizou por ultimo
     // depois do login, mudando qual elemento era o "primeiro".
-    await painel.getByRole("combobox").click();
-    await page.getByRole("option", { name: "SP", exact: true }).click();
+    // `selectOption` no botao do Radix escolhe direto pelo valor, sem clicar no
+    // item flutuante (o popup reposiciona durante a animacao e o clique cru
+    // nunca ficava "stable").
+    await painel.getByRole("combobox").selectOption("SP");
     await expect(painel.getByRole("combobox")).toHaveText("SP");
 
     await painel.getByRole("button", { name: "Calcular" }).click();
