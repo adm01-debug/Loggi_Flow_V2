@@ -26,39 +26,28 @@ test.describe("jornadas de negocio", () => {
     const painel = page.getByRole("tabpanel", { name: "Cotação" });
     const peso = painel.getByPlaceholder(/Ex: 10/);
     await expect(peso).toBeVisible({ timeout: 20_000 });
-    // `pressSequentially` em vez de `fill`: o formulario guarda o valor em
-    // localStorage a cada mudanca e um remount durante o `fill` deixava o campo
-    // vazio (a tela seguia sem preco e sem vazio).
-    await peso.click();
-    await peso.pressSequentially("1");
-    await expect(peso).toHaveValue("1");
-    await painel.getByLabel("volumes").fill("1");
-    await painel.getByLabel("valor-mercadoria").fill("500");
 
-    // UF destino: combobox do <Select> do formulario (nao o da barra lateral).
-    // Seletor pelo rotulo da secao, nao pelo primeiro `<button role=combobox>` da
-    // pagina: a barra lateral tambem tem comboboxes e ela renderizou por ultimo
-    // depois do login, mudando qual elemento era o "primeiro".
-
-    // Tecla em vez de clique: o popup do Radix reposiciona durante a animacao e o
-    // item nunca ficava "stable" para o clique; o trigger nao e `<select>`
-    // nativo, entao `selectOption` recusa. `End` + `Up` = ultimo item (TO) menos
-    // um = SP, independente de como o Radix tipa a busca por letras.
-    // `evaluate` em vez de clique: o popup do Radix reposiciona durante a animacao
-    // e o item nunca ficava "stable" para o clique; o trigger nao e `<select>`
-    // nativo, entao `selectOption` recusa. O clique em JS aplica o mesmo handler
-    // do componente sem depender da estabilidade visual do popup flutuante.
-    await painel
-      .getByRole("combobox")
-      .evaluate((el: HTMLElement) => el.click());
+    // UF destino primeiro: o <Select> do formulario e o do painel, nao o da
+    // barra lateral (que tambem tem comboboxes e renderiza depois do login).
+    // `evaluate` em vez de clique: o popup do Radix reposiciona durante a
+    // animacao e o item nunca fica "stable"; o trigger nao e `<select>`
+    // nativo, entao `selectOption` recusa.
+    const combobox = painel.getByRole("combobox");
+    await combobox.evaluate((el: HTMLElement) => el.click());
     const opcaoSP = page.getByRole("option", { name: "SP", exact: true });
     await expect(opcaoSP).toBeAttached({ timeout: 10_000 });
     await opcaoSP.evaluate((el: HTMLElement) => el.click());
-    await expect(painel.getByRole("combobox")).toHaveText("SP");
+    await expect(combobox).toHaveText("SP");
 
-    // `evaluate` pelo mesmo motivo do seletor: o clique de ponteiro espera o
-    // elemento ficar estavel e o formulario continua recebendo atualizacao de
-    // estado, entao o botao nunca estabiliza dentro do timeout.
+    // `fill` de uma vez: se o formulario remontar no meio do preenchimento (o
+    // bug da selecao de UF/peso perdida), o valor fica vazio e o teste acusa.
+    await peso.fill("1");
+    await expect(peso).toHaveValue("1");
+    await painel.getByLabel("volumes").fill("1");
+    await painel.getByLabel("valor-mercadoria").fill("500");
+    // A UF continua escolhida depois de digitar: prova que nada remontou.
+    await expect(combobox).toHaveText("SP");
+
     await painel
       .getByRole("button", { name: "Calcular" })
       .evaluate((el: HTMLElement) => el.click());
