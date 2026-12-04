@@ -58,31 +58,30 @@ horários.
 
 ### O que está lá hoje (lido em 2026-11-08, só nomes)
 
-- **Usadas pelo build:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
-  `VITE_N8N_WEBHOOK_URL`, `VITE_GOOGLE_MAPS_API_KEY`, `VITE_APP_NAME`,
-  `VITE_APP_ENV`, `VITE_SENTRY_DSN`, `VITE_ENABLE_GAMIFICATION`, `VITE_ENABLE_LALAMOVE`,
-  `VITE_ENABLE_BITRIX24_SYNC` (production + preview).
-- **Dívida — var que o build não usa:** `VITE_BITRIX24_WEBHOOK` ainda existe no Vercel
-  (production + preview), mas **nenhum código a lê** (`grep -rn VITE_BITRIX24_WEBHOOK src supabase scripts
-vite.config.ts index.html` vazio em 2026-12-02). Deve ser **apagada** e **nunca recriada**: a URL do webhook
-  do Bitrix24 carrega o token e, com prefixo `VITE_`, ia para o bundle público do navegador. A URL do servidor
-  fica só no secret de edge `BITRIX24_WEBHOOK_URL` — ficha em `docs/pendencias/05-14-vite-bitrix24-webhook.md`.
-- **Dívida — segredo de servidor onde não deveria existir:** `SUPABASE_SERVICE_ROLE_KEY`,
-  `SUPABASE_SECRET_KEY`, `SUPABASE_JWT_SECRET`, `POSTGRES_URL`, `POSTGRES_PRISMA_URL`,
-  `POSTGRES_URL_NON_POOLING`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_DATABASE`,
-  `LALAMOVE_API_KEY`, `LALAMOVE_API_SECRET`, `LALAMOVE_BASE_URL`.
-- **Dívida — lixo de integração:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_ANON_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL` —
-  criadas pela integração Supabase↔Vercel (`configurationId: icfg_l6F3AhnOcvXqyj1eMSD7Jpxb`) com prefixo de
-  Next.js; este projeto é Vite e não lê nenhuma delas.
-
-Remover essas vars é mudança de produção com risco de build quebrar se alguma estiver sendo lida sem
-ninguém saber: **só com o dono**, e rodando `grep -rn "<NOME>" src supabase scripts` antes de cada remoção.
-As de servidor que forem removidas devem ser **rotacionadas**, não apenas apagadas.
+- **Usadas pelo build:** só cinco, medidas com
+  `grep -rhoE "import\.meta\.env\.[A-Z0-9_]+" src vite.config.ts | sort -u` (2026-12-05):
+  `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SENTRY_DSN`, `VITE_CD_ORIGEM_LAT`,
+  `VITE_CD_ORIGEM_LNG`. Lista anterior ("N8N, GOOGLE_MAPS, APP_NAME, APP_ENV, ENABLE_*") era falsa — nenhum
+  arquivo de `src/` ou do `vite.config.ts` as lia.
+- **Limpeza feita em 2026-12-05 (Vercel, projeto `juca1/loggi-flow-v2`):** **34 vars apagadas** (production
+  + as poucas que existiam em preview), sobrando exatamente as cinco acima. Saíram: os 13 segredos de servidor
+  (`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWT_SECRET`, `POSTGRES_*`, `LALAMOVE_*`), as
+  6 mortas da integração Supabase↔Vercel (`NEXT_PUBLIC_SUPABASE_*`, `SUPABASE_ANON_KEY`,
+  `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL` — o runtime das edge functions injeta sozinho),
+  `VITE_BITRIX24_WEBHOOK`, `VITE_N8N_WEBHOOK_URL`, `VITE_GOOGLE_MAPS_API_KEY`, `VITE_MAPBOX_TOKEN`,
+  `VITE_APP_NAME`, `VITE_APP_ENV`, `VITE_ENABLE_GAMIFICATION`, `VITE_ENABLE_LALAMOVE`,
+  `VITE_ENABLE_BITRIX24_SYNC`. Produção respondeu **200** depois (`https://loggi-flow-v2.vercel.app`) e o
+  bundle servido **não** continha nenhuma das chaves removidas (0 ocorrência em 207 KB).
+- **O que falta e é só do dono:** **rotacionar** `service_role` do Supabase e a senha do Postgres — foram
+  apagadas da Vercel, mas circularam por 90 dias. Enquanto isso não acontece, quem obteve aqueles valores
+  continua com acesso.
 
 ## Pendências de deploy (dependem de decisão do dono)
 
-1. Limpar as 13 vars de servidor + 6 de integração morta listadas acima e rotacionar as chaves expostas.
+1. **Rotacionar** `service_role` do Supabase e a senha do Postgres (as vars já foram apagadas da Vercel em
+   2026-12-05; o valor antigo circulou 90 dias).
 2. Domínio próprio (hoje só `*.vercel.app`) e, com ele, o `ssoProtection` deixa de proteger o acesso.
-3. `index.html` e `supabase/functions/send-password-reset/index.ts` ainda apontam para o projeto Supabase
-   morto `uwbpzfcysppwikfpnzok` — o reset de senha manda link para o domínio errado quando cai no fallback.
+3. ~~Projeto Supabase morto `uwbpzfcysppwikfpnzok`~~ — **resolvido**: `grep -rn uwbpzfcysppwikfpnzok
+   --include=*.ts --include=*.tsx --include=*.html --include=*.json .` fora de `docs/` devolve 0 em
+   2026-12-05; `index.html` já aponta `jvfhclubfpxrtrrazrgr` e `send-password-reset/index.ts:22` usa
+   `Deno.env.get('SUPABASE_URL')`. Sobrou só menção em `docs/audit/` (histórico).
