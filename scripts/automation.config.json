@@ -90,6 +90,22 @@
       "reason": "Hook original preservado; acionado pelo Git conforme hooksPath local. Registro manual limita apenas o dispatcher novo, que encadeia o original pela ponte."
     },
     {
+      "id": "legacy-definer",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-definer.mjs"],
+      "manual": ["node", "scripts/ci/check-definer.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts, .github/workflows/ci-nexus.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-rollbacks",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-rollbacks.mjs"],
+      "manual": ["node", "scripts/ci/check-rollbacks.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts, .github/workflows/ci-nexus.yml. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-cac78e0a4578fcbb",
       "kind": "legacy",
       "files": ["scripts/ai-context/cenarios.mjs"],
