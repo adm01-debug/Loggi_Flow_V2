@@ -1,4 +1,6 @@
 /* eslint-disable max-lines */
+import { FormFields } from "./FornecedoresForm";
+import { emptyForm } from "./FornecedoresForm.schema";
 import { useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -22,18 +24,9 @@ import {
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -123,18 +116,6 @@ const UFS = [
   "SE",
   "TO",
 ];
-const emptyForm = {
-  razao_social: "",
-  nome_fantasia: "",
-  cnpj: "",
-  endereco_completo: "",
-  cidade: "",
-  estado: "",
-  cep: "",
-  contato_nome: "",
-  contato_email: "",
-  contato_telefone: "",
-};
 
 const filterConfig: FilterConfig<Fornecedor> = {
   search: {
@@ -343,7 +324,6 @@ export default function Fornecedores() {
       : c;
   };
 
-
   if (error)
     return (
       <MainLayout>
@@ -360,114 +340,6 @@ export default function Fornecedores() {
         </div>
       </MainLayout>
     );
-
-  const FormFields = () => (
-    <div className="grid gap-4 py-4">
-      <div className="grid gap-2">
-        <Label>Razão Social *</Label>
-        <Input
-          value={form.razao_social}
-          onChange={(e) => setForm({ ...form, razao_social: e.target.value })}
-        />
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div className="grid gap-2">
-          <Label>Nome Fantasia</Label>
-          <Input
-            value={form.nome_fantasia}
-            onChange={(e) =>
-              setForm({ ...form, nome_fantasia: e.target.value })
-            }
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label>CNPJ</Label>
-          <Input
-            value={form.cnpj}
-            onChange={(e) => setForm({ ...form, cnpj: e.target.value })}
-          />
-        </div>
-      </div>
-      <div className="grid gap-2">
-        <Label>Endereço *</Label>
-        <Textarea
-          value={form.endereco_completo}
-          onChange={(e) =>
-            setForm({ ...form, endereco_completo: e.target.value })
-          }
-        />
-      </div>
-      <div className="grid grid-cols-3 gap-4">
-        <div className="grid gap-2">
-          <Label>Cidade</Label>
-          <Input
-            value={form.cidade}
-            onChange={(e) => setForm({ ...form, cidade: e.target.value })}
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label>UF</Label>
-          <Select
-            value={form.estado}
-            onValueChange={(v) => setForm({ ...form, estado: v })}
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {UFS.map((e) => (
-                <SelectItem key={e} value={e}>
-                  {e}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid gap-2">
-          <Label>CEP</Label>
-          <Input
-            value={form.cep}
-            onChange={(e) => setForm({ ...form, cep: e.target.value })}
-          />
-        </div>
-      </div>
-      <div className="border-t pt-4">
-        <p className="text-sm font-medium mb-3">Contato</p>
-        <div className="grid gap-4">
-          <div className="grid gap-2">
-            <Label>Nome</Label>
-            <Input
-              value={form.contato_nome}
-              onChange={(e) =>
-                setForm({ ...form, contato_nome: e.target.value })
-              }
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="grid gap-2">
-              <Label>Email</Label>
-              <Input
-                type="email"
-                value={form.contato_email}
-                onChange={(e) =>
-                  setForm({ ...form, contato_email: e.target.value })
-                }
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label>Telefone</Label>
-              <Input
-                value={form.contato_telefone}
-                onChange={(e) =>
-                  setForm({ ...form, contato_telefone: e.target.value })
-                }
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <MainLayout>
@@ -778,7 +650,7 @@ export default function Fornecedores() {
             <DialogHeader>
               <DialogTitle>Novo Fornecedor</DialogTitle>
             </DialogHeader>
-            <FormFields />
+            <FormFields form={form} setForm={setForm} />
             <DialogFooter>
               <Button variant="outline" onClick={() => setDlgCreate(false)}>
                 Cancelar
@@ -804,7 +676,7 @@ export default function Fornecedores() {
             <DialogHeader>
               <DialogTitle>Editar Fornecedor</DialogTitle>
             </DialogHeader>
-            <FormFields />
+            <FormFields form={form} setForm={setForm} />
             <DialogFooter>
               <Button variant="outline" onClick={() => setDlgEdit(false)}>
                 Cancelar

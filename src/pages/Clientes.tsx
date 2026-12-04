@@ -1,4 +1,7 @@
 /* eslint-disable max-lines */
+import { UFS } from "@/lib/ufs";
+import { FormFields } from "./ClientesForm";
+import { emptyForm } from "./ClientesForm.schema";
 import { useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -25,18 +28,9 @@ import {
 import { z } from "zod";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -133,50 +127,6 @@ interface Cliente {
   entregas_pendentes?: number;
 }
 
-const UFS = [
-  "AC",
-  "AL",
-  "AP",
-  "AM",
-  "BA",
-  "CE",
-  "DF",
-  "ES",
-  "GO",
-  "MA",
-  "MT",
-  "MS",
-  "MG",
-  "PA",
-  "PB",
-  "PR",
-  "PE",
-  "PI",
-  "RJ",
-  "RN",
-  "RS",
-  "RO",
-  "RR",
-  "SC",
-  "SP",
-  "SE",
-  "TO",
-];
-const emptyForm = {
-  razao_social: "",
-  nome_fantasia: "",
-  cnpj: "",
-  endereco_completo: "",
-  cidade: "",
-  estado: "",
-  cep: "",
-  contato_nome: "",
-  contato_email: "",
-  contato_telefone: "",
-  horario_entrega: "",
-  restricoes_entrega: "",
-};
-
 // Configuração de filtros - formato correto como objeto
 const filterConfig: FilterConfig<Cliente> = {
   search: {
@@ -262,13 +212,8 @@ export default function Clientes() {
   const pagination = usePagination(sortedData, { initialPageSize: 12 });
 
   // Hook de Seleção para Bulk Actions
-  const {
-    selectedIds,
-    toggle,
-    selectAll,
-    clearSelection,
-    isSelected,
-  } = useSelection(pagination.paginatedData);
+  const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
+    useSelection(pagination.paginatedData);
 
   const createMut = useMutation({
     mutationFn: async (d: typeof emptyForm) => {
@@ -394,7 +339,6 @@ export default function Clientes() {
       : c;
   };
 
-
   if (error)
     return (
       <MainLayout>
@@ -411,139 +355,6 @@ export default function Clientes() {
         </div>
       </MainLayout>
     );
-
-  const FormFields = () => (
-    <div className="grid gap-4 py-4">
-      <div className="grid gap-2">
-        <Label>Razão Social *</Label>
-        <Input
-          value={form.razao_social}
-          onChange={(e) => setForm({ ...form, razao_social: e.target.value })}
-        />
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div className="grid gap-2">
-          <Label>Nome Fantasia</Label>
-          <Input
-            value={form.nome_fantasia}
-            onChange={(e) =>
-              setForm({ ...form, nome_fantasia: e.target.value })
-            }
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label>CNPJ</Label>
-          <Input
-            value={form.cnpj}
-            onChange={(e) => setForm({ ...form, cnpj: e.target.value })}
-          />
-        </div>
-      </div>
-      <div className="grid gap-2">
-        <Label>Endereço *</Label>
-        <Textarea
-          value={form.endereco_completo}
-          onChange={(e) =>
-            setForm({ ...form, endereco_completo: e.target.value })
-          }
-        />
-      </div>
-      <div className="grid grid-cols-3 gap-4">
-        <div className="grid gap-2">
-          <Label>Cidade</Label>
-          <Input
-            value={form.cidade}
-            onChange={(e) => setForm({ ...form, cidade: e.target.value })}
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label>UF</Label>
-          <Select
-            value={form.estado}
-            onValueChange={(v) => setForm({ ...form, estado: v })}
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {UFS.map((e) => (
-                <SelectItem key={e} value={e}>
-                  {e}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid gap-2">
-          <Label>CEP</Label>
-          <Input
-            value={form.cep}
-            onChange={(e) => setForm({ ...form, cep: e.target.value })}
-          />
-        </div>
-      </div>
-      <div className="border-t pt-4">
-        <p className="text-sm font-medium mb-3">Contato</p>
-        <div className="grid gap-4">
-          <div className="grid gap-2">
-            <Label>Nome</Label>
-            <Input
-              value={form.contato_nome}
-              onChange={(e) =>
-                setForm({ ...form, contato_nome: e.target.value })
-              }
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="grid gap-2">
-              <Label>Email</Label>
-              <Input
-                type="email"
-                value={form.contato_email}
-                onChange={(e) =>
-                  setForm({ ...form, contato_email: e.target.value })
-                }
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label>Telefone</Label>
-              <Input
-                value={form.contato_telefone}
-                onChange={(e) =>
-                  setForm({ ...form, contato_telefone: e.target.value })
-                }
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="border-t pt-4">
-        <p className="text-sm font-medium mb-3">Preferências de Entrega</p>
-        <div className="grid gap-4">
-          <div className="grid gap-2">
-            <Label>Horário Preferencial</Label>
-            <Input
-              placeholder="Ex: 08:00 às 17:00"
-              value={form.horario_entrega}
-              onChange={(e) =>
-                setForm({ ...form, horario_entrega: e.target.value })
-              }
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label>Restrições</Label>
-            <Textarea
-              placeholder="Restrições ou observações para entrega"
-              value={form.restricoes_entrega}
-              onChange={(e) =>
-                setForm({ ...form, restricoes_entrega: e.target.value })
-              }
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <MainLayout>
@@ -919,7 +730,7 @@ export default function Clientes() {
           <DialogHeader>
             <DialogTitle>Novo Cliente</DialogTitle>
           </DialogHeader>
-          <FormFields />
+          <FormFields form={form} setForm={setForm} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setDlgCreate(false)}>
               Cancelar
@@ -946,7 +757,7 @@ export default function Clientes() {
           <DialogHeader>
             <DialogTitle>Editar Cliente</DialogTitle>
           </DialogHeader>
-          <FormFields />
+          <FormFields form={form} setForm={setForm} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setDlgEdit(false)}>
               Cancelar
@@ -1074,7 +885,9 @@ export default function Clientes() {
             columns={clienteCSVColumns}
             templateName="clientes_template"
             onImport={async (data) => {
-              const rows = (data as Array<Record<string, string | null | undefined>>).map((d) => ({
+              const rows = (
+                data as Array<Record<string, string | null | undefined>>
+              ).map((d) => ({
                 razao_social: d.razao_social ?? "",
 
                 nome_fantasia: d.nome_fantasia || null,
