@@ -25,11 +25,12 @@ test.describe("jornadas de negocio", () => {
     // Aba "Cotacao" e a primeira; o formulario tem os 4 campos da tabela de frete.
     const peso = page.getByPlaceholder(/Ex: 10/);
     await expect(peso).toBeVisible({ timeout: 20_000 });
-    // 1 kg: e o peso que mais linhas de tabela cobrem no trecho de teste.
-    // `blur()` porque o formulario grava no localStorage a cada mudanca e o
-    // remount do campo pode desfazer o valor digitado.
-    await peso.fill("1");
-    await peso.blur();
+    // `pressSequentially` em vez de `fill`: o formulario guarda o valor em
+    // localStorage a cada mudanca e um remount durante o `fill` deixava o campo
+    // vazio (a tela seguia sem preco e sem vazio).
+    await peso.click();
+    await peso.pressSequentially("1");
+    await expect(peso).toHaveValue("1");
     await page.getByPlaceholder("1").first().fill("1");
     await page.getByPlaceholder("1000").fill("500");
 
