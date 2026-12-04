@@ -22,6 +22,7 @@ import {
   type DeliveryRoute,
 } from "@/hooks/logistics/useDeliveryRoutes";
 import { MapboxMap, MapMarker } from "@/components/map";
+import { useMapWeatherSync } from "@/hooks/logistics/useMapWeatherSync";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { cn } from "@/lib/utils";
 import { Slider } from "@/components/ui/slider";
@@ -63,17 +64,15 @@ export default function MapaRotas() {
   const [mapStyle] = useState<"dark" | "satellite">("dark");
   const [mapPitch] = useState(0);
   const [timeTravelValue, setTimeTravelValue] = useState(100);
-  const [riskZones] = useState<
-    {
-      id: string;
-      center: [number, number];
-      radius: number;
-      severity: "low" | "medium" | "high";
-    }[]
-  >([
-    { id: "1", center: [-46.6333, -23.5505], radius: 1000, severity: "high" },
-    { id: "2", center: [-46.8, -23.6], radius: 1000, severity: "medium" },
-  ]);
+  // Zonas vindas do produtor real (`sync-risk-zones` -> OpenWeather), já sem as
+  // vencidas. Substituiu 2 zonas fixas em São Paulo que nunca representaram nada.
+  const { riskZones: zonasClimaticas } = useMapWeatherSync();
+  const riskZones = zonasClimaticas.map((z) => ({
+    id: z.id,
+    center: z.center,
+    radius: z.radius,
+    severity: z.severity === "critical" ? "high" : z.severity,
+  }));
   const [lastSync] = useState<Date>(new Date());
   const [isLiveData] = useState<boolean>(true);
   const [, setBioData] = useState<{

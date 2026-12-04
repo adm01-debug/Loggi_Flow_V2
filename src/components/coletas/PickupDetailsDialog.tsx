@@ -43,6 +43,7 @@ import { Database } from "@/integrations/supabase/types";
 import { Coleta as Pickup } from "./types";
 import { assertAtualizou } from "@/lib/conflitoVersao";
 import { PickupConference } from "./PickupConference";
+import { RTEPickupActions } from "@/components/rodonaves/RTEPickupActions";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TimelineEvent {
@@ -268,6 +269,12 @@ export function PickupDetailsDialog({
 
   // Custos reais persistidos na coleta (sem fórmula simulada)
   const custoEstimado = pickup.custo_estimado ?? null;
+  // Ficha 05-03: `RTEPickupActions` (consulta, datas, reagendamento e
+  // cancelamento de coleta RTE) existia no repositorio sem nenhuma tela. A
+  // coleta so entra na RTE quando a transportadora vinculada e a Rodonaves.
+  const ehRodonaves = /rodonaves|\brte\b/i.test(
+    pickup.transportadoras?.nome_fantasia ?? "",
+  );
   const custoReal = pickup.custo_real ?? null;
   const custoExibido = custoReal ?? custoEstimado;
 
@@ -349,7 +356,12 @@ export function PickupDetailsDialog({
             onValueChange={handleTabChange}
             className="w-full"
           >
-            <TabsList className="grid w-full grid-cols-4 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
+            <TabsList
+              className={cn(
+                "grid w-full h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8",
+                ehRodonaves ? "grid-cols-5" : "grid-cols-4",
+              )}
+            >
               <TabsTrigger
                 value="detalhes"
                 className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
@@ -374,6 +386,14 @@ export function PickupDetailsDialog({
               >
                 Timeline
               </TabsTrigger>
+              {ehRodonaves && (
+                <TabsTrigger
+                  value="rte"
+                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                >
+                  RTE
+                </TabsTrigger>
+              )}
             </TabsList>
 
             <AnimatePresence mode="wait">
@@ -657,6 +677,15 @@ export function PickupDetailsDialog({
                       </p>
                     </div>
                   </Card>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="rte" className="pb-6">
+                <div className="rounded-[2rem] bg-white/5 border border-white/10 p-6">
+                  <RTEPickupActions
+                    coletaId={pickup.id}
+                    onActionComplete={onStatusUpdate}
+                  />
                 </div>
               </TabsContent>
 

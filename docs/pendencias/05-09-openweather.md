@@ -2,7 +2,7 @@
 
 - **Origem**: seção 5 (INTEGRAÇÕES PARCIAIS) da auditoria 2026-11-20.
 - **Estado real**: PARCIAL — verificar na execução o que existe e o que falta.
-- **Status**: PARCIAL (reconciliação 2026-11-29; ver "Execução 2026-12-02" no fim — consumo morto removido, feature segue sem produtor de dado)
+- **Status**: RESOLVIDO (2026-12-03) — produtor `sync-risk-zones` + cron `risk-zones-sync` gravam `risk_zones` a partir do OpenWeather; `MapaRotas` deixou de usar zonas fixas. Falta só a chave do OpenWeather em produção (ver Execução 2026-12-03)
 - **Evidência (2026-11-29)**: Confirmado: supabase/functions/_shared/weather.ts:1-6 declara explicitamente 'Clima real via OpenWeather — substitui o rótulo fixo' e usa safeFetch contra api.openweathermap.org; comentário interno cita get-weather-data como mesma fonte. predict-delays/index.ts:8,192,200 e ai-logistics-assistant/index.ts:7,160-165 chamam getWeatherForRoutes e usam o resultado no prompt/dados — resolve exatamente a falha 3.24/3.25 do audit original (clima fixo). git log confirma a33c675 (#251, 'clima real OpenWeather nas functions de IA') e 1ca9d74 (#539, placeholder de secret). Continua aberto: `grep -rn get-weather-data src/ supabase/functions/` só retorna APIDocumentation.tsx:68 (doc) e o próprio teste da function — nenhum chamador funcional. useMapWeatherSync.ts:21-22 só faz `.from('risk_zones').select('*')`; LogisticsMapWidget.tsx:49,72 monta o hook mas ele não traz nenhum dado OpenWeather. scripts/ops/set_missing_secrets.sh:43 lista OPENWEATHER_API_KEY como secret esperado, mas sem Management API habilitada não há como confirmar se está configurado em produção.
 - **Falta (2026-11-29)**: 1) Decidir se useMapWeatherSync/LogisticsMapWidget deve consumir get-weather-data (hoje só mostra risk_zones) — ligar ou documentar/renomear. 2) Confirmar OPENWEATHER_API_KEY ativa em produção via chamada real a predict-delays ou get-weather-data que devolva available:true.
 
@@ -54,3 +54,40 @@
      (`useRiskZones`), que obriga a mexer em `src/hooks/index.ts:130`.
   4. Confirmar `OPENWEATHER_API_KEY` ativa em produção (item que já estava aberto na ficha) — **NÃO VERIFICADO** aqui:
      exige invocar `predict-delays`/`get-weather-data` em produção, fora do escopo desta tarefa.
+
+## Execução 2026-12-03 — produtor criado e ligado
+
+**O que faltava**: `risk_zones` tinha consumidor (mapa) e nenhum produtor. Agora existe.
+
+- **Produtor** `supabase/functions/sync-risk-zones/index.ts` (deployada em produção): lê até 20 pontos de
+  `entregas` com `latitude`/`longitude` e status diferente de `entregue`/`finalizado` (mesmo filtro de
+  `useDeliveryRoutes`), agrupa por coordenada arredondada em 3 casas (~110 m), chama `getWeather`
+  (`_shared/weather.ts`) e grava as zonas com `expires_at`. Antes de gravar, apaga as vencidas. Só aceita
+  `POST` + `x-internal-secret`/`Bearer service_role` (`verify_jwt = false` em `supabase/config.toml`).
+- **Regra clima→risco** isolada em `supabase/functions/_shared/riskZoneFromWeather.ts`: chuva
+  > =2,5/>=7,5/>=15 mm/h e vento >=10/>=17/>=25 m/s sobem a severidade para medium/high/critical; trovoada
+  > sobe para high; sem risco devolve `null` (nenhuma zona). Ação sugerida e TTL (2h para high/critical, 4h
+  > para medium) saem da mesma função.
+- **Migration** `supabase/migrations/20261203220000_risk_zones_produtor.sql` (rollback em
+  `supabase/rollbacks/`), **aplicada** (HTTP 201) e registrada em
+  `supabase_migrations.schema_migrations`: índice único `(center_lat, center_lng)` (o upsert usa
+  `ON CONFLICT`), índice `expires_at DESC` e cron `risk-zones-sync` (`7,37 * * * *`). A constraint de
+  severidade já aceitava `low/medium/high/critical` — conferido em produção, não foi tocada.
+- **Consumidor**: `src/pages/MapaRotas.tsx` deixou as 2 zonas fixas (`-46.6333, -23.5505`) e passa a usar
+  `useMapWeatherSync()`; `critical` é mapeado para `high` porque `MapboxMap` só desenha 3 níveis.
+  `useMapWeatherSync` ganhou o filtro `expires_at.is.null,expires_at.gt.<agora>` (antes trazia zona vencida)
+  e devolve `expiresAt`.
+- **Testes**: `tests/contracts/risk-zones-produtor.spec.ts` (9 casos: escala da regra, produtor agendado,
+  POST/405, tela sem zona fixa) e `src/hooks/logistics/useMapWeatherSync.test.tsx` (filtro de validade e
+  mapeamento `critical`). Ambos verdes.
+
+**Verificado em produção** (2026-12-03):
+
+- Function respondeu `{"success":true,"pontos_avaliados":0,...}` com `entregas` vazia (`count(*)` = 0) e
+  `{"pontos_avaliados":1,"clima_indisponivel":1,"zonas_risco":0}` depois de inserir 1 entrega de teste (a
+  entrega de teste foi apagada em seguida — `restantes = 0`).
+- **`OPENWEATHER_API_KEY` NÃO está configurada** em produção: cada ponto volta como `clima_indisponivel` e
+  nada é gravado. A chave não está no arquivo de credenciais nem no Vault (`anon_key`,
+  `internal_fn_secret`, `project_url`, `service_role_key`, `src_service_key`). O item 2 do "Falta" (chave
+  ativa) **segue aberto e depende do dono** — o produtor está pronto para ela.
+- **NÃO VERIFICADO**: desenho da zona no mapa com clima real (impossível sem a chave).
