@@ -29,14 +29,15 @@ test.describe("jornadas de negocio", () => {
 
     // UF destino primeiro: o <Select> do formulario e o do painel, nao o da
     // barra lateral (que tambem tem comboboxes e renderiza depois do login).
-    // `evaluate` em vez de clique: o popup do Radix reposiciona durante a
-    // animacao e o item nunca fica "stable"; o trigger nao e `<select>`
-    // nativo, entao `selectOption` recusa.
+    // Clique de verdade (nao `evaluate`): o Radix so confirma a escolha pelo
+    // caminho real de ponteiro/teclado; um `click()` sintetico abre o menu e
+    // deixa o valor em "Selecione". O trigger nao e `<select>` nativo, entao
+    // `selectOption` tambem nao serve.
     const combobox = painel.getByRole("combobox");
-    await combobox.evaluate((el: HTMLElement) => el.click());
-    const opcaoSP = page.getByRole("option", { name: "SP", exact: true });
-    await expect(opcaoSP).toBeAttached({ timeout: 10_000 });
-    await opcaoSP.evaluate((el: HTMLElement) => el.click());
+    await combobox.click();
+    await page
+      .getByRole("option", { name: "SP", exact: true })
+      .click({ timeout: 10_000 });
     await expect(combobox).toHaveText("SP");
 
     // `fill` de uma vez: se o formulario remontar no meio do preenchimento (o
