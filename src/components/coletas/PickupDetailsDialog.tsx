@@ -108,10 +108,12 @@ export function PickupDetailsDialog({
     setLoadingTimeline(false);
   }, [pickup]);
 
+  // O efeito so agenda a chamada; o fetch roda depois do render (sem setState
+  // sincrono dentro do efeito).
   useEffect(() => {
-    if (open && pickup) {
-      fetchTimeline();
-    }
+    if (!open || !pickup) return;
+    const timer = setTimeout(fetchTimeline, 0);
+    return () => clearTimeout(timer);
   }, [open, pickup, fetchTimeline]);
 
   if (!pickup) return null;

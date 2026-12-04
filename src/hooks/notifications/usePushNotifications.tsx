@@ -87,7 +87,11 @@ export const usePushNotifications = () => {
       "serviceWorker" in navigator &&
       "PushManager" in window
     ) {
-      checkSubscription();
+      // checkSubscription faz setState; roda depois do render.
+      const timer = setTimeout(() => {
+        void checkSubscription();
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [checkSubscription]);
 

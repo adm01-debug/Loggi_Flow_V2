@@ -197,7 +197,11 @@ export function SecurityOverviewPanel() {
   }, [user?.id, user?.email]);
 
   useEffect(() => {
-    if (user?.id) fetchSecurityStats();
+    if (!user?.id) return;
+    const timer = setTimeout(() => {
+      void fetchSecurityStats();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [user?.id, fetchSecurityStats]);
 
   const getSeverityColor = (severity: string) => {
