@@ -2,7 +2,7 @@
  * WhatIfPanel — Simulador de impacto combinado de mitigações selecionadas.
  * Determinístico (via simulateWhatIf), sem I/O.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { FlaskConical, Sparkles, Star, Trash2, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -47,15 +47,13 @@ const getStore = (): Storage | null => {
 
 export function WhatIfPanel({ ranked, baselineOtif }: WhatIfPanelProps) {
   const [selected, setSelected] = useState<Set<RootCauseCategory>>(new Set());
-  const [scenarios, setScenarios] = useState<SavedScenario[]>([]);
+  const [scenarios, setScenarios] = useState<SavedScenario[]>(() => {
+    const store = getStore();
+    return store ? listScenarios(store) : [];
+  });
   const [name, setName] = useState("");
   const [pickA, setPickA] = useState<string>("");
   const [pickB, setPickB] = useState<string>("__current__");
-
-  useEffect(() => {
-    const store = getStore();
-    if (store) setScenarios(listScenarios(store));
-  }, []);
 
   const projection = useMemo(
     () => simulateWhatIf(ranked, selected, baselineOtif ?? 0),

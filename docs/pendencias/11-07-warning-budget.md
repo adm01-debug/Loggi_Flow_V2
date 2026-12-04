@@ -64,3 +64,29 @@ testes**. Teto sem margem (55/55).
 8 `static-components`, 6 `refs`, 5 `immutability`, 4 `preserve-manual-memoization`, 3
 `incompatible-library` (bibliotecas sem suporte ao React Compiler), 2 `cognitive-complexity`, 2
 `max-lines`, 1 `exhaustive-deps`, 1 `no-nested-conditional`, 1 `no-nested-template-literals`.
+
+## Execucao (2026-12-03) - teto 55 -> 48 (lote 2)
+
+- `react-hooks/set-state-in-effect` (7):
+  - Disparo de fetch fora do corpo do efeito, em `setTimeout(.., 0)` com `clearTimeout` no cleanup:
+    `useDeliveryRoutes` (geocoding), `useMapWeatherSync` (`fetchRiskZones`) e `TacticalTerminal`
+    (`fetchLogs`).
+  - `OperationalPulse` monta os eventos numa funcao pura (`montarEventos`) durante o render e usa um
+    unico `setInterval` de 30 s para atualizar o relogio `agora`.
+  - `RTESLOAlertsPanel` deixou de espelhar `pending` em `fired`; a tela mostra `pending` e
+    `acknowledge()` guarda o ultimo conjunto reconhecido.
+  - `WhatIfPanel` le `scenarios` no inicializador do `useState`; `PredictionAccuracyTimeline`
+    sincroniza os inputs pela "ultima prop vista" no render.
+- `unused-imports` (3): `useEffect` orfao em `RTESLOAlertsPanel`, `WhatIfPanel` e
+  `PredictionAccuracyTimeline`.
+
+`npm run lint:budget` fecha em **48 avisos / 0 erros**, `npm run quality:report` em
+`34 files - 48 warnings - 0 errors` e `npx vitest run` em **158 arquivos / 1555 testes**.
+Teto sem margem (48/48).
+
+**Falta**: os 48 restantes - 15 `set-state-in-effect` (`PickupDetailsDialog`, `LogisticsMapWidget`,
+`MECartDialog`, `ExpeditionDetailsDialog`, `SecurityOverviewPanel`, `useAuth`, `useCostAlerts`,
+`useSLANotifications`, `useQRScanner`, `MapaRotas`...), 8 `static-components`, 6 `refs`,
+5 `immutability`, 4 `preserve-manual-memoization`, 3 `incompatible-library` (bibliotecas sem
+suporte ao React Compiler), 2 `cognitive-complexity`, 2 `max-lines`, 1 `exhaustive-deps`
+(`useNewDeviceDetection.tsx:155`), 1 `no-nested-conditional`, 1 `no-nested-template-literals`.
