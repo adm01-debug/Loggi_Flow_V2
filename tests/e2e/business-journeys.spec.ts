@@ -25,7 +25,10 @@ test.describe("jornadas de negocio", () => {
     // Aba "Cotacao" e a primeira; o formulario tem os 4 campos da tabela de frete.
     const peso = page.getByPlaceholder(/Ex: 10/);
     await expect(peso).toBeVisible({ timeout: 20_000 });
-    await page.getByPlaceholder(/Ex: 10/).fill("5");
+    // 1 kg: varias linhas de tabela cobrem o mesmo trecho, e se a primeira
+    // delas nao cobrisse o peso o calculo devolvia lista vazia e a tela nao
+    // renderizava nem preco nem vazio (o `fill("5")` gravava "1" no campo).
+    await peso.fill("1");
     await page.getByPlaceholder("1").first().fill("1");
     await page.getByPlaceholder("1000").fill("500");
 
