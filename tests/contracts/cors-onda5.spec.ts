@@ -14,18 +14,22 @@ const FUNCOES: Record<string, number> = {
   "new-device-alert": 5, // +1: o 429 do rate limit (07-09)
   "send-password-reset": 11, // +1: o 429 do rate limit (07-09)
   "validate-login": 8,
-  "log-login-attempt": 5, // +1: o 429 do rate limit (07-09)
+  // -1: o 500 virou `internalErrorResponse` (grupo A, achado 4), que monta a
+  // resposta dentro de _shared/httpError.ts; o 400 agora cobre email e success.
+  "log-login-attempt": 4, // +1: o 429 do rate limit (07-09)
   "log-security-event": 6,
   "check-password-breach": 6, // +1: o 429 do rate limit (07-09)
   // test-connection passou a explicar a falha do webhook (inalcancavel, corpo nao-JSON
   // e HTTP sem detalhe): 3 respostas novas, todas com os headers resolvidos.
-  "bitrix24-integration": 22, // +1: 401 do requireUser (07-06)
+  // +3: o webhook do Bitrix (ficha 05-01 item 2): 400 sem dados, 503 sem
+  // application_token e 401 de assinatura — todas com os headers resolvidos.
+  "bitrix24-integration": 25, // +1: 401 do requireUser (07-06)
   "execute-protocol": 4, // -1: os dois 401 viraram um, com requireRole (07-06)
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
   "ocr-receipt-processor": 4,
   "webhook-status": 5,
   "normalize-freight-response": 4,
-  "nexus-auto-healing": 3,
+  "nexus-auto-healing": 4, // +1: 405 para metodo que nao e POST (funcao grava reparos)
   "accuracy-weekly-digest": 8, // +1: 401 do disparo em massa (07-06)
   "geocode-address": 2,
 };

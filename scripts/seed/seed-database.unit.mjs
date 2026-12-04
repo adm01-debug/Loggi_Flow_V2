@@ -394,7 +394,7 @@ describe('guardas antes de qualquer requisição', { concurrency: true }, () => 
     assert.deepEqual(r.fora, []);
   });
   test('produção confirmada + senha própria: só então tenta a rede (bloqueada pela sentinela) e falha sem vazar senha', async () => {
-    const r = await rodar(['--confirmar-producao'], { SUPABASE_URL: PRODUCAO, SUPABASE_SERVICE_ROLE_KEY: CHAVE, SEED_PASSWORD: 'senha-senha-11' });
+    const r = await rodar(['--apply', '--confirmar-producao'], { SUPABASE_URL: PRODUCAO, SUPABASE_SERVICE_ROLE_KEY: CHAVE, SEED_PASSWORD: 'senha-senha-11' });
     assert.equal(r.status, 1);
     assert.ok(r.fora.length >= 1 && r.fora.every((u) => u.startsWith(PRODUCAO)), `esperava tentativa só em produção: ${r.fora}`);
     assert.match(r.stdout, /Alvo: PRODUÇÃO/);
@@ -422,7 +422,7 @@ describe('guardas antes de qualquer requisição', { concurrency: true }, () => 
       assert.deepEqual(r.fora, []);
     });
   }
-  for (const flag of ['--dryrun', '--dry-run=true', '--apply', 'extra']) {
+  for (const flag of ['--dryrun', '--dry-run=true', '--aplly', 'extra']) {
     test(`argumento desconhecido (${flag}): recusa em vez de gravar`, () => comFake({}, async (fake) => {
       const r = await rodar([flag], envDe(fake));
       assert.equal(r.status, 1);
@@ -430,8 +430,15 @@ describe('guardas antes de qualquer requisição', { concurrency: true }, () => 
       assert.equal(fake.requisicoes.length, 0);
     }));
   }
+  test('sem --apply e sem --dry-run: recusa antes de qualquer escrita', () => comFake({}, async (fake) => {
+    const r = await rodar([], envDe(fake));
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /--apply/);
+    assert.equal(fake.requisicoes.length, 0);
+    assert.deepEqual(r.fora, []);
+  }));
   test('SEED_TIMEOUT_MS inválido: recusa', () => comFake({}, async (fake) => {
-    const r = await rodar([], envDe(fake, { SEED_TIMEOUT_MS: 'abc' }));
+    const r = await rodar(['--apply'], envDe(fake, { SEED_TIMEOUT_MS: 'abc' }));
     assert.equal(r.status, 1);
     assert.match(r.stderr, /SEED_TIMEOUT_MS/);
     assert.equal(fake.requisicoes.length, 0);
@@ -469,7 +476,7 @@ describe('--dry-run', { concurrency: true }, () => {
 
 describe('execução completa', { concurrency: true }, () => {
   test('banco vazio: tudo entra, nenhuma requisição é recusada, FKs fecham', () => comFake({}, async (fake) => {
-    const r = await rodar([], envDe(fake));
+    const r = await rodar(['--apply'], envDe(fake));
     assert.equal(r.status, 0, r.saida);
     assert.deepEqual(fake.requisicoes.filter((q) => q.status >= 400), []);
     assert.deepEqual(contagens(fake), ESPERADO);
@@ -490,7 +497,7 @@ describe('execução completa', { concurrency: true }, () => {
   }));
 
   test('toda escrita só usa coluna que existe em types.ts e ON CONFLICT com UNIQUE', () => comFake({}, async (fake) => {
-    assert.equal((await rodar([], envDe(fake))).status, 0);
+    assert.equal((await rodar(['--apply'], envDe(fake))).status, 0);
     const usadas = new Set();
     for (const q of escritas(fake).filter((x) => x.caminho.startsWith('/rest/v1/'))) {
       const t = q.caminho.slice('/rest/v1/'.length);
@@ -505,11 +512,11 @@ describe('execução completa', { concurrency: true }, () => {
   }));
 
   test('idempotência: a 2ª execução não grava linha nova e mantém as mesmas chaves', () => comFake({}, async (fake) => {
-    assert.equal((await rodar([], envDe(fake))).status, 0);
+    assert.equal((await rodar(['--apply'], envDe(fake))).status, 0);
     const chaves1 = fake.chaves();
     const ids1 = JSON.stringify(fake.tabelas.entregas.map((l) => l.id));
     const antes = fake.requisicoes.length;
-    const r2 = await rodar([], envDe(fake));
+    const r2 = await rodar(['--apply'], envDe(fake));
     assert.equal(r2.status, 0, r2.saida);
     assert.deepEqual(contagens(fake), ESPERADO);
     assert.deepEqual(fake.chaves(), chaves1);
@@ -529,7 +536,7 @@ describe('execução completa', { concurrency: true }, () => {
     const vistas = [];
     for (let i = 0; i < 2; i++) {
       await comFake({}, async (fake) => {
-        assert.equal((await rodar([], envDe(fake))).status, 0);
+        assert.equal((await rodar(['--apply'], envDe(fake))).status, 0);
         const c = fake.chaves();
         vistas.push(Object.fromEntries(fixas.map((t) => [t, c[t]])));
       });
@@ -538,16 +545,28 @@ describe('execução completa', { concurrency: true }, () => {
     assert.equal(vistas[0].clientes.length, 10);
   });
 
+  test('valores fictícios são reproduzíveis: dois bancos recebem os mesmos telefones', async () => {
+    const telefones = [];
+    for (let i = 0; i < 2; i++) {
+      await comFake({}, async (fake) => {
+        assert.equal((await rodar(['--apply'], envDe(fake))).status, 0);
+        telefones.push(['clientes', 'fornecedores'].map((t) => fake.tabelas[t].map((l) => `${l.cnpj}=${l.contato_telefone}`).sort()));
+      });
+    }
+    assert.ok(telefones[0][0].length > 0 && telefones[0][1].length > 0);
+    assert.deepEqual(telefones[0], telefones[1]);
+  });
+
   test('retoma depois de falha parcial: a reexecução completa o que faltou sem duplicar', async () => {
     const falhar = { conciliacoes: { status: 500 } };
     await comFake({ falhar }, async (fake) => {
-      const r1 = await rodar([], envDe(fake));
+      const r1 = await rodar(['--apply'], envDe(fake));
       assert.equal(r1.status, 1);
       assert.equal(fake.tabelas.entregas.length, 15);
       assert.equal(fake.tabelas.notifications.length, 0);
       assert.match(r1.stderr, /reexecute/);
       delete falhar.conciliacoes;
-      const r2 = await rodar([], envDe(fake));
+      const r2 = await rodar(['--apply'], envDe(fake));
       assert.equal(r2.status, 0, r2.saida);
       assert.deepEqual(contagens(fake), ESPERADO);
     });
@@ -561,7 +580,7 @@ describe('execução completa', { concurrency: true }, () => {
       system_heartbeat: [{ service_name: 'api', status: 'degraded' }],
     },
   }, async (fake) => {
-    const r = await rodar([], envDe(fake));
+    const r = await rodar(['--apply'], envDe(fake));
     assert.equal(r.status, 0, r.saida);
     assert.deepEqual(contagens(fake), ESPERADO);
     assert.equal(fake.tabelas.achievements.find((l) => l.code === 'first_delivery').xp_reward, 999);
@@ -575,7 +594,7 @@ describe('execução completa', { concurrency: true }, () => {
     usuarios: [...Array.from({ length: 430 }, (_, i) => ({ email: `real${i}@empresa.test` })), { email: 'admin@loggiflow.com.br' }, ...Array.from({ length: 19 }, (_, i) => ({ email: `outro${i}@empresa.test` }))],
   }, async (fake) => {
     const adminId = fake.usuarios[430].id;
-    const r = await rodar([], envDe(fake));
+    const r = await rodar(['--apply'], envDe(fake));
     assert.equal(r.status, 0, r.saida);
     assert.equal(fake.usuarios.filter((u) => u.email === 'admin@loggiflow.com.br').length, 1);
     assert.equal(fake.usuarios.length, 453);
@@ -585,7 +604,7 @@ describe('execução completa', { concurrency: true }, () => {
   }));
 
   test('SEED_PASSWORD própria: vai para o Auth e nunca para a saída', () => comFake({}, async (fake) => {
-    const r = await rodar([], envDe(fake, { SEED_PASSWORD: 'Outra$Senha 123' }));
+    const r = await rodar(['--apply'], envDe(fake, { SEED_PASSWORD: 'Outra$Senha 123' }));
     assert.equal(r.status, 0, r.saida);
     assert.ok(fake.usuarios.every((u) => u.senha === 'Outra$Senha 123'));
     assert.ok(!r.saida.includes('Outra$Senha 123'));
@@ -593,13 +612,13 @@ describe('execução completa', { concurrency: true }, () => {
   }));
 
   test('roda a partir de outro diretório (cwd fora do repo)', () => comFake({}, async (fake) => {
-    const r = await rodar([], envDe(fake), { cwd: tmp });
+    const r = await rodar(['--apply'], envDe(fake), { cwd: tmp });
     assert.equal(r.status, 0, r.saida);
     assert.deepEqual(contagens(fake), ESPERADO);
   }));
 
   test('URL com barra final e via VITE_SUPABASE_URL também funcionam', () => comFake({}, async (fake) => {
-    const r = await rodar([], { VITE_SUPABASE_URL: `${fake.url}/`, SUPABASE_SERVICE_ROLE_KEY: CHAVE });
+    const r = await rodar(['--apply'], { VITE_SUPABASE_URL: `${fake.url}/`, SUPABASE_SERVICE_ROLE_KEY: CHAVE });
     assert.equal(r.status, 0, r.saida);
     assert.deepEqual(contagens(fake), ESPERADO);
   }));
@@ -610,7 +629,7 @@ describe('erro não é engolido', { concurrency: true }, () => {
     'cotacoes_frete', 'achievements', 'reward_items', 'conciliacoes', 'notifications', 'ip_access_rules', 'geo_blocking_rules', 'audit_logs',
     'system_heartbeat', 'auth:listar', 'auth:criar']) {
     test(`falha em ${alvo}: sai com código ≠ 0, diz onde foi e não anuncia sucesso`, () => comFake({ falhar: { [alvo]: { status: 500 } } }, async (fake) => {
-      const r = await rodar([], envDe(fake));
+      const r = await rodar(['--apply'], envDe(fake));
       assert.equal(r.status, 1, r.saida);
       assert.match(r.stderr, /Erro durante seed/);
       assert.match(r.stderr, new RegExp(alvo.startsWith('auth:') ? 'auth' : alvo));
@@ -621,7 +640,7 @@ describe('erro não é engolido', { concurrency: true }, () => {
   }
   for (const alvo of ['clientes', 'entregas', 'notifications', 'system_heartbeat']) {
     test(`consulta passa mas o INSERT em ${alvo} é recusado: mesma falha explícita`, () => comFake({ falhar: { [alvo]: { status: 500, metodo: 'POST' } } }, async (fake) => {
-      const r = await rodar([], envDe(fake));
+      const r = await rodar(['--apply'], envDe(fake));
       assert.equal(r.status, 1, r.saida);
       assert.match(r.stderr, new RegExp(`${alvo} \\(insert\\): falha injetada`));
       assert.equal(fake.tabelas[alvo].length, 0);
@@ -629,20 +648,20 @@ describe('erro não é engolido', { concurrency: true }, () => {
     }));
   }
   test('service key recusada (401): falha sem imprimir a chave', () => comFake({ chave: 'outra-chave-esperada-pelo-servidor' }, async (fake) => {
-    const r = await rodar([], envDe(fake));
+    const r = await rodar(['--apply'], envDe(fake));
     assert.equal(r.status, 1);
     assert.match(r.stderr, /Erro durante seed/);
     assert.equal(fake.tabelas.clientes.length, 0);
   }));
   test('servidor que nunca responde: desiste no SEED_TIMEOUT_MS em vez de travar', () => comFake({ travar: true }, async (fake) => {
     const t0 = Date.now();
-    const r = await rodar([], envDe(fake, { SEED_TIMEOUT_MS: '400' }), { limiteMs: 20000 });
+    const r = await rodar(['--apply'], envDe(fake, { SEED_TIMEOUT_MS: '400' }), { limiteMs: 20000 });
     assert.equal(r.status, 1, r.saida);
     assert.match(r.stderr, /Erro durante seed/);
     assert.ok(Date.now() - t0 < 15000);
   }));
   test('servidor fora do ar (conexão recusada): falha com mensagem', async () => {
-    const r = await rodar([], { SUPABASE_URL: 'http://127.0.0.1:9', SUPABASE_SERVICE_ROLE_KEY: CHAVE });
+    const r = await rodar(['--apply'], { SUPABASE_URL: 'http://127.0.0.1:9', SUPABASE_SERVICE_ROLE_KEY: CHAVE });
     assert.equal(r.status, 1);
     assert.match(r.stderr, /Erro durante seed/);
   });

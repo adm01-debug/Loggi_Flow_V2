@@ -7,7 +7,13 @@ import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { requireString, ValidationError } from "../_shared/validate.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
-import { asRecord, buildReportFields, isAllowedAction } from "./fields.ts";
+import {
+  asRecord,
+  buildReportFields,
+  isAllowedAction,
+  isReportTypeSuportado,
+  REPORT_TYPES,
+} from "./fields.ts";
 import { proximoEnvio } from "./agenda.ts";
 
 // Lido por requisicao, nao no import: constante de modulo congela o valor no
@@ -82,6 +88,19 @@ export const handler = async (req: Request) => {
         const campos = buildReportFields(reportData, {
           exigirObrigatorios: true,
         });
+        // `next_send_at` nasce NULL (sem default, sem trigger) e o filtro de
+        // vencidos leria NULL como "vencido agora": um "diario 08:00" cadastrado
+        // as 15h02 sairia as 15h07, 17 horas fora do combinado. O primeiro envio
+        // vem da agenda informada. Os defaults abaixo sao os das colunas
+        // (frequency 'weekly', time_of_day '08:00').
+        campos.next_send_at = proximoEnvio(new Date(), {
+          frequency: String(campos.frequency ?? "weekly"),
+          time_of_day: (campos.time_of_day as string | null) ?? null,
+          day_of_week: (campos.day_of_week as number | null) ?? null,
+          day_of_month: (campos.day_of_month as number | null) ?? null,
+        }).toISOString();
+        const defeitoFiltro = defeitoDeFiltro(campos.filters);
+        if (defeitoFiltro) throw new ValidationError("filters", defeitoFiltro);
         // Etapas 143/144: só campos da allowlist; user_id vem das claims.
         const { data, error } = await supabase
           .from("scheduled_reports")
@@ -112,6 +131,35 @@ export const handler = async (req: Request) => {
             "reportData",
             "reportData has no updatable field",
           );
+        }
+        const defeitoFiltroUpdate = defeitoDeFiltro(campos.filters);
+        if (defeitoFiltroUpdate) {
+          throw new ValidationError("filters", defeitoFiltroUpdate);
+        }
+        // Mudar frequencia ou horario sem recalcular `next_send_at` mantinha o
+        // proximo envio no horario antigo. A agenda e o que o cliente mandou
+        // sobre o que esta gravado (update parcial).
+        if (
+          ["frequency", "time_of_day", "day_of_week", "day_of_month"].some(
+            (campo) => campo in campos,
+          )
+        ) {
+          const { data: atual } = await supabase
+            .from("scheduled_reports")
+            .select("frequency, time_of_day, day_of_week, day_of_month")
+            .eq("id", id)
+            .eq("user_id", userId)
+            .maybeSingle();
+          const agenda = { ...(atual ?? {}), ...campos } as Record<
+            string,
+            unknown
+          >;
+          campos.next_send_at = proximoEnvio(new Date(), {
+            frequency: String(agenda.frequency ?? "weekly"),
+            time_of_day: (agenda.time_of_day as string | null) ?? null,
+            day_of_week: (agenda.day_of_week as number | null) ?? null,
+            day_of_month: (agenda.day_of_month as number | null) ?? null,
+          }).toISOString();
         }
         const { data, error } = await supabase
           .from("scheduled_reports")
@@ -156,10 +204,19 @@ export const handler = async (req: Request) => {
 
       case "generate": {
         const geracao = asRecord(reportData);
+        // Tipo fora da lista caia no `default` de generateReportData e saia como
+        // "Relatorio de <tipo> - undefined", sem resumo, por e-mail.
+        const tipo = requireString(geracao, "report_type", { maxLength: 64 });
+        if (!isReportTypeSuportado(tipo)) {
+          throw new ValidationError(
+            "report_type",
+            `report_type must be one of: ${REPORT_TYPES.join(", ")}`,
+          );
+        }
         // Generate report data based on type
         const report = await generateReportData(
           supabase,
-          requireString(geracao, "report_type", { maxLength: 64 }),
+          tipo,
           geracao.filters,
         );
 
@@ -385,47 +442,133 @@ async function sendReportEmail(
     </div>
   `;
 
-  try {
-    const res = await safeFetch("https://api.resend.com/emails", {
-      circuitBreakerName: null, // breaker "resend-api" ja aplicado no withCircuitBreaker (se usado no envio)
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        from: "LogiFlow Reports <notificacoes@promobrindes.com.br>",
-        to: recipients,
-        subject,
-        html,
-      }),
-    });
+  const res = await safeFetch("https://api.resend.com/emails", {
+    circuitBreakerName: null, // breaker "resend-api" ja aplicado no withCircuitBreaker (se usado no envio)
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      from: "LogiFlow Reports <notificacoes@promobrindes.com.br>",
+      to: recipients,
+      subject,
+      html,
+    }),
+  });
 
-    if (!res.ok) {
-      const errorData = await res.json();
-      log.error("[Scheduled Reports] Resend API error:", errorData);
-    } else {
-      log.info("[Scheduled Reports] Email sent successfully to:", {
-        recipients: recipients.join(", "),
-      });
-    }
-  } catch (err) {
-    log.error("[Scheduled Reports] Failed to send email:", { err });
+  if (!res.ok) {
+    // Resend recusando o e-mail CONTAVA como enviado: nem este `if` nem o
+    // safeFetch lancavam por status non-2xx, entao o circuito nunca abria, a
+    // linha era reagendada como enviada e o run_due respondia "enviados: 1"
+    // sem ninguem receber, nenhum dia. Falha de envio precisa lancar.
+    const detalhe = await res.text().catch(() => "");
+    log.error("[Scheduled Reports] Resend recusou o envio:", {
+      status: res.status,
+      detalhe: detalhe.slice(0, 300),
+    });
+    throw new Error(`Resend respondeu ${res.status}`);
   }
+  log.info("[Scheduled Reports] Email sent successfully to:", {
+    recipients: recipients.join(", "),
+  });
 }
 
 serve(handler);
 
+/** Destinatarios de fato utilizaveis (a coluna aceita array vazio). */
+function destinatariosValidos(valor: unknown): string[] {
+  return Array.isArray(valor)
+    ? valor.filter(
+        (r: unknown): r is string =>
+          typeof r === "string" && r.trim().length > 0,
+      )
+    : [];
+}
+
+/**
+ * Motivo pelo qual este `filters` nao pode valer, ou `null`.
+ *
+ * `filters` e gravado pela tela mas NENHUMA consulta de generateReportData o
+ * aplica. Enviar "entregas do cliente X" com a base inteira dentro — nome de
+ * transportadora e de cliente de terceiros — para os e-mails desse cliente e
+ * vazamento. Enquanto a semantica de `filters` nao existir no codigo, nenhuma
+ * das duas pontas aceita filtro.
+ *
+ * Usada na GRAVACAO (create/update) e no ENVIO (run_due) de proposito: recusar
+ * so no envio fazia a tela responder 200 e dizer "Relatorio agendado criado!"
+ * para um cadastro que o cron nunca enviava. A regra e de semantica, nao de
+ * formato, por isso mora aqui e nao na allowlist de fields.ts.
+ */
+function defeitoDeFiltro(filtros: unknown): string | null {
+  if (filtros === null || filtros === undefined) return null;
+  if (typeof filtros !== "object" || Array.isArray(filtros)) {
+    return "filters deve ser objeto ou null";
+  }
+  if (Object.keys(filtros as Record<string, unknown>).length > 0) {
+    return "filtro nao suportado: nenhuma consulta de relatorio aplica filters";
+  }
+  return null;
+}
+
+/**
+ * Motivo pelo qual este cadastro **nao tem como** ser enviado, ou `null`.
+ *
+ * Nao e falha transitoria: nenhuma rodada futura resolveria sozinha.
+ */
+function defeitoDeCadastro(relatorio: Record<string, unknown>): string | null {
+  if (destinatariosValidos(relatorio.recipients).length === 0) {
+    return "sem destinatario";
+  }
+  if (!isReportTypeSuportado(relatorio.report_type)) {
+    return `tipo nao suportado (${String(relatorio.report_type)})`;
+  }
+  return defeitoDeFiltro(relatorio.filters);
+}
+
 /**
  * Gera e envia os relatorios vencidos, e reagenda cada um (ficha 06-03).
  *
- * Vencido = `is_active` e (`next_send_at <= now()` ou `next_send_at` nulo — o
- * caso de quem foi criado antes de existir agendamento). O lote e pequeno de
- * proposito: o cron roda de novo em seguida e pega o resto, em vez de uma
- * chamada longa correr o risco de estourar o tempo da function no meio.
+ * Vencido = `is_active` e `next_send_at <= now()`. `next_send_at` nulo entra no
+ * mesmo lote, mas **nao** e vencido: e linha que nunca foi agendada (criada
+ * antes de existir agendamento) — ganha `next_send_at` e espera a hora.
+ *
+ * Cada linha e **reservada antes do envio** (UPDATE condicional que avanca
+ * `next_send_at`): no maximo um e-mail por ocorrencia, mesmo se a function cair
+ * no meio ou duas execucoes se cruzarem. Se o envio nem chegou a ser tentado
+ * (breaker aberto, falha ao gerar), a reserva **volta atras** e a linha segue
+ * vencida — ocorrencia so se perde depois de um request de e-mail de verdade.
+ * Cadastro que nao tem como ser enviado e apenas reagendado, sem envio: sai da
+ * fila, nao queima consulta a cada 10 minutos e continua ativo para o dono.
+ *
+ * O lote e pequeno de proposito: o cron roda de novo em seguida e pega o resto,
+ * em vez de uma chamada longa correr o risco de estourar o tempo da function.
  */
 async function executarVencidos(supabase: ReturnType<typeof supabaseAdmin>) {
   const agora = new Date();
+  const resendApiKey = Deno.env.get("RESEND_API_KEY");
+  if (!resendApiKey) {
+    // Sem a chave nenhum envio e possivel: varrer a tabela e gerar relatorio
+    // para jogar fora, a cada 10 minutos, so gasta banco. A falha e global e
+    // precisa aparecer na resposta, nao linha por linha.
+    log.error(
+      "[Scheduled Reports] run_due abortado: RESEND_API_KEY ausente, nada processado",
+    );
+    return new Response(
+      JSON.stringify({
+        success: false,
+        error: "RESEND_API_KEY ausente",
+        vencidos: 0,
+        enviados: 0,
+        detalhe: [],
+      }),
+      {
+        status: 503,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
+    );
+  }
+
   const { data: vencidos, error } = await supabase
     .from("scheduled_reports")
     .select(
@@ -438,70 +581,177 @@ async function executarVencidos(supabase: ReturnType<typeof supabaseAdmin>) {
 
   if (error) throw error;
 
-  const resendApiKey = Deno.env.get("RESEND_API_KEY");
   const resultado: Array<{ id: string; enviado: boolean; motivo?: string }> =
     [];
 
   for (const relatorio of vencidos ?? []) {
+    const id = String(relatorio.id);
     try {
-      const report = await generateReportData(
-        supabase,
-        String(relatorio.report_type ?? ""),
-        relatorio.filters,
-      );
-      const destinatarios = Array.isArray(relatorio.recipients)
-        ? relatorio.recipients.filter(
-            (r: unknown): r is string =>
-              typeof r === "string" && r.trim().length > 0,
-          )
-        : [];
+      const agenda = {
+        frequency: String(relatorio.frequency ?? "daily"),
+        time_of_day: relatorio.time_of_day as string | null,
+        day_of_week: relatorio.day_of_week as number | null,
+        day_of_month: relatorio.day_of_month as number | null,
+      };
+      const destinatarios = destinatariosValidos(relatorio.recipients);
+      const proximo = proximoEnvio(agora, agenda);
 
-      let enviado = false;
-      let motivo: string | undefined;
-      if (destinatarios.length === 0) {
-        motivo = "sem destinatario";
-      } else if (!resendApiKey) {
-        // Sem a chave nao se finge envio: o relatorio continua vencido ate a
-        // proxima rodada, e o motivo fica no log e na resposta.
-        motivo = "RESEND_API_KEY ausente";
-      } else {
+      const defeito = defeitoDeCadastro(relatorio as Record<string, unknown>);
+      if (defeito) {
+        // `nullsFirst` deixava estes registros na cabeca da fila para sempre:
+        // com 25 deles, nenhum relatorio valido era processado em rodada
+        // nenhuma. Reagendar tira a linha da fila de vencidos sem destruir
+        // nada: nao gera consulta nem e-mail, e o lote seguinte anda.
+        //
+        // Antes isto gravava `is_active = false`. Desativar sozinho e
+        // IRREVERSIVEL pela tela — ScheduledReportsManager.tsx so mostra o
+        // badge Ativo/Inativo, nao tem botao de religar — e o motivo nao cabe
+        // em coluna nenhuma sem DDL (decisao do dono): o dono ficava com o
+        // relatorio morto, sem explicacao e sem caminho de volta. O cadastro
+        // continua ativo e o motivo vai para o log e para a resposta do
+        // run_due; a gravacao agora recusa `filters` na hora (defeitoDeFiltro),
+        // que era a unica forma de criar um cadastro assim pela tela.
+        const { error: erroReagenda } = await supabase
+          .from("scheduled_reports")
+          .update({ next_send_at: proximo.toISOString() })
+          .eq("id", relatorio.id);
+        if (erroReagenda) throw erroReagenda;
+        log.error(
+          "[Scheduled Reports] cadastro sem envio possivel, reagendado",
+          {
+            id,
+            motivo: defeito,
+            proximo: proximo.toISOString(),
+          },
+        );
+        resultado.push({
+          id,
+          enviado: false,
+          motivo: `nao enviado: ${defeito}`,
+        });
+        continue;
+      }
+
+      if (relatorio.next_send_at === null) {
+        const { error: erroAgenda } = await supabase
+          .from("scheduled_reports")
+          .update({ next_send_at: proximo.toISOString() })
+          .eq("id", relatorio.id)
+          .is("next_send_at", null);
+        if (erroAgenda) throw erroAgenda;
+        resultado.push({
+          id,
+          enviado: false,
+          motivo: `agendado para ${proximo.toISOString()}`,
+        });
+        log.info("[Scheduled Reports] relatorio agendado sem envio", {
+          id,
+          proximo: proximo.toISOString(),
+        });
+        continue;
+      }
+
+      // Reserva ANTES de enviar: o UPDATE so casa se `next_send_at` continuar o
+      // que o SELECT leu. Quem reservou envia; quem nao reservou nao envia de
+      // novo. O preco e deliberado: falha DEPOIS de o e-mail sair perde a
+      // ocorrencia, em vez de reenviar o mesmo e-mail a cada 10 minutos para
+      // sempre — e era isso que acontecia quando o UPDATE pos-envio falhava.
+      const { data: reservadas, error: erroReserva } = await supabase
+        .from("scheduled_reports")
+        .update({ next_send_at: proximo.toISOString() })
+        .eq("id", relatorio.id)
+        .eq("next_send_at", relatorio.next_send_at as string)
+        .select("id");
+      if (erroReserva) throw erroReserva;
+      if (!reservadas || reservadas.length === 0) {
+        resultado.push({
+          id,
+          enviado: false,
+          motivo: "ja reservado por outra execucao",
+        });
+        continue;
+      }
+
+      // `false` enquanto nenhum request de e-mail comecou. Sem isto, o breaker
+      // "resend-api" aberto (_shared/circuitBreaker.ts:48 recusa sem chamar o
+      // Resend depois de 3 falhas) e qualquer erro ao gerar o relatorio
+      // consumiam a ocorrencia de uma linha que nunca teve UMA tentativa de
+      // envio: o relatorio daquele periodo simplesmente nao saia, sem ninguem
+      // ver. Com 25 linhas por tique, uma indisponibilidade do Resend queimava
+      // o lote inteiro. Envio ja tentado MANTEM a reserva: reenviar o mesmo
+      // e-mail a cada 10 minutos (achado 1) e pior que perder uma ocorrencia.
+      let envioTentado = false;
+      try {
+        const report = await generateReportData(
+          supabase,
+          String(relatorio.report_type),
+          relatorio.filters,
+        );
         await withCircuitBreaker("resend-api", async () => {
+          envioTentado = true;
           await sendReportEmail(destinatarios, report, resendApiKey);
         });
-        enviado = true;
-      }
-
-      if (enviado) {
-        const proximo = proximoEnvio(agora, {
-          frequency: String(relatorio.frequency ?? "daily"),
-          time_of_day: relatorio.time_of_day as string | null,
-          day_of_week: relatorio.day_of_week as number | null,
-          day_of_month: relatorio.day_of_month as number | null,
+      } catch (erroEnvio) {
+        let reservaDesfeita = false;
+        if (!envioTentado) {
+          // Condicionado ao valor que ESTA reserva gravou: se outra execucao
+          // mexeu na linha no meio, nao se desfaz o trabalho dela.
+          const { error: erroVolta } = await supabase
+            .from("scheduled_reports")
+            .update({ next_send_at: relatorio.next_send_at as string })
+            .eq("id", relatorio.id)
+            .eq("next_send_at", proximo.toISOString());
+          reservaDesfeita = !erroVolta;
+          if (erroVolta) {
+            log.error("[Scheduled Reports] reserva nao desfeita", {
+              id,
+              code: erroVolta.code,
+            });
+          }
+        }
+        log.error("[Scheduled Reports] falha ao gerar ou enviar relatorio", {
+          id,
+          error:
+            erroEnvio instanceof Error ? erroEnvio.message : String(erroEnvio),
+          envioTentado,
+          reservaDesfeita,
         });
-        const { error: erroUpdate } = await supabase
-          .from("scheduled_reports")
-          .update({
-            last_sent_at: agora.toISOString(),
-            next_send_at: proximo.toISOString(),
-          })
-          .eq("id", relatorio.id);
-        if (erroUpdate) throw erroUpdate;
+        resultado.push({
+          id,
+          enviado: false,
+          motivo: reservaDesfeita
+            ? "nao enviado, ocorrencia mantida"
+            : "erro ao gerar ou enviar",
+        });
+        continue;
       }
 
-      resultado.push({ id: String(relatorio.id), enviado, motivo });
-      log.info("[Scheduled Reports] relatorio processado", {
-        id: String(relatorio.id),
-        enviado,
-        motivo,
+      // Depois do envio `last_sent_at` e so registro: se este UPDATE falhar, a
+      // reserva ja avancou `next_send_at` e nao ha reenvio.
+      const { error: erroUpdate } = await supabase
+        .from("scheduled_reports")
+        .update({ last_sent_at: agora.toISOString() })
+        .eq("id", relatorio.id);
+      if (erroUpdate) {
+        log.error("[Scheduled Reports] enviado, mas last_sent_at nao gravou", {
+          id,
+          code: erroUpdate.code,
+        });
+      }
+
+      resultado.push({ id, enviado: true });
+      log.info("[Scheduled Reports] relatorio enviado", {
+        id,
+        proximo: proximo.toISOString(),
       });
     } catch (erro) {
       // Um relatorio com problema nao pode impedir os outros de sair.
       log.error("[Scheduled Reports] falha ao processar relatorio", {
-        id: String(relatorio.id),
+        id,
         error: erro instanceof Error ? erro.message : String(erro),
       });
       resultado.push({
-        id: String(relatorio.id),
+        id,
         enviado: false,
         motivo: "erro ao gerar ou enviar",
       });

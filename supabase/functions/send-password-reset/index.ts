@@ -19,32 +19,6 @@ serve(async (req: Request) => {
     return new Response(null, { headers });
   }
 
-  // Rate limit por IP (pedido de redefinicao de senha: 5/min por IP). Esta funcao nao tinha limite nenhum, apesar de
-  // `docs/SECURITY_AUDIT_REPORT.md` afirmar que as funcoes sensiveis tinham
-  // (ficha docs/pendencias/07-09-rate-limiting.md). Versao `Safe`: se o limitador
-  // nao alcancar `rate_limit_logs`, segue permitindo e registra — indisponibilidade
-  // aqui machuca mais que excesso de chamada, e a auth da funcao continua valendo.
-  const rateLimit = await checkRateLimitSafe(req, "send-password-reset", {
-    maxRequests: 5,
-    windowMs: 60000,
-  });
-  if (!rateLimit.allowed) {
-    return new Response(
-      JSON.stringify({
-        error: "rate_limited",
-        message: "Muitas requisicoes. Tente novamente em alguns instantes.",
-      }),
-      {
-        status: 429,
-        headers: {
-          ...headers,
-          "Content-Type": "application/json",
-          "Retry-After": "60",
-        },
-      },
-    );
-  }
-
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -95,6 +69,37 @@ serve(async (req: Request) => {
         {
           status: 403,
           headers: { ...headers, "Content-Type": "application/json" },
+        },
+      );
+    }
+
+    // Rate limit por IP (pedido de redefinicao de senha: 5/min por IP). Esta funcao nao tinha limite nenhum, apesar de
+    // `docs/SECURITY_AUDIT_REPORT.md` afirmar que as funcoes sensiveis tinham
+    // (ficha docs/pendencias/07-09-rate-limiting.md). Versao `Safe`: se o limitador
+    // nao alcancar `rate_limit_logs`, segue permitindo e registra — indisponibilidade
+    // aqui machuca mais que excesso de chamada, e a auth da funcao continua valendo.
+    //
+    // Fica DEPOIS do guarda de admin: o limitador grava em `rate_limit_logs` com
+    // o service_role, e quem nao e admin (ou nem tem token) nao pode gravar
+    // linha permanente no banco. O que o limite protege e o envio de e-mail,
+    // que so acontece daqui para baixo.
+    const rateLimit = await checkRateLimitSafe(req, "send-password-reset", {
+      maxRequests: 5,
+      windowMs: 60000,
+    });
+    if (!rateLimit.allowed) {
+      return new Response(
+        JSON.stringify({
+          error: "rate_limited",
+          message: "Muitas requisicoes. Tente novamente em alguns instantes.",
+        }),
+        {
+          status: 429,
+          headers: {
+            ...headers,
+            "Content-Type": "application/json",
+            "Retry-After": "60",
+          },
         },
       );
     }

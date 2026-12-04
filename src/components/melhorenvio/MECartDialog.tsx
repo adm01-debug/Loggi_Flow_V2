@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -9,10 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Loader2, ShoppingCart } from "lucide-react";
 import { MEAddressBlock } from "./MEAddressBlock";
-import {
-  validateCartForms,
-  type AddressFormValues,
-} from "./MECartValidation";
+import { validateCartForms, type AddressFormValues } from "./MECartValidation";
 
 interface CartDialogData {
   service: number;
@@ -85,18 +82,24 @@ export function MECartDialog({
   onAddToCart,
   isInserting,
 }: MECartDialogProps) {
+  // Cada abertura do dialogo recebe um rascunho novo do destinatario. O
+  // formulario guarda a "chave" (dialogo + CEP) da abertura atual: quando muda,
+  // o render troca o rascunho em vez de resetar tudo dentro de um efeito.
   const [cartForm, setCartForm] = useState<AddressFormValues>(() =>
     emptyReceiverForm(cepDestino),
   );
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
-
-  useEffect(() => {
-    if (!cartDialog) return;
+  const [abertura, setAbertura] = useState({ cartDialog, cepDestino });
+  if (
+    abertura.cartDialog !== cartDialog ||
+    abertura.cepDestino !== cepDestino
+  ) {
+    setAbertura({ cartDialog, cepDestino });
     setCartForm(emptyReceiverForm(cepDestino));
-    setFormErrors({});
-    setSubmitted(false);
-  }, [cartDialog, cepDestino]);
+    if (Object.keys(formErrors).length > 0) setFormErrors({});
+    if (submitted) setSubmitted(false);
+  }
 
   const handleAddToCart = () => {
     setSubmitted(true);
@@ -190,6 +193,7 @@ export function MECartDialog({
 
         <MEAddressBlock
           title="📍 Destinatário"
+          key={`${cartDialog?.service ?? ""}|${cepDestino}`}
           form={cartForm}
           setForm={setCartForm}
           errors={formErrors}

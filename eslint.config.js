@@ -7,7 +7,19 @@ import sonarjs from "eslint-plugin-sonarjs";
 import unusedImports from "eslint-plugin-unused-imports";
 
 export default tseslint.config(
-  { ignores: ["dist", "supabase", "src/integrations/supabase/types.ts"] },
+  // `coverage` entra aqui pelo mesmo motivo de `dist`: e saida gerada, nao codigo nosso.
+  // Sem isto, quem roda `npm run test:coverage` ganha 3 avisos de
+  // coverage/{block-navigation,prettify,sorter}.js (bibliotecas do relatorio do v8) e o check
+  // obrigatorio `Warning Budget Gate` reprova sem a pessoa ter escrito uma linha — medido em
+  // 2026-12-02: 78 avisos com o diretorio presente, 75 sem ele.
+  {
+    ignores: [
+      "dist",
+      "coverage",
+      "supabase",
+      "src/integrations/supabase/types.ts",
+    ],
+  },
   {
     extends: [
       js.configs.recommended,

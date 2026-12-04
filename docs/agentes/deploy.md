@@ -59,9 +59,14 @@ horários.
 ### O que está lá hoje (lido em 2026-11-08, só nomes)
 
 - **Usadas pelo build:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
-  `VITE_BITRIX24_WEBHOOK`, `VITE_N8N_WEBHOOK_URL`, `VITE_GOOGLE_MAPS_API_KEY`, `VITE_APP_NAME`,
+  `VITE_N8N_WEBHOOK_URL`, `VITE_GOOGLE_MAPS_API_KEY`, `VITE_APP_NAME`,
   `VITE_APP_ENV`, `VITE_SENTRY_DSN`, `VITE_ENABLE_GAMIFICATION`, `VITE_ENABLE_LALAMOVE`,
   `VITE_ENABLE_BITRIX24_SYNC` (production + preview).
+- **Dívida — var que o build não usa:** `VITE_BITRIX24_WEBHOOK` ainda existe no Vercel
+  (production + preview), mas **nenhum código a lê** (`grep -rn VITE_BITRIX24_WEBHOOK src supabase scripts
+vite.config.ts index.html` vazio em 2026-12-02). Deve ser **apagada** e **nunca recriada**: a URL do webhook
+  do Bitrix24 carrega o token e, com prefixo `VITE_`, ia para o bundle público do navegador. A URL do servidor
+  fica só no secret de edge `BITRIX24_WEBHOOK_URL` — ficha em `docs/pendencias/05-14-vite-bitrix24-webhook.md`.
 - **Dívida — segredo de servidor onde não deveria existir:** `SUPABASE_SERVICE_ROLE_KEY`,
   `SUPABASE_SECRET_KEY`, `SUPABASE_JWT_SECRET`, `POSTGRES_URL`, `POSTGRES_PRISMA_URL`,
   `POSTGRES_URL_NON_POOLING`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_DATABASE`,

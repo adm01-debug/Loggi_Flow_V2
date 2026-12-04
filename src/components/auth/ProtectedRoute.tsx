@@ -41,14 +41,11 @@ export function ProtectedRoute({
     return <Navigate to="/auth" replace />;
   }
 
-  if (decisao === "carregando") {
-    return (
-      <TelaCentral>
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </TelaCentral>
-    );
-  }
-
+  // Ficha 07-01: só o desafio bloqueia a rota. Enquanto o portão avalia, a
+  // página renderiza — o `Auth` navega para "/" assim que a sessão AAL1 existe
+  // e segurar a navegação numa avaliação de rede travava toda tela autenticada.
+  // A sessão AAL1 sozinha não lê dado nenhum (o RLS é quem barra), então não há
+  // brecha: quando a resposta chega, o `MFAVerify` assume a tela.
   if (decisao === "exigir_segundo_fator" && fatorId) {
     return (
       <TelaCentral>
@@ -67,10 +64,11 @@ export function ProtectedRoute({
   }
 
   if (decisao === "indeterminado") {
-    // Nem o nível da sessão nem a lista de fatores responderam. Antes, falha
-    // na consulta era tratada como "conta sem 2FA" e liberava — a saída
-    // silenciosa da ficha 07-01. Aqui não se libera nem se tranca para sempre:
-    // o usuário tenta de novo ou sai.
+    // Só chega aqui quem tem evidência de 2FA: o nível da sessão afirmou que
+    // falta elevar e a lista de fatores não respondeu, então não há id com que
+    // pedir o código. Falha de rede sem essa evidência é "falha_transitoria" e
+    // NÃO cai neste bloco — tirar o acesso de quem já está autenticado porque a
+    // rede oscilou trancava justamente quem não tem 2FA.
     return (
       <TelaCentral>
         <div className="max-w-md space-y-4 text-center">
@@ -79,8 +77,8 @@ export function ProtectedRoute({
             Não foi possível confirmar sua verificação em duas etapas
           </h1>
           <p className="text-sm text-muted-foreground">
-            O acesso fica bloqueado até a confirmação, para não liberar uma
-            sessão sem o segundo fator. Verifique sua conexão e tente de novo.
+            Sua conta tem verificação em duas etapas e não conseguimos carregar
+            o fator para pedir o código. Verifique sua conexão e tente de novo.
           </p>
           <div className="flex justify-center gap-2">
             <Button onClick={revalidar}>Tentar de novo</Button>
@@ -98,6 +96,16 @@ export function ProtectedRoute({
     );
   }
 
+  // `decisao === "falha_transitoria"` cai aqui de propósito: não se falou com o
+  // servidor (ou a consulta estourou o prazo), então nada foi afirmado sobre 2FA
+  // e quem já está autenticado segue — rede ruim não pode virar bloqueio nem
+  // spinner infinito, e este portão é de experiência, não a barreira de acesso
+  // (ver o topo de `@/lib/gateMfa`). Passar aqui NÃO encerra o assunto: a dúvida
+  // não é veredito da sessão, o `MfaGateProvider` continua tentando com recuo e
+  // a primeira resposta conclusiva passa a valer — inclusive pedir o código.
+  // A avaliação em curso ("carregando") também cai aqui: o provider fica acima
+  // do roteador e segue tentando com recuo, então a navegação reaproveita a
+  // decisão assim que ela chega.
   if (requiredRole === "admin" && !isAdmin) {
     return <Navigate to="/" replace />;
   }

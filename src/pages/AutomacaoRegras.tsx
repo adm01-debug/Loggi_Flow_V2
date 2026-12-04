@@ -1,5 +1,6 @@
 import { MainLayout } from "@/components/layout/MainLayout";
 import { BusinessRulesManager } from "@/components/automation/BusinessRulesManager";
+import { RuleExecutionLogs } from "@/components/automation/RuleExecutionLogs";
 import { Zap } from "lucide-react";
 
 export default function AutomacaoRegras() {
@@ -13,9 +14,12 @@ export default function AutomacaoRegras() {
             </div>
             Automação de Regras
           </h1>
-          <p className="text-muted-foreground mt-1">Configure regras automáticas sem programação</p>
+          <p className="text-muted-foreground mt-1">
+            Configure regras automáticas sem programação
+          </p>
         </div>
         <BusinessRulesManager />
+        <RuleExecutionLogs />
       </div>
     </MainLayout>
   );

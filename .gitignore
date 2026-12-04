@@ -53,3 +53,6 @@ deno.lock
 
 # gerado por `tsc -p tsconfig.node.json` (nao versionar)
 *.tsbuildinfo
+
+# relatorio de cobertura gerado por `npm run test:coverage` (nao versionar)
+coverage/

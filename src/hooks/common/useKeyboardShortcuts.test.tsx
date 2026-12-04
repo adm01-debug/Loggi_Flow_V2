@@ -1,11 +1,22 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import {
+  formatShortcut,
   GLOBAL_SHORTCUTS,
   isTypingTarget,
   SHORTCUT_SEQUENCE_TIMEOUT_MS,
+  useGlobalShortcuts,
+  useKeyboardShortcut,
+  useKeyboardShortcuts,
   useKeySequence,
+  useShortcutsDialog,
 } from "./useKeyboardShortcuts";
+
+const { navigateMock } = vi.hoisted(() => ({ navigateMock: vi.fn() }));
+
+vi.mock("react-router-dom", () => ({
+  useNavigate: () => navigateMock,
+}));
 
 function press(
   key: string,
@@ -112,5 +123,174 @@ describe("GLOBAL_SHORTCUTS", () => {
     expect(todos).not.toContain("Ctrl+B");
     expect(todos).not.toContain("Ctrl+S");
     expect(todos).not.toContain("Delete");
+  });
+});
+
+describe("formatShortcut", () => {
+  it("meta e ctrl viram o mesmo símbolo de comando", () => {
+    expect(formatShortcut("k", { meta: true })).toBe("⌘ + K");
+    expect(formatShortcut("k", { ctrl: true })).toBe("⌘ + K");
+  });
+
+  it("monta a ordem comando → alt → shift → tecla", () => {
+    expect(formatShortcut("s", { ctrl: true, alt: true, shift: true })).toBe(
+      "⌘ + Alt + Shift + S",
+    );
+  });
+
+  it("sem modificador mostra só a tecla, em maiúscula", () => {
+    expect(formatShortcut("esc", {})).toBe("ESC");
+  });
+});
+
+describe("useKeyboardShortcut", () => {
+  it("dispara a ação quando a tecla e os modificadores batem", () => {
+    const acao = vi.fn();
+    renderHook(() => useKeyboardShortcut("h", acao, { alt: true }));
+    press("h", undefined, { altKey: true });
+    expect(acao).toHaveBeenCalledTimes(1);
+  });
+
+  it("não dispara se faltar o modificador exigido", () => {
+    const acao = vi.fn();
+    renderHook(() => useKeyboardShortcut("h", acao, { alt: true }));
+    press("h");
+    expect(acao).not.toHaveBeenCalled();
+  });
+
+  it("não dispara com modificador a mais (Alt+Ctrl não é Alt)", () => {
+    const acao = vi.fn();
+    renderHook(() => useKeyboardShortcut("h", acao, { alt: true }));
+    press("h", undefined, { altKey: true, ctrlKey: true });
+    expect(acao).not.toHaveBeenCalled();
+  });
+
+  it("compara a tecla sem diferenciar maiúscula", () => {
+    const acao = vi.fn();
+    renderHook(() => useKeyboardShortcut("k", acao, { ctrl: true }));
+    press("K", undefined, { ctrlKey: true });
+    expect(acao).toHaveBeenCalledTimes(1);
+  });
+
+  it("segura o atalho do navegador (preventDefault) ao disparar", () => {
+    const acao = vi.fn();
+    renderHook(() => useKeyboardShortcut("k", acao, { ctrl: true }));
+    const evento = new KeyboardEvent("keydown", {
+      key: "k",
+      ctrlKey: true,
+      cancelable: true,
+    });
+    act(() => {
+      window.dispatchEvent(evento);
+    });
+    expect(evento.defaultPrevented).toBe(true);
+  });
+
+  it("evento sem tecla é ignorado", () => {
+    const acao = vi.fn();
+    renderHook(() => useKeyboardShortcut("", acao));
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown"));
+    });
+    expect(acao).not.toHaveBeenCalled();
+  });
+
+  it("disabled não registra o atalho", () => {
+    const acao = vi.fn();
+    renderHook(() =>
+      useKeyboardShortcut("h", acao, { alt: true, disabled: true }),
+    );
+    press("h", undefined, { altKey: true });
+    expect(acao).not.toHaveBeenCalled();
+  });
+
+  it("remove o listener ao desmontar (tecla depois disso não dispara)", () => {
+    const acao = vi.fn();
+    const { unmount } = renderHook(() =>
+      useKeyboardShortcut("h", acao, { alt: true }),
+    );
+    unmount();
+    press("h", undefined, { altKey: true });
+    expect(acao).not.toHaveBeenCalled();
+  });
+});
+
+describe("useGlobalShortcuts — para onde cada atalho navega", () => {
+  function fixarHistorico(tamanho: number) {
+    Object.defineProperty(window.history, "length", {
+      value: tamanho,
+      configurable: true,
+    });
+  }
+
+  beforeEach(() => {
+    navigateMock.mockClear();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  it("Alt+← volta na pilha quando há histórico", () => {
+    fixarHistorico(5);
+    renderHook(() => useGlobalShortcuts());
+    press("ArrowLeft", undefined, { altKey: true });
+    expect(navigateMock).toHaveBeenCalledWith(-1);
+  });
+
+  it("Alt+← sem histórico cai para a home em vez de sair do app", () => {
+    fixarHistorico(1);
+    renderHook(() => useGlobalShortcuts());
+    press("ArrowLeft", undefined, { altKey: true });
+    expect(navigateMock).toHaveBeenCalledWith("/");
+  });
+
+  it("Alt+→ avança na pilha", () => {
+    renderHook(() => useGlobalShortcuts());
+    press("ArrowRight", undefined, { altKey: true });
+    expect(navigateMock).toHaveBeenCalledWith(1);
+  });
+
+  it("Alt+H, Alt+N e Alt+P vão para início, despachos e perfil", () => {
+    renderHook(() => useGlobalShortcuts());
+    press("h", undefined, { altKey: true });
+    press("n", undefined, { altKey: true });
+    press("p", undefined, { altKey: true });
+    expect(navigateMock.mock.calls).toEqual([
+      ["/"],
+      ["/despachos"],
+      ["/perfil"],
+    ]);
+  });
+
+  it("sequência G+D vai ao dashboard e G+C às coletas", () => {
+    renderHook(() => useGlobalShortcuts());
+    press("g");
+    press("d");
+    press("g");
+    press("c");
+    expect(navigateMock.mock.calls).toEqual([["/"], ["/coletas"]]);
+  });
+
+  it("digitando num input a sequência não rouba a tecla", () => {
+    renderHook(() => useGlobalShortcuts());
+    const input = document.createElement("input");
+    press("g", input);
+    press("c", input);
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
+
+  it("useKeyboardShortcuts registra os mesmos atalhos globais", () => {
+    renderHook(() => useKeyboardShortcuts());
+    press("h", undefined, { altKey: true });
+    expect(navigateMock).toHaveBeenCalledWith("/");
+  });
+});
+
+describe("useShortcutsDialog", () => {
+  it("começa fechado e abre quando pedido", () => {
+    const { result } = renderHook(() => useShortcutsDialog());
+    expect(result.current.isOpen).toBe(false);
+    act(() => result.current.setIsOpen(true));
+    expect(result.current.isOpen).toBe(true);
   });
 });

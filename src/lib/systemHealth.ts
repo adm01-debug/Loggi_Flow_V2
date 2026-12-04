@@ -1,16 +1,28 @@
 /**
  * Estado real de cada serviço em `public.system_heartbeat`.
  *
- * O cron `system-heartbeat-1m` chama `record_heartbeat()` a cada minuto, que só
- * atualiza `last_check`. Logo, linha com `status: 'operational'` e `last_check`
- * velho significa que a sonda **parou** — não que o serviço está de pé. Sem olhar
- * `last_check` o painel fica verde para sempre, inclusive com o cron morto.
+ * Quem grava é a edge function `health-probe`, chamada pelo cron
+ * `system-heartbeat-probe-5m` a cada 5 min: ela mede banco, storage e auth de
+ * verdade e grava status + latência. Serviço que ela não conseguiu medir não
+ * ganha linha nova, então o carimbo envelhece de propósito. Logo, linha com
+ * `status: 'operational'` e `last_check` velho significa que a sonda **parou** —
+ * não que o serviço está de pé. Sem olhar `last_check` o painel fica verde para
+ * sempre, inclusive com o cron morto.
  */
 export type ServiceState =
   "operational" | "degraded" | "down" | "stale" | "unknown";
 
-/** Tolerância antes de considerar o carimbo velho: 3x o intervalo do cron (1 min). */
-export const STALE_AFTER_MS = 3 * 60 * 1000;
+/**
+ * Cadência do cron `system-heartbeat-probe-5m`
+ * (supabase/migrations/20261202210000_cron_health_probe.sql).
+ */
+export const PROBE_INTERVAL_MS = 5 * 60 * 1000;
+
+/**
+ * Tolerância antes de considerar o carimbo velho: 3x a cadência da sonda. Uma
+ * execução perdida não acusa falso; três seguidas acusam.
+ */
+export const STALE_AFTER_MS = 3 * PROBE_INTERVAL_MS;
 
 export interface HeartbeatLike {
   service_name: string;

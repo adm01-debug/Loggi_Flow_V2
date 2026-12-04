@@ -38,10 +38,7 @@ describe("segredo com placeholder nao conta como configurado", () => {
         "supabase/functions/melhor-envio-api/index.ts",
         "isSecretConfigured(token)",
       ],
-      [
-        "supabase/functions/get-weather-data/index.ts",
-        "isSecretConfigured(WEATHER_API_KEY)",
-      ],
+      // get-weather-data delega a busca a _shared/weather.ts, cujo guard está logo abaixo.
       ["supabase/functions/_shared/weather.ts", "isSecretConfigured(key)"],
       [
         "supabase/functions/lalamove-tracking/index.ts",

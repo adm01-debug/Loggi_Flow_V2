@@ -142,6 +142,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: scripts/audit/manifest-summary-content-hash.unit.mjs. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-qualityreportfresh01",
+      "kind": "legacy",
+      "files": ["scripts/check-quality-report-fresh.mjs"],
+      "manual": ["node", "scripts/check-quality-report-fresh.mjs"],
+      "triggers": ["manual"],
+      "reason": "Guarda de frescor do retrato do Quality Gate; execucao manual (ou passo de CI a criar pelo dono). O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-cbc1563ca4c4b5fb",
       "kind": "legacy",
       "files": ["scripts/check-warning-budget.mjs"],
@@ -516,6 +524,18 @@
       "manual": ["node", "--test", "scripts/gates/audit-gate.unit.mjs"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-qualityreportfresh02",
+      "kind": "legacy",
+      "files": ["scripts/gates/check-quality-report-fresh.unit.mjs"],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/gates/check-quality-report-fresh.unit.mjs"
+      ],
+      "triggers": ["manual"],
+      "reason": "Legado sem chamador literal no inventario; execucao manual controlada apos revisar parametros e ambiente. O dispatcher nao executa esta operacao."
     },
     {
       "id": "legacy-61e3e5b36d810856",
@@ -923,6 +943,52 @@
       "manual": ["node", "scripts/ci/check-agents-facts.unit.mjs"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventario; execucao manual controlada. O runner de scripts-tests.yml o coleta por padrao (*.unit.mjs). O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-check-definer",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-definer.mjs"],
+      "manual": ["node", "scripts/ci/check-definer.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts, .github/workflows/quality-gate.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-check-rollbacks",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-rollbacks.mjs"],
+      "manual": ["node", "scripts/ci/check-rollbacks.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts, .github/workflows/quality-gate.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-seed-modulos",
+      "kind": "legacy",
+      "files": [
+        "scripts/seed-fixtures.ts",
+        "scripts/seed-infra.ts",
+        "scripts/seed-catalogo.ts",
+        "scripts/seed-operacional.ts",
+        "scripts/seed-gameificacao.ts"
+      ],
+      "manual": ["npx", "tsx", "scripts/seed-database.ts"],
+      "triggers": ["manual"],
+      "reason": "Modulos internos do seed (npm run seed), importados por scripts/seed-database.ts; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-4c1f0a9d7b2e",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-rollbacks.mjs"],
+      "manual": ["node", "scripts/ci/check-rollbacks.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts, .github/workflows/ci-nexus.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "e2e-preview-sem-sw",
+      "kind": "legacy",
+      "files": ["scripts/e2e/preview-sem-service-worker.mjs"],
+      "manual": ["node", "scripts/e2e/preview-sem-service-worker.mjs"],
+      "triggers": ["manual"],
+      "reason": "Servidor do build usado pelo E2E em playwright.config.ts (webServer com CI). O dispatcher nao executa esta operacao."
     }
   ],
   "ci": [

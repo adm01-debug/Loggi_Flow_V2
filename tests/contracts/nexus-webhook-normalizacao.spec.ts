@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { semEspaco } from "./_fonte";
 
 const EDGE = join(
   process.cwd(),
@@ -20,8 +21,13 @@ function trechoDaResposta(marcador: string): string {
 
 const trechoWhatsapp = () =>
   trechoDaResposta("const normalizacao = await invokeFunction(");
+// Sem indentacao no marcador de proposito: o que este contrato trava e o CORPO do
+// ramo generico (normalizacao nula e resposta 200), nao quantos espacos ele tem. A
+// versao anterior fixava 8 espacos e ficou vermelha quando o ramo mudou de
+// aninhamento por causa do interruptor de gateway (ficha 09-10) — contrato que
+// quebra por reindentacao gasta tempo e nao protege nada.
 const trechoGenerico = () =>
-  trechoDaResposta("        const { carrier_id, text, cotacao_id } = body;");
+  trechoDaResposta("const { carrier_id, text, cotacao_id } = body;");
 
 describe("nexus-webhook-receiver: normalizacao interna com tempo limite", () => {
   it("nao usa mais functions.invoke e chama as duas vezes com 5 s", () => {
@@ -42,12 +48,16 @@ describe("nexus-webhook-receiver: normalizacao interna com tempo limite", () => 
   });
 
   it("registra o motivo da falha sem lancar excecao", () => {
-    expect(
-      ocorrencias(
-        "log.warn('Normalization unavailable; event already claimed:', { reason: normalizacao.reason })",
-      ),
-    ).toBe(2);
-    expect(src).not.toContain("throw new Error('Normalization");
+    // Via `semEspaco` porque o prettier do pre-commit troca aspas simples por
+    // duplas e reparte a chamada em varias linhas: a asseracao literal ficava
+    // vermelha por reformatacao, sem nenhuma mudanca de comportamento.
+    const fonte = semEspaco(src);
+    // A virgula final e opcional: o prettier acrescenta `,` no ultimo campo quando
+    // reparte o objeto em varias linhas (`{ reason: normalizacao.reason, }`).
+    const alvo =
+      /log\.warn\("Normalizationunavailable;eventalreadyclaimed:",\{reason:normalizacao\.reason,?\}\)/g;
+    expect(fonte.match(alvo)?.length ?? 0).toBe(2);
+    expect(fonte).not.toContain(semEspaco("throw new Error('Normalization"));
   });
 
   it("mantem o corpo enviado e a idempotencia antes da normalizacao", () => {

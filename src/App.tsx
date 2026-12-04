@@ -6,11 +6,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/auth/useAuth";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { MfaGateProvider } from "@/hooks/auth/useMfaGate";
 import { NavigationProgressBar } from "@/components/common/NavigationProgressBar";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { useGlobalShortcuts } from "@/hooks/common/useKeyboardShortcuts";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
-
 
 // Lazy load all pages
 const Index = lazy(() => import("./pages/Index"));
@@ -36,16 +36,22 @@ const CotacaoFrete = lazy(() => import("./pages/CotacaoFrete"));
 const CustosDashboard = lazy(() => import("./pages/CustosDashboard"));
 const AlertasCusto = lazy(() => import("./pages/AlertasCusto"));
 const MapaRotas = lazy(() => import("./pages/MapaRotas"));
-const RastreamentoMotorista = lazy(() => import("./pages/RastreamentoMotorista"));
+const RastreamentoMotorista = lazy(
+  () => import("./pages/RastreamentoMotorista"),
+);
 const Notificacoes = lazy(() => import("./pages/Notificacoes"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const RastreamentoPublico = lazy(() => import("./pages/RastreamentoPublico"));
 const APIDocumentation = lazy(() => import("./pages/APIDocumentation"));
 const LojaRecompensas = lazy(() => import("./pages/LojaRecompensas"));
-const ConciliacaoFinanceira = lazy(() => import("./pages/ConciliacaoFinanceira"));
+const ConciliacaoFinanceira = lazy(
+  () => import("./pages/ConciliacaoFinanceira"),
+);
 const RotasTransportadoras = lazy(() => import("./pages/RotasTransportadoras"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
-const GerenciamentoUsuarios = lazy(() => import("./pages/GerenciamentoUsuarios"));
+const GerenciamentoUsuarios = lazy(
+  () => import("./pages/GerenciamentoUsuarios"),
+);
 const AprovacaoResetSenha = lazy(() => import("./pages/AprovacaoResetSenha"));
 const Seguranca = lazy(() => import("./pages/Seguranca"));
 const RateLimitDashboard = lazy(() => import("./pages/RateLimitDashboard"));
@@ -59,7 +65,9 @@ const PainelOTIF = lazy(() => import("./pages/PainelOTIF"));
 const PainelSLA = lazy(() => import("./pages/PainelSLA"));
 const KanbanEntregas = lazy(() => import("./pages/KanbanEntregas"));
 const RelatorioPDF = lazy(() => import("./pages/RelatorioPDF"));
-const ConciliacaoAutomatica = lazy(() => import("./pages/ConciliacaoAutomatica"));
+const ConciliacaoAutomatica = lazy(
+  () => import("./pages/ConciliacaoAutomatica"),
+);
 const ImportacaoMassa = lazy(() => import("./pages/ImportacaoMassa"));
 const AutomacaoRegras = lazy(() => import("./pages/AutomacaoRegras"));
 const CentralRastreamento = lazy(() => import("./pages/CentralRastreamento"));
@@ -95,9 +103,25 @@ const PageLoader = memo(() => (
     <div className="flex flex-col items-center gap-4 animate-in fade-in duration-300">
       <div className="relative">
         <div className="absolute inset-0 rounded-full bg-primary/20 blur-xl animate-pulse" />
-        <svg className="w-12 h-12 animate-spin text-primary relative z-10" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+        <svg
+          className="w-12 h-12 animate-spin text-primary relative z-10"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            className="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeWidth="4"
+          />
+          <path
+            className="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+          />
         </svg>
       </div>
       <p className="text-muted-foreground text-sm font-medium">Carregando...</p>
@@ -112,10 +136,13 @@ function AppRoutes() {
   useGlobalShortcuts();
 
   return (
-    <div
-      key={location.pathname}
-      className="w-full h-full"
-    >
+    <div key={location.pathname} className="w-full h-full">
+      {/* A tabela de rotas fica no formato compacto de proposito: o prettier
+          quebra cada <Route> em 7 linhas e o arquivo passa de 210 para 634
+          linhas, estourando o max-lines de 400 sem mudar uma virgula de
+          comportamento. Uma rota por linha tambem e o que o inventario de
+          rotas (scripts/inventario/gerar-rotas.mjs) le. */}
+      {/* prettier-ignore */}
       <Routes>
         <Route path="/auth" element={<Auth />} />
         <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
@@ -187,24 +214,28 @@ const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <NavigationProgressBar />
-            <Suspense fallback={<PageLoader />}>
-              <LazyProviders>
-                <ErrorBoundary>
-                  <AppRoutes />
-                </ErrorBoundary>
-              </LazyProviders>
-            </Suspense>
-          </BrowserRouter>
-        </TooltipProvider>
+        {/* O portao de 2FA fica ACIMA do roteador: AppRoutes remonta a arvore a
+            cada navegacao (key={location.pathname}), e dentro dela o portao
+            seria reavaliado por rota - spinner de tela cheia em cada clique. */}
+        <MfaGateProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <NavigationProgressBar />
+              <Suspense fallback={<PageLoader />}>
+                <LazyProviders>
+                  <ErrorBoundary>
+                    <AppRoutes />
+                  </ErrorBoundary>
+                </LazyProviders>
+              </Suspense>
+            </BrowserRouter>
+          </TooltipProvider>
+        </MfaGateProvider>
       </AuthProvider>
     </QueryClientProvider>
   </ErrorBoundary>
 );
 
 export default App;
-

@@ -46,7 +46,6 @@ import {
   useUnifiedTracking,
   UnifiedShipment,
 } from "@/hooks/logistics/useUnifiedTracking";
-import { useMapWeatherSync } from "@/hooks/logistics/useMapWeatherSync";
 import { useBiometricAnomalies } from "@/hooks/logistics/useBiometricAnomalies";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -69,7 +68,6 @@ import { MapIntelligenceOverlay } from "../map/MapIntelligenceOverlay";
 
 export function LogisticsMapWidget() {
   const { allShipments: shipments, isLoading } = useUnifiedTracking();
-  useMapWeatherSync();
   const { data: anomalies = [] } = useBiometricAnomalies();
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
@@ -88,10 +86,12 @@ export function LogisticsMapWidget() {
     [number, number]
   >([0, 24]);
 
+  // A posicao inicial ja parte da entrega selecionada; o arrasto do mapa
+  // atualiza o estado e a selecao de outra entrega recentraliza abaixo.
   const [viewState, setViewState] = React.useState({
-    latitude: -23.5505,
-    longitude: -46.6333,
-    zoom: 4,
+    latitude: selectedShipment?.coordinates?.lat ?? -23.5505,
+    longitude: selectedShipment?.coordinates?.lng ?? -46.6333,
+    zoom: selectedShipment?.coordinates ? 12 : 4,
   });
 
   const [mapStyle, setMapStyle] = React.useState<"dark" | "satellite">("dark");
@@ -169,8 +169,11 @@ export function LogisticsMapWidget() {
     ["em_transito", "despachado", "saiu_entrega", "em_rota"].includes(s.status),
   );
 
-  // Focus on selected shipment
-  React.useEffect(() => {
+  // Focus on selected shipment: recentraliza no render em que a selecao muda.
+  const [shipmentAnterior, setShipmentAnterior] =
+    React.useState(selectedShipment);
+  if (shipmentAnterior !== selectedShipment) {
+    setShipmentAnterior(selectedShipment);
     if (selectedShipment?.coordinates) {
       setViewState({
         latitude: selectedShipment.coordinates.lat,
@@ -178,7 +181,7 @@ export function LogisticsMapWidget() {
         zoom: 12,
       });
     }
-  }, [selectedShipment]);
+  }
 
   if (isLoading) {
     return (

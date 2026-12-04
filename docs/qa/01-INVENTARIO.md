@@ -257,17 +257,17 @@ Acesso lido da prop real em `src/App.tsx` (`requiredRole="admin"`), não do wrap
 
 **Números (de `docs/contexto/codigo/banco.json`, reconstruído de 248 migrations + `types.ts`):**
 
-| Objeto                                                     | Quantidade                                                                      |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Tabelas (sem contar partições)                             | **105**                                                                         |
-| Partições mensais (`audit_logs`, `rastreamento_historico`) | 37                                                                              |
-| Funções SQL                                                | **112**                                                                         |
-| Triggers                                                   | **86**                                                                          |
-| Cron jobs (`pg_cron`)                                      | **29** (medido em `origin/contexto:docs/contexto/supabase/cron.md`, 2026-12-02) |
-| Views (2 materializadas em `internal`)                     | 6                                                                               |
-| Buckets de storage                                         | 5                                                                               |
-| Enums de domínio                                           | 7                                                                               |
-| Extensões                                                  | `pg_cron`, `pg_net`, `pg_trgm`                                                  |
+| Objeto                                                     | Quantidade                                                           |
+| ---------------------------------------------------------- | -------------------------------------------------------------------- |
+| Tabelas (sem contar partições)                             | **105**                                                              |
+| Partições mensais (`audit_logs`, `rastreamento_historico`) | 37                                                                   |
+| Funções SQL                                                | **112**                                                              |
+| Triggers                                                   | **86**                                                               |
+| Cron jobs (`pg_cron`)                                      | **29** (lidos em `cron.job` no banco oficial, 2026-12-02 — ver §8.3) |
+| Views (2 materializadas em `internal`)                     | 6                                                                    |
+| Buckets de storage                                         | 5                                                                    |
+| Enums de domínio                                           | 7                                                                    |
+| Extensões                                                  | `pg_cron`, `pg_net`, `pg_trgm`                                       |
 
 **Aviso emitido pelo próprio gerador, que vale como armadilha para o executor:**
 `"52 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas
@@ -303,7 +303,7 @@ assunto de `03-ACHADOS.md`.
 Três buckets existem e **nenhum código os usa** — ou a funcionalidade de foto/comprovante não foi
 ligada, ou é feita por outro caminho. Ver `03-ACHADOS.md`.
 
-### 8.3 Cron jobs (29 — contados no snapshot do banco oficial em 2026-12-02)
+### 8.3 Cron jobs (29 — lidos no banco oficial em 2026-12-02)
 
 | Job                                     | Agenda         | Chama edge                 |
 | --------------------------------------- | -------------- | -------------------------- |
@@ -311,30 +311,42 @@ ligada, ou é feita por outro caminho. Ver `03-ACHADOS.md`.
 | `accuracy-weekly-digest-monday`         | `0 9 * * 1`    | `accuracy-weekly-digest`   |
 | `auto-revert-ineffective-indexes-daily` | `30 4 * * *`   | —                          |
 | `check-health-score-regression-hourly`  | `15 * * * *`   | —                          |
+| `cleanup-contract-test-logs-daily`      | `45 3 * * *`   | —                          |
 | `cleanup-cron-job-run-details`          | `30 2 * * *`   | —                          |
 | `cleanup-health-snapshots-daily`        | `30 3 * * *`   | —                          |
 | `cleanup-notifications-weekly`          | `0 4 * * 0`    | —                          |
 | `cleanup-old-delay-predictions`         | `0 3 * * *`    | —                          |
+| `cleanup-security-logs-daily`           | `40 3 * * *`   | —                          |
 | `cleanup-telemetry-daily`               | `0 3 * * *`    | —                          |
 | `compute-db-slo-daily`                  | `15 3 * * *`   | —                          |
 | `db-health-snapshot-hourly`             | `0 * * * *`    | `db-health-snapshot`       |
 | `db-health-weekly-report`               | `0 8 * * 1`    | `db-health-weekly-report`  |
 | `db-regression-monitor-15m`             | `*/15 * * * *` | `db-regression-monitor`    |
 | `ensure-future-partitions-monthly`      | `0 2 1 * *`    | —                          |
-| `nexus_heartbeat`                       | `*/5 * * * *`  | —                          |
-| `nexus_notifications_ttl`               | `0 5 * * 0`    | —                          |
+| `migration-delta-load`                  | `5 */6 * * *`  | —                          |
+| `migration-delta-pull`                  | `0 */6 * * *`  | —                          |
 | `nexus_partition_retention`             | `0 3 1 * *`    | —                          |
 | `nexus_slow_queries`                    | `0 6 * * *`    | —                          |
-| `nexus_telemetry_cleanup`               | `0 4 * * *`    | —                          |
 | `persist-global-health-score-daily`     | `0 6 * * *`    | —                          |
 | `predict-delays-every-30min`            | `*/30 * * * *` | `predict-delays-scheduled` |
-| `refresh-dashboard-views-5m`            | `*/5 * * * *`  | —                          |
+| `purge-webhook-inbound-failures-daily`  | `35 3 * * *`   | —                          |
 | `reindex-hot-indexes-weekly`            | `0 5 * * 0`    | —                          |
 | `rte-gateway-health-check`              | `*/15 * * * *` | `rodonaves-api`            |
 | `rte-gateway-health-purge`              | `20 3 * * *`   | —                          |
 | `rte-slo-daily-rollup`                  | `20 0 * * *`   | —                          |
 | `snapshot-query-baseline-daily`         | `30 4 * * *`   | —                          |
 | `system-heartbeat-1m`                   | `* * * * *`    | —                          |
+
+**Medição (2026-12-02):** a tabela acima é a lista do banco oficial `jvfhclubfpxrtrrazrgr`, lida pelo
+MCP `SUPABASE - LOGGI FLOW V2 - MCP` com
+`SELECT jobid, jobname, schedule, active FROM cron.job ORDER BY jobname;` — 29 linhas, **todas com
+`active = true`**. A versão anterior desta tabela vinha de `docs/contexto/codigo/banco.json`
+(reconstruído das migrations) e estava errada em 9 jobs: listava 4 que não existem mais no banco
+(`nexus_heartbeat`, `nexus_notifications_ttl`, `nexus_telemetry_cleanup` e
+`refresh-dashboard-views-5m` — este último removido de propósito, ver `docs/qa/05-PROGRESSO.md`) e
+faltavam 5 que existem (`cleanup-contract-test-logs-daily`, `cleanup-security-logs-daily`,
+`migration-delta-load`, `migration-delta-pull`, `purge-webhook-inbound-failures-daily`). Os 5 novos
+são chamadas de função SQL, não de edge function (conferido na coluna `command` do mesmo `cron.job`).
 
 ### 8.4 Tabelas (105, sem partições)
 
@@ -570,7 +582,7 @@ exaustiva na medida em que esta tabela mostra o que ficou de fora — e ela most
 | **Banco — RLS e policies**                   | 105 tabelas + 37 partições                                              | **não revisado no estado real**           | Reconstruído das migrations e de `types.ts`. **O banco ao vivo não ficou acessível** (ver §8). F-01 mostra que essa fonte produz falso positivo; F-02 e F-03 ficaram como hipótese                                                                                                            |
 | **Banco — funções**                          | 119 funções distintas nas migrations                                    | **revisado**                              | Script próprio levantou a **última** definição de cada nome e checou `SECURITY DEFINER` + `SET search_path`: 83 corretas, 2 sem, 34 não-definer. EXECUTADO                                                                                                                                    |
 | **Banco — triggers**                         | 86                                                                      | **revisado (parcial)**                    | Levantados todos os `CREATE TRIGGER` em `coletas` e `entregas` (para C-01). Os demais não foram lidos um a um                                                                                                                                                                                 |
-| **Banco — cron**                             | 28 jobs                                                                 | **revisado**                              | Inventariados em §8.3 a partir de `banco.json`. Execução real não verificada (sem banco)                                                                                                                                                                                                      |
+| **Banco — cron**                             | 29 jobs                                                                 | **revisado**                              | §8.3 reconciliada com `cron.job` do banco oficial em 2026-12-02 (29 jobs, todos ativos); a lista antiga, tirada de `banco.json`, errava 9                                                                                                                                                     |
 | **Banco — índices**                          | —                                                                       | **não revisado no estado real**           | P-05 e P-06 saem das migrations. P-06 é a prova do limite: 7 de 12 "duplicados" já tinham sido removidos                                                                                                                                                                                      |
 | **Banco — views**                            | 6                                                                       | **não revisado**                          | Inventariadas, não auditadas. Duas são materializadas em `internal` e são atualizadas por cron                                                                                                                                                                                                |
 | **Storage**                                  | 5 buckets                                                               | **revisado**                              | Uso cruzado com o código (A-10) e policies do bucket `documents` lidas (A-11)                                                                                                                                                                                                                 |

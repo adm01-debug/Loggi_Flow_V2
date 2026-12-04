@@ -5,7 +5,7 @@
     "urls": 61,
     "telas": 61,
     "itens_de_menu": 56,
-    "hooks_distintos": 152,
+    "hooks_distintos": 157,
     "arquivos_em_pages": 78,
     "problemas": 1
   },
@@ -548,7 +548,7 @@
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 107,
+      "arquivos_lidos": 109,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -588,11 +588,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useIsMobile",
@@ -717,6 +721,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "ai_delay_predictions",
         "audit_logs",
         "bio_sync_telemetry",
@@ -731,6 +736,7 @@
         "ocorrencias",
         "performance_metrics",
         "profiles",
+        "reward_items",
         "risk_zones",
         "security_events",
         "sla_alerts",
@@ -758,7 +764,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 62,
+      "arquivos_lidos": 64,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -770,11 +776,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -848,6 +858,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "architecture_decisions",
         "audit_logs",
         "clientes",
@@ -857,6 +868,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -878,7 +890,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 141,
+      "arquivos_lidos": 144,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -942,7 +954,7 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalHealthScore",
@@ -967,6 +979,10 @@
         {
           "nome": "useHealthSnapshots",
           "arquivo": "src/features/db-observability/hooks/useHealthSnapshots.ts"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useIndexProposals",
@@ -1183,6 +1199,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -1194,6 +1211,7 @@
         "notifications",
         "profiles",
         "remediation_actions",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -1215,7 +1233,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 61,
+      "arquivos_lidos": 63,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -1227,11 +1245,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -1305,6 +1327,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -1313,6 +1336,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -1334,7 +1358,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 73,
+      "arquivos_lidos": 75,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -1346,7 +1370,7 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalHealthScore",
@@ -1355,6 +1379,10 @@
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -1442,6 +1470,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "bio_sync_alert_rules",
         "clientes",
@@ -1453,6 +1482,7 @@
         "profiles",
         "query_telemetry",
         "remediation_actions",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -1474,7 +1504,7 @@
           "grupo": "Financeiro"
         }
       ],
-      "arquivos_lidos": 71,
+      "arquivos_lidos": 78,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -1494,11 +1524,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -1584,6 +1618,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "alertas_custo",
         "audit_logs",
         "clientes",
@@ -1594,6 +1629,7 @@
         "notificacoes_custo",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -1615,7 +1651,7 @@
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 67,
+      "arquivos_lidos": 69,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -1631,11 +1667,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useKPIBenchmark",
@@ -1718,6 +1758,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -1728,6 +1769,7 @@
         "ocorrencias",
         "profiles",
         "rastreamento_historico",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -1749,7 +1791,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 64,
+      "arquivos_lidos": 66,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -1765,11 +1807,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -1838,7 +1884,6 @@
         "carrier-webhook-receiver",
         "check-password-breach",
         "geocode-address",
-        "get-mapbox-token",
         "get-weather-data",
         "health-check",
         "lalamove-api",
@@ -1859,6 +1904,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -1867,6 +1913,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -1888,7 +1935,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 62,
+      "arquivos_lidos": 64,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -1900,11 +1947,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -1979,6 +2030,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -1988,6 +2040,7 @@
         "notifications",
         "password_reset_requests",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -2014,7 +2067,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 76,
+      "arquivos_lidos": 80,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -2038,11 +2091,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -2136,6 +2193,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -2145,6 +2203,7 @@
         "freight_decisions",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -2206,7 +2265,7 @@
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 64,
+      "arquivos_lidos": 66,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -2222,11 +2281,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -2300,6 +2363,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "business_rules",
         "clientes",
@@ -2309,6 +2373,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -2330,7 +2395,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 61,
+      "arquivos_lidos": 63,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -2342,11 +2407,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -2421,9 +2490,11 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "bitrix_sync_config",
         "bitrix_sync_logs",
+        "business_rules_config",
         "clientes",
         "coletas",
         "entregas",
@@ -2431,6 +2502,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -2452,7 +2524,7 @@
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 63,
+      "arquivos_lidos": 65,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -2464,11 +2536,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -2546,6 +2622,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -2554,6 +2631,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -2575,7 +2653,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 68,
+      "arquivos_lidos": 70,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -2591,11 +2669,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -2682,6 +2764,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -2690,6 +2773,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -2711,7 +2795,7 @@
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 76,
+      "arquivos_lidos": 95,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -2727,11 +2811,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -2822,6 +2910,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -2830,6 +2919,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -2851,7 +2941,7 @@
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 80,
+      "arquivos_lidos": 86,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -2883,11 +2973,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -2977,6 +3071,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "business_rules",
         "clientes",
@@ -2987,6 +3082,7 @@
         "notifications",
         "ocorrencias",
         "profiles",
+        "reward_items",
         "rule_execution_logs",
         "security_events",
         "telemetry_logs",
@@ -3009,7 +3105,7 @@
           "grupo": "Financeiro"
         }
       ],
-      "arquivos_lidos": 160,
+      "arquivos_lidos": 175,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -3049,11 +3145,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -3140,6 +3240,7 @@
         "new-device-alert",
         "nexus-auto-healing",
         "predict-delays",
+        "push-send",
         "rodonaves-api",
         "rodonaves-webhook",
         "scheduled-reports",
@@ -3155,6 +3256,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "ai_delay_predictions",
         "alertas_custo",
         "audit_logs",
@@ -3187,6 +3289,7 @@
         "rastreamento_alertas",
         "rastreamento_historico",
         "rate_limit_logs",
+        "reward_items",
         "reward_purchases",
         "risk_zones",
         "rule_execution_logs",
@@ -3204,7 +3307,8 @@
         "user_sessions",
         "webauthn_challenges",
         "webauthn_credentials",
-        "webhook_deliveries"
+        "webhook_deliveries",
+        "webhook_inbound_failures"
       ],
       "imports_quebrados": []
     },
@@ -3219,7 +3323,7 @@
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 63,
+      "arquivos_lidos": 65,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -3231,11 +3335,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -3309,6 +3417,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -3318,6 +3427,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -3339,7 +3449,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 63,
+      "arquivos_lidos": 65,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -3351,11 +3461,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -3431,6 +3545,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -3441,6 +3556,7 @@
         "freight_selection_rules",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -3462,7 +3578,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 159,
+      "arquivos_lidos": 174,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -3502,11 +3618,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useIntegrationValidation",
@@ -3605,6 +3725,7 @@
         "new-device-alert",
         "nexus-auto-healing",
         "predict-delays",
+        "push-send",
         "rodonaves-api",
         "rodonaves-webhook",
         "scheduled-reports",
@@ -3620,6 +3741,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "ai_delay_predictions",
         "alertas_custo",
         "audit_logs",
@@ -3652,6 +3774,7 @@
         "rastreamento_alertas",
         "rastreamento_historico",
         "rate_limit_logs",
+        "reward_items",
         "reward_purchases",
         "risk_zones",
         "rule_execution_logs",
@@ -3669,7 +3792,8 @@
         "user_sessions",
         "webauthn_challenges",
         "webauthn_credentials",
-        "webhook_deliveries"
+        "webhook_deliveries",
+        "webhook_inbound_failures"
       ],
       "imports_quebrados": []
     },
@@ -3684,7 +3808,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 68,
+      "arquivos_lidos": 70,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -3700,11 +3824,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -3786,6 +3914,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -3794,6 +3923,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -3815,7 +3945,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 181,
+      "arquivos_lidos": 197,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -3863,11 +3993,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -3974,6 +4108,7 @@
         "new-device-alert",
         "nexus-auto-healing",
         "predict-delays",
+        "push-send",
         "rodonaves-api",
         "rodonaves-webhook",
         "scheduled-reports",
@@ -3989,6 +4124,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "ai_delay_predictions",
         "alertas_custo",
         "audit_logs",
@@ -4021,6 +4157,7 @@
         "rastreamento_alertas",
         "rastreamento_historico",
         "rate_limit_logs",
+        "reward_items",
         "reward_purchases",
         "risk_zones",
         "rule_execution_logs",
@@ -4038,7 +4175,8 @@
         "user_sessions",
         "webauthn_challenges",
         "webauthn_credentials",
-        "webhook_deliveries"
+        "webhook_deliveries",
+        "webhook_inbound_failures"
       ],
       "imports_quebrados": []
     },
@@ -4053,7 +4191,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 181,
+      "arquivos_lidos": 197,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -4097,11 +4235,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLalamoveOrders",
@@ -4216,6 +4358,7 @@
         "new-device-alert",
         "nexus-auto-healing",
         "predict-delays",
+        "push-send",
         "rodonaves-api",
         "rodonaves-webhook",
         "scheduled-reports",
@@ -4231,6 +4374,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "ai_delay_predictions",
         "alertas_custo",
         "audit_logs",
@@ -4263,6 +4407,7 @@
         "rastreamento_alertas",
         "rastreamento_historico",
         "rate_limit_logs",
+        "reward_items",
         "reward_purchases",
         "risk_zones",
         "rule_execution_logs",
@@ -4280,7 +4425,8 @@
         "user_sessions",
         "webauthn_challenges",
         "webauthn_credentials",
-        "webhook_deliveries"
+        "webhook_deliveries",
+        "webhook_inbound_failures"
       ],
       "imports_quebrados": []
     },
@@ -4295,7 +4441,7 @@
           "grupo": "Financeiro"
         }
       ],
-      "arquivos_lidos": 65,
+      "arquivos_lidos": 67,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -4307,11 +4453,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -4393,6 +4543,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -4401,6 +4552,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -4422,7 +4574,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 159,
+      "arquivos_lidos": 174,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -4462,11 +4614,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -4554,6 +4710,7 @@
         "nexus-auto-healing",
         "normalize-freight-response",
         "predict-delays",
+        "push-send",
         "rodonaves-api",
         "rodonaves-webhook",
         "scheduled-reports",
@@ -4569,6 +4726,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "ai_delay_predictions",
         "alertas_custo",
         "audit_logs",
@@ -4601,6 +4759,7 @@
         "rastreamento_alertas",
         "rastreamento_historico",
         "rate_limit_logs",
+        "reward_items",
         "reward_purchases",
         "risk_zones",
         "rule_execution_logs",
@@ -4618,7 +4777,8 @@
         "user_sessions",
         "webauthn_challenges",
         "webauthn_credentials",
-        "webhook_deliveries"
+        "webhook_deliveries",
+        "webhook_inbound_failures"
       ],
       "imports_quebrados": []
     },
@@ -4633,7 +4793,7 @@
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 69,
+      "arquivos_lidos": 71,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -4653,11 +4813,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -4737,6 +4901,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "ai_delay_predictions",
         "audit_logs",
         "clientes",
@@ -4748,6 +4913,7 @@
         "notifications",
         "ocorrencias",
         "profiles",
+        "reward_items",
         "security_events",
         "sla_alerts",
         "telemetry_logs",
@@ -4770,7 +4936,7 @@
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 76,
+      "arquivos_lidos": 81,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -4798,11 +4964,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -4888,6 +5058,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "business_rules",
         "clientes",
@@ -4900,6 +5071,7 @@
         "notifications",
         "ocorrencias",
         "profiles",
+        "reward_items",
         "rule_execution_logs",
         "security_events",
         "telemetry_logs",
@@ -4922,7 +5094,7 @@
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 83,
+      "arquivos_lidos": 103,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -4954,11 +5126,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -5057,6 +5233,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "business_rules",
         "clientes",
@@ -5067,6 +5244,7 @@
         "notifications",
         "ocorrencias",
         "profiles",
+        "reward_items",
         "rule_execution_logs",
         "security_events",
         "telemetry_logs",
@@ -5121,7 +5299,7 @@
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 71,
+      "arquivos_lidos": 79,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -5137,11 +5315,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -5227,6 +5409,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -5235,6 +5418,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -5256,7 +5440,7 @@
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 74,
+      "arquivos_lidos": 82,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -5276,11 +5460,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -5366,6 +5554,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -5375,6 +5564,7 @@
         "fretes_internos",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -5396,7 +5586,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 62,
+      "arquivos_lidos": 64,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -5408,11 +5598,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -5486,6 +5680,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -5494,6 +5689,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -5515,7 +5711,7 @@
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 73,
+      "arquivos_lidos": 80,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -5543,11 +5739,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -5629,6 +5829,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -5638,6 +5839,7 @@
         "kanban_history",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -5659,7 +5861,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 83,
+      "arquivos_lidos": 93,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -5671,7 +5873,7 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGatewayHealth",
@@ -5680,6 +5882,10 @@
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -5772,6 +5978,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -5780,6 +5987,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "rte_gateway_health",
         "rte_slo_daily_snapshots",
         "rte_slo_targets",
@@ -5804,7 +6012,7 @@
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 65,
+      "arquivos_lidos": 68,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -5815,12 +6023,20 @@
           "arquivo": "src/hooks/auth/useAuth.tsx"
         },
         {
+          "nome": "useExport",
+          "arquivo": "src/hooks/common/useExport.tsx"
+        },
+        {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -5894,6 +6110,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -5902,6 +6119,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -5923,7 +6141,7 @@
           "grupo": "Financeiro"
         }
       ],
-      "arquivos_lidos": 176,
+      "arquivos_lidos": 192,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -5967,11 +6185,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -6074,6 +6296,7 @@
         "new-device-alert",
         "nexus-auto-healing",
         "predict-delays",
+        "push-send",
         "rodonaves-api",
         "rodonaves-webhook",
         "scheduled-reports",
@@ -6089,6 +6312,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "ai_delay_predictions",
         "alertas_custo",
         "audit_logs",
@@ -6121,6 +6345,7 @@
         "rastreamento_alertas",
         "rastreamento_historico",
         "rate_limit_logs",
+        "reward_items",
         "reward_purchases",
         "risk_zones",
         "rule_execution_logs",
@@ -6138,7 +6363,8 @@
         "user_sessions",
         "webauthn_challenges",
         "webauthn_credentials",
-        "webhook_deliveries"
+        "webhook_deliveries",
+        "webhook_inbound_failures"
       ],
       "imports_quebrados": []
     },
@@ -6153,7 +6379,7 @@
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 69,
+      "arquivos_lidos": 73,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -6177,11 +6403,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -6267,6 +6497,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "business_rules",
         "clientes",
@@ -6278,6 +6509,7 @@
         "notifications",
         "ocorrencias",
         "profiles",
+        "reward_items",
         "rule_execution_logs",
         "security_events",
         "telemetry_logs",
@@ -6300,7 +6532,7 @@
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 156,
+      "arquivos_lidos": 175,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -6340,11 +6572,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -6435,6 +6671,7 @@
         "new-device-alert",
         "nexus-auto-healing",
         "predict-delays",
+        "push-send",
         "rodonaves-api",
         "rodonaves-webhook",
         "scheduled-reports",
@@ -6450,6 +6687,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "ai_delay_predictions",
         "alertas_custo",
         "audit_logs",
@@ -6482,6 +6720,7 @@
         "rastreamento_alertas",
         "rastreamento_historico",
         "rate_limit_logs",
+        "reward_items",
         "reward_purchases",
         "risk_zones",
         "rule_execution_logs",
@@ -6499,7 +6738,8 @@
         "user_sessions",
         "webauthn_challenges",
         "webauthn_credentials",
-        "webhook_deliveries"
+        "webhook_deliveries",
+        "webhook_inbound_failures"
       ],
       "imports_quebrados": []
     },
@@ -6514,7 +6754,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 70,
+      "arquivos_lidos": 73,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -6530,11 +6770,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -6621,6 +6865,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -6652,7 +6897,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 72,
+      "arquivos_lidos": 74,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -6672,11 +6917,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useIsMobile",
@@ -6755,6 +7004,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "bio_sync_alert_rules",
         "bio_sync_telemetry",
@@ -6766,6 +7016,7 @@
         "nexus_tactical_logs",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -6787,7 +7038,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 91,
+      "arquivos_lidos": 93,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -6803,11 +7054,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useKeyboardShortcut",
@@ -6894,6 +7149,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -6902,6 +7158,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -6923,7 +7180,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 71,
+      "arquivos_lidos": 79,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -6934,16 +7191,20 @@
           "arquivo": "src/hooks/auth/useAuth.tsx"
         },
         {
-          "nome": "useFilters",
-          "arquivo": "src/hooks/common/useFilters.ts"
+          "nome": "useDebounce",
+          "arquivo": "src/hooks/common/useDebounce.ts"
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -6958,6 +7219,14 @@
           "arquivo": "src/hooks/system/useNexusHealth.ts"
         },
         {
+          "nome": "useNotificacoesPage",
+          "arquivo": "src/hooks/data/useNotificacoesPage.ts"
+        },
+        {
+          "nome": "useNotificacoesRealtime",
+          "arquivo": "src/hooks/data/useNotificacoesRealtime.ts"
+        },
+        {
           "nome": "useNotifications",
           "arquivo": "src/hooks/notifications/useNotifications.tsx"
         },
@@ -6968,10 +7237,6 @@
         {
           "nome": "useOnlineStatus",
           "arquivo": "src/hooks/common/useOnlineStatus.tsx"
-        },
-        {
-          "nome": "usePagination",
-          "arquivo": "src/hooks/common/usePagination.ts"
         },
         {
           "nome": "usePerformanceMonitor",
@@ -7002,6 +7267,10 @@
           "arquivo": "src/hooks/common/useSelection.ts"
         },
         {
+          "nome": "useServerPagination",
+          "arquivo": "src/hooks/common/useServerPagination.ts"
+        },
+        {
           "nome": "useSmartAlerts",
           "arquivo": "src/hooks/logistics/useSmartAlerts.tsx"
         },
@@ -7026,13 +7295,15 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
-        "nexus-auto-healing"
+        "nexus-auto-healing",
+        "push-send"
       ],
       "rpcs": [
         "add_user_xp"
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -7042,6 +7313,7 @@
         "notifications",
         "profiles",
         "push_subscriptions",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -7063,7 +7335,7 @@
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 75,
+      "arquivos_lidos": 83,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -7087,11 +7359,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useImageUpload",
@@ -7181,6 +7457,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -7191,6 +7468,7 @@
         "notifications",
         "ocorrencias",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -7212,7 +7490,7 @@
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 62,
+      "arquivos_lidos": 64,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -7224,11 +7502,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -7302,6 +7584,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -7310,6 +7593,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -7331,7 +7615,7 @@
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 30,
+      "arquivos_lidos": 32,
       "hooks": [
         {
           "nome": "useAccuracyMetaAudit",
@@ -7376,6 +7660,10 @@
         {
           "nome": "useRootCauseAnalysis",
           "arquivo": "src/hooks/logistics/useRootCauseAnalysis.ts"
+        },
+        {
+          "nome": "useSLAMetas",
+          "arquivo": "src/hooks/sla/useSLAMetas.ts"
         }
       ],
       "buckets": [],
@@ -7383,7 +7671,8 @@
         "accuracy-weekly-digest"
       ],
       "rpcs": [
-        "count_prediction_breach_days"
+        "count_prediction_breach_days",
+        "count_prediction_breach_days_bulk"
       ],
       "tabelas": [
         "coletas",
@@ -7394,6 +7683,7 @@
         "prediction_accuracy_settings",
         "profiles",
         "user_levels",
+        "user_panel_preferences",
         "user_roles",
         "v_prediction_accuracy_by_carrier",
         "v_prediction_accuracy_daily",
@@ -7406,7 +7696,7 @@
       "componente": "Profile",
       "arquivo": "src/pages/Profile.tsx",
       "menu": [],
-      "arquivos_lidos": 64,
+      "arquivos_lidos": 66,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -7422,11 +7712,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useImageUpload",
@@ -7504,6 +7798,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -7512,6 +7807,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -7533,7 +7829,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 70,
+      "arquivos_lidos": 72,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -7549,11 +7845,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -7640,6 +7940,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -7648,6 +7949,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -7669,7 +7971,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 64,
+      "arquivos_lidos": 66,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -7681,11 +7983,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLalamoveTracking",
@@ -7768,6 +8074,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -7778,6 +8085,7 @@
         "profiles",
         "rastreamento_alertas",
         "rastreamento_historico",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -7793,7 +8101,7 @@
       "componente": "RastreamentoRealTime",
       "arquivo": "src/pages/RastreamentoRealTime.tsx",
       "menu": [],
-      "arquivos_lidos": 71,
+      "arquivos_lidos": 73,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -7809,7 +8117,7 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGeocoding",
@@ -7818,6 +8126,10 @@
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -7905,6 +8217,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -7913,6 +8226,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -7949,7 +8263,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 63,
+      "arquivos_lidos": 65,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -7961,11 +8275,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -8043,6 +8361,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -8053,6 +8372,7 @@
         "notifications",
         "profiles",
         "rate_limit_logs",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -8074,7 +8394,7 @@
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 63,
+      "arquivos_lidos": 65,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -8086,11 +8406,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -8164,6 +8488,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -8172,6 +8497,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -8193,7 +8519,7 @@
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 68,
+      "arquivos_lidos": 70,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -8213,11 +8539,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -8300,6 +8630,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -8310,6 +8641,7 @@
         "notifications",
         "performance_metrics",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -8349,7 +8681,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 69,
+      "arquivos_lidos": 71,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -8361,11 +8693,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -8443,6 +8779,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -8451,6 +8788,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadora_rotas",
@@ -8473,7 +8811,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 83,
+      "arquivos_lidos": 85,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -8489,11 +8827,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -8585,6 +8927,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -8602,6 +8945,7 @@
         "permissions",
         "profiles",
         "rate_limit_logs",
+        "reward_items",
         "role_permissions",
         "security_events",
         "telemetry_logs",
@@ -8627,7 +8971,7 @@
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 65,
+      "arquivos_lidos": 67,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -8639,11 +8983,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -8725,6 +9073,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -8734,6 +9083,7 @@
         "notifications",
         "performance_metrics",
         "profiles",
+        "reward_items",
         "security_events",
         "sla_alerts",
         "telemetry_logs",
@@ -8756,7 +9106,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 74,
+      "arquivos_lidos": 81,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -8776,11 +9126,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -8868,6 +9222,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "clientes",
         "coletas",
@@ -8876,6 +9231,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -8897,7 +9253,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 63,
+      "arquivos_lidos": 65,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -8913,11 +9269,15 @@
         },
         {
           "nome": "useGamification",
-          "arquivo": "src/hooks/gamification/useGamification.tsx"
+          "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
           "nome": "useGlobalSearch",
           "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useLocalStorage",
@@ -8992,6 +9352,7 @@
       ],
       "tabelas": [
         "achievements",
+        "ai_chat_messages",
         "audit_logs",
         "client_webhooks",
         "clientes",
@@ -9001,6 +9362,7 @@
         "fornecedores",
         "notifications",
         "profiles",
+        "reward_items",
         "security_events",
         "telemetry_logs",
         "transportadoras",
@@ -9008,7 +9370,8 @@
         "user_levels",
         "user_onboarding",
         "user_roles",
-        "webhook_deliveries"
+        "webhook_deliveries",
+        "webhook_inbound_failures"
       ],
       "imports_quebrados": []
     }
@@ -9374,7 +9737,8 @@
     "useDebounce": {
       "arquivo": "src/hooks/common/useDebounce.ts",
       "telas": [
-        "/auth"
+        "/auth",
+        "/notificacoes"
       ]
     },
     "useDebouncedEffect": {
@@ -9455,6 +9819,7 @@
         "/audit-trail",
         "/coletas",
         "/cotacao-frete",
+        "/importacao-massa",
         "/logistica-reversa",
         "/melhor-envio",
         "/relatorios",
@@ -9492,7 +9857,6 @@
         "/inteligencia-frete",
         "/loja",
         "/mapa-rotas",
-        "/notificacoes",
         "/ocorrencias",
         "/ranking",
         "/transportadoras"
@@ -9517,7 +9881,7 @@
       ]
     },
     "useGamification": {
-      "arquivo": "src/hooks/gamification/useGamification.tsx",
+      "arquivo": "src/hooks/gamification/useGamification.ts",
       "telas": [
         "/",
         "/admin/adr",
@@ -9677,6 +10041,66 @@
       "arquivo": "src/features/db-observability/hooks/useHealthSnapshots.ts",
       "telas": [
         "/admin/db-health"
+      ]
+    },
+    "useHistoricoChat": {
+      "arquivo": "src/hooks/ai/useHistoricoChat.ts",
+      "telas": [
+        "/",
+        "/admin/adr",
+        "/admin/db-health",
+        "/admin/quality-gate",
+        "/admin/telemetria",
+        "/alertas-custo",
+        "/analytics",
+        "/api-docs",
+        "/aprovacao-reset-senha",
+        "/audit-trail",
+        "/automacao-regras",
+        "/bitrix24",
+        "/calendario",
+        "/central-rastreamento",
+        "/clientes",
+        "/coletas",
+        "/conciliacao",
+        "/conciliacao-automatica",
+        "/config-frete",
+        "/configuracoes",
+        "/conquistas",
+        "/cotacao-frete",
+        "/cotacao-multicanal",
+        "/custos",
+        "/dashboard-cotacoes",
+        "/dashboard-executivo",
+        "/despachos",
+        "/envios",
+        "/fornecedores",
+        "/fretes-internos",
+        "/gerenciamento-usuarios",
+        "/gestao-box",
+        "/gestao-rodonaves",
+        "/importacao-massa",
+        "/inteligencia-frete",
+        "/kanban-entregas",
+        "/logistica-reversa",
+        "/loja",
+        "/mapa-rotas",
+        "/melhor-envio",
+        "/notificacoes",
+        "/ocorrencias",
+        "/painel-otif",
+        "/perfil",
+        "/ranking",
+        "/rastreamento-motorista",
+        "/rastreamento/:id",
+        "/rate-limit",
+        "/relatorio-pdf",
+        "/relatorios",
+        "/rotas-transportadoras",
+        "/seguranca",
+        "/sla-dashboard",
+        "/transportadoras",
+        "/webhooks"
       ]
     },
     "useImageUpload": {
@@ -10007,6 +10431,18 @@
         "/webhooks"
       ]
     },
+    "useNotificacoesPage": {
+      "arquivo": "src/hooks/data/useNotificacoesPage.ts",
+      "telas": [
+        "/notificacoes"
+      ]
+    },
+    "useNotificacoesRealtime": {
+      "arquivo": "src/hooks/data/useNotificacoesRealtime.ts",
+      "telas": [
+        "/notificacoes"
+      ]
+    },
     "useNotificationPreferences": {
       "arquivo": "src/hooks/notifications/useNotificationPreferences.tsx",
       "telas": [
@@ -10211,7 +10647,6 @@
         "/inteligencia-frete",
         "/loja",
         "/melhor-envio",
-        "/notificacoes",
         "/ocorrencias",
         "/ranking",
         "/transportadoras"
@@ -10567,6 +11002,12 @@
         "/kanban-entregas"
       ]
     },
+    "useSLAMetas": {
+      "arquivo": "src/hooks/sla/useSLAMetas.ts",
+      "telas": [
+        "/painel-sla"
+      ]
+    },
     "useSLAMetrics": {
       "arquivo": "src/hooks/logistics/useSLAMetrics.tsx",
       "telas": [
@@ -10686,6 +11127,12 @@
       "arquivo": "src/features/db-observability/hooks/useSeqScanHotspots.ts",
       "telas": [
         "/admin/db-health"
+      ]
+    },
+    "useServerPagination": {
+      "arquivo": "src/hooks/common/useServerPagination.ts",
+      "telas": [
+        "/notificacoes"
       ]
     },
     "useSessionTimeout": {

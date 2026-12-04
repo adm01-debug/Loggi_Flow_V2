@@ -647,10 +647,10 @@ export default defineConfig({
 
 ### Gráficos & Visualização
 
-| Pacote    | Versão  | Uso               |
-| --------- | ------- | ----------------- |
-| recharts  | ^2.15.4 | Gráficos React    |
-| mapbox-gl | ^3.17.0 | Mapas interativos |
+| Pacote      | Versão  | Uso                                                     |
+| ----------- | ------- | ------------------------------------------------------- |
+| recharts    | ^2.15.4 | Gráficos React                                          |
+| maplibre-gl | ^6.19.0 | Mapas interativos (sem token; substituiu o `mapbox-gl`) |
 
 ### Datas & Tempo
 

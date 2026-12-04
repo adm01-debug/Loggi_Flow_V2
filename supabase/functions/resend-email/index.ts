@@ -17,34 +17,13 @@ serve(async (req) => {
     return new Response(null, { headers });
   }
 
-  // Rate limit por IP (envio de e-mail: 10/min por IP). Esta funcao nao tinha limite nenhum, apesar de
-  // `docs/SECURITY_AUDIT_REPORT.md` afirmar que as funcoes sensiveis tinham
-  // (ficha docs/pendencias/07-09-rate-limiting.md). Versao `Safe`: se o limitador
-  // nao alcancar `rate_limit_logs`, segue permitindo e registra — indisponibilidade
-  // aqui machuca mais que excesso de chamada, e a auth da funcao continua valendo.
-  const rateLimit = await checkRateLimitSafe(req, "resend-email", {
-    maxRequests: 10,
-    windowMs: 60000,
-  });
-  if (!rateLimit.allowed) {
-    return new Response(
-      JSON.stringify({
-        error: "rate_limited",
-        message: "Muitas requisicoes. Tente novamente em alguns instantes.",
-      }),
-      {
-        status: 429,
-        headers: {
-          ...headers,
-          "Content-Type": "application/json",
-          "Retry-After": "60",
-        },
-      },
-    );
-  }
-
   try {
     // Só functions internas: exige Bearer service_role ou x-internal-secret.
+    // A auth vem ANTES do rate limit de proposito: `verify_jwt = false` aqui
+    // (supabase/config.toml:37-38), logo um anonimo sem token nenhum chegava ao
+    // limitador e fazia o service_role rodar 2 SELECT + 1 INSERT permanente em
+    // `rate_limit_logs` antes de levar o 401. Quem nao passa pela auth nao
+    // escreve no banco.
     if (!requireInternalSecret(req)) {
       const auth = await requireUser(req);
       if (!auth.ok || auth.claims.role !== "service_role") {
@@ -56,6 +35,32 @@ serve(async (req) => {
           },
         );
       }
+    }
+
+    // Rate limit por IP (envio de e-mail: 10/min por IP). Esta funcao nao tinha limite nenhum, apesar de
+    // `docs/SECURITY_AUDIT_REPORT.md` afirmar que as funcoes sensiveis tinham
+    // (ficha docs/pendencias/07-09-rate-limiting.md). Versao `Safe`: se o limitador
+    // nao alcancar `rate_limit_logs`, segue permitindo e registra — indisponibilidade
+    // aqui machuca mais que excesso de chamada, e a auth da funcao continua valendo.
+    const rateLimit = await checkRateLimitSafe(req, "resend-email", {
+      maxRequests: 10,
+      windowMs: 60000,
+    });
+    if (!rateLimit.allowed) {
+      return new Response(
+        JSON.stringify({
+          error: "rate_limited",
+          message: "Muitas requisicoes. Tente novamente em alguns instantes.",
+        }),
+        {
+          status: 429,
+          headers: {
+            ...headers,
+            "Content-Type": "application/json",
+            "Retry-After": "60",
+          },
+        },
+      );
     }
 
     const resendApiKey = Deno.env.get("RESEND_API_KEY");

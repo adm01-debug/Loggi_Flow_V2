@@ -49,9 +49,16 @@ function ultimoDia(ano: number, mes: number): number {
  */
 export function proximoEnvio(referencia: Date, agenda: Agendamento): Date {
   const [h, min] = horaMinuto(agenda.time_of_day);
-  const ano = referencia.getUTCFullYear();
-  const mes = referencia.getUTCMonth();
-  const dia = referencia.getUTCDate();
+  // O calendario do agendamento e o LOCAL (dia/mes/ano que o operador ve), nao
+  // o UTC. Tirar ano/mes/dia direto de `referencia` (UTC) adiantava o candidato
+  // em um dia sempre que o instante UTC ja tinha virado e o dia local nao —
+  // entre 21:00 e 24:00 local. Com time_of_day 22:00 ou 23:00 o horario correto
+  // do dia local era descartado: ate 24h de atraso no diario, 168h no semanal e
+  // 744h (um mes inteiro) no mensal.
+  const local = new Date(referencia.getTime() - OFFSET_BRASIL_HORAS * 3600_000);
+  const ano = local.getUTCFullYear();
+  const mes = local.getUTCMonth();
+  const dia = local.getUTCDate();
 
   if (agenda.frequency === "weekly") {
     const alvo = Math.min(Math.max(agenda.day_of_week ?? 1, 0), 6);

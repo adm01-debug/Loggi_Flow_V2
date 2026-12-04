@@ -24,6 +24,23 @@ export const ALLOWED_ACTIONS = [
 export type AllowedAction = (typeof ALLOWED_ACTIONS)[number];
 
 const FREQUENCIES = ["daily", "weekly", "monthly"] as const;
+
+/**
+ * Os unicos tipos que `generateReportData` sabe montar (index.ts:228-351) e os
+ * unicos oferecidos na tela (src/components/reports/ScheduledReportsManager.tsx:15-18).
+ * Qualquer outro valor caia no `default` e saia como "Relatorio de <tipo> -
+ * undefined", sem resumo, marcado como enviado — e com o cron ligado isso ia
+ * para o cliente todo dia. Gravar e enviar passam por esta lista.
+ */
+export const REPORT_TYPES = ["entregas", "coletas", "custos", "sla"] as const;
+export type ReportType = (typeof REPORT_TYPES)[number];
+
+export function isReportTypeSuportado(value: unknown): value is ReportType {
+  return (
+    typeof value === "string" &&
+    (REPORT_TYPES as readonly string[]).includes(value)
+  );
+}
 const TIME_OF_DAY_PATTERN = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 
 export function isAllowedAction(value: unknown): value is AllowedAction {
@@ -62,6 +79,14 @@ export function buildReportFields(
   const tipo = opts.exigirObrigatorios
     ? requireString(fonte, "report_type", { maxLength: 64 })
     : optionalString(fonte, "report_type");
+  // Tipo fora da lista nao chega ao banco: o relatorio seria gerado vazio e
+  // enviado assim mesmo pelo agendador.
+  if (tipo !== undefined && !isReportTypeSuportado(tipo)) {
+    throw new ValidationError(
+      "report_type",
+      `report_type must be one of: ${REPORT_TYPES.join(", ")}`,
+    );
+  }
   if (tipo !== undefined) campos.report_type = tipo;
 
   if (fonte.frequency !== undefined && fonte.frequency !== null) {
@@ -109,6 +134,9 @@ export function buildReportFields(
     if (fonte.filters !== null && typeof fonte.filters !== "object") {
       throw new ValidationError("filters", "filters must be an object or null");
     }
+    // Aqui so se confere o FORMATO. Filtro nao vazio e recusado por
+    // `defeitoDeFiltro` (index.ts), nas duas pontas — gravacao e envio —,
+    // porque nenhuma consulta de generateReportData aplica `filters`.
     campos.filters = fonte.filters;
   }
 

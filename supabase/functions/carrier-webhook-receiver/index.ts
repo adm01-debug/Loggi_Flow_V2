@@ -58,6 +58,224 @@ export function mapCarrierStatus(raw: string): string | null {
   return null;
 }
 
+/**
+ * Nome de transportadora aceito na resolucao por nome: sem `%` e sem `_`, que no
+ * `ilike` do PostgREST seriam curinga e casariam com a transportadora errada.
+ */
+const NOME_TRANSPORTADORA_SEGURO = /^[A-Za-z0-9 .\-&]{2,60}$/;
+
+/**
+ * Codigo com que a transportadora se identifica no webhook (ex. "RTE"), como a tela
+ * /configuracoes-frete grava em `freight_integration_mappings.mapping_config.codigo_externo`.
+ * Sem `%` e sem `_`, que no `ilike` do PostgREST seriam curinga e casariam com o gateway
+ * da transportadora errada.
+ */
+const CODIGO_GATEWAY_SEGURO = /^[A-Za-z0-9.-]{2,40}$/;
+
+/**
+ * Ficha 09-10: decide se o gateway de webhook esta DESLIGADO para a transportadora.
+ *
+ * Recebe as linhas de `freight_integration_mappings` (source_type = 'webhook').
+ * - Sem mapeamento -> false: quem nunca cadastrou gateway continua aceito como antes.
+ * - Com mapeamento -> desligado so quando TODAS as linhas estao `is_active = false`
+ *   (a tabela nao tinha UNIQUE por transportadora, logo pode vir mais de uma linha;
+ *   `.maybeSingle()` devolvia PGRST116 e o evento passava — falha aberta em silencio).
+ * - `is_active = null` conta como ligado, porque o default da coluna e true.
+ */
+export function gatewayDesligado(
+  mapeamentos: Array<{ is_active: boolean | null }>,
+): boolean {
+  if (!mapeamentos || mapeamentos.length === 0) return false;
+  return mapeamentos.every((m) => m.is_active === false);
+}
+
+/**
+ * Resolve o identificador externo da transportadora para id(s) de `public.transportadoras`.
+ *
+ * Transportadora real manda CODIGO (ex. "RTE"), nao o uuid interno, e `public.transportadoras`
+ * **nao tem coluna de codigo** (medido por SELECT no banco oficial em 2026-12-02). Por isso o
+ * codigo e resolvido direto no gateway (ver `lerMapeamentosWebhook`); esta funcao cobre os casos
+ * em que da para chegar ao uuid, nesta ordem:
+ *   1. o proprio `carrier_id`, quando ja e uuid;
+ *   2. a entrega citada no evento (`entregas.transportadora_id`);
+ *   3. o `nome_fantasia`, quando o codigo recebido e o proprio nome da transportadora.
+ * Nao resolver nada e normal e NAO libera o evento: o interruptor tambem e lido pelo codigo.
+ * Erro de consulta sobe: processar sem saber de quem e o evento foi o bug original.
+ */
+export async function resolverTransportadoraIds(
+  // deno-lint-ignore no-explicit-any
+  client: any,
+  carrierId: string,
+  rastreio?: string | null,
+  numeroEntrega?: string | null,
+): Promise<string[]> {
+  if (UUID_V4.test(carrierId)) return [carrierId];
+
+  if (rastreio || numeroEntrega) {
+    // `codigo_rastreamento` nao e unico (so indice simples; `numero_entrega` sim e unico),
+    // entao sem `order` a transportadora escolhida era arbitraria. Entrega apagada
+    // logicamente nao vale (docs/SOFT_DELETE_POLICY.md).
+    const consulta = client
+      .from("entregas")
+      .select("transportadora_id")
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    const { data, error } = await (rastreio
+      ? consulta.eq("codigo_rastreamento", rastreio)
+      : consulta.eq("numero_entrega", numeroEntrega));
+    if (error) throw error;
+    const id = data?.[0]?.transportadora_id;
+    if (id) return [id];
+  }
+
+  if (NOME_TRANSPORTADORA_SEGURO.test(carrierId)) {
+    // `ilike` sem curinga = igualdade sem diferenciar maiuscula/minuscula.
+    const { data, error } = await client
+      .from("transportadoras")
+      .select("id")
+      .ilike("nome_fantasia", carrierId)
+      .is("deleted_at", null)
+      .limit(5);
+    if (error) throw error;
+    const ids = (data ?? [])
+      .map((t: { id: string }) => t.id)
+      .filter(Boolean) as string[];
+    if (ids.length > 0) return ids;
+  }
+
+  return [];
+}
+
+/** Linha de `freight_integration_mappings` que interessa ao interruptor. */
+type MapeamentoWebhook = { is_active: boolean | null };
+
+/**
+ * Le em `freight_integration_mappings` TODAS as linhas de webhook que valem para o evento.
+ *
+ * Onde mora o codigo da transportadora: em `mapping_config.codigo_externo`, no proprio
+ * gateway. Medido no banco oficial em 2026-12-02: `public.transportadoras` nao tem nenhuma
+ * coluna de codigo (22 colunas) e `freight_integration_mappings` tem exatamente
+ * (id, transportadora_id, source_type, mapping_config jsonb NOT NULL, is_active, created_at).
+ * O codigo e, portanto, dado do gateway — a mesma tabela do interruptor e o mesmo jsonb que a
+ * tela /configuracoes-frete ja gravava com `endpoint_url` —, e nao precisa de DDL em producao.
+ *
+ * Duas consultas, unidas:
+ *   1. pelo codigo do gateway: o unico caminho que funciona no trafego real, onde chega "RTE";
+ *   2. pelo(s) uuid(s) resolvidos, para nao perder o gateway de quem ainda nao cadastrou codigo.
+ * Erro de consulta sobe: processar sem saber se o interruptor esta ligado foi o bug original.
+ */
+export async function lerMapeamentosWebhook(
+  // deno-lint-ignore no-explicit-any
+  client: any,
+  carrierId: string,
+  idsTransportadora: string[],
+): Promise<MapeamentoWebhook[]> {
+  const linhas: MapeamentoWebhook[] = [];
+
+  // uuid tambem casa com o regex do codigo, mas quem manda uuid ja foi resolvido acima.
+  if (!UUID_V4.test(carrierId) && CODIGO_GATEWAY_SEGURO.test(carrierId)) {
+    // `ilike` sem curinga = igualdade sem diferenciar maiuscula/minuscula.
+    const { data, error } = await client
+      .from("freight_integration_mappings")
+      .select("is_active")
+      .eq("source_type", "webhook")
+      .ilike("mapping_config->>codigo_externo", carrierId);
+    if (error) throw error;
+    linhas.push(...((data ?? []) as MapeamentoWebhook[]));
+  }
+
+  if (idsTransportadora.length > 0) {
+    const { data, error } = await client
+      .from("freight_integration_mappings")
+      .select("is_active")
+      .eq("source_type", "webhook")
+      .in("transportadora_id", idsTransportadora);
+    if (error) throw error;
+    linhas.push(...((data ?? []) as MapeamentoWebhook[]));
+  }
+
+  return linhas;
+}
+
+/**
+ * Decisao completa do interruptor para um evento: resolve a transportadora, le os mapeamentos
+ * de webhook e diz se o evento deve ser recusado. Exportada para que a decisao seja testavel
+ * inteira, nao em pedacos.
+ *
+ * Regressao que esta funcao fecha: antes a leitura do mapeamento estava dentro de
+ * `if (idsTransportadora.length > 0)`. Um evento real com `carrier_id = "RTE"` nao resolvia
+ * uuid algum (`entregas` vazia; `nome_fantasia` = Rodonaves/Lalamove/... nunca igual ao codigo)
+ * e o bloco inteiro era pulado: desligado na tela, aceito na pratica.
+ */
+export async function deveRecusarEvento(
+  // deno-lint-ignore no-explicit-any
+  client: any,
+  carrierId: string,
+  rastreio?: string | null,
+  numeroEntrega?: string | null,
+): Promise<{ recusar: boolean; alvo: string }> {
+  const ids = await resolverTransportadoraIds(
+    client,
+    carrierId,
+    rastreio,
+    numeroEntrega,
+  );
+  const mapeamentos = await lerMapeamentosWebhook(client, carrierId, ids);
+  return {
+    recusar: gatewayDesligado(mapeamentos),
+    alvo:
+      ids.length > 0
+        ? `transportadora=${ids.join(",")}`
+        : `codigo=${carrierId}`,
+  };
+}
+
+/**
+ * Ficha 09-10: o evento RECUSADO tambem deixa rastro em `webhook_inbound_failures`, com o
+ * status REAL da resposta (403), para o dono saber o que foi barrado enquanto o gateway
+ * estava desligado e poder reprocessar. Antes, o unico vestigio era um `log.warn`.
+ * Cliente proprio e try/catch proprio: se a gravacao falhar, a resposta original e preservada.
+ * Nada do corpo do webhook entra na tabela (LGPD).
+ *
+ * O catch do 500 repete este insert em vez de chamar esta funcao: o contrato
+ * `tests/contracts/carrier-webhook-entrada-persistente.spec.ts:28-82` exige que a gravacao
+ * esteja escrita DENTRO do bloco catch, e aquele arquivo esta fora do escopo desta tarefa.
+ */
+async function registrarFalhaEntrada(
+  // deno-lint-ignore no-explicit-any
+  payload: any,
+  responseStatus: number,
+  mensagem: string,
+): Promise<void> {
+  try {
+    const failureClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { persistSession: false } },
+    );
+    const origem = payload?.event_id ?? payload?.id;
+    await failureClient.from("webhook_inbound_failures").insert({
+      receiver: "carrier-webhook-receiver",
+      provider:
+        typeof payload?.carrier_id === "string" ? payload.carrier_id : null,
+      event_id: typeof origem === "string" ? origem : null,
+      response_status: responseStatus,
+      error_message: String(redact(mensagem)).slice(0, 2000),
+    });
+  } catch (persistError) {
+    log.error(
+      "[carrier-webhook-receiver] Falha ao registrar webhook_inbound_failures:",
+      {
+        error:
+          persistError instanceof Error
+            ? persistError.message
+            : String(persistError),
+      },
+    );
+  }
+}
+
 serve(async (req) => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -133,27 +351,29 @@ serve(async (req) => {
     }
 
     // Ficha 09-10: a tela /configuracoes-frete liga e desliga o "gateway" por
-    // transportadora (`freight_integration_mappings.is_active`) e **nenhuma**
-    // function lia essa coluna — o botao nao afetava o processamento. Agora,
-    // quando o identificador da transportadora e um uuid e existe mapeamento
-    // desligado para ela, o evento e recusado. Sem mapeamento, nada muda: quem
-    // nunca cadastrou gateway continua sendo aceito como antes.
+    // transportadora (`freight_integration_mappings.is_active`). A checagem antiga so
+    // rodava quando `carrier_id` era uuid (no trafego real vem codigo, ex. "RTE") e usava
+    // `.maybeSingle()` com o erro descartado (2+ linhas = PGRST116, data null, evento
+    // processado). Agora o interruptor e lido pelo codigo gravado no proprio gateway OU pelo
+    // uuid resolvido, roda sempre, e o erro de consulta nao e mais engolido.
     const idTransportadora = String(payload.carrier_id ?? "");
-    if (UUID_V4.test(idTransportadora)) {
-      const { data: mapeamento } = await supabaseClient
-        .from("freight_integration_mappings")
-        .select("is_active")
-        .eq("transportadora_id", idTransportadora)
-        .maybeSingle();
-      if (mapeamento && mapeamento.is_active === false) {
-        log.warn("gateway de frete desligado para a transportadora", {
-          transportadora_id: idTransportadora,
-        });
-        return new Response(JSON.stringify({ error: "gateway_inativo" }), {
-          status: 403,
-          headers: { ...headers, "Content-Type": "application/json" },
-        });
-      }
+    const trackingCode = payload.codigo_rastreamento || payload.tracking_code;
+    const numeroEntrega = payload.numero_entrega || payload.delivery_code;
+
+    const { recusar, alvo } = await deveRecusarEvento(
+      supabaseClient,
+      idTransportadora,
+      trackingCode,
+      numeroEntrega,
+    );
+
+    if (recusar) {
+      log.warn("gateway de frete desligado para a transportadora", { alvo });
+      await registrarFalhaEntrada(payload, 403, `gateway_inativo ${alvo}`);
+      return new Response(JSON.stringify({ error: "gateway_inativo" }), {
+        status: 403,
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
     }
 
     // Idempotency guard: dedupe by (carrier_id + event_id|timestamp)
@@ -207,9 +427,6 @@ serve(async (req) => {
     const applyStatus = mapCarrierStatus(
       payload.status ?? payload.event_type ?? "",
     );
-    const trackingCode = payload.codigo_rastreamento || payload.tracking_code;
-    const numeroEntrega = payload.numero_entrega || payload.delivery_code;
-
     if (trackingCode || numeroEntrega) {
       const entregaQuery = supabaseClient
         .from("entregas")

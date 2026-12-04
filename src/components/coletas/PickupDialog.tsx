@@ -141,8 +141,17 @@ export function PickupDialog({
   const onSubmit = async (values: Partial<Pickup>) => {
     setLoading(true);
     try {
-      const payload = {
-        ...values,
+      // O corpo da escrita sai de uma lista explicita das colunas que esta tela
+      // edita. Espalhar `values` levava tudo o que o `reset` da linha 101
+      // carregou do registro lido: as relacoes da query (`fornecedores`,
+      // `transportadoras`, que nao sao colunas de `coletas` e fazem o PostgREST
+      // recusar o PATCH com PGRST204) e as colunas de sistema (`id`,
+      // `created_at`, `version`). Resultado: a edicao nunca salvava.
+      const payload: ColetaUpdate = {
+        numero_coleta: values.numero_coleta,
+        status: values.status,
+        tipo_coleta: values.tipo_coleta,
+        endereco_coleta: values.endereco_coleta,
         qtd_volumes: Number(values.qtd_volumes),
         peso_estimado_kg: Number(values.peso_estimado_kg),
         custo_estimado: Number(values.custo_estimado || 0),
@@ -165,7 +174,7 @@ export function PickupDialog({
         // coluna) cai no caminho sem filtro, para não travar o salvamento.
         const consulta = supabase
           .from("coletas")
-          .update(payload as ColetaUpdate, { count: "exact" })
+          .update(payload, { count: "exact" })
           .eq("id", pickup.id);
         const { error: err, count } =
           pickup.version == null
@@ -212,6 +221,10 @@ export function PickupDialog({
     }
   };
 
+  // `watch()` do react-hook-form nao pode ser memoizado pelo React Compiler
+  // (retorna funcao fechada sobre o store interno do form). O valor e lido a
+  // cada render normalmente; o componente apenas fica fora da otimizacao.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const tipoColeta = watch("tipo_coleta");
 
   return (

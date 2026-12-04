@@ -41,7 +41,9 @@ import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useRuleTriggers } from "@/hooks/logistics/useRuleTriggers";
 import { Database } from "@/integrations/supabase/types";
 import { Coleta as Pickup } from "./types";
+import { assertAtualizou } from "@/lib/conflitoVersao";
 import { PickupConference } from "./PickupConference";
+import { RTEPickupActions } from "@/components/rodonaves/RTEPickupActions";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TimelineEvent {
@@ -67,7 +69,13 @@ interface PickupDetailsDialogProps {
       icon: React.ComponentType<{ className?: string }>;
     }
   >;
-  onStatusUpdate: () => void;
+  /**
+   * Releitura da coleta aberta pelo dono do estado (Coletas.tsx). Pode devolver
+   * promessa: esta tela espera por ela antes de liberar a próxima escrita, para
+   * que o travamento otimista seja aplicado sobre a versão que o banco tem
+   * agora, e não sobre o snapshot com que a ficha foi aberta.
+   */
+  onStatusUpdate: () => void | Promise<void>;
   /** Etapa 063: callback para abrir o formulário de edição. Opcional para manter compatibilidade. */
   onEdit?: (pickup: Pickup) => void;
 }
@@ -100,10 +108,12 @@ export function PickupDetailsDialog({
     setLoadingTimeline(false);
   }, [pickup]);
 
+  // O efeito so agenda a chamada; o fetch roda depois do render (sem setState
+  // sincrono dentro do efeito).
   useEffect(() => {
-    if (open && pickup) {
-      fetchTimeline();
-    }
+    if (!open || !pickup) return;
+    const timer = setTimeout(fetchTimeline, 0);
+    return () => clearTimeout(timer);
   }, [open, pickup, fetchTimeline]);
 
   if (!pickup) return null;
@@ -111,32 +121,55 @@ export function PickupDetailsDialog({
   const updateStatus = async (newStatus: ColetaStatus) => {
     if (!pickup) return;
 
-    const { error } = await supabase
-      .from("coletas")
-      .update({
-        status: newStatus as Database["public"]["Enums"]["coleta_status"],
-        data_efetiva_coleta:
-          newStatus === "em_transito"
-            ? new Date().toISOString()
-            : pickup.data_efetiva_coleta,
-      })
-      .eq("id", pickup.id);
-
-    if (!error) {
-      playSuccess();
-      onStatusUpdate();
-      fetchTimeline();
-      toast.success(
-        `Status atualizado para: ${statusConfig[newStatus]?.label}`,
-      );
-      await onStatusChange("coleta", pickup.id, {
-        status: newStatus,
-        data_efetiva_coleta:
-          newStatus === "em_transito"
-            ? new Date().toISOString()
-            : pickup.data_efetiva_coleta,
-      });
+    // Manda so o que muda: regravar `data_efetiva_coleta` com o valor que esta
+    // tela leu desfazia em silencio a correcao feita em outra sessao.
+    const patch: {
+      status: Database["public"]["Enums"]["coleta_status"];
+      data_efetiva_coleta?: string;
+    } = {
+      status: newStatus as Database["public"]["Enums"]["coleta_status"],
+    };
+    if (newStatus === "em_transito") {
+      patch.data_efetiva_coleta = new Date().toISOString();
     }
+
+    // Travamento otimista (ficha 01-05), mesmo padrao de PickupDialog: este e o
+    // caminho mais usado do dia a dia e estava fora da conferencia de versao.
+    const consulta = supabase
+      .from("coletas")
+      .update(patch, { count: "exact" })
+      .eq("id", pickup.id);
+    const { error, count } =
+      pickup.version == null
+        ? await consulta
+        : await consulta.eq("version", pickup.version);
+
+    if (error) {
+      toast.error(`Falha ao atualizar status: ${error.message}`);
+      return;
+    }
+    try {
+      assertAtualizou(count);
+    } catch (conflito) {
+      toast.error((conflito as Error).message);
+      // Conflito significa que a versao desta tela esta velha — e e exatamente nessa
+      // hora que o snapshot PRECISA ser relido. Sem isto, o 2o clique conflita com a
+      // mesma versao velha e a ficha trava para sempre: o operador recebe "alguem
+      // alterou junto" sem ninguem ter alterado, e a unica saida e fechar e reabrir.
+      await onStatusUpdate();
+      return;
+    }
+
+    playSuccess();
+    fetchTimeline();
+    toast.success(`Status atualizado para: ${statusConfig[newStatus]?.label}`);
+    await onStatusChange("coleta", pickup.id, patch);
+    // Por último, e esperando: a engine de regras acima pode gravar na mesma
+    // linha (ação `change_status`, sem filtro de versão) e o trigger
+    // `tr_increment_coletas_version` bumpa `version` em toda escrita. Reler
+    // antes dela deixaria o snapshot uma versão atrás e a escrita seguinte
+    // desta mesma ficha acusaria conflito sem ninguém ter mexido junto.
+    await onStatusUpdate();
   };
 
   const handleTabChange = (value: string) => {
@@ -236,6 +269,12 @@ export function PickupDetailsDialog({
 
   // Custos reais persistidos na coleta (sem fórmula simulada)
   const custoEstimado = pickup.custo_estimado ?? null;
+  // Ficha 05-03: `RTEPickupActions` (consulta, datas, reagendamento e
+  // cancelamento de coleta RTE) existia no repositorio sem nenhuma tela. A
+  // coleta so entra na RTE quando a transportadora vinculada e a Rodonaves.
+  const ehRodonaves = /rodonaves|\brte\b/i.test(
+    pickup.transportadoras?.nome_fantasia ?? "",
+  );
   const custoReal = pickup.custo_real ?? null;
   const custoExibido = custoReal ?? custoEstimado;
 
@@ -317,7 +356,12 @@ export function PickupDetailsDialog({
             onValueChange={handleTabChange}
             className="w-full"
           >
-            <TabsList className="grid w-full grid-cols-4 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">
+            <TabsList
+              className={cn(
+                "grid w-full h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8",
+                ehRodonaves ? "grid-cols-5" : "grid-cols-4",
+              )}
+            >
               <TabsTrigger
                 value="detalhes"
                 className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
@@ -342,6 +386,14 @@ export function PickupDetailsDialog({
               >
                 Timeline
               </TabsTrigger>
+              {ehRodonaves && (
+                <TabsTrigger
+                  value="rte"
+                  className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+                >
+                  RTE
+                </TabsTrigger>
+              )}
             </TabsList>
 
             <AnimatePresence mode="wait">
@@ -558,8 +610,8 @@ export function PickupDetailsDialog({
               <TabsContent value="conferencia" className="pb-4">
                 <PickupConference
                   pickup={pickup}
-                  onSuccess={() => {
-                    onStatusUpdate();
+                  onSuccess={async () => {
+                    await onStatusUpdate();
                     handleTabChange("detalhes");
                   }}
                 />
@@ -625,6 +677,15 @@ export function PickupDetailsDialog({
                       </p>
                     </div>
                   </Card>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="rte" className="pb-6">
+                <div className="rounded-[2rem] bg-white/5 border border-white/10 p-6">
+                  <RTEPickupActions
+                    coletaId={pickup.id}
+                    onActionComplete={onStatusUpdate}
+                  />
                 </div>
               </TabsContent>
 

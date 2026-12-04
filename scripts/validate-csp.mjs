@@ -20,6 +20,17 @@ const REQUIRED = {
   'worker-src': ["'self'", 'blob:'],
 };
 
+// Tokens que não podem voltar: com 'unsafe-inline' ou 'unsafe-eval' em script-src a política deixa de
+// barrar script injetado — a única coisa que ela existe para barrar. Medido no bundle de produção em
+// 2026-12-02 (10 assets servidos por loggi-flow-v2.vercel.app + os 261 de dist/assets): zero
+// `eval(`/`new Function(` e zero <script> com corpo inline, ou seja, nada depende de 'unsafe-eval'.
+// 'unsafe-inline' continua em script-src só por causa do handler inline `onload` em index.html:43
+// (preload de fonte que vira stylesheet); quando aquela linha deixar de usar handler inline, acrescente
+// "'unsafe-inline'" aqui — é o que fecha a proteção contra XSS.
+const PROIBIDO = {
+  'script-src': ["'unsafe-eval'"],
+};
+
 /** Keywords CSP ('self', 'unsafe-inline', ...) são case-sensitive; hosts e schemes não. */
 const isKeyword = (token) => token.startsWith("'") || token === '*';
 const tokenMatches = (actual, required) =>
@@ -83,6 +94,15 @@ for (const [directive, required] of Object.entries(REQUIRED)) {
   for (const token of required) {
     if (!values.some((v) => tokenMatches(v, token))) {
       errors.push(`  • ${directive} está sem "${token}"`);
+    }
+  }
+}
+
+for (const [directive, forbidden] of Object.entries(PROIBIDO)) {
+  const values = directives.get(directive) || [];
+  for (const token of forbidden) {
+    if (values.some((v) => tokenMatches(v, token))) {
+      errors.push(`  • ${directive} não pode ter "${token}": com ele a CSP não barra script injetado`);
     }
   }
 }

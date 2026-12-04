@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useConfirmExit } from "@/hooks/common/useConfirmExit";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
@@ -49,16 +49,17 @@ export default function Profile() {
   // exatamente uma vez. Sem isso, o form ficava com string vazia
   // (porque profile era null no momento do useState inicial) e
   // mostrávamos "Usuário" na tela.
-  useEffect(() => {
-    if (hydrated) return;
-    if (profile?.full_name !== undefined) {
+  // Ajuste derivado durante o render (padrao "ajustar estado quando a prop muda"):
+  // evita o `setState` sincrono dentro do efeito sem perder a hidratacao unica.
+  if (!hydrated && profile?.full_name !== undefined) {
+    setHydrated(true);
+    if (!form.full_name) {
       setForm((prev) => ({
         ...prev,
         full_name: prev.full_name || profile.full_name || "",
       }));
-      setHydrated(true);
     }
-  }, [profile?.full_name, hydrated]);
+  }
 
   // Dirty-flag: form divergiu do valor persistido (profile ou user_metadata).
   // Comparamos contra o último valor "limpo" conhecido.

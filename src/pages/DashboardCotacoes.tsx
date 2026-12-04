@@ -59,7 +59,7 @@ import { TrechoComparativo } from "./dashboard-cotacoes/TrechoComparativo";
 import { ResponseConsole } from "@/components/freight/ResponseConsole";
 
 function TimeRemaining({ expiresAt }: { expiresAt: string }) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), 60_000);
     return () => clearInterval(interval);
