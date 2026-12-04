@@ -16,18 +16,24 @@ export interface UseQRScannerOptions {
 
 export function useQRScanner(options: UseQRScannerOptions = {}) {
   const { onScan, onError, continuous = false } = options;
-  
+
   const [isScanning, setIsScanning] = useState(false);
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [lastResult, setLastResult] = useState<ScanResult | null>(null);
-  const [availableCameras, setAvailableCameras] = useState<MediaDeviceInfo[]>([]);
+  const [availableCameras, setAvailableCameras] = useState<MediaDeviceInfo[]>(
+    [],
+  );
   const [selectedCamera, setSelectedCamera] = useState<string>("");
-  
+
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const animationRef = useRef<number | null>(null);
   const lastScannedRef = useRef<string>("");
+
+  // Referencia sincronizada de scanFrame: permite a recursao do loop de frames
+  // sem ler a declaracao antes de ela existir.
+  const scanFrameRef = useRef<() => void>(() => {});
 
   // Get available cameras
   const getCameras = useCallback(async () => {
@@ -38,7 +44,9 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
       if (cameras.length > 0 && !selectedCamera) {
         // Prefer back camera
         const backCamera = cameras.find(
-          (c) => c.label.toLowerCase().includes("back") || c.label.toLowerCase().includes("rear")
+          (c) =>
+            c.label.toLowerCase().includes("back") ||
+            c.label.toLowerCase().includes("rear"),
         );
         setSelectedCamera(backCamera?.deviceId || cameras[0].deviceId);
       }
@@ -50,7 +58,9 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
   // Check for camera permission
   const checkPermission = useCallback(async () => {
     try {
-      const result = await navigator.permissions.query({ name: "camera" as PermissionName });
+      const result = await navigator.permissions.query({
+        name: "camera" as PermissionName,
+      });
       setHasPermission(result.state === "granted");
       return result.state === "granted";
     } catch {
@@ -69,7 +79,8 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
       return true;
     } catch (err) {
       setHasPermission(false);
-      const error = err instanceof Error ? err : new Error("Camera permission denied");
+      const error =
+        err instanceof Error ? err : new Error("Camera permission denied");
       onError?.(error);
       toast.error("Permissão de câmera negada");
       return false;
@@ -77,25 +88,56 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
   }, [getCameras, onError]);
 
   // Simple barcode detection using BarcodeDetector API (if available)
-  const detectBarcode = useCallback(async (imageData: ImageBitmap | HTMLVideoElement) => {
-    if ("BarcodeDetector" in window) {
-      try {
-        // @ts-ignore - BarcodeDetector is not in all TS libs
-        const detector = new window.BarcodeDetector({
-          formats: ["qr_code", "ean_13", "ean_8", "code_128", "code_39", "code_93", "upc_a", "upc_e"],
-        });
-        const barcodes = await detector.detect(imageData);
-        if (barcodes.length > 0) {
-          return {
-            text: barcodes[0].rawValue,
-            format: barcodes[0].format,
-          };
+  const detectBarcode = useCallback(
+    async (imageData: ImageBitmap | HTMLVideoElement) => {
+      if ("BarcodeDetector" in window) {
+        try {
+          // @ts-ignore - BarcodeDetector is not in all TS libs
+          const detector = new window.BarcodeDetector({
+            formats: [
+              "qr_code",
+              "ean_13",
+              "ean_8",
+              "code_128",
+              "code_39",
+              "code_93",
+              "upc_a",
+              "upc_e",
+            ],
+          });
+          const barcodes = await detector.detect(imageData);
+          if (barcodes.length > 0) {
+            return {
+              text: barcodes[0].rawValue,
+              format: barcodes[0].format,
+            };
+          }
+        } catch {
+          // Silent fail on barcode detection
         }
-      } catch {
-        // Silent fail on barcode detection
       }
+      return null;
+    },
+    [],
+  );
+
+  // Stop scanning
+  const stopScanning = useCallback(() => {
+    setIsScanning(false);
+
+    if (animationRef.current) {
+      cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
     }
-    return null;
+
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
   }, []);
 
   // Scan frame
@@ -107,7 +149,7 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
     const ctx = canvas.getContext("2d");
 
     if (!ctx || video.readyState !== video.HAVE_ENOUGH_DATA) {
-      animationRef.current = requestAnimationFrame(scanFrame);
+      animationRef.current = requestAnimationFrame(scanFrameRef.current);
       return;
     }
 
@@ -116,7 +158,7 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
     ctx.drawImage(video, 0, 0);
 
     const result = await detectBarcode(video);
-    
+
     if (result && result.text !== lastScannedRef.current) {
       lastScannedRef.current = result.text;
       const scanResult: ScanResult = {
@@ -126,21 +168,26 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
       };
       setLastResult(scanResult);
       onScan?.(scanResult);
-      
+
       if (!continuous) {
         stopScanning();
         return;
       }
-      
+
       // Reset after 2 seconds for continuous mode
       setTimeout(() => {
         lastScannedRef.current = "";
       }, 2000);
     }
 
-    animationRef.current = requestAnimationFrame(scanFrame);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isScanning, continuous, detectBarcode, onScan]);
+    animationRef.current = requestAnimationFrame(scanFrameRef.current);
+  }, [isScanning, continuous, detectBarcode, onScan, stopScanning]);
+
+  useEffect(() => {
+    scanFrameRef.current = () => {
+      void scanFrame();
+    };
+  }, [scanFrame]);
 
   // Start scanning
   const startScanning = useCallback(async () => {
@@ -170,30 +217,12 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
       setIsScanning(true);
       lastScannedRef.current = "";
     } catch (err) {
-      const error = err instanceof Error ? err : new Error("Failed to start camera");
+      const error =
+        err instanceof Error ? err : new Error("Failed to start camera");
       onError?.(error);
       toast.error("Erro ao iniciar câmera");
     }
   }, [hasPermission, selectedCamera, requestPermission, onError]);
-
-  // Stop scanning
-  const stopScanning = useCallback(() => {
-    setIsScanning(false);
-    
-    if (animationRef.current) {
-      cancelAnimationFrame(animationRef.current);
-      animationRef.current = null;
-    }
-
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-  }, []);
 
   // Toggle scanning
   const toggleScanning = useCallback(() => {
@@ -213,13 +242,13 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
         setTimeout(startScanning, 100);
       }
     },
-    [isScanning, stopScanning, startScanning]
+    [isScanning, stopScanning, startScanning],
   );
 
   // Start frame scanning when isScanning changes
   useEffect(() => {
     if (isScanning) {
-      animationRef.current = requestAnimationFrame(scanFrame);
+      animationRef.current = requestAnimationFrame(scanFrameRef.current);
     }
     return () => {
       if (animationRef.current) {
@@ -230,12 +259,16 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
 
   // Cleanup on unmount
   useEffect(() => {
-    getCameras();
-    checkPermission();
+    // Agenda as leituras de camera para depois do render (fazem setState).
+    const timer = setTimeout(() => {
+      void getCameras();
+      void checkPermission();
+    }, 0);
     return () => {
+      clearTimeout(timer);
       stopScanning();
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Check if BarcodeDetector is supported

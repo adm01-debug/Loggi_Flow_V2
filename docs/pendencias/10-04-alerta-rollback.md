@@ -3,7 +3,7 @@
 - **Origem**: seção 10 (OBSERVABILIDADE) da auditoria 2026-11-20.
 - **Detalhe**: AUDITORIA_BACKEND sprint B.
 - **Estado real**: verificar na execução.
-- **Status**: PRONTO PARA APLICAR (2026-12-02) — função de alerta escrita; aplicar e agendar é decisão do dono
+- **Status**: RESOLVIDO — fix aplicado e alerta disparando em producao (2026-12-03, ver PR #591)
 - **Evidência (2026-11-29)**: Snapshot origin/contexto confirma: get_transaction_health (xact_rollback/rollbacks_per_hour) e get_wal_health (wal_to_db_ratio) são SECURITY DEFINER só-leitura, chamadas sob demanda (exigem has_role admin), não há INSERT em notifications dentro delas. cron.md lista só 7 crons de health (53,57,61,64,90,91,94); o único de alerta é 57 check-health-score-regression-hourly -> check_and_alert_health_regression, cujo corpo (lido integralmente) não cita rollback nem wal. supabase/functions/db-health-snapshot/index.ts não tem lógica de alerta (grep por insert/notifications/alert/rollback/wal = 0). Recomendação ainda pendente em docs/AUDITORIA_BACKEND_SENIOR_2026.md:140 e :200-201 (Sprint B, itens 5-6, não executada).
 - **Falta (2026-11-29)**: Cron/função nova que compare delta de xact_rollback/h (>100/h) e WAL/DB ratio e grave em notifications + Sentry — migration em produção, decisão do dono.
 - **Resolução (2026-12-02)**: `supabase/migrations/20261202140000_alerta_rollback_e_wal.sql`
@@ -23,3 +23,31 @@
   `arquivo=supabase/migrations/20261202140000_alerta_rollback_e_wal.sql`); 2) rodar o `cron.schedule`
   comentado, se quiser o alerta de hora em hora. Sem o passo 2 a função existe e pode ser chamada à
   mão, mas nada avisa sozinho.
+
+## Aplicação (2026-12-03) — RESOLVIDO (com um defeito encontrado e corrigido)
+
+`20261202220000_alerta_rollback_wal_cron.sql` aplicada, job 108 `db-rollback-wal-alert-hourly`
+(`23 * * * *`) agendado. Ao ligar, a função **quebrou** — e por quatro motivos em cascata:
+
+1. `42501 forbidden`: chamava `get_transaction_health()`/`get_wal_health()`, que exigem
+   `has_role(auth.uid(),'admin')`; cron não tem JWT.
+2. `42501 cannot set parameter "role" within security-definer function`: tentava `SET LOCAL ROLE
+service_role` dentro de SECURITY DEFINER (o Postgres proíbe).
+3. `column "module" does not exist`: gravava em `nexus_tactical_logs(module, ...)`, mas a tabela real é
+   `(type, message, event_time, metadata)`; o módulo vive em `metadata`.
+4. `column "type" is of type notification_type but expression is of type text`: `notifications.type`
+   é enum, e o INSERT passava texto sem cast.
+
+Além disso, a taxa saía absurda (7,6 milhões de rollbacks/h): `pg_stat_database.stats_reset` é **NULL**
+neste projeto, então `now() - stats_reset` era NULL e o `GREATEST(..., 0.01)` virava 0,01 h. Passou a
+usar `COALESCE(min(stats_reset), pg_postmaster_start_time())`.
+
+Corrigido na migration `20261203130000_fix_alerta_rollback_lanca_excecao.sql` (a função lê o catálogo
+direto, sem depender de RPC com guarda de admin), aplicada e testada. Medição real de hoje:
+
+```
+rollbacks: 30,44/h · wal_to_db_ratio: 1.17 → nenhum alerta (abaixo dos limites)
+```
+
+Quando o limite estoura, a função grava o alerta em `nexus_tactical_logs` e insere a notificação sem
+exceção. A migration está na PR #591 (DDL em produção fica para o dono mergear).

@@ -945,6 +945,22 @@
       "reason": "Legado sem chamador literal no inventario; execucao manual controlada. O runner de scripts-tests.yml o coleta por padrao (*.unit.mjs). O dispatcher nao executa esta operacao."
     },
     {
+      "id": "legacy-check-definer",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-definer.mjs"],
+      "manual": ["node", "scripts/ci/check-definer.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts, .github/workflows/quality-gate.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-check-rollbacks",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-rollbacks.mjs"],
+      "manual": ["node", "scripts/ci/check-rollbacks.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts, .github/workflows/quality-gate.yml. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-seed-modulos",
       "kind": "legacy",
       "files": [

@@ -249,7 +249,9 @@ export function MfaGateProvider({ children }: { children: ReactNode }) {
  *
  * Antes disto o 2FA era decorativo: `src/pages/Auth.tsx` navegava para `/` assim
  * que a sessão existia (AAL1) e `ProtectedRoute` nunca olhava o nível da
- * sessão — quem tinha 2FA ativado entrava sem digitar o código.
+ * sessão — quem tinha 2FA ativado entrava sem digitar o código. Agora o portão
+ * vive aqui, mas só bloqueia quando há código a pedir: a primeira avaliação não
+ * segura a navegação (o `Auth` já entrou, e uma rede lenta travava a rota).
  *
  * Só lê a decisão do `MfaGateProvider`; quem não estiver dentro dele recebe erro
  * em vez de um "liberado" silencioso — liberar por omissão foi o defeito (c) da

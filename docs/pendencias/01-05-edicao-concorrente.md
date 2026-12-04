@@ -55,3 +55,32 @@ Contrato novo: `tests/contracts/travamento-otimista.spec.ts` (8 casos).
 **Falta**: `src/hooks/logistics/useBusinessRuleEngine.tsx` atualiza `coletas` sem versão — é
 automação de servidor, que não "lê e depois salva" como um humano; se um dia ela passar a
 reescrever registro inteiro, entra na mesma regra.
+
+## Execução (2026-12-03) — item 2 RESOLVIDO (com uma correção de banco)
+
+Reconferi o que o outro agente já tinha feito: `coletas` (`PickupDialog`, `PickupDetailsDialog`,
+`PickupConference`), `transportadoras` (`Transportadoras.tsx`) e `entregas` (4 updates) já passam
+`version` + `assertAtualizou`. Documentação (`regras-dominio.md:32-33`, `banco.md:137`) já descrevia o
+mecanismo real.
+
+O que faltava era no **banco**: `logistica_reversa` não usava `increment_version_column()`, e sim uma
+segunda função `increment_version()` (`supabase/migrations/20260513192805_...sql:8`), cujo corpo é
+`NEW.version = OLD.version + 1` — sem `COALESCE`. Com `version` nula a linha iria para NULL e nunca mais
+casaria nenhum filtro.
+
+Medido antes: `logistica_reversa` 1 linha, 0 com versão nula (todas as tabelas com `version`: 0 nulas).
+
+Migration `20261203160000_unifica_increment_version.sql` (aplicada, HTTP 201):
+
+- normaliza `version` nula para 0;
+- aponta `trg_increment_logistica_reversa_version` para `public.increment_version_column()`;
+- derruba `public.increment_version()` (a variante quebrada). Rollback em `supabase/rollbacks/`.
+
+Verificado depois: `pg_proc` não tem mais `increment_version`; `pg_trigger` mostra a trigger de
+`logistica_reversa` chamando `increment_version_column`; `npm run validate:rollbacks` → `287 migrations,
+26 rollbacks`; `npx vitest run src/lib src/hooks src/components/coletas` → **199 passed**.
+
+**Decisão mantida** (e agora com motivo de banco): alternância de campo único continua fora do
+travamento — `cotacoes_frete.selecionada`, `transportadoras.homologada`, `logistica_reversa.status`. Além
+do motivo já registrado (último clique é a intenção), o valor dessas colunas é sempre `0/1`: versão em
+conflito só apareceria se outra pessoa mexesse no mesmo registro no mesmo segundo.

@@ -49,10 +49,13 @@ These are **false positives for our architecture**:
 ## Consequences
 
 - Auditors can distinguish accepted warnings from new drift by cross-referencing this ADR.
-- Any _new_ SECURITY DEFINER function without a justification comment fails PR review. This is a
-  **review convention, not an automated gate**: no CI job checks it today (measured 2026-12-02 —
-  `docs/pendencias/07-15-sec-definer.md`). Adding such a gate touches the workflows, which is the
-  owner's call.
+- Any _new_ SECURITY DEFINER function without a justification comment fails the build. The gate is
+  `scripts/ci/check-definer.mjs` (`npm run validate:secdef`), wired into `.github/workflows/ci-nexus.yml`
+  as "Validate SECURITY DEFINER (justificativa)": a migration that is not listed in
+  `scripts/ci/secdef-baseline.json` and does not contain the marker `SECURITY DEFINER justificado`
+  fails with an `::error file=…` annotation. The 119 migrations written before the gate are frozen in the
+  baseline; the file only shrinks — when one is justified, drop its timestamp (the gate fails if the
+  baseline names a migration that no longer exists). Ficha `docs/pendencias/07-15-sec-definer.md`.
 - The 57-warning baseline is tracked in `docs/PERFEICAO_10_10.md`; increases above 57
   require a follow-up ADR.
 
