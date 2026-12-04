@@ -39,11 +39,12 @@ test.describe("jornadas de negocio", () => {
     // Seletor pelo rotulo da secao, nao pelo primeiro `<button role=combobox>` da
     // pagina: a barra lateral tambem tem comboboxes e ela renderizou por ultimo
     // depois do login, mudando qual elemento era o "primeiro".
-    // Teclado, nao clique nem `selectOption`: o popup do Radix reposiciona
-    // durante a animacao e o item nunca ficava "stable" para o clique; e o
-    // trigger nao e um `<select>` nativo, entao `selectOption` recusa.
     await painel.getByRole("combobox").click();
-    await page.keyboard.press("End");
+    // Tecla em vez de clique: o popup do Radix reposiciona durante a animacao e o
+    // item nunca ficava "stable" para o clique; o trigger nao e `<select>`
+    // nativo, entao `selectOption` recusa.
+    await page.keyboard.press("s");
+    await page.keyboard.press("p");
     await page.keyboard.press("Enter");
     await expect(painel.getByRole("combobox")).toHaveText("SP");
 

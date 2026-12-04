@@ -94,7 +94,10 @@ export function QuotationForm({
       <div className="flex items-end gap-3">
         <div className="w-24">
           <Label className="text-xs">UF Destino</Label>
-          <Select value={estadoDestino} onValueChange={setEstadoDestino}>
+          <Select
+            value={estadoDestino || undefined}
+            onValueChange={setEstadoDestino}
+          >
             <SelectTrigger className="h-9">
               <SelectValue placeholder="UF" />
             </SelectTrigger>
@@ -133,7 +136,10 @@ export function QuotationForm({
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <div>
           <Label>Estado Destino</Label>
-          <Select value={estadoDestino} onValueChange={setEstadoDestino}>
+          <Select
+            value={estadoDestino || undefined}
+            onValueChange={setEstadoDestino}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Selecione" />
             </SelectTrigger>
