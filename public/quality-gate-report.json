@@ -1,21 +1,16 @@
 {
-  "generatedAt": "2026-12-04T02:02:35.312Z",
+  "generatedAt": "2026-12-04T02:13:20.286Z",
   "budget": {
-    "lintWarnings": 48,
+    "lintWarnings": 34,
     "lintErrors": 0,
     "tsErrors": 0
   },
   "totals": {
-    "files": 34,
-    "warnings": 48,
+    "files": 24,
+    "warnings": 34,
     "errors": 0
   },
   "rules": [
-    {
-      "rule": "react-hooks/set-state-in-effect",
-      "warnings": 15,
-      "errors": 0
-    },
     {
       "rule": "react-hooks/static-components",
       "warnings": 8,
@@ -37,13 +32,13 @@
       "errors": 0
     },
     {
-      "rule": "react-hooks/incompatible-library",
+      "rule": "max-lines",
       "warnings": 3,
       "errors": 0
     },
     {
-      "rule": "max-lines",
-      "warnings": 2,
+      "rule": "react-hooks/incompatible-library",
+      "warnings": 3,
       "errors": 0
     },
     {
@@ -70,7 +65,7 @@
   "files": [
     {
       "file": "src/hooks/ui/useQRScanner.tsx",
-      "warnings": 4,
+      "warnings": 3,
       "errors": 0,
       "tsErrors": 0,
       "rules": [
@@ -81,52 +76,6 @@
         },
         {
           "rule": "react-hooks/preserve-manual-memoization",
-          "warnings": 1,
-          "errors": 0
-        },
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/pages/MapaRotas.tsx",
-      "warnings": 3,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        },
-        {
-          "rule": "sonarjs/no-nested-conditional",
-          "warnings": 1,
-          "errors": 0
-        },
-        {
-          "rule": "sonarjs/no-nested-template-literals",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/security/SecurityOverviewPanel.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/preserve-manual-memoization",
-          "warnings": 1,
-          "errors": 0
-        },
-        {
-          "rule": "react-hooks/set-state-in-effect",
           "warnings": 1,
           "errors": 0
         }
@@ -154,24 +103,6 @@
         {
           "rule": "react-hooks/refs",
           "warnings": 2,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/hooks/notifications/usePushNotifications.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/immutability",
-          "warnings": 1,
-          "errors": 0
-        },
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
           "errors": 0
         }
       ]
@@ -229,6 +160,24 @@
       ]
     },
     {
+      "file": "src/pages/MapaRotas.tsx",
+      "warnings": 2,
+      "errors": 0,
+      "tsErrors": 0,
+      "rules": [
+        {
+          "rule": "sonarjs/no-nested-conditional",
+          "warnings": 1,
+          "errors": 0
+        },
+        {
+          "rule": "sonarjs/no-nested-template-literals",
+          "warnings": 1,
+          "errors": 0
+        }
+      ]
+    },
+    {
       "file": "src/pages/Transportadoras.tsx",
       "warnings": 2,
       "errors": 0,
@@ -249,19 +198,6 @@
       "rules": [
         {
           "rule": "max-lines",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/coletas/PickupDetailsDialog.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
           "warnings": 1,
           "errors": 0
         }
@@ -294,19 +230,6 @@
       ]
     },
     {
-      "file": "src/components/dashboard/LogisticsMapWidget.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
       "file": "src/components/freight/ResponseConsole.tsx",
       "warnings": 1,
       "errors": 0,
@@ -333,19 +256,6 @@
       ]
     },
     {
-      "file": "src/components/melhorenvio/MECartDialog.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
       "file": "src/components/predictions/WhatIfPanel.tsx",
       "warnings": 1,
       "errors": 0,
@@ -359,13 +269,13 @@
       ]
     },
     {
-      "file": "src/components/security/MFAEnroll.tsx",
+      "file": "src/components/security/SecurityOverviewPanel.tsx",
       "warnings": 1,
       "errors": 0,
       "tsErrors": 0,
       "rules": [
         {
-          "rule": "react-hooks/set-state-in-effect",
+          "rule": "react-hooks/preserve-manual-memoization",
           "warnings": 1,
           "errors": 0
         }
@@ -385,32 +295,6 @@
       ]
     },
     {
-      "file": "src/components/shipping/ExpeditionDetailsDialog.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/components/ui/carousel.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
       "file": "src/hooks/analytics/usePerformanceMonitor.ts",
       "warnings": 1,
       "errors": 0,
@@ -418,19 +302,6 @@
       "rules": [
         {
           "rule": "react-hooks/refs",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/hooks/auth/useAuth.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
           "warnings": 1,
           "errors": 0
         }
@@ -463,19 +334,6 @@
       ]
     },
     {
-      "file": "src/hooks/common/useOnlineStatus.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
       "file": "src/hooks/logistics/useBusinessRuleEngine.tsx",
       "warnings": 1,
       "errors": 0,
@@ -489,39 +347,26 @@
       ]
     },
     {
-      "file": "src/hooks/logistics/useCostAlerts.tsx",
+      "file": "src/hooks/logistics/useDeliveryRoutes.tsx",
       "warnings": 1,
       "errors": 0,
       "tsErrors": 0,
       "rules": [
         {
-          "rule": "react-hooks/set-state-in-effect",
+          "rule": "max-lines",
           "warnings": 1,
           "errors": 0
         }
       ]
     },
     {
-      "file": "src/hooks/logistics/useSLANotifications.tsx",
+      "file": "src/hooks/notifications/usePushNotifications.tsx",
       "warnings": 1,
       "errors": 0,
       "tsErrors": 0,
       "rules": [
         {
-          "rule": "react-hooks/set-state-in-effect",
-          "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/hooks/notifications/useSecurityPushNotifications.tsx",
-      "warnings": 1,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/set-state-in-effect",
+          "rule": "react-hooks/immutability",
           "warnings": 1,
           "errors": 0
         }

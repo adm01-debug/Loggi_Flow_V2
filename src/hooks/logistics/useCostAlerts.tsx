@@ -180,9 +180,13 @@ export const useCostAlerts = () => {
     return results;
   }, [alertas]);
 
-  // Run cost check on mount and when alertas change
+  // Run cost check on mount and when alertas change. Agenda para depois do
+  // render: checkCosts faz setState e nao pode rodar sincrono no efeito.
   useEffect(() => {
-    checkCosts();
+    const timer = setTimeout(() => {
+      void checkCosts();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [checkCosts]);
 
   // Poll for cost notifications instead of Realtime (table removed from publication for security)

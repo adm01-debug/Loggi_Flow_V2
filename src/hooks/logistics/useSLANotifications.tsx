@@ -41,7 +41,7 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
 // Show a browser notification
 function showBrowserNotification(
   title: string,
-  options: NotificationOptions & { onClick?: () => void }
+  options: NotificationOptions & { onClick?: () => void },
 ) {
   if (!isNotificationSupported() || Notification.permission !== "granted") {
     return null;
@@ -84,7 +84,8 @@ function playAlertSound(type: "critical" | "warning"): () => void {
   let cancelar = () => undefined;
 
   try {
-    const AudioContextClass = window.AudioContext || (window as WindowWithWebkit).webkitAudioContext;
+    const AudioContextClass =
+      window.AudioContext || (window as WindowWithWebkit).webkitAudioContext;
     if (!AudioContextClass) return cancelar;
     const audioContext = new AudioContextClass();
     const oscillator = audioContext.createOscillator();
@@ -116,13 +117,13 @@ function playAlertSound(type: "critical" | "warning"): () => void {
       timers.push(
         setTimeout(() => {
           oscillator.frequency.value = 660;
-        }, 150)
+        }, 150),
       );
 
       timers.push(
         setTimeout(() => {
           oscillator.frequency.value = 880;
-        }, 300)
+        }, 300),
       );
 
       timers.push(setTimeout(encerrarSom, 450));
@@ -148,7 +149,12 @@ function playAlertSound(type: "critical" | "warning"): () => void {
 
 export function useSLANotifications() {
   const { toast } = useToast();
-  const [permission, setPermission] = useState<NotificationPermissionState>("default");
+  const [permission, setPermission] = useState<NotificationPermissionState>(
+    () =>
+      isNotificationSupported()
+        ? (Notification.permission as NotificationPermissionState)
+        : "default",
+  );
   const [config, setConfig] = useState<SLANotificationConfig>(() => {
     try {
       const saved = localStorage.getItem("sla-notification-config");
@@ -169,13 +175,6 @@ export function useSLANotifications() {
     };
   }, []);
 
-  // Check current permission status
-  useEffect(() => {
-    if (isNotificationSupported()) {
-      setPermission(Notification.permission as NotificationPermissionState);
-    }
-  }, []);
-
   // Save config to localStorage
   useEffect(() => {
     localStorage.setItem("sla-notification-config", JSON.stringify(config));
@@ -185,7 +184,7 @@ export function useSLANotifications() {
   const requestPermission = useCallback(async () => {
     const result = await requestNotificationPermission();
     setPermission(result);
-    
+
     if (result === "granted") {
       toast({
         title: "Notificações ativadas",
@@ -194,111 +193,136 @@ export function useSLANotifications() {
     } else if (result === "denied") {
       toast({
         title: "Notificações bloqueadas",
-        description: "Habilite nas configurações do navegador para receber alertas",
+        description:
+          "Habilite nas configurações do navegador para receber alertas",
         variant: "destructive",
       });
     }
-    
+
     return result;
   }, [toast]);
 
   // Check if an entrega has critical SLA issues
-  const checkEntregaSLA = useCallback((entrega: { previsao_entrega?: string; status?: string; numero_entrega?: string }) => {
-    if (!entrega.previsao_entrega) return null;
-    if (entrega.status && ["entregue", "cancelada"].includes(entrega.status)) return null;
+  const checkEntregaSLA = useCallback(
+    (entrega: {
+      previsao_entrega?: string;
+      status?: string;
+      numero_entrega?: string;
+    }) => {
+      if (!entrega.previsao_entrega) return null;
+      if (entrega.status && ["entregue", "cancelada"].includes(entrega.status))
+        return null;
 
-    const prazo = parseISO(entrega.previsao_entrega);
-    const now = new Date();
-    const horasAtraso = differenceInHours(now, prazo);
+      const prazo = parseISO(entrega.previsao_entrega);
+      const now = new Date();
+      const horasAtraso = differenceInHours(now, prazo);
 
-    if (horasAtraso > 0) {
-      return {
-        type: "critical" as const,
-        message: `Entrega ${entrega.numero_entrega} está atrasada há ${Math.floor(horasAtraso / 24)} dias e ${horasAtraso % 24} horas`,
-        numero: entrega.numero_entrega || '',
-      };
-    } else if (horasAtraso > -24) {
-      return {
-        type: "warning" as const,
-        message: `Entrega ${entrega.numero_entrega} vence em ${Math.abs(horasAtraso)} horas`,
-        numero: entrega.numero_entrega || '',
-      };
-    }
+      if (horasAtraso > 0) {
+        return {
+          type: "critical" as const,
+          message: `Entrega ${entrega.numero_entrega} está atrasada há ${Math.floor(horasAtraso / 24)} dias e ${horasAtraso % 24} horas`,
+          numero: entrega.numero_entrega || "",
+        };
+      } else if (horasAtraso > -24) {
+        return {
+          type: "warning" as const,
+          message: `Entrega ${entrega.numero_entrega} vence em ${Math.abs(horasAtraso)} horas`,
+          numero: entrega.numero_entrega || "",
+        };
+      }
 
-    return null;
-  }, []);
+      return null;
+    },
+    [],
+  );
 
   // Check if a coleta has critical SLA issues
-  const checkColetaSLA = useCallback((coleta: { data_prevista_coleta?: string; status?: string; numero_coleta?: string }) => {
-    if (!coleta.data_prevista_coleta) return null;
-    if (coleta.status && ["finalizada", "cancelada"].includes(coleta.status)) return null;
+  const checkColetaSLA = useCallback(
+    (coleta: {
+      data_prevista_coleta?: string;
+      status?: string;
+      numero_coleta?: string;
+    }) => {
+      if (!coleta.data_prevista_coleta) return null;
+      if (coleta.status && ["finalizada", "cancelada"].includes(coleta.status))
+        return null;
 
-    const prazo = parseISO(coleta.data_prevista_coleta);
-    const now = new Date();
-    const horasAtraso = differenceInHours(now, prazo);
+      const prazo = parseISO(coleta.data_prevista_coleta);
+      const now = new Date();
+      const horasAtraso = differenceInHours(now, prazo);
 
-    if (horasAtraso > 0) {
-      return {
-        type: "critical" as const,
-        message: `Coleta ${coleta.numero_coleta} está atrasada há ${Math.floor(horasAtraso / 24)} dias`,
-        numero: coleta.numero_coleta || '',
-      };
-    } else if (horasAtraso > -12) {
-      return {
-        type: "warning" as const,
-        message: `Coleta ${coleta.numero_coleta} vence em ${Math.abs(horasAtraso)} horas`,
-        numero: coleta.numero_coleta || '',
-      };
-    }
+      if (horasAtraso > 0) {
+        return {
+          type: "critical" as const,
+          message: `Coleta ${coleta.numero_coleta} está atrasada há ${Math.floor(horasAtraso / 24)} dias`,
+          numero: coleta.numero_coleta || "",
+        };
+      } else if (horasAtraso > -12) {
+        return {
+          type: "warning" as const,
+          message: `Coleta ${coleta.numero_coleta} vence em ${Math.abs(horasAtraso)} horas`,
+          numero: coleta.numero_coleta || "",
+        };
+      }
 
-    return null;
-  }, []);
+      return null;
+    },
+    [],
+  );
 
   // Handle SLA alert
-  const handleSLAAlert = useCallback((
-    alertType: "critical" | "warning",
-    message: string,
-    numero: string,
-    recordType: "entrega" | "coleta"
-  ) => {
-    const alertKey = `${recordType}-${numero}`;
-    
-    // Don't notify for the same alert twice in this session
-    if (processedIds.current.has(alertKey)) return;
-    processedIds.current.add(alertKey);
+  const handleSLAAlert = useCallback(
+    (
+      alertType: "critical" | "warning",
+      message: string,
+      numero: string,
+      recordType: "entrega" | "coleta",
+    ) => {
+      const alertKey = `${recordType}-${numero}`;
 
-    // Check if this type of alert is enabled
-    if (alertType === "critical" && !config.criticalAlerts) return;
-    if (alertType === "warning" && !config.warningAlerts) return;
-    if (!config.enabled) return;
+      // Don't notify for the same alert twice in this session
+      if (processedIds.current.has(alertKey)) return;
+      processedIds.current.add(alertKey);
 
-    // Play sound
-    if (config.soundEnabled) {
-      cancelamentosRef.current.push(playAlertSound(alertType));
-    }
+      // Check if this type of alert is enabled
+      if (alertType === "critical" && !config.criticalAlerts) return;
+      if (alertType === "warning" && !config.warningAlerts) return;
+      if (!config.enabled) return;
 
-    // Show browser notification
-    if (permission === "granted") {
-      const cancelarAviso = showBrowserNotification(
-        alertType === "critical" ? "🚨 Alerta Crítico de SLA" : "⚠️ Aviso de SLA",
-        {
-          body: message,
-          tag: alertKey,
-          onClick: () => {
-            window.location.href = "/sla-dashboard";
+      // Play sound
+      if (config.soundEnabled) {
+        cancelamentosRef.current.push(playAlertSound(alertType));
+      }
+
+      // Show browser notification
+      if (permission === "granted") {
+        const cancelarAviso = showBrowserNotification(
+          alertType === "critical"
+            ? "🚨 Alerta Crítico de SLA"
+            : "⚠️ Aviso de SLA",
+          {
+            body: message,
+            tag: alertKey,
+            onClick: () => {
+              window.location.href = "/sla-dashboard";
+            },
           },
-        }
-      );
-      if (cancelarAviso) cancelamentosRef.current.push(cancelarAviso);
-    }
+        );
+        if (cancelarAviso) cancelamentosRef.current.push(cancelarAviso);
+      }
 
-    // Also show in-app toast
-    toast({
-      title: alertType === "critical" ? "🚨 Alerta Crítico de SLA" : "⚠️ Aviso de SLA",
-      description: message,
-      variant: alertType === "critical" ? "destructive" : "default",
-    });
-  }, [config, permission, toast]);
+      // Also show in-app toast
+      toast({
+        title:
+          alertType === "critical"
+            ? "🚨 Alerta Crítico de SLA"
+            : "⚠️ Aviso de SLA",
+        description: message,
+        variant: alertType === "critical" ? "destructive" : "default",
+      });
+    },
+    [config, permission, toast],
+  );
 
   // Poll for SLA changes instead of Realtime (tables removed from publication for security)
   useEffect(() => {
@@ -309,29 +333,35 @@ export function useSLANotifications() {
     const interval = setInterval(async () => {
       // Check entregas
       const { data: entregas } = await supabase
-        .from('entregas')
-        .select('id, numero_entrega, status, previsao_entrega')
-        .gt('updated_at', lastCheckedAt)
+        .from("entregas")
+        .select("id, numero_entrega, status, previsao_entrega")
+        .gt("updated_at", lastCheckedAt)
         .limit(50);
 
       if (entregas) {
         for (const e of entregas) {
-          const alert = checkEntregaSLA(e as Parameters<typeof checkEntregaSLA>[0]);
-          if (alert) handleSLAAlert(alert.type, alert.message, alert.numero, 'entrega');
+          const alert = checkEntregaSLA(
+            e as Parameters<typeof checkEntregaSLA>[0],
+          );
+          if (alert)
+            handleSLAAlert(alert.type, alert.message, alert.numero, "entrega");
         }
       }
 
       // Check coletas
       const { data: coletas } = await supabase
-        .from('coletas')
-        .select('id, numero_coleta, status, data_prevista_coleta')
-        .gt('updated_at', lastCheckedAt)
+        .from("coletas")
+        .select("id, numero_coleta, status, data_prevista_coleta")
+        .gt("updated_at", lastCheckedAt)
         .limit(50);
 
       if (coletas) {
         for (const c of coletas) {
-          const alert = checkColetaSLA(c as Parameters<typeof checkColetaSLA>[0]);
-          if (alert) handleSLAAlert(alert.type, alert.message, alert.numero, 'coleta');
+          const alert = checkColetaSLA(
+            c as Parameters<typeof checkColetaSLA>[0],
+          );
+          if (alert)
+            handleSLAAlert(alert.type, alert.message, alert.numero, "coleta");
         }
       }
 
@@ -343,9 +373,12 @@ export function useSLANotifications() {
 
   // Clear processed IDs periodically (every hour)
   useEffect(() => {
-    const interval = setInterval(() => {
-      processedIds.current.clear();
-    }, 60 * 60 * 1000);
+    const interval = setInterval(
+      () => {
+        processedIds.current.clear();
+      },
+      60 * 60 * 1000,
+    );
 
     return () => clearInterval(interval);
   }, []);

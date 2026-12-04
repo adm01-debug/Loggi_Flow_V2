@@ -90,3 +90,27 @@ Teto sem margem (48/48).
 5 `immutability`, 4 `preserve-manual-memoization`, 3 `incompatible-library` (bibliotecas sem
 suporte ao React Compiler), 2 `cognitive-complexity`, 2 `max-lines`, 1 `exhaustive-deps`
 (`useNewDeviceDetection.tsx:155`), 1 `no-nested-conditional`, 1 `no-nested-template-literals`.
+
+## Execucao (2026-12-03) - teto 48 -> 34 (lote 3)
+
+`react-hooks/set-state-in-effect` **zerado** (os 15 restantes):
+
+- Agenda em `setTimeout(.., 0)` com `clearTimeout` no cleanup: `PickupDetailsDialog`,
+  `ExpeditionDetailsDialog`, `SecurityOverviewPanel`, `useAuth` (hidratacao do profile/roles),
+  `useCostAlerts`, `useQRScanner` (enumeracao de cameras) e `MapaRotas` (`fetchLogs`).
+- Inicializador sincrono: `useApiStatus` (primeira checagem), `usePushNotifications` (checagem da
+  assinatura) e `permission` do `useSLANotifications`; `useSecurityPushNotifications` ja iniciava
+  `permission`/`isEnabled` pelos inicializadores e perdeu o efeito redundante.
+- Ajuste derivado no render: `MFAEnroll` (enrollment "consumido", sem efeito de reset);
+  `MECartDialog` recria o rascunho do destinatario pela chave da abertura (dialogo + CEP);
+  `LogisticsMapWidget` recentraliza quando a entrega selecionada muda.
+- `ui/carousel` deixou de chamar `onSelect` no efeito de montagem (o `setState` vem do proprio
+  `embla` nas subscriptions).
+
+`npm run lint:budget` fecha em **34 avisos / 0 erros** e `npx vitest run` em **158 arquivos / 1555
+testes**. Teto sem margem (34/34).
+
+**Falta**: 8 `static-components`, 6 `refs`, 5 `immutability`, 4 `preserve-manual-memoization`,
+3 `incompatible-library` (bibliotecas sem suporte ao React Compiler), 3 `max-lines`, 2
+`cognitive-complexity`, 1 `exhaustive-deps` (`useNewDeviceDetection.tsx:155`), 1
+`no-nested-conditional`, 1 `no-nested-template-literals`.

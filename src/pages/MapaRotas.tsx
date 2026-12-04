@@ -134,7 +134,8 @@ export default function MapaRotas() {
   }, [timeTravelValue]);
 
   useEffect(() => {
-    fetchLogs();
+    // fetchLogs faz setState; roda depois do render.
+    const timer = setTimeout(fetchLogs, 0);
     const channel = supabase
       .channel("tactical-logs")
       .on(
@@ -147,6 +148,7 @@ export default function MapaRotas() {
       .subscribe();
 
     return () => {
+      clearTimeout(timer);
       supabase.removeChannel(channel);
     };
   }, [fetchLogs, timeTravelValue]);

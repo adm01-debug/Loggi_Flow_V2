@@ -1,6 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useMFA } from "@/hooks/auth/useMFA";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,16 +19,20 @@ interface MFAEnrollProps {
 }
 
 export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
-  const { startEnrollment, verifyEnrollment, enrollmentData, isLoading } = useMFA();
+  const { startEnrollment, verifyEnrollment, enrollmentData, isLoading } =
+    useMFA();
   const [verificationCode, setVerificationCode] = useState("");
   const [copied, setCopied] = useState(false);
   // O passo "verify" aparece quando os dados de enrollment chegam (derivado, nao
   // em efeito); o estado manual so permite voltar para "start".
-  const [voltouParaInicio, setVoltouParaInicio] = useState(false);
-  const step: "start" | "verify" = enrollmentData && !voltouParaInicio ? "verify" : "start";
-  useEffect(() => {
-    if (enrollmentData) setVoltouParaInicio(false);
-  }, [enrollmentData]);
+  const [enrollmentConsumido, setEnrollmentConsumido] = useState(false);
+  const [enrollmentAnterior, setEnrollmentAnterior] = useState(enrollmentData);
+  if (enrollmentAnterior !== enrollmentData) {
+    setEnrollmentAnterior(enrollmentData);
+    if (enrollmentData) setEnrollmentConsumido(false);
+  }
+  const step: "start" | "verify" =
+    enrollmentData && !enrollmentConsumido ? "verify" : "start";
 
   const handleStartEnrollment = async () => {
     try {
@@ -64,7 +74,8 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
           </div>
           <CardTitle>Configurar Autenticação 2FA</CardTitle>
           <CardDescription>
-            Adicione uma camada extra de segurança à sua conta usando um aplicativo autenticador.
+            Adicione uma camada extra de segurança à sua conta usando um
+            aplicativo autenticador.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -77,10 +88,10 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
               <li>1Password</li>
             </ul>
           </div>
-          
+
           <div className="flex gap-2">
-            <Button 
-              onClick={handleStartEnrollment} 
+            <Button
+              onClick={handleStartEnrollment}
               disabled={isLoading}
               className="flex-1"
             >
@@ -110,8 +121,8 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
         {enrollmentData?.totp.qr_code && (
           <div className="flex justify-center">
             <div className="p-4 bg-white rounded-lg">
-              <img 
-                src={enrollmentData.totp.qr_code} 
+              <img
+                src={enrollmentData.totp.qr_code}
                 alt="QR Code para 2FA"
                 className="w-48 h-48"
               />
@@ -147,7 +158,9 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
             maxLength={6}
             placeholder="000000"
             value={verificationCode}
-            onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ""))}
+            onChange={(e) =>
+              setVerificationCode(e.target.value.replace(/\D/g, ""))
+            }
             className="text-center text-2xl tracking-widest"
           />
           <p className="text-xs text-muted-foreground text-center">
@@ -156,8 +169,8 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
         </div>
 
         <div className="flex gap-2">
-          <Button 
-            onClick={handleVerify} 
+          <Button
+            onClick={handleVerify}
             disabled={isLoading || verificationCode.length !== 6}
             className="flex-1"
           >
