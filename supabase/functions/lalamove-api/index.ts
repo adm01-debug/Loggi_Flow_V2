@@ -1,7 +1,7 @@
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { getCircuitBreaker } from '../_shared/circuitBreaker.ts'
-import { corsHeaders } from '../_shared/cors.ts'
+import { getCorsHeaders } from '../_shared/cors.ts'
 import { getRedisClient } from '../_shared/redis.ts'
 import { log } from '../_shared/logger.ts'
 import { ValidationError, validationErrorResponse } from '../_shared/validate.ts'
@@ -76,6 +76,7 @@ async function lalamoveRequest(method: string, path: string, body?: object) {
 
 
 serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
