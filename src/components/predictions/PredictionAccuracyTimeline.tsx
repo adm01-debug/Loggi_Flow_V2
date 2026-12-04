@@ -1,5 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useMemo, useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,7 +19,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine } from "recharts";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+  ReferenceLine,
+} from "recharts";
 import { TrendingUp, AlertTriangle } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -75,18 +90,30 @@ export function PredictionAccuracyTimeline() {
   const target = settings.data?.target_pct ?? 80;
   const consecutiveAlert = settings.data?.consecutive_days_alert ?? 3;
 
+  // Os campos acompanham o valor persistido comparando as props com a ultima vez
+  // vista (ajuste derivado), em vez de `setState` no corpo do efeito.
   const [targetInput, setTargetInput] = useState<number>(target);
   const [daysInput, setDaysInput] = useState<number>(consecutiveAlert);
-
-  useEffect(() => {
-    setTargetInput(target);
-    setDaysInput(consecutiveAlert);
-  }, [target, consecutiveAlert]);
+  const [persistidoVisto, setPersistidoVisto] = useState([
+    target,
+    consecutiveAlert,
+  ]);
+  if (
+    persistidoVisto[0] !== target ||
+    persistidoVisto[1] !== consecutiveAlert
+  ) {
+    setPersistidoVisto([target, consecutiveAlert]);
+    if (targetInput !== target) setTargetInput(target);
+    if (daysInput !== consecutiveAlert) setDaysInput(consecutiveAlert);
+  }
 
   useDebouncedEffect(
     () => {
       if (targetInput !== target || daysInput !== consecutiveAlert) {
-        void settings.save({ target_pct: targetInput, consecutive_days_alert: daysInput });
+        void settings.save({
+          target_pct: targetInput,
+          consecutive_days_alert: daysInput,
+        });
       }
     },
     600,
@@ -99,7 +126,7 @@ export function PredictionAccuracyTimeline() {
   const breach = useBreachDays(target, carrierKey);
 
   const rows = useMemo(
-    () => (carrier === ALL ? daily.data ?? [] : carrierSeries.data ?? []),
+    () => (carrier === ALL ? (daily.data ?? []) : (carrierSeries.data ?? [])),
     [carrier, daily.data, carrierSeries.data],
   );
   const isLoading = carrier === ALL ? daily.isLoading : carrierSeries.isLoading;
@@ -128,44 +155,66 @@ export function PredictionAccuracyTimeline() {
           <div className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-primary" />
             <div>
-              <CardTitle className="text-lg">Acurácia das Predições (30d)</CardTitle>
-              <CardDescription>Evolução diária da taxa de acerto da IA</CardDescription>
+              <CardTitle className="text-lg">
+                Acurácia das Predições (30d)
+              </CardTitle>
+              <CardDescription>
+                Evolução diária da taxa de acerto da IA
+              </CardDescription>
             </div>
           </div>
           <div className="flex items-end gap-2 flex-wrap">
             <div className="w-56">
-              <Label htmlFor="carrier-filter" className="text-xs">Transportadora</Label>
+              <Label htmlFor="carrier-filter" className="text-xs">
+                Transportadora
+              </Label>
               <Select value={carrier} onValueChange={setCarrier}>
-                <SelectTrigger id="carrier-filter" className="h-9"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="carrier-filter" className="h-9">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={ALL}>Todas</SelectItem>
                   {(carriers.data ?? []).map((c) => (
-                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="w-24">
-              <Label htmlFor="target-input" className="text-xs">Meta (%)</Label>
+              <Label htmlFor="target-input" className="text-xs">
+                Meta (%)
+              </Label>
               <Input
                 id="target-input"
                 type="number"
                 min={0}
                 max={100}
                 value={targetInput}
-                onChange={(e) => setTargetInput(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
+                onChange={(e) =>
+                  setTargetInput(
+                    Math.max(0, Math.min(100, Number(e.target.value) || 0)),
+                  )
+                }
                 className="h-9"
               />
             </div>
             <div className="w-28">
-              <Label htmlFor="days-input" className="text-xs">Alerta (dias)</Label>
+              <Label htmlFor="days-input" className="text-xs">
+                Alerta (dias)
+              </Label>
               <Input
                 id="days-input"
                 type="number"
                 min={1}
                 max={30}
                 value={daysInput}
-                onChange={(e) => setDaysInput(Math.max(1, Math.min(30, Number(e.target.value) || 1)))}
+                onChange={(e) =>
+                  setDaysInput(
+                    Math.max(1, Math.min(30, Number(e.target.value) || 1)),
+                  )
+                }
                 className="h-9"
               />
             </div>
@@ -179,7 +228,9 @@ export function PredictionAccuracyTimeline() {
               checked={settings.data?.notify_email ?? false}
               onCheckedChange={(v) => void settings.save({ notify_email: v })}
             />
-            <Label htmlFor="notify-email" className="text-xs">Email</Label>
+            <Label htmlFor="notify-email" className="text-xs">
+              Email
+            </Label>
             <Input
               type="email"
               placeholder="voce@empresa.com"
@@ -199,9 +250,13 @@ export function PredictionAccuracyTimeline() {
             <Switch
               id="notify-wa"
               checked={settings.data?.notify_whatsapp ?? false}
-              onCheckedChange={(v) => void settings.save({ notify_whatsapp: v })}
+              onCheckedChange={(v) =>
+                void settings.save({ notify_whatsapp: v })
+              }
             />
-            <Label htmlFor="notify-wa" className="text-xs">WhatsApp</Label>
+            <Label htmlFor="notify-wa" className="text-xs">
+              WhatsApp
+            </Label>
             <Input
               type="tel"
               placeholder="11999998888"
@@ -222,10 +277,14 @@ export function PredictionAccuracyTimeline() {
         {criticalStreak && (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Meta violada por {breachDays} dia(s) consecutivo(s)</AlertTitle>
+            <AlertTitle>
+              Meta violada por {breachDays} dia(s) consecutivo(s)
+            </AlertTitle>
             <AlertDescription>
-              A acurácia está abaixo de {target}%{carrier !== ALL ? ` para ${carrier}` : ""} há {breachDays} dias seguidos
-              (limite configurado: {consecutiveAlert}). Recomenda-se revisar tolerância calibrada ou fatores da IA.
+              A acurácia está abaixo de {target}%
+              {carrier !== ALL ? ` para ${carrier}` : ""} há {breachDays} dias
+              seguidos (limite configurado: {consecutiveAlert}). Recomenda-se
+              revisar tolerância calibrada ou fatores da IA.
             </AlertDescription>
           </Alert>
         )}
@@ -234,33 +293,45 @@ export function PredictionAccuracyTimeline() {
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>Acurácia abaixo da meta</AlertTitle>
             <AlertDescription>
-              A acurácia no último dia disponível ({lastRow?.acuracia_pct}%) está abaixo da meta configurada
-              ({target}%){carrier !== ALL ? ` para ${carrier}` : ""}.
+              A acurácia no último dia disponível ({lastRow?.acuracia_pct}%)
+              está abaixo da meta configurada ({target}%)
+              {carrier !== ALL ? ` para ${carrier}` : ""}.
             </AlertDescription>
           </Alert>
         )}
         <div className="flex gap-2 flex-wrap text-xs">
           <Badge variant="outline">Meta: {target}%</Badge>
-          <Badge variant="outline">Alerta a partir de: {consecutiveAlert} dias</Badge>
+          <Badge variant="outline">
+            Alerta a partir de: {consecutiveAlert} dias
+          </Badge>
           <Badge variant={criticalStreak ? "destructive" : "secondary"}>
             Streak abaixo da meta: {breachDays} dia(s)
           </Badge>
         </div>
         {(() => {
           if (isLoading) {
-            return <div className="h-[240px] w-full bg-muted/30 rounded animate-pulse" />;
+            return (
+              <div className="h-[240px] w-full bg-muted/30 rounded animate-pulse" />
+            );
           }
           if (chartData.length === 0) {
             return (
               <div className="h-[240px] flex items-center justify-center text-sm text-muted-foreground">
-                Ainda não há predições confirmadas suficientes para exibir a série temporal.
+                Ainda não há predições confirmadas suficientes para exibir a
+                série temporal.
               </div>
             );
           }
           return (
             <ResponsiveContainer width="100%" height={240}>
-              <LineChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+              <LineChart
+                data={chartData}
+                margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  className="stroke-border"
+                />
                 <XAxis dataKey="dia" tick={{ fontSize: 12 }} />
                 <YAxis
                   domain={[0, 100]}
@@ -275,14 +346,20 @@ export function PredictionAccuracyTimeline() {
                     fontSize: 12,
                   }}
                   formatter={(value, name) =>
-                    name === "acuracia" ? [`${value}%`, "Acurácia"] : [value, "Confirmadas"]
+                    name === "acuracia"
+                      ? [`${value}%`, "Acurácia"]
+                      : [value, "Confirmadas"]
                   }
                 />
                 <ReferenceLine
                   y={target}
                   stroke="hsl(var(--destructive))"
                   strokeDasharray="4 4"
-                  label={{ value: `Meta ${target}%`, position: "insideTopRight", fontSize: 10 }}
+                  label={{
+                    value: `Meta ${target}%`,
+                    position: "insideTopRight",
+                    fontSize: 10,
+                  }}
                 />
                 <Line
                   type="monotone"
