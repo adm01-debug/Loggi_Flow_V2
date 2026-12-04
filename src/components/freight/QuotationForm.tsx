@@ -61,10 +61,20 @@ export function QuotationForm({
   isLoading,
   compact,
 }: QuotationFormProps) {
-  const [savedForm, setSavedForm] = useLocalStorage<Partial<QuotationFormData>>(
+  const [savedForm] = useLocalStorage<Partial<QuotationFormData>>(
     "freight-quotation-form",
     {},
   );
+  const gravarFormulario = useCallback((data: QuotationFormData) => {
+    try {
+      window.localStorage.setItem(
+        "freight-quotation-form",
+        JSON.stringify(data),
+      );
+    } catch {
+      // localStorage indisponivel (modo privado): o calculo segue sem cache.
+    }
+  }, []);
   const [estadoDestino, setEstadoDestino] = useState(
     savedForm.estado_destino || "",
   );
@@ -85,9 +95,20 @@ export function QuotationForm({
       volumes: parseInt(volumes) || 1,
       valor_mercadoria: parseFloat(valorMercadoria) || 0,
     };
-    setSavedForm(data);
+    // Grava no localStorage sem mudar o estado do hook: atualizar `storedValue`
+    // recriava `onSubmit` (que depende do fluxo da pagina) e o `QuotationForm`
+    // remontava no meio do preenchimento — a UF voltava para "Selecione" e o
+    // peso perdia o foco a cada tecla.
+    gravarFormulario(data);
     onSubmit(data);
-  }, [estadoDestino, pesoKg, volumes, valorMercadoria, onSubmit, setSavedForm]);
+  }, [
+    estadoDestino,
+    pesoKg,
+    volumes,
+    valorMercadoria,
+    onSubmit,
+    gravarFormulario,
+  ]);
 
   if (compact) {
     return (
