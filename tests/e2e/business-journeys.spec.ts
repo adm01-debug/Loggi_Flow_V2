@@ -44,10 +44,16 @@ test.describe("jornadas de negocio", () => {
     // item nunca ficava "stable" para o clique; o trigger nao e `<select>`
     // nativo, entao `selectOption` recusa. `End` + `Up` = ultimo item (TO) menos
     // um = SP, independente de como o Radix tipa a busca por letras.
-    await painel.getByRole("combobox").click();
-    await page.keyboard.press("End");
-    await page.keyboard.press("ArrowUp");
-    await page.keyboard.press("Enter");
+    // `evaluate` em vez de clique: o popup do Radix reposiciona durante a animacao
+    // e o item nunca ficava "stable" para o clique; o trigger nao e `<select>`
+    // nativo, entao `selectOption` recusa. O clique em JS aplica o mesmo handler
+    // do componente sem depender da estabilidade visual do popup flutuante.
+    await painel
+      .getByRole("combobox")
+      .evaluate((el: HTMLElement) => el.click());
+    const opcaoSP = page.getByRole("option", { name: "SP", exact: true });
+    await expect(opcaoSP).toBeAttached({ timeout: 10_000 });
+    await opcaoSP.evaluate((el: HTMLElement) => el.click());
     await expect(painel.getByRole("combobox")).toHaveText("SP");
 
     await painel.getByRole("button", { name: "Calcular" }).click();
