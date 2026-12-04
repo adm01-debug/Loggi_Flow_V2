@@ -85,3 +85,32 @@ ORDER BY service_name;` — `latency_ms` deixa de ser nulo e `last_check` passa 
   faz upsert de `service_name: 'database', status: 'operational'` com a latência do próprio reparo —
   pode sobrescrever a medição da sonda com um valor mais otimista. `public.record_heartbeat()` fica
   órfã (EXECUTE só para `postgres` e `service_role`); apagá-la é decisão do dono.
+
+## Aplicação (2026-12-03) — RESOLVIDO
+
+`20261202210000_cron_health_probe.sql` aplicada em produção: o job 55 (`record_heartbeat()`, carimbo
+cego a cada minuto) foi removido e o job 107 (`system-heartbeat-probe-5m`) entrou no lugar. Conferido
+no mesmo dia:
+
+```sql
+select jobid, jobname from cron.job where jobname ilike '%heartbeat%';
+-- 107 | system-heartbeat-probe-5m         (o 55 nao existe mais)
+
+select service_name, status, latency_ms, metadata->>'probe_version'
+  from public.system_heartbeat order by service_name;
+```
+
+`latency_ms` deixou de ser nulo e `last_check` anda de 5 em 5 min. `record_heartbeat()` não é mais
+chamada por nenhum cron (conferido em `cron.job.command`).
+
+**Defeito encontrado ao ligar a sonda (corrigido na mesma sessão)**: a `health-probe` media a API em
+`/rest/v1/` **sem tabela**, e esse caminho passou a devolver `401 {"message":"Secret API key required"}`
+para a anon key — enquanto `GET /rest/v1/profiles?select=id` com a **mesma** anon key responde 200. O
+painel passou a acusar `api: down` (alarme falso permanente) no primeiro tique. Corrigido em
+`supabase/functions/health-probe/index.ts` (a sonda consulta uma tabela, o mesmo caminho que o app usa),
+versão 2 da function deployada. Depois da correção, medição real:
+
+```
+api operational 69 ms · auth operational 45 ms · database operational 105 ms
+edge_functions operational 4 ms · storage operational 202 ms
+```

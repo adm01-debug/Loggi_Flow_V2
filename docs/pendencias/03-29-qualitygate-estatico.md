@@ -74,3 +74,13 @@ useMelhorEnvio.tsx` 1 → 0 (o aviso pago na ficha 11-07). Ou seja: o ratchet de
   2. Os 78 avisos contra teto 77 da `main`: pagar o `max-lines` de `src/App.tsx` (quebrar as rotas em
      módulos) ou subir o teto para 78 — subir exige decisão do dono (AGENTS.md:33).
   3. `AGENTS.md:33` cita `lintWarnings: 80`; o valor real em `.warning-budget.json` é 77.
+
+## Execucao (2026-12-03)
+
+- **Retrato regerado** com o teto novo da ficha 11-07: `npm run quality:report` -> `40 files · 55
+warnings · 0 errors`; `public/quality-gate-report.json` agora tem `budget.lintWarnings: 55`, igual ao
+  `.warning-budget.json`.
+- `node scripts/check-quality-report-fresh.mjs` -> "Retrato do Quality Gate fresco e coerente com
+  .warning-budget.json" (exit 0). Teste do check: `node --test scripts/gates/check-quality-report-fresh.unit.mjs`
+  -> 7/7 passando.
+- Nenhuma divergencia de teto aberta: `npm run lint:budget` fecha 55/55.

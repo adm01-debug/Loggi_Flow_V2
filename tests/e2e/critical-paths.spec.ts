@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { FALHA_CRITICA, autenticar, exigirCredenciais } from "./helpers";
+import { FALHA_CRITICA, abrirSessao, exigirCredenciais } from "./helpers";
 
 test.describe("LogiFlow E2E - caminhos criticos", () => {
   test("rota protegida manda quem nao entrou para o login", async ({
@@ -15,7 +15,7 @@ test.describe("LogiFlow E2E - caminhos criticos", () => {
     page,
   }) => {
     exigirCredenciais();
-    await autenticar(page);
+    await abrirSessao(page);
 
     await expect(page.locator("#main-navigation")).toBeVisible();
     await expect(page.locator("body")).not.toContainText(FALHA_CRITICA);
@@ -23,7 +23,7 @@ test.describe("LogiFlow E2E - caminhos criticos", () => {
 
   test("modulos principais abrem sem quebrar a tela", async ({ page }) => {
     exigirCredenciais();
-    await autenticar(page);
+    await abrirSessao(page);
 
     for (const rota of [
       "/coletas",

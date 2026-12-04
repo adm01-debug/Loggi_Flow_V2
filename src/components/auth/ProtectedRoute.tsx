@@ -41,14 +41,11 @@ export function ProtectedRoute({
     return <Navigate to="/auth" replace />;
   }
 
-  if (decisao === "carregando") {
-    return (
-      <TelaCentral>
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </TelaCentral>
-    );
-  }
-
+  // Ficha 07-01: só o desafio bloqueia a rota. Enquanto o portão avalia, a
+  // página renderiza — o `Auth` navega para "/" assim que a sessão AAL1 existe
+  // e segurar a navegação numa avaliação de rede travava toda tela autenticada.
+  // A sessão AAL1 sozinha não lê dado nenhum (o RLS é quem barra), então não há
+  // brecha: quando a resposta chega, o `MFAVerify` assume a tela.
   if (decisao === "exigir_segundo_fator" && fatorId) {
     return (
       <TelaCentral>
@@ -106,8 +103,9 @@ export function ProtectedRoute({
   // (ver o topo de `@/lib/gateMfa`). Passar aqui NÃO encerra o assunto: a dúvida
   // não é veredito da sessão, o `MfaGateProvider` continua tentando com recuo e
   // a primeira resposta conclusiva passa a valer — inclusive pedir o código.
-  // O "carregando" acima só aparece na primeira avaliação da sessão: o provider
-  // fica acima do roteador, então o remonte de cada navegação não volta a ele.
+  // A avaliação em curso ("carregando") também cai aqui: o provider fica acima
+  // do roteador e segue tentando com recuo, então a navegação reaproveita a
+  // decisão assim que ela chega.
   if (requiredRole === "admin" && !isAdmin) {
     return <Navigate to="/" replace />;
   }

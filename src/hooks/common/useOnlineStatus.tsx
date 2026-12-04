@@ -7,7 +7,7 @@ import { toast } from "sonner";
 // eslint-disable-next-line react-refresh/only-export-components
 export function useOnlineStatus() {
   const [isOnline, setIsOnline] = useState(
-    typeof navigator !== "undefined" ? navigator.onLine : true
+    typeof navigator !== "undefined" ? navigator.onLine : true,
   );
   const [wasOffline, setWasOffline] = useState(false);
 
@@ -54,7 +54,7 @@ export function useApiStatus(healthCheckUrl?: string) {
 
   const checkApi = useCallback(async () => {
     if (!healthCheckUrl) return;
-    
+
     setIsChecking(true);
     try {
       const response = await fetch(healthCheckUrl, {
@@ -71,11 +71,14 @@ export function useApiStatus(healthCheckUrl?: string) {
   }, [healthCheckUrl]);
 
   useEffect(() => {
-    if (healthCheckUrl) {
-      checkApi();
-      const interval = setInterval(checkApi, 30000); // Check every 30s
-      return () => clearInterval(interval);
-    }
+    if (!healthCheckUrl) return;
+    // checkApi faz setState; a primeira checagem roda depois do render.
+    const timer = setTimeout(checkApi, 0);
+    const interval = setInterval(checkApi, 30000); // Check every 30s
+    return () => {
+      clearTimeout(timer);
+      clearInterval(interval);
+    };
   }, [healthCheckUrl, checkApi]);
 
   return { isApiOnline, lastCheck, isChecking, checkApi };
@@ -96,42 +99,46 @@ interface PendingOperation {
 // eslint-disable-next-line react-refresh/only-export-components
 export function useOfflineSync() {
   const { isOnline } = useOnlineStatus();
-  const [pendingOperations, setPendingOperations] = useState<PendingOperation[]>([]);
   const [isSyncing, setIsSyncing] = useState(false);
 
-  // Load pending operations from localStorage
-  useEffect(() => {
+  // Load pending operations from localStorage (sincrono, no inicializador)
+  const [pendingOperations, setPendingOperations] = useState<
+    PendingOperation[]
+  >(() => {
+    if (typeof window === "undefined") return [];
     const stored = localStorage.getItem("pendingOperations");
-    if (stored) {
-      try {
-        setPendingOperations(JSON.parse(stored));
-      } catch {
-        localStorage.removeItem("pendingOperations");
-      }
+    if (!stored) return [];
+    try {
+      return JSON.parse(stored) as PendingOperation[];
+    } catch {
+      localStorage.removeItem("pendingOperations");
+      return [];
     }
-  }, []);
+  });
 
   // Save pending operations to localStorage
   useEffect(() => {
-    localStorage.setItem("pendingOperations", JSON.stringify(pendingOperations));
+    localStorage.setItem(
+      "pendingOperations",
+      JSON.stringify(pendingOperations),
+    );
   }, [pendingOperations]);
 
   // Add operation to queue
-  const queueOperation = useCallback((
-    type: PendingOperation["type"],
-    entity: string,
-    data: unknown
-  ) => {
-    const operation: PendingOperation = {
-      id: crypto.randomUUID(),
-      type,
-      entity,
-      data,
-      timestamp: Date.now(),
-    };
-    setPendingOperations((prev) => [...prev, operation]);
-    return operation.id;
-  }, []);
+  const queueOperation = useCallback(
+    (type: PendingOperation["type"], entity: string, data: unknown) => {
+      const operation: PendingOperation = {
+        id: crypto.randomUUID(),
+        type,
+        entity,
+        data,
+        timestamp: Date.now(),
+      };
+      setPendingOperations((prev) => [...prev, operation]);
+      return operation.id;
+    },
+    [],
+  );
 
   // Remove operation from queue
   const removeOperation = useCallback((id: string) => {
@@ -145,40 +152,41 @@ export function useOfflineSync() {
   }, []);
 
   // Sync when back online
-  const syncOperations = useCallback(async (
-    syncFn: (operation: PendingOperation) => Promise<boolean>
-  ) => {
-    if (!isOnline || pendingOperations.length === 0) return;
+  const syncOperations = useCallback(
+    async (syncFn: (operation: PendingOperation) => Promise<boolean>) => {
+      if (!isOnline || pendingOperations.length === 0) return;
 
-    setIsSyncing(true);
-    const results: { id: string; success: boolean }[] = [];
+      setIsSyncing(true);
+      const results: { id: string; success: boolean }[] = [];
 
-    for (const operation of pendingOperations) {
-      try {
-        const success = await syncFn(operation);
-        results.push({ id: operation.id, success });
-        if (success) {
-          removeOperation(operation.id);
+      for (const operation of pendingOperations) {
+        try {
+          const success = await syncFn(operation);
+          results.push({ id: operation.id, success });
+          if (success) {
+            removeOperation(operation.id);
+          }
+        } catch {
+          results.push({ id: operation.id, success: false });
         }
-      } catch {
-        results.push({ id: operation.id, success: false });
       }
-    }
 
-    setIsSyncing(false);
+      setIsSyncing(false);
 
-    const successCount = results.filter((r) => r.success).length;
-    if (successCount > 0) {
-      toast.success(`${successCount} operações sincronizadas`);
-    }
+      const successCount = results.filter((r) => r.success).length;
+      if (successCount > 0) {
+        toast.success(`${successCount} operações sincronizadas`);
+      }
 
-    const failCount = results.filter((r) => !r.success).length;
-    if (failCount > 0) {
-      toast.error(`${failCount} operações falharam na sincronização`);
-    }
+      const failCount = results.filter((r) => !r.success).length;
+      if (failCount > 0) {
+        toast.error(`${failCount} operações falharam na sincronização`);
+      }
 
-    return results;
-  }, [isOnline, pendingOperations, removeOperation]);
+      return results;
+    },
+    [isOnline, pendingOperations, removeOperation],
+  );
 
   return {
     isOnline,
