@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { corsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
@@ -29,6 +29,7 @@ function supabaseAdmin() {
 }
 
 export const handler = async (req: Request) => {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -253,7 +254,7 @@ export const handler = async (req: Request) => {
             },
           );
         }
-        return await executarVencidos(supabase);
+        return await executarVencidos(supabase, corsHeaders);
       }
 
       default:
@@ -544,7 +545,10 @@ function defeitoDeCadastro(relatorio: Record<string, unknown>): string | null {
  * O lote e pequeno de proposito: o cron roda de novo em seguida e pega o resto,
  * em vez de uma chamada longa correr o risco de estourar o tempo da function.
  */
-async function executarVencidos(supabase: ReturnType<typeof supabaseAdmin>) {
+async function executarVencidos(
+  supabase: ReturnType<typeof supabaseAdmin>,
+  corsHeaders: Record<string, string>,
+) {
   const agora = new Date();
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
   if (!resendApiKey) {

@@ -52,3 +52,32 @@
   `smart-carrier-selection` (em `supabase/functions/<nome>/index.ts`). Adoção é de uma linha por função:
   trocar `corsHeaders` por `getCorsHeaders(req)`, ou envolver o handler em
   `comRequestId(req, ...)` de `supabase/functions/_shared/requestId.ts`.
+
+## Execucao (2026-12-05) - item 3 fechado: as 12 funcoes passaram a repetir o x-request-id
+
+As doze listadas como pendentes montavam o CORS pela constante estatica `corsHeaders`, que nao tem acesso ao
+`Request` e por isso nao gerava nem ecoava o `x-request-id`. Agora cada uma resolve
+`const corsHeaders = getCorsHeaders(req);` na primeira linha do handler (ou do callback do `serve`) e usa essa
+variavel no resto do corpo — nenhum outro trecho precisou mudar.
+
+Funcoes: `accuracy-meta-monitor`, `ai-logistics-assistant`, `check-rate-limit`, `evolution-whatsapp`,
+`lalamove-api`, `lalamove-tracking`, `lalamove-webhook`, `lgpd-erase-user`, `predict-delays`,
+`predict-delays-scheduled`, `scheduled-reports`, `smart-carrier-selection`.
+
+Unico caso que exigiu parametro extra: em `scheduled-reports`, `executarVencidos` e funcao separada e usava a
+constante; passou a receber `corsHeaders` como segundo argumento (a request nao esta no escopo dela).
+
+**Gate contra a volta:** `tests/contracts/cors-request-id-12.spec.ts` (37 testes) confere, por funcao, que o
+import e o helper (nao a constante), que a chamada e `getCorsHeaders(req)` e que a resolucao vem antes do
+`OPTIONS`. Prova da mutacao: trocar `lgpd-erase-user` de volta para a constante derruba **2 testes**; restaurado,
+volta a 37/37.
+
+**Validacao (saida real).**
+
+```
+~/.deno/bin/deno check <as 12>          -> 0 erro TS novo (lalamove-api tinha 6 erros na main, segue com 6)
+deno test nas pastas das 12             -> 47 passed, 0 failed
+npx tsc --noEmit                        -> limpo
+npm run lint:budget                     -> All checks within budget (0/0, 0/0)
+npx vitest run                          -> 162 arquivos / 1598 testes, todos passando
+```
