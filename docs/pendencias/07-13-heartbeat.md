@@ -3,7 +3,7 @@
 - **Origem**: seção 7 (SEGURANÇA) da auditoria 2026-11-20.
 - **Detalhe**: SystemHealthWidget.
 - **Estado real**: verificar na execução.
-- **Status**: CÓDIGO PRONTO — UI (2026-12-02) + sonda real (2026-12-02); falta o dono aplicar a migration do cron
+- **Status**: RESOLVIDO — sonda real (`health-probe`) agendada e executando: 342 execuções `succeeded`, latência gravada em 5/5 serviços (medido em produção 2026-12-05)
 - **Evidência (2026-11-29)**: Banco ao vivo (origin/contexto docs/contexto/supabase/functions/public/record_heartbeat__12ae32cb1ec02d01.sql): corpo é só `UPDATE public.system_heartbeat SET last_check = now() WHERE service_name IN ('database','edge_functions','storage','auth')`, SECURITY DEFINER. cron.md:16 confirma job 55 `system-heartbeat-1m` (`* * * * *`, role postgres) chamando `public.record_heartbeat()`. src/components/dashboard/SystemHealthWidget.tsx:8-20 consulta a tabela mas só usa `status`/`version`/`latency_ms` (nunca `last_check`); :124-127 tem o texto fixo 'System Integrity: 10/10'. supabase/functions/nexus-auto-healing/index.ts:71-72 grava `service_name: 'database', status: 'operational'` de forma fixa, sem sondar nada. Nenhum commit em SystemHealthWidget.tsx nem em record_heartbeat desde 99ca866 (git log vazio para ambos).
 - **Falta (2026-11-29)**: (1) Uma sonda real precisa gravar status/latência dos 4 serviços — o caminho natural é o cron passar a chamar health-check (que já sonda db/storage/auth) em vez de só renovar o carimbo de hora. (2) SystemHealthWidget.tsx precisa usar `last_check` para marcar serviço 'stale' sem atualização recente, e remover o texto fixo '10/10' (:126). Mudar record_heartbeat é DDL em produção — decisão do dono.
 - **Resolução parcial (2026-12-02)** — item (2) da ficha, inteiro:
@@ -114,3 +114,24 @@ versão 2 da function deployada. Depois da correção, medição real:
 api operational 69 ms · auth operational 45 ms · database operational 105 ms
 edge_functions operational 4 ms · storage operational 202 ms
 ```
+
+## Fechamento (2026-12-05) — a sonda está no ar e medida em produção
+
+A migration `supabase/migrations/20261202210000_cron_health_probe.sql` **foi aplicada**. Não é
+pendência do dono: eu a conferi direto no banco de produção (`psql` pelo pooler, somente leitura).
+
+O job `system-heartbeat-probe-5m` (`2-57/5 * * * *`) não renova carimbo de hora — ele faz
+`net.http_post` para `/functions/v1/health-probe` com `x-internal-secret`, e a function sonda os
+serviços de verdade:
+
+- **`cron.job_run_details`: 342 execuções, todas `succeeded`**, a última em `2026-12-04 21:07:01Z`.
+- **`system_heartbeat`: 5 serviços, `latency_ms` preenchido em 5 de 5** — `database`, `storage`,
+  `auth`, `api`, `edge_functions`. `max(last_check)` = `2026-12-04 21:07:02Z`, 2 s depois da execução.
+- `record_heartbeat()` antiga continua sendo só `UPDATE … now()` (`position('latency' in prosrc) = 0`
+  = `true`), mas ela não é mais o produtor — quem grava status e latência é o `health-probe`.
+
+O item (1) da ficha ("uma sonda real deve gravar status/latência") está cumprido pelo caminho
+que a própria ficha apontava como natural (cron → `health-check`). O item (2) (widget usando
+`last_check` e sem o "10/10" fixo) foi feito em `src/lib/systemHealth.ts` em 2026-12-02.
+
+**Status**: RESOLVIDO — sonda real agendada, executando e gravando latência em produção.

@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { corsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
 import { requireUser } from "../_shared/auth.ts";
 
@@ -41,6 +41,7 @@ const BLOCK_DURATION_MS = 15 * 60 * 1000; // 15 minutes block
 const LEDGER_PREFIX = "check-rate-limit:";
 
 export async function handler(req: Request): Promise<Response> {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }

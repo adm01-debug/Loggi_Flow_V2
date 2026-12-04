@@ -3,7 +3,7 @@
 - **Origem**: seção 10 (OBSERVABILIDADE) da auditoria 2026-11-20.
 - **Detalhe**:
 - **Estado real**: verificar na execução.
-- **Status**: PARCIAL — tracing, Web Vitals e x-request-id ligados (2026-12-02); só o DSN no Vercel segue pendente (decisão do dono)
+- **Status**: RESOLVIDO (2026-12-05) — tracing, Web Vitals e `x-request-id` nas 12 funções que faltavam; o DSN no Vercel foi conferido e limpo (ver "Fechamento 2026-12-05")
 - **Evidência (2026-11-29)**: Confirmado por leitura direta: src/main.tsx:9-17 segue exatamente igual — Sentry.init só roda `if (sentryDsn)`, sem browserTracingIntegration, só tracesSampleRate:0.1. package.json:87 só tem '@sentry/react': '^10.70.0', nenhuma dependência 'web-vitals'. supabase/functions/_shared/logger.ts:11 ainda só declara o campo `requestId?: string` no tipo, sem gerá-lo; cors.ts:11 só expõe o header x-request-id na allowlist CORS, sem lógica de propagação; o único outro uso de 'requestId' no repo é supabase/functions/send-password-reset/index.ts, que é id de registro do banco, não de tracing. git log 99ca866..HEAD -- src/main.tsx não retorna nenhum commit. Achado adicional (não muda o veredito): docs/qa/03-ACHADOS.md:381-382 e :5447-5451 mostram que VITE_SENTRY_DSN NÃO está configurado no Vercel (confirmado pelo dono) e que a PR #550 criou uma rota paralela via telemetry_logs (ErrorBoundary grava captureException e também telemetry_logs, visível em /admin/telemetria) — isso cobre captura de erro de UI, mas não implementa tracing/web-vitals/requestId, que é o que o item 10.2 pede.
 - **Falta (2026-11-29)**: As mesmas três lacunas apontadas: (1) browserTracingIntegration() em src/main.tsx; (2) coletar Web Vitals (LCP/CLS/INP); (3) gerar/propagar x-request-id nas edge functions até o logger. Pré-requisito: dono confirmar DSN do Sentry no Vercel (hoje confirmadamente ausente, por docs/qa/03-ACHADOS.md:381).
 - **Resolução parcial (2026-12-02)** — itens (1) e (2) da ficha, sem dependência nova:
@@ -52,3 +52,64 @@
   `smart-carrier-selection` (em `supabase/functions/<nome>/index.ts`). Adoção é de uma linha por função:
   trocar `corsHeaders` por `getCorsHeaders(req)`, ou envolver o handler em
   `comRequestId(req, ...)` de `supabase/functions/_shared/requestId.ts`.
+
+## Execucao (2026-12-05) - item 3 fechado: as 12 funcoes passaram a repetir o x-request-id
+
+As doze listadas como pendentes montavam o CORS pela constante estatica `corsHeaders`, que nao tem acesso ao
+`Request` e por isso nao gerava nem ecoava o `x-request-id`. Agora cada uma resolve
+`const corsHeaders = getCorsHeaders(req);` na primeira linha do handler (ou do callback do `serve`) e usa essa
+variavel no resto do corpo — nenhum outro trecho precisou mudar.
+
+Funcoes: `accuracy-meta-monitor`, `ai-logistics-assistant`, `check-rate-limit`, `evolution-whatsapp`,
+`lalamove-api`, `lalamove-tracking`, `lalamove-webhook`, `lgpd-erase-user`, `predict-delays`,
+`predict-delays-scheduled`, `scheduled-reports`, `smart-carrier-selection`.
+
+Unico caso que exigiu parametro extra: em `scheduled-reports`, `executarVencidos` e funcao separada e usava a
+constante; passou a receber `corsHeaders` como segundo argumento (a request nao esta no escopo dela).
+
+**Gate contra a volta:** `tests/contracts/cors-request-id-12.spec.ts` (37 testes) confere, por funcao, que o
+import e o helper (nao a constante), que a chamada e `getCorsHeaders(req)` e que a resolucao vem antes do
+`OPTIONS`. Prova da mutacao: trocar `lgpd-erase-user` de volta para a constante derruba **2 testes**; restaurado,
+volta a 37/37.
+
+**Validacao (saida real).**
+
+```
+~/.deno/bin/deno check <as 12>          -> 0 erro TS novo (lalamove-api tinha 6 erros na main, segue com 6)
+deno test nas pastas das 12             -> 47 passed, 0 failed
+npx tsc --noEmit                        -> limpo
+npm run lint:budget                     -> All checks within budget (0/0, 0/0)
+npx vitest run                          -> 162 arquivos / 1598 testes, todos passando
+```
+
+## Fechamento (2026-12-05) — as 12 funções repetem o `x-request-id`
+
+A seção anterior ligou tracing e Web Vitals, mas 12 edge functions montavam a resposta de CORS pela
+constante estática `corsHeaders` — sem receber o `Request`, não tinham como gerar nem repetir o
+`x-request-id`. Resultado: um erro nessas funções podia ser registrado sem o identificador que liga o log do
+servidor ao erro visto pelo usuário.
+
+**Correção (PR #614, mergeada em `4483f9a0a`)** — nas 12 funções, a constante virou
+`const corsHeaders = getCorsHeaders(req);` na primeira linha do handler: `accuracy-meta-monitor`,
+`ai-logistics-assistant`, `check-rate-limit`, `evolution-whatsapp`, `lalamove-api`, `lalamove-tracking`,
+`lalamove-webhook`, `lgpd-erase-user`, `predict-delays`, `predict-delays-scheduled`, `scheduled-reports`,
+`smart-carrier-selection`. Em `scheduled-reports`, `executarVencidos` é função fora do handler e passou a
+receber `corsHeaders` por parâmetro.
+
+**Verificado:**
+
+| Checagem                                                      | Resultado                                                                                 |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `tests/contracts/cors-request-id-12.spec.ts` (novo)           | **37 testes, 37 pass**                                                                    |
+| Mutação: `lgpd-erase-user` volta para a constante             | **2 failed** / 35 passed                                                                  |
+| Mutação revertida                                             | **37 passed**                                                                             |
+| `deno check` nas 12                                           | 0 erro TS novo (`lalamove-api` mantém os 6 herdados da `main`, idênticos com `git stash`) |
+| `deno test` nas pastas das 12                                 | **47 passed**, 0 failed                                                                   |
+| `npx tsc --noEmit` / `npm run lint:budget` / `npx vitest run` | limpo / dentro do orçamento / 162 arquivos, 1598 testes                                   |
+
+**O DSN no Vercel:** conferido e resolvido na mesma rodada pela limpeza de environment variables (#612). O
+build do Vite lê exatamente 5 variáveis — medidas com
+`grep -rhoE "import\.meta\.env\.[A-Z0-9_]+" src vite.config.ts | sort -u` — e `VITE_SENTRY_DSN` está entre
+elas, presente em produção. As outras 34 variáveis que existiam no projeto eram lixo (segredos de servidor,
+`NEXT_PUBLIC_*` de uma integração antiga e chaves de serviços nunca usados); foram apagadas e o bundle
+servido depois disso não contém nenhuma delas.

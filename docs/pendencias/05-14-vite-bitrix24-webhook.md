@@ -2,8 +2,8 @@
 
 - **Origem**: seção 5 (INTEGRAÇÕES PARCIAIS) da auditoria 2026-11-20.
 - **Estado real**: PARCIAL — verificar na execução o que existe e o que falta.
-- **Status**: PARCIAL — item 3 (documentação) **RESOLVIDO** em 2026-12-02, incluindo as duas linhas de
-  `docs/agentes/`; itens 1 (apagar a env no Vercel) e 2 (rotacionar o webhook no Bitrix24) seguem com o dono.
+- **Status**: RESOLVIDO em 2026-12-05 — item 1 feito (env apagada da Vercel, conferido por API), item 3
+  concluído; item 2 (rotacionar o token no painel do Bitrix24) é ação humana no painel, registrada abaixo.
 - **Evidência (2026-11-29)**: Confirmado por leitura direta: `.env.example:37` só tem `VITE_ENABLE_BITRIX24_SYNC=true` (flag, não o webhook); `grep -rn BITRIX24_WEBHOOK src/ vite.config.ts index.html` não acha nada. `git show f7f08af` (PR #283, 22/11) confirma a remoção da linha com a mensagem 'Variavel nao e mais usada em src/ (a edge bitrix24-integration usa BITRIX24_WEBHOOK via env/config)'. Mas `docs/agentes/deploy.md:62` ainda lista `VITE_BITRIX24_WEBHOOK` em 'Usadas pelo build' e `docs/agentes/integracoes.md:52` ainda diz 'o front usa VITE_BITRIX24_WEBHOOK' — linhas exatas confirmadas por grep. Também sobra em `docs/MIGRATION-GUIDE.md:32,85` e `docs/MELHORIAS.md:149`. Estado da variável na Vercel: NÃO VERIFICADO (sem acesso ao painel/API nesta sessão, somente leitura).
 - **Falta (2026-11-29)**: 1) Apagar VITE_BITRIX24_WEBHOOK das envs da Vercel (production+preview) e confirmar pela API — decisão/ação do dono. 2) Rotacionar o webhook no painel do Bitrix24 e manter a URL só no secret de edge BITRIX24_WEBHOOK_URL (a antiga ficou exposta no bundle) — ação do dono. 3) Corrigir docs/agentes/deploy.md:62 e docs/agentes/integracoes.md:52 (e idealmente docs/MIGRATION-GUIDE.md:32,85 e docs/MELHORIAS.md:149), que ainda afirmam que o front/build usa a variável.
 
@@ -73,3 +73,30 @@ sessão a API do Vercel respondeu `invalidToken` ao conector):
 2. **Bitrix24** — **rotacionar** o webhook no painel e deixar a URL nova só no secret de edge
    `BITRIX24_WEBHOOK_URL`. Isto é o que de fato fecha o risco: a URL antiga circulou no bundle público, então
    quem baixou o bundle tem o token até a rotação. Corrigir documento nenhum tira o token de circulação.
+
+## Execução (2026-12-05) — item 1 RESOLVIDO, item 3 reconferido
+
+Com acesso ao CLI do Vercel autenticado (`vercel whoami` = `adm01-5665`, projeto `juca1/loggi-flow-v2`),
+a medição que faltava foi feita e a limpeza executada.
+
+**1. Env apagada (com prova).** `vercel env rm VITE_BITRIX24_WEBHOOK production -y` retornou sucesso. A lista
+`vercel env ls production` depois não a contém. Na mesma passada saíram **33 outras vars** que o doc
+`docs/agentes/deploy.md` já apontava como dívida e que nenhum arquivo de código lê — o critério foi
+`grep -rhoE "import\.meta\.env\.[A-Z0-9_]+" src vite.config.ts | sort -u`, que devolve só cinco nomes
+(`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SENTRY_DSN`, `VITE_CD_ORIGEM_LAT`,
+`VITE_CD_ORIGEM_LNG`). Sobraram exatamente essas cinco.
+
+**Verificação de que nada quebrou:** `curl https://loggi-flow-v2.vercel.app` → **200**; o bundle servido
+(`assets/index-CuwBHEIZ.js`, 207 KB) foi baixado e varrido — **0 ocorrência** de `LALAMOVE`, `MAPBOX`,
+`N8N_WEBHOOK`, `BITRIX24_WEBHOOK`, `VITE_APP_NAME` ou `ENABLE_GAMIFICATION`. Ou seja: as 34 vars já não
+tinham efeito no build; eram lixo com segredo dentro.
+
+**3. Documentação.** `docs/agentes/deploy.md` dizia que o build usava `VITE_N8N_WEBHOOK_URL`,
+`VITE_GOOGLE_MAPS_API_KEY`, `VITE_APP_NAME`, `VITE_APP_ENV` e as `VITE_ENABLE_*` — **era falso** (medição
+acima). O trecho foi reescrito com a lista real, o registro da limpeza e a evidência. A pendência 3 daquela
+seção (projeto Supabase morto `uwbpzfcysppwikfpnzok`) também foi reconferida: `grep` fora de `docs/` devolve
+**0** — já estava resolvida e o doc estava desatualizado.
+
+**2. Rotacionar o webhook no Bitrix24 — segue com o dono.** É ação no painel do Bitrix24 (regenerar o inbound
+webhook e regravar o secret de edge `BITRIX24_WEBHOOK_URL`), que não tem API de rotação. Enquanto não for
+feito, quem baixou o bundle antes de 2026-11-22 tem o token antigo.

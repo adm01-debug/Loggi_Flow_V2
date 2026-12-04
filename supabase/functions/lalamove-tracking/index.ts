@@ -3,7 +3,7 @@ import { resolveLalamoveAmbiente } from "../_shared/lalamoveAmbiente.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { log } from "../_shared/logger.ts";
-import { corsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   ValidationError,
   validationErrorResponse,
@@ -95,6 +95,7 @@ async function lalamoveRequest(
 }
 
 serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });

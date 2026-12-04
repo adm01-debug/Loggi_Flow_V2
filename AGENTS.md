@@ -42,8 +42,9 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - Antes da PR, no que tocou: `npx eslint <arquivos>`, `npm run typecheck`, `npx vitest run <caminho>`; mexeu
   em edge function → `npm run validate:no-console`; mexeu no `index.html` → `npm run validate:csp`; mexeu em
   RLS/policy → `npm run test:rls`. Só erro seu conta; erro herdado da `main` → "Próximos passos".
-- O gate de lint é orçamento, não zero: `.warning-budget.json` (hoje `lintWarnings: 74`, `lintErrors: 0`,
-  `tsErrors: 0`). Subir o número exige decisão do dono; baixar é bem-vindo (`npm run lint:budget:ratchet`).
+- O gate de lint é orçamento: `.warning-budget.json` (hoje `lintWarnings: 0`, `lintErrors: 0`,
+  `tsErrors: 0`). O teto chegou a zero em 2026-12-03 (ficha 11-07), então na prática é zero de verdade.
+  Subir o número exige decisão do dono; baixar é bem-vindo (`npm run lint:budget:ratchet`).
 - "Pronto" = PR mergeada + deploy confirmado (Vercel na `main`; edge function pelo `deploy-functions.yml`)
   - comportamento verificado (log, query ou request real); faltou um → diga onde parou.
 - Funcionalidade pronta = integrada ponta a ponta (rota em `src/App.tsx`, entrada na UI, hook/edge chamados,
@@ -100,7 +101,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **Não escrever** em `hgicfqjayrjurivtygqf` (Lovable Cloud, origem do cutover — só referência de paridade).
   `uwbpzfcysppwikfpnzok` é ref morto ainda citado em `index.html` e em
   `supabase/functions/send-password-reset/index.ts` — dívida, não destino.
-- As migrations do repo (hoje **295** em 2026-12-04; confira com `ls supabase/migrations/*.sql | wc -l`) são
+- As migrations do repo (hoje **296** em 2026-12-05; confira com `ls supabase/migrations/*.sql | wc -l`) são
   histórico; o estado real é o banco ao vivo (e, quando ela existir, a fonte `supabase/` da branch
   `contexto`). RLS segue o padrão `SECURITY DEFINER` (`docs/adr/0014-security-definer-rls-pattern.md`);
   exclusão é lógica, por `deleted_at` (`docs/SOFT_DELETE_POLICY.md`).

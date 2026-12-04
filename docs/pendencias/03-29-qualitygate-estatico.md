@@ -5,7 +5,8 @@
 - **Estado real**: NÃO VERIFICADO ainda (na Fase 1, conferir no código antes de executar).
 - **Camadas**: a definir na verificação.
 - **Aceite**: a definir na verificação.
-- **Status**: PARCIAL (revisão de regressão 2026-11-29)
+- **Status**: RESOLVIDO (2026-12-05) — teto em 0, retrato fresco e a divergência AGENTS.md↔budget agora é gate de CI.
+- **Status anterior**: PARCIAL (revisão de regressão 2026-11-29)
 - **Correção (revisão de regressão 2026-11-29)**: `public/quality-gate-report.json` não é mais regenerado
   automaticamente desde o PR #249 — ficou parado em `generatedAt: 2026-11-21T15:44:53Z`, budget 105/103
   avisos, desatualizado depois do ratchet de 2026-11-25 (`.warning-budget.json` hoje é 80/0 de margem).
@@ -84,3 +85,33 @@ warnings · 0 errors`; `public/quality-gate-report.json` agora tem `budget.lintW
   .warning-budget.json" (exit 0). Teste do check: `node --test scripts/gates/check-quality-report-fresh.unit.mjs`
   -> 7/7 passando.
 - Nenhuma divergencia de teto aberta: `npm run lint:budget` fecha 55/55.
+
+## Execucao (2026-12-05) - a divergencia de teto virou gate
+
+**O que estava errado.** `AGENTS.md:45` afirmava `lintWarnings: 74` e `.warning-budget.json` estava em `0`
+desde 2026-12-03. Nenhum gate olhava esse numero: `check-agents-facts.mjs` so conferia required checks,
+migrations e workflows citados, entao a divergencia sobrevivia em silencio — exatamente o tipo de erro que
+o proximo agente le como verdade.
+
+**O que foi feito.** `scripts/ci/check-agents-facts.mjs` ganhou a 4a conferencia: le `.warning-budget.json` e
+compara com a frase `lintWarnings: N` do `AGENTS.md`. Sem o arquivo, o check e pulado (nao quebra repo que
+nao usa budget). `AGENTS.md:45` foi corrigido para `lintWarnings: 0`, com a data em que zerou.
+
+**Validacao (saida real).**
+
+```
+$ node scripts/ci/check-agents-facts.mjs      # antes do fix do texto
+[agents-facts] 1 afirmacao(oes) do AGENTS.md sem suporte no repo:
+  AGENTS.md diz "lintWarnings: 74", e .warning-budget.json tem 0: atualize o texto.
+
+$ node scripts/ci/check-agents-facts.mjs      # depois
+[agents-facts] OK: 10 required checks, 294 migrations e 0 avisos de lint batem com o AGENTS.md
+
+$ node --test scripts/ci/check-agents-facts.unit.mjs
+tests 7 / pass 7 / fail 0
+```
+
+Dois testes novos: "teto de avisos divergente reprova" e "sem .warning-budget.json a conferencia e pulada".
+
+**Sobra o item 1** (rodar `check-quality-report-fresh` na CI): exige editar `.github/workflows/ci.yml`, que e
+regra 8 — fica registrado para o dono, nao e bloqueio (o check ja roda em `scripts-tests.yml`).
