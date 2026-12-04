@@ -34,3 +34,33 @@ ganhou o aviso de circuito aberto (ficha 07-10):
 
 **Falta**: pagar os 77 restantes (maioria do React Compiler, sobre memoização e componentes definidos
 dentro de outros) — trabalho de reescrita de componente, item a item.
+
+## Execucao (2026-12-03) - teto 74 -> 55 (lote 1)
+
+Primeiro lote pago sem nenhum `eslint-disable`, reescrevendo o motivo do aviso:
+
+- `react-hooks/set-state-in-effect` (19 avisos):
+  - `src/hooks/common/useMediaQuery.ts` e `src/hooks/ui/use-mobile.tsx` passaram a usar
+    `useSyncExternalStore` (sem estado + efeito; a assinatura so e refeita quando a query muda).
+  - Estado inicial lido no inicializador, em vez de `setState` no topo do efeito: `ReducedMotion`,
+    `BrowserNotificationPrompt` (2 pontos), `InstallPrompt` (2), `OnboardingTooltip`, `useOfflineSync`,
+    `usePushNotifications`, `useSecurityPushNotifications`, `MFAEnroll` e `Index` (saudacao).
+  - Ajuste derivado durante o render (padrao "ajustar estado quando a prop muda"): `Profile`
+    (hidratacao do nome), `SearchInput` (valor externo), `ConfirmDialog` (campo digitado),
+    `GlobalLoadingBar` (animacao de navegacao) e `RealtimeBadge` (pulso).
+- `react-hooks/purity` (3): `Math.random` no corpo do componente em `ui/sidebar.tsx` (largura fixa 65%)
+  e em `ui/skeleton.tsx` (alturas fixas em `ALTURAS_BARRAS_SKELETON`); `Date.now()` de `DashboardCotacoes`
+  movido para o inicializador do `useState`.
+- `unused-imports` (1): `useEffect` orfao em `ConfirmDialog`.
+
+O teste `src/hooks/common/useMediaQuery.test.ts` foi ajustado ao novo contrato: duas mudancas de
+viewport **nao** reassinam mais o listener; o caso continua verificando que sobra exatamente um ouvinte
+por query.
+
+`npm run lint:budget` fecha em **55 avisos / 0 erros** e `npx vitest run` em **158 arquivos / 1555
+testes**. Teto sem margem (55/55).
+
+**Falta**: os 55 restantes - 22 `set-state-in-effect` em componentes com fetch/derivacao mais complexa,
+8 `static-components`, 6 `refs`, 5 `immutability`, 4 `preserve-manual-memoization`, 3
+`incompatible-library` (bibliotecas sem suporte ao React Compiler), 2 `cognitive-complexity`, 2
+`max-lines`, 1 `exhaustive-deps`, 1 `no-nested-conditional`, 1 `no-nested-template-literals`.
