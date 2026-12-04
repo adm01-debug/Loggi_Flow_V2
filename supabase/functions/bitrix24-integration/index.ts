@@ -5,6 +5,13 @@ import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { requireUser } from "../_shared/auth.ts";
+import {
+  assinaturaBitrix,
+  assinaturaConfere,
+  lerConfigOperacional,
+  parseFormUrlEncoded,
+  type BitrixConfigOperacional,
+} from "./webhookSeguranca.ts";
 
 interface BitrixRequest {
   action:
@@ -20,8 +27,18 @@ interface BitrixRequest {
   spa_id?: number;
   filters?: Record<string, unknown>;
   webhook_data?: Record<string, unknown>;
+  /** Corpo form-urlencoded do Bitrix (chega como texto em `payload`). */
+  payload?: string;
+  /** Cabeçalho x-bitrix-signature do Bitrix. */
+  signature?: string;
 }
 
+/**
+ * Ficha 05-01 itens 2 e 4. O Bitrix manda o webhook de entrada como
+ * `application/x-www-form-urlencoded` (não JSON), assinado com HMAC-SHA256 sobre
+ * o corpo cru usando o application_token. E os IDs de usuário do CRM (dono do
+ * card, responsável pela atividade) são da conta do cliente, não podem ser 1.
+ */
 serve(async (req) => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -48,13 +65,19 @@ serve(async (req) => {
     // ENV tem precedência; sem ela, usa o webhook_url salvo pela tela de
     // configuração em bitrix_sync_config.
     let bitrixWebhookUrl = Deno.env.get("BITRIX24_WEBHOOK_URL");
-    if (!isSecretConfigured(bitrixWebhookUrl)) {
+    // field_mapping guarda os dados que são da conta do cliente (ficha 05-01):
+    // application_token do webhook de entrada e os IDs de usuário do CRM.
+    let configOperacional: BitrixConfigOperacional = {};
+    {
       const { data: cfg } = await supabase
         .from("bitrix_sync_config")
-        .select("webhook_url")
+        .select("webhook_url, field_mapping")
         .eq("is_active", true)
         .maybeSingle();
-      if (cfg?.webhook_url) bitrixWebhookUrl = cfg.webhook_url;
+      if (!isSecretConfigured(bitrixWebhookUrl) && cfg?.webhook_url) {
+        bitrixWebhookUrl = cfg.webhook_url;
+      }
+      configOperacional = lerConfigOperacional(cfg?.field_mapping);
     }
 
     if (!isSecretConfigured(bitrixWebhookUrl)) {
@@ -395,22 +418,72 @@ serve(async (req) => {
         // numero, e nenhuma linha ia para lugar nenhum. Com os ids gravados, a
         // ingestao em entregas/coletas (ficha 05-12) tem de onde partir, e o
         // operador ve na tela o que veio.
-        const idsDe = (data: { result?: { items?: { id?: unknown }[] } }) =>
-          (data.result?.items ?? [])
-            .map((item) => item?.id)
-            .filter(
-              (id): id is string | number => id !== undefined && id !== null,
-            )
-            .map(String);
+        type ItemSpa = { id?: unknown; title?: unknown };
+        const itensDe = (data: { result?: { items?: ItemSpa[] } }): ItemSpa[] =>
+          (data.result?.items ?? []).filter(
+            (item) => item?.id !== undefined && item?.id !== null,
+          );
+        const idsDe = (data: { result?: { items?: ItemSpa[] } }) =>
+          itensDe(data).map((item) => String(item.id));
 
         const coletasIds = idsDe(coletasData);
         const entregasIds = idsDe(entregasData);
         const ocorrenciasIds = idsDe(ocorrenciasData);
 
+        // Ficha 05-01 item 1: ingestão real. Cada card da SPA de entregas vira
+        // (ou atualiza) uma linha em `entregas`, usando o ID do card como
+        // `codigo_rastreamento` — é a chave estável entre Bitrix e sistema, e a
+        // mesma que o webhook de entrada usa para achar a entrega.
+        // O título do card é o número da entrega; sem ele o card não é ingerível
+        // (entregas.numero_entrega é NOT NULL) e entra na contagem de ignorados.
+        let entregasInseridas = 0;
+        let entregasAtualizadas = 0;
+        const entregasIgnoradas: string[] = [];
+        for (const item of itensDe(entregasData)) {
+          const codigo = String(item.id);
+          const numero = String(item.title ?? "").trim();
+          if (!numero) {
+            entregasIgnoradas.push(codigo);
+            continue;
+          }
+          const { data: existente } = await supabase
+            .from("entregas")
+            .select("id")
+            .eq("codigo_rastreamento", codigo)
+            .maybeSingle();
+          if (existente?.id) {
+            const { error } = await supabase
+              .from("entregas")
+              .update({ numero_entrega: numero })
+              .eq("id", existente.id);
+            if (error) {
+              entregasIgnoradas.push(codigo);
+            } else {
+              entregasAtualizadas++;
+            }
+          } else {
+            const { error } = await supabase.from("entregas").insert({
+              numero_entrega: numero,
+              codigo_rastreamento: codigo,
+              endereco_entrega: "Importado do Bitrix24",
+              status: "aguardando_producao",
+              observacoes: "Ingerido pelo sync_deals (Bitrix24)",
+            });
+            if (error) {
+              entregasIgnoradas.push(codigo);
+            } else {
+              entregasInseridas++;
+            }
+          }
+        }
+
         const syncResults = {
           coletas_synced: coletasIds.length,
           entregas_synced: entregasIds.length,
           ocorrencias_synced: ocorrenciasIds.length,
+          entregas_inseridas: entregasInseridas,
+          entregas_atualizadas: entregasAtualizadas,
+          entregas_ignoradas: entregasIgnoradas.length,
           synced_at: new Date().toISOString(),
         };
 
@@ -433,9 +506,11 @@ serve(async (req) => {
               coletas_ids: coletasIds,
               entregas_ids: entregasIds,
               ocorrencias_ids: ocorrenciasIds,
-              // Deixa explicito que o sync so LE do Bitrix; nada e inserido em
-              // entregas/coletas ainda (ficha 05-12).
-              ingestao: "somente_leitura",
+              entregas_ignoradas: entregasIgnoradas,
+              // Entregas sao ingeridas (ficha 05-01 item 1). Coletas e
+              // ocorrencias seguem so leitura: falta o mapa de campos do Bitrix
+              // (ficha 05-12), que so existe na conta do dono.
+              ingestao: "entregas",
             },
           });
 
@@ -451,8 +526,10 @@ serve(async (req) => {
       }
 
       case "webhook": {
-        // Process incoming Bitrix24 webhook
-        const webhookData = body.webhook_data;
+        // Ficha 05-01 item 2. O Bitrix entrega form-urlencoded assinado, não
+        // JSON: aceitamos os dois para não recusar nenhum dos formatos.
+        const cru = body.payload ?? "";
+        const webhookData = body.webhook_data ?? parseFormUrlEncoded(cru);
         if (!webhookData) {
           return new Response(
             JSON.stringify({ success: false, error: "webhook_data required" }),
@@ -463,16 +540,107 @@ serve(async (req) => {
           );
         }
 
-        // Log the webhook event
+        // Token de segurança do Bitrix. Sem token cadastrado a função não pode
+        // validar nada — recusa, em vez de fingir que processou.
+        const tokenConfig = configOperacional.applicationToken;
+        if (!tokenConfig) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "application_token_not_configured",
+            }),
+            {
+              status: 503,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        const corpoWebhook = webhookData as Record<string, unknown>;
+        const authWebhook = corpoWebhook.auth as
+          Record<string, unknown> | undefined;
+        const tokenRecebido = String(
+          authWebhook?.application_token ??
+            corpoWebhook.application_token ??
+            "",
+        );
+        const assinaturaRecebida = req.headers.get("x-bitrix-signature") ?? "";
+        const assinaturaCalculada = cru
+          ? await assinaturaBitrix(cru, tokenConfig)
+          : "";
+        const tokenConfere = assinaturaConfere(tokenRecebido, tokenConfig);
+        const assinaturaOk =
+          !cru || assinaturaConfere(assinaturaRecebida, assinaturaCalculada);
+
+        if (!tokenConfere || !assinaturaOk) {
+          log.warn("bitrix webhook: token ou assinatura invalidos", {
+            tem_token: Boolean(tokenRecebido),
+            tem_assinatura: Boolean(assinaturaRecebida),
+          });
+          return new Response(
+            JSON.stringify({ success: false, error: "invalid_signature" }),
+            {
+              status: 401,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        // Aplica o evento de verdade: deal da SPA de entregas tem o status
+        // trocado no nosso lado quando o card muda de etapa no CRM.
+        const event = String(
+          (webhookData as Record<string, unknown>).event ?? "",
+        );
+        const dadosEvento =
+          (webhookData.data as Record<string, unknown> | undefined) ??
+          (webhookData as Record<string, unknown>);
+        const dealId = dadosEvento?.FIELDS
+          ? (dadosEvento.FIELDS as Record<string, unknown>).ID
+          : dadosEvento.ID;
+        const stageId = dadosEvento?.FIELDS
+          ? (dadosEvento.FIELDS as Record<string, unknown>).STAGE_ID
+          : undefined;
+
+        let aplicado: Record<string, unknown> = {
+          evento: event || "(sem evento)",
+          aplicado: "registrado",
+        };
+        const mapaEtapa: Record<string, string> = {
+          entregue: "entregue",
+          final: "finalizado",
+          despacho: "despachado",
+          transito: "em_transito",
+        };
+        const etapaTexto = String(stageId ?? "").toLowerCase();
+        const statusAlvo = Object.entries(mapaEtapa).find(([chave]) =>
+          etapaTexto.includes(chave),
+        )?.[1];
+        if (dealId && statusAlvo) {
+          const { data: atualizados, error: erroUpdate } = await supabase
+            .from("entregas")
+            .update({ status: statusAlvo })
+            .eq("codigo_rastreamento", String(dealId))
+            .select("id");
+          aplicado = {
+            ...aplicado,
+            deal_id: String(dealId),
+            status: statusAlvo,
+            entregas_atualizadas: atualizados?.length ?? 0,
+            erro: erroUpdate?.message,
+          };
+        }
+
+        // O log do webhook é o que a tela consulta; audit_logs continua recebendo
+        // para rastro de segurança.
         await supabase.from("audit_logs").insert({
           table_name: "bitrix24_webhook",
-          record_id: String(webhookData.id || "unknown"),
+          record_id: String(dealId ?? "unknown"),
           action: "WEBHOOK",
-          new_data: webhookData,
+          new_data: { evento: event, webhookData, aplicado },
         });
 
         return new Response(
-          JSON.stringify({ success: true, processed: true }),
+          JSON.stringify({ success: true, processed: true, ...aplicado }),
           { headers: { ...headers, "Content-Type": "application/json" } },
         );
       }
@@ -480,6 +648,22 @@ serve(async (req) => {
       case "notify_alert": {
         const { message, severity, vehicle_id, driver_id } =
           body.deal_data || {};
+
+        // Atividade no CRM precisa de dono/responsável da conta do cliente.
+        // Antes ia fixo para o usuário 1 — na conta do cliente isso é uma pessoa
+        // aleatória, ou ninguém. Sem configuração, devolve erro claro.
+        if (!configOperacional.ownerId) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "bitrix_owner_id_not_configured",
+            }),
+            {
+              status: 503,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
 
         // In Bitrix24, we can create a "Timeline Item" or a "Notification"
         // Here we'll create a CRM activity/task for the assigned user of a default deal or unit
@@ -491,7 +675,10 @@ serve(async (req) => {
             body: JSON.stringify({
               fields: {
                 OWNER_TYPE_ID: 2, // Deal
-                OWNER_ID: 1, // Default CCO Deal or similar
+                // Ficha 05-01 item 4: IDs de usuário são da conta do cliente,
+                // configurados em bitrix_sync_config.field_mapping. Sem eles a
+                // atividade não faz sentido, então recusa em vez de usar 1.
+                OWNER_ID: configOperacional.ownerId,
                 TYPE_ID: 2, // Call/Meeting/Task
                 SUBJECT: `BIO_SYNC ALERT: ${
                   severity === "crit" ? "CRITICAL" : "WARNING"
@@ -499,7 +686,8 @@ serve(async (req) => {
                 COMPLETED: "N",
                 PRIORITY: severity === "crit" ? 2 : 1,
                 DESCRIPTION: `${message}\nVehicle: ${vehicle_id}\nDriver: ${driver_id}\nTime: ${new Date().toLocaleString()}`,
-                RESPONSIBLE_ID: 1, // Default Admin/CCO
+                RESPONSIBLE_ID:
+                  configOperacional.responsibleId ?? configOperacional.ownerId,
               },
             }),
           },
@@ -525,7 +713,9 @@ serve(async (req) => {
         );
     }
   } catch (error) {
-    log.error("Bitrix24 integration error:", error);
+    log.error("Bitrix24 integration error:", {
+      erro: error instanceof Error ? error.message : String(error),
+    });
     return new Response(
       JSON.stringify({ success: false, error: "INTERNAL_ERROR" }),
       {

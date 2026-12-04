@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
   AlertDialog,
@@ -44,11 +44,14 @@ export function ConfirmDialog({
   requireTyping,
 }: ConfirmDialogProps) {
   const [typedValue, setTypedValue] = useState("");
-  const config = typeConfig[type];
-
-  useEffect(() => {
+  // O campo de confirmacao digitada e zerado ao reabrir comparando a prop com a
+  // ultima vista, e nao no efeito (que chamaria setState sincrono no efeito).
+  const [abertoVisto, setAbertoVisto] = useState(open);
+  if (open !== abertoVisto) {
+    setAbertoVisto(open);
     if (!open) setTypedValue("");
-  }, [open]);
+  }
+  const config = typeConfig[type];
   const Icon = config.icon;
   const canConfirm = !requireTyping || typedValue === requireTyping;
 

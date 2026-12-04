@@ -1,4 +1,6 @@
 /* eslint-disable max-lines */
+import { FormFields } from "./FretesInternosForm";
+import { emptyForm } from "./FretesInternosForm.schema";
 import { useState } from "react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { SortIcon } from "@/components/common/SortIcon";
@@ -22,10 +24,7 @@ import {
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
@@ -133,16 +132,6 @@ const filterConfig: FilterConfig<FreteInterno> = {
       label: v.label,
     })),
   },
-};
-
-const emptyForm = {
-  origem: "",
-  destino: "",
-  motorista: "",
-  quantidade_itens: 1,
-  previsao_entrega: "",
-  xp_reward: 50,
-  observacoes: "",
 };
 
 export default function FretesInternos() {
@@ -338,82 +327,6 @@ export default function FretesInternos() {
         </div>
       </MainLayout>
     );
-
-  const FormFields = () => (
-    <div className="grid gap-4 py-4">
-      <div className="grid grid-cols-2 gap-4">
-        <div className="grid gap-2">
-          <Label>Origem *</Label>
-          <Input
-            value={form.origem}
-            onChange={(e) => setForm({ ...form, origem: e.target.value })}
-            placeholder="Ex: Armazém A"
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label>Destino *</Label>
-          <Input
-            value={form.destino}
-            onChange={(e) => setForm({ ...form, destino: e.target.value })}
-            placeholder="Ex: Loja Centro"
-          />
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div className="grid gap-2">
-          <Label>Motorista</Label>
-          <Input
-            value={form.motorista}
-            onChange={(e) => setForm({ ...form, motorista: e.target.value })}
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label>Previsão</Label>
-          <Input
-            type="datetime-local"
-            value={form.previsao_entrega}
-            onChange={(e) =>
-              setForm({ ...form, previsao_entrega: e.target.value })
-            }
-          />
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div className="grid gap-2">
-          <Label>Qtd. Itens</Label>
-          <Input
-            type="number"
-            min="1"
-            value={form.quantidade_itens}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                quantidade_itens: parseInt(e.target.value) || 1,
-              })
-            }
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label>XP Reward</Label>
-          <Input
-            type="number"
-            min="0"
-            value={form.xp_reward}
-            onChange={(e) =>
-              setForm({ ...form, xp_reward: parseInt(e.target.value) || 0 })
-            }
-          />
-        </div>
-      </div>
-      <div className="grid gap-2">
-        <Label>Observações</Label>
-        <Textarea
-          value={form.observacoes}
-          onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
-        />
-      </div>
-    </div>
-  );
 
   return (
     <MainLayout>
@@ -693,7 +606,7 @@ export default function FretesInternos() {
               <DialogHeader>
                 <DialogTitle>Novo Frete</DialogTitle>
               </DialogHeader>
-              <FormFields />
+              <FormFields form={form} setForm={setForm} />
               <DialogFooter>
                 <Button
                   variant="outline"
@@ -720,7 +633,7 @@ export default function FretesInternos() {
               <DialogHeader>
                 <DialogTitle>Editar Frete</DialogTitle>
               </DialogHeader>
-              <FormFields />
+              <FormFields form={form} setForm={setForm} />
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsEditOpen(false)}>
                   Cancelar

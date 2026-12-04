@@ -58,7 +58,28 @@ export function useLalamoveOrders() {
       });
       if (error) throw error;
       assertCircuitoFechado(data, "Lalamove");
-      return data as LalamoveOrderResult;
+      const pedido = data as LalamoveOrderResult;
+      // Ficha 05-02: sem isto o pedido só existia na resposta HTTP. O webhook
+      // já grava cada evento em `rastreamento_historico`, então esta primeira
+      // linha é o que faz o pedido constar na base e o rastreamento achar o
+      // vínculo. Falha aqui não invalida o pedido (ele já foi criado no
+      // Lalamove); fica registrada no console.
+      const { error: persistError } = await supabase
+        .from("rastreamento_historico")
+        .insert({
+          lalamove_order_id: pedido.orderId,
+          order_status: `pedido_criado:${pedido.status}`,
+          latitude: 0,
+          longitude: 0,
+          recorded_at: new Date().toISOString(),
+        });
+      if (persistError) {
+        console.error(
+          "[lalamove] pedido criado sem registro local",
+          persistError.message,
+        );
+      }
+      return pedido;
     },
     onSuccess: (data) =>
       toast.success(`Pedido Lalamove criado: ${data.orderId}`),
