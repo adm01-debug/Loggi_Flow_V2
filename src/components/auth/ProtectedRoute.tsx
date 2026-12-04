@@ -41,7 +41,11 @@ export function ProtectedRoute({
     return <Navigate to="/auth" replace />;
   }
 
-  if (decisao === "carregando") {
+  // Sessão AAL1 com fator já verificado: o `MFAVerify` substitui a página por
+  // spinner até o código entrar. Não decidir antes disso devolvia a tela de
+  // proteção vazia enquanto o portão reavaliava (o `Auth` só troca de rota
+  // quando a sessão sobe a AAL2).
+  if (decisao === "carregando" && fatorId) {
     return (
       <TelaCentral>
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
