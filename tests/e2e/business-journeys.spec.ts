@@ -56,7 +56,12 @@ test.describe("jornadas de negocio", () => {
     await opcaoSP.evaluate((el: HTMLElement) => el.click());
     await expect(painel.getByRole("combobox")).toHaveText("SP");
 
-    await painel.getByRole("button", { name: "Calcular" }).click();
+    // `evaluate` pelo mesmo motivo do seletor: o clique de ponteiro espera o
+    // elemento ficar estavel e o formulario continua recebendo atualizacao de
+    // estado, entao o botao nunca estabiliza dentro do timeout.
+    await painel
+      .getByRole("button", { name: "Calcular" })
+      .evaluate((el: HTMLElement) => el.click());
 
     // A tela so chega a um destes dois estados depois de falar com o servidor:
     // lista de transportadoras (com preco) ou vazio explicito. Qualquer outro =
