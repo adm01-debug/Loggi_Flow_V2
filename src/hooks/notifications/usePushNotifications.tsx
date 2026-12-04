@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { salvarAssinaturaNoBanco } from "./pushSubscriptionStore";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -32,10 +33,19 @@ const buscarChaveVapid = async (): Promise<string | null> => {
 };
 
 export const usePushNotifications = () => {
-  const [permission, setPermission] =
-    useState<NotificationPermission>("default");
+  const [permission, setPermission] = useState<NotificationPermission>(() =>
+    typeof window !== "undefined" && "Notification" in window
+      ? Notification.permission
+      : "default",
+  );
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const [isSupported, setIsSupported] = useState(false);
+  const [isSupported] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      "Notification" in window &&
+      "serviceWorker" in navigator &&
+      "PushManager" in window,
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [subscription, setSubscription] = useState<PushSubscription | null>(
     null,
@@ -63,7 +73,7 @@ export const usePushNotifications = () => {
 
           if (!existing) {
             // Re-sync if missing in DB
-            await saveSubscriptionToDB(sub, user.id);
+            await salvarAssinaturaNoBanco(sub, user.id);
           }
         }
       }
@@ -73,44 +83,18 @@ export const usePushNotifications = () => {
   }, []);
 
   useEffect(() => {
-    const supported =
+    if (
       "Notification" in window &&
       "serviceWorker" in navigator &&
-      "PushManager" in window;
-    setIsSupported(supported);
-
-    if (supported) {
-      setPermission(Notification.permission);
-      checkSubscription();
+      "PushManager" in window
+    ) {
+      // checkSubscription faz setState; roda depois do render.
+      const timer = setTimeout(() => {
+        void checkSubscription();
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [checkSubscription]);
-
-  const saveSubscriptionToDB = async (
-    sub: PushSubscription,
-    userId: string,
-  ) => {
-    const p256dh = arrayBufferToBase64(sub.getKey("p256dh"));
-    const auth = arrayBufferToBase64(sub.getKey("auth"));
-
-    await supabase.from("push_subscriptions").upsert(
-      {
-        user_id: userId,
-        endpoint: sub.endpoint,
-        p256dh,
-        auth,
-        device_name:
-          navigator.userAgent.split(")")[0].split("(")[1] || "Unknown Device",
-        device_type: /Mobi|Android/i.test(navigator.userAgent)
-          ? "mobile"
-          : "desktop",
-      },
-      {
-        onConflict: "user_id, endpoint",
-      },
-    );
-
-    // Error logged internally
-  };
 
   const requestPermission = useCallback(async (): Promise<boolean> => {
     if (!isSupported) {
@@ -177,7 +161,7 @@ export const usePushNotifications = () => {
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
-        await saveSubscriptionToDB(sub, user.id);
+        await salvarAssinaturaNoBanco(sub, user.id);
       }
 
       setSubscription(sub);
@@ -300,15 +284,4 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
     outputArray[i] = rawData.charCodeAt(i);
   }
   return outputArray;
-}
-
-// Helper function to convert ArrayBuffer to base64
-function arrayBufferToBase64(buffer: ArrayBuffer | null): string {
-  if (!buffer) return "";
-  const bytes = new Uint8Array(buffer);
-  let binary = "";
-  for (let i = 0; i < bytes.byteLength; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return window.btoa(binary);
 }

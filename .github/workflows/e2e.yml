@@ -3,8 +3,10 @@ name: E2E
 # Etapa 283: as duas suites de tests/e2e/ passam a rodar na CI. Antes disso elas nao
 # rodavam em lugar nenhum - e quando rodavam a mao testavam outro app (ver tests/e2e/README.md).
 #
-# Precisa de: secrets E2E_EMAIL/E2E_PASSWORD (usuario dedicado) e das variables
-# VITE_SUPABASE_URL/VITE_SUPABASE_PUBLISHABLE_KEY (chave publica, a mesma que vai no bundle).
+# Precisa de: secret E2E_EMAIL (usuario dedicado), variables VITE_SUPABASE_URL/
+# VITE_SUPABASE_PUBLISHABLE_KEY (chave publica, a mesma que vai no bundle) e do secret
+# SUPABASE_ACCESS_TOKEN. A CI nao usa a senha do usuario: ela entra por um link de uso unico
+# do GoTrue, emitido com a chave service_role lida pela Management API (tests/e2e/helpers.ts).
 # Sem isso a suite de login nao tem como autenticar e o job falha de proposito.
 
 on:
@@ -34,11 +36,11 @@ jobs:
       - name: Conferir as credenciais do usuario de teste
         env:
           E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
-          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           faltando=""
           [ -z "$E2E_EMAIL" ] && faltando="$faltando E2E_EMAIL"
-          [ -z "$E2E_PASSWORD" ] && faltando="$faltando E2E_PASSWORD"
+          [ -z "$SUPABASE_ACCESS_TOKEN" ] && faltando="$faltando SUPABASE_ACCESS_TOKEN"
           if [ -n "$faltando" ]; then
             echo "::error::Faltam secrets para a suite E2E:$faltando"
             exit 1
@@ -48,7 +50,8 @@ jobs:
       - name: Rodar as suites de ponta a ponta
         env:
           E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
-          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: jvfhclubfpxrtrrazrgr
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npx playwright test tests/e2e --project=chromium

@@ -51,6 +51,14 @@ jobs:
       - name: Validate Doc Paths (documentacao de agentes)
         run: npm run validate:doc-paths
 
+      # Migration nova sem rollback reprova a CI (ficha 09-07, docs/agentes/banco.md)
+      - name: Validate Rollbacks (migration com rollback)
+        run: npm run validate:rollbacks
+
+      # Migration nova com SECURITY DEFINER precisa do comentario de justificativa (ADR 0014 / ficha 07-15)
+      - name: Validate SECURITY DEFINER (justificativa)
+        run: npm run validate:secdef
+
       # ?? Arquivo solto na raiz do repo reprova a CI (etapa 273)
       - name: Validate Root Files (raiz do repositorio)
         run: npm run validate:root-files

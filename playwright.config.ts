@@ -45,7 +45,7 @@ export default defineConfig({
       ? // `--host 127.0.0.1` de proposito: o `server.host: "::"` do vite.config vale
         // tambem para o preview, e em runner sem IPv6 isso morre com
         // `EAFNOSUPPORT: address family not supported :::8099` (medido neste container).
-        "npm run build && npx vite preview --host 127.0.0.1 --port 8099 --strictPort"
+        "npm run build && node scripts/e2e/preview-sem-service-worker.mjs"
       : "npm run dev -- --port 8099 --strictPort",
     url: "http://127.0.0.1:8099",
     reuseExistingServer: !process.env.CI,
