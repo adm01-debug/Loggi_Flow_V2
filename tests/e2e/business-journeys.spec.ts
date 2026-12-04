@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { FALHA_CRITICA, autenticar, exigirCredenciais } from "./helpers";
+import { FALHA_CRITICA, abrirSessao, exigirCredenciais } from "./helpers";
 
 /**
  * Ficha 11-08 (item 3): jornadas de negocio.
@@ -18,7 +18,7 @@ test.describe("jornadas de negocio", () => {
     page,
   }) => {
     exigirCredenciais();
-    await autenticar(page);
+    await abrirSessao(page);
 
     await page.goto("/cotacao-frete");
 
@@ -57,7 +57,7 @@ test.describe("jornadas de negocio", () => {
     page,
   }) => {
     exigirCredenciais();
-    await autenticar(page);
+    await abrirSessao(page);
 
     await page.goto("/envios");
     // `exact`: a tela tambem tem o objetivo de onboarding "Crie sua primeira entrega",
@@ -84,7 +84,7 @@ test.describe("jornadas de negocio", () => {
     page,
   }) => {
     exigirCredenciais();
-    await autenticar(page);
+    await abrirSessao(page);
 
     await page.goto("/kanban-entregas");
 
