@@ -221,6 +221,10 @@ export function PickupDialog({
     }
   };
 
+  // `watch()` do react-hook-form nao pode ser memoizado pelo React Compiler
+  // (retorna funcao fechada sobre o store interno do form). O valor e lido a
+  // cada render normalmente; o componente apenas fica fora da otimizacao.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const tipoColeta = watch("tipo_coleta");
 
   return (

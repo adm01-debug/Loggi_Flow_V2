@@ -3,8 +3,8 @@
 - **Origem**: seção 9 (BANCO) da auditoria 2026-11-20.
 - **Detalhe**: nexus_* etc.
 - **Estado real**: verificar na execução.
-- **Status**: PARCIAL — item (b) **RESOLVIDO** (2026-12-02): a tabela do inventário foi reconciliada com
-  o banco ao vivo. Item (a) continua do dono (é DDL em produção).
+- **Status**: RESOLVIDO (2026-12-03) — item (b) **RESOLVIDO** (2026-12-02): a tabela do inventário foi reconciliada com
+  o banco ao vivo. Item (a) resolvido em 2026-12-03 — ver "Item (a) RESOLVIDO" abaixo.
 - **Evidência (2026-11-29)**: origin/contexto:docs/contexto/supabase/cron.md tem exatamente 29 jobs (contado por grep de linhas de tabela); confirmei ausência de nexus_heartbeat/nexus_notifications_ttl/nexus_telemetry_cleanup e presença só de nexus_partition_retention (id 51) e nexus_slow_queries (id 52), além de system-heartbeat-1m (id 55), cleanup-notifications-weekly (id 48) e cleanup-telemetry-daily (id 49) — sem duplicata em produção. No repo, supabase/migrations/20260711153319_785edc4c-...sql:42-43 agenda nexus_heartbeat e 20260711152903_d80535e0-...sql:88-98 agenda nexus_telemetry_cleanup e nexus_notifications_ttl (grep confirmou as linhas exatas, nomes de arquivo com hash diferem do citado na ficha mas o conteúdo bate). O array de unschedule de supabase/migrations/20260901000000_cron_jobs_canonical.sql:10-23 (lido integralmente) não contém esses 3 nomes. docs/qa/01-INVENTARIO.md:324-328 (lido) ainda lista nexus_heartbeat, nexus_notifications_ttl e nexus_telemetry_cleanup como jobs ativos.
 - **Falta (2026-11-29)**: Igual à ficha: nada em produção; no repo, (a) acrescentar os 3 nomes ao unschedule da canônica (migration idempotente) ou documentar o risco em docs/agentes/banco.md, (b) corrigir docs/qa/01-INVENTARIO.md:324-328 para os 29 jobs reais.
 - **Resolução parcial (2026-12-02, primeira passada)** — item (b), só metade: `docs/qa/01-INVENTARIO.md`
@@ -32,3 +32,19 @@
 - **Falta (do dono)**: item (a) — acrescentar os 3 nomes ao `unschedule` da migration canônica. É DDL em
   produção, e o risco que ela cobre (job duplicado voltar) não está acontecendo hoje: o `SELECT` em
   `cron.job` de 2026-12-02 devolveu 29 nomes distintos, nenhum repetido e nenhum dos 3 `nexus_*` antigos.
+- **Item (a) RESOLVIDO (2026-12-03)** — migration 20261203150000_unschedule_crons_nexus_orfaos.sql
+  (rollback em supabase/rollbacks/20261203150000_rollback_unschedule_crons_nexus_orfaos.sql), aplicada
+  em produção e registrada em supabase_migrations.schema_migrations (**286** versões).
+  - **Antes**: select jobid, jobname from cron.job where jobname ilike '%nexus%' or …'%heartbeat%' →
+    só
+    exus_partition_retention (51),
+    exus_slow_queries (52), system-heartbeat-probe-5m (107) e
+    cleanup-telemetry-daily (49). Os 3 órfãos **não existiam** — o risco era só de rebuild a partir das
+    migrations de 2026-07-11, que os recriariam chamando funções já removidas.
+  - **Depois**: insert into schema_migrations … → HTTP 201; total **286**; cron.job continua **33**
+    jobs; query dos 3 nomes → presentes = 0; nenhum job referencia função inexistente.
+  - **Verificação cruzada**: os 33 jobs foram comparados um a um com pg_proc (schema public,
+    internal, udit_tmp) — todos os que chamam função SQL apontam para funções existentes.
+  - db-rollback-wal-alert-hourly, performance-metrics-weekly e cleanup-rate-limit-logs-daily estão
+    fora da canônica mas **estão versionados** em 20261202140000, 20261202150000 e 20261202170000.
+- **Status final: RESOLVIDO (2026-12-03).** Não há mais item pendente do dono.

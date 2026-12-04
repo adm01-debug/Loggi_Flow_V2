@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
+import { gerarRequestId } from "@/lib/requestId";
 import { SortIcon } from "@/components/common/SortIcon";
 import {
   History,
@@ -92,6 +93,33 @@ export function AuditTrailViewer({
       },
     });
 
+  // Abrir a trilha é, por definição, ler dado pessoal de alguém (quem alterou,
+  // e-mail, IP). A leitura fica registrada com o autor da sessão (ficha 01-20).
+  useEffect(() => {
+    void supabase
+      .rpc("fn_registrar_leitura_pii", {
+        p_tabela: "audit_logs",
+        p_record_id: recordId ?? tableName ?? "audit_logs",
+        p_correlation_id: gerarRequestId(),
+        p_campos: [
+          "user_email",
+          "user_name",
+          "ip_address",
+          "old_data",
+          "new_data",
+        ],
+      })
+      .then(({ error }) => {
+        // A RPC só existe depois da migration lgpd_fks_e_leitura_pii; sem ela a
+        // trilha continua abrindo (a tela não pode quebrar por causa da auditoria).
+        if (error)
+          console.warn(
+            "[auditoria] leitura de PII não registrada",
+            error.message,
+          );
+      });
+  }, [recordId, tableName]);
+
   const fullyFilteredData = filteredData.filter((log) => {
     if (actionFilter !== "all" && log.action !== actionFilter) return false;
     if (tableFilter !== "all" && log.table_name !== tableFilter) return false;
@@ -131,6 +159,8 @@ export function AuditTrailViewer({
         return <Pencil className="w-4 h-4" />;
       case "DELETE":
         return <Trash2 className="w-4 h-4" />;
+      case "READ_PII":
+        return <FileText className="w-4 h-4" />;
       default:
         return <History className="w-4 h-4" />;
     }
@@ -144,6 +174,8 @@ export function AuditTrailViewer({
         return "bg-info/15 text-info";
       case "DELETE":
         return "bg-destructive/15 text-destructive";
+      case "READ_PII":
+        return "bg-warning/15 text-warning";
       default:
         return "bg-muted text-muted-foreground";
     }
@@ -190,6 +222,7 @@ export function AuditTrailViewer({
               { value: "INSERT", label: "Criação" },
               { value: "UPDATE", label: "Atualização" },
               { value: "DELETE", label: "Exclusão" },
+              { value: "READ_PII", label: "Leitura de Dados Pessoais" },
             ]}
             statusLabel="Ação"
             extraFilters={[

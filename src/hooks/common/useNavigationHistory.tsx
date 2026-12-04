@@ -66,6 +66,11 @@ export function useNavigationHistory() {
   const [historyStack, setHistoryStack] = useState<string[]>([]);
   const prevPathRef = useRef(location.pathname);
   const directionRef = useRef<"forward" | "back" | "none">("none");
+  // A direcao e publicada em estado: ler ref durante o render e proibido pelo
+  // React Compiler. A ref continua decidindo o back antes do setState.
+  const [direction, setDirection] = useState<"forward" | "back" | "none">(
+    "none",
+  );
 
   useEffect(() => {
     const currentPath = location.pathname;
@@ -83,10 +88,12 @@ export function useNavigationHistory() {
 
       if (isGoingBack) {
         directionRef.current = "back";
+        setDirection("back");
         return prev.slice(0, -1);
       } else {
         directionRef.current =
           prevPathRef.current === currentPath ? "none" : "forward";
+        setDirection(directionRef.current);
         // Avoid adding the same path multiple times in a row
         if (prev[prev.length - 1] === currentPath) return prev;
         return [...prev, currentPath];
@@ -141,7 +148,7 @@ export function useNavigationHistory() {
   return {
     recentPages,
     currentLabel: getPageLabel(location.pathname),
-    direction: directionRef.current,
+    direction,
     getPageLabel,
     goBack,
     canGoBack: historyStack.length > 1 || location.pathname !== "/",

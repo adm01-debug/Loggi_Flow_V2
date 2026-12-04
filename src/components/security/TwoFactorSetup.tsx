@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -23,17 +29,21 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/ui/use-toast";
-import { 
-  Shield, 
-  ShieldCheck, 
-  ShieldOff, 
-  Loader2, 
+import {
+  Shield,
+  ShieldCheck,
+  ShieldOff,
+  Loader2,
   QrCode,
   Copy,
   CheckCircle,
-  AlertTriangle
+  AlertTriangle,
 } from "lucide-react";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 
 interface TwoFactorSetupProps {
   onStatusChange?: () => void;
@@ -41,7 +51,7 @@ interface TwoFactorSetupProps {
 
 export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
   const [isEnabling, setIsEnabling] = useState(false);
-  
+
   const [isLoading, setIsLoading] = useState(false);
   const [qrCode, setQrCode] = useState<string | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
@@ -52,19 +62,13 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
   const [copied, setCopied] = useState(false);
 
   const { toast } = useToast();
-
-  // Check MFA status on mount
-  useState(() => {
-    checkMfaStatus();
-  });
-
   const checkMfaStatus = async () => {
     try {
       const { data, error } = await supabase.auth.mfa.listFactors();
       if (error) throw error;
-      
+
       const totpFactors = data.totp || [];
-      const verifiedFactor = totpFactors.find(f => f.status === 'verified');
+      const verifiedFactor = totpFactors.find((f) => f.status === "verified");
       setMfaEnabled(!!verifiedFactor);
       if (verifiedFactor) {
         setFactorId(verifiedFactor.id);
@@ -74,12 +78,21 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
     }
   };
 
+  // Check MFA status on mount (agendado: a checagem faz setState).
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void checkMfaStatus();
+    }, 0);
+    return () => clearTimeout(timer);
+    // checkMfaStatus so depende de setState/estado estavel.
+  }, []);
+
   const handleEnableMfa = async () => {
     setIsLoading(true);
     try {
       const { data, error } = await supabase.auth.mfa.enroll({
-        factorType: 'totp',
-        friendlyName: 'LogiFlow Authenticator'
+        factorType: "totp",
+        friendlyName: "LogiFlow Authenticator",
       });
 
       if (error) throw error;
@@ -89,7 +102,8 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
       setFactorId(data.id);
       setIsEnabling(true);
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
+      const errorMessage =
+        error instanceof Error ? error.message : "Erro desconhecido";
       toast({
         title: "Erro ao configurar 2FA",
         description: errorMessage,
@@ -118,7 +132,8 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
       toast({ title: "2FA ativado com sucesso!" });
       onStatusChange?.();
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Código inválido";
+      const errorMessage =
+        error instanceof Error ? error.message : "Código inválido";
       toast({
         title: "Código inválido",
         description: errorMessage,
@@ -146,7 +161,8 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
       toast({ title: "2FA desativado" });
       onStatusChange?.();
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
+      const errorMessage =
+        error instanceof Error ? error.message : "Erro desconhecido";
       toast({
         title: "Erro ao desativar 2FA",
         description: errorMessage,
@@ -174,7 +190,8 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
             Autenticação de Dois Fatores (2FA)
           </CardTitle>
           <CardDescription>
-            Adicione uma camada extra de segurança à sua conta usando um aplicativo autenticador
+            Adicione uma camada extra de segurança à sua conta usando um
+            aplicativo autenticador
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -194,17 +211,16 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
                   {mfaEnabled ? "2FA Ativado" : "2FA Desativado"}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {mfaEnabled 
+                  {mfaEnabled
                     ? "Sua conta está protegida com autenticação de dois fatores"
-                    : "Ative para aumentar a segurança da sua conta"
-                  }
+                    : "Ative para aumentar a segurança da sua conta"}
                 </p>
               </div>
             </div>
-            
+
             {mfaEnabled ? (
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={() => setShowDisableDialog(true)}
                 className="text-destructive hover:text-destructive"
               >
@@ -255,7 +271,11 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
           <div className="space-y-4">
             {qrCode && (
               <div className="flex justify-center p-4 bg-white rounded-lg">
-                <img src={qrCode} alt="QR Code para 2FA" className="w-48 h-48" />
+                <img
+                  src={qrCode}
+                  alt="QR Code para 2FA"
+                  className="w-48 h-48"
+                />
               </div>
             )}
 
@@ -263,16 +283,12 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
               <div className="space-y-2">
                 <Label>Ou insira este código manualmente:</Label>
                 <div className="flex items-center gap-2">
-                  <Input 
-                    value={secret} 
-                    readOnly 
+                  <Input
+                    value={secret}
+                    readOnly
                     className="font-mono text-xs"
                   />
-                  <Button 
-                    variant="outline" 
-                    size="icon"
-                    onClick={copySecret}
-                  >
+                  <Button variant="outline" size="icon" onClick={copySecret}>
                     {copied ? (
                       <CheckCircle className="h-4 w-4 text-success" />
                     ) : (
@@ -308,7 +324,7 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
             <Button variant="outline" onClick={() => setIsEnabling(false)}>
               Cancelar
             </Button>
-            <Button 
+            <Button
               onClick={handleVerifyAndEnable}
               disabled={verificationCode.length !== 6 || isLoading}
             >
@@ -335,8 +351,10 @@ export function TwoFactorSetup({ onStatusChange }: TwoFactorSetupProps) {
             </AlertDialogTitle>
             <AlertDialogDescription>
               Tem certeza que deseja desativar a autenticação de dois fatores?
-              <br /><br />
-              Isso tornará sua conta menos segura e você perderá a proteção adicional contra acessos não autorizados.
+              <br />
+              <br />
+              Isso tornará sua conta menos segura e você perderá a proteção
+              adicional contra acessos não autorizados.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

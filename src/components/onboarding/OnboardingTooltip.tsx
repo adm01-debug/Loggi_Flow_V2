@@ -39,17 +39,14 @@ export function OnboardingTooltip({
   onAction,
   actionLabel = 'Entendi'
 }: OnboardingTooltipProps) {
+  // Dispensado anteriormente: lido no inicializador, sem `setState` no efeito.
+  const [isDismissed, setIsDismissed] = useState(
+    () => showOnce && readDismissedTooltips().includes(id),
+  );
   const [isVisible, setIsVisible] = useState(false);
-  const [isDismissed, setIsDismissed] = useState(false);
 
   useEffect(() => {
-    // Check if tooltip was already dismissed
-    const dismissedList = readDismissedTooltips();
-
-    if (showOnce && dismissedList.includes(id)) {
-      setIsDismissed(true);
-      return;
-    }
+    if (isDismissed) return undefined;
 
     // Show tooltip after delay
     const timer = setTimeout(() => {
@@ -57,7 +54,7 @@ export function OnboardingTooltip({
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [id, showOnce, delay]);
+  }, [isDismissed, delay]);
 
   const handleDismiss = () => {
     setIsVisible(false);
