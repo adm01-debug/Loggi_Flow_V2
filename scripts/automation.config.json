@@ -981,6 +981,14 @@
       "manual": ["node", "scripts/ci/check-rollbacks.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts, .github/workflows/ci-nexus.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "e2e-preview-sem-sw",
+      "kind": "legacy",
+      "files": ["scripts/e2e/preview-sem-service-worker.mjs"],
+      "manual": ["node", "scripts/e2e/preview-sem-service-worker.mjs"],
+      "triggers": ["manual"],
+      "reason": "Servidor do build usado pelo E2E em playwright.config.ts (webServer com CI). O dispatcher nao executa esta operacao."
     }
   ],
   "ci": [

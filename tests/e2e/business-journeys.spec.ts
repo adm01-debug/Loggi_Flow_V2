@@ -29,14 +29,21 @@ test.describe("jornadas de negocio", () => {
 
     // UF destino primeiro: o <Select> do formulario e o do painel, nao o da
     // barra lateral (que tambem tem comboboxes e renderiza depois do login).
-    // `evaluate` em vez de clique: o popup do Radix reposiciona durante a
-    // animacao e o item nunca fica "stable"; o trigger nao e `<select>`
-    // nativo, entao `selectOption` recusa.
+    // Teclado em vez de mouse: o Radix confirma o item no `pointerup` com
+    // `pointerType === "mouse"` e o Chromium headless nem sempre entrega esse
+    // evento — o menu abria e o valor ficava em "Selecione". Com o menu aberto o
+    // trigger vira `aria-hidden`, entao as teclas vao pela pagina, e nao pelo
+    // trigger. A busca por letra nao serve ("S" para em Santa Catarina); "SP" e a
+    // 25a das 27 UFs, uma seta por passo.
     const combobox = painel.getByRole("combobox");
-    await combobox.evaluate((el: HTMLElement) => el.click());
-    const opcaoSP = page.getByRole("option", { name: "SP", exact: true });
-    await expect(opcaoSP).toBeAttached({ timeout: 10_000 });
-    await opcaoSP.evaluate((el: HTMLElement) => el.click());
+    await combobox.focus();
+    await page.keyboard.press("Enter");
+    const lista = page.getByRole("listbox");
+    await expect(lista).toBeVisible();
+    const sp = lista.getByRole("option", { name: "SP", exact: true });
+    await sp.focus();
+    await expect(sp).toBeFocused();
+    await page.keyboard.press("Enter");
     await expect(combobox).toHaveText("SP");
 
     // `fill` de uma vez: se o formulario remontar no meio do preenchimento (o
