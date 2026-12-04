@@ -1,10 +1,17 @@
 {
     "note": "Regenerar apos qualquer GRANT/REVOKE e revisar o diff antes de commitar.",
     "anon_execute": [
+        "fn_regra_condicao_ok(p_cond jsonb, p_dados jsonb)",
+        "fn_regra_condicoes_ok(p_condicoes jsonb, p_dados jsonb)",
+        "fn_tr_regras_coletas()",
+        "fn_tr_regras_entregas()",
+        "fn_tr_webhook_coletas()",
+        "fn_tr_webhook_entregas()",
         "get_public_tracking(p_code text)",
+        "notify_client_delivery_status()",
         "registrar_crash_ui(p_message text, p_stack_trace text, p_url text, p_metadata jsonb)"
     ],
-    "generated_at": "2026-11-26",
+    "generated_at": "2026-12-04",
     "anon_table_select": [
         "achievements",
         "ai_chat_messages",
@@ -132,6 +139,6 @@
         "webhook_inbound_failures"
     ],
     "how_to_regenerate": "scripts/db-audit/grants-baseline.sql (E26)",
-    "service_role_execute_count": 108,
-    "authenticated_execute_count": 55
+    "service_role_execute_count": 122,
+    "authenticated_execute_count": 64
 }
