@@ -13,9 +13,35 @@ export function exigirCredenciais() {
   }
 }
 
+/**
+ * Respostas e mensagens de erro do GoTrue durante o login. Sem isso a falha do
+ * E2E era so "nao saiu de /auth", que nao diz se a credencial foi recusada, se
+ * o IP estava bloqueado ou se o app nao trocou de rota.
+ */
+const REGISTRO_AUTH: string[] = [];
+
+export function registrarAuth(page: Page) {
+  REGISTRO_AUTH.length = 0;
+  page.on("response", (resposta) => {
+    const url = resposta.url();
+    if (
+      !/\/auth\/v1\/|functions\/v1\/(validate-login|log-login-attempt)/.test(
+        url,
+      )
+    ) {
+      return;
+    }
+    REGISTRO_AUTH.push(`${resposta.status()} ${new URL(url).pathname}`);
+  });
+  page.on("console", (msg) => {
+    if (msg.type() === "error") REGISTRO_AUTH.push(`console: ${msg.text()}`);
+  });
+}
+
 /** Login pela tela real (/auth) ate a sessao entrar. */
 export async function autenticar(page: Page) {
   exigirCredenciais();
+  registrarAuth(page);
   await page.goto("/auth");
   await page.fill("#login-email", EMAIL);
   await page.fill("#login-password", SENHA);
@@ -45,7 +71,8 @@ export async function sairDoLogin(page: Page) {
       .innerText()
       .catch(() => "<sem texto: pagina nao respondeu>");
     throw new Error(
-      `login nao saiu de /auth (url=${page.url()}):\n${corpo.slice(0, 1200)}\n${String(erro)}`,
+      `login nao saiu de /auth (url=${page.url()}):\n${corpo.slice(-1500)}\n` +
+        `chamadas de auth: ${REGISTRO_AUTH.join(" | ") || "<nenhuma>"}\n${String(erro)}`,
     );
   }
 }
