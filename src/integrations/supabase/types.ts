@@ -5591,6 +5591,7 @@ export type Database = {
         Returns: boolean
       }
       check_and_alert_health_regression: { Args: never; Returns: Json }
+      check_and_alert_rollback_wal: { Args: never; Returns: Json }
       cleanup_old_contract_test_logs: {
         Args: { days_to_keep?: number }
         Returns: number
@@ -5602,6 +5603,10 @@ export type Database = {
       }
       cleanup_old_notifications: {
         Args: { days_to_keep?: number }
+        Returns: number
+      }
+      cleanup_old_rate_limit_logs: {
+        Args: { retention_days?: number }
         Returns: number
       }
       cleanup_old_telemetry_logs:
@@ -5666,6 +5671,32 @@ export type Database = {
         Args: { protocol_name: string; vehicle_id: string }
         Returns: Json
       }
+      fn_registrar_leitura_pii: {
+        Args: {
+          p_campos?: string[]
+          p_correlation_id?: string
+          p_record_id: string
+          p_tabela: string
+        }
+        Returns: string
+      }
+      fn_regra_condicao_ok: {
+        Args: { p_cond: Json; p_dados: Json }
+        Returns: boolean
+      }
+      fn_regra_condicoes_ok: {
+        Args: { p_condicoes: Json; p_dados: Json }
+        Returns: boolean
+      }
+      fn_regras_executar: {
+        Args: {
+          p_dados: Json
+          p_entity_id: string
+          p_entity_type: string
+          p_trigger: string
+        }
+        Returns: undefined
+      }
       fn_valida_transicao_coleta: {
         Args: {
           p_de: Database["public"]["Enums"]["coleta_status"]
@@ -5679,6 +5710,17 @@ export type Database = {
           p_para: Database["public"]["Enums"]["entrega_status"]
         }
         Returns: boolean
+      }
+      fn_webhook_status_alterado: {
+        Args: {
+          p_entidade: string
+          p_id: string
+          p_new_status: string
+          p_numero: string
+          p_old_status: string
+          p_rastreio?: string
+        }
+        Returns: undefined
       }
       get_active_sessions_summary: {
         Args: never
@@ -5843,15 +5885,6 @@ export type Database = {
           stddev_value: number
           z_score: number
         }[]
-      }
-      fn_registrar_leitura_pii: {
-        Args: {
-          p_tabela: string
-          p_record_id: string
-          p_correlation_id?: string | null
-          p_campos?: string[] | null
-        }
-        Returns: string
       }
       get_health_score_history_fast: {
         Args: { p_days?: number }
@@ -6247,10 +6280,12 @@ export type Database = {
       measure_index_proposal_impact: { Args: { p_id: string }; Returns: Json }
       persist_db_health_snapshot: { Args: never; Returns: string }
       persist_global_health_score: { Args: never; Returns: string }
-      purchase_reward: {
-        Args: { p_reward_item_id: string; p_user_id: string }
-        Returns: Json
-      }
+      purchase_reward:
+        | { Args: { p_reward_item_id: string }; Returns: Json }
+        | {
+            Args: { p_reward_item_id: string; p_user_id: string }
+            Returns: Json
+          }
       purge_rte_gateway_health: {
         Args: { retention_days?: number }
         Returns: number
@@ -6258,6 +6293,10 @@ export type Database = {
       purge_webhook_inbound_failures: {
         Args: { _keep_days?: number }
         Returns: number
+      }
+      rebuild_performance_metrics: {
+        Args: { p_referencia?: string }
+        Returns: Json
       }
       record_heartbeat: { Args: never; Returns: undefined }
       registrar_crash_ui: {
@@ -6283,7 +6322,9 @@ export type Database = {
         }[]
       }
       rte_rollup_slo_daily: { Args: { target_day?: string }; Returns: number }
-      update_user_streak: { Args: { p_user_id: string }; Returns: undefined }
+      update_user_streak:
+        | { Args: never; Returns: undefined }
+        | { Args: { p_user_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"
