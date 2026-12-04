@@ -29,7 +29,7 @@ const FUNCOES: Record<string, number> = {
   "ocr-receipt-processor": 4,
   "webhook-status": 5,
   "normalize-freight-response": 4,
-  "nexus-auto-healing": 3,
+  "nexus-auto-healing": 4, // +1: 405 para metodo que nao e POST (funcao grava reparos)
   "accuracy-weekly-digest": 8, // +1: 401 do disparo em massa (07-06)
   "geocode-address": 2,
 };
