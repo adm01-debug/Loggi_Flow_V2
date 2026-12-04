@@ -57,6 +57,7 @@ import {
   NormalizationMapping,
   NormalizationConfig,
 } from "@/components/transportadoras/NormalizationMapping";
+import { FreightWebhooksTab } from "@/components/transportadoras/FreightWebhooks";
 
 import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
@@ -432,12 +433,13 @@ export default function Transportadoras() {
 
   const FormFields = () => (
     <Tabs defaultValue="geral" className="w-full">
-      <TabsList className="grid w-full grid-cols-5 mb-4">
+      <TabsList className="grid w-full grid-cols-6 mb-4">
         <TabsTrigger value="geral">Geral</TabsTrigger>
         <TabsTrigger value="api">API</TabsTrigger>
         <TabsTrigger value="automacao">Automação</TabsTrigger>
         <TabsTrigger value="mapeamento">Integração</TabsTrigger>
         <TabsTrigger value="cobertura">Cobertura</TabsTrigger>
+        <TabsTrigger value="webhooks">Webhooks</TabsTrigger>
       </TabsList>
 
       <TabsContent value="geral" className="space-y-4">
@@ -751,6 +753,10 @@ export default function Transportadoras() {
             }
           />
         </div>
+      </TabsContent>
+
+      <TabsContent value="webhooks" className="space-y-4">
+        <FreightWebhooksTab transportadoraId={selected?.id} />
       </TabsContent>
     </Tabs>
   );

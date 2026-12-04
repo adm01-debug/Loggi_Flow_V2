@@ -1,0 +1,257 @@
+import { useState, type ReactNode } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Loader2, Plus, Trash2, Webhook } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/ui/use-toast";
+
+/**
+ * Ficha docs/pendencias/09-02-tabelas-sem-ref.md: `freight_webhooks` só tinha
+ * escrita — nenhuma tela cadastrava nem listava os endpoints que a
+ * transportadora pode chamar. Esta aba é o cadastro.
+ *
+ * `secret_key` nunca é lida de volta: a RLS protege a tabela, mas a tela não
+ * precisa nem trafegar o segredo de um endpoint já existente.
+ */
+
+const EVENTOS = [
+  { value: "entrega.status_alterado", label: "Status da entrega alterado" },
+  { value: "entrega.criada", label: "Entrega criada" },
+  { value: "cotacao.solicitada", label: "Cotação solicitada" },
+];
+
+interface WebhookRow {
+  id: string;
+  endpoint_url: string;
+  event_type: string;
+  is_active: boolean | null;
+  last_called_at: string | null;
+}
+
+function listaWebhooks(webhooks: WebhookRow[]) {
+  if (webhooks.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Nenhum webhook cadastrado para esta transportadora.
+      </p>
+    );
+  }
+  return null;
+}
+
+/** Aba "Webhooks" do formulário de transportadora. */
+export function FreightWebhooksTab({
+  transportadoraId,
+}: {
+  transportadoraId?: string;
+}) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [endpointUrl, setEndpointUrl] = useState("");
+  const [evento, setEvento] = useState(EVENTOS[0].value);
+
+  const {
+    data: webhooks = [],
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["freight-webhooks", transportadoraId],
+    enabled: Boolean(transportadoraId),
+    queryFn: async (): Promise<WebhookRow[]> => {
+      const { data, error } = await supabase
+        .from("freight_webhooks")
+        .select("id, endpoint_url, event_type, is_active, last_called_at")
+        .eq("transportadora_id", transportadoraId!)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const salvar = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("freight_webhooks").insert({
+        transportadora_id: transportadoraId!,
+        endpoint_url: endpointUrl.trim(),
+        event_type: evento,
+        is_active: true,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: "Webhook cadastrado" });
+      setEndpointUrl("");
+      setEvento(EVENTOS[0].value);
+      queryClient.invalidateQueries({
+        queryKey: ["freight-webhooks", transportadoraId],
+      });
+    },
+    onError: (e: Error) =>
+      toast({
+        title: "Erro ao cadastrar webhook",
+        description: e.message,
+        variant: "destructive",
+      }),
+  });
+
+  const alternar = useMutation({
+    mutationFn: async ({ id, ativo }: { id: string; ativo: boolean }) => {
+      const { error } = await supabase
+        .from("freight_webhooks")
+        .update({ is_active: ativo, updated_at: new Date().toISOString() })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ["freight-webhooks", transportadoraId],
+      }),
+    onError: (e: Error) =>
+      toast({
+        title: "Erro ao alterar webhook",
+        description: e.message,
+        variant: "destructive",
+      }),
+  });
+
+  const remover = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from("freight_webhooks")
+        .delete()
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ["freight-webhooks", transportadoraId],
+      }),
+    onError: (e: Error) =>
+      toast({
+        title: "Erro ao remover webhook",
+        description: e.message,
+        variant: "destructive",
+      }),
+  });
+
+  if (!transportadoraId) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Salve a transportadora primeiro para cadastrar webhooks.
+      </p>
+    );
+  }
+
+  let corpo: ReactNode;
+  if (isLoading) {
+    corpo = <Loader2 className="w-5 h-5 animate-spin" />;
+  } else if (isError) {
+    corpo = (
+      <p className="text-sm text-destructive">Falha ao carregar os webhooks.</p>
+    );
+  } else if (webhooks.length === 0) {
+    corpo = listaWebhooks(webhooks);
+  } else {
+    corpo = (
+      <div className="space-y-2">
+        {webhooks.map((w) => (
+          <div
+            key={w.id}
+            className="flex items-center justify-between gap-3 p-3 rounded-lg border border-border/50 bg-muted/20"
+          >
+            <div className="min-w-0">
+              <p className="text-sm font-medium truncate">{w.endpoint_url}</p>
+              <p className="text-[10px] text-muted-foreground">
+                {w.event_type} ·{" "}
+                {w.last_called_at
+                  ? `último disparo ${new Date(w.last_called_at).toLocaleString("pt-BR")}`
+                  : "nunca disparado"}
+              </p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <Switch
+                checked={w.is_active ?? false}
+                onCheckedChange={(ativo) =>
+                  alternar.mutate({ id: w.id, ativo })
+                }
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => remover.mutate(w.id)}
+                disabled={remover.isPending}
+              >
+                <Trash2 className="w-4 h-4 text-destructive" />
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-start gap-2 text-xs text-muted-foreground">
+        <Webhook className="w-4 h-4 shrink-0 mt-0.5" />
+        <p>
+          Endpoint que recebe o evento assinado. A URL precisa ser HTTPS e
+          responder 2xx.
+        </p>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-[1fr_200px_auto] items-end">
+        <div className="grid gap-2">
+          <Label>URL do endpoint</Label>
+          <Input
+            placeholder="https://transportadora.com/webhooks/loggi"
+            value={endpointUrl}
+            onChange={(e) => setEndpointUrl(e.target.value)}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label>Evento</Label>
+          <Select value={evento} onValueChange={setEvento}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {EVENTOS.map((e) => (
+                <SelectItem key={e.value} value={e.value}>
+                  {e.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <Button
+          type="button"
+          onClick={() => salvar.mutate()}
+          disabled={
+            salvar.isPending || !endpointUrl.trim().startsWith("https://")
+          }
+        >
+          {salvar.isPending ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Plus className="w-4 h-4" />
+          )}
+          Adicionar
+        </Button>
+      </div>
+
+      {corpo}
+    </div>
+  );
+}
