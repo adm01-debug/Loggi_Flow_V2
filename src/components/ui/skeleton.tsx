@@ -135,13 +135,16 @@ function SkeletonChart({ className }: { className?: string }) {
         <Skeleton className="h-10 w-28" />
       </div>
       <div className="flex items-end gap-2 h-48">
-        {Array.from({ length: 12 }).map((_, i) => (
-          <Skeleton key={i} className="flex-1 rounded-t-md" style={{ height: `${30 + Math.random() * 70}%` }} />
+        {ALTURAS_BARRAS_SKELETON.map((altura, i) => (
+          <Skeleton key={i} className="flex-1 rounded-t-md" style={{ height: `${altura}%` }} />
         ))}
       </div>
     </div>
   );
 }
+
+// Alturas fixas: valor aleatorio no render quebra a pureza do React (StrictMode renderiza 2x).
+const ALTURAS_BARRAS_SKELETON = [45, 70, 55, 85, 60, 95, 50, 75, 65, 90, 40, 80];
 
 function SkeletonProfile() {
   return (

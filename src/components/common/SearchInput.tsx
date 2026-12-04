@@ -1,14 +1,14 @@
-/**
- * Componente de Input de Busca
- * 
- * @module components/SearchInput
- */
-
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, X, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+/**
+ * Componente de Input de Busca
+ *
+ * @module components/SearchInput
+ */
 
 interface SearchInputProps {
   value?: string;
@@ -21,6 +21,11 @@ interface SearchInputProps {
   autoFocus?: boolean;
 }
 
+/**
+ * O valor externo e acompanhado comparando a prop com a ultima prop vista em vez
+ * de `setState` dentro de um efeito: o efeito rodaria a cada mudanca de `value` e
+ * brigaria com o que o usuario esta digitando.
+ */
 export function SearchInput({
   value: externalValue,
   onChange,
@@ -32,24 +37,30 @@ export function SearchInput({
   autoFocus = false,
 }: SearchInputProps) {
   const [internalValue, setInternalValue] = useState(externalValue ?? '');
+  const [valorExternoVisto, setValorExternoVisto] = useState(externalValue);
 
-  // Sincronizar valor externo
-  useEffect(() => {
-    if (externalValue !== undefined) {
+  if (externalValue !== valorExternoVisto) {
+    setValorExternoVisto(externalValue);
+    if (externalValue !== undefined && externalValue !== internalValue) {
       setInternalValue(externalValue);
     }
-  }, [externalValue]);
+  }
+
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   // Debounce
   useEffect(() => {
     const timer = setTimeout(() => {
       if (internalValue !== externalValue) {
-        onChange(internalValue);
+        onChangeRef.current(internalValue);
       }
     }, debounceMs);
 
     return () => clearTimeout(timer);
-  }, [internalValue, debounceMs, onChange, externalValue]);
+  }, [internalValue, debounceMs, externalValue]);
 
   const handleClear = () => {
     setInternalValue('');

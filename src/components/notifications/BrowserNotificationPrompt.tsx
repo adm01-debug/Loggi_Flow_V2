@@ -7,35 +7,26 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNotifications } from "@/hooks/notifications/useNotifications";
 
 export function BrowserNotificationPrompt() {
-  const [permission, setPermission] = useState<NotificationPermission | "unsupported">("default");
-  const [dismissed, setDismissed] = useState(false);
+  const [permission, setPermission] = useState<NotificationPermission | "unsupported">(
+    () => (typeof window !== "undefined" && "Notification" in window ? window.Notification.permission : "unsupported"),
+  );
+  const [dismissed, setDismissed] = useState(
+    () => typeof window !== "undefined" && !!localStorage.getItem("notification-prompt-dismissed"),
+  );
   const [showPrompt, setShowPrompt] = useState(false);
   const { requestPermission } = useNotifications();
 
+  // A checagem e sincrona; so o atraso de 3 s continua no efeito.
   useEffect(() => {
-    // Check if notifications are supported
-    if (!("Notification" in window)) {
-      setPermission("unsupported");
-      return;
-    }
-
-    setPermission(window.Notification.permission);
-
-    // Check if user has previously dismissed the prompt
-    const wasDismissed = localStorage.getItem("notification-prompt-dismissed");
-    if (wasDismissed) {
-      setDismissed(true);
-    }
-
-    // Show prompt after a short delay if permission not granted and not dismissed
+    if (!("Notification" in window)) return undefined;
     const timer = setTimeout(() => {
-      if (window.Notification.permission === "default" && !wasDismissed) {
+      if (window.Notification.permission === "default" && !dismissed) {
         setShowPrompt(true);
       }
     }, 3000);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [dismissed]);
 
   const handleEnable = async () => {
     const granted = await requestPermission();
@@ -115,16 +106,10 @@ export function BrowserNotificationPrompt() {
 
 // Status indicator component for header/settings
 export function NotificationPermissionStatus() {
-  const [permission, setPermission] = useState<NotificationPermission | "unsupported">("default");
+  const [permission, setPermission] = useState<NotificationPermission | "unsupported">(
+    () => (typeof window !== "undefined" && "Notification" in window ? window.Notification.permission : "unsupported"),
+  );
   const { requestPermission } = useNotifications();
-
-  useEffect(() => {
-    if (!("Notification" in window)) {
-      setPermission("unsupported");
-      return;
-    }
-    setPermission(window.Notification.permission);
-  }, []);
 
   const handleToggle = async () => {
     if (permission === "granted") {

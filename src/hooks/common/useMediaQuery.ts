@@ -1,17 +1,29 @@
-import { useState, useEffect } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
+const consultaAtual = (query: string) =>
+  typeof window === "undefined" ? false : window.matchMedia(query).matches;
+
+/**
+ * O valor inicial já vem do `matchMedia`, e não de um `useState(false)` corrigido
+ * dentro do efeito: assim o primeiro render não pisca o layout errado (desktop em
+ * tela de celular) nem chama `setState` dentro do efeito. `subscribe` cuida de
+ * mudanças de viewport e de re-assinar quando `query` muda.
+ */
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(false);
+  const subscribe = useCallback(
+    (notificar: () => void) => {
+      const media = window.matchMedia(query);
+      media.addEventListener("change", notificar);
+      return () => media.removeEventListener("change", notificar);
+    },
+    [query],
+  );
 
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    setMatches(media.matches);
-    const listener = (e: MediaQueryListEvent) => setMatches(e.matches);
-    media.addEventListener("change", listener);
-    return () => media.removeEventListener("change", listener);
-  }, [query, matches]);
-
-  return matches;
+  return useSyncExternalStore(
+    subscribe,
+    () => consultaAtual(query),
+    () => false,
+  );
 }
 
 export function useIsMobile(): boolean {

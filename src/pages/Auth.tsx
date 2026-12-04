@@ -121,6 +121,11 @@ export default function Auth() {
     setIsLoading(false);
     toast({ title: "Login realizado com sucesso!" });
     navigate("/");
+    // O efeito acima é a navegação normal. Este é a rede de segurança: a tela
+    // de login nunca pode ficar de pé para quem já tem sessão — se o evento de
+    // auth chegar antes (ou depois) do efeito rodar, o usuário ficava preso
+    // aqui com a credencial aceita.
+    setTimeout(() => navigate("/", { replace: true }), 0);
   };
 
   const handleSignup = async (e: React.FormEvent) => {

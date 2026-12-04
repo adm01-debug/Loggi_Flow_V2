@@ -1,6 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { BellRing, ShieldAlert, TriangleAlert } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -18,15 +24,31 @@ import {
   type SLOAlert,
 } from "@/lib/rodonaves/sloAlerts";
 
-const SEVERITY_TONE: Record<AlertSeverity, { label: string; className: string }> = {
-  critical: { label: "Crítico", className: "bg-destructive/10 text-destructive border-destructive/20" },
-  warning: { label: "Atenção", className: "bg-muted text-muted-foreground border-border" },
-  info: { label: "Informativo", className: "bg-primary/10 text-primary border-primary/20" },
+const SEVERITY_TONE: Record<
+  AlertSeverity,
+  { label: string; className: string }
+> = {
+  critical: {
+    label: "Crítico",
+    className: "bg-destructive/10 text-destructive border-destructive/20",
+  },
+  warning: {
+    label: "Atenção",
+    className: "bg-muted text-muted-foreground border-border",
+  },
+  info: {
+    label: "Informativo",
+    className: "bg-primary/10 text-primary border-primary/20",
+  },
 };
 
 function SeverityIcon({ severity }: { severity: AlertSeverity }) {
-  if (severity === "critical") return <ShieldAlert className="h-4 w-4 text-destructive" aria-hidden />;
-  if (severity === "warning") return <TriangleAlert className="h-4 w-4 text-muted-foreground" aria-hidden />;
+  if (severity === "critical")
+    return <ShieldAlert className="h-4 w-4 text-destructive" aria-hidden />;
+  if (severity === "warning")
+    return (
+      <TriangleAlert className="h-4 w-4 text-muted-foreground" aria-hidden />
+    );
   return <BellRing className="h-4 w-4 text-primary" aria-hidden />;
 }
 
@@ -42,7 +64,11 @@ export interface RTESLOAlertsPanelProps {
  * Alertas ativos de violação de SLO por gateway, com deduplicação e
  * cooldown persistidos localmente para evitar ruído operacional.
  */
-export function RTESLOAlertsPanel({ results, labels = {}, className }: RTESLOAlertsPanelProps) {
+export function RTESLOAlertsPanel({
+  results,
+  labels = {},
+  className,
+}: RTESLOAlertsPanelProps) {
   const [state, setState] = useState<AlertState[]>(() => loadAlertState());
   const [includeHealthy, setIncludeHealthy] = useState(false);
   const [fired, setFired] = useState<SLOAlert[]>([]);
@@ -58,17 +84,15 @@ export function RTESLOAlertsPanel({ results, labels = {}, className }: RTESLOAle
     [results, state, includeHealthy, labels],
   );
 
-  useEffect(() => {
-    setFired((current) => (current.length > 0 && pending.length === 0 ? current : pending));
-  }, [pending]);
-
+  // pending vale enquanto houver alerta pendente; fired guarda o ultimo conjunto
+  // nao reconhecido, para a tela nao ficar vazia logo apos o reconhecimento.
   const visible = pending.length > 0 ? pending : fired;
   const summary = useMemo(() => summarizeAlerts(visible), [visible]);
 
   const acknowledge = () => {
     const next = applyAlerts(state, pending);
     setState(saveAlertState(next));
-    setFired([]);
+    setFired(pending);
   };
 
   return (
@@ -104,7 +128,10 @@ export function RTESLOAlertsPanel({ results, labels = {}, className }: RTESLOAle
             onCheckedChange={setIncludeHealthy}
             aria-label="Incluir gateways saudáveis nos alertas"
           />
-          <Label htmlFor="slo-alerts-healthy" className="text-xs text-muted-foreground">
+          <Label
+            htmlFor="slo-alerts-healthy"
+            className="text-xs text-muted-foreground"
+          >
             Incluir gateways dentro da meta (informativo)
           </Label>
         </div>
@@ -112,7 +139,8 @@ export function RTESLOAlertsPanel({ results, labels = {}, className }: RTESLOAle
         {visible.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border p-6 text-center">
             <p className="text-sm text-muted-foreground">
-              Todos os gateways estão dentro das metas ou os alertas já foram reconhecidos.
+              Todos os gateways estão dentro das metas ou os alertas já foram
+              reconhecidos.
             </p>
           </div>
         ) : (
@@ -128,7 +156,10 @@ export function RTESLOAlertsPanel({ results, labels = {}, className }: RTESLOAle
                     <SeverityIcon severity={alert.severity} />
                     <p className="text-sm text-foreground">{alert.message}</p>
                   </div>
-                  <Badge variant="outline" className={cn("w-fit text-xs", tone.className)}>
+                  <Badge
+                    variant="outline"
+                    className={cn("w-fit text-xs", tone.className)}
+                  >
                     {tone.label}
                   </Badge>
                 </li>
