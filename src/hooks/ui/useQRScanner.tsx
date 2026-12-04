@@ -31,6 +31,10 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
   const animationRef = useRef<number | null>(null);
   const lastScannedRef = useRef<string>("");
 
+  // Referencia sincronizada de scanFrame: permite a recursao do loop de frames
+  // sem ler a declaracao antes de ela existir.
+  const scanFrameRef = useRef<() => void>(() => {});
+
   // Get available cameras
   const getCameras = useCallback(async () => {
     try {
@@ -117,6 +121,25 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
     [],
   );
 
+  // Stop scanning
+  const stopScanning = useCallback(() => {
+    setIsScanning(false);
+
+    if (animationRef.current) {
+      cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
+    }
+
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  }, []);
+
   // Scan frame
   const scanFrame = useCallback(async () => {
     if (!videoRef.current || !canvasRef.current || !isScanning) return;
@@ -126,7 +149,7 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
     const ctx = canvas.getContext("2d");
 
     if (!ctx || video.readyState !== video.HAVE_ENOUGH_DATA) {
-      animationRef.current = requestAnimationFrame(scanFrame);
+      animationRef.current = requestAnimationFrame(scanFrameRef.current);
       return;
     }
 
@@ -157,9 +180,14 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
       }, 2000);
     }
 
-    animationRef.current = requestAnimationFrame(scanFrame);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isScanning, continuous, detectBarcode, onScan]);
+    animationRef.current = requestAnimationFrame(scanFrameRef.current);
+  }, [isScanning, continuous, detectBarcode, onScan, stopScanning]);
+
+  useEffect(() => {
+    scanFrameRef.current = () => {
+      void scanFrame();
+    };
+  }, [scanFrame]);
 
   // Start scanning
   const startScanning = useCallback(async () => {
@@ -196,25 +224,6 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
     }
   }, [hasPermission, selectedCamera, requestPermission, onError]);
 
-  // Stop scanning
-  const stopScanning = useCallback(() => {
-    setIsScanning(false);
-
-    if (animationRef.current) {
-      cancelAnimationFrame(animationRef.current);
-      animationRef.current = null;
-    }
-
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-  }, []);
-
   // Toggle scanning
   const toggleScanning = useCallback(() => {
     if (isScanning) {
@@ -239,7 +248,7 @@ export function useQRScanner(options: UseQRScannerOptions = {}) {
   // Start frame scanning when isScanning changes
   useEffect(() => {
     if (isScanning) {
-      animationRef.current = requestAnimationFrame(scanFrame);
+      animationRef.current = requestAnimationFrame(scanFrameRef.current);
     }
     return () => {
       if (animationRef.current) {

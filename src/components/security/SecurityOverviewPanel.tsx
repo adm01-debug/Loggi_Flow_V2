@@ -194,7 +194,7 @@ export function SecurityOverviewPanel() {
     } finally {
       setIsLoading(false);
     }
-  }, [user?.id, user?.email]);
+  }, [user]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -202,7 +202,7 @@ export function SecurityOverviewPanel() {
       void fetchSecurityStats();
     }, 0);
     return () => clearTimeout(timer);
-  }, [user?.id, fetchSecurityStats]);
+  }, [user, fetchSecurityStats]);
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {
