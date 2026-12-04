@@ -1,21 +1,16 @@
 {
-  "generatedAt": "2026-12-04T02:13:20.286Z",
+  "generatedAt": "2026-12-04T02:31:50.094Z",
   "budget": {
-    "lintWarnings": 34,
+    "lintWarnings": 26,
     "lintErrors": 0,
     "tsErrors": 0
   },
   "totals": {
-    "files": 24,
-    "warnings": 34,
+    "files": 20,
+    "warnings": 26,
     "errors": 0
   },
   "rules": [
-    {
-      "rule": "react-hooks/static-components",
-      "warnings": 8,
-      "errors": 0
-    },
     {
       "rule": "react-hooks/refs",
       "warnings": 6,
@@ -108,19 +103,6 @@
       ]
     },
     {
-      "file": "src/pages/Clientes.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/static-components",
-          "warnings": 2,
-          "errors": 0
-        }
-      ]
-    },
-    {
       "file": "src/pages/DashboardExecutivo.tsx",
       "warnings": 2,
       "errors": 0,
@@ -128,32 +110,6 @@
       "rules": [
         {
           "rule": "react-hooks/preserve-manual-memoization",
-          "warnings": 2,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/pages/Fornecedores.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/static-components",
-          "warnings": 2,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/pages/FretesInternos.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/static-components",
           "warnings": 2,
           "errors": 0
         }
@@ -173,19 +129,6 @@
         {
           "rule": "sonarjs/no-nested-template-literals",
           "warnings": 1,
-          "errors": 0
-        }
-      ]
-    },
-    {
-      "file": "src/pages/Transportadoras.tsx",
-      "warnings": 2,
-      "errors": 0,
-      "tsErrors": 0,
-      "rules": [
-        {
-          "rule": "react-hooks/static-components",
-          "warnings": 2,
           "errors": 0
         }
       ]
