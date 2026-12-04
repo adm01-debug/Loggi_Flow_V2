@@ -20,8 +20,61 @@ interface PulseEvent {
   status: "info" | "warning" | "success" | "error";
 }
 
+/**
+ * Monta a lista de eventos a partir dos dados reais. Puro: `agora` entra por
+ * parametro para nao ler o relogio durante o render.
+ */
+function montarEventos(
+  recentDeliveries:
+    | {
+        id: string;
+        numero_entrega: string | null;
+        status: string;
+        created_at: string;
+      }[]
+    | undefined,
+  recentOccurrences:
+    | { id: string; tipo_ocorrencia: string | null; created_at: string }[]
+    | undefined,
+  agora: Date,
+): PulseEvent[] {
+  const newEvents: PulseEvent[] = [];
+
+  recentDeliveries?.forEach((d) => {
+    newEvents.push({
+      id: `delivery-${d.id}`,
+      type: "delivery",
+      title: `Entrega #${d.numero_entrega} atualizada para ${d.status}`,
+      timestamp: new Date(d.created_at),
+      status: d.status === "entregue" ? "success" : "info",
+    });
+  });
+
+  recentOccurrences?.forEach((o) => {
+    newEvents.push({
+      id: `occurrence-${o.id}`,
+      type: "occurrence",
+      title: `Nova ocorrência: ${o.tipo_ocorrencia}`,
+      timestamp: new Date(o.created_at),
+      status: "warning",
+    });
+  });
+
+  newEvents.push({
+    id: "system-sync",
+    type: "system",
+    title: "Sincronização com transportadoras concluída",
+    timestamp: agora,
+    status: "success",
+  });
+
+  return newEvents
+    .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
+    .slice(0, 8);
+}
+
 export function OperationalPulse() {
-  const [events, setEvents] = useState<PulseEvent[]>([]);
+  const [agora, setAgora] = useState(() => new Date());
 
   const { data: recentDeliveries } = useQuery({
     queryKey: ["pulse-deliveries"],
@@ -50,45 +103,13 @@ export function OperationalPulse() {
     refetchInterval: 30000,
   });
 
+  // Deriva dos dados reais (antes era copiado para estado dentro de um efeito).
+  const events = montarEventos(recentDeliveries, recentOccurrences, agora);
+
   useEffect(() => {
-    const newEvents: PulseEvent[] = [];
-
-    recentDeliveries?.forEach((d) => {
-      newEvents.push({
-        id: `delivery-${d.id}`,
-        type: "delivery",
-        title: `Entrega #${d.numero_entrega} atualizada para ${d.status}`,
-        timestamp: new Date(d.created_at),
-        status: d.status === "entregue" ? "success" : "info",
-      });
-    });
-
-    recentOccurrences?.forEach((o) => {
-      newEvents.push({
-        id: `occurrence-${o.id}`,
-        type: "occurrence",
-        title: `Nova ocorrência: ${o.tipo_ocorrencia}`,
-        timestamp: new Date(o.created_at),
-        status: "warning",
-      });
-    });
-
-    // Add some "system" events to make it look active
-    newEvents.push({
-      id: "system-sync",
-      type: "system",
-      title: "Sincronização com transportadoras concluída",
-      timestamp: new Date(),
-      status: "success",
-    });
-
-    setEvents(
-      newEvents
-        .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
-        .slice(0, 8),
-    );
-  }, [recentDeliveries, recentOccurrences]);
-
+    const timer = setInterval(() => setAgora(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
   const getIcon = (type: string) => {
     switch (type) {
       case "delivery":

@@ -1,0 +1,61 @@
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// Regressão do E2E de jornadas: com o portão ainda avaliando, o
+// `ProtectedRoute` devolvia spinner de tela cheia e a página esperada nunca
+// aparecia (o `Auth` navega para "/" assim que a sessão AAL1 existe). Quem
+// bloqueia a rota é o desafio do segundo fator, não a avaliação.
+const mocks = vi.hoisted(() => ({
+  gate: { decisao: "carregando", fatorId: null as string | null },
+  auth: { user: { id: "u-1" }, isLoading: false, isAdmin: false },
+}));
+
+vi.mock("@/hooks/auth/useAuth", () => ({ useAuth: () => mocks.auth }));
+vi.mock("@/hooks/auth/useMfaGate", () => ({
+  useMfaGate: () => ({ ...mocks.gate, revalidar: vi.fn() }),
+}));
+vi.mock("@/components/security/MFAVerify", () => ({
+  MFAVerify: () => <div>desafio de dois fatores</div>,
+}));
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: { auth: { signOut: vi.fn() } },
+}));
+
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+
+function Conteudo() {
+  return <div>conteudo protegido</div>;
+}
+
+function renderizar() {
+  return render(
+    <ProtectedRoute>
+      <Conteudo />
+    </ProtectedRoute>,
+  );
+}
+
+describe("ProtectedRoute com o portão de 2FA", () => {
+  beforeEach(() => {
+    mocks.auth.user = { id: "u-1" };
+    mocks.auth.isLoading = false;
+    mocks.gate = { decisao: "carregando", fatorId: null };
+  });
+
+  it("renderiza a rota enquanto avalia, quando não há fator a verificar", () => {
+    renderizar();
+    expect(screen.getByText("conteudo protegido")).toBeInTheDocument();
+  });
+
+  it("não segura a rota enquanto avalia, mesmo com fator verificado", () => {
+    mocks.gate = { decisao: "carregando", fatorId: "f-1" };
+    renderizar();
+    expect(screen.getByText("conteudo protegido")).toBeInTheDocument();
+  });
+
+  it("pede o código quando a decisão é exigir_segundo_fator", () => {
+    mocks.gate = { decisao: "exigir_segundo_fator", fatorId: "f-1" };
+    renderizar();
+    expect(screen.getByText("desafio de dois fatores")).toBeInTheDocument();
+  });
+});
