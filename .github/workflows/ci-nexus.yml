@@ -47,6 +47,14 @@ jobs:
       - name: Validate Soft Delete (exclusão lógica)
         run: npm run validate:soft-delete
 
+      # Migration nova sem rollback reprova a CI (ficha 09-07, docs/agentes/banco.md)
+      - name: Validate Rollbacks (migration com rollback)
+        run: npm run validate:rollbacks
+
+      # Migration nova com SECURITY DEFINER precisa do comentario de justificativa (ADR 0014 / ficha 07-15)
+      - name: Validate SECURITY DEFINER (justificativa)
+        run: npm run validate:secdef
+
       # ?? Caminho de codigo citado em AGENTS/DOCUMENTATION/docs/agentes tem de existir (etapa 248)
       - name: Validate Doc Paths (documentacao de agentes)
         run: npm run validate:doc-paths
