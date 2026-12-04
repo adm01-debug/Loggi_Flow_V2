@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,24 +29,8 @@ export function ResponseConsole() {
   const [responses, setResponses] = useState<RawResponse[]>([]);
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchIncoming();
-    const channel = supabase
-      .channel("raw_responses")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "cotacoes_multicanal" },
-        () => {
-          fetchIncoming();
-        },
-      )
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, []);
-
-  const fetchIncoming = async () => {
+  // Carrega as respostas cruas; a leitura inicial e agendada (setState).
+  const fetchIncoming = useCallback(async () => {
     // For demo/sim, we look at quotes that were responded to but might have raw logs
     const { data } = await supabase
       .from("cotacoes_multicanal")
@@ -67,7 +51,27 @@ export function ResponseConsole() {
       }));
       setResponses(formatted);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void fetchIncoming();
+    }, 0);
+    const channel = supabase
+      .channel("raw_responses")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "cotacoes_multicanal" },
+        () => {
+          fetchIncoming();
+        },
+      )
+      .subscribe();
+    return () => {
+      clearTimeout(timer);
+      supabase.removeChannel(channel);
+    };
+  }, [fetchIncoming]);
 
   const handleNormalize = async (res: RawResponse) => {
     setIsProcessing(res.id);

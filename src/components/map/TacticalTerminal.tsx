@@ -43,7 +43,10 @@ export function TacticalTerminal() {
   };
 
   useEffect(() => {
-    fetchLogs();
+    // Disparo no timer: o fetch grava estado logo de cara.
+    const disparo = setTimeout(() => {
+      void fetchLogs();
+    }, 0);
 
     const channel = supabase
       .channel("tactical-logs")
@@ -57,6 +60,7 @@ export function TacticalTerminal() {
       .subscribe();
 
     return () => {
+      clearTimeout(disparo);
       supabase.removeChannel(channel);
     };
   }, []);
@@ -145,4 +149,5 @@ export function TacticalTerminal() {
   );
 }
 
-const cn = (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(" ");
+const cn = (...classes: Array<string | false | null | undefined>) =>
+  classes.filter(Boolean).join(" ");

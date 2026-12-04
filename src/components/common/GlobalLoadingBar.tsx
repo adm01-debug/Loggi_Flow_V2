@@ -3,22 +3,48 @@ import { useLocation } from 'react-router-dom';
 
 export const GlobalLoadingBar = () => {
   const location = useLocation();
-  const [isNavigating, setIsNavigating] = useState(false);
-  const [visible, setVisible] = useState(false);
+  // A chave e a rota que iniciou a animacao; `null` = barra escondida. Assim a
+  // transicao nasce de um evento de navegacao (comparando a rota com a ultima
+  // vista) em vez de `setState` sincrono no topo do efeito.
+  const [animacao, setAnimacao] = useState<{
+    rota: string;
+    concluida: boolean;
+    visivel: boolean;
+  } | null>(null);
+
+  if (!animacao || animacao.rota !== location.pathname) {
+    setAnimacao({
+      rota: location.pathname,
+      concluida: false,
+      visivel: true,
+    });
+  }
 
   useEffect(() => {
-    // Start loading animation on path change
-    setIsNavigating(true);
-    setVisible(true);
+    if (!animacao || animacao.rota !== location.pathname) return undefined;
+    if (animacao.concluida) {
+      const esconder = setTimeout(() => {
+        setAnimacao((atual) =>
+          atual && atual.rota === location.pathname
+            ? { ...atual, visivel: false }
+            : atual,
+        );
+      }, 300);
+      return () => clearTimeout(esconder);
+    }
 
     const timer = setTimeout(() => {
-      setIsNavigating(false);
-      // Wait for fade out animation
-      setTimeout(() => setVisible(false), 300);
+      setAnimacao((atual) =>
+        atual && atual.rota === location.pathname
+          ? { ...atual, concluida: true }
+          : atual,
+      );
     }, 500);
-
     return () => clearTimeout(timer);
-  }, [location.pathname]);
+  }, [animacao, location.pathname]);
+
+  const isNavigating = !!animacao && !animacao.concluida;
+  const visible = !!animacao && animacao.visivel;
 
   if (!visible) return null;
 

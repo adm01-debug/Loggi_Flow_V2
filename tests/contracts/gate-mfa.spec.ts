@@ -42,7 +42,10 @@ describe("portão de 2FA", () => {
 
   it("ProtectedRoute consulta o portão e mostra o MFAVerify", () => {
     expect(rota).toContain('decisao === "exigir_segundo_fator"');
-    expect(rota).toContain('decisao === "carregando"');
+    // A avaliação em curso não bloqueia: travar a rota enquanto o portão
+    // consulta a rede prendia toda tela autenticada num spinner (o `Auth`
+    // navega para "/" assim que a sessão AAL1 existe).
+    expect(rota).not.toContain('decisao === "carregando"');
   });
 
   it("cancelar o segundo fator encerra a sessão (não deixa AAL1 vivo)", () => {

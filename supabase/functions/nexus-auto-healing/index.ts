@@ -8,6 +8,14 @@ serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers });
   }
+  // Esta função grava reparos. Só POST (app e pg_cron); GET não pode disparar
+  // escrita, é o que qualquer varredura, prefetch ou link aberto manda.
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method Not Allowed" }), {
+      status: 405,
+      headers: { ...headers, "Content-Type": "application/json" },
+    });
+  }
 
   try {
     const supabaseAdmin = createClient(

@@ -943,6 +943,44 @@
       "manual": ["node", "scripts/ci/check-agents-facts.unit.mjs"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventario; execucao manual controlada. O runner de scripts-tests.yml o coleta por padrao (*.unit.mjs). O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-check-definer",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-definer.mjs"],
+      "manual": ["node", "scripts/ci/check-definer.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts, .github/workflows/quality-gate.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-check-rollbacks",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-rollbacks.mjs"],
+      "manual": ["node", "scripts/ci/check-rollbacks.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts, .github/workflows/quality-gate.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-seed-modulos",
+      "kind": "legacy",
+      "files": [
+        "scripts/seed-fixtures.ts",
+        "scripts/seed-infra.ts",
+        "scripts/seed-catalogo.ts",
+        "scripts/seed-operacional.ts",
+        "scripts/seed-gameificacao.ts"
+      ],
+      "manual": ["npx", "tsx", "scripts/seed-database.ts"],
+      "triggers": ["manual"],
+      "reason": "Modulos internos do seed (npm run seed), importados por scripts/seed-database.ts; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-4c1f0a9d7b2e",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-rollbacks.mjs"],
+      "manual": ["node", "scripts/ci/check-rollbacks.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referencias literais: package.json:scripts, .github/workflows/ci-nexus.yml. O dispatcher nao executa esta operacao."
     }
   ],
   "ci": [
