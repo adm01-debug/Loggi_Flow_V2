@@ -15,6 +15,7 @@ import {
   Truck,
 } from "lucide-react";
 import { useSLAMetrics } from "@/hooks/logistics/useSLAMetrics";
+import { useCarrierRankings } from "@/hooks/logistics/useCarrierRankings";
 import { DateRangePicker } from "@/components/common/DateRangePicker";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { cn } from "@/lib/utils";
@@ -39,11 +40,17 @@ export default function SLADashboard() {
     to: new Date(),
   });
   const { data: metrics, isLoading, isError, error, refetch } = useSLAMetrics();
+  const {
+    data: rankings = [],
+    isLoading: rankingLoading,
+    refetch: refetchRanking,
+  } = useCarrierRankings();
 
   // Referencia estavel (contrato em src/hooks/data/useRealtime.tsx).
   const onEntregaChange = useCallback(() => {
     refetch();
-  }, [refetch]);
+    refetchRanking();
+  }, [refetch, refetchRanking]);
 
   useRealtime({
     table: "entregas",
@@ -228,12 +235,18 @@ export default function SLADashboard() {
           </div>
         </div>
         <Tabs defaultValue="carriers" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-4">
+          <TabsList className="grid w-full grid-cols-3 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-4">
             <TabsTrigger
               value="carriers"
               className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
             >
               Por Transportadora
+            </TabsTrigger>
+            <TabsTrigger
+              value="ranking"
+              className="rounded-xl py-3 data-[state=active]:bg-primary data-[state=active]:text-white font-black uppercase tracking-widest text-[10px] gap-2 transition-all"
+            >
+              Ranking
             </TabsTrigger>
             <TabsTrigger
               value="trends"
@@ -292,6 +305,50 @@ export default function SLADashboard() {
                 ),
               )
             )}
+          </TabsContent>
+          <TabsContent value="ranking" className="space-y-3">
+            {rankingLoading && (
+              <Loader2 className="w-6 h-6 animate-spin mx-auto" />
+            )}
+            {!rankingLoading && rankings.length === 0 && (
+              <EmptyState
+                icon={Target}
+                title="Nenhum ranking ainda"
+                description="O ranking é calculado quando uma entrega com transportadora é marcada como entregue."
+              />
+            )}
+            {!rankingLoading &&
+              rankings.map((r, i) => (
+                <div
+                  key={r.transportadoraId}
+                  className="card-interactive flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-4">
+                    <span className="w-8 text-center font-black text-muted-foreground">
+                      {i + 1}º
+                    </span>
+                    <div>
+                      <p className="font-semibold">{r.nome}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {r.onTimeShipments}/{r.totalShipments} no prazo
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <Badge variant="secondary" className="uppercase">
+                      {r.rankTier}
+                    </Badge>
+                    <p
+                      className={cn(
+                        "text-xl font-bold",
+                        slaTextClass(r.slaPercentage),
+                      )}
+                    >
+                      {r.slaPercentage.toFixed(0)}%
+                    </p>
+                  </div>
+                </div>
+              ))}
           </TabsContent>
           <TabsContent value="trends" className="space-y-3">
             {isLoading ? (

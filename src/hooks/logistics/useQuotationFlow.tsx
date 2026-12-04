@@ -116,21 +116,31 @@ export function useQuotationFlow() {
     async (data: CargoData & { event_type?: string }) => {
       setCargoData(data);
       if (calculateQuotations) {
-        const results = await calculateQuotations({
-          estado_destino: data.estado_destino,
-          peso_kg: data.peso_kg,
-          event_type: data.event_type,
-        });
-        const withAnomalies = detectPriceAnomaly(results || []);
+        // Falha do servidor nao pode deixar a tela sem preco e sem aviso: o
+        // usuario clicava em "Calcular" e o resultado simplesmente nao aparecia.
+        let results: QuotationResult[] = [];
+        try {
+          results =
+            (await calculateQuotations({
+              estado_destino: data.estado_destino,
+              peso_kg: data.peso_kg,
+              event_type: data.event_type,
+            })) || [];
+        } catch (erro) {
+          console.error("[cotacao] calculo falhou", erro);
+        }
+        const withAnomalies = detectPriceAnomaly(results);
         setQuotationResults(withAnomalies);
         setHasSearched(true);
         setStep("resultados");
 
-        // Save to history
-        setHistory((prev) => [
-          { data, results: withAnomalies, date: new Date().toISOString() },
-          ...prev.slice(0, 19), // keep last 20
-        ]);
+        if (results.length > 0) {
+          // Save to history
+          setHistory((prev) => [
+            { data, results: withAnomalies, date: new Date().toISOString() },
+            ...prev.slice(0, 19), // keep last 20
+          ]);
+        }
       }
       smartCarrier?.analyzeCarriers({
         estado_destino: data.estado_destino,

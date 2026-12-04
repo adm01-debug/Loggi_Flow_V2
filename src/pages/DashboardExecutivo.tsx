@@ -322,9 +322,11 @@ export default function DashboardExecutivo() {
   });
 
   // KPI calculation
+  const entregasAtuais = entregasData?.current;
+  const entregasAnteriores = entregasData?.previous;
   const kpis = useMemo(() => {
-    const curr = entregasData?.current || [];
-    const prev = entregasData?.previous || [];
+    const curr = entregasAtuais || [];
+    const prev = entregasAnteriores || [];
     const coletas = coletasData || [];
     const ocorrencias = ocorrenciasData || [];
 
@@ -381,11 +383,11 @@ export default function DashboardExecutivo() {
       ocorrencias: ocorrencias.length,
       ocorrenciasResolvidas: ocorrencias.filter((o) => o.resolvida).length,
     };
-  }, [entregasData, coletasData, ocorrenciasData]);
+  }, [entregasAtuais, entregasAnteriores, coletasData, ocorrenciasData]);
 
   // Pie chart: status distribution
   const statusDistribution = useMemo(() => {
-    const curr = entregasData?.current || [];
+    const curr = entregasAtuais || [];
     const groups: Record<string, number> = {};
     curr.forEach((e) => {
       groups[e.status] = (groups[e.status] || 0) + 1;
@@ -394,7 +396,7 @@ export default function DashboardExecutivo() {
       name: name.replace(/_/g, " "),
       value,
     }));
-  }, [entregasData]);
+  }, [entregasAtuais]);
 
   const pieColors = [
     "hsl(var(--primary))",
@@ -404,8 +406,6 @@ export default function DashboardExecutivo() {
     "hsl(var(--accent))",
     "hsl(var(--muted))",
   ];
-
-
 
   const trendData = trends.data || [];
   const carrierData = carrierOtif.data || [];

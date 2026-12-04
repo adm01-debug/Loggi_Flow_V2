@@ -5,7 +5,142 @@ import { expect, type Page } from "@playwright/test";
 export const EMAIL = process.env.E2E_EMAIL ?? "";
 export const SENHA = process.env.E2E_PASSWORD ?? "";
 
+/** Endereço público da API do projeto — o mesmo que o bundle do app usa. */
+function apiDoProjeto(): string {
+  const url = process.env.VITE_SUPABASE_URL;
+  if (!url) {
+    throw new Error("defina VITE_SUPABASE_URL - ver tests/e2e/README.md");
+  }
+  return url.replaceAll("/", "");
+}
+
+/**
+ * Chave `service_role` do projeto, necessária para emitir o link de acesso.
+ *
+ * A Management API não abre a rota de `generate_link`, por isso a CI fala com o
+ * GoTrue do projeto pelo próprio endereço público. A chave é lida a cada
+ * execução — rotacionar a chave no Supabase não exige mexer no repositório.
+ */
+async function chaveDeServico(): Promise<string> {
+  const pronta = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (pronta) return pronta;
+
+  const token = process.env.SUPABASE_ACCESS_TOKEN;
+  const projeto = process.env.SUPABASE_PROJECT_REF?.trim();
+  if (!token || !projeto) {
+    throw new Error(
+      "a CI precisa de SUPABASE_ACCESS_TOKEN e SUPABASE_PROJECT_REF para abrir a sessão do usuário de teste",
+    );
+  }
+  const resposta = await fetch(
+    `https://api.supabase.com/v1/projects/${projeto}/api-keys?reveal=true`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  if (!resposta.ok) {
+    throw new Error(
+      `api-keys recusou o SUPABASE_ACCESS_TOKEN: ${resposta.status} ${(await resposta.text()).slice(0, 200)}`,
+    );
+  }
+  const chaves: { name: string; api_key: string }[] = await resposta.json();
+  const servico = chaves.find((c) => c.name === "service_role")?.api_key;
+  if (!servico)
+    throw new Error(`o projeto ${projeto} não expôs a chave service_role`);
+  return servico;
+}
+
+/**
+ * Abre a sessão do usuário de teste na CI.
+ *
+ * O job do E2E roda no GitHub Actions, onde `E2E_PASSWORD` é um secret para o
+ * qual ninguém tem o valor: a senha do usuário semeado não pode ser recuperada,
+ * só rotacionada. Por isso a CI não faz login por senha — ela entra com um link
+ * de uso único do GoTrue, que autentica o usuário sem conhecer a senha.
+ *
+ * Antes disto a CI passava `E2E_PASSWORD` para o formulário e recebia
+ * `invalid_credentials` do GoTrue em toda jornada autenticada.
+ */
+async function linkDeAcesso(): Promise<string> {
+  const chave = await chaveDeServico();
+  const destino = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8099/");
+  const resposta = await fetch(
+    `${apiDoProjeto()}/auth/v1/admin/generate_link`,
+    {
+      method: "POST",
+      headers: {
+        apikey: chave,
+        Authorization: `Bearer ${chave}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        type: "magiclink",
+        email: EMAIL,
+        redirect_to: `${destino.origin}/`,
+      }),
+    },
+  );
+  if (!resposta.ok) {
+    throw new Error(
+      `generate_link recusou ${EMAIL}: ${resposta.status} ${(await resposta.text()).slice(0, 300)}`,
+    );
+  }
+  const { action_link: link } = await resposta.json();
+  if (!link) throw new Error(`generate_link sem action_link para ${EMAIL}`);
+  return link as string;
+}
+
+/**
+ * Troca o link de uso único pela sessão real e a guarda no storage do app.
+ *
+ * O `verify` do GoTrue responde 303 para o app com `#access_token=...`; o
+ * `supabase-js` no bundle (`detectSessionInUrl`) troca esse hash pela sessão e
+ * o app limpa a URL. Depois disto a sessão está onde o resto da aplicação
+ * procura, e nenhum spec precisa saber de token.
+ */
+async function sessaoPeloLink(page: Page, link: string): Promise<void> {
+  await registrarAuth(page);
+  await page.goto(link);
+  const ref = new URL(apiDoProjeto()).hostname.split(".")[0];
+  const chave = `sb-${ref}-auth-token`;
+  const ler = () =>
+    page.evaluate((nome) => window.localStorage.getItem(nome), chave);
+
+  for (let i = 0; i < 30; i += 1) {
+    if (await ler()) return;
+    await page.waitForTimeout(300);
+  }
+  throw new Error(
+    `o link de acesso não virou sessão (url=${page.url()}, chamadas=${REGISTRO_AUTH.join(", ")})`,
+  );
+}
+/**
+ * Sessão para a execução na CI: link de uso único da Admin API + troca pelo
+ * token no próprio app.
+ *
+ * A CI não tem a senha do usuário de teste (o secret foi rotacionado e não há
+ * cópia), e senha errada é recusada pelo GoTrue. O link é emitido pela chave
+ * service_role do projeto e trocado pelo app; o token some da URL no mesmo
+ * carregamento.
+ *
+ * O 2FA continua sendo decidido pelo `getAuthenticatorAssuranceLevel()` da
+ * sessão real. Localmente (dev server) o fluxo da tela roda inteiro, porque ali
+ * a senha está na mão de quem executa.
+ */
+export async function semearSessaoDaCi(page: Page) {
+  await sessaoPeloLink(page, await linkDeAcesso());
+  await sairDoLogin(page);
+}
+
+/** Quem já tem sessão não pode ficar em /auth. */
+export async function abrirSessao(page: Page) {
+  if (process.env.CI) {
+    await semearSessaoDaCi(page);
+    return;
+  }
+  await autenticar(page);
+}
+
 export function exigirCredenciais() {
+  if (process.env.CI) return; // a CI abre sessao pelo link de acesso (`semearSessaoDaCi`)
   if (!EMAIL || !SENHA) {
     throw new Error(
       "defina E2E_EMAIL e E2E_PASSWORD (secrets do repositorio) - ver tests/e2e/README.md",
@@ -13,14 +148,68 @@ export function exigirCredenciais() {
   }
 }
 
+/**
+ * Respostas e mensagens de erro do GoTrue durante o login. Sem isso a falha do
+ * E2E era so "nao saiu de /auth", que nao diz se a credencial foi recusada, se
+ * o IP estava bloqueado ou se o app nao trocou de rota.
+ */
+const REGISTRO_AUTH: string[] = [];
+
+export function registrarAuth(page: Page) {
+  REGISTRO_AUTH.length = 0;
+  page.on("response", (resposta) => {
+    const url = resposta.url();
+    if (
+      !/\/auth\/v1\/|functions\/v1\/(validate-login|log-login-attempt)/.test(
+        url,
+      )
+    ) {
+      return;
+    }
+    REGISTRO_AUTH.push(`${resposta.status()} ${new URL(url).pathname}`);
+  });
+  page.on("console", (msg) => {
+    if (msg.type() === "error") REGISTRO_AUTH.push(`console: ${msg.text()}`);
+  });
+}
+
 /** Login pela tela real (/auth) ate a sessao entrar. */
 export async function autenticar(page: Page) {
   exigirCredenciais();
+  registrarAuth(page);
   await page.goto("/auth");
   await page.fill("#login-email", EMAIL);
   await page.fill("#login-password", SENHA);
   await page.locator('form:has(#login-email) button[type="submit"]').click();
-  await expect(page).not.toHaveURL(/\/auth/, { timeout: 20_000 });
+  await sairDoLogin(page);
+}
+
+/**
+ * Espera a sessão sair de /auth. "Login realizado com sucesso!" marca o instante
+ * em que a credencial foi aceita; a navegação é do router. A expectativa pura de
+ * URL estourava com timeout de 20s sem dizer se o login falhou ou se a rota não
+ * trocou — daí o despejo do que a tela está mostrando na falha.
+ */
+export async function sairDoLogin(page: Page) {
+  const sucesso = page.getByText("Login realizado com sucesso!");
+  try {
+    await Promise.race([
+      page.waitForURL((url) => !url.pathname.startsWith("/auth"), {
+        timeout: 20_000,
+      }),
+      sucesso.waitFor({ state: "visible", timeout: 20_000 }),
+    ]);
+    await expect(page).not.toHaveURL(/\/auth/, { timeout: 10_000 });
+  } catch (erro) {
+    const corpo = await page
+      .locator("body")
+      .innerText()
+      .catch(() => "<sem texto: pagina nao respondeu>");
+    throw new Error(
+      `login nao saiu de /auth (url=${page.url()}):\n${corpo.slice(-1500)}\n` +
+        `chamadas de auth: ${REGISTRO_AUTH.join(" | ") || "<nenhuma>"}\n${String(erro)}`,
+    );
+  }
 }
 
 /** Titulo da tela de falha do ErrorBoundary - a suite usa a ausencia dele como sinal de saude. */

@@ -56,7 +56,6 @@ const RefreshTimer = memo(({ lastRefresh }: { lastRefresh: Date }) => {
   const [secondsAgo, setSecondsAgo] = useState(0);
 
   useEffect(() => {
-    setSecondsAgo(0);
     const interval = setInterval(() => {
       setSecondsAgo(Math.floor((Date.now() - lastRefresh.getTime()) / 1000));
     }, 1000);
@@ -107,14 +106,15 @@ export default function Index() {
     addWidget,
   } = useDashboardWidgets();
 
-  const [greeting, setGreeting] = useState("");
-
-  useEffect(() => {
+  // Cumprimento calculado no inicializador (o relogio do cliente so existe
+  // depois da montagem, por isso nao da para usar no estado inicial do SSR).
+  const [greeting] = useState(() => {
+    if (typeof window === "undefined") return "";
     const hour = new Date().getHours();
-    if (hour < 12) setGreeting("Bom dia");
-    else if (hour < 18) setGreeting("Boa tarde");
-    else setGreeting("Boa noite");
-  }, []);
+    if (hour < 12) return "Bom dia";
+    if (hour < 18) return "Boa tarde";
+    return "Boa noite";
+  });
 
   const [dateRange, setDateRange] = useState<DateRange>({
     from: subDays(new Date(), 6),

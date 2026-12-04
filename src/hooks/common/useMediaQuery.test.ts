@@ -131,17 +131,20 @@ describe("useMediaQuery", () => {
   });
 
   it("mantem apenas um listener por query apos cada mudanca", () => {
-    // `matches` esta no array de dependencias do efeito (useMediaQuery.ts:12),
-    // entao cada mudanca derruba e refaz a assinatura. O que nao pode acontecer
-    // e sobrar ouvinte acumulado: uma query = um ouvinte, sempre.
+    // Com `useSyncExternalStore` a assinatura e refeita so quando a query muda,
+    // entao duas mudancas de viewport NAO devem reassinar. O que nao pode
+    // acontecer e sobrar ouvinte acumulado: uma query = um ouvinte, sempre.
     definir(Q_MOBILE, false);
-    renderHook(() => useMediaQuery(Q_MOBILE));
+    const { result } = renderHook(() => useMediaQuery(Q_MOBILE));
+    const assinaturasIniciais = assinaturas.mock.calls.length;
 
     emitir(Q_MOBILE, true);
+    expect(result.current).toBe(true);
     emitir(Q_MOBILE, false);
+    expect(result.current).toBe(false);
 
     expect(media(Q_MOBILE).ouvintes.size).toBe(1);
-    expect(assinaturas.mock.calls.length).toBeGreaterThan(1);
+    expect(assinaturas.mock.calls).toHaveLength(assinaturasIniciais);
   });
 
   it("troca de query: assina a nova e solta a antiga", () => {

@@ -25,7 +25,8 @@ import { authService, Profile } from "@/services/api/authService";
 //
 // A chave usada no localStorage segue o padrão do supabase-js v2:
 // `sb-<project-ref>-auth-token`.
-const SUPABASE_URL = sanitizarUrlSupabase(import.meta.env.VITE_SUPABASE_URL) ?? "";
+const SUPABASE_URL =
+  sanitizarUrlSupabase(import.meta.env.VITE_SUPABASE_URL) ?? "";
 const PROJECT_REF = refDoProjeto(SUPABASE_URL);
 const TOKEN_STORAGE_KEY = `sb-${PROJECT_REF}-auth-token`;
 
@@ -131,11 +132,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // P14: debounce streak — só chama RPC 1x/dia por user
       const streakKey = `streak_last_${userId}`;
       const today = new Date().toISOString().slice(0, 10);
-      if (typeof window !== "undefined" && localStorage.getItem(streakKey) !== today) {
+      if (
+        typeof window !== "undefined" &&
+        localStorage.getItem(streakKey) !== today
+      ) {
         localStorage.setItem(streakKey, today);
         await authService.updateStreak(userId);
       }
-
     } catch (err) {
       console.error("Error fetching user data:", err);
     }
@@ -153,11 +156,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // roles são preenchidos quando chegarem — a renderização inicial
     // segue imediatamente. Isso evita ficar preso no spinner do
     // ProtectedRoute se a rede estiver lenta.
-    if (user) {
-      fetchUserData(user.id).catch((err) =>
-        console.error("[auth] fetchUserData failed:", err),
-      );
-    }
+    const timer = user
+      ? setTimeout(() => {
+          fetchUserData(user.id).catch((err) =>
+            console.error("[auth] fetchUserData failed:", err),
+          );
+        }, 0)
+      : null;
 
     const {
       data: { subscription },
@@ -178,6 +183,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     return () => {
+      if (timer) clearTimeout(timer);
       isMounted = false;
       subscription.unsubscribe();
     };
