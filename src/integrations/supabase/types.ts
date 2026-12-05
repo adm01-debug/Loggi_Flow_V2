@@ -5671,6 +5671,7 @@ export type Database = {
         Args: { protocol_name: string; vehicle_id: string }
         Returns: Json
       }
+      exigir_aal2: { Args: never; Returns: boolean }
       fn_registrar_leitura_pii: {
         Args: {
           p_campos?: string[]

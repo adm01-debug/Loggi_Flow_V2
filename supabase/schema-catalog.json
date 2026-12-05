@@ -1561,6 +1561,7 @@
         "ensure_future_partitions",
         "ensure_monthly_partition",
         "execute_nexus_protocol",
+        "exigir_aal2",
         "fn_registrar_leitura_pii",
         "fn_regra_condicao_ok",
         "fn_regra_condicoes_ok",
@@ -1627,7 +1628,7 @@
         "rte_rollup_slo_daily",
         "update_user_streak"
     ],
-    "generated_at": "2026-12-04",
+    "generated_at": "2026-12-05",
     "format_version": 2,
     "check_constraints": [
         "achievements.achievements_rarity_check:CHECK ((rarity = ANY (ARRAY['common'::text, 'rare'::text, 'epic'::text, 'legendary'::text])))",
@@ -1744,6 +1745,7 @@
         "ensure_future_partitions()->jsonb|kind=f",
         "ensure_monthly_partition(p_parent text, p_year integer, p_month integer)->text|kind=f",
         "execute_nexus_protocol(vehicle_id text, protocol_name text)->jsonb|kind=f",
+        "exigir_aal2()->boolean|kind=f",
         "fn_registrar_leitura_pii(p_tabela text, p_record_id text, p_correlation_id text, p_campos text[])->uuid|kind=f",
         "fn_regra_condicao_ok(p_cond jsonb, p_dados jsonb)->boolean|kind=f",
         "fn_regra_condicoes_ok(p_condicoes jsonb, p_dados jsonb)->boolean|kind=f",
