@@ -1,0 +1,81 @@
+src/components/accessibility/index.ts	15	none	
+src/components/achievements/index.ts	12	none	
+src/components/ai/index.ts	5	none	
+src/components/analytics/index.ts	5	none	
+src/components/audit/index.ts	5	none	
+src/components/auth/index.ts	6	none	
+src/components/automation/index.ts	5	none	
+src/components/box/index.ts	6	none	
+src/components/common/DeleteButton.tsx	37	none	src/components/common/index.ts
+src/components/common/DetailSheet.tsx	102	none	src/components/common/index.ts
+src/components/common/EmptyStatePresets.tsx	31	none	src/components/common/index.ts
+src/components/common/ExportButton.tsx	70	none	src/components/common/index.ts
+src/components/common/InlineConfirm.tsx	34	none	src/components/common/ConfirmDialog.tsx,src/components/common/index.ts
+src/components/common/LoadingSpinner.tsx	37	none	src/components/common/index.ts
+src/components/common/ResponsiveTable.tsx	127	none	src/components/common/index.ts
+src/components/common/SearchInput.tsx	99	none	src/components/common/index.ts
+src/components/common/StatusBadge.tsx	43	none	src/components/common/index.ts
+src/components/common/index.ts	57	none	
+src/components/common/statusHelpers.ts	79	none	src/components/common/StatusBadge.tsx
+src/components/freight/QuickQuoteWidget.tsx	61	none	src/components/freight/index.ts
+src/components/layout/index.ts	8	none	
+src/components/notifications/index.ts	8	none	
+src/components/onboarding/OnboardingChecklist.tsx	215	none	src/components/onboarding/index.ts
+src/components/onboarding/WelcomeModal.tsx	282	none	src/components/onboarding/index.ts
+src/components/onboarding/index.ts	10	none	
+src/components/predictions/index.ts	10	none	
+src/components/pwa/index.ts	5	none	
+src/components/reports/index.ts	5	none	
+src/components/rodonaves/RTECepAutoFill.tsx	98	none	src/components/rodonaves/index.ts
+src/components/rodonaves/index.ts	17	none	
+src/components/scanner/index.ts	6	none	
+src/components/search/index.ts	5	none	
+src/components/security/MFAEnroll.tsx	190	none	src/components/security/index.ts
+src/components/security/PermissionGate.tsx	121	none	src/components/security/index.ts
+src/components/security/index.ts	21	none	
+src/components/shipping/index.ts	2	none	
+src/components/transportadoras/index.ts	7	none	
+src/components/ui/accordion.tsx	53	none	src/components/ui/index.ts
+src/components/ui/aspect-ratio.tsx	6	none	src/components/ui/index.ts
+src/components/ui/breadcrumb.tsx	91	none	src/components/ui/index.ts
+src/components/ui/carousel.tsx	260	none	src/components/ui/index.ts
+src/components/ui/chart.tsx	330	none	src/components/ui/index.ts
+src/components/ui/context-menu.tsx	179	none	src/components/ui/index.ts
+src/components/ui/drawer.tsx	94	none	src/components/ui/index.ts
+src/components/ui/form.tsx	178	none	src/components/ui/index.ts
+src/components/ui/hover-card.tsx	28	none	src/components/ui/index.ts
+src/components/ui/index.ts	93	none	
+src/components/ui/menubar.tsx	208	none	src/components/ui/index.ts
+src/components/ui/navigation-menu.tsx	129	none	src/components/ui/index.ts
+src/components/ui/pagination.tsx	82	none	src/components/ui/index.ts
+src/components/ui/radio-group.tsx	37	none	src/components/ui/index.ts
+src/components/ui/resizable.tsx	47	none	src/components/ui/index.ts
+src/components/ui/sidebar.tsx	769	none	src/components/ui/index.ts
+src/components/ui/toggle-group.tsx	50	none	src/components/ui/index.ts
+src/components/ui/toggle.tsx	44	none	src/components/ui/index.ts,src/components/ui/toggle-group.tsx
+src/components/ui/use-toast.ts	4	none	src/components/ui/index.ts
+src/features/analytics/hooks/useAnalyticsFeature.ts	36	none	src/features/analytics/index.ts
+src/features/analytics/index.ts	4	none	
+src/features/analytics/types/index.ts	19	none	src/features/analytics/hooks/useAnalyticsFeature.ts,src/features/analytics/index.ts
+src/features/incidents/types/index.ts	21	none	src/services/resilience/CircuitBreaker.ts
+src/hooks/auth/usePermissions.ts	61	none	src/components/security/PermissionGate.tsx,src/hooks/index.ts
+src/hooks/common/useBulkActions.ts	148	testOnly	src/hooks/common/useBulkActions.test.ts(test),src/hooks/index.ts
+src/hooks/common/useImportData.ts	228	none	src/hooks/index.ts
+src/hooks/common/useSearch.ts	116	none	src/hooks/index.ts
+src/hooks/data/useMemoizedQuery.ts	22	none	src/hooks/index.ts
+src/hooks/data/useResilientMutation.ts	36	none	src/hooks/index.ts
+src/hooks/data/useSoftDelete.ts	77	none	src/hooks/index.ts
+src/hooks/integrations/useBitrixEntregaSync.tsx	110	none	src/hooks/index.ts
+src/hooks/integrations/useEvolutionWhatsApp.tsx	75	none	src/hooks/index.ts
+src/hooks/integrations/useExternalDbBridge.tsx	37	none	src/hooks/index.ts
+src/hooks/logistics/useSLAAlerts.tsx	171	none	src/hooks/index.ts
+src/hooks/notifications/useWhatsAppNotification.tsx	77	none	src/hooks/index.ts
+src/hooks/rodonaves/index.ts	12	none	
+src/hooks/ui/use-mobile.tsx	22	none	src/components/ui/sidebar.tsx,src/hooks/index.ts
+src/lib/constants.ts	156	none	src/lib/index.ts
+src/lib/featureFlagValue.ts	55	testOnly	src/lib/featureFlagValue.test.ts(test)
+src/lib/index.ts	86	none	
+src/lib/schemas/common.ts	25	none	
+src/services/base/BaseService.ts	28	none	
+src/services/resilience/CircuitBreaker.ts	99	none	src/hooks/data/useResilientMutation.ts,src/services/base/BaseService.ts
+src/utils/index.ts	34	none	
