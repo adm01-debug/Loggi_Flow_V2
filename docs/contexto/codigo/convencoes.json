@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (61)"
+  ],
+  "componentes": [
+   "src/components (258)",
+   "src/pages (81)",
+   "src/features (41)"
+  ],
+  "hooks": [
+   "src/hooks (125)",
+   "src/features (41)",
+   "src/components (14)"
+  ],
+  "servicos_logica": [
+   "src/lib (45)",
+   "src/services (5)",
+   "src/utils (4)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (147)",
+   "tests/ (91)",
+   "outro (56)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (19)",
+   "scripts/db-audit (15)",
+   "scripts/audit (5)"
+  ],
+  "docs": [
+   "docs (34)",
+   "(raiz) (9)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (85%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (97%)",
+  "edge_functions": "kebab-case (98%)",
+  "tabelas": "snake_case (88%)"
+ },
+ "barrels_index": 26,
+ "extensao_componentes": [
+  ".tsx (389)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "docs(pendencias): 05-09, 01-06 e 01-08 conferidas em producao (#620)",
+   "feat(bitrix): sync de contatos do CRM para clientes + fechamento de 4 fichas (#619)",
+   "chore(db): sincronizar artefatos com o banco [auto] (#618)",
+   "fix(seguranca): revoga EXECUTE de anon nas funcoes de gatilho (#611)",
+   "chore(ci): gates de rollback e de SECURITY DEFINER (fichas 09-07 e 07-15) (#604)"
+  ]
+ },
+ "pr_template": ".github/pull_request_template.md",
+ "codeowners": ".github/CODEOWNERS",
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
