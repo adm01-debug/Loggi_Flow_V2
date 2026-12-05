@@ -184,10 +184,10 @@ export function PickupDialog({
           }
         }
       } else {
-        // numero_coleta fica de fora do payload: a trigger
-        // generate_coleta_numero() no banco numera (COL-<ano>-<seq>) a partir
-        // de coleta_seq. Mandar um valor gerado no cliente furava a sequencia
-        // e podia colidir com o UNIQUE da coluna.
+        // Criacao sem numero_coleta: o DEFAULT da coluna
+        // (proximo_numero_coleta) numera COL-<ano>-<seq> a partir de
+        // coleta_seq. Mandar um valor gerado no cliente furava a sequencia e
+        // podia colidir com o UNIQUE da coluna.
         const { error: err } = await supabase
           .from("coletas")
           .insert(payload as ColetaInsert);
@@ -292,7 +292,7 @@ export function PickupDialog({
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
                 <Input
                   id="numero_coleta"
-                  {...register("numero_coleta", { required: true })}
+                  {...register("numero_coleta")}
                   readOnly={!pickup?.id}
                   placeholder={
                     pickup?.id ? undefined : "Automático (COL-AAAA-NNNN)"

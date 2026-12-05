@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { SortIcon } from "@/components/common/SortIcon";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import {
   Send,
   Plus,
@@ -110,6 +111,7 @@ type EntregaStatus =
   | "ocorrencia"
   | "finalizado";
 type FreteType = "cif" | "fob" | "cortesia";
+type EntregasInsert = Database["public"]["Tables"]["entregas"]["Insert"];
 
 interface Entrega {
   id: string;
@@ -432,11 +434,15 @@ export default function Envios() {
 
   const createMut = useMutation({
     mutationFn: async (d: typeof emptyForm) => {
-      // numero_entrega fica de fora: a trigger generate_entrega_numero() no
-      // banco numera (ENT-<ano>-<seq>) a partir de entrega_seq. O valor gerado
-      // no cliente (ENT-<timestamp>) furava a sequencia e podia colidir com o
-      // UNIQUE da coluna.
-      const { error } = await supabase.from("entregas").insert({
+      // numero_entrega fica de fora: o DEFAULT da coluna
+      // (proximo_numero_entrega) numera ENT-<ano>-<seq> a partir de
+      // entrega_seq. O valor gerado no cliente (ENT-<timestamp>) furava a
+      // sequencia e podia colidir com o UNIQUE da coluna.
+      // O tipo gerado exige numero_entrega (NOT NULL), mas a coluna tem
+      // DEFAULT: o corpo sai sem o campo e o banco numera.
+      const corpo: Omit<EntregasInsert, "numero_entrega"> & {
+        numero_entrega?: undefined;
+      } = {
         cliente_id: d.cliente_id || null,
         endereco_entrega: d.endereco_entrega,
         contato_cliente: d.contato_cliente || null,
@@ -445,7 +451,11 @@ export default function Envios() {
         previsao_entrega: d.previsao_entrega || null,
         observacoes: d.observacoes || null,
         status: "aguardando_producao",
-      });
+        numero_entrega: undefined,
+      };
+      const { error } = await supabase
+        .from("entregas")
+        .insert(corpo as unknown as EntregasInsert);
       if (error) throw error;
     },
     onSuccess: () => {
