@@ -118,3 +118,30 @@ EXIT=0; `node scripts/ci/check-agents-facts.mjs` OK; `npx vitest run` 165 arquiv
 
 **Status**: PARCIAL — `entregas` e `coletas` ingeridas com chave estável; falta o mapa de `ufCrm_*` para os
 campos de negócio, que exige `BITRIX24_WEBHOOK_URL` válido.
+
+## Desbloqueio (2026-12-05) — o DEFAULT da coluna remove a exigencia de titulo do card
+
+A #634 (`33eca1fa`, migration `20261205140000`) trouxe o DEFAULT de `numero_coleta` e
+`numero_entrega` vindo de `proximo_numero_coleta()`/`proximo_numero_entrega()` (sequencia
+oficial `COL-<ano>-<seq>` / `ENT-<ano>-<seq>`), com `search_path` travado e EXECUTE so' para
+`service_role`. Provado no banco de producao, em transacao com rollback:
+
+- `INSERT INTO entregas (...)` **sem** `numero_entrega` → `ENT-2026-0002`
+- `INSERT INTO coletas (...)` **sem** `numero_coleta` → `COL-2026-0003`
+- valor enviado explicitamente continua sendo respeitado (`INSERT ... (numero_coleta) VALUES ('BITRIX-123')` → `BITRIX-123`)
+
+**Efeito na ingestao**: `sync_deals` hoje descarta o card sem titulo
+(`bitrix24-integration/index.ts:443-446` e o caminho simetrico de coletas) porque copia o
+titulo para uma coluna NOT NULL. Com o DEFAULT, o card pode ser ingerido e o banco numera —
+o titulo vira `observacoes`, nao o numero. Isso nao mudou o codigo ainda; esta ficha registra
+o caminho e o codigo continua descartando.
+
+**O que isso muda no "bloqueio unico"**: a leitura dos cards ja acontece (os ids entram em
+`bitrix_sync_logs`), entao a numerao nao depende mais de `BITRIX24_WEBHOOK_URL` ter valor
+valido *para coletas* — depende so' para **qualidade de campo** (`ufCrm_*` → endereco, peso,
+NF, status).
+
+**Correcao de premissa**: a secao anterior dizia que `numero_entrega` NOT NULL impedia ingerir
+card sem titulo. A partir da #634 esse argumento nao vale mais para nenhuma das duas tabelas;
+o que continua valendo e' a ausencia do mapa de campos. Registrado para nao repetir a
+conclusao velha.
