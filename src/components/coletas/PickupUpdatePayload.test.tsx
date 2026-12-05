@@ -90,7 +90,7 @@ const pickup: Coleta = {
 
 /** As unicas colunas que o formulario de edicao de coleta altera. */
 const COLUNAS_EDITAVEIS = `custo_estimado data_prevista_coleta endereco_coleta
-  fornecedor_id is_reverse is_urgent numero_coleta observacoes peso_estimado_kg
+  fornecedor_id is_reverse is_urgent observacoes peso_estimado_kg
   qtd_volumes status tipo_coleta transportadora_id`
   .split(/\s+/)
   .sort();
@@ -200,7 +200,7 @@ describe("PickupDialog — corpo do update de coleta", () => {
     // Campo de outra tela (trânsito) nao e regravado aqui.
     expect(corpo).not.toHaveProperty("data_efetiva_coleta");
 
-    expect(corpo.numero_coleta).toBe("COL-99");
+    expect(corpo).not.toHaveProperty("numero_coleta");
     expect(corpo.qtd_volumes).toBe(3);
     expect(corpo.peso_estimado_kg).toBe(12.5);
   });

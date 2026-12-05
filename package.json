@@ -169,7 +169,7 @@
   },
   "overrides": {
     "postcss-selector-parser": "6.1.5",
-    "minimatch": "11.0.9",
+    "minimatch": "11.0.10",
     "glob": "14.0.6"
   },
   "optionalDependencies": {

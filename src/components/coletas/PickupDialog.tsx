@@ -103,10 +103,7 @@ export function PickupDialog({
         setIsReverse(pickup.is_reverse ?? false);
         setIsUrgent(pickup.is_urgent ?? false);
       } else {
-        const randomId =
-          window.crypto.getRandomValues(new Uint32Array(1))[0] % 100000;
         reset({
-          numero_coleta: `COL-${randomId}`,
           fornecedor_id: "",
           endereco_coleta: "",
           tipo_coleta: "transportadora",
@@ -148,7 +145,6 @@ export function PickupDialog({
       // recusar o PATCH com PGRST204) e as colunas de sistema (`id`,
       // `created_at`, `version`). Resultado: a edicao nunca salvava.
       const payload: ColetaUpdate = {
-        numero_coleta: values.numero_coleta,
         status: values.status,
         tipo_coleta: values.tipo_coleta,
         endereco_coleta: values.endereco_coleta,
@@ -188,6 +184,10 @@ export function PickupDialog({
           }
         }
       } else {
+        // numero_coleta fica de fora do payload: a trigger
+        // generate_coleta_numero() no banco numera (COL-<ano>-<seq>) a partir
+        // de coleta_seq. Mandar um valor gerado no cliente furava a sequencia
+        // e podia colidir com o UNIQUE da coluna.
         const { error: err } = await supabase
           .from("coletas")
           .insert(payload as ColetaInsert);
@@ -293,8 +293,18 @@ export function PickupDialog({
                 <Input
                   id="numero_coleta"
                   {...register("numero_coleta", { required: true })}
+                  readOnly={!pickup?.id}
+                  placeholder={
+                    pickup?.id ? undefined : "Automático (COL-AAAA-NNNN)"
+                  }
                   className="h-14 pl-12 rounded-2xl bg-white/5 border-white/10 font-black uppercase tracking-widest text-sm focus:border-primary/50 transition-all"
                 />
+                {!pickup?.id && (
+                  <p className="text-[10px] text-white/40 mt-1">
+                    Gerado pelo banco na criação, pela sequência oficial de
+                    coletas.
+                  </p>
+                )}
               </div>
             </div>
             <div className="space-y-3">
