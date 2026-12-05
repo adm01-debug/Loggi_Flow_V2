@@ -1,5 +1,6 @@
 # 5.12 — Ingestão de entregas/coletas parcial
 
+- **Status**: PARCIAL — `entregas` e `coletas` ingeridas com chave estável; falta o mapa de `ufCrm_*` para os campos de negócio, que exige `BITRIX24_WEBHOOK_URL` válido.
 - **Origem**: seção 5 (INTEGRAÇÕES PARCIAIS) da auditoria 2026-11-20.
 - **Estado real**: ABERTO — nenhuma edge function faz `insert`/`upsert` em `entregas` ou `coletas`: as 10
   que tocam essas tabelas (`carrier-webhook-receiver`, `lalamove-webhook`, `rodonaves-webhook`,
@@ -14,7 +15,6 @@
   **Falta**: definir a fonte oficial dos pedidos (ex.: negócio ganho no Bitrix24 ou ERP) e criar a ingestão
   que insere em `entregas`/`coletas` (edge function ou trigger) a partir dela; sem isso as tabelas só
   enchem por cadastro manual em `Envios.tsx:436` / `PickupDialog.tsx:172`. Decisão do dono.
-- **Status**: PARCIAL (2026-12-02) — fonte já decidida no código e leitura deixou de ser descartada; falta o mapa de campos do Bitrix, que só existe na conta do dono
 - **Evidência (2026-11-29)**: grep -rln de from("entregas")/from("coletas") em supabase/functions/*/index.ts retornou exatamente as 10 functions citadas (ai-logistics-assistant, carrier-webhook-receiver, lalamove-webhook, nexus-auto-healing, predict-delays, rodonaves-api, rodonaves-webhook, scheduled-reports, smart-carrier-selection, whatsapp-notification); inspecionei as linhas seguintes a cada from() nas 10 e todas são .select ou .update, nenhuma .insert/.upsert. Varredura das 116 arquivos de origin/contexto:docs/contexto/supabase/functions/ (SQL do banco) por 'insert into (public.)?(entregas|coletas)' não achou nada. origin/contexto:docs/contexto/supabase/webhooks.md = '_nenhum_' (sem database webhook). src/pages/Envios.tsx:436 tem supabase.from("entregas").insert(...) e src/components/coletas/PickupDialog.tsx:172 tem .insert(payload as ColetaInsert) — únicas origens de linha nova. origin/contexto:docs/contexto/supabase/stats.md confirma public.coletas e public.entregas com 0 linhas vivas (snapshot de 2026-11-19, dentro da branch contexto regenerada sobre o HEAD atual).
 - **Falta (2026-11-29)**: Definir a fonte oficial dos pedidos (ex.: negócio ganho no Bitrix24 ou ERP) e criar a ingestão que insere em entregas/coletas (edge function ou trigger) a partir dela; sem isso as tabelas só enchem por cadastro manual em Envios.tsx:436 / PickupDialog.tsx:172. Escolha da fonte é decisão do dono.
 - **Análise (2026-12-02) — a fonte oficial já está decidida no código, não é escolha aberta**:
@@ -91,3 +91,30 @@ nota fiscal e status reais — e isso depende da credencial válida descrita na 
 
 **Status revisado**: PARCIAL — `entregas` tem ingestão (ID do card como chave; endereço ainda genérico),
 `coletas` não. Bloqueio único: `BITRIX24_WEBHOOK_URL` com valor placeholder.
+
+## Coletas também passaram a ser ingeridas (2026-12-05)
+
+O trabalho pela metade era simétrico e foi fechado: a SPA de coletas era **lida** e os ids gravados em
+`bitrix_sync_logs`, mas nenhum card virava linha em `coletas` — mesmo defeito que as entregas tinham antes
+da 05-01. Agora `sync_deals` ingere as duas com o mesmo critério:
+
+|                       | `entregas`                                           | `coletas`                                           |
+| --------------------- | ---------------------------------------------------- | --------------------------------------------------- |
+| Chave estável         | ID do card → `codigo_rastreamento`                   | ID do card → `codigo_rastreamento`                  |
+| Título do card        | `numero_entrega` (NOT NULL)                          | `numero_coleta` (NOT NULL UNIQUE)                   |
+| Card sem título       | vai para `entregas_ignoradas`                        | vai para `coletas_ignoradas`                        |
+| Endereço              | literal `"Importado do Bitrix24"`                    | literal `"Importado do Bitrix24"`                   |
+| Contadores no retorno | `entregas_inseridas` / `_atualizadas` / `_ignoradas` | `coletas_inseridas` / `_atualizadas` / `_ignoradas` |
+
+O marcador do log passou de `ingestao: "entregas"` para `"entregas,coletas"` — **ocorrências continuam só
+leitura**.
+
+**O que ainda depende do mapa de campos** (e não de mais código): preencher `endereco_coleta`,
+`data_prevista_coleta`, `peso_estimado_kg`, `qtd_volumes` e `status` com os valores reais, em vez do literal
+e do status inicial. Isso segue bloqueado pelo mesmo secret placeholder descrito acima.
+
+**Verificado**: `deno check supabase/functions/bitrix24-integration/index.ts` sem erro; `npx tsc --noEmit`
+EXIT=0; `node scripts/ci/check-agents-facts.mjs` OK; `npx vitest run` 165 arquivos / 1616 testes verdes.
+
+**Status**: PARCIAL — `entregas` e `coletas` ingeridas com chave estável; falta o mapa de `ufCrm_*` para os
+campos de negócio, que exige `BITRIX24_WEBHOOK_URL` válido.
