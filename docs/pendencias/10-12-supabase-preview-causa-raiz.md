@@ -1,5 +1,7 @@
 # 10-12 — Supabase Preview sempre vermelho: causa raiz
 
+- **Status**: RESOLVIDO (2026-12-05) — pipeline em estado sao; PR #624 mergeada sem `--admin` com os 10 checks obrigatorios verdes. Detalhe na secao "Status" abaixo.
+
 ## Sintoma
 
 O check `Supabase Preview` falhava em toda PR. O erro exibido era sempre:
