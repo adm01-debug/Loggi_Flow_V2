@@ -93,3 +93,22 @@ enviar nada (`Dry-run: nada foi enviado`).
 `INTERNAL_FN_SECRET`, `FIELD_ENCRYPTION_KEY`, `ALLOWED_ORIGINS`, `APP_URL`, `SUPABASE_*`,
 `EXTERNAL_SUPABASE_*` e `EVOLUTION_*` tem digests distintos e foram atualizados depois de
 `2026-08-31`.
+
+ ## Status — DEPENDE_DONO (2026-12-05)
+
+Diagnostico fechado, codigo nao muda: as integracoes estao implementadas e funcionando, e
+falham apenas em tempo de execucao por credencial invalida. A troca dos 13 valores e
+operacao de painel (`Edge Functions > Secrets`) e exige as chaves reais, que nao existem
+em nenhum lugar acessivel a agente (nem no arquivo de credenciais, nem no `.env.local`).
+
+Prova real em producao, chave anon do projeto, 2026-12-05:
+
+- `get-weather-data` devolve `"OPENWEATHER_API_KEY ausente"` com `available: false`.
+- `bitrix24-integration` devolve `{"error":"Unauthorized"}`.
+- `entregas`, `coletas`, `clientes` e `bitrix_sync_logs` com 0 linhas — por causa do
+  webhook placeholder, nao por defeito de codigo (RLS ativa, 4 policies por tabela,
+  `service_role` com INSERT provado via `has_table_privilege`).
+
+Caminho pronto para fechar: `scripts/ops/set_missing_secrets.sh --env-file <arquivo>` com
+as chaves reais, ou colar no painel. O dry-run (`--modelo`) ja confere a lista contra o
+codigo (37 nomes) e e coberto pelo teste `set-missing-secrets.unit.mjs`.
