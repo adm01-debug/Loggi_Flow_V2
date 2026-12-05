@@ -1,5 +1,7 @@
 # 10-13 — 13 secrets com placeholder: o que quebra e como fechar
 
+- **Status**: DEPENDE_DONO (2026-12-05) — codigo integrado e correto; falha so por credencial placeholder. Troca exige as chaves reais, que nao existem em nenhum lugar acessivel a agente. Detalhe na secao "Status" abaixo.
+
 ## Sintoma
 
 Treze variaveis de ambiente das edge functions do projeto oficial (`jvfhclubfpxrtrrazrgr`)
