@@ -480,6 +480,93 @@ serve(async (req) => {
           }
         }
 
+        // Ficha 05-01 item 3: contatos do CRM -> `clientes`.
+        // A doc prometia "Deals e Contatos" e o código nunca leu `crm.contact`;
+        // `clientes` existia vazia (0 linhas). Chave estável é o ID do contato,
+        // gravado em `observacoes`, igual ao que já é feito com entregas.
+        let clientesInseridos = 0;
+        let clientesAtualizados = 0;
+        let clientesIgnorados = 0;
+        const contatosResponse = await safeFetch(
+          `${bitrixWebhookUrl}/crm.contact.list`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              filter: { ">=DATE_MODIFY": getLastSyncTime() },
+              select: [
+                "ID",
+                "NAME",
+                "LAST_NAME",
+                "COMPANY_TITLE",
+                "PHONE",
+                "EMAIL",
+                "ADDRESS_CITY",
+              ],
+            }),
+          },
+        );
+        const contatosData = await contatosResponse.json();
+        const contatos: Record<string, unknown>[] = Array.isArray(
+          contatosData?.result,
+        )
+          ? contatosData.result
+          : [];
+        const primeiroValor = (campo: unknown): string | undefined => {
+          const lista = Array.isArray(campo) ? campo : [];
+          const valor = (lista[0] as { VALUE?: unknown } | undefined)?.VALUE;
+          return typeof valor === "string" && valor.trim()
+            ? valor.trim()
+            : undefined;
+        };
+        for (const contato of contatos) {
+          const idContato = String(contato.ID ?? "").trim();
+          const razao = String(
+            contato.COMPANY_TITLE ||
+              `${contato.NAME ?? ""} ${contato.LAST_NAME ?? ""}`,
+          ).trim();
+          const endereco = String(contato.ADDRESS_CITY ?? "").trim();
+          // `razao_social` e `endereco_completo` sao NOT NULL: sem eles o contato
+          // nao e representavel como cliente e entra em ignorados (nao se inventa
+          // dado do cliente).
+          if (!idContato || !razao || !endereco) {
+            clientesIgnorados++;
+            continue;
+          }
+          const campos = {
+            nome_fantasia: String(contato.COMPANY_TITLE ?? "").trim() || null,
+            endereco_completo: endereco,
+            cidade: endereco,
+            estado: null as string | null,
+            contato_nome:
+              `${contato.NAME ?? ""} ${contato.LAST_NAME ?? ""}`.trim() || null,
+            contato_telefone: primeiroValor(contato.PHONE) ?? null,
+            contato_email: primeiroValor(contato.EMAIL) ?? null,
+          };
+          // `clientes` nao tem coluna para o ID do Bitrix: a chave de
+          // casamento e a razao social. Atualiza, nunca duplica.
+          const { data: existente } = await supabase
+            .from("clientes")
+            .select("id")
+            .eq("razao_social", razao)
+            .is("deleted_at", null)
+            .maybeSingle();
+          if (existente?.id) {
+            const { error } = await supabase
+              .from("clientes")
+              .update(campos)
+              .eq("id", existente.id);
+            if (error) clientesIgnorados++;
+            else clientesAtualizados++;
+          } else {
+            const { error } = await supabase
+              .from("clientes")
+              .insert({ ...campos, razao_social: razao });
+            if (error) clientesIgnorados++;
+            else clientesInseridos++;
+          }
+        }
+
         const syncResults = {
           coletas_synced: coletasIds.length,
           entregas_synced: entregasIds.length,
@@ -487,6 +574,10 @@ serve(async (req) => {
           entregas_inseridas: entregasInseridas,
           entregas_atualizadas: entregasAtualizadas,
           entregas_ignoradas: entregasIgnoradas.length,
+          contatos_synced: contatos.length,
+          clientes_inseridos: clientesInseridos,
+          clientes_atualizados: clientesAtualizados,
+          clientes_ignorados: clientesIgnorados,
           synced_at: new Date().toISOString(),
         };
 

@@ -50,4 +50,15 @@ rollbacks: 30,44/h · wal_to_db_ratio: 1.17 → nenhum alerta (abaixo dos limite
 ```
 
 Quando o limite estoura, a função grava o alerta em `nexus_tactical_logs` e insere a notificação sem
-exceção. A migration está na PR #591 (DDL em produção fica para o dono mergear).
+exceção.
+
+## Aplicação em produção (2026-12-04)
+
+A migration `20261203130000_fix_alerta_rollback_lanca_excecao.sql` entrou na `main` por outra PR e
+foi aplicada em produção em 2026-12-04 pelo `aplicar-migration.yml` (run `47445613833`, success).
+
+Antes: `cron.job_run_details` do job 108 (`db-rollback-wal-alert-hourly`) registrava `failed` em todas
+as execuções horárias (18:23–22:23 UTC) com `ERROR: forbidden` — ninguém era avisado de rollback/WAL
+crítico. Depois: 23:23 UTC → `succeeded | 1 row`.
+
+Conferência: `select status from cron.job_run_details where jobid=108 order by start_time desc limit 1`.
