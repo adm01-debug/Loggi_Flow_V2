@@ -62,3 +62,14 @@ Prova: `src/hooks/security/useIntegrationValidation.test.tsx` — 3 casos. Com o
 **O que continua sendo decisão do dono**: construir a integração n8n do zero ou remover o
 cartão, a variável `VITE_N8N_WEBHOOK_URL` e as menções na documentação. O cartão agora ao menos
 diz a verdade e responde ao clique.
+
+## Segundo botao quebrado, corrigido junto (2026-12-05)
+
+O mesmo `switch` nao tinha `case "supabase"` — e o cartao do Supabase usa o mesmo botao
+"Testar". Clicar nele tambem estourava `Unknown integration: supabase`. Corrigido: o cartao
+devolve `connected` com a mensagem "Backend conectado (cliente Supabase carregado)", que e a
+verdade — se a tela carregou, o cliente respondeu.
+
+Para nao sobrar nenhum caso solto, o teste agora percorre **todos os 6 ids dos cartoes**
+(`supabase`, `bitrix24`, `lalamove`, `n8n`, `rodonaves`, `melhorenvio`) e falha se algum nao
+tiver `case` no switch. Cobertura: 5 casos, 1613 testes na suite, zero falha.

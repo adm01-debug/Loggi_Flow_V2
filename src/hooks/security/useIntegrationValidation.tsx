@@ -190,6 +190,18 @@ export function useIntegrationValidation() {
         let result: IntegrationStatus;
 
         switch (name.toLowerCase()) {
+          case "supabase":
+            // O cartao do Supabase usa o mesmo botao "Testar". Se a tela
+            // carregou, o cliente ja respondeu — nao existe credencial de
+            // usuario a validar aqui. Sem este case o clique caia no default
+            // e estourava "Unknown integration: supabase".
+            result = {
+              name: "Supabase",
+              status: "connected",
+              message: "Backend conectado (cliente Supabase carregado)",
+              lastCheck: new Date(),
+            };
+            break;
           case "lalamove":
             result = await validateLalamove();
             break;
