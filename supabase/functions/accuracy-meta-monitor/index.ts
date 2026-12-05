@@ -6,7 +6,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
-import { decideEscalation, DEFAULT_ESCALATION, HistoricalNotification } from "./escalation.ts";
+import {
+  decideEscalation,
+  DEFAULT_ESCALATION,
+  HistoricalNotification,
+} from "./escalation.ts";
 
 // Etapa 162 (achado B-05): as duas chamadas externas do monitor passam pelo
 // helper com tempo limite — sem ele um provedor lento segurava o cron inteiro.
@@ -48,14 +52,20 @@ export const handler = async (req: Request): Promise<Response> => {
 
     const { data: settings, error: sErr } = await supabase
       .from("prediction_accuracy_settings")
-      .select("user_id, transportadora, target_pct, consecutive_days_alert, notify_email, notify_whatsapp, email, whatsapp_phone");
+      .select(
+        "user_id, transportadora, target_pct, consecutive_days_alert, notify_email, notify_whatsapp, email, whatsapp_phone",
+      );
 
     if (sErr) throw sErr;
 
     const rows = (settings ?? []) as SettingsRow[];
     if (rows.length === 0) {
       return new Response(
-        JSON.stringify({ success: true, evaluated: 0, notifications_created: 0 }),
+        JSON.stringify({
+          success: true,
+          evaluated: 0,
+          notifications_created: 0,
+        }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -156,16 +166,24 @@ export const handler = async (req: Request): Promise<Response> => {
           })
           .eq("id", target.id);
         if (uErr) {
-          log.error("notification update failed", { user: s.user_id, err: uErr.message });
+          log.error("notification update failed", {
+            user: s.user_id,
+            err: uErr.message,
+          });
           continue;
         }
         updated++;
         continue;
       }
 
-      const { error: nErr } = await supabase.from("notifications").insert(payload);
+      const { error: nErr } = await supabase
+        .from("notifications")
+        .insert(payload);
       if (nErr) {
-        log.error("notification insert failed", { user: s.user_id, err: nErr.message });
+        log.error("notification insert failed", {
+          user: s.user_id,
+          err: nErr.message,
+        });
         continue;
       }
       created++;
@@ -210,7 +228,8 @@ export const handler = async (req: Request): Promise<Response> => {
         dispatched.email = envioEmail.ok ? "ok" : `error:${envioEmail.reason}`;
       }
 
-      const whatsappTarget = channels.whatsapp ?? (shouldEscalateWhatsapp ? phoneDigits : null);
+      const whatsappTarget =
+        channels.whatsapp ?? (shouldEscalateWhatsapp ? phoneDigits : null);
       if (whatsappTarget) {
         const escalationSuffix = shouldEscalateWhatsapp
           ? ` [ESCALONADO: ${decision.ignoredCount} email(s) não lido(s) em ${DEFAULT_ESCALATION.windowHours}h]`
@@ -286,10 +305,16 @@ export const handler = async (req: Request): Promise<Response> => {
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    log.error("accuracy-meta-monitor failure", { error: message });
+    // `message` fica no log; o corpo devolve so o codigo, para nao expor
+    // detalhe interno ao chamador.
+    const erroId = crypto.randomUUID();
+    log.error("accuracy-meta-monitor failure", { error: message, erroId });
     return new Response(
-      JSON.stringify({ success: false, message }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      JSON.stringify({ success: false, message: "INTERNAL_ERROR", erroId }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
     );
   }
 };

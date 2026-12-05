@@ -184,11 +184,20 @@ export const handler = async (req: Request): Promise<Response> => {
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    log("ERROR", "predict-delays-scheduled failure", { error: message });
-    return new Response(JSON.stringify({ success: false, message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    // `message` fica no log; o corpo devolve so o codigo, para nao expor
+    // detalhe interno ao chamador.
+    const erroId = crypto.randomUUID();
+    log("ERROR", "predict-delays-scheduled failure", {
+      error: message,
+      erroId,
     });
+    return new Response(
+      JSON.stringify({ success: false, message: "INTERNAL_ERROR", erroId }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
+    );
   }
 };
 
