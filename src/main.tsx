@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
-import "./i18n";
 import "./index.css";
 
 // Sentry só inicializa quando o DSN está configurado (opt-in por ambiente).
