@@ -26,3 +26,13 @@ O que foi feito, sem decidir pelo dono:
 **Falta (do dono)**: decidir entre implementar o n8n (edge function + trigger + hook, tudo do zero) ou
 abandonar — e aí remover o cartão, a variável do `.env.example` e do Vercel, e a seção de
 `docs/INTEGRACAO_CONFIG.md`.
+
+## Conferência 2026-12-04 — não há código pendente, só a decisão
+
+Medido agora: `grep -rn n8n src/ supabase/` acha apenas o cartão de status em
+`src/pages/Configuracoes.tsx` (mostrando `not_configured`, que é a verdade) e a variável em
+`.env.example`, que **nenhum código lê**. Não existe edge function, hook, tabela nem trigger.
+
+Implementar o n8n do zero (function + trigger + hook + tela) é desenvolvimento de integração nova, não
+conclusão de trabalho de outro agente — não há nada parcial para terminar. O que resta é a decisão de
+produto: construir ou remover o cartão, a variável e as menções na doc. Fica com o dono.
