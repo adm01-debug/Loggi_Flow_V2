@@ -533,19 +533,22 @@ export function useDashboardWidgets() {
 
 ## 🌐 Internacionalização
 
-| Funcionalidade           | Ferramenta/Biblioteca                                                                                                        | Arquivos Principais                | Descrição                                                    |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------ |
-| **Suporte Multi-idioma** | i18next ^26.2.0 + react-i18next ^17.0.13 + i18next-browser-languagedetector ^8.2.1 (versões do `package.json` em 2026-11-23) | `src/i18n.ts`                      | PT-BR como `fallbackLng`; recursos inline, um idioma só hoje |
-| **Fuso Horário**         | date-fns-tz ^3.2.0                                                                                                           | `src/hooks/common/useTimezone.tsx` | Conversão de horários                                        |
+| Funcionalidade           | Ferramenta/Biblioteca              | Arquivos Principais                         | Descrição                                                                              |
+| ------------------------ | ---------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **Suporte Multi-idioma** | Nenhuma lib instalada (2026-12-05) | — (andaime removido; não existe no projeto) | Só PT-BR, nos próprios literais da UI. Sem i18next, react-i18next nem languagedetector |
+| **Fuso Horário**         | date-fns-tz ^3.2.0                 | `src/hooks/common/useTimezone.tsx`          | Conversão de horários                                                                  |
 
 ### Estrutura de Locales
 
-```
-src/
-└── i18n.ts        # init do i18next + recursos inline (pt-BR)
-```
+**Não existe nada de i18n no código** (verificado em 2026-12-05): sem pasta `i18n`, sem arquivos `locales/*.json`,
+sem `init` do i18next.
 
-O arquivo real é **um só**: `src/i18n.ts` na raiz de `src/` (importado em `src/main.tsx:6`). Não existe pasta `i18n` dentro de `src/`, nem arquivos `locales/*.json`. Os textos vivem em `resources` inline e só `pt-BR` está carregado; `fallbackLng` também é `pt-BR`. A tabela acima falava de PT-BR, EN e ES: **só PT-BR existe hoje**.
+O que havia — um `i18n.ts` na raiz de `src/` importado por efeito colateral em `src/main.tsx` — foi **removido**
+porque nenhum componente usava `useTranslation` e nenhuma tela lia os recursos: as 3 libs só pesavam no chunk
+principal (−58 KB, −28%, depois da remoção). A UI é PT-BR nos próprios literais.
+
+Se EN/ES entrarem no produto, o caminho é criar `src/locales/*.json` e trocar os literais por `useTranslation`
+nas telas — não reinstalar um andaime vazio. Ficha fechada: `docs/pendencias/01-08-i18n.md`.
 
 ---
 
@@ -718,7 +721,7 @@ src/
 │   ├── transportadoras/ # Rotas
 │   └── ui/              # Shadcn components
 ├── hooks/               # Custom hooks (48+)
-├── i18n.ts              # Internacionalização (ARQUIVO, não pasta — ver seção de i18n)
+
 ├── integrations/
 │   └── supabase/        # Cliente Supabase
 ├── lib/                 # Utilitários

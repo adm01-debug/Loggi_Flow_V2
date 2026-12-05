@@ -93,11 +93,12 @@ curl -X POST 'https://[PROJECT_REF].supabase.co/functions/v1/geocode-address' \
 
 ## 📡 Webhooks n8n — NÃO IMPLEMENTADO (revisado em 2026-12-02)
 
-> **Nada abaixo existe no projeto.** `grep -rn n8n src supabase` acha apenas o cartão de status em
-> `src/pages/Configuracoes.tsx` e a variável de exemplo `VITE_N8N_WEBHOOK_URL` (que nenhum código lê).
+> **Nada abaixo existe no projeto.** `grep -rn n8n src supabase` não acha nenhuma integração: o cartão de
+> status saiu da tela de Configurações e a variável `VITE_N8N_WEBHOOK_URL` saiu do `.env.example` em
+> 2026-12-05 (nenhum código a lia).
 > Não há edge function, hook, tabela nem trigger de n8n, e a função `notify_n8n_webhook()` do exemplo
 > **não existe no banco oficial**. O SQL abaixo é receita, não descrição: rodá-lo é DDL em produção.
-> Implementar ou abandonar o n8n é decisão do dono — ficha `docs/pendencias/01-06-n8n-integration.md`.
+> Para retomar, a ficha é `docs/pendencias/01-06-n8n-integration.md`.
 >
 > Para webhook de saída que **existe**, use `client_webhooks` + a edge `webhook-status`
 > (ficha 06-02).
@@ -177,7 +178,6 @@ Configure no n8n:
 - [ ] Configurar secrets no Supabase
 - [ ] Registrar webhook Lalamove
 - [ ] Testar Edge Functions
-- [ ] Configurar webhooks n8n (opcional)
 - [ ] Configurar integração Bitrix24 (opcional)
 
 ---

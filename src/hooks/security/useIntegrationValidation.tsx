@@ -17,7 +17,6 @@ export function useIntegrationValidation() {
     { name: "Bitrix24", status: "not_configured" },
     { name: "Rodonaves", status: "not_configured" },
     { name: "Melhor Envio", status: "not_configured" },
-    { name: "n8n", status: "not_configured" },
   ]);
 
   const validateLalamove = useCallback(async (): Promise<IntegrationStatus> => {
@@ -217,18 +216,6 @@ export function useIntegrationValidation() {
           case "melhorenvio":
           case "melhor envio":
             result = await validateMelhorEnvio();
-            break;
-          case "n8n":
-            // Ficha 01-06: nao existe integracao n8n no projeto (sem edge
-            // function, sem tabela). O cartao existe para deixar o status
-            // honesto na tela, entao "Testar" devolve not_configured em vez de
-            // estourar "Unknown integration" como rejeicao nao tratada.
-            result = {
-              name: "n8n",
-              status: "not_configured",
-              message: "Integração n8n ainda não instalada neste projeto",
-              lastCheck: new Date(),
-            };
             break;
           default:
             throw new Error(`Unknown integration: ${name}`);
