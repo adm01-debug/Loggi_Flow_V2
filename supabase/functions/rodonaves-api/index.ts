@@ -13,10 +13,7 @@ import { getRedisClient } from "../_shared/redis.ts";
 import { log } from "../_shared/logger.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
-import {
-  mapWithLimit,
-  withFallback,
-} from "./fallback.ts";
+import { mapWithLimit, withFallback } from "./fallback.ts";
 
 // Rodonaves API Gateways
 const TRACKING_GATEWAY = "https://tracking-apigateway.rte.com.br";
@@ -420,13 +417,18 @@ async function checkCoverage(rawZip: string) {
     return { zipCode: zip, covered, unit: data, source: "unittocity" as const };
   } catch (error) {
     // Malha indisponível não deve impedir a cotação — retorna indeterminado.
-    const message = error instanceof Error ? error.message : String(error);
+    // O motivo vai para o log; o cliente recebe só o código estável, porque o
+    // texto de um erro interno pode carregar caminho de arquivo ou de tabela.
+    log.warn("[rodonaves-api] malha unittocity indisponivel", {
+      zipCode: zip,
+      motivo: error instanceof Error ? error.message : String(error),
+    });
     return {
       zipCode: zip,
       covered: null,
       unit: null,
       source: "indisponivel" as const,
-      reason: message,
+      reason: "COVERAGE_INDISPONIVEL",
     };
   }
 }
@@ -658,17 +660,13 @@ async function getDeliveryProofHQ(p: Record<string, unknown>) {
 async function getDeliveryInfo(p: Record<string, unknown>) {
   return withFallback(
     () =>
-      apiGet(
-        TRACKING_GATEWAY,
-        "/api/v1/deliveryreceipt/deliveryInformation",
-        {
-          TaxIdRegistration: p.taxIdRegistration as string,
-          InvoiceNumber: p.invoiceNumber as string,
-          InvoiceKey: p.invoiceKey as string,
-          ProtocolNumber: p.protocolNumber as string,
-          CTeNumber: p.cTeNumber as number,
-        },
-      ),
+      apiGet(TRACKING_GATEWAY, "/api/v1/deliveryreceipt/deliveryInformation", {
+        TaxIdRegistration: p.taxIdRegistration as string,
+        InvoiceNumber: p.invoiceNumber as string,
+        InvoiceKey: p.invoiceKey as string,
+        ProtocolNumber: p.protocolNumber as string,
+        CTeNumber: p.cTeNumber as number,
+      }),
     {
       fallback: "tracking-steps",
       note: "deliveryInformation responde 403: destino detalhado pelas etapas de rastreio.",
@@ -727,10 +725,13 @@ async function getDeliveryReceiptByProtocols(p: Record<string, unknown>) {
       );
       if (!res.ok) {
         const body = await res.text();
-        log.error("[rodonaves-api] Falha ao buscar comprovantes por protocolos:", {
-          status: res.status,
-          body: body.slice(0, 500),
-        });
+        log.error(
+          "[rodonaves-api] Falha ao buscar comprovantes por protocolos:",
+          {
+            status: res.status,
+            body: body.slice(0, 500),
+          },
+        );
         if (res.status === 403) {
           throw new RTEError(
             "Falha ao buscar comprovantes por protocolos",
@@ -768,10 +769,10 @@ async function getOccurrenceReceipt(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(TRACKING_GATEWAY, "/api/v1/occurrencereceipt", {
-    BillOfLadingId: p.billOfLadingId as number,
-    OccurenceCode: p.occurrenceCode as string,
-    LoadImageContent: p.loadImageContent as boolean,
-  }),
+        BillOfLadingId: p.billOfLadingId as number,
+        OccurenceCode: p.occurrenceCode as string,
+        LoadImageContent: p.loadImageContent as boolean,
+      }),
     {
       fallback: "local",
       note: "occurrence-receipt responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -783,10 +784,10 @@ async function getOccurrenceReceiptList(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(TRACKING_GATEWAY, "/api/v1/occurrencereceipt/list", {
-    BillOfLadingId: p.billOfLadingId as number,
-    OccurenceCode: p.occurrenceCode as string,
-    LoadImageContent: p.loadImageContent as boolean,
-  }),
+        BillOfLadingId: p.billOfLadingId as number,
+        OccurenceCode: p.occurrenceCode as string,
+        LoadImageContent: p.loadImageContent as boolean,
+      }),
     {
       fallback: "local",
       note: "occurrence-receipt-list responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -798,10 +799,10 @@ async function getOccurrenceReceiptImageUrl(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(TRACKING_GATEWAY, "/api/v1/occurrencereceipt/imageurl", {
-    BillOfLadingId: p.billOfLadingId as number,
-    OccurenceCode: p.occurrenceCode as string,
-    RemoveImageUrlExpire: p.removeImageUrlExpire as boolean,
-  }),
+        BillOfLadingId: p.billOfLadingId as number,
+        OccurenceCode: p.occurrenceCode as string,
+        RemoveImageUrlExpire: p.removeImageUrlExpire as boolean,
+      }),
     {
       fallback: "local",
       note: "occurrence-receipt-image responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -816,20 +817,16 @@ async function getOrders(p: Record<string, unknown>) {
   const hasRange = Boolean(p.startDate) && Boolean(p.endDate);
   return withFallback(
     () =>
-      apiGet(
-        TRACKING_GATEWAY,
-        "/api/v1/orders/ordersbydaterangepagination",
-        {
-          TaxIdRegistration: p.taxIdRegistration as string,
-          CustomerType: p.customerType as number,
-          StartDate: p.startDate as string,
-          EndDate: p.endDate as string,
-          Page: p.page as number,
-          AmountByPage: p.amountByPage as number,
-          InvoiceNumber: p.invoiceNumber as string,
-          CTeNumber: p.cTeNumber as number,
-        },
-      ),
+      apiGet(TRACKING_GATEWAY, "/api/v1/orders/ordersbydaterangepagination", {
+        TaxIdRegistration: p.taxIdRegistration as string,
+        CustomerType: p.customerType as number,
+        StartDate: p.startDate as string,
+        EndDate: p.endDate as string,
+        Page: p.page as number,
+        AmountByPage: p.amountByPage as number,
+        InvoiceNumber: p.invoiceNumber as string,
+        CTeNumber: p.cTeNumber as number,
+      }),
     {
       fallback: hasRange ? "track-batch" : "local",
       note: hasRange
@@ -946,11 +943,11 @@ async function saveCustomer(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiMutate(
-    CUSTOMER_GATEWAY,
-    "POST",
-    "/api/v1/customer/savecustomer",
-    p.body,
-  ),
+        CUSTOMER_GATEWAY,
+        "POST",
+        "/api/v1/customer/savecustomer",
+        p.body,
+      ),
     {
       fallback: "local",
       note: "customer-save responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -960,8 +957,7 @@ async function saveCustomer(p: Record<string, unknown>) {
 
 async function getCustomerById(id: number) {
   return withFallback(
-    () =>
-      apiGet(CUSTOMER_GATEWAY, `/api/v1/customer/${id}`, {}),
+    () => apiGet(CUSTOMER_GATEWAY, `/api/v1/customer/${id}`, {}),
     {
       fallback: "local",
       note: "customer-get-by-id responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -973,10 +969,10 @@ async function getCustomersByDate(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(CUSTOMER_GATEWAY, "/api/v1/customer", {
-    LastChangedDate: p.lastChangedDate as string,
-    Page: p.page as number,
-    AmountByPage: p.amountByPage as number,
-  }),
+        LastChangedDate: p.lastChangedDate as string,
+        Page: p.page as number,
+        AmountByPage: p.amountByPage as number,
+      }),
     {
       fallback: "local",
       note: "customer-list responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -996,11 +992,11 @@ async function getCustomerByDescription(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(CUSTOMER_GATEWAY, "/api/v1/customer/getbydescription", {
-    Key: p.key as string,
-    Description: p.description as string,
-    Page: p.page as number,
-    AmountByPage: p.amountByPage as number,
-  }),
+        Key: p.key as string,
+        Description: p.description as string,
+        Page: p.page as number,
+        AmountByPage: p.amountByPage as number,
+      }),
     {
       fallback: "local",
       note: "customer-search responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -1012,11 +1008,11 @@ async function getCustomerFullByDescription(p: Record<string, unknown>) {
   return withFallback(
     () =>
       apiGet(CUSTOMER_GATEWAY, "/api/v1/customer/getfullbydescription", {
-    Key: p.key as string,
-    Description: p.description as string,
-    Page: p.page as number,
-    AmountByPage: p.amountByPage as number,
-  }),
+        Key: p.key as string,
+        Description: p.description as string,
+        Page: p.page as number,
+        AmountByPage: p.amountByPage as number,
+      }),
     {
       fallback: "local",
       note: "customer-search-full responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -1028,10 +1024,10 @@ async function getAddressesByTaxId(taxId: string) {
   return withFallback(
     () =>
       apiGet(
-    CUSTOMER_GATEWAY,
-    `/api/v1/address/getbytaxidregistration/${taxId}`,
-    {},
-  ),
+        CUSTOMER_GATEWAY,
+        `/api/v1/address/getbytaxidregistration/${taxId}`,
+        {},
+      ),
     {
       fallback: "local",
       note: "address-list responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -1041,8 +1037,7 @@ async function getAddressesByTaxId(taxId: string) {
 
 async function createAddress(p: Record<string, unknown>) {
   return withFallback(
-    () =>
-      apiMutate(CUSTOMER_GATEWAY, "POST", "/api/v1/address", p.body),
+    () => apiMutate(CUSTOMER_GATEWAY, "POST", "/api/v1/address", p.body),
     {
       fallback: "local",
       note: "address-create responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -1052,8 +1047,7 @@ async function createAddress(p: Record<string, unknown>) {
 
 async function updateAddress(p: Record<string, unknown>) {
   return withFallback(
-    () =>
-      apiMutate(CUSTOMER_GATEWAY, "PUT", "/api/v1/address", p.body),
+    () => apiMutate(CUSTOMER_GATEWAY, "PUT", "/api/v1/address", p.body),
     {
       fallback: "local",
       note: "address-update responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -1063,8 +1057,7 @@ async function updateAddress(p: Record<string, unknown>) {
 
 async function deleteAddress(id: number) {
   return withFallback(
-    () =>
-      apiMutate(CUSTOMER_GATEWAY, "DELETE", `/api/v1/address/${id}`),
+    () => apiMutate(CUSTOMER_GATEWAY, "DELETE", `/api/v1/address/${id}`),
     {
       fallback: "local",
       note: "address-delete responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -1074,8 +1067,7 @@ async function deleteAddress(id: number) {
 
 async function updatePerson(p: Record<string, unknown>) {
   return withFallback(
-    () =>
-      apiMutate(CUSTOMER_GATEWAY, "PUT", "/api/v1/person", p.body),
+    () => apiMutate(CUSTOMER_GATEWAY, "PUT", "/api/v1/person", p.body),
     {
       fallback: "local",
       note: "person-update responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -1116,26 +1108,23 @@ async function getAvailablePickupDatesByParams(p: Record<string, unknown>) {
   const protocol = Number(p.protocol ?? 0);
   return withFallback(
     () =>
-      apiGet(
-        PICKUP_GATEWAY,
-        "/api/v1/pickup/getavaliablepickupdatebyparms",
-        {
-          OriginUnit: p.originUnit as number,
-          PersonId: p.personId as number,
-          Cep: p.cep as string,
-          Address: p.address as string,
-          Number: p.number as string,
-          Supplement: p.supplement as string,
-          District: p.district as string,
-          City: p.city as string,
-          UnitFederationCode: p.unitFederationCode as string,
-        },
-      ),
+      apiGet(PICKUP_GATEWAY, "/api/v1/pickup/getavaliablepickupdatebyparms", {
+        OriginUnit: p.originUnit as number,
+        PersonId: p.personId as number,
+        Cep: p.cep as string,
+        Address: p.address as string,
+        Number: p.number as string,
+        Supplement: p.supplement as string,
+        District: p.district as string,
+        City: p.city as string,
+        UnitFederationCode: p.unitFederationCode as string,
+      }),
     {
       fallback: protocol > 0 ? "pickup-available-dates" : "local",
-      note: protocol > 0
-        ? "getavaliablepickupdatebyparms responde 403: datas obtidas pelo protocolo da coleta."
-        : "getavaliablepickupdatebyparms responde 403: informe o protocolo da coleta para ver as datas.",
+      note:
+        protocol > 0
+          ? "getavaliablepickupdatebyparms responde 403: datas obtidas pelo protocolo da coleta."
+          : "getavaliablepickupdatebyparms responde 403: informe o protocolo da coleta para ver as datas.",
     },
     protocol > 0 ? () => getAvailablePickupDates(protocol) : undefined,
   );
@@ -1171,12 +1160,12 @@ async function resendExpressPickup(id: number) {
   return withFallback(
     () =>
       apiMutate(
-    PICKUP_GATEWAY,
-    "POST",
-    "/api/v1/pickup/resendrodonavesexpresspickup",
-    undefined,
-    { id },
-  ),
+        PICKUP_GATEWAY,
+        "POST",
+        "/api/v1/pickup/resendrodonavesexpresspickup",
+        undefined,
+        { id },
+      ),
     {
       fallback: "local",
       note: "pickup-resend-express responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -1251,16 +1240,12 @@ async function getAddressByZipCode(zipCode: string) {
 async function trackingStepsBot(p: Record<string, unknown>) {
   return withFallback(
     () =>
-      apiGet(
-        SELFATTENDANCE_GATEWAY,
-        "/webapi/tracking/v1/tracking-steps-bot",
-        {
-          TaxIdRegistration: p.taxIdRegistration as string,
-          InvoiceNumber: p.invoiceNumber as string,
-          InvoiceKey: p.invoiceKey as string,
-          ProtocolNumber: p.protocolNumber as string,
-        },
-      ),
+      apiGet(SELFATTENDANCE_GATEWAY, "/webapi/tracking/v1/tracking-steps-bot", {
+        TaxIdRegistration: p.taxIdRegistration as string,
+        InvoiceNumber: p.invoiceNumber as string,
+        InvoiceKey: p.invoiceKey as string,
+        ProtocolNumber: p.protocolNumber as string,
+      }),
     {
       fallback: "tracking-steps",
       note: "tracking-steps-bot responde 403: etapas obtidas pelo gateway de rastreio.",
@@ -1313,11 +1298,9 @@ async function getUnitData(unitId?: number) {
 async function getUnitCalendarByProtocol(protocol: number) {
   return withFallback(
     () =>
-      apiGet(
-    SELFATTENDANCE_GATEWAY,
-    "/webapi/unit/v1/calenderunitbyprotocol",
-    { protocol },
-  ),
+      apiGet(SELFATTENDANCE_GATEWAY, "/webapi/unit/v1/calenderunitbyprotocol", {
+        protocol,
+      }),
     {
       fallback: "local",
       note: "unit-calendar responde 403 (gestão interna da RTE): sem alternativa liberada neste contrato.",
@@ -2033,10 +2016,9 @@ Deno.serve(async (req) => {
       return validationErrorResponse(error, corsHeaders);
     }
     if (error instanceof RTEError) {
-      log.error(
-        `[rodonaves-api] ${error.code} @ ${error.gateway}:`,
-        { message: error.message },
-      );
+      log.error(`[rodonaves-api] ${error.code} @ ${error.gateway}:`, {
+        message: error.message,
+      });
       const status =
         error.code === "RTE_SCOPE_BLOCKED"
           ? 403
