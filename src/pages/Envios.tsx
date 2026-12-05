@@ -432,9 +432,11 @@ export default function Envios() {
 
   const createMut = useMutation({
     mutationFn: async (d: typeof emptyForm) => {
-      const numero = `ENT-${Date.now().toString().slice(-8)}`;
+      // numero_entrega fica de fora: a trigger generate_entrega_numero() no
+      // banco numera (ENT-<ano>-<seq>) a partir de entrega_seq. O valor gerado
+      // no cliente (ENT-<timestamp>) furava a sequencia e podia colidir com o
+      // UNIQUE da coluna.
       const { error } = await supabase.from("entregas").insert({
-        numero_entrega: numero,
         cliente_id: d.cliente_id || null,
         endereco_entrega: d.endereco_entrega,
         contato_cliente: d.contato_cliente || null,
@@ -489,7 +491,9 @@ export default function Envios() {
     },
     onError: (e) => {
       playError();
-      toast.error(mensagemRecusaTransicao(e, "entrega") ?? "Erro: " + e.message);
+      toast.error(
+        mensagemRecusaTransicao(e, "entrega") ?? "Erro: " + e.message,
+      );
     },
   });
 
@@ -515,7 +519,9 @@ export default function Envios() {
       .update({ status })
       .in("id", ids);
     if (error)
-      toast.error(mensagemRecusaTransicao(error, "entrega") ?? "Erro: " + error.message);
+      toast.error(
+        mensagemRecusaTransicao(error, "entrega") ?? "Erro: " + error.message,
+      );
     else {
       qc.invalidateQueries({ queryKey: ["entregas"] });
       clearSelection();

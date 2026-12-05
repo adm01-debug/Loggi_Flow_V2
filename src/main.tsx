@@ -26,11 +26,14 @@ if (sentryDsn) {
 // the app being stuck on an old cached splash screen.
 if (typeof window !== "undefined" && "serviceWorker" in navigator) {
   const host = window.location.hostname;
+  // Comparação por igualdade/sufixo exato com ponto: `includes()` casaria
+  // "evil-lovable.app.atacante.com" e apagaria os caches do PWA em domínio
+  // alheio.
   const isPreview =
-    host.includes("lovableproject.com") ||
-    host.includes("lovable.app") ||
-    host.includes("lovable.dev") ||
-    host === "localhost";
+    host === "localhost" ||
+    ["lovableproject.com", "lovable.app", "lovable.dev"].some(
+      (d) => host === d || host.endsWith(`.${d}`),
+    );
   if (isPreview) {
     navigator.serviceWorker
       .getRegistrations()

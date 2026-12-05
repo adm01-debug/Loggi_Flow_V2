@@ -73,7 +73,7 @@ describe("PickupDialog — criar coleta", () => {
 
     await waitFor(() => expect(insertMock).toHaveBeenCalledTimes(1));
     const payload = insertMock.mock.calls[0][0] as Record<string, unknown>;
-    expect(payload.numero_coleta).toBe("COL-TESTE1");
+    expect(payload).not.toHaveProperty("numero_coleta");
     expect(payload.endereco_coleta).toContain("Rua das Coletas");
     expect(payload.status).toBe("aguardando_liberacao");
     expect(payload.qtd_volumes).toBe(0);
