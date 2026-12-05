@@ -17,13 +17,12 @@ export function internalErrorResponse(
     return validationErrorResponse(err, headers);
   }
 
-  log.error(`[${tag}] Error:`, { error: String(err) });
+  // O texto do erro fica no log; o cliente recebe so um codigo de correlacao.
+  const erroId = crypto.randomUUID();
+  log.error(`[${tag}] Error:`, { error: String(err), erroId });
 
-  return new Response(
-    JSON.stringify({ error: "INTERNAL_ERROR" }),
-    {
-      status: 500,
-      headers: { ...headers, "Content-Type": "application/json" },
-    },
-  );
+  return new Response(JSON.stringify({ error: "INTERNAL_ERROR", erroId }), {
+    status: 500,
+    headers: { ...headers, "Content-Type": "application/json" },
+  });
 }

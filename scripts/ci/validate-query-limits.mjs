@@ -118,13 +118,20 @@ const DEFERRED_WINDOW = 2000;
 function hasDeferredCap(text, variable, start) {
   if (!variable) return false;
   const fimJanela = Math.min(text.length, start + DEFERRED_WINDOW);
-  const re = new RegExp(`\\b${variable.replace(/[.[\]{}()*+?^|]/g, "\\$&")}\\b`, "g");
-  for (const match of text.slice(0, fimJanela).matchAll(re)) {
-    if (match.index < start) continue;
-    const depois = text.slice(match.index + variable.length, match.index + variable.length + 40);
-    if (!/^\s*\./.test(depois)) continue;
-    const end = chainEnd(text, match.index);
-    if (CAPS.some((cap) => text.slice(match.index, end).includes(cap))) return true;
+  // Procura a ocorrencia com indexOf em vez de montar uma RegExp com o nome da variavel dentro:
+  // o nome vem do proprio codigo-fonte, mas concatenar texto em `new RegExp` e o que o CodeQL
+  // sinaliza como sanitizacao incompleta. A fronteira de palavra que `\b` dava agora e explicita.
+  const ehIdentificador = (c) => c !== undefined && /[A-Za-z0-9_$]/.test(c);
+  let pos = text.indexOf(variable, start);
+  while (pos !== -1 && pos < fimJanela) {
+    const fim = pos + variable.length;
+    const antesOk = !ehIdentificador(text[pos - 1]);
+    const depois = text.slice(fim, fim + 40);
+    if (antesOk && /^\s*\./.test(depois)) {
+      const end = chainEnd(text, pos);
+      if (CAPS.some((cap) => text.slice(pos, end).includes(cap))) return true;
+    }
+    pos = text.indexOf(variable, pos + 1);
   }
   return false;
 }
