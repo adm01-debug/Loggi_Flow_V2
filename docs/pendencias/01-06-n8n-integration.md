@@ -3,7 +3,7 @@
 - **Origem**: seção 1 (AUSENTE) da auditoria 2026-11-20.
 - **O que falta**: useN8n/useN8nReal, supabase/functions/n8n-integration, trigger notify_n8n_webhook, VITE_N8N_WEBHOOK_URL.
 - **Estado real**: AUSENTE — verificar se ainda inexiste em main.
-- **Status**: PARCIAL — docs e UI pararam de prometer n8n (2026-12-02); implementar ou abandonar segue com o dono
+- **Status**: PARCIAL — docs e UI pararam de prometer n8n (2026-12-02) e o botão "Testar" do cartão foi corrigido (2026-12-05); implementar ou abandonar segue com o dono
 - **Evidência (2026-11-29)**: Conferido por mim. Não há pasta n8n em supabase/functions/. Em src/ a única menção é o card de src/pages/Configuracoes.tsx:104-107 (status por findStatus("n8n", "unknown")). Ninguém lê VITE_N8N_WEBHOOK_URL. O snapshot do banco não tem tabela, função ou trigger n8n; só a migration 20260102100003 n8n_workflows consta como aplicada, sem a tabela. Docs já corrigidos: DOCUMENTATION.md:446 aponta a pendência ('function nao existe') e docs/MELHORIAS.md:36 diz que useN8n '❌ nunca existiu'. Docs que ainda prometem: docs/MELHORIAS.md:45, :87 (useN8nReal.tsx na árvore), :112, :155-156 e :170 ('- [x] Integração n8n'); docs/INTEGRACAO_CONFIG.md:85-164 (trigger notify_n8n_webhook); .env.example:16-17; docs/agentes/deploy.md:61 lista VITE_N8N_WEBHOOK_URL entre as variáveis 'Usadas pelo build'.
 - **Falta (2026-11-29)**: Decisão do dono: implementar o n8n ou abandonar. Se abandonar: remover o card de src/pages/Configuracoes.tsx:103-108; remover VITE_N8N_WEBHOOK_URL de .env.example:16-17 e do Vercel, e tirá-la de docs/agentes/deploy.md:61; corrigir docs/MELHORIAS.md:45, 87, 112, 155-156 e 170 e docs/INTEGRACAO_CONFIG.md:85-164. Se implementar: edge function, trigger e hook ainda não existem.
 
@@ -36,3 +36,40 @@ Medido agora: `grep -rn n8n src/ supabase/` acha apenas o cartão de status em
 Implementar o n8n do zero (function + trigger + hook + tela) é desenvolvimento de integração nova, não
 conclusão de trabalho de outro agente — não há nada parcial para terminar. O que resta é a decisão de
 produto: construir ou remover o cartão, a variável e as menções na doc. Fica com o dono.
+
+## Correção 2026-12-05 — o botão "Testar" do cartão n8n estava quebrado (bug real, corrigido)
+
+A conferência de 2026-12-04 parou no cartão e não testou o que ele **faz**. Medido agora, o
+botão "Testar" de cada cartão chama `handleValidateIntegration(int.id)`
+(`src/pages/Configuracoes.tsx:365`) → `validateSingle("n8n")`
+(`src/hooks/security/useIntegrationValidation.tsx`). O `switch` desse hook não tinha
+`case 'n8n'`, então caía em `default: throw new Error("Unknown integration: n8n")` — e o `try`
+não captura, então o clique produzia **rejeição de promise não tratada**, sem toast e sem
+mensagem na tela.
+
+Isto não era decisão de produto: era um botão sem função. Corrigido sem remover o cartão
+(preserva a intenção registrada nas seções acima):
+
+- `case 'n8n'` devolve `{ status: 'not_configured', message: 'Integração n8n ainda não
+instalada neste projeto' }` em vez de estourar;
+- `n8n` entrou no estado inicial do hook, para a tela conseguir refletir o status;
+- `not_configured` com mensagem agora emite `toast.info`, então o clique tem resposta visível;
+- o `default` continua lançando para integração de fato desconhecida (o fix não engoliu o erro).
+
+Prova: `src/hooks/security/useIntegrationValidation.test.tsx` — 3 casos. Com o fix revertido,
+2 deles falham; com o fix, os 3 passam. Suíte completa: 164 arquivos, 1611 testes, zero falha.
+
+**O que continua sendo decisão do dono**: construir a integração n8n do zero ou remover o
+cartão, a variável `VITE_N8N_WEBHOOK_URL` e as menções na documentação. O cartão agora ao menos
+diz a verdade e responde ao clique.
+
+## Segundo botao quebrado, corrigido junto (2026-12-05)
+
+O mesmo `switch` nao tinha `case "supabase"` — e o cartao do Supabase usa o mesmo botao
+"Testar". Clicar nele tambem estourava `Unknown integration: supabase`. Corrigido: o cartao
+devolve `connected` com a mensagem "Backend conectado (cliente Supabase carregado)", que e a
+verdade — se a tela carregou, o cliente respondeu.
+
+Para nao sobrar nenhum caso solto, o teste agora percorre **todos os 6 ids dos cartoes**
+(`supabase`, `bitrix24`, `lalamove`, `n8n`, `rodonaves`, `melhorenvio`) e falha se algum nao
+tiver `case` no switch. Cobertura: 5 casos, 1613 testes na suite, zero falha.
