@@ -852,6 +852,26 @@ export default function CotacaoMultiCanal() {
                     bestValue={melhorCotacao.valor_cotado}
                     carrierName={nomeTransportadora(melhorCotacao)}
                     averageValue={averageValue}
+                    onNegotiate={() => {
+                      const msg = encodeURIComponent(
+                        `Olá! Sobre a cotação com ${nomeTransportadora(melhorCotacao)}: ` +
+                          `o valor de R$ ${(melhorCotacao.valor_cotado ?? 0).toFixed(2)} ` +
+                          `é a melhor oferta desta consulta. Podemos fechar nesse valor?`,
+                      );
+                      window.open(
+                        `https://wa.me/?text=${msg}`,
+                        "_blank",
+                        "noopener,noreferrer",
+                      );
+                      toast.success(
+                        "Argumento aberto no WhatsApp — escolha a transportadora",
+                      );
+                    }}
+                    onAccept={() => {
+                      toast.success(
+                        `Oferta de ${nomeTransportadora(melhorCotacao)} aceita: R$ ${(melhorCotacao.valor_cotado ?? 0).toFixed(2)}`,
+                      );
+                    }}
                   />
                 </motion.div>
               )}
