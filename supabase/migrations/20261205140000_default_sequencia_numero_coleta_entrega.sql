@@ -17,6 +17,7 @@ CREATE OR REPLACE FUNCTION public.proximo_numero_coleta()
 RETURNS TEXT
 LANGUAGE sql
 VOLATILE
+SET search_path = public
 AS $$
   SELECT 'COL-' || TO_CHAR(NOW(), 'YYYY') || '-' || LPAD(nextval('public.coleta_seq')::TEXT, 4, '0');
 $$;
@@ -25,6 +26,7 @@ CREATE OR REPLACE FUNCTION public.proximo_numero_entrega()
 RETURNS TEXT
 LANGUAGE sql
 VOLATILE
+SET search_path = public
 AS $$
   SELECT 'ENT-' || TO_CHAR(NOW(), 'YYYY') || '-' || LPAD(nextval('public.entrega_seq')::TEXT, 4, '0');
 $$;
