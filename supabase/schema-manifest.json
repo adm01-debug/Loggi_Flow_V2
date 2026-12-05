@@ -3013,6 +3013,7 @@
         "user_notification_preferences.update_user_notification_preferences_updated_at": "12cf2f49c8e395b8362db8f14bec6855"
     },
     "functions": {
+        "f:exigir_aal2()": "dcdc6042fa0f3d45d1f44794ae23405e",
         "f:get_rls_audit()": "febdddaffac6a6635444c01e2f7e4ff3",
         "f:get_wal_health()": "ac4d86e006817847ddf0d5a4a5034e04",
         "f:handle_new_user()": "4c24e6be794ac11936fa80fcbaa390d4",
@@ -3442,7 +3443,7 @@
         "e:public.frete_interno_status|PUBLIC|USAGE|grantor=postgres": "68934a3e9455fa72420237eb05902327",
         "e:public.frete_interno_status|postgres|USAGE|grantor=postgres": "68934a3e9455fa72420237eb05902327"
     },
-    "generated_at": "2026-12-04T23:43:56Z",
+    "generated_at": "2026-12-05T13:53:14Z",
     "column_grants": {
     },
     "schema_grants": {
@@ -3550,9 +3551,12 @@
     },
     "format_version": 2,
     "routine_grants": {
+        "f:exigir_aal2()|postgres|EXECUTE|grantor=postgres": "68934a3e9455fa72420237eb05902327",
         "f:get_rls_audit()|postgres|EXECUTE|grantor=postgres": "68934a3e9455fa72420237eb05902327",
         "f:get_wal_health()|postgres|EXECUTE|grantor=postgres": "68934a3e9455fa72420237eb05902327",
+        "f:exigir_aal2()|service_role|EXECUTE|grantor=postgres": "68934a3e9455fa72420237eb05902327",
         "f:handle_new_user()|postgres|EXECUTE|grantor=postgres": "68934a3e9455fa72420237eb05902327",
+        "f:exigir_aal2()|authenticated|EXECUTE|grantor=postgres": "68934a3e9455fa72420237eb05902327",
         "f:record_heartbeat()|postgres|EXECUTE|grantor=postgres": "68934a3e9455fa72420237eb05902327",
         "f:update_user_rank()|postgres|EXECUTE|grantor=postgres": "68934a3e9455fa72420237eb05902327",
         "f:audit_log_trigger()|postgres|EXECUTE|grantor=postgres": "68934a3e9455fa72420237eb05902327",
