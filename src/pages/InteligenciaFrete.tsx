@@ -2,7 +2,9 @@
 import { useState } from "react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { toast } from "sonner";
 import { useFreightIntelligence } from "@/hooks/logistics/useFreightIntelligence";
+import { useExport } from "@/hooks/common/useExport";
 import { formatCurrency } from "@/lib/formatters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -54,6 +56,8 @@ const pieColors = [
 
 export default function InteligenciaFrete() {
   const [activeTab, setActiveTab] = useState("impacto");
+  const { exportToPDF } = useExport();
+  const [exportando, setExportando] = useState(false);
   const {
     isLoading,
     isError,
@@ -103,6 +107,39 @@ export default function InteligenciaFrete() {
     custoMedio: Math.round(r.custoMedio * 100) / 100,
     entregas: r.entregas,
   }));
+
+  const handleExportarPDF = async () => {
+    if (regionAnalysis.length === 0) {
+      toast.info("Sem dados para exportar nesta análise");
+      return;
+    }
+    setExportando(true);
+    try {
+      const linhas = regionAnalysis.map((r) => ({
+        Estado: r.estado,
+        Entregas: r.entregas,
+        "Custo total": formatCurrency(r.custoTotal),
+        "Custo médio": formatCurrency(r.custoMedio),
+        "Custo máximo": formatCurrency(r.custoMax),
+      }));
+      linhas.push({
+        Estado: "TOTAL",
+        Entregas: summary.totalEntregas,
+        "Custo total": formatCurrency(summary.totalFreight),
+        "Custo médio": formatCurrency(summary.avgFreight),
+        "Custo máximo": "",
+      });
+      await exportToPDF(linhas, {
+        filename: "inteligencia-frete",
+        title: "Inteligência de Frete — Análise por Estado",
+      });
+      toast.success("Relatório PDF gerado");
+    } catch (e) {
+      toast.error(`Falha ao gerar PDF: ${(e as Error).message}`);
+    } finally {
+      setExportando(false);
+    }
+  };
 
   const regionPieData = regionAnalysis.slice(0, 8).map((r) => ({
     name: r.estado,
@@ -722,8 +759,11 @@ export default function InteligenciaFrete() {
                     variant="outline"
                     size="sm"
                     className="w-full h-8 text-[11px] gap-2"
+                    onClick={handleExportarPDF}
+                    disabled={exportando}
                   >
-                    <Download className="w-3 h-3" /> PDF Detalhado
+                    <Download className="w-3 h-3" />
+                    {exportando ? "Gerando..." : "PDF Detalhado"}
                   </Button>
                 </div>
               </div>

@@ -739,6 +739,17 @@ export default function RastreamentoRealTime() {
                   <Button
                     variant="outline"
                     className="w-full h-12 rounded-xl font-black uppercase tracking-widest text-[9px] border-2 border-primary/30 text-primary hover:bg-primary/10 shadow-lg shadow-primary/5"
+                    onClick={() => {
+                      const protocolo = `NXS-${String(shipment.numero).replace(/\W/g, "")}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+                      navigator.clipboard
+                        .writeText(protocolo)
+                        .then(() =>
+                          toast.success(`Protocolo ${protocolo} copiado`),
+                        )
+                        .catch(() =>
+                          toast.info(`Protocolo de suporte: ${protocolo}`),
+                        );
+                    }}
                   >
                     Acionar Nexus Support_API
                   </Button>
