@@ -480,6 +480,53 @@ serve(async (req) => {
           }
         }
 
+        // Ficha 05-12: coletas tinham o mesmo trabalho pela metade que as
+        // entregas — a SPA era lida e os ids guardados, mas nenhum card virava
+        // linha em `coletas`. Mesmo padrão das entregas: ID do card como
+        // `codigo_rastreamento` (chave estável), título como `numero_coleta`
+        // (NOT NULL UNIQUE) e endereço literal honesto, já que o mapa de
+        // `ufCrm_*` ainda depende da credencial do Bitrix (ver ficha).
+        let coletasInseridas = 0;
+        let coletasAtualizadas = 0;
+        const coletasIgnoradas: string[] = [];
+        for (const item of itensDe(coletasData)) {
+          const codigo = String(item.id);
+          const numero = String(item.title ?? "").trim();
+          if (!numero) {
+            coletasIgnoradas.push(codigo);
+            continue;
+          }
+          const { data: existente } = await supabase
+            .from("coletas")
+            .select("id")
+            .eq("codigo_rastreamento", codigo)
+            .maybeSingle();
+          if (existente?.id) {
+            const { error } = await supabase
+              .from("coletas")
+              .update({ numero_coleta: numero })
+              .eq("id", existente.id);
+            if (error) {
+              coletasIgnoradas.push(codigo);
+            } else {
+              coletasAtualizadas++;
+            }
+          } else {
+            const { error } = await supabase.from("coletas").insert({
+              numero_coleta: numero,
+              endereco_coleta: "Importado do Bitrix24",
+              codigo_rastreamento: codigo,
+              status: "aguardando_liberacao",
+              observacoes: "Ingerido pelo sync_deals (Bitrix24)",
+            });
+            if (error) {
+              coletasIgnoradas.push(codigo);
+            } else {
+              coletasInseridas++;
+            }
+          }
+        }
+
         // Ficha 05-01 item 3: contatos do CRM -> `clientes`.
         // A doc prometia "Deals e Contatos" e o código nunca leu `crm.contact`;
         // `clientes` existia vazia (0 linhas). Chave estável é o ID do contato,
@@ -569,6 +616,9 @@ serve(async (req) => {
 
         const syncResults = {
           coletas_synced: coletasIds.length,
+          coletas_inseridas: coletasInseridas,
+          coletas_atualizadas: coletasAtualizadas,
+          coletas_ignoradas: coletasIgnoradas.length,
           entregas_synced: entregasIds.length,
           ocorrencias_synced: ocorrenciasIds.length,
           entregas_inseridas: entregasInseridas,
@@ -601,10 +651,11 @@ serve(async (req) => {
               entregas_ids: entregasIds,
               ocorrencias_ids: ocorrenciasIds,
               entregas_ignoradas: entregasIgnoradas,
-              // Entregas sao ingeridas (ficha 05-01 item 1). Coletas e
-              // ocorrencias seguem so leitura: falta o mapa de campos do Bitrix
+              coletas_ignoradas: coletasIgnoradas,
+              // Entregas e coletas sao ingeridas (fichas 05-01 e 05-12).
+              // Ocorrencias seguem so leitura: falta o mapa de campos do Bitrix
               // (ficha 05-12), que so existe na conta do dono.
-              ingestao: "entregas",
+              ingestao: "entregas,coletas",
             },
           });
 
