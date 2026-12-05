@@ -141,11 +141,14 @@ serve(async (req) => {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     log.error("sync-risk-zones falhou", { error: msg });
+    // O texto do erro fica no log; o cliente recebe so um codigo de correlacao,
+    // porque a mensagem crua expoe detalhe interno (SQL, caminho, host).
+    const erroId = crypto.randomUUID();
     return new Response(
       JSON.stringify({
         success: false,
         message: "INTERNAL_ERROR",
-        detail: msg,
+        erroId,
       }),
       {
         status: 500,

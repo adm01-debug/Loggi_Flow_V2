@@ -118,7 +118,7 @@ const DEFERRED_WINDOW = 2000;
 function hasDeferredCap(text, variable, start) {
   if (!variable) return false;
   const fimJanela = Math.min(text.length, start + DEFERRED_WINDOW);
-  const re = new RegExp(`\\b${variable.replace(/[$]/g, "\\$")}\\b`, "g");
+  const re = new RegExp(`\\b${variable.replace(/[.[\]{}()*+?^|]/g, "\\$&")}\\b`, "g");
   for (const match of text.slice(0, fimJanela).matchAll(re)) {
     if (match.index < start) continue;
     const depois = text.slice(match.index + variable.length, match.index + variable.length + 40);

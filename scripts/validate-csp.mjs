@@ -56,7 +56,39 @@ try {
 }
 // Comentário HTML e corpo de <script> não viram elemento: uma meta CSP ali não protege nada e,
 // se contasse, o gate passaria com a política real ausente (ou acusaria "duas metas" à toa).
-html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script\b[\s\S]*?<\/script\s*>/gi, '');
+// Percorre o documento uma vez, de forma linear (`search` + `indexOf`), em vez de regex com
+// quantificador preguiçoso sobre `[\s\S]*?` — que tanto é super-linear quanto casava o
+// `</script>` do próprio comentário. O estado de comentário e de script é mutuamente exclusivo
+// e avança sempre, então o laço termina.
+const semComentarioNemScript = (doc) => {
+  let saida = '';
+  let pos = 0;
+  const abreScript = /<script\b/gi;
+  const fechaScript = /<\/script\s*>/gi;
+  while (pos < doc.length) {
+    const abreComentario = doc.indexOf('<!--', pos);
+    abreScript.lastIndex = pos;
+    const achouScript = abreScript.exec(doc);
+    const inicioScript = achouScript ? achouScript.index : -1;
+    const proximo = [abreComentario, inicioScript].filter((i) => i >= 0);
+    if (proximo.length === 0) {
+      saida += doc.slice(pos);
+      break;
+    }
+    const corte = Math.min(...proximo);
+    saida += doc.slice(pos, corte);
+    if (corte === abreComentario) {
+      const fim = doc.indexOf('-->', corte + 4);
+      pos = fim < 0 ? doc.length : fim + 3;
+      continue;
+    }
+    fechaScript.lastIndex = inicioScript + 7;
+    const fim = fechaScript.exec(doc);
+    pos = fim ? fechaScript.lastIndex : doc.length;
+  }
+  return saida;
+};
+html = semComentarioNemScript(html);
 const cspContents = [];
 // `>` dentro de valor entre aspas não fecha a tag; `\s` antes do nome evita casar `data-content=`.
 for (const meta of html.matchAll(/<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi)) {

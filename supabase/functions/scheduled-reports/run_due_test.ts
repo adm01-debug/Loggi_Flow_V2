@@ -66,10 +66,10 @@ function ambiente(opts: {
       : undefined;
     chamadas.push({ metodo, url, corpo });
 
-    if (url.includes("api.resend.com")) {
+    if (hostDa(url) === "api.resend.com") {
       return Promise.resolve(json({ id: "email-1" }, opts.resendStatus ?? 200));
     }
-    if (url.includes("/rest/v1/scheduled_reports")) {
+    if (new URL(url).pathname.startsWith("/rest/v1/scheduled_reports")) {
       if (metodo === "GET") return Promise.resolve(json(opts.linhas));
       if (metodo === "PATCH") {
         if (opts.falharLastSent && corpo?.last_sent_at) {
@@ -105,12 +105,26 @@ async function runDue(opts: Parameters<typeof ambiente>[0]) {
   }
 }
 
+/** Host exato da URL: `includes("api.resend.com")` tambem casaria
+ * `https://api.resend.com.atacante.tld/`. */
+const hostDa = (url: string): string => {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "";
+  }
+};
+
 const patches = (c: Chamada[]) =>
-  c.filter((x) => x.metodo === "PATCH" && x.url.includes("scheduled_reports"));
+  c.filter(
+    (x) =>
+      x.metodo === "PATCH" &&
+      new URL(x.url).pathname.startsWith("/rest/v1/scheduled_reports"),
+  );
 const resends = (c: Chamada[]) =>
-  c.filter((x) => x.url.includes("api.resend.com"));
+  c.filter((x) => hostDa(x.url) === "api.resend.com");
 const consultasRelatorio = (c: Chamada[]) =>
-  c.filter((x) => x.url.includes("/rest/v1/entregas"));
+  c.filter((x) => new URL(x.url).pathname.startsWith("/rest/v1/entregas"));
 /** PATCH que avanca a agenda (reserva ou reagendamento). */
 const avancos = (c: Chamada[]) =>
   patches(c).filter((p) => String(p.corpo?.next_send_at ?? "") > ANTIGO);
