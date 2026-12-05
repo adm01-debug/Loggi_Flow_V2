@@ -6281,6 +6281,8 @@ export type Database = {
       measure_index_proposal_impact: { Args: { p_id: string }; Returns: Json }
       persist_db_health_snapshot: { Args: never; Returns: string }
       persist_global_health_score: { Args: never; Returns: string }
+      proximo_numero_coleta: { Args: never; Returns: string }
+      proximo_numero_entrega: { Args: never; Returns: string }
       purchase_reward:
         | { Args: { p_reward_item_id: string }; Returns: Json }
         | {

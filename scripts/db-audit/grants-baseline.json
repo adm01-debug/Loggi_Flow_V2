@@ -132,6 +132,6 @@
         "webhook_inbound_failures"
     ],
     "how_to_regenerate": "scripts/db-audit/grants-baseline.sql (E26)",
-    "service_role_execute_count": 123,
+    "service_role_execute_count": 125,
     "authenticated_execute_count": 58
 }
