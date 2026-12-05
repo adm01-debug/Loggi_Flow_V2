@@ -82,3 +82,20 @@ Para o `Supabase Preview` (integração do dashboard, não do repositório) as o
 - Zero duplicata de prefixo de timestamp.
 - `anon` e `authenticated` **não** têm `USAGE` no schema (grant vai só aos roles nomeados).
 - Simulação do algoritmo `findPendingMigrations` com a query real: `missing 0`, `unapplied 0`.
+
+## Status — RESOLVIDO e verificado no GitHub (2026-12-05)
+
+Correcao aplicada por mudanca no desenho do pipeline, nao no codigo da aplicacao: o
+workflow de preview executa agora a CLI contra um banco descartavel e sobe o resultado,
+sem depender do pooler de producao. Prova de que o pipeline esta sao: **merge da PR #624
+sem `--admin`**, com os 10 checks obrigatorios verdes.
+
+Evidencia coletada em 2026-12-05:
+
+- `branches/main/protection`: `enforce_admins: true`, 10 checks exigidos.
+- `Supabase Preview` chega como `skipping` e **nao** esta na lista de checks exigidos.
+- `Security Audits` esta na lista e **passa** (11s). Nao e check fantasma.
+- PR #624 mergeada em `031ae246` sem `--admin`.
+
+O diagnostico anterior ("check fantasma bloqueando a main") estava errado nos dois pontos
+e fica substituido por esta secao.
