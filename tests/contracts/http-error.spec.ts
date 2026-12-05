@@ -32,7 +32,8 @@ describe("internalErrorResponse", () => {
     const corpo = await resp.text();
 
     expect(resp.status).toBe(500);
-    expect(JSON.parse(corpo)).toEqual({ error: "INTERNAL_ERROR" });
+    expect(corpo).toContain('"error":"INTERNAL_ERROR"');
+    expect(JSON.parse(corpo).erroId).toMatch(/^[0-9a-f-]{36}$/);
     expect(corpo).not.toContain("entregas");
     expect(corpo).not.toContain("policy");
     expect(corpo).not.toContain("duplicate key");
