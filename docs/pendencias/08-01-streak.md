@@ -3,7 +3,7 @@
 - **Origem**: seção 8 (GAMIFICAÇÃO) da auditoria 2026-11-20.
 - **Detalhe**: README.md:25, DOCUMENTATION.md:82.
 - **Estado real**: verificar na execução.
-- **Status**: CORRIGIDO (2026-12-03) — sequencia preservada quando o historico nao tem data
+- **Status**: RESOLVIDO — migration aplicada e conferida no banco de producao (2026-12-05)
 - **Evidência (2026-11-29)**: Confirmado: src/services/api/authService.ts:39-54 (updateStreak) só faz `supabase.from('user_levels').update({ last_activity_date: today })` — comentário na própria função (linhas 40-45) admite que o RPC update_user_streak retornava 403 e que streak_days não é tocado. Snapshot do banco ao vivo (origin/contexto:docs/contexto/supabase/functions.md:135): public.update_user_streak tem coluna de grantees = `service_role` apenas (sem authenticated), sem uso em triggers.md (nenhum trigger em user_levels calcula streak — só update_user_levels_updated_at e on_user_level_up/update_user_rank) nem em cron.md (grep por 'streak' vazio). Tela continua lendo o valor estagnado: src/components/layout/Header.tsx:202 `{userLevel?.streak_days || 0} dias`; src/pages/Ranking.tsx:145 `streak: u.streak_days || 0` e sort em :389; src/pages/Profile.tsx:253 `{stats.streak_days}`. README.md:25 e DOCUMENTATION.md:89 continuam prometendo 'Streak de dias consecutivos'.
 - **Falta (2026-11-29)**: (a) Fazer streak_days subir de verdade — migration com GRANT EXECUTE de update_user_streak para authenticated reescrita com auth.uid() em vez de p_user_id, ou trigger/edge function, e authService.updateStreak voltando a chamar o RPC (DDL em produção, decisão do dono); ou (b) remover a promessa/exibição (README.md:25, DOCUMENTATION.md:89, Header.tsx:199-203, coluna/sort de streak em Ranking.tsx e Profile.tsx).
 - **Resolução (2026-12-02)**: caminho (a) da ficha, com a migration escrita e o front já preparado.
@@ -70,3 +70,18 @@ depois: 5 / 4 / 3 / 1 / 0 / 0 / 0):
 removida de propósito em `20260314203713` (o usuário conseguia editar as próprias moedas). O `UPDATE`
 direto sob `authenticated` afeta 0 linhas — conferido. Mas `update_user_streak` é `SECURITY DEFINER` com
 dono `postgres`, então roda como dono e grava. É por isso que o caminho certo é só o RPC.
+
+## Conferência em produção (2026-12-05)
+
+A ficha ficou em `CORRIGIDO` sem fechar. Medido direto no banco de produção:
+
+| item | resultado |
+| --- | --- |
+| `20261202120000_streak_por_auth_uid.sql` em `schema_migrations` | **sim** |
+| `20261203140000_fix_streak_preserva_sequencia.sql` em `schema_migrations` | **sim** |
+| `update_user_streak()` (sem parâmetro) existe | sim, `EXECUTE` para `authenticated` = **true** |
+| `update_user_streak(uuid)` continua para `service_role` | sim, `authenticated` = **false** (sem IDOR) |
+| corpo em produção tem o ramo de histórico sem data | `IF v_last_activity IS NULL THEN v_new_streak := COALESCE(NULLIF(v_new_streak,0),1)` |
+
+O ramo que evita a queda de 5 para 1 **está no banco**. A sequência exibida em `Header`, `Ranking` e
+`Profile` sobe de verdade quando o usuário abre o app.
