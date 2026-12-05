@@ -41,11 +41,12 @@ const props = () => ({
   onSuccess: vi.fn((..._args: unknown[]) => undefined),
 });
 
-/** Preenche o formulario como o operador faz antes de clicar em INJETAR_COLETA_REDE. */
+/**
+ * Preenche o formulario como o operador faz antes de clicar em
+ * INJETAR_COLETA_REDE. O Manifesto_ID nao entra: na criacao ele e' somente
+ * leitura e o banco numera pela sequencia oficial.
+ */
 function preencher(endereco = "Rua das Coletas, 100 - Centro, Sao Paulo - SP") {
-  fireEvent.change(screen.getByLabelText("Manifesto_ID"), {
-    target: { value: "COL-TESTE1" },
-  });
   fireEvent.change(screen.getByLabelText("Endereço de Origem"), {
     target: { value: endereco },
   });
@@ -85,6 +86,20 @@ describe("PickupDialog — criar coleta", () => {
     expect(toastMock).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Protocolo Injetado" }),
     );
+  });
+
+  it("Manifesto_ID e' somente leitura e nao bloqueia a criacao", async () => {
+    // Regressao: a criacao exigia numero_coleta (required) num campo que so'
+    // o banco preenche, entao o formulario nunca submetia.
+    const p = props();
+    render(<PickupDialog {...p} />);
+    expect(screen.getByLabelText("Manifesto_ID")).toHaveAttribute("readOnly");
+
+    preencher();
+    fireEvent.click(submit());
+
+    await waitFor(() => expect(insertMock).toHaveBeenCalledTimes(1));
+    expect(p.onSuccess).toHaveBeenCalledTimes(1);
   });
 
   it("campo obrigatorio ausente: rejeita antes do insert", async () => {
