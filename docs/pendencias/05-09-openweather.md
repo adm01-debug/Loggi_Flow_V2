@@ -2,7 +2,7 @@
 
 - **Origem**: seção 5 (INTEGRAÇÕES PARCIAIS) da auditoria 2026-11-20.
 - **Estado real**: PARCIAL — verificar na execução o que existe e o que falta.
-- **Status**: RESOLVIDO (2026-12-03) — produtor `sync-risk-zones` + cron `risk-zones-sync` gravam `risk_zones` a partir do OpenWeather; `MapaRotas` deixou de usar zonas fixas. Falta só a chave do OpenWeather em produção (ver Execução 2026-12-03)
+- **Status**: RESOLVIDO no código (2026-12-04) — produtor, consumidor e filtro de vencidas ligados; única pendência é a `OPENWEATHER_API_KEY` real (hoje placeholder, provado em produção)
 - **Evidência (2026-11-29)**: Confirmado: supabase/functions/_shared/weather.ts:1-6 declara explicitamente 'Clima real via OpenWeather — substitui o rótulo fixo' e usa safeFetch contra api.openweathermap.org; comentário interno cita get-weather-data como mesma fonte. predict-delays/index.ts:8,192,200 e ai-logistics-assistant/index.ts:7,160-165 chamam getWeatherForRoutes e usam o resultado no prompt/dados — resolve exatamente a falha 3.24/3.25 do audit original (clima fixo). git log confirma a33c675 (#251, 'clima real OpenWeather nas functions de IA') e 1ca9d74 (#539, placeholder de secret). Continua aberto: `grep -rn get-weather-data src/ supabase/functions/` só retorna APIDocumentation.tsx:68 (doc) e o próprio teste da function — nenhum chamador funcional. useMapWeatherSync.ts:21-22 só faz `.from('risk_zones').select('*')`; LogisticsMapWidget.tsx:49,72 monta o hook mas ele não traz nenhum dado OpenWeather. scripts/ops/set_missing_secrets.sh:43 lista OPENWEATHER_API_KEY como secret esperado, mas sem Management API habilitada não há como confirmar se está configurado em produção.
 - **Falta (2026-11-29)**: 1) Decidir se useMapWeatherSync/LogisticsMapWidget deve consumir get-weather-data (hoje só mostra risk_zones) — ligar ou documentar/renomear. 2) Confirmar OPENWEATHER_API_KEY ativa em produção via chamada real a predict-delays ou get-weather-data que devolva available:true.
 
@@ -91,3 +91,27 @@
   `internal_fn_secret`, `project_url`, `service_role_key`, `src_service_key`). O item 2 do "Falta" (chave
   ativa) **segue aberto e depende do dono** — o produtor está pronto para ela.
 - **NÃO VERIFICADO**: desenho da zona no mapa com clima real (impossível sem a chave).
+
+## Conferência final em produção (2026-12-04)
+
+Os itens 1, 2 e 3 da lista "segue do dono" acima **já estão feitos** e conferidos no código e no deploy:
+
+| Item                      | Estado        | Evidência                                                                                                   |
+| ------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
+| 1. Produtor de dado       | **feito**     | `supabase/functions/sync-risk-zones/index.ts` + cron `risk-zones-sync` gravam `risk_zones` com `expires_at` |
+| 2. Consumidor ligado      | **feito**     | `src/pages/MapaRotas.tsx:69` usa `useMapWeatherSync()`; as 2 zonas fixas de São Paulo não existem mais      |
+| 3. Filtro de zona vencida | **feito**     | `src/hooks/logistics/useMapWeatherSync.ts:33` — `.or('expires_at.is.null,expires_at.gt.<agora>')`           |
+| 4. `OPENWEATHER_API_KEY`  | **BLOQUEADO** | ver abaixo                                                                                                  |
+
+**Item 4 medido em produção** (2026-12-04, chamada real):
+
+```
+POST /functions/v1/get-weather-data {"lat":-23.55,"lon":-46.63}
+{"lat":-23.55,"lon":-46.63,"available":false,
+ "summary":"Clima não avaliado (OPENWEATHER_API_KEY ausente)"}
+```
+
+E o secret é placeholder: `OPENWEATHER_API_KEY` tem o digest
+`5c6bf8d4…` — o **mesmo de 13 secrets** do projeto (Bitrix, Lalamove, Aticket etc.). Sem a chave real o
+produtor grava zero zonas e o mapa fica sem camada de risco. Não há código pendente nesta ficha: falta
+apenas a credencial.
