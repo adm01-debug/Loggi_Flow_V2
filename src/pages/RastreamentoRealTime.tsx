@@ -66,6 +66,7 @@ export default function RastreamentoRealTime() {
     isLoading: isLoadingTracking,
     isError: isErrorTracking,
     refetch,
+    rastreamentoAoVivoAtivo,
   } = useUnifiedTracking();
   const { geocodeAddress } = useGeocoding();
   const {
@@ -265,6 +266,12 @@ export default function RastreamentoRealTime() {
   return (
     <MainLayout>
       <div className="space-y-8 pb-10">
+        {!rastreamentoAoVivoAtivo && (
+          <div className="rounded-lg border border-warning/40 bg-warning/5 px-4 py-3 text-sm">
+            Rastreamento ao vivo desativado em Configurações: os dados abaixo
+            não se atualizam sozinhos — use o botão de atualizar.
+          </div>
+        )}
         {/* Header Elite */}
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-5">
