@@ -12,6 +12,7 @@ import { useLocalStorage } from "@/hooks/common/useLocalStorage";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { NavigationContext } from "./navigationContext";
+import { recentPagesStorageKey } from "./recentPagesStorage";
 import type { VisitedPage, NavigationContextValue } from "./navigationContext";
 // Route labels for display
 // eslint-disable-next-line react-refresh/only-export-components
@@ -61,6 +62,7 @@ export const routeLabels: Record<string, string> = {
 
 const MAX_RECENT = 12;
 
+
 export type NavigationDirection = 'forward' | 'back' | 'none';
 
 
@@ -77,10 +79,27 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const storageKey = recentPagesStorageKey(user?.id);
   const [recentPages, setRecentPages] = useLocalStorage<VisitedPage[]>(
-    "recent-pages",
+    storageKey,
     [],
   );
+
+  // Etapa 050: ao trocar de usuario (ou sair), a lista em memoria passa a ser a
+  // do novo usuario. A do usuario anterior continua na chave dele, sem vazar.
+  const lastStorageKeyRef = useRef(storageKey);
+  useEffect(() => {
+    if (lastStorageKeyRef.current === storageKey) return;
+    lastStorageKeyRef.current = storageKey;
+    let stored: VisitedPage[] = [];
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      stored = raw ? (JSON.parse(raw) as VisitedPage[]) : [];
+    } catch {
+      stored = [];
+    }
+    setRecentPages(stored);
+  }, [storageKey, setRecentPages]);
   const [historyStack, setHistoryStack] = useState<string[]>([]);
   const prevPathRef = useRef(location.pathname);
   const historyStackRef = useRef<string[]>(historyStack);

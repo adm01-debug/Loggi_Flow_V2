@@ -81,5 +81,25 @@ export const authService = {
 
   async signOut(): Promise<void> {
     await supabase.auth.signOut();
+    // Etapa 050: o historico de navegacao e por usuario
+    // (`recent-pages:<id>`). Ao sair, a chave que alimentou esta sessao e
+    // descartada para o proximo login no mesmo navegador nao herdar a lista.
+    let userId: string | undefined;
+    try {
+      userId = (await supabase.auth.getSession()).data.session?.user?.id;
+    } catch {
+      userId = undefined;
+    }
+    try {
+      for (let i = window.localStorage.length - 1; i >= 0; i -= 1) {
+        const key = window.localStorage.key(i);
+        if (!key || !key.startsWith("recent-pages")) continue;
+        if (userId ? key === `recent-pages:${userId}` || key === "recent-pages" : true) {
+          window.localStorage.removeItem(key);
+        }
+      }
+    } catch {
+      // storage bloqueado (modo privado) - nada a limpar
+    }
   },
 };

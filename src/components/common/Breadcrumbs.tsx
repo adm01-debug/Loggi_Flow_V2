@@ -136,11 +136,15 @@ export const Breadcrumbs = memo(function Breadcrumbs({
       // Etapa 046: a secao e texto, nao link — nao existe pagina de secao, e
       // apontar para uma pagina irma levava o usuario a lugar inesperado.
       const section = getRouteSection(currentPath);
+      const label = getPageLabel(currentPath);
+
+      // Etapa 051: no celular so cabe "ultimo pai + atual". A secao entra como
+      // primeiro pai quando existe; a trilha e cortada no render, nao aqui, para
+      // que o desktop continue mostrando a hierarquia inteira.
       if (section) {
         result.push({ label: section });
       }
 
-      const label = getPageLabel(currentPath);
       result.push({ label });
 
       return result;
@@ -183,10 +187,24 @@ export const Breadcrumbs = memo(function Breadcrumbs({
 
           {breadcrumbItems.map((item, index) => {
             const isLast = index === breadcrumbItems.length - 1;
+            const isParent = index === breadcrumbItems.length - 2;
+            // Etapa 051: em 360px sobra so o ultimo pai e a pagina atual.
+            const hiddenOnMobile = !isLast && !isParent;
 
             return (
-              <li key={index} className="flex items-center shrink-0">
-                <div className="flex items-center justify-center w-4 h-4 text-muted-foreground/30">
+              <li
+                key={index}
+                className={cn(
+                  "flex items-center shrink-0",
+                  hiddenOnMobile && "hidden sm:flex",
+                )}
+              >
+                <div
+                  className={cn(
+                    "items-center justify-center w-4 h-4 text-muted-foreground/30",
+                    hiddenOnMobile ? "hidden sm:flex" : "flex",
+                  )}
+                >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </div>
 
@@ -203,8 +221,8 @@ export const Breadcrumbs = memo(function Breadcrumbs({
                   </Link>
                 ) : (
                   // Etapa 048: a trilha mostra onde o usuario esta, nao onde ele
-                  // esteve. O dropdown de historico concorria com o do header e
-                  // com RecentlyVisited, todos com fontes diferentes.
+                  // esteve. Hoje existe uma unica lista de recentes, no
+                  // dropdown de historico do header (etapa 049).
                   <span
                     className={cn(
                       "flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-300",
