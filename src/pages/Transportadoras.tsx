@@ -105,6 +105,8 @@ interface Transportadora {
   total_entregas?: number;
   entregas_sucesso?: number;
   score_performance?: number | null;
+  prazo_medio_dias?: number | null;
+  api_disponivel?: boolean | null;
   credentials?: CarrierCredentials | null;
   non_api_config?: NonApiConfig | null;
   coverage_details?: CoverageDetails | null;
@@ -229,6 +231,24 @@ export default function Transportadoras() {
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: ["transportadoras-list"] });
 
+  // `score_performance`, `prazo_medio_dias` e `api_disponivel` decidem a
+  // recomendacao de transportadora e o canal da cotacao, e nenhuma tela os
+  // gravava: as transportadoras seguiam com a nota de semente. Campo em branco
+  // mantem o que o banco decide (nota 0, que a recomendacao ja trata como
+  // padrao, e prazo nulo), em vez de inventar numero.
+  const notaParaBanco = () => {
+    if (form.score_performance === "") return 0;
+    const n = Math.round(Number(form.score_performance));
+    if (!Number.isFinite(n)) return 0;
+    return Math.min(100, Math.max(0, n));
+  };
+  const prazoParaBanco = () => {
+    if (form.prazo_medio_dias === "") return null;
+    const n = Math.round(Number(form.prazo_medio_dias));
+    if (!Number.isFinite(n)) return null;
+    return Math.max(0, n);
+  };
+
   const insertMutation = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from("transportadoras").insert({
@@ -241,6 +261,9 @@ export default function Transportadoras() {
         url_rastreamento: form.url_rastreamento,
         observacoes: form.observacoes,
         homologada: form.homologada,
+        score_performance: notaParaBanco(),
+        prazo_medio_dias: prazoParaBanco(),
+        api_disponivel: form.api_disponivel,
         credentials: form.credentials,
         non_api_config: form.non_api_config,
         coverage_details: form.coverage_details,
@@ -287,6 +310,9 @@ export default function Transportadoras() {
             ...(virouHomologada
               ? { data_homologacao: new Date().toISOString() }
               : {}),
+            score_performance: notaParaBanco(),
+            prazo_medio_dias: prazoParaBanco(),
+            api_disponivel: form.api_disponivel,
             credentials: form.credentials,
             non_api_config: form.non_api_config,
             coverage_details: form.coverage_details,
@@ -391,6 +417,11 @@ export default function Transportadoras() {
       url_rastreamento: t.url_rastreamento || "",
       observacoes: t.observacoes || "",
       homologada: t.homologada ?? true,
+      score_performance:
+        t.score_performance == null ? "" : String(t.score_performance),
+      prazo_medio_dias:
+        t.prazo_medio_dias == null ? "" : String(t.prazo_medio_dias),
+      api_disponivel: t.api_disponivel ?? false,
       credentials: t.credentials || emptyForm.credentials,
       non_api_config: t.non_api_config || emptyForm.non_api_config,
       coverage_details: t.coverage_details || emptyForm.coverage_details,
