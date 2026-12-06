@@ -50,7 +50,11 @@ export function DeliveryReceiptUpload({
     try {
       const fileExt = file.name.split(".").pop();
       const fileName = `${entregaId}_${Date.now()}.${fileExt}`;
-      const filePath = `receipts/${fileName}`;
+      // A pasta tem de ser `entregas/`: as unicas policies de INSERT/SELECT do
+      // bucket `documents` exigem `foldername[1] = 'entregas'` (migration
+      // 20261125183109). Com `receipts/` o upload morria em RLS e o comprovante
+      // nunca subia. O id da entrega continua no nome do arquivo.
+      const filePath = `entregas/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from("documents")

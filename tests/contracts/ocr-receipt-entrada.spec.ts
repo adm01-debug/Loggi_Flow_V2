@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   MAX_STORAGE_PATH_LENGTH,
+  STORAGE_PATH_PATTERN,
   parseDeliveryId,
   parseReceiptRequest,
   parseStoragePath,
@@ -13,8 +14,12 @@ const EDGE = join(
   process.cwd(),
   "supabase/functions/ocr-receipt-processor/index.ts",
 );
+const UPLOAD = join(
+  process.cwd(),
+  "src/components/shipping/DeliveryReceiptUpload.tsx",
+);
 const ENTREGA = "8f14e45f-ceea-467a-9c1e-1c2b3d4e5f60";
-const CAMINHO = `receipts/${ENTREGA}_1730000000000.pdf`;
+const CAMINHO = `entregas/${ENTREGA}_1730000000000.pdf`;
 
 function erro(call: () => unknown): ValidationError {
   try {
@@ -35,17 +40,19 @@ describe("parseReceiptRequest", () => {
   it("aceita imagem com qualquer extensão do upload (HEIC, JPEG, PNG)", () => {
     for (const ext of ["heic", "jpeg", "png", "webp"]) {
       expect(
-        parseStoragePath({ storage_path: `receipts/${ENTREGA}_1.${ext}` }),
-      ).toBe(`receipts/${ENTREGA}_1.${ext}`);
+        parseStoragePath({ storage_path: `entregas/${ENTREGA}_1.${ext}` }),
+      ).toBe(`entregas/${ENTREGA}_1.${ext}`);
     }
   });
 
-  it("recusa caminho fora da pasta receipts", () => {
+  it("recusa caminho fora da pasta entregas", () => {
     for (const storage_path of [
       "../fora.pdf",
       "documents/outro.pdf",
       "/etc/passwd",
-      "receipts",
+      "entregas",
+      // `receipts/` era a pasta antiga, barrada pelas policies do bucket.
+      "receipts/x.pdf",
       "",
       "   ",
     ]) {
@@ -55,11 +62,11 @@ describe("parseReceiptRequest", () => {
     }
   });
 
-  it("recusa travessia e subpasta dentro de receipts", () => {
+  it("recusa travessia e subpasta dentro de entregas", () => {
     for (const storage_path of [
-      "receipts/../secret.pdf",
-      "receipts/sub/arquivo.pdf",
-      `receipts/${ENTREGA}/x.pdf`,
+      "entregas/../secret.pdf",
+      "entregas/sub/arquivo.pdf",
+      `entregas/${ENTREGA}/x.pdf`,
     ]) {
       expect(erro(() => parseStoragePath({ storage_path })).field).toBe(
         "storage_path",
@@ -70,7 +77,7 @@ describe("parseReceiptRequest", () => {
   it("recusa caminho acima do teto de tamanho", () => {
     const nome = "a".repeat(MAX_STORAGE_PATH_LENGTH);
     const falha = erro(() =>
-      parseStoragePath({ storage_path: `receipts/${nome}.pdf` }),
+      parseStoragePath({ storage_path: `entregas/${nome}.pdf` }),
     );
     expect(falha.field).toBe("storage_path");
     expect(falha.message).toContain(String(MAX_STORAGE_PATH_LENGTH));
@@ -92,7 +99,7 @@ describe("parseReceiptRequest", () => {
   });
 
   it("recusa corpo que nem é objeto", () => {
-    for (const corpo of [null, "receipts/x.pdf", [CAMINHO]]) {
+    for (const corpo of [null, "entregas/x.pdf", [CAMINHO]]) {
       expect(erro(() => parseReceiptRequest(corpo)).field).toBe("storage_path");
     }
   });
@@ -118,5 +125,22 @@ describe("ocr-receipt-processor/index.ts", () => {
     expect(trecho.indexOf("validationErrorResponse")).toBeLessThan(
       trecho.indexOf("error.message"),
     );
+  });
+});
+
+describe("DeliveryReceiptUpload: pasta do comprovante", () => {
+  const src = readFileSync(UPLOAD, "utf8");
+
+  // As unicas policies de INSERT/SELECT do bucket `documents` exigem
+  // `foldername[1] = 'entregas'` (migration 20261125183109). Enquanto o
+  // componente gravava em `receipts/`, o upload do comprovante morria em RLS.
+  it("grava na pasta que as policies do bucket liberam", () => {
+    expect(src).toContain("const filePath = `entregas/${fileName}`;");
+    expect(src).not.toContain("receipts/${fileName}");
+  });
+
+  it("o caminho gravado passa pelo validador da edge function", () => {
+    const nome = `${ENTREGA}_1730000000000.pdf`;
+    expect(STORAGE_PATH_PATTERN.test(`entregas/${nome}`)).toBe(true);
   });
 });
