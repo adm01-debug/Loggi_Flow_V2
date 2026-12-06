@@ -31,7 +31,10 @@ vi.mock("@/hooks/auth/useAuth", () => ({
 }));
 
 vi.mock("@/hooks/gamification/useGamification", () => ({
-  useGamification: () => ({ userLevel: { coins: 500 } }),
+  useGamification: () => ({
+    userLevel: { coins: 500 },
+    gamificacaoAtiva: true,
+  }),
 }));
 
 vi.mock("@/components/layout/MainLayout", () => ({
