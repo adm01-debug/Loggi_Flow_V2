@@ -97,7 +97,9 @@ export const Header = memo(function Header() {
                   }}
                   disabled={!canGoBack}
                   className={cn(
-                    "h-8 w-8 sm:h-9 sm:w-9 shrink-0 text-muted-foreground transition-all duration-200",
+                    // ADR 0016 (etapa 021): desktop usa este Voltar; no mobile o
+                    // slot fixo da MobileBottomNav e o unico — nunca dois.
+                    "hidden md:inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 text-muted-foreground transition-all duration-200",
                     canGoBack ? "hover:text-primary hover:bg-primary/10 active:scale-90" : "opacity-30 cursor-not-allowed"
                   )}
                   aria-label={prevPage ? `Voltar para ${prevPage.label}` : "Voltar"}

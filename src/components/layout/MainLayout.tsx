@@ -4,7 +4,6 @@ import { Header } from "./Header";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { MobileQuickActions } from "./MobileQuickActions";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
-import { PageBackButton } from "@/components/common/PageBackButton";
 import { ScrollRestoration } from "@/components/common/ScrollRestoration";
 import { GlobalLoadingBar } from "@/components/common/GlobalLoadingBar";
 import { ScrollToTop } from "@/components/common/ScrollToTop";
@@ -92,7 +91,6 @@ export function MainLayout({ children }: MainLayoutProps) {
                 aria-label="Navegação breadcrumb"
                 className="flex items-center gap-4 mb-8 animate-in fade-in slide-in-from-left-4 duration-500 ease-out-expo"
               >
-                <PageBackButton className="md:flex" />
                 <Breadcrumbs className="flex-1" />
               </nav>
 

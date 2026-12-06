@@ -79,6 +79,8 @@ interface NavigationContextValue {
 }
 
 const NavigationContext = createContext<NavigationContextValue | null>(null);
+/** Exportado (etapa 021) para consumidores que precisam do `goBack` sem o hook completo. */
+export { NavigationContext };
 
 /**
  * Fonte única da navegacao (etapa 013 do PLANO_UX_NAVEGACAO_200_ETAPAS).

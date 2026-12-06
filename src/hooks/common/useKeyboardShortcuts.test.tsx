@@ -1,5 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { act, renderHook } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { NavigationContext } from "./useNavigationHistory";
 import {
   formatShortcut,
   GLOBAL_SHORTCUTS,
@@ -230,14 +232,32 @@ describe("useGlobalShortcuts — para onde cada atalho navega", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it("Alt+← volta na pilha quando há histórico", () => {
+  it("Alt+← usa o goBack do provider, nao history.length", () => {
     fixarHistorico(5);
-    renderHook(() => useGlobalShortcuts());
+    const providerGoBack = vi.fn();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <NavigationContext.Provider
+        value={
+          {
+            goBack: providerGoBack,
+            canGoBack: true,
+            recentPages: [],
+            currentLabel: "Pagina",
+            direction: "forward",
+            getPageLabel: (p: string) => p,
+          } as never
+        }
+      >
+        {children}
+      </NavigationContext.Provider>
+    );
+    renderHook(() => useGlobalShortcuts(), { wrapper });
     press("ArrowLeft", undefined, { altKey: true });
-    expect(navigateMock).toHaveBeenCalledWith(-1);
+    expect(providerGoBack).toHaveBeenCalledTimes(1);
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 
-  it("Alt+← sem histórico cai para a home em vez de sair do app", () => {
+  it("Alt+← sem provider cai para a home em vez de sair do app", () => {
     fixarHistorico(1);
     renderHook(() => useGlobalShortcuts());
     press("ArrowLeft", undefined, { altKey: true });

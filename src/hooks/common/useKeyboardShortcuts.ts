@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { NavigationContext } from "./useNavigationHistory";
 
 export interface ShortcutOptions {
   alt?: boolean;
@@ -204,15 +205,19 @@ export function useKeySequence(
 
 export function useGlobalShortcuts() {
   const navigate = useNavigate();
+  // Dependencia opcional: sem NavigationProvider o hook cai em "/", para nao
+  // derrubar telas isoladas e testes com mock de react-router-dom.
+  const ctx = useContext(NavigationContext);
 
-  useKeyboardShortcut(
-    "ArrowLeft",
-    () => {
-      if (window.history.length > 2) navigate(-1);
-      else navigate("/");
-    },
-    { alt: true },
-  );
+  // Alt+<- usa o mesmo goBack do header e da bottom nav (pilha interna do app,
+  // com o pai da rota como fallback). Era a ultima copia de
+  // `window.history.length > 2` em atalho — ver ADR 0016.
+  const goBack = useCallback(() => {
+    if (ctx) ctx.goBack();
+    else navigate("/");
+  }, [ctx, navigate]);
+
+  useKeyboardShortcut("ArrowLeft", goBack, { alt: true });
 
   useKeyboardShortcut("ArrowRight", () => navigate(1), { alt: true });
   useKeyboardShortcut("h", () => navigate("/"), { alt: true });
