@@ -229,6 +229,16 @@ export function FreightTableManager({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isImporting, setIsImporting] = useState(false);
 
+  // O CSV traz o nome da transportadora, mas a tabela grava o id: sem este
+  // indice a importacao gravava o nome no campo de id.
+  const idPorNome = useMemo(() => {
+    const mapa = new Map<string, string>();
+    transportadoras.forEach((t) =>
+      mapa.set(t.nome_fantasia.trim().toLowerCase(), t.id),
+    );
+    return mapa;
+  }, [transportadoras]);
+
   const handleImportCSV = useCallback(
     (file: File) => {
       const reader = new FileReader();
@@ -248,13 +258,16 @@ export function FreightTableManager({
         for (const line of rows) {
           const cols = line.split(",").map((c) => c.trim());
           const [
-            transportadora_id,
+            transportadora_nome,
             estado_destino,
             pesoMin,
             pesoMax,
             valorKg,
             prazo,
           ] = cols;
+          const transportadora_id = idPorNome.get(
+            (transportadora_nome ?? "").trim().toLowerCase(),
+          );
           const pMin = Number(pesoMin);
           const pMax = Number(pesoMax);
           const vKg = Number(valorKg);
@@ -294,7 +307,7 @@ export function FreightTableManager({
       setIsImporting(true);
       reader.readAsText(file);
     },
-    [onAdd],
+    [onAdd, idPorNome],
   );
 
   const handleClearFilters = useCallback(() => {

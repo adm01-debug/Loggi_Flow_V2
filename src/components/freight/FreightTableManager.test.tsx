@@ -209,14 +209,14 @@ describe("FreightTableManager", () => {
   it("linha de CSV com numero invalido e ignorada, a valida entra", async () => {
     renderManager();
 
-    // O import nao confere a transportadora contra a lista: a primeira coluna
-    // vira `transportadora_id` como veio no arquivo. O unico descarte e por
-    // campo vazio ou numero invalido, e e isso que este teste fixa.
+    // O CSV traz o nome da transportadora e a primeira coluna precisa casar
+    // com uma da lista (a tabela grava o id, com FK para `transportadoras`).
+    // O outro descarte e por campo vazio ou numero invalido.
     const arquivo = new File(
       [
         "transportadora,estado,peso_min,peso_max,valor_kg,prazo\n" +
-          "t-1,MG,0,20,4.5,3\n" +
-          "t-1,BA,0,20,4.5,abc\n",
+          "Transportadora Teste,MG,0,20,4.5,3\n" +
+          "Transportadora Teste,BA,0,20,4.5,abc\n",
       ],
       "tabelas.csv",
       { type: "text/csv" },
@@ -228,7 +228,36 @@ describe("FreightTableManager", () => {
 
     await waitFor(() => expect(onAdd).toHaveBeenCalledTimes(1));
     expect(onAdd).toHaveBeenCalledWith(
-      expect.objectContaining({ estado_destino: "MG", prazo_dias: 3 }),
+      expect.objectContaining({
+        transportadora_id: "t-1",
+        estado_destino: "MG",
+        prazo_dias: 3,
+      }),
     );
+  });
+
+  it("linha de CSV com transportadora fora da lista e ignorada", async () => {
+    renderManager();
+
+    const arquivo = new File(
+      [
+        "transportadora,estado,peso_min,peso_max,valor_kg,prazo\n" +
+          "Transportadora Desconhecida,MG,0,20,4.5,3\n",
+      ],
+      "tabelas.csv",
+      { type: "text/csv" },
+    );
+    const entrada = document.querySelector(
+      'input[type="file"]',
+    ) as HTMLInputElement;
+    fireEvent.change(entrada, { target: { files: [arquivo] } });
+
+    // Gravar o nome no campo de id violaria a FK e derrubaria o lote inteiro.
+    await waitFor(() =>
+      expect(
+        screen.queryByText("Nova Tabela de Frete"),
+      ).not.toBeInTheDocument(),
+    );
+    expect(onAdd).not.toHaveBeenCalled();
   });
 });
