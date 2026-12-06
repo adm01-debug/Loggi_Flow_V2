@@ -946,23 +946,20 @@ export default function Ocorrencias() {
           onOpenChange={(aberto) => {
             if (!aberto) navigate("/ocorrencias");
           }}
-          title="Ocorr?ncia"
+          title={sel ? getTipoInfo(sel.tipo_ocorrencia).label : "Ocorrência"}
+          headerExtra={
+            sel && (
+              <Badge
+                variant={sel.resolvida ? "default" : "secondary"}
+                className={sel.resolvida ? "bg-success/20 text-success" : ""}
+              >
+                {sel.resolvida ? "Resolvida" : "Pendente"}
+              </Badge>
+            )
+          }
         >
           {sel && (
             <>
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
-                  {getTipoInfo(sel.tipo_ocorrencia).label}
-                  <Badge
-                    variant={sel.resolvida ? "default" : "secondary"}
-                    className={
-                      sel.resolvida ? "bg-success/20 text-success" : ""
-                    }
-                  >
-                    {sel.resolvida ? "Resolvida" : "Pendente"}
-                  </Badge>
-                </DialogTitle>
-              </DialogHeader>
               <Tabs defaultValue="detalhes">
                 <TabsList>
                   <TabsTrigger value="detalhes">Detalhes</TabsTrigger>
