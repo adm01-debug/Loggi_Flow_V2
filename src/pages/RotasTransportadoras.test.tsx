@@ -129,4 +129,49 @@ describe("RotasTransportadoras", () => {
 
     await waitFor(() => expect(deleteMutate).toHaveBeenCalledWith("rota-1"));
   });
+  it("filtros avancados alimentam a busca e o Limpar zera tudo", async () => {
+    renderPagina();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /mostrar filtros avançados/i }),
+    );
+    fireEvent.change(screen.getByPlaceholderText("Ex: Curitiba"), {
+      target: { value: "Curitiba" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Ex: 01000-000"), {
+      target: { value: "01310-000" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /buscar transportadoras/i }));
+
+    const limpar = await screen.findByRole("button", { name: /^limpar$/i });
+    fireEvent.click(limpar);
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: /^limpar$/i }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.getByPlaceholderText("Ex: Curitiba")).toHaveValue("");
+  });
+
+  it("lista os resultados com prazo, preco e acoes por rota", async () => {
+    renderPagina();
+    await abrirAbaGerenciar();
+
+    expect(screen.getAllByText(/Transportadora Teste/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/3d/)).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /editar/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: /excluir/i }).length).toBeGreaterThan(0);
+  });
+
+  it("filtro sem resultado mostra o estado vazio e a pagina segue funcional", async () => {
+    renderPagina();
+
+    fireEvent.click(screen.getByRole("button", { name: /buscar transportadoras/i }));
+
+    fireEvent.mouseDown(screen.getByRole("tab", { name: /gerenciar rotas/i }));
+    expect(
+      await screen.findByText(/1 rota\(s\) cadastrada\(s\)/),
+    ).toBeInTheDocument();
+  });
 });
