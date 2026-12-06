@@ -40,12 +40,15 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/ui/use-toast";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { useLgpdErase } from "@/hooks/auth/useLgpdErase";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import {
   Users,
   Shield,
   ShieldCheck,
   Search,
   UserCog,
+  ShieldOff,
   Loader2,
   AlertTriangle,
 } from "lucide-react";
@@ -70,9 +73,12 @@ export default function GerenciamentoUsuarios() {
   const [selectedUser, setSelectedUser] = useState<UserWithRole | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedRole, setSelectedRole] = useState<AppRole>("user");
+  const [usuarioParaApagar, setUsuarioParaApagar] =
+    useState<UserWithRole | null>(null);
 
   const { toast } = useToast();
-  const { isAdmin } = useAuth();
+  const { isAdmin, user: usuarioLogado } = useAuth();
+  const lgpdErase = useLgpdErase();
   const queryClient = useQueryClient();
 
   // Fetch all users with their roles
@@ -157,6 +163,27 @@ export default function GerenciamentoUsuarios() {
     setSelectedUser(user);
     setSelectedRole(user.roles[0] || "user");
     setIsDialogOpen(true);
+  };
+
+  // Direito ao esquecimento: apaga perfil e login do titular pela edge
+  // `lgpd-erase-user`, que registra a acao em `audit_logs`. Nao tem desfazer.
+  const handleApagarDadosLgpd = async () => {
+    if (!usuarioParaApagar) return;
+    const alvo = usuarioParaApagar;
+    setUsuarioParaApagar(null);
+    try {
+      await lgpdErase.mutateAsync(alvo.id);
+      toast({
+        title: "Dados apagados",
+        description: `Perfil e acesso de ${alvo.email || alvo.id} foram apagados e a ação ficou registrada na auditoria.`,
+      });
+    } catch (erro) {
+      toast({
+        title: "Erro ao apagar dados do titular",
+        description: erro instanceof Error ? erro.message : "Tente novamente.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleSaveRole = () => {
@@ -389,6 +416,26 @@ export default function GerenciamentoUsuarios() {
                               <UserCog className="h-4 w-4 mr-1" />
                               Editar Role
                             </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-destructive hover:text-destructive"
+                              // A edge nao impede o admin de apagar a si
+                              // mesmo, e isso derrubaria o proprio acesso.
+                              disabled={
+                                user.id === usuarioLogado?.id ||
+                                lgpdErase.isPending
+                              }
+                              title={
+                                user.id === usuarioLogado?.id
+                                  ? "Não é possível apagar os seus próprios dados por aqui"
+                                  : "Apagar dados do titular (LGPD)"
+                              }
+                              onClick={() => setUsuarioParaApagar(user)}
+                            >
+                              <ShieldOff className="h-4 w-4 mr-1" />
+                              Apagar dados (LGPD)
+                            </Button>
                           </TableCell>
                         </TableRow>
                       ))
@@ -399,6 +446,24 @@ export default function GerenciamentoUsuarios() {
             )}
           </CardContent>
         </Card>
+
+        <ConfirmDialog
+          open={!!usuarioParaApagar}
+          onOpenChange={(aberto) => {
+            if (!aberto) setUsuarioParaApagar(null);
+          }}
+          type="critical"
+          title="Apagar dados do titular (LGPD)"
+          description={
+            usuarioParaApagar
+              ? `Isto apaga o perfil e o acesso de ${usuarioParaApagar.full_name || usuarioParaApagar.email || usuarioParaApagar.id} em definitivo, sem desfazer. A ação fica registrada na auditoria. Digite o e-mail do titular para confirmar.`
+              : ""
+          }
+          requireTyping={usuarioParaApagar?.email || undefined}
+          confirmText="Apagar em definitivo"
+          isLoading={lgpdErase.isPending}
+          onConfirm={handleApagarDadosLgpd}
+        />
 
         {/* Edit Role Dialog */}
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
