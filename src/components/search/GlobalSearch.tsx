@@ -59,6 +59,9 @@ export function GlobalSearch() {
   return (
     <>
       <button
+        id="search"
+        type="button"
+        aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
         className="flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground border rounded-md hover:bg-accent transition-colors w-full max-w-[200px] md:max-w-[300px]"
       >
