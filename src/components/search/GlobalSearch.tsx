@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   User,
   Truck,
@@ -31,6 +31,8 @@ import { useToast } from "@/hooks/ui/use-toast";
 
 export function GlobalSearch() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const origem = `${location.pathname}${location.search}`;
   const { signOut, isAdmin } = useAuth();
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
@@ -49,6 +51,11 @@ export function GlobalSearch() {
     document.addEventListener("keydown", down);
     return () => document.removeEventListener("keydown", down);
   }, [setIsOpen]);
+
+  // Etapa 039: a busca sai do empilhamento (fecha com `replace`) e o destino
+  // recebe a origem, para o Voltar devolver a pessoa a tela de onde buscou.
+  const irPara = (url: string) =>
+    navigate(url, { state: { from: origem } });
 
   const handleCommand = (callback: () => void) => {
     callback();
@@ -88,7 +95,7 @@ export function GlobalSearch() {
                   key={result.id}
                   onSelect={() =>
                     handleCommand(() =>
-                      navigate(`${result.url}?highlight=${result.id}`),
+                      irPara(`${result.url}?highlight=${result.id}`),
                     )
                   }
                 >
@@ -115,21 +122,21 @@ export function GlobalSearch() {
 
           <CommandGroup heading="Ações Rápidas">
             <CommandItem
-              onSelect={() => handleCommand(() => navigate("/despachos"))}
+              onSelect={() => handleCommand(() => irPara("/despachos"))}
             >
               <Plus className="mr-2 h-4 w-4" />
               <span>Novo Despacho</span>
               <CommandShortcut>⌘N</CommandShortcut>
             </CommandItem>
             <CommandItem
-              onSelect={() => handleCommand(() => navigate("/coletas"))}
+              onSelect={() => handleCommand(() => irPara("/coletas"))}
             >
               <Package className="mr-2 h-4 w-4" />
               <span>Nova Coleta</span>
             </CommandItem>
             <CommandItem
               onSelect={() =>
-                handleCommand(() => navigate("/central-rastreamento"))
+                handleCommand(() => irPara("/central-rastreamento"))
               }
             >
               <Map className="mr-2 h-4 w-4" />
@@ -157,7 +164,7 @@ export function GlobalSearch() {
               </span>
             </CommandItem>
             <CommandItem
-              onSelect={() => handleCommand(() => navigate("/perfil"))}
+              onSelect={() => handleCommand(() => irPara("/perfil"))}
             >
               <User className="mr-2 h-4 w-4" />
               <span>Meu Perfil</span>
@@ -166,7 +173,7 @@ export function GlobalSearch() {
             {isAdmin && (
               <CommandItem
                 onSelect={() =>
-                  handleCommand(() => navigate("/admin/telemetria"))
+                  handleCommand(() => irPara("/admin/telemetria"))
                 }
               >
                 <Activity className="mr-2 h-4 w-4" />
