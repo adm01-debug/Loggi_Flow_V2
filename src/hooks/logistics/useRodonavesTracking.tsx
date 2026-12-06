@@ -8,6 +8,8 @@ import {
   isBlockedResponse,
 } from '@/lib/rodonaves';
 import { toast } from 'sonner';
+import { useFeatureFlags } from '@/hooks/security/useFeatureFlags';
+import { isFlagDisabled, type FeatureFlagRow } from '@/lib/featureFlagValue';
 
 // ==========================================
 // TYPES
@@ -116,14 +118,38 @@ async function invokeRodonaves(action: string, params: object) {
   return data;
 }
 
+/**
+ * `rodonaves_enabled` esta no banco (hoje ligada) e nenhum codigo a lia: com a
+ * integracao desligada nas configuracoes as telas seguiam cotando, pedindo
+ * coleta e rastreando pela API da Rodonaves. Enquanto as flags carregam
+ * tambem barra, para nao chamar a API antes de saber se pode.
+ */
+function useRodonavesAtiva() {
+  const { flags, isLoading } = useFeatureFlags();
+  const ativa = !isFlagDisabled(flags as FeatureFlagRow[], 'rodonaves_enabled');
+  const exigirAtiva = () => {
+    if (isLoading) {
+      throw new Error('Verificando se a integração Rodonaves está ativa');
+    }
+    if (!ativa) {
+      throw new Error('Integração Rodonaves desativada nas configurações');
+    }
+  };
+  return { ativa, exigirAtiva };
+}
+
 // Helper to create a standard mutation
 function useRodonavesMutation<TParams>(
   action: string,
   successMsg?: string,
   errorPrefix = 'Erro',
 ) {
+  const { exigirAtiva } = useRodonavesAtiva();
   return useMutation({
-    mutationFn: async (params: TParams) => invokeRodonaves(action, params as object),
+    mutationFn: async (params: TParams) => {
+      exigirAtiva();
+      return invokeRodonaves(action, params as object);
+    },
     onSuccess: successMsg ? () => toast.success(successMsg) : undefined,
     onError: (err: Error) => toast.error(`${errorPrefix}: ${err.message}`),
   });
@@ -131,6 +157,7 @@ function useRodonavesMutation<TParams>(
 
 export function useRodonavesTracking() {
   const [trackingResult, setTrackingResult] = useState<TrackingResult | null>(null);
+  const { ativa: integracaoAtiva, exigirAtiva } = useRodonavesAtiva();
 
   // ===== TRACKING =====
   const trackMutation = useMutation({
@@ -139,7 +166,10 @@ export function useRodonavesTracking() {
       cnpjRemetente?: string;
       invoiceKey?: string;
       protocolNumber?: string;
-    }) => invokeRodonaves('track', params),
+    }) => {
+      exigirAtiva();
+      return invokeRodonaves('track', params);
+    },
     onSuccess: (data) => {
       setTrackingResult(data);
       toast.success('Rastreamento atualizado!');
@@ -264,8 +294,10 @@ export function useRodonavesTracking() {
   const queryClient = useQueryClient();
 
   const syncMutation = useMutation({
-    mutationFn: async (cnpjRemetente?: string) =>
-      invokeRodonaves('sync-tracking', { cnpjRemetente }),
+    mutationFn: async (cnpjRemetente?: string) => {
+      exigirAtiva();
+      return invokeRodonaves('sync-tracking', { cnpjRemetente });
+    },
     onSuccess: (data) => {
       const synced = data?.data?.synced || 0;
       queryClient.invalidateQueries({ queryKey: ['entregas'] });
@@ -288,6 +320,8 @@ export function useRodonavesTracking() {
   };
 
   return {
+    /** `false` quando `rodonaves_enabled` esta desligada no banco. */
+    integracaoAtiva,
     // ===== TRACKING =====
     track: trackMutation.mutate,
     trackAsync: trackMutation.mutateAsync,
