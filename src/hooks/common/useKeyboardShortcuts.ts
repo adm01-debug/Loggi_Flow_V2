@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { NavigationContext } from "./useNavigationHistory";
+import { NavigationContext } from "./navigationContext";
 
 export interface ShortcutOptions {
   alt?: boolean;

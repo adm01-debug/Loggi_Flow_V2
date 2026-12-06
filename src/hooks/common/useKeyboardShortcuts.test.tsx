@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { NavigationContext } from "./useNavigationHistory";
+import { NavigationContext } from "./navigationContext";
 import {
   formatShortcut,
   GLOBAL_SHORTCUTS,

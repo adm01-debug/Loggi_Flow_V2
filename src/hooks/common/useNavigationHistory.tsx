@@ -1,8 +1,7 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
+  useContext,
   useMemo,
   useRef,
   useState,
@@ -12,13 +11,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useLocalStorage } from "@/hooks/common/useLocalStorage";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
-
-interface VisitedPage {
-  path: string;
-  label: string;
-  timestamp: number;
-}
-
+import { NavigationContext } from "./navigationContext";
+import type { VisitedPage, NavigationContextValue } from "./navigationContext";
 // Route labels for display
 // eslint-disable-next-line react-refresh/only-export-components
 export const routeLabels: Record<string, string> = {
@@ -67,20 +61,9 @@ export const routeLabels: Record<string, string> = {
 
 const MAX_RECENT = 12;
 
-export type NavigationDirection = "forward" | "back" | "none";
+export type NavigationDirection = 'forward' | 'back' | 'none';
 
-interface NavigationContextValue {
-  recentPages: VisitedPage[];
-  currentLabel: string;
-  direction: NavigationDirection;
-  getPageLabel: (path: string) => string;
-  goBack: () => void;
-  canGoBack: boolean;
-}
 
-const NavigationContext = createContext<NavigationContextValue | null>(null);
-/** Exportado (etapa 021) para consumidores que precisam do `goBack` sem o hook completo. */
-export { NavigationContext };
 
 /**
  * Fonte única da navegacao (etapa 013 do PLANO_UX_NAVEGACAO_200_ETAPAS).
@@ -230,6 +213,7 @@ export function getFallbackPath(pathname: string): string {
  * Consome a navegacao do provider. Fora do provider (ex.: testes isolados de
  * componente) monta uma instancia local, para nenhum consumidor quebrar.
  */
+
 // eslint-disable-next-line react-refresh/only-export-components
 export function useNavigationHistory(): NavigationContextValue {
   const ctx = useContext(NavigationContext);
