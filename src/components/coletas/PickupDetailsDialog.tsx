@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Truck,
@@ -93,8 +94,25 @@ export function PickupDetailsDialog({
   const [timeline, setTimeline] = useState<TimelineEvent[]>([]);
   const [loadingTimeline, setLoadingTimeline] = useState(false);
   const [activeTab, setActiveTab] = useState("detalhes");
+  // `coletas.custo_real` ja era exibido nesta ficha (aba Custos_Fin) e nenhuma
+  // tela gravava: ficava sempre vazio e nao havia como comparar o frete orcado
+  // com o pago. O texto digitado fica guardado junto da coleta e do valor que o
+  // banco tinha quando a edicao comecou: quando o banco muda, o que foi
+  // digitado e descartado e o campo volta ao valor gravado, sem efeito
+  // colateral em `useEffect`.
+  const [custoEditado, setCustoEditado] = useState<{
+    chave: string;
+    texto: string;
+  } | null>(null);
+  const [salvandoCusto, setSalvandoCusto] = useState(false);
   const { playSuccess, playWhoosh, playAction } = useAudioFeedback();
   const { onStatusChange } = useRuleTriggers();
+
+  const chaveCusto = `${pickup?.id ?? ""}:${pickup?.custo_real ?? ""}`;
+  const custoGravado =
+    pickup?.custo_real == null ? "" : String(pickup.custo_real);
+  const custoRealTexto =
+    custoEditado?.chave === chaveCusto ? custoEditado.texto : custoGravado;
 
   const fetchTimeline = useCallback(async () => {
     if (!pickup) return;
@@ -171,6 +189,56 @@ export function PickupDetailsDialog({
     // `tr_increment_coletas_version` bumpa `version` em toda escrita. Reler
     // antes dela deixaria o snapshot uma versão atrás e a escrita seguinte
     // desta mesma ficha acusaria conflito sem ninguém ter mexido junto.
+    await onStatusUpdate();
+  };
+
+  /**
+   * Grava `coletas.custo_real` — o valor realmente pago pela coleta, que entra
+   * na comparacao com `custo_estimado`. Mesmo travamento otimista do status:
+   * duas sessoes lancando custo na mesma coleta nao se sobrescrevem em silencio.
+   */
+  const salvarCustoReal = async () => {
+    if (!pickup) return;
+
+    const texto = custoRealTexto.trim().replace(",", ".");
+    // Vazio apaga o lancamento: a ficha volta a mostrar o estimado.
+    const valor = texto === "" ? null : Number(texto);
+    if (valor !== null && (!Number.isFinite(valor) || valor < 0)) {
+      toast.error("Informe o custo real em reais, por exemplo 1234,56");
+      return;
+    }
+    const emReais = valor === null ? null : Math.round(valor * 100) / 100;
+
+    setSalvandoCusto(true);
+    const consulta = supabase
+      .from("coletas")
+      .update({ custo_real: emReais }, { count: "exact" })
+      .eq("id", pickup.id);
+    const { error, count } =
+      pickup.version == null
+        ? await consulta
+        : await consulta.eq("version", pickup.version);
+    setSalvandoCusto(false);
+
+    if (error) {
+      toast.error(`Falha ao salvar o custo real: ${error.message}`);
+      return;
+    }
+    try {
+      assertAtualizou(count);
+    } catch (conflito) {
+      toast.error((conflito as Error).message);
+      await onStatusUpdate();
+      return;
+    }
+
+    playSuccess();
+    fetchTimeline();
+    toast.success(
+      emReais === null
+        ? "Custo real apagado: a ficha volta a mostrar o estimado."
+        : `Custo real salvo: R$ ${emReais.toFixed(2)}`,
+    );
     await onStatusUpdate();
   };
 
@@ -705,6 +773,48 @@ export function PickupDetailsDialog({
                             ? `R$ ${custoExibido.toFixed(2)}`
                             : "—"}
                         </span>
+                      </div>
+
+                      <div className="space-y-2 pt-4 border-t border-white/5">
+                        <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">
+                          Lançar custo real
+                        </p>
+                        <div className="flex gap-2">
+                          <Input
+                            // `type="number"` descarta o que o operador
+                            // brasileiro digita: o navegador zera o valor
+                            // quando ele tem virgula. Texto com teclado
+                            // decimal aceita 1234,56, e a validacao do valor
+                            // fica em `salvarCustoReal`.
+                            type="text"
+                            inputMode="decimal"
+                            aria-label="Custo real da coleta em reais"
+                            value={custoRealTexto}
+                            onChange={(e) =>
+                              setCustoEditado({
+                                chave: chaveCusto,
+                                texto: e.target.value,
+                              })
+                            }
+                            placeholder={
+                              custoEstimado != null
+                                ? custoEstimado.toFixed(2)
+                                : "0.00"
+                            }
+                            className="bg-black/40 border-white/10 text-white"
+                          />
+                          <Button
+                            onClick={salvarCustoReal}
+                            disabled={salvandoCusto}
+                            className="shrink-0"
+                          >
+                            {salvandoCusto ? "Salvando..." : "Salvar"}
+                          </Button>
+                        </div>
+                        <p className="text-[11px] text-white/40">
+                          O valor pago de verdade pela coleta. Em branco apaga o
+                          lançamento e a ficha volta a mostrar o estimado.
+                        </p>
                       </div>
                     </div>
                   </Card>
