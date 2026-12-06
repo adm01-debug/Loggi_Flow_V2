@@ -30,6 +30,7 @@ import {
   Award,
   Map,
   AlertTriangle,
+  MessageCircle,
 } from "lucide-react";
 import { useTransportadoraRotas } from "@/hooks/logistics/useTransportadoraRotas";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
@@ -39,6 +40,8 @@ import {
   type CotacaoMulticanal,
 } from "@/hooks/logistics/useCotacoesMulticanal";
 import { useLalamoveOrders } from "@/hooks/logistics/useLalamoveOrders";
+import { useEvolutionWhatsApp } from "@/hooks/integrations/useEvolutionWhatsApp";
+import { paraWhatsappE164 } from "@/lib/telefoneWhatsapp";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { toast } from "sonner";
@@ -103,6 +106,18 @@ export default function CotacaoMultiCanal() {
     flags as FeatureFlagRow[],
     "lalamove_enabled",
   );
+
+  // `evolution-whatsapp` envia a cotacao pela conexao WhatsApp da empresa, e
+  // nenhuma tela o chamava: `cotarOuRegistrar` registrava a cotacao de WhatsApp
+  // como pendente "sem instancia configurada no front". `list_instances` diz
+  // quais conexoes existem, e agora o envio sai daqui.
+  const { sendCotacao, instancias } = useEvolutionWhatsApp();
+  const [instanciaWhatsapp, setInstanciaWhatsapp] = useState("");
+  const conexoesWhatsapp = instancias.data ?? [];
+  // Com uma conexao so, escolher nao e decisao: e clique a mais.
+  const conexaoEscolhida =
+    instanciaWhatsapp ||
+    (conexoesWhatsapp.length === 1 ? conexoesWhatsapp[0] : "");
 
   const [origemEstado, setOrigemEstado] = useState("");
   const [destinoEstado, setDestinoEstado] = useState("");
@@ -355,6 +370,42 @@ export default function CotacaoMultiCanal() {
     });
   };
 
+  const enviarCotacaoWhatsappEmpresa = async (
+    carrier: TransportadoraComCanal,
+  ) => {
+    if (!conexaoEscolhida) {
+      toast.error("Escolha a conexão de WhatsApp da empresa antes de enviar");
+      return;
+    }
+    // A Evolution exige E.164 e nao normaliza: o cadastro guarda o numero como
+    // o operador digitou, entao o telefone passa pelo normalizador antes.
+    const phone = paraWhatsappE164(carrier.whatsapp);
+    if (!phone) {
+      toast.error(
+        `WhatsApp inválido no cadastro de ${
+          carrier.transportadora?.nome_fantasia || "transportadora"
+        }: informe com DDD.`,
+      );
+      return;
+    }
+    await sendCotacao.mutateAsync({
+      instance: conexaoEscolhida,
+      phone,
+      transportadora: carrier.transportadora?.nome_fantasia || undefined,
+      origem: [origemEstado, origemCidade].filter(Boolean).join(" - "),
+      destino: [destinoEstado, destinoCidade].filter(Boolean).join(" - "),
+      peso: pesoKg || undefined,
+      volumes,
+      valor_mercadoria: valorMercadoria || undefined,
+    });
+    registrarCotacaoPendente(
+      carrier,
+      "whatsapp",
+      pesoKg ? parseFloat(pesoKg) : undefined,
+      "Cotação enviada pelo WhatsApp da empresa",
+    );
+  };
+
   const cotarOuRegistrar = async (carrier: TransportadoraComCanal) => {
     if (carrier.canal_cotacao === "api") {
       await handleCotarAPI(carrier);
@@ -362,8 +413,13 @@ export default function CotacaoMultiCanal() {
     }
 
     if (carrier.canal_cotacao === "whatsapp") {
-      // Registro honesto: sem instancia configurada no front para o Evolution,
-      // a cotacao fica pendente aguardando resposta manual da transportadora.
+      // Com conexao da empresa escolhida e telefone aproveitavel, o Blast envia
+      // de verdade pela Evolution. Sem isso, mantem o registro honesto: cotacao
+      // pendente aguardando resposta manual da transportadora.
+      if (conexaoEscolhida && paraWhatsappE164(carrier.whatsapp)) {
+        await enviarCotacaoWhatsappEmpresa(carrier);
+        return;
+      }
       registrarCotacaoPendente(
         carrier,
         "whatsapp",
@@ -813,6 +869,55 @@ export default function CotacaoMultiCanal() {
               onSearch={handleSearch}
             />
 
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <MessageCircle className="w-4 h-4 text-success" />
+                  WhatsApp da Empresa
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {conexoesWhatsapp.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    Evolution não configurada: a cotação por WhatsApp continua
+                    sendo registrada como pendente, para resposta manual.
+                  </p>
+                ) : (
+                  <>
+                    {conexoesWhatsapp.length > 1 ? (
+                      <div className="space-y-1.5">
+                        <Label className="text-xs">Conexão usada no envio</Label>
+                        <Select
+                          value={conexaoEscolhida}
+                          onValueChange={setInstanciaWhatsapp}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Escolha a conexão" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {conexoesWhatsapp.map((nome) => (
+                              <SelectItem key={nome} value={nome}>
+                                {nome}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Conexão:</span>
+                        <span className="font-bold">{conexaoEscolhida}</span>
+                      </div>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      O botão “Enviar” manda a solicitação de cotação pelo
+                      WhatsApp da empresa e registra a cotação como pendente.
+                    </p>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+
             {/* Coverage Summary */}
             {carriers.length > 0 && (
               <Card>
@@ -1041,6 +1146,13 @@ export default function CotacaoMultiCanal() {
                     carriers={carriers}
                     onCotarAPI={handleCotarAPI}
                     onCotarWhatsApp={handleCotarWhatsApp}
+                    envioWhatsappPronto={!!conexaoEscolhida}
+                    enviandoWhatsapp={sendCotacao.isPending}
+                    onEnviarWhatsappEmpresa={(c) => {
+                      // `mutateAsync` rejeita para o Nexus Blast contar a falha;
+                      // no clique o proprio hook ja mostra o erro em toast.
+                      void enviarCotacaoWhatsappEmpresa(c).catch(() => {});
+                    }}
                     onCotarEmail={handleCotarEmail}
                     onRegistrar={(c) => {
                       const pendentes = cotacoes.filter(

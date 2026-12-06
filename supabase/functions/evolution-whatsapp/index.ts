@@ -212,6 +212,20 @@ serve(async (req) => {
         );
       }
 
+      // `send_cotacao` e `send_text` exigem uma `instance` da lista fechada da
+      // empresa, e o front nao tinha como saber quais sao: por isso a tela de
+      // cotacao registrava a cotacao de WhatsApp como pendente em vez de enviar.
+      // Devolve so os nomes das conexoes (nunca a URL nem a chave da Evolution),
+      // e apenas para admin/user, que o `requireRole` acima ja exigiu.
+      case "list_instances":
+        return new Response(
+          JSON.stringify({ success: true, instances: ALLOWED_INSTANCES }),
+          {
+            status: 200,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
+        );
+
       case "check_status": {
         const { instance } = parseStatusRequest(data, ALLOWED_INSTANCES);
         const response = await safeFetch(
