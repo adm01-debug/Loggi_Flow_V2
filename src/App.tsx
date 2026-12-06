@@ -3,14 +3,14 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/auth/useAuth";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { MfaGateProvider } from "@/hooks/auth/useMfaGate";
 import { NavigationProgressBar } from "@/components/common/NavigationProgressBar";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { useGlobalShortcuts } from "@/hooks/common/useKeyboardShortcuts";
-import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
+import { NavigationProvider } from "@/hooks/common/useNavigationHistory";
 
 // Lazy load all pages
 const Index = lazy(() => import("./pages/Index"));
@@ -132,12 +132,14 @@ const PageLoader = memo(() => (
 PageLoader.displayName = "PageLoader";
 
 function AppRoutes() {
-  const location = useLocation();
-  useNavigationHistory();
   useGlobalShortcuts();
 
   return (
-    <div key={location.pathname} className="w-full h-full">
+    // Etapa 012 do plano de UX: o `key={location.pathname}` que ficava aqui
+    // remontava a arvore inteira a cada navegacao e zerava o estado do shell
+    // (sidebar colapsada, secao aberta, foco). A animacao de troca de tela
+    // fica no PageTransition, que ja tem `key` propria no motion.div.
+    <div className="w-full h-full">
       {/* A tabela de rotas fica no formato compacto de proposito: o prettier
           quebra cada <Route> em 7 linhas e o arquivo passa de 210 para 634
           linhas, estourando o max-lines de 400 sem mudar uma virgula de
@@ -216,22 +218,27 @@ const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        {/* O portao de 2FA fica ACIMA do roteador: AppRoutes remonta a arvore a
-            cada navegacao (key={location.pathname}), e dentro dela o portao
-            seria reavaliado por rota - spinner de tela cheia em cada clique. */}
+        {/* O portao de 2FA fica ACIMA do roteador: dentro dele o portao seria
+            reavaliado por rota - spinner de tela cheia em cada clique. */}
         <MfaGateProvider>
           <TooltipProvider>
             <Toaster />
             <Sonner />
             <BrowserRouter>
-              <NavigationProgressBar />
-              <Suspense fallback={<PageLoader />}>
-                <LazyProviders>
-                  <ErrorBoundary>
-                    <AppRoutes />
-                  </ErrorBoundary>
-                </LazyProviders>
-              </Suspense>
+              {/* Fonte unica da navegacao (etapas 013/014/022 do plano de UX):
+                  montado UMA vez; Header, bottom nav, breadcrumbs e transicoes
+                  leem o mesmo contexto. Fora do `key` de rota, para a pilha
+                  sobreviver a navegacao. */}
+              <NavigationProvider>
+                <NavigationProgressBar />
+                <Suspense fallback={<PageLoader />}>
+                  <LazyProviders>
+                    <ErrorBoundary>
+                      <AppRoutes />
+                    </ErrorBoundary>
+                  </LazyProviders>
+                </Suspense>
+              </NavigationProvider>
             </BrowserRouter>
           </TooltipProvider>
         </MfaGateProvider>
