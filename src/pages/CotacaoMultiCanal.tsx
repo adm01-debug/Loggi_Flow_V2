@@ -580,7 +580,24 @@ export default function CotacaoMultiCanal() {
   return (
     <MainLayout>
       <div className="space-y-8 max-w-[1600px] mx-auto pb-12">
-        {!melhorEnvio.meAvailable && (
+        {!melhorEnvio.integracaoAtiva && (
+          <Alert className="border-warning/40 bg-warning/5">
+            <AlertTitle className="text-warning text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4" />
+              Melhor Envio desativado
+            </AlertTitle>
+            <AlertDescription className="text-xs text-white/70">
+              A flag{" "}
+              <code className="text-white/80 bg-white/5 px-1 rounded">
+                melhor_envio_enabled
+              </code>{" "}
+              está desligada em Configurações. Nenhuma cotação é pedida ao
+              Melhor Envio enquanto ela estiver assim; as outras fontes
+              continuam funcionando.
+            </AlertDescription>
+          </Alert>
+        )}
+        {melhorEnvio.integracaoAtiva && !melhorEnvio.meAvailable && (
           <Alert className="border-warning/40 bg-warning/5">
             <AlertTitle className="text-warning text-sm font-bold uppercase tracking-wider flex items-center gap-2">
               <ShieldCheck className="w-4 h-4" />
