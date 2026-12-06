@@ -6273,6 +6273,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_public_tracking_enabled: { Args: never; Returns: boolean }
       mcp_exec: { Args: { max_rows?: number; sql: string }; Returns: Json }
       mcp_exec_many: {
         Args: { max_rows?: number; statements: string[] }

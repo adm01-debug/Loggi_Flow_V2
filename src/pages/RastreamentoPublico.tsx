@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { Timeline } from "@/components/common/Timeline";
 import { cn } from "@/lib/utils";
+import { avisoRastreioPublico } from "@/lib/rastreioPublico";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
@@ -150,6 +151,18 @@ export default function RastreamentoPublico() {
     },
     enabled: !!searchCode,
   });
+
+  const { data: consultaHabilitada } = useQuery({
+    queryKey: ["tracking-public-enabled"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("is_public_tracking_enabled");
+      if (error) throw error;
+      return data === true;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const aviso = avisoRastreioPublico(consultaHabilitada);
 
   const handleSearch = () => {
     if (code.trim()) {
@@ -519,21 +532,23 @@ export default function RastreamentoPublico() {
               <AlertTriangle className="w-10 h-10 text-slate-300" />
             </div>
             <h2 className="text-xl font-black text-slate-900">
-              Código não encontrado
+              {aviso.titulo}
             </h2>
             <p className="text-slate-500 mt-2 max-w-xs mx-auto">
-              Verifique o número da NF ou código de rastreio e tente novamente.
+              {aviso.descricao}
             </p>
-            <Button
-              variant="link"
-              onClick={() => {
-                setCode("");
-                setSearchCode("");
-              }}
-              className="mt-4 font-bold"
-            >
-              LIMPAR BUSCA
-            </Button>
+            {aviso.permiteNovaBusca && (
+              <Button
+                variant="link"
+                onClick={() => {
+                  setCode("");
+                  setSearchCode("");
+                }}
+                className="mt-4 font-bold"
+              >
+                LIMPAR BUSCA
+              </Button>
+            )}
           </div>
         )}
       </div>
