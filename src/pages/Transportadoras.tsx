@@ -98,6 +98,8 @@ interface Transportadora {
   url_rastreamento: string | null;
   regioes_atendidas: string[] | null;
   homologada: boolean | null;
+  /** Desde quando esta homologada. Estampada ao ligar a homologacao. */
+  data_homologacao?: string | null;
   observacoes: string | null;
   created_at: string;
   total_entregas?: number;
@@ -262,6 +264,10 @@ export default function Transportadoras() {
   const updateMutation = useMutation({
     mutationFn: async () => {
       if (!selected) return;
+      // `data_homologacao` so tinha o default `now()` do insert: dizia quando a
+      // transportadora foi cadastrada, nao desde quando esta homologada. Ao
+      // ligar a homologacao, estampa a data; desligar preserva o historico.
+      const virouHomologada = form.homologada && !selected.homologada;
       // Travamento otimista (ficha 01-05): este formulário reescreve o cadastro
       // inteiro — sem conferir a versão, salvar apagava em silêncio a edição de
       // outro usuário. `version` nula (linha anterior à coluna) segue sem filtro.
@@ -278,6 +284,9 @@ export default function Transportadoras() {
             url_rastreamento: form.url_rastreamento,
             observacoes: form.observacoes,
             homologada: form.homologada,
+            ...(virouHomologada
+              ? { data_homologacao: new Date().toISOString() }
+              : {}),
             credentials: form.credentials,
             non_api_config: form.non_api_config,
             coverage_details: form.coverage_details,
@@ -336,10 +345,21 @@ export default function Transportadoras() {
       ids: string[];
       homologada: boolean;
     }) => {
-      const { error } = await supabase
-        .from("transportadoras")
-        .update({ homologada })
-        .in("id", ids);
+      // Ao ligar, estampa `data_homologacao` apenas nas que ainda nao estavam
+      // homologadas, para nao reescrever a data de quem ja era.
+      const { error } = homologada
+        ? await supabase
+            .from("transportadoras")
+            .update({
+              homologada: true,
+              data_homologacao: new Date().toISOString(),
+            })
+            .in("id", ids)
+            .not("homologada", "is", true)
+        : await supabase
+            .from("transportadoras")
+            .update({ homologada: false })
+            .in("id", ids);
       if (error) throw error;
       return { ids, homologada };
     },
@@ -754,6 +774,19 @@ export default function Transportadoras() {
                           </div>
                           <span className="uppercase text-[11px] tracking-tight lowercase">
                             {t.email_comercial}
+                          </span>
+                        </div>
+                      )}
+                      {t.homologada && t.data_homologacao && (
+                        <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
+                          <div className="p-2 rounded-lg bg-background shadow-sm">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-success" />
+                          </div>
+                          <span className="uppercase text-[11px] tracking-tight">
+                            Homologada desde{" "}
+                            {new Date(t.data_homologacao).toLocaleDateString(
+                              "pt-BR",
+                            )}
                           </span>
                         </div>
                       )}
