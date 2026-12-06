@@ -9,6 +9,30 @@ export interface Profile {
   cargo: string | null;
 }
 
+// Etapa 042 do plano de UX: sess?o expirada n?o joga o usu?rio no in?cio.
+// A rota de onde ele saiu fica guardada e o login devolve a pessoa para l?.
+const RETURN_TO_KEY = "auth:returnTo";
+
+export function rememberRouteBeforeAuth(path: string) {
+  if (!path || path === "/" || path.startsWith("/auth")) return;
+  try {
+    sessionStorage.setItem(RETURN_TO_KEY, path);
+  } catch {
+    // storage bloqueado: cai no comportamento antigo (in?cio)
+  }
+}
+
+export function consumeRememberedRoute(): string {
+  try {
+    const path = sessionStorage.getItem(RETURN_TO_KEY);
+    sessionStorage.removeItem(RETURN_TO_KEY);
+    if (path && path.startsWith("/") && !path.startsWith("/auth")) return path;
+  } catch {
+    // storage bloqueado
+  }
+  return "/";
+}
+
 export const authService = {
   async fetchProfile(userId: string): Promise<Profile | null> {
     const { data, error } = await supabase

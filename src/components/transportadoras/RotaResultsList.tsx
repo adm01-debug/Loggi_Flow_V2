@@ -320,6 +320,7 @@ export function RotaResultsList({
                           window.open(
                             `https://wa.me/55${group.transportadora?.whatsapp_operacional?.replace(/\D/g, "")}`,
                             "_blank",
+                            "noopener,noreferrer",
                           )
                         }
                       >

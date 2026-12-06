@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { rememberRouteBeforeAuth } from "@/services/api/authService";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { useMfaGate } from "@/hooks/auth/useMfaGate";
 import { MFAVerify } from "@/components/security/MFAVerify";
@@ -27,6 +28,7 @@ export function ProtectedRoute({
 }: ProtectedRouteProps) {
   const { user, isLoading, isAdmin } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { goBack } = useNavigationHistory();
   // Ficha 07-01: sem este portão, uma sessão AAL1 de conta com 2FA ativado
   // entrava no sistema — o `MFAVerify` do login nem chegava a renderizar.
@@ -41,6 +43,7 @@ export function ProtectedRoute({
   }
 
   if (!user) {
+    rememberRouteBeforeAuth(`${location.pathname}${location.search}`);
     return <Navigate to="/auth" replace />;
   }
 

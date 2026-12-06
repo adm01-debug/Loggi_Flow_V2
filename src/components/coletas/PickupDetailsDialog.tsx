@@ -255,6 +255,7 @@ export function PickupDetailsDialog({
       window.open(
         `https://wa.me/?text=${encodeURIComponent(message)}`,
         "_blank",
+        "noopener,noreferrer",
       );
     } else {
       window.location.href = `mailto:?subject=Coleta ${pickup.numero_coleta}&body=${encodeURIComponent(message)}`;
