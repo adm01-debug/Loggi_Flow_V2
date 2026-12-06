@@ -210,6 +210,33 @@ export const handler = async (req: Request) => {
       transportadora: c.transportadoras?.nome_fantasia || "N/A",
     }));
 
+    // Sem nada em transito nao ha o que prever, e a analise custa uma chamada
+    // de IA: medido em 2026-12-06, `entregas` em despachado/em_transito/
+    // saiu_entrega e `coletas` em solicitada/em_transito estavam zeradas, e o
+    // cron de 30 min seguia montando prompt com arrays vazios e pagando a
+    // chamada. Resposta vazia e explicita, sem `error`, para nao virar toast.
+    if (entregasForAnalysis.length === 0 && coletasForAnalysis.length === 0) {
+      log("INFO", "Delay prediction skipped — nothing in transit");
+      return new Response(
+        JSON.stringify({
+          success: true,
+          predictions: [],
+          summary: {
+            total_analisados: 0,
+            criticos: 0,
+            altos: 0,
+            medios: 0,
+            baixos: 0,
+            taxa_atraso_historica: Number(delayRate.toFixed(1)),
+          },
+          analyzed_at: new Date().toISOString(),
+          cached: false,
+          skipped: "sem_itens_em_aberto",
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     const occurrenceStats = {
       total: occurrences?.length || 0,
       tipos:
