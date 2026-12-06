@@ -37,6 +37,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useCostAlerts } from "@/hooks/logistics/useCostAlerts";
+import { NotificacoesCustoPanel } from "@/components/alertas/NotificacoesCustoPanel";
 import { useSmartAlerts } from "@/hooks/logistics/useSmartAlerts";
 import { cn } from "@/lib/utils";
 
@@ -99,6 +100,8 @@ export default function AlertasCusto() {
     createAlerta,
     deleteAlerta,
     updateAlerta,
+    markAsRead,
+    markAllAsRead,
   } = useCostAlerts();
 
   useSmartAlerts();
@@ -213,7 +216,6 @@ export default function AlertasCusto() {
     ativos: alertasList.filter((a) => a.ativo).length,
     notificacoes: notificacoes?.length || 0,
   };
-
 
   return (
     <MainLayout>
@@ -371,6 +373,13 @@ export default function AlertasCusto() {
             <p className="text-xs text-muted-foreground">Notificações</p>
           </div>
         </div>
+
+        <NotificacoesCustoPanel
+          notificacoes={notificacoes}
+          onMarcarLida={(id) => markAsRead.mutate(id)}
+          onMarcarTodas={() => markAllAsRead.mutate()}
+          marcando={markAsRead.isPending || markAllAsRead.isPending}
+        />
 
         <FilterBar
           search={filters.search}
