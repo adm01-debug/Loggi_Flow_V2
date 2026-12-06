@@ -65,6 +65,10 @@ interface RotaFormDialogProps {
   onSubmit: (data: RotaFormData) => void;
   isLoading?: boolean;
   trigger?: React.ReactNode;
+  // Controle externo: a edicao e disparada de um item da lista, que nao
+  // renderiza este dialogo e portanto nao tem gatilho proprio.
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function RotaFormDialog({
@@ -73,8 +77,14 @@ export function RotaFormDialog({
   onSubmit,
   isLoading,
   trigger,
+  open: openExterno,
+  onOpenChange: setOpenExterno,
 }: RotaFormDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [openInterno, setOpenInterno] = useState(false);
+  const controlado = openExterno !== undefined;
+  const open = controlado ? openExterno : openInterno;
+  const setOpen =
+    controlado && setOpenExterno ? setOpenExterno : setOpenInterno;
   const [formData, setFormData] = useState<RotaFormData>({
     transportadora_id: rota?.transportadora_id || "",
     origem_estado: rota?.origem_estado || "",
@@ -102,14 +112,16 @@ export function RotaFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {trigger || (
-          <Button className="gap-2">
-            <Plus className="h-4 w-4" />
-            Nova Rota
-          </Button>
-        )}
-      </DialogTrigger>
+      {!controlado && (
+        <DialogTrigger asChild>
+          {trigger || (
+            <Button className="gap-2">
+              <Plus className="h-4 w-4" />
+              Nova Rota
+            </Button>
+          )}
+        </DialogTrigger>
+      )}
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{isEdit ? "Editar Rota" : "Nova Rota"}</DialogTitle>
