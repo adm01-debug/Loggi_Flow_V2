@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (62)"
+  ],
+  "componentes": [
+   "src/components (263)",
+   "src/pages (82)",
+   "src/features (42)"
+  ],
+  "hooks": [
+   "src/hooks (126)",
+   "src/features (42)",
+   "src/components (14)"
+  ],
+  "servicos_logica": [
+   "src/lib (51)",
+   "src/services (5)",
+   "src/utils (4)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (189)",
+   "tests/ (105)",
+   "outro (56)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (19)",
+   "scripts/db-audit (15)",
+   "scripts/audit (5)"
+  ],
+  "docs": [
+   "docs (34)",
+   "(raiz) (9)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (85%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (97%)",
+  "edge_functions": "kebab-case (98%)",
+  "tabelas": "snake_case (88%)"
+ },
+ "barrels_index": 26,
+ "extensao_componentes": [
+  ".tsx (396)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "chore(db): sincronizar artefatos com o banco [auto] (#661)",
+   "Painel de SLA passa a avisar entrega crítica no sininho (#652)",
+   "feat(frete): editar tabela de frete na tela (#648)",
+   "feat(rotas): editar e excluir rota de transportadora na tela (#647)",
+   "feat(importacao): respeitar a flag bulk_import_enabled na importação em massa (#694)"
+  ]
+ },
+ "pr_template": ".github/pull_request_template.md",
+ "codeowners": ".github/CODEOWNERS",
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
