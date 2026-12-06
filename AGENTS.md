@@ -133,7 +133,9 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **Regras de domínio** — ler `docs/agentes/regras-dominio.md` ao mexer em coleta, entrega, frete,
   gamificação, papéis de usuário ou CSP.
 - **Fonte dos cadastros** — produtos, clientes, fornecedores, transportadoras e colaboradores **não nascem
-  aqui**: ler `docs/FONTE-DE-DADOS-CADASTROS.md` antes de criar tela, campo ou sincronização de cadastro.
+  aqui**: são sincronizados do Singu V2 (empresas/contatos), Promo Gifts V4 (produtos e personalização) e
+  Departamento Pessoal V3 (colaboradores). Ler `docs/FONTE-DE-DADOS-CADASTROS.md` antes de criar tela, campo
+  ou sincronização de cadastro — cópia manual cria duas verdades sobre o mesmo dado.
 - **Contexto gerado para agentes** — branch gerada `contexto`, regerada por automação
   (`.github/workflows/contexto-ia.yml`). Leia **antes** do README:
   `git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md` (ou
