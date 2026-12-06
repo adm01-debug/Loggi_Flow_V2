@@ -230,6 +230,15 @@ export function getFallbackPath(pathname: string): string {
 // eslint-disable-next-line react-refresh/only-export-components
 export function useNavigationHistory(): NavigationContextValue {
   const ctx = useContext(NavigationContext);
+  // Etapa 016: fica no hook publico para valer com ou sem provider — o
+  // NavigationProvider (PR #696) nao conhece o titulo da aba.
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (pathname === "/auth" || pathname === "/reset-password") return;
+    const label =
+      routeLabels[pathname] || pathname.split("/").pop() || "Página";
+    document.title = `${label} · Loggi Flow`;
+  }, [pathname]);
   if (ctx) return ctx;
   // eslint-disable-next-line react-hooks/rules-of-hooks
   return useStandaloneNavigation();
