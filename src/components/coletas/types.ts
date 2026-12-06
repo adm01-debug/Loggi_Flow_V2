@@ -23,6 +23,8 @@ export interface Coleta {
   qtd_recebida?: number | null;
   peso_estimado_kg: number | null;
   peso_efetivo?: number | null;
+  /** Quem fechou a conferência de recebimento. Gravado por PickupConference. */
+  responsavel_recebimento?: string | null;
   codigo_rastreamento: string | null;
   status: ColetaStatus;
   observacoes: string | null;
