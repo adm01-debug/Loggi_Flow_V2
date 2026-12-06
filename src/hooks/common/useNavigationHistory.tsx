@@ -51,6 +51,7 @@ export const routeLabels: Record<string, string> = {
   "/importacao-massa": "Importação em Massa",
   "/automacao-regras": "Automação de Regras",
   "/audit-trail": "Audit Trail",
+  "/lixeira": "Lixeira",
 };
 
 const MAX_RECENT = 12;

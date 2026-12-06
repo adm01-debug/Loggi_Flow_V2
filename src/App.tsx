@@ -28,6 +28,7 @@ const Conquistas = lazy(() => import("./pages/Conquistas"));
 const Ranking = lazy(() => import("./pages/Ranking"));
 const Configuracoes = lazy(() => import("./pages/Configuracoes"));
 const AuditTrail = lazy(() => import("./pages/AuditTrail"));
+const Lixeira = lazy(() => import("./pages/Lixeira"));
 const Profile = lazy(() => import("./pages/Profile"));
 const GestaoBox = lazy(() => import("./pages/GestaoBox"));
 const SLADashboard = lazy(() => import("./pages/SLADashboard"));
@@ -189,6 +190,7 @@ function AppRoutes() {
         <Route path="/central-rastreamento" element={<ProtectedRoute><CentralRastreamento /></ProtectedRoute>} />
         <Route path="/rastreamento/:id" element={<ProtectedRoute><RastreamentoRealTime /></ProtectedRoute>} />
         <Route path="/audit-trail" element={<ProtectedRoute requiredRole="admin"><AuditTrail /></ProtectedRoute>} />
+        <Route path="/lixeira" element={<ProtectedRoute requiredRole="admin"><Lixeira /></ProtectedRoute>} />
         <Route path="/api-docs" element={<ProtectedRoute requiredRole="admin"><APIDocumentation /></ProtectedRoute>} />
         <Route path="/gerenciamento-usuarios" element={<ProtectedRoute requiredRole="admin"><GerenciamentoUsuarios /></ProtectedRoute>} />
         <Route path="/aprovacao-reset-senha" element={<ProtectedRoute requiredRole="admin"><AprovacaoResetSenha /></ProtectedRoute>} />
