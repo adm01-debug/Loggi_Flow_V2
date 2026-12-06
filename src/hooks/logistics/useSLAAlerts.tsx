@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import { differenceInHours, parseISO, isPast } from "date-fns";
+import { DEFAULT_METAS, type SLAMetas } from "@/hooks/sla/useSLAMetas";
 
 export interface SLAAlertItem {
   id: string;
@@ -17,21 +18,23 @@ export interface SLAAlertItem {
   previsao_atraso: boolean;
 }
 
-export const useSLAAlerts = () => {
+// Os limiares vem das metas do painel de SLA: o mesmo corte que pinta a tela
+// precisa valer para o aviso, senao toast e badge discordam.
+export const useSLAAlerts = (metas: SLAMetas = DEFAULT_METAS) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  
 
   const { data: entregas, isLoading } = useQuery({
-    queryKey: ["sla-alerts-entregas"],
+    // Mesma chave do Painel de SLA: a consulta e identica, uma busca serve as duas.
+    queryKey: ["painel-sla-entregas"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("entregas")
         .select(
           `
-          id, numero_entrega, status, previsao_entrega, data_despacho,
-          transportadora:transportadoras (nome_fantasia),
-          cliente:clientes (razao_social)
+          id, numero_entrega, status, previsao_entrega,
+           transportadora:transportadoras (nome_fantasia),
+           cliente:clientes (razao_social)
         `,
         )
         .is("deleted_at", null)
@@ -50,14 +53,16 @@ export const useSLAAlerts = () => {
   const alerts = useMemo((): SLAAlertItem[] => {
     if (!entregas) return [];
 
-    return (entregas as unknown as Array<{
-      id: string;
-      numero_entrega: string;
-      status: string;
-      previsao_entrega: string | null;
-      transportadora: { nome_fantasia: string } | null;
-      cliente: { razao_social: string } | null;
-    }>)
+    return (
+      entregas as unknown as Array<{
+        id: string;
+        numero_entrega: string;
+        status: string;
+        previsao_entrega: string | null;
+        transportadora: { nome_fantasia: string } | null;
+        cliente: { razao_social: string } | null;
+      }>
+    )
       .map((e) => {
         const transportadora = e.transportadora as {
           nome_fantasia: string;
@@ -70,9 +75,9 @@ export const useSLAAlerts = () => {
 
         let risco: SLAAlertItem["risco"] = "baixo";
         if (atrasado) risco = "critico";
-        else if (horasRestantes <= 4) risco = "critico";
-        else if (horasRestantes <= 12) risco = "alto";
-        else if (horasRestantes <= 24) risco = "medio";
+        else if (horasRestantes <= metas.criticoHoras) risco = "critico";
+        else if (horasRestantes <= metas.altoHoras) risco = "alto";
+        else if (horasRestantes <= metas.medioHoras) risco = "medio";
 
         return {
           id: e.id,
@@ -87,7 +92,7 @@ export const useSLAAlerts = () => {
         };
       })
       .filter((a) => a.risco !== "baixo");
-  }, [entregas]);
+  }, [entregas, metas]);
 
   const criticos = alerts.filter((a) => a.risco === "critico");
   const altos = alerts.filter((a) => a.risco === "alto");
@@ -149,14 +154,14 @@ export const useSLAAlerts = () => {
     if (pendentes.length === 0) return;
 
     // Um aviso para o lote inteiro: o efeito dispara sozinho, toast por item entupiria a tela.
-    void Promise.allSettled(pendentes.map((alert) => createNotification.mutateAsync(alert))).then(
-      (resultados) => {
-        if (resultados.some((r) => r.status === "rejected")) {
-          toast.error("Não foi possível registrar os alertas de SLA");
-        }
-      },
-    );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    void Promise.allSettled(
+      pendentes.map((alert) => createNotification.mutateAsync(alert)),
+    ).then((resultados) => {
+      if (resultados.some((r) => r.status === "rejected")) {
+        toast.error("Não foi possível registrar os alertas de SLA");
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [criticos]);
 
   return {
