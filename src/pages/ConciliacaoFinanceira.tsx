@@ -68,6 +68,7 @@ export default function ConciliacaoFinanceira() {
     manualMatch,
     finalizeConciliacao,
     deleteConciliacao,
+    conciliacaoAtiva,
   } = useConciliacao();
 
   const [dlgNova, setDlgNova] = useState(false);
@@ -188,11 +189,19 @@ export default function ConciliacaoFinanceira() {
               Compare e reconcilie dados financeiros
             </p>
           </div>
-          <Button onClick={() => setDlgNova(true)}>
+          <Button onClick={() => setDlgNova(true)} disabled={!conciliacaoAtiva}>
             <Plus className="w-4 h-4 mr-2" />
             Nova Conciliação
           </Button>
         </div>
+
+        {!conciliacaoAtiva && (
+          <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
+            Conciliação financeira desativada em Configurações: as conciliações
+            já existentes continuam visíveis, mas criar, importar planilha,
+            conciliar item e excluir estão suspensos.
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-1">
@@ -232,6 +241,7 @@ export default function ConciliacaoFinanceira() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
+                          disabled={!conciliacaoAtiva}
                           onClick={() =>
                             finalizeConciliacao.mutate(selectedConciliacao.id)
                           }
@@ -242,6 +252,7 @@ export default function ConciliacaoFinanceira() {
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                           className="text-destructive"
+                          disabled={!conciliacaoAtiva}
                           onClick={() => setDlgDelete(true)}
                         >
                           <FileSpreadsheet className="w-4 h-4 mr-2" />
@@ -335,7 +346,10 @@ export default function ConciliacaoFinanceira() {
                     <Button
                       variant="outline"
                       onClick={() => fileInputRef.current?.click()}
-                      disabled={selectedConciliacao.status === "concluida"}
+                      disabled={
+                        !conciliacaoAtiva ||
+                        selectedConciliacao.status === "concluida"
+                      }
                     >
                       <Upload className="w-4 h-4 mr-2" />
                       Importar Arquivo
@@ -343,7 +357,11 @@ export default function ConciliacaoFinanceira() {
                     <Button
                       variant="outline"
                       onClick={() => autoMatch.mutate(selectedConciliacao.id)}
-                      disabled={autoMatch.isPending || stats.pendentes === 0}
+                      disabled={
+                        !conciliacaoAtiva ||
+                        autoMatch.isPending ||
+                        stats.pendentes === 0
+                      }
                     >
                       {autoMatch.isPending ? (
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
