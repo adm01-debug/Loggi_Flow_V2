@@ -19,6 +19,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useRuleTriggers } from "@/hooks/logistics/useRuleTriggers";
 import { Coleta as Pickup, ColetaStatus } from "./types";
+import { NfAnexoUpload } from "./NfAnexoUpload";
 import { assertAtualizou } from "@/lib/conflitoVersao";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -45,6 +46,9 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
   // `coletas.nf_fornecedor` existia no banco sem nenhum campo na tela: o
   // recebimento era fechado sem ligar a carga a nota do fornecedor.
   const [nfFornecedor, setNfFornecedor] = useState("");
+  // `coletas.nf_anexo_url` tambem existia sem tela: o arquivo da nota ficava
+  // fora do sistema.
+  const [nfAnexoUrl, setNfAnexoUrl] = useState<string | null>(null);
 
   const [divergencia, setDivergencia] = useState<{
     volumes: boolean;
@@ -97,6 +101,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
             // peso era registrada e não havia como saber quem recebeu.
             responsavel_recebimento: profile?.full_name ?? user?.email ?? null,
             nf_fornecedor: nfFornecedor.trim() || null,
+            nf_anexo_url: nfAnexoUrl,
             divergencia_percentual: pickup.peso_estimado_kg
               ? (Math.abs(Number(pesoEfetivo) - pickup.peso_estimado_kg) /
                   pickup.peso_estimado_kg) *
@@ -286,6 +291,10 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
                     className="pl-12 h-14 rounded-2xl bg-black/40 border-white/10 font-black italic"
                   />
                 </div>
+                <NfAnexoUpload
+                  coletaId={pickup.id}
+                  onUploaded={setNfAnexoUrl}
+                />
               </div>
             </div>
 

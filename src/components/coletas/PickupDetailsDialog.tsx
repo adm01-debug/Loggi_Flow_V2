@@ -548,6 +548,24 @@ export function PickupDetailsDialog({
                       </p>
                     </div>
                   )}
+                  {pickup.nf_anexo_url && (
+                    <div className="space-y-2">
+                      <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                        Arquivo da NF
+                      </p>
+                      <a
+                        href={pickup.nf_anexo_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-sm font-black italic tracking-tighter uppercase text-primary flex items-center gap-2 hover:underline"
+                      >
+                        <div className="p-2 rounded-xl bg-black/40 shadow-inner border border-white/5">
+                          <FileText className="w-4 h-4 text-primary" />
+                        </div>
+                        Abrir NF anexada
+                      </a>
+                    </div>
+                  )}
                   {pickup.responsavel_recebimento && (
                     <div className="space-y-2">
                       <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">

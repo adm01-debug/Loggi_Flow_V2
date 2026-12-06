@@ -27,6 +27,8 @@ export interface Coleta {
   responsavel_recebimento?: string | null;
   /** NF do fornecedor conferida no recebimento. Gravada por PickupConference. */
   nf_fornecedor?: string | null;
+  /** URL assinada do arquivo da NF anexado na conferência. */
+  nf_anexo_url?: string | null;
   codigo_rastreamento: string | null;
   status: ColetaStatus;
   observacoes: string | null;
