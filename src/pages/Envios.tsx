@@ -36,6 +36,7 @@ import {
 } from "@/components/labels";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { mensagemRecusaTransicao } from "@/lib/statusTransitions";
+import { AvisarClienteWhatsApp } from "@/components/envios/AvisarClienteWhatsApp";
 import { ScannerButton } from "@/components/scanner/ScannerButton";
 import { DocumentUploadField } from "@/components/common/DocumentUploadField";
 import { ScanResult } from "@/hooks/ui/useQRScanner";
@@ -943,6 +944,11 @@ export default function Envios() {
                             <Printer className="w-4 h-4 text-primary" />{" "}
                             Imprimir Etiqueta
                           </DropdownMenuItem>
+                          <AvisarClienteWhatsApp
+                            entregaId={e.id}
+                            telefone={e.contato_cliente}
+                            status={e.status}
+                          />
                           <DropdownMenuSeparator className="my-2" />
                           {e.status === "aguardando_producao" && (
                             <DropdownMenuItem
