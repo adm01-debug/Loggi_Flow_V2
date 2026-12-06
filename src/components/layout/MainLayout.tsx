@@ -72,6 +72,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         className="hidden md:block"
         aria-label="Navegação principal"
         id="main-navigation"
+        tabIndex={-1}
       >
         <AppSidebar />
       </aside>

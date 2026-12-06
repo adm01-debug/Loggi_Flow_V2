@@ -100,6 +100,7 @@ import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { SkeletonTable } from "@/components/ui/skeleton";
+import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 
 type EntregaStatus =
   | "aguardando_producao"
@@ -1017,10 +1018,12 @@ export default function Envios() {
         )}
 
         {!isLoading && sortedData.length === 0 && (
-          <div className="card-base flex flex-col items-center py-12">
-            <Send className="w-12 h-12 text-muted-foreground/30 mb-4" />
-            <p className="text-muted-foreground">Nenhuma entrega</p>
-          </div>
+          <EmptyStateGuide
+            icon={Send}
+            title="Nenhuma entrega"
+            description="As entregas chegam pelas importações e pelas coletas despachadas. Cadastre a origem ou importe a planilha."
+            link={{ label: "Importar em massa", to: "/importacao-massa" }}
+          />
         )}
         {!isLoading && sortedData.length > 0 && (
           <Pagination

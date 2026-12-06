@@ -51,6 +51,7 @@ import { FilterBar } from "@/components/common/FilterBar";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { OnboardingTooltip } from "@/components/onboarding/OnboardingTooltip";
+import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -876,10 +877,12 @@ export default function Transportadoras() {
           )}
 
           {!loading && sortedData.length === 0 && (
-            <div className="card-base flex flex-col items-center py-12">
-              <Truck className="w-12 h-12 text-muted-foreground/30 mb-4" />
-              <p className="text-muted-foreground">Nenhuma transportadora</p>
-            </div>
+            <EmptyStateGuide
+              icon={Truck}
+              title="Nenhuma transportadora"
+              description="Sem transportadora não há cotação nem despacho. A base vem sincronizada do Singu."
+              link={{ label: "Rotas por transportadora", to: "/rotas-transportadoras" }}
+            />
           )}
 
           {!loading && sortedData.length > 0 && (

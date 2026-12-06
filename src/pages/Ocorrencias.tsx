@@ -61,6 +61,7 @@ import { useSelection } from "@/hooks/common/useSelection";
 import { CommentSection } from "@/components/common/CommentSection";
 import { ImageUploader } from "@/components/common/ImageUploader";
 import { Timeline } from "@/components/common/Timeline";
+import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { usePagination } from "@/hooks/common/usePagination";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
@@ -653,10 +654,12 @@ export default function Ocorrencias() {
         )}
 
         {!isLoading && sortedData.length === 0 && (
-          <div className="card-base flex flex-col items-center py-12">
-            <AlertTriangle className="w-12 h-12 text-muted-foreground/30 mb-4" />
-            <p className="text-muted-foreground">Nenhuma ocorrência</p>
-          </div>
+          <EmptyStateGuide
+            icon={AlertTriangle}
+            title="Nenhuma ocorrência"
+            description="Nenhum problema registrado no período — é o resultado esperado. Acompanhe as entregas em risco na central de rastreamento."
+            link={{ label: "Central de rastreamento", to: "/central-rastreamento" }}
+          />
         )}
 
         {!isLoading && sortedData.length > 0 && (
