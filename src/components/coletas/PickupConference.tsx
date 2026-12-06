@@ -11,6 +11,7 @@ import {
   Camera,
   ShieldCheck,
   Zap,
+  FileText,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/ui/use-toast";
@@ -41,6 +42,9 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
   // No modo "Blind Entry", o usuário não vê os valores esperados inicialmente
   const [qtdRecebida, setQtdRecebida] = useState<number | "">("");
   const [pesoEfetivo, setPesoEfetivo] = useState<number | "">("");
+  // `coletas.nf_fornecedor` existia no banco sem nenhum campo na tela: o
+  // recebimento era fechado sem ligar a carga a nota do fornecedor.
+  const [nfFornecedor, setNfFornecedor] = useState("");
 
   const [divergencia, setDivergencia] = useState<{
     volumes: boolean;
@@ -92,6 +96,7 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
             // Sem isto a conferência ficava sem dono: divergência de volume ou
             // peso era registrada e não havia como saber quem recebeu.
             responsavel_recebimento: profile?.full_name ?? user?.email ?? null,
+            nf_fornecedor: nfFornecedor.trim() || null,
             divergencia_percentual: pickup.peso_estimado_kg
               ? (Math.abs(Number(pesoEfetivo) - pickup.peso_estimado_kg) /
                   pickup.peso_estimado_kg) *
@@ -265,6 +270,21 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
                       className="pl-12 h-16 rounded-2xl bg-black/40 border-white/10 font-black text-2xl italic"
                     />
                   </div>
+                </div>
+              </div>
+
+              <div className="space-y-3 mt-6">
+                <Label className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">
+                  NF do Fornecedor (opcional)
+                </Label>
+                <div className="relative group">
+                  <FileText className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary" />
+                  <Input
+                    value={nfFornecedor}
+                    onChange={(e) => setNfFornecedor(e.target.value)}
+                    placeholder="Número da nota"
+                    className="pl-12 h-14 rounded-2xl bg-black/40 border-white/10 font-black italic"
+                  />
                 </div>
               </div>
             </div>

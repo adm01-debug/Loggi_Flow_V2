@@ -535,6 +535,19 @@ export function PickupDetailsDialog({
                       </span>
                     </p>
                   </div>
+                  {pickup.nf_fornecedor && (
+                    <div className="space-y-2">
+                      <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                        NF do Fornecedor
+                      </p>
+                      <p className="text-sm font-black italic tracking-tighter uppercase text-white flex items-center gap-2">
+                        <div className="p-2 rounded-xl bg-black/40 shadow-inner border border-white/5">
+                          <FileText className="w-4 h-4 text-primary" />
+                        </div>
+                        {pickup.nf_fornecedor}
+                      </p>
+                    </div>
+                  )}
                   {pickup.responsavel_recebimento && (
                     <div className="space-y-2">
                       <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
