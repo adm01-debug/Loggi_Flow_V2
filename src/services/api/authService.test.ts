@@ -12,6 +12,10 @@ const mocks = vi.hoisted(() => ({
     data: null as unknown,
     error: null as { message: string } | null,
   },
+  flag: {
+    data: null as unknown,
+    error: null as { message: string } | null,
+  },
   rpc: vi.fn(),
   update: vi.fn(),
   signOut: vi.fn(),
@@ -23,6 +27,7 @@ vi.mock("@/integrations/supabase/client", () => {
   const resultado = (tabela: string) => {
     if (tabela === "profiles") return mocks.perfil;
     if (tabela === "user_roles") return mocks.papeis;
+    if (tabela === "feature_flags") return mocks.flag;
     return { data: null, error: null };
   };
 
@@ -68,6 +73,7 @@ let logErro: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   mocks.perfil = { data: null, error: null };
   mocks.papeis = { data: null, error: null };
+  mocks.flag = { data: null, error: null };
   mocks.tabelas = [];
   mocks.filtros = [];
   mocks.rpc.mockReset();
@@ -198,6 +204,41 @@ describe("authService.updateStreak", () => {
 
     await expect(authService.updateStreak(USUARIO)).resolves.toBeUndefined();
     expect(logErro).toHaveBeenCalled();
+  });
+
+  it("com gamification_enabled desligada, a sequencia nao e gravada", async () => {
+    // A flag desliga XP, moedas e conquistas em useGamification; a sequencia de
+    // dias era gravada aqui, no login, e seguia subindo com a premiacao suspensa.
+    mocks.flag = {
+      data: { key: "gamification_enabled", is_enabled: false },
+      error: null,
+    };
+
+    await authService.updateStreak(USUARIO);
+
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
+  it("com gamification_enabled ligada, a sequencia continua sendo gravada", async () => {
+    mocks.flag = {
+      data: { key: "gamification_enabled", is_enabled: true },
+      error: null,
+    };
+
+    await authService.updateStreak(USUARIO);
+
+    expect(mocks.rpc).toHaveBeenCalledWith(RPC_STREAK);
+  });
+
+  it("flag ausente nao desliga a sequencia", async () => {
+    // `isFlagDisabled` so desliga quando a linha existe e esta off: erro de
+    // leitura ou banco sem a flag nao pode congelar a sequencia de todo mundo.
+    mocks.flag = { data: null, error: ERRO_RLS };
+
+    await authService.updateStreak(USUARIO);
+
+    expect(mocks.rpc).toHaveBeenCalledWith(RPC_STREAK);
   });
 
   it("engole excecao do proprio fallback", async () => {
