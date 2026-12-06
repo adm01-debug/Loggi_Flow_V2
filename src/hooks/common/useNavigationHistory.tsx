@@ -218,6 +218,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
  * Pai da rota atual, usado pelo Voltar quando nao ha entrada na pilha.
  * Ex.: /rastreamento/abc/xyz -> /rastreamento/abc -> /rastreamento -> /
  */
+
 // eslint-disable-next-line react-refresh/only-export-components
 export function getFallbackPath(pathname: string): string {
   const segments = pathname.split("/").filter(Boolean);
