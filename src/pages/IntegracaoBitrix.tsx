@@ -32,6 +32,8 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -106,8 +108,19 @@ export default function IntegracaoBitrix() {
     },
   });
 
+  // `bitrix_sync_enabled` esta no banco desligada e nenhum codigo a lia: o
+  // botao sincronizava com o CRM de todo jeito, e a tela nao dizia nada.
+  const { flags } = useFeatureFlags();
+  const sincronizacaoAtiva = !isFlagDisabled(
+    flags as FeatureFlagRow[],
+    "bitrix_sync_enabled",
+  );
+
   const syncMutation = useMutation({
     mutationFn: async () => {
+      if (!sincronizacaoAtiva) {
+        throw new Error("Sincronização Bitrix24 desativada nas configurações");
+      }
       const { data, error } = await supabase.functions.invoke(
         "bitrix24-integration",
         {
@@ -227,7 +240,12 @@ export default function IntegracaoBitrix() {
               variant="outline"
               className="gap-2 border-primary/20 shadow-sm"
               onClick={() => syncMutation.mutate()}
-              disabled={syncMutation.isPending}
+              disabled={syncMutation.isPending || !sincronizacaoAtiva}
+              title={
+                sincronizacaoAtiva
+                  ? undefined
+                  : "Ative a flag bitrix_sync_enabled em Configurações para sincronizar"
+              }
             >
               <RefreshCw
                 className={cn(
@@ -235,7 +253,9 @@ export default function IntegracaoBitrix() {
                   syncMutation.isPending && "animate-spin",
                 )}
               />
-              Sincronizar Agora
+              {sincronizacaoAtiva
+                ? "Sincronizar Agora"
+                : "Sincronização Desativada"}
             </Button>
             <Button
               className="gap-2 shadow-lg shadow-primary/20"
