@@ -3,6 +3,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { assertCircuitoFechado } from "@/lib/circuitoAberto";
+import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 
 interface DriverLocation {
   driverId: string;
@@ -100,6 +102,17 @@ export const useLalamoveTracking = (
   const lastSavedLocationRef = useRef<{ lat: number; lng: number } | null>(
     null,
   );
+
+  // `realtime-tracking-lalamove` esta no banco (hoje ligada) desde 2026-05-13 e
+  // nenhum codigo a lia: o interruptor nao tinha efeito e o rastreio seguia
+  // consultando a Lalamove a cada 10 s por tela aberta, gravando posicao em
+  // `rastreamento_historico` a cada 50 m. Desligada, nenhuma consulta sai e nada
+  // e gravado; o historico ja salvo continua visivel. Enquanto as flags carregam
+  // tambem barra, para nao consultar antes de saber.
+  const { flags, isLoading: carregandoFlags } = useFeatureFlags();
+  const rastreioAtivo =
+    !carregandoFlags &&
+    !isFlagDisabled(flags as FeatureFlagRow[], "realtime-tracking-lalamove");
 
   // Calculate distance between two points (Haversine formula)
   const calculateDistance = (
@@ -346,6 +359,9 @@ export const useLalamoveTracking = (
   // Fetch driver location
   const fetchDriverLocation = useCallback(async () => {
     if (!orderId || !orderDetails?.driverId) return;
+    // Unico ponto que gasta chamada de rastreio: a guarda aqui cobre tambem o
+    // intervalo de 10 s da tela (`refetchDriverLocation`).
+    if (!rastreioAtivo) return;
 
     try {
       const { data, error } = await supabase.functions.invoke(
@@ -472,12 +488,17 @@ export const useLalamoveTracking = (
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orderId, orderDetails, coletaId]);
+  }, [orderId, orderDetails, coletaId, rastreioAtivo]);
 
   // Start tracking
   const startTracking = useCallback(async () => {
     if (!orderId) {
       toast.error("ID do pedido é obrigatório");
+      return;
+    }
+    if (carregandoFlags) return;
+    if (!rastreioAtivo) {
+      toast.error("Rastreamento Lalamove desativado nas configurações");
       return;
     }
 
@@ -515,7 +536,14 @@ export const useLalamoveTracking = (
     } finally {
       setIsLoading(false);
     }
-  }, [orderId, fetchOrderDetails, fetchDriverLocation, fetchSavedHistory]);
+  }, [
+    orderId,
+    fetchOrderDetails,
+    fetchDriverLocation,
+    fetchSavedHistory,
+    carregandoFlags,
+    rastreioAtivo,
+  ]);
 
   // Stop tracking
   const stopTracking = useCallback(() => {
@@ -551,6 +579,8 @@ export const useLalamoveTracking = (
     isTracking,
     isLoading,
     error,
+    /** `false` quando `realtime-tracking-lalamove` esta desligada no banco. */
+    rastreioAtivo,
     startTracking,
     stopTracking,
     clearAlert,

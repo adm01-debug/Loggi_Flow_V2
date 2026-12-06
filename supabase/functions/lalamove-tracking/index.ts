@@ -10,6 +10,8 @@ import {
 } from "../_shared/validate.ts";
 import { parseDriverId, parseOrderId } from "./parse.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
+import { isFlagDisabled } from "../_shared/featureFlags.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const LALAMOVE_SANDBOX_URL = "https://rest.sandbox.lalamove.com";
 const LALAMOVE_PRODUCTION_URL = "https://rest.lalamove.com";
@@ -110,6 +112,35 @@ serve(async (req) => {
     // chamador antigo mandando `useSandbox: true` nao mude mais nada.
 
     log.info(`Lalamove tracking action: ${action}`);
+
+    // `realtime-tracking-lalamove` esta no banco e nenhum lado a lia: a tela
+    // consulta a Lalamove a cada 10 s, mas qualquer cliente com JWT chama esta
+    // funcao direto, entao o front sozinho nao fecharia a torneira. `test` fica
+    // de fora: e o ping de diagnostico, nao gasta chamada de rastreio.
+    // Flag ausente ou erro de leitura nao desliga nada.
+    if (action !== "test") {
+      const supabase = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      );
+      const { data: flagLinhas } = await supabase
+        .from("feature_flags")
+        .select("key, is_enabled, metadata")
+        .eq("key", "realtime-tracking-lalamove");
+
+      if (isFlagDisabled(flagLinhas, "realtime-tracking-lalamove")) {
+        log.info(
+          "Rastreio Lalamove ignorado — realtime-tracking-lalamove esta desligada",
+        );
+        return new Response(
+          JSON.stringify({
+            skipped: "realtime_tracking_lalamove_desativado",
+            message: "Rastreamento Lalamove desativado nas configurações.",
+          }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+    }
 
     switch (action) {
       case "test":
