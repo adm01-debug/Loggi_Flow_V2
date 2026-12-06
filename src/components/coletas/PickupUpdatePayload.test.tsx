@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
@@ -44,6 +45,16 @@ vi.mock("sonner", () => ({ toast: toastSonner }));
 
 vi.mock("@/hooks/logistics/useRuleTriggers", () => ({
   useRuleTriggers: () => ({ onStatusChange: onStatusChangeMock }),
+}));
+
+// A conferência passou a gravar `responsavel_recebimento` com o nome de quem
+// recebeu, e para isso usa `useAuth` — que sem provider lança. Aqui o usuário é
+// fixo: o alvo deste arquivo continua sendo o corpo do PATCH e a versão.
+vi.mock("@/hooks/auth/useAuth", () => ({
+  useAuth: () => ({
+    profile: { full_name: "Operador de Teste" },
+    user: { email: "operador@exemplo.com" },
+  }),
 }));
 
 vi.mock("@/hooks/notifications/useAudioFeedback", () => ({

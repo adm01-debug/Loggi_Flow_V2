@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/ui/use-toast";
+import { useAuth } from "@/hooks/auth/useAuth";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useRuleTriggers } from "@/hooks/logistics/useRuleTriggers";
 import { Coleta as Pickup, ColetaStatus } from "./types";
@@ -32,6 +33,7 @@ interface PickupConferenceProps {
 
 export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
   const { toast } = useToast();
+  const { profile, user } = useAuth();
   const { onStatusChange } = useRuleTriggers();
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState<"scan" | "blind_entry">("scan");
@@ -87,6 +89,9 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
             peso_efetivo: Number(pesoEfetivo),
             status: status as ColetaStatus,
             data_recebimento: new Date().toISOString(),
+            // Sem isto a conferência ficava sem dono: divergência de volume ou
+            // peso era registrada e não havia como saber quem recebeu.
+            responsavel_recebimento: profile?.full_name ?? user?.email ?? null,
             divergencia_percentual: pickup.peso_estimado_kg
               ? (Math.abs(Number(pesoEfetivo) - pickup.peso_estimado_kg) /
                   pickup.peso_estimado_kg) *

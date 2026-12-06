@@ -32,6 +32,7 @@ import {
   DollarSign,
   Navigation,
   Pencil,
+  UserCheck,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -54,6 +55,7 @@ interface TimelineEvent {
     status?: string;
     qtd_recebida?: number;
     peso_efetivo?: number;
+    responsavel_recebimento?: string | null;
   };
 }
 
@@ -533,6 +535,19 @@ export function PickupDetailsDialog({
                       </span>
                     </p>
                   </div>
+                  {pickup.responsavel_recebimento && (
+                    <div className="space-y-2">
+                      <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                        Recebido Por
+                      </p>
+                      <p className="text-sm font-black italic tracking-tighter uppercase text-white flex items-center gap-2">
+                        <div className="p-2 rounded-xl bg-black/40 shadow-inner border border-white/5">
+                          <UserCheck className="w-4 h-4 text-primary" />
+                        </div>
+                        {pickup.responsavel_recebimento}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="bg-white/[0.01] p-6 rounded-[2rem] border border-white/5 backdrop-blur-sm space-y-4">
