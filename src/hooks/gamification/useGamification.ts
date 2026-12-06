@@ -1,6 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 
 type UserLevelRow = {
   current_xp?: number | null;
@@ -78,6 +80,25 @@ export const useGamification = (userIdParam?: string) => {
   // Sem este fallback o `enabled: !!userId` desligava todas as queries e o
   // saldo/XP/nivel apareciam zerados em toda a UI.
   const userId = userIdParam ?? user?.id;
+
+  // `gamification_enabled` esta no banco (hoje ligada) e nenhum codigo a lia:
+  // com a gamificacao desligada nas configuracoes o sistema seguia pagando XP,
+  // moedas e conquistas. Desligada, so as gravacoes param — a leitura de saldo,
+  // nivel e historico continua, para nao apagar o que o usuario ja ganhou.
+  // Enquanto as flags carregam tambem barra, para nao pagar antes de saber.
+  const { flags, isLoading: carregandoFlags } = useFeatureFlags();
+  const gamificacaoAtiva = !isFlagDisabled(
+    flags as FeatureFlagRow[],
+    "gamification_enabled",
+  );
+  const exigirGamificacaoAtiva = () => {
+    if (carregandoFlags) {
+      throw new Error("Verificando se a gamificação está ativa");
+    }
+    if (!gamificacaoAtiva) {
+      throw new Error("Gamificação desativada nas configurações");
+    }
+  };
 
   const {
     data: profile,
@@ -183,6 +204,7 @@ export const useGamification = (userIdParam?: string) => {
 
   const awardPointsMutation = useMutation({
     mutationFn: async ({ xp, coins }: { xp: number; coins: number }) => {
+      exigirGamificacaoAtiva();
       if (!userId) throw new Error("User not authenticated");
       // P18: RPC add_user_xp é o RPC real do schema em uso.
       const { error } = await supabase.rpc("add_user_xp", {
@@ -244,6 +266,7 @@ export const useGamification = (userIdParam?: string) => {
       return awardPointsMutation.mutateAsync({ xp: amount, coins: 0 });
     },
     unlockAchievement: async (badgeId: string) => {
+      exigirGamificacaoAtiva();
       if (!userId) return;
       // P18: insere em user_achievements (idempotente via catch 23505).
       const { error } = await supabase
@@ -269,5 +292,7 @@ export const useGamification = (userIdParam?: string) => {
       });
     },
     nexusScore: (profile?.nexus_score as number | null) ?? 85,
+    /** `false` quando `gamification_enabled` esta desligada no banco. */
+    gamificacaoAtiva,
   };
 };

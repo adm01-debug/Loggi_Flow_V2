@@ -116,7 +116,7 @@ const filterConfig: FilterConfig<RewardItem> = {
 export default function LojaRecompensas() {
   const qc = useQueryClient();
   const { user } = useAuth();
-  const { userLevel } = useGamification();
+  const { userLevel, gamificacaoAtiva } = useGamification();
   const [selectedReward, setSelectedReward] = useState<RewardItem | null>(null);
   const [confirmDialog, setConfirmDialog] = useState(false);
   const [tab, setTab] = useState("all");
@@ -170,6 +170,11 @@ export default function LojaRecompensas() {
 
   const redeemMutation = useMutation({
     mutationFn: async (reward: RewardItem) => {
+      // Com `gamification_enabled` desligada o resgate gastava moedas e baixava
+      // estoque mesmo com a premiacao suspensa.
+      if (!gamificacaoAtiva) {
+        throw new Error("Gamificação desativada nas configurações");
+      }
       if (!user?.id) throw new Error("Não autenticado");
       // Forma segura: o dono do resgate é `auth.uid()` dentro da função, nunca um
       // id vindo do cliente. O cast cai quando os tipos gerados em
@@ -279,6 +284,13 @@ export default function LojaRecompensas() {
             <span className="text-sm">moedas</span>
           </div>
         </div>
+
+        {!gamificacaoAtiva && (
+          <div className="rounded-lg border border-warning/40 bg-warning/5 px-4 py-3 text-sm">
+            Gamificação desativada em Configurações: o saldo e o histórico
+            continuam visíveis, mas novos resgates estão suspensos.
+          </div>
+        )}
 
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList>
@@ -402,6 +414,7 @@ export default function LojaRecompensas() {
                       <Button
                         size="sm"
                         disabled={
+                          !gamificacaoAtiva ||
                           !r.available ||
                           semEstoque ||
                           !canAfford ||
@@ -410,6 +423,7 @@ export default function LojaRecompensas() {
                         onClick={() => handleRedeem(r)}
                       >
                         {(() => {
+                          if (!gamificacaoAtiva) return "Resgates pausados";
                           if (!r.available) return "Indisponível";
                           if (semEstoque) return "Sem estoque";
                           if (!canAfford) return "Sem moedas";
