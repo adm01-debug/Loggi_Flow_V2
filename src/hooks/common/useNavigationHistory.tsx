@@ -1,4 +1,13 @@
-import { useEffect, useCallback, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useLocalStorage } from "@/hooks/common/useLocalStorage";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +20,7 @@ interface VisitedPage {
 }
 
 // Route labels for display
+// eslint-disable-next-line react-refresh/only-export-components
 export const routeLabels: Record<string, string> = {
   "/": "Dashboard",
   "/analytics": "Analytics",
@@ -54,9 +64,31 @@ export const routeLabels: Record<string, string> = {
   "/lixeira": "Lixeira",
 };
 
+
 const MAX_RECENT = 12;
 
-export function useNavigationHistory() {
+export type NavigationDirection = "forward" | "back" | "none";
+
+interface NavigationContextValue {
+  recentPages: VisitedPage[];
+  currentLabel: string;
+  direction: NavigationDirection;
+  getPageLabel: (path: string) => string;
+  goBack: () => void;
+  canGoBack: boolean;
+}
+
+const NavigationContext = createContext<NavigationContextValue | null>(null);
+
+/**
+ * Fonte única da navegacao (etapa 013 do PLANO_UX_NAVEGACAO_200_ETAPAS).
+ * Antes cada uma das 7 superficies chamava `useNavigationHistory()` e ficava
+ * com a sua propria pilha, o seu proprio `directionRef` e o seu proprio
+ * `insert` em security_events — uma navegacao gerava ate 7 `page_view`
+ * (etapa 014). Aqui a pilha, o historico recente e o `goBack` vivem em um
+ * lugar so, montado em App.tsx.
+ */
+export function NavigationProvider({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -66,12 +98,14 @@ export function useNavigationHistory() {
   );
   const [historyStack, setHistoryStack] = useState<string[]>([]);
   const prevPathRef = useRef(location.pathname);
-  const directionRef = useRef<"forward" | "back" | "none">("none");
+  const historyStackRef = useRef<string[]>(historyStack);
   // A direcao e publicada em estado: ler ref durante o render e proibido pelo
   // React Compiler. A ref continua decidindo o back antes do setState.
-  const [direction, setDirection] = useState<"forward" | "back" | "none">(
-    "none",
-  );
+  const [direction, setDirection] = useState<NavigationDirection>("none");
+
+  useEffect(() => {
+    historyStackRef.current = historyStack;
+  }, [historyStack]);
 
   useEffect(() => {
     const currentPath = location.pathname;
@@ -82,24 +116,24 @@ export function useNavigationHistory() {
     const label =
       routeLabels[currentPath] || currentPath.split("/").pop() || "Página";
 
-    // Detect navigation direction by comparing with the stack
-    setHistoryStack((prev) => {
-      const isGoingBack =
-        prev.length > 1 && prev[prev.length - 2] === currentPath;
+    // Detect navigation direction by comparing with the stack. A comparacao
+    // usa `prevPathRef` antes de qualquer setState: dentro do updater do
+    // setHistoryStack o React pode chamar a funcao duas vezes (StrictMode),
+    // e ler a ref la dentro dava "none" na primeira navegacao.
+    const stack = historyStackRef.current;
+    const isGoingBack =
+      stack.length > 1 && stack[stack.length - 2] === currentPath;
+    let nextDirection: NavigationDirection = "none";
+    if (isGoingBack) nextDirection = "back";
+    else if (prevPathRef.current !== currentPath) nextDirection = "forward";
 
-      if (isGoingBack) {
-        directionRef.current = "back";
-        setDirection("back");
-        return prev.slice(0, -1);
-      } else {
-        directionRef.current =
-          prevPathRef.current === currentPath ? "none" : "forward";
-        setDirection(directionRef.current);
-        // Avoid adding the same path multiple times in a row
-        if (prev[prev.length - 1] === currentPath) return prev;
-        return [...prev, currentPath];
-      }
+    setHistoryStack((prev) => {
+      if (isGoingBack) return prev.slice(0, -1);
+      // Avoid adding the same path multiple times in a row
+      if (prev[prev.length - 1] === currentPath) return prev;
+      return [...prev, currentPath];
     });
+    setDirection(nextDirection);
 
     setRecentPages((prev) => {
       const filtered = prev.filter((p) => p.path !== currentPath);
@@ -111,7 +145,8 @@ export function useNavigationHistory() {
       return [newEntry, ...filtered].slice(0, MAX_RECENT);
     });
 
-    // Track page view in security_events for audit/UX analytics
+    // Track page view in security_events for audit/UX analytics.
+    // Uma linha por navegacao: o provider e montado uma vez.
     const trackPageView = async () => {
       if (user?.id) {
         await supabase.from("security_events").insert({
@@ -138,13 +173,108 @@ export function useNavigationHistory() {
     return routeLabels[path] || path.split("/").pop() || "Página";
   }, []);
 
+  // Etapas 022 e 026: a pilha interna do app decide o destino do Voltar.
+  // Sem entrada anterior, cai no pai da rota atual (registro de rotas) ou "/".
+  // `window.history.length > 2` nunca mais e criterio: ele conta a sessao
+  // inteira do navegador, nao a navegacao dentro do app.
   const goBack = useCallback(() => {
-    if (window.history.length > 2) {
+    const target = historyStack[historyStack.length - 2];
+    if (target) {
       navigate(-1);
-    } else {
-      navigate("/");
+      return;
     }
-  }, [navigate]);
+    navigate(getFallbackPath(location.pathname));
+  }, [historyStack, location.pathname, navigate]);
+
+  const value = useMemo<NavigationContextValue>(
+    () => ({
+      recentPages,
+      currentLabel: getPageLabel(location.pathname),
+      direction,
+      getPageLabel,
+      goBack,
+      canGoBack: historyStack.length > 1 || location.pathname !== "/",
+    }),
+    [
+      recentPages,
+      getPageLabel,
+      location.pathname,
+      direction,
+      goBack,
+      historyStack.length,
+    ],
+  );
+
+  return (
+    <NavigationContext.Provider value={value}>
+      {children}
+    </NavigationContext.Provider>
+  );
+}
+
+/**
+ * Pai da rota atual, usado pelo Voltar quando nao ha entrada na pilha.
+ * Ex.: /rastreamento/abc/xyz -> /rastreamento/abc -> /rastreamento -> /
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function getFallbackPath(pathname: string): string {
+  const segments = pathname.split("/").filter(Boolean);
+  if (segments.length <= 1) return "/";
+  return `/${segments.slice(0, -1).join("/")}`;
+}
+
+/**
+ * Consome a navegacao do provider. Fora do provider (ex.: testes isolados de
+ * componente) monta uma instancia local, para nenhum consumidor quebrar.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useNavigationHistory(): NavigationContextValue {
+  const ctx = useContext(NavigationContext);
+  if (ctx) return ctx;
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  return useStandaloneNavigation();
+}
+
+function useStandaloneNavigation(): NavigationContextValue {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [recentPages] = useState<VisitedPage[]>([]);
+  const [stack, setStack] = useState<string[]>([]);
+  const prevRef = useRef(location.pathname);
+  const stackRef = useRef<string[]>(stack);
+
+  useEffect(() => {
+    stackRef.current = stack;
+  }, [stack]);
+  const [direction, setDirection] = useState<NavigationDirection>("none");
+
+  useEffect(() => {
+    const currentPath = location.pathname;
+    const isGoingBack =
+      stackRef.current.length > 1 &&
+      stackRef.current[stackRef.current.length - 2] === currentPath;
+    setStack((prev) => {
+      if (isGoingBack) return prev.slice(0, -1);
+      if (prev[prev.length - 1] === currentPath) return prev;
+      return [...prev, currentPath];
+    });
+    let nextDirection: NavigationDirection = "none";
+    if (isGoingBack) nextDirection = "back";
+    else if (prevRef.current !== currentPath) nextDirection = "forward";
+    setDirection(nextDirection);
+    prevRef.current = currentPath;
+  }, [location.pathname]);
+
+  const getPageLabel = useCallback(
+    (path: string) =>
+      routeLabels[path] || path.split("/").pop() || "Página",
+    [],
+  );
+
+  const goBack = useCallback(() => {
+    if (stack.length > 1) navigate(-1);
+    else navigate(getFallbackPath(location.pathname));
+  }, [stack.length, location.pathname, navigate]);
 
   return {
     recentPages,
@@ -152,6 +282,6 @@ export function useNavigationHistory() {
     direction,
     getPageLabel,
     goBack,
-    canGoBack: historyStack.length > 1 || location.pathname !== "/",
+    canGoBack: stack.length > 1 || location.pathname !== "/",
   };
 }
