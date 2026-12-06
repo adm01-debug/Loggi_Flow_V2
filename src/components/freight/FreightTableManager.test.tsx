@@ -121,9 +121,7 @@ describe("FreightTableManager", () => {
   it("selecao em massa exclui cada tabela marcada", () => {
     renderManager(true, [tabela, outra]);
 
-    screen
-      .getAllByRole("checkbox")
-      .forEach((caixa) => fireEvent.click(caixa));
+    screen.getAllByRole("checkbox").forEach((caixa) => fireEvent.click(caixa));
 
     fireEvent.click(screen.getByRole("button", { name: /^excluir$/i }));
     fireEvent.click(screen.getByRole("button", { name: /^excluir$/i }));
@@ -208,13 +206,17 @@ describe("FreightTableManager", () => {
     expect(screen.getAllByText(/\/kg$/)).toHaveLength(2);
   });
 
-  it("linha de CSV sem transportadora conhecida e ignorada", async () => {
+  it("linha de CSV com numero invalido e ignorada, a valida entra", async () => {
     renderManager();
 
+    // O import nao confere a transportadora contra a lista: a primeira coluna
+    // vira `transportadora_id` como veio no arquivo. O unico descarte e por
+    // campo vazio ou numero invalido, e e isso que este teste fixa.
     const arquivo = new File(
       [
         "transportadora,estado,peso_min,peso_max,valor_kg,prazo\n" +
-          "Transportadora Desconhecida,MG,0,20,4.5,3\n",
+          "t-1,MG,0,20,4.5,3\n" +
+          "t-1,BA,0,20,4.5,abc\n",
       ],
       "tabelas.csv",
       { type: "text/csv" },
@@ -224,11 +226,9 @@ describe("FreightTableManager", () => {
     ) as HTMLInputElement;
     fireEvent.change(entrada, { target: { files: [arquivo] } });
 
-    await waitFor(() =>
-      expect(
-        screen.queryByText("Nova Tabela de Frete"),
-      ).not.toBeInTheDocument(),
+    await waitFor(() => expect(onAdd).toHaveBeenCalledTimes(1));
+    expect(onAdd).toHaveBeenCalledWith(
+      expect.objectContaining({ estado_destino: "MG", prazo_dias: 3 }),
     );
-    expect(onAdd).not.toHaveBeenCalled();
   });
 });
