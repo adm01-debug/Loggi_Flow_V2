@@ -15,12 +15,7 @@ import { Loader2, Plus, Trash2, Webhook, Activity, CheckCircle, XCircle, Copy, A
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
-
-const AVAILABLE_EVENTS = [
-  'entrega.created', 'entrega.updated', 'entrega.delivered',
-  'coleta.created', 'coleta.completed',
-  'ocorrencia.created', 'ocorrencia.resolved',
-];
+import { AVAILABLE_EVENTS } from './webhookEvents';
 
 export function WebhookManager() {
   const {
@@ -232,9 +227,9 @@ export function WebhookManager() {
               <Label className="mb-2 block">Eventos *</Label>
               <div className="grid grid-cols-2 gap-2">
                 {AVAILABLE_EVENTS.map(ev => (
-                  <div key={ev} className="flex items-center gap-2">
-                    <Checkbox checked={formEvents.includes(ev)} onCheckedChange={() => toggleEvent(ev)} id={ev} />
-                    <Label htmlFor={ev} className="text-sm cursor-pointer">{ev}</Label>
+                  <div key={ev.value} className="flex items-center gap-2">
+                    <Checkbox checked={formEvents.includes(ev.value)} onCheckedChange={() => toggleEvent(ev.value)} id={ev.value} />
+                    <Label htmlFor={ev.value} className="text-sm cursor-pointer">{ev.label}</Label>
                   </div>
                 ))}
               </div>
