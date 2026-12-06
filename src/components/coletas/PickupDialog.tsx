@@ -75,7 +75,6 @@ export function PickupDialog({
 
   const { register, handleSubmit, reset, setValue, watch } = useForm({
     defaultValues: pickup || {
-      numero_coleta: "",
       fornecedor_id: "",
       endereco_coleta: "",
       tipo_coleta: "transportadora",
@@ -188,9 +187,13 @@ export function PickupDialog({
         // (proximo_numero_coleta) numera COL-<ano>-<seq> a partir de
         // coleta_seq. Mandar um valor gerado no cliente furava a sequencia e
         // podia colidir com o UNIQUE da coluna.
-        const { error: err } = await supabase
-          .from("coletas")
-          .insert(payload as ColetaInsert);
+        // O campo existe no formulario so' para leitura e comeca vazio: se a
+        // chave viajasse como "", o DEFAULT nao seria acionado e o trigger
+        // de regras de negocio quebraria ao ler o numero como inteiro.
+        const { error: err } = await supabase.from("coletas").insert({
+          ...payload,
+          numero_coleta: null,
+        } as unknown as ColetaInsert);
         error = err;
       }
 
