@@ -74,6 +74,16 @@ async function mensagemDaFuncao(
   return alternativa;
 }
 
+// A fila de alertas responde com codigo, nao com frase: sem traduzir, o operador
+// via "bitrix_owner_id_not_configured" e nao sabia o que fazer.
+const MOTIVO_ALERTA: Record<string, string> = {
+  "BITRIX24_WEBHOOK_URL not configured":
+    "Configure o webhook do Bitrix24 antes de enviar os alertas.",
+  bitrix_owner_id_not_configured:
+    "Falta o responsável (owner) do Bitrix24: os alertas continuam na fila.",
+  fila_indisponivel: "Não foi possível ler a fila de alertas agora.",
+};
+
 export default function IntegracaoBitrix() {
   const qc = useQueryClient();
   const [webhookUrl, setWebhookUrl] = useState("");
@@ -139,6 +149,68 @@ export default function IntegracaoBitrix() {
     },
     onError: (err) => {
       toast.error(`Erro na sincronização: ${err.message}`);
+    },
+  });
+
+  // O trigger `on_critical_alert_bitrix_sync` enfileira alerta critico em
+  // `bitrix_sync_logs` com status 'PENDING_ALERT' e a acao que drena a fila
+  // (`process_pending_alerts`) existe na edge function sem nenhum chamador: nem
+  // tela, nem job de cron. Hoje a fila esta vazia so porque o trigger exige
+  // configuracao ativa do Bitrix — no dia em que o dono configurar, o alerta
+  // critico passa a acumular sem ninguem avisar o CRM.
+  const { data: alertasPendentes = 0 } = useQuery({
+    queryKey: ["bitrix-alertas-pendentes"],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("bitrix_sync_logs")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "PENDING_ALERT");
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+
+  const alertasMutation = useMutation({
+    mutationFn: async () => {
+      if (!sincronizacaoAtiva) {
+        throw new Error("Sincronização Bitrix24 desativada nas configurações");
+      }
+      const { data, error } = await supabase.functions.invoke(
+        "bitrix24-integration",
+        {
+          body: { action: "process_pending_alerts", limit: 50 },
+        },
+      );
+      if (error) {
+        const bruta = await mensagemDaFuncao(error, error.message);
+        throw new Error(MOTIVO_ALERTA[bruta] ?? bruta);
+      }
+      if (data?.error) {
+        throw new Error(MOTIVO_ALERTA[data.error] ?? data.error);
+      }
+      return data as {
+        pendentes: number;
+        enviados: number;
+        falhas: string[];
+      };
+    },
+    onSuccess: (data) => {
+      qc.invalidateQueries({ queryKey: ["bitrix-alertas-pendentes"] });
+      qc.invalidateQueries({ queryKey: ["bitrix-logs"] });
+      if (data.pendentes === 0) {
+        toast.info("Nenhum alerta crítico na fila.");
+        return;
+      }
+      if (data.falhas.length > 0) {
+        toast.warning(
+          `${data.enviados} de ${data.pendentes} alertas enviados; ${data.falhas.length} continuam na fila.`,
+        );
+        return;
+      }
+      toast.success(`${data.enviados} alerta(s) crítico(s) enviados ao CRM.`);
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
     },
   });
 
@@ -256,6 +328,31 @@ export default function IntegracaoBitrix() {
               {sincronizacaoAtiva
                 ? "Sincronizar Agora"
                 : "Sincronização Desativada"}
+            </Button>
+            <Button
+              variant="outline"
+              className="gap-2 border-warning/30 shadow-sm"
+              onClick={() => alertasMutation.mutate()}
+              disabled={
+                alertasMutation.isPending ||
+                !sincronizacaoAtiva ||
+                alertasPendentes === 0
+              }
+              title={
+                alertasPendentes === 0
+                  ? "Nenhum alerta crítico na fila"
+                  : "Envia os alertas críticos enfileirados como atividade no CRM"
+              }
+            >
+              <AlertTriangle
+                className={cn(
+                  "w-4 h-4",
+                  alertasMutation.isPending && "animate-pulse",
+                )}
+              />
+              {alertasPendentes === 0
+                ? "Sem Alertas na Fila"
+                : `Enviar ${alertasPendentes} Alerta(s) ao CRM`}
             </Button>
             <Button
               className="gap-2 shadow-lg shadow-primary/20"
