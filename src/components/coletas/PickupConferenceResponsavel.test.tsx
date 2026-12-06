@@ -46,6 +46,16 @@ vi.mock("@/hooks/auth/useAuth", () => ({
   useAuth: () => authMock(),
 }));
 
+// O anexo da NF e testado em NfAnexoUpload.test.tsx; aqui o stub so dispara o
+// callback, para provar que a URL entra no corpo do UPDATE.
+vi.mock("./NfAnexoUpload", () => ({
+  NfAnexoUpload: ({ onUploaded }: { onUploaded: (url: string) => void }) => (
+    <button type="button" onClick={() => onUploaded("https://exemplo/nf.pdf")}>
+      anexar nf stub
+    </button>
+  ),
+}));
+
 // `AnimatePresence mode="wait"` nao troca de passo em jsdom (a animacao de saida
 // nunca termina), entao o formulario de conferencia nunca aparece. Button e Input
 // deste repo tambem usam motion.span/motion.path internamente, por isso o Proxy
@@ -122,7 +132,7 @@ const criaConsulta = () => {
 const corpoDoUpdate = () =>
   updateMock.mock.calls[0][0] as Record<string, unknown>;
 
-async function conferir(nf?: string) {
+async function conferir(nf?: string, anexar = false) {
   render(<PickupConference pickup={pickup} onSuccess={vi.fn()} />);
   fireEvent.click(
     screen.getByRole("button", { name: /pular para entrada manual/i }),
@@ -137,6 +147,9 @@ async function conferir(nf?: string) {
     fireEvent.change(screen.getByPlaceholderText("Número da nota"), {
       target: { value: nf },
     });
+  }
+  if (anexar) {
+    fireEvent.click(screen.getByRole("button", { name: /anexar nf stub/i }));
   }
   fireEvent.click(screen.getByRole("button", { name: /finalizar_confer/i }));
   await waitFor(() => expect(updateMock).toHaveBeenCalledTimes(1));
@@ -202,5 +215,21 @@ describe("PickupConference — NF do fornecedor", () => {
   it("sem tocar no campo, segue nulo (campo é opcional)", async () => {
     await conferir();
     expect(corpoDoUpdate().nf_fornecedor).toBeNull();
+  });
+});
+
+// `coletas.nf_anexo_url` (text, nullable, migration 20251215123841) nao tinha
+// nenhum escritor: o arquivo da nota ficava fora do sistema.
+describe("PickupConference — anexo da NF", () => {
+  beforeEach(configuraMocks);
+
+  it("grava a URL do arquivo anexado", async () => {
+    await conferir(undefined, true);
+    expect(corpoDoUpdate().nf_anexo_url).toBe("https://exemplo/nf.pdf");
+  });
+
+  it("sem anexar, grava nulo (anexo é opcional)", async () => {
+    await conferir();
+    expect(corpoDoUpdate().nf_anexo_url).toBeNull();
   });
 });
