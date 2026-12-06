@@ -28,7 +28,10 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 const entregaSchema = z.object({
-  numero_entrega: z.string().min(1, "Número obrigatório"),
+  // Vazio quando o usuario escolhe a opcao padrao do template: o DEFAULT da
+  // coluna (proximo_numero_entrega) numera ENT-<ano>-<seq>. Vira `null` antes
+  // do insert — string vazia desliga o DEFAULT e quebra as regras de negocio.
+  numero_entrega: z.string().optional().default(""),
   endereco_entrega: z.string().min(1, "Endereço obrigatório"),
   nf_remessa: z.string().optional(),
   valor_frete: z.coerce.number().optional(),
@@ -37,13 +40,38 @@ const entregaSchema = z.object({
 });
 
 const coletaSchema = z.object({
-  numero_coleta: z.string().min(1, "Número obrigatório"),
+  numero_coleta: z.string().optional().default(""),
   endereco_coleta: z.string().min(1, "Endereço obrigatório"),
   contato_coleta: z.string().optional(),
   peso_estimado_kg: z.coerce.number().optional(),
   qtd_volumes: z.coerce.number().optional(),
   observacoes: z.string().optional(),
 });
+
+// O banco numera sozinho quando a coluna chega nula; "" (opcao padrao do
+// template) e' traduzido para nulo na importacao.
+const NUMERO_GERADO_PELO_BANCO = ["entrega", "coleta"] as const;
+type NumeroGeradoPeloBanco = (typeof NUMERO_GERADO_PELO_BANCO)[number];
+
+const COLUNA_DO_NUMERO: Record<
+  NumeroGeradoPeloBanco,
+  "numero_entrega" | "numero_coleta"
+> = {
+  entrega: "numero_entrega",
+  coleta: "numero_coleta",
+};
+
+const numeroVazioParaNulo = (
+  entity: string,
+  registro: Record<string, unknown>,
+): Record<string, unknown> => {
+  if (!NUMERO_GERADO_PELO_BANCO.includes(entity as NumeroGeradoPeloBanco)) {
+    return registro;
+  }
+  const coluna = COLUNA_DO_NUMERO[entity as NumeroGeradoPeloBanco];
+  if (registro[coluna] !== "") return registro;
+  return { ...registro, [coluna]: null };
+};
 
 const fornecedorSchema = z.object({
   razao_social: z.string().min(1, "Razão social obrigatória"),
@@ -72,7 +100,7 @@ const clienteSchema = z.object({
 });
 
 const entregaCols = [
-  { key: "numero_entrega", label: "Número", example: "ENT-001" },
+  { key: "numero_entrega", label: "Número", example: "" },
   { key: "endereco_entrega", label: "Endereço", example: "Rua A, 123" },
   { key: "nf_remessa", label: "NF", example: "NF-12345" },
   { key: "valor_frete", label: "Valor Frete", example: "150.00" },
@@ -81,7 +109,7 @@ const entregaCols = [
 ];
 
 const coletaCols = [
-  { key: "numero_coleta", label: "Número", example: "COL-001" },
+  { key: "numero_coleta", label: "Número", example: "" },
   { key: "endereco_coleta", label: "Endereço", example: "Rua B, 456" },
   { key: "contato_coleta", label: "Contato", example: "João" },
   { key: "peso_estimado_kg", label: "Peso (kg)", example: "50" },
@@ -155,7 +183,7 @@ async function inserirLoteIndividualmente(
   for (let j = 0; j < batch.length; j++) {
     const { error: rowError } = await supabase
       .from(entity)
-      .insert([batch[j]] as never[]);
+      .insert([numeroVazioParaNulo(entity, batch[j])] as never[]);
     if (rowError) {
       comErro++;
       falhas.push({ registro: linhas[j], motivo: motivoDoErro(rowError) });
@@ -256,7 +284,9 @@ export default function ImportacaoMassa() {
       for (let i = 0; i < data.length; i += batchSize) {
         const batch = data.slice(i, i + batchSize);
         const linhasBatch = linhas.slice(i, i + batchSize);
-        const { error } = await supabase.from(entity).insert(batch as never[]);
+        const { error } = await supabase
+          .from(entity)
+          .insert(batch.map((r) => numeroVazioParaNulo(entity, r)) as never[]);
 
         if (error) {
           const r = await inserirLoteIndividualmente(

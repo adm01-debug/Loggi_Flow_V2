@@ -439,9 +439,12 @@ export default function Envios() {
       // entrega_seq. O valor gerado no cliente (ENT-<timestamp>) furava a
       // sequencia e podia colidir com o UNIQUE da coluna.
       // O tipo gerado exige numero_entrega (NOT NULL), mas a coluna tem
-      // DEFAULT: o corpo sai sem o campo e o banco numera.
+      // DEFAULT: `null` explicito entrega a numeracao ao banco. `""` nao
+      // serve (desliga o DEFAULT) e omitir a chave nao serve (a trigger de
+      // numeracao sobrescreve o DEFAULT e as regras de negocio quebram ao ler
+      // a string vazia como inteiro — verificado no banco).
       const corpo: Omit<EntregasInsert, "numero_entrega"> & {
-        numero_entrega?: undefined;
+        numero_entrega: null;
       } = {
         cliente_id: d.cliente_id || null,
         endereco_entrega: d.endereco_entrega,
@@ -451,7 +454,7 @@ export default function Envios() {
         previsao_entrega: d.previsao_entrega || null,
         observacoes: d.observacoes || null,
         status: "aguardando_producao",
-        numero_entrega: undefined,
+        numero_entrega: null,
       };
       const { error } = await supabase
         .from("entregas")
