@@ -29,6 +29,8 @@ export interface Coleta {
   nf_fornecedor?: string | null;
   /** URL assinada do arquivo da NF anexado na conferência. */
   nf_anexo_url?: string | null;
+  /** URL assinada do comprovante da coleta. Gravada por PickupReceiptUpload. */
+  comprovante_coleta_url?: string | null;
   codigo_rastreamento: string | null;
   status: ColetaStatus;
   observacoes: string | null;
