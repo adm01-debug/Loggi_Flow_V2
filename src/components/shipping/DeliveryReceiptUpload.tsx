@@ -15,6 +15,8 @@ import { getSignedDocumentUrl } from "@/services/api/storageService";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 
 interface DeliveryReceiptUploadProps {
   entregaId: string;
@@ -31,6 +33,27 @@ export function DeliveryReceiptUpload({
   const [isProcessingOCR, setIsProcessingOCR] = useState(false);
   const [preview, setPreview] = useState<string | null>(currentUrl || null);
   const { user } = useAuth();
+  // `ocr_comprovante_enabled` esta no banco (hoje ligada) e nenhum codigo a
+  // lia: com a flag desligada nas configuracoes o OCR continuava sendo
+  // chamado e cada comprovante gastava uma chamada de IA.
+  const { flags } = useFeatureFlags();
+
+  const processarOcr = async (filePath: string) => {
+    setIsProcessingOCR(true);
+    toast.info("Processando OCR para extração de dados...");
+    const { error: ocrError } = await supabase.functions.invoke(
+      "ocr-receipt-processor",
+      { body: { storage_path: filePath, delivery_id: entregaId } },
+    );
+    if (ocrError) {
+      console.error("OCR Error:", ocrError);
+      toast.warning(
+        "Comprovante enviado, mas houve erro no processamento OCR.",
+      );
+    } else {
+      toast.success("Dados extraídos via OCR com sucesso!");
+    }
+  };
 
   const handleFileUpload = async (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -109,21 +132,14 @@ export function DeliveryReceiptUpload({
       setPreview(publicUrl);
 
       // Trigger OCR
-      setIsProcessingOCR(true);
-      toast.info("Processando OCR para extração de dados...");
-
-      const { error: ocrError } =
-        await supabase.functions.invoke("ocr-receipt-processor", {
-          body: { storage_path: filePath, delivery_id: entregaId },
-        });
-
-      if (ocrError) {
-        console.error("OCR Error:", ocrError);
-        toast.warning(
-          "Comprovante enviado, mas houve erro no processamento OCR.",
+      if (
+        isFlagDisabled(flags as FeatureFlagRow[], "ocr_comprovante_enabled")
+      ) {
+        toast.info(
+          "OCR desativado nas configurações — comprovante salvo sem extração.",
         );
       } else {
-        toast.success("Dados extraídos via OCR com sucesso!");
+        await processarOcr(filePath);
       }
 
       onUploadSuccess?.(publicUrl);
