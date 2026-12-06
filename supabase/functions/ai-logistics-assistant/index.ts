@@ -7,6 +7,7 @@ import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { getWeatherForRoutes } from "../_shared/weather.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { ValidationError } from "../_shared/validate.ts";
+import { isFlagDisabled } from "../_shared/featureFlags.ts";
 import { parseAssistantRequest } from "./parse.ts";
 
 // Type definitions for contextual data
@@ -93,13 +94,41 @@ export const handler = async (req: Request) => {
     const { message, conversationHistory, stream } =
       parseAssistantRequest(body);
 
-    const googleApiKey = Deno.env.get("GOOGLE_API_KEY");
-    if (!googleApiKey) throw new Error("GOOGLE_API_KEY not configured");
-
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    // `ai-assistant-v2` esta no banco e nenhum lado a lia: cada pergunta e uma
+    // chamada paga de IA e, antes dela, 8 consultas de contexto. Desligada,
+    // nenhuma chamada sai e o usuario recebe o motivo no proprio chat (no modo
+    // stream, no formato que o front ja interpreta). A leitura da flag vem antes
+    // da chave de IA: com o assistente desligado nao faz sentido falhar por
+    // GOOGLE_API_KEY ausente. Flag ausente ou erro de leitura nao desliga nada.
+    const { data: flagLinhas } = await supabase
+      .from("feature_flags")
+      .select("key, is_enabled, metadata")
+      .eq("key", "ai-assistant-v2");
+
+    if (isFlagDisabled(flagLinhas, "ai-assistant-v2")) {
+      log.info("Assistente IA ignorado — ai-assistant-v2 esta desligada");
+      const aviso = "Assistente de IA desativado nas configurações.";
+      if (stream) {
+        const evento = JSON.stringify({
+          choices: [{ delta: { content: aviso } }],
+        });
+        return new Response(`data: ${evento}\n\ndata: [DONE]\n\n`, {
+          headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
+        });
+      }
+      return new Response(
+        JSON.stringify({ success: true, message: aviso, disabled: true }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    const googleApiKey = Deno.env.get("GOOGLE_API_KEY");
+    if (!googleApiKey) throw new Error("GOOGLE_API_KEY not configured");
 
     // Fetch rich contextual data for Elite analysis
     const [
