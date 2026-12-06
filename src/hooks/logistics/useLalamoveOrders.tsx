@@ -2,6 +2,8 @@ import { useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { assertCircuitoFechado } from "@/lib/circuitoAberto";
+import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 
 interface LalamoveStop {
   lat: number;
@@ -24,12 +26,27 @@ interface LalamoveOrderResult {
 }
 
 export function useLalamoveOrders() {
+  // A flag `lalamove_enabled` esta no banco (hoje desligada) e nenhum codigo a
+  // lia: cada pedido na Lalamove custa dinheiro e era disparado mesmo com a
+  // integracao desligada nas configuracoes. Enquanto as flags carregam tambem
+  // barra, para nao chamar a API antes de saber se pode.
+  const { flags, isLoading: carregandoFlags } = useFeatureFlags();
+  const exigirIntegracaoAtiva = () => {
+    if (carregandoFlags) {
+      throw new Error("Verificando se a integração Lalamove está ativa");
+    }
+    if (isFlagDisabled(flags as FeatureFlagRow[], "lalamove_enabled")) {
+      throw new Error("Integração Lalamove desativada nas configurações");
+    }
+  };
+
   // Get a quotation for a delivery
   const getQuotation = useMutation({
     mutationFn: async (params: {
       vehicleType?: string;
       stops: LalamoveStop[];
     }) => {
+      exigirIntegracaoAtiva();
       const { data, error } = await supabase.functions.invoke("lalamove-api", {
         body: {
           path: "/quotations",
@@ -49,6 +66,7 @@ export function useLalamoveOrders() {
   // Create an order
   const createOrder = useMutation({
     mutationFn: async (orderData: Record<string, unknown>) => {
+      exigirIntegracaoAtiva();
       const { data, error } = await supabase.functions.invoke("lalamove-api", {
         body: {
           path: "/orders",
@@ -89,6 +107,7 @@ export function useLalamoveOrders() {
   // Get order details
   const getOrder = useMutation({
     mutationFn: async (orderId: string) => {
+      exigirIntegracaoAtiva();
       const { data, error } = await supabase.functions.invoke("lalamove-api", {
         body: {
           path: `/orders/${orderId}`,
@@ -105,6 +124,7 @@ export function useLalamoveOrders() {
   // Cancel an order
   const cancelOrder = useMutation({
     mutationFn: async (orderId: string) => {
+      exigirIntegracaoAtiva();
       const { data, error } = await supabase.functions.invoke("lalamove-api", {
         body: {
           path: `/orders/${orderId}/cancel`,
