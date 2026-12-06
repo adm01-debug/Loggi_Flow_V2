@@ -249,7 +249,7 @@ export default function RastreamentoRealTime() {
             onClick={() => navigate("/central-rastreamento")}
             className="h-14 px-10 rounded-2xl font-black uppercase tracking-widest text-xs gap-3"
           >
-            <ArrowLeft className="w-5 h-5" /> Voltar para Central_Node
+            <ArrowLeft className="w-5 h-5" /> Voltar para Central de Rastreamento
           </Button>
         </div>
       </MainLayout>
