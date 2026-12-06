@@ -138,6 +138,14 @@ export function useNavigationHistory() {
     return routeLabels[path] || path.split("/").pop() || "Página";
   }, []);
 
+  // Etapa 016 do plano de UX: o titulo da aba diz onde o usuario esta.
+  // Antes so 2 paginas setavam document.title e as outras 59 ficavam iguais.
+  useEffect(() => {
+    const path = location.pathname;
+    if (path === "/auth" || path === "/reset-password") return;
+    document.title = `${getPageLabel(path)} · Loggi Flow`;
+  }, [location.pathname, getPageLabel]);
+
   const goBack = useCallback(() => {
     if (window.history.length > 2) {
       navigate(-1);
