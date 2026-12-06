@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { NavigationContext } from "./navigationContext";
 import { recentPagesStorageKey } from "./recentPagesStorage";
+import { getDeclaredParent } from "./routeParents";
 import type { VisitedPage, NavigationContextValue } from "./navigationContext";
 // Route labels for display
 // eslint-disable-next-line react-refresh/only-export-components
@@ -190,9 +191,19 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     navigate(getFallbackPath(location.pathname));
   }, [historyStack, location.pathname, navigate]);
 
+  // Etapa 025: o Voltar anuncia o destino. Sem pilha (link direto, recarga) o
+  // destino e o pai declarado da rota, nao "In?cio".
+  const backTargetLabel = useMemo(() => {
+    const previous = historyStack[historyStack.length - 2];
+    const target = previous ?? getFallbackPath(location.pathname);
+    const page = recentPages.find((p) => p.path === target);
+    return page?.label ?? getPageLabel(target);
+  }, [historyStack, location.pathname, recentPages, getPageLabel]);
+
   const value = useMemo<NavigationContextValue>(
     () => ({
       recentPages,
+      backTargetLabel,
       currentLabel: getPageLabel(location.pathname),
       direction,
       getPageLabel,
@@ -201,6 +212,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     }),
     [
       recentPages,
+      backTargetLabel,
       getPageLabel,
       location.pathname,
       direction,
@@ -223,6 +235,9 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function getFallbackPath(pathname: string): string {
+  // Etapa 032: pai declarado vence a heuristica de segmento.
+  const declared = getDeclaredParent(pathname);
+  if (declared) return declared;
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length <= 1) return "/";
   return `/${segments.slice(0, -1).join("/")}`;
@@ -291,8 +306,13 @@ function useStandaloneNavigation(): NavigationContextValue {
     else navigate(getFallbackPath(location.pathname));
   }, [stack.length, location.pathname, navigate]);
 
+  const backTargetLabel = getPageLabel(
+    stack[stack.length - 2] ?? getFallbackPath(location.pathname),
+  );
+
   return {
     recentPages,
+    backTargetLabel,
     currentLabel: getPageLabel(location.pathname),
     direction,
     getPageLabel,

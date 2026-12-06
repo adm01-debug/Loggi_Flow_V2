@@ -34,7 +34,8 @@ export const Header = memo(function Header() {
   const { userLevel } = useGamification();
   const navigate = useNavigate();
   const location = useLocation();
-  const { currentLabel, recentPages, goBack, canGoBack } = useNavigationHistory();
+  const { currentLabel, recentPages, goBack, canGoBack, backTargetLabel } =
+    useNavigationHistory();
   
   const prevPage = recentPages.length > 1 ? recentPages[1] : null;
 
@@ -101,14 +102,16 @@ export const Header = memo(function Header() {
                     "hidden md:inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 text-muted-foreground transition-all duration-200",
                     canGoBack ? "hover:text-primary hover:bg-primary/10 active:scale-90" : "opacity-30 cursor-not-allowed"
                   )}
-                  aria-label={prevPage ? `Voltar para ${prevPage.label}` : "Voltar"}
+                  aria-label={`Voltar para ${backTargetLabel ?? "Início"}`}
                 >
                   <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                 </Button>
               </TooltipTrigger>
               {canGoBack && (
                 <TooltipContent side="bottom" className="flex flex-col items-center gap-1">
-                  <p className="text-xs font-medium">Voltar para {prevPage?.label || "Início"}</p>
+                  <p className="text-xs font-medium">
+                    Voltar para {backTargetLabel ?? prevPage?.label ?? "Início"}
+                  </p>
                   <kbd className="pointer-events-none inline-flex h-4 select-none items-center gap-1 rounded border bg-muted px-1 font-mono text-[9px] font-medium opacity-100">
                     Alt + ←
                   </kbd>

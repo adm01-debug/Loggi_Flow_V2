@@ -14,6 +14,8 @@ export interface NavigationContextValue {
   direction: NavigationDirection;
   getPageLabel: (path: string) => string;
   goBack: () => void;
+  /** Rotulo do destino do Voltar: pagina anterior ou pai declarado (etapa 025). */
+  backTargetLabel: string | null;
   canGoBack: boolean;
 }
 
