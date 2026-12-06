@@ -84,6 +84,26 @@ describe("useMelhorEnvio — flag melhor_envio_enabled", () => {
     expect(result.current.integracaoAtiva).toBe(true);
   });
 
+  it("com a flag desligada, nenhuma operação do Melhor Envio sai", async () => {
+    flags.linhas = [{ key: "melhor_envio_enabled", is_enabled: false }];
+    const { result } = montar();
+    const mutacoes = Object.entries(result.current).filter(
+      ([, valor]) =>
+        typeof (valor as { mutateAsync?: unknown })?.mutateAsync === "function",
+    );
+    // Guarda de regressão: se alguém adicionar uma operação nova ao hook, ela
+    // entra nesta varredura automaticamente.
+    expect(mutacoes.length).toBeGreaterThan(20);
+    for (const [, mutacao] of mutacoes) {
+      await expect(
+        (
+          mutacao as { mutateAsync: (p: unknown) => Promise<unknown> }
+        ).mutateAsync(COTACAO),
+      ).rejects.toThrow();
+    }
+    expect(invokeMock).not.toHaveBeenCalled();
+  });
+
   it("flag ausente não desliga a integração", () => {
     flags.linhas = [];
     const { result } = montar();
