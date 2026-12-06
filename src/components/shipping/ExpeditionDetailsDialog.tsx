@@ -26,6 +26,7 @@ import {
   Camera,
   ExternalLink,
   Link2,
+  Tag,
 } from "lucide-react";
 import { DeliveryReceiptUpload } from "./DeliveryReceiptUpload";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,6 +37,7 @@ import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { Database } from "@/integrations/supabase/types";
 import { normalizarLinkRastreio } from "@/lib/linkRastreio";
+import { TAGS_ENTREGA, alternarTag, normalizarTags } from "@/lib/tagsEntrega";
 
 type EntregaStatus = Database["public"]["Enums"]["entrega_status"];
 
@@ -65,6 +67,7 @@ export interface ExpeditionDelivery {
   created_at: string;
   comprovante_entrega_url?: string | null;
   link_rastreamento?: string | null;
+  tags?: string[] | null;
 }
 
 interface ExpeditionDetailsDialogProps {
@@ -99,6 +102,7 @@ export function ExpeditionDetailsDialog({
     texto: string;
   } | null>(null);
   const [salvandoLink, setSalvandoLink] = useState(false);
+  const [salvandoTag, setSalvandoTag] = useState<string | null>(null);
   const { user } = useAuth();
   const { playSuccess, playWhoosh } = useAudioFeedback();
 
@@ -203,6 +207,30 @@ export function ExpeditionDetailsDialog({
       valor
         ? "Link de rastreio salvo: o cliente já vê no acompanhamento."
         : "Link de rastreio apagado.",
+    );
+    onStatusUpdate();
+  };
+
+  const tagsAtuais = normalizarTags(delivery.tags);
+
+  const alternarEtiqueta = async (tag: string) => {
+    const proximas = alternarTag(delivery.tags, tag);
+    setSalvandoTag(tag);
+    const { error } = await supabase
+      .from("entregas")
+      .update({ tags: proximas, updated_at: new Date().toISOString() })
+      .eq("id", delivery.id);
+    setSalvandoTag(null);
+
+    if (error) {
+      toast.error("Erro ao salvar a etiqueta: " + error.message);
+      return;
+    }
+    playSuccess();
+    toast.success(
+      proximas.includes(tag)
+        ? `Etiqueta "${tag}" aplicada.`
+        : `Etiqueta "${tag}" removida.`,
     );
     onStatusUpdate();
   };
@@ -378,6 +406,42 @@ export function ExpeditionDetailsDialog({
                     )}
                   </p>
                 </div>
+              </div>
+
+              <div className="space-y-3 bg-sidebar-accent/30 p-5 rounded-3xl border border-white/5 backdrop-blur-sm">
+                <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                  Etiquetas Operacionais
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {TAGS_ENTREGA.map((tag) => {
+                    const ativa = tagsAtuais.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        aria-pressed={ativa}
+                        disabled={salvandoTag !== null}
+                        onClick={() => void alternarEtiqueta(tag)}
+                        className={cn(
+                          "flex items-center gap-1.5 px-3 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest border transition-all disabled:opacity-50",
+                          ativa
+                            ? "bg-primary/20 text-primary border-primary/30"
+                            : "bg-background/40 text-white/50 border-white/10 hover:text-white",
+                        )}
+                      >
+                        {salvandoTag === tag ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Tag className="w-3 h-3" />
+                        )}
+                        {tag}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[9px] font-bold text-white/30 uppercase tracking-widest">
+                  Aparecem no cartão da entrega na fila de despachos
+                </p>
               </div>
 
               <div className="space-y-3 bg-sidebar-accent/30 p-5 rounded-3xl border border-white/5 backdrop-blur-sm">
