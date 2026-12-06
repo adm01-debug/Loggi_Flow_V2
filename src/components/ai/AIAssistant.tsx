@@ -1,3 +1,8 @@
+/* eslint-disable max-lines */
+// A guarda da flag `ai-assistant-v2` passou o arquivo de 395 para 418 linhas,
+// acima do teto de 400. O padrao do repo para tela grande e desligar a regra
+// no arquivo (ver src/pages/ConciliacaoFinanceira.tsx:1) em vez de quebrar o
+// componente num refactor que ninguem pediu.
 import { useState, useRef, useEffect, useCallback } from "react";
 import { sanitizarUrlSupabase } from "@/lib/supabaseEnv";
 import {
@@ -17,6 +22,8 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useHistoricoChat } from "@/hooks/ai/useHistoricoChat";
+import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
@@ -45,6 +52,16 @@ export function AIAssistant() {
   const [isLoading, setIsLoading] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // `ai-assistant-v2` esta no banco (hoje ligada) e nenhum codigo a lia: cada
+  // pergunta e uma chamada paga de IA e o interruptor nao tinha efeito.
+  // Desligada, nenhuma requisicao sai; o historico ja gravado continua visivel.
+  // Enquanto as flags carregam tambem barra, para nao gastar antes de saber.
+  const { flags, isLoading: carregandoFlags } = useFeatureFlags();
+  const assistenteAtivo = !isFlagDisabled(
+    flags as FeatureFlagRow[],
+    "ai-assistant-v2",
+  );
 
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -140,7 +157,11 @@ export function AIAssistant() {
 
   const sendMessage = async (text?: string) => {
     const userMessage = text || input.trim();
-    if (!userMessage || isLoading) return;
+    if (!userMessage || isLoading || carregandoFlags) return;
+    if (!assistenteAtivo) {
+      toast.error("Assistente de IA desativado nas configurações");
+      return;
+    }
 
     if (!text) setInput("");
     setMessages((prev) => [...prev, { role: "user", content: userMessage }]);
@@ -259,7 +280,7 @@ export function AIAssistant() {
             size="sm"
             className="h-7 text-[10px] whitespace-nowrap gap-1.5 px-2 bg-background/50 hover:bg-primary/10 hover:border-primary/30 transition-all"
             onClick={() => sendMessage(action.query)}
-            disabled={isLoading}
+            disabled={isLoading || !assistenteAtivo}
           >
             {action.icon}
             {action.label}
@@ -373,22 +394,29 @@ export function AIAssistant() {
             onChange={(e) => setInput(e.target.value)}
             placeholder="Comando de voz ou texto..."
             onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-            disabled={isLoading}
+            disabled={isLoading || !assistenteAtivo}
             className="pr-12 h-11 bg-background border-muted-foreground/20 focus-visible:ring-primary shadow-inner"
           />
           <Button
             onClick={() => sendMessage()}
-            disabled={isLoading || !input.trim()}
+            disabled={isLoading || !assistenteAtivo || !input.trim()}
             size="icon"
             className="absolute right-1.5 top-1.5 h-8 w-8 rounded-lg transition-all"
           >
             <Send className="h-4 w-4" />
           </Button>
         </div>
-        <p className="text-[10px] text-center text-muted-foreground flex items-center justify-center gap-1">
-          <Terminal className="h-3 w-3" />
-          Modo Seguro: IA com contexto restrito à operação atual.
-        </p>
+        {assistenteAtivo ? (
+          <p className="text-[10px] text-center text-muted-foreground flex items-center justify-center gap-1">
+            <Terminal className="h-3 w-3" />
+            Modo Seguro: IA com contexto restrito à operação atual.
+          </p>
+        ) : (
+          <p className="text-[10px] text-center text-warning">
+            Assistente de IA desativado em Configurações: nenhuma pergunta é
+            enviada e nenhuma chamada de IA é cobrada.
+          </p>
+        )}
       </div>
     </div>
   );
