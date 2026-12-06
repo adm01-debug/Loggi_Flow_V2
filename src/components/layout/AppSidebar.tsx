@@ -52,6 +52,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { useLocalStorage } from "@/hooks/common/useLocalStorage";
 import {
   Sheet,
   SheetContent,
@@ -202,7 +203,11 @@ const adminItems = [
   { title: "Quality Gate", url: "/admin/quality-gate", icon: Shield },
 ];
 export const AppSidebar = memo(function AppSidebar() {
-  const [collapsed, setCollapsed] = useState(false);
+  // Etapa 015 do plano de UX: recarregar mantem a sidebar como o usuario deixou.
+  const [collapsed, setCollapsed] = useLocalStorage<boolean>(
+    "sidebar-collapsed",
+    false,
+  );
   const location = useLocation();
   const { isAdmin } = useAuth();
   const { prefetch } = usePrefetch();
