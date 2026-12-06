@@ -7,6 +7,7 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { getWeatherForRoutes } from "../_shared/weather.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
+import { isFlagDisabled } from "../_shared/featureFlags.ts";
 
 const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY")!;
 
@@ -44,6 +45,31 @@ export const handler = async (req: Request) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    // `ai_predictions_enabled` esta no banco e nenhum lado a lia: o front ja
+    // respeita a flag, mas o cron `predict-delays-scheduled` chama esta funcao
+    // direto a cada 30 min, entao desligar no painel nao parava o custo de IA.
+    // Desligada, nenhuma previsao nova e gerada; a resposta e vazia e explicita
+    // (`disabled: true`), sem `error`, para nao virar toast em quem chamou.
+    // Flag ausente ou erro de leitura nao desliga nada.
+    const { data: flagLinhas } = await supabase
+      .from("feature_flags")
+      .select("key, is_enabled, metadata")
+      .eq("key", "ai_predictions_enabled");
+
+    if (isFlagDisabled(flagLinhas, "ai_predictions_enabled")) {
+      log("INFO", "Delay prediction skipped — ai_predictions_enabled is off");
+      return new Response(
+        JSON.stringify({
+          predictions: [],
+          summary: null,
+          analyzed_at: null,
+          cached: false,
+          disabled: true,
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     // 1. Check for recent cached predictions (last 6 hours)
     const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
