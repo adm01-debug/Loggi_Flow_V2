@@ -25,6 +25,8 @@ export interface Coleta {
   peso_efetivo?: number | null;
   /** Quem fechou a conferência de recebimento. Gravado por PickupConference. */
   responsavel_recebimento?: string | null;
+  /** NF do fornecedor conferida no recebimento. Gravada por PickupConference. */
+  nf_fornecedor?: string | null;
   codigo_rastreamento: string | null;
   status: ColetaStatus;
   observacoes: string | null;

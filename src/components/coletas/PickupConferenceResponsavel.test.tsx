@@ -122,7 +122,7 @@ const criaConsulta = () => {
 const corpoDoUpdate = () =>
   updateMock.mock.calls[0][0] as Record<string, unknown>;
 
-async function conferir() {
+async function conferir(nf?: string) {
   render(<PickupConference pickup={pickup} onSuccess={vi.fn()} />);
   fireEvent.click(
     screen.getByRole("button", { name: /pular para entrada manual/i }),
@@ -133,24 +133,31 @@ async function conferir() {
   fireEvent.change(screen.getByPlaceholderText("0.00"), {
     target: { value: "10" },
   });
+  if (nf !== undefined) {
+    fireEvent.change(screen.getByPlaceholderText("Número da nota"), {
+      target: { value: nf },
+    });
+  }
   fireEvent.click(screen.getByRole("button", { name: /finalizar_confer/i }));
   await waitFor(() => expect(updateMock).toHaveBeenCalledTimes(1));
 }
 
-describe("PickupConference — responsável pelo recebimento", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    fromMock.mockImplementation(() => ({
-      update: (corpo: unknown, opts: unknown) => {
-        updateMock(corpo, opts);
-        return criaConsulta();
-      },
-    }));
-    authMock.mockReturnValue({
-      profile: { full_name: "Maria Operadora", email: "maria@exemplo.com" },
-      user: { email: "maria@exemplo.com" },
-    });
+const configuraMocks = () => {
+  vi.clearAllMocks();
+  fromMock.mockImplementation(() => ({
+    update: (corpo: unknown, opts: unknown) => {
+      updateMock(corpo, opts);
+      return criaConsulta();
+    },
+  }));
+  authMock.mockReturnValue({
+    profile: { full_name: "Maria Operadora", email: "maria@exemplo.com" },
+    user: { email: "maria@exemplo.com" },
   });
+};
+
+describe("PickupConference — responsável pelo recebimento", () => {
+  beforeEach(configuraMocks);
 
   it("grava o nome do perfil de quem fechou a conferência", async () => {
     await conferir();
@@ -174,5 +181,26 @@ describe("PickupConference — responsável pelo recebimento", () => {
     authMock.mockReturnValue({ profile: null, user: null });
     await conferir();
     expect(corpoDoUpdate().responsavel_recebimento).toBeNull();
+  });
+});
+
+// `coletas.nf_fornecedor` (text, nullable) tambem existia sem nenhum escritor:
+// a carga era recebida sem ligacao com a nota do fornecedor.
+describe("PickupConference — NF do fornecedor", () => {
+  beforeEach(configuraMocks);
+
+  it("grava o número da nota digitado na conferência", async () => {
+    await conferir(" 123456 ");
+    expect(corpoDoUpdate().nf_fornecedor).toBe("123456");
+  });
+
+  it("campo em branco grava nulo, não string vazia", async () => {
+    await conferir("   ");
+    expect(corpoDoUpdate().nf_fornecedor).toBeNull();
+  });
+
+  it("sem tocar no campo, segue nulo (campo é opcional)", async () => {
+    await conferir();
+    expect(corpoDoUpdate().nf_fornecedor).toBeNull();
   });
 });
