@@ -1296,6 +1296,7 @@ export default function CotacaoMultiCanal() {
         </Dialog>
         <Dialog open={coverageDialog} onOpenChange={setCoverageDialog}>
           <DialogContent className="max-w-4xl p-0 overflow-hidden">
+            <DialogTitle className="sr-only">Cobertura da rede LogiFlow</DialogTitle>
             <NexusCoverageMap />
           </DialogContent>
         </Dialog>

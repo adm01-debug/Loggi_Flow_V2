@@ -19,7 +19,7 @@ import {
   Rocket,
   Award,
 } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -179,6 +179,7 @@ export function OnboardingWizard() {
   return (
     <Dialog open={showWizard} onOpenChange={(open) => !open && dismissWizard()}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden p-0 rounded-3xl border-none shadow-2xl">
+        <DialogTitle className="sr-only">Apresentação do sistema</DialogTitle>
         <AnimatePresence mode="wait">
           {currentView === "welcome" && (
             <motion.div

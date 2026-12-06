@@ -67,6 +67,7 @@ import { FilterBar } from "@/components/common/FilterBar";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { Timeline } from "@/components/common/Timeline";
+import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { usePagination } from "@/hooks/common/usePagination";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
@@ -577,10 +578,12 @@ export default function FretesInternos() {
           )}
 
           {!isLoading && sortedData.length === 0 && (
-            <div className="card-base flex flex-col items-center py-12">
-              <Truck className="w-12 h-12 text-muted-foreground/30 mb-4" />
-              <p className="text-muted-foreground">Nenhum frete</p>
-            </div>
+            <EmptyStateGuide
+              icon={Truck}
+              title="Nenhum frete"
+              description="Os fretes internos são criados ao agendar uma coleta entre unidades."
+              link={{ label: "Ir para coletas", to: "/coletas" }}
+            />
           )}
           {!isLoading && sortedData.length > 0 && (
             <Pagination

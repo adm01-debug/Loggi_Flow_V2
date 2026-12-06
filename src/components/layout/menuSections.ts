@@ -1,0 +1,177 @@
+/**
+ * Etapa 061 do PLANO_UX_NAVEGACAO_200_ETAPAS: o menu era privado da
+ * AppSidebar, entao qualquer outra superficie (o mapa do site, por exemplo)
+ * teria de repetir a lista e as duas divergiriam. Aqui e a fonte unica.
+ */
+import type { ElementType } from "react";
+import {
+  Activity,
+  AlertTriangle,
+  Award,
+  BarChart3,
+  Bell,
+  Box,
+  Building2,
+  Calculator,
+  CalendarDays,
+  Code,
+  Cog,
+  Database,
+  DollarSign,
+  Download,
+  FileCheck,
+  Gauge,
+  History,
+  KeyRound,
+  LayoutDashboard,
+  Map,
+  Navigation,
+  Package,
+  PackageSearch,
+  RotateCcw,
+  Route,
+  Send,
+  Shield,
+  Sparkles,
+  Target,
+  Trash2,
+  TrendingUp,
+  Truck,
+  Trophy,
+  Upload,
+  Users,
+  Webhook,
+  Zap,
+} from "lucide-react";
+
+export interface MenuItem {
+  title: string;
+  url: string;
+  icon: ElementType;
+}
+
+export interface MenuSection {
+  id: string;
+  title: string;
+  icon: ElementType;
+  items: MenuItem[];
+}
+
+export const menuSections: MenuSection[] = [
+  {
+    id: "overview",
+    title: "Visão Geral",
+    icon: LayoutDashboard,
+    items: [
+      { title: "Dashboard", url: "/", icon: LayoutDashboard },
+      { title: "Analytics", url: "/analytics", icon: BarChart3 },
+      { title: "Executivo", url: "/dashboard-executivo", icon: TrendingUp },
+      { title: "Dashboard SLA", url: "/sla-dashboard", icon: Target },
+      { title: "Painel OTIF", url: "/painel-otif", icon: Award },
+      { title: "Painel SLA", url: "/painel-sla", icon: Target },
+      { title: "Exportação", url: "/exportacao", icon: Download },
+      { title: "Calendário", url: "/calendario", icon: CalendarDays },
+    ],
+  },
+  {
+    id: "finance",
+    title: "Financeiro",
+    icon: DollarSign,
+    items: [
+      { title: "Custos Logísticos", url: "/custos", icon: DollarSign },
+      {
+        title: "Inteligência Frete",
+        url: "/inteligencia-frete",
+        icon: TrendingUp,
+      },
+      { title: "Conciliação", url: "/conciliacao", icon: FileCheck },
+      { title: "Alertas Custo", url: "/alertas-custo", icon: AlertTriangle },
+    ],
+  },
+  {
+    id: "operations",
+    title: "Operações",
+    icon: Truck,
+    items: [
+      { title: "Coletas Compras", url: "/coletas", icon: PackageSearch },
+      { title: "Cotação e Despacho", url: "/despachos", icon: Send },
+      { title: "Envios Clientes", url: "/envios", icon: Package },
+      { title: "Kanban Entregas", url: "/kanban-entregas", icon: Sparkles },
+      { title: "Fretes Internos", url: "/fretes-internos", icon: Truck },
+      { title: "Gestão de BOX", url: "/gestao-box", icon: Box },
+      { title: "Ocorrências", url: "/ocorrencias", icon: AlertTriangle },
+      {
+        title: "Logística Reversa",
+        url: "/logistica-reversa",
+        icon: RotateCcw,
+      },
+    ],
+  },
+  {
+    id: "network",
+    title: "Rede Logística",
+    icon: Map,
+    items: [
+      { title: "Transportadoras", url: "/transportadoras", icon: Truck },
+      { title: "Rotas", url: "/rotas-transportadoras", icon: Route },
+      { title: "Cotação Frete", url: "/cotacao-frete", icon: Calculator },
+      { title: "Cotação Multi-Canal", url: "/cotacao-multicanal", icon: Zap },
+      {
+        title: "Dashboard Cotações",
+        url: "/dashboard-cotacoes",
+        icon: FileCheck,
+      },
+      { title: "Mapa de Rotas", url: "/mapa-rotas", icon: Map },
+      {
+        title: "Central Rastreamento",
+        url: "/central-rastreamento",
+        icon: Target,
+      },
+      {
+        title: "Rastreamento Motorista",
+        url: "/rastreamento-motorista",
+        icon: Navigation,
+      },
+      { title: "Rodonaves RTE", url: "/gestao-rodonaves", icon: Truck },
+      { title: "Melhor Envio", url: "/melhor-envio", icon: Package },
+      { title: "Bitrix24 CRM", url: "/bitrix24", icon: Building2 },
+      { title: "Config Nexus", url: "/config-frete", icon: Cog },
+    ],
+  },
+  {
+    id: "entities",
+    title: "Cadastros",
+    icon: Users,
+    items: [
+      { title: "Fornecedores", url: "/fornecedores", icon: Building2 },
+      { title: "Clientes", url: "/clientes", icon: Users },
+      { title: "Relatórios", url: "/relatorios", icon: BarChart3 },
+      { title: "Relatório PDF", url: "/relatorio-pdf", icon: FileCheck },
+      { title: "Conciliação Auto", url: "/conciliacao-automatica", icon: Cog },
+      { title: "Importação Massa", url: "/importacao-massa", icon: Upload },
+      { title: "Automação Regras", url: "/automacao-regras", icon: Zap },
+    ],
+  },
+];
+
+export const gamificationItems = [
+  { title: "Ranking", url: "/ranking", icon: Trophy },
+  { title: "Conquistas", url: "/conquistas", icon: Zap },
+  { title: "Loja", url: "/loja", icon: Package },
+  { title: "Notificações", url: "/notificacoes", icon: Bell },
+];
+
+export const adminItems = [
+  { title: "Usuários", url: "/gerenciamento-usuarios", icon: Users },
+  { title: "Segurança", url: "/seguranca", icon: Shield },
+  { title: "Webhooks Nexus", url: "/webhooks", icon: Webhook },
+  { title: "Reset Senha", url: "/aprovacao-reset-senha", icon: KeyRound },
+  { title: "Audit Trail", url: "/audit-trail", icon: History },
+  { title: "Lixeira", url: "/lixeira", icon: Trash2 },
+  { title: "Saúde do Banco", url: "/admin/db-health", icon: Database },
+  { title: "Documentação API", url: "/api-docs", icon: Code },
+  { title: "Telemetria", url: "/admin/telemetria", icon: Activity },
+  { title: "Rate Limit", url: "/rate-limit", icon: Gauge },
+  { title: "ADR", url: "/admin/adr", icon: Database },
+  { title: "Quality Gate", url: "/admin/quality-gate", icon: Shield },
+];

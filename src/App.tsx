@@ -11,6 +11,7 @@ import { NavigationProgressBar } from "@/components/common/NavigationProgressBar
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { useGlobalShortcuts } from "@/hooks/common/useKeyboardShortcuts";
 import { NavigationProvider } from "@/hooks/common/useNavigationHistory";
+import { ConfirmProvider } from "@/components/common/ConfirmProvider";
 
 // Lazy load all pages
 const Index = lazy(() => import("./pages/Index"));
@@ -49,6 +50,7 @@ const ConciliacaoFinanceira = lazy(
   () => import("./pages/ConciliacaoFinanceira"),
 );
 const RotasTransportadoras = lazy(() => import("./pages/RotasTransportadoras"));
+const MapaSite = lazy(() => import("./pages/MapaSite"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const GerenciamentoUsuarios = lazy(
   () => import("./pages/GerenciamentoUsuarios"),
@@ -193,6 +195,7 @@ function AppRoutes() {
         <Route path="/rastreamento/:id" element={<ProtectedRoute><RastreamentoRealTime /></ProtectedRoute>} />
         <Route path="/audit-trail" element={<ProtectedRoute requiredRole="admin"><AuditTrail /></ProtectedRoute>} />
         <Route path="/lixeira" element={<ProtectedRoute requiredRole="admin"><Lixeira /></ProtectedRoute>} />
+        <Route path="/mapa" element={<ProtectedRoute><MapaSite /></ProtectedRoute>} />
         <Route path="/api-docs" element={<ProtectedRoute requiredRole="admin"><APIDocumentation /></ProtectedRoute>} />
         <Route path="/gerenciamento-usuarios" element={<ProtectedRoute requiredRole="admin"><GerenciamentoUsuarios /></ProtectedRoute>} />
         <Route path="/aprovacao-reset-senha" element={<ProtectedRoute requiredRole="admin"><AprovacaoResetSenha /></ProtectedRoute>} />
@@ -221,6 +224,12 @@ const App = () => (
         {/* O portao de 2FA fica ACIMA do roteador: dentro dele o portao seria
             reavaliado por rota - spinner de tela cheia em cada clique. */}
         <MfaGateProvider>
+          {/* Etapa 071 do plano de UX: o ConfirmProvider existia completo
+              (confirm/confirmDelete/confirmCritical, com digitacao e contagem
+              regressiva) mas nunca era montado, e useConfirm lanca excecao sem
+              ele. Montado aqui para todo o app ter o mesmo caminho de
+              confirmacao. */}
+          <ConfirmProvider>
           <TooltipProvider>
             <Toaster />
             <Sonner />
@@ -241,6 +250,7 @@ const App = () => (
               </NavigationProvider>
             </BrowserRouter>
           </TooltipProvider>
+          </ConfirmProvider>
         </MfaGateProvider>
       </AuthProvider>
     </QueryClientProvider>
