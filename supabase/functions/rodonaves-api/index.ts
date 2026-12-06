@@ -449,7 +449,10 @@ const HEALTH_TARGETS: Array<{ name: string; base: string; path: string }> = [
   },
   { name: "unittocity", base: UNITTOCITY_GATEWAY, path: "/api/healthcheck" },
   { name: "payments", base: PAYMENTS_GATEWAY, path: "/api/healthcheck" },
-  { name: "dne", base: DNE_GATEWAY, path: "/api/healthcheck" },
+  // `dne` saiu daqui: `dne-apigateway.rte.com.br` não resolve em DNS (NXDOMAIN,
+  // medido em 2026-12-06) e nenhuma capability usa esse gateway — ver
+  // resolveAddressByZip, que já vai por selfattendance → ViaCEP → BrasilAPI.
+  // Mantê-lo pintava um "offline" permanente no painel e ruído no SLO.
 ];
 
 /**
