@@ -39,6 +39,8 @@ import {
   type CotacaoMulticanal,
 } from "@/hooks/logistics/useCotacoesMulticanal";
 import { useLalamoveOrders } from "@/hooks/logistics/useLalamoveOrders";
+import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { CotacaoSearchForm } from "./cotacao-multicanal/CotacaoSearchForm";
@@ -93,6 +95,14 @@ export default function CotacaoMultiCanal() {
   const rodonaves = useRodonavesTracking();
   const melhorEnvio = useMelhorEnvio();
   const lalamove = useLalamoveOrders();
+  // Sem isto a tela chamava a Lalamove em toda cotacao, mesmo com
+  // `lalamove_enabled` desligada no banco — e o hook agora recusa, o que so
+  // trocaria a chamada por um toast de erro a cada busca.
+  const { flags } = useFeatureFlags();
+  const lalamoveAtiva = !isFlagDisabled(
+    flags as FeatureFlagRow[],
+    "lalamove_enabled",
+  );
 
   const [origemEstado, setOrigemEstado] = useState("");
   const [destinoEstado, setDestinoEstado] = useState("");
@@ -291,26 +301,27 @@ export default function CotacaoMultiCanal() {
           });
 
         // Lalamove (Simplified)
-        lalamove.getQuotation
-          .mutateAsync({
-            stops: [
-              { lat: 0, lng: 0, address: cleanedOrigemCep }, // Lalamove usually needs real addresses/coords
-              { lat: 0, lng: 0, address: cleanedDestinoCep },
-            ],
-          })
-          .then((res) => {
-            if (res?.priceBreakdown) {
-              registrarCotacaoExterna(enriched, {
-                nome: "Lalamove",
-                valor_cotado: parseFloat(res.priceBreakdown.total),
-                prazo_dias: 1, // Lalamove is usually same day
-                observacoes: "Cotação automática Lalamove",
-              });
-            }
-          })
-          .catch((e) => {
-            // Silent catch
-          });
+        if (lalamoveAtiva)
+          lalamove.getQuotation
+            .mutateAsync({
+              stops: [
+                { lat: 0, lng: 0, address: cleanedOrigemCep }, // Lalamove usually needs real addresses/coords
+                { lat: 0, lng: 0, address: cleanedDestinoCep },
+              ],
+            })
+            .then((res) => {
+              if (res?.priceBreakdown) {
+                registrarCotacaoExterna(enriched, {
+                  nome: "Lalamove",
+                  valor_cotado: parseFloat(res.priceBreakdown.total),
+                  prazo_dias: 1, // Lalamove is usually same day
+                  observacoes: "Cotação automática Lalamove",
+                });
+              }
+            })
+            .catch((e) => {
+              // Silent catch
+            });
       }
 
       if (enriched.length === 0)
