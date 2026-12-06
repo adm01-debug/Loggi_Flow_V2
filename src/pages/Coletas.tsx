@@ -207,7 +207,7 @@ export default function Coletas() {
           `id, numero_coleta, endereco_coleta, contato_coleta, tipo_coleta,
            fornecedor_id, transportadora_id, data_prevista_coleta,
            data_efetiva_coleta, data_recebimento, qtd_volumes, qtd_recebida,
-           responsavel_recebimento,
+           responsavel_recebimento, comprovante_coleta_url,
            peso_estimado_kg, peso_efetivo, codigo_rastreamento, status,
            observacoes, is_reverse, is_urgent, custo_estimado, custo_real,
            created_at, version,

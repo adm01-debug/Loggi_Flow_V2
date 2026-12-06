@@ -45,6 +45,7 @@ import { Database } from "@/integrations/supabase/types";
 import { Coleta as Pickup } from "./types";
 import { assertAtualizou } from "@/lib/conflitoVersao";
 import { PickupConference } from "./PickupConference";
+import { PickupReceiptUpload } from "./PickupReceiptUpload";
 import { RTEPickupActions } from "@/components/rodonaves/RTEPickupActions";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -721,13 +722,18 @@ export function PickupDetailsDialog({
                 </div>
               </TabsContent>
 
-              <TabsContent value="conferencia" className="pb-4">
+              <TabsContent value="conferencia" className="pb-4 space-y-6">
                 <PickupConference
                   pickup={pickup}
                   onSuccess={async () => {
                     await onStatusUpdate();
                     handleTabChange("detalhes");
                   }}
+                />
+                <PickupReceiptUpload
+                  coletaId={pickup.id}
+                  currentUrl={pickup.comprovante_coleta_url}
+                  onUploadSuccess={onStatusUpdate}
                 />
               </TabsContent>
 
