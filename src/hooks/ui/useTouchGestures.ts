@@ -1,9 +1,11 @@
 import { useEffect, useRef } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 
 export function useTouchGestures() {
-  const navigate = useNavigate();
-  const location = useLocation();
+  // Etapa 028 do plano de UX: o gesto usa o mesmo goBack do botao Voltar.
+  // `navigate(-1)` cru saia do app em deep link e nunca respeitava a pilha
+  // interna; e `location` nas dependencias reinscrevia os ouvintes a cada rota.
+  const { goBack, canGoBack } = useNavigationHistory();
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
 
@@ -31,10 +33,10 @@ export function useTouchGestures() {
 
       // Swipe from left to right (at least 120px) and starting near the edge (0-40px)
       if (deltaX > 120 && touchStartX.current < 40) {
-        if (location.pathname !== "/") {
+        if (canGoBack) {
           // Provide haptic feedback if supported
           if ('vibrate' in navigator) navigator.vibrate(10);
-          navigate(-1);
+          goBack();
         }
       }
       touchStartX.current = 0;
@@ -47,5 +49,5 @@ export function useTouchGestures() {
       window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchend", handleTouchEnd);
     };
-  }, [navigate, location]);
+  }, [goBack, canGoBack]);
 }

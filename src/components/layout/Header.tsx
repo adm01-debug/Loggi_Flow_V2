@@ -1,4 +1,4 @@
-import { lazy, Suspense, memo, useEffect } from "react";
+import { lazy, Suspense, memo } from "react";
 import { ArrowLeft, Zap, Coins, Flame, User, Trophy, LogOut, ChevronRight, History } from "lucide-react";
 import { RealtimeStatus } from "@/components/common/RealtimeStatus";
 import { SystemPulse } from "./SystemPulse";
@@ -41,16 +41,9 @@ export const Header = memo(function Header() {
 
   
 
-  // Handle keyboard shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.altKey && e.key === "ArrowLeft") {
-        goBack();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [goBack]);
+  // Etapa 023 do plano de UX: o Alt+<- vive so em useKeyboardShortcuts
+  // (useGlobalShortcuts, montado em App.tsx), que chama o mesmo goBack do
+  // provider. Antes havia dois listeners globais: um Alt+<- voltava duas telas.
 
   const handleSignOut = async () => {
     try {
