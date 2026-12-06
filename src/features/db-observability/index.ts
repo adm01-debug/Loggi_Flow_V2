@@ -92,4 +92,7 @@ export { useCapacityForecast } from "./hooks/useCapacityForecast";
 export { useRemediationSuggestions } from "./hooks/useRemediationSuggestions";
 export { useDbRegressionAlerts } from "./hooks/useDbRegressionAlerts";
 export { DbRegressionAlerts } from "./components/DbRegressionAlerts";
+export { ServicesHealthCard } from "./components/ServicesHealthCard";
+export { useServicesHealth } from "./hooks/useServicesHealth";
+export { interpretarHealth } from "./services-health";
 export * from "./types";
