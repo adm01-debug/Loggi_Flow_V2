@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useSLAMetas, type SLAMetas } from "@/hooks/sla/useSLAMetas";
+import { useSLAAlerts } from "@/hooks/logistics/useSLAAlerts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -94,6 +95,10 @@ const RISCO_STYLES: Record<
 export default function PainelSLA() {
   const { user } = useAuth();
   const { metas, saveMetas, isSaving } = useSLAMetas();
+  // Efeito colateral de proposito: o hook avisa (toast + linha em
+  // `notifications`) as entregas criticas com os mesmos limiares da tela. A
+  // lista em si ja e renderizada abaixo, por isso o retorno nao e usado.
+  useSLAAlerts(metas);
   const [draftMetas, setDraftMetas] = useState<SLAMetas>(metas);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [aba, setAba] = useState<"todos" | "entregas" | "coletas">("todos");
