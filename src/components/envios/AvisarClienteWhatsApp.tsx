@@ -1,0 +1,44 @@
+import { MessageCircle } from "lucide-react";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { useWhatsAppNotification } from "@/hooks/notifications/useWhatsAppNotification";
+
+interface AvisarClienteWhatsAppProps {
+  entregaId: string;
+  // `entregas.contato_cliente`, preenchido do telefone do cliente ao escolher
+  // o cliente no formulario de envio.
+  telefone: string | null;
+  status: string;
+}
+
+// Entrega ja concluida manda a confirmacao de entrega; o resto manda o status
+// atual. Sao os dois templates que a edge function `whatsapp-notification`
+// monta a partir da propria entrega.
+const CONCLUIDOS = ["entregue", "finalizado"];
+
+export function AvisarClienteWhatsApp({
+  entregaId,
+  telefone,
+  status,
+}: AvisarClienteWhatsAppProps) {
+  const { isSending, sendStatusUpdate, sendDeliveryConfirmation } =
+    useWhatsAppNotification();
+  const numero = telefone?.trim() || "";
+
+  return (
+    <DropdownMenuItem
+      className="rounded-xl h-11 font-bold gap-2"
+      disabled={!numero || isSending}
+      onClick={() => {
+        if (!numero) return;
+        if (CONCLUIDOS.includes(status)) {
+          void sendDeliveryConfirmation(numero, entregaId);
+          return;
+        }
+        void sendStatusUpdate(numero, entregaId);
+      }}
+    >
+      <MessageCircle className="w-4 h-4 text-success" />{" "}
+      {numero ? "Avisar Cliente (WhatsApp)" : "Sem telefone do cliente"}
+    </DropdownMenuItem>
+  );
+}
