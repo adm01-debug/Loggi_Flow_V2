@@ -2,6 +2,7 @@
 import { useState, useMemo } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { EmptyState } from "@/components/common/EmptyState";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -91,6 +92,8 @@ interface Alerta {
 }
 
 export default function AlertasCusto() {
+  // Etapa 072: nenhuma exclusao em um clique.
+  const { confirmDelete } = useConfirm();
   const {
     alertas = [],
     notificacoes,
@@ -544,7 +547,11 @@ export default function AlertasCusto() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => deleteAlerta.mutate(a.id)}
+                    onClick={() =>
+                      confirmDelete(a.nome || "este alerta", () =>
+                        deleteAlerta.mutate(a.id),
+                      )
+                    }
                   >
                     <Trash2 className="w-4 h-4 text-destructive" />
                   </Button>

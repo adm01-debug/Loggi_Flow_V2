@@ -11,6 +11,7 @@ import { NavigationProgressBar } from "@/components/common/NavigationProgressBar
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { useGlobalShortcuts } from "@/hooks/common/useKeyboardShortcuts";
 import { NavigationProvider } from "@/hooks/common/useNavigationHistory";
+import { ConfirmProvider } from "@/components/common/ConfirmProvider";
 
 // Lazy load all pages
 const Index = lazy(() => import("./pages/Index"));
@@ -223,6 +224,12 @@ const App = () => (
         {/* O portao de 2FA fica ACIMA do roteador: dentro dele o portao seria
             reavaliado por rota - spinner de tela cheia em cada clique. */}
         <MfaGateProvider>
+          {/* Etapa 071 do plano de UX: o ConfirmProvider existia completo
+              (confirm/confirmDelete/confirmCritical, com digitacao e contagem
+              regressiva) mas nunca era montado, e useConfirm lanca excecao sem
+              ele. Montado aqui para todo o app ter o mesmo caminho de
+              confirmacao. */}
+          <ConfirmProvider>
           <TooltipProvider>
             <Toaster />
             <Sonner />
@@ -243,6 +250,7 @@ const App = () => (
               </NavigationProvider>
             </BrowserRouter>
           </TooltipProvider>
+          </ConfirmProvider>
         </MfaGateProvider>
       </AuthProvider>
     </QueryClientProvider>

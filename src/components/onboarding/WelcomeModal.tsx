@@ -11,7 +11,7 @@ import {
   X,
   Sparkles,
 } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -80,6 +80,7 @@ export function WelcomeModal({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-lg p-0 overflow-hidden bg-card">
+        <DialogTitle className="sr-only">Bem-vindo ao LogiFlow</DialogTitle>
         <AnimatePresence mode="wait">
           {!showFeatures ? (
             // Welcome screen
