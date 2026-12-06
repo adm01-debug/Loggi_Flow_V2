@@ -333,6 +333,7 @@ export default function FretesInternos() {
       <PageTransition>
         <div className="space-y-6">
           <PageHeader
+            as="h1"
             title="Fretes Internos"
             description="Gerencie as movimentações e transportes internos entre suas unidades."
             icon={Truck}

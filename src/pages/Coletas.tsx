@@ -2,6 +2,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { EmptyState } from "@/components/common/EmptyState";
+import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -169,7 +170,13 @@ export default function Coletas() {
   const { exportToCSV } = useExport();
 
   const qc = useQueryClient();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  // Etapa 038: o formulario mora na URL (?coleta=1). Salvar troca a entrada,
+  // entao o Voltar nao reabre a coleta enviada ? e o Voltar do navegador fecha.
+  const {
+    isOpen: isDialogOpen,
+    open: abrirDialogo,
+    close: fecharDialogo,
+  } = useDialogQueryParam("coleta");
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [selectedPickup, setSelectedPickup] = useState<Coleta | null>(null);
   const [pickupToDelete, setPickupToDelete] = useState<Coleta | null>(null);
@@ -456,7 +463,7 @@ export default function Coletas() {
               size="lg"
               onClick={() => {
                 setSelectedPickup(null);
-                setIsDialogOpen(true);
+                abrirDialogo("nova");
               }}
               className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[11px] gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
             >
@@ -940,7 +947,7 @@ export default function Coletas() {
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setSelectedPickup(c);
-                                setIsDialogOpen(true);
+                                abrirDialogo("editar");
                               }}
                               title="Editar coleta"
                             >
@@ -1019,7 +1026,7 @@ export default function Coletas() {
 
       <PickupDialog
         open={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
+        onOpenChange={(open) => (open ? abrirDialogo() : fecharDialogo())}
         onSuccess={recarregarSelecionada}
         pickup={selectedPickup}
       />
@@ -1033,7 +1040,7 @@ export default function Coletas() {
         onEdit={(c) => {
           setIsDetailsOpen(false);
           setSelectedPickup(c);
-          setIsDialogOpen(true);
+          abrirDialogo("editar");
         }}
       />
     </MainLayout>

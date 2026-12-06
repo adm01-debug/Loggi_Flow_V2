@@ -1,7 +1,27 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 
-const scrollPositions = new Map<string, number>();
+// Etapa 053: por sessao do navegador, nao por modulo - sobrevive a recarga e nao
+// vaza posicao entre abas/usuario diferente (SessionStorage zera ao fechar a aba).
+const STORAGE_KEY = "loggi:scroll-positions";
+const scrollPositions = new Map<string, number>(
+  (() => {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as [string, number][]) : [];
+    } catch {
+      return [];
+    }
+  })(),
+);
+
+function persistScrollPositions() {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...scrollPositions]));
+  } catch {
+    // storage cheio ou bloqueado: a restauracao continua so em memoria
+  }
+}
 
 export function ScrollRestoration() {
   const location = useLocation();
@@ -15,6 +35,7 @@ export function ScrollRestoration() {
     const prevPath = prevPathRef.current;
     if (prevPath !== location.pathname) {
       scrollPositions.set(prevPath, mainContent.scrollTop);
+      persistScrollPositions();
     }
 
     // Restore scroll position or scroll to top

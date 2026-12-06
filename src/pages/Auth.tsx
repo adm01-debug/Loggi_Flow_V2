@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { consumeRememberedRoute } from "@/services/api/authService";
 import { useToast } from "@/hooks/ui/use-toast";
 import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -66,7 +67,8 @@ export default function Auth() {
   // o estado vazio, a tela de codigo do login nunca renderizava e seu onSuccess
   // era codigo morto. Entra-se em "/" e la o portao pede o codigo.
   useEffect(() => {
-    if (!authLoading && user) navigate("/", { replace: true });
+    if (!authLoading && user)
+      navigate(consumeRememberedRoute(), { replace: true });
   }, [user, authLoading, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -121,7 +123,8 @@ export default function Auth() {
     setIsLoading(false);
     toast({ title: "Login realizado com sucesso!" });
     // Etapa 024: com `replace`, o Voltar depois de entrar nao cai no login.
-    navigate("/", { replace: true });
+    // Etapa 042: sessao expirada devolve a pessoa para a rota onde ela estava.
+    navigate(consumeRememberedRoute(), { replace: true });
     // O efeito acima é a navegação normal. Este é a rede de segurança: a tela
     // de login nunca pode ficar de pé para quem já tem sessão — se o evento de
     // auth chegar antes (ou depois) do efeito rodar, o usuário ficava preso

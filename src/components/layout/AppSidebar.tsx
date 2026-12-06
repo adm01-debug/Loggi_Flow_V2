@@ -236,7 +236,7 @@ export const AppSidebar = memo(function AppSidebar() {
   };
 
   return (
-    <aside
+    <div
       className={cn(
         "relative flex flex-col h-screen bg-sidebar border-r border-sidebar-border/50 transition-all duration-500 ease-out-expo z-50 shadow-2xl shadow-black/40 group/sidebar",
         collapsed
@@ -325,7 +325,10 @@ export const AppSidebar = memo(function AppSidebar() {
       <div className="absolute top-[145px] left-0 right-0 h-6 bg-gradient-to-b from-sidebar to-transparent z-10 pointer-events-none" />
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-none">
+      <nav
+        aria-label="M?dulos do sistema"
+        className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-none"
+      >
         {menuSections.map((section) => (
           <Collapsible
             key={section.id}
@@ -562,6 +565,6 @@ export const AppSidebar = memo(function AppSidebar() {
           <ChevronLeft className="h-3 w-3" />
         )}
       </Button>
-    </aside>
+    </div>
   );
 });

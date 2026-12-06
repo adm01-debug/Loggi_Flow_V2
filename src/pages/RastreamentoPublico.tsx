@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,7 @@ import {
   Search,
   Loader2,
   AlertTriangle,
+  ArrowLeft,
   Phone,
   Share2,
   MessageCircle,
@@ -186,7 +187,7 @@ export default function RastreamentoPublico() {
       ? `Previsão: ${format(new Date(tracking.previsao_entrega), "dd/MM/yyyy")}`
       : "";
     const msg = `📦 *Rastreamento da sua entrega*\n\nStatus: *${statusLabel}*\nCódigo: \`${tracking?.codigo_rastreamento || tracking?.nf_remessa}\`\n${previsaoLine}\n\nAcompanhe em tempo real: ${trackingUrl}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   };
 
   const copyLink = () => {
@@ -238,9 +239,24 @@ export default function RastreamentoPublico() {
       ]
     : [];
 
+  const location = useLocation();
+
+  // Quem cai aqui por link externo nao tem historico interno; so mostra o
+  // Voltar para quem chegou navegando dentro do app.
+  const fromApp = Boolean((location.state as { from?: string } | null)?.from);
+
   return (
     <div className="min-h-screen bg-slate-50 selection:bg-primary/10">
       <div className="max-w-2xl mx-auto px-4 py-12">
+        {fromApp && (
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 mb-6 text-sm font-medium text-slate-500 hover:text-primary transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Voltar ao sistema
+          </Link>
+        )}
         {/* Header Section */}
         <div className="text-center mb-10 animate-in fade-in slide-in-from-top-4 duration-700">
           <div className="w-20 h-20 rounded-3xl bg-white shadow-xl shadow-primary/10 flex items-center justify-center mx-auto mb-6 border border-primary/5">

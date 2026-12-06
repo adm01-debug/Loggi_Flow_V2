@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import { useState, useCallback } from "react";
 import { EmptyState } from "@/components/common/EmptyState";
+import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { SortIcon } from "@/components/common/SortIcon";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -331,7 +332,13 @@ const emptyForm = {
 export default function Envios() {
   const qc = useQueryClient();
   const { onStatusChange } = useRuleTriggers();
-  const [dlgCreate, setDlgCreate] = useState(false);
+  // Etapa 038: o formulario de envio mora na URL (?envio=novo), entao salvar
+  // troca a entrada e o Voltar nao reabre o formulario ja enviado.
+  const {
+    isOpen: dlgCreate,
+    open: abrirEnvio,
+    close: fecharEnvio,
+  } = useDialogQueryParam("envio");
   const [showLabels, setShowLabels] = useState(false);
   const [dlgView, setDlgView] = useState(false);
   const [dlgDel, setDlgDel] = useState(false);
@@ -464,7 +471,7 @@ export default function Envios() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["entregas"] });
-      setDlgCreate(false);
+      fecharEnvio();
       setForm(emptyForm);
       playSuccess();
       setShowConfetti(true);
@@ -675,7 +682,7 @@ export default function Envios() {
                 size="lg"
                 onClick={() => {
                   setForm(emptyForm);
-                  setDlgCreate(true);
+                  abrirEnvio("novo");
                 }}
                 className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
               >
@@ -1035,7 +1042,10 @@ export default function Envios() {
           />
         )}
 
-        <Dialog open={dlgCreate} onOpenChange={setDlgCreate}>
+        <Dialog
+          open={dlgCreate}
+          onOpenChange={(open) => (open ? abrirEnvio() : fecharEnvio())}
+        >
           <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Nova Entrega</DialogTitle>
@@ -1140,7 +1150,7 @@ export default function Envios() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDlgCreate(false)}>
+              <Button variant="outline" onClick={() => fecharEnvio()}>
                 Cancelar
               </Button>
               <Button
