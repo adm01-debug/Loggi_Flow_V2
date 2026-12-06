@@ -113,6 +113,14 @@ export function useKeyboardShortcut(
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (!event.key) return;
+      // Etapa 043: com um di?logo aberto, Alt+? (e todo atalho global) n?o
+      // troca de tela ? quem sai do di?logo ? o pr?prio di?logo.
+      if (
+        options.alt &&
+        document.querySelector("[role=dialog],[role=alertdialog]")
+      ) {
+        return;
+      }
       const isKeyMatch = event.key.toLowerCase() === key.toLowerCase();
       const isAltMatch = !!options.alt === event.altKey;
       const isCtrlMatch = !!options.ctrl === event.ctrlKey;

@@ -232,29 +232,48 @@ describe("useGlobalShortcuts — para onde cada atalho navega", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it("Alt+← usa o goBack do provider, nao history.length", () => {
-    fixarHistorico(5);
-    const providerGoBack = vi.fn();
-    const wrapper = ({ children }: { children: ReactNode }) => (
+  function wrapperCom(goBack: () => void) {
+    return ({ children }: { children: ReactNode }) => (
       <NavigationContext.Provider
         value={
           {
-            goBack: providerGoBack,
+            goBack,
             canGoBack: true,
             recentPages: [],
             currentLabel: "Pagina",
             direction: "forward",
-            getPageLabel: (p: string) => p,
+            getPageLabel: (q: string) => q,
           } as never
         }
       >
         {children}
       </NavigationContext.Provider>
     );
-    renderHook(() => useGlobalShortcuts(), { wrapper });
+  }
+
+  it("Alt+\u2190 usa o goBack do provider, nao history.length", () => {
+    fixarHistorico(5);
+    const providerGoBack = vi.fn();
+    renderHook(() => useGlobalShortcuts(), {
+      wrapper: wrapperCom(providerGoBack),
+    });
     press("ArrowLeft", undefined, { altKey: true });
     expect(providerGoBack).toHaveBeenCalledTimes(1);
     expect(navigateMock).not.toHaveBeenCalled();
+  });
+
+  it("Alt+\u2190 com di\u00e1logo aberto n\u00e3o troca de tela (etapa 043)", () => {
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    document.body.appendChild(dialog);
+    const providerGoBack = vi.fn();
+    const { unmount } = renderHook(() => useGlobalShortcuts(), {
+      wrapper: wrapperCom(providerGoBack),
+    });
+    press("ArrowLeft", dialog, { altKey: true });
+    expect(providerGoBack).not.toHaveBeenCalled();
+    dialog.remove();
+    unmount();
   });
 
   it("Alt+← sem provider cai para a home em vez de sair do app", () => {
