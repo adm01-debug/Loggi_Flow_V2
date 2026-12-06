@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { sanitizarUrlSupabase } from "@/lib/supabaseEnv";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 import {
   Card,
   CardContent,
@@ -99,6 +100,7 @@ interface FreightMapping {
 }
 
 export default function FreightConfig() {
+  const { confirmDelete } = useConfirm();
   const queryClient = useQueryClient();
   const [selectedCarrierId, setSelectedCarrierId] = useState<string>("");
   const [carrierFilter, setCarrierFilter] = useState("");
@@ -1015,8 +1017,13 @@ export default function FreightConfig() {
                               variant="ghost"
                               className="text-destructive"
                               onClick={() =>
-                                rule.id && deleteRule.mutate(rule.id)
+                                rule.id &&
+                                confirmDelete(
+                                  `regra de ${rule.event_type}`,
+                                  () => deleteRule.mutate(rule.id as string),
+                                )
                               }
+                              aria-label={`Excluir regra de ${rule.event_type}`}
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
