@@ -18,3 +18,13 @@ describe("getDeclaredParent (etapa 032)", () => {
     expect(getDeclaredParent("/admin/usuarios/7")).toBe("/gerenciamento-usuarios");
   });
 });
+
+describe("fichas de detalhe com rota (etapas 068-070)", () => {
+  it.each([
+    ["/envios/abc", "/envios"],
+    ["/coletas/abc", "/coletas"],
+    ["/ocorrencias/abc", "/ocorrencias"],
+  ])("%s volta para %s", (rota, pai) => {
+    expect(getDeclaredParent(rota)).toBe(pai);
+  });
+});

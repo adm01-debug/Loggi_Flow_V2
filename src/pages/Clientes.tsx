@@ -5,6 +5,7 @@ import { emptyForm } from "./ClientesForm.schema";
 import { useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { EmptyState } from "@/components/common/EmptyState";
+import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -144,8 +145,18 @@ const filterConfig: FilterConfig<Cliente> = {
 
 export default function Clientes() {
   const qc = useQueryClient();
-  const [dlgCreate, setDlgCreate] = useState(false);
-  const [dlgEdit, setDlgEdit] = useState(false);
+  // Etapa 065: criar e editar moram na URL (?novo-cliente / ?cliente), entao o
+  // Voltar fecha o modal, Atualizar reabre e o link do formulario pode ser colado.
+  const {
+    isOpen: dlgCreate,
+    open: setDlgCreate,
+    close: setDlgCreateFechar,
+  } = useDialogQueryParam("novo-cliente");
+  const {
+    isOpen: dlgEdit,
+    open: setDlgEdit,
+    close: setDlgEditFechar,
+  } = useDialogQueryParam("cliente");
   const [dlgView, setDlgView] = useState(false);
   const [dlgDel, setDlgDel] = useState(false);
   const [sel, setSel] = useState<Cliente | null>(null);
@@ -235,7 +246,7 @@ export default function Clientes() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["clientes"] });
-      setDlgCreate(false);
+      setDlgCreateFechar();
       setForm(emptyForm);
       setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 5000);
@@ -267,7 +278,7 @@ export default function Clientes() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["clientes"] });
-      setDlgEdit(false);
+      setDlgEditFechar();
       setSel(null);
       toast.success("Cliente atualizado!");
     },
@@ -323,7 +334,7 @@ export default function Clientes() {
       horario_entrega: c.horario_entrega || "",
       restricoes_entrega: c.restricoes_entrega || "",
     });
-    setDlgEdit(true);
+    setDlgEdit("editar");
   };
 
   const stats = {
@@ -404,7 +415,7 @@ export default function Clientes() {
                   cnpj: (data.TaxIdRegistration as string) || "",
                   endereco_completo: (data.Address as string) || "",
                 });
-                setDlgCreate(true);
+                setDlgCreate("novo");
               }}
             />
             <Button
@@ -419,7 +430,7 @@ export default function Clientes() {
               size="lg"
               onClick={() => {
                 setForm(emptyForm);
-                setDlgCreate(true);
+                setDlgCreate("novo");
               }}
               className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
             >
@@ -695,7 +706,7 @@ export default function Clientes() {
             <Button
               variant="outline"
               className="mt-4"
-              onClick={() => setDlgCreate(true)}
+              onClick={() => setDlgCreate("novo")}
             >
               Cadastrar
             </Button>
@@ -725,14 +736,17 @@ export default function Clientes() {
       </div>
 
       {/* Dialogs */}
-      <Dialog open={dlgCreate} onOpenChange={setDlgCreate}>
+      <Dialog
+        open={dlgCreate}
+        onOpenChange={(open) => (open ? setDlgCreate() : setDlgCreateFechar())}
+      >
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Novo Cliente</DialogTitle>
           </DialogHeader>
           <FormFields form={form} setForm={setForm} />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDlgCreate(false)}>
+            <Button variant="outline" onClick={() => setDlgCreateFechar()}>
               Cancelar
             </Button>
             <Button
@@ -752,14 +766,17 @@ export default function Clientes() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={dlgEdit} onOpenChange={setDlgEdit}>
+      <Dialog
+        open={dlgEdit}
+        onOpenChange={(open) => (open ? setDlgEdit() : setDlgEditFechar())}
+      >
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Editar Cliente</DialogTitle>
           </DialogHeader>
           <FormFields form={form} setForm={setForm} />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDlgEdit(false)}>
+            <Button variant="outline" onClick={() => setDlgEditFechar()}>
               Cancelar
             </Button>
             <Button

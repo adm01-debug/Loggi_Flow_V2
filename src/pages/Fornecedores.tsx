@@ -4,6 +4,7 @@ import { emptyForm } from "./FornecedoresForm.schema";
 import { useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { EmptyState } from "@/components/common/EmptyState";
+import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -133,8 +134,18 @@ const filterConfig: FilterConfig<Fornecedor> = {
 
 export default function Fornecedores() {
   const qc = useQueryClient();
-  const [dlgCreate, setDlgCreate] = useState(false);
-  const [dlgEdit, setDlgEdit] = useState(false);
+  // Etapa 065: criar e editar moram na URL (?novo-fornecedor / ?fornecedor), entao o
+  // Voltar fecha o modal, Atualizar reabre e o link do formulario pode ser colado.
+  const {
+    isOpen: dlgCreate,
+    open: setDlgCreate,
+    close: setDlgCreateFechar,
+  } = useDialogQueryParam("novo-fornecedor");
+  const {
+    isOpen: dlgEdit,
+    open: setDlgEdit,
+    close: setDlgEditFechar,
+  } = useDialogQueryParam("fornecedor");
   const [dlgView, setDlgView] = useState(false);
   const [dlgDel, setDlgDel] = useState(false);
   const [sel, setSel] = useState<Fornecedor | null>(null);
@@ -224,7 +235,7 @@ export default function Fornecedores() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["fornecedores"] });
-      setDlgCreate(false);
+      setDlgCreateFechar();
       setForm(emptyForm);
       toast.success("Fornecedor cadastrado!");
     },
@@ -252,7 +263,7 @@ export default function Fornecedores() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["fornecedores"] });
-      setDlgEdit(false);
+      setDlgEditFechar();
       setSel(null);
       toast.success("Fornecedor atualizado!");
     },
@@ -308,7 +319,7 @@ export default function Fornecedores() {
       contato_email: f.contato_email || "",
       contato_telefone: f.contato_telefone || "",
     });
-    setDlgEdit(true);
+    setDlgEdit("editar");
   };
 
   const stats = {
@@ -374,7 +385,7 @@ export default function Fornecedores() {
               size="lg"
               onClick={() => {
                 setForm(emptyForm);
-                setDlgCreate(true);
+                setDlgCreate("novo");
               }}
               className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
             >
@@ -618,7 +629,7 @@ export default function Fornecedores() {
             <Button
               variant="outline"
               className="mt-4"
-              onClick={() => setDlgCreate(true)}
+              onClick={() => setDlgCreate("novo")}
             >
               Cadastrar
             </Button>
@@ -645,14 +656,19 @@ export default function Fornecedores() {
           />
         )}
 
-        <Dialog open={dlgCreate} onOpenChange={setDlgCreate}>
+        <Dialog
+          open={dlgCreate}
+          onOpenChange={(open) =>
+            open ? setDlgCreate() : setDlgCreateFechar()
+          }
+        >
           <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Novo Fornecedor</DialogTitle>
             </DialogHeader>
             <FormFields form={form} setForm={setForm} />
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDlgCreate(false)}>
+              <Button variant="outline" onClick={() => setDlgCreateFechar()}>
                 Cancelar
               </Button>
               <Button
@@ -671,14 +687,17 @@ export default function Fornecedores() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-        <Dialog open={dlgEdit} onOpenChange={setDlgEdit}>
+        <Dialog
+          open={dlgEdit}
+          onOpenChange={(open) => (open ? setDlgEdit() : setDlgEditFechar())}
+        >
           <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Editar Fornecedor</DialogTitle>
             </DialogHeader>
             <FormFields form={form} setForm={setForm} />
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDlgEdit(false)}>
+              <Button variant="outline" onClick={() => setDlgEditFechar()}>
                 Cancelar
               </Button>
               <Button

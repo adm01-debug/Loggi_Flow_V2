@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { EmptyState } from "@/components/common/EmptyState";
 import { SortIcon } from "@/components/common/SortIcon";
 import { motion } from "framer-motion";
@@ -62,6 +63,7 @@ import { CommentSection } from "@/components/common/CommentSection";
 import { ImageUploader } from "@/components/common/ImageUploader";
 import { Timeline } from "@/components/common/Timeline";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
+import { DetailDialog } from "@/components/common/DetailDialog";
 import { usePagination } from "@/hooks/common/usePagination";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
@@ -118,13 +120,29 @@ export default function Ocorrencias() {
   const qc = useQueryClient();
   const [dlgCreate, setDlgCreate] = useState(false);
   const [dlgEdit, setDlgEdit] = useState(false);
-  const [dlgView, setDlgView] = useState(false);
   const [sel, setSel] = useState<Ocorrencia | null>(null);
+  // Etapa 070: a ficha da ocorrencia mora na URL (/ocorrencias/:id), entao o
+  // link pode ser colado no chat e o Voltar fecha a ficha.
+  const { id: idOcorrencia } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [form, setForm] = useState(emptyForm);
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
   const [tipoFilter, setTipoFilter] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [newComment, setNewComment] = useState("");
+
+  // Link direto para /ocorrencias/:id: a ficha abre direto.
+  useEffect(() => {
+    if (!idOcorrencia || sel?.id === idOcorrencia) return;
+    supabase
+      .from("ocorrencias")
+      .select("*")
+      .eq("id", idOcorrencia)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) setSel(data as unknown as Ocorrencia);
+      });
+  }, [idOcorrencia, sel]);
 
   const {
     data: list = [],
@@ -295,7 +313,6 @@ export default function Ocorrencias() {
     setUploadedPhotos(o.fotos_urls || []);
     setDlgEdit(true);
   };
-
 
   const handleClearFilters = () => {
     clearFilters();
@@ -623,7 +640,7 @@ export default function Ocorrencias() {
                         <DropdownMenuItem
                           onClick={() => {
                             setSel(o);
-                            setDlgView(true);
+                            navigate(`/ocorrencias/${o.id}`);
                           }}
                         >
                           <Eye className="w-4 h-4 mr-2" />
@@ -658,7 +675,10 @@ export default function Ocorrencias() {
             icon={AlertTriangle}
             title="Nenhuma ocorrência"
             description="Nenhum problema registrado no período — é o resultado esperado. Acompanhe as entregas em risco na central de rastreamento."
-            link={{ label: "Central de rastreamento", to: "/central-rastreamento" }}
+            link={{
+              label: "Central de rastreamento",
+              to: "/central-rastreamento",
+            }}
           />
         )}
 
@@ -921,137 +941,145 @@ export default function Ocorrencias() {
           </DialogContent>
         </Dialog>
 
-        <Dialog open={dlgView} onOpenChange={setDlgView}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            {sel && (
-              <>
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2">
-                    {getTipoInfo(sel.tipo_ocorrencia).label}
-                    <Badge
-                      variant={sel.resolvida ? "default" : "secondary"}
-                      className={
-                        sel.resolvida ? "bg-success/20 text-success" : ""
-                      }
-                    >
-                      {sel.resolvida ? "Resolvida" : "Pendente"}
-                    </Badge>
-                  </DialogTitle>
-                </DialogHeader>
-                <Tabs defaultValue="detalhes">
-                  <TabsList>
-                    <TabsTrigger value="detalhes">Detalhes</TabsTrigger>
-                    <TabsTrigger value="comments">Comentários</TabsTrigger>
-                    <TabsTrigger value="historico">Histórico</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="detalhes" className="space-y-4">
-                    <div className="grid gap-4">
-                      <div className="grid grid-cols-2 gap-4">
+        <DetailDialog
+          open={!!idOcorrencia}
+          onOpenChange={(aberto) => {
+            if (!aberto) navigate("/ocorrencias");
+          }}
+          title="Ocorr?ncia"
+        >
+          {sel && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  {getTipoInfo(sel.tipo_ocorrencia).label}
+                  <Badge
+                    variant={sel.resolvida ? "default" : "secondary"}
+                    className={
+                      sel.resolvida ? "bg-success/20 text-success" : ""
+                    }
+                  >
+                    {sel.resolvida ? "Resolvida" : "Pendente"}
+                  </Badge>
+                </DialogTitle>
+              </DialogHeader>
+              <Tabs defaultValue="detalhes">
+                <TabsList>
+                  <TabsTrigger value="detalhes">Detalhes</TabsTrigger>
+                  <TabsTrigger value="comments">Comentários</TabsTrigger>
+                  <TabsTrigger value="historico">Histórico</TabsTrigger>
+                </TabsList>
+                <TabsContent value="detalhes" className="space-y-4">
+                  <div className="grid gap-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-sm text-muted-foreground">
+                          Criada em
+                        </p>
+                        <p>
+                          {format(
+                            new Date(sel.created_at),
+                            "dd/MM/yyyy HH:mm",
+                            { locale: ptBR },
+                          )}
+                        </p>
+                      </div>
+                      {sel.data_resolucao && (
                         <div>
                           <p className="text-sm text-muted-foreground">
-                            Criada em
+                            Resolvida em
                           </p>
                           <p>
                             {format(
-                              new Date(sel.created_at),
+                              new Date(sel.data_resolucao),
                               "dd/MM/yyyy HH:mm",
                               { locale: ptBR },
                             )}
                           </p>
                         </div>
-                        {sel.data_resolucao && (
-                          <div>
-                            <p className="text-sm text-muted-foreground">
-                              Resolvida em
-                            </p>
-                            <p>
-                              {format(
-                                new Date(sel.data_resolucao),
-                                "dd/MM/yyyy HH:mm",
-                                { locale: ptBR },
-                              )}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                      {sel.descricao && (
-                        <div>
-                          <p className="text-sm text-muted-foreground">
-                            Descrição
-                          </p>
-                          <p className="whitespace-pre-wrap">{sel.descricao}</p>
-                        </div>
-                      )}
-                      {sel.acao_tomada && (
-                        <div>
-                          <p className="text-sm text-muted-foreground">
-                            Ação Tomada
-                          </p>
-                          <p className="whitespace-pre-wrap">
-                            {sel.acao_tomada}
-                          </p>
-                        </div>
-                      )}
-                      <div className="flex gap-4">
-                        {sel.coleta && (
-                          <Badge variant="outline" className="gap-1">
-                            <Package className="w-3 h-3" />
-                            {sel.coleta.numero_coleta}
-                          </Badge>
-                        )}
-                        {sel.entrega && (
-                          <Badge variant="outline" className="gap-1">
-                            <Send className="w-3 h-3" />
-                            {sel.entrega.numero_entrega}
-                          </Badge>
-                        )}
-                      </div>
-                      {sel.fotos_urls && sel.fotos_urls.length > 0 && (
-                        <div>
-                          <p className="text-sm text-muted-foreground mb-2">
-                            Fotos
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            {sel.fotos_urls.map((url, i) => (
-                              <img
-                                key={i}
-                                src={url}
-                                alt={`Foto ${i + 1}`}
-                                className="w-24 h-24 object-cover rounded-lg cursor-pointer hover:opacity-80"
-                                onClick={() => window.open(url, "_blank", "noopener,noreferrer")}
-                              />
-                            ))}
-                          </div>
-                        </div>
                       )}
                     </div>
-                  </TabsContent>
-                  <TabsContent value="comments">
-                    <CommentSection
-                      comments={comments}
-                      isLoading={commentsLoading}
-                      newComment={newComment}
-                      onNewCommentChange={setNewComment}
-                      onSubmit={handleAddComment}
-                      onDelete={(id) => deleteComment(id)}
-                      isAdding={false}
-                      isDeleting={false}
-                    />
-                  </TabsContent>
-                  <TabsContent value="historico">
-                    {history.length > 0 ? (
-                      <Timeline events={history} />
-                    ) : (
-                      <p className="text-muted-foreground text-center py-4">
-                        Nenhum histórico
-                      </p>
+                    {sel.descricao && (
+                      <div>
+                        <p className="text-sm text-muted-foreground">
+                          Descrição
+                        </p>
+                        <p className="whitespace-pre-wrap">{sel.descricao}</p>
+                      </div>
                     )}
-                  </TabsContent>
-                </Tabs>
-              </>
-            )}
-          </DialogContent>
-        </Dialog>
+                    {sel.acao_tomada && (
+                      <div>
+                        <p className="text-sm text-muted-foreground">
+                          Ação Tomada
+                        </p>
+                        <p className="whitespace-pre-wrap">{sel.acao_tomada}</p>
+                      </div>
+                    )}
+                    <div className="flex gap-4">
+                      {sel.coleta && (
+                        <Badge variant="outline" className="gap-1">
+                          <Package className="w-3 h-3" />
+                          {sel.coleta.numero_coleta}
+                        </Badge>
+                      )}
+                      {sel.entrega && (
+                        <Badge variant="outline" className="gap-1">
+                          <Send className="w-3 h-3" />
+                          {sel.entrega.numero_entrega}
+                        </Badge>
+                      )}
+                    </div>
+                    {sel.fotos_urls && sel.fotos_urls.length > 0 && (
+                      <div>
+                        <p className="text-sm text-muted-foreground mb-2">
+                          Fotos
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {sel.fotos_urls.map((url, i) => (
+                            <img
+                              key={i}
+                              src={url}
+                              alt={`Foto ${i + 1}`}
+                              className="w-24 h-24 object-cover rounded-lg cursor-pointer hover:opacity-80"
+                              onClick={() =>
+                                window.open(
+                                  url,
+                                  "_blank",
+                                  "noopener,noreferrer",
+                                )
+                              }
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </TabsContent>
+                <TabsContent value="comments">
+                  <CommentSection
+                    comments={comments}
+                    isLoading={commentsLoading}
+                    newComment={newComment}
+                    onNewCommentChange={setNewComment}
+                    onSubmit={handleAddComment}
+                    onDelete={(id) => deleteComment(id)}
+                    isAdding={false}
+                    isDeleting={false}
+                  />
+                </TabsContent>
+                <TabsContent value="historico">
+                  {history.length > 0 ? (
+                    <Timeline events={history} />
+                  ) : (
+                    <p className="text-muted-foreground text-center py-4">
+                      Nenhum histórico
+                    </p>
+                  )}
+                </TabsContent>
+              </Tabs>
+            </>
+          )}
+        </DetailDialog>
       </div>
     </MainLayout>
   );

@@ -52,6 +52,7 @@ import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { OnboardingTooltip } from "@/components/onboarding/OnboardingTooltip";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
+import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -153,8 +154,18 @@ export default function Transportadoras() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { exportToCSV, exportToJSON } = useExport();
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editDialog, setEditDialog] = useState(false);
+  // Etapa 065: criar e editar moram na URL (?nova-transportadora / ?transportadora), entao o
+  // Voltar fecha o modal, Atualizar reabre e o link do formulario pode ser colado.
+  const {
+    isOpen: dialogOpen,
+    open: setDialogOpen,
+    close: setDialogOpenFechar,
+  } = useDialogQueryParam("nova-transportadora");
+  const {
+    isOpen: editDialog,
+    open: setEditDialog,
+    close: setEditDialogFechar,
+  } = useDialogQueryParam("transportadora");
   const [selected, setSelected] = useState<Transportadora | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [estadoFilter, setEstadoFilter] = useState("");
@@ -273,7 +284,7 @@ export default function Transportadoras() {
     },
     onSuccess: () => {
       toast({ title: "Sucesso", description: "Transportadora cadastrada!" });
-      setDialogOpen(false);
+      setDialogOpenFechar();
       setForm(emptyForm);
       invalidate();
     },
@@ -330,7 +341,7 @@ export default function Transportadoras() {
     },
     onSuccess: () => {
       toast({ title: "Sucesso", description: "Atualizado!" });
-      setEditDialog(false);
+      setEditDialogFechar();
       invalidate();
     },
     onError: (error: Error) =>
@@ -427,7 +438,7 @@ export default function Transportadoras() {
       non_api_config: t.non_api_config || emptyForm.non_api_config,
       coverage_details: t.coverage_details || emptyForm.coverage_details,
     });
-    setEditDialog(true);
+    setEditDialog("editar");
   };
 
   const handleClearFilters = () => {
@@ -545,7 +556,12 @@ export default function Transportadoras() {
               description="Adicione transportadoras parceiras para gerenciar seus fretes. Compare performance e custos entre elas."
               position="left"
             >
-              <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <Dialog
+                open={dialogOpen}
+                onOpenChange={(open) =>
+                  open ? setDialogOpen() : setDialogOpenFechar()
+                }
+              >
                 <DialogTrigger asChild>
                   <Button
                     size="lg"
@@ -568,7 +584,7 @@ export default function Transportadoras() {
                   <DialogFooter>
                     <Button
                       variant="outline"
-                      onClick={() => setDialogOpen(false)}
+                      onClick={() => setDialogOpenFechar()}
                       className="rounded-xl border-2 font-black uppercase tracking-widest text-[10px]"
                     >
                       Cancelar
@@ -881,7 +897,10 @@ export default function Transportadoras() {
               icon={Truck}
               title="Nenhuma transportadora"
               description="Sem transportadora não há cotação nem despacho. A base vem sincronizada do Singu."
-              link={{ label: "Rotas por transportadora", to: "/rotas-transportadoras" }}
+              link={{
+                label: "Rotas por transportadora",
+                to: "/rotas-transportadoras",
+              }}
             />
           )}
 
@@ -937,14 +956,19 @@ export default function Transportadoras() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Dialog open={editDialog} onOpenChange={setEditDialog}>
+      <Dialog
+        open={editDialog}
+        onOpenChange={(open) =>
+          open ? setEditDialog() : setEditDialogFechar()
+        }
+      >
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Editar Transportadora</DialogTitle>
           </DialogHeader>
           <FormFields form={form} setForm={setForm} selected={selected} />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditDialog(false)}>
+            <Button variant="outline" onClick={() => setEditDialogFechar()}>
               Cancelar
             </Button>
             <Button

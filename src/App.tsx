@@ -155,8 +155,11 @@ function AppRoutes() {
         <Route path="/fornecedores" element={<ProtectedRoute><Fornecedores /></ProtectedRoute>} />
         <Route path="/clientes" element={<ProtectedRoute><Clientes /></ProtectedRoute>} />
         <Route path="/ocorrencias" element={<ProtectedRoute><Ocorrencias /></ProtectedRoute>} />
+        <Route path="/ocorrencias/:id" element={<ProtectedRoute><Ocorrencias /></ProtectedRoute>} />
         <Route path="/envios" element={<ProtectedRoute><Envios /></ProtectedRoute>} />
+        <Route path="/envios/:id" element={<ProtectedRoute><Envios /></ProtectedRoute>} />
         <Route path="/coletas" element={<ProtectedRoute><Coletas /></ProtectedRoute>} />
+        <Route path="/coletas/:id" element={<ProtectedRoute><Coletas /></ProtectedRoute>} />
         <Route path="/transportadoras" element={<ProtectedRoute><Transportadoras /></ProtectedRoute>} />
         <Route path="/despachos" element={<ProtectedRoute><Despachos /></ProtectedRoute>} />
         <Route path="/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
