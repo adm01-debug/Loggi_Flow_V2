@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 
 // ==========================================
 // NORMALIZED TRACKING INTERFACES
@@ -190,16 +192,29 @@ export function useUnifiedTracking() {
     refetchColetas();
   }, [refetchColetas]);
 
+  // `realtime_tracking_enabled` esta no banco e nenhum codigo a lia: o
+  // interruptor do rastreamento ao vivo nao tinha efeito e cada tela aberta
+  // mantinha duas assinaturas (ou, nas tabelas fora da publication, polling).
+  // Desligada, o dado continua aparecendo — so para de se atualizar sozinho, e
+  // o botao de atualizar segue funcionando. `useRealtime` respeita `enabled`
+  // tanto na assinatura (useRealtime.tsx:231) quanto no polling (:295).
+  const { flags, isLoading: carregandoFlags } = useFeatureFlags();
+  const rastreamentoAoVivoAtivo =
+    !isFlagDisabled(flags as FeatureFlagRow[], "realtime_tracking_enabled") &&
+    !carregandoFlags;
+
   // Realtime subscriptions
   useRealtime({
     table: "entregas",
     onInsert: onEntregaChange,
     onUpdate: onEntregaChange,
+    enabled: rastreamentoAoVivoAtivo,
   });
   useRealtime({
     table: "coletas",
     onInsert: onColetaChange,
     onUpdate: onColetaChange,
+    enabled: rastreamentoAoVivoAtivo,
   });
 
   // Normalize all data into UnifiedShipment[]
@@ -405,5 +420,7 @@ export function useUnifiedTracking() {
     refetch,
     getStatusLabel,
     getStatusColor,
+    /** `false` quando `realtime_tracking_enabled` esta desligada no banco. */
+    rastreamentoAoVivoAtivo,
   };
 }
