@@ -48,6 +48,9 @@ interface PublicTracking {
   endereco_entrega: string;
   comprovante_entrega_url: string | null;
   cliente_razao_social: string | null;
+  /** Rastreio no site da transportadora, gravado em Despachos. Pode vir
+   * ausente se o RPC `get_public_tracking` ainda nao tiver a coluna. */
+  link_rastreamento?: string | null;
 }
 
 const statusConfig: Record<
@@ -365,6 +368,25 @@ export default function RastreamentoPublico() {
                     </span>
                   </div>
                 </div>
+
+                {tracking.link_rastreamento && (
+                  <div className="mb-8">
+                    <Button
+                      variant="outline"
+                      className="w-full h-12 rounded-2xl font-bold border-slate-200 text-slate-700 hover:bg-slate-50"
+                      asChild
+                    >
+                      <a
+                        href={tracking.link_rastreamento}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Truck className="w-4 h-4" /> Rastrear no site da
+                        transportadora
+                      </a>
+                    </Button>
+                  </div>
+                )}
 
                 {/* Details Grid */}
                 <div className="grid grid-cols-2 gap-8 py-8 border-t border-slate-50">

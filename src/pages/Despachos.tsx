@@ -52,6 +52,7 @@ interface Despacho {
   nf_remessa?: string | null;
   box_alocado?: string | null;
   tags?: string[] | null;
+  link_rastreamento?: string | null;
   version: number;
   created_at: string;
 }
@@ -129,7 +130,7 @@ export default function Despachos() {
       const { data, error } = await supabase
         .from("entregas")
         .select(
-          "id, numero_entrega, status, nf_remessa, box_alocado, tags, version, endereco_entrega, created_at, cliente:clientes(razao_social, nome_fantasia), transportadora:transportadoras(nome_fantasia)",
+          "id, numero_entrega, status, nf_remessa, box_alocado, tags, version, link_rastreamento, endereco_entrega, created_at, cliente:clientes(razao_social, nome_fantasia), transportadora:transportadoras(nome_fantasia)",
         )
         .in("status", [
           "pronto_despacho",
@@ -158,6 +159,7 @@ export default function Despachos() {
         nf_remessa: d.nf_remessa as string | undefined,
         box_alocado: d.box_alocado as string | undefined,
         tags: d.tags as string[] | undefined,
+        link_rastreamento: d.link_rastreamento as string | null,
         version: d.version as number,
         created_at: d.created_at as string,
       })) as Despacho[];
