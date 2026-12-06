@@ -66,7 +66,7 @@ export default function Auth() {
   // o estado vazio, a tela de codigo do login nunca renderizava e seu onSuccess
   // era codigo morto. Entra-se em "/" e la o portao pede o codigo.
   useEffect(() => {
-    if (!authLoading && user) navigate("/");
+    if (!authLoading && user) navigate("/", { replace: true });
   }, [user, authLoading, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -120,7 +120,8 @@ export default function Auth() {
     await logLoginAttempt(loginEmail, clientIP, true);
     setIsLoading(false);
     toast({ title: "Login realizado com sucesso!" });
-    navigate("/");
+    // Etapa 024: com `replace`, o Voltar depois de entrar nao cai no login.
+    navigate("/", { replace: true });
     // O efeito acima é a navegação normal. Este é a rede de segurança: a tela
     // de login nunca pode ficar de pé para quem já tem sessão — se o evento de
     // auth chegar antes (ou depois) do efeito rodar, o usuário ficava preso
@@ -166,7 +167,7 @@ export default function Auth() {
       });
     } else {
       toast({ title: "Conta criada com sucesso!" });
-      navigate("/");
+      navigate("/", { replace: true });
     }
   };
 
