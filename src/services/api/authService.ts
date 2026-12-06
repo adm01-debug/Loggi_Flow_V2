@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 
 export interface Profile {
   id: string;
@@ -46,6 +47,25 @@ export const authService = {
     // (supabase/migrations/20261202120000_streak_por_auth_uid.sql): enquanto ela
     // não estiver aplicada, o RPC devolve erro e o comportamento anterior vale.
     try {
+      // `gamification_enabled` desliga XP, moedas e conquistas (useGamification),
+      // mas a sequencia de dias era gravada no login por este servico, que nao e
+      // hook React e nao pode usar `useFeatureFlags`. Le a flag direto: desligada,
+      // a sequencia congela no valor atual, sem apagar historico. Erro de leitura
+      // nao desliga nada (flag ausente conta como ligada).
+      const { data: linhaFlag } = await supabase
+        .from("feature_flags")
+        .select("key, is_enabled")
+        .eq("key", "gamification_enabled")
+        .maybeSingle();
+      if (
+        isFlagDisabled(
+          linhaFlag ? [linhaFlag as FeatureFlagRow] : [],
+          "gamification_enabled",
+        )
+      ) {
+        return;
+      }
+
       const { error } = await supabase.rpc("update_user_streak");
       if (!error) return;
 
