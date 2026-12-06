@@ -54,6 +54,22 @@ export default function CotacaoFrete() {
     [flow.addTabelaFrete],
   );
 
+  const handleEditTable = useCallback(
+    (data: {
+      id: string;
+      transportadora_id: string;
+      estado_destino: string;
+      regiao_destino: string;
+      peso_min_kg: number;
+      peso_max_kg: number;
+      preco_por_kg: number;
+      prazo_dias: number;
+    }) => {
+      flow.updateTabelaFrete?.mutate(data);
+    },
+    [flow.updateTabelaFrete],
+  );
+
   const handleDeleteTable = useCallback(
     (id: string) => {
       flow.deleteTabelaFrete?.mutate(id);
@@ -206,6 +222,7 @@ export default function CotacaoFrete() {
               transportadoras={flow.transportadoras || []}
               isLoading={flow.isLoadingTabelas}
               onAdd={handleAddTable}
+              onEdit={handleEditTable}
               onDelete={handleDeleteTable}
             />
           </TabsContent>
