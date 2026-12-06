@@ -24,6 +24,9 @@ import { CSVImporter } from "@/components/common/CSVImporter";
 import { ExcelImporter } from "@/components/common/ExcelImporter";
 import { supabase } from "@/integrations/supabase/client";
 import { useExport } from "@/hooks/common/useExport";
+import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
+import { type FeatureFlagRow } from "@/lib/featureFlagValue";
+import { estadoImportacaoMassa } from "@/lib/importacaoMassa";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -204,6 +207,14 @@ export default function ImportacaoMassa() {
     null,
   );
   const { exportToCSV } = useExport();
+  // `bulk_import_enabled` existia no banco sem nenhum leitor: desligar a flag
+  // nao impedia a gravacao. A tela e o unico caminho dessas quatro tabelas por
+  // arquivo, entao o corte fica aqui.
+  const { flags, isLoading: flagsCarregando } = useFeatureFlags();
+  const importacao = estadoImportacaoMassa(
+    flags as FeatureFlagRow[],
+    flagsCarregando,
+  );
 
   // Etapa 120: o historico da importacao vive em audit_logs, nao so no estado da tela
   const registrarHistorico = async (stat: ImportStats) => {
@@ -270,6 +281,10 @@ export default function ImportacaoMassa() {
     data: Record<string, unknown>[],
     linhas: number[] = data.map((_, i) => i + 1),
   ) => {
+    if (importacao.bloqueada) {
+      toast.error(importacao.motivo);
+      return;
+    }
     setIsImporting(true);
     setImportProgress(0);
     setCurrentStep(2); // Processamento
@@ -376,6 +391,17 @@ export default function ImportacaoMassa() {
             Importe dados via CSV ou Excel com validação automática
           </p>
         </div>
+
+        {importacao.banner && (
+          <Card className="border-destructive/40 bg-destructive/5">
+            <CardContent className="flex items-start gap-3 py-4">
+              <AlertTriangle className="w-5 h-5 text-destructive mt-0.5 shrink-0" />
+              <p className="text-sm font-semibold text-destructive">
+                {importacao.banner}
+              </p>
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="mb-6 overflow-hidden border-primary/20">
           <CardContent className="p-0">
