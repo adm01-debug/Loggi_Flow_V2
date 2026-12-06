@@ -20,16 +20,28 @@ export function AvisarClienteWhatsApp({
   telefone,
   status,
 }: AvisarClienteWhatsAppProps) {
-  const { isSending, sendStatusUpdate, sendDeliveryConfirmation } =
-    useWhatsAppNotification();
+  const {
+    isSending,
+    whatsappAtivo,
+    sendStatusUpdate,
+    sendDeliveryConfirmation,
+  } = useWhatsAppNotification();
   const numero = telefone?.trim() || "";
+  let rotulo = "Avisar Cliente (WhatsApp)";
+  if (!whatsappAtivo) rotulo = "WhatsApp desativado";
+  else if (!numero) rotulo = "Sem telefone do cliente";
 
   return (
     <DropdownMenuItem
       className="rounded-xl h-11 font-bold gap-2"
-      disabled={!numero || isSending}
+      disabled={!numero || isSending || !whatsappAtivo}
+      title={
+        whatsappAtivo
+          ? undefined
+          : "Ative a flag whatsapp_notifications_enabled em Configurações para avisar o cliente"
+      }
       onClick={() => {
-        if (!numero) return;
+        if (!numero || !whatsappAtivo) return;
         if (CONCLUIDOS.includes(status)) {
           void sendDeliveryConfirmation(numero, entregaId);
           return;
@@ -37,8 +49,7 @@ export function AvisarClienteWhatsApp({
         void sendStatusUpdate(numero, entregaId);
       }}
     >
-      <MessageCircle className="w-4 h-4 text-success" />{" "}
-      {numero ? "Avisar Cliente (WhatsApp)" : "Sem telefone do cliente"}
+      <MessageCircle className="w-4 h-4 text-success" /> {rotulo}
     </DropdownMenuItem>
   );
 }

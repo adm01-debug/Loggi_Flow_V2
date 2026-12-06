@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 
 type WhatsAppAction =
   | "send_status_update"
@@ -25,8 +27,27 @@ interface SendResult {
 
 export function useWhatsAppNotification() {
   const [isSending, setIsSending] = useState(false);
+  // `whatsapp_notifications_enabled` ja era respeitada no caminho automatico
+  // (`supabase/functions/notify-client-status/index.ts:65`), mas nao aqui: com a
+  // flag desligada o envio manual continuava mandando mensagem ao cliente.
+  const { flags, isLoading: carregandoFlags } = useFeatureFlags();
+  const whatsappAtivo =
+    !carregandoFlags &&
+    !isFlagDisabled(
+      flags as FeatureFlagRow[],
+      "whatsapp_notifications_enabled",
+    );
 
   const sendNotification = async (options: SendOptions): Promise<SendResult> => {
+    if (
+      isFlagDisabled(
+        flags as FeatureFlagRow[],
+        "whatsapp_notifications_enabled",
+      )
+    ) {
+      toast.error("Notificações WhatsApp desativadas nas configurações");
+      return { success: false, error: "whatsapp_desativado" };
+    }
     setIsSending(true);
     try {
       const { data, error } = await supabase.functions.invoke("whatsapp-notification", {
@@ -67,6 +88,7 @@ export function useWhatsAppNotification() {
 
   return {
     isSending,
+    whatsappAtivo,
     sendNotification,
     sendStatusUpdate,
     sendDeliveryConfirmation,

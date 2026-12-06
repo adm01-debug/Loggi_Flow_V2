@@ -5,6 +5,17 @@ import { useWhatsAppNotification } from "./useWhatsAppNotification";
 
 const invokeMock = vi.hoisted(() => vi.fn());
 
+// A flag `whatsapp_notifications_enabled` agora vale tambem no envio manual.
+// Aqui ela fica ligada por padrao; cada teste que precisa desliga.
+const flags = vi.hoisted(() => ({
+  linhas: [] as Array<{ key: string; is_enabled: boolean }>,
+  carregando: false,
+}));
+
+vi.mock("@/hooks/security/useFeatureFlags", () => ({
+  useFeatureFlags: () => ({ flags: flags.linhas, isLoading: flags.carregando }),
+}));
+
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
@@ -16,6 +27,10 @@ vi.mock("@/integrations/supabase/client", () => ({
 describe("useWhatsAppNotification", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    flags.linhas = [
+      { key: "whatsapp_notifications_enabled", is_enabled: true },
+    ];
+    flags.carregando = false;
     invokeMock.mockResolvedValue({
       data: { success: true, messageId: "m-1" },
       error: null,
@@ -94,5 +109,35 @@ describe("useWhatsAppNotification", () => {
     });
     expect(retorno).toEqual({ success: false, error: "Unexpected error" });
     expect(result.current.isSending).toBe(false);
+  });
+
+  it("flag desligada nao manda mensagem ao cliente", async () => {
+    flags.linhas = [
+      { key: "whatsapp_notifications_enabled", is_enabled: false },
+    ];
+    const { result } = renderHook(() => useWhatsAppNotification());
+    let retorno;
+    await act(async () => {
+      retorno = await result.current.sendStatusUpdate("41999998888", "e-9");
+    });
+    expect(invokeMock).not.toHaveBeenCalled();
+    expect(retorno).toEqual({
+      success: false,
+      error: "whatsapp_desativado",
+    });
+    expect(toast.error).toHaveBeenCalledWith(
+      "Notificações WhatsApp desativadas nas configurações",
+    );
+    expect(result.current.whatsappAtivo).toBe(false);
+  });
+
+  it("flag ausente nao desliga o envio", async () => {
+    flags.linhas = [];
+    const { result } = renderHook(() => useWhatsAppNotification());
+    await act(async () => {
+      await result.current.sendStatusUpdate("41999998888", "e-10");
+    });
+    expect(invokeMock).toHaveBeenCalledTimes(1);
+    expect(result.current.whatsappAtivo).toBe(true);
   });
 });
