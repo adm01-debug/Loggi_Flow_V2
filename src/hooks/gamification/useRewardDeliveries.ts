@@ -61,7 +61,8 @@ export function useRewardDeliveries(enabled: boolean) {
         const { data: perfis, error: perfisError } = await supabase
           .from("profiles")
           .select("id, full_name, email")
-          .in("id", ids);
+          .in("id", ids)
+          .limit(ids.length);
         if (perfisError) throw perfisError;
         for (const p of perfis ?? []) {
           nomes.set(p.id, p.full_name || p.email || "Sem nome");

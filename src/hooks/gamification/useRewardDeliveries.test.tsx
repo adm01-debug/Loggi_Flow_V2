@@ -29,7 +29,9 @@ vi.mock("@/integrations/supabase/client", () => ({
       if (tabela === "profiles") {
         return {
           select: () => ({
-            in: () => Promise.resolve({ data: mocks.perfis, error: null }),
+            in: () => ({
+              limit: () => Promise.resolve({ data: mocks.perfis, error: null }),
+            }),
           }),
         };
       }
