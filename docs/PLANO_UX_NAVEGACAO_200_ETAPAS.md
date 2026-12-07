@@ -616,6 +616,21 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 179 (sessão sincronizada entre abas)
+
+- O `BroadcastChannel` do `@supabase/auth-js` (2.119: listener em
+  `GoTrueClient.js:277-291`, envio em `:4420-4422`) já avisa as outras abas e o
+  `onAuthStateChange` do `useAuth` limpa `user`/`session`/`profile`/`roles` —
+  esse caminho ficou como está.
+- O que faltava era o caminho sem `BroadcastChannel` (navegador antigo/contexto
+  sem suporte): ali a aba esquecida continuava logada. Novo
+  `useSessaoEntreAbas(aoSair, ativa)` escuta o evento `storage` da chave da
+  sessão e, quando outra aba a apaga (`newValue === null`), limpa o estado
+  local. Renovação (valor novo) e chaves de outros apps não derrubam nada.
+- A chave da sessão virou um valor só (`src/lib/chaveSessao.ts`), usado tanto
+  pela leitura em cache do `useAuth` quanto pela sincronização — antes a conta
+  `sb-<ref>-auth-token` estava escrita à mão dentro do hook.
+
 ### Executado — etapa 178 (sessão expirada retoma)
 
 - Expirar levava direto ao login sem explicação: `useSessionTimeout` chamava
