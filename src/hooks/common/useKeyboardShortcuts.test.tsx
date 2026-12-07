@@ -215,6 +215,26 @@ describe("useKeyboardShortcut", () => {
     press("h", undefined, { altKey: true });
     expect(acao).not.toHaveBeenCalled();
   });
+
+  it("não navega com o foco num campo de texto (etapa 132)", () => {
+    const acao = vi.fn();
+    const campo = document.createElement("input");
+    document.body.appendChild(campo);
+    renderHook(() => useKeyboardShortcut("n", acao, { alt: true }));
+    press("n", campo, { altKey: true });
+    expect(acao).not.toHaveBeenCalled();
+    campo.remove();
+  });
+
+  it("Ctrl+K continua valendo dentro de campo de texto", () => {
+    const acao = vi.fn();
+    const campo = document.createElement("textarea");
+    document.body.appendChild(campo);
+    renderHook(() => useKeyboardShortcut("k", acao, { ctrl: true }));
+    press("k", campo, { ctrlKey: true });
+    expect(acao).toHaveBeenCalledTimes(1);
+    campo.remove();
+  });
 });
 
 describe("useGlobalShortcuts — para onde cada atalho navega", () => {

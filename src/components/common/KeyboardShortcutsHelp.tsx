@@ -11,6 +11,7 @@ import {
   GLOBAL_SHORTCUTS,
   isTypingTarget,
 } from "@/hooks/common/useKeyboardShortcuts";
+import { EVENTO_ABRIR_ATALHOS } from "@/lib/atalhosTeclado";
 
 // Fonte única: GLOBAL_SHORTCUTS lista só atalho com handler registrado. O array
 // local anterior anunciava Ctrl+B, Ctrl+N, Ctrl+S, Ctrl+E e Delete, nenhum deles
@@ -35,8 +36,15 @@ export function KeyboardShortcutsHelp() {
         setOpen(true);
       }
     };
+    // Etapa 133: o guia tambem abre por um item visivel no menu, nao so por
+    // um atalho que a pessoa teria de descobrir por conta propria.
+    const abrir = () => setOpen(true);
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener(EVENTO_ABRIR_ATALHOS, abrir);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener(EVENTO_ABRIR_ATALHOS, abrir);
+    };
   }, []);
 
   const categories = [...new Set(shortcuts.map((s) => s.category))];
