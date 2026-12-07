@@ -172,11 +172,23 @@ de preço por kg, nunca cotação real.
 
 ### 003 — Tirar o domínio `01wapi` do código
 
-- [ ] `SELFATTENDANCE_GATEWAY` = `selfattendance-apigateway.rte.com.br`; remover `DEADLINE_GATEWAY` (R5)
-- [ ] Ação `deadline` passa a usar o prazo da simulação de cotação
-- [ ] Ações de autoatendimento devolvem `RTE_SCOPE_BLOCKED` explícito quando 403
+- [x] `SELFATTENDANCE_GATEWAY` = `selfattendance-apigateway.rte.com.br`; remover `DEADLINE_GATEWAY` (R5)
+- [x] Ação `deadline` passa a usar o prazo da simulação de cotação
+- [x] Ações de autoatendimento devolvem `RTE_SCOPE_BLOCKED` explícito quando 403
 
 **Pronto quando:** `grep 01wapi` não retorna nada em `supabase/functions`.
+
+> **Executado em 2026-12-07.** `DEADLINE_GATEWAY` (`01wapi.rte.com.br`) e `getDeadline` removidos — o
+> domínio não responde mais e não existe gateway de prazo na RTE. A ação `deadline` passou a derivar o SLA da
+> própria cotação: `prazoPorCotacao` resolve os ids de cidade pelo CEP, chama `simulateQuotation` com
+> `RegisterSimulation` fora do corpo (nada é registrado no TMS do parceiro) e lê `DeliveryTime` via
+> `resumoCotacao`, devolvendo o shape que a tela já consome (`data.Prazo`, `data.DataPrevistaEntrega`).
+> `dataPrevistaEntrega` (novo helper puro) soma dias úteis; feriados não entram porque a RTE não publica
+> calendário por praça. O 403 de autoatendimento já era explícito: `withFallback` troca a rota bloqueada pelo
+> payload `_status: 403` + `_note`, e o handler devolve `code: "RTE_SCOPE_BLOCKED"` com HTTP 403 quando a
+> chamada não é absorvida — contratos em `tests/contracts/rodonaves-fallback.spec.ts` (61 casos) e
+> `tests/contracts/rodonaves-prazo-cotacao.spec.ts` (8 casos, inclui a varredura que falha se `01wapi`
+> voltar a `supabase/functions`). **Pendente:** chamada real — depende dos secrets RTE.
 
 ### 004 — Malha de atendimento no caminho certo
 

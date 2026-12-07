@@ -16,9 +16,11 @@ import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { mapWithLimit, withFallback } from "./fallback.ts";
 import {
   camposObrigatoriosFaltando,
+  dataPrevistaEntrega,
   envelopeLegado,
   montaSimulacaoCotacao,
   normalizaCityId,
+  resumoCotacao,
 } from "../_shared/rodonaves-quotation.ts";
 import {
   eventosOrdenados,
@@ -29,10 +31,8 @@ import {
 // Rodonaves API Gateways
 const TRACKING_GATEWAY = "https://tracking-apigateway.rte.com.br";
 const QUOTATION_GATEWAY = "https://quotation-apigateway.rte.com.br";
-// NÃO VERIFICADO: URL correta do gateway de prazo é desconhecida. Todos os
-// candidatos (deadlinesla-/deadline-/sla-/delivery-apigateway.rte.com.br)
-// retornam Cloudflare 530/1016 e o path legado /v1/DeadlineSLA retorna 404.
-const DEADLINE_GATEWAY = "https://01wapi.rte.com.br";
+// Não existe gateway de prazo na RTE: o SLA vem da simulação de cotação.
+// O domínio legado de prazo foi aposentado pelo parceiro (404 em todos os paths).
 const PICKUP_GATEWAY = "https://pickup-apigateway.rte.com.br";
 const CUSTOMER_GATEWAY = "https://customer-apigateway.rte.com.br";
 const SELFATTENDANCE_GATEWAY = "https://selfattendance-apigateway.rte.com.br";
@@ -969,11 +969,52 @@ async function getCubageFactor(taxId: string, companyId?: string) {
   );
 }
 
-async function getDeadline(cepOrigem: string, cepDestino: string) {
-  return apiMutate(DEADLINE_GATEWAY, "POST", "/api/v1/busca-prazo", {
-    CepOrigem: cepOrigem,
-    CepDestino: cepDestino,
+/**
+ * Prazo de entrega derivado da simulação de cotação.
+ *
+ * Não existe gateway de prazo na RTE: o SLA é um
+ * campo da própria cotação (`DeliveryTime` em `Data[]`). O prazo depende da
+ * rota (CEP → id de cidade), não do peso, então os parâmetros de cotação que a
+ * tela de prazo não envia entram com valores neutros e `RegisterSimulation`
+ * fica de fora — nada é registrado no TMS do parceiro.
+ */
+async function prazoPorCotacao(p: Record<string, unknown>) {
+  const cepOrigem = String(p.cepOrigem ?? "");
+  const cepDestino = String(p.cepDestino ?? "");
+  const originCityId =
+    normalizaCityId(p.originCityId) ??
+    (await resolveCityIdByZip(cepOrigem, "originCityId"));
+  const destinationCityId =
+    normalizaCityId(p.destinationCityId) ??
+    (await resolveCityIdByZip(cepDestino, "destinationCityId"));
+
+  const resposta = await simulateQuotation({
+    cepOrigem,
+    cepDestino,
+    peso: p.peso ?? 1,
+    volumes: p.volumes ?? 1,
+    valorMercadoria: p.valorMercadoria ?? 100,
+    cnpjRemetente: p.cnpjRemetente ?? cnpjDefault,
+    originCityId,
+    destinationCityId,
   });
+
+  const { prazoDias } = resumoCotacao(resposta);
+  if (prazoDias === undefined) {
+    throw new RTEError(
+      "A cotação não devolveu prazo de entrega para esta rota",
+      "RTE_UPSTREAM_ERROR",
+      502,
+      QUOTATION_GATEWAY,
+    );
+  }
+  return {
+    success: true,
+    data: {
+      Prazo: prazoDias,
+      DataPrevistaEntrega: dataPrevistaEntrega(prazoDias) ?? null,
+    },
+  };
 }
 
 // ==========================================
@@ -1739,7 +1780,7 @@ Deno.serve(async (req) => {
         const cepDestino = requireString(params, "cepDestino", {
           pattern: /^\d{5}-?\d{3}$/,
         });
-        result = await getDeadline(cepOrigem, cepDestino);
+        result = await prazoPorCotacao({ ...params, cepOrigem, cepDestino });
         break;
       }
 

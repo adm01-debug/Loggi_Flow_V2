@@ -196,3 +196,24 @@ export function envelopeLegado(resposta: unknown): EnvelopeLegado | undefined {
     Protocolo: resumo.protocolo,
   };
 }
+/**
+ * Data prevista de entrega a partir do prazo em dias úteis devolvido pela
+ * cotação. Conta seg–sex a partir do dia seguinte; feriados não entram (a RTE
+ * devolve o prazo já líquido e não publica calendário de feriados por praça).
+ */
+export function dataPrevistaEntrega(
+  prazoDias: number,
+  base: Date = new Date(),
+): string | undefined {
+  if (!Number.isFinite(prazoDias) || prazoDias <= 0) return undefined;
+  const data = new Date(base.getTime());
+  let restantes = Math.floor(prazoDias);
+  while (restantes > 0) {
+    data.setDate(data.getDate() + 1);
+    const dia = data.getDay();
+    if (dia !== 0 && dia !== 6) restantes -= 1;
+  }
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const dia = String(data.getDate()).padStart(2, "0");
+  return `${data.getFullYear()}-${mes}-${dia}`;
+}
