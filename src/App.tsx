@@ -1,12 +1,17 @@
-import { lazy, Suspense, memo } from "react";
+import { lazy, Suspense, memo, useEffect } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/auth/useAuth";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { MfaGateProvider } from "@/hooks/auth/useMfaGate";
+// Etapa 120 do plano de UX: existiam duas barras de carregamento globais (esta e a
+// GlobalLoadingBar do MainLayout, montada depois com z-index maior e sempre por
+// cima). Ficou so esta, que parte das transicoes do router.
 import { NavigationProgressBar } from "@/components/common/NavigationProgressBar";
+import { useRouteAnnouncer } from "@/components/accessibility/LiveRegion";
+import { menuSections } from "@/components/layout/menuSections";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { useGlobalShortcuts } from "@/hooks/common/useKeyboardShortcuts";
 import { NavigationProvider } from "@/hooks/common/useNavigationHistory";
@@ -132,8 +137,25 @@ const PageLoader = memo(() => (
 ));
 PageLoader.displayName = "PageLoader";
 
+// Etapa 121 do plano de UX: o leitor de tela passa a ouvir o nome da tela para
+// onde se navegou ("Navegou para Clientes"), porque a troca de rota nao recarrega
+// a pagina e nada avisava o usuario cego de que o conteudo mudou.
+function useAnunciarRota() {
+  const location = useLocation();
+  const { announceRouteChange } = useRouteAnnouncer();
+
+  useEffect(() => {
+    const rota = location.pathname;
+    const titulo = menuSections
+      .flatMap((secao) => secao.items)
+      .find((item) => item.url === rota)?.title;
+    announceRouteChange(titulo ?? document.title.split("|")[0].trim() ?? rota);
+  }, [location.pathname, announceRouteChange]);
+}
+
 function AppRoutes() {
   useGlobalShortcuts();
+  useAnunciarRota();
 
   return (
     // Etapa 012 do plano de UX: o `key={location.pathname}` que ficava aqui

@@ -2,6 +2,7 @@ import { motion, AnimatePresence, Variants } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import { ReactNode, useMemo } from "react";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
+import { useReducedMotion } from "@/components/accessibility/ReducedMotion";
 
 interface PageTransitionProps {
   children: ReactNode;
@@ -31,9 +32,19 @@ const variants: Record<string, Variants> = {
   },
 };
 
+const reducedVariants: Variants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: { opacity: 0 },
+};
+
 export function PageTransition({ children, mode = "fade" }: PageTransitionProps) {
   const location = useLocation();
   const { direction } = useNavigationHistory();
+  // Etapa 012/118: o key fica aqui, entao esta e a animacao de troca de tela do app.
+  // Com "reduzir movimento" ligado (sistema ou preferencia salva), so o desvanecer
+  // fica: sem deslocamento, sem desfoque, sem giro.
+  const { motionEnabled } = useReducedMotion();
   
   const directionalVariants = useMemo(() => {
     const isBack = direction === "back";
@@ -57,7 +68,8 @@ export function PageTransition({ children, mode = "fade" }: PageTransitionProps)
     };
   }, [direction]);
 
-  const activeVariants = mode === "directional" ? directionalVariants : variants[mode];
+  const fullVariants = mode === "directional" ? directionalVariants : variants[mode];
+  const activeVariants = motionEnabled ? fullVariants : reducedVariants;
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -67,10 +79,11 @@ export function PageTransition({ children, mode = "fade" }: PageTransitionProps)
         animate="animate"
         exit="exit"
         variants={activeVariants}
-        transition={{
-          duration: 0.35,
-          ease: [0.25, 0.1, 0.25, 1],
-        }}
+        transition={
+          motionEnabled
+            ? { duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }
+            : { duration: 0.12 }
+        }
         className="w-full h-full"
       >
         {children}
