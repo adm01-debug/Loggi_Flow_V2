@@ -616,6 +616,20 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 178 (sessão expirada retoma)
+
+- Expirar levava direto ao login sem explicação: `useSessionTimeout` chamava
+  `signOut()` no minuto zero e o diálogo só existia para o aviso prévio. Agora
+  a saída guarda a tela atual **com os filtros** (`rememberCurrentRoute`) e a
+  expiração deixa uma marca de sessão.
+- O login consome essa marca uma vez e avisa "Sessão expirada — entre de novo
+  que voltamos para a tela onde você estava", em vez de reaparecer mudo.
+- Continua valendo o caminho da etapa 177: quem foi para o login por falta de
+  sessão entra e cai na mesma tela, com os mesmos parâmetros.
+- O aviso prévio (5 minutos) e o "Continuar conectado" seguem como estavam; o
+  "Sair" do diálogo também guarda a tela, então reentrar devolve a pessoa ao
+  ponto em que ela parou.
+
 ### Executado — etapa 177 (login devolve ao destino)
 
 - O `ProtectedRoute` já guardava a rota pretendida, mas **ninguém lia antes do

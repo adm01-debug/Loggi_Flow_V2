@@ -62,7 +62,12 @@ vi.mock("@/integrations/supabase/client", () => {
   };
 });
 
-import { authService } from "./authService";
+import {
+  authService,
+  consumeSessionExpired,
+  markSessionExpired,
+  rememberCurrentRoute,
+} from "./authService";
 
 const USUARIO = "u-1";
 const RPC_STREAK = "update_user_streak";
@@ -261,5 +266,44 @@ describe("authService.signOut", () => {
     await authService.signOut();
 
     expect(mocks.signOut).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("sessao expirada (etapa 178)", () => {
+  afterEach(() => {
+    sessionStorage.clear();
+    window.history.replaceState({}, "", "/");
+  });
+
+  it("guarda a tela atual com os filtros para o proximo login", () => {
+    // Expirar no meio de uma lista filtrada nao pode custar a navegacao.
+    window.history.replaceState({}, "", "/envios?status=atrasado&pagina=2");
+
+    rememberCurrentRoute();
+
+    expect(sessionStorage.getItem("auth:returnTo")).toBe(
+      "/envios?status=atrasado&pagina=2",
+    );
+  });
+
+  it("nao guarda o inicio nem a propria tela de login", () => {
+    window.history.replaceState({}, "", "/");
+    rememberCurrentRoute();
+    expect(sessionStorage.getItem("auth:returnTo")).toBeNull();
+
+    window.history.replaceState({}, "", "/auth");
+    rememberCurrentRoute();
+    expect(sessionStorage.getItem("auth:returnTo")).toBeNull();
+  });
+
+  it("a marca de sessao expirada e lida uma vez so", () => {
+    markSessionExpired();
+
+    expect(consumeSessionExpired()).toBe(true);
+    expect(consumeSessionExpired()).toBe(false);
+  });
+
+  it("sem marca, o aviso nao aparece", () => {
+    expect(consumeSessionExpired()).toBe(false);
   });
 });
