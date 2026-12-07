@@ -16,6 +16,10 @@ import {
   validadeDoToken,
 } from "../_shared/rodonaves-token.ts";
 import {
+  traduzErroDaRte,
+  type CampoInvalido,
+} from "../_shared/rodonaves-errors.ts";
+import {
   CEP_CACHE_TTL_SECONDS,
   chaveCacheCep,
   enderecoDaBrasilApi,
@@ -92,6 +96,7 @@ class RTEError extends Error {
       | "RTE_BAD_REQUEST",
     readonly httpStatus: number,
     readonly gateway: string,
+    readonly detalhe?: { publica: string; campos: CampoInvalido[] },
   ) {
     super(message);
     this.name = "RTEError";
@@ -115,6 +120,26 @@ function classifyStatus(status: number): RTEError["code"] {
   if (status === 403) return "RTE_SCOPE_BLOCKED";
   if (status >= 500) return "RTE_UPSTREAM_ERROR";
   return "RTE_BAD_REQUEST";
+}
+
+/**
+ * Monta o erro do gateway ja com a traducao do corpo, quando ela existe. A
+ * mensagem publica e a nossa — o texto do parceiro continua so no log.
+ */
+function erroDoGateway(
+  gateway: string,
+  mensagemTecnica: string,
+  status: number,
+  corpo: string,
+): RTEError {
+  const traduzido = traduzErroDaRte(status, corpo);
+  if (!traduzido) {
+    return new RTEError(mensagemTecnica, classifyStatus(status), status, gateway);
+  }
+  return new RTEError(mensagemTecnica, traduzido.code, status, gateway, {
+    publica: traduzido.mensagem,
+    campos: traduzido.campos,
+  });
 }
 
 /** Executa um fetch com AbortController respeitando o perfil do gateway. */
@@ -313,12 +338,7 @@ async function apiGet(
         status: res.status,
         body: body.slice(0, 500),
       });
-      throw new RTEError(
-        `GET ${path} failed`,
-        classifyStatus(res.status),
-        res.status,
-        gateway,
-      );
+      throw erroDoGateway(gateway, `GET ${path} failed`, res.status, body);
     }
     // 204/205 = protocolo sem evento/ocorrencia. O gateway responde sem corpo;
     // `res.json()` estourava no parse e o rastreio virava erro. Aqui vira null,
@@ -375,11 +395,11 @@ async function apiMutate(
         status: res.status,
         body: texto.slice(0, 500),
       });
-      throw new RTEError(
-        `${method} ${path} failed`,
-        classifyStatus(res.status),
-        res.status,
+      throw erroDoGateway(
         gateway,
+        `${method} ${path} failed`,
+        res.status,
+        texto,
       );
     }
     try {
@@ -2350,7 +2370,8 @@ Deno.serve(async (req) => {
           success: false,
           code: error.code,
           gateway: error.gateway,
-          error: MENSAGEM_POR_CODIGO[error.code],
+          error: error.detalhe?.publica ?? MENSAGEM_POR_CODIGO[error.code],
+          campos: error.detalhe?.campos.length ? error.detalhe.campos : undefined,
         }),
         {
           status,

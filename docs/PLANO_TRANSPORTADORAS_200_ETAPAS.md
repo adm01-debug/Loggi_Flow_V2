@@ -306,11 +306,13 @@ de preço por kg, nunca cotação real.
 
 ### 010 — Erros da API traduzidos
 
-- [ ] Ler o formato FluentValidation (`errors.{Campo}[]`) e devolver campo e mensagem
-- [ ] Mapear mensagens de negócio: "Usuário não relacionado ao CNPJ", "Não localizada unidade", "Cliente destinatário não encontrado"
-- [ ] Exibir no front em português claro
+- [x] Ler o formato FluentValidation (`errors.{Campo}[]`) e devolver campo e mensagem
+- [x] Mapear mensagens de negócio: "Usuário não relacionado ao CNPJ", "Não localizada unidade", "Cliente destinatário não encontrado"
+- [x] Exibir no front em português claro
 
 **Pronto quando:** uma cotação inválida mostra qual campo corrigir.
+
+> **Executado em 2026-12-07.** `_shared/rodonaves-errors.ts` traduz o FluentValidation (`errors.{Campo}[]`) em campo+mensagem PT, reconhece as tres mensagens de negocio e e usado por `apiGet`/`apiMutate` via `erroDoGateway`; o handler devolve `error` traduzido e `campos`. Contrato: `tests/contracts/rodonaves-erros-traduzidos.spec.ts` (13 casos).
 
 ### 011 — Ações bloqueadas sinalizadas
 
