@@ -32,6 +32,8 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useBitrixConfig } from "@/hooks/integrations/useBitrixConfig";
+import { BitrixFieldMapping } from "@/components/integrations/BitrixFieldMapping";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { format } from "date-fns";
@@ -89,17 +91,7 @@ export default function IntegracaoBitrix() {
   const [webhookUrl, setWebhookUrl] = useState("");
   const [spaIds, setSpaIds] = useState<Record<string, string>>({});
 
-  const { data: config } = useQuery({
-    queryKey: ["bitrix-config"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("bitrix_sync_config")
-        .select("*")
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-  });
+  const { data: config, salvar: salvarConfig } = useBitrixConfig();
 
   const { data: logs = [] } = useQuery({
     queryKey: ["bitrix-logs"],
@@ -214,17 +206,16 @@ export default function IntegracaoBitrix() {
     },
   });
 
+  // Atualiza a linha existente (pelo id) em vez de inserir outra a cada clique.
   const updateConfigMutation = useMutation({
     mutationFn: async (url: string) => {
-      const { error } = await supabase.from("bitrix_sync_config").upsert({
-        webhook_url: url,
-        is_active: true,
-      });
-      if (error) throw error;
+      await salvarConfig.mutateAsync({ webhook_url: url });
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["bitrix-config"] });
       toast.success("Configuração salva com sucesso!");
+    },
+    onError: (err: Error) => {
+      toast.error(`Não foi possível salvar a configuração: ${err.message}`);
     },
   });
 
@@ -276,6 +267,8 @@ export default function IntegracaoBitrix() {
     },
   });
 
+  // Linha so com mapeamento (sem webhook) esta ativa no banco mas nao conecta nada.
+  const conectado = Boolean(config?.is_active && config.webhook_url);
   const lastSync = logs.find((l) => l.status === "SUCCESS");
 
   return (
@@ -388,17 +381,17 @@ export default function IntegracaoBitrix() {
                   <Activity className="w-5 h-5 text-[#2fc6f6]" />
                 </div>
                 <Badge
-                  variant={config?.is_active ? "success" : "secondary"}
+                  variant={conectado ? "success" : "secondary"}
                   className="h-5"
                 >
-                  {config?.is_active ? "Conectado" : "Inativo"}
+                  {conectado ? "Conectado" : "Inativo"}
                 </Badge>
               </div>
               <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest mb-1">
                 Status da API
               </p>
               <h3 className="text-2xl font-black">
-                {config?.is_active ? "Saudável" : "Desconectado"}
+                {conectado ? "Saudável" : "Desconectado"}
               </h3>
               <p className="text-xs text-muted-foreground mt-2">
                 {logs.length > 0 && logs[0].created_at
@@ -555,6 +548,10 @@ export default function IntegracaoBitrix() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          <TabsContent value="mapping">
+            <BitrixFieldMapping />
           </TabsContent>
 
           <TabsContent value="logs">

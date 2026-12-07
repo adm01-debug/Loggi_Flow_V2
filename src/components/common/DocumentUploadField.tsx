@@ -1,6 +1,7 @@
 import { useRef, useCallback } from "react";
-import { Upload, X, FileText, Loader2 } from "lucide-react";
+import { Upload, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DocumentoLinkRenovavel } from "@/components/common/DocumentoLinkRenovavel";
 import { Progress } from "@/components/ui/progress";
 import { useDocumentUpload } from "@/hooks/data/useDocumentUpload";
 import { cn } from "@/lib/utils";
@@ -68,15 +69,7 @@ export function DocumentUploadField({
 
       {value ? (
         <div className="flex items-center gap-2 p-2 rounded-md border bg-muted/50">
-          <FileText className="w-4 h-4 text-primary flex-shrink-0" />
-          <a
-            href={value}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-primary underline truncate flex-1"
-          >
-            Ver documento
-          </a>
+          <DocumentoLinkRenovavel url={value} onRenovada={onChange} />
           <Button
             type="button"
             variant="ghost"
