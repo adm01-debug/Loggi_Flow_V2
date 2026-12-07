@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { supabase } from "@/integrations/supabase/client";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useToast } from "@/hooks/ui/use-toast";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -47,6 +48,7 @@ const statusColors = {
 
 export default function AdminADR() {
   const { toast } = useToast();
+  const { confirmDelete } = useConfirm();
   const queryClient = useQueryClient();
   const [isAdding, setIsAdding] = useState(false);
   const [newAdr, setNewAdr] = useState<Partial<ADR>>({ status: "proposed" });
@@ -287,7 +289,12 @@ export default function AdminADR() {
                   variant="ghost"
                   size="icon"
                   className="opacity-0 group-hover:opacity-100 text-destructive"
-                  onClick={() => deleteMutation.mutate(adr.id)}
+                  aria-label="Excluir decis?o"
+                  onClick={() =>
+                    confirmDelete(adr.title, () =>
+                      deleteMutation.mutate(adr.id),
+                    )
+                  }
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>

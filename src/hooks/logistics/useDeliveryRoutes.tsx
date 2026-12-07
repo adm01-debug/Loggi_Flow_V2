@@ -337,8 +337,17 @@ export const useDeliveryRoutes = (enableGeocoding = true) => {
         const coords = await geocodeAddress(fullAddress);
 
         if (coords) {
-          // Save to database
-          await saveCoordinatesToDB(deliveryId, coords.lat, coords.lng);
+          // A policy de UPDATE em `entregas` exige admin: sem conferir a
+          // gravacao, operador via "atualizado" e nada era salvo.
+          const salvou = await saveCoordinatesToDB(
+            deliveryId,
+            coords.lat,
+            coords.lng,
+          );
+          if (!salvou) {
+            setReGeocodingId(null);
+            return false;
+          }
 
           // Update local state
           const updatedDeliveries = (currentData || []).map((d) => {

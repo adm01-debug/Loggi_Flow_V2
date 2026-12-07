@@ -23,6 +23,14 @@ export interface Coleta {
   qtd_recebida?: number | null;
   peso_estimado_kg: number | null;
   peso_efetivo?: number | null;
+  /** Quem fechou a conferência de recebimento. Gravado por PickupConference. */
+  responsavel_recebimento?: string | null;
+  /** NF do fornecedor conferida no recebimento. Gravada por PickupConference. */
+  nf_fornecedor?: string | null;
+  /** URL assinada do arquivo da NF anexado na conferência. */
+  nf_anexo_url?: string | null;
+  /** URL assinada do comprovante da coleta. Gravada por PickupReceiptUpload. */
+  comprovante_coleta_url?: string | null;
   codigo_rastreamento: string | null;
   status: ColetaStatus;
   observacoes: string | null;

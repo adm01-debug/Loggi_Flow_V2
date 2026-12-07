@@ -2,6 +2,7 @@
 import { useState, useMemo } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { EmptyState } from "@/components/common/EmptyState";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ import {
   Bell,
   Plus,
   Trash2,
+  Pencil,
   DollarSign,
   MapPin,
   CheckCircle2,
@@ -37,6 +39,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { useCostAlerts } from "@/hooks/logistics/useCostAlerts";
+import { NotificacoesCustoPanel } from "@/components/alertas/NotificacoesCustoPanel";
+import { EditarAlertaCustoDialog } from "@/components/alertas/EditarAlertaCustoDialog";
 import { useSmartAlerts } from "@/hooks/logistics/useSmartAlerts";
 import { cn } from "@/lib/utils";
 
@@ -90,20 +94,26 @@ interface Alerta {
 }
 
 export default function AlertasCusto() {
+  // Etapa 072: nenhuma exclusao em um clique.
+  const { confirmDelete } = useConfirm();
   const {
     alertas = [],
     notificacoes,
+    transportadoras,
     isLoadingAlertas,
     isErrorAlertas,
     checkCosts,
     createAlerta,
     deleteAlerta,
     updateAlerta,
+    markAsRead,
+    markAllAsRead,
   } = useCostAlerts();
 
   useSmartAlerts();
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [editandoId, setEditandoId] = useState<string | null>(null);
   const [tipoFilter, setTipoFilter] = useState("all");
   const [ativoFilter, setAtivoFilter] = useState("all");
   const [newAlertForm, setNewAlertForm] = useState({
@@ -208,12 +218,13 @@ export default function AlertasCusto() {
     clearSelection();
   };
 
+  const alertaEditando = alertas.find((x) => x.id === editandoId) ?? null;
+
   const stats = {
     total: alertasList.length,
     ativos: alertasList.filter((a) => a.ativo).length,
     notificacoes: notificacoes?.length || 0,
   };
-
 
   return (
     <MainLayout>
@@ -371,6 +382,13 @@ export default function AlertasCusto() {
             <p className="text-xs text-muted-foreground">Notificações</p>
           </div>
         </div>
+
+        <NotificacoesCustoPanel
+          notificacoes={notificacoes}
+          onMarcarLida={(id) => markAsRead.mutate(id)}
+          onMarcarTodas={() => markAllAsRead.mutate()}
+          marcando={markAsRead.isPending || markAllAsRead.isPending}
+        />
 
         <FilterBar
           search={filters.search}
@@ -535,7 +553,19 @@ export default function AlertasCusto() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => deleteAlerta.mutate(a.id)}
+                    aria-label={`Editar ${a.nome}`}
+                    onClick={() => setEditandoId(a.id)}
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() =>
+                      confirmDelete(a.nome || "este alerta", () =>
+                        deleteAlerta.mutate(a.id),
+                      )
+                    }
                   >
                     <Trash2 className="w-4 h-4 text-destructive" />
                   </Button>
@@ -571,6 +601,14 @@ export default function AlertasCusto() {
             onLastPage={pagination.lastPage}
           />
         )}
+
+        <EditarAlertaCustoDialog
+          alerta={alertaEditando}
+          transportadoras={transportadoras}
+          onOpenChange={(aberto) => {
+            if (!aberto) setEditandoId(null);
+          }}
+        />
       </div>
     </MainLayout>
   );

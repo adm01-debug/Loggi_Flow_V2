@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/common/EmptyState";
-import { Truck, Globe, MessageCircle, Mail, Clock, DollarSign, Phone, Star, Plus } from "lucide-react";
+import { Truck, Globe, MessageCircle, Mail, Clock, DollarSign, Phone, Star, Plus, Send } from "lucide-react";
 import { motion } from "framer-motion";
 import type { TransportadoraComCanal } from "./types";
 
@@ -21,9 +21,14 @@ interface CotacaoCarrierListProps {
   onCotarWhatsApp: (carrier: TransportadoraComCanal) => void;
   onCotarEmail: (carrier: TransportadoraComCanal) => void;
   onRegistrar: (carrier: TransportadoraComCanal) => void;
+  /** Envia a solicitacao de cotacao pelo WhatsApp da empresa (`evolution-whatsapp`). */
+  onEnviarWhatsappEmpresa?: (carrier: TransportadoraComCanal) => void;
+  /** `false` quando nao ha conexao Evolution escolhida: o botao de envio nem aparece. */
+  envioWhatsappPronto?: boolean;
+  enviandoWhatsapp?: boolean;
 }
 
-export function CotacaoCarrierList({ carriers, onCotarAPI, onCotarWhatsApp, onCotarEmail, onRegistrar }: CotacaoCarrierListProps) {
+export function CotacaoCarrierList({ carriers, onCotarAPI, onCotarWhatsApp, onCotarEmail, onRegistrar, onEnviarWhatsappEmpresa, envioWhatsappPronto, enviandoWhatsapp }: CotacaoCarrierListProps) {
   return (
     <Card>
       <CardHeader>
@@ -77,6 +82,11 @@ export function CotacaoCarrierList({ carriers, onCotarAPI, onCotarWhatsApp, onCo
                       {carrier.whatsapp && (
                         <Button size="sm" variant="outline" className="text-success border-success/20 hover:bg-success/10" onClick={() => onCotarWhatsApp(carrier)}>
                           <MessageCircle className="w-4 h-4 mr-1" />WhatsApp
+                        </Button>
+                      )}
+                      {carrier.whatsapp && envioWhatsappPronto && onEnviarWhatsappEmpresa && (
+                        <Button size="sm" className="bg-success/90 hover:bg-success text-white" disabled={enviandoWhatsapp} onClick={() => onEnviarWhatsappEmpresa(carrier)} title="Envia a solicitação de cotação pelo WhatsApp da empresa">
+                          <Send className="w-4 h-4 mr-1" />Enviar
                         </Button>
                       )}
                       {carrier.email && (

@@ -33,6 +33,7 @@ export default function RastreamentoMotorista() {
     orderDetails,
     isLoading,
     isTracking,
+    rastreioAtivo,
     startTracking,
 
     refetchDriverLocation,
@@ -93,7 +94,7 @@ export default function RastreamentoMotorista() {
   }, [isLive, selectedOrder]);
 
   useEffect(() => {
-    if (selectedOrder && !isTracking) {
+    if (selectedOrder && !isTracking && rastreioAtivo) {
       startTracking();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -163,6 +164,7 @@ export default function RastreamentoMotorista() {
             <Button
               variant={isLive ? "destructive" : "default"}
               size="lg"
+              disabled={!rastreioAtivo}
               onClick={() => setIsLive(!isLive)}
               className="h-14 px-8 rounded-2xl font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg"
             >
@@ -172,6 +174,7 @@ export default function RastreamentoMotorista() {
             <Button
               variant="outline"
               size="lg"
+              disabled={!rastreioAtivo}
               onClick={() => refetchDriverLocation?.()}
               className="h-14 w-14 p-0 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl"
             >
@@ -179,6 +182,13 @@ export default function RastreamentoMotorista() {
             </Button>
           </div>
         </div>
+        {!rastreioAtivo && (
+          <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
+            Rastreamento Lalamove desativado em Configurações: nenhuma consulta
+            de posição é enviada e nada é gravado. O histórico já salvo continua
+            visível.
+          </div>
+        )}
         {selectedOrder ? (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 card-base p-0 min-h-[500px] overflow-hidden relative border-none bg-black">

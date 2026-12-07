@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 
 export interface Profile {
   id: string;
@@ -6,6 +7,30 @@ export interface Profile {
   full_name: string | null;
   avatar_url: string | null;
   cargo: string | null;
+}
+
+// Etapa 042 do plano de UX: sess?o expirada n?o joga o usu?rio no in?cio.
+// A rota de onde ele saiu fica guardada e o login devolve a pessoa para l?.
+const RETURN_TO_KEY = "auth:returnTo";
+
+export function rememberRouteBeforeAuth(path: string) {
+  if (!path || path === "/" || path.startsWith("/auth")) return;
+  try {
+    sessionStorage.setItem(RETURN_TO_KEY, path);
+  } catch {
+    // storage bloqueado: cai no comportamento antigo (in?cio)
+  }
+}
+
+export function consumeRememberedRoute(): string {
+  try {
+    const path = sessionStorage.getItem(RETURN_TO_KEY);
+    sessionStorage.removeItem(RETURN_TO_KEY);
+    if (path && path.startsWith("/") && !path.startsWith("/auth")) return path;
+  } catch {
+    // storage bloqueado
+  }
+  return "/";
 }
 
 export const authService = {
@@ -46,6 +71,25 @@ export const authService = {
     // (supabase/migrations/20261202120000_streak_por_auth_uid.sql): enquanto ela
     // não estiver aplicada, o RPC devolve erro e o comportamento anterior vale.
     try {
+      // `gamification_enabled` desliga XP, moedas e conquistas (useGamification),
+      // mas a sequencia de dias era gravada no login por este servico, que nao e
+      // hook React e nao pode usar `useFeatureFlags`. Le a flag direto: desligada,
+      // a sequencia congela no valor atual, sem apagar historico. Erro de leitura
+      // nao desliga nada (flag ausente conta como ligada).
+      const { data: linhaFlag } = await supabase
+        .from("feature_flags")
+        .select("key, is_enabled")
+        .eq("key", "gamification_enabled")
+        .maybeSingle();
+      if (
+        isFlagDisabled(
+          linhaFlag ? [linhaFlag as FeatureFlagRow] : [],
+          "gamification_enabled",
+        )
+      ) {
+        return;
+      }
+
       const { error } = await supabase.rpc("update_user_streak");
       if (!error) return;
 
@@ -61,5 +105,25 @@ export const authService = {
 
   async signOut(): Promise<void> {
     await supabase.auth.signOut();
+    // Etapa 050: o historico de navegacao e por usuario
+    // (`recent-pages:<id>`). Ao sair, a chave que alimentou esta sessao e
+    // descartada para o proximo login no mesmo navegador nao herdar a lista.
+    let userId: string | undefined;
+    try {
+      userId = (await supabase.auth.getSession()).data.session?.user?.id;
+    } catch {
+      userId = undefined;
+    }
+    try {
+      for (let i = window.localStorage.length - 1; i >= 0; i -= 1) {
+        const key = window.localStorage.key(i);
+        if (!key || !key.startsWith("recent-pages")) continue;
+        if (userId ? key === `recent-pages:${userId}` || key === "recent-pages" : true) {
+          window.localStorage.removeItem(key);
+        }
+      }
+    } catch {
+      // storage bloqueado (modo privado) - nada a limpar
+    }
   },
 };

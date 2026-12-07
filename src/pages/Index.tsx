@@ -34,6 +34,10 @@ import { WidgetErrorBoundary } from "@/components/common/WidgetErrorBoundary";
 import { FavoriteMetricsBar } from "@/components/dashboard/FavoriteMetricsBar";
 import { LiveStatusBar } from "@/components/dashboard/LiveStatusBar";
 import { SystemHealthWidget } from "@/components/dashboard/SystemHealthWidget";
+import {
+  ORDEM_PADRAO_WIDGETS,
+  widgetsDisponiveis,
+} from "@/components/dashboard/widgetOrder";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { DateRangePicker } from "@/components/common/DateRangePicker";
@@ -98,13 +102,8 @@ export default function Index() {
     isError: isErrorTransportadoras,
   } = useTransportadoraPerformance();
   const { userLevel } = useGamification();
-  const {
-    isEditMode,
-    toggleEditMode,
-    resetLayout,
-    getAvailableWidgetsToAdd,
-    addWidget,
-  } = useDashboardWidgets();
+  const { isEditMode, toggleEditMode, availableWidgets } =
+    useDashboardWidgets();
 
   // Cumprimento calculado no inicializador (o relogio do cliente so existe
   // depois da montagem, por isso nao da para usar no estado inicial do SSR).
@@ -123,19 +122,7 @@ export default function Index() {
 
   const [widgetOrder, setWidgetOrder] = useLocalStorage<string[]>(
     "dashboard-widget-order",
-    [
-      "xp-progress",
-      "logistics-map",
-      "kpi-pendentes",
-      "kpi-transito",
-      "kpi-finalizadas",
-      "kpi-problemas",
-      "intelligence-widget",
-      "system-health",
-      "alerts-panel",
-      "chart-performance",
-      "quick-actions",
-    ],
+    ORDEM_PADRAO_WIDGETS,
   );
 
   // queryKey como constante de modulo: array literal e identidade nova a cada
@@ -342,6 +329,14 @@ export default function Index() {
     setWidgetOrder(newWidgets.map((w) => w.id));
   const handleRemove = (id: string) =>
     setWidgetOrder(widgetOrder.filter((wid) => wid !== id));
+  const handleAddWidget = (id: string) =>
+    setWidgetOrder((ordem) => (ordem.includes(id) ? ordem : [...ordem, id]));
+  const handleResetOrder = () => setWidgetOrder(ORDEM_PADRAO_WIDGETS);
+  const widgetsParaAdicionar = widgetsDisponiveis(
+    availableWidgets,
+    widgetOrder,
+    Object.keys(widgetDefinitions),
+  );
 
   if (dashboardHasError) {
     return (
@@ -423,15 +418,15 @@ export default function Index() {
                 <>
                   <div className="shrink-0">
                     <WidgetPicker
-                      availableWidgets={getAvailableWidgetsToAdd()}
-                      onAddWidget={addWidget}
+                      availableWidgets={widgetsParaAdicionar}
+                      onAddWidget={handleAddWidget}
                     />
                   </div>
                   <div className="shrink-0">
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={resetLayout}
+                      onClick={handleResetOrder}
                       className="whitespace-nowrap"
                     >
                       <RotateCcw className="w-4 h-4 sm:mr-2" />

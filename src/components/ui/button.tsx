@@ -234,6 +234,26 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       );
     };
 
+    // `asChild` funde as props no proprio filho pelo Radix Slot, e o Slot exige
+    // UM filho: com as duas camadas abaixo (conteudo + ripple) ele lancava
+    // "Slot failed to slot onto its children" e derrubava o render de quem
+    // usasse `<Button asChild>`. Quem usa asChild traz a marcacao pronta, então
+    // animacao de loading e ripple nao se aplicam.
+    if (asChild) {
+      return (
+        <Slot
+          className={cn(
+            buttonVariants({ variant, size, className }),
+            "relative overflow-hidden",
+          )}
+          ref={ref}
+          {...props}
+        >
+          {children}
+        </Slot>
+      );
+    }
+
     return (
       <Comp
         className={cn(

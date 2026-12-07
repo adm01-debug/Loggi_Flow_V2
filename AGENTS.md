@@ -101,7 +101,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **Não escrever** em `hgicfqjayrjurivtygqf` (Lovable Cloud, origem do cutover — só referência de paridade).
   `uwbpzfcysppwikfpnzok` é ref morto ainda citado em `index.html` e em
   `supabase/functions/send-password-reset/index.ts` — dívida, não destino.
-- As migrations do repo (hoje **298** em 2026-12-05; confira com `ls supabase/migrations/*.sql | wc -l`) são
+- As migrations do repo (hoje **309** em 2026-12-07; confira com `ls supabase/migrations/*.sql | wc -l`) são
   histórico; o estado real é o banco ao vivo (e, quando ela existir, a fonte `supabase/` da branch
   `contexto`). RLS segue o padrão `SECURITY DEFINER` (`docs/adr/0014-security-definer-rls-pattern.md`);
   exclusão é lógica, por `deleted_at` (`docs/SOFT_DELETE_POLICY.md`).
@@ -132,6 +132,10 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   (10 checks obrigatórios — inclui `Agents Docs Integrity` — `strict=false`, sem revisor obrigatório).
 - **Regras de domínio** — ler `docs/agentes/regras-dominio.md` ao mexer em coleta, entrega, frete,
   gamificação, papéis de usuário ou CSP.
+- **Fonte dos cadastros** — produtos, clientes, fornecedores, transportadoras e colaboradores **não nascem
+  aqui**: são sincronizados do Singu V2 (empresas/contatos), Promo Gifts V4 (produtos e personalização) e
+  Departamento Pessoal V3 (colaboradores). Ler `docs/FONTE-DE-DADOS-CADASTROS.md` antes de criar tela, campo
+  ou sincronização de cadastro — cópia manual cria duas verdades sobre o mesmo dado.
 - **Contexto gerado para agentes** — branch gerada `contexto`, regerada por automação
   (`.github/workflows/contexto-ia.yml`). Leia **antes** do README:
   `git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md` (ou

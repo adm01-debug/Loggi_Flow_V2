@@ -12,17 +12,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, Plus, Trash2, Webhook, Activity, CheckCircle, XCircle, Copy, AlertTriangle } from 'lucide-react';
+import { useConfirm } from '@/components/common/ConfirmProvider';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
-
-const AVAILABLE_EVENTS = [
-  'entrega.created', 'entrega.updated', 'entrega.delivered',
-  'coleta.created', 'coleta.completed',
-  'ocorrencia.created', 'ocorrencia.resolved',
-];
+import { AVAILABLE_EVENTS } from './webhookEvents';
 
 export function WebhookManager() {
+  const { confirmDelete } = useConfirm();
   const {
     webhooks, deliveries, isLoading,
     inboundFailures, isLoadingInboundFailures, isErrorInboundFailures,
@@ -138,7 +135,7 @@ export function WebhookManager() {
                           checked={wh.active}
                           onCheckedChange={(active) => toggleWebhook.mutate({ id: wh.id, active })}
                         />
-                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => deleteWebhook.mutate(wh.id)}>
+                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => confirmDelete(wh.url, () => deleteWebhook.mutate(wh.id))} aria-label="Excluir webhook">
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       </div>
@@ -232,15 +229,15 @@ export function WebhookManager() {
               <Label className="mb-2 block">Eventos *</Label>
               <div className="grid grid-cols-2 gap-2">
                 {AVAILABLE_EVENTS.map(ev => (
-                  <div key={ev} className="flex items-center gap-2">
-                    <Checkbox checked={formEvents.includes(ev)} onCheckedChange={() => toggleEvent(ev)} id={ev} />
-                    <Label htmlFor={ev} className="text-sm cursor-pointer">{ev}</Label>
+                  <div key={ev.value} className="flex items-center gap-2">
+                    <Checkbox checked={formEvents.includes(ev.value)} onCheckedChange={() => toggleEvent(ev.value)} id={ev.value} />
+                    <Label htmlFor={ev.value} className="text-sm cursor-pointer">{ev.label}</Label>
                   </div>
                 ))}
               </div>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="sticky bottom-0">
             <Button variant="outline" onClick={() => setShowCreate(false)}>Cancelar</Button>
             <Button onClick={handleCreate} disabled={createWebhook.isPending}>
               {createWebhook.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}

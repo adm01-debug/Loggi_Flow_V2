@@ -1,9 +1,10 @@
 import { useState, useRef } from "react";
 import { Upload, X, Loader2, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { useImageUpload } from "@/hooks/data/useImageUpload";
+import { pathDoStorage } from "@/lib/storagePath";
 
 interface ImageUploaderProps {
   images: string[];
@@ -22,7 +23,8 @@ export function ImageUploader({
 }: ImageUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const { uploadImage, uploading, progress } = useImageUpload(bucket);
+  const { uploadImage, deleteImage, uploading, progress } =
+    useImageUpload(bucket);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -48,9 +50,14 @@ export function ImageUploader({
     }
   };
 
-  const removeImage = (index: number) => {
-    const newImages = images.filter((_, i) => i !== index);
-    onImagesChange(newImages);
+  const removeImage = async (index: number) => {
+    const url = images[index];
+    onImagesChange(images.filter((_, i) => i !== index));
+
+    // Sem isto a foto so saia da lista e o arquivo ficava no bucket para
+    // sempre: `deleteImage` existia no hook sem nenhum chamador.
+    const path = pathDoStorage(url, bucket);
+    if (path) await deleteImage(path);
   };
 
   return (
@@ -82,7 +89,7 @@ export function ImageUploader({
                   size="icon"
                   variant="ghost"
                   className="h-7 w-7 text-white hover:bg-red-500/50"
-                  onClick={() => removeImage(index)}
+                  onClick={() => void removeImage(index)}
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -135,6 +142,7 @@ export function ImageUploader({
       {/* Preview Dialog */}
       <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
         <DialogContent className="max-w-3xl p-0 overflow-hidden">
+          <DialogTitle className="sr-only">Pré-visualização da imagem</DialogTitle>
           {previewImage && (
             <img
               src={previewImage}

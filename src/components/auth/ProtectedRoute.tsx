@@ -1,10 +1,12 @@
 import { ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { rememberRouteBeforeAuth } from "@/services/api/authService";
+import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { useMfaGate } from "@/hooks/auth/useMfaGate";
 import { MFAVerify } from "@/components/security/MFAVerify";
 import { Button } from "@/components/ui/button";
-import { Loader2, ShieldAlert } from "lucide-react";
+import { ArrowLeft, Home, Loader2, ShieldAlert } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface ProtectedRouteProps {
@@ -25,6 +27,9 @@ export function ProtectedRoute({
   requiredRole,
 }: ProtectedRouteProps) {
   const { user, isLoading, isAdmin } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { goBack } = useNavigationHistory();
   // Ficha 07-01: sem este portão, uma sessão AAL1 de conta com 2FA ativado
   // entrava no sistema — o `MFAVerify` do login nem chegava a renderizar.
   const { decisao, fatorId, revalidar } = useMfaGate();
@@ -38,6 +43,7 @@ export function ProtectedRoute({
   }
 
   if (!user) {
+    rememberRouteBeforeAuth(`${location.pathname}${location.search}`);
     return <Navigate to="/auth" replace />;
   }
 
@@ -106,8 +112,33 @@ export function ProtectedRoute({
   // A avaliação em curso ("carregando") também cai aqui: o provider fica acima
   // do roteador e segue tentando com recuo, então a navegação reaproveita a
   // decisão assim que ela chega.
+  // Etapa 019 do plano de UX: antes o sem-permissao era jogado em "/" sem
+  // explicacao. Quem abria um link de Admin (link antigo, favorito, mensagem
+  // de colega) via a tela inicial e achava que o link estava quebrado.
   if (requiredRole === "admin" && !isAdmin) {
-    return <Navigate to="/" replace />;
+    return (
+      <TelaCentral>
+        <div className="max-w-md w-full text-center space-y-4">
+          <ShieldAlert className="w-12 h-12 mx-auto text-destructive" />
+          <h1 className="text-2xl font-semibold">Acesso restrito a administradores</h1>
+          <p className="text-sm text-muted-foreground">
+            Seu usuário está autenticado, mas esta página é exclusiva do perfil
+            administrador. Se você precisa dela, peça a um administrador para
+            ajustar seu perfil.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2 justify-center">
+            <Button onClick={goBack} variant="outline" className="gap-2">
+              <ArrowLeft className="w-4 h-4" />
+              Voltar para a página anterior
+            </Button>
+            <Button onClick={() => navigate("/")} className="gap-2">
+              <Home className="w-4 h-4" />
+              Ir para o Início
+            </Button>
+          </div>
+        </div>
+      </TelaCentral>
+    );
   }
 
   return <>{children}</>;

@@ -42,6 +42,7 @@ export function DelayPredictionPanel() {
     getRiskColor,
     getRiskLabel,
     isCached,
+    previsaoAtiva,
   } = useDelayPrediction();
 
   const { last7Days, last30Days, isLoading: accLoading } = usePredictionAccuracy();
@@ -70,14 +71,17 @@ export function DelayPredictionPanel() {
           </div>
           <Button
             onClick={() => analyzeDelays(true)}
-            disabled={isLoading}
+            disabled={isLoading || !previsaoAtiva}
             size="sm"
             className="gap-2"
           >
             <RefreshCw
               className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
             />
-            {isLoading ? "Analisando..." : "Analisar Agora"}
+            {(() => {
+              if (!previsaoAtiva) return "Desativado";
+              return isLoading ? "Analisando..." : "Analisar Agora";
+            })()}
           </Button>
         </div>
         <CardDescription>
@@ -87,6 +91,12 @@ export function DelayPredictionPanel() {
       </CardHeader>
 
       <CardContent className="space-y-4">
+        {!previsaoAtiva && (
+          <div className="rounded-lg border border-warning/40 bg-warning/5 px-4 py-3 text-sm">
+            Previsão por IA desativada em Configurações: nenhuma análise é
+            disparada e nenhuma chamada de IA é cobrada.
+          </div>
+        )}
         {/* Summary Cards */}
         {summary && (
           <div className="grid grid-cols-2 md:grid-cols-5 gap-2">

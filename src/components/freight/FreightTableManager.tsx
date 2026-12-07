@@ -23,6 +23,7 @@ import {
 import {
   Plus,
   Trash2,
+  Pencil,
   MapPin,
   Loader2,
   Download,
@@ -97,6 +98,16 @@ interface FreightTableManagerProps {
     ativo: boolean;
   }) => void;
   onDelete: (id: string) => void;
+  onEdit?: (data: {
+    id: string;
+    transportadora_id: string;
+    estado_destino: string;
+    regiao_destino: string;
+    peso_min_kg: number;
+    peso_max_kg: number;
+    preco_por_kg: number;
+    prazo_dias: number;
+  }) => void;
 }
 
 const filterConfig: FilterConfig<TabelaFreteLocal> = {
@@ -112,8 +123,10 @@ export function FreightTableManager({
   isLoading,
   onAdd,
   onDelete,
+  onEdit,
 }: FreightTableManagerProps) {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<TabelaFreteLocal | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [bulkDeleteIds, setBulkDeleteIds] = useState<string[] | null>(null);
   const [estadoFilter, setEstadoFilter] = useState("all");
@@ -148,6 +161,48 @@ export function FreightTableManager({
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
 
+  const limparFormulario = useCallback(() => {
+    setNewForm({
+      transportadora_id: "",
+      estado_destino: "",
+      peso_min: 0,
+      peso_max: 100,
+      valor_kg: 0,
+      prazo_dias: 5,
+    });
+  }, []);
+
+  // Editar reusa o formulario de cadastro: os campos graváveis são os mesmos.
+  const abrirEdicao = useCallback((t: TabelaFreteLocal) => {
+    setEditTarget(t);
+    setNewForm({
+      transportadora_id: t.transportadora_id,
+      estado_destino: t.estado_destino,
+      peso_min: t.peso_min,
+      peso_max: t.peso_max,
+      valor_kg: t.valor_kg,
+      prazo_dias: t.prazo_dias,
+    });
+    setIsAddDialogOpen(true);
+  }, []);
+
+  const handleSalvarEdicao = useCallback(() => {
+    if (!editTarget || !onEdit) return;
+    onEdit({
+      id: editTarget.id,
+      transportadora_id: newForm.transportadora_id,
+      estado_destino: newForm.estado_destino,
+      regiao_destino: newForm.estado_destino,
+      peso_min_kg: newForm.peso_min,
+      peso_max_kg: newForm.peso_max,
+      preco_por_kg: newForm.valor_kg,
+      prazo_dias: newForm.prazo_dias,
+    });
+    setIsAddDialogOpen(false);
+    setEditTarget(null);
+    limparFormulario();
+  }, [editTarget, newForm, onEdit, limparFormulario]);
+
   const handleAdd = useCallback(() => {
     onAdd({
       transportadora_id: newForm.transportadora_id,
@@ -174,6 +229,16 @@ export function FreightTableManager({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isImporting, setIsImporting] = useState(false);
 
+  // O CSV traz o nome da transportadora, mas a tabela grava o id: sem este
+  // indice a importacao gravava o nome no campo de id.
+  const idPorNome = useMemo(() => {
+    const mapa = new Map<string, string>();
+    transportadoras.forEach((t) =>
+      mapa.set(t.nome_fantasia.trim().toLowerCase(), t.id),
+    );
+    return mapa;
+  }, [transportadoras]);
+
   const handleImportCSV = useCallback(
     (file: File) => {
       const reader = new FileReader();
@@ -193,13 +258,16 @@ export function FreightTableManager({
         for (const line of rows) {
           const cols = line.split(",").map((c) => c.trim());
           const [
-            transportadora_id,
+            transportadora_nome,
             estado_destino,
             pesoMin,
             pesoMax,
             valorKg,
             prazo,
           ] = cols;
+          const transportadora_id = idPorNome.get(
+            (transportadora_nome ?? "").trim().toLowerCase(),
+          );
           const pMin = Number(pesoMin);
           const pMax = Number(pesoMax);
           const vKg = Number(valorKg);
@@ -239,7 +307,7 @@ export function FreightTableManager({
       setIsImporting(true);
       reader.readAsText(file);
     },
-    [onAdd],
+    [onAdd, idPorNome],
   );
 
   const handleClearFilters = useCallback(() => {
@@ -254,7 +322,6 @@ export function FreightTableManager({
       setBulkDeleteIds(null);
     }
   }, [bulkDeleteIds, onDelete, clearSelection]);
-
 
   return (
     <div className="space-y-4">
@@ -321,16 +388,27 @@ export function FreightTableManager({
             }}
           />
         </div>
-        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+        <Dialog
+          open={isAddDialogOpen}
+          onOpenChange={(aberto) => {
+            setIsAddDialogOpen(aberto);
+            if (!aberto && editTarget) {
+              setEditTarget(null);
+              limparFormulario();
+            }
+          }}
+        >
           <DialogTrigger asChild>
-            <Button>
+            <Button onClick={() => setEditTarget(null)}>
               <Plus className="w-4 h-4 mr-2" />
               Nova Tabela
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Nova Tabela de Frete</DialogTitle>
+              <DialogTitle>
+                {editTarget ? "Editar Tabela de Frete" : "Nova Tabela de Frete"}
+              </DialogTitle>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div>
@@ -439,10 +517,10 @@ export function FreightTableManager({
                 Cancelar
               </Button>
               <Button
-                onClick={handleAdd}
+                onClick={editTarget ? handleSalvarEdicao : handleAdd}
                 disabled={!newForm.transportadora_id || !newForm.estado_destino}
               >
-                Criar
+                {editTarget ? "Salvar" : "Criar"}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -547,9 +625,20 @@ export function FreightTableManager({
                     {t.prazo_dias} dias
                   </p>
                 </div>
+                {onEdit && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Editar tabela de frete"
+                    onClick={() => abrirEdicao(t)}
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Excluir tabela de frete"
                   onClick={() => setDeleteTarget(t.id)}
                 >
                   <Trash2 className="w-4 h-4 text-destructive" />

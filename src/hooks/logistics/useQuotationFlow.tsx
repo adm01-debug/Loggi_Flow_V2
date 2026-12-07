@@ -61,6 +61,7 @@ export function useQuotationFlow() {
   const isErrorTabelas = freightQuotation?.isErrorTabelas || false;
   const calculateQuotations = freightQuotation?.calculateQuotations;
   const addTabelaFrete = freightQuotation?.addTabelaFrete;
+  const updateTabelaFrete = freightQuotation?.updateTabelaFrete;
   const deleteTabelaFrete = freightQuotation?.deleteTabelaFrete;
 
   interface TabelaFreteRaw {
@@ -277,6 +278,7 @@ export function useQuotationFlow() {
     isErrorTabelas,
     stats,
     addTabelaFrete,
+    updateTabelaFrete,
     deleteTabelaFrete,
     // Smart carrier
     smartCarrier,
