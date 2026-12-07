@@ -55,7 +55,8 @@ import { ScannerButton } from "@/components/scanner/ScannerButton";
 import { VirtualizedList } from "@/components/common/VirtualizedList";
 import { RealtimeBadge } from "@/components/common/RealtimeBadge";
 import { usePagination } from "@/hooks/common/usePagination";
-import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
+import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
+import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { PickupDialog } from "@/components/coletas/PickupDialog";
@@ -340,9 +341,10 @@ export default function Coletas() {
     filters,
     setSearch,
     setStatus,
+    clearFilters,
     totalFiltered,
     totalOriginal,
-  } = useFilters(coletas, filterConfig);
+  } = useFiltersNaUrl(coletas, filterConfig);
   const { sortedData } = useSorting(filteredData, {
     defaultKey: "created_at",
     defaultDirection: "desc",
@@ -1071,10 +1073,7 @@ export default function Coletas() {
                 </p>
                 <Button
                   variant="link"
-                  onClick={() => {
-                    setSearch("");
-                    setStatus("all");
-                  }}
+                  onClick={clearFilters}
                 >
                   Limpar filtros
                 </Button>

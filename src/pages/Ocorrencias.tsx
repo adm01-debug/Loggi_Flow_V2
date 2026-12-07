@@ -71,7 +71,8 @@ import { Timeline } from "@/components/common/Timeline";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { DetailDialog } from "@/components/common/DetailDialog";
 import { usePagination } from "@/hooks/common/usePagination";
-import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
+import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
+import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
 import { useComments } from "@/hooks/common/useComments";
 import { useImageUpload } from "@/hooks/data/useImageUpload";
@@ -231,7 +232,7 @@ export default function Ocorrencias() {
   });
 
   const { filteredData, filters, setSearch, clearFilters, hasActiveFilters } =
-    useFilters(filteredByCustom, filterConfig);
+    useFiltersNaUrl(filteredByCustom, filterConfig);
   const { sortedData, toggleSort, getSortDirection } = useSorting(
     filteredData,
     { defaultKey: "created_at", defaultDirection: "desc" },
