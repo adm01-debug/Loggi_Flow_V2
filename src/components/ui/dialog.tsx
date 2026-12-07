@@ -113,18 +113,61 @@ interface DialogContentProps
     VariantProps<typeof dialogContentVariants> {
   blur?: boolean;
   hideCloseButton?: boolean;
+  /**
+   * Etapa 081: o foco comeca no primeiro campo, nao no botao de fechar.
+   * Use `false` quando o primeiro controle nao deve receber o foco.
+   */
+  autoFocusFirstField?: boolean;
+}
+
+/**
+ * Etapa 081 do PLANO_UX_NAVEGACAO_200_ETAPAS: primeiro controle de verdade da
+ * janela (campo, botao ou link), ignorando o X de fechar e os elementos ocultos.
+ */
+const FOCO_INICIAL =
+  'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), ' +
+  'select:not([disabled]), [contenteditable="true"]';
+
+function focarPrimeiroCampo(conteudo: HTMLElement) {
+  const alvo =
+    conteudo.querySelector<HTMLElement>(FOCO_INICIAL) ??
+    conteudo.querySelector<HTMLElement>(
+      'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+    );
+  alvo?.focus();
 }
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, variant, size, rounded, glow, blur, hideCloseButton, ...props }, ref) => (
+>((
+  {
+    className,
+    children,
+    variant,
+    size,
+    rounded,
+    glow,
+    blur,
+    hideCloseButton,
+    autoFocusFirstField = true,
+    onOpenAutoFocus,
+    ...props
+  },
+  ref,
+) => (
   <DialogPortal>
     <DialogOverlay blur={blur} />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(dialogContentVariants({ variant, size, rounded, glow }), className)}
       {...props}
+      onOpenAutoFocus={(event) => {
+        onOpenAutoFocus?.(event);
+        if (event.defaultPrevented || !autoFocusFirstField) return;
+        event.preventDefault();
+        focarPrimeiroCampo(event.currentTarget as HTMLElement);
+      }}
     >
       {children}
       {!hideCloseButton && (
