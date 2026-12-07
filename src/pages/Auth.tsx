@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/auth/useAuth";
-import { consumeRememberedRoute } from "@/services/api/authService";
+import { useDestinoPosLogin } from "@/hooks/auth/useDestinoPosLogin";
 import { useToast } from "@/hooks/ui/use-toast";
 import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -36,6 +36,7 @@ export default function Auth() {
 
   const { signIn, signUp, user, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const destinoPosLogin = useDestinoPosLogin();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -68,8 +69,8 @@ export default function Auth() {
   // era codigo morto. Entra-se em "/" e la o portao pede o codigo.
   useEffect(() => {
     if (!authLoading && user)
-      navigate(consumeRememberedRoute(), { replace: true });
-  }, [user, authLoading, navigate]);
+      navigate(destinoPosLogin(), { replace: true });
+  }, [user, authLoading, navigate, destinoPosLogin]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,12 +125,12 @@ export default function Auth() {
     toast({ title: "Login realizado com sucesso!" });
     // Etapa 024: com `replace`, o Voltar depois de entrar nao cai no login.
     // Etapa 042: sessao expirada devolve a pessoa para a rota onde ela estava.
-    navigate(consumeRememberedRoute(), { replace: true });
+    navigate(destinoPosLogin(), { replace: true });
     // O efeito acima é a navegação normal. Este é a rede de segurança: a tela
     // de login nunca pode ficar de pé para quem já tem sessão — se o evento de
     // auth chegar antes (ou depois) do efeito rodar, o usuário ficava preso
     // aqui com a credencial aceita.
-    setTimeout(() => navigate("/", { replace: true }), 0);
+    setTimeout(() => navigate(destinoPosLogin(), { replace: true }), 0);
   };
 
   const handleSignup = async (e: React.FormEvent) => {

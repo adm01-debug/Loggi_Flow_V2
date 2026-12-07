@@ -51,6 +51,7 @@ export * from "./auth/usePermissions";
 export * from "./auth/useRole";
 export * from "./auth/useWebAuthn";
 export * from "./auth/useDeviceSessions";
+export * from "./auth/useDestinoPosLogin";
 
 // ============================================
 // Security & Governance (Security)
