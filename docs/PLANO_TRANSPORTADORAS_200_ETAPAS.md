@@ -436,11 +436,29 @@ de preço por kg, nunca cotação real.
 
 ### 025 — Contrato `CarrierAdapter`
 
-- [ ] Operações: `quote`, `book`, `pickup`, `track`, `proof`, `cancel`, `coverage`, `invoices`
-- [ ] Toda resposta normalizada com `carrier`, `raw`, `fetched_at`
-- [ ] Cada adaptador declara quais operações suporta
+- [x] Operações: `quote`, `book`, `pickup`, `track`, `proof`, `cancel`, `coverage`, `invoices`
+- [x] Toda resposta normalizada com `carrier`, `raw`, `fetched_at`
+- [x] Cada adaptador declara quais operações suporta
 
 **Pronto quando:** o front não conhece mais nenhuma API de transportadora diretamente.
+
+> **Executado em 2026-12-09.** `supabase/functions/_shared/carrierAdapter.ts`:
+> `CARRIER_OPERATIONS` com as 8 operações, `CarrierEnvelope` com `carrier`,
+> `raw`, `fetched_at` (e `latency_ms`, `request_id`), `CarrierError` com
+> `retryable` decidido por status (429/408/5xx), e `defineCarrierAdapter`, que
+> **recusa na importação** um adaptador que declara operação sem handler ou tem
+> handler de operação não declarada. `execute` nunca lança: exceção do handler
+> vira envelope `ok:false`, então uma transportadora caída não muda o formato da
+> resposta do gateway.
+>
+> Verificado: `tests/contracts/carrier-adapter.spec.ts` (10 casos) — formato das
+> três chaves obrigatórias, operação não suportada sem chamar handler, exceção
+> virando erro do contrato, `retryable` por status, declaração inconsistente
+> quebrando a construção. `tsc --noEmit` e ESLint do teste: limpos.
+>
+> Não feito nesta etapa (depende das seguintes): nenhum consumidor ainda chama o
+> contrato — o gateway da 026 é quem roteia, e a troca das chamadas do front só
+> acontece nele. `[AVALIAR]` da 031 (credenciais) segue parado nos segredos.
 
 ### 026 — Edge `carrier-gateway`
 
