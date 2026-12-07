@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { textoDeFalha } from "@/lib/mensagensErro";
 import { ErrorState } from "@/components/common/ErrorState";
+import { ajustarContagem } from "@/hooks/data/ajustarContagemNotificacoes";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -81,6 +82,9 @@ export default function Notificacoes() {
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(rows);
 
+  // Etapa 116: marcar como lida responde na hora, sem esperar o banco — o aviso
+  // ja aparece lido, a contagem de nao lidas cai e a lista volta ao estado
+  // anterior se a gravacao falhar.
   const markReadMut = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase
@@ -89,7 +93,20 @@ export default function Notificacoes() {
         .eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
+    onMutate: async (id: string) => {
+      await qc.cancelQueries({ queryKey: ["notifications"] });
+      const anterior = qc.getQueriesData<void>({ queryKey: ["notifications"] });
+      pagination.marcarLidaNaTela(id);
+      qc.setQueriesData({ queryKey: ["notifications"] }, (dados) =>
+        ajustarContagem(dados, "lida"),
+      );
+      return { anterior };
+    },
+    onError: (erro: Error, _id, contexto) => {
+      contexto?.anterior.forEach(([chave, dados]) => qc.setQueryData(chave, dados));
+      toast.error(textoDeFalha("marcar a notificação como lida", erro));
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
   });
 
   const markAllReadMut = useMutation({

@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerPagination } from "@/hooks/common/useServerPagination";
 
@@ -53,6 +53,8 @@ export function useNotificacoesPage(
   { tipo, leitura, busca }: NotificacaoFiltros,
   pageSize = 15,
 ) {
+  const queryClient = useQueryClient();
+
   const fetchPage = useCallback(
     async ({ from, to }: { from: number; to: number }) => {
       if (!userId) return { data: [] as Notificacao[], count: 0, error: null };
@@ -111,7 +113,27 @@ export function useNotificacoesPage(
     },
   });
 
-  return { ...pagina, stats };
+  /**
+   * Etapa 116: marca a notificacao como lida na lista que esta na tela, sem
+   * esperar o banco. A proxima leitura do servidor confirma (ou desfaz).
+   */
+  const marcarLidaNaTela = useCallback(
+    (id: string) => {
+      queryClient.setQueriesData<{ data: Notificacao[]; count: number }>(
+        { queryKey: ["notifications", userId] },
+        (atual) =>
+          atual
+            ? {
+                ...atual,
+                data: atual.data.map((n) => (n.id === id ? { ...n, read: true } : n)),
+              }
+            : atual,
+      );
+    },
+    [queryClient, userId],
+  );
+
+  return { ...pagina, stats, marcarLidaNaTela };
 }
 
 export default useNotificacoesPage;

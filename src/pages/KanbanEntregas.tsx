@@ -342,17 +342,40 @@ export default function KanbanEntregas() {
 
       await onStatusChange("entrega", id, { status });
     },
+    // Etapa 116: o cartao muda de coluna na hora; se a gravacao falhar, a lista
+    // volta ao estado anterior (capturado aqui antes de mexer).
+    onMutate: async ({ id, status }) => {
+      await queryClient.cancelQueries({ queryKey: ["kanban-entregas"] });
+      const anterior = queryClient.getQueryData<KanbanEntrega[]>(["kanban-entregas"]);
+      queryClient.setQueryData<KanbanEntrega[]>(["kanban-entregas"], (atual) =>
+        atual?.map((e) =>
+          e.id === id
+            ? {
+                ...e,
+                status: status as KanbanEntrega["status"],
+                updated_at: new Date().toISOString(),
+              }
+            : e,
+        ),
+      );
+      return { anterior };
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["kanban-entregas"] });
-      setBaixa(null);
       toast.success("Status do fluxo logístico atualizado com sucesso!");
       playSuccess();
     },
-    onError: (err: Error) => {
+    onError: (err: Error, _vars, contexto) => {
+      if (contexto?.anterior) {
+        queryClient.setQueryData(["kanban-entregas"], contexto.anterior);
+      }
       toast.error("Erro crítico na transição de status", {
         description: mensagemRecusaTransicao(err, "entrega") ?? err.message,
       });
       playError();
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["kanban-entregas"] });
+      setBaixa(null);
     },
   });
 
