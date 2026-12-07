@@ -33,6 +33,7 @@ export * from "./common/useOnlineStatus";
 // Realtime & Sync (Data)
 // ============================================
 export * from "./data/useRealtime";
+export * from "./data/useRevalidarAoVoltarParaAba";
 export * from "./data/useMemoizedQuery";
 export * from "./data/usePrefetch";
 export * from "./data/useResilientMutation";
