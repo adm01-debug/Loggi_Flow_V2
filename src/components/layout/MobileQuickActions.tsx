@@ -1,5 +1,5 @@
 import { Plus, QrCode, Truck, Package, X, Sparkles, Bot } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -19,8 +19,33 @@ const AIAssistant = lazy(() =>
   })),
 );
 
+/** Etapa 159: esconde o botao ao rolar para baixo e mostra ao voltar para cima. */
+const useBotaoSomeAoRolar = () => {
+  const [escondido, setEscondido] = useState(false);
+
+  useEffect(() => {
+    let ultimo = 0;
+    const aoRolar = (e: Event) => {
+      const alvo = e.target as HTMLElement | Document;
+      const topo =
+        alvo instanceof HTMLElement && alvo !== (document.documentElement as HTMLElement)
+          ? alvo.scrollTop
+          : window.scrollY;
+      const delta = topo - ultimo;
+      if (Math.abs(delta) < 12) return;
+      setEscondido(delta > 0 && topo > 96);
+      ultimo = topo;
+    };
+    window.addEventListener("scroll", aoRolar, { passive: true, capture: true });
+    return () => window.removeEventListener("scroll", aoRolar, { capture: true });
+  }, []);
+
+  return escondido;
+};
+
 export const MobileQuickActions = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const escondido = useBotaoSomeAoRolar();
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
   const navigate = useNavigate();
@@ -59,7 +84,12 @@ export const MobileQuickActions = () => {
   ];
 
   return (
-    <div className="md:hidden fixed bottom-[90px] right-6 z-[60]">
+    <div
+      className={cn(
+        "md:hidden fixed bottom-[90px] right-6 z-[60] transition-all duration-300",
+        escondido && !isOpen && "translate-y-28 opacity-0 pointer-events-none",
+      )}
+    >
       <AnimatePresence>
         {isOpen && (
           <>
@@ -68,6 +98,10 @@ export const MobileQuickActions = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
+              role="button"
+              tabIndex={-1}
+              aria-label="Fechar ações rápidas"
+              data-alvo-compacto
               className="fixed inset-0 bg-background/80 backdrop-blur-md z-[-1]"
             />
             <div className="flex flex-col-reverse items-end gap-4 mb-5">
@@ -124,6 +158,8 @@ export const MobileQuickActions = () => {
               : "bg-primary text-primary-foreground hover:bg-primary/90",
           )}
           onClick={() => setIsOpen(!isOpen)}
+          aria-label={isOpen ? "Fechar ações rápidas" : "Abrir ações rápidas"}
+          aria-expanded={isOpen}
         >
           <div className="relative flex items-center justify-center">
             {isOpen ? (
