@@ -462,11 +462,49 @@ de preço por kg, nunca cotação real.
 
 ### 026 — Edge `carrier-gateway`
 
-- [ ] Roteia para os adaptadores Rodonaves, Lalamove, Melhor Envio, Total Express e frota
-- [ ] JWT obrigatório, rate limit e CORS restrito
-- [ ] Circuit breaker por transportadora
+- [x] Roteia para os adaptadores Rodonaves, Lalamove, Melhor Envio, Total Express e frota
+- [x] JWT obrigatório, rate limit e CORS restrito
+- [x] Circuit breaker por transportadora
 
 **Pronto quando:** derrubar uma transportadora não afeta as outras.
+
+> **Executado em 2026-12-09.** `supabase/functions/carrier-gateway/index.ts` +
+> `_shared/carrierGateway.ts` (roteamento puro) + `_shared/carrierRegistry.ts`
+> (registro de adaptadores). O corpo é sempre `{ carrier, operation, payload }`
+> e a resposta é o envelope da 025, com status derivado do tipo de falha
+> (`429` limite, `504` tempo esgotado, `422` pedido recusado — inclusive quando a
+> transportadora responde `401`, que não é falha de sessão de quem chamou —,
+> `503` circuito aberto, `502` o resto).
+>
+> JWT: `requireUser` fail-closed (a anon key é pública e passa pelo
+> `verify_jwt` default); rate limit `120/min` por IP pelo `_shared/rateLimiter`;
+> CORS por origem (`getCorsHeaders`); circuit breaker `carrier:<slug>` com
+> `withCircuitBreaker` — uma transportadora aberta não muda a chave das outras.
+> `GET` devolve o catálogo (transportadora, rótulo, operações) para a tela da
+> 035; `POST` roteia.
+>
+> Transportadoras: `rodonaves`, `lalamove` e `melhor-envio` entram por adaptador
+> de repasse (`createProxyAdapter`), traduzindo a operação do contrato para as
+> ações que as edges já têm de fato (`quotation`, `pickup-create`,
+> `pickup-create-by-quotation`, `delivery-proof`, `pickup-cancel`,
+> `check-coverage`, `track`; `/quotations` e `/orders` da Lalamove;
+> `calcularFrete`, `comprarFretes`, `rastrearEnvios`, `cancelarEtiquetas` do
+> Melhor Envio). `total-express` e `frota` não têm edge nem API neste repositório
+> (medido: nenhum `*total*`/`*frota*` em `supabase/functions/`), então aparecem
+> no catálogo sem operação e respondem `operacao_nao_suportada` — a tela diz
+> "não instalada" em vez de "desconhecida".
+>
+> Verificado: `tests/contracts/carrier-gateway.spec.ts` (15 casos) — catálogo,
+> recusa de transportadora/operação, handler não chamado quando a operação não é
+> declarada, exceção do adaptador virando envelope, `dryRun` repassado, status por
+> tipo de falha, circuito de uma não travando a outra, `orderId` obrigatório na
+> Lalamove. `carrier-gateway` entrou em `EXIGEM_REQUIRE_USER` do
+> `edgeAuthContract.test.ts` (o gate de auth das edges).
+>
+> Não feito nesta etapa (depende das seguintes): o front ainda chama
+> `rodonaves-api`/`lalamove-api`/`melhor-envio-api` direto — a troca é da etapa
+> 035, quando a tela existir; 027 substitui o repasse da Rodonaves por adaptador
+> nativo com o dicionário da 016. Credenciais (031) seguem nos segredos.
 
 ### 027 — Adaptador Rodonaves
 
