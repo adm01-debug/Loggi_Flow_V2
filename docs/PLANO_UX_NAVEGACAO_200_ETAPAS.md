@@ -616,6 +616,15 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 161/162 (mapa utilizavel e gesto nativo respeitado)
+
+- `src/components/common/MapaUtilizavel.tsx` (novo): envolve um mapa com `data-no-swipe` (o gesto de voltar do `useTouchGestures` deixa de disparar quando o usuario arrasta o mapa para a direita) e, depois que o MapLibre sobe, desliga `dragPan` de um dedo com `touchZoomRotate` ligado — um dedo rola a pagina, dois dedos movem o mapa, e os controles de zoom continuam.
+- `src/lib/gestosDoMapa.ts` + teste (2 casos): regra dos gestos em funcao pura, sem depender do MapLibre.
+- `src/pages/RastreamentoMotorista.tsx`: o mapa tinha `min-h-[500px]` fixo e prendia o dedo no celular; agora tem altura propria de `60vh` (minimo 320px, maximo 520px) e o layout de desktop (`lg:min-h-[500px]`) fica igual ao de antes.
+- `src/components/dashboard/LogisticsMapWidget.tsx`: mesmo wrapper e `min-h-[280px]`, para o mapa do painel nunca colapsar quando o cartao e estreito.
+- O gesto de voltar da etapa 028 ja respeitava `data-no-swipe`; nenhum elemento usava o atributo antes desta etapa.
+- `npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0; `npx vitest run src/lib src/components/dashboard src/pages` = 616 testes verdes.
+
 ### Executado — etapa 160 (formulario longo no celular)
 
 - `src/components/ui/dialog.tsx` (`DialogFooter`): o rodape ja era fixo (etapa 080); agora respeita `env(safe-area-inset-bottom)` no celular (nao fica sob a barra de gestos) e os botoes ocupam a largura toda abaixo de `sm`, sem encostar no teclado aberto.

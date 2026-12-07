@@ -22,6 +22,7 @@ import { useRealtime } from "@/hooks/data/useRealtime";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { MapaUtilizavel } from "@/components/common/MapaUtilizavel";
 import Map, { Marker, NavigationControl } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_STYLE_DARK } from "@/lib/mapStyles";
@@ -191,7 +192,7 @@ export default function RastreamentoMotorista() {
         )}
         {selectedOrder ? (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 card-base p-0 min-h-[500px] overflow-hidden relative border-none bg-black">
+            <MapaUtilizavel className="lg:col-span-2 card-base p-0 h-[60vh] min-h-[320px] max-h-[520px] lg:h-auto lg:min-h-[500px] lg:max-h-none overflow-hidden relative border-none bg-black">
               {(() => {
                 if (isLoading) {
                   return (
@@ -267,7 +268,7 @@ export default function RastreamentoMotorista() {
                   </div>
                 );
               })()}
-            </div>
+            </MapaUtilizavel>
             <div className="space-y-4">
               <div className="card-base p-4">
                 <div className="flex items-center gap-3 mb-4">

@@ -12,6 +12,7 @@ import Map, {
 } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { resolveMapStyle } from "@/lib/mapStyles";
+import { MapaUtilizavel } from "@/components/common/MapaUtilizavel";
 import {
   Card,
   CardContent,
@@ -690,7 +691,7 @@ export function LogisticsMapWidget() {
           </div>
 
           {/* Map Area */}
-          <div className="flex-1 rounded-[1.5rem] overflow-hidden border border-white/10 relative shadow-inner group/map">
+          <MapaUtilizavel className="flex-1 min-h-[280px] rounded-[1.5rem] overflow-hidden border border-white/10 relative shadow-inner group/map">
             <Map
               {...viewState}
               onMove={(evt) => setViewState(evt.viewState)}
@@ -1051,7 +1052,7 @@ export function LogisticsMapWidget() {
                 </div>
               )}
             </div>
-          </div>
+          </MapaUtilizavel>
         </CardContent>
       </div>
 
