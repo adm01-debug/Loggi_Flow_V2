@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -67,6 +67,17 @@ function nomeTransportadora(cotacao: CotacaoMulticanal) {
     "Transportadora não identificada"
   );
 }
+
+// Etapas 095/096 do plano de UX: as cotações automáticas (Rodonaves, Melhor
+// Envio e Lalamove) são disparadas em paralelo ao Nexus Blast. Nomear os canais
+// permite mostrar o andamento real e repetir só o que falhou.
+type CanalAutomatico = "Rodonaves" | "Melhor Envio" | "Lalamove";
+const CANAIS_AUTOMATICOS: CanalAutomatico[] = [
+  "Rodonaves",
+  "Melhor Envio",
+  "Lalamove",
+];
+type StatusCanal = "aguardando" | "andamento" | "ok" | "falha";
 
 function notificarFimDoBlast(succeeded: number, total: number, falhas: number) {
   if (falhas === 0) {
@@ -144,7 +155,25 @@ export default function CotacaoMultiCanal() {
   const [blastFalhas, setBlastFalhas] = useState<
     { transportadora: string; mensagem: string }[]
   >([]);
+  // Etapa 098: resultado do Blast com os registros criados na cotação.
+  const [blastConcluido, setBlastConcluido] = useState<{
+    sucesso: number;
+    falhas: number;
+    itens: { nome: string; cotacaoId?: string }[];
+  } | null>(null);
   const [nexusStrategy, setNexusStrategy] = useState("Normal");
+  // Etapas 095-098: andamento real do Nexus Blast e das cotações automáticas.
+  const [blastItemAtual, setBlastItemAtual] = useState("");
+  const [blastConcluidos, setBlastConcluidos] = useState(0);
+  const [blastCancelado, setBlastCancelado] = useState(false);
+  const [statusCanais, setStatusCanais] = useState<
+    Record<CanalAutomatico, StatusCanal>
+  >({ Rodonaves: "aguardando", "Melhor Envio": "aguardando", Lalamove: "aguardando" });
+  const [falhasCanais, setFalhasCanais] = useState<
+    Partial<Record<CanalAutomatico, string>>
+  >({});
+  // Fonte do cancelamento: o laço do Blast lê a ref (sem esperar render).
+  const cancelarBlastRef = useRef(false);
 
   // 3.19 - pesos reais da tabela freight_selection_rules (evita UI divergente
   // e Select sem efeito). Valores espelham a migration 20260517131144.
@@ -205,6 +234,115 @@ export default function CotacaoMultiCanal() {
     });
   };
 
+  // Etapas 095/096: dispara os canais automáticos um a um, guardando status e
+  // mensagem de erro de cada um. `somente` repete só o que falhou.
+  const consultarCanaisAutomaticos = async (
+    disponiveis: TransportadoraComCanal[],
+    somente?: CanalAutomatico[],
+  ) => {
+    const alvos = somente ?? CANAIS_AUTOMATICOS.filter(
+      (c) => c !== "Lalamove" || lalamoveAtiva,
+    );
+    if (alvos.length === 0) return;
+
+    const peso = parseFloat(pesoKg);
+    const valor = valorMercadoria ? parseFloat(valorMercadoria) : 0;
+    const vol = parseInt(volumes) || 1;
+    const cepOrigem = origemCep.replace(/\D/g, "");
+    const cepDestino = destinoCep.replace(/\D/g, "");
+
+    setStatusCanais((atual) => {
+      const proximo = { ...atual };
+      alvos.forEach((c) => {
+        proximo[c] = "andamento";
+      });
+      return proximo;
+    });
+    setFalhasCanais((atual) => {
+      const proximo = { ...atual };
+      alvos.forEach((c) => {
+        delete proximo[c];
+      });
+      return proximo;
+    });
+
+    await Promise.all(
+      alvos.map(async (canal) => {
+        try {
+          if (canal === "Rodonaves") {
+            const res = await rodonaves.getQuotationAsync({
+              cepOrigem,
+              cepDestino,
+              peso,
+              volumes: vol,
+              valorMercadoria: valor,
+            });
+            if (!res?.data) throw new Error("A Rodonaves não retornou cotação");
+            registrarCotacaoExterna(disponiveis, {
+              nome: "Rodonaves",
+              valor_cotado: res.data.Valor ?? null,
+              prazo_dias: res.data.PrazoEntrega ?? null,
+              observacoes: "Cotação automática API Rodonaves",
+            });
+          } else if (canal === "Melhor Envio") {
+            const res: unknown = await melhorEnvio.calcularFrete.mutateAsync({
+              from: { postal_code: cepOrigem },
+              to: { postal_code: cepDestino },
+              volumes: [{ width: 20, height: 20, length: 20, weight: peso }],
+            });
+            if (!Array.isArray(res)) {
+              throw new Error("O Melhor Envio não retornou cotações");
+            }
+            type MEOption = {
+              name?: string;
+              price?: string | number;
+              delivery_range?: { max?: number };
+              delivery_time?: number;
+              error?: unknown;
+            };
+            const opcoes = (res as MEOption[]).filter((o) => !o.error);
+            if (opcoes.length === 0) {
+              throw new Error("Nenhum serviço do Melhor Envio respondeu");
+            }
+            opcoes.forEach((option) => {
+              registrarCotacaoExterna(disponiveis, {
+                nome: "Melhor Envio",
+                valor_cotado: parseFloat(String(option.price ?? "0")),
+                prazo_dias:
+                  option.delivery_range?.max ?? option.delivery_time ?? null,
+                observacoes: `Melhor Envio — serviço: ${option.name}`,
+              });
+            });
+          } else {
+            const res = await lalamove.getQuotation.mutateAsync({
+              stops: [
+                { lat: 0, lng: 0, address: cepOrigem },
+                { lat: 0, lng: 0, address: cepDestino },
+              ],
+            });
+            if (!res?.priceBreakdown) {
+              throw new Error("A Lalamove não retornou preço");
+            }
+            registrarCotacaoExterna(disponiveis, {
+              nome: "Lalamove",
+              valor_cotado: parseFloat(res.priceBreakdown.total),
+              prazo_dias: 1,
+              observacoes: "Cotação automática Lalamove",
+            });
+          }
+          setStatusCanais((atual) => ({ ...atual, [canal]: "ok" }));
+        } catch (e) {
+          const mensagem = e instanceof Error ? e.message : String(e);
+          setStatusCanais((atual) => ({ ...atual, [canal]: "falha" }));
+          setFalhasCanais((atual) => ({ ...atual, [canal]: mensagem }));
+        }
+      }),
+    );
+  };
+
+  const repetirCanal = (canal: CanalAutomatico) =>
+    consultarCanaisAutomaticos(carriers, [canal]);
+
   const handleSearch = async () => {
     if (!origemEstado || !destinoEstado) {
       toast.error("Selecione os estados de origem e destino");
@@ -247,96 +385,10 @@ export default function CotacaoMultiCanal() {
       });
       setCarriers(enriched);
 
-      // 2. Automated API Quotes (Rodonaves, Melhor Envio, Lalamove)
+      // 2. Cotações automáticas. Etapa 095: cada canal roda isolado, com status
+      // próprio; falha de um não derruba os outros nem some no console.
       if (origemCep && destinoCep && pesoKg) {
-        const cleanedOrigemCep = origemCep.replace(/\D/g, "");
-        const cleanedDestinoCep = destinoCep.replace(/\D/g, "");
-        const weight = parseFloat(pesoKg);
-        const value = valorMercadoria ? parseFloat(valorMercadoria) : 0;
-        const vol = parseInt(volumes) || 1;
-
-        // Rodonaves
-        rodonaves
-          .getQuotationAsync({
-            cepOrigem: cleanedOrigemCep,
-            cepDestino: cleanedDestinoCep,
-            peso: weight,
-            volumes: vol,
-            valorMercadoria: value,
-          })
-          .then((res) => {
-            if (res?.data) {
-              registrarCotacaoExterna(enriched, {
-                nome: "Rodonaves",
-                valor_cotado: res.data.Valor ?? null,
-                prazo_dias: res.data.PrazoEntrega ?? null,
-                observacoes: "Cotação automática API Rodonaves",
-              });
-            }
-          })
-          .catch((e) => {
-            // Log errors to a safe sink or ignore in production
-          });
-
-        // Melhor Envio
-        melhorEnvio.calcularFrete
-          .mutateAsync({
-            from: { postal_code: cleanedOrigemCep },
-            to: { postal_code: cleanedDestinoCep },
-            volumes: [{ width: 20, height: 20, length: 20, weight: weight }], // Default volume if not provided
-          })
-          .then((res: unknown) => {
-            if (Array.isArray(res)) {
-              type MEOption = {
-                id?: string | number;
-                name?: string;
-                price?: string | number;
-                delivery_range?: { max?: number };
-                delivery_time?: number;
-                error?: unknown;
-              };
-              (res as MEOption[]).forEach((option) => {
-                if (!option.error) {
-                  registrarCotacaoExterna(enriched, {
-                    nome: "Melhor Envio",
-                    valor_cotado: parseFloat(String(option.price ?? "0")),
-                    prazo_dias:
-                      option.delivery_range?.max ??
-                      option.delivery_time ??
-                      null,
-                    observacoes: `Melhor Envio — serviço: ${option.name}`,
-                  });
-                }
-              });
-            }
-          })
-
-          .catch((e) => {
-            // Silent catch
-          });
-
-        // Lalamove (Simplified)
-        if (lalamoveAtiva)
-          lalamove.getQuotation
-            .mutateAsync({
-              stops: [
-                { lat: 0, lng: 0, address: cleanedOrigemCep }, // Lalamove usually needs real addresses/coords
-                { lat: 0, lng: 0, address: cleanedDestinoCep },
-              ],
-            })
-            .then((res) => {
-              if (res?.priceBreakdown) {
-                registrarCotacaoExterna(enriched, {
-                  nome: "Lalamove",
-                  valor_cotado: parseFloat(res.priceBreakdown.total),
-                  prazo_dias: 1, // Lalamove is usually same day
-                  observacoes: "Cotação automática Lalamove",
-                });
-              }
-            })
-            .catch((e) => {
-              // Silent catch
-            });
+        void consultarCanaisAutomaticos(enriched);
       }
 
       if (enriched.length === 0)
@@ -353,13 +405,14 @@ export default function CotacaoMultiCanal() {
     }
   };
 
-  const registrarCotacaoPendente = (
+  // Devolve o id da cotação criada (etapa 098: a tela de conclusão leva ao registro).
+  const registrarCotacaoPendente = async (
     carrier: TransportadoraComCanal,
     canal: "whatsapp" | "email",
     pesoKgValue: number | undefined,
     observacoes: string,
   ) => {
-    createCotacao.mutate({
+    const criada = await createCotacao.mutateAsync({
       transportadora_id: carrier.transportadora_id,
       canal,
       origem_estado: origemEstado,
@@ -368,6 +421,7 @@ export default function CotacaoMultiCanal() {
       volumes: parseInt(volumes),
       observacoes,
     });
+    return (criada as { id?: string } | undefined)?.id;
   };
 
   const enviarCotacaoWhatsappEmpresa = async (
@@ -398,7 +452,7 @@ export default function CotacaoMultiCanal() {
       volumes,
       valor_mercadoria: valorMercadoria || undefined,
     });
-    registrarCotacaoPendente(
+    return registrarCotacaoPendente(
       carrier,
       "whatsapp",
       pesoKg ? parseFloat(pesoKg) : undefined,
@@ -406,10 +460,11 @@ export default function CotacaoMultiCanal() {
     );
   };
 
-  const cotarOuRegistrar = async (carrier: TransportadoraComCanal) => {
+  const cotarOuRegistrar = async (
+    carrier: TransportadoraComCanal,
+  ): Promise<string | undefined> => {
     if (carrier.canal_cotacao === "api") {
-      await handleCotarAPI(carrier);
-      return;
+      return handleCotarAPI(carrier);
     }
 
     if (carrier.canal_cotacao === "whatsapp") {
@@ -417,19 +472,17 @@ export default function CotacaoMultiCanal() {
       // de verdade pela Evolution. Sem isso, mantem o registro honesto: cotacao
       // pendente aguardando resposta manual da transportadora.
       if (conexaoEscolhida && paraWhatsappE164(carrier.whatsapp)) {
-        await enviarCotacaoWhatsappEmpresa(carrier);
-        return;
+        return enviarCotacaoWhatsappEmpresa(carrier);
       }
-      registrarCotacaoPendente(
+      return registrarCotacaoPendente(
         carrier,
         "whatsapp",
         pesoKg ? parseFloat(pesoKg) : undefined,
         "Nexus Blast: Aguardando RPA/WhatsApp",
       );
-      return;
     }
 
-    registrarCotacaoPendente(
+    return registrarCotacaoPendente(
       carrier,
       "email",
       pesoKg ? parseFloat(pesoKg) : undefined,
@@ -446,19 +499,33 @@ export default function CotacaoMultiCanal() {
     setIsBlasting(true);
     setBlastProgress(0);
     setBlastFalhas([]);
+    setBlastItemAtual("");
+    setBlastConcluidos(0);
+    setBlastCancelado(false);
+    setBlastConcluido(null);
+    cancelarBlastRef.current = false;
     toast.info("Iniciando Nexus Blast: Cotação Automatizada em Massa");
 
     // `completed` mede andamento (a barra precisa chegar a 100%); `succeeded`
     // mede quantas realmente voltaram. São números diferentes.
     let completed = 0;
     let succeeded = 0;
+    const itens: { nome: string; cotacaoId?: string }[] = [];
     const falhas: { transportadora: string; mensagem: string }[] = [];
     const total = carriers.length;
 
     for (const carrier of carriers) {
+      // Etapa 097: cancelar para o laço antes do próximo item; o que já saiu
+      // fica registrado e é informado no fim.
+      if (cancelarBlastRef.current) break;
+      setBlastItemAtual(carrier.transportadora?.nome_fantasia || "Transportadora");
       try {
-        await cotarOuRegistrar(carrier);
+        const cotacaoId = await cotarOuRegistrar(carrier);
         succeeded++;
+        itens.push({
+          nome: carrier.transportadora?.nome_fantasia || "Transportadora",
+          cotacaoId,
+        });
       } catch (e) {
         console.error(
           `Erro ao cotar com ${carrier.transportadora?.nome_fantasia}:`,
@@ -470,13 +537,78 @@ export default function CotacaoMultiCanal() {
         });
       }
       completed++;
+      setBlastConcluidos(completed);
       setBlastProgress(Math.round((completed / total) * 100));
     }
 
     setIsBlasting(false);
+    setBlastItemAtual("");
     setBlastFalhas(falhas);
+    setBlastConcluido({ sucesso: succeeded, falhas: falhas.length, itens });
 
+    if (cancelarBlastRef.current) {
+      toast.info(
+        `Nexus Blast cancelado: ${succeeded} de ${completed} enviados antes de parar, ${total - completed} não enviados.`,
+      );
+      return;
+    }
     notificarFimDoBlast(succeeded, total, falhas.length);
+  };
+
+  const cancelarBlast = () => {
+    cancelarBlastRef.current = true;
+    setBlastCancelado(true);
+  };
+
+  // Etapa 095: repete só as transportadoras que falharam, sem refazer as que
+  // já responderam.
+  const repetirFalhasDoBlast = async () => {
+    const nomes = new Set(blastFalhas.map((f) => f.transportadora));
+    const alvo = carriers.filter((c) =>
+      nomes.has(c.transportadora?.nome_fantasia || "N/A"),
+    );
+    if (alvo.length === 0) return;
+
+    setIsBlasting(true);
+    setBlastFalhas([]);
+    setBlastConcluidos(0);
+    setBlastCancelado(false);
+    setBlastConcluido(null);
+    cancelarBlastRef.current = false;
+
+    let feitos = 0;
+    let ok = 0;
+    const novosItens: { nome: string; cotacaoId?: string }[] = [];
+    const novasFalhas: { transportadora: string; mensagem: string }[] = [];
+    for (const carrier of alvo) {
+      if (cancelarBlastRef.current) break;
+      setBlastItemAtual(carrier.transportadora?.nome_fantasia || "Transportadora");
+      try {
+        const cotacaoId = await cotarOuRegistrar(carrier);
+        ok++;
+        novosItens.push({
+          nome: carrier.transportadora?.nome_fantasia || "Transportadora",
+          cotacaoId,
+        });
+      } catch (e) {
+        novasFalhas.push({
+          transportadora: carrier.transportadora?.nome_fantasia || "N/A",
+          mensagem: e instanceof Error ? e.message : String(e),
+        });
+      }
+      feitos++;
+      setBlastConcluidos(feitos);
+      setBlastProgress(Math.round((feitos / alvo.length) * 100));
+    }
+    setIsBlasting(false);
+    setBlastItemAtual("");
+    setBlastFalhas(novasFalhas);
+    setBlastConcluido({
+      sucesso: ok,
+      falhas: novasFalhas.length,
+      itens: novosItens,
+    });
+    notificarFimDoBlast(ok, alvo.length, novasFalhas.length);
   };
 
   const handleCotarAPI = async (carrier: TransportadoraComCanal) => {
@@ -487,7 +619,7 @@ export default function CotacaoMultiCanal() {
     const valorCalculado =
       (carrier.taxa_fixa || 0) +
       (carrier.preco_por_kg || 0) * parseFloat(pesoKg);
-    await createCotacao.mutateAsync({
+    const criada = await createCotacao.mutateAsync({
       transportadora_id: carrier.transportadora_id,
       canal: "api",
       origem_estado: origemEstado,
@@ -505,6 +637,7 @@ export default function CotacaoMultiCanal() {
         "Cotação via Nexus Blast (API) — aguardando resposta da transportadora",
       status: "pendente",
     });
+    return (criada as { id?: string } | undefined)?.id;
   };
 
   const handleCotarWhatsApp = (carrier: TransportadoraComCanal) => {
@@ -838,13 +971,114 @@ export default function CotacaoMultiCanal() {
                 </span>
               </div>
               <Progress value={blastProgress} className="h-2" />
-              <p className="text-xs text-muted-foreground mt-2">
-                Conectando APIs e disparando gatilhos de RPA para
-                transportadoras sem API direta.
-              </p>
+              <div className="mt-2 flex items-end justify-between gap-4">
+                <p className="text-xs text-muted-foreground">
+                  {blastConcluidos} de {carriers.length} processadas
+                  {blastItemAtual ? ` — agora: ${blastItemAtual}` : ""}
+                  {blastCancelado
+                    ? " — cancelando, o que já saiu fica registrado"
+                    : ""}
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={cancelarBlast}
+                  disabled={blastCancelado}
+                >
+                  {blastCancelado ? "Cancelando..." : "Cancelar envio"}
+                </Button>
+              </div>
             </CardContent>
           </Card>
         )}
+
+        {!isBlasting && blastConcluido && (
+          <Card className="border-primary/40 bg-primary/5">
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <CheckCircle2 className="h-4 w-4 text-primary" />
+                Nexus Blast concluído: {blastConcluido.sucesso} enviada(s) e{" "}
+                {blastConcluido.falhas} com falha
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {blastConcluido.itens.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {blastConcluido.itens.map((item) => (
+                    <Badge
+                      key={`${item.nome}-${item.cotacaoId ?? ""}`}
+                      variant="secondary"
+                      className="gap-1"
+                    >
+                      {item.nome}
+                      {item.cotacaoId && (
+                        <button
+                          type="button"
+                          className="underline underline-offset-2"
+                          onClick={() =>
+                            setSelectedCarrier(
+                              carriers.find(
+                                (c) =>
+                                  (c.transportadora?.nome_fantasia ||
+                                    "Transportadora") === item.nome,
+                              ) ?? null,
+                            )
+                          }
+                        >
+                          ver
+                        </button>
+                      )}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {blastConcluido.falhas > 0 && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void repetirFalhasDoBlast()}
+                  >
+                    <Timer className="mr-2 h-4 w-4" /> Repetir só as{" "}
+                    {blastConcluido.falhas} com falha
+                  </Button>
+                )}
+                <Button size="sm" onClick={() => void refetchCotacoes()}>
+                  Ver cotações registradas
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setBlastConcluido(null)}
+                >
+                  Fechar
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {Object.keys(falhasCanais).length > 0 &&
+          Object.entries(falhasCanais).map(([canal, mensagem]) => (
+            <Card key={canal} className="border-destructive/40 bg-destructive/5">
+              <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div className="text-xs">
+                  <span className="font-medium text-destructive">
+                    {canal} não respondeu
+                  </span>
+                  <span className="text-muted-foreground"> — {mensagem}</span>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={statusCanais[canal as CanalAutomatico] === "andamento"}
+                  onClick={() => void repetirCanal(canal as CanalAutomatico)}
+                >
+                  Repetir {canal}
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1 space-y-6">
