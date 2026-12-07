@@ -1,5 +1,5 @@
 import { lazy, Suspense, memo } from "react";
-import { ArrowLeft, Zap, Coins, Flame, User, Trophy, LogOut, ChevronRight, History } from "lucide-react";
+import { ArrowLeft, Zap, Coins, Flame, User, Trophy, LogOut, ChevronRight, History, Keyboard } from "lucide-react";
 import { RealtimeStatus } from "@/components/common/RealtimeStatus";
 import { SystemPulse } from "./SystemPulse";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -18,6 +18,7 @@ import { useGamification } from "@/hooks/gamification/useGamification";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { supabase } from "@/integrations/supabase/client";
 import { hapticFeedback } from "@/utils/haptics";
+import { abrirAtalhos } from "@/lib/atalhosTeclado";
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -240,6 +241,13 @@ export const Header = memo(function Header() {
             <DropdownMenuItem onClick={() => navigate("/conquistas")} className="font-medium">
               <Trophy className="w-4 h-4 mr-2 text-primary" />
               Minhas Conquistas
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => abrirAtalhos()}
+              className="font-medium"
+            >
+              <Keyboard className="w-4 h-4 mr-2 text-primary" />
+              Atalhos de teclado
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleSignOut} className="text-destructive font-bold focus:bg-destructive/10 focus:text-destructive">

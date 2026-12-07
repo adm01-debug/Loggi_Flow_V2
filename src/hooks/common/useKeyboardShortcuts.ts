@@ -121,6 +121,12 @@ export function useKeyboardShortcut(
       ) {
         return;
       }
+      // Etapa 132: Alt+N dentro de um campo de texto navegava e a pessoa perdia
+      // o que estava escrevendo. Atalho sem Ctrl/Cmd nunca dispara com o foco
+      // num campo editavel; Ctrl+K e Shift+? continuam valendo.
+      if (!options.ctrl && !options.meta && isTypingTarget(event.target)) {
+        return;
+      }
       const isKeyMatch = event.key.toLowerCase() === key.toLowerCase();
       const isAltMatch = !!options.alt === event.altKey;
       const isCtrlMatch = !!options.ctrl === event.ctrlKey;

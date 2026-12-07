@@ -628,6 +628,14 @@ Criado `src/lib/momentoSeguro.ts` com `haTrabalhoEmAndamento()` (diálogo aberto
 
 A regra global de `src/index.css` usava `ring-offset-background` de 2 px com a cor `--ring` (azul) — sobre o menu lateral escuro e o cabecalho de mesmo tom o anel quase nao aparecia. O bloco "ETAPA 127" troca o anel por `outline` de 2 px com `outline-offset: 2px` (branco sobre superficies escuras, `foreground` dentro de `main`) mais um `box-shadow` de 4 px na cor de destaque, aplicado a `a[href]`, `button`, `[role=tab|menuitem|button]` e `summary` em `:focus-visible` — atinge menu lateral, Voltar do cabecalho (`Header`), Voltar das paginas (`PageBackButton`), trilha (`BreadcrumbLink`) e bottom nav. `MobileBottomNav.test.tsx` continua verde (as classes antigas permanecem). O anel so aparece com teclado, nunca no clique.
 
+### Executado — etapa 132
+
+Atalho não dispara ao digitar: `useKeyboardShortcut` passa a ignorar qualquer combinação **sem Ctrl/Cmd** quando o foco está num campo editável (`isTypingTarget`). Alt+N dentro de um campo de texto não navega mais; Ctrl+K e Shift+? continuam valendo porque são universais. Dois casos novos em `src/hooks/common/useKeyboardShortcuts.test.tsx`.
+
+### Executado — etapa 133
+
+Atalhos visíveis: o guia lê `GLOBAL_SHORTCUTS` (fonte única já usada pelo handler) e agora abre também por um item **"Atalhos de teclado"** no menu do usuário do cabeçalho e por **"Atalhos"** no menu "Mais" da barra inferior. `src/lib/atalhosTeclado.ts` expõe `abrirAtalhos()` para os dois gatilhos.
+
 ### Executado — etapa 131
 
 Uma busca só: `GlobalSearch` (no cabeçalho) ficou como o único diálogo. O `SearchCommand`, que registrava o mesmo Ctrl+K e montava um botão solto no fim do shell, foi removido.

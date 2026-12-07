@@ -24,6 +24,7 @@ import {
   Building2,
   FileCheck,
   Search,
+  Keyboard,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -31,6 +32,7 @@ import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { hapticFeedback } from "@/utils/haptics";
 import { abrirBusca } from "@/lib/buscaGlobal";
+import { abrirAtalhos } from "@/lib/atalhosTeclado";
 
 interface NavItem {
   icon: React.ElementType;
@@ -105,6 +107,8 @@ const moreCategories: NavCategory[] = [
       { icon: Bell, label: "Notificações", path: "/notificacoes" },
       { icon: Shield, label: "Segurança", path: "/seguranca", requiresAdmin: true },
       { icon: Settings, label: "Configurações", path: "/configuracoes" },
+      // Etapa 133: guia de atalhos alcancavel tambem no celular.
+      { icon: Keyboard, label: "Atalhos", path: "__atalhos__" },
     ],
   },
 ];
@@ -319,7 +323,30 @@ export function MobileBottomNav() {
                       {cat.title}
                     </h3>
                     <div className="grid grid-cols-3 gap-2">
-                      {cat.items.map((item) => (
+                      {cat.items.map((item) => {
+                        if (item.path === "__atalhos__") {
+                          return (
+                            <button
+                              key={item.label}
+                              type="button"
+                              onClick={() => {
+                                hapticFeedback("light");
+                                setIsMoreOpen(false);
+                                abrirAtalhos();
+                              }}
+                              className={cn(
+                                "flex flex-col items-center gap-1.5 p-3 rounded-xl transition-all",
+                                "hover:bg-accent active:scale-95",
+                              )}
+                            >
+                              <item.icon className="w-5 h-5" />
+                              <span className="text-xs font-medium text-center leading-tight">
+                                {item.label}
+                              </span>
+                            </button>
+                          );
+                        }
+                        return (
                         <NavLink
                           key={item.path}
                           to={item.path}
@@ -335,7 +362,8 @@ export function MobileBottomNav() {
                             {item.label}
                           </span>
                         </NavLink>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 ))}
