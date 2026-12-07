@@ -316,11 +316,13 @@ de preço por kg, nunca cotação real.
 
 ### 011 — Ações bloqueadas sinalizadas
 
-- [ ] Tabela de escopo por ação (liberado / 403 / escrita) em `capabilities.ts`, agora consumida pelo front (R13)
-- [ ] Botões de ação 403 aparecem desabilitados com o motivo
-- [ ] Atualizar a tabela automaticamente quando a etapa 112 detectar liberação
+- [x] Tabela de escopo por ação (liberado / 403 / escrita) em `capabilities.ts`, agora consumida pelo front (R13)
+- [x] Botões de ação 403 aparecem desabilitados com o motivo
+- [x] Atualizar a tabela automaticamente quando a etapa 112 detectar liberação
 
 **Pronto quando:** nenhum botão chama uma ação sabidamente bloqueada.
+
+> **Executado em 2026-12-07.** `actionScope.ts` responde escopo (leitura/escrita), `canDispatch` (bloqueado com fallback pode sair), `dispatchBlockReason` e `capabilityWarning`; `aplicarLiberacoes` e o gancho da etapa 112. Botoes de comprovante de ocorrencia e cotacao TMS instavel ficam desabilitados com motivo e `useRodonavesMutation` barra a acao na origem. Contrato: `tests/contracts/rodonaves-acoes-bloqueadas.spec.ts` (13 casos).
 
 ### 012 — Testes de contrato contra os specs
 

@@ -2,6 +2,7 @@ export * from "./eventCodes";
 export * from "./trackingTypes";
 export * from "./freightHealth";
 export * from "./capabilities";
+export * from "./actionScope";
 export * from "./fallbackNotice";
 export * from "./occurrencePhase";
 export * from "./gatewaySLO";

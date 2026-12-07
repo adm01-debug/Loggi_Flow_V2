@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { useFeatureFlags } from '@/hooks/security/useFeatureFlags';
 import { isFlagDisabled, type FeatureFlagRow } from '@/lib/featureFlagValue';
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { canDispatch, dispatchBlockReason } from "@/lib/rodonaves";
 
 // ==========================================
 // TYPES
@@ -149,6 +150,12 @@ function useRodonavesMutation<TParams>(
   return useMutation({
     mutationFn: async (params: TParams) => {
       exigirAtiva();
+      // Botao de acao bloqueada nao deve chegar na edge: o motivo vai para o toast.
+      if (!canDispatch(action)) {
+        throw new Error(
+          dispatchBlockReason(action) ?? "Acao indisponivel na transportadora",
+        );
+      }
       return invokeRodonaves(action, params as object);
     },
     onSuccess: successMsg ? () => toast.success(successMsg) : undefined,
