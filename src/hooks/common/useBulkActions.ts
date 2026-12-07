@@ -2,14 +2,21 @@ import { useState, useCallback } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { playSuccessSound, playErrorSound } from "@/utils/celebrationSounds";
 import type { Database } from "@/integrations/supabase/types";
 
 type TableNames = keyof Database["public"]["Tables"];
 
 type DynamicTable = {
-  update: (v: Record<string, unknown>) => {
-    in: (c: string, v: string[]) => Promise<{ error: Error | null }>;
+  update: (
+    v: Record<string, unknown>,
+    opts: { count: "exact" },
+  ) => {
+    in: (
+      c: string,
+      v: string[],
+    ) => Promise<{ error: Error | null; count: number | null }>;
   };
 };
 
@@ -68,10 +75,13 @@ export function useBulkActions<T extends { id: string }>(
   const bulkUpdateMutation = useMutation({
     mutationFn: async ({ ids, data }: { ids: string[]; data: Partial<T> }) => {
       setIsProcessing(true);
-      const { error } = await (supabase.from(table) as unknown as DynamicTable)
-        .update(data)
+      const { error, count } = await (
+        supabase.from(table) as unknown as DynamicTable
+      )
+        .update(data, { count: "exact" })
         .in("id", ids);
       if (error) throw error;
+      assertGravou(count, "Atualizar os itens");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
@@ -90,10 +100,13 @@ export function useBulkActions<T extends { id: string }>(
   const bulkSoftDeleteMutation = useMutation({
     mutationFn: async (ids: string[]) => {
       setIsProcessing(true);
-      const { error } = await (supabase.from(table) as unknown as DynamicTable)
-        .update({ deleted_at: new Date().toISOString() })
+      const { error, count } = await (
+        supabase.from(table) as unknown as DynamicTable
+      )
+        .update({ deleted_at: new Date().toISOString() }, { count: "exact" })
         .in("id", ids);
       if (error) throw error;
+      assertGravou(count, "Mover os itens para a lixeira");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
@@ -112,10 +125,13 @@ export function useBulkActions<T extends { id: string }>(
   const bulkRestoreMutation = useMutation({
     mutationFn: async (ids: string[]) => {
       setIsProcessing(true);
-      const { error } = await (supabase.from(table) as unknown as DynamicTable)
-        .update({ deleted_at: null })
+      const { error, count } = await (
+        supabase.from(table) as unknown as DynamicTable
+      )
+        .update({ deleted_at: null }, { count: "exact" })
         .in("id", ids);
       if (error) throw error;
+      assertGravou(count, "Restaurar os itens");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });

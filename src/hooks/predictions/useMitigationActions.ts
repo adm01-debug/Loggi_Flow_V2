@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
+import { assertGravou } from "@/lib/conflitoVersao";
 import type { RootCauseCategory } from "@/lib/predictions/rootCauseAnalyzer";
 import type { MitigationPriority } from "@/lib/predictions/mitigationRecommender";
 import { textoDeFalha } from "@/lib/mensagensErro";
@@ -128,13 +129,18 @@ export function useMitigationActions() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("mitigation_actions").delete().eq("id", id);
+      const { error, count } = await supabase
+        .from("mitigation_actions")
+        .delete({ count: "exact" })
+        .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Remover a mitigação");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: KEY });
       toast.success("Mitigação removida");
     },
+    onError: (e: Error) => toast.error(`Falha ao remover: ${e.message}`),
   });
 
   return { list, create, measure, remove };

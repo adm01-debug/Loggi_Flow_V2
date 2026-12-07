@@ -12,10 +12,17 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { useBulkActions } from "./useBulkActions";
 
 const deleteMock = vi.fn();
 const updateMock = vi.fn();
+const inResult = vi.hoisted(() => ({
+  value: { error: null, count: 3 } as {
+    error: Error | null;
+    count: number | null;
+  },
+}));
 
 vi.mock("@/integrations/supabase/client", () => {
   const chain = () => {
@@ -28,7 +35,7 @@ vi.mock("@/integrations/supabase/client", () => {
         updateMock(...args);
         return api;
       },
-      in: vi.fn().mockResolvedValue({ error: null }),
+      in: vi.fn(() => Promise.resolve(inResult.value)),
     };
     return api;
   };
@@ -58,6 +65,9 @@ const items = [{ id: "a" }, { id: "b" }, { id: "c" }];
 beforeEach(() => {
   deleteMock.mockClear();
   updateMock.mockClear();
+  inResult.value = { error: null, count: 3 };
+  vi.mocked(toast.success).mockClear();
+  vi.mocked(toast.error).mockClear();
 });
 
 describe("useBulkActions — selection state", () => {
@@ -136,7 +146,7 @@ describe("useBulkActions — mutation dispatch", () => {
     act(() => result.current.selectAll(items));
     act(() => result.current.bulkUpdate({ name: "X" }));
 
-    await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ name: "X" }));
+    await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ name: "X" }, { count: "exact" }));
   });
 
   it("bulkSoftDelete writes deleted_at ISO timestamp", async () => {
@@ -173,7 +183,56 @@ describe("useBulkActions — mutation dispatch", () => {
     act(() => result.current.bulkRestore());
 
     await waitFor(() =>
-      expect(updateMock).toHaveBeenCalledWith({ deleted_at: null }),
+      expect(updateMock).toHaveBeenCalledWith(
+        { deleted_at: null },
+        { count: "exact" },
+      ),
+    );
+  });
+
+  it("count 0 (RLS filtrou tudo) vira erro e nao avisa sucesso", async () => {
+    inResult.value = { error: null, count: 0 };
+    const { Wrapper } = wrap();
+    const { result } = renderHook(
+      () =>
+        useBulkActions<{ id: string; name?: string }>({
+          table: "audit_logs" as never,
+          queryKey: ["k"],
+        }),
+      { wrapper: Wrapper },
+    );
+    act(() => result.current.selectAll(items));
+
+    act(() => result.current.bulkUpdate({ name: "X" }));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Erro ao atualizar"),
+    );
+    act(() => result.current.bulkSoftDelete());
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Erro ao mover para lixeira"),
+    );
+    act(() => result.current.bulkRestore());
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Erro ao restaurar"),
+    );
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(result.current.selectedIds).toHaveLength(3);
+  });
+
+  it("count positivo segue o caminho feliz", async () => {
+    const { Wrapper } = wrap();
+    const { result } = renderHook(
+      () =>
+        useBulkActions<{ id: string }>({
+          table: "audit_logs" as never,
+          queryKey: ["k"],
+        }),
+      { wrapper: Wrapper },
+    );
+    act(() => result.current.selectAll(items));
+    act(() => result.current.bulkSoftDelete());
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("3 itens movidos para lixeira"),
     );
   });
 
