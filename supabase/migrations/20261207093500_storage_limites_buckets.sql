@@ -11,7 +11,7 @@
 --  * documents: PickupReceiptUpload, NfAnexoUpload e DeliveryReceiptUpload aceitam image/* ou
 --    PDF SEM validar tamanho e SEM redimensionar (foto de camera direto); useDocumentUpload
 --    (DocumentUploadField/Envios) valida 10 MB e PDF/JPEG/PNG/WebP. Limite 20 MB cobre o maior
---    dos dois com folga; tipos: PDF e imagens comuns, incluindo HEIC/HEIF (foto de iPhone).
+--    dos dois com folga; tipos: PDF e imagens comuns, incluindo HEIC/HEIF (foto de iPhone) e AVIF (foto de Android novo).
 --    SVG, BMP e TIFF (que image/* deixaria passar) ficam de fora de proposito: a UI so promete
 --    "JPG, PNG ou PDF" e SVG pode carregar script.
 --
@@ -26,6 +26,6 @@ UPDATE storage.buckets
        allowed_mime_types = ARRAY[
          'application/pdf',
          'image/jpeg', 'image/png', 'image/webp', 'image/gif',
-         'image/heic', 'image/heif'
+         'image/heic', 'image/heif', 'image/avif'
        ]
  WHERE id = 'documents';
