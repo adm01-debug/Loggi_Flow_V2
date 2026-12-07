@@ -616,6 +616,13 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 163 (gesto para abrir o menu)
+
+- `src/components/layout/MenuLateralCelular.tsx` (novo): o menu lateral completo (mesma arvore do `AppSidebar`) num `Sheet` pela esquerda, com titulo acessivel; no celular ele nao existia — so a barra inferior. Teste `MenuLateralCelular.test.tsx` (2 casos: fechado nao renderiza, aberto expoe o titulo).
+- `src/hooks/ui/useGestoBordaEsquerda.ts` (novo): deslizar da borda esquerda (inicio nos primeiros 24px, 60px para a direita, desvio vertical maximo 50px) abre o menu; ignora elementos com `data-no-swipe` (mapas) — o mesmo mecanismo do gesto de voltar. Teste com 3 casos.
+- `src/components/layout/MainLayout.tsx`: estado `menuCelularAberto`, hook do gesto e o `MenuLateralCelular` montado — abre com a mesma animacao do Sheet usada pelo Assistente IA.
+- `npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0; `npx vitest run src/hooks/ui src/components/layout` = 24 testes verdes.
+
 ### Executado — etapa 161/162 (mapa utilizavel e gesto nativo respeitado)
 
 - `src/components/common/MapaUtilizavel.tsx` (novo): envolve um mapa com `data-no-swipe` (o gesto de voltar do `useTouchGestures` deixa de disparar quando o usuario arrasta o mapa para a direita) e, depois que o MapLibre sobe, desliga `dragPan` de um dedo com `touchZoomRotate` ligado — um dedo rola a pagina, dois dedos movem o mapa, e os controles de zoom continuam.
