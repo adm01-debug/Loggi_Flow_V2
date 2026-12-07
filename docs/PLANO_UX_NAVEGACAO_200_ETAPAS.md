@@ -616,6 +616,13 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 147 (dialogos sem armadilha)
+
+- `src/components/common/DetailDialog.tsx`: o titulo passou a ser `DialogTitle` (Radix) em vez de um `div` — o dialogo de detalhe de entrega/coleta/ocorrencia ficava sem nome acessivel (leitor de tela anunciando so "dialogo", e o Radix reclamando no console).
+- `src/components/ui/command.tsx`: `CommandDialog` (busca global) ganhou `DialogTitle` `sr-only` "Busca global"; era o unico `DialogContent` do projeto sem titulo.
+- Conferido: nenhum dialogo do projeto usa `modal={false}`, entao o foco ja fica preso e `Esc` e tratado pelo proprio dialogo; a guarda de atalhos (`useKeyboardShortcuts.ts:153-157`) ja ignora `[role=dialog]` aberto; `ConfirmProvider` usa `AlertDialog` com titulo e descricao.
+- `src/components/common/DetailDialog.test.tsx`: 2 casos — titulo como nome acessivel com foco dentro do dialogo; `Esc` fecha pelo dialogo (`onOpenChange(false)`). Retorno do foco ao gatilho continua coberto em `src/components/ui/dialog.test.tsx` (etapa 081). `npx vitest run src/components/common/DetailDialog.test.tsx src/components/ui/dialog.test.tsx` = 5 verdes; `npx tsc --noEmit` e `npm run lint:budget` 0/0.
+
 ### Executado — etapa 146 (listagens anunciadas para leitor de tela)
 
 - `src/components/ui/table.tsx`: `TableHead` ganhou `scope` (padrao `"col"`), aplicado antes do spread das props — cabecalho de coluna passa a ser anunciado junto com a celula; cabeçalho de linha continua possivel com `scope="row"`.
