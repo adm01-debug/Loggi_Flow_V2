@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/ui/use-toast";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 /**
  * Ficha docs/pendencias/09-02-tabelas-sem-ref.md: `freight_webhooks` só tinha
@@ -107,11 +108,15 @@ export function FreightWebhooksTab({
 
   const alternar = useMutation({
     mutationFn: async ({ id, ativo }: { id: string; ativo: boolean }) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("freight_webhooks")
-        .update({ is_active: ativo, updated_at: new Date().toISOString() })
+        .update(
+          { is_active: ativo, updated_at: new Date().toISOString() },
+          { count: "exact" },
+        )
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Alterar o webhook");
     },
     onSuccess: () =>
       queryClient.invalidateQueries({
@@ -127,11 +132,12 @@ export function FreightWebhooksTab({
 
   const remover = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("freight_webhooks")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Remover o webhook");
     },
     onSuccess: () =>
       queryClient.invalidateQueries({

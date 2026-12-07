@@ -64,6 +64,7 @@ import { toast } from "sonner";
 import { Coleta, ColetaStatus } from "@/components/coletas/types";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { motion, AnimatePresence } from "framer-motion";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 const statusConfig: Record<
   ColetaStatus,
@@ -190,11 +191,12 @@ export default function Coletas() {
 
   const deleteColetaMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("coletas")
-        .update({ deleted_at: new Date().toISOString() })
+        .update({ deleted_at: new Date().toISOString() }, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Mover a coleta para a lixeira");
     },
     onSuccess: (_data, id) => {
       qc.invalidateQueries({ queryKey: COLETAS_QUERY_KEY });
@@ -210,11 +212,12 @@ export default function Coletas() {
 
   const restoreColetaMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("coletas")
-        .update({ deleted_at: null })
+        .update({ deleted_at: null }, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Restaurar a coleta");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: COLETAS_QUERY_KEY });
