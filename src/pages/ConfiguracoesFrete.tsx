@@ -3,6 +3,7 @@ import { useState } from "react";
 import { sanitizarUrlSupabase } from "@/lib/supabaseEnv";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import {
   Card,
   CardContent,
@@ -109,6 +110,18 @@ export default function FreightConfig() {
   const [novoGatewayModal, setNovoGatewayModal] = useState(false);
   const [novoGatewayTransp, setNovoGatewayTransp] = useState("");
   const [novoGatewayUrl, setNovoGatewayUrl] = useState("");
+  // Etapa 076: Esc e clique fora só abandonam a região ou o gateway depois de confirmar.
+  const { confirm } = useConfirm();
+  const guardRegiao = useDirtyDialogGuard({
+    isDirty: novaRegiao.trim().length > 0,
+    confirm,
+    onConfirmClose: () => setNovaRegiaoModal(false),
+  });
+  const guardGateway = useDirtyDialogGuard({
+    isDirty: novoGatewayUrl.trim().length > 0 || novoGatewayTransp.length > 0,
+    confirm,
+    onConfirmClose: () => setNovoGatewayModal(false),
+  });
   const [novoGatewayCodigo, setNovoGatewayCodigo] = useState("");
   const [parserCarrierId, setParserCarrierId] = useState("");
   // Os dois interruptores desta aba eram `useState(true)` sem persistência e sem
@@ -1342,7 +1355,7 @@ export default function FreightConfig() {
         </Tabs>
 
         <Dialog open={novaRegiaoModal} onOpenChange={setNovaRegiaoModal}>
-          <DialogContent>
+          <DialogContent {...guardRegiao}>
             <DialogHeader icon={<Map className="h-5 w-5" />}>
               <DialogTitle>Nova Região na Malha</DialogTitle>
               <DialogDescription>
@@ -1384,7 +1397,7 @@ export default function FreightConfig() {
         </Dialog>
 
         <Dialog open={novoGatewayModal} onOpenChange={setNovoGatewayModal}>
-          <DialogContent>
+          <DialogContent {...guardGateway}>
             <DialogHeader icon={<Globe className="h-5 w-5" />}>
               <DialogTitle>Novo Gateway de Resposta</DialogTitle>
               <DialogDescription>

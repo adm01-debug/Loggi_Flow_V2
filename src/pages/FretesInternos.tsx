@@ -1,6 +1,8 @@
 /* eslint-disable max-lines */
 import { FormFields } from "./FretesInternosForm";
 import { emptyForm } from "./FretesInternosForm.schema";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { useState } from "react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { SortIcon } from "@/components/common/SortIcon";
@@ -143,6 +145,19 @@ export default function FretesInternos() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<FreteInterno | null>(null);
   const [form, setForm] = useState(emptyForm);
+  // Etapa 076: Esc e clique fora só abandonam o frete depois de confirmar.
+  const { confirm } = useConfirm();
+  const formSujo = JSON.stringify(form) !== JSON.stringify(emptyForm);
+  const guardNovo = useDirtyDialogGuard({
+    isDirty: formSujo && isCreateOpen,
+    confirm,
+    onConfirmClose: () => setIsCreateOpen(false),
+  });
+  const guardEditar = useDirtyDialogGuard({
+    isDirty: formSujo && isEditOpen,
+    confirm,
+    onConfirmClose: () => setIsEditOpen(false),
+  });
 
   const {
     data: fretes = [],
@@ -606,7 +621,7 @@ export default function FretesInternos() {
           )}
 
           <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-            <DialogContent className="max-w-lg">
+            <DialogContent className="max-w-lg" {...guardNovo}>
               <DialogHeader>
                 <DialogTitle>Novo Frete</DialogTitle>
               </DialogHeader>
@@ -633,7 +648,7 @@ export default function FretesInternos() {
             </DialogContent>
           </Dialog>
           <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-            <DialogContent className="max-w-lg">
+            <DialogContent className="max-w-lg" {...guardEditar}>
               <DialogHeader>
                 <DialogTitle>Editar Frete</DialogTitle>
               </DialogHeader>
