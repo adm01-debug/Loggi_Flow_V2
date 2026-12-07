@@ -1,3 +1,4 @@
+-- SECURITY DEFINER justificado: compute_db_slo_for grava db_slo_daily, que o usuario nao escreve por RLS; o gate has_role(admin) foi adicionado e cron/service_role (sem auth.uid) seguem permitidos.
 -- compute_db_slo_for era SECURITY DEFINER executável por qualquer usuário logado,
 -- sem checagem de papel: qualquer um podia reescrever o SLO diário. A tela
 -- "Recalcular dia" (SloTrendCard) passa a chamá-la; o gate abaixo restringe a admin.
