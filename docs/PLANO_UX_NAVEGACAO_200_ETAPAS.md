@@ -616,6 +616,28 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 190 (densidade vale no menu, na barra inferior e no cabeçalho)
+
+A escolha Compacta/Confortável só chegava às tabelas (`--table-padding`, `--density-font-size`) e ao padding
+dos cartões (`--ui-padding` em `.p-4`/`.md:p-6`). O menu lateral, a barra inferior do celular e o cabeçalho
+tinham espaçamento fixo: com o menu compacto, um operador de tela pequena continuava vendo os mesmos itens por
+rolagem, e o cabeçalho gastava a mesma largura independente da preferência.
+
+- `src/features/preferences/densityTokens.ts`: dois tokens novos por densidade — `--density-nav-item-padding`
+  (vertical dos itens de navegação: 0,25 / 0,5 / 0,75 rem) e `--density-shell-padding-x` (horizontal do shell:
+  0,75 / 1 / 1,5 rem). Os itens largos (menu principal, "Retomar tour") derivam `1,5×` do token; os estreitos
+  (gamificação, administração) derivam `0,75×` do padding horizontal.
+- `src/components/layout/AppSidebar.tsx`: os 7 itens de navegação passaram a ler os dois tokens; o valor padrão
+  (`0,5 rem` vertical, `1 rem` horizontal) reproduz exatamente as classes anteriores, então ninguém vê mudança
+  sem escolher densidade.
+- `src/components/layout/Header.tsx`: `px-4 sm:px-10` virou `var(--density-shell-padding-x)` com `2,5×` no
+  desktop — padrão = 1 rem / 2,5 rem, idêntico ao anterior.
+- `src/components/layout/MobileBottomNav.tsx`: os quatro itens deixaram de ter `py-2` fixo; a altura mínima de
+  toque (`min-h-16`, 64 px) foi mantida de propósito para não encolher a área do dedo.
+- `src/features/preferences/densidadeShell.test.ts` (6): padrão preserva os valores antigos, as três densidades
+  produzem espaçamentos distintos, as variáveis são escritas junto das de tabela, e os três arquivos de layout
+  consomem os tokens (o teste falha se alguém voltar a fixar `px-4 py-3`/`px-3 py-2`/`py-2 px-1`).
+
 ### Executado — etapa 189 (movimento reduzido vale no shell)
 
 A etapa 119 zerou `animation` e `transition` no CSS, mas o shell anima em **JavaScript**: a barra inferior

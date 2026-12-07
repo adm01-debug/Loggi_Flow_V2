@@ -161,7 +161,7 @@ export function MobileBottomNav() {
             aria-label={canGoBack ? "Voltar para a tela anterior" : "Início"}
             aria-current={!canGoBack && location.pathname === "/" ? "page" : undefined}
             className={cn(
-              "flex flex-col items-center justify-center flex-1 py-2 px-1 relative transition-all duration-300 active:scale-90",
+              "flex flex-col items-center justify-center flex-1 py-[var(--density-nav-item-padding,0.5rem)] px-1 relative transition-all duration-300 active:scale-90",
               !canGoBack && location.pathname === "/"
                 ? "text-primary"
                 : "text-nav-foreground",
@@ -207,7 +207,7 @@ export function MobileBottomNav() {
                     abrirBusca();
                   }}
                   className={cn(
-                    "flex flex-col items-center justify-center flex-1 py-2 px-1",
+                    "flex flex-col items-center justify-center flex-1 py-[var(--density-nav-item-padding,0.5rem)] px-1",
                     "transition-all duration-200 rounded-lg active:scale-90",
                     "text-nav-foreground hover:text-primary",
                   )}
@@ -228,7 +228,7 @@ export function MobileBottomNav() {
                 to={item.path}
                 onClick={() => hapticFeedback("light")}
                 className={cn(
-                  "flex flex-col items-center justify-center flex-1 py-2 px-1 relative",
+                  "flex flex-col items-center justify-center flex-1 py-[var(--density-nav-item-padding,0.5rem)] px-1 relative",
                   "transition-all duration-300 rounded-lg",
                   "active:scale-90",
                 )}
@@ -292,7 +292,7 @@ export function MobileBottomNav() {
               <button
                 type="button"
                 className={cn(
-                  "flex flex-col items-center justify-center flex-1 py-2 px-1",
+                  "flex flex-col items-center justify-center flex-1 py-[var(--density-nav-item-padding,0.5rem)] px-1",
                   "transition-all duration-200 rounded-lg",
                   "hover:text-primary",
                 )}

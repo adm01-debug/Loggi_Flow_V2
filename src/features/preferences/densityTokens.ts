@@ -16,6 +16,10 @@ export interface DensityTokens {
   padding: string;
   /** Tamanho de fonte da tabela, usado em `--density-font-size`. */
   fontSize: string;
+  /** Padding vertical dos itens de navegação, usado em `--density-nav-item-padding`. */
+  navItemPadding: string;
+  /** Padding horizontal do shell, usado em `--density-shell-padding-x`. */
+  shellPaddingX: string;
 }
 
 export function densityTokens(
@@ -23,11 +27,26 @@ export function densityTokens(
 ): DensityTokens {
   switch (density) {
     case "compact":
-      return { padding: "0.5rem", fontSize: "0.8125rem" };
+      return {
+        padding: "0.5rem",
+        fontSize: "0.8125rem",
+        navItemPadding: "0.25rem",
+        shellPaddingX: "0.75rem",
+      };
     case "comfortable":
-      return { padding: "1.5rem", fontSize: "0.9375rem" };
+      return {
+        padding: "1.5rem",
+        fontSize: "0.9375rem",
+        navItemPadding: "0.75rem",
+        shellPaddingX: "1.5rem",
+      };
     default:
-      return { padding: "1rem", fontSize: "0.875rem" };
+      return {
+        padding: "1rem",
+        fontSize: "0.875rem",
+        navItemPadding: "0.5rem",
+        shellPaddingX: "1rem",
+      };
   }
 }
 
@@ -35,10 +54,13 @@ export function densityTokens(
 export function densityCssVars(
   density: Density | string | undefined,
 ): Record<string, string> {
-  const { padding, fontSize } = densityTokens(density);
+  const { padding, fontSize, navItemPadding, shellPaddingX } =
+    densityTokens(density);
   return {
     "--ui-padding": padding,
     "--table-padding": padding,
     "--density-font-size": fontSize,
+    "--density-nav-item-padding": navItemPadding,
+    "--density-shell-padding-x": shellPaddingX,
   };
 }
