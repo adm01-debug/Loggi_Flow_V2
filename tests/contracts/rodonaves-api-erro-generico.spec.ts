@@ -13,7 +13,7 @@ function entre(inicio: string, fim: string): string {
   return src.slice(i, j);
 }
 
-const blocoApiGet = entre("async function apiGet(", "return res.json();");
+const blocoApiGet = entre("async function apiGet(", "return JSON.parse(body);");
 const blocoApiMutate = entre(
   "async function apiMutate(",
   "const text = await res.text();",

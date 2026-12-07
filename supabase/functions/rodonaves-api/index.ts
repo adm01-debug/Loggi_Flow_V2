@@ -207,8 +207,8 @@ async function apiGet(
     const res = await fetchWithTimeout(gateway, url, {
       headers: { Authorization: `Bearer ${token}` },
     });
+    const body = await res.text();
     if (!res.ok) {
-      const body = await res.text();
       // O corpo do erro vem do parceiro: fica no log, nunca na mensagem.
       log.error("[rodonaves-api] Falha no gateway RTE (GET):", {
         gateway,
@@ -223,7 +223,12 @@ async function apiGet(
         gateway,
       );
     }
-    return res.json();
+    // 204/205 = protocolo sem evento/ocorrencia. O gateway responde sem corpo;
+    // `res.json()` estourava no parse e o rastreio virava erro. Aqui vira null,
+    // que a tela pinta como estado vazio.
+    if (res.status === 204 || res.status === 205) return null;
+    if (body.trim() === "") return null;
+    return JSON.parse(body);
   });
 }
 
