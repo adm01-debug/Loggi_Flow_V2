@@ -616,6 +616,13 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 148 (testes de teclado) e fim da Fase 7
+
+- `src/components/accessibility/SkipLinks.test.tsx` (novo): 3 casos — os atalhos de salto sao os primeiros a receber o foco e estao na ordem certa; `irParaConteudoPrincipal()` (Alt+C) move o foco para o `<main>`; o link de salto aponta para `#main-content`.
+- Os outros casos da etapa ja estavam cobertos e foram conferidos: Ctrl+K abre a busca (`src/components/search/GlobalSearch.test.tsx`), Alt+N dentro de campo de texto nao navega e Ctrl+K dentro do campo continua valendo (`src/hooks/common/useKeyboardShortcuts.test.tsx`, etapa 132 com `isTypingTarget` em `useKeyboardShortcuts.ts:161`), Esc fecha o dialogo (`src/components/ui/dialog.test.tsx` e `DetailDialog.test.tsx`).
+- Fase 7 (131-148) concluida.
+- `npx vitest run src/components/accessibility src/components/ui src/components/common src/hooks/common src/hooks/ui` verde; `npx tsc --noEmit` e `npm run lint:budget` 0/0.
+
 ### Executado — etapa 147 (dialogos sem armadilha)
 
 - `src/components/common/DetailDialog.tsx`: o titulo passou a ser `DialogTitle` (Radix) em vez de um `div` — o dialogo de detalhe de entrega/coleta/ocorrencia ficava sem nome acessivel (leitor de tela anunciando so "dialogo", e o Radix reclamando no console).
