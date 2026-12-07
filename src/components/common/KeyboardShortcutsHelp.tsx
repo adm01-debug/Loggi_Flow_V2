@@ -72,8 +72,15 @@ export function KeyboardShortcutsHelp() {
                       key={i}
                       className="flex items-center justify-between py-1"
                     >
-                      <span className="text-sm">{shortcut.description}</span>
-                      <div className="flex items-center gap-1">
+                      <span className="text-sm">
+                        {shortcut.description}
+                        {shortcut.conflito && (
+                          <span className="mt-0.5 block max-w-[15rem] text-[11px] leading-snug text-muted-foreground">
+                            {shortcut.conflito}
+                          </span>
+                        )}
+                      </span>
+                      <div className="flex items-center gap-1 shrink-0">
                         {shortcut.keys.map((key, j) => (
                           <span key={j}>
                             {key === "então" ? (

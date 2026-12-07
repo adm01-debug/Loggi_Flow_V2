@@ -15,6 +15,12 @@ export interface GlobalShortcut {
   keys: string[];
   description: string;
   category: string;
+  /**
+   * Etapa 142: atalho que também existe no navegador. A nota diz qual dos dois
+   * atende e quando o navegador continua dono da tecla — o guia mostra isso,
+   * para a escolha não ser um sequestro silencioso.
+   */
+  conflito?: string;
 }
 
 /**
@@ -31,8 +37,16 @@ export const GLOBAL_SHORTCUTS: GlobalShortcut[] = [
     keys: ["Alt", "←"],
     description: "Voltar para a tela anterior",
     category: "Navegação",
+    conflito:
+      "O navegador também usa Alt+← para voltar. Aqui ele volta pela pilha do sistema, que respeita os diálogos abertos; sem destino, a tecla fica com o navegador.",
   },
-  { keys: ["Alt", "→"], description: "Avançar", category: "Navegação" },
+  {
+    keys: ["Alt", "→"],
+    description: "Avançar",
+    category: "Navegação",
+    conflito:
+      "Só age quando há para onde avançar; quando não há, a tecla fica com o navegador.",
+  },
   {
     keys: ["Alt", "H"],
     description: "Ir para o início",
@@ -62,6 +76,8 @@ export const GLOBAL_SHORTCUTS: GlobalShortcut[] = [
     keys: ["Ctrl", "K"],
     description: "Abrir a busca global",
     category: "Navegação",
+    conflito:
+      "No Firefox esta combinação abre a barra de busca do navegador; aqui ela abre a busca do sistema, que acha registro, tela e ação.",
   },
   {
     keys: ["Ctrl", "/"],
@@ -231,7 +247,12 @@ export function useGlobalShortcuts() {
     else navigate("/");
   }, [ctx, navigate]);
 
-  useKeyboardShortcut("ArrowLeft", goBack, { alt: true });
+  // Etapa 142: sem destino na pilha a tecla nao e sequestrada em silencio — o
+  // navegador assume o Alt+<- nativo.
+  useKeyboardShortcut("ArrowLeft", goBack, {
+    alt: true,
+    disabled: !!ctx && !ctx.canGoBack,
+  });
 
   // Etapa 134: avanca pela pilha do provider; inativo quando nao ha destino.
   useKeyboardShortcut("ArrowRight", () => ctx?.goForward(), {
