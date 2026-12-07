@@ -211,6 +211,16 @@
   --chart-5: 280 65% 60%;
 }
 
+/* ETAPA 187 — a preferencia de tamanho de fonte passa a valer.
+   Antes o hook gravava `--font-scale` e nenhuma regra lia a variavel, entao
+   escolher Pequena/Grande/XGrande nao mudava nada. O tamanho base do documento
+   passa a ser 100% do padrao do navegador multiplicado pela escala: como o
+   shell (menu, trilha, barra inferior, cabecalho) e o resto da UI usam rem, o
+   texto cresce junto com os espacos e nada corta. Com "Media" (1) nada muda. */
+html {
+  font-size: calc(100% * var(--font-scale));
+}
+
 body {
   font-size: 0.8125rem; /* Reduced base font size for SaaS density */
   line-height: 1.4;
