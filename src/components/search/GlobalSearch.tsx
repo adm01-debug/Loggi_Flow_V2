@@ -101,6 +101,10 @@ export function GlobalSearch() {
               {results.map((result) => (
                 <CommandItem
                   key={result.id}
+                  // Etapa 138: o cmdk filtra pelo texto do item; sem o `value`
+                  // composto, o achado por endereco/codigo de rastreio (que so
+                  // existe no subtitle) era escondido pelo proprio filtro.
+                  value={`${result.title} ${result.subtitle} ${result.id}`}
                   onSelect={() => handleCommand(() => irPara(result.url))}
                 >
                   {result.type === "entrega" && (
@@ -124,27 +128,52 @@ export function GlobalSearch() {
             </CommandGroup>
           )}
 
+          {/* Etapa 138: as acoes rapidas abrem o formulario de verdade, nao a
+              lista — quem decide isso e a URL (`?coleta=nova`, `?novo-cliente`). */}
           <CommandGroup heading="Ações Rápidas">
             <CommandItem
-              onSelect={() => handleCommand(() => irPara("/despachos"))}
+              onSelect={() =>
+                handleCommand(() => irPara("/coletas?coleta=nova"))
+              }
             >
               <Plus className="mr-2 h-4 w-4" />
-              <span>Novo Despacho</span>
-              <CommandShortcut>⌘N</CommandShortcut>
-            </CommandItem>
-            <CommandItem
-              onSelect={() => handleCommand(() => irPara("/coletas"))}
-            >
-              <Package className="mr-2 h-4 w-4" />
               <span>Nova Coleta</span>
             </CommandItem>
             <CommandItem
               onSelect={() =>
-                handleCommand(() => irPara("/central-rastreamento"))
+                handleCommand(() => irPara("/envios?envio=novo"))
+              }
+            >
+              <Truck className="mr-2 h-4 w-4" />
+              <span>Nova Entrega</span>
+            </CommandItem>
+            <CommandItem
+              onSelect={() =>
+                handleCommand(() =>
+                  irPara("/clientes?novo-cliente=1"),
+                )
+              }
+            >
+              <Users className="mr-2 h-4 w-4" />
+              <span>Novo Cliente</span>
+            </CommandItem>
+            <CommandItem
+              onSelect={() =>
+                handleCommand(() =>
+                  irPara("/fornecedores?novo-fornecedor=1"),
+                )
+              }
+            >
+              <Building2 className="mr-2 h-4 w-4" />
+              <span>Novo Fornecedor</span>
+            </CommandItem>
+            <CommandItem
+              onSelect={() =>
+                handleCommand(() => irPara("/cotacao-frete"))
               }
             >
               <Map className="mr-2 h-4 w-4" />
-              <span>Central de Rastreamento</span>
+              <span>Cotar Frete</span>
             </CommandItem>
           </CommandGroup>
 
