@@ -202,7 +202,6 @@ export function MobileBottomNav() {
                   className={cn(
                     "flex flex-col items-center justify-center flex-1 py-2 px-1",
                     "transition-all duration-200 rounded-lg active:scale-90",
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset",
                   )}
                   aria-label="Buscar em todo o sistema"
                 >
@@ -222,8 +221,7 @@ export function MobileBottomNav() {
                 onClick={() => hapticFeedback("light")}
                 className={cn(
                   "flex flex-col items-center justify-center flex-1 py-2 px-1 relative",
-                  "transition-all duration-300",
-                  "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset rounded-lg",
+                  "transition-all duration-300 rounded-lg",
                   "active:scale-90",
                 )}
                 aria-current={active ? "page" : undefined}
@@ -287,7 +285,7 @@ export function MobileBottomNav() {
                 className={cn(
                   "flex flex-col items-center justify-center flex-1 py-2 px-1",
                   "transition-all duration-200 rounded-lg",
-                  "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset",
+                  
                 )}
                 aria-label="Mais opções"
               >

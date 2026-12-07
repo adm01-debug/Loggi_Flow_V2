@@ -632,6 +632,12 @@ A regra global de `src/index.css` usava `ring-offset-background` de 2 px com a c
 
 Atalho não dispara ao digitar: `useKeyboardShortcut` passa a ignorar qualquer combinação **sem Ctrl/Cmd** quando o foco está num campo editável (`isTypingTarget`). Alt+N dentro de um campo de texto não navega mais; Ctrl+K e Shift+? continuam valendo porque são universais. Dois casos novos em `src/hooks/common/useKeyboardShortcuts.test.tsx`.
 
+### Executado — etapa 141
+
+O contorno de foco da etapa 127 estava certo no tema escuro e sumia no tema claro fora do conteúdo: cabeçalho, trilha, barra inferior e botões de ação ficam claros no `.light`, e ali o `outline` branco desaparecia (sobrava só o halo azul, no limite de contraste). Agora `.light` e `.high-contrast.light` invertem o contorno para a cor do texto do próprio tema, como o `main` já fazia — um contorno, dois temas, sem cor fixa. A barra inferior também deixou de anular esse contorno com `focus:outline-none` em três itens: o anel global passa a valer nela igual ao resto do shell.
+
+Testes: `src/lib/focoTemas.css.test.ts` — 3 casos (inversão nos dois temas claros, cobertura de menu/trilha/barra/ação, barra sem `outline-none`).
+
 ### Executado — etapa 140
 
 A ordem de tabulação do shell segue a ordem visual: atalhos (`SkipLinks`, etapa 060) → menu lateral → busca e cabeçalho → conteúdo (`main`). O que estava fora de ordem era o **recolher/expandir** da sidebar: sendo o último elemento do componente, o Tab atravessava as ~40 telas do menu para só então chegar ao botão que aparece no topo. Ele passou para o DOM logo depois do logo, com `aria-expanded` e `aria-controls="sidebar-menu"`. Com a sidebar recolhida, cada item ficava só com o ícone — sem nome acessível — então todo gatilho de seção e todo item de menu (inclusive gamificação, admin e Configurações) recebeu `aria-label` e `title` com o próprio nome, o que também acaba com a "armadilha" de tabular por itens anônimos.

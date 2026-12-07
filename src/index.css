@@ -249,6 +249,28 @@ body {
   main :is(a[href], button, [role="tab"], [role="menuitem"], [role="button"], summary):focus-visible {
     outline-color: hsl(var(--foreground) / 0.9);
   }
+
+  /* ETAPA 141 — o mesmo vale fora do conteudo. O app abre no tema escuro, mas
+     no tema claro o cabecalho, a trilha, a barra inferior e os botoes de acao
+     tambem ficam claros, e ali o contorno branco desaparecia. */
+  .light :is(
+    a[href],
+    button,
+    [role="tab"],
+    [role="menuitem"],
+    [role="button"],
+    summary
+  ):focus-visible,
+  .high-contrast.light :is(
+    a[href],
+    button,
+    [role="tab"],
+    [role="menuitem"],
+    [role="button"],
+    summary
+  ):focus-visible {
+    outline-color: hsl(var(--foreground) / 0.95);
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary transition-colors duration-300;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
