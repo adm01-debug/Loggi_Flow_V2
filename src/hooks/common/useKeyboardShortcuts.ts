@@ -95,6 +95,21 @@ export const GLOBAL_SHORTCUTS: GlobalShortcut[] = [
     description: "Mostrar estes atalhos",
     category: "Ajuda",
   },
+  {
+    keys: ["N"],
+    description: "Novo registro da listagem aberta",
+    category: "Listagens",
+  },
+  {
+    keys: ["E"],
+    description: "Exportar a listagem filtrada",
+    category: "Listagens",
+  },
+  {
+    keys: ["F"],
+    description: "Levar o foco ao campo de busca da listagem",
+    category: "Listagens",
+  },
   { keys: ["Esc"], description: "Fechar o diálogo aberto", category: "Geral" },
 ];
 

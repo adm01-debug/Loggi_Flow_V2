@@ -7,6 +7,7 @@ import { useLogisticaReversaReal } from "@/hooks/logistics/useLogisticaReversaRe
 import { type LogisticaReversa } from "@/hooks";
 import { LogisticaReversaFormDialog } from "@/components/logistics/LogisticaReversaFormDialog";
 import { useLinhasNavegaveis } from "@/hooks/ui/useLinhasNavegaveis";
+import { useAcoesDeListagem } from "@/hooks/ui/useAcoesDeListagem";
 import type { PayloadReversa } from "@/hooks/logistics/logisticaReversaForm";
 import {
   RotateCcw,
@@ -163,6 +164,14 @@ export default function LogisticaReversa() {
     );
   };
 
+  useAcoesDeListagem({
+    novo: () => {
+      setEditItem(null);
+      setIsCreateOpen(true);
+    },
+    exportar: handleExport,
+  });
+
   if (listError) {
     return (
       <MainLayout>
@@ -269,6 +278,7 @@ export default function LogisticaReversa() {
               <div className="relative w-full md:w-96">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
+                  data-filtro-busca=""
                   placeholder="Pesquisar por motivo, cliente ou rastreio..."
                   className="pl-10"
                   value={searchTerm}

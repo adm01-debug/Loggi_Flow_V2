@@ -45,6 +45,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 
 import { useExport } from "@/hooks/common/useExport";
+import { useAcoesDeListagem } from "@/hooks/ui/useAcoesDeListagem";
 import { cn } from "@/lib/utils";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 
@@ -178,6 +179,16 @@ export default function Coletas() {
     open: abrirDialogo,
     close: fecharDialogo,
   } = useDialogQueryParam("coleta");
+  useAcoesDeListagem({
+    novo: () => {
+      setSelectedPickup(null);
+      abrirDialogo("nova");
+    },
+    exportar: () =>
+      exportToCSV(coletas as unknown as Record<string, unknown>[], {
+        filename: "coletas",
+      }),
+  });
   const [selectedPickup, setSelectedPickup] = useState<Coleta | null>(null);
   // Etapa 069: a ficha da coleta mora na URL (/coletas/:id). O objeto
   // `selectedPickup` continua sendo a fonte dos dados; o id so define se a
