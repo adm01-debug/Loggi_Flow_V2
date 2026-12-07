@@ -443,7 +443,7 @@ Há um canal de telemetria pronto (`useTelemetry` gravando em `telemetry_logs`, 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
 | 194 | Eventos de navegação **[EXECUTADO]** | Registrar, pelo provedor: troca de tela, uso do Voltar (e por qual caminho: cabeçalho, barra inferior, gesto, atalho), busca (termo, nº de resultados, escolha), menu e item escolhido — hoje `trackEvent` não existe no `src` e nada disso é medido | Painel mostra por onde as pessoas navegam |
-| 195 | Indicadores definidos | Definir e calcular: uso do Voltar por tela, abandono por etapa nos 8 fluxos, tempo até a primeira ação, repetição de clique no mesmo elemento, erro de formulário por campo, conclusão por fluxo | Seis indicadores com consulta pronta |
+| 195 | Indicadores definidos **[EXECUTADO]** | Definir e calcular: uso do Voltar por tela, abandono por etapa nos 8 fluxos, tempo até a primeira ação, repetição de clique no mesmo elemento, erro de formulário por campo, conclusão por fluxo | Seis indicadores com consulta pronta |
 | 196 | Navegação sai de `security_events` | A navegação é gravada na tabela de eventos de segurança (`useNavigationHistory.tsx:106-120`, severidade baixa), e o painel lê os 200 últimos registros da mesma tabela (`SecurityEventsPanel.tsx:36`; 100 é só o padrão do hook, `useSecurityEvents.ts:57`): o `page_view` empurra os eventos reais para fora da tela. Navegação passa para `telemetry_logs`, e o painel administrativo mostra os indicadores por semana, separando celular e computador | Painel de segurança volta a mostrar segurança; navegação tem painel próprio |
 | 197 | Medida antes de mudar | A linha de base exige a etapa 194 primeiro: hoje só existe `page_view` (`useNavigationHistory.tsx:106-121`), que não conta uso do Voltar nem abandono por etapa. Sequência: instrumentar (194), deixar rodar uma semana, registrar os números das telas mais usadas e só então aplicar as fases 1 a 9 | Linha de base registrada com data, já com os eventos novos |
 | 198 | Comparação por versão | Como o deploy é contínuo, marcar cada etapa entregue no painel e comparar a semana anterior com a seguinte | Cada fase tem efeito medido, não suposto |
@@ -615,6 +615,26 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - `OfflineBanner`: diz o que continua funcionando, o que fica em fila, **quantas operações** esperam e link para a lista.
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
+
+### Executado — etapa 195 (seis indicadores com consulta pronta)
+
+**Problema:** a etapa 194 só gera `tela`, `voltar`, `busca` e `menu`. Três dos seis indicadores pedidos
+(tempo até a primeira ação, repetição de clique, erro por campo) não tinham fonte nenhuma — seriam consultas
+sobre tabela vazia.
+
+- `src/lib/telemetriaNavegacao.ts`: dois eventos novos — `acao` (elemento, texto, rota, `repetiu`) e
+  `formulario` (fluxo, campo). `registrarAcao` e `registrarErroCampo` com o mesmo envio único.
+- `src/hooks/analytics/useTelemetriaAcoes.ts` (novo): montado **uma vez** no `NavigationProvider`. Escuta
+  cliques no documento (botão, link, `role=button`, `menuitem`, `tab`), marca repetição do mesmo elemento em
+  até 2s e, no `submit`, lê os campos com `aria-invalid="true"` no ciclo seguinte ao evento. Sem usuário
+  logado não grava nada.
+- `src/features/telemetria/indicadores.ts` (novo): os seis indicadores com a consulta SQL de cada um, janela de
+  dias configurável, e `FLUXOS` com os 8 fluxos da etapa 085 (cotação multicanal, importação em massa, coleta,
+  conferência de coleta, onboarding, MFA, reset de senha, conciliação) com suas etapas.
+- `docs/METRICAS_NAVEGACAO.md` (novo): o que cada indicador responde, como ler, e os limites conhecidos
+  (conclusão por última tela, campo sem `aria-invalid`, consultas não executadas contra o banco).
+- Testes: `indicadores.test.ts` (5) e `useTelemetriaAcoes.test.tsx` (4) — clique com texto e rota, repetição,
+  erro de campo no envio e silêncio sem usuário.
 
 ### Executado — etapa 194 (eventos de navegação)
 
