@@ -8,6 +8,8 @@ import {
   mensagemRecusaTransicao,
 } from "@/lib/statusTransitions";
 import { assertAtualizou } from "@/lib/conflitoVersao";
+import { camposBaixaEntrega } from "@/lib/entregaRecebedor";
+import { RecebedorBaixaDialog } from "@/components/shipping/RecebedorBaixaDialog";
 import { EmptyState } from "@/components/common/EmptyState";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Badge } from "@/components/ui/badge";
@@ -248,6 +250,12 @@ function EntregaCard({
 export default function KanbanEntregas() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
+  const [baixa, setBaixa] = useState<{
+    id: string;
+    status: EntregaStatus;
+    statusAtual: EntregaStatus;
+    version: number;
+  } | null>(null);
   const { playSuccess, playError } = useAudioFeedback();
   const { onStatusChange } = useRuleTriggers();
 
@@ -297,11 +305,13 @@ export default function KanbanEntregas() {
       status,
       statusAtual,
       version,
+      recebedor,
     }: {
       id: string;
       status: EntregaStatus;
       statusAtual: EntregaStatus;
       version: number;
+      recebedor?: string;
     }) => {
       if (!TRANSICOES_ENTREGA[statusAtual].includes(status)) {
         throw new Error(
@@ -318,9 +328,7 @@ export default function KanbanEntregas() {
           {
             status,
             updated_at: new Date().toISOString(),
-            ...(status === "entregue"
-              ? { data_entrega_efetiva: new Date().toISOString() }
-              : {}),
+            ...(status === "entregue" ? camposBaixaEntrega(recebedor) : {}),
             ...(status === "despachado"
               ? { data_despacho: new Date().toISOString() }
               : {}),
@@ -336,6 +344,7 @@ export default function KanbanEntregas() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["kanban-entregas"] });
+      setBaixa(null);
       toast.success("Status do fluxo logístico atualizado com sucesso!");
       playSuccess();
     },
@@ -356,12 +365,22 @@ export default function KanbanEntregas() {
     const item = entregas.find((e) => e.id === draggableId);
     if (!item) return;
 
-    updateStatus.mutate({
+    const payload = {
       id: draggableId,
       status: destination.droppableId as EntregaStatus,
       statusAtual: item.status as EntregaStatus,
       version: item.version,
-    });
+    };
+    // Baixa manual: pede quem recebeu antes de gravar (transição inválida segue
+    // direto para a mutation, que recusa com a mensagem de sempre).
+    if (
+      payload.status === "entregue" &&
+      TRANSICOES_ENTREGA[payload.statusAtual].includes("entregue")
+    ) {
+      setBaixa(payload);
+      return;
+    }
+    updateStatus.mutate(payload);
   };
 
   const filteredEntregas = entregas.filter(
@@ -541,6 +560,14 @@ export default function KanbanEntregas() {
           </div>
         </DragDropContext>
       </div>
+      <RecebedorBaixaDialog
+        open={!!baixa}
+        onOpenChange={(o) => !o && setBaixa(null)}
+        isLoading={updateStatus.isPending}
+        onConfirm={(recebedor) =>
+          baixa && updateStatus.mutate({ ...baixa, recebedor })
+        }
+      />
     </MainLayout>
   );
 }

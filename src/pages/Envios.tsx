@@ -86,6 +86,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { camposBaixaEntrega } from "@/lib/entregaRecebedor";
+import { RecebedorBaixaDialog } from "@/components/shipping/RecebedorBaixaDialog";
 import { format, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -347,6 +349,7 @@ export default function Envios() {
   } = useDialogQueryParam("envio");
   const [showLabels, setShowLabels] = useState(false);
   const [dlgDel, setDlgDel] = useState(false);
+  const [baixaId, setBaixaId] = useState<string | null>(null);
   const [sel, setSel] = useState<Entrega | null>(null);
   // Etapa 068: o detalhe da entrega mora na URL (/envios/:id), entao o link
   // pode ser mandado para o cliente e o Voltar do navegador fecha a ficha.
@@ -504,25 +507,33 @@ export default function Envios() {
     mutationFn: async ({
       id,
       status,
+      recebedor,
     }: {
       id: string;
       status: EntregaStatus;
+      recebedor?: string;
     }) => {
-      const update: { status: EntregaStatus; data_entrega_efetiva?: string } = {
+      const update: {
+        status: EntregaStatus;
+        data_entrega_efetiva?: string;
+        recebedor?: string;
+      } = {
         status,
       };
       if (status === "entregue")
-        update.data_entrega_efetiva = new Date().toISOString();
-      const { error } = await supabase
+        Object.assign(update, camposBaixaEntrega(recebedor));
+      const { error, count } = await supabase
         .from("entregas")
-        .update(update)
+        .update(update, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Atualizar o status da entrega");
 
       await onStatusChange("entrega", id, { status });
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["entregas"] });
+      setBaixaId(null);
       playSuccess();
       toast.success("Status atualizado!");
     },
@@ -1002,12 +1013,7 @@ export default function Envios() {
                           {e.status === "em_transito" && (
                             <DropdownMenuItem
                               className="rounded-xl h-11 font-bold bg-success/5 text-success"
-                              onClick={() =>
-                                updateStatusMut.mutate({
-                                  id: e.id,
-                                  status: "entregue",
-                                })
-                              }
+                              onClick={() => setBaixaId(e.id)}
                             >
                               Confirmar Entrega
                             </DropdownMenuItem>
@@ -1266,6 +1272,20 @@ export default function Envios() {
             )}
           </>
         </DetailDialog>
+
+        <RecebedorBaixaDialog
+          open={!!baixaId}
+          onOpenChange={(o) => !o && setBaixaId(null)}
+          isLoading={updateStatusMut.isPending}
+          onConfirm={(recebedor) =>
+            baixaId &&
+            updateStatusMut.mutate({
+              id: baixaId,
+              status: "entregue",
+              recebedor,
+            })
+          }
+        />
 
         <AlertDialog open={dlgDel} onOpenChange={setDlgDel}>
           <AlertDialogContent>
