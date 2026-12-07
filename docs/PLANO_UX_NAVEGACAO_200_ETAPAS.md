@@ -560,3 +560,12 @@ mensagem.
 
 - Kanban de entregas: o cartão muda de coluna no instante do soltar; a lista anterior fica guardada e volta sozinha se a gravação falhar (transição recusada, conflito de versão ou rede). O banco só confirma depois.
 - Notificações: "marcar como lida" atualiza o aviso na hora e derruba a contagem de não lidas, com reversão em caso de erro (`marcarLidaNaTela` no hook + `ajustarContagem`).
+
+
+### Executado — etapa 117 · confirmação visível do que mudou
+
+Depois de salvar uma edição, a linha alterada ficava marcada apenas por um aviso passageiro no canto da tela — quem estava com os olhos na lista não via qual registro havia mudado.
+
+- Novo `src/hooks/common/useDestaqueAlterado.ts`: guarda o id salvo e apaga o destaque sozinho após `DESTAQUE_MS` (2,6 s), reiniciando o tempo se outro registro for salvo.
+- **Clientes** e **Fornecedores**: o `onSuccess` da edição destaca o registro salvo e o cartão recebe `ring-2 ring-emerald-500/70` + sombra suave, distinguindo do destaque de seleção (azul).
+- Testes: `useDestaqueAlterado.test.ts` (apaga sozinho; salvar outro troca e reinicia o tempo).
