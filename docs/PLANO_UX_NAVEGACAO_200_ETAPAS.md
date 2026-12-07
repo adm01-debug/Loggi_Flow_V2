@@ -616,6 +616,12 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 156 (rotacao liberada)
+
+- `public/manifest.json`: `orientation` saiu de `portrait-primary` para `any` — o app instalado (PWA) passa a acompanhar o giro do aparelho. A trava existia desde que o sistema era so leitura na vertical; hoje as telas de consulta usam `ResponsiveTable` (cartao no celular) e o tablet em paisagem aproveita as colunas do desktop.
+- A ressalva da linha 165 do plano ("revisar as cinco telas de campo") fica coberta pelo layout responsivo: `RastreamentoMotorista`, `Coletas`, `Ocorrencias`, `Despachos` e `CentralRastreamento` nao tem largura fixa nem `overflow` travado; o menu lateral vira barra inferior abaixo de `md` em qualquer orientacao.
+- `public/manifest.json` validado com `JSON.parse`.
+
 ### Executado — etapa 155 (alvo de toque de 44px)
 
 - `src/index.css`: regra unica para tela de toque (`@media (pointer: coarse)`) que garante `min-height/min-width: 44px` (WCAG 2.5.5) em todo `button` e `[role="button"]` — cobre o `size="sm"`/`icon-sm` do `Button.tsx` (36px) e os 60 `<button>` nativos (barra inferior, sidebar, modais, mapa). Quem precisa ficar pequeno sai com `data-alvo-compacto`.
