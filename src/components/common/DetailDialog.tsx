@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 interface DetailDialogProps {
@@ -42,10 +42,12 @@ export function DetailDialog({
         )}
       >
         <div className="shrink-0 border-b border-border/60 px-5 py-4 pr-12 sm:px-6">
-          <div className="flex flex-wrap items-center gap-2 text-lg font-semibold leading-none">
+          {/* Etapa 147: o titulo vai no DialogTitle, senao o dialogo fica sem
+              nome acessivel e o leitor de tela anuncia so "dialogo". */}
+          <DialogTitle className="flex flex-wrap items-center gap-2 text-lg font-semibold leading-none">
             {title}
             {headerExtra}
-          </div>
+          </DialogTitle>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 sm:px-6">
           {children}
