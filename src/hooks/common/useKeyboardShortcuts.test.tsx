@@ -252,12 +252,17 @@ describe("useGlobalShortcuts — para onde cada atalho navega", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  function wrapperCom(goBack: () => void) {
+  function wrapperCom(
+    goBack: () => void,
+    extras: { goForward?: () => void; canGoForward?: boolean } = {},
+  ) {
     return ({ children }: { children: ReactNode }) => (
       <NavigationContext.Provider
         value={
           {
             goBack,
+            goForward: extras.goForward ?? (() => {}),
+            canGoForward: extras.canGoForward ?? false,
             canGoBack: true,
             recentPages: [],
             currentLabel: "Pagina",
@@ -303,10 +308,22 @@ describe("useGlobalShortcuts — para onde cada atalho navega", () => {
     expect(navigateMock).toHaveBeenCalledWith("/");
   });
 
-  it("Alt+→ avança na pilha", () => {
-    renderHook(() => useGlobalShortcuts());
+  it("Alt+→ avança pela pilha do provider (etapa 134)", () => {
+    const goForward = vi.fn();
+    renderHook(() => useGlobalShortcuts(), {
+      wrapper: wrapperCom(vi.fn(), { goForward, canGoForward: true }),
+    });
     press("ArrowRight", undefined, { altKey: true });
-    expect(navigateMock).toHaveBeenCalledWith(1);
+    expect(goForward).toHaveBeenCalledTimes(1);
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
+
+  it("Alt+→ sem destino não faz nada (atalho morto eliminado)", () => {
+    renderHook(() => useGlobalShortcuts(), {
+      wrapper: wrapperCom(vi.fn(), { canGoForward: false }),
+    });
+    press("ArrowRight", undefined, { altKey: true });
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 
   it("Alt+H, Alt+N e Alt+P vão para início, despachos e perfil", () => {
