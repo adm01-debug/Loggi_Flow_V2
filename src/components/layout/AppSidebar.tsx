@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState, lazy, Suspense, memo } from "react";
+import { useState, useCallback, lazy, Suspense, memo } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   Truck,
@@ -46,6 +46,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { useGamification } from "@/hooks/gamification/useGamification";
+import { useMenuTeclado } from "@/hooks/ui/useMenuTeclado";
 import { Progress } from "@/components/ui/progress";
 
 interface AppSidebarProps {
@@ -86,6 +87,14 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
   const toggleSection = (id: string) => {
     setOpenSection((prev) => (prev === id ? null : id));
   };
+
+  // Etapa 139: setas percorrem o menu, Home/End vao as pontas e Esc fecha a
+  // secao aberta devolvendo o foco ao gatilho dela.
+  const fecharSecao = useCallback(
+    (id: string) => setOpenSection((prev) => (prev === id ? null : prev)),
+    [],
+  );
+  const menuTeclado = useMenuTeclado({ fecharSecao });
 
   return (
     <div
@@ -179,16 +188,19 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
       {/* Navigation */}
       <nav
         aria-label="M?dulos do sistema"
+        onKeyDown={menuTeclado}
         className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-none"
       >
         {menuSections.map((section) => (
           <Collapsible
             key={section.id}
+            data-secao-id={section.id}
             open={openSection === section.id || collapsed}
             onOpenChange={() => !collapsed && toggleSection(section.id)}
           >
             <CollapsibleTrigger asChild>
               <button
+                data-gatilho-secao={section.id}
                 className={cn(
                   "flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all duration-300 group active-press",
                   isSectionActive(section)
