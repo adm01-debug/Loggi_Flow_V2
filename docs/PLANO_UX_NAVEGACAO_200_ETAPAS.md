@@ -616,6 +616,20 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 165 (tablet com layout próprio)
+
+- `src/components/layout/AppSidebar.tsx`: entre 769px e 1024px a barra entra em
+  modo ícone por padrão (`collapsed = preferência salva || isTablet`); a
+  preferência continua valendo no desktop e o botão recolher/expandir fica
+  oculto no tablet, onde não teria efeito.
+- `src/components/common/ResponsiveTable.tsx`: no tablet a tabela perde as
+  colunas de prioridade 2 (`hidden lg:table-cell`), em vez de herdar o desktop
+  inteiro; celular segue em cartões e desktop mostra tudo.
+- Teste: `ResponsiveTable.test.tsx` ganhou os casos de tablet (coluna de
+  prioridade 2 escondida) e desktop (todas visíveis).
+- Verificado: `tsc` limpo, `lint:budget` 0/0/0, 520 testes em
+  `components/common` + `components/layout` + `hooks` verdes.
+
 ### Executado — etapa 158 (barra inferior sem cobrir conteúdo)
 
 - `src/index.css`: utilitário `.acima-barra-celular` — no celular joga o

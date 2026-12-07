@@ -25,6 +25,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useLocalStorage } from "@/hooks/common/useLocalStorage";
+import { useIsTablet } from "@/hooks/common/useMediaQuery";
 import {
   Sheet,
   SheetContent,
@@ -56,10 +57,14 @@ interface AppSidebarProps {
 
 export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSidebarProps = {}) {
   // Etapa 015 do plano de UX: recarregar mantem a sidebar como o usuario deixou.
-  const [collapsed, setCollapsed] = useLocalStorage<boolean>(
+  const [recolhidoPeloUsuario, setRecolhidoPeloUsuario] = useLocalStorage<boolean>(
     "sidebar-collapsed",
     false,
   );
+  /* Etapa 165: entre 769px e 1024px a barra fica em modo icone por padrao; a
+     preferencia salva continua valendo no desktop. */
+  const isTablet = useIsTablet();
+  const collapsed = recolhidoPeloUsuario || isTablet;
   const location = useLocation();
   const { isAdmin } = useAuth();
   const { prefetch } = usePrefetch();
@@ -132,11 +137,11 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
       <Button
         variant="outline"
         size="icon"
-        onClick={() => setCollapsed(!collapsed)}
+        onClick={() => setRecolhidoPeloUsuario(!recolhidoPeloUsuario)}
         aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
         aria-expanded={!collapsed}
         aria-controls="sidebar-menu"
-        className="absolute -right-3 top-20 w-6 h-6 rounded-full shadow-lg border-2 bg-background z-[60] hover:scale-110 active:scale-95 transition-transform"
+        className="absolute -right-3 top-20 w-6 h-6 rounded-full shadow-lg border-2 bg-background z-[60] hover:scale-110 active:scale-95 transition-transform hidden lg:flex"
       >
         {collapsed ? (
           <ChevronRight className="h-3 w-3" />

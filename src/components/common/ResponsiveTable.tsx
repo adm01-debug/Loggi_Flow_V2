@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { useIsMobile } from "@/hooks/common/useMediaQuery";
+import { useIsMobile, useIsTablet } from "@/hooks/common/useMediaQuery";
 import { useLinhasNavegaveis } from "@/hooks/ui/useLinhasNavegaveis";
 import { usePuxarParaAtualizar } from "@/hooks/ui/usePuxarParaAtualizar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -73,6 +73,7 @@ export function ResponsiveTable<T>({
   emptyState,
 }: ResponsiveTableProps<T>) {
   const isMobile = useIsMobile();
+  const isTablet = useIsTablet();
   const { propsLinha } = useLinhasNavegaveis();
   const { distancia, atualizando } = usePuxarParaAtualizar(
     async () => {
@@ -222,6 +223,10 @@ export function ResponsiveTable<T>({
   }
 
   const visiveis = columns.filter((c) => !c.priority || c.priority <= 2);
+  /* Etapa 165: no tablet a tabela perde as colunas de prioridade 2 — o tablet
+     deixa de ser um desktop apertado. */
+  const classeColuna = (col: ResponsiveColumn<T>) =>
+    isTablet && col.priority === 2 ? "hidden lg:table-cell" : undefined;
 
   return (
     <div className={cn("rounded-xl border border-border overflow-hidden", className)}>
@@ -229,7 +234,7 @@ export function ResponsiveTable<T>({
         <TableHeader>
           <TableRow className="bg-muted/50 hover:bg-muted/50">
             {visiveis.map((col) => (
-              <TableHead key={col.key} className={cn("text-xs font-semibold uppercase tracking-wider", col.headClassName)}>
+              <TableHead key={col.key} className={cn("text-xs font-semibold uppercase tracking-wider", col.headClassName, classeColuna(col))}>
                 {col.header}
               </TableHead>
             ))}
@@ -252,7 +257,7 @@ export function ResponsiveTable<T>({
                 {...propsDa(item)}
               >
                 {visiveis.map((col) => (
-                  <TableCell key={col.key} className={col.className}>{col.render(item)}</TableCell>
+                  <TableCell key={col.key} className={cn(col.className, classeColuna(col))}>{col.render(item)}</TableCell>
                 ))}
               </TableRow>
             );
