@@ -48,7 +48,12 @@ import {
 import { useGamification } from "@/hooks/gamification/useGamification";
 import { Progress } from "@/components/ui/progress";
 
-export const AppSidebar = memo(function AppSidebar() {
+interface AppSidebarProps {
+  /** Etapa 102: acao de reabrir o tour; injetada pelo MainLayout para a sidebar nao depender do provider. */
+  reabrirOnboarding?: () => void;
+}
+
+export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSidebarProps = {}) {
   // Etapa 015 do plano de UX: recarregar mantem a sidebar como o usuario deixou.
   const [collapsed, setCollapsed] = useLocalStorage<boolean>(
     "sidebar-collapsed",
@@ -270,6 +275,23 @@ export const AppSidebar = memo(function AppSidebar() {
             </div>
           )}
           <div className="space-y-1">
+            <button
+              type="button"
+              onClick={() => reabrirOnboarding?.()}
+              title="Retomar o tour de primeiros passos"
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 group",
+                "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                collapsed && "justify-center",
+              )}
+            >
+              <Sparkles className="w-4 h-4 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" />
+              {!collapsed && (
+                <span className="text-sm font-medium">
+                  Retomar tour
+                </span>
+              )}
+            </button>
             {gamificationItems.map((item) => (
               <NavLink
                 key={item.url}

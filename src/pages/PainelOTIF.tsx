@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import {
   Target,
   Truck,
@@ -61,6 +62,7 @@ export default function PainelOTIF() {
     isLoading,
     isError,
     error,
+    refetch,
   } = useQuery({
     queryKey: ["otif-entregas"],
     queryFn: async () => {
@@ -239,13 +241,10 @@ export default function PainelOTIF() {
     return (
       <MainLayout>
         <div className="px-2">
-          <EmptyState
-            variant="error"
-            icon={BarChart3}
+          <ErrorState
             title="Erro ao carregar OTIF"
-            description={String(
-              error?.message ?? "Falha na consulta de entregas",
-            )}
+            detail={String(error?.message ?? "Falha na consulta de entregas")}
+            onRetry={() => refetch()}
           />
         </div>
       </MainLayout>

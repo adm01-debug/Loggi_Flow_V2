@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { StatsCard } from "@/components/common/StatsCard";
 import {
   Clock,
@@ -271,11 +272,10 @@ export default function DashboardCotacoes() {
     return (
       <MainLayout>
         <div className="px-2">
-          <EmptyState
-            variant="error"
-            icon={AlertTriangle}
+          <ErrorState
             title="Erro ao carregar cotações"
-            description={String(error.message)}
+            detail={String(error.message)}
+            onRetry={() => refetch()}
           />
         </div>
       </MainLayout>

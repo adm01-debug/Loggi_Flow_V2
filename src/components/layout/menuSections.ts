@@ -154,6 +154,12 @@ export const menuSections: MenuSection[] = [
   },
 ];
 
+/**
+ * Etapa 102 do PLANO_UX_NAVEGACAO_200_ETAPAS: fechar o tour agora e lembrado.
+ * Esta entrada nao e rota: dispara a acao de reabrir o onboarding.
+ */
+export const onboardingMenuKey = "retomar-onboarding";
+
 export const gamificationItems = [
   { title: "Ranking", url: "/ranking", icon: Trophy },
   { title: "Conquistas", url: "/conquistas", icon: Zap },

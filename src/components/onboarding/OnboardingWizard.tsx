@@ -1,5 +1,4 @@
 /* eslint-disable max-lines */
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -152,17 +151,17 @@ export function OnboardingWizard() {
     completeStep,
     showWizard,
     dismissWizard,
+    fecharSemDispensar,
+    currentView,
+    setCurrentView,
     totalXpEarned,
   } = useOnboarding();
 
-  const [currentView, setCurrentView] = useState<
-    "welcome" | "steps" | "complete"
-  >("welcome");
-
+  // Navegar ate a tela da etapa fecha o tour, mas nao dispensa: ao voltar, ele retoma.
   const handleStepNavigate = (step: OnboardingStep) => {
     if (step.route) {
       navigate(step.route);
-      dismissWizard();
+      fecharSemDispensar();
     }
   };
 
@@ -254,7 +253,7 @@ export function OnboardingWizard() {
                 <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
                   <Button
                     variant="ghost"
-                    onClick={dismissWizard}
+                    onClick={fecharSemDispensar}
                     className="font-black text-xs uppercase tracking-widest h-12 px-8 hover:bg-muted/50"
                   >
                     Fazer depois

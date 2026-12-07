@@ -11,6 +11,29 @@ import Transportadoras from "./Transportadoras";
 // Aqui a tela e a de Transportadoras, cujo modal de cadastro mora na URL
 // (?nova-transportadora) desde a etapa 065.
 
+// A sidebar (via MainLayout) consulta o onboarding; aqui so a acao importa.
+vi.mock("@/hooks/ui/useOnboarding", () => ({
+  useOnboarding: () => ({
+    steps: [],
+    completedSteps: [],
+    progressPercentage: 0,
+    isCompleted: false,
+    isStepCompleted: () => false,
+    completeStep: vi.fn(),
+    showWizard: false,
+    currentView: "welcome",
+    setCurrentView: vi.fn(),
+    dispensado: true,
+    dismissWizard: vi.fn(),
+    dispensarOnboarding: vi.fn(),
+    fecharSemDispensar: vi.fn(),
+    reabrirOnboarding: vi.fn(),
+    openWizard: vi.fn(),
+    isLoading: false,
+    totalXpEarned: 0,
+  }),
+}));
+
 vi.mock("@/hooks/auth/useAuth", () => ({
   useAuth: () => ({
     user: { id: "u-1" },

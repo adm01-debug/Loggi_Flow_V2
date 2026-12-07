@@ -18,6 +18,29 @@ export interface OnboardingStep {
   checkCompleted?: () => Promise<boolean>;
 }
 
+const VIEW_KEY_PREFIX = "loggi-flow-onboarding-view:";
+const DISMISSED_KEY_PREFIX = "loggi-flow-onboarding-dismissed:";
+
+export type OnboardingView = "welcome" | "steps" | "complete";
+
+function lerChave(chave: string): string | null {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage.getItem(chave);
+  } catch {
+    return null;
+  }
+}
+
+function gravarChave(chave: string, valor: string | null) {
+  try {
+    if (typeof window === "undefined") return;
+    if (valor === null) window.localStorage.removeItem(chave);
+    else window.localStorage.setItem(chave, valor);
+  } catch {
+    /* navegador sem storage: ignora */
+  }
+}
+
 const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: 'profile',
@@ -81,6 +104,12 @@ export function useOnboarding() {
   const { unlockAchievement: showAchievementNotification } = useAchievementNotifications();
   const queryClient = useQueryClient();
   const [showWizard, setShowWizard] = useState(false);
+  const [currentView, setCurrentViewState] = useState<OnboardingView>(() =>
+    (lerChave(VIEW_KEY_PREFIX + (user?.id ?? "")) as OnboardingView | null) || "welcome",
+  );
+  const [dispensado, setDispensadoState] = useState(() =>
+    lerChave(DISMISSED_KEY_PREFIX + (user?.id ?? "")) === "1",
+  );
   const achievementTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Cancela a notificacao de conquista pendente ao sair da tela
@@ -241,9 +270,38 @@ export function useOnboarding() {
     }
   }, [isStepCompleted, completeStepMutation]);
 
+  const userId = user?.id;
+
+  const persistirView = useCallback((view: OnboardingView) => {
+    setCurrentViewState(view);
+    if (userId) gravarChave(VIEW_KEY_PREFIX + userId, view);
+  }, [userId]);
+
+  const persistirDispensa = useCallback((valor: boolean) => {
+    setDispensadoState(valor);
+    if (userId) gravarChave(DISMISSED_KEY_PREFIX + userId, valor ? "1" : null);
+  }, [userId]);
+
+  // Fechar guarda a etapa em que o usuario parou; "Fazer depois" adia sem dispensar de vez.
   const dismissWizard = useCallback(() => {
     setShowWizard(false);
+    persistirDispensa(true);
+  }, [persistirDispensa]);
+
+  const fecharSemDispensar = useCallback(() => {
+    setShowWizard(false);
   }, []);
+
+  const dispensarOnboarding = useCallback(() => {
+    setShowWizard(false);
+    persistirDispensa(true);
+  }, [persistirDispensa]);
+
+  // Reabrir pelo menu/checklist volta a dispensa e retoma a etapa guardada.
+  const reabrirOnboarding = useCallback(() => {
+    persistirDispensa(false);
+    setShowWizard(true);
+  }, [persistirDispensa]);
 
   const openWizard = useCallback(() => {
     setShowWizard(true);
@@ -258,7 +316,13 @@ export function useOnboarding() {
     isStepCompleted,
     completeStep,
     showWizard,
+    currentView,
+    setCurrentView: persistirView,
+    dispensado,
     dismissWizard,
+    dispensarOnboarding,
+    fecharSemDispensar,
+    reabrirOnboarding,
     openWizard,
     isLoading,
     totalXpEarned: progress?.xp_earned || 0

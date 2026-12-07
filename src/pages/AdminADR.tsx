@@ -22,7 +22,7 @@ import {
   Save,
   Loader2,
 } from "lucide-react";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { supabase } from "@/integrations/supabase/client";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useToast } from "@/hooks/ui/use-toast";
@@ -126,17 +126,11 @@ export default function AdminADR() {
     return (
       <MainLayout>
         <div className="flex min-h-[50vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar ADRs"
-            description={
-              error?.message ||
-              "Não foi possível carregar as decisões de arquitetura. Tente novamente."
-            }
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            detail={error?.message ||
+              "Não foi possível carregar as decisões de arquitetura. Tente novamente."}
+            onRetry={() => window.location.reload()}
           />
         </div>
       </MainLayout>

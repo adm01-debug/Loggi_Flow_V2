@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -104,17 +105,11 @@ export default function SLADashboard() {
     return (
       <MainLayout>
         <div className="flex min-h-[50vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar métricas de SLA"
-            description={
-              error?.message ||
-              "Não foi possível carregar as métricas de SLA. Tente novamente."
-            }
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            detail={error?.message ||
+              "Não foi possível carregar as métricas de SLA. Tente novamente."}
+            onRetry={() => refetch()}
           />
         </div>
       </MainLayout>

@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useRef } from "react";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import {
@@ -157,17 +157,11 @@ export default function ConciliacaoFinanceira() {
     return (
       <MainLayout>
         <div className="flex min-h-[50vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar conciliação financeira"
-            description={
-              errorMessage ||
-              "Não foi possível carregar os dados. Tente novamente."
-            }
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            detail={errorMessage ||
+              "Não foi possível carregar os dados. Tente novamente."}
+            onRetry={() => window.location.reload()}
           />
         </div>
       </MainLayout>
