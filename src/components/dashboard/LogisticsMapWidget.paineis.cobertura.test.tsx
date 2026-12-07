@@ -261,10 +261,10 @@ describe("LogisticsMapWidget - exportar logs", () => {
     );
     const csv = decodeURI(link.getAttribute("href")!);
     expect(csv).toContain(
-      "data:text/csv;charset=utf-8,ID,Modulo,Nivel,Mensagem,Veiculo,Data",
+      "data:text/csv;charset=utf-8,ID,Numero,Status,Tipo,ValorFrete,Previsao",
     );
     expect(csv).toContain(`1,AAA,pendente,entrega,120,${AT(10)}`);
-    expect(csv).toContain("2,BBB,pendente,entrega,0,null");
+    expect(csv).toContain("2,BBB,pendente,entrega,0,");
     expect(h.toastSuccess).toHaveBeenCalledWith(
       "Relatório Tático Nexus Gerado (CSV)!",
     );
@@ -326,6 +326,9 @@ describe("LogisticsMapWidget - anomalias", () => {
       fireEvent.click(screen.getByText("acao-a2"));
     });
     expect(h.invoke).not.toHaveBeenCalled();
+    expect(h.toastError).toHaveBeenCalledWith(
+      "Anomalia sem veículo associado: protocolo não executado.",
+    );
   });
 });
 
@@ -357,7 +360,7 @@ describe("LogisticsMapWidget - missão e marcadores", () => {
     expect(within(normal).queryByText("Variação")).toBeNull();
   });
 
-  it("o botão Missão do marcador abre o dossiê da remessa selecionada", () => {
+  it("o botão Missão do marcador seleciona a remessa e abre o dossiê dela", () => {
     render(<LogisticsMapWidget />);
     fireEvent.click(
       within(screen.getByTestId("marcador--23.02")).getByRole("button", {
@@ -365,8 +368,8 @@ describe("LogisticsMapWidget - missão e marcadores", () => {
       }),
     );
     expect(screen.getByText("Dossiê de Missão")).toBeInTheDocument();
-    // Missão não seleciona: sem seleção, o detalhe não é montado.
-    expect(screen.queryByTestId("missao")).toBeNull();
+    expect(screen.getByText("detalhe N-2")).toBeInTheDocument();
+    expect(screen.getByText(/Protocolo\s+N-2/)).toBeInTheDocument();
   });
 
   it("o ícone de info da lista seleciona a remessa e abre o dossiê", () => {

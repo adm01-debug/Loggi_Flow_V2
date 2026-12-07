@@ -307,7 +307,7 @@ export function LogisticsMapWidget() {
                   setTimeout(() => {
                     setIsExporting(false);
                     const csvContent =
-                      "data:text/csv;charset=utf-8,ID,Modulo,Nivel,Mensagem,Veiculo,Data\n" +
+                      "data:text/csv;charset=utf-8,ID,Numero,Status,Tipo,ValorFrete,Previsao\n" +
                       shipments
                         .filter((s) => {
                           const sTime = s.previsao
@@ -320,7 +320,7 @@ export function LogisticsMapWidget() {
                         })
                         .map(
                           (s) =>
-                            `${s.id},${s.numero},${s.status},${s.tipo},${s.valorFrete || 0},${s.previsao}`,
+                            `${s.id},${s.numero},${s.status},${s.tipo},${s.valorFrete || 0},${s.previsao ?? ""}`,
                         )
                         .join("\n");
                     const encodedUri = encodeURI(csvContent);
@@ -957,6 +957,7 @@ export function LogisticsMapWidget() {
                                 className="h-6 px-3 bg-primary text-[8px] font-black uppercase rounded-lg pointer-events-auto"
                                 onClick={(e) => {
                                   e.stopPropagation();
+                                  setSelectedShipment(s);
                                   setShowMission(true);
                                 }}
                               >
@@ -1079,6 +1080,10 @@ export function LogisticsMapWidget() {
                     "Protocolo REBOOT_OBD_GATEWAY executado com sucesso!",
                   );
                 }
+              } else {
+                toast.error(
+                  "Anomalia sem veículo associado: protocolo não executado.",
+                );
               }
             }}
           />

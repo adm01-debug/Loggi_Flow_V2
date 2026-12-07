@@ -197,4 +197,17 @@ describe("TacticalTerminal", () => {
     expect((painel as HTMLElement).scrollTop).toBe(480);
     altura.mockRestore();
   });
+
+  it("rola até o fim ao abrir o terminal com logs já carregados", async () => {
+    h.state.result = { data: [log("1", "SYS", "linha")], error: null };
+    await montar();
+    const altura = vi
+      .spyOn(HTMLElement.prototype, "scrollHeight", "get")
+      .mockReturnValue(480);
+    fireEvent.click(screen.getByRole("button", { name: /Terminal_v4/ }));
+    const painel = screen.getByText("linha").closest(".overflow-y-auto");
+    expect(painel).not.toBeNull();
+    expect((painel as HTMLElement).scrollTop).toBe(480);
+    altura.mockRestore();
+  });
 });
