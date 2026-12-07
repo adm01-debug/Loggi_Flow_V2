@@ -594,3 +594,13 @@ Havia duas barras globais com progresso inventado por temporizador (150 ms e 500
 - O anúncio existia mas só casava rota exata do menu (`/envios/123` ficava sem nome). Novo `src/lib/nomeDaTela.ts` centraliza a regra: exato, depois pelo prefixo mais longo (`/envios/123` → "Envios"), ignorando barra final; `App.tsx` usa isto e cai no título do documento.
 - O foco no `h1` era pedido num único quadro, antes do conteúdo lazy resolver — na prática ninguém recebia o foco. `ScrollRestoration.tsx` agora tenta por até ~1 s (20 × 50 ms) e cancela o temporizador ao trocar de tela.
 - Testes: `nomeDaTela.test.ts` (4 casos) e `ScrollRestoration.test.tsx` (título que aparece depois recebe foco).
+
+
+### Executado — etapa 122 · volta ao topo previsível
+
+Uma regra só, lida da fonte única de navegação (`useNavigationHistory().direction`):
+
+- **Voltar** (botão do app, "Voltar" do navegador ou gesto) → retoma a posição em que a tela estava.
+- Qualquer outra entrada (menu, link, busca, atalho) → começa no topo.
+
+Antes, a posição era retomada em *toda* chegada à tela, então abrir Clientes pelo menu de novo caía no meio da lista. `registrarPosicao`/`posicaoSalva` foram exportados para teste. `ScrollRestoration.test.tsx`: entrar abre no topo; voltar retoma 640 px.
