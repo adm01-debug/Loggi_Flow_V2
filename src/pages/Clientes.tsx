@@ -564,6 +564,7 @@ export default function Clientes() {
                 confirmDescription: (count) =>
                   `Você está prestes a excluir ${count} cliente(s). Esta ação não pode ser desfeita.`,
                 confirmTyping: "EXCLUIR",
+                confirmLabel: (count) => `Excluir ${count} clientes`,
               },
             ]}
           />

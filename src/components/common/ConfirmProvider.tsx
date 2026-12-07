@@ -15,6 +15,9 @@ interface ConfirmOptions {
   type?: ConfirmType;
   requireTyping?: string;
   countdown?: number;
+  // Etapa 082: rotulo do botao principal dizendo o que acontece ("Excluir",
+  // "Arquivar"). Sem ele, cai no texto padrao do `type`.
+  verb?: string;
   onConfirm: () => void | Promise<void>;
   onCancel?: () => void;
 }
@@ -22,8 +25,18 @@ interface ConfirmOptions {
 interface ConfirmContextType {
   confirm: (options: ConfirmOptions) => void;
   confirmDelete: (itemName: string, onConfirm: () => void | Promise<void>) => void;
-  confirmCritical: (action: string, typingText: string, onConfirm: () => void | Promise<void>) => void;
-  confirmQuick: (message: string, onConfirm: () => void | Promise<void>) => void;
+  confirmCritical: (
+    action: string,
+    typingText: string,
+    onConfirm: () => void | Promise<void>,
+    verb?: string,
+  ) => void;
+  confirmQuick: (
+    message: string,
+    onConfirm: () => void | Promise<void>,
+    verb?: string,
+    title?: string,
+  ) => void;
 }
 
 const ConfirmContext = createContext<ConfirmContextType | null>(null);
@@ -78,11 +91,12 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
       confirmText: "Excluir",
       cancelText: "Cancelar",
       type: "danger",
+      verb: "Excluir",
       onConfirm
     });
   }, [confirm]);
 
-  const confirmCritical = useCallback((action: string, typingText: string, onConfirm: () => void | Promise<void>) => {
+  const confirmCritical = useCallback((action: string, typingText: string, onConfirm: () => void | Promise<void>, verb?: string) => {
     confirm({
       title: "⚠️ Ação Crítica",
       description: `Você está prestes a ${action}. Esta é uma ação IRREVERSÍVEL. Para confirmar, digite "${typingText}" abaixo:`,
@@ -91,15 +105,17 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
       type: "critical",
       requireTyping: typingText,
       countdown: 3,
+      verb,
       onConfirm
     });
   }, [confirm]);
 
-  const confirmQuick = useCallback((message: string, onConfirm: () => void | Promise<void>) => {
+  const confirmQuick = useCallback((message: string, onConfirm: () => void | Promise<void>, verb?: string, title?: string) => {
     confirm({
-      title: "Confirmar",
+      title: title ?? "Confirmar",
       description: message,
-      confirmText: "Sim",
+      confirmText: verb ?? "Sim",
+      verb,
       cancelText: "Não",
       type: "info",
       onConfirm
@@ -169,7 +185,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   )}
                   {!isLoading && countdown === 0 && (
                     <motion.span key="confirm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                      {options?.confirmText || "Confirmar"}
+                      {options?.verb || options?.confirmText || "Confirmar"}
                     </motion.span>
                   )}
                 </AnimatePresence>

@@ -508,6 +508,7 @@ export default function Fornecedores() {
                 confirmDescription: (count) =>
                   `Você está prestes a excluir ${count} fornecedor(es). Esta ação não pode ser desfeita.`,
                 confirmTyping: "EXCLUIR",
+                confirmLabel: (count) => `Excluir ${count} fornecedores`,
               },
             ]}
           />
