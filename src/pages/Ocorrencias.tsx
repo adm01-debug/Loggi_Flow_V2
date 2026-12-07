@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { EmptyState } from "@/components/common/EmptyState";
 import { SortIcon } from "@/components/common/SortIcon";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -126,6 +128,19 @@ export default function Ocorrencias() {
   const { id: idOcorrencia } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [form, setForm] = useState(emptyForm);
+  // Etapa 076: Esc e clique fora só abandonam a ocorrência depois de confirmar.
+  const { confirm } = useConfirm();
+  const formSujo = JSON.stringify(form) !== JSON.stringify(emptyForm);
+  const guardNovo = useDirtyDialogGuard({
+    isDirty: formSujo && dlgCreate,
+    confirm,
+    onConfirmClose: () => setDlgCreate(false),
+  });
+  const guardEditar = useDirtyDialogGuard({
+    isDirty: formSujo && dlgEdit,
+    confirm,
+    onConfirmClose: () => setDlgEdit(false),
+  });
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
   const [tipoFilter, setTipoFilter] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
@@ -706,7 +721,10 @@ export default function Ocorrencias() {
         )}
 
         <Dialog open={dlgCreate} onOpenChange={setDlgCreate}>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogContent
+            className="max-w-lg max-h-[90vh] overflow-y-auto"
+            {...guardNovo}
+          >
             <DialogHeader>
               <DialogTitle>Nova Ocorrência</DialogTitle>
             </DialogHeader>
@@ -820,7 +838,10 @@ export default function Ocorrencias() {
         </Dialog>
 
         <Dialog open={dlgEdit} onOpenChange={setDlgEdit}>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogContent
+            className="max-w-lg max-h-[90vh] overflow-y-auto"
+            {...guardEditar}
+          >
             <DialogHeader>
               <DialogTitle>Editar Ocorrência</DialogTitle>
             </DialogHeader>

@@ -4,6 +4,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { DetailDialog } from "@/components/common/DetailDialog";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { SortIcon } from "@/components/common/SortIcon";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -354,6 +356,13 @@ export default function Envios() {
   const [showConfetti, setShowConfetti] = useState(false);
   const { width, height } = useWindowSize();
   const [form, setForm] = useState(emptyForm);
+  // Etapa 076: Esc e clique fora só abandonam o envio depois de confirmar.
+  const { confirm } = useConfirm();
+  const guardEnvio = useDirtyDialogGuard({
+    isDirty: dlgCreate && JSON.stringify(form) !== JSON.stringify(emptyForm),
+    confirm,
+    onConfirmClose: fecharEnvio,
+  });
   const { playSuccess, playError, playWhoosh } = useAudioFeedback();
 
   const {
@@ -1054,7 +1063,10 @@ export default function Envios() {
           open={dlgCreate}
           onOpenChange={(open) => (open ? abrirEnvio() : fecharEnvio())}
         >
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogContent
+            className="max-w-lg max-h-[90vh] overflow-y-auto"
+            {...guardEnvio}
+          >
             <DialogHeader>
               <DialogTitle>Nova Entrega</DialogTitle>
             </DialogHeader>
