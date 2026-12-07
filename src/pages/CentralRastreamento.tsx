@@ -20,6 +20,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { Pagination } from "@/components/common/Pagination";
 import { usePagination } from "@/hooks/common/usePagination";
+import { useLinhasNavegaveis } from "@/hooks/ui/useLinhasNavegaveis";
 import {
   useUnifiedTracking,
   UnifiedShipment,
@@ -41,7 +42,7 @@ import {
 import { cn } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 const FILTER_TABS: {
@@ -87,6 +88,9 @@ export default function CentralRastreamento() {
   } = useDelayPrediction();
 
   const pagination = usePagination(shipments, { initialPageSize: 20 });
+  const { propsLinha } = useLinhasNavegaveis();
+  // Etapa 144: linha marcada com Espaco, para o operador achar onde parou.
+  const [linhaMarcada, setLinhaMarcada] = useState<string | null>(null);
 
   const openDetail = (s: UnifiedShipment) => {
     navigate(`/entregas/${s.id}`);
@@ -321,8 +325,16 @@ export default function CentralRastreamento() {
                           className={cn(
                             "border-b cursor-pointer hover:bg-muted/50 transition-colors",
                             s.atrasado && "bg-destructive/5",
+                            linhaMarcada === s.id && "ring-2 ring-inset ring-primary bg-primary/5",
                           )}
                           onClick={() => openDetail(s)}
+                          {...propsLinha({
+                            onAbrir: () => openDetail(s),
+                            onSelecionar: () =>
+                              setLinhaMarcada((atual) =>
+                                atual === s.id ? null : s.id,
+                              ),
+                          })}
                         >
                           <TableCell>
                             <Badge variant="outline" className="text-[10px]">
