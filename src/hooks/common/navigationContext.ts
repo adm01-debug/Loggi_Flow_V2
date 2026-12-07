@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { OrigemVoltar } from '@/lib/telemetriaNavegacao';
 
 export type NavigationDirection = 'forward' | 'back' | 'none';
 
@@ -13,7 +14,8 @@ export interface NavigationContextValue {
   currentLabel: string;
   direction: NavigationDirection;
   getPageLabel: (path: string) => string;
-  goBack: () => void;
+  /** `origem` alimenta a telemetria: qual controle de Voltar foi usado (etapa 194). */
+  goBack: (origem?: OrigemVoltar) => void;
   /** Rotulo do destino do Voltar: pagina anterior ou pai declarado (etapa 025). */
   backTargetLabel: string | null;
   canGoBack: boolean;

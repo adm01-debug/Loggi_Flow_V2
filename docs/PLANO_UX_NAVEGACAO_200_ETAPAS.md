@@ -442,7 +442,7 @@ Há um canal de telemetria pronto (`useTelemetry` gravando em `telemetry_logs`, 
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
-| 194 | Eventos de navegação | Registrar, pelo provedor: troca de tela, uso do Voltar (e por qual caminho: cabeçalho, barra inferior, gesto, atalho), busca (termo, nº de resultados, escolha), menu e item escolhido — hoje `trackEvent` não existe no `src` e nada disso é medido | Painel mostra por onde as pessoas navegam |
+| 194 | Eventos de navegação **[EXECUTADO]** | Registrar, pelo provedor: troca de tela, uso do Voltar (e por qual caminho: cabeçalho, barra inferior, gesto, atalho), busca (termo, nº de resultados, escolha), menu e item escolhido — hoje `trackEvent` não existe no `src` e nada disso é medido | Painel mostra por onde as pessoas navegam |
 | 195 | Indicadores definidos | Definir e calcular: uso do Voltar por tela, abandono por etapa nos 8 fluxos, tempo até a primeira ação, repetição de clique no mesmo elemento, erro de formulário por campo, conclusão por fluxo | Seis indicadores com consulta pronta |
 | 196 | Navegação sai de `security_events` | A navegação é gravada na tabela de eventos de segurança (`useNavigationHistory.tsx:106-120`, severidade baixa), e o painel lê os 200 últimos registros da mesma tabela (`SecurityEventsPanel.tsx:36`; 100 é só o padrão do hook, `useSecurityEvents.ts:57`): o `page_view` empurra os eventos reais para fora da tela. Navegação passa para `telemetry_logs`, e o painel administrativo mostra os indicadores por semana, separando celular e computador | Painel de segurança volta a mostrar segurança; navegação tem painel próprio |
 | 197 | Medida antes de mudar | A linha de base exige a etapa 194 primeiro: hoje só existe `page_view` (`useNavigationHistory.tsx:106-121`), que não conta uso do Voltar nem abandono por etapa. Sequência: instrumentar (194), deixar rodar uma semana, registrar os números das telas mais usadas e só então aplicar as fases 1 a 9 | Linha de base registrada com data, já com os eventos novos |
@@ -615,6 +615,34 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - `OfflineBanner`: diz o que continua funcionando, o que fica em fila, **quantas operações** esperam e link para a lista.
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
+
+### Executado — etapa 194 (eventos de navegação)
+
+**Problema:** existia telemetria de desempenho (`useTelemetry` → `telemetry_logs`), mas nada media navegação.
+O único sinal era `page_view` em `security_events`, que não distingue troca de tela de Voltar, não sabe por qual
+controle o Voltar foi acionado, não conta busca nem item de menu. O plano cita `trackEvent`, que não existia em
+`src`.
+
+- `src/lib/telemetria.ts` (novo): envio único para `telemetry_logs`, com `requestId`, `device_info` e queda para
+  `error_events` quando a tabela principal falha. Saído do hook para a navegação usar o mesmo caminho.
+- `src/hooks/analytics/useTelemetry.ts`: passa a chamar `enviarTelemetria` e reexporta `TelemetryLog`/
+  `TelemetrySeverity` — nenhum consumidor existente mudou.
+- `src/lib/telemetriaNavegacao.ts` (novo): categoria **`navegacao`** com quatro tipos de evento —
+  `tela` (rota + rótulo), `voltar` (rota de origem, destino e **origem do controle**), `busca` (termo, número de
+  resultados, item escolhido) e `menu` (rota e rótulo do item). Gravação não bloqueia a pintura:
+  `registrarEventoNavegacao(...).catch()`.
+- `useNavigationHistory.tsx`: emite `tela` na troca de página (ao lado do `page_view` existente, que só sai na
+  etapa 196) e `voltar` antes de navegar, nos dois caminhos (provider e instância sem provider).
+- `goBack` agora recebe a origem, e os cinco controles de Voltar informam a sua: `Header` (`cabecalho`),
+  `PageBackButton` e as telas de erro (`pagina`), `MobileBottomNav` (`barra`), `useTouchGestures` (`gesto`) e
+  `useKeyboardShortcuts` (`atalho`).
+- `AppSidebar`: itens de seção, gamificação, administração e Configurações emitem `menu`.
+  `MobileBottomNav`: os itens fixos e o submenu "Mais" emitem `menu`.
+- `GlobalSearch.tsx`: cada resultado aberto emite `busca` com o termo digitado, quantos resultados existiam e a
+  rota escolhida.
+- `navigationContext.ts`: `goBack: (origem?: OrigemVoltar) => void`.
+- Testes: `src/lib/telemetriaNavegacao.test.ts` (5) — destino `telemetry_logs`, categoria, `user_id`, e o
+  `metadata` de cada um dos quatro eventos.
 
 ### Executado — etapa 193 (idioma coerente: navegação em português)
 

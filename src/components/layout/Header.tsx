@@ -97,7 +97,7 @@ export const Header = memo(function Header() {
                   size="icon"
                   onClick={() => {
                     hapticFeedback('light');
-                    goBack();
+                    goBack("cabecalho");
                   }}
                   disabled={!canGoBack}
                   className={cn(

@@ -264,7 +264,7 @@ export function useGlobalShortcuts() {
   // com o pai da rota como fallback). Era a ultima copia de
   // `window.history.length > 2` em atalho — ver ADR 0016.
   const goBack = useCallback(() => {
-    if (ctx) ctx.goBack();
+    if (ctx) ctx.goBack("atalho");
     else navigate("/");
   }, [ctx, navigate]);
 

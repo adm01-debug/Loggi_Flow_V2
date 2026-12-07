@@ -20,7 +20,7 @@ function Probe() {
       <span data-testid="can-forward">{String(canGoForward)}</span>
       <button onClick={() => navigate("/envios")}>ir-envios</button>
       <button onClick={() => navigate("/coletas")}>ir-coletas</button>
-      <button onClick={goBack}>voltar</button>
+      <button onClick={() => goBack()}>voltar</button>
       <button onClick={goForward}>avancar</button>
     </div>
   );

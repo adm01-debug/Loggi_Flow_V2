@@ -30,7 +30,7 @@ export function PageBackButton({
       navigate(fallbackPath);
       return;
     }
-    goBack();
+    goBack("pagina");
   }, [canGoBack, fallbackPath, goBack, navigate]);
 
   const disabled = !canGoBack && !fallbackPath;

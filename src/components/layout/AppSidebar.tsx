@@ -24,6 +24,7 @@ import {
 } from "./menuSections";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { registrarEventoNavegacao } from "@/lib/telemetriaNavegacao";
 import { useLocalStorage } from "@/hooks/common/useLocalStorage";
 import { useIsTablet } from "@/hooks/common/useMediaQuery";
 import {
@@ -66,7 +67,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
   const isTablet = useIsTablet();
   const collapsed = recolhidoPeloUsuario || isTablet;
   const location = useLocation();
-  const { isAdmin } = useAuth();
+  const { isAdmin, user } = useAuth();
   const { prefetch } = usePrefetch();
   const { userLevel, levelProgress } = useGamification();
 
@@ -274,6 +275,12 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                     aria-label={item.title}
                     title={collapsed ? item.title : undefined}
                     onMouseEnter={() => prefetch(item.url)}
+                    onClick={() =>
+                      registrarEventoNavegacao(
+                        { tipo: "menu", rota: item.url, rotulo: item.title },
+                        user?.id,
+                      ).catch(() => undefined)
+                    }
                     className={cn(
                       "flex items-center gap-3 px-[var(--density-shell-padding-x,1rem)] py-[calc(var(--density-nav-item-padding,0.5rem)*1.5)] rounded-xl transition-all duration-500 group/item relative overflow-hidden active-press",
                       collapsed ? "justify-center" : "ml-4",
@@ -340,6 +347,12 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                 to={item.url}
                 aria-label={item.title}
                 title={collapsed ? item.title : undefined}
+                onClick={() =>
+                  registrarEventoNavegacao(
+                    { tipo: "menu", rota: item.url, rotulo: item.title },
+                    user?.id,
+                  ).catch(() => undefined)
+                }
                 className={cn(
                   "flex items-center gap-3 px-[calc(var(--density-shell-padding-x,1rem)*0.75)] py-[var(--density-nav-item-padding,0.5rem)] rounded-lg transition-all duration-200 group",
                   collapsed && "justify-center",
@@ -384,6 +397,12 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
               to={item.url}
               aria-label={item.title}
               title={collapsed ? item.title : undefined}
+              onClick={() =>
+                registrarEventoNavegacao(
+                  { tipo: "menu", rota: item.url, rotulo: item.title },
+                  user?.id,
+                ).catch(() => undefined)
+              }
               className={cn(
                 "flex items-center gap-3 px-[calc(var(--density-shell-padding-x,1rem)*0.75)] py-[var(--density-nav-item-padding,0.5rem)] rounded-lg transition-all duration-200 group",
                 collapsed && "justify-center",
@@ -454,6 +473,12 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
           to="/configuracoes"
           aria-label="Configurações"
           title={collapsed ? "Configurações" : undefined}
+          onClick={() =>
+            registrarEventoNavegacao(
+              { tipo: "menu", rota: "/configuracoes", rotulo: "Configurações" },
+              user?.id,
+            ).catch(() => undefined)
+          }
           className={cn(
             "flex items-center gap-3 px-[calc(var(--density-shell-padding-x,1rem)*0.75)] py-[var(--density-nav-item-padding,0.5rem)] rounded-lg transition-all duration-200 group",
             collapsed && "justify-center",

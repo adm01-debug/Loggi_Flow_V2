@@ -36,7 +36,7 @@ export function useTouchGestures() {
         if (canGoBack) {
           // Provide haptic feedback if supported
           if ('vibrate' in navigator) navigator.vibrate(10);
-          goBack();
+          goBack("gesto");
         }
       }
       touchStartX.current = 0;

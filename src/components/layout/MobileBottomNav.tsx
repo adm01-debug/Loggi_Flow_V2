@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { registrarEventoNavegacao } from "@/lib/telemetriaNavegacao";
 import { hapticFeedback } from "@/utils/haptics";
 import { abrirBusca } from "@/lib/buscaGlobal";
 import { abrirAtalhos } from "@/lib/atalhosTeclado";
@@ -117,7 +118,13 @@ export function MobileBottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
   const { goBack, canGoBack } = useNavigationHistory();
-  const { isAdmin } = useAuth();
+  const { isAdmin, user } = useAuth();
+  // Etapa 194: item de menu escolhido na barra inferior.
+  const registrarMenu = (item: { path: string; label: string }) =>
+    registrarEventoNavegacao(
+      { tipo: "menu", rota: item.path, rotulo: item.label },
+      user?.id,
+    ).catch(() => undefined);
   // Etapa 018 do plano de UX: item que leva a redirect mudo nao aparece para
   // quem nao pode abrir. A sidebar ja fazia isso com `adminItems`.
   const visibleMoreCategories = moreCategories
@@ -153,7 +160,7 @@ export function MobileBottomNav() {
             onClick={() => {
               hapticFeedback("medium");
               if (canGoBack) {
-                goBack();
+                goBack("barra");
               } else {
                 navigate("/");
               }
@@ -226,7 +233,7 @@ export function MobileBottomNav() {
               <NavLink
                 key={item.path}
                 to={item.path}
-                onClick={() => hapticFeedback("light")}
+                onClick={() => { hapticFeedback("light"); registrarMenu(item); }}
                 className={cn(
                   "flex flex-col items-center justify-center flex-1 py-[var(--density-nav-item-padding,0.5rem)] px-1 relative",
                   "transition-all duration-300 rounded-lg",
@@ -358,7 +365,7 @@ export function MobileBottomNav() {
                         <NavLink
                           key={item.path}
                           to={item.path}
-                          onClick={() => setIsMoreOpen(false)}
+                          onClick={() => { setIsMoreOpen(false); registrarMenu(item); }}
                           className={cn(
                             "flex flex-col items-center gap-1.5 p-3 rounded-xl transition-all",
                             "hover:bg-accent active:scale-95",
