@@ -24,7 +24,6 @@ export { Pagination } from './Pagination';
 
 // Forms & Inputs
 export { FilterBar } from './FilterBar';
-export { SearchCommand } from './SearchCommand';
 export { SearchInput } from './SearchInput';
 export { DateRangePicker } from './DateRangePicker';
 export { ImageUploader } from './ImageUploader';

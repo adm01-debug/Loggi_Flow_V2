@@ -126,7 +126,7 @@ export const Header = memo(function Header() {
                 variant="ghost" 
                 className="flex items-center gap-1 px-1.5 h-8 sm:h-9 hover:bg-accent/50 transition-colors group"
               >
-                <span className="text-base sm:text-xl font-black truncate text-foreground tracking-tighter uppercase italic">
+                <span className="text-base sm:text-xl font-black truncate max-w-[28vw] lg:max-w-none text-foreground tracking-tighter uppercase italic">
                   {currentLabel}
                 </span>
                 <ChevronRight className="w-3.5 h-3.5 text-muted-foreground transition-transform group-data-[state=open]:rotate-90" />
@@ -163,8 +163,8 @@ export const Header = memo(function Header() {
           </DropdownMenu>
         </div>
 
-        {/* Desktop: Search */}
-        <div className="hidden lg:block flex-1 min-w-[240px] max-w-[400px] ml-4">
+        {/* Etapa 131: a busca fica no cabecalho a partir do tablet; no celular ela abre pela barra inferior. */}
+        <div className="hidden md:block flex-1 min-w-[200px] max-w-[400px] ml-4">
           <Suspense fallback={<div className="h-9 w-full rounded-md bg-muted animate-pulse" />}>
             <GlobalSearch />
           </Suspense>

@@ -6,7 +6,6 @@ import {
   LayoutDashboard,
   Package,
   Truck,
-  Trophy,
   Menu,
   X,
   BarChart3,
@@ -24,12 +23,14 @@ import {
   Target,
   Building2,
   FileCheck,
+  Search,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { hapticFeedback } from "@/utils/haptics";
+import { abrirBusca } from "@/lib/buscaGlobal";
 
 interface NavItem {
   icon: React.ElementType;
@@ -49,7 +50,9 @@ const mainNavItems: NavItem[] = [
   { icon: LayoutDashboard, label: "Início", path: "/" },
   { icon: Package, label: "Envios", path: "/envios" },
   { icon: Truck, label: "Coletas", path: "/coletas" },
-  { icon: Trophy, label: "Ranking", path: "/ranking" },
+  // Etapa 131: a busca so tinha acesso no desktop; no celular o slot do
+  // Ranking passa a abrir a busca (Ranking continua em "Mais").
+  { icon: Search, label: "Buscar", path: "__busca__" },
 ];
 
 const moreCategories: NavCategory[] = [
@@ -183,6 +186,30 @@ export function MobileBottomNav() {
           </button>
 
           {mainNavItems.slice(1).map((item) => {
+            if (item.path === "__busca__") {
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => {
+                    hapticFeedback("light");
+                    abrirBusca();
+                  }}
+                  className={cn(
+                    "flex flex-col items-center justify-center flex-1 py-2 px-1",
+                    "transition-all duration-200 rounded-lg active:scale-90",
+                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset",
+                  )}
+                  aria-label="Buscar em todo o sistema"
+                >
+                  <Search className="w-5 h-5 text-muted-foreground" />
+                  <span className="text-[11px] mt-1 font-bold uppercase tracking-tight text-nav-foreground">
+                    {item.label}
+                  </span>
+                </button>
+              );
+            }
+
             const active = isActive(item.path);
             return (
               <NavLink

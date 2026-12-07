@@ -36,11 +36,6 @@ const KeyboardShortcutsHelp = lazy(() =>
     default: m.KeyboardShortcutsHelp,
   })),
 );
-const SearchCommand = lazy(() =>
-  import("@/components/common/SearchCommand").then((m) => ({
-    default: m.SearchCommand,
-  })),
-);
 const InstallPrompt = lazy(() =>
   import("@/components/pwa/InstallPrompt").then((m) => ({
     default: m.InstallPrompt,
@@ -119,7 +114,6 @@ export function MainLayout({ children }: MainLayoutProps) {
         <UpdatePrompt />
         <BrowserNotificationPrompt />
         <KeyboardShortcutsHelp />
-        <SearchCommand />
         <OnboardingWizard />
       </Suspense>
     </div>
