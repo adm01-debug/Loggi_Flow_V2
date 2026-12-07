@@ -221,7 +221,7 @@ export function GeoBlockingPanel() {
                     </div>
                   )}
                 </div>
-                <DialogFooter>
+                <DialogFooter className="sticky bottom-0">
                   <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancelar</Button>
                   <Button onClick={handleAddCountry} disabled={addCountryMutation.isPending}>{addCountryMutation.isPending ? "Adicionando..." : "Adicionar"}</Button>
                 </DialogFooter>
