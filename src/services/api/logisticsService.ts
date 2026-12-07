@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 export interface CotacaoFrete {
   id: string;
@@ -41,20 +42,22 @@ export const logisticsService = {
     if (deselectError) throw deselectError;
 
     // Select this one
-    const { error } = await supabase
+    const { error, count } = await supabase
       .from("cotacoes_frete")
-      .update({ selecionada: true })
+      .update({ selecionada: true }, { count: "exact" })
       .eq("id", id);
 
     if (error) throw error;
+    assertGravou(count, "Selecionar a cotação");
   },
 
   async deleteCotacao(id: string): Promise<void> {
-    const { error } = await supabase
+    const { error, count } = await supabase
       .from("cotacoes_frete")
-      .delete()
+      .delete({ count: "exact" })
       .eq("id", id);
 
     if (error) throw error;
+    assertGravou(count, "Excluir a cotação");
   },
 };
