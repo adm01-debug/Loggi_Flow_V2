@@ -616,6 +616,23 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 175 (abas no endereço)
+
+- Utilitário `useTabNaUrl(abas, padrao, chave = "tab")`: só aceita aba
+  conhecida — link editado à mão cai na aba padrão em vez de abrir uma tela
+  vazia — e remove o parâmetro quando a aba é a padrão.
+- As abas das 7 telas controladas foram para `?tab=`: Dashboard de Cotações
+  (ativas/pendentes/respondidas/todas), Loja de Recompensas (categorias +
+  histórico), Inteligência de Frete, Gestão Rodonaves, Rastreamento em Tempo
+  Real, Conquistas e Gestão Melhor Envio (as 8 abas, inclusive os atalhos
+  Alt+1 a Alt+8).
+- `Configuracoes` deixou de validar o `?tab=` à mão (bloco duplicado removido)
+  e passou a usar o utilitário. Ali a URL continua só como entrada: a troca de
+  aba não reescreve o endereço porque o painel remonta por `key` e isso
+  apagaria o que o usuário digitou em preferências/integrações.
+- A aba de entrar/cadastrar (`AuthFormPanel`) ficou de fora de propósito: o
+  endereço de autenticação não deve carregar estado de tela.
+
 ### Executado — etapa 174 (página e ordenação no endereço)
 
 - `usePagination` e `useSorting` ganharam um **modo controlado** opcional

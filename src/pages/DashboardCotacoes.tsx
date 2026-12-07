@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/select";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useUrlState } from "@/hooks/common/useUrlState";
+import { useTabNaUrl } from "@/hooks/common/useTabNaUrl";
 import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { ErrorState } from "@/components/common/ErrorState";
 import { StatsCard } from "@/components/common/StatsCard";
@@ -178,7 +179,10 @@ export default function DashboardCotacoes() {
     updateCotacao,
     selectCotacao,
   } = useCotacoesMulticanal();
-  const [tab, setTab] = useState("ativas");
+  const [tab, setTab] = useTabNaUrl(
+    ["ativas", "pendentes", "respondidas", "todas"] as const,
+    "ativas",
+  );
   // Etapa 173: o filtro de canal mora no endereco (o link abre filtrado).
   const [filterCanal, setFilterCanal] = useUrlState("canal", "all");
   const [respondDialog, setRespondDialog] = useState(false);

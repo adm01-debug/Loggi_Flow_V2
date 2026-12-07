@@ -37,12 +37,24 @@ import { FeatureFlagsManager } from "@/components/automation/FeatureFlagsManager
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useTabNaUrl } from "@/hooks/common/useTabNaUrl";
 import { TwoFactorSetup } from "@/components/security/TwoFactorSetup";
 import { useSessionTimeout } from "@/hooks/auth/useSessionTimeout";
 
+const ABAS_CONFIGURACOES = [
+  "integrations",
+  "preferences",
+  "automation",
+  "notifications",
+  "security",
+] as const;
+
 export default function Configuracoes() {
-  const [searchParams] = useSearchParams();
+  // Etapa 175: link direto em `?tab=` abre a aba certa. A troca de aba aqui
+  // nao reescreve a URL de proposito: o painel remonta por `key` e isso
+  // apagaria o que o usuario digitou em preferencias/integracoes.
+  const [abaInicial] = useTabNaUrl(ABAS_CONFIGURACOES, "integrations");
   const integrationValidation = useIntegrationValidation();
   const notificationPrefs = useNotificationPreferences();
   const [saving, setSaving] = useState(false);
@@ -208,16 +220,7 @@ export default function Configuracoes() {
           position="bottom"
         >
           {(() => {
-            const tabFromUrl = searchParams.get("tab");
-            const validTab: string = [
-              "integrations",
-              "preferences",
-              "automation",
-              "notifications",
-              "security",
-            ].includes(tabFromUrl || "")
-              ? (tabFromUrl ?? "integrations")
-              : "integrations";
+            const validTab: string = abaInicial;
             return (
               <Tabs key={validTab} defaultValue={validTab}>
                 <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto p-1.5 bg-sidebar-accent/50 rounded-2xl border border-white/5 mb-8">

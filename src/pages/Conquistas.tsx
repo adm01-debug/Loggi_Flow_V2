@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import {
   Zap,
@@ -52,6 +52,7 @@ import { FilterBar } from "@/components/common/FilterBar";
 import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
+import { useTabNaUrl } from "@/hooks/common/useTabNaUrl";
 
 type AchievementRarity = "common" | "rare" | "epic" | "legendary";
 
@@ -239,7 +240,10 @@ export default function Conquistas() {
     isLoading: isLoadingGamification,
     isError: isErrorGamification,
   } = useGamification();
-  const [tab, setTab] = useState("all");
+  const [tab, setTab] = useTabNaUrl(
+    ["all", "unlocked", "locked"] as const,
+    "all",
+  );
 
   const mappedAchievements = useMemo((): AchievementDisplay[] => {
     if (!dbAchievements) return [];

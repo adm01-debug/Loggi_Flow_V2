@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useKeyboardShortcut } from "@/hooks/common/useKeyboardShortcuts";
+import { useTabNaUrl } from "@/hooks/common/useTabNaUrl";
 import { useState, useCallback, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -35,7 +36,19 @@ const AMBIENTE_BADGE = {
 } as const;
 
 export default function GestaoMelhorEnvio() {
-  const [activeTab, setActiveTab] = useState<string>("cotacao");
+  const [activeTab, setActiveTab] = useTabNaUrl(
+    [
+      "cotacao",
+      "carrinho",
+      "etiquetas",
+      "rastreamento",
+      "transportadoras",
+      "usuario",
+      "lojas",
+      "webhooks",
+    ] as const,
+    "cotacao",
+  );
   // Etapa 008: o ambiente e do servidor. Este selo so mostra o que a acao `ambiente` responde - o
   // interruptor que existia aqui era mentira, porque o campo do corpo era ignorado.
   const [ambiente, setAmbiente] = useState<
@@ -66,42 +79,42 @@ export default function GestaoMelhorEnvio() {
   // Keyboard shortcuts for tab switching
   useKeyboardShortcut(
     "1",
-    useCallback(() => setActiveTab("cotacao"), []),
+    useCallback(() => setActiveTab("cotacao"), [setActiveTab]),
     { alt: true },
   );
   useKeyboardShortcut(
     "2",
-    useCallback(() => setActiveTab("carrinho"), []),
+    useCallback(() => setActiveTab("carrinho"), [setActiveTab]),
     { alt: true },
   );
   useKeyboardShortcut(
     "3",
-    useCallback(() => setActiveTab("etiquetas"), []),
+    useCallback(() => setActiveTab("etiquetas"), [setActiveTab]),
     { alt: true },
   );
   useKeyboardShortcut(
     "4",
-    useCallback(() => setActiveTab("rastreamento"), []),
+    useCallback(() => setActiveTab("rastreamento"), [setActiveTab]),
     { alt: true },
   );
   useKeyboardShortcut(
     "5",
-    useCallback(() => setActiveTab("transportadoras"), []),
+    useCallback(() => setActiveTab("transportadoras"), [setActiveTab]),
     { alt: true },
   );
   useKeyboardShortcut(
     "6",
-    useCallback(() => setActiveTab("usuario"), []),
+    useCallback(() => setActiveTab("usuario"), [setActiveTab]),
     { alt: true },
   );
   useKeyboardShortcut(
     "7",
-    useCallback(() => setActiveTab("lojas"), []),
+    useCallback(() => setActiveTab("lojas"), [setActiveTab]),
     { alt: true },
   );
   useKeyboardShortcut(
     "8",
-    useCallback(() => setActiveTab("webhooks"), []),
+    useCallback(() => setActiveTab("webhooks"), [setActiveTab]),
     { alt: true },
   );
 
