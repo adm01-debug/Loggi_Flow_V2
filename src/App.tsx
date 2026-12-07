@@ -1,5 +1,4 @@
 import { lazy, Suspense, memo } from "react";
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -237,7 +236,7 @@ const App = () => (
               confirmacao. */}
           <ConfirmProvider>
           <TooltipProvider>
-            <Toaster />
+            {/* Etapa 107: um so Toaster. O antigo ficava sobreposto ao Sonner. */}
             <Sonner />
             <BrowserRouter>
               {/* Fonte unica da navegacao (etapas 013/014/022 do plano de UX):
