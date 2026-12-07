@@ -616,6 +616,15 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 151 (tabela vira cartao — lote 2)
+
+- `src/components/common/ResponsiveTable.tsx` ganhou `carregando`: enquanto a lista nao chega, o celular mostra 5 cartoes de esqueleto e o desktop mostra 5 linhas de esqueleto com as colunas reais — o esqueleto passa a ter a forma do conteudo tambem nas listagens migradas. `keyExtractor` agora recebe o indice, para listas sem id proprio.
+- `src/pages/ConciliacaoAutomatica.tsx`: resultado da conciliacao virou cartao no celular (situacao, transportadora, valor da fatura e diferenca sao prioridade 1; NF, entrega vinculada e valor do sistema ficam em "Ver detalhes"); a diferenca continua colorida por sinal.
+- `src/pages/conciliacao/ConciliacaoItensTable.tsx`: itens importados idem (referencia, status e valor primeiro; linha, descricao, data e transportadora atras do resumo), com o filtro de status no topo e a rolagem interna preservada.
+- `src/pages/LogisticaReversa.tsx`: tabela crua trocada por `ResponsiveTable` — cliente/motivo, status e acoes na frente, ID, prioridade e data em detalhes; as acoes do menu (Detalhes, Editar, Aprovar, Em Transito, Recebido, Cancelar) continuam iguais no desktop e no celular, e o carregamento passou a usar o esqueleto do componente.
+- `src/pages/ExportacaoDados.tsx` e `src/pages/GerenciamentoUsuarios.tsx`: previa da exportacao e lista de usuarios seguem o mesmo padrao (numero/status/valor e usuario/role/acoes na frente).
+- `src/components/common/ResponsiveTable.test.tsx`: caso novo de `carregando` (esqueleto nas duas versoes, estado vazio nao aparece enquanto carrega) e atualizacao do `keyExtractor` com indice — 5 verdes. `npx vitest run src/pages src/components/common src/hooks/ui` = 171 verdes; `npx tsc --noEmit` e `npm run lint:budget` 0/0.
+
 ### Executado — etapa 150 (tabela vira cartao — lote 1)
 
 - `src/components/common/ResponsiveTable.tsx` deixou de ser codigo morto: ganhou `ariaLabel` (nome da lista/tabela), `onRowClick`/`onSelecionar`/`selecionado`/`rowClassName` e o cartao do celular virou `<ul data-lista-navegavel>` de `<li>` com `aria-current`; o resto das colunas fica atras de "Ver detalhes" (etapa 153) e a tabela do desktop tambem recebe nome acessivel e navegacao por teclado.

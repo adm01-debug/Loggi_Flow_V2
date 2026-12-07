@@ -95,6 +95,39 @@ describe("ResponsiveTable (etapa 150)", () => {
     expect(document.activeElement).toBe(cartoes[1]);
   });
 
+  it("carregando mostra esqueleto nas duas versoes e respeita o estado vazio", () => {
+    modo.celular = true;
+    const { container, rerender } = render(
+      <ResponsiveTable
+        ariaLabel="Remessas"
+        data={[]}
+        columns={colunas}
+        keyExtractor={(i) => i.id}
+        carregando
+        emptyState={<p>Nada aqui</p>}
+      />,
+    );
+
+    expect(container.querySelector('[aria-busy="true"]')).toBeTruthy();
+    expect(screen.queryByText("Nada aqui")).toBeNull();
+    expect(container.querySelectorAll(".card-base")).toHaveLength(5);
+
+    modo.celular = false;
+    rerender(
+      <ResponsiveTable
+        ariaLabel="Remessas"
+        data={[]}
+        columns={colunas}
+        keyExtractor={(i) => i.id}
+        carregando
+        emptyState={<p>Nada aqui</p>}
+      />,
+    );
+
+    expect(container.querySelector('[aria-busy="true"] table')).toBeTruthy();
+    expect(screen.getAllByRole("row")).toHaveLength(6);
+  });
+
   it("no desktop continua tabela com cabecalho e clique na linha", () => {
     modo.celular = false;
     const abrir = vi.fn();

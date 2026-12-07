@@ -15,14 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import {
   Dialog,
   DialogContent,
@@ -334,68 +327,71 @@ export default function GerenciamentoUsuarios() {
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
             ) : (
-              <div className="rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Usuário</TableHead>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Cargo</TableHead>
-                      <TableHead>Role</TableHead>
-                      <TableHead>Criado em</TableHead>
-                      <TableHead className="text-right">Ações</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredUsers?.length === 0 ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={6}
-                          className="text-center py-8 text-muted-foreground"
-                        >
-                          Nenhum usuário encontrado
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      filteredUsers?.map((user) => (
-                        <TableRow key={user.id}>
-                          <TableCell className="font-medium">
-                            {user.full_name || "Sem nome"}
-                          </TableCell>
-                          <TableCell>{user.email || "-"}</TableCell>
-                          <TableCell>{user.cargo || "-"}</TableCell>
-                          <TableCell>
-                            <div className="flex flex-wrap gap-1">
-                              {user.roles.length > 0 ? (
-                                user.roles.map((role) => (
-                                  <span key={role}>{getRoleBadge(role)}</span>
-                                ))
-                              ) : (
-                                <Badge variant="outline">Sem Role</Badge>
-                              )}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            {format(new Date(user.created_at), "dd/MM/yyyy", {
-                              locale: ptBR,
-                            })}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleEditRole(user)}
-                            >
-                              <UserCog className="h-4 w-4 mr-1" />
-                              Editar Role
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
+              <ResponsiveTable
+                ariaLabel="Usuários do sistema"
+                data={filteredUsers ?? []}
+                keyExtractor={(user) => user.id}
+                emptyState={
+                  <div className="rounded-md border p-8 text-center text-muted-foreground">
+                    Nenhum usuário encontrado
+                  </div>
+                }
+                columns={[
+                  {
+                    key: "nome",
+                    header: "Usuário",
+                    className: "font-medium",
+                    render: (user) => user.full_name || "Sem nome",
+                  },
+                  {
+                    key: "role",
+                    header: "Role",
+                    mobileLabel: "Permissões",
+                    render: (user) => (
+                      <div className="flex flex-wrap gap-1">
+                        {user.roles.length > 0 ? (
+                          user.roles.map((role) => (
+                            <span key={role}>{getRoleBadge(role)}</span>
+                          ))
+                        ) : (
+                          <Badge variant="outline">Sem Role</Badge>
+                        )}
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "email",
+                    header: "Email",
+                    priority: 2,
+                    render: (user) => user.email || "-",
+                  },
+                  {
+                    key: "cargo",
+                    header: "Cargo",
+                    priority: 2,
+                    render: (user) => user.cargo || "-",
+                  },
+                  {
+                    key: "criado",
+                    header: "Criado em",
+                    priority: 3,
+                    render: (user) =>
+                      format(new Date(user.created_at), "dd/MM/yyyy", { locale: ptBR }),
+                  },
+                  {
+                    key: "acoes",
+                    header: "Ações",
+                    headClassName: "text-right",
+                    className: "text-right",
+                    render: (user) => (
+                      <Button variant="ghost" size="sm" onClick={() => handleEditRole(user)}>
+                        <UserCog className="h-4 w-4 mr-1" />
+                        Editar Role
+                      </Button>
+                    ),
+                  },
+                ]}
+              />
             )}
           </CardContent>
         </Card>
