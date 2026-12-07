@@ -4,7 +4,12 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useGlobalSearch } from "./useGlobalSearch";
 
-const { respostas } = vi.hoisted(() => ({ respostas: {} as Record<string, unknown> }));
+const { respostas, auth } = vi.hoisted(() => ({
+  respostas: {} as Record<string, unknown>,
+  auth: { isAdmin: false },
+}));
+
+vi.mock("@/hooks/auth/useAuth", () => ({ useAuth: () => auth }));
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -79,5 +84,51 @@ describe("useGlobalSearch — etapa 135", () => {
     await waitFor(() => expect(result.current.results.length).toBeGreaterThan(0));
     const coleta = result.current.results.find((r) => r.type === "coleta");
     expect(coleta?.url).toBe("/coletas/c1");
+  });
+});
+
+describe("useGlobalSearch — telas do registro (etapa 136)", () => {
+  beforeEach(() => {
+    for (const chave of Object.keys(respostas)) delete respostas[chave];
+    auth.isAdmin = false;
+  });
+
+  it("encontra tela pelo nome e mostra a seção do menu", async () => {
+    const { result } = renderHook(() => useGlobalSearch(), {
+      wrapper: envolver,
+    });
+    act(() => result.current.setQuery("cotação frete"));
+
+    await waitFor(() =>
+      expect(result.current.results.some((r) => r.type === "page")).toBe(true),
+    );
+    const tela = result.current.results.find((r) => r.url === "/cotacao-frete");
+    expect(tela?.title).toBe("Cotação Frete");
+    expect(tela?.subtitle).toBe("Rede Logística");
+  });
+
+  it("tela administrativa não aparece para quem não é administrador", async () => {
+    const { result } = renderHook(() => useGlobalSearch(), {
+      wrapper: envolver,
+    });
+    act(() => result.current.setQuery("lixeira"));
+
+    // Nenhuma outra tela contem "lixeira": a lista fica vazia para o operador.
+    await waitFor(() => expect(result.current.query).toBe("lixeira"));
+    expect(result.current.results.some((r) => r.url === "/lixeira")).toBe(false);
+  });
+
+  it("administrador vê a tela administrativa", async () => {
+    auth.isAdmin = true;
+    const { result } = renderHook(() => useGlobalSearch(), {
+      wrapper: envolver,
+    });
+    act(() => result.current.setQuery("lixeira"));
+
+    await waitFor(() =>
+      expect(result.current.results.some((r) => r.url === "/lixeira")).toBe(
+        true,
+      ),
+    );
   });
 });

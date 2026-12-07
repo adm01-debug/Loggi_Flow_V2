@@ -632,6 +632,10 @@ A regra global de `src/index.css` usava `ring-offset-background` de 2 px com a c
 
 Atalho não dispara ao digitar: `useKeyboardShortcut` passa a ignorar qualquer combinação **sem Ctrl/Cmd** quando o foco está num campo editável (`isTypingTarget`). Alt+N dentro de um campo de texto não navega mais; Ctrl+K e Shift+? continuam valendo porque são universais. Dois casos novos em `src/hooks/common/useKeyboardShortcuts.test.tsx`.
 
+### Executado — etapa 136
+
+Busca que encontra telas: a lista fixa de 14 páginas do `useGlobalSearch` deu lugar ao **registro de rotas** (`src/lib/registroDeTelas.ts`), montado a partir de `routeLabels` e `routeSections` — as mesmas fontes do breadcrumb e do histórico. Cada resultado mostra a seção do menu e as rotas administrativas (`/admin/*`, segurança, lixeira, audit trail…) só aparecem para administrador.
+
 ### Executado — etapa 135
 
 Busca que abre o registro: entrega e coleta passam a devolver `/envios/:id` e `/coletas/:id` (as rotas de detalhe das etapas 068–070 já existiam). O `?highlight=` montado no `GlobalSearch` e nunca lido em lugar nenhum foi removido. Teste novo em `useGlobalSearch.test.tsx` garante o destino das duas entidades.
