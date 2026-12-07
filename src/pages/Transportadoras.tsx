@@ -4,6 +4,7 @@ import { emptyForm } from "./TransportadorasForm.schema";
 import type { NonApiChannel } from "./TransportadorasForm.schema";
 import { useState, useMemo } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
+import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { EmptyState } from "@/components/common/EmptyState";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -987,6 +988,12 @@ export default function Transportadoras() {
           <DialogHeader>
             <DialogTitle>Editar Transportadora</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={updateMutation.error}
+            title="Não foi possível salvar a transportadora"
+            onRetry={() => updateMutation.mutate()}
+            retrying={updateMutation.isPending}
+          />
           <FormFields form={form} setForm={setForm} selected={selected} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditDialogFechar()}>

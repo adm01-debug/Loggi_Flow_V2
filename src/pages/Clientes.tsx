@@ -7,6 +7,7 @@ import { SortIcon } from "@/components/common/SortIcon";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
+import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -759,6 +760,13 @@ export default function Clientes() {
           <DialogHeader>
             <DialogTitle>Novo Cliente</DialogTitle>
           </DialogHeader>
+          {/* Etapa 083: erro de gravação aparece aqui, com o formulário intacto. */}
+          <FormErrorAlert
+            error={createMut.error}
+            title="Não foi possível cadastrar o cliente"
+            onRetry={() => createMut.mutate(form)}
+            retrying={createMut.isPending}
+          />
           <FormFields form={form} setForm={setForm} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setDlgCreateFechar()}>
@@ -789,6 +797,12 @@ export default function Clientes() {
           <DialogHeader>
             <DialogTitle>Editar Cliente</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={updateMut.error}
+            title="Não foi possível salvar o cliente"
+            onRetry={() => sel && updateMut.mutate({ id: sel.id, d: form })}
+            retrying={updateMut.isPending}
+          />
           <FormFields form={form} setForm={setForm} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setDlgEditFechar()}>

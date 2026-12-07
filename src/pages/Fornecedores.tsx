@@ -3,6 +3,7 @@ import { FormFields } from "./FornecedoresForm";
 import { emptyForm } from "./FornecedoresForm.schema";
 import { useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
+import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useConfirm } from "@/components/common/ConfirmProvider";
@@ -685,6 +686,13 @@ export default function Fornecedores() {
             <DialogHeader>
               <DialogTitle>Novo Fornecedor</DialogTitle>
             </DialogHeader>
+            {/* Etapa 083: falha de gravação aparece no próprio diálogo. */}
+            <FormErrorAlert
+              error={createMut.error}
+              title="Não foi possível cadastrar o fornecedor"
+              onRetry={() => createMut.mutate(form)}
+              retrying={createMut.isPending}
+            />
             <FormFields form={form} setForm={setForm} />
             <DialogFooter>
               <Button variant="outline" onClick={() => setDlgCreateFechar()}>
@@ -717,6 +725,12 @@ export default function Fornecedores() {
             <DialogHeader>
               <DialogTitle>Editar Fornecedor</DialogTitle>
             </DialogHeader>
+            <FormErrorAlert
+              error={updateMut.error}
+              title="Não foi possível salvar o fornecedor"
+              onRetry={() => sel && updateMut.mutate({ id: sel.id, d: form })}
+              retrying={updateMut.isPending}
+            />
             <FormFields form={form} setForm={setForm} />
             <DialogFooter>
               <Button variant="outline" onClick={() => setDlgEditFechar()}>
