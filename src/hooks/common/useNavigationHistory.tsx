@@ -104,6 +104,12 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     setRecentPages(stored);
   }, [storageKey, setRecentPages]);
   const [historyStack, setHistoryStack] = useState<string[]>([]);
+  // Etapa 134: pilha de avanco. O `navigate(1)` cru nunca sabia se havia para
+  // onde ir (deep link, troca por link depois de voltar). Aqui o caminho que o
+  // Voltar deixou e guardado e consumido pelo Alt+->.
+  const [forwardStack, setForwardStack] = useState<string[]>([]);
+  const forwardStackRef = useRef<string[]>([]);
+  const avancandoRef = useRef(false);
   const prevPathRef = useRef(location.pathname);
   const historyStackRef = useRef<string[]>(historyStack);
   // A direcao e publicada em estado: ler ref durante o render e proibido pelo
@@ -113,6 +119,10 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     historyStackRef.current = historyStack;
   }, [historyStack]);
+
+  useEffect(() => {
+    forwardStackRef.current = forwardStack;
+  }, [forwardStack]);
 
   useEffect(() => {
     const currentPath = location.pathname;
@@ -140,6 +150,18 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
       if (prev[prev.length - 1] === currentPath) return prev;
       return [...prev, currentPath];
     });
+
+    // O caminho que esta sendo deixado entra na pilha de avanco; qualquer
+    // navegacao nova (link, menu, atalho) descarta o ramo que ficou para tras.
+    if (isGoingBack) {
+      const saindo = prevPathRef.current;
+      setForwardStack((prev) => [...prev, saindo]);
+    } else if (avancandoRef.current) {
+      avancandoRef.current = false;
+      setForwardStack((prev) => prev.slice(0, -1));
+    } else if (prevPathRef.current !== currentPath) {
+      setForwardStack([]);
+    }
     setDirection(nextDirection);
 
     setRecentPages((prev) => {
@@ -193,6 +215,15 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     navigate(getFallbackPath(location.pathname));
   }, [historyStack, location.pathname, navigate]);
 
+  // Etapa 134: Alt+-> vai para o caminho que o Voltar deixou e nunca dispara
+  // sem destino.
+  const goForward = useCallback(() => {
+    const alvo = forwardStackRef.current[forwardStackRef.current.length - 1];
+    if (!alvo) return;
+    avancandoRef.current = true;
+    navigate(alvo);
+  }, [navigate]);
+
   // Etapa 025: o Voltar anuncia o destino. Sem pilha (link direto, recarga) o
   // destino e o pai declarado da rota, nao "In?cio".
   const backTargetLabel = useMemo(() => {
@@ -211,6 +242,8 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
       getPageLabel,
       goBack,
       canGoBack: historyStack.length > 1 || location.pathname !== "/",
+      goForward,
+      canGoForward: forwardStack.length > 0,
     }),
     [
       recentPages,
@@ -219,7 +252,9 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
       location.pathname,
       direction,
       goBack,
+      goForward,
       historyStack.length,
+      forwardStack.length,
     ],
   );
 
@@ -320,5 +355,9 @@ function useStandaloneNavigation(): NavigationContextValue {
     getPageLabel,
     goBack,
     canGoBack: stack.length > 1 || location.pathname !== "/",
+    // Sem o provider nao existe pilha de avanco montada: o atalho fica inativo
+    // em vez de chamar `navigate(1)` no escuro.
+    goForward: () => {},
+    canGoForward: false,
   };
 }

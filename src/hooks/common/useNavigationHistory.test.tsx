@@ -9,16 +9,19 @@ vi.mock("@/integrations/supabase/client", () => ({
 vi.mock("@/hooks/auth/useAuth", () => ({ useAuth: () => ({ user: null }) }));
 
 function Probe() {
-  const { currentLabel, canGoBack, goBack, direction } = useNavigationHistory();
+  const { currentLabel, canGoBack, goBack, direction, canGoForward, goForward } =
+    useNavigationHistory();
   const navigate = useNavigate();
   return (
     <div>
       <span data-testid="label">{currentLabel}</span>
       <span data-testid="can-back">{String(canGoBack)}</span>
       <span data-testid="dir">{direction}</span>
+      <span data-testid="can-forward">{String(canGoForward)}</span>
       <button onClick={() => navigate("/envios")}>ir-envios</button>
       <button onClick={() => navigate("/coletas")}>ir-coletas</button>
       <button onClick={goBack}>voltar</button>
+      <button onClick={goForward}>avancar</button>
     </div>
   );
 }
@@ -92,6 +95,64 @@ describe("NavigationProvider", () => {
     expect(screen.getAllByTestId("label")[0]).toHaveTextContent("Envios");
     expect(screen.getAllByTestId("label")[1]).toHaveTextContent("Envios");
     expect(screen.getAllByTestId("can-back")[1]).toHaveTextContent("true");
+  });
+});
+
+describe("avançar (etapa 134)", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("começa sem destino de avanço", () => {
+    renderAt("/envios");
+    expect(screen.getByTestId("can-forward")).toHaveTextContent("false");
+  });
+
+  it("depois de voltar, avança para a página que foi deixada", async () => {
+    renderAt("/envios");
+    await act(async () => {
+      fireEvent.click(screen.getByText("ir-coletas"));
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("label")).toHaveTextContent("Coletas"),
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText("voltar"));
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("label")).toHaveTextContent("Envios"),
+    );
+    expect(screen.getByTestId("can-forward")).toHaveTextContent("true");
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("avancar"));
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("label")).toHaveTextContent("Coletas"),
+    );
+    expect(screen.getByTestId("can-forward")).toHaveTextContent("false");
+  });
+
+  it("navegar por um link novo descarta o ramo que ficou para trás", async () => {
+    renderAt("/envios");
+    await act(async () => {
+      fireEvent.click(screen.getByText("ir-coletas"));
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("label")).toHaveTextContent("Coletas"),
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText("voltar"));
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("can-forward")).toHaveTextContent("true"),
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText("ir-coletas"));
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("can-forward")).toHaveTextContent("false"),
+    );
   });
 });
 

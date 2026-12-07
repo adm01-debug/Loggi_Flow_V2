@@ -233,7 +233,11 @@ export function useGlobalShortcuts() {
 
   useKeyboardShortcut("ArrowLeft", goBack, { alt: true });
 
-  useKeyboardShortcut("ArrowRight", () => navigate(1), { alt: true });
+  // Etapa 134: avanca pela pilha do provider; inativo quando nao ha destino.
+  useKeyboardShortcut("ArrowRight", () => ctx?.goForward(), {
+    alt: true,
+    disabled: !ctx?.canGoForward,
+  });
   useKeyboardShortcut("h", () => navigate("/"), { alt: true });
   useKeyboardShortcut("n", () => navigate("/despachos"), { alt: true });
   useKeyboardShortcut("p", () => navigate("/perfil"), { alt: true });
