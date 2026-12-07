@@ -10,7 +10,7 @@ import {
 } from "../_shared/idempotency.ts";
 import { parseBioSyncInput } from "./parse.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { requireRole } from "../_shared/auth.ts";
+import { requireInternalSecret } from "../_shared/auth.ts";
 
 serve(async (req) => {
   const headers = getCorsHeaders(req);
@@ -20,14 +20,16 @@ serve(async (req) => {
 
   try {
     // Etapa 073: funcao sem chamador no repo e nunca publicada, mas escrita com
-    // service role a partir do corpo do request. Sem guard, um deploy futuro a
-    // tornaria um escritor de telemetria de biometria aberto para qualquer um.
-    const auth = await requireRole(req, ["admin", "user"]);
-    if (!auth.ok) {
-      return new Response(
-        JSON.stringify({ error: auth.status === 403 ? "Forbidden" : "Unauthorized" }),
-        { status: auth.status, headers: { ...headers, "Content-Type": "application/json" } }
-      );
+    // service role a partir do corpo do request. Quem envia telemetria e um
+    // dispositivo/integracao, nao um usuario logado: o JWT de qualquer admin/user
+    // deixava gravar leitura para qualquer motorista. Agora so quem tem o segredo
+    // interno (x-internal-secret = INTERNAL_FN_SECRET, mesmo padrao dos crons)
+    // passa; fail-closed se o segredo nao estiver configurado.
+    if (!requireInternalSecret(req)) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
     }
 
     const supabaseClient = createClient(
