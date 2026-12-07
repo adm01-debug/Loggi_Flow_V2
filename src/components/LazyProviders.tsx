@@ -8,6 +8,7 @@ import { SecurityPushNotificationProvider } from "@/components/security/Security
 import { DbRegressionAlerts } from "@/features/db-observability";
 import { LiveRegionProvider } from "@/components/accessibility/LiveRegion";
 import { ReducedMotionProvider } from "@/components/accessibility/ReducedMotion";
+import { MotionSeguro } from "@/components/accessibility/MotionSeguro";
 
 interface Props {
   children: ReactNode;
@@ -16,18 +17,20 @@ interface Props {
 function LazyProviders({ children }: Props) {
   return (
     <ReducedMotionProvider>
-      <LiveRegionProvider>
-        <TimezoneProvider>
-          <AchievementProvider>
-            <AchievementNotificationContainer />
-            <SessionTimeoutWarning />
-            <NewDeviceDetector />
-            <SecurityPushNotificationProvider />
-            <DbRegressionAlerts />
-            {children}
-          </AchievementProvider>
-        </TimezoneProvider>
-      </LiveRegionProvider>
+      <MotionSeguro>
+        <LiveRegionProvider>
+          <TimezoneProvider>
+            <AchievementProvider>
+              <AchievementNotificationContainer />
+              <SessionTimeoutWarning />
+              <NewDeviceDetector />
+              <SecurityPushNotificationProvider />
+              <DbRegressionAlerts />
+              {children}
+            </AchievementProvider>
+          </TimezoneProvider>
+        </LiveRegionProvider>
+      </MotionSeguro>
     </ReducedMotionProvider>
   );
 }
