@@ -101,11 +101,7 @@ export function GlobalSearch() {
               {results.map((result) => (
                 <CommandItem
                   key={result.id}
-                  onSelect={() =>
-                    handleCommand(() =>
-                      irPara(`${result.url}?highlight=${result.id}`),
-                    )
-                  }
+                  onSelect={() => handleCommand(() => irPara(result.url))}
                 >
                   {result.type === "entrega" && (
                     <Truck className="mr-2 h-4 w-4" />
