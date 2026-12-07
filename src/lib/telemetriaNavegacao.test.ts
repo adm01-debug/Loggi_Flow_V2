@@ -18,7 +18,8 @@ vi.mock("@/integrations/supabase/client", () => ({
 import { registrarEventoNavegacao } from "./telemetriaNavegacao";
 
 function ultimoEnvio() {
-  const chamada = insert.mock.calls.at(-1);
+  const chamadas = insert.mock.calls;
+  const chamada = chamadas[chamadas.length - 1];
   return { tabela: chamada?.[0], payload: chamada?.[1] } as {
     tabela: string;
     payload: Record<string, unknown>;

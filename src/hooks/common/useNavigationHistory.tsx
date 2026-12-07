@@ -19,6 +19,7 @@ import {
   registrarEventoNavegacao,
   type OrigemVoltar,
 } from "@/lib/telemetriaNavegacao";
+import { useTelemetriaAcoes } from "@/hooks/analytics/useTelemetriaAcoes";
 // Route labels for display
 // eslint-disable-next-line react-refresh/only-export-components
 export const routeLabels: Record<string, string> = {
@@ -83,6 +84,7 @@ export type NavigationDirection = 'forward' | 'back' | 'none';
  * lugar so, montado em App.tsx.
  */
 export function NavigationProvider({ children }: { children: ReactNode }) {
+  useTelemetriaAcoes();
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -198,8 +200,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     };
     trackPageView();
 
-    // Etapa 194: a troca de tela vira evento de produto em telemetry_logs.
-    // Nao bloqueia a pintura: a tela aparece antes da gravacao terminar.
+    // Etapa 194: troca de tela vira evento em telemetry_logs, sem travar a pintura.
     if (user?.id) {
       registrarEventoNavegacao(
         { tipo: "tela", rota: currentPath, rotulo: label },
@@ -362,8 +363,7 @@ function useStandaloneNavigation(): NavigationContextValue {
     [],
   );
 
-  // Etapa 194: sem provider o destino e o pai declarado; a origem vem do
-  // controle que chamou, para a telemetria diferenciar cabecalho, gesto etc.
+  // Etapa 194: sem provider o destino e o pai declarado e a origem vem de quem chamou.
   const goBack = useCallback(
     (origem: OrigemVoltar = "cabecalho") => {
       const previous = stack[stack.length - 2];
