@@ -6,9 +6,10 @@ import {
   ReactNode,
 } from "react";
 import { User, Session } from "@supabase/supabase-js";
-import { sanitizarUrlSupabase, refDoProjeto } from "@/lib/supabaseEnv";
 import { supabase } from "@/integrations/supabase/client";
 import { authService, Profile } from "@/services/api/authService";
+import { CHAVE_SESSAO } from "@/lib/chaveSessao";
+import { useSessaoEntreAbas } from "@/hooks/auth/useSessaoEntreAbas";
 
 // P25: hidratação instantânea via localStorage.
 //
@@ -25,10 +26,7 @@ import { authService, Profile } from "@/services/api/authService";
 //
 // A chave usada no localStorage segue o padrão do supabase-js v2:
 // `sb-<project-ref>-auth-token`.
-const SUPABASE_URL =
-  sanitizarUrlSupabase(import.meta.env.VITE_SUPABASE_URL) ?? "";
-const PROJECT_REF = refDoProjeto(SUPABASE_URL);
-const TOKEN_STORAGE_KEY = `sb-${PROJECT_REF}-auth-token`;
+const TOKEN_STORAGE_KEY = CHAVE_SESSAO;
 
 interface CachedSession {
   access_token?: string;
@@ -113,6 +111,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // renderização inicial. Antigamente começava como true e podia
   // ficar travado se fetchUserData pendurasse.
   const [isLoading, setIsLoading] = useState(false);
+
+  // Etapa 179: se a sessao for apagada em outra aba, esta aba tambem sai. O
+  // `BroadcastChannel` do supabase-js cobre o caminho normal; o evento de
+  // armazenamento cobre navegador em que ele nao existe.
+  useSessaoEntreAbas(() => {
+    setUser(null);
+    setSession(null);
+    setProfile(null);
+    setRoles([]);
+  }, user !== null);
 
   const fetchUserData = async (userId: string) => {
     try {
