@@ -8,6 +8,7 @@ import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { toast } from "sonner";
 import { parseImportRows, readSheetRows } from "@/lib/conciliacaoImport";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 export interface Conciliacao {
   id: string;
@@ -377,12 +378,15 @@ export function useConciliacao() {
         }
       }
 
-      const { error } = await supabase
+      // Sem `{ count: "exact" }` o RLS que esconde a linha devolve 204 sem erro e a
+      // tela conciliava no visual sem gravar nada (UPDATE da tabela é só para admin).
+      const { error, count } = await supabase
         .from("conciliacao_itens_importados")
-        .update(updates)
+        .update(updates, { count: "exact" })
         .eq("id", itemId);
 
       if (error) throw error;
+      assertGravou(count, "Conciliar o item");
 
       // Update conciliacao summary
       if (selectedConciliacao) {
@@ -421,11 +425,12 @@ export function useConciliacao() {
   const finalizeConciliacao = useMutation({
     mutationFn: async (conciliacaoId: string) => {
       exigirConciliacaoAtiva();
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("conciliacoes")
-        .update({ status: "concluida" })
+        .update({ status: "concluida" }, { count: "exact" })
         .eq("id", conciliacaoId);
       if (error) throw error;
+      assertGravou(count, "Finalizar a conciliação");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["conciliacoes"] });
@@ -438,11 +443,12 @@ export function useConciliacao() {
   const deleteConciliacao = useMutation({
     mutationFn: async (conciliacaoId: string) => {
       exigirConciliacaoAtiva();
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("conciliacoes")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", conciliacaoId);
       if (error) throw error;
+      assertGravou(count, "Excluir a conciliação");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["conciliacoes"] });

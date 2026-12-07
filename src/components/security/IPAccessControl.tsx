@@ -173,7 +173,7 @@ export function IPAccessControl() {
           <AlertDialogHeader><AlertDialogTitle>Remover Regra</AlertDialogTitle><AlertDialogDescription>Tem certeza que deseja remover esta regra de IP? Esta ação não pode ser desfeita.</AlertDialogDescription></AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={() => deleteRuleId && deleteRuleMutation.mutate(deleteRuleId)} className="bg-destructive hover:bg-destructive/90">Remover</AlertDialogAction>
+            <AlertDialogAction onClick={() => deleteRuleId && deleteRuleMutation.mutate(deleteRuleId)} className="bg-destructive hover:bg-destructive/90">Remover regra</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -3,7 +3,11 @@ import { FormFields } from "./FornecedoresForm";
 import { emptyForm } from "./FornecedoresForm.schema";
 import { useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
+import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { EmptyState } from "@/components/common/EmptyState";
+import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -133,12 +137,35 @@ const filterConfig: FilterConfig<Fornecedor> = {
 
 export default function Fornecedores() {
   const qc = useQueryClient();
-  const [dlgCreate, setDlgCreate] = useState(false);
-  const [dlgEdit, setDlgEdit] = useState(false);
+  // Etapa 065: criar e editar moram na URL (?novo-fornecedor / ?fornecedor), entao o
+  // Voltar fecha o modal, Atualizar reabre e o link do formulario pode ser colado.
+  const {
+    isOpen: dlgCreate,
+    open: setDlgCreate,
+    close: setDlgCreateFechar,
+  } = useDialogQueryParam("novo-fornecedor");
+  const {
+    isOpen: dlgEdit,
+    open: setDlgEdit,
+    close: setDlgEditFechar,
+  } = useDialogQueryParam("fornecedor");
   const [dlgView, setDlgView] = useState(false);
   const [dlgDel, setDlgDel] = useState(false);
   const [sel, setSel] = useState<Fornecedor | null>(null);
   const [form, setForm] = useState(emptyForm);
+  // Etapa 076: Esc e clique fora s\u00f3 abandonam o formul\u00e1rio depois de confirmar.
+  const { confirm } = useConfirm();
+  const formSujo = JSON.stringify(form) !== JSON.stringify(emptyForm);
+  const guardNovo = useDirtyDialogGuard({
+    isDirty: formSujo && dlgCreate,
+    confirm,
+    onConfirmClose: setDlgCreateFechar,
+  });
+  const guardEditar = useDirtyDialogGuard({
+    isDirty: formSujo && dlgEdit,
+    confirm,
+    onConfirmClose: setDlgEditFechar,
+  });
 
   const {
     data: list = [],
@@ -224,7 +251,7 @@ export default function Fornecedores() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["fornecedores"] });
-      setDlgCreate(false);
+      setDlgCreateFechar();
       setForm(emptyForm);
       toast.success("Fornecedor cadastrado!");
     },
@@ -252,7 +279,7 @@ export default function Fornecedores() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["fornecedores"] });
-      setDlgEdit(false);
+      setDlgEditFechar();
       setSel(null);
       toast.success("Fornecedor atualizado!");
     },
@@ -308,7 +335,7 @@ export default function Fornecedores() {
       contato_email: f.contato_email || "",
       contato_telefone: f.contato_telefone || "",
     });
-    setDlgEdit(true);
+    setDlgEdit("editar");
   };
 
   const stats = {
@@ -374,7 +401,7 @@ export default function Fornecedores() {
               size="lg"
               onClick={() => {
                 setForm(emptyForm);
-                setDlgCreate(true);
+                setDlgCreate("novo");
               }}
               className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
             >
@@ -482,6 +509,7 @@ export default function Fornecedores() {
                 confirmDescription: (count) =>
                   `Você está prestes a excluir ${count} fornecedor(es). Esta ação não pode ser desfeita.`,
                 confirmTyping: "EXCLUIR",
+                confirmLabel: (count) => `Excluir ${count} fornecedores`,
               },
             ]}
           />
@@ -618,7 +646,7 @@ export default function Fornecedores() {
             <Button
               variant="outline"
               className="mt-4"
-              onClick={() => setDlgCreate(true)}
+              onClick={() => setDlgCreate("novo")}
             >
               Cadastrar
             </Button>
@@ -645,14 +673,29 @@ export default function Fornecedores() {
           />
         )}
 
-        <Dialog open={dlgCreate} onOpenChange={setDlgCreate}>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <Dialog
+          open={dlgCreate}
+          onOpenChange={(open) =>
+            open ? setDlgCreate() : setDlgCreateFechar()
+          }
+        >
+          <DialogContent
+            className="max-w-lg max-h-[90vh] overflow-y-auto"
+            {...guardNovo}
+          >
             <DialogHeader>
               <DialogTitle>Novo Fornecedor</DialogTitle>
             </DialogHeader>
+            {/* Etapa 083: falha de gravação aparece no próprio diálogo. */}
+            <FormErrorAlert
+              error={createMut.error}
+              title="Não foi possível cadastrar o fornecedor"
+              onRetry={() => createMut.mutate(form)}
+              retrying={createMut.isPending}
+            />
             <FormFields form={form} setForm={setForm} />
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDlgCreate(false)}>
+              <Button variant="outline" onClick={() => setDlgCreateFechar()}>
                 Cancelar
               </Button>
               <Button
@@ -671,14 +714,26 @@ export default function Fornecedores() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-        <Dialog open={dlgEdit} onOpenChange={setDlgEdit}>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <Dialog
+          open={dlgEdit}
+          onOpenChange={(open) => (open ? setDlgEdit() : setDlgEditFechar())}
+        >
+          <DialogContent
+            className="max-w-lg max-h-[90vh] overflow-y-auto"
+            {...guardEditar}
+          >
             <DialogHeader>
               <DialogTitle>Editar Fornecedor</DialogTitle>
             </DialogHeader>
+            <FormErrorAlert
+              error={updateMut.error}
+              title="Não foi possível salvar o fornecedor"
+              onRetry={() => sel && updateMut.mutate({ id: sel.id, d: form })}
+              retrying={updateMut.isPending}
+            />
             <FormFields form={form} setForm={setForm} />
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDlgEdit(false)}>
+              <Button variant="outline" onClick={() => setDlgEditFechar()}>
                 Cancelar
               </Button>
               <Button

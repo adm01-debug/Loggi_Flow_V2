@@ -2,56 +2,29 @@
 import { useState, lazy, Suspense, memo } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard,
   Truck,
-  Package,
-  Building2,
-  Send,
-  BarChart3,
-  Trophy,
-  Zap,
   ChevronLeft,
   ChevronRight,
-  Box,
-  PackageSearch,
-  History,
   Shield,
-  Target,
-  CalendarDays,
-  Calculator,
-  DollarSign,
-  AlertTriangle,
-  Map,
-  Navigation,
-  Users,
-  Bell,
-  FileCheck,
-  Route,
   Bot,
   ChevronDown,
   Sparkles,
-  TrendingUp,
   Gamepad2,
   Cog,
-  KeyRound,
-  Award,
-  Upload,
-  Zap as ZapIcon,
-  Webhook,
-  Code,
   Star,
   Coins,
-  RotateCcw,
-  Database,
-  Trash2,
-  Download,
-  Activity,
-  Gauge,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import {
+  adminItems,
+  gamificationItems,
+  menuSections,
+  type MenuSection,
+} from "./menuSections";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { useLocalStorage } from "@/hooks/common/useLocalStorage";
 import {
   Sheet,
   SheetContent,
@@ -75,134 +48,12 @@ import {
 import { useGamification } from "@/hooks/gamification/useGamification";
 import { Progress } from "@/components/ui/progress";
 
-interface MenuSection {
-  id: string;
-  title: string;
-  icon: React.ElementType;
-  items: { title: string; url: string; icon: React.ElementType }[];
-}
-
-const menuSections: MenuSection[] = [
-  {
-    id: "overview",
-    title: "Visão Geral",
-    icon: LayoutDashboard,
-    items: [
-      { title: "Dashboard", url: "/", icon: LayoutDashboard },
-      { title: "Analytics", url: "/analytics", icon: BarChart3 },
-      { title: "Executivo", url: "/dashboard-executivo", icon: TrendingUp },
-      { title: "Dashboard SLA", url: "/sla-dashboard", icon: Target },
-      { title: "Painel OTIF", url: "/painel-otif", icon: Award },
-      { title: "Painel SLA", url: "/painel-sla", icon: Target },
-      { title: "Exportação", url: "/exportacao", icon: Download },
-      { title: "Calendário", url: "/calendario", icon: CalendarDays },
-    ],
-  },
-  {
-    id: "finance",
-    title: "Financeiro",
-    icon: DollarSign,
-    items: [
-      { title: "Custos Logísticos", url: "/custos", icon: DollarSign },
-      {
-        title: "Inteligência Frete",
-        url: "/inteligencia-frete",
-        icon: TrendingUp,
-      },
-      { title: "Conciliação", url: "/conciliacao", icon: FileCheck },
-      { title: "Alertas Custo", url: "/alertas-custo", icon: AlertTriangle },
-    ],
-  },
-  {
-    id: "operations",
-    title: "Operações",
-    icon: Truck,
-    items: [
-      { title: "Coletas Compras", url: "/coletas", icon: PackageSearch },
-      { title: "Cotação e Despacho", url: "/despachos", icon: Send },
-      { title: "Envios Clientes", url: "/envios", icon: Package },
-      { title: "Kanban Entregas", url: "/kanban-entregas", icon: Sparkles },
-      { title: "Fretes Internos", url: "/fretes-internos", icon: Truck },
-      { title: "Gestão de BOX", url: "/gestao-box", icon: Box },
-      { title: "Ocorrências", url: "/ocorrencias", icon: AlertTriangle },
-      {
-        title: "Logística Reversa",
-        url: "/logistica-reversa",
-        icon: RotateCcw,
-      },
-    ],
-  },
-  {
-    id: "network",
-    title: "Rede Logística",
-    icon: Map,
-    items: [
-      { title: "Transportadoras", url: "/transportadoras", icon: Truck },
-      { title: "Rotas", url: "/rotas-transportadoras", icon: Route },
-      { title: "Cotação Frete", url: "/cotacao-frete", icon: Calculator },
-      { title: "Cotação Multi-Canal", url: "/cotacao-multicanal", icon: Zap },
-      {
-        title: "Dashboard Cotações",
-        url: "/dashboard-cotacoes",
-        icon: FileCheck,
-      },
-      { title: "Mapa de Rotas", url: "/mapa-rotas", icon: Map },
-      {
-        title: "Central Rastreamento",
-        url: "/central-rastreamento",
-        icon: Target,
-      },
-      {
-        title: "Rastreamento Motorista",
-        url: "/rastreamento-motorista",
-        icon: Navigation,
-      },
-      { title: "Rodonaves RTE", url: "/gestao-rodonaves", icon: Truck },
-      { title: "Melhor Envio", url: "/melhor-envio", icon: Package },
-      { title: "Bitrix24 CRM", url: "/bitrix24", icon: Building2 },
-      { title: "Config Nexus", url: "/config-frete", icon: Cog },
-      { title: "Auditoria Nexus", url: "/audit-trail", icon: History },
-    ],
-  },
-  {
-    id: "entities",
-    title: "Cadastros",
-    icon: Users,
-    items: [
-      { title: "Fornecedores", url: "/fornecedores", icon: Building2 },
-      { title: "Clientes", url: "/clientes", icon: Users },
-      { title: "Relatórios", url: "/relatorios", icon: BarChart3 },
-      { title: "Relatório PDF", url: "/relatorio-pdf", icon: FileCheck },
-      { title: "Conciliação Auto", url: "/conciliacao-automatica", icon: Cog },
-      { title: "Importação Massa", url: "/importacao-massa", icon: Upload },
-      { title: "Automação Regras", url: "/automacao-regras", icon: ZapIcon },
-    ],
-  },
-];
-
-const gamificationItems = [
-  { title: "Ranking", url: "/ranking", icon: Trophy },
-  { title: "Conquistas", url: "/conquistas", icon: Zap },
-  { title: "Loja", url: "/loja", icon: Package },
-  { title: "Notificações", url: "/notificacoes", icon: Bell },
-];
-
-const adminItems = [
-  { title: "Usuários", url: "/gerenciamento-usuarios", icon: Users },
-  { title: "Segurança", url: "/seguranca", icon: Shield },
-  { title: "Webhooks Nexus", url: "/webhooks", icon: Webhook },
-  { title: "Reset Senha", url: "/aprovacao-reset-senha", icon: KeyRound },
-  { title: "Audit Trail", url: "/audit-trail", icon: History },
-  { title: "Lixeira", url: "/lixeira", icon: Trash2 },
-  { title: "Saúde do Banco", url: "/admin/db-health", icon: Database },
-  { title: "Documentação API", url: "/api-docs", icon: Code },
-  { title: "Telemetria", url: "/admin/telemetria", icon: Activity },
-  { title: "Rate Limit", url: "/rate-limit", icon: Gauge },
-  { title: "ADR", url: "/admin/adr", icon: Database },
-  { title: "Quality Gate", url: "/admin/quality-gate", icon: Shield },
-];
 export const AppSidebar = memo(function AppSidebar() {
-  const [collapsed, setCollapsed] = useState(false);
+  // Etapa 015 do plano de UX: recarregar mantem a sidebar como o usuario deixou.
+  const [collapsed, setCollapsed] = useLocalStorage<boolean>(
+    "sidebar-collapsed",
+    false,
+  );
   const location = useLocation();
   const { isAdmin } = useAuth();
   const { prefetch } = usePrefetch();
@@ -232,7 +83,7 @@ export const AppSidebar = memo(function AppSidebar() {
   };
 
   return (
-    <aside
+    <div
       className={cn(
         "relative flex flex-col h-screen bg-sidebar border-r border-sidebar-border/50 transition-all duration-500 ease-out-expo z-50 shadow-2xl shadow-black/40 group/sidebar",
         collapsed
@@ -321,7 +172,10 @@ export const AppSidebar = memo(function AppSidebar() {
       <div className="absolute top-[145px] left-0 right-0 h-6 bg-gradient-to-b from-sidebar to-transparent z-10 pointer-events-none" />
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-none">
+      <nav
+        aria-label="M?dulos do sistema"
+        className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-none"
+      >
         {menuSections.map((section) => (
           <Collapsible
             key={section.id}
@@ -558,6 +412,6 @@ export const AppSidebar = memo(function AppSidebar() {
           <ChevronLeft className="h-3 w-3" />
         )}
       </Button>
-    </aside>
+    </div>
   );
 });

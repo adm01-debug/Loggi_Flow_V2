@@ -12,12 +12,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, Plus, Trash2, Webhook, Activity, CheckCircle, XCircle, Copy, AlertTriangle } from 'lucide-react';
+import { useConfirm } from '@/components/common/ConfirmProvider';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { AVAILABLE_EVENTS } from './webhookEvents';
 
 export function WebhookManager() {
+  const { confirmDelete } = useConfirm();
   const {
     webhooks, deliveries, isLoading,
     inboundFailures, isLoadingInboundFailures, isErrorInboundFailures,
@@ -133,7 +135,7 @@ export function WebhookManager() {
                           checked={wh.active}
                           onCheckedChange={(active) => toggleWebhook.mutate({ id: wh.id, active })}
                         />
-                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => deleteWebhook.mutate(wh.id)}>
+                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => confirmDelete(wh.url, () => deleteWebhook.mutate(wh.id))} aria-label="Excluir webhook">
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       </div>
@@ -235,7 +237,7 @@ export function WebhookManager() {
               </div>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="sticky bottom-0">
             <Button variant="outline" onClick={() => setShowCreate(false)}>Cancelar</Button>
             <Button onClick={handleCreate} disabled={createWebhook.isPending}>
               {createWebhook.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}

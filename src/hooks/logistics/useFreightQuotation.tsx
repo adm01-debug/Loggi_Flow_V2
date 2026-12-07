@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { Decimal } from "decimal.js";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 export interface TabelaFrete {
   id: string;
@@ -275,12 +276,13 @@ export const useFreightQuotation = () => {
   // Delete freight table entry
   const deleteTabelaFrete = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("tabelas_frete")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", id);
 
       if (error) throw error;
+      assertGravou(count, "Remover a tabela de frete");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tabelas-frete"] });

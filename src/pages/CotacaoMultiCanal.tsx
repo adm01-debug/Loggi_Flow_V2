@@ -514,6 +514,7 @@ export default function CotacaoMultiCanal() {
     window.open(
       `https://wa.me/${carrier.whatsapp?.replace(/\D/g, "")}?text=${msg}`,
       "_blank",
+      "noopener,noreferrer",
     );
     createCotacao.mutate({
       transportadora_id: carrier.transportadora_id,
@@ -537,6 +538,7 @@ export default function CotacaoMultiCanal() {
     window.open(
       `mailto:${carrier.email}?subject=${subject}&body=${body}`,
       "_blank",
+      "noopener,noreferrer",
     );
     createCotacao.mutate({
       transportadora_id: carrier.transportadora_id,
@@ -1294,6 +1296,7 @@ export default function CotacaoMultiCanal() {
         </Dialog>
         <Dialog open={coverageDialog} onOpenChange={setCoverageDialog}>
           <DialogContent className="max-w-4xl p-0 overflow-hidden">
+            <DialogTitle className="sr-only">Cobertura da rede LogiFlow</DialogTitle>
             <NexusCoverageMap />
           </DialogContent>
         </Dialog>

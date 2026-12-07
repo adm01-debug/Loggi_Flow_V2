@@ -28,6 +28,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
+import { useAuth } from "@/hooks/auth/useAuth";
 import { hapticFeedback } from "@/utils/haptics";
 
 interface NavItem {
@@ -35,6 +36,8 @@ interface NavItem {
   label: string;
   path: string;
   badge?: number;
+  /** So aparece para administrador (etapa 018 do plano de UX). */
+  requiresAdmin?: boolean;
 }
 
 interface NavCategory {
@@ -97,7 +100,7 @@ const moreCategories: NavCategory[] = [
     title: "Sistema",
     items: [
       { icon: Bell, label: "Notificações", path: "/notificacoes" },
-      { icon: Shield, label: "Segurança", path: "/seguranca" },
+      { icon: Shield, label: "Segurança", path: "/seguranca", requiresAdmin: true },
       { icon: Settings, label: "Configurações", path: "/configuracoes" },
     ],
   },
@@ -107,6 +110,15 @@ export function MobileBottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
   const { goBack, canGoBack } = useNavigationHistory();
+  const { isAdmin } = useAuth();
+  // Etapa 018 do plano de UX: item que leva a redirect mudo nao aparece para
+  // quem nao pode abrir. A sidebar ja fazia isso com `adminItems`.
+  const visibleMoreCategories = moreCategories
+    .map((cat) => ({
+      ...cat,
+      items: cat.items.filter((item) => isAdmin || !item.requiresAdmin),
+    }))
+    .filter((cat) => cat.items.length > 0);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
   const isActive = (path: string) => location.pathname === path;
@@ -267,7 +279,7 @@ export function MobileBottomNav() {
             >
               <div className="w-12 h-1.5 bg-muted rounded-full mx-auto my-3 shrink-0" />
               <div className="flex-1 overflow-y-auto px-4 pb-10">
-                {moreCategories.map((cat) => (
+                {visibleMoreCategories.map((cat) => (
                   <div key={cat.title}>
                     <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">
                       {cat.title}
