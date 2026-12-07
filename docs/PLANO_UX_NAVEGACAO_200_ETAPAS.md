@@ -446,7 +446,7 @@ Há um canal de telemetria pronto (`useTelemetry` gravando em `telemetry_logs`, 
 | 195 | Indicadores definidos **[EXECUTADO]** | Definir e calcular: uso do Voltar por tela, abandono por etapa nos 8 fluxos, tempo até a primeira ação, repetição de clique no mesmo elemento, erro de formulário por campo, conclusão por fluxo | Seis indicadores com consulta pronta |
 | 196 | Navegação sai de `security_events` **[EXECUTADO]** | A navegação é gravada na tabela de eventos de segurança (`useNavigationHistory.tsx:106-120`, severidade baixa), e o painel lê os 200 últimos registros da mesma tabela (`SecurityEventsPanel.tsx:36`; 100 é só o padrão do hook, `useSecurityEvents.ts:57`): o `page_view` empurra os eventos reais para fora da tela. Navegação passa para `telemetry_logs`, e o painel administrativo mostra os indicadores por semana, separando celular e computador | Painel de segurança volta a mostrar segurança; navegação tem painel próprio |
 | 197 | Medida antes de mudar **[EXECUTADO]** | A linha de base exige a etapa 194 primeiro: hoje só existe `page_view` (`useNavigationHistory.tsx:106-121`), que não conta uso do Voltar nem abandono por etapa. Sequência: instrumentar (194), deixar rodar uma semana, registrar os números das telas mais usadas e só então aplicar as fases 1 a 9 | Linha de base registrada com data, já com os eventos novos |
-| 198 | Comparação por versão | Como o deploy é contínuo, marcar cada etapa entregue no painel e comparar a semana anterior com a seguinte | Cada fase tem efeito medido, não suposto |
+| 198 | Comparação por versão **[EXECUTADO]** | Como o deploy é contínuo, marcar cada etapa entregue no painel e comparar a semana anterior com a seguinte | Cada fase tem efeito medido, não suposto |
 | 199 | Escuta do usuário | Canal curto dentro do app ("algo confuso nesta tela?") que grava a tela, a rota e o comentário no mesmo canal de telemetria | Operação reclama na hora, com contexto |
 | 200 | Rodada de revisão | Após as fases, roteiro com cinco operadores reais (três no celular) nos fluxos de coleta, cotação e ocorrência; achados viram a próxima lista de etapas | Relatório com os cinco testes e a lista seguinte |
 
@@ -615,6 +615,26 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - `OfflineBanner`: diz o que continua funcionando, o que fica em fila, **quantas operações** esperam e link para a lista.
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
+
+### Executado — etapa 198 (comparacao por versao)
+
+**Problema:** o deploy e continuo e os marcos da etapa 197 guardavam o retrato, mas nada comparava antes e
+depois de cada etapa — o efeito de uma fase continuava suposto.
+
+- `src/features/telemetria/comparacaoEtapas.ts`: `compararEtapas(eventos, marcos)` acha o marco de cada etapa
+  e compara a janela de 7 dias **antes** com a de 7 dias **depois**, recalculando os indicadores nos dois
+  recortes (`eventosNaJanela` inclui o inicio e exclui o fim); `variacao(antes, depois)` devolve o percentual,
+  `null` quando nao ha base.
+- `ComparacaoPorEtapa.tsx`: tabela no painel — etapa, data do marco, e Voltar / clique repetido / erro de
+  campo / pessoas em antes → depois com o percentual.
+- Um marco por etapa (se a etapa foi marcada duas vezes, vale o mais recente). Marcos sem etapa ou sem resumo
+  ficam de fora.
+- Testes: `comparacaoEtapas.test.ts` (5) — percentual e "sem base", recorte da janela, comparacao real,
+  marco invalido e duplicado.
+
+`NÃO VERIFICADO`: sem linha de base registrada ainda, a tabela aparece vazia em producao.
+
+Suite: 337 arquivos / 2470 testes. `lint:budget` 0/0.
 
 ### Executado — etapa 197 (linha de base com data)
 
