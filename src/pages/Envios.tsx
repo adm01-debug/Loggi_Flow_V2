@@ -99,6 +99,7 @@ import { useWindowSize } from "react-use";
 // Novos hooks e componentes
 import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
+import { useAcoesDeListagem } from "@/hooks/ui/useAcoesDeListagem";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { OnboardingTooltip } from "@/components/onboarding/OnboardingTooltip";
@@ -360,6 +361,12 @@ export default function Envios() {
   const [showConfetti, setShowConfetti] = useState(false);
   const { width, height } = useWindowSize();
   const [form, setForm] = useState(emptyForm);
+  useAcoesDeListagem({
+    novo: () => {
+      setForm(emptyForm);
+      abrirEnvio("novo");
+    },
+  });
   // Etapa 076: Esc e clique fora só abandonam o envio depois de confirmar.
   const { confirm } = useConfirm();
   const guardEnvio = useDirtyDialogGuard({

@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { SortIcon } from "@/components/common/SortIcon";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
+import { useAcoesDeListagem } from "@/hooks/ui/useAcoesDeListagem";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -126,6 +127,13 @@ export default function Ocorrencias() {
   const qc = useQueryClient();
   // Etapa 067: os modais moram na URL (?nova-ocorrencia / ?ocorrencia).
   const dlgNovo = useDialogQueryParam("nova-ocorrencia");
+  useAcoesDeListagem({
+    novo: () => {
+      setForm(emptyForm);
+      setUploadedPhotos([]);
+      dlgNovo.open();
+    },
+  });
   const dlgEditar = useDialogQueryParam("ocorrencia");
   const dlgCreate = dlgNovo.isOpen;
   const dlgEdit = dlgEditar.isOpen;

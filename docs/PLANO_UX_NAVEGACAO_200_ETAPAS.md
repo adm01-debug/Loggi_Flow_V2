@@ -616,6 +616,13 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 145 (atalhos de trabalho na listagem)
+
+- `src/hooks/ui/useAcoesDeListagem.ts`: **N** abre o novo registro, **E** exporta o que esta filtrado e **F** leva o foco ao campo de busca. Nao dispara ao digitar, com dialogo aberto ou com modificador.
+- Ligado em Coletas (nova + exportar), Envios (novo), Ocorrencias (nova) e Logistica Reversa (nova + exportar). O `FilterBar` marca o campo de busca com `data-filtro-busca`, entao F funciona em todas as listagens que usam a barra comum.
+- As tres teclas entram em `GLOBAL_SHORTCUTS`, categoria **Listagens**, no guia de atalhos.
+- `useAcoesDeListagem.test.tsx` — 4 casos: as tres teclas, campo de texto, dialogo aberto e modificador.
+
 ### Executado — etapa 144 (tabela operavel pelo teclado)
 
 - `src/hooks/ui/useLinhasNavegaveis.ts`: `propsLinha({ onAbrir, onSelecionar })` faz da linha uma parada de teclado — setas cima/baixo percorrem as linhas (a busca e no DOM, entao sobrevive a filtro e paginacao), Home/End vao as pontas, Enter abre e Espaco marca. Tecla dentro de botao/checkbox da linha continua sendo do botao.
