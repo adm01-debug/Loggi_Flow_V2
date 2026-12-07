@@ -138,10 +138,10 @@ describe("useGlobalSearch - consultas ao banco", () => {
       expect(String(callsFor(t, "or")[0].args[0])).toContain("%abc%");
     }
     expect(callsFor("entregas", "or")[0].args[0]).toBe(
-      "numero_entrega.ilike.%abc%,endereco_entrega.ilike.%abc%,codigo_rastreamento.ilike.%abc%",
+      'numero_entrega.ilike."%abc%",endereco_entrega.ilike."%abc%",codigo_rastreamento.ilike."%abc%"',
     );
     expect(callsFor("coletas", "or")[0].args[0]).toBe(
-      "numero_coleta.ilike.%abc%,endereco_coleta.ilike.%abc%,codigo_rastreamento.ilike.%abc%",
+      'numero_coleta.ilike."%abc%",endereco_coleta.ilike."%abc%",codigo_rastreamento.ilike."%abc%"',
     );
     expect(callsFor("transportadoras", "select")[0].args[0]).toBe(
       "id, razao_social, nome_fantasia, cnpj",

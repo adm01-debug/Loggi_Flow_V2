@@ -132,6 +132,7 @@ describe("useApiStatus", () => {
     expect(fetchMock).toHaveBeenCalledWith("https://api.test/health", {
       method: "HEAD",
       cache: "no-cache",
+      signal: expect.any(AbortSignal),
     });
     expect(result.current.isApiOnline).toBe(true);
     expect(result.current.lastCheck).toBeInstanceOf(Date);
