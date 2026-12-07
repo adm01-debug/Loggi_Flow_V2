@@ -444,7 +444,7 @@ Há um canal de telemetria pronto (`useTelemetry` gravando em `telemetry_logs`, 
 | --- | --- | --- | --- |
 | 194 | Eventos de navegação **[EXECUTADO]** | Registrar, pelo provedor: troca de tela, uso do Voltar (e por qual caminho: cabeçalho, barra inferior, gesto, atalho), busca (termo, nº de resultados, escolha), menu e item escolhido — hoje `trackEvent` não existe no `src` e nada disso é medido | Painel mostra por onde as pessoas navegam |
 | 195 | Indicadores definidos **[EXECUTADO]** | Definir e calcular: uso do Voltar por tela, abandono por etapa nos 8 fluxos, tempo até a primeira ação, repetição de clique no mesmo elemento, erro de formulário por campo, conclusão por fluxo | Seis indicadores com consulta pronta |
-| 196 | Navegação sai de `security_events` | A navegação é gravada na tabela de eventos de segurança (`useNavigationHistory.tsx:106-120`, severidade baixa), e o painel lê os 200 últimos registros da mesma tabela (`SecurityEventsPanel.tsx:36`; 100 é só o padrão do hook, `useSecurityEvents.ts:57`): o `page_view` empurra os eventos reais para fora da tela. Navegação passa para `telemetry_logs`, e o painel administrativo mostra os indicadores por semana, separando celular e computador | Painel de segurança volta a mostrar segurança; navegação tem painel próprio |
+| 196 | Navegação sai de `security_events` **[EXECUTADO]** | A navegação é gravada na tabela de eventos de segurança (`useNavigationHistory.tsx:106-120`, severidade baixa), e o painel lê os 200 últimos registros da mesma tabela (`SecurityEventsPanel.tsx:36`; 100 é só o padrão do hook, `useSecurityEvents.ts:57`): o `page_view` empurra os eventos reais para fora da tela. Navegação passa para `telemetry_logs`, e o painel administrativo mostra os indicadores por semana, separando celular e computador | Painel de segurança volta a mostrar segurança; navegação tem painel próprio |
 | 197 | Medida antes de mudar | A linha de base exige a etapa 194 primeiro: hoje só existe `page_view` (`useNavigationHistory.tsx:106-121`), que não conta uso do Voltar nem abandono por etapa. Sequência: instrumentar (194), deixar rodar uma semana, registrar os números das telas mais usadas e só então aplicar as fases 1 a 9 | Linha de base registrada com data, já com os eventos novos |
 | 198 | Comparação por versão | Como o deploy é contínuo, marcar cada etapa entregue no painel e comparar a semana anterior com a seguinte | Cada fase tem efeito medido, não suposto |
 | 199 | Escuta do usuário | Canal curto dentro do app ("algo confuso nesta tela?") que grava a tela, a rota e o comentário no mesmo canal de telemetria | Operação reclama na hora, com contexto |
@@ -615,6 +615,31 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - `OfflineBanner`: diz o que continua funcionando, o que fica em fila, **quantas operações** esperam e link para a lista.
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
+
+### Executado — etapa 196 (navegacao fora de security_events e painel proprio)
+
+**Problema:** `useNavigationHistory` gravava `page_view` em `security_events` a cada troca de tela. O painel
+de seguranca pede os 200 ultimos registros dessa tabela (`SecurityEventsPanel.tsx:36`), entao uma sessao de
+uso normal empurrava os eventos reais de seguranca para fora da lista — e a navegacao nao tinha painel.
+
+- `useNavigationHistory.tsx`: o `insert` em `security_events` foi removido (o import de `supabase` tambem);
+  a tela continua registrada, agora so em `telemetry_logs` (categoria `navegacao`, etapa 194). O painel de
+  seguranca volta a mostrar seguranca.
+- `src/lib/telemetria.ts`: `device_info.tipo` = `celular` (tela menor que 768px) ou `computador`, para o
+  painel separar as duas leituras. Eventos antigos, sem o campo, sao classificados pelo `userAgent` (`Mobi`).
+- `src/features/telemetria/calcularIndicadores.ts`: os seis indicadores calculados no navegador sobre os
+  eventos carregados — `voltarPorTela`, `abandonoPorEtapa`, `tempoPrimeiraAcao`, `repeticaoDeClique`,
+  `erroPorCampo`, `conclusaoPorFluxo`, mais `porDispositivo` e `eventosEntre` (recorte semanal). Funcao pura,
+  testada, separada do SQL de `indicadores.ts`.
+- `src/features/telemetria/useEventosNavegacao.ts`: uma consulta de **14 dias** (`useQuery`, 5000 eventos,
+  atualizacao a cada 2 min). `AdminTelemetria` ganhou a aba **Navegacao** (`NavegacaoIndicadores`): cards por
+  dispositivo com variacao contra a semana anterior, filtro `Tudo / Celular / Computador` e as seis tabelas.
+- `docs/METRICAS_NAVEGACAO.md`: onde ver no app, janela de 14 dias e o limite de 5000 eventos.
+- Testes: `calcularIndicadores.test.ts` (6, um por indicador e o recorte semanal),
+  `useNavigationHistory.securityEvents.test.tsx` (com usuario logado, grava em `telemetry_logs` e **nao** em
+  `security_events`).
+
+Suite: 335 arquivos / 2460 testes. `lint:budget` 0/0.
 
 ### Executado — etapa 195 (seis indicadores com consulta pronta)
 

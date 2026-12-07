@@ -9,7 +9,6 @@ import {
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useLocalStorage } from "@/hooks/common/useLocalStorage";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { NavigationContext } from "./navigationContext";
 import { recentPagesStorageKey } from "./recentPagesStorage";
@@ -78,10 +77,9 @@ export type NavigationDirection = 'forward' | 'back' | 'none';
 /**
  * Fonte única da navegacao (etapa 013 do PLANO_UX_NAVEGACAO_200_ETAPAS).
  * Antes cada uma das 7 superficies chamava `useNavigationHistory()` e ficava
- * com a sua propria pilha, o seu proprio `directionRef` e o seu proprio
- * `insert` em security_events — uma navegacao gerava ate 7 `page_view`
- * (etapa 014). Aqui a pilha, o historico recente e o `goBack` vivem em um
- * lugar so, montado em App.tsx.
+ * com a sua propria pilha e o seu proprio `directionRef` — uma navegacao
+ * gerava ate 7 registros (etapa 014). Aqui a pilha, o historico recente e o
+ * `goBack` vivem em um lugar so, montado em App.tsx.
  */
 export function NavigationProvider({ children }: { children: ReactNode }) {
   useTelemetriaAcoes();
@@ -180,27 +178,9 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
       return [newEntry, ...filtered].slice(0, MAX_RECENT);
     });
 
-    // Track page view in security_events for audit/UX analytics.
-    // Uma linha por navegacao: o provider e montado uma vez.
-    const trackPageView = async () => {
-      if (user?.id) {
-        await supabase.from("security_events").insert({
-          user_id: user.id,
-          event_type: "page_view",
-          description: `Visualizou: ${label}`,
-          severity: "low",
-          ip_address: "client-side",
-          metadata: {
-            path: currentPath,
-            label,
-            timestamp: new Date().toISOString(),
-          },
-        });
-      }
-    };
-    trackPageView();
-
-    // Etapa 194: troca de tela vira evento em telemetry_logs, sem travar a pintura.
+    // Etapa 196: a navegacao saiu de security_events. O painel de seguranca
+    // mostrava os 200 ultimos registros e o `page_view` empurrava os eventos
+    // reais para fora da tela; aqui a tela vira evento em telemetry_logs.
     if (user?.id) {
       registrarEventoNavegacao(
         { tipo: "tela", rota: currentPath, rotulo: label },

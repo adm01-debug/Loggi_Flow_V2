@@ -7,7 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Activity, RefreshCw, Trash2, Download, FileText, CalendarIcon, Bug, Info, Rocket, ShieldAlert, HeartPulse } from "lucide-react";
+import { Activity, RefreshCw, Trash2, Download, FileText, CalendarIcon, Bug, Info, Rocket, ShieldAlert, HeartPulse, MousePointerClick } from "lucide-react";
 import { TelemetryCharts } from "@/components/admin/telemetry/TelemetryCharts";
 import { DORAMetrics } from "@/components/admin/DORAMetrics";
 import { PostMortemDashboard } from "@/features/incidents/components/PostMortemDashboard";
@@ -16,6 +16,7 @@ import { TelemetryTopOffenders } from "./admin-telemetria/TelemetryTopOffenders"
 import { TelemetryTable, type TelemetryRow } from "./admin-telemetria/TelemetryTable";
 import { TelemetryViewer } from "@/components/admin/TelemetryViewer";
 import { BioSyncConfig } from "@/components/admin/telemetry/BioSyncConfig";
+import { NavegacaoIndicadores } from "@/features/telemetria/NavegacaoIndicadores";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -154,6 +155,10 @@ export default function AdminTelemetriaPage() {
               <HeartPulse className="h-4 w-4" />
               Bio_Sync
             </TabsTrigger>
+            <TabsTrigger value="navegacao" className="gap-2">
+              <MousePointerClick className="h-4 w-4" />
+              Navegacao
+            </TabsTrigger>
             <TabsTrigger value="application" className="gap-2">
               <Bug className="h-4 w-4" />
               Aplicação & Erros
@@ -208,6 +213,10 @@ export default function AdminTelemetriaPage() {
 
           <TabsContent value="biosync" className="space-y-6">
             <BioSyncConfig />
+          </TabsContent>
+
+          <TabsContent value="navegacao" className="space-y-6">
+            <NavegacaoIndicadores />
           </TabsContent>
 
           <TabsContent value="application" className="space-y-6">

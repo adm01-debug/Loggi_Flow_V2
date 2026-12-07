@@ -34,9 +34,29 @@ Nada disso bloqueia a interface: o envio é assíncrono e falha em silêncio.
 
 ## Janela e leitura semanal
 
-Todas as consultas recebem `dias` (padrão **7**). Para comparar semanas, rode duas
-vezes com janelas que não se sobrepõem — é o que a etapa 198 usa para medir o efeito
-de cada fase entregue.
+Todas as consultas recebem `dias` (padrão **7**). O painel do app carrega **14 dias**
+em uma consulta (`useEventosNavegacao`) e calcula as duas janelas no navegador:
+semana atual (0-7 dias) ao lado da semana anterior (7-14 dias). É o que a etapa 198
+usa para medir o efeito de cada fase entregue.
+
+## Onde ver no app
+
+`AdminTelemetria` → aba **Navegacao** (`NavegacaoIndicadores`). Mostra:
+
+- pessoas, eventos e telas distintas por **celular** e **computador** na semana atual,
+  com a variação percentual contra a semana anterior;
+- o filtro `Tudo / Celular / Computador`, que recalcula as seis tabelas;
+- as seis tabelas de indicador (mesmo recorte das consultas SQL acima).
+
+O cálculo fica em `calcularIndicadores.ts` (função pura, testada), separado da
+consulta, para o painel nunca depender de uma consulta por número.
+
+## Origem dos eventos por dispositivo
+
+`enviarTelemetria` grava `device_info.tipo` (`celular` quando a largura da tela é
+menor que 768px, senão `computador`). Eventos antigos, sem esse campo, são
+classificados pelo `userAgent` (`Mobi`). O painel usa essa marcação para separar as
+duas leituras.
 
 ## Limites conhecidos (honestos)
 
@@ -47,6 +67,10 @@ de cada fase entregue.
   não aparece. O refinamento é gravar um evento `conclusao` no ponto de sucesso.
 - `formulario` só vê campos que o formulário marca com `aria-invalid` — o padrão dos
   formulários do app (react-hook-form + zod). Validação que não marca o campo fica fora.
-- Nenhuma consulta foi executada contra o banco nesta entrega (`NÃO VERIFICADO`):
-  dependem de dados reais das etapas 194/195. A estrutura é validada por teste
-  (`indicadores.test.ts`), não o resultado.
+- Nenhuma consulta SQL foi executada contra o banco nesta entrega
+  (`NÃO VERIFICADO`): dependem de dados reais das etapas 194/195. A estrutura é
+  validada por teste (`indicadores.test.ts` e `calcularIndicadores.test.ts`), não o
+  resultado.
+- O painel lê no máximo **5000 eventos** por carga; acima disso a amostra é a mais
+  recente, não o total. Para volume maior, use as consultas SQL.
+

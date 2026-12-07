@@ -36,6 +36,9 @@ export async function enviarTelemetria(
       user_id: userId,
       url: log.url || window.location.href,
       device_info: {
+        tipo: window.matchMedia("(max-width: 767px)").matches
+          ? "celular"
+          : "computador",
         userAgent: navigator.userAgent,
         language: navigator.language,
         platform: navigator.platform,
