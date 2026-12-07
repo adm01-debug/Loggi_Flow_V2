@@ -1,8 +1,9 @@
-import { ReactNode, Suspense, lazy } from "react";
+import { ReactNode, Suspense, lazy, useState } from "react";
 import { AppSidebar } from "./AppSidebar";
 import { Header } from "./Header";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { MobileQuickActions } from "./MobileQuickActions";
+import { MenuLateralCelular } from "./MenuLateralCelular";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { ScrollRestoration } from "@/components/common/ScrollRestoration";
 import { ScrollToTop } from "@/components/common/ScrollToTop";
@@ -13,6 +14,7 @@ import { OfflineBanner } from "@/components/pwa/OfflineBanner";
 import { LevelUpModal } from "@/components/gamification/LevelUpModal";
 import { useUserPreferences } from "@/features/preferences";
 import { useTouchGestures } from "@/hooks/ui/useTouchGestures";
+import { useGestoBordaEsquerda } from "@/hooks/ui/useGestoBordaEsquerda";
 import { usePerformanceMonitor } from "@/hooks/analytics/usePerformanceMonitor";
 import { useOnboarding } from "@/hooks/ui/useOnboarding";
 
@@ -54,6 +56,9 @@ interface MainLayoutProps {
 export function MainLayout({ children }: MainLayoutProps) {
   useUserPreferences(); // Applies global styles and classes based on stored preferences
   useTouchGestures();
+  // Etapa 163: deslizar da borda esquerda abre o mesmo menu do botao.
+  const [menuCelularAberto, setMenuCelularAberto] = useState(false);
+  useGestoBordaEsquerda(() => setMenuCelularAberto(true));
   usePerformanceMonitor();
   const { reabrirOnboarding } = useOnboarding();
 
@@ -105,6 +110,10 @@ export function MainLayout({ children }: MainLayoutProps) {
       </div>
 
       <MobileBottomNav />
+      <MenuLateralCelular
+        aberto={menuCelularAberto}
+        onAbrirChange={setMenuCelularAberto}
+      />
       <MobileQuickActions />
       <LevelUpModal />
       <ScrollToTop />
