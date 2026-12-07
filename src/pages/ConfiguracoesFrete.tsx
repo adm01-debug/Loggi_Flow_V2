@@ -65,6 +65,7 @@ import {
   type NormalizationConfig,
 } from "@/components/transportadoras/NormalizationMapping";
 import { Slider } from "@/components/ui/slider";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 interface CarrierConfig {
   id: string;
@@ -249,7 +250,7 @@ export default function FreightConfig() {
       toast.success("Gateway atualizado!");
     },
     onError: (e) => {
-      toast.error(`Não foi possível atualizar o gateway: ${e.message}`);
+      toast.error(textoDeFalha("atualizar a configuração do gateway", e.message));
     },
   });
 
@@ -321,9 +322,7 @@ export default function FreightConfig() {
       });
     },
     onError: (e) => {
-      toast.error(
-        `Falha ao criar gateway (permissão de admin necessária): ${e.message}`,
-      );
+      toast.error(textoDeFalha("criar o gateway", e.message));
     },
   });
 

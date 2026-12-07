@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import type { RootCauseCategory } from "@/lib/predictions/rootCauseAnalyzer";
 import type { MitigationPriority } from "@/lib/predictions/mitigationRecommender";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 export type MitigationStatus = "planejada" | "em_execucao" | "concluida" | "cancelada";
 
@@ -99,7 +100,7 @@ export function useMitigationActions() {
       qc.invalidateQueries({ queryKey: KEY });
       toast.success("Mitigação registrada");
     },
-    onError: (e: Error) => toast.error(`Falha ao registrar: ${e.message}`),
+    onError: (e: Error) => toast.error(textoDeFalha("registrar a ação", e.message)),
   });
 
   const measure = useMutation({
@@ -122,7 +123,7 @@ export function useMitigationActions() {
       qc.invalidateQueries({ queryKey: KEY });
       toast.success("Impacto medido e registrado");
     },
-    onError: (e: Error) => toast.error(`Falha ao medir: ${e.message}`),
+    onError: (e: Error) => toast.error(textoDeFalha("medir o resultado", e.message)),
   });
 
   const remove = useMutation({

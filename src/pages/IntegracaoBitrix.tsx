@@ -38,6 +38,7 @@ import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 const SPA_KEYS = [
   {
@@ -215,7 +216,7 @@ export default function IntegracaoBitrix() {
       toast.success("Configuração salva com sucesso!");
     },
     onError: (err: Error) => {
-      toast.error(`Não foi possível salvar a configuração: ${err.message}`);
+      toast.error(textoDeFalha("salvar a configuração", err.message));
     },
   });
 
@@ -263,7 +264,7 @@ export default function IntegracaoBitrix() {
       toast.success("IDs das SPAs salvos.");
     },
     onError: (err) => {
-      toast.error(`Nao foi possivel salvar os IDs: ${err.message}`);
+      toast.error(textoDeFalha("salvar os identificadores", err.message));
     },
   });
 

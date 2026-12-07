@@ -43,6 +43,7 @@ import {
   AIFreightForecasting,
   FreightAudit,
 } from "@/components/freight";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 const pieColors = [
   "hsl(var(--primary))",
@@ -135,7 +136,7 @@ export default function InteligenciaFrete() {
       });
       toast.success("Relatório PDF gerado");
     } catch (e) {
-      toast.error(`Falha ao gerar PDF: ${(e as Error).message}`);
+      toast.error(textoDeFalha("gerar o PDF", e));
     } finally {
       setExportando(false);
     }

@@ -48,6 +48,7 @@ import { PickupConference } from "./PickupConference";
 import { PickupReceiptUpload } from "./PickupReceiptUpload";
 import { RTEPickupActions } from "@/components/rodonaves/RTEPickupActions";
 import { motion, AnimatePresence } from "framer-motion";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 interface TimelineEvent {
   id: string;
@@ -166,7 +167,7 @@ export function PickupDetailsDialog({
         : await consulta.eq("version", pickup.version);
 
     if (error) {
-      toast.error(`Falha ao atualizar status: ${error.message}`);
+      toast.error(textoDeFalha("atualizar o status", error.message));
       return;
     }
     try {
@@ -222,7 +223,7 @@ export function PickupDetailsDialog({
     setSalvandoCusto(false);
 
     if (error) {
-      toast.error(`Falha ao salvar o custo real: ${error.message}`);
+      toast.error(textoDeFalha("salvar o custo real", error.message));
       return;
     }
     try {

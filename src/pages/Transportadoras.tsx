@@ -72,6 +72,7 @@ import { useSorting } from "@/hooks/common/useSorting";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { cn } from "@/lib/utils";
 import { assertAtualizou } from "@/lib/conflitoVersao";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 interface CarrierCredentials {
   api_key: string;
@@ -311,8 +312,8 @@ export default function Transportadoras() {
     },
     onError: (error: Error) =>
       toast({
-        title: "Erro",
-        description: error.message,
+        title: `Não foi possível cadastrar a transportadora`,
+        description: descreverFalha(error),
         variant: "destructive",
       }),
   });
@@ -367,8 +368,8 @@ export default function Transportadoras() {
     },
     onError: (error: Error) =>
       toast({
-        title: "Erro",
-        description: error.message,
+        title: `Não foi possível atualizar a transportadora`,
+        description: descreverFalha(error),
         variant: "destructive",
       }),
   });
@@ -388,8 +389,8 @@ export default function Transportadoras() {
     },
     onError: (error: Error) => {
       toast({
-        title: "Erro",
-        description: error.message,
+        title: `Não foi possível excluir a transportadora`,
+        description: descreverFalha(error),
         variant: "destructive",
       });
       setDeleteTarget(null);
@@ -432,8 +433,8 @@ export default function Transportadoras() {
     },
     onError: (error: Error) =>
       toast({
-        title: "Erro",
-        description: error.message,
+        title: `Não foi possível alterar a homologação das transportadoras`,
+        description: descreverFalha(error),
         variant: "destructive",
       }),
   });

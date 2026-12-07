@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Mail, Eye, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 interface PreviewResponse {
   ok: boolean;
@@ -40,7 +41,7 @@ export function DigestPreviewPanel() {
       if (data.empty) toast.info("Nenhum alerta na semana — digest ficaria vazio");
       else toast.success(`Preview gerado: ${data.report?.totalAlerts ?? 0} alerta(s)`);
     },
-    onError: (err: Error) => toast.error(`Falha ao gerar preview: ${err.message}`),
+    onError: (err: Error) => toast.error(textoDeFalha("gerar a prévia", err.message)),
   });
 
   return (

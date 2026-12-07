@@ -531,3 +531,11 @@ Cotacoes, OTIF). O `ErrorBoundary` passou a gerar **um** codigo curto por crash,
 exibir "Codigo do erro: XXXXXXXX" (antes o id era sorteado a cada render) e
 gravar esse codigo em `registrar_crash_ui.p_metadata.codigoErro` e no inicio da
 mensagem.
+
+### Executado — etapas 103, 104, 108, 109, 110 e 111
+
+- **103** (`MFAEnroll`): sair no meio da ativação do 2FA agora avisa que a conta segue protegida só por senha e que o segredo não volta a ser mostrado, com "Terminar de ativar" / "Sair mesmo assim".
+- **104** (`AprovacaoResetSenha`): diálogos de aprovar/rejeitar com etapas (Solicitação → Decisão) e botão "Voltar".
+- **108/109** (`src/lib/mensagensErro.ts`): catálogo único de falha — título no formato "Não foi possível <ação>", explicação em linguagem de negócio, o que fazer (conectar, repetir, aguardar, suporte) e detalhe técnico separado. Adotado em 13 arquivos (19 avisos de erro). `descreverFalha()` serve quando a tela já escreve o próprio título.
+- **110** (`ErrorState`): falha de rede, tempo esgotado e servidor com ícone, texto e ação diferentes; título da tela continua vencendo.
+- **111** (`ErrorBoundary`): código de erro estável de 8 caracteres, mostrado na tela e gravado na telemetria junto com a mensagem.

@@ -36,6 +36,7 @@ import {
   validarEntrada,
   type FieldMapping,
 } from "@/lib/bitrixFieldMapping";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 export function BitrixFieldMapping() {
   const { data: config, isLoading, isError, error, salvar } = useBitrixConfig();
@@ -65,9 +66,7 @@ export function BitrixFieldMapping() {
       toast.success(sucesso);
       return true;
     } catch (e) {
-      toast.error(
-        `Não foi possível salvar o mapeamento: ${(e as Error).message}`,
-      );
+      toast.error(textoDeFalha("salvar o mapeamento de campos", e));
       return false;
     }
   };
