@@ -616,6 +616,21 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 177 (login devolve ao destino)
+
+- O `ProtectedRoute` já guardava a rota pretendida, mas **ninguém lia antes do
+  fim desta etapa**: o `Auth` consumia o destino duas vezes (no efeito que
+  reage à sessão e no fim do `handleLogin`) e a rede de segurança do login
+  mandava sempre para "/". Na prática o link recebido por e-mail abria a tela
+  inicial.
+- Novo `useDestinoPosLogin()`: lê o destino guardado uma vez por montagem da
+  tela de login e devolve o mesmo valor em todas as chamadas. Os três caminhos
+  de navegação do `Auth` (efeito, login e rede de segurança) passam a
+  concordar, então o destino sobrevive ao segundo `navigate`.
+- O destino continua sendo consumido do `sessionStorage` (uma vez) e a
+  validação existente barra `/` e `/auth`: recarregar a tela de login não
+  reaproveita destino velho.
+
 ### Executado — etapa 176 (período no endereço)
 
 - Utilitário `usePeriodoNaUrl(padrao)`: grava `?de=&ate=` no formato
