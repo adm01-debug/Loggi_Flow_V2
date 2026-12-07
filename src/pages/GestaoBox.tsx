@@ -28,6 +28,7 @@ import { useSelection } from "@/hooks/common/useSelection";
 import { usePagination } from "@/hooks/common/usePagination";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { Input } from "@/components/ui/input";
+import { ScannerButton } from "@/components/scanner/ScannerButton";
 import { toast } from "sonner";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { Badge } from "@/components/ui/badge";
@@ -180,14 +181,13 @@ export default function GestaoBox() {
     }
   };
 
-  const handleScan = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!scanValue.trim()) return;
+  const alocarCodigo = async (codigo: string) => {
+    if (!codigo.trim()) return;
 
     const delivery = pendingDeliveries.find(
       (d) =>
-        d.numero_entrega.toLowerCase() === scanValue.toLowerCase() ||
-        d.id.includes(scanValue),
+        d.numero_entrega.toLowerCase() === codigo.toLowerCase() ||
+        d.id.includes(codigo),
     );
 
     if (delivery) {
@@ -201,6 +201,11 @@ export default function GestaoBox() {
     } else {
       toast.error("Entrega não encontrada ou já alocada");
     }
+  };
+
+  const handleScan = (e: React.FormEvent) => {
+    e.preventDefault();
+    void alocarCodigo(scanValue);
   };
 
   const smartAllocate = async () => {
@@ -272,6 +277,14 @@ export default function GestaoBox() {
                 onChange={(e) => setScanValue(e.target.value)}
               />
             </form>
+            {/* Etapa 166: a camera le o codigo e aloca no box livre, sem sair da tela. */}
+            <ScannerButton
+              size="sm"
+              variant="outline"
+              showLabel={false}
+              className="h-10 w-10 rounded-xl"
+              onScan={(result) => void alocarCodigo(result.text.trim())}
+            />
             <Button
               variant="outline"
               className="gap-2 border-primary/20 hover:bg-primary/5"

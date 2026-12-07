@@ -62,6 +62,7 @@ import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
+import { ScannerButton } from "@/components/scanner/ScannerButton";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { CommentSection } from "@/components/common/CommentSection";
@@ -541,6 +542,16 @@ export default function Ocorrencias() {
             },
           ]}
           onClearFilters={handleClearFilters}
+          /* Etapa 166: ler o QR do romaneio/etiqueta cai direto na busca. */
+          acoes={
+            <ScannerButton
+              size="sm"
+              variant="ghost"
+              showLabel={false}
+              className="h-10 w-10 rounded-xl"
+              onScan={(result) => setSearch(result.text.trim())}
+            />
+          }
           hasActiveFilters={hasActiveFilters || !!tipoFilter || !!statusFilter}
           totalFiltered={sortedData.length}
           totalOriginal={list.length}

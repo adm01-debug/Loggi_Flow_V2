@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { Search, X, Filter } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,10 @@ interface FilterBarProps {
   
   totalFiltered?: number;
   totalOriginal?: number;
-  
+
+  /** Etapa 166: acao extra na barra (ex.: ler QR direto para a busca). */
+  acoes?: ReactNode;
+
   className?: string;
 }
 
@@ -57,6 +61,7 @@ export function FilterBar({
   onClearFilters,
   totalFiltered,
   totalOriginal,
+  acoes,
   className,
 }: FilterBarProps) {
   return (
@@ -71,12 +76,23 @@ export function FilterBar({
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={searchPlaceholder}
-              className="pl-12 pr-12 h-14 rounded-2xl bg-sidebar-accent/50 border-white/5 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium placeholder:font-normal placeholder:text-muted-foreground/60"
+              className={cn(
+                "pl-12 h-14 rounded-2xl bg-sidebar-accent/50 border-white/5 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium placeholder:font-normal placeholder:text-muted-foreground/60",
+                acoes ? "pr-28" : "pr-12",
+              )}
             />
+            {acoes && (
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                {acoes}
+              </div>
+            )}
             {search && (
               <button
                 onClick={() => onSearchChange("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary p-2 transition-colors"
+                className={cn(
+                  "absolute top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary p-2 transition-colors",
+                  acoes ? "right-28" : "right-3",
+                )}
                 aria-label="Limpar busca"
               >
                 <X className="h-5 w-5" />
