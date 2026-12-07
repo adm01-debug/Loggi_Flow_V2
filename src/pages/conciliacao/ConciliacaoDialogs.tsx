@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Check, AlertTriangle } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/formatters";
@@ -122,57 +122,94 @@ export function MatchDialog({ open, onOpenChange, selectedItem, entregasSistema,
                 <Badge variant="outline">{entregasSistema.length} resultados</Badge>
               </div>
               <ScrollArea className="h-[350px] border rounded-lg">
-                <Table>
-                  <TableHeader className="bg-muted/50 sticky top-0 z-10">
-                    <TableRow>
-                      <TableHead>Número</TableHead>
-                      <TableHead>Data</TableHead>
-                      <TableHead>Transp.</TableHead>
-                      <TableHead className="text-right">Valor Sistema</TableHead>
-                      <TableHead className="text-right">Diferença</TableHead>
-                      <TableHead className="text-right">Ação</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {entregasSistema.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                          Nenhuma entrega encontrada para o período selecionado.
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      entregasSistema.map((e) => {
-                        const diferenca = selectedItem.valor - e.valor;
-                        const match = Math.abs(diferenca) < 0.01;
+                <ResponsiveTable
+                  ariaLabel="Entregas do sistema para vincular"
+                  data={entregasSistema}
+                  keyExtractor={(e) => e.id}
+                  rowClassName={(e) =>
+                    cn(
+                      Math.abs(selectedItem.valor - e.valor) < 0.01
+                        ? "bg-success/5"
+                        : "hover:bg-muted/30 transition-colors",
+                    )
+                  }
+                  emptyState={
+                    <div className="text-center py-8 text-muted-foreground">
+                      Nenhuma entrega encontrada para o período selecionado.
+                    </div>
+                  }
+                  columns={[
+                    {
+                      key: "numero",
+                      header: "Número",
+                      className: "font-medium",
+                      render: (e) => e.numero,
+                    },
+                    {
+                      key: "valor",
+                      header: "Valor Sistema",
+                      headClassName: "text-right",
+                      className: "text-right font-medium",
+                      render: (e) => formatCurrency(e.valor),
+                    },
+                    {
+                      key: "acao",
+                      header: "Ação",
+                      headClassName: "text-right",
+                      className: "text-right",
+                      render: (e) => {
+                        const match = Math.abs(selectedItem.valor - e.valor) < 0.01;
                         return (
-                          <TableRow key={e.id} className={cn(match ? "bg-success/5" : "hover:bg-muted/30 transition-colors")}>
-                            <TableCell className="font-medium">{e.numero}</TableCell>
-                            <TableCell className="text-xs">{formatDate(e.data)}</TableCell>
-                            <TableCell className="text-xs max-w-[100px] truncate">{e.transportadora}</TableCell>
-                            <TableCell className="text-right font-medium">{formatCurrency(e.valor)}</TableCell>
-                            <TableCell className={cn("text-right font-semibold", diferenca === 0 ? "text-success" : "text-warning")}>
-                              {formatCurrency(diferenca)}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <Button 
-                                size="sm" 
-                                variant={match ? "default" : "outline"} 
-                                className={cn(match ? "bg-success hover:bg-success/90" : "border-warning text-warning hover:bg-warning/10")}
-                                onClick={() => {
-                                  onMatch(e.id, match ? "conciliado" : "divergencia", observacoes);
-                                  setObservacoes("");
-                                }}
-                              >
-                                {match ? <Check className="w-4 h-4 mr-1" /> : <AlertTriangle className="w-4 h-4 mr-1" />}
-                                {match ? "Aprovar" : "Contestar"}
-                              </Button>
-                            </TableCell>
-                          </TableRow>
+                          <Button
+                            size="sm"
+                            variant={match ? "default" : "outline"}
+                            className={cn(
+                              match
+                                ? "bg-success hover:bg-success/90"
+                                : "border-warning text-warning hover:bg-warning/10",
+                            )}
+                            onClick={() => {
+                              onMatch(e.id, match ? "conciliado" : "divergencia", observacoes);
+                              setObservacoes("");
+                            }}
+                          >
+                            {match ? <Check className="w-4 h-4 mr-1" /> : <AlertTriangle className="w-4 h-4 mr-1" />}
+                            {match ? "Aprovar" : "Contestar"}
+                          </Button>
                         );
-                      })
-                    )}
-                  </TableBody>
-                </Table>
+                      },
+                    },
+                    {
+                      key: "data",
+                      header: "Data",
+                      priority: 2,
+                      className: "text-xs",
+                      render: (e) => formatDate(e.data),
+                    },
+                    {
+                      key: "transportadora",
+                      header: "Transp.",
+                      priority: 2,
+                      className: "text-xs max-w-[100px] truncate",
+                      render: (e) => e.transportadora,
+                    },
+                    {
+                      key: "diferenca",
+                      header: "Diferença",
+                      priority: 2,
+                      headClassName: "text-right",
+                      className: "text-right font-semibold",
+                      render: (e) => {
+                        const diferenca = selectedItem.valor - e.valor;
+                        return (
+                          <span className={diferenca === 0 ? "text-success" : "text-warning"}>
+                            {formatCurrency(diferenca)}
+                          </span>
+                        );
+                      },
+                    },
+                  ]}
+                />
               </ScrollArea>
             </div>
             

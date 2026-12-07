@@ -12,14 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import {
   ShieldCheck,
   ShieldAlert,
@@ -227,38 +220,38 @@ const QualityGate = () => {
               </CardHeader>
               <CardContent>
                 <ScrollArea className="h-72">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Regra</TableHead>
-                        <TableHead className="w-24 text-right">
-                          Warnings
-                        </TableHead>
-                        <TableHead className="w-20 text-right">Erros</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {report.rules.slice(0, 40).map((r) => (
-                        <TableRow key={r.rule}>
-                          <TableCell className="font-mono text-xs">
-                            {r.rule}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            {r.warnings}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            {r.errors > 0 ? (
-                              <span className="text-destructive font-medium">
-                                {r.errors}
-                              </span>
-                            ) : (
-                              r.errors
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                  <ResponsiveTable
+                    ariaLabel="Regras que mais contribuem para o débito"
+                    data={report.rules.slice(0, 40)}
+                    keyExtractor={(r) => r.rule}
+                    columns={[
+                      {
+                        key: "regra",
+                        header: "Regra",
+                        className: "font-mono text-xs",
+                        render: (r) => r.rule,
+                      },
+                      {
+                        key: "warnings",
+                        header: "Warnings",
+                        headClassName: "w-24 text-right",
+                        className: "text-right",
+                        render: (r) => r.warnings,
+                      },
+                      {
+                        key: "erros",
+                        header: "Erros",
+                        headClassName: "w-20 text-right",
+                        className: "text-right",
+                        render: (r) =>
+                          r.errors > 0 ? (
+                            <span className="text-destructive font-medium">{r.errors}</span>
+                          ) : (
+                            r.errors
+                          ),
+                      },
+                    ]}
+                  />
                 </ScrollArea>
               </CardContent>
             </Card>
@@ -281,52 +274,52 @@ const QualityGate = () => {
                   onChange={(e) => setQuery(e.target.value)}
                 />
                 <ScrollArea className="h-[520px]">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Arquivo</TableHead>
-                        <TableHead className="w-24 text-right">
-                          Warnings
-                        </TableHead>
-                        <TableHead className="w-20 text-right">Erros</TableHead>
-                        <TableHead>Top regras</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredFiles.map((f) => (
-                        <TableRow key={f.file}>
-                          <TableCell className="font-mono text-xs break-all">
-                            {f.file}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            {f.warnings}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            {f.errors > 0 ? (
-                              <span className="text-destructive font-medium">
-                                {f.errors}
-                              </span>
-                            ) : (
-                              f.errors
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex flex-wrap gap-1">
-                              {f.rules.slice(0, 3).map((r) => (
-                                <Badge
-                                  key={r.rule}
-                                  variant="outline"
-                                  className="text-[10px] font-mono"
-                                >
-                                  {r.rule} · {r.warnings + r.errors}
-                                </Badge>
-                              ))}
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                  <ResponsiveTable
+                    ariaLabel="Arquivos com mais achados"
+                    data={filteredFiles}
+                    keyExtractor={(f) => f.file}
+                    columns={[
+                      {
+                        key: "arquivo",
+                        header: "Arquivo",
+                        className: "font-mono text-xs break-all",
+                        render: (f) => f.file,
+                      },
+                      {
+                        key: "warnings",
+                        header: "Warnings",
+                        headClassName: "w-24 text-right",
+                        className: "text-right",
+                        render: (f) => f.warnings,
+                      },
+                      {
+                        key: "erros",
+                        header: "Erros",
+                        headClassName: "w-20 text-right",
+                        className: "text-right",
+                        render: (f) =>
+                          f.errors > 0 ? (
+                            <span className="text-destructive font-medium">{f.errors}</span>
+                          ) : (
+                            f.errors
+                          ),
+                      },
+                      {
+                        key: "regras",
+                        header: "Top regras",
+                        priority: 2,
+                        render: (f) => (
+                          <div className="flex flex-wrap gap-1">
+                            {f.rules.slice(0, 3).map((r) => (
+                              <Badge key={r.rule} variant="outline" className="text-[10px] font-mono">
+                                {r.rule} · {r.warnings + r.errors}
+                              </Badge>
+                            ))}
+                          </div>
+                        ),
+                      },
+                    ]}
+                  />
                 </ScrollArea>
               </CardContent>
             </Card>

@@ -13,14 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { useSoftDelete } from "@/hooks/data/useSoftDelete";
 import {
   CONFIG_LIXEIRA,
@@ -114,52 +107,59 @@ export default function Lixeira() {
     }
 
     return (
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Registro</TableHead>
-              <TableHead>Origem</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Excluído em</TableHead>
-              <TableHead className="text-right">Ação</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visiveis.map((registro) => {
+      <ResponsiveTable
+        ariaLabel="Registros excluídos"
+        data={visiveis}
+        keyExtractor={(registro) => `${registro.tabela}-${registro.id}`}
+        columns={[
+          {
+            key: "registro",
+            header: "Registro",
+            className: "font-medium",
+            render: (registro) => registro.descricao,
+          },
+          {
+            key: "origem",
+            header: "Origem",
+            render: (registro) => <Badge variant="secondary">{registro.label}</Badge>,
+          },
+          {
+            key: "acao",
+            header: "Ação",
+            headClassName: "text-right",
+            className: "text-right",
+            render: (registro) => {
               const restaurador = restauradores[registro.tabela];
               return (
-                <TableRow key={`${registro.tabela}-${registro.id}`}>
-                  <TableCell className="font-medium">
-                    {registro.descricao}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{registro.label}</Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {registro.status || "—"}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground whitespace-nowrap">
-                    {formatarData(registro.deletedAt)}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      aria-label={`Restaurar ${registro.descricao}`}
-                      disabled={restaurador.isRestoring}
-                      onClick={() => restaurador.restore(registro.id)}
-                    >
-                      <RotateCcw className="h-4 w-4 mr-1" />
-                      Restaurar
-                    </Button>
-                  </TableCell>
-                </TableRow>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label={`Restaurar ${registro.descricao}`}
+                  disabled={restaurador.isRestoring}
+                  onClick={() => restaurador.restore(registro.id)}
+                >
+                  <RotateCcw className="h-4 w-4 mr-1" />
+                  Restaurar
+                </Button>
               );
-            })}
-          </TableBody>
-        </Table>
-      </div>
+            },
+          },
+          {
+            key: "status",
+            header: "Status",
+            priority: 2,
+            className: "text-muted-foreground",
+            render: (registro) => registro.status || "—",
+          },
+          {
+            key: "excluido",
+            header: "Excluído em",
+            priority: 2,
+            className: "text-muted-foreground whitespace-nowrap",
+            render: (registro) => formatarData(registro.deletedAt),
+          },
+        ]}
+      />
     );
   };
 

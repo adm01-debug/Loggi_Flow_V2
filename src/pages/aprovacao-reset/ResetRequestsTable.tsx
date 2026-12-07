@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Search, CheckCircle, XCircle, Clock, Loader2, Mail } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -64,55 +64,91 @@ export function ResetRequestsTable({ requests, searchTerm, onSearchChange, isLoa
           </div>
         ) : (
           <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Solicitado em</TableHead>
-                  <TableHead>Revisado em</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered?.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">Nenhuma solicitação encontrada</TableCell>
-                  </TableRow>
-                ) : (
-                  filtered?.map((request) => (
-                    <TableRow key={request.id}>
-                      <TableCell className="font-medium">
-                        <div className="flex items-center gap-2"><Mail className="h-4 w-4 text-muted-foreground" />{request.email}</div>
-                      </TableCell>
-                      <TableCell>{getStatusBadge(request.status)}</TableCell>
-                      <TableCell>{format(new Date(request.requested_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}</TableCell>
-                      <TableCell>{request.reviewed_at ? format(new Date(request.reviewed_at), "dd/MM/yyyy HH:mm", { locale: ptBR }) : "-"}</TableCell>
-                      <TableCell className="text-right">
-                        {(() => {
-                          if (request.status === "pending") {
-                            return (
-                              <div className="flex justify-end gap-2">
-                                <Button variant="outline" size="sm" className="text-success hover:text-success hover:bg-success/10" onClick={() => onApprove(request)}>
-                                  <CheckCircle className="h-4 w-4 mr-1" />Aprovar
-                                </Button>
-                                <Button variant="outline" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => onReject(request)}>
-                                  <XCircle className="h-4 w-4 mr-1" />Rejeitar
-                                </Button>
-                              </div>
-                            );
-                          }
-                          if (request.status === "rejected" && request.rejection_reason) {
-                            return <span className="text-sm text-muted-foreground">{request.rejection_reason}</span>;
-                          }
-                          return <span className="text-sm text-muted-foreground">-</span>;
-                        })()}
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
+            <ResponsiveTable
+              ariaLabel="Solicitações de reset de senha"
+              data={filtered ?? []}
+              keyExtractor={(request) => request.id}
+              emptyState={
+                <div className="rounded-md border p-8 text-center text-muted-foreground">
+                  Nenhuma solicitação encontrada
+                </div>
+              }
+              columns={[
+                {
+                  key: "email",
+                  header: "Email",
+                  className: "font-medium",
+                  render: (request) => (
+                    <div className="flex items-center gap-2">
+                      <Mail className="h-4 w-4 text-muted-foreground" />
+                      {request.email}
+                    </div>
+                  ),
+                },
+                {
+                  key: "status",
+                  header: "Status",
+                  render: (request) => getStatusBadge(request.status),
+                },
+                {
+                  key: "acoes",
+                  header: "Ações",
+                  headClassName: "text-right",
+                  className: "text-right",
+                  render: (request) => (
+                    <>
+                      {request.status === "pending" && (
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="text-success hover:text-success hover:bg-success/10"
+                            onClick={() => onApprove(request)}
+                          >
+                            <CheckCircle className="h-4 w-4 mr-1" />
+                            Aprovar
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => onReject(request)}
+                          >
+                            <XCircle className="h-4 w-4 mr-1" />
+                            Rejeitar
+                          </Button>
+                        </div>
+                      )}
+                      {request.status === "rejected" && request.rejection_reason && (
+                        <span className="text-sm text-muted-foreground">
+                          {request.rejection_reason}
+                        </span>
+                      )}
+                      {request.status !== "pending" &&
+                        !(request.status === "rejected" && request.rejection_reason) && (
+                          <span className="text-sm text-muted-foreground">-</span>
+                        )}
+                    </>
+                  ),
+                },
+                {
+                  key: "solicitado",
+                  header: "Solicitado em",
+                  priority: 2,
+                  render: (request) =>
+                    format(new Date(request.requested_at), "dd/MM/yyyy HH:mm", { locale: ptBR }),
+                },
+                {
+                  key: "revisado",
+                  header: "Revisado em",
+                  priority: 3,
+                  render: (request) =>
+                    request.reviewed_at
+                      ? format(new Date(request.reviewed_at), "dd/MM/yyyy HH:mm", { locale: ptBR })
+                      : "-",
+                },
+              ]}
+            />
           </div>
         )}
       </CardContent>

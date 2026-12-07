@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { CheckCircle2, Clock, AlertCircle, DollarSign, Globe, MessageCircle, Mail, Star } from "lucide-react";
 import type { CotacaoMulticanal } from "@/hooks/logistics/useCotacoesMulticanal";
 
@@ -57,56 +57,81 @@ export function CotacaoResultsTable({ cotacoes, melhorCotacao, onRegistrar, onEs
         )}
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Transportadora</TableHead>
-              <TableHead>Canal</TableHead>
-              <TableHead>Valor</TableHead>
-              <TableHead>Prazo</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Obs</TableHead>
-              <TableHead className="w-10" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {[...cotacoes].sort((a, b) => {
-              if (a.valor_cotado === null) return 1;
-              if (b.valor_cotado === null) return -1;
-              return a.valor_cotado - b.valor_cotado;
-            }).map((cot) => (
-              <TableRow
-                key={cot.id}
-                id={`cotacao-${cot.id}`}
-                className={melhorCotacao?.id === cot.id ? 'bg-success/5' : ''}
-              >
-                <TableCell className="font-medium">
-                  {melhorCotacao?.id === cot.id && <Star className="w-4 h-4 text-warning inline mr-1" />}
+        <ResponsiveTable
+          ariaLabel="Cotações recebidas"
+          data={[...cotacoes].sort((a, b) => {
+            if (a.valor_cotado === null) return 1;
+            if (b.valor_cotado === null) return -1;
+            return a.valor_cotado - b.valor_cotado;
+          })}
+          keyExtractor={(cot) => cot.id}
+          rowClassName={(cot) => (melhorCotacao?.id === cot.id ? "bg-success/5" : undefined)}
+          columns={[
+            {
+              key: "transportadora",
+              header: "Transportadora",
+              className: "font-medium",
+              render: (cot) => (
+                <>
+                  {melhorCotacao?.id === cot.id && (
+                    <Star className="w-4 h-4 text-warning inline mr-1" />
+                  )}
                   {nomeTransportadora(cot)}
-                </TableCell>
-                <TableCell>{canalBadge(cot.canal)}</TableCell>
-                <TableCell className="font-semibold">
-                  {cot.valor_cotado !== null ? `R$ ${cot.valor_cotado.toFixed(2)}` : '-'}
-                </TableCell>
-                <TableCell>{cot.prazo_dias !== null ? `${cot.prazo_dias} dias` : '-'}</TableCell>
-                <TableCell>{statusBadge(cot.status)}</TableCell>
-                <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate">{cot.observacoes ?? ""}</TableCell>
-                <TableCell>
-                  {cot.status === 'pendente' && (
+                </>
+              ),
+            },
+            {
+              key: "valor",
+              header: "Valor",
+              className: "font-semibold",
+              render: (cot) =>
+                cot.valor_cotado !== null ? `R$ ${cot.valor_cotado.toFixed(2)}` : "-",
+            },
+            {
+              key: "status",
+              header: "Status",
+              render: (cot) => statusBadge(cot.status),
+            },
+            {
+              key: "prazo",
+              header: "Prazo",
+              priority: 2,
+              render: (cot) => (cot.prazo_dias !== null ? `${cot.prazo_dias} dias` : "-"),
+            },
+            {
+              key: "canal",
+              header: "Canal",
+              priority: 2,
+              render: (cot) => canalBadge(cot.canal),
+            },
+            {
+              key: "obs",
+              header: "Obs",
+              priority: 3,
+              className: "text-xs text-muted-foreground max-w-[200px] truncate",
+              render: (cot) => cot.observacoes ?? "",
+            },
+            {
+              key: "acao",
+              header: "",
+              headClassName: "w-10",
+              render: (cot) => (
+                <>
+                  {cot.status === "pendente" && (
                     <Button size="sm" variant="outline" onClick={() => onRegistrar(cot.id)}>
                       Registrar
                     </Button>
                   )}
-                  {cot.status === 'respondido' && (
+                  {cot.status === "respondido" && (
                     <Button size="sm" onClick={() => onEscolher(cot.id)}>
                       Escolher
                     </Button>
                   )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+                </>
+              ),
+            },
+          ]}
+        />
       </CardContent>
     </Card>
   );
