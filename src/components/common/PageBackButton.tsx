@@ -47,7 +47,7 @@ export function PageBackButton({
         onClick={handleClick}
         disabled={disabled}
         className={cn(
-          "gap-2 text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all font-bold uppercase tracking-wider text-[11px] group active:scale-95 px-3 py-1.5 h-auto rounded-lg border border-border/50 bg-background/50 backdrop-blur-sm",
+          "gap-2 text-nav-foreground hover:text-primary hover:bg-primary/5 transition-all font-bold uppercase tracking-wider text-[11px] group active:scale-95 px-3 py-1.5 h-auto rounded-lg border border-border/50 bg-background/50 backdrop-blur-sm",
           disabled && "opacity-30 cursor-not-allowed",
           className
         )}
