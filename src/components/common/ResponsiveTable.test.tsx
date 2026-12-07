@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 
-const modo = vi.hoisted(() => ({ celular: false }));
+const modo = vi.hoisted(() => ({ celular: false, tablet: false }));
 
 vi.mock("@/hooks/common/useMediaQuery", () => ({
   useIsMobile: () => modo.celular,
+  useIsTablet: () => modo.tablet,
 }));
 
 import { ResponsiveTable, type ResponsiveColumn } from "./ResponsiveTable";
@@ -38,6 +39,46 @@ function toque(tipo: "touchstart" | "touchmove" | "touchend", y: number) {
   Object.defineProperty(evento, "changedTouches", { value: [{ clientX: 10, clientY: y }] });
   document.body.dispatchEvent(evento);
 }
+
+/**
+ * Etapa 165: no tablet (769-1024px) a tabela continua tabela, mas sem as
+ * colunas de prioridade 2 — em vez de herdar o desktop inteiro.
+ */
+describe("ResponsiveTable — etapa 165 (tablet)", () => {
+  it("no tablet a tabela esconde as colunas de prioridade 2", () => {
+    modo.celular = false;
+    modo.tablet = true;
+    render(
+      <ResponsiveTable
+        ariaLabel="Remessas"
+        data={dados}
+        columns={colunas}
+        keyExtractor={(i) => i.id}
+      />,
+    );
+    expect(screen.getByRole("table")).toBeTruthy();
+    const cabecalhoPeso = screen.getByRole("columnheader", { name: "Peso" });
+    expect(cabecalhoPeso.className).toContain("hidden lg:table-cell");
+    const cabecalhoCliente = screen.getByRole("columnheader", { name: "Cliente" });
+    expect(cabecalhoCliente.className).not.toContain("hidden lg:table-cell");
+    modo.tablet = false;
+  });
+
+  it("no desktop todas as colunas de prioridade 1 e 2 aparecem", () => {
+    modo.celular = false;
+    modo.tablet = false;
+    render(
+      <ResponsiveTable
+        ariaLabel="Remessas"
+        data={dados}
+        columns={colunas}
+        keyExtractor={(i) => i.id}
+      />,
+    );
+    const cabecalhoPeso = screen.getByRole("columnheader", { name: "Peso" });
+    expect(cabecalhoPeso.className).not.toContain("hidden lg:table-cell");
+  });
+});
 
 describe("ResponsiveTable — etapa 164 (puxar para atualizar)", () => {
   it("no celular puxar para baixo chama a recarga e mostra o estado", async () => {
