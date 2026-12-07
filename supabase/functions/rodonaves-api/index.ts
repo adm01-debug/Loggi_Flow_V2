@@ -10,6 +10,15 @@ import {
 } from "../_shared/validate.ts";
 import { getCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { getRedisClient } from "../_shared/redis.ts";
+import {
+  CEP_CACHE_TTL_SECONDS,
+  chaveCacheCep,
+  enderecoDaBrasilApi,
+  enderecoDaRte,
+  enderecoDoViaCep,
+  normalizaCep,
+  type EnderecoResolvido,
+} from "../_shared/rodonaves-address.ts";
 import { log } from "../_shared/logger.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
@@ -282,15 +291,6 @@ async function apiMutate(
 // R5 — FALLBACK DE ENDEREÇO (gateway DNE offline)
 // ==========================================
 
-interface ResolvedAddress {
-  zipCode: string;
-  street: string;
-  district: string;
-  city: string;
-  state: string;
-  source: "rte_selfattendance" | "viacep" | "brasilapi";
-}
-
 async function fetchJson(
   url: string,
   timeoutMs: number,
@@ -311,13 +311,35 @@ function str(value: unknown): string {
 }
 
 /**
- * Resolve endereço por CEP com cadeia de fallback:
- * SelfAttendance (RTE) → ViaCEP → BrasilAPI. A fonte usada é sempre marcada
- * na resposta, pois o gateway DNE da RTE está offline.
+ * Cache em memoria da instancia: cobre repeticoes dentro da mesma execucao
+ * mesmo sem Redis, com limite para nao crescer sem freio.
  */
-async function resolveAddressByZip(rawZip: string): Promise<ResolvedAddress> {
-  const zip = rawZip.replace(/\D/g, "");
-  if (zip.length !== 8) {
+const cepCacheMemoria = new Map<
+  string,
+  { endereco: EnderecoResolvido; expiraEm: number }
+>();
+const CEP_CACHE_MEMORIA_MAX = 500;
+
+function guardaCepNaMemoria(key: string, endereco: EnderecoResolvido): void {
+  if (cepCacheMemoria.size >= CEP_CACHE_MEMORIA_MAX) {
+    const maisAntigo = cepCacheMemoria.keys().next().value;
+    if (maisAntigo) cepCacheMemoria.delete(maisAntigo);
+  }
+  cepCacheMemoria.set(key, {
+    endereco,
+    expiraEm: Date.now() + CEP_CACHE_TTL_SECONDS * 1000,
+  });
+}
+
+/**
+ * Resolve endereco por CEP com cadeia de fallback:
+ * SelfAttendance (`/webapi/city/zipcodeaddress`) -> ViaCEP -> BrasilAPI.
+ * A fonte usada e sempre marcada na resposta, pois o gateway DNE da RTE esta
+ * descontinuado. O resultado fica em cache (Redis + memoria da instancia).
+ */
+async function resolveAddressByZip(rawZip: string): Promise<EnderecoResolvido> {
+  const zip = normalizaCep(rawZip);
+  if (!zip) {
     throw new RTEError(
       "CEP inválido: informe 8 dígitos",
       "RTE_BAD_REQUEST",
@@ -326,61 +348,68 @@ async function resolveAddressByZip(rawZip: string): Promise<ResolvedAddress> {
     );
   }
 
-  const attempts: Array<() => Promise<ResolvedAddress>> = [
+  const cacheKey = chaveCacheCep(zip);
+  const emMemoria = cepCacheMemoria.get(cacheKey);
+  if (emMemoria && emMemoria.expiraEm > Date.now()) {
+    return { ...emMemoria.endereco, cached: true };
+  }
+
+  const redis = getRedisClient();
+  if (redis) {
+    try {
+      const cached = (await redis.get(cacheKey)) as EnderecoResolvido | null;
+      if (cached?.city) {
+        guardaCepNaMemoria(cacheKey, cached);
+        log.info(`[Cache] Endereco do CEP ${zip} veio do Redis`);
+        return { ...cached, cached: true };
+      }
+    } catch (error) {
+      log.warn("[Cache] Falha ao ler o Redis", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  const attempts: Array<() => Promise<EnderecoResolvido | null>> = [
     async () => {
+      // R6: o endpoint real do CEP -> endereco e `/webapi/city/zipcodeaddress`
+      // (selfattendance, endpoint 4); a rota antiga nao existe no spec.
       const data = await apiGet(
         SELFATTENDANCE_GATEWAY,
-        "/webapi/address/zipcode",
+        "/webapi/city/zipcodeaddress",
         { zipCode: zip },
       );
-      const record = (data ?? {}) as Record<string, unknown>;
-      const city = str(record.CityName) || str(record.City);
-      if (!city) throw new Error("Resposta RTE sem cidade");
-      return {
-        zipCode: zip,
-        street: str(record.Street) || str(record.Address),
-        district: str(record.District) || str(record.Neighborhood),
-        city,
-        state: str(record.StateAbbreviation) || str(record.State),
-        source: "rte_selfattendance",
-      };
+      return enderecoDaRte(zip, data);
     },
-    async () => {
-      const data = await fetchJson(
-        `https://viacep.com.br/ws/${zip}/json/`,
-        6_000,
-      );
-      if (data.erro) throw new Error("CEP não encontrado no ViaCEP");
-      return {
-        zipCode: zip,
-        street: str(data.logradouro),
-        district: str(data.bairro),
-        city: str(data.localidade),
-        state: str(data.uf),
-        source: "viacep",
-      };
-    },
-    async () => {
-      const data = await fetchJson(
-        `https://brasilapi.com.br/api/cep/v2/${zip}`,
-        6_000,
-      );
-      return {
-        zipCode: zip,
-        street: str(data.street),
-        district: str(data.neighborhood),
-        city: str(data.city),
-        state: str(data.state),
-        source: "brasilapi",
-      };
-    },
+    async () =>
+      enderecoDoViaCep(
+        zip,
+        await fetchJson(`https://viacep.com.br/ws/${zip}/json/`, 6_000),
+      ),
+    async () =>
+      enderecoDaBrasilApi(
+        zip,
+        await fetchJson(`https://brasilapi.com.br/api/cep/v2/${zip}`, 6_000),
+      ),
   ];
 
   const errors: string[] = [];
   for (const attempt of attempts) {
     try {
       const resolved = await attempt();
-      if (resolved.city) return resolved;
+      if (resolved?.city) {
+        guardaCepNaMemoria(cacheKey, resolved);
+        if (redis) {
+          try {
+            await redis.set(cacheKey, resolved, { ex: CEP_CACHE_TTL_SECONDS });
+          } catch (error) {
+            log.warn("[Cache] Falha ao gravar o Redis", {
+              error: error instanceof Error ? error.message : String(error),
+            });
+          }
+        }
+        return resolved;
+      }
       errors.push("resposta sem cidade");
     } catch (error) {
       errors.push(error instanceof Error ? error.message : String(error));
@@ -1363,8 +1392,9 @@ async function searchCityByZipCode(zipCode: string) {
   return apiGet(SELFATTENDANCE_GATEWAY, "/webapi/city/zipcode", { zipCode });
 }
 
-// city/zipcodeaddress responde 403: o endereço é resolvido pela cadeia
-// local (SelfAttendance address → ViaCEP → BrasilAPI), que marca a fonte.
+// A rota real do CEP -> endereco e tentada primeiro; quando ela responde 403
+// para o nosso escopo, a cadeia local (`resolveAddressByZip`) resolve com cache
+// por CEP e marca a fonte (selfattendance → ViaCEP → BrasilAPI).
 async function getAddressByZipCode(zipCode: string) {
   return withFallback(
     () =>
@@ -1373,7 +1403,7 @@ async function getAddressByZipCode(zipCode: string) {
       }),
     {
       fallback: "resolve-address",
-      note: "city/zipcodeaddress responde 403: endereço resolvido pela cadeia local de CEP.",
+      note: "city/zipcodeaddress pode responder 403: endereço resolvido pela cadeia local de CEP.",
     },
     () => resolveAddressByZip(zipCode),
   );

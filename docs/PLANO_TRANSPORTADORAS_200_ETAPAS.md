@@ -268,11 +268,22 @@ de preço por kg, nunca cotação real.
 
 ### 008 — Endereço por CEP no endpoint real
 
-- [ ] Trocar `/webapi/address/zipcode` por `/webapi/city/zipcodeaddress` (R6)
-- [ ] Manter ViaCEP e BrasilAPI como reserva, com a fonte na resposta
-- [ ] Cache por CEP
+- [x] Trocar `/webapi/address/zipcode` por `/webapi/city/zipcodeaddress` (R6)
+- [x] Manter ViaCEP e BrasilAPI como reserva, com a fonte na resposta
+- [x] Cache por CEP
 
 **Pronto quando:** `resolve-address` responde em menos de 1 s para CEP repetido.
+
+> **Executado em 2026-12-07.** O CEP -> endereco agora chama o endpoint real `/webapi/city/zipcodeaddress`
+> (selfattendance, endpoint 4), no lugar de `/webapi/address/zipcode`, que nao existe no spec 1.99.4 (R6).
+> A traducao de cada fonte mora em `supabase/functions/_shared/rodonaves-address.ts`
+> (`normalizaCep`, `enderecoDaRte`, `enderecoDoViaCep`, `enderecoDaBrasilApi`), que devolve o mesmo formato e
+> marca a origem (`rte_selfattendance` / `viacep` / `brasilapi`). O resultado e cacheado por CEP em Redis
+> (`rte:cep:<zip>`, TTL de 30 dias — CEP muda pouco) com reserva em memoria da instancia (500 entradas), e a
+> resposta marca `cached: true` quando veio do cache; Redis fora do ar nao quebra a resolucao, so perde o
+> cache. `resolve-address` usa essa cadeia; `address-by-zipcode` tenta a rota real e cai nela quando a RTE
+> responde 403. Contrato em `tests/contracts/rodonaves-endereco-cep.spec.ts` (11 casos).
+
 
 ### 009 — Token com validade real e compartilhado
 
