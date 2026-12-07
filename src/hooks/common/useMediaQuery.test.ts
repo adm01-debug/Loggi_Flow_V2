@@ -2,6 +2,9 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  CONSULTA_CELULAR,
+  CONSULTA_DESKTOP,
+  CONSULTA_TABLET,
   useIsDesktop,
   useIsMobile,
   useIsTablet,
@@ -24,9 +27,9 @@ interface MediaFalsa {
   removeEventListener: (tipo: string, ouvinte: Ouvinte) => void;
 }
 
-const Q_MOBILE = "(max-width: 768px)";
-const Q_TABLET = "(min-width: 769px) and (max-width: 1024px)";
-const Q_DESKTOP = "(min-width: 1025px)";
+const Q_MOBILE = CONSULTA_CELULAR;
+const Q_TABLET = CONSULTA_TABLET;
+const Q_DESKTOP = CONSULTA_DESKTOP;
 const Q_ESCURO = "(prefers-color-scheme: dark)";
 const Q_MENOS_MOVIMENTO = "(prefers-reduced-motion: reduce)";
 
@@ -191,4 +194,19 @@ describe("atalhos de breakpoint", () => {
       expect(result.current).toBe(false);
     },
   );
+});
+
+describe("cortes do Tailwind (etapa 149)", () => {
+  // O md do Tailwind vale a partir de 768px: 768 nao pode se comportar como
+  // celular, senao a mesma largura recebe layout de celular e de desktop.
+  it("768px ja e desktop, no mesmo corte do md do Tailwind", () => {
+    expect(CONSULTA_CELULAR).toBe("(max-width: 767px)");
+    expect(CONSULTA_TABLET).toBe("(min-width: 768px) and (max-width: 1023px)");
+    expect(CONSULTA_DESKTOP).toBe("(min-width: 1024px)");
+  });
+
+  it("o caminho antigo hooks/ui/use-mobile devolve o mesmo hook", async () => {
+    const antigo = await import("@/hooks/ui/use-mobile");
+    expect(antigo.useIsMobile).toBe(useIsMobile);
+  });
 });

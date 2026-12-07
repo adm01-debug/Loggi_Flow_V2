@@ -26,16 +26,27 @@ export function useMediaQuery(query: string): boolean {
   );
 }
 
+/**
+ * Etapa 149 do PLANO_UX_NAVEGACAO_200_ETAPAS: os cortes sao os do Tailwind
+ * (`md` = 768px, `lg` = 1024px), para a tela que se comporta como celular ser
+ * exatamente a mesma que recebe as classes `max-md`/`md:`. Antes havia um
+ * segundo `useIsMobile` em `hooks/ui/use-mobile.tsx` com outro limite e as
+ * telas discordavam entre si (o de 768px tratava o proprio 768 como celular).
+ */
+export const CONSULTA_CELULAR = "(max-width: 767px)";
+export const CONSULTA_TABLET = "(min-width: 768px) and (max-width: 1023px)";
+export const CONSULTA_DESKTOP = "(min-width: 1024px)";
+
 export function useIsMobile(): boolean {
-  return useMediaQuery("(max-width: 768px)");
+  return useMediaQuery(CONSULTA_CELULAR);
 }
 
 export function useIsTablet(): boolean {
-  return useMediaQuery("(min-width: 769px) and (max-width: 1024px)");
+  return useMediaQuery(CONSULTA_TABLET);
 }
 
 export function useIsDesktop(): boolean {
-  return useMediaQuery("(min-width: 1025px)");
+  return useMediaQuery(CONSULTA_DESKTOP);
 }
 
 export function usePrefersDarkMode(): boolean {

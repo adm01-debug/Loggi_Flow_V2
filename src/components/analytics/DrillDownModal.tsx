@@ -22,7 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { useMediaQuery } from "@/hooks/common/useMediaQuery";
+import { useIsMobile } from "@/hooks/common/useMediaQuery";
 import { Loader2, Package, Truck, MapPin, Calendar } from "lucide-react";
 
 interface DrillDownData {
@@ -86,7 +86,7 @@ export function DrillDownModal({
   data,
   isLoading,
 }: DrillDownModalProps) {
-  const isMobile = useMediaQuery("(max-width: 768px)");
+  const isMobile = useIsMobile();
 
   const content = (
     <div className="space-y-4">
