@@ -6,6 +6,8 @@ import { useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -162,6 +164,18 @@ export default function Clientes() {
   const [sel, setSel] = useState<Cliente | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [dlgImport, setDlgImport] = useState(false);
+  const { confirm } = useConfirm();
+  const formSujo = JSON.stringify(form) !== JSON.stringify(emptyForm);
+  const guardNovo = useDirtyDialogGuard({
+    isDirty: dlgCreate && formSujo,
+    confirm,
+    onConfirmClose: setDlgCreateFechar,
+  });
+  const guardEditar = useDirtyDialogGuard({
+    isDirty: dlgEdit && formSujo,
+    confirm,
+    onConfirmClose: setDlgEditFechar,
+  });
   const [showConfetti, setShowConfetti] = useState(false);
   const { width, height } = useWindowSize();
 
@@ -740,7 +754,7 @@ export default function Clientes() {
         open={dlgCreate}
         onOpenChange={(open) => (open ? setDlgCreate() : setDlgCreateFechar())}
       >
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" {...guardNovo}>
           <DialogHeader>
             <DialogTitle>Novo Cliente</DialogTitle>
           </DialogHeader>
@@ -770,7 +784,7 @@ export default function Clientes() {
         open={dlgEdit}
         onOpenChange={(open) => (open ? setDlgEdit() : setDlgEditFechar())}
       >
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" {...guardEditar}>
           <DialogHeader>
             <DialogTitle>Editar Cliente</DialogTitle>
           </DialogHeader>
