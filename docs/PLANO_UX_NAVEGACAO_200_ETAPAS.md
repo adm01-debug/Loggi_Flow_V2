@@ -632,6 +632,10 @@ A regra global de `src/index.css` usava `ring-offset-background` de 2 px com a c
 
 Atalho não dispara ao digitar: `useKeyboardShortcut` passa a ignorar qualquer combinação **sem Ctrl/Cmd** quando o foco está num campo editável (`isTypingTarget`). Alt+N dentro de um campo de texto não navega mais; Ctrl+K e Shift+? continuam valendo porque são universais. Dois casos novos em `src/hooks/common/useKeyboardShortcuts.test.tsx`.
 
+### Executado — etapa 135
+
+Busca que abre o registro: entrega e coleta passam a devolver `/envios/:id` e `/coletas/:id` (as rotas de detalhe das etapas 068–070 já existiam). O `?highlight=` montado no `GlobalSearch` e nunca lido em lugar nenhum foi removido. Teste novo em `useGlobalSearch.test.tsx` garante o destino das duas entidades.
+
 ### Executado — etapa 134
 
 Alt+→ coerente: o atalho chamava `navigate(1)` no escuro. O `NavigationProvider` agora mantém uma **pilha de avanço** (caminho que o Voltar deixou), expõe `canGoForward`/`goForward` no contexto e o atalho fica desativado quando não há destino. Navegar por um link descarta o ramo abandonado, como no navegador. Casos em `useNavigationHistory.test.tsx` (3) e `useKeyboardShortcuts.test.tsx` (2).

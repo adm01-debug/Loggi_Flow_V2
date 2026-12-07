@@ -280,7 +280,8 @@ export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
         title: e.numero_entrega,
         subtitle: e.endereco_entrega,
         status: e.status,
-        url: "/envios",
+        // Etapa 135: a busca abre o registro, nao a lista.
+        url: `/envios/${e.id}`,
         icon: Package,
       });
     });
@@ -293,7 +294,8 @@ export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
         title: c.numero_coleta,
         subtitle: c.endereco_coleta,
         status: c.status,
-        url: "/coletas",
+        // Etapa 135: a busca abre o registro, nao a lista.
+        url: `/coletas/${c.id}`,
         icon: PackageSearch,
       });
     });
