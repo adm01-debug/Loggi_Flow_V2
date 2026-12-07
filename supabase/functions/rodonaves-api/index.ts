@@ -23,6 +23,11 @@ import {
   resumoCotacao,
 } from "../_shared/rodonaves-quotation.ts";
 import {
+  extraiMalha,
+  parametrosMalha,
+  type EnderecoMalha,
+} from "../_shared/rodonaves-coverage.ts";
+import {
   eventosOrdenados,
   statusDoEvento,
   ultimoEvento,
@@ -389,15 +394,45 @@ async function resolveAddressByZip(rawZip: string): Promise<ResolvedAddress> {
 // R6 — MALHA DE ATENDIMENTO (unittocity)
 // ==========================================
 
+/**
+ * Consulta a malha de atendimento pelo endereço de destino.
+ *
+ * O endpoint antigo (`/api/v1/unittocity`, só com CEP) responde 400 — o real é
+ * `getWithHallsByDestinationAddressAndCustomers`, que exige cidade/UF/bairro e
+ * os CNPJs consultados.
+ */
+async function hallsByDestinationAddress(p: {
+  endereco: EnderecoMalha;
+  cnpjs: readonly string[];
+}) {
+  return apiGet(
+    UNITTOCITY_GATEWAY,
+    "/api/v1/unittocity/getWithHallsByDestinationAddressAndCustomers",
+    parametrosMalha(p.endereco, p.cnpjs),
+  );
+}
+
 async function unitToCity(p: Record<string, unknown>) {
+  const zipCode = String(p.zipCode ?? "").replace(/\D/g, "");
+  if (p.city) {
+    return hallsByDestinationAddress({
+      endereco: {
+        zipCode,
+        city: String(p.city),
+        state: String(p.state ?? ""),
+        district: String(p.district ?? ""),
+      },
+      cnpjs: [],
+    });
+  }
   return apiGet(UNITTOCITY_GATEWAY, "/api/v1/unittocity", {
-    ZipCode: String(p.zipCode ?? "").replace(/\D/g, ""),
+    ZipCode: zipCode,
     CityId: p.cityId as number,
   });
 }
 
 /** Verifica se um CEP está na malha atendida antes de disparar uma cotação. */
-async function checkCoverage(rawZip: string) {
+async function checkCoverage(rawZip: string, cnpjs: readonly string[] = []) {
   const zip = String(rawZip ?? "").replace(/\D/g, "");
   if (zip.length !== 8) {
     throw new RTEError(
@@ -408,10 +443,24 @@ async function checkCoverage(rawZip: string) {
     );
   }
   try {
-    const data = await unitToCity({ zipCode: zip });
-    const record = (data ?? {}) as Record<string, unknown>;
-    const covered = Boolean(record.UnitId ?? record.unitId ?? record.Unit);
-    return { zipCode: zip, covered, unit: data, source: "unittocity" as const };
+    // A malha exige endereço decomposto: resolve cidade/UF/bairro antes. A
+    // cadeia de `resolveAddressByZip` já cobre RTE → ViaCEP → BrasilAPI.
+    const endereco = await resolveAddressByZip(zip);
+    const data = await hallsByDestinationAddress({
+      endereco: {
+        zipCode: zip,
+        city: endereco.city,
+        state: endereco.state,
+        district: endereco.district,
+      },
+      cnpjs,
+    });
+    return {
+      zipCode: zip,
+      ...extraiMalha(data),
+      address: endereco,
+      source: "unittocity" as const,
+    };
   } catch (error) {
     // Malha indisponível não deve impedir a cotação — retorna indeterminado.
     // O motivo vai para o log; o cliente recebe só o código estável, porque o
@@ -423,7 +472,10 @@ async function checkCoverage(rawZip: string) {
     return {
       zipCode: zip,
       covered: null,
-      unit: null,
+      unitCode: null,
+      unitName: null,
+      ibgeCityCode: null,
+      halls: [],
       source: "indisponivel" as const,
       reason: "COVERAGE_INDISPONIVEL",
     };
@@ -1475,6 +1527,15 @@ Deno.serve(async (req) => {
       return resolved;
     }
 
+    /** CNPJs consultados na malha: explícitos ou o remetente padrão. */
+    function cnpjsDaRequisicao(params: Record<string, unknown>): string[] {
+      const bruto = params.cnpjs ?? params.cnpjRemetente ?? cnpjDefault;
+      const lista = Array.isArray(bruto) ? bruto : [bruto];
+      return lista
+        .map((valor) => String(valor ?? "").replace(/\D/g, ""))
+        .filter((valor) => valor.length >= 11);
+    }
+
     switch (action) {
       // ===== TRACKING =====
       case "track": {
@@ -2102,6 +2163,7 @@ Deno.serve(async (req) => {
       case "check-coverage": {
         result = await checkCoverage(
           String(params.cep ?? params.zipCode ?? ""),
+          cnpjsDaRequisicao(params),
         );
         break;
       }

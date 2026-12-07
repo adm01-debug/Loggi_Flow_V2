@@ -192,11 +192,25 @@ de preço por kg, nunca cotação real.
 
 ### 004 — Malha de atendimento no caminho certo
 
-- [ ] Caminho `getWithHallsByDestinationAddressAndCustomers` com CEP, cidade, UF, bairro e CNPJs (R7)
-- [ ] Preencher cidade/UF/bairro via `resolve-address` antes de chamar
-- [ ] `checkCoverage` lê `Unit.Code` e devolve `IbgeCityCode` e halls
+- [x] Caminho `getWithHallsByDestinationAddressAndCustomers` com CEP, cidade, UF, bairro e CNPJs (R7)
+- [x] Preencher cidade/UF/bairro via `resolve-address` antes de chamar
+- [x] `checkCoverage` lê `Unit.Code` e devolve `IbgeCityCode` e halls
 
 **Pronto quando:** `check-coverage` para 80010010 devolve `covered: true` e unidade.
+
+> **Executado em 2026-12-07.** A ação `check-coverage` chamava `/api/v1/unittocity` só com CEP, que responde 400.
+> Agora chama `getWithHallsByDestinationAddressAndCustomers` com `DestinationZipCode`, `DestinationCityName`,
+> `DestinationStateAbbreviation`, `DestinationDistrict` e `CustomerTaxIdRegistrations` (CNPJs de
+> `params.cnpjs`, ou `cnpjRemetente`, ou `RODONAVES_CNPJ_REMETENTE`). Cidade/UF/bairro vêm de
+> `resolveAddressByZip` (cadeia RTE → ViaCEP → BrasilAPI), então a malha funciona mesmo com o gateway DNE
+> offline. O parse mora em `supabase/functions/_shared/rodonaves-coverage.ts` (`extraiMalha`,
+> `parametrosMalha`): lê `Unit.Code`/`Unit.Name` (não `UnitId`), tolera `Data[]`/`Units[]` e devolve
+> `ibgeCityCode` + `halls`. Malha indisponível continua devolvendo `covered: null` com
+> `COVERAGE_INDISPONIVEL` — nunca bloqueia cotação. `unit-to-city` aceita cidade/UF/bairro opcionais e
+> mantém o caminho antigo quando só recebe CEP. Contrato em
+> `tests/contracts/rodonaves-malha-cobertura.spec.ts` (8 casos). **Pendente:** os nomes dos parâmetros foram
+> inferidos do PascalCase da família RTE (o gateway responde 401 antes de rotear, então não deu para
+> distinguir path por sondagem); chamada real depende dos secrets RTE.
 
 ### 005 — Rastreio unitário na tela
 
