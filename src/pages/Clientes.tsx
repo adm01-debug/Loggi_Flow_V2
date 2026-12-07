@@ -7,6 +7,7 @@ import { SortIcon } from "@/components/common/SortIcon";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
+import { useDestaqueAlterado } from "@/hooks/common/useDestaqueAlterado";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -163,6 +164,7 @@ export default function Clientes() {
   const [dlgView, setDlgView] = useState(false);
   const [dlgDel, setDlgDel] = useState(false);
   const [sel, setSel] = useState<Cliente | null>(null);
+  const { destacadoId, destacar } = useDestaqueAlterado();
   const [form, setForm] = useState(emptyForm);
   const [dlgImport, setDlgImport] = useState(false);
   const { confirm } = useConfirm();
@@ -293,6 +295,8 @@ export default function Clientes() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["clientes"] });
+      // Etapa 117: a linha salva fica destacada na lista por alguns segundos.
+      if (sel) destacar(sel.id);
       setDlgEditFechar();
       setSel(null);
       toast.success("Cliente atualizado!");
@@ -595,7 +599,7 @@ export default function Clientes() {
             {pagination.paginatedData.map((c, i) => (
               <StaggeredItem key={c.id}>
                 <div
-                  className={`card-interactive animate-fade-in ${isSelected(c.id) ? "ring-2 ring-primary" : ""}`}
+                  className={`card-interactive animate-fade-in ${isSelected(c.id) ? "ring-2 ring-primary" : ""} ${destacadoId === c.id ? "ring-2 ring-emerald-500/70 shadow-lg shadow-emerald-500/20" : ""}`}
                   style={{ animationDelay: `${i * 50}ms` }}
                 >
                   <div className="flex items-start gap-3 mb-4">

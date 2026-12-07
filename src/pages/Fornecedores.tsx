@@ -71,6 +71,7 @@ import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { usePagination } from "@/hooks/common/usePagination";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
+import { useDestaqueAlterado } from "@/hooks/common/useDestaqueAlterado";
 import { useSorting } from "@/hooks/common/useSorting";
 
 interface Fornecedor {
@@ -152,6 +153,7 @@ export default function Fornecedores() {
   const [dlgView, setDlgView] = useState(false);
   const [dlgDel, setDlgDel] = useState(false);
   const [sel, setSel] = useState<Fornecedor | null>(null);
+  const { destacadoId, destacar } = useDestaqueAlterado();
   const [form, setForm] = useState(emptyForm);
   // Etapa 076: Esc e clique fora s\u00f3 abandonam o formul\u00e1rio depois de confirmar.
   const { confirm } = useConfirm();
@@ -279,6 +281,8 @@ export default function Fornecedores() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["fornecedores"] });
+      // Etapa 117: a linha salva fica destacada na lista por alguns segundos.
+      if (sel) destacar(sel.id);
       setDlgEditFechar();
       setSel(null);
       toast.success("Fornecedor atualizado!");
@@ -545,7 +549,7 @@ export default function Fornecedores() {
             {pagination.paginatedData.map((f, i) => (
               <StaggeredItem key={f.id}>
                 <div
-                  className={`card-interactive animate-fade-in ${isSelected(f.id) ? "ring-2 ring-primary" : ""}`}
+                  className={`card-interactive animate-fade-in ${isSelected(f.id) ? "ring-2 ring-primary" : ""} ${destacadoId === f.id ? "ring-2 ring-emerald-500/70 shadow-lg shadow-emerald-500/20" : ""}`}
                   style={{ animationDelay: `${i * 50}ms` }}
                 >
                   <div className="flex items-start gap-3 mb-4">
