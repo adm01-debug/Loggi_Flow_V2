@@ -17,7 +17,6 @@ import {
 import {
   AlertDialog,
   AlertDialogAction,
-  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
@@ -35,6 +34,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { ResetRequestsTable } from "./aprovacao-reset/ResetRequestsTable";
+import { StepProgress, type Step } from "@/components/common/StepProgress";
 
 interface PasswordResetRequest {
   id: string;
@@ -55,6 +55,24 @@ export default function AprovacaoResetSenha() {
   const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
   const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
+  // Etapa 104 do plano de UX: a revisao de cada solicitacao e um fluxo de dois
+  // passos, com o passo atual sempre visivel e um Voltar que so fecha o dialogo.
+  const [passoAnalise, setPassoAnalise] = useState(0);
+  const ETAPAS_ANALISE: Step[] = [
+    { id: "solicitacao", title: "Solicitação" },
+    { id: "decisao", title: "Decisão" },
+  ];
+  const abrirAprovacao = (request: PasswordResetRequest) => {
+    setSelectedRequest(request);
+    setPassoAnalise(0);
+    setIsApproveDialogOpen(true);
+  };
+  const abrirRejeicao = (request: PasswordResetRequest) => {
+    setSelectedRequest(request);
+    setPassoAnalise(0);
+    setRejectionReason("");
+    setIsRejectDialogOpen(true);
+  };
   const { toast } = useToast();
   const { isAdmin, session } = useAuth();
   const queryClient = useQueryClient();
@@ -209,14 +227,8 @@ export default function AprovacaoResetSenha() {
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
           isLoading={isLoading}
-          onApprove={(r) => {
-            setSelectedRequest(r);
-            setIsApproveDialogOpen(true);
-          }}
-          onReject={(r) => {
-            setSelectedRequest(r);
-            setIsRejectDialogOpen(true);
-          }}
+          onApprove={abrirAprovacao}
+          onReject={abrirRejeicao}
         />
 
         <AlertDialog
@@ -225,6 +237,7 @@ export default function AprovacaoResetSenha() {
         >
           <AlertDialogContent>
             <AlertDialogHeader>
+              <StepProgress steps={ETAPAS_ANALISE} currentStep={passoAnalise} size="sm" className="mb-2" />
               <AlertDialogTitle>Aprovar Reset de Senha</AlertDialogTitle>
               <AlertDialogDescription>
                 Tem certeza que deseja aprovar o reset de senha para{" "}
@@ -235,11 +248,20 @@ export default function AprovacaoResetSenha() {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  if (passoAnalise > 0) setPassoAnalise(0);
+                  else setIsApproveDialogOpen(false);
+                }}
+              >
+                {passoAnalise > 0 ? "Voltar" : "Cancelar"}
+              </Button>
               <AlertDialogAction
-                onClick={() =>
-                  selectedRequest && approveMutation.mutate(selectedRequest.id)
-                }
+                onClick={() => {
+                  setPassoAnalise(1);
+                  if (selectedRequest) approveMutation.mutate(selectedRequest.id);
+                }}
                 disabled={approveMutation.isPending}
                 className="bg-success hover:bg-success/90"
               >
@@ -262,6 +284,7 @@ export default function AprovacaoResetSenha() {
         <Dialog open={isRejectDialogOpen} onOpenChange={setIsRejectDialogOpen}>
           <DialogContent>
             <DialogHeader>
+              <StepProgress steps={ETAPAS_ANALISE} currentStep={passoAnalise} size="sm" className="mb-2" />
               <DialogTitle>Rejeitar Reset de Senha</DialogTitle>
               <DialogDescription>
                 Informe o motivo da rejeição para {selectedRequest?.email}
@@ -281,19 +304,22 @@ export default function AprovacaoResetSenha() {
             <DialogFooter>
               <Button
                 variant="outline"
-                onClick={() => setIsRejectDialogOpen(false)}
+                onClick={() => {
+                  if (passoAnalise > 0) setPassoAnalise(0);
+                  else setIsRejectDialogOpen(false);
+                }}
               >
-                Cancelar
+                {passoAnalise > 0 ? "Voltar" : "Cancelar"}
               </Button>
               <Button
                 variant="destructive"
-                onClick={() =>
-                  selectedRequest &&
-                  rejectMutation.mutate({
+                onClick={() => {
+                  setPassoAnalise(1);
+                  if (selectedRequest) rejectMutation.mutate({
                     requestId: selectedRequest.id,
                     reason: rejectionReason,
-                  })
-                }
+                  });
+                }}
                 disabled={rejectMutation.isPending || !rejectionReason.trim()}
               >
                 {rejectMutation.isPending ? (
