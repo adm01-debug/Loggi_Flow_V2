@@ -632,6 +632,16 @@ A regra global de `src/index.css` usava `ring-offset-background` de 2 px com a c
 
 Atalho não dispara ao digitar: `useKeyboardShortcut` passa a ignorar qualquer combinação **sem Ctrl/Cmd** quando o foco está num campo editável (`isTypingTarget`). Alt+N dentro de um campo de texto não navega mais; Ctrl+K e Shift+? continuam valendo porque são universais. Dois casos novos em `src/hooks/common/useKeyboardShortcuts.test.tsx`.
 
+### Executado — etapa 138
+
+A busca virou o único lugar para chegar a uma tela **ou** disparar uma ação. As ações rápidas agora abrem o formulário de verdade pela URL — `?coleta=nova`, `?envio=novo`, `?novo-cliente=1`, `?novo-fornecedor=1` — em vez de largar a pessoa na lista para procurar o botão; entraram "Nova Entrega", "Novo Cliente", "Novo Fornecedor" e "Cotar Frete", e saiu o "Novo Despacho" que só levava a `/despachos` (não existe formulário de despacho nessa tela). O `value` composto em cada resultado (`title + subtitle + id`) corrige o filtro do cmdk: antes ele refazia a busca pelo título e escondia justamente o que foi achado por endereço ou código de rastreio.
+
+Testes: `GlobalSearch.test.tsx` — resultado achado por endereço continua visível, resultado abre o registro, ação rápida leva à URL do formulário.
+
+### Executado — etapa 137
+
+Resolvida junto com a etapa 131: o botão solto que `SearchCommand` montava no fim do shell deixou de existir e o acesso à busca no celular passou para o slot **Buscar** da barra inferior (sempre visível abaixo de `md`), enquanto o gatilho do cabeçalho aparece a partir de `md`. A busca fica alcançável em lugar previsível nas três larguras.
+
 ### Executado — etapa 136
 
 Busca que encontra telas: a lista fixa de 14 páginas do `useGlobalSearch` deu lugar ao **registro de rotas** (`src/lib/registroDeTelas.ts`), montado a partir de `routeLabels` e `routeSections` — as mesmas fontes do breadcrumb e do histórico. Cada resultado mostra a seção do menu e as rotas administrativas (`/admin/*`, segurança, lixeira, audit trail…) só aparecem para administrador.
