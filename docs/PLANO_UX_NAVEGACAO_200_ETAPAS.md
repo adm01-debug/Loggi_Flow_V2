@@ -616,6 +616,23 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 168 (testes automáticos de viewport)
+
+- `tests/e2e/viewports.spec.ts` (novo), em `chromium`, `firefox`, `webkit` e
+  `mobile-chrome`:
+  - tela de login a 360/768/1280px: formulário visível e **nenhuma rolagem
+    lateral** (`scrollWidth <= clientWidth + 1`);
+  - app autenticado a 360/768/1280px: sem Error Boundary, sem rolagem lateral;
+    abaixo de 768px o menu lateral está oculto, a barra inferior
+    (`role=navigation`, "Mobile navigation") visível e o primeiro botão dela
+    (Voltar/Início) alcançável; a partir de 768px o inverso.
+- Verificado localmente o grupo da tela de login: **3 testes verdes** em 360,
+  768 e 1280px (dev server com `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY`
+  de placeholder, só para o layout renderizar). O grupo autenticado exige
+  `E2E_EMAIL`/`E2E_PASSWORD` (ou os secrets da CI) e **não foi executado aqui** —
+  o `.env.local` desta máquina não tem configuração do Supabase, e os specs
+  autenticados que já existiam (`dashboard.spec.ts`) também não rodam sem ela.
+
 ### Executado — etapa 167 (roteiro de teste em aparelho real)
 
 - `docs/ROTEIRO_TESTE_APARELHO_REAL.md` (novo): roteiro dos cinco fluxos de
