@@ -95,8 +95,10 @@ const tableRowVariants = cva("border-b transition-all duration-200", {
   variants: {
     variant: {
       default: "hover:bg-muted/50 data-[state=selected]:bg-muted",
+      // Etapa 128: a linha responde ao toque antes de a rota trocar — no
+      // celular o hover nunca chega, e sem isto o toque parecia ignorado.
       interactive:
-        "hover:bg-muted/50 data-[state=selected]:bg-primary/10 cursor-pointer hover:shadow-sm",
+        "hover:bg-muted/50 data-[state=selected]:bg-primary/10 cursor-pointer hover:shadow-sm active:bg-primary/15 transition-colors duration-100",
       success: "bg-success/5 hover:bg-success/10 border-success/20",
       warning: "bg-warning/5 hover:bg-warning/10 border-warning/20",
       danger: "bg-destructive/5 hover:bg-destructive/10 border-destructive/20",
