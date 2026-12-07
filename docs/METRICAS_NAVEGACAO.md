@@ -91,3 +91,13 @@ duas leituras.
 - O painel lê no máximo **5000 eventos** por carga; acima disso a amostra é a mais
   recente, não o total. Para volume maior, use as consultas SQL.
 
+
+## Canal de escuta ("algo confuso nesta tela?")
+
+Toda tela com usuario logado tem um botao flutuante **Algo confuso?** (`src/components/layout/CanalConfuso.tsx`,
+montado dentro do `NavigationProvider` em `src/App.tsx`). Ele abre um campo de texto (ate 500 caracteres) e
+grava o comentario como evento de navegacao com `message: "confuso"`, categoria `navegacao`, `url` = rota atual
+e metadata `{ tipo, rota, rotulo, comentario }`. O mesmo rota chega ao admin no card **Comentarios do canal**
+em Admin > Telemetria > aba Navegacao, lendo os 20 comentarios mais recentes.
+
+Serve para o operador dizer em palavras o que o numero nao mostra: o ponto da tela que ninguem entende.

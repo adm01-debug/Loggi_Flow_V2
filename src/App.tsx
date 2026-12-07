@@ -17,6 +17,7 @@ import { useGlobalShortcuts } from "@/hooks/common/useKeyboardShortcuts";
 import { useRevalidarAoVoltarParaAba } from "@/hooks/data/useRevalidarAoVoltarParaAba";
 import { RedirecionarAntigo } from "@/components/common/RedirecionarAntigo";
 import { NavigationProvider } from "@/hooks/common/useNavigationHistory";
+import { CanalConfuso } from "@/components/layout/CanalConfuso";
 import { ConfirmProvider } from "@/components/common/ConfirmProvider";
 import { RouteTransition } from "@/components/common/PageTransition";
 
@@ -295,6 +296,7 @@ const App = () => (
                   leem o mesmo contexto. Fora do `key` de rota, para a pilha
                   sobreviver a navegacao. */}
               <NavigationProvider>
+                <CanalConfuso />
                 <NavigationProgressBar />
                 <Suspense fallback={<PageLoader />}>
                   <LazyProviders>
