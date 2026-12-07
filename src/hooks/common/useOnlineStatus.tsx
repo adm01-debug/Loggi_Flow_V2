@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { toast } from "sonner";
 
 /**
@@ -43,6 +43,8 @@ export function useOnlineStatus() {
   return { isOnline, wasOffline };
 }
 
+const API_CHECK_TIMEOUT_MS = 8000;
+
 /**
  * Hook para verificar status de conexão com API específica
  */
@@ -52,19 +54,27 @@ export function useApiStatus(healthCheckUrl?: string) {
   const [lastCheck, setLastCheck] = useState<Date | null>(null);
   const [isChecking, setIsChecking] = useState(false);
 
-  const checkApi = useCallback(async () => {
-    if (!healthCheckUrl) return;
+  const checkingRef = useRef(false);
 
+  const checkApi = useCallback(async () => {
+    if (!healthCheckUrl || checkingRef.current) return;
+
+    checkingRef.current = true;
     setIsChecking(true);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), API_CHECK_TIMEOUT_MS);
     try {
       const response = await fetch(healthCheckUrl, {
         method: "HEAD",
         cache: "no-cache",
+        signal: controller.signal,
       });
       setIsApiOnline(response.ok);
     } catch {
       setIsApiOnline(false);
     } finally {
+      clearTimeout(timeout);
+      checkingRef.current = false;
       setLastCheck(new Date());
       setIsChecking(false);
     }

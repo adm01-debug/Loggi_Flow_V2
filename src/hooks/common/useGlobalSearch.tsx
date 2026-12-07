@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { ilikeOr } from "@/lib/filtroPostgrest";
 import {
   Truck,
   Package,
@@ -54,7 +55,7 @@ export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
         )
         .is("deleted_at", null)
         .or(
-          `numero_entrega.ilike.%${searchQuery}%,endereco_entrega.ilike.%${searchQuery}%,codigo_rastreamento.ilike.%${searchQuery}%`,
+          ilikeOr(["numero_entrega", "endereco_entrega", "codigo_rastreamento"], searchQuery),
         )
         .limit(5);
       return data || [];
@@ -73,7 +74,7 @@ export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
         )
         .is("deleted_at", null)
         .or(
-          `numero_coleta.ilike.%${searchQuery}%,endereco_coleta.ilike.%${searchQuery}%,codigo_rastreamento.ilike.%${searchQuery}%`,
+          ilikeOr(["numero_coleta", "endereco_coleta", "codigo_rastreamento"], searchQuery),
         )
         .limit(5);
       return data || [];
@@ -89,9 +90,7 @@ export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
         .from("clientes")
         .select("id, razao_social, nome_fantasia, cnpj, cidade, estado")
         .is("deleted_at", null)
-        .or(
-          `razao_social.ilike.%${searchQuery}%,nome_fantasia.ilike.%${searchQuery}%,cnpj.ilike.%${searchQuery}%`,
-        )
+        .or(ilikeOr(["razao_social", "nome_fantasia", "cnpj"], searchQuery))
         .limit(5);
       return data || [];
     },
@@ -106,9 +105,7 @@ export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
         .from("fornecedores")
         .select("id, razao_social, nome_fantasia, cnpj, cidade, estado")
         .is("deleted_at", null)
-        .or(
-          `razao_social.ilike.%${searchQuery}%,nome_fantasia.ilike.%${searchQuery}%,cnpj.ilike.%${searchQuery}%`,
-        )
+        .or(ilikeOr(["razao_social", "nome_fantasia", "cnpj"], searchQuery))
         .limit(5);
       return data || [];
     },
@@ -123,9 +120,7 @@ export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
         .from("transportadoras")
         .select("id, razao_social, nome_fantasia, cnpj")
         .is("deleted_at", null)
-        .or(
-          `razao_social.ilike.%${searchQuery}%,nome_fantasia.ilike.%${searchQuery}%,cnpj.ilike.%${searchQuery}%`,
-        )
+        .or(ilikeOr(["razao_social", "nome_fantasia", "cnpj"], searchQuery))
         .limit(5);
       return data || [];
     },
