@@ -28,12 +28,19 @@ export function useUrlState(
 
   const definir = useCallback(
     (proximo: string | null) => {
-      const params = new URLSearchParams(searchParams);
-      if (proximo === null || proximo === padrao) params.delete(chave);
-      else params.set(chave, proximo);
-      setSearchParams(params, { replace: modo === "replace" });
+      // Forma funcional: o parametro de entrada e o estado mais recente que o
+      // roteador conhece, nao o snapshot deste render.
+      setSearchParams(
+        (anterior) => {
+          const params = new URLSearchParams(anterior);
+          if (proximo === null || proximo === padrao) params.delete(chave);
+          else params.set(chave, proximo);
+          return params;
+        },
+        { replace: modo === "replace" },
+      );
     },
-    [chave, padrao, modo, searchParams, setSearchParams],
+    [chave, padrao, modo, setSearchParams],
   );
 
   return [valor, definir] as const;

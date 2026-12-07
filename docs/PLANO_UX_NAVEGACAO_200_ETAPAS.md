@@ -616,6 +616,26 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 171 (filtros no endereço — lote 1)
+
+- `src/hooks/common/useFiltersNaUrl.ts` (novo): mesma superfície de
+  `useFilters` (`setSearch`, `setStatus`, `clearFilters`, `filteredData`…), mas
+  busca (`q`, grava com `replace`) e status (`status`, `push`) moram na URL. O
+  link colado abre a lista já filtrada; "Limpar" volta ao endereço puro.
+- `useFilters` ganhou o terceiro parâmetro opcional `inicial`, para o estado da
+  URL ser o ponto de partida (chamadas antigas não mudam).
+- Aplicado em **Envios**, **Coletas** (o "Limpar filtros" do estado vazio usa
+  `clearFilters`, não duas chamadas soltas) e **Ocorrências** (o filtro próprio
+  de período continua local, conforme a etapa 169).
+- **Achado e correção no `useUrlState` da etapa 170**: duas gravações no mesmo
+  clique partiam do mesmo snapshot de `searchParams` e a segunda desfazia a
+  primeira — por isso a gravação passou a usar a forma funcional de
+  `setSearchParams`, e o "limpar" do lote grava com uma única chamada.
+- `useFiltersNaUrl.test.tsx`: 3 casos — grava status e busca no endereço e
+  filtra, link com filtro abre filtrado, limpar volta ao endereço sem filtro.
+  `useFilters.test.ts` (9) e `useUrlState.test.tsx` (5) continuam verdes;
+  `src/hooks/common` inteiro: 159 testes.
+
 ### Executado — etapa 170 (ferramenta de estado na URL)
 
 - `src/hooks/common/useUrlState.ts` (novo): `useUrlState(chave, padrao, { modo })`

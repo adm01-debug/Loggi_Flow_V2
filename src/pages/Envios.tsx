@@ -104,7 +104,8 @@ import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { OnboardingTooltip } from "@/components/onboarding/OnboardingTooltip";
 import { usePagination } from "@/hooks/common/usePagination";
-import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
+import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
+import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { SkeletonTable } from "@/components/ui/skeleton";
@@ -439,7 +440,7 @@ export default function Envios() {
     hasActiveFilters,
     totalFiltered,
     totalOriginal,
-  } = useFilters(list, filterConfig);
+  } = useFiltersNaUrl(list, filterConfig);
 
   const handleClearFilters = () => {
     playWhoosh();

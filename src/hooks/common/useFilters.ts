@@ -38,13 +38,16 @@ export interface FilterState {
 // Using a generic constraint that allows any object type
 export function useFilters<T extends object>(
   data: T[],
-  config: FilterConfig<T>
+  config: FilterConfig<T>,
+  /** Etapa 171: estado inicial vindo da URL, para o link colado abrir filtrado. */
+  inicial: Partial<FilterState> = {}
 ) {
-  const [filters, setFilters] = useState<FilterState>({
+  const [filters, setFilters] = useState<FilterState>(() => ({
     search: "",
     dateRange: undefined,
     status: "all",
-  });
+    ...inicial,
+  }));
 
   const setSearch = useCallback((value: string) => {
     setFilters((prev) => ({ ...prev, search: value }));
