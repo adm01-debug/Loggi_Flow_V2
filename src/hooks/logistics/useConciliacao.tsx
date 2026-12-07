@@ -4,8 +4,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { TablesUpdate } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { toast } from "sonner";
 import { parseImportRows, readSheetRows } from "@/lib/conciliacaoImport";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 export interface Conciliacao {
   id: string;
@@ -59,6 +62,26 @@ export function useConciliacao() {
   const { user } = useAuth();
   const [selectedConciliacao, setSelectedConciliacao] =
     useState<Conciliacao | null>(null);
+
+  // `financial_reconciliation_enabled` esta no banco (hoje ligada) e nenhum
+  // codigo a lia: com o modulo de conciliacao desligado nas configuracoes o
+  // sistema seguia criando conciliacao, importando planilha, conciliando item e
+  // excluindo. Desligado, so as gravacoes param — a leitura do que ja existe
+  // continua, para nao esconder historico financeiro. Enquanto as flags carregam
+  // tambem barra, para nao gravar antes de saber.
+  const { flags, isLoading: carregandoFlags } = useFeatureFlags();
+  const conciliacaoAtiva = !isFlagDisabled(
+    flags as FeatureFlagRow[],
+    "financial_reconciliation_enabled",
+  );
+  const exigirConciliacaoAtiva = useCallback(() => {
+    if (carregandoFlags) {
+      throw new Error("Verificando se a conciliação está ativa");
+    }
+    if (!conciliacaoAtiva) {
+      throw new Error("Conciliação financeira desativada nas configurações");
+    }
+  }, [carregandoFlags, conciliacaoAtiva]);
 
   // Fetch all conciliacoes
   const {
@@ -160,6 +183,7 @@ export function useConciliacao() {
       periodo_inicio?: string;
       periodo_fim?: string;
     }) => {
+      exigirConciliacaoAtiva();
       const { data: newConciliacao, error } = await supabase
         .from("conciliacoes")
         .insert({
@@ -187,6 +211,7 @@ export function useConciliacao() {
   const importFile = useCallback(
     async (file: File, conciliacaoId: string) => {
       try {
+        exigirConciliacaoAtiva();
         const rows = await readSheetRows(file);
         if (rows.length === 0) {
           toast.error("Arquivo vazio ou formato inválido");
@@ -221,12 +246,13 @@ export function useConciliacao() {
         throw error;
       }
     },
-    [queryClient],
+    [queryClient, exigirConciliacaoAtiva],
   );
 
   // Auto-match items
   const autoMatch = useMutation({
     mutationFn: async (conciliacaoId: string) => {
+      exigirConciliacaoAtiva();
       const { data: items } = await supabase
         .from("conciliacao_itens_importados")
         .select("*")
@@ -333,6 +359,7 @@ export function useConciliacao() {
       status: "conciliado" | "divergencia" | "ignorado";
       observacoes?: string;
     }) => {
+      exigirConciliacaoAtiva();
       const updates: TablesUpdate<"conciliacao_itens_importados"> = {
         status,
         conciliado_em: new Date().toISOString(),
@@ -351,12 +378,15 @@ export function useConciliacao() {
         }
       }
 
-      const { error } = await supabase
+      // Sem `{ count: "exact" }` o RLS que esconde a linha devolve 204 sem erro e a
+      // tela conciliava no visual sem gravar nada (UPDATE da tabela é só para admin).
+      const { error, count } = await supabase
         .from("conciliacao_itens_importados")
-        .update(updates)
+        .update(updates, { count: "exact" })
         .eq("id", itemId);
 
       if (error) throw error;
+      assertGravou(count, "Conciliar o item");
 
       // Update conciliacao summary
       if (selectedConciliacao) {
@@ -394,11 +424,13 @@ export function useConciliacao() {
   // Finalize conciliacao
   const finalizeConciliacao = useMutation({
     mutationFn: async (conciliacaoId: string) => {
-      const { error } = await supabase
+      exigirConciliacaoAtiva();
+      const { error, count } = await supabase
         .from("conciliacoes")
-        .update({ status: "concluida" })
+        .update({ status: "concluida" }, { count: "exact" })
         .eq("id", conciliacaoId);
       if (error) throw error;
+      assertGravou(count, "Finalizar a conciliação");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["conciliacoes"] });
@@ -410,11 +442,13 @@ export function useConciliacao() {
   // Delete conciliacao
   const deleteConciliacao = useMutation({
     mutationFn: async (conciliacaoId: string) => {
-      const { error } = await supabase
+      exigirConciliacaoAtiva();
+      const { error, count } = await supabase
         .from("conciliacoes")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", conciliacaoId);
       if (error) throw error;
+      assertGravou(count, "Excluir a conciliação");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["conciliacoes"] });
@@ -443,6 +477,8 @@ export function useConciliacao() {
     manualMatch,
     finalizeConciliacao,
     deleteConciliacao,
+    /** `false` quando `financial_reconciliation_enabled` esta desligada no banco. */
+    conciliacaoAtiva,
   };
 }
 

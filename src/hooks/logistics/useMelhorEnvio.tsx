@@ -11,6 +11,8 @@ import {
   setMeAvailable,
   subscribe,
 } from "@/hooks/logistics/melhorEnvioStore";
+import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 
 export function useMelhorEnvio() {
   const queryClient = useQueryClient();
@@ -19,7 +21,22 @@ export function useMelhorEnvio() {
 
   // Todas as instâncias observam o mesmo snapshot — não importa quantos
   // componentes usem o hook na mesma página.
-  const meAvailable = useSyncExternalStore(subscribe, getSnapshot, () => false);
+  const tokenDisponivel = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    () => false,
+  );
+
+  // `melhor_envio_enabled` esta no banco (hoje ligada) e nenhum codigo a lia:
+  // com a integracao desligada nas configuracoes a tela seguia cotando e
+  // comprando frete pela API do Melhor Envio. Desligada, a integracao passa a
+  // contar como indisponivel — e e isso que as consultas abaixo observam.
+  const { flags, isLoading: carregandoFlags } = useFeatureFlags();
+  const integracaoAtiva = !isFlagDisabled(
+    flags as FeatureFlagRow[],
+    "melhor_envio_enabled",
+  );
+  const meAvailable = tokenDisponivel && integracaoAtiva;
 
   // Chave fixa: o React Query deduplica, então só uma chamada sai por página.
   useQuery({
@@ -37,14 +54,23 @@ export function useMelhorEnvio() {
     },
     // Só dispara com usuário logado e sessionStorage legível (sem isso a
     // primeira chamada tomava 500 e o usuário via erro antes de usar a tela).
-    enabled: enabled && SESSAO_LEGIVEL,
+    // Tambem espera as flags: sem isto o health check batia na API antes de
+    // saber se a integracao esta ligada.
+    enabled: enabled && SESSAO_LEGIVEL && integracaoAtiva && !carregandoFlags,
     staleTime: 60 * 60 * 1000,
     retry: false,
     meta: { silent: true },
   });
 
-  const api = (action: string, params: Record<string, unknown> = {}) =>
-    meApi(action, params);
+  const api = (action: string, params: Record<string, unknown> = {}) => {
+    if (carregandoFlags) {
+      throw new Error("Verificando se a integração Melhor Envio está ativa");
+    }
+    if (!integracaoAtiva) {
+      throw new Error("Integração Melhor Envio desativada nas configurações");
+    }
+    return meApi(action, params);
+  };
 
   // === COTAÇÃO ===
   const calcularFrete = useMutation({
@@ -312,6 +338,7 @@ export function useMelhorEnvio() {
   return {
     // Status
     meAvailable,
+    integracaoAtiva,
     // Cotação
     calcularFrete,
     // Carrinho

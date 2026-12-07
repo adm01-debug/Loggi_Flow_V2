@@ -1,4 +1,4 @@
-import { lazy, Suspense, memo, useEffect } from "react";
+import { lazy, Suspense, memo } from "react";
 import { ArrowLeft, Zap, Coins, Flame, User, Trophy, LogOut, ChevronRight, History } from "lucide-react";
 import { RealtimeStatus } from "@/components/common/RealtimeStatus";
 import { SystemPulse } from "./SystemPulse";
@@ -16,7 +16,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useGamification } from "@/hooks/gamification/useGamification";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
-import { RecentlyVisited } from "@/components/common/RecentlyVisited";
 import { supabase } from "@/integrations/supabase/client";
 import { hapticFeedback } from "@/utils/haptics";
 
@@ -35,22 +34,16 @@ export const Header = memo(function Header() {
   const { userLevel } = useGamification();
   const navigate = useNavigate();
   const location = useLocation();
-  const { currentLabel, recentPages, goBack, canGoBack } = useNavigationHistory();
+  const { currentLabel, recentPages, goBack, canGoBack, backTargetLabel } =
+    useNavigationHistory();
   
   const prevPage = recentPages.length > 1 ? recentPages[1] : null;
 
   
 
-  // Handle keyboard shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.altKey && e.key === "ArrowLeft") {
-        goBack();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [goBack]);
+  // Etapa 023 do plano de UX: o Alt+<- vive so em useKeyboardShortcuts
+  // (useGlobalShortcuts, montado em App.tsx), que chama o mesmo goBack do
+  // provider. Antes havia dois listeners globais: um Alt+<- voltava duas telas.
 
   const handleSignOut = async () => {
     try {
@@ -104,17 +97,21 @@ export const Header = memo(function Header() {
                   }}
                   disabled={!canGoBack}
                   className={cn(
-                    "h-8 w-8 sm:h-9 sm:w-9 shrink-0 text-muted-foreground transition-all duration-200",
+                    // ADR 0016 (etapa 021): desktop usa este Voltar; no mobile o
+                    // slot fixo da MobileBottomNav e o unico — nunca dois.
+                    "hidden md:inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 text-muted-foreground transition-all duration-200",
                     canGoBack ? "hover:text-primary hover:bg-primary/10 active:scale-90" : "opacity-30 cursor-not-allowed"
                   )}
-                  aria-label={prevPage ? `Voltar para ${prevPage.label}` : "Voltar"}
+                  aria-label={`Voltar para ${backTargetLabel ?? "Início"}`}
                 >
                   <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                 </Button>
               </TooltipTrigger>
               {canGoBack && (
                 <TooltipContent side="bottom" className="flex flex-col items-center gap-1">
-                  <p className="text-xs font-medium">Voltar para {prevPage?.label || "Início"}</p>
+                  <p className="text-xs font-medium">
+                    Voltar para {backTargetLabel ?? prevPage?.label ?? "Início"}
+                  </p>
                   <kbd className="pointer-events-none inline-flex h-4 select-none items-center gap-1 rounded border bg-muted px-1 font-mono text-[9px] font-medium opacity-100">
                     Alt + ←
                   </kbd>
@@ -206,10 +203,6 @@ export const Header = memo(function Header() {
 
       {/* Right Side */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-        <div className="hidden sm:block">
-          <RecentlyVisited />
-        </div>
-
         <Suspense fallback={null}>
           <div className="hidden sm:block">
             <SLANotificationSettings />

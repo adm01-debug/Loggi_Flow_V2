@@ -4,6 +4,7 @@ import { emptyForm } from "./TransportadorasForm.schema";
 import type { NonApiChannel } from "./TransportadorasForm.schema";
 import { useState, useMemo } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
+import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { EmptyState } from "@/components/common/EmptyState";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -51,6 +52,10 @@ import { FilterBar } from "@/components/common/FilterBar";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { OnboardingTooltip } from "@/components/onboarding/OnboardingTooltip";
+import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
+import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -98,11 +103,15 @@ interface Transportadora {
   url_rastreamento: string | null;
   regioes_atendidas: string[] | null;
   homologada: boolean | null;
+  /** Desde quando esta homologada. Estampada ao ligar a homologacao. */
+  data_homologacao?: string | null;
   observacoes: string | null;
   created_at: string;
   total_entregas?: number;
   entregas_sucesso?: number;
   score_performance?: number | null;
+  prazo_medio_dias?: number | null;
+  api_disponivel?: boolean | null;
   credentials?: CarrierCredentials | null;
   non_api_config?: NonApiConfig | null;
   coverage_details?: CoverageDetails | null;
@@ -148,10 +157,33 @@ export default function Transportadoras() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { exportToCSV, exportToJSON } = useExport();
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editDialog, setEditDialog] = useState(false);
+  // Etapa 065: criar e editar moram na URL (?nova-transportadora / ?transportadora), entao o
+  // Voltar fecha o modal, Atualizar reabre e o link do formulario pode ser colado.
+  const {
+    isOpen: dialogOpen,
+    open: setDialogOpen,
+    close: setDialogOpenFechar,
+  } = useDialogQueryParam("nova-transportadora");
+  const {
+    isOpen: editDialog,
+    open: setEditDialog,
+    close: setEditDialogFechar,
+  } = useDialogQueryParam("transportadora");
   const [selected, setSelected] = useState<Transportadora | null>(null);
   const [form, setForm] = useState(emptyForm);
+  // Etapa 076: Esc e clique fora s\u00f3 abandonam o formul\u00e1rio depois de confirmar.
+  const { confirm } = useConfirm();
+  const formSujo = JSON.stringify(form) !== JSON.stringify(emptyForm);
+  const guardNova = useDirtyDialogGuard({
+    isDirty: formSujo && dialogOpen,
+    confirm,
+    onConfirmClose: setDialogOpenFechar,
+  });
+  const guardEditar = useDirtyDialogGuard({
+    isDirty: formSujo && editDialog,
+    confirm,
+    onConfirmClose: setEditDialogFechar,
+  });
   const [estadoFilter, setEstadoFilter] = useState("");
   const [ativaFilter, setAtivaFilter] = useState("");
 
@@ -227,6 +259,24 @@ export default function Transportadoras() {
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: ["transportadoras-list"] });
 
+  // `score_performance`, `prazo_medio_dias` e `api_disponivel` decidem a
+  // recomendacao de transportadora e o canal da cotacao, e nenhuma tela os
+  // gravava: as transportadoras seguiam com a nota de semente. Campo em branco
+  // mantem o que o banco decide (nota 0, que a recomendacao ja trata como
+  // padrao, e prazo nulo), em vez de inventar numero.
+  const notaParaBanco = () => {
+    if (form.score_performance === "") return 0;
+    const n = Math.round(Number(form.score_performance));
+    if (!Number.isFinite(n)) return 0;
+    return Math.min(100, Math.max(0, n));
+  };
+  const prazoParaBanco = () => {
+    if (form.prazo_medio_dias === "") return null;
+    const n = Math.round(Number(form.prazo_medio_dias));
+    if (!Number.isFinite(n)) return null;
+    return Math.max(0, n);
+  };
+
   const insertMutation = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from("transportadoras").insert({
@@ -239,6 +289,9 @@ export default function Transportadoras() {
         url_rastreamento: form.url_rastreamento,
         observacoes: form.observacoes,
         homologada: form.homologada,
+        score_performance: notaParaBanco(),
+        prazo_medio_dias: prazoParaBanco(),
+        api_disponivel: form.api_disponivel,
         credentials: form.credentials,
         non_api_config: form.non_api_config,
         coverage_details: form.coverage_details,
@@ -247,7 +300,7 @@ export default function Transportadoras() {
     },
     onSuccess: () => {
       toast({ title: "Sucesso", description: "Transportadora cadastrada!" });
-      setDialogOpen(false);
+      setDialogOpenFechar();
       setForm(emptyForm);
       invalidate();
     },
@@ -262,6 +315,10 @@ export default function Transportadoras() {
   const updateMutation = useMutation({
     mutationFn: async () => {
       if (!selected) return;
+      // `data_homologacao` so tinha o default `now()` do insert: dizia quando a
+      // transportadora foi cadastrada, nao desde quando esta homologada. Ao
+      // ligar a homologacao, estampa a data; desligar preserva o historico.
+      const virouHomologada = form.homologada && !selected.homologada;
       // Travamento otimista (ficha 01-05): este formulário reescreve o cadastro
       // inteiro — sem conferir a versão, salvar apagava em silêncio a edição de
       // outro usuário. `version` nula (linha anterior à coluna) segue sem filtro.
@@ -278,6 +335,12 @@ export default function Transportadoras() {
             url_rastreamento: form.url_rastreamento,
             observacoes: form.observacoes,
             homologada: form.homologada,
+            ...(virouHomologada
+              ? { data_homologacao: new Date().toISOString() }
+              : {}),
+            score_performance: notaParaBanco(),
+            prazo_medio_dias: prazoParaBanco(),
+            api_disponivel: form.api_disponivel,
             credentials: form.credentials,
             non_api_config: form.non_api_config,
             coverage_details: form.coverage_details,
@@ -294,7 +357,7 @@ export default function Transportadoras() {
     },
     onSuccess: () => {
       toast({ title: "Sucesso", description: "Atualizado!" });
-      setEditDialog(false);
+      setEditDialogFechar();
       invalidate();
     },
     onError: (error: Error) =>
@@ -336,10 +399,21 @@ export default function Transportadoras() {
       ids: string[];
       homologada: boolean;
     }) => {
-      const { error } = await supabase
-        .from("transportadoras")
-        .update({ homologada })
-        .in("id", ids);
+      // Ao ligar, estampa `data_homologacao` apenas nas que ainda nao estavam
+      // homologadas, para nao reescrever a data de quem ja era.
+      const { error } = homologada
+        ? await supabase
+            .from("transportadoras")
+            .update({
+              homologada: true,
+              data_homologacao: new Date().toISOString(),
+            })
+            .in("id", ids)
+            .not("homologada", "is", true)
+        : await supabase
+            .from("transportadoras")
+            .update({ homologada: false })
+            .in("id", ids);
       if (error) throw error;
       return { ids, homologada };
     },
@@ -371,11 +445,16 @@ export default function Transportadoras() {
       url_rastreamento: t.url_rastreamento || "",
       observacoes: t.observacoes || "",
       homologada: t.homologada ?? true,
+      score_performance:
+        t.score_performance == null ? "" : String(t.score_performance),
+      prazo_medio_dias:
+        t.prazo_medio_dias == null ? "" : String(t.prazo_medio_dias),
+      api_disponivel: t.api_disponivel ?? false,
       credentials: t.credentials || emptyForm.credentials,
       non_api_config: t.non_api_config || emptyForm.non_api_config,
       coverage_details: t.coverage_details || emptyForm.coverage_details,
     });
-    setEditDialog(true);
+    setEditDialog("editar");
   };
 
   const handleClearFilters = () => {
@@ -493,7 +572,12 @@ export default function Transportadoras() {
               description="Adicione transportadoras parceiras para gerenciar seus fretes. Compare performance e custos entre elas."
               position="left"
             >
-              <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <Dialog
+                open={dialogOpen}
+                onOpenChange={(open) =>
+                  open ? setDialogOpen() : setDialogOpenFechar()
+                }
+              >
                 <DialogTrigger asChild>
                   <Button
                     size="lg"
@@ -502,7 +586,10 @@ export default function Transportadoras() {
                     <Plus className="w-5 h-5" /> Nova
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-black/95 border-white/10 backdrop-blur-xl rounded-[2.5rem]">
+                <DialogContent
+                  {...guardNova}
+                  className="max-w-2xl max-h-[90vh] overflow-y-auto bg-black/95 border-white/10 backdrop-blur-xl rounded-[2.5rem]"
+                >
                   <DialogHeader>
                     <DialogTitle className="font-black text-2xl tracking-tighter uppercase italic text-white">
                       Nova Transportadora
@@ -516,7 +603,7 @@ export default function Transportadoras() {
                   <DialogFooter>
                     <Button
                       variant="outline"
-                      onClick={() => setDialogOpen(false)}
+                      onClick={() => setDialogOpenFechar()}
                       className="rounded-xl border-2 font-black uppercase tracking-widest text-[10px]"
                     >
                       Cancelar
@@ -757,6 +844,19 @@ export default function Transportadoras() {
                           </span>
                         </div>
                       )}
+                      {t.homologada && t.data_homologacao && (
+                        <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
+                          <div className="p-2 rounded-lg bg-background shadow-sm">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-success" />
+                          </div>
+                          <span className="uppercase text-[11px] tracking-tight">
+                            Homologada desde{" "}
+                            {new Date(t.data_homologacao).toLocaleDateString(
+                              "pt-BR",
+                            )}
+                          </span>
+                        </div>
+                      )}
                       {(t.regioes_atendidas || t.coverage_details?.states) && (
                         <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
                           <div className="p-2 rounded-lg bg-background shadow-sm">
@@ -812,10 +912,15 @@ export default function Transportadoras() {
           )}
 
           {!loading && sortedData.length === 0 && (
-            <div className="card-base flex flex-col items-center py-12">
-              <Truck className="w-12 h-12 text-muted-foreground/30 mb-4" />
-              <p className="text-muted-foreground">Nenhuma transportadora</p>
-            </div>
+            <EmptyStateGuide
+              icon={Truck}
+              title="Nenhuma transportadora"
+              description="Sem transportadora não há cotação nem despacho. A base vem sincronizada do Singu."
+              link={{
+                label: "Rotas por transportadora",
+                to: "/rotas-transportadoras",
+              }}
+            />
           )}
 
           {!loading && sortedData.length > 0 && (
@@ -870,14 +975,28 @@ export default function Transportadoras() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Dialog open={editDialog} onOpenChange={setEditDialog}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <Dialog
+        open={editDialog}
+        onOpenChange={(open) =>
+          open ? setEditDialog() : setEditDialogFechar()
+        }
+      >
+        <DialogContent
+          className="max-w-2xl max-h-[90vh] overflow-y-auto"
+          {...guardEditar}
+        >
           <DialogHeader>
             <DialogTitle>Editar Transportadora</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={updateMutation.error}
+            title="Não foi possível salvar a transportadora"
+            onRetry={() => updateMutation.mutate()}
+            retrying={updateMutation.isPending}
+          />
           <FormFields form={form} setForm={setForm} selected={selected} />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditDialog(false)}>
+            <Button variant="outline" onClick={() => setEditDialogFechar()}>
               Cancelar
             </Button>
             <Button

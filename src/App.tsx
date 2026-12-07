@@ -1,16 +1,16 @@
 import { lazy, Suspense, memo } from "react";
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/auth/useAuth";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { MfaGateProvider } from "@/hooks/auth/useMfaGate";
 import { NavigationProgressBar } from "@/components/common/NavigationProgressBar";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { useGlobalShortcuts } from "@/hooks/common/useKeyboardShortcuts";
-import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
+import { NavigationProvider } from "@/hooks/common/useNavigationHistory";
+import { ConfirmProvider } from "@/components/common/ConfirmProvider";
 
 // Lazy load all pages
 const Index = lazy(() => import("./pages/Index"));
@@ -28,6 +28,7 @@ const Conquistas = lazy(() => import("./pages/Conquistas"));
 const Ranking = lazy(() => import("./pages/Ranking"));
 const Configuracoes = lazy(() => import("./pages/Configuracoes"));
 const AuditTrail = lazy(() => import("./pages/AuditTrail"));
+const Lixeira = lazy(() => import("./pages/Lixeira"));
 const Profile = lazy(() => import("./pages/Profile"));
 const GestaoBox = lazy(() => import("./pages/GestaoBox"));
 const SLADashboard = lazy(() => import("./pages/SLADashboard"));
@@ -48,6 +49,7 @@ const ConciliacaoFinanceira = lazy(
   () => import("./pages/ConciliacaoFinanceira"),
 );
 const RotasTransportadoras = lazy(() => import("./pages/RotasTransportadoras"));
+const MapaSite = lazy(() => import("./pages/MapaSite"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const GerenciamentoUsuarios = lazy(
   () => import("./pages/GerenciamentoUsuarios"),
@@ -131,12 +133,14 @@ const PageLoader = memo(() => (
 PageLoader.displayName = "PageLoader";
 
 function AppRoutes() {
-  const location = useLocation();
-  useNavigationHistory();
   useGlobalShortcuts();
 
   return (
-    <div key={location.pathname} className="w-full h-full">
+    // Etapa 012 do plano de UX: o `key={location.pathname}` que ficava aqui
+    // remontava a arvore inteira a cada navegacao e zerava o estado do shell
+    // (sidebar colapsada, secao aberta, foco). A animacao de troca de tela
+    // fica no PageTransition, que ja tem `key` propria no motion.div.
+    <div className="w-full h-full">
       {/* A tabela de rotas fica no formato compacto de proposito: o prettier
           quebra cada <Route> em 7 linhas e o arquivo passa de 210 para 634
           linhas, estourando o max-lines de 400 sem mudar uma virgula de
@@ -150,8 +154,11 @@ function AppRoutes() {
         <Route path="/fornecedores" element={<ProtectedRoute><Fornecedores /></ProtectedRoute>} />
         <Route path="/clientes" element={<ProtectedRoute><Clientes /></ProtectedRoute>} />
         <Route path="/ocorrencias" element={<ProtectedRoute><Ocorrencias /></ProtectedRoute>} />
+        <Route path="/ocorrencias/:id" element={<ProtectedRoute><Ocorrencias /></ProtectedRoute>} />
         <Route path="/envios" element={<ProtectedRoute><Envios /></ProtectedRoute>} />
+        <Route path="/envios/:id" element={<ProtectedRoute><Envios /></ProtectedRoute>} />
         <Route path="/coletas" element={<ProtectedRoute><Coletas /></ProtectedRoute>} />
+        <Route path="/coletas/:id" element={<ProtectedRoute><Coletas /></ProtectedRoute>} />
         <Route path="/transportadoras" element={<ProtectedRoute><Transportadoras /></ProtectedRoute>} />
         <Route path="/despachos" element={<ProtectedRoute><Despachos /></ProtectedRoute>} />
         <Route path="/relatorios" element={<ProtectedRoute><Relatorios /></ProtectedRoute>} />
@@ -187,8 +194,13 @@ function AppRoutes() {
         <Route path="/importacao-massa" element={<ProtectedRoute><ImportacaoMassa /></ProtectedRoute>} />
         <Route path="/automacao-regras" element={<ProtectedRoute><AutomacaoRegras /></ProtectedRoute>} />
         <Route path="/central-rastreamento" element={<ProtectedRoute><CentralRastreamento /></ProtectedRoute>} />
+        <Route path="/rastreamento" element={<ProtectedRoute><CentralRastreamento /></ProtectedRoute>} />
+        <Route path="/entregas" element={<ProtectedRoute><CentralRastreamento /></ProtectedRoute>} />
+        <Route path="/entregas/:id" element={<ProtectedRoute><RastreamentoRealTime /></ProtectedRoute>} />
         <Route path="/rastreamento/:id" element={<ProtectedRoute><RastreamentoRealTime /></ProtectedRoute>} />
         <Route path="/audit-trail" element={<ProtectedRoute requiredRole="admin"><AuditTrail /></ProtectedRoute>} />
+        <Route path="/lixeira" element={<ProtectedRoute requiredRole="admin"><Lixeira /></ProtectedRoute>} />
+        <Route path="/mapa" element={<ProtectedRoute><MapaSite /></ProtectedRoute>} />
         <Route path="/api-docs" element={<ProtectedRoute requiredRole="admin"><APIDocumentation /></ProtectedRoute>} />
         <Route path="/gerenciamento-usuarios" element={<ProtectedRoute requiredRole="admin"><GerenciamentoUsuarios /></ProtectedRoute>} />
         <Route path="/aprovacao-reset-senha" element={<ProtectedRoute requiredRole="admin"><AprovacaoResetSenha /></ProtectedRoute>} />
@@ -214,24 +226,36 @@ const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        {/* O portao de 2FA fica ACIMA do roteador: AppRoutes remonta a arvore a
-            cada navegacao (key={location.pathname}), e dentro dela o portao
-            seria reavaliado por rota - spinner de tela cheia em cada clique. */}
+        {/* O portao de 2FA fica ACIMA do roteador: dentro dele o portao seria
+            reavaliado por rota - spinner de tela cheia em cada clique. */}
         <MfaGateProvider>
+          {/* Etapa 071 do plano de UX: o ConfirmProvider existia completo
+              (confirm/confirmDelete/confirmCritical, com digitacao e contagem
+              regressiva) mas nunca era montado, e useConfirm lanca excecao sem
+              ele. Montado aqui para todo o app ter o mesmo caminho de
+              confirmacao. */}
+          <ConfirmProvider>
           <TooltipProvider>
-            <Toaster />
+            {/* Etapa 107: um so Toaster. O antigo ficava sobreposto ao Sonner. */}
             <Sonner />
             <BrowserRouter>
-              <NavigationProgressBar />
-              <Suspense fallback={<PageLoader />}>
-                <LazyProviders>
-                  <ErrorBoundary>
-                    <AppRoutes />
-                  </ErrorBoundary>
-                </LazyProviders>
-              </Suspense>
+              {/* Fonte unica da navegacao (etapas 013/014/022 do plano de UX):
+                  montado UMA vez; Header, bottom nav, breadcrumbs e transicoes
+                  leem o mesmo contexto. Fora do `key` de rota, para a pilha
+                  sobreviver a navegacao. */}
+              <NavigationProvider>
+                <NavigationProgressBar />
+                <Suspense fallback={<PageLoader />}>
+                  <LazyProviders>
+                    <ErrorBoundary>
+                      <AppRoutes />
+                    </ErrorBoundary>
+                  </LazyProviders>
+                </Suspense>
+              </NavigationProvider>
             </BrowserRouter>
           </TooltipProvider>
+          </ConfirmProvider>
         </MfaGateProvider>
       </AuthProvider>
     </QueryClientProvider>

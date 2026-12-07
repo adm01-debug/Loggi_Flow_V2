@@ -7,12 +7,14 @@
 import { requireString } from "../_shared/validate.ts";
 
 /**
- * O único chamador (`DeliveryReceiptUpload.tsx:53-54`) grava em
- * `receipts/<id>_<timestamp>.<ext>`. Exigir a pasta e permitir **uma** barra
- * fecha leitura de qualquer outro caminho do bucket (inclusive `../`).
+ * O único chamador (`DeliveryReceiptUpload.tsx`) grava em
+ * `entregas/<id>_<timestamp>.<ext>` — a pasta que as policies do bucket
+ * `documents` liberam (migration 20261125183109). Exigir a pasta e permitir
+ * **uma** barra fecha leitura de qualquer outro caminho do bucket (inclusive
+ * `../`).
  */
 export const STORAGE_PATH_PATTERN =
-  /^receipts\/[A-Za-z0-9][A-Za-z0-9._-]{0,200}$/;
+  /^entregas\/[A-Za-z0-9][A-Za-z0-9._-]{0,200}$/;
 export const MAX_STORAGE_PATH_LENGTH = 300;
 export const DELIVERY_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{9,63}$/;
 

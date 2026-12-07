@@ -14,6 +14,8 @@ import {
   ChevronRight,
   X,
   Navigation,
+  LocateFixed,
+  Loader2,
 } from "lucide-react";
 import {
   useDeliveryRoutes,
@@ -209,6 +211,25 @@ export default function MapaRotas() {
   const selectedRoute = useMemo(
     () => routes.find((r) => r.id === selectedRouteId) ?? null,
     [routes, selectedRouteId],
+  );
+
+  // `reGeocodeDelivery` existia no hook sem nenhum botao: entrega com endereco
+  // corrigido (ou sem coordenada) ficava fora do mapa para sempre.
+  const reGeocodingId = deliveryRoutes?.reGeocodingId ?? null;
+  const recalcularCoordenadas = useCallback(
+    async (entregaId: string) => {
+      const ok = await deliveryRoutes?.reGeocodeDelivery(entregaId);
+      if (ok) {
+        toast.success("Coordenadas atualizadas", {
+          description: "A entrega foi reposicionada no mapa.",
+        });
+      } else {
+        toast.error("Não foi possível localizar o endereço", {
+          description: "Confira o endereço da entrega e tente de novo.",
+        });
+      }
+    },
+    [deliveryRoutes],
   );
 
   // Sufixo " — Cidade/UF" do cliente da rota selecionada (extraído do JSX: ternário aninhado).
@@ -427,10 +448,26 @@ export default function MapaRotas() {
                     size="sm"
                     className="w-full h-10 rounded-xl font-black uppercase tracking-widest text-[9px]"
                     onClick={() =>
-                      navigate(`/rastreamento/${selectedRoute.id}`)
+                      navigate(`/entregas/${selectedRoute.id}`)
                     }
                   >
                     <Navigation className="w-3.5 h-3.5" /> Abrir Tracking
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={reGeocodingId === selectedRoute.id}
+                    className="w-full h-10 rounded-xl font-black uppercase tracking-widest text-[9px] border-white/10 text-white/80"
+                    onClick={() => void recalcularCoordenadas(selectedRoute.id)}
+                  >
+                    {reGeocodingId === selectedRoute.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <LocateFixed className="w-3.5 h-3.5" />
+                    )}
+                    {selectedRoute.geocoded
+                      ? "Recalcular Coordenadas"
+                      : "Localizar no Mapa"}
                   </Button>
                 </div>
               </div>

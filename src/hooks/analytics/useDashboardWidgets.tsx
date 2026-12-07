@@ -121,6 +121,16 @@ export const AVAILABLE_WIDGETS: WidgetDefinition[] = [
     minSize: { w: 6, h: 4 },
     category: "chart",
   },
+  {
+    // Esta no dashboard por padrao (ORDEM_PADRAO_WIDGETS); sem entrada no
+    // catalogo, quem removia o widget nao conseguia traze-lo de volta.
+    id: "system-health",
+    title: "Saúde do Sistema",
+    description: "Status das integrações e do banco",
+    defaultSize: { w: 3, h: 2 },
+    minSize: { w: 2, h: 2 },
+    category: "kpi",
+  },
 ];
 
 const DEFAULT_LAYOUT: WidgetConfig[] = [

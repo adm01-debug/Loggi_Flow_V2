@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,7 @@ import {
   Search,
   Loader2,
   AlertTriangle,
+  ArrowLeft,
   Phone,
   Share2,
   MessageCircle,
@@ -28,6 +29,7 @@ import {
 } from "lucide-react";
 import { Timeline } from "@/components/common/Timeline";
 import { cn } from "@/lib/utils";
+import { avisoRastreioPublico } from "@/lib/rastreioPublico";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
@@ -48,6 +50,9 @@ interface PublicTracking {
   endereco_entrega: string;
   comprovante_entrega_url: string | null;
   cliente_razao_social: string | null;
+  /** Rastreio no site da transportadora, gravado em Despachos. Pode vir
+   * ausente se o RPC `get_public_tracking` ainda nao tiver a coluna. */
+  link_rastreamento?: string | null;
 }
 
 const statusConfig: Record<
@@ -148,6 +153,18 @@ export default function RastreamentoPublico() {
     enabled: !!searchCode,
   });
 
+  const { data: consultaHabilitada } = useQuery({
+    queryKey: ["tracking-public-enabled"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("is_public_tracking_enabled");
+      if (error) throw error;
+      return data === true;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const aviso = avisoRastreioPublico(consultaHabilitada);
+
   const handleSearch = () => {
     if (code.trim()) {
       setSearchCode(code.trim());
@@ -170,7 +187,7 @@ export default function RastreamentoPublico() {
       ? `Previsão: ${format(new Date(tracking.previsao_entrega), "dd/MM/yyyy")}`
       : "";
     const msg = `📦 *Rastreamento da sua entrega*\n\nStatus: *${statusLabel}*\nCódigo: \`${tracking?.codigo_rastreamento || tracking?.nf_remessa}\`\n${previsaoLine}\n\nAcompanhe em tempo real: ${trackingUrl}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   };
 
   const copyLink = () => {
@@ -222,9 +239,24 @@ export default function RastreamentoPublico() {
       ]
     : [];
 
+  const location = useLocation();
+
+  // Quem cai aqui por link externo nao tem historico interno; so mostra o
+  // Voltar para quem chegou navegando dentro do app.
+  const fromApp = Boolean((location.state as { from?: string } | null)?.from);
+
   return (
     <div className="min-h-screen bg-slate-50 selection:bg-primary/10">
       <div className="max-w-2xl mx-auto px-4 py-12">
+        {fromApp && (
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 mb-6 text-sm font-medium text-slate-500 hover:text-primary transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Voltar ao sistema
+          </Link>
+        )}
         {/* Header Section */}
         <div className="text-center mb-10 animate-in fade-in slide-in-from-top-4 duration-700">
           <div className="w-20 h-20 rounded-3xl bg-white shadow-xl shadow-primary/10 flex items-center justify-center mx-auto mb-6 border border-primary/5">
@@ -366,6 +398,25 @@ export default function RastreamentoPublico() {
                   </div>
                 </div>
 
+                {tracking.link_rastreamento && (
+                  <div className="mb-8">
+                    <Button
+                      variant="outline"
+                      className="w-full h-12 rounded-2xl font-bold border-slate-200 text-slate-700 hover:bg-slate-50"
+                      asChild
+                    >
+                      <a
+                        href={tracking.link_rastreamento}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Truck className="w-4 h-4" /> Rastrear no site da
+                        transportadora
+                      </a>
+                    </Button>
+                  </div>
+                )}
+
                 {/* Details Grid */}
                 <div className="grid grid-cols-2 gap-8 py-8 border-t border-slate-50">
                   <div className="space-y-1">
@@ -497,21 +548,23 @@ export default function RastreamentoPublico() {
               <AlertTriangle className="w-10 h-10 text-slate-300" />
             </div>
             <h2 className="text-xl font-black text-slate-900">
-              Código não encontrado
+              {aviso.titulo}
             </h2>
             <p className="text-slate-500 mt-2 max-w-xs mx-auto">
-              Verifique o número da NF ou código de rastreio e tente novamente.
+              {aviso.descricao}
             </p>
-            <Button
-              variant="link"
-              onClick={() => {
-                setCode("");
-                setSearchCode("");
-              }}
-              className="mt-4 font-bold"
-            >
-              LIMPAR BUSCA
-            </Button>
+            {aviso.permiteNovaBusca && (
+              <Button
+                variant="link"
+                onClick={() => {
+                  setCode("");
+                  setSearchCode("");
+                }}
+                className="mt-4 font-bold"
+              >
+                LIMPAR BUSCA
+              </Button>
+            )}
           </div>
         )}
       </div>

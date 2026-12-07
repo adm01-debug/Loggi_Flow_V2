@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Truck,
@@ -23,6 +24,9 @@ import {
   Loader2,
   User,
   Camera,
+  ExternalLink,
+  Link2,
+  Tag,
 } from "lucide-react";
 import { DeliveryReceiptUpload } from "./DeliveryReceiptUpload";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +36,8 @@ import { ptBR } from "date-fns/locale";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { Database } from "@/integrations/supabase/types";
+import { normalizarLinkRastreio } from "@/lib/linkRastreio";
+import { TAGS_ENTREGA, alternarTag, normalizarTags } from "@/lib/tagsEntrega";
 
 type EntregaStatus = Database["public"]["Enums"]["entrega_status"];
 
@@ -60,6 +66,8 @@ export interface ExpeditionDelivery {
   nf_remessa?: string | null;
   created_at: string;
   comprovante_entrega_url?: string | null;
+  link_rastreamento?: string | null;
+  tags?: string[] | null;
 }
 
 interface ExpeditionDetailsDialogProps {
@@ -87,6 +95,14 @@ export function ExpeditionDetailsDialog({
   const [timeline, setTimeline] = useState<TimelineEvent[]>([]);
   const [loadingTimeline, setLoadingTimeline] = useState(false);
   const [activeTab, setActiveTab] = useState("detalhes");
+  // Estado derivado em vez de useEffect: trocar de entrega no modal nao pode
+  // arrastar o texto digitado na anterior (`react-hooks/set-state-in-effect`).
+  const [linkEditado, setLinkEditado] = useState<{
+    chave: string;
+    texto: string;
+  } | null>(null);
+  const [salvandoLink, setSalvandoLink] = useState(false);
+  const [salvandoTag, setSalvandoTag] = useState<string | null>(null);
   const { user } = useAuth();
   const { playSuccess, playWhoosh } = useAudioFeedback();
 
@@ -155,6 +171,69 @@ export function ExpeditionDetailsDialog({
   }, [open, delivery, fetchTimeline]);
 
   if (!delivery) return null;
+
+  const chaveLink = `${delivery.id}:${delivery.link_rastreamento ?? ""}`;
+  const linkGravado = delivery.link_rastreamento ?? "";
+  const linkTexto =
+    linkEditado?.chave === chaveLink ? linkEditado.texto : linkGravado;
+
+  const salvarLinkRastreio = async () => {
+    const normalizado = normalizarLinkRastreio(linkTexto);
+    if (!normalizado.ok) {
+      toast.error(
+        "Informe o endereço completo do rastreio, começando com https://",
+      );
+      return;
+    }
+    const valor = normalizado.valor;
+
+    setSalvandoLink(true);
+    const { error } = await supabase
+      .from("entregas")
+      .update({
+        link_rastreamento: valor,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", delivery.id);
+    setSalvandoLink(false);
+
+    if (error) {
+      toast.error("Erro ao salvar o rastreio: " + error.message);
+      return;
+    }
+    setLinkEditado(null);
+    playSuccess();
+    toast.success(
+      valor
+        ? "Link de rastreio salvo: o cliente já vê no acompanhamento."
+        : "Link de rastreio apagado.",
+    );
+    onStatusUpdate();
+  };
+
+  const tagsAtuais = normalizarTags(delivery.tags);
+
+  const alternarEtiqueta = async (tag: string) => {
+    const proximas = alternarTag(delivery.tags, tag);
+    setSalvandoTag(tag);
+    const { error } = await supabase
+      .from("entregas")
+      .update({ tags: proximas, updated_at: new Date().toISOString() })
+      .eq("id", delivery.id);
+    setSalvandoTag(null);
+
+    if (error) {
+      toast.error("Erro ao salvar a etiqueta: " + error.message);
+      return;
+    }
+    playSuccess();
+    toast.success(
+      proximas.includes(tag)
+        ? `Etiqueta "${tag}" aplicada.`
+        : `Etiqueta "${tag}" removida.`,
+    );
+    onStatusUpdate();
+  };
 
   const updateStatus = async (newStatus: EntregaStatus) => {
     if (!delivery) return;
@@ -327,6 +406,96 @@ export function ExpeditionDetailsDialog({
                     )}
                   </p>
                 </div>
+              </div>
+
+              <div className="space-y-3 bg-sidebar-accent/30 p-5 rounded-3xl border border-white/5 backdrop-blur-sm">
+                <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                  Etiquetas Operacionais
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {TAGS_ENTREGA.map((tag) => {
+                    const ativa = tagsAtuais.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        aria-pressed={ativa}
+                        disabled={salvandoTag !== null}
+                        onClick={() => void alternarEtiqueta(tag)}
+                        className={cn(
+                          "flex items-center gap-1.5 px-3 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest border transition-all disabled:opacity-50",
+                          ativa
+                            ? "bg-primary/20 text-primary border-primary/30"
+                            : "bg-background/40 text-white/50 border-white/10 hover:text-white",
+                        )}
+                      >
+                        {salvandoTag === tag ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Tag className="w-3 h-3" />
+                        )}
+                        {tag}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[9px] font-bold text-white/30 uppercase tracking-widest">
+                  Aparecem no cartão da entrega na fila de despachos
+                </p>
+              </div>
+
+              <div className="space-y-3 bg-sidebar-accent/30 p-5 rounded-3xl border border-white/5 backdrop-blur-sm">
+                <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                  Rastreio da Transportadora
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Input
+                    type="url"
+                    inputMode="url"
+                    aria-label="Link de rastreio da transportadora"
+                    placeholder="https://transportadora.com.br/rastreio/..."
+                    value={linkTexto}
+                    onChange={(e) =>
+                      setLinkEditado({
+                        chave: chaveLink,
+                        texto: e.target.value,
+                      })
+                    }
+                    className="h-11 rounded-xl bg-background/40 border-white/10 text-xs"
+                  />
+                  <div className="flex gap-2">
+                    <Button
+                      className="h-11 px-6 rounded-xl font-black uppercase tracking-widest text-[10px]"
+                      disabled={salvandoLink}
+                      onClick={() => void salvarLinkRastreio()}
+                    >
+                      {salvandoLink ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Link2 className="w-4 h-4" />
+                      )}
+                      Salvar
+                    </Button>
+                    {linkGravado && (
+                      <Button
+                        variant="outline"
+                        className="h-11 px-5 rounded-xl font-black uppercase tracking-widest text-[10px] border-white/10 text-white/80"
+                        asChild
+                      >
+                        <a
+                          href={linkGravado}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <ExternalLink className="w-4 h-4" /> Abrir
+                        </a>
+                      </Button>
+                    )}
+                  </div>
+                </div>
+                <p className="text-[9px] font-bold text-white/30 uppercase tracking-widest">
+                  Aparece no acompanhamento do cliente em /rastrear
+                </p>
               </div>
 
               <div className="pt-8 border-t border-white/5 space-y-5">

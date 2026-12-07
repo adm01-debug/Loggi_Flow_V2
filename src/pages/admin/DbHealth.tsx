@@ -39,6 +39,8 @@ import {
   ExtensionsAuditCard,
   TransactionHealthCard,
   WalHealthCard,
+  ServicesHealthCard,
+  SystemIntegrityLogsCard,
 } from "@/features/db-observability";
 
 export default function DbHealthPage() {
@@ -66,6 +68,7 @@ export default function DbHealthPage() {
         </header>
 
         <HealthRegressionAlert />
+        <ServicesHealthCard />
         <GlobalHealthScoreCard />
         <HealthScoreHistoryChart />
 
@@ -81,6 +84,7 @@ export default function DbHealthPage() {
 
         <RemediationSuggestionsCard />
         <RemediationHistoryCard />
+        <SystemIntegrityLogsCard />
         <MttrMetricsCard />
 
         <CronJobsCard />

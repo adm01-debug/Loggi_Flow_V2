@@ -32,6 +32,10 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useBitrixConfig } from "@/hooks/integrations/useBitrixConfig";
+import { BitrixFieldMapping } from "@/components/integrations/BitrixFieldMapping";
+import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
+import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -72,22 +76,22 @@ async function mensagemDaFuncao(
   return alternativa;
 }
 
+// A fila de alertas responde com codigo, nao com frase: sem traduzir, o operador
+// via "bitrix_owner_id_not_configured" e nao sabia o que fazer.
+const MOTIVO_ALERTA: Record<string, string> = {
+  "BITRIX24_WEBHOOK_URL not configured":
+    "Configure o webhook do Bitrix24 antes de enviar os alertas.",
+  bitrix_owner_id_not_configured:
+    "Falta o responsável (owner) do Bitrix24: os alertas continuam na fila.",
+  fila_indisponivel: "Não foi possível ler a fila de alertas agora.",
+};
+
 export default function IntegracaoBitrix() {
   const qc = useQueryClient();
   const [webhookUrl, setWebhookUrl] = useState("");
   const [spaIds, setSpaIds] = useState<Record<string, string>>({});
 
-  const { data: config } = useQuery({
-    queryKey: ["bitrix-config"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("bitrix_sync_config")
-        .select("*")
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-  });
+  const { data: config, salvar: salvarConfig } = useBitrixConfig();
 
   const { data: logs = [] } = useQuery({
     queryKey: ["bitrix-logs"],
@@ -106,8 +110,19 @@ export default function IntegracaoBitrix() {
     },
   });
 
+  // `bitrix_sync_enabled` esta no banco desligada e nenhum codigo a lia: o
+  // botao sincronizava com o CRM de todo jeito, e a tela nao dizia nada.
+  const { flags } = useFeatureFlags();
+  const sincronizacaoAtiva = !isFlagDisabled(
+    flags as FeatureFlagRow[],
+    "bitrix_sync_enabled",
+  );
+
   const syncMutation = useMutation({
     mutationFn: async () => {
+      if (!sincronizacaoAtiva) {
+        throw new Error("Sincronização Bitrix24 desativada nas configurações");
+      }
       const { data, error } = await supabase.functions.invoke(
         "bitrix24-integration",
         {
@@ -129,17 +144,78 @@ export default function IntegracaoBitrix() {
     },
   });
 
+  // O trigger `on_critical_alert_bitrix_sync` enfileira alerta critico em
+  // `bitrix_sync_logs` com status 'PENDING_ALERT' e a acao que drena a fila
+  // (`process_pending_alerts`) existe na edge function sem nenhum chamador: nem
+  // tela, nem job de cron. Hoje a fila esta vazia so porque o trigger exige
+  // configuracao ativa do Bitrix — no dia em que o dono configurar, o alerta
+  // critico passa a acumular sem ninguem avisar o CRM.
+  const { data: alertasPendentes = 0 } = useQuery({
+    queryKey: ["bitrix-alertas-pendentes"],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("bitrix_sync_logs")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "PENDING_ALERT");
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+
+  const alertasMutation = useMutation({
+    mutationFn: async () => {
+      if (!sincronizacaoAtiva) {
+        throw new Error("Sincronização Bitrix24 desativada nas configurações");
+      }
+      const { data, error } = await supabase.functions.invoke(
+        "bitrix24-integration",
+        {
+          body: { action: "process_pending_alerts", limit: 50 },
+        },
+      );
+      if (error) {
+        const bruta = await mensagemDaFuncao(error, error.message);
+        throw new Error(MOTIVO_ALERTA[bruta] ?? bruta);
+      }
+      if (data?.error) {
+        throw new Error(MOTIVO_ALERTA[data.error] ?? data.error);
+      }
+      return data as {
+        pendentes: number;
+        enviados: number;
+        falhas: string[];
+      };
+    },
+    onSuccess: (data) => {
+      qc.invalidateQueries({ queryKey: ["bitrix-alertas-pendentes"] });
+      qc.invalidateQueries({ queryKey: ["bitrix-logs"] });
+      if (data.pendentes === 0) {
+        toast.info("Nenhum alerta crítico na fila.");
+        return;
+      }
+      if (data.falhas.length > 0) {
+        toast.warning(
+          `${data.enviados} de ${data.pendentes} alertas enviados; ${data.falhas.length} continuam na fila.`,
+        );
+        return;
+      }
+      toast.success(`${data.enviados} alerta(s) crítico(s) enviados ao CRM.`);
+    },
+    onError: (err: Error) => {
+      toast.error(err.message);
+    },
+  });
+
+  // Atualiza a linha existente (pelo id) em vez de inserir outra a cada clique.
   const updateConfigMutation = useMutation({
     mutationFn: async (url: string) => {
-      const { error } = await supabase.from("bitrix_sync_config").upsert({
-        webhook_url: url,
-        is_active: true,
-      });
-      if (error) throw error;
+      await salvarConfig.mutateAsync({ webhook_url: url });
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["bitrix-config"] });
       toast.success("Configuração salva com sucesso!");
+    },
+    onError: (err: Error) => {
+      toast.error(`Não foi possível salvar a configuração: ${err.message}`);
     },
   });
 
@@ -191,6 +267,8 @@ export default function IntegracaoBitrix() {
     },
   });
 
+  // Linha so com mapeamento (sem webhook) esta ativa no banco mas nao conecta nada.
+  const conectado = Boolean(config?.is_active && config.webhook_url);
   const lastSync = logs.find((l) => l.status === "SUCCESS");
 
   return (
@@ -227,7 +305,12 @@ export default function IntegracaoBitrix() {
               variant="outline"
               className="gap-2 border-primary/20 shadow-sm"
               onClick={() => syncMutation.mutate()}
-              disabled={syncMutation.isPending}
+              disabled={syncMutation.isPending || !sincronizacaoAtiva}
+              title={
+                sincronizacaoAtiva
+                  ? undefined
+                  : "Ative a flag bitrix_sync_enabled em Configurações para sincronizar"
+              }
             >
               <RefreshCw
                 className={cn(
@@ -235,7 +318,34 @@ export default function IntegracaoBitrix() {
                   syncMutation.isPending && "animate-spin",
                 )}
               />
-              Sincronizar Agora
+              {sincronizacaoAtiva
+                ? "Sincronizar Agora"
+                : "Sincronização Desativada"}
+            </Button>
+            <Button
+              variant="outline"
+              className="gap-2 border-warning/30 shadow-sm"
+              onClick={() => alertasMutation.mutate()}
+              disabled={
+                alertasMutation.isPending ||
+                !sincronizacaoAtiva ||
+                alertasPendentes === 0
+              }
+              title={
+                alertasPendentes === 0
+                  ? "Nenhum alerta crítico na fila"
+                  : "Envia os alertas críticos enfileirados como atividade no CRM"
+              }
+            >
+              <AlertTriangle
+                className={cn(
+                  "w-4 h-4",
+                  alertasMutation.isPending && "animate-pulse",
+                )}
+              />
+              {alertasPendentes === 0
+                ? "Sem Alertas na Fila"
+                : `Enviar ${alertasPendentes} Alerta(s) ao CRM`}
             </Button>
             <Button
               className="gap-2 shadow-lg shadow-primary/20"
@@ -271,17 +381,17 @@ export default function IntegracaoBitrix() {
                   <Activity className="w-5 h-5 text-[#2fc6f6]" />
                 </div>
                 <Badge
-                  variant={config?.is_active ? "success" : "secondary"}
+                  variant={conectado ? "success" : "secondary"}
                   className="h-5"
                 >
-                  {config?.is_active ? "Conectado" : "Inativo"}
+                  {conectado ? "Conectado" : "Inativo"}
                 </Badge>
               </div>
               <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest mb-1">
                 Status da API
               </p>
               <h3 className="text-2xl font-black">
-                {config?.is_active ? "Saudável" : "Desconectado"}
+                {conectado ? "Saudável" : "Desconectado"}
               </h3>
               <p className="text-xs text-muted-foreground mt-2">
                 {logs.length > 0 && logs[0].created_at
@@ -438,6 +548,10 @@ export default function IntegracaoBitrix() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          <TabsContent value="mapping">
+            <BitrixFieldMapping />
           </TabsContent>
 
           <TabsContent value="logs">

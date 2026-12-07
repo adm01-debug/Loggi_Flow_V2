@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 
 // Regressão do E2E de jornadas: com o portão ainda avaliando, o
 // `ProtectedRoute` devolvia spinner de tela cheia e a página esperada nunca
@@ -28,10 +29,14 @@ function Conteudo() {
 }
 
 function renderizar() {
+  // Etapa 019: o componente usa useNavigate para oferecer saida ao
+  // sem-permissao, entao precisa de um Router mesmo nos casos que nao navegam.
   return render(
-    <ProtectedRoute>
-      <Conteudo />
-    </ProtectedRoute>,
+    <MemoryRouter>
+      <ProtectedRoute>
+        <Conteudo />
+      </ProtectedRoute>
+    </MemoryRouter>,
   );
 }
 

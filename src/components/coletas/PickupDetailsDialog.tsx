@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Truck,
@@ -32,6 +33,7 @@ import {
   DollarSign,
   Navigation,
   Pencil,
+  UserCheck,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -43,6 +45,7 @@ import { Database } from "@/integrations/supabase/types";
 import { Coleta as Pickup } from "./types";
 import { assertAtualizou } from "@/lib/conflitoVersao";
 import { PickupConference } from "./PickupConference";
+import { PickupReceiptUpload } from "./PickupReceiptUpload";
 import { RTEPickupActions } from "@/components/rodonaves/RTEPickupActions";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -54,6 +57,7 @@ interface TimelineEvent {
     status?: string;
     qtd_recebida?: number;
     peso_efetivo?: number;
+    responsavel_recebimento?: string | null;
   };
 }
 
@@ -91,8 +95,25 @@ export function PickupDetailsDialog({
   const [timeline, setTimeline] = useState<TimelineEvent[]>([]);
   const [loadingTimeline, setLoadingTimeline] = useState(false);
   const [activeTab, setActiveTab] = useState("detalhes");
+  // `coletas.custo_real` ja era exibido nesta ficha (aba Custos_Fin) e nenhuma
+  // tela gravava: ficava sempre vazio e nao havia como comparar o frete orcado
+  // com o pago. O texto digitado fica guardado junto da coleta e do valor que o
+  // banco tinha quando a edicao comecou: quando o banco muda, o que foi
+  // digitado e descartado e o campo volta ao valor gravado, sem efeito
+  // colateral em `useEffect`.
+  const [custoEditado, setCustoEditado] = useState<{
+    chave: string;
+    texto: string;
+  } | null>(null);
+  const [salvandoCusto, setSalvandoCusto] = useState(false);
   const { playSuccess, playWhoosh, playAction } = useAudioFeedback();
   const { onStatusChange } = useRuleTriggers();
+
+  const chaveCusto = `${pickup?.id ?? ""}:${pickup?.custo_real ?? ""}`;
+  const custoGravado =
+    pickup?.custo_real == null ? "" : String(pickup.custo_real);
+  const custoRealTexto =
+    custoEditado?.chave === chaveCusto ? custoEditado.texto : custoGravado;
 
   const fetchTimeline = useCallback(async () => {
     if (!pickup) return;
@@ -172,6 +193,56 @@ export function PickupDetailsDialog({
     await onStatusUpdate();
   };
 
+  /**
+   * Grava `coletas.custo_real` — o valor realmente pago pela coleta, que entra
+   * na comparacao com `custo_estimado`. Mesmo travamento otimista do status:
+   * duas sessoes lancando custo na mesma coleta nao se sobrescrevem em silencio.
+   */
+  const salvarCustoReal = async () => {
+    if (!pickup) return;
+
+    const texto = custoRealTexto.trim().replace(",", ".");
+    // Vazio apaga o lancamento: a ficha volta a mostrar o estimado.
+    const valor = texto === "" ? null : Number(texto);
+    if (valor !== null && (!Number.isFinite(valor) || valor < 0)) {
+      toast.error("Informe o custo real em reais, por exemplo 1234,56");
+      return;
+    }
+    const emReais = valor === null ? null : Math.round(valor * 100) / 100;
+
+    setSalvandoCusto(true);
+    const consulta = supabase
+      .from("coletas")
+      .update({ custo_real: emReais }, { count: "exact" })
+      .eq("id", pickup.id);
+    const { error, count } =
+      pickup.version == null
+        ? await consulta
+        : await consulta.eq("version", pickup.version);
+    setSalvandoCusto(false);
+
+    if (error) {
+      toast.error(`Falha ao salvar o custo real: ${error.message}`);
+      return;
+    }
+    try {
+      assertAtualizou(count);
+    } catch (conflito) {
+      toast.error((conflito as Error).message);
+      await onStatusUpdate();
+      return;
+    }
+
+    playSuccess();
+    fetchTimeline();
+    toast.success(
+      emReais === null
+        ? "Custo real apagado: a ficha volta a mostrar o estimado."
+        : `Custo real salvo: R$ ${emReais.toFixed(2)}`,
+    );
+    await onStatusUpdate();
+  };
+
   const handleTabChange = (value: string) => {
     playWhoosh();
     setActiveTab(value);
@@ -184,6 +255,7 @@ export function PickupDetailsDialog({
       window.open(
         `https://wa.me/?text=${encodeURIComponent(message)}`,
         "_blank",
+        "noopener,noreferrer",
       );
     } else {
       window.location.href = `mailto:?subject=Coleta ${pickup.numero_coleta}&body=${encodeURIComponent(message)}`;
@@ -280,7 +352,7 @@ export function PickupDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[800px] max-h-[95vh] overflow-hidden flex flex-col p-0 bg-black/95 border-white/10 backdrop-blur-2xl rounded-[2.5rem] shadow-2xl">
+      <DialogContent className="sm:max-w-[800px] max-h-[95vh] overflow-hidden flex flex-col p-0 bg-black/95 border-white/10 backdrop-blur-2xl rounded-none max-sm:max-h-none sm:rounded-[2.5rem] shadow-2xl">
         <DialogHeader className="p-8 pb-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="flex items-center gap-5">
@@ -533,6 +605,50 @@ export function PickupDetailsDialog({
                       </span>
                     </p>
                   </div>
+                  {pickup.nf_fornecedor && (
+                    <div className="space-y-2">
+                      <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                        NF do Fornecedor
+                      </p>
+                      <p className="text-sm font-black italic tracking-tighter uppercase text-white flex items-center gap-2">
+                        <div className="p-2 rounded-xl bg-black/40 shadow-inner border border-white/5">
+                          <FileText className="w-4 h-4 text-primary" />
+                        </div>
+                        {pickup.nf_fornecedor}
+                      </p>
+                    </div>
+                  )}
+                  {pickup.nf_anexo_url && (
+                    <div className="space-y-2">
+                      <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                        Arquivo da NF
+                      </p>
+                      <a
+                        href={pickup.nf_anexo_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-sm font-black italic tracking-tighter uppercase text-primary flex items-center gap-2 hover:underline"
+                      >
+                        <div className="p-2 rounded-xl bg-black/40 shadow-inner border border-white/5">
+                          <FileText className="w-4 h-4 text-primary" />
+                        </div>
+                        Abrir NF anexada
+                      </a>
+                    </div>
+                  )}
+                  {pickup.responsavel_recebimento && (
+                    <div className="space-y-2">
+                      <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
+                        Recebido Por
+                      </p>
+                      <p className="text-sm font-black italic tracking-tighter uppercase text-white flex items-center gap-2">
+                        <div className="p-2 rounded-xl bg-black/40 shadow-inner border border-white/5">
+                          <UserCheck className="w-4 h-4 text-primary" />
+                        </div>
+                        {pickup.responsavel_recebimento}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="bg-white/[0.01] p-6 rounded-[2rem] border border-white/5 backdrop-blur-sm space-y-4">
@@ -607,13 +723,18 @@ export function PickupDetailsDialog({
                 </div>
               </TabsContent>
 
-              <TabsContent value="conferencia" className="pb-4">
+              <TabsContent value="conferencia" className="pb-4 space-y-6">
                 <PickupConference
                   pickup={pickup}
                   onSuccess={async () => {
                     await onStatusUpdate();
                     handleTabChange("detalhes");
                   }}
+                />
+                <PickupReceiptUpload
+                  coletaId={pickup.id}
+                  currentUrl={pickup.comprovante_coleta_url}
+                  onUploadSuccess={onStatusUpdate}
                 />
               </TabsContent>
 
@@ -659,6 +780,48 @@ export function PickupDetailsDialog({
                             ? `R$ ${custoExibido.toFixed(2)}`
                             : "—"}
                         </span>
+                      </div>
+
+                      <div className="space-y-2 pt-4 border-t border-white/5">
+                        <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">
+                          Lançar custo real
+                        </p>
+                        <div className="flex gap-2">
+                          <Input
+                            // `type="number"` descarta o que o operador
+                            // brasileiro digita: o navegador zera o valor
+                            // quando ele tem virgula. Texto com teclado
+                            // decimal aceita 1234,56, e a validacao do valor
+                            // fica em `salvarCustoReal`.
+                            type="text"
+                            inputMode="decimal"
+                            aria-label="Custo real da coleta em reais"
+                            value={custoRealTexto}
+                            onChange={(e) =>
+                              setCustoEditado({
+                                chave: chaveCusto,
+                                texto: e.target.value,
+                              })
+                            }
+                            placeholder={
+                              custoEstimado != null
+                                ? custoEstimado.toFixed(2)
+                                : "0.00"
+                            }
+                            className="bg-black/40 border-white/10 text-white"
+                          />
+                          <Button
+                            onClick={salvarCustoReal}
+                            disabled={salvandoCusto}
+                            className="shrink-0"
+                          >
+                            {salvandoCusto ? "Salvando..." : "Salvar"}
+                          </Button>
+                        </div>
+                        <p className="text-[11px] text-white/40">
+                          O valor pago de verdade pela coleta. Em branco apaga o
+                          lançamento e a ficha volta a mostrar o estimado.
+                        </p>
                       </div>
                     </div>
                   </Card>

@@ -9,6 +9,7 @@ import { RotaSearchFilter } from "@/components/transportadoras/RotaSearchFilter"
 import { RotaResultsList } from "@/components/transportadoras/RotaResultsList";
 import { RotaFormDialog } from "@/components/transportadoras/RotaFormDialog";
 import { BulkRouteImport } from "@/components/transportadoras/BulkRouteImport";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import {
   useTransportadoraRotas,
   RotaFilter,
@@ -24,8 +25,13 @@ export default function RotasTransportadoras() {
   const [searchResults, setSearchResults] = useState<
     TransportadoraRota[] | null
   >(null);
+  const [rotaEmEdicao, setRotaEmEdicao] = useState<TransportadoraRota | null>(
+    null,
+  );
+  const [rotaParaExcluir, setRotaParaExcluir] =
+    useState<TransportadoraRota | null>(null);
 
-  const { rotas, isLoading, error, addRota } =
+  const { rotas, isLoading, error, addRota, updateRota, deleteRota } =
     useTransportadoraRotas(activeFilters);
 
   // Fetch transportadoras for the form
@@ -64,6 +70,11 @@ export default function RotasTransportadoras() {
 
   const displayedRotas = searchResults || rotas;
 
+  const descreveRota = (rota: TransportadoraRota) =>
+    `${rota.transportadora?.nome_fantasia ?? "transportadora"}: ${
+      rota.origem_cidade || rota.origem_estado
+    } → ${rota.destino_cidade || rota.destino_estado}`;
+
   if (isLoading) {
     return (
       <MainLayout>
@@ -95,6 +106,7 @@ export default function RotasTransportadoras() {
   return (
     <MainLayout>
       <PageHeader
+        as="h1"
         title="Rotas de Transportadoras"
         description="Busque e gerencie as rotas e praças atendidas por cada transportadora"
         icon={Route}
@@ -149,12 +161,57 @@ export default function RotasTransportadoras() {
             />
           </div>
 
-          <RotaResultsList rotas={rotas} isLoading={isLoading} />
+          <RotaResultsList
+            rotas={rotas}
+            isLoading={isLoading}
+            onEditRota={setRotaEmEdicao}
+            onDeleteRota={setRotaParaExcluir}
+          />
         </TabsContent>
         <TabsContent value="importar" className="space-y-6">
           <BulkRouteImport />
         </TabsContent>
       </Tabs>
+
+      {/* `key` remonta o formulario a cada rota escolhida: os campos nascem do
+          estado inicial do dialogo, que sem isso ficaria com a rota anterior. */}
+      {rotaEmEdicao && (
+        <RotaFormDialog
+          key={rotaEmEdicao.id}
+          transportadoras={transportadoras}
+          rota={rotaEmEdicao}
+          open
+          onOpenChange={(aberto) => {
+            if (!aberto) setRotaEmEdicao(null);
+          }}
+          isLoading={updateRota.isPending}
+          onSubmit={(data) => {
+            updateRota.mutate({ ...data, id: rotaEmEdicao.id });
+            setRotaEmEdicao(null);
+          }}
+        />
+      )}
+
+      <ConfirmDialog
+        open={!!rotaParaExcluir}
+        onOpenChange={(aberto) => {
+          if (!aberto) setRotaParaExcluir(null);
+        }}
+        type="danger"
+        title="Excluir rota"
+        description={
+          rotaParaExcluir
+            ? `${descreveRota(rotaParaExcluir)}. A exclusão é definitiva: esta tabela não guarda histórico de remoção.`
+            : ""
+        }
+        confirmText="Excluir"
+        isLoading={deleteRota.isPending}
+        onConfirm={() => {
+          if (!rotaParaExcluir) return;
+          deleteRota.mutate(rotaParaExcluir.id);
+          setRotaParaExcluir(null);
+        }}
+      />
     </MainLayout>
   );
 }

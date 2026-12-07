@@ -106,6 +106,39 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
             }
           />
         </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-2">
+            <Label>Nota de desempenho (0 a 100)</Label>
+            <Input
+              type="number"
+              min={0}
+              max={100}
+              value={form.score_performance}
+              onChange={(e) =>
+                setForm({ ...form, score_performance: e.target.value })
+              }
+            />
+            <p className="text-xs text-muted-foreground">
+              Usada na recomendação automática enquanto esta transportadora não
+              tiver histórico de entregas. Em branco, vale o padrão do sistema.
+            </p>
+          </div>
+          <div className="grid gap-2">
+            <Label>Prazo médio (dias)</Label>
+            <Input
+              type="number"
+              min={0}
+              value={form.prazo_medio_dias}
+              onChange={(e) =>
+                setForm({ ...form, prazo_medio_dias: e.target.value })
+              }
+            />
+            <p className="text-xs text-muted-foreground">
+              Entra na nota de prazo e no corte de SLA: prazo acima do limite da
+              regra tira a transportadora da recomendação.
+            </p>
+          </div>
+        </div>
         <div className="flex items-center gap-2">
           <Switch
             checked={form.homologada}
@@ -113,6 +146,17 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
           />
           <Label>Homologada</Label>
         </div>
+        <div className="flex items-center gap-2">
+          <Switch
+            checked={form.api_disponivel}
+            onCheckedChange={(v) => setForm({ ...form, api_disponivel: v })}
+          />
+          <Label>Tem API própria de cotação</Label>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Ligado, a cotação multicanal tenta a API desta transportadora;
+          desligado, cai para WhatsApp ou e-mail.
+        </p>
         <div className="grid gap-2">
           <Label>Observações</Label>
           <Textarea

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { NavigationContext } from "./navigationContext";
 
 export interface ShortcutOptions {
   alt?: boolean;
@@ -112,6 +113,14 @@ export function useKeyboardShortcut(
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (!event.key) return;
+      // Etapa 043: com um di?logo aberto, Alt+? (e todo atalho global) n?o
+      // troca de tela ? quem sai do di?logo ? o pr?prio di?logo.
+      if (
+        options.alt &&
+        document.querySelector("[role=dialog],[role=alertdialog]")
+      ) {
+        return;
+      }
       const isKeyMatch = event.key.toLowerCase() === key.toLowerCase();
       const isAltMatch = !!options.alt === event.altKey;
       const isCtrlMatch = !!options.ctrl === event.ctrlKey;
@@ -204,15 +213,19 @@ export function useKeySequence(
 
 export function useGlobalShortcuts() {
   const navigate = useNavigate();
+  // Dependencia opcional: sem NavigationProvider o hook cai em "/", para nao
+  // derrubar telas isoladas e testes com mock de react-router-dom.
+  const ctx = useContext(NavigationContext);
 
-  useKeyboardShortcut(
-    "ArrowLeft",
-    () => {
-      if (window.history.length > 2) navigate(-1);
-      else navigate("/");
-    },
-    { alt: true },
-  );
+  // Alt+<- usa o mesmo goBack do header e da bottom nav (pilha interna do app,
+  // com o pai da rota como fallback). Era a ultima copia de
+  // `window.history.length > 2` em atalho — ver ADR 0016.
+  const goBack = useCallback(() => {
+    if (ctx) ctx.goBack();
+    else navigate("/");
+  }, [ctx, navigate]);
+
+  useKeyboardShortcut("ArrowLeft", goBack, { alt: true });
 
   useKeyboardShortcut("ArrowRight", () => navigate(1), { alt: true });
   useKeyboardShortcut("h", () => navigate("/"), { alt: true });

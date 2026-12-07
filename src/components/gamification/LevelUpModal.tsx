@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useGamification } from "@/hooks/gamification/useGamification";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Trophy, Star, ArrowUpCircle, Coins, Zap } from "lucide-react";
@@ -32,6 +32,7 @@ export function LevelUpModal() {
   return (
     <Dialog open={show} onOpenChange={setShow}>
       <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden border-none bg-transparent shadow-none">
+        <DialogTitle className="sr-only">Novo nível alcançado</DialogTitle>
         <AnimatePresence>
           {show && (
             <>

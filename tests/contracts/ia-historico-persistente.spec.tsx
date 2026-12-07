@@ -18,6 +18,14 @@ vi.mock("@/hooks/auth/useAuth", async () => {
   };
 });
 
+// O painel passou a ler `ai-assistant-v2` em `useFeatureFlags` (TanStack Query),
+// que exige um QueryClientProvider. Estes testes montam o componente sem
+// provider e tratam do historico, nao da flag: lista vazia = flag ausente =
+// assistente ativo, que e o cenario que eles sempre assumiram.
+vi.mock("@/hooks/security/useFeatureFlags", () => ({
+  useFeatureFlags: () => ({ flags: [], isLoading: false }),
+}));
+
 const { AIAssistant } = await import("@/components/ai/AIAssistant");
 
 /** Resposta de streaming do `ai-logistics-assistant` no formato SSE que o painel consome. */

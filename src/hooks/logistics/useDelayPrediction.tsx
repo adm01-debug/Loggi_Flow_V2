@@ -3,6 +3,8 @@ import { useState, useCallback, useMemo, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTelemetry } from '@/hooks/analytics/useTelemetry';
+import { useFeatureFlags } from '@/hooks/security/useFeatureFlags';
+import { isFlagDisabled, type FeatureFlagRow } from '@/lib/featureFlagValue';
 
 export interface PredictionFactor {
   nome: string;
@@ -53,7 +55,26 @@ export function useDelayPrediction() {
   const [error, setError] = useState<string | null>(null);
   const [isCached, setIsCached] = useState(false);
 
+  // `ai_predictions_enabled` esta no banco (hoje ligada) e nenhum codigo a lia:
+  // cada analise e uma chamada paga de IA sobre todas as entregas em aberto, e
+  // dois paineis disparam a analise sozinhos ao abrir. Desligada, nenhuma
+  // chamada sai; enquanto as flags carregam tambem espera, para nao gastar
+  // antes de saber se pode (a identidade do callback muda quando a flag chega,
+  // e por isso os efeitos que dependem dele reavaliam).
+  const { flags, isLoading: carregandoFlags } = useFeatureFlags();
+  const previsaoAtiva = !isFlagDisabled(
+    flags as FeatureFlagRow[],
+    'ai_predictions_enabled'
+  );
+
   const analyzeDelays = useCallback(async (forceRefresh = false) => {
+    if (carregandoFlags) {
+      return null;
+    }
+    if (!previsaoAtiva) {
+      setError('Previsão de atrasos por IA desativada nas configurações');
+      return null;
+    }
     // Verificação de cache para evitar chamadas de IA desnecessárias
     const cacheKey = 'global_prediction';
     if (!forceRefresh && cacheRef.current[cacheKey] && (Date.now() - cacheRef.current[cacheKey].timestamp < CACHE_TTL)) {
@@ -142,7 +163,7 @@ export function useDelayPrediction() {
       setIsLoading(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [previsaoAtiva, carregandoFlags]);
 
   const getRiskColor = useCallback((risco: DelayPrediction['risco']) => {
     switch (risco) {
@@ -174,5 +195,7 @@ export function useDelayPrediction() {
     analyzeDelays,
     getRiskColor,
     getRiskLabel,
+    /** `false` quando `ai_predictions_enabled` esta desligada no banco. */
+    previsaoAtiva,
   };
 }

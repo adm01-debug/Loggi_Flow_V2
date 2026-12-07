@@ -6,20 +6,30 @@ import { Button } from "@/components/ui/button";
 export function ScrollToTop() {
   const [isVisible, setIsVisible] = useState(false);
 
+  // Etapa 052: quem rola no app e o <main id="main-content"> do MainLayout, nao
+  // a window - por isso o botao nunca aparecia. Escuta o elemento certo e cai
+  // para a window nas telas sem o MainLayout.
   useEffect(() => {
+    const mainContent = document.getElementById("main-content");
+    const target: HTMLElement | Window = mainContent ?? window;
+
     const toggleVisibility = () => {
-      if (window.scrollY > 300) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
+      const offset =
+        mainContent?.scrollTop ?? window.scrollY;
+      setIsVisible(offset > 300);
     };
 
-    window.addEventListener("scroll", toggleVisibility);
-    return () => window.removeEventListener("scroll", toggleVisibility);
+    toggleVisibility();
+    target.addEventListener("scroll", toggleVisibility, { passive: true });
+    return () => target.removeEventListener("scroll", toggleVisibility);
   }, []);
 
   const scrollToTop = () => {
+    const mainContent = document.getElementById("main-content");
+    if (mainContent) {
+      mainContent.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     window.scrollTo({
       top: 0,
       behavior: "smooth",

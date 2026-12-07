@@ -9,6 +9,8 @@ import {
   ChevronUp,
   Phone,
   Mail,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -25,12 +27,16 @@ interface RotaResultsListProps {
   rotas: TransportadoraRota[];
   isLoading?: boolean;
   onSelectRota?: (rota: TransportadoraRota) => void;
+  onEditRota?: (rota: TransportadoraRota) => void;
+  onDeleteRota?: (rota: TransportadoraRota) => void;
 }
 
 export function RotaResultsList({
   rotas,
   isLoading,
   onSelectRota,
+  onEditRota,
+  onDeleteRota,
 }: RotaResultsListProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -167,7 +173,15 @@ export function RotaResultsList({
 
                     {/* Expand button */}
                     <CollapsibleTrigger asChild>
-                      <Button variant="ghost" size="sm">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={
+                          isExpanded
+                            ? "Recolher rotas"
+                            : "Ver rotas desta transportadora"
+                        }
+                      >
                         {isExpanded ? (
                           <ChevronUp className="h-4 w-4" />
                         ) : (
@@ -213,7 +227,9 @@ export function RotaResultsList({
               <CollapsibleContent>
                 <CardContent className="pt-0">
                   {/* All routes for this carrier */}
-                  {group.rotas.length > 1 && (
+                  {(group.rotas.length > 1 ||
+                    !!onEditRota ||
+                    !!onDeleteRota) && (
                     <div className="mt-4">
                       <h4 className="text-sm font-medium mb-2">
                         Todas as rotas ({group.rotas.length})
@@ -259,6 +275,27 @@ export function RotaResultsList({
                                   Selecionar
                                 </Button>
                               )}
+                              {onEditRota && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="gap-1"
+                                  onClick={() => onEditRota(rota)}
+                                >
+                                  <Pencil className="h-3.5 w-3.5" />
+                                  Editar
+                                </Button>
+                              )}
+                              {onDeleteRota && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  aria-label="Excluir rota"
+                                  onClick={() => onDeleteRota(rota)}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
                             </div>
                           </div>
                         ))}
@@ -283,6 +320,7 @@ export function RotaResultsList({
                           window.open(
                             `https://wa.me/55${group.transportadora?.whatsapp_operacional?.replace(/\D/g, "")}`,
                             "_blank",
+                            "noopener,noreferrer",
                           )
                         }
                       >

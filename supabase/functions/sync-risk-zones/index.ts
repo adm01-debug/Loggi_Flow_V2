@@ -10,6 +10,7 @@ import { log } from "../_shared/logger.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { getWeather } from "../_shared/weather.ts";
 import { avaliarClima } from "../_shared/riskZoneFromWeather.ts";
+import { isFlagDisabled } from "../_shared/featureFlags.ts";
 
 /** Mesmo filtro de rotas abertas usado por `useDeliveryRoutes` no front. */
 const STATUS_ENCERRADOS = ["entregue", "finalizado"];
@@ -49,6 +50,28 @@ serve(async (req) => {
   );
 
   try {
+    // `weather_risk_enabled` esta no banco e nenhum lado a lia: este produtor e
+    // o unico que gasta OpenWeather (ate MAX_PONTOS chamadas por execucao do
+    // cron). Desligada, nenhuma consulta de clima sai e nenhuma zona nova e
+    // gravada; as zonas ainda validas continuam no mapa e vencem sozinhas.
+    // Flag ausente ou erro de leitura nao desliga nada.
+    const { data: flagLinhas } = await supabase
+      .from("feature_flags")
+      .select("key, is_enabled, metadata")
+      .eq("key", "weather_risk_enabled");
+
+    if (isFlagDisabled(flagLinhas, "weather_risk_enabled")) {
+      log("INFO", "Risk zone sync skipped — weather_risk_enabled is off");
+      return new Response(
+        JSON.stringify({
+          success: true,
+          skipped: "weather_risk_desativado",
+          zonas: 0,
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     const { data: entregas, error } = await supabase
       .from("entregas")
       .select("id, latitude, longitude")
