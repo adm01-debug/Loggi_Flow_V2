@@ -5,6 +5,7 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { toast } from "sonner";
 import { useFreightIntelligence } from "@/hooks/logistics/useFreightIntelligence";
 import { useExport } from "@/hooks/common/useExport";
+import { useTabNaUrl } from "@/hooks/common/useTabNaUrl";
 import { formatCurrency } from "@/lib/formatters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -56,7 +57,18 @@ const pieColors = [
 ];
 
 export default function InteligenciaFrete() {
-  const [activeTab, setActiveTab] = useState("impacto");
+  const [activeTab, setActiveTab] = useTabNaUrl(
+    [
+      "impacto",
+      "consolidacao",
+      "negociacao",
+      "simulador",
+      "auditoria",
+      "previsao",
+      "abusivos",
+    ] as const,
+    "impacto",
+  );
   const { exportToPDF } = useExport();
   const [exportando, setExportando] = useState(false);
   const {

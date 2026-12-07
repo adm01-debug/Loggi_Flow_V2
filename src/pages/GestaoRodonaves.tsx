@@ -1,8 +1,8 @@
-import { useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
+import { useTabNaUrl } from "@/hooks/common/useTabNaUrl";
 import { RTETrackingPanel } from "@/components/rodonaves/RTETrackingPanel";
 import { RTEDeliveryReceipts } from "@/components/rodonaves/RTEDeliveryReceipts";
 import { RTEOrdersPanel } from "@/components/rodonaves/RTEOrdersPanel";
@@ -28,7 +28,20 @@ import { Badge } from "@/components/ui/badge";
 
 export default function GestaoRodonaves() {
   const rte = useRodonavesTracking();
-  const [tab, setTab] = useState("tracking");
+  const [tab, setTab] = useTabNaUrl(
+    [
+      "tracking",
+      "receipts",
+      "orders",
+      "quotation",
+      "customers",
+      "pickups",
+      "selfservice",
+      "anomalies",
+      "health",
+    ] as const,
+    "tracking",
+  );
 
   return (
     <MainLayout>

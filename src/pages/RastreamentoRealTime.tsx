@@ -42,6 +42,7 @@ import { useUnifiedTracking } from "@/hooks/logistics/useUnifiedTracking";
 import { useRecordHistory } from "@/hooks/security/useAuditLogs";
 import { useGeocoding } from "@/hooks/integrations/useGeocoding";
 import { useDelayPrediction } from "@/hooks/logistics/useDelayPrediction";
+import { useTabNaUrl } from "@/hooks/common/useTabNaUrl";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
@@ -85,7 +86,10 @@ export default function RastreamentoRealTime() {
     lat: number;
     lng: number;
   } | null>(null);
-  const [activeTab, setActiveTab] = useState("mapa");
+  const [activeTab, setActiveTab] = useTabNaUrl(
+    ["mapa", "historico"] as const,
+    "mapa",
+  );
   const [focusedMarker, setFocusedMarker] = useState<string | null>(null);
 
   const shipment = useMemo(

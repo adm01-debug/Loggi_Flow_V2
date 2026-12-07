@@ -43,6 +43,7 @@ import { FilterBar } from "@/components/common/FilterBar";
 import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
+import { useTabNaUrl } from "@/hooks/common/useTabNaUrl";
 import { RewardPurchaseHistory } from "@/components/rewards/RewardPurchaseHistory";
 import { RewardDeliveryManager } from "@/components/rewards/RewardDeliveryManager";
 
@@ -121,7 +122,18 @@ export default function LojaRecompensas() {
   const { userLevel, gamificacaoAtiva } = useGamification();
   const [selectedReward, setSelectedReward] = useState<RewardItem | null>(null);
   const [confirmDialog, setConfirmDialog] = useState(false);
-  const [tab, setTab] = useState("all");
+  const [tab, setTab] = useTabNaUrl(
+    [
+      "all",
+      "alimentacao",
+      "vestuario",
+      "tecnologia",
+      "experiencia",
+      "historico",
+      "entregas",
+    ] as const,
+    "all",
+  );
   const [availabilityFilter, setAvailabilityFilter] = useState("all");
 
   const coins = userLevel?.coins || 0;
