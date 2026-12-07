@@ -4,6 +4,7 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { ScannerButton } from "@/components/scanner/ScannerButton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatsCard } from "@/components/common/StatsCard";
@@ -245,6 +246,14 @@ export default function CentralRastreamento() {
               className="pl-10"
             />
           </div>
+          {/* Etapa 166: o codigo lido vira a busca, sem trocar de rota. */}
+          <ScannerButton
+            size="sm"
+            variant="outline"
+            showLabel={false}
+            className="h-10 w-10 rounded-xl"
+            onScan={(result) => setSearchTerm(result.text.trim())}
+          />
           <Tabs
             value={filter}
             onValueChange={(v) => setFilter(v as TrackingFilter)}

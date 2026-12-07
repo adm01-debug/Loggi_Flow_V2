@@ -616,6 +616,25 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 166 (leitura de QR sem sair do fluxo)
+
+- `src/components/common/FilterBar.tsx`: nova prop `acoes` — um slot no canto
+  direito do campo de busca (o input ganha `pr-28` e o "limpar busca" anda para
+  a esquerda quando o slot existe).
+- Leitura ligada nas telas de campo, sempre em diálogo sobre a tela atual e
+  devolvendo o código ao próprio contexto:
+  - `Coletas`: o código lido vira a busca e, se bater com uma coleta, a ficha
+    dela abre por cima (`setSelectedPickup`), sem trocar de rota.
+  - `Ocorrencias`: o código cai direto na busca da lista.
+  - `CentralRastreamento`: o código cai no termo de busca do rastreio.
+  - `GestaoBox` (conferência): o código lido aloca na hora no box livre —
+    `alocarCodigo` foi extraído do `handleScan` para servir ao campo digitado e
+    à câmera.
+- `Envios` já tinha o `ScannerButton`; segue abrindo a ficha do envio pelo link
+  direto (`/envios/:id`), que é o mesmo contexto da lista.
+- Verificado: `tsc` limpo, `lint:budget` 0/0/0, `eslint` sem avisos nos 5
+  arquivos tocados, 125 testes verdes em `components/common` + páginas.
+
 ### Executado — etapa 165 (tablet com layout próprio)
 
 - `src/components/layout/AppSidebar.tsx`: entre 769px e 1024px a barra entra em

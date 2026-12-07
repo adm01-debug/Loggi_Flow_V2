@@ -51,6 +51,7 @@ import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 
 import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
+import { ScannerButton } from "@/components/scanner/ScannerButton";
 import { VirtualizedList } from "@/components/common/VirtualizedList";
 import { RealtimeBadge } from "@/components/common/RealtimeBadge";
 import { usePagination } from "@/hooks/common/usePagination";
@@ -863,6 +864,30 @@ export default function Coletas() {
           }))}
           totalFiltered={totalFiltered}
           totalOriginal={totalOriginal}
+          acoes={
+            /* Etapa 166: ler o QR sem sair da lista — o codigo lido vira a busca
+               e, se bater com uma coleta, a ficha dela abre por cima. */
+            <ScannerButton
+              size="sm"
+              variant="ghost"
+              showLabel={false}
+              className="h-10 w-10 rounded-xl"
+              onScan={(result) => {
+                const codigo = result.text.trim();
+                const achada = coletas.find(
+                  (c) =>
+                    c.codigo_rastreamento === codigo ||
+                    c.numero_coleta === codigo,
+                );
+                if (achada) {
+                  setSearch(codigo);
+                  setSelectedPickup(achada);
+                } else {
+                  setSearch(codigo);
+                }
+              }}
+            />
+          }
         />
 
         {loading ? (
