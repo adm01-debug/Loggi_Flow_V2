@@ -616,6 +616,13 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 187 (tamanho de fonte vale no shell)
+
+`useUserPreferences` gravava `--font-scale` (0,9 / 1 / 1,15 / 1,3) desde a criacao do painel e **nenhuma regra lia a variavel**: escolher Pequena, Grande ou XGrande nao mudava um pixel.
+
+- `src/index.css`: o tamanho base do documento passou a ser `calc(100% * var(--font-scale))` — 100% do padrao do navegador, nao 16px fixo. Como o shell (menu lateral, trilha, barra inferior, cabecalho) e o resto da UI usam `rem` via Tailwind, o texto cresce junto com os espacos e nada corta; na opcao Media (1) nada muda.
+- `src/lib/escalaFonte.css.test.ts` (3): a regra existe e usa a variavel, as quatro opcoes tem escala propria no hook e a escala e gravada no elemento raiz.
+
 ### Executado — etapa 186 (testes de link direto nas dez telas)
 
 Dez telas que ja guardam o estado no endereco: **Envios, Coletas, Clientes, Fornecedores, Transportadoras, Ocorrencias, Central de Rastreamento, Dashboard de Cotacoes, Dashboard de Custos e Gestao Melhor Envio**. Cada uma prova tres coisas: link colado abre no mesmo estado, remontar a tela (atualizar) mantem, e Voltar/Avancar andam pelo mesmo estado.
