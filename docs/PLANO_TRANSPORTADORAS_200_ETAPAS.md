@@ -229,11 +229,21 @@ de preço por kg, nunca cotação real.
 
 ### 006 — Neutralizar o webhook Rodonaves
 
-- [ ] Remover o mapa errado (80–85 = entregue) (R10)
-- [ ] Decidir: apagar a função ou mantê-la só para EDI/integrador futuro (R11)
-- [ ] Registrar a decisão em ADR
+- [x] Remover o mapa errado (80–85 = entregue) (R10)
+- [x] Decidir: apagar a função ou mantê-la só para EDI/integrador futuro (R11)
+- [x] Registrar a decisão em ADR
 
-**Pronto quando:** nenhum caminho do sistema marca extravio como entregue.
+> **Executado em 2026-12-07.** A tradução de código saiu do webhook e mora em
+> `supabase/functions/_shared/rodonaves-webhook-status.ts` (`statusDoWebhook`), que passa pelo dicionário
+> canônico. O mapa antigo marcava `1` como entregue — no dicionário `1` é *transferência* e a entrega é `6`
+> — e ainda lia `6` como em trânsito; agora `1` → `em_transito`, `3` → `saiu_entrega`, `6` → `entregue`,
+> e a série `80–85` é exceção de extravio/parcial (`ocorrencia`, nunca entrega). O tipo da ocorrência vem da
+> categoria de exceção (`9` → extravio, `8` → avaria, `5` → endereço incorreto, `2` → ausente), dentro de
+> `TIPOS_OCORRENCIA` — antes toda ocorrência era gravada como `atraso`. Código desconhecido continua
+> ignorado. Decisão registrada em `docs/adr/0017-rodonaves-webhook-fora-do-fluxo.md`: a função fica (é a
+> base de EDI/integrador futuro e já tem HMAC, rate limit e idempotência), mas não é o caminho do rastreio —
+> quem move o status é `sync-tracking` por consulta ativa. Contrato em
+> `tests/contracts/rodonaves-webhook-status.spec.ts` (10 casos).
 
 ### 007 — Corrigir health dos gateways
 
