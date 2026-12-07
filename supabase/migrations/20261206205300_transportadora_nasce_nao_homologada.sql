@@ -109,9 +109,11 @@ CREATE TRIGGER a_guarda_homologacao_transportadora
   BEFORE INSERT OR UPDATE ON public.transportadoras
   FOR EACH ROW EXECUTE FUNCTION public.fn_guarda_homologacao_transportadora();
 
--- 5. Coleta e pedido de cotacao so com transportadora homologada. SECURITY DEFINER para a leitura
--- nao depender da RLS de quem chama; nao expoe dado (so bloqueia) e nao e chamavel por RPC
--- (RETURNS trigger).
+-- 5. Coleta e pedido de cotacao so com transportadora homologada.
+-- SECURITY DEFINER justificado: a trava le `transportadoras.homologada` e nao pode depender da RLS
+-- de quem grava a coleta/cotacao (uma policy mais restrita faria a trava recusar transportadora
+-- homologada). Nao expoe dado (so bloqueia), nao e chamavel por RPC (RETURNS trigger) e tem
+-- `SET search_path = public`.
 CREATE OR REPLACE FUNCTION public.fn_exige_transportadora_homologada()
 RETURNS trigger
 LANGUAGE plpgsql
