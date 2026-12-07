@@ -326,9 +326,11 @@ de preço por kg, nunca cotação real.
 
 ### 012 — Testes de contrato contra os specs
 
-- [ ] Validar os bodies e respostas das ações contra os 5 specs OpenAPI versionados em `docs/integracoes/rodonaves/`
-- [ ] Rodar no CI sem chamada real
-- [ ] Falhar se um campo enviado não existir no spec
+- [x] Validar os bodies e respostas das ações contra os specs OpenAPI versionados em `docs/integracoes/rodonaves/`
+- [x] Rodar no CI sem chamada real
+- [x] Falhar se um campo enviado não existir no spec
+
+> **Executado em 2026-12-07.** Só o tracking tem spec versionado (`docs/rodonaves_tracking_openapi_v1.27.3.json`, 19 rotas); cotação, coleta, cliente, autoatendimento e unidade-cidade não têm. O contrato `tests/contracts/rodonaves-openapi.spec.ts` extrai as chamadas `apiGet`/`apiMutate` do edge e compara rota, método, chaves de query (`parameters`) e chaves de corpo (`components.schemas`) com o spec, exigindo ao menos 20 chaves validadas para não passar vazio. Gateways sem spec ficam listados explicitamente (`SEM_SPEC`): versionar o JSON em `docs/integracoes/rodonaves/` passa a validar automaticamente.
 
 **Pronto quando:** reintroduzir `CepOrigem` quebra o CI.
 
