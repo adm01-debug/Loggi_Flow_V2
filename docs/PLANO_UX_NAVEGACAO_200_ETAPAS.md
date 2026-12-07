@@ -616,6 +616,14 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 182 (404 que ajuda)
+
+A tela de 404 tinha so "Ir para o Início" e "Voltar" — beco sem saida para quem chegava por link velho e sabia o nome da tela ("clientes", "cotacoes"), nao o endereco.
+
+- Novo `src/lib/destinos404.ts`: 13 telas com rotulo, caminho e apelidos (`rastreio`, `orcamento`, `pickup`), busca sem acento e sem caixa; sem termo devolve as 6 mais usadas. 5 testes.
+- `NotFound.tsx`: campo de busca rotulado (acessivel), resultados em botoes que navegam, mensagem util quando nada casa ("Tente clientes, coletas ou custos").
+- 4 testes de tela: mais usadas, filtro por apelido, navegacao ao clicar e termo sem correspondencia.
+
 ### Executado — etapa 181 (uma tarefa por aba sem conflito)
 
 `transportadoras`, `coletas` e `entregas` ja tinham travamento otimista por coluna `version` (ficha 01-05). `clientes` e `fornecedores` nao tem essa coluna — a versao vem de `updated_at`, estampado pelo gatilho a cada escrita — e o formulario reescrevia o cadastro inteiro sem conferir nada: duas abas no mesmo cliente (ou operador e colega) e o ultimo a salvar apagava o trabalho do primeiro sem aviso.

@@ -1,13 +1,21 @@
+import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { motion } from "framer-motion";
-import { Home, ArrowLeft, MapPin } from "lucide-react";
+import { Home, ArrowLeft, MapPin, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { filtrarDestinos } from "@/lib/destinos404";
 
 const NotFound = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { goBack, canGoBack } = useNavigationHistory();
+
+  // Etapa 182: quem chega por link velho sabe o nome da tela ("clientes",
+  // "cotacoes"), nao o endereco. A busca acha a tela pelo nome que a pessoa usa.
+  const [termo, setTermo] = useState("");
+  const destinos = useMemo(() => filtrarDestinos(termo), [termo]);
 
   return (
     <div className="min-h-[100dvh] flex items-center justify-center bg-background relative overflow-hidden p-4">
@@ -132,6 +140,52 @@ const NotFound = () => {
               <ArrowLeft className="w-5 h-5" />
               Voltar
             </Button>
+          )}
+        </motion.div>
+
+        {/* Etapa 182: busca de destino — erro de endereco deixa de ser beco. */}
+        <motion.div
+          className="mt-6 sm:mt-8 text-left"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.7, duration: 0.4 }}
+        >
+          <label htmlFor="busca-404" className="sr-only">
+            Buscar uma tela
+          </label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              id="busca-404"
+              value={termo}
+              onChange={(e) => setTermo(e.target.value)}
+              placeholder="Buscar uma tela: clientes, coletas, custos…"
+              autoComplete="off"
+              className="pl-9 min-h-[44px]"
+            />
+          </div>
+          <p className="mt-3 text-xs font-medium text-muted-foreground">
+            {termo.trim() ? "Resultados" : "Telas mais usadas"}
+          </p>
+          {destinos.length > 0 ? (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {destinos.map((destino) => (
+                <Button
+                  key={destino.caminho}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => navigate(destino.caminho)}
+                  className="min-h-[40px]"
+                >
+                  {destino.rotulo}
+                </Button>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Nada encontrado para “{termo.trim()}”. Tente “clientes”, “coletas”
+              ou “custos”.
+            </p>
           )}
         </motion.div>
 
