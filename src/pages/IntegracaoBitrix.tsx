@@ -638,6 +638,9 @@ export default function IntegracaoBitrix() {
                     />
                     <Button
                       onClick={() => updateConfigMutation.mutate(webhookUrl)}
+                      disabled={updateConfigMutation.isPending}
+                      loading={updateConfigMutation.isPending}
+                      loadingText="Salvando..."
                     >
                       Salvar
                     </Button>
