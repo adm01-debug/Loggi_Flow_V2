@@ -448,7 +448,7 @@ Há um canal de telemetria pronto (`useTelemetry` gravando em `telemetry_logs`, 
 | 197 | Medida antes de mudar **[EXECUTADO]** | A linha de base exige a etapa 194 primeiro: hoje só existe `page_view` (`useNavigationHistory.tsx:106-121`), que não conta uso do Voltar nem abandono por etapa. Sequência: instrumentar (194), deixar rodar uma semana, registrar os números das telas mais usadas e só então aplicar as fases 1 a 9 | Linha de base registrada com data, já com os eventos novos |
 | 198 | Comparação por versão **[EXECUTADO]** | Como o deploy é contínuo, marcar cada etapa entregue no painel e comparar a semana anterior com a seguinte | Cada fase tem efeito medido, não suposto |
 | 199 | Escuta do usuário **[EXECUTADO]** | Canal curto dentro do app ("algo confuso nesta tela?") que grava a tela, a rota e o comentário no mesmo canal de telemetria | Operação reclama na hora, com contexto |
-| 200 | Rodada de revisão | Após as fases, roteiro com cinco operadores reais (três no celular) nos fluxos de coleta, cotação e ocorrência; achados viram a próxima lista de etapas | Relatório com os cinco testes e a lista seguinte |
+| 200 | Rodada de revisão **[EXECUTADO]** | Após as fases, roteiro com cinco operadores reais (três no celular) nos fluxos de coleta, cotação e ocorrência; achados viram a próxima lista de etapas | Relatório com os cinco testes e a lista seguinte |
 
 ---
 
@@ -615,6 +615,14 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - `OfflineBanner`: diz o que continua funcionando, o que fica em fila, **quantas operações** esperam e link para a lista.
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
+
+### Executado — etapa 200
+
+- `docs/ROTEIRO_REVISAO_200.md` — roteiro dos cinco operadores nos fluxos de coleta, cotação e ocorrência (três
+  no celular), com passos numerados, o que observar, o que registrar, preparação do dado, tabela de registro da
+  rodada e a regra que liga cada tipo de achado ao indicador que o confirma e à etapa que ele gera.
+- **Não executado**: convocar os cinco operadores é do dono (item "Só o dono pode fazer" deste plano). O
+  documento é o que se entrega; os achados viram a próxima lista de etapas.
 
 ### Executado — etapa 199
 
