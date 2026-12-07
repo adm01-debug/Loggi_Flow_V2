@@ -363,4 +363,19 @@ describe("Transportadoras — editar", () => {
     ).toBeInTheDocument();
     expect(screen.getByTestId("selecionada")).toHaveTextContent("nenhuma");
   });
+
+  it("salvar sem transportadora selecionada nao avisa sucesso, nao grava e mantem o dialogo", async () => {
+    montar("/?transportadora=editar");
+    await screen.findByText("Editar Transportadora");
+    fireEvent.click(screen.getByRole("button", { name: "Salvar Alterações" }));
+    await waitFor(() =>
+      toastDestrutivo("Não foi possível atualizar a transportadora"),
+    );
+    expect(h.toast).not.toHaveBeenCalledWith(
+      expect.objectContaining({ description: "Atualizado!" }),
+    );
+    expect(chamou("update")).toHaveLength(0);
+    expect(screen.getByText("Editar Transportadora")).toBeInTheDocument();
+    expect(busca()).toBe("?transportadora=editar");
+  });
 });

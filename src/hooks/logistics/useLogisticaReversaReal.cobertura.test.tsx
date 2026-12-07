@@ -277,7 +277,7 @@ describe("useLogisticaReversaReal", () => {
     );
   });
 
-  it("updateStatus com erro rejeita a mutacao sem avisar sucesso", async () => {
+  it("updateStatus com erro rejeita a mutacao e avisa o usuario", async () => {
     const { result } = renderHookWithQuery(() => useLogisticaReversaReal());
     await waitFor(() => expect(result.current.list.isSuccess).toBe(true));
     mocks.resultado = { data: null, error: { message: "negado" } };
@@ -290,5 +290,6 @@ describe("useLogisticaReversaReal", () => {
 
     await waitFor(() => expect(result.current.updateStatus.isError).toBe(true));
     expect(mocks.toastOk).not.toHaveBeenCalled();
+    expect(mocks.toastErro).toHaveBeenCalledWith("negado");
   });
 });

@@ -279,6 +279,27 @@ describe("PickupDialog — edição", () => {
     });
   });
 
+  it.each([
+    [
+      "já prefixada não duplica o prefixo",
+      "[LOGÍSTICA_REVERSA] obs",
+      "[LOGÍSTICA_REVERSA] obs",
+    ],
+    ["nula não grava o texto 'null'", null, "[LOGÍSTICA_REVERSA]"],
+    ["vazia fica só com o prefixo", "", "[LOGÍSTICA_REVERSA]"],
+  ])("coleta reversa com observação %s", async (_caso, obs, esperado) => {
+    render(
+      <PickupDialog
+        {...props()}
+        pickup={{ ...coleta, is_reverse: true, observacoes: obs }}
+      />,
+    );
+    fireEvent.click(salvar());
+
+    await waitFor(() => expect(mocks.update).toHaveBeenCalledTimes(1));
+    expect(mocks.update.mock.calls[0][0].observacoes).toBe(esperado);
+  });
+
   it("zero linhas afetadas é conflito: avisa, não notifica a tela nem dispara regras", async () => {
     mocks.resultadoUpdate = { error: null, count: 0 };
     const p = props();

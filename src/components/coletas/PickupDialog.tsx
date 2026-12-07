@@ -43,6 +43,15 @@ import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 type ColetaInsert = Database["public"]["Tables"]["coletas"]["Insert"];
 type ColetaUpdate = Database["public"]["Tables"]["coletas"]["Update"];
 
+const PREFIXO_REVERSA = "[LOGÍSTICA_REVERSA]";
+
+const comPrefixoReversa = (observacoes?: string | null) => {
+  const texto = observacoes ?? "";
+  return texto.startsWith(PREFIXO_REVERSA)
+    ? texto
+    : `${PREFIXO_REVERSA} ${texto}`.trimEnd();
+};
+
 interface Fornecedor {
   id: string;
   nome_fantasia: string | null;
@@ -173,7 +182,7 @@ export function PickupDialog({
         is_reverse: isReverse,
         is_urgent: isUrgent,
         observacoes: isReverse
-          ? `[LOGÍSTICA_REVERSA] ${values.observacoes}`
+          ? comPrefixoReversa(values.observacoes)
           : values.observacoes,
       };
 

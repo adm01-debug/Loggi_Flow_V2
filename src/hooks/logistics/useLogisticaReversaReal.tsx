@@ -104,8 +104,7 @@ export const useLogisticaReversaReal = () => {
       queryClient.invalidateQueries({ queryKey: ["logistica-reversa"] });
       toast.success("Solicitação de logística reversa criada com sucesso!");
     },
-    onError: (error) => {
-      // Silent fail
+    onError: () => {
       toast.error("Erro ao criar solicitação.");
     },
   });
@@ -147,6 +146,9 @@ export const useLogisticaReversaReal = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["logistica-reversa"] });
       toast.success("Status atualizado com sucesso!");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Erro ao atualizar status.");
     },
   });
 
