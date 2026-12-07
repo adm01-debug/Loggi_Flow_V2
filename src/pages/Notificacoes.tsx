@@ -187,7 +187,7 @@ export default function Notificacoes() {
       <MainLayout>
         <ErrorState
           title="Não foi possível carregar as notificações"
-          onRetry={() => pagination.refetch()}
+          onRetry={pagination.recarregar}
           error={pagination.error}
         />
       </MainLayout>

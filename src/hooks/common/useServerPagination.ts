@@ -74,6 +74,8 @@ export interface UseServerPaginationReturn<T> {
   isError: boolean;
   error: unknown;
   refetch: () => void;
+  /** Mesmo ato do `refetch`, com o nome que a tela usa no "tentar de novo". */
+  recarregar: () => void;
 }
 
 /** Com `count` do servidor, o total de paginas; sem ele, uma alem da atual enquanto ela vier cheia. */
@@ -149,6 +151,10 @@ export function useServerPagination<T>(
     isError: query.isError,
     error: query.error,
     refetch: () => {
+      void query.refetch();
+    },
+    /** Mesmo ato do "tentar de novo", com o nome que a tela usa. */
+    recarregar: () => {
       void query.refetch();
     },
   };

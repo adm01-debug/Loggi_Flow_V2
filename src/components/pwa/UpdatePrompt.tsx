@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { RefreshCw, X, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion, AnimatePresence } from "framer-motion";
+import { haTrabalhoEmAndamento } from "@/lib/momentoSeguro";
 
 export function UpdatePrompt() {
   const [showUpdate, setShowUpdate] = useState(false);
@@ -44,10 +45,22 @@ export function UpdatePrompt() {
     };
   }, []);
 
-  const handleUpdate = () => {
-    if (waitingWorker) {
+  // Etapa 125: so assume a versao nova quando nada esta em edicao — trocar o
+  // app no meio de um formulario apagaria o que o usuario digitou.
+  const aplicarSemInterromper = useCallback(() => {
+    if (!waitingWorker) return;
+    const tentar = () => {
+      if (haTrabalhoEmAndamento()) {
+        setTimeout(tentar, 3000);
+        return;
+      }
       waitingWorker.postMessage({ type: "SKIP_WAITING" });
-    }
+    };
+    tentar();
+  }, [waitingWorker]);
+
+  const handleUpdate = () => {
+    aplicarSemInterromper();
   };
 
   const handleDismiss = () => {
@@ -74,7 +87,8 @@ export function UpdatePrompt() {
               <div className="flex-1 min-w-0">
                 <h4 className="font-semibold text-sm">Nova versão disponível!</h4>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Atualize para obter as últimas melhorias.
+                  Aplicamos sozinho quando nada estiver sendo editado — nada do
+                  que você digitou será perdido.
                 </p>
               </div>
 

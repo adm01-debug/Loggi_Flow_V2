@@ -42,7 +42,10 @@ describe("Notificacoes: tempo real agrupado (etapa 216 / P-02)", () => {
     expect(TELA).toContain("useNotificacoesRealtime({");
     // O contrato da etapa: nenhum `refetch()` no caminho do aviso — e a tela nao importa mais o
     // `useRealtime` direto, quem fala com ele e o hook de notificacoes.
-    expect(TELA).not.toContain("refetch");
+    // A guarda e do caminho do aviso: o botao "tentar de novo" do estado de
+    // erro pode pedir a recarga da pagina sem furar o agrupamento (etapa 125).
+    const telaSemRetry = TELA.replace(/onRetry=\{pagination\.recarregar\}/g, "");
+    expect(telaSemRetry).not.toContain("refetch");
     expect(TELA).not.toContain('from "@/hooks/data/useRealtime"');
     // A tela nao passa `queryKey` ao tempo real: aquela invalidacao, dentro do hook, e imediata — a
     // rajada voltaria a gerar uma requisicao por aviso. As mutacoes da propria tela seguem invalidando.
