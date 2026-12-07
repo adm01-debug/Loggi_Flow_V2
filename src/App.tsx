@@ -11,7 +11,7 @@ import { MfaGateProvider } from "@/hooks/auth/useMfaGate";
 // cima). Ficou so esta, que parte das transicoes do router.
 import { NavigationProgressBar } from "@/components/common/NavigationProgressBar";
 import { useRouteAnnouncer } from "@/components/accessibility/LiveRegion";
-import { menuSections } from "@/components/layout/menuSections";
+import { nomeDaTela } from "@/lib/nomeDaTela";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { useGlobalShortcuts } from "@/hooks/common/useKeyboardShortcuts";
 import { NavigationProvider } from "@/hooks/common/useNavigationHistory";
@@ -147,10 +147,10 @@ function useAnunciarRota() {
 
   useEffect(() => {
     const rota = location.pathname;
-    const titulo = menuSections
-      .flatMap((secao) => secao.items)
-      .find((item) => item.url === rota)?.title;
-    announceRouteChange(titulo ?? document.title.split("|")[0].trim() ?? rota);
+    // Etapa 121: nome vem do menu (fonte unica), com heranca para registros
+    // filhos (/envios/123 -> Envios); titulo do documento como reserva.
+    const titulo = nomeDaTela(rota) ?? document.title.split("|")[0].trim();
+    announceRouteChange(titulo || rota);
   }, [location.pathname, announceRouteChange]);
 }
 

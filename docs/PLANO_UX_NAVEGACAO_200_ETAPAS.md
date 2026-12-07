@@ -587,3 +587,10 @@ Havia duas barras globais com progresso inventado por temporizador (150 ms e 500
 - `NavigationProgressBar.tsx`: agora acende por `useIsFetching` (tela buscando dados) e `useIsMutating` (salvar, excluir, exportar) — espera real, não temporizador — e apaga quando a espera termina ou a rota muda.
 - **Regressão da etapa 118 corrigida**: o `App.tsx` tinha `<RouteTransition>` aberto/fechado **duas vezes** (transição dupla em série); ficou um só.
 - Teste `NavigationProgressBar.test.tsx`: não acende à toa, acende durante busca de dados e durante ação, e apaga ao terminar.
+
+
+### Executado — etapa 121 · anúncio da troca de tela
+
+- O anúncio existia mas só casava rota exata do menu (`/envios/123` ficava sem nome). Novo `src/lib/nomeDaTela.ts` centraliza a regra: exato, depois pelo prefixo mais longo (`/envios/123` → "Envios"), ignorando barra final; `App.tsx` usa isto e cai no título do documento.
+- O foco no `h1` era pedido num único quadro, antes do conteúdo lazy resolver — na prática ninguém recebia o foco. `ScrollRestoration.tsx` agora tenta por até ~1 s (20 × 50 ms) e cancela o temporizador ao trocar de tela.
+- Testes: `nomeDaTela.test.ts` (4 casos) e `ScrollRestoration.test.tsx` (título que aparece depois recebe foco).

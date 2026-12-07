@@ -48,16 +48,27 @@ export function ScrollRestoration() {
       mainContent.scrollTo({ top: 0, behavior: "instant" });
     }
 
-    // Focus management — focus the h1 for screen readers
-    requestAnimationFrame(() => {
-      const h1 = mainContent.querySelector("h1");
-      if (h1 && h1 instanceof HTMLElement) {
+    // Etapa 121: a tela entra em Suspense (lazy), entao no primeiro quadro o h1
+    // pode ainda nao existir e ninguem recebia o foco. Tenta por ate ~1 s.
+    let tentativas = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const focarTitulo = () => {
+      const alvo = document.getElementById("main-content");
+      const h1 = alvo?.querySelector("h1");
+      if (h1 instanceof HTMLElement) {
         h1.setAttribute("tabindex", "-1");
         h1.focus({ preventScroll: true });
+        return;
       }
-    });
+      tentativas += 1;
+      if (tentativas < 20) timer = setTimeout(focarTitulo, 50);
+    };
+    requestAnimationFrame(focarTitulo);
 
     prevPathRef.current = location.pathname;
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, [location.pathname]);
 
   return null;
