@@ -1,6 +1,7 @@
 import { lazy, Suspense, memo } from "react";
 import { ArrowLeft, Zap, Coins, Flame, User, Trophy, LogOut, ChevronRight, History, Keyboard } from "lucide-react";
 import { RealtimeStatus } from "@/components/common/RealtimeStatus";
+import { BotaoCopiarLink } from "@/components/common/BotaoCopiarLink";
 import { SystemPulse } from "./SystemPulse";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -204,6 +205,10 @@ export const Header = memo(function Header() {
 
       {/* Right Side */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        {/* Etapa 185: o mesmo link da visao tambem fica no cabecalho, para
+            qualquer tela (nao so as que usam PageHeader). */}
+        <BotaoCopiarLink />
+
         <Suspense fallback={null}>
           <div className="hidden sm:block">
             <SLANotificationSettings />

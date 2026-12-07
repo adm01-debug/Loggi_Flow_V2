@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { BotaoCopiarLink } from "@/components/common/BotaoCopiarLink";
 
 interface PageHeaderProps {
   title: string;
@@ -70,6 +71,9 @@ export function PageHeader({
             </div>
           </div>
 
+          <div className="flex items-center gap-2">
+          {/* Etapa 185: link desta visao, com os filtros que estao na URL. */}
+          <BotaoCopiarLink />
           {(actions || children) && (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -81,6 +85,7 @@ export function PageHeader({
               {children}
             </motion.div>
           )}
+          </div>
         </div>
       </div>
     </motion.div>
