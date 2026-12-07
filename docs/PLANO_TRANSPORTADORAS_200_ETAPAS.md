@@ -9,7 +9,8 @@ cotação → coleta → rastreio → comprovante → conciliação em todas as 
   5 specs OpenAPI — tracking 1.27.3, quotation 1.19.10, customer 1.24.7, pickup 1.17.12, selfattendance 1.99.4 —,
   análise do portal dev.rodonaves, script Python de cotação) + o código deste repositório + 4 chamadas reais à
   API Rodonaves feitas hoje pelo MCP.
-- **Estado:** plano. Nenhuma etapa executada.
+- **Estado:** em execução — etapa 001 implementada em 2026-12-07; chamada real pendente dos
+  secrets RTE.
 
 ## Como ler
 
@@ -132,11 +133,20 @@ de preço por kg, nunca cotação real.
 
 ### 001 — Cotação com o payload da API v3
 
-- [ ] `simulateQuotation` passa a enviar `OriginZipCode`, `DestinationZipCode`, `TotalWeight`, `EletronicInvoiceValue`, `CustomerTaxIdRegistration`, `TotalPackages`, `Packs` (R1)
-- [ ] Manter os nomes de entrada da ação `quotation` para não quebrar o front
-- [ ] Teste com resposta gravada da API
+- [x] `simulateQuotation` passa a enviar `OriginZipCode`, `DestinationZipCode`, `TotalWeight`, `EletronicInvoiceValue`, `CustomerTaxIdRegistration`, `TotalPackages`, `Packs` (R1)
+- [x] Manter os nomes de entrada da ação `quotation` para não quebrar o front
+- [x] Teste com resposta gravada da API
 
 **Pronto quando:** a ação `quotation` devolve `Value` e `DeliveryTime` em chamada real.
+
+> **Executado em 2026-12-07.** O spec do quotation gateway em produção é **1.33.26.0** (não 1.19.10) e exige
+> também `OriginCityId`/`DestinationCityId`. Mapeamento em `supabase/functions/_shared/rodonaves-quotation.ts`
+> (helpers puros: `montaSimulacaoCotacao`, `camposObrigatoriosFaltando`, `envelopeLegado`), usado por
+> `rodonaves-api/index.ts` (`simulateQuotation` e ação `quotation`). O id da cidade vem do parâmetro ou é
+> resolvido pelo CEP em `city/zipcode`; sem ele a ação devolve 422 explicando o campo que falta. A resposta
+> ganha o envelope legado (`Valor`, `ValorFrete`, `PrazoEntrega`) que `QuotationResult` já lê. Contrato em
+> `tests/contracts/rodonaves-cotacao-payload.spec.ts` (14 casos). **Pendente:** chamada real — depende dos
+> secrets RTE, que seguem placeholder.
 
 ### 002 — Sincronização lendo `Events[]`
 
