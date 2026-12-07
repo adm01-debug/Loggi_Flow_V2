@@ -6,6 +6,7 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { useLogisticaReversaReal } from "@/hooks/logistics/useLogisticaReversaReal";
 import { type LogisticaReversa } from "@/hooks";
 import { LogisticaReversaFormDialog } from "@/components/logistics/LogisticaReversaFormDialog";
+import { useLinhasNavegaveis } from "@/hooks/ui/useLinhasNavegaveis";
 import type { PayloadReversa } from "@/hooks/logistics/logisticaReversaForm";
 import {
   RotateCcw,
@@ -60,6 +61,7 @@ export default function LogisticaReversa() {
   const listErrorMessage = list.error?.message;
   const { exportToCSV } = useExport();
   const [searchTerm, setSearchTerm] = useState("");
+  const { propsLinha } = useLinhasNavegaveis();
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editItem, setEditItem] = useState<LogisticaReversa | null>(null);
@@ -363,6 +365,7 @@ export default function LogisticaReversa() {
                       <TableRow
                         key={item.id}
                         className="hover:bg-muted/30 transition-colors"
+                        {...propsLinha({ onAbrir: () => setSelectedItem(item) })}
                       >
                         <TableCell className="font-mono text-xs text-muted-foreground">
                           #{item.id.substring(0, 8)}

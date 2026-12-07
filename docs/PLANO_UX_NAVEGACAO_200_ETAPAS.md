@@ -616,6 +616,13 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 144 (tabela operavel pelo teclado)
+
+- `src/hooks/ui/useLinhasNavegaveis.ts`: `propsLinha({ onAbrir, onSelecionar })` faz da linha uma parada de teclado — setas cima/baixo percorrem as linhas (a busca e no DOM, entao sobrevive a filtro e paginacao), Home/End vao as pontas, Enter abre e Espaco marca. Tecla dentro de botao/checkbox da linha continua sendo do botao.
+- Aplicado na **Central de Rastreamento** (Enter abre a entrega; Espaco marca a linha em foco com anel, para o operador achar onde parou) e em **Logistica Reversa** (Enter abre os detalhes).
+- As listagens em cartao (Coletas, Envios, Clientes, Transportadoras, Fornecedores) mantem o Tab normal: nao tem linha de tabela para percorrer.
+- `useLinhasNavegaveis.test.tsx` — 4 casos: setas, Home/End, Enter/Espaco e tecla dentro de botao.
+
 ### Executado — etapa 143 (pular o menu em um comando)
 
 - `src/lib/focoConteudo.ts` centraliza `irParaConteudoPrincipal()`: foca o `<main id="main-content" tabIndex={-1}>` do `MainLayout` e devolve `false` quando a tela nao tem conteudo principal.
