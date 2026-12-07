@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 
 const actions = [
@@ -69,10 +69,12 @@ const ActionButton = ({
   action,
   index,
   navigate,
+  currentPath,
 }: {
   action: (typeof actions)[0];
   index: number;
-  navigate: (p: string) => void;
+  navigate: (p: string, opts?: { state?: Record<string, unknown> }) => void;
+  currentPath: string;
 }) => {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -113,7 +115,9 @@ const ActionButton = ({
       style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      onClick={() => navigate(action.path)}
+      onClick={() =>
+        navigate(action.path, { state: { from: currentPath } })
+      }
       className={cn(
         "group/btn relative h-full py-8 sm:py-12 px-6 sm:px-10 flex flex-col items-start gap-6 sm:gap-10 transition-all duration-500 rounded-[2rem] sm:rounded-[3rem] border border-white/5 bg-white/[0.03] backdrop-blur-3xl overflow-hidden",
         "hover:border-white/20 hover:bg-white/[0.05] hover:shadow-[0_20px_80px_-15px_rgba(0,0,0,0.7)]",
@@ -202,6 +206,7 @@ const ActionButton = ({
 const QuickActions = React.forwardRef<HTMLDivElement, QuickActionsProps>(
   ({ className, ...props }, ref) => {
     const navigate = useNavigate();
+    const location = useLocation();
 
     return (
       <div
@@ -266,6 +271,7 @@ const QuickActions = React.forwardRef<HTMLDivElement, QuickActionsProps>(
                   action={action}
                   index={index}
                   navigate={navigate}
+                  currentPath={`${location.pathname}${location.search}`}
                 />
               ))}
             </div>

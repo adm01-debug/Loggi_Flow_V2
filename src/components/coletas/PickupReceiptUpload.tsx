@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getSignedDocumentUrl } from "@/services/api/storageService";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 interface PickupReceiptUploadProps {
   coletaId: string;
@@ -52,11 +53,12 @@ export function PickupReceiptUpload({
       const url = await getSignedDocumentUrl(caminho, 60 * 60 * 24 * 365);
       if (!url) throw new Error("Falha ao gerar URL do comprovante");
 
-      const { error: erroUpdate } = await supabase
+      const { error: erroUpdate, count } = await supabase
         .from("coletas")
-        .update({ comprovante_coleta_url: url })
+        .update({ comprovante_coleta_url: url }, { count: "exact" })
         .eq("id", coletaId);
       if (erroUpdate) throw erroUpdate;
+      assertGravou(count, "Anexar o comprovante da coleta");
 
       setArquivo(url);
       toast.success("Comprovante da coleta anexado.");
@@ -74,12 +76,21 @@ export function PickupReceiptUpload({
   };
 
   const remover = async () => {
-    const { error } = await supabase
+    const { error, count } = await supabase
       .from("coletas")
-      .update({ comprovante_coleta_url: null })
+      .update({ comprovante_coleta_url: null }, { count: "exact" })
       .eq("id", coletaId);
     if (error) {
       toast.error("Erro ao remover o comprovante: " + error.message);
+      return;
+    }
+    try {
+      assertGravou(count, "Remover o comprovante da coleta");
+    } catch (erro: unknown) {
+      toast.error(
+        "Erro ao remover o comprovante: " +
+          (erro instanceof Error ? erro.message : String(erro)),
+      );
       return;
     }
     setArquivo(null);

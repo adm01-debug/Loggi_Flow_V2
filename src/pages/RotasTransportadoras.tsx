@@ -106,6 +106,7 @@ export default function RotasTransportadoras() {
   return (
     <MainLayout>
       <PageHeader
+        as="h1"
         title="Rotas de Transportadoras"
         description="Busque e gerencie as rotas e praças atendidas por cada transportadora"
         icon={Route}

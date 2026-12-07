@@ -80,10 +80,14 @@ export class ErrorBoundary extends Component<Props, State> {
   };
 
   handleGoBack = () => {
-    window.history.back();
-    setTimeout(() => {
-      this.handleReset();
-    }, 100);
+    // Etapa 030: sem historico anterior o history.back() nao fazia nada e o
+    // botao "Voltar ao Seguro" parecia morto. Sem saida, a home e o seguro.
+    this.setState({ hasError: false, error: null, errorInfo: null });
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.href = "/";
+    }
   };
 
   handleGoHome = () => {

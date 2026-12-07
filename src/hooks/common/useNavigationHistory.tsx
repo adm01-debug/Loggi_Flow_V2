@@ -1,8 +1,7 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
+  useContext,
   useMemo,
   useRef,
   useState,
@@ -12,13 +11,10 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useLocalStorage } from "@/hooks/common/useLocalStorage";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
-
-interface VisitedPage {
-  path: string;
-  label: string;
-  timestamp: number;
-}
-
+import { NavigationContext } from "./navigationContext";
+import { recentPagesStorageKey } from "./recentPagesStorage";
+import { getDeclaredParent } from "./routeParents";
+import type { VisitedPage, NavigationContextValue } from "./navigationContext";
 // Route labels for display
 // eslint-disable-next-line react-refresh/only-export-components
 export const routeLabels: Record<string, string> = {
@@ -56,6 +52,8 @@ export const routeLabels: Record<string, string> = {
   "/dashboard-executivo": "Dashboard Executivo",
   "/inteligencia-frete": "Inteligência de Frete",
   "/central-rastreamento": "Central de Rastreamento",
+  "/entregas": "Entregas",
+  "/rastreamento": "Entregas",
   "/painel-otif": "Painel OTIF",
   "/kanban-entregas": "Kanban Entregas",
   "/importacao-massa": "Importação em Massa",
@@ -67,18 +65,10 @@ export const routeLabels: Record<string, string> = {
 
 const MAX_RECENT = 12;
 
-export type NavigationDirection = "forward" | "back" | "none";
 
-interface NavigationContextValue {
-  recentPages: VisitedPage[];
-  currentLabel: string;
-  direction: NavigationDirection;
-  getPageLabel: (path: string) => string;
-  goBack: () => void;
-  canGoBack: boolean;
-}
+export type NavigationDirection = 'forward' | 'back' | 'none';
 
-const NavigationContext = createContext<NavigationContextValue | null>(null);
+
 
 /**
  * Fonte única da navegacao (etapa 013 do PLANO_UX_NAVEGACAO_200_ETAPAS).
@@ -92,10 +82,27 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const storageKey = recentPagesStorageKey(user?.id);
   const [recentPages, setRecentPages] = useLocalStorage<VisitedPage[]>(
-    "recent-pages",
+    storageKey,
     [],
   );
+
+  // Etapa 050: ao trocar de usuario (ou sair), a lista em memoria passa a ser a
+  // do novo usuario. A do usuario anterior continua na chave dele, sem vazar.
+  const lastStorageKeyRef = useRef(storageKey);
+  useEffect(() => {
+    if (lastStorageKeyRef.current === storageKey) return;
+    lastStorageKeyRef.current = storageKey;
+    let stored: VisitedPage[] = [];
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      stored = raw ? (JSON.parse(raw) as VisitedPage[]) : [];
+    } catch {
+      stored = [];
+    }
+    setRecentPages(stored);
+  }, [storageKey, setRecentPages]);
   const [historyStack, setHistoryStack] = useState<string[]>([]);
   const prevPathRef = useRef(location.pathname);
   const historyStackRef = useRef<string[]>(historyStack);
@@ -186,9 +193,19 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     navigate(getFallbackPath(location.pathname));
   }, [historyStack, location.pathname, navigate]);
 
+  // Etapa 025: o Voltar anuncia o destino. Sem pilha (link direto, recarga) o
+  // destino e o pai declarado da rota, nao "In?cio".
+  const backTargetLabel = useMemo(() => {
+    const previous = historyStack[historyStack.length - 2];
+    const target = previous ?? getFallbackPath(location.pathname);
+    const page = recentPages.find((p) => p.path === target);
+    return page?.label ?? getPageLabel(target);
+  }, [historyStack, location.pathname, recentPages, getPageLabel]);
+
   const value = useMemo<NavigationContextValue>(
     () => ({
       recentPages,
+      backTargetLabel,
       currentLabel: getPageLabel(location.pathname),
       direction,
       getPageLabel,
@@ -197,6 +214,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     }),
     [
       recentPages,
+      backTargetLabel,
       getPageLabel,
       location.pathname,
       direction,
@@ -216,8 +234,12 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
  * Pai da rota atual, usado pelo Voltar quando nao ha entrada na pilha.
  * Ex.: /rastreamento/abc/xyz -> /rastreamento/abc -> /rastreamento -> /
  */
+
 // eslint-disable-next-line react-refresh/only-export-components
 export function getFallbackPath(pathname: string): string {
+  // Etapa 032: pai declarado vence a heuristica de segmento.
+  const declared = getDeclaredParent(pathname);
+  if (declared) return declared;
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length <= 1) return "/";
   return `/${segments.slice(0, -1).join("/")}`;
@@ -227,6 +249,7 @@ export function getFallbackPath(pathname: string): string {
  * Consome a navegacao do provider. Fora do provider (ex.: testes isolados de
  * componente) monta uma instancia local, para nenhum consumidor quebrar.
  */
+
 // eslint-disable-next-line react-refresh/only-export-components
 export function useNavigationHistory(): NavigationContextValue {
   const ctx = useContext(NavigationContext);
@@ -285,8 +308,13 @@ function useStandaloneNavigation(): NavigationContextValue {
     else navigate(getFallbackPath(location.pathname));
   }, [stack.length, location.pathname, navigate]);
 
+  const backTargetLabel = getPageLabel(
+    stack[stack.length - 2] ?? getFallbackPath(location.pathname),
+  );
+
   return {
     recentPages,
+    backTargetLabel,
     currentLabel: getPageLabel(location.pathname),
     direction,
     getPageLabel,

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { differenceInDays } from "date-fns";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { uniqueChannelName } from "@/lib/realtimeChannel";
-import { assertAtualizou } from "@/lib/conflitoVersao";
+import { assertAtualizou, assertGravou } from "@/lib/conflitoVersao";
 
 export interface DeliveryWithRelations {
   id: string;
@@ -185,19 +185,22 @@ export function useBoxManagement() {
       deliveryId: string;
       isCrossDocking: boolean;
     }) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("entregas")
-        .update({ is_cross_docking: isCrossDocking })
+        .update({ is_cross_docking: isCrossDocking }, { count: "exact" })
         .eq("id", deliveryId);
 
       if (error) throw error;
+      assertGravou(count, "Alterar o Cross-docking");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["box-deliveries"] });
       toast.success("Status de Cross-docking atualizado");
     },
-    onError: () => {
-      toast.error("Erro ao atualizar Cross-docking");
+    onError: (err: Error) => {
+      toast.error("Erro ao atualizar Cross-docking", {
+        description: err.message,
+      });
     },
   });
 
@@ -211,12 +214,13 @@ export function useBoxManagement() {
         .eq("box_alocado", boxId)
         .single();
 
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("entregas")
-        .update({ box_alocado: null })
+        .update({ box_alocado: null }, { count: "exact" })
         .eq("box_alocado", boxId);
 
       if (error) throw error;
+      assertGravou(count, `Liberar o BOX ${boxId}`);
 
       if (delivery) {
         await supabase.from("kanban_history").insert({
@@ -232,8 +236,8 @@ export function useBoxManagement() {
       queryClient.invalidateQueries({ queryKey: ["box-deliveries"] });
       toast.success(`BOX ${boxNumber.toString().padStart(2, "0")} liberado`);
     },
-    onError: () => {
-      toast.error("Erro ao liberar box");
+    onError: (err: Error) => {
+      toast.error("Erro ao liberar box", { description: err.message });
     },
   });
 
