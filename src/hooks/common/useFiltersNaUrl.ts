@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useFilters, type FilterConfig } from "./useFilters";
 import { useUrlState } from "./useUrlState";
@@ -27,10 +27,13 @@ export function useFiltersNaUrl<T extends object>(
   const [statusDaUrl, gravarStatus] = useUrlState(chaveStatus, "all");
   const [, setSearchParams] = useSearchParams();
 
-  const base = useFilters(data, config, {
-    search: buscaDaUrl,
-    status: statusDaUrl,
-  });
+  // Identidade estavel: o `useFilters` memoiza o estado efetivo por este
+  // objeto; um literal novo a cada render recalcularia a filtragem sempre.
+  const inicial = useMemo(
+    () => ({ search: buscaDaUrl, status: statusDaUrl }),
+    [buscaDaUrl, statusDaUrl],
+  );
+  const base = useFilters(data, config, inicial);
   // Setters do `useFilters` sao estaveis; o objeto devolvido nao e, entao as
   // dependencias sao os setters soltos e nao o `base`.
   const {

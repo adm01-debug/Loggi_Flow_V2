@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { DateRange } from "react-day-picker";
 
 export interface FilterConfig<T> {
@@ -35,12 +35,18 @@ export interface FilterState {
   [key: string]: FilterValue;
 }
 
+/**
+ * Objeto unico para quem nao passa `inicial`: garante identidade estavel, para
+ * o `useMemo` do estado efetivo nao recalcular a filtragem a cada render.
+ */
+const SEM_INICIAL: Partial<FilterState> = {};
+
 // Using a generic constraint that allows any object type
 export function useFilters<T extends object>(
   data: T[],
   config: FilterConfig<T>,
   /** Etapa 171: estado inicial vindo da URL, para o link colado abrir filtrado. */
-  inicial: Partial<FilterState> = {}
+  inicial: Partial<FilterState> = SEM_INICIAL
 ) {
   const [filters, setFilters] = useState<FilterState>(() => ({
     search: "",
@@ -48,6 +54,18 @@ export function useFilters<T extends object>(
     status: "all",
     ...inicial,
   }));
+
+  // Etapa 186: os valores que vem por `inicial` (URL) mandam tambem *depois*
+  // do primeiro render — sem isto o Voltar do navegador mudava o endereco e a
+  // lista continuava filtrada. Quem nao passa `inicial` recebe o mesmo objeto
+  // de estado, e a filtragem segue memoizada como antes.
+  const filtersEfetivos = useMemo<FilterState>(() => {
+    const comExterno = { ...filters };
+    for (const [chave, valor] of Object.entries(inicial)) {
+      if (valor !== undefined) comExterno[chave] = valor;
+    }
+    return comExterno;
+  }, [filters, inicial]);
 
   const setSearch = useCallback((value: string) => {
     setFilters((prev) => ({ ...prev, search: value }));
@@ -77,8 +95,8 @@ export function useFilters<T extends object>(
     let result = [...data];
 
     // Filtro de busca
-    if (filters.search && config.search) {
-      const searchLower = filters.search.toLowerCase();
+    if (filtersEfetivos.search && config.search) {
+      const searchLower = String(filtersEfetivos.search).toLowerCase();
       result = result.filter((item) =>
         config.search!.fields.some((field) => {
           const value = (item as Record<string, unknown>)[field as string];
@@ -88,8 +106,8 @@ export function useFilters<T extends object>(
     }
 
     // Filtro de data
-    if (filters.dateRange?.from && config.dateRange) {
-      const { from, to } = filters.dateRange;
+    if (filtersEfetivos.dateRange?.from && config.dateRange) {
+      const { from, to } = filtersEfetivos.dateRange;
       result = result.filter((item) => {
         const itemDate = new Date((item as Record<string, unknown>)[config.dateRange!.field as string] as string);
         if (to) {
@@ -100,16 +118,18 @@ export function useFilters<T extends object>(
     }
 
     // Filtro de status
-    if (filters.status && filters.status !== "all" && config.status) {
+    if (filtersEfetivos.status && filtersEfetivos.status !== "all" && config.status) {
       result = result.filter(
-        (item) => (item as Record<string, unknown>)[config.status!.field as string] === filters.status
+        (item) =>
+          (item as Record<string, unknown>)[config.status!.field as string] ===
+          filtersEfetivos.status
       );
     }
 
     // Filtros customizados
     if (config.select) {
       Object.entries(config.select).forEach(([key, selectConfig]) => {
-        const filterValue = filters[key];
+        const filterValue = filtersEfetivos[key];
         if (filterValue && filterValue !== "all") {
           result = result.filter(
             (item) => (item as Record<string, unknown>)[selectConfig.field as string] === filterValue
@@ -119,24 +139,24 @@ export function useFilters<T extends object>(
     }
 
     return result;
-  }, [data, filters, config]);
+  }, [data, filtersEfetivos, config]);
 
   const hasActiveFilters = useMemo(() => {
     return (
-      filters.search !== "" ||
-      filters.dateRange !== undefined ||
-      filters.status !== "all" ||
-      Object.keys(filters).some(
+      filtersEfetivos.search !== "" ||
+      filtersEfetivos.dateRange !== undefined ||
+      filtersEfetivos.status !== "all" ||
+      Object.keys(filtersEfetivos).some(
         (key) =>
           !["search", "dateRange", "status"].includes(key) &&
-          filters[key] !== "all" &&
-          filters[key] !== undefined
+          filtersEfetivos[key] !== "all" &&
+          filtersEfetivos[key] !== undefined
       )
     );
-  }, [filters]);
+  }, [filtersEfetivos]);
 
   return {
-    filters,
+    filters: filtersEfetivos,
     filteredData,
     setSearch,
     setDateRange,
