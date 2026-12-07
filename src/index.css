@@ -223,6 +223,28 @@ body {
   * {
     @apply border-border outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background;
   }
+
+  /* ETAPA 127 — foco visivel na navegacao em qualquer tema.
+     O anel azul sobre o menu lateral escuro e o sobre o cabecalho de mesmo
+     tom quase desaparecia; estes controles ganham anel claro com folga que
+     desenha a borda do alvo, sem depender do fundo de cada tela. */
+  :is(
+    a[href],
+    button,
+    [role="tab"],
+    [role="menuitem"],
+    [role="button"],
+    summary
+  ):focus-visible {
+    outline: 2px solid hsl(0 0% 100% / 0.95);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px hsl(var(--ring) / 0.95);
+  }
+
+  /* Sobre fundo claro (conteudo, trilha, tabela) o anel branco some: inverte. */
+  main :is(a[href], button, [role="tab"], [role="menuitem"], [role="button"], summary):focus-visible {
+    outline-color: hsl(var(--foreground) / 0.9);
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased selection:bg-primary/20 selection:text-primary transition-colors duration-300;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
