@@ -8,27 +8,12 @@ import { verifyWebhookHmac } from "../_shared/webhookSignature.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
+import { statusDoWebhook } from "../_shared/rodonaves-webhook-status.ts";
 
-// Map Rodonaves status codes to system entrega_status enum
-function mapRodonavesStatus(code: string): string | null {
-  const codeNum = parseInt(code, 10);
-  // Delivered
-  if (codeNum === 1) return "entregue";
-  // In transit
-  if ([2, 3, 4, 5, 6, 20, 21, 22, 23, 24, 25, 26, 27].includes(codeNum))
-    return "em_transito";
-  // Out for delivery
-  if ([7, 8, 9, 10].includes(codeNum)) return "saiu_entrega";
-  // Issues / occurrences (80-85 = extravio, nunca entregue)
-  if (
-    [
-      40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 60, 61, 62, 63, 64,
-      65, 70, 71, 72, 73, 80, 81, 82, 83, 84, 85,
-    ].includes(codeNum)
-  )
-    return "ocorrencia";
-  return null;
-}
+// A traducao do codigo para o status interno mora em
+// _shared/rodonaves-webhook-status.ts e passa pelo dicionario canonico:
+// 1 = transferencia, 6 = entrega, e a serie 80-85 = extravio/parcial.
+// Nenhum codigo de ocorrencia resulta em "entregue".
 
 serve(async (req: Request) => {
   const headers = getCorsHeaders(req);
@@ -147,7 +132,13 @@ serve(async (req: Request) => {
     }
 
     const entrega = entregas[0];
-    const newStatus = mapRodonavesStatus(status_code?.toString() || "");
+    const traduzido = statusDoWebhook({
+      statusCode: status_code,
+      eventCode: payload.event_code,
+      procedaCode: payload.proceda_code,
+      descricao: status_descricao,
+    });
+    const newStatus = traduzido.status;
 
     if (!newStatus) {
       log.info(`Unknown Rodonaves status code: ${status_code}`);
@@ -221,8 +212,10 @@ serve(async (req: Request) => {
       await supabaseAdmin.from("ocorrencias").insert([
         {
           entrega_id: entrega.id,
-          tipo_ocorrencia: "atraso",
-          descricao: `Rodonaves: ${status_descricao || `Código ${status_code}`}`,
+          // O tipo vem da categoria de excecao do dicionario; "atraso" fixo
+          // fazia extravio e avaria aparecerem como atraso na tela.
+          tipo_ocorrencia: traduzido.tipoOcorrencia ?? "outros",
+          descricao: `Rodonaves: ${traduzido.rotulo}`,
         },
       ]);
     }
