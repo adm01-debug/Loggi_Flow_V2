@@ -227,14 +227,21 @@ export function useConciliacao() {
         if (insertError) throw insertError;
 
         const totalImportado = items.reduce((sum, item) => sum + item.valor, 0);
-        await supabase
+        // UPDATE de conciliacoes é só admin: sem conferir, o cabeçalho ficava
+        // sem os totais e a tela avisava "itens importados".
+        const { error: cabecalhoError, count: cabecalhoCount } = await supabase
           .from("conciliacoes")
-          .update({
-            total_itens_importados: items.length,
-            valor_total_importado: totalImportado,
-            status: "em_andamento",
-          })
+          .update(
+            {
+              total_itens_importados: items.length,
+              valor_total_importado: totalImportado,
+              status: "em_andamento",
+            },
+            { count: "exact" },
+          )
           .eq("id", conciliacaoId);
+        if (cabecalhoError) throw cabecalhoError;
+        assertGravou(cabecalhoCount, "Atualizar os totais da conciliação");
 
         queryClient.invalidateQueries({ queryKey: ["conciliacoes"] });
         queryClient.invalidateQueries({
@@ -306,9 +313,10 @@ export function useConciliacao() {
       }
 
       if (updates.length > 0) {
-        await supabase
+        const { error: upsertError } = await supabase
           .from("conciliacao_itens_importados")
           .upsert(updates as never[]);
+        if (upsertError) throw upsertError;
       }
 
       // Update conciliacao totals
@@ -325,14 +333,19 @@ export function useConciliacao() {
         updatedItems?.reduce((sum, i) => sum + (i.diferenca_valor || 0), 0) ||
         0;
 
-      await supabase
+      const { error: totaisError, count: totaisCount } = await supabase
         .from("conciliacoes")
-        .update({
-          total_itens_conciliados: totalConciliados,
-          total_divergencias: totalDivergencias,
-          diferenca_total: diferencaTotal,
-        })
+        .update(
+          {
+            total_itens_conciliados: totalConciliados,
+            total_divergencias: totalDivergencias,
+            diferenca_total: diferencaTotal,
+          },
+          { count: "exact" },
+        )
         .eq("id", conciliacaoId);
+      if (totaisError) throw totaisError;
+      assertGravou(totaisCount, "Atualizar os totais da conciliação");
 
       return { matched, divergencias };
     },
@@ -403,14 +416,19 @@ export function useConciliacao() {
           updatedItems?.reduce((sum, i) => sum + (i.diferenca_valor || 0), 0) ||
           0;
 
-        await supabase
+        const { error: totaisError, count: totaisCount } = await supabase
           .from("conciliacoes")
-          .update({
-            total_itens_conciliados: totalConciliados,
-            total_divergencias: totalDivergencias,
-            diferenca_total: diferencaTotal,
-          })
+          .update(
+            {
+              total_itens_conciliados: totalConciliados,
+              total_divergencias: totalDivergencias,
+              diferenca_total: diferencaTotal,
+            },
+            { count: "exact" },
+          )
           .eq("id", selectedConciliacao.id);
+        if (totaisError) throw totaisError;
+        assertGravou(totaisCount, "Atualizar os totais da conciliação");
       }
     },
     onSuccess: () => {

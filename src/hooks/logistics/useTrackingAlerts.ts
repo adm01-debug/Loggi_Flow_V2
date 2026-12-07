@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { useServerPagination } from "@/hooks/common/useServerPagination";
 
 /**
@@ -185,11 +186,15 @@ export function useTrackingAlerts(
    */
   const darBaixa = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("rastreamento_alertas")
-        .update({ resolved: true, resolved_at: new Date().toISOString() })
+        .update(
+          { resolved: true, resolved_at: new Date().toISOString() },
+          { count: "exact" },
+        )
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Dar baixa no alerta");
       return id;
     },
     onSuccess: async () => {
