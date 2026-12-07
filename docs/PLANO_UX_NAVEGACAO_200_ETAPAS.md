@@ -616,6 +616,15 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 180 (dados frescos ao voltar para a aba)
+
+`refetchOnWindowFocus` esta desligado de proposito no `queryClient` (`src/App.tsx`) — recarregar a cada troca de janela piscava a tela e multiplicava requests. O efeito colateral era dado velho ao voltar depois de um tempo fora.
+
+- Novo `src/hooks/data/useRevalidarAoVoltarParaAba.ts`: escuta `visibilitychange` e, ao voltar para a aba depois de pelo menos 30s oculto (`MINIMO_OCULTO_MS`), chama `queryClient.refetchQueries({ type: "active", stale: true })`. So o que esta na tela e ja venceu o prazo e recarregado; trocar de aba por 2s nao dispara nada.
+- Montado em `AppRoutes()`, junto de `useGlobalShortcuts()` e `useAnunciarRota()`.
+- `useAuditLogs` ja tinha `refetchOnWindowFocus: true` proprio e continua igual.
+- 4 testes: volta apos tempo oculto, troca rapida, aba visivel o tempo todo e desmontagem sem listener orfao.
+
 ### Executado — etapa 179 (sessão sincronizada entre abas)
 
 - O `BroadcastChannel` do `@supabase/auth-js` (2.119: listener em

@@ -14,6 +14,7 @@ import { useRouteAnnouncer } from "@/components/accessibility/LiveRegion";
 import { nomeDaTela } from "@/lib/nomeDaTela";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { useGlobalShortcuts } from "@/hooks/common/useKeyboardShortcuts";
+import { useRevalidarAoVoltarParaAba } from "@/hooks/data/useRevalidarAoVoltarParaAba";
 import { NavigationProvider } from "@/hooks/common/useNavigationHistory";
 import { ConfirmProvider } from "@/components/common/ConfirmProvider";
 import { RouteTransition } from "@/components/common/PageTransition";
@@ -159,6 +160,8 @@ function useAnunciarRota() {
 function AppRoutes() {
   useGlobalShortcuts();
   useAnunciarRota();
+  // Etapa 180: voltar para a aba revalida so o que esta na tela e venceu.
+  useRevalidarAoVoltarParaAba();
 
   return (
     // Etapa 012 do plano de UX: o `key={location.pathname}` que ficava aqui
