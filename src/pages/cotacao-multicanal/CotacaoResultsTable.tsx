@@ -75,7 +75,11 @@ export function CotacaoResultsTable({ cotacoes, melhorCotacao, onRegistrar, onEs
               if (b.valor_cotado === null) return -1;
               return a.valor_cotado - b.valor_cotado;
             }).map((cot) => (
-              <TableRow key={cot.id} className={melhorCotacao?.id === cot.id ? 'bg-success/5' : ''}>
+              <TableRow
+                key={cot.id}
+                id={`cotacao-${cot.id}`}
+                className={melhorCotacao?.id === cot.id ? 'bg-success/5' : ''}
+              >
                 <TableCell className="font-medium">
                   {melhorCotacao?.id === cot.id && <Star className="w-4 h-4 text-warning inline mr-1" />}
                   {nomeTransportadora(cot)}
