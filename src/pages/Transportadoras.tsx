@@ -493,6 +493,7 @@ export default function Transportadoras() {
             detail={error?.message ||
               "Não foi possível carregar as transportadoras. Tente novamente."}
             onRetry={() => window.location.reload()}
+            error={error}
           />
         </div>
       </MainLayout>

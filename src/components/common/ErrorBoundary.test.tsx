@@ -51,10 +51,12 @@ describe("ErrorBoundary — registro de crash", () => {
     expect(rpcMock).toHaveBeenCalledTimes(1);
     expect(rpcMock.mock.calls[0][0]).toBe("registrar_crash_ui");
     const payload = rpcMock.mock.calls[0][1];
-    expect(payload).toMatchObject({
-      p_message: "render explodiu",
-      p_url: window.location.href,
-    });
+    expect(payload).toMatchObject({ p_url: window.location.href });
+    // Etapa 111: o codigo curto vai na frente da mensagem e tambem aparece na tela.
+    expect(payload.p_message).toMatch(/^[A-Z0-9]{8}: render explodiu$/);
+    const codigo = payload.p_message.split(":")[0];
+    expect(payload.p_metadata.codigoErro).toBe(codigo);
+    expect(screen.getByText(`Codigo do erro: ${codigo}`)).toBeInTheDocument();
     expect(payload.p_stack_trace).toContain("render explodiu");
     expect(payload.p_metadata.componentStack).toContain("Explode");
     expect(payload.p_metadata.userAgent).toBe(navigator.userAgent);

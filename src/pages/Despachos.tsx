@@ -327,6 +327,7 @@ export default function Despachos() {
             detail={error?.message ||
               "Nao foi possivel carregar a fila de despacho. Tente novamente."}
             onRetry={() => refetch()}
+            error={error}
           />
         </div>
       </MainLayout>

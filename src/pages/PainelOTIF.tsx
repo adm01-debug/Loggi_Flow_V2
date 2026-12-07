@@ -245,6 +245,7 @@ export default function PainelOTIF() {
             title="Erro ao carregar OTIF"
             detail={String(error?.message ?? "Falha na consulta de entregas")}
             onRetry={() => refetch()}
+            error={error}
           />
         </div>
       </MainLayout>

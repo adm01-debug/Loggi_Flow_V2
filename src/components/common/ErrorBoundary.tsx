@@ -14,16 +14,28 @@ interface State {
   hasError: boolean;
   error: Error | null;
   errorInfo: ErrorInfo | null;
+  /** Codigo curto mostrado ao usuario e gravado na telemetria (etapa 111). */
+  codigoErro: string | null;
+}
+
+/** Codigo de 8 caracteres: o que o suporte digita ao procurar o caso. */
+function gerarCodigoErro(): string {
+  return crypto.randomUUID().split("-")[0].toUpperCase();
 }
 
 export class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = { hasError: false, error: null, errorInfo: null };
+    this.state = {
+      hasError: false,
+      error: null,
+      errorInfo: null,
+      codigoErro: null,
+    };
   }
 
   static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error, errorInfo: null };
+    return { hasError: true, error, errorInfo: null, codigoErro: gerarCodigoErro() };
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
@@ -47,10 +59,11 @@ export class ErrorBoundary extends Component<Props, State> {
   private registrarCrashEmTelemetria(error: Error, errorInfo: ErrorInfo) {
     void supabase
       .rpc("registrar_crash_ui", {
-        p_message: error.message || error.name,
+        p_message: `${this.state.codigoErro ?? "SEM-CODIGO"}: ${error.message || error.name}`,
         p_stack_trace: error.stack ?? undefined,
         p_url: window.location.href,
         p_metadata: {
+          codigoErro: this.state.codigoErro,
           componentStack: errorInfo.componentStack,
           userAgent: navigator.userAgent,
           language: navigator.language,
@@ -72,7 +85,12 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   handleReset = () => {
-    this.setState({ hasError: false, error: null, errorInfo: null });
+    this.setState({
+      hasError: false,
+      error: null,
+      errorInfo: null,
+      codigoErro: null,
+    });
   };
 
   handleReload = () => {
@@ -82,7 +100,12 @@ export class ErrorBoundary extends Component<Props, State> {
   handleGoBack = () => {
     // Etapa 030: sem historico anterior o history.back() nao fazia nada e o
     // botao "Voltar ao Seguro" parecia morto. Sem saida, a home e o seguro.
-    this.setState({ hasError: false, error: null, errorInfo: null });
+    this.setState({
+      hasError: false,
+      error: null,
+      errorInfo: null,
+      codigoErro: null,
+    });
     if (window.history.length > 1) {
       window.history.back();
     } else {
@@ -153,7 +176,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   <span>Suporte Notificado</span>
                 </div>
                 <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
-                <span>ID do Erro: {crypto.randomUUID().split('-')[0].toUpperCase()}</span>
+                <span>Codigo do erro: {this.state.codigoErro}</span>
               </div>
             </div>
 

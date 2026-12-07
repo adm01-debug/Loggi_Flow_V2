@@ -131,6 +131,7 @@ export default function AdminADR() {
             detail={error?.message ||
               "Não foi possível carregar as decisões de arquitetura. Tente novamente."}
             onRetry={() => window.location.reload()}
+            error={error}
           />
         </div>
       </MainLayout>
