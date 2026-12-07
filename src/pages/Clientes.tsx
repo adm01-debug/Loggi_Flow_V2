@@ -11,6 +11,7 @@ import { useDestaqueAlterado } from "@/hooks/common/useDestaqueAlterado";
 import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { versaoMudou } from "@/lib/conflitoVersao";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -130,6 +131,9 @@ interface Cliente {
   horario_entrega: string | null;
   restricoes_entrega: string | null;
   created_at: string;
+  // Etapa 181: a lista ja traz `updated_at` no select("*"); e a versao usada
+  // para saber se outra aba salvou o mesmo registro.
+  updated_at: string | null;
   total_entregas?: number;
   entregas_pendentes?: number;
 }
@@ -286,8 +290,29 @@ export default function Clientes() {
     onError: (e) => toast.error("Erro ao cadastrar: " + e.message),
   });
 
+  // Etapa 181: duas abas no mesmo cliente. Antes de gravar, confere se outra
+  // sessao salvou depois que o formulario abriu; se salvou, a tela avisa em vez
+  // de sobrescrever o colega em silencio.
   const updateMut = useMutation({
-    mutationFn: async ({ id, d }: { id: string; d: typeof emptyForm }) => {
+    mutationFn: async ({
+      id,
+      d,
+      sobrescrever,
+    }: {
+      id: string;
+      d: typeof emptyForm;
+      sobrescrever?: boolean;
+    }) => {
+      if (!sobrescrever && sel?.updated_at) {
+        const { data: atual } = await supabase
+          .from("clientes")
+          .select("updated_at")
+          .eq("id", id)
+          .maybeSingle();
+        if (versaoMudou(sel.updated_at, atual?.updated_at)) {
+          return { conflito: true as const };
+        }
+      }
       const { error } = await supabase
         .from("clientes")
         .update({
@@ -306,8 +331,27 @@ export default function Clientes() {
         })
         .eq("id", id);
       if (error) throw error;
+      return { conflito: false as const };
     },
-    onSuccess: () => {
+    onSuccess: (resultado, vars) => {
+      if (resultado.conflito) {
+        confirm({
+          title: "Este cliente mudou em outra aba",
+          description:
+            "Outra sessão salvou este cadastro depois que você abriu o formulário. Salvar agora substitui o que ela gravou; descartar recarrega a versão nova.",
+          confirmText: "Salvar mesmo assim",
+          cancelText: "Descartar minhas mudanças",
+          verb: "Salvar",
+          type: "warning",
+          onConfirm: () => updateMut.mutate({ ...vars, sobrescrever: true }),
+          onCancel: () => {
+            qc.invalidateQueries({ queryKey: ["clientes"] });
+            setDlgEditFechar();
+            setSel(null);
+          },
+        });
+        return;
+      }
       qc.invalidateQueries({ queryKey: ["clientes"] });
       // Etapa 117: a linha salva fica destacada na lista por alguns segundos.
       if (sel) destacar(sel.id);
