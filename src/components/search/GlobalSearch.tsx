@@ -28,6 +28,7 @@ import { useGlobalSearch } from "@/hooks/common/useGlobalSearch";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useTheme } from "next-themes";
 import { useToast } from "@/hooks/ui/use-toast";
+import { EVENTO_ABRIR_BUSCA } from "@/lib/buscaGlobal";
 
 export function GlobalSearch() {
   const navigate = useNavigate();
@@ -48,8 +49,15 @@ export function GlobalSearch() {
       }
     };
 
+    // Etapa 131: o dialogo tambem abre pelo gatilho do celular.
+    const abrir = () => setIsOpen(true);
+
     document.addEventListener("keydown", down);
-    return () => document.removeEventListener("keydown", down);
+    document.addEventListener(EVENTO_ABRIR_BUSCA, abrir);
+    return () => {
+      document.removeEventListener("keydown", down);
+      document.removeEventListener(EVENTO_ABRIR_BUSCA, abrir);
+    };
   }, [setIsOpen]);
 
   // Etapa 039: a busca sai do empilhamento (fecha com `replace`) e o destino
@@ -70,7 +78,7 @@ export function GlobalSearch() {
         type="button"
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground border rounded-md hover:bg-accent transition-colors w-full max-w-[200px] md:max-w-[300px]"
+        className="flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground border rounded-md hover:bg-accent transition-colors w-full whitespace-nowrap"
       >
         <Search className="h-4 w-4" />
         <span className="flex-1 text-left">Busca rápida...</span>
