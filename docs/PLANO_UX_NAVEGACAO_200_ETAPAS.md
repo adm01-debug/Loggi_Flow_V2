@@ -616,6 +616,29 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 192 (preferência por usuário no banco)
+
+Tudo o que a etapa 191 expôs morava em `localStorage` (`logiflow-user-prefs`): trocar de navegador ou de
+máquina devolvia o operador ao tema escuro padrão, à densidade padrão e à fonte 100%. O sistema já tinha o
+padrão certo em `user_panel_preferences` (metas de SLA por usuário, com RLS e `UNIQUE(user_id)`) — faltava a
+coluna para a interface.
+
+- `supabase/migrations/20261207000000_ui_preferences_no_banco.sql`: `ADD COLUMN IF NOT EXISTS ui_preferences
+  JSONB` em `public.user_panel_preferences`, com comentário. Não cria tabela nova: reaproveita a linha que o
+  usuário já tem, o `ON DELETE CASCADE` e as políticas de RLS existentes.
+- `src/features/preferences/hooks/useUserPreferences.ts`: passa a ler e escrever a coluna. `useQuery` carrega
+  a linha do usuário; se nunca houve preferência salva, a primeira carga **sobe o que estava no navegador**
+  (ninguém perde a configuração atual); se já existe, o banco vence. `updatePreference`/`updateAccessibility`/
+  `updateGamification` gravam no `localStorage` (cache para uso deslogado e antes da resposta) **e** fazem
+  `upsert` com `onConflict: user_id`. Preferência salva antes de um campo novo existir é mesclada com o padrão,
+  então nenhum campo vira `undefined`.
+- `src/features/preferences/hooks/useUserPreferences.test.tsx` (4): deslogado só grava no navegador; logado
+  aplica o que veio do banco (classe `high-contrast` no `documentElement`, campo ausente no padrão); primeiro
+  acesso logado sobe o que estava no navegador; mudança logada chama o `upsert` com o valor novo.
+- `src/integrations/supabase/types.ts`: coluna `ui_preferences` (`Json | null`) nas três visões da tabela.
+- `PainelPreferencias`: a frase deixa de dizer "neste navegador" e passa a dizer que a escolha acompanha a
+  conta.
+
 ### Executado — etapa 191 (preferências alcançáveis pelo menu do usuário)
 
 Tema, densidade, acessibilidade e gamificação só eram alcançáveis entrando em `Configuracoes` — sair da tela
