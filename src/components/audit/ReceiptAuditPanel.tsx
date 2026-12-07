@@ -48,7 +48,7 @@ function Linha({ r }: { r: RegistroComprovante }) {
         <Badge variant={r.falhou ? "destructive" : "secondary"}>
           {rotuloUpload(r.statusUpload)}
         </Badge>
-        {r.erro && (
+        {r.erro && r.destacarErro && (
           <span className="block text-xs text-destructive mt-1">{r.erro}</span>
         )}
       </TableCell>

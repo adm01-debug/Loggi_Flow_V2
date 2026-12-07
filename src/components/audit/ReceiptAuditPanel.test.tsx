@@ -59,6 +59,7 @@ describe("ReceiptAuditPanel", () => {
         statusUpload: "success",
         statusOcr: "processed",
         falhou: false,
+        destacarErro: false,
         erro: null,
         usuario: "Ana",
       },
@@ -68,5 +69,52 @@ describe("ReceiptAuditPanel", () => {
     expect(screen.getByText("Enviado")).toBeTruthy();
     expect(screen.getByText("OCR concluído")).toBeTruthy();
     expect(screen.getByText("Ana")).toBeTruthy();
+  });
+
+  it("upload ok com OCR não executado: sem destaque de erro e com status de OCR", () => {
+    estado.retorno.data = [
+      {
+        id: "2",
+        criadoEm: "2026-12-01T10:00:00Z",
+        entregaId: "e1",
+        numeroEntrega: "ENT-9",
+        arquivo: "canhoto.jpg",
+        tamanhoBytes: 2048,
+        tipoArquivo: "image/jpeg",
+        statusUpload: "success",
+        statusOcr: "not_implemented",
+        falhou: false,
+        destacarErro: false,
+        erro: "OCR automático não implementado nesta function.",
+        usuario: "Ana",
+      },
+    ];
+    render(<ReceiptAuditPanel />);
+    expect(screen.getByText("OCR não executado")).toBeTruthy();
+    expect(screen.getByText("Enviado").className).not.toContain("destructive");
+    expect(screen.queryByText(/não implementado nesta function/)).toBeNull();
+  });
+
+  it("upload falhou: badge destrutivo e mensagem de erro visível", () => {
+    estado.retorno.data = [
+      {
+        id: "3",
+        criadoEm: "2026-12-01T10:00:00Z",
+        entregaId: "e1",
+        numeroEntrega: "ENT-9",
+        arquivo: "canhoto.jpg",
+        tamanhoBytes: 2048,
+        tipoArquivo: "image/jpeg",
+        statusUpload: "failed",
+        statusOcr: null,
+        falhou: true,
+        destacarErro: true,
+        erro: "bucket indisponível",
+        usuario: "Ana",
+      },
+    ];
+    render(<ReceiptAuditPanel />);
+    expect(screen.getByText("Falhou").className).toContain("destructive");
+    expect(screen.getByText("bucket indisponível")).toBeTruthy();
   });
 });

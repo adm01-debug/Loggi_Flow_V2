@@ -8,7 +8,7 @@ import { QUERY_STALE_TIME } from "@/lib/queryConfig";
  *
  * Quem grava: `src/components/shipping/DeliveryReceiptUpload.tsx` — uma linha por
  * tentativa (`upload_status` = success | failed, `ocr_status` = pending | processed |
- * failed). Não vai para `audit_logs`: a tabela é própria, e até aqui nenhuma tela a lia.
+ * failed | not_implemented). Não vai para `audit_logs`: a tabela é própria, e até aqui nenhuma tela a lia.
  *
  * Leitura: policy `Admins view delivery receipt audit` (SELECT, `has_role(admin)`).
  * Nenhum DDL foi preciso. Quem não é admin recebe lista vazia do RLS, por isso o hook
@@ -27,8 +27,10 @@ export interface RegistroComprovante {
   tipoArquivo: string | null;
   statusUpload: string;
   statusOcr: string | null;
-  /** `true` quando o upload falhou (status de falha ou `error_message` preenchida). */
+  /** `true` só quando `upload_status` é `failed` (regra única: marcação e filtro). */
   falhou: boolean;
+  /** `true` quando `erro` deve ser destacado: upload falhou ou `ocr_status` é `failed`. */
+  destacarErro: boolean;
   erro: string | null;
   usuario: string | null;
 }
@@ -58,6 +60,9 @@ const rotuloStatusOcr: Record<string, string> = {
   pending: "OCR pendente",
   processed: "OCR concluído",
   failed: "OCR falhou",
+  // A edge `ocr-receipt-processor` grava este status (e uma `error_message`
+  // informativa) em todo upload bem-sucedido: não é erro.
+  not_implemented: "OCR não executado",
 };
 
 export function rotuloUpload(status: string): string {
@@ -73,6 +78,7 @@ export function mapearRegistro(
   linha: LinhaComprovante,
   nomes: Map<string, string>,
 ): RegistroComprovante {
+  const falhou = linha.upload_status === "failed";
   return {
     id: linha.id,
     criadoEm: linha.created_at,
@@ -83,7 +89,8 @@ export function mapearRegistro(
     tipoArquivo: linha.file_type,
     statusUpload: linha.upload_status,
     statusOcr: linha.ocr_status,
-    falhou: linha.upload_status === "failed" || !!linha.error_message,
+    falhou,
+    destacarErro: falhou || linha.ocr_status === "failed",
     erro: linha.error_message,
     usuario: linha.user_id ? (nomes.get(linha.user_id) ?? null) : null,
   };
