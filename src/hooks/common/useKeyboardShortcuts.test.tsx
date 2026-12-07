@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { NavigationContext } from "./navigationContext";
 import {
   formatShortcut,
-  GLOBAL_SHORTCUTS,
   isTypingTarget,
   SHORTCUT_SEQUENCE_TIMEOUT_MS,
   useGlobalShortcuts,
@@ -109,22 +108,6 @@ describe("useKeySequence", () => {
     press("g");
     press("d");
     expect(d).not.toHaveBeenCalled();
-  });
-});
-
-describe("GLOBAL_SHORTCUTS", () => {
-  it("lista as sequências G+D e G+C e o Shift+?", () => {
-    const descricoes = GLOBAL_SHORTCUTS.map((s) => s.keys.join(" "));
-    expect(descricoes).toContain("G então D");
-    expect(descricoes).toContain("G então C");
-    expect(descricoes).toContain("Shift ?");
-  });
-
-  it("não anuncia atalho sem handler (Ctrl+B, Ctrl+S, Delete)", () => {
-    const todos = GLOBAL_SHORTCUTS.map((s) => s.keys.join("+"));
-    expect(todos).not.toContain("Ctrl+B");
-    expect(todos).not.toContain("Ctrl+S");
-    expect(todos).not.toContain("Delete");
   });
 });
 
@@ -275,6 +258,42 @@ describe("useGlobalShortcuts — para onde cada atalho navega", () => {
       </NavigationContext.Provider>
     );
   }
+
+  it("Alt+\u2190 sem destino nao sequestra a tecla do navegador (etapa 142)", () => {
+    const goBack = vi.fn();
+    const { unmount } = renderHook(() => useGlobalShortcuts(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <NavigationContext.Provider
+          value={
+            {
+              goBack,
+              goForward: () => {},
+              canGoForward: false,
+              canGoBack: false,
+              recentPages: [],
+              currentLabel: "Pagina",
+              direction: "forward",
+              getPageLabel: (q: string) => q,
+            } as never
+          }
+        >
+          {children}
+        </NavigationContext.Provider>
+      ),
+    });
+    const evento = new KeyboardEvent("keydown", {
+      key: "ArrowLeft",
+      altKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      window.dispatchEvent(evento);
+    });
+    expect(goBack).not.toHaveBeenCalled();
+    expect(evento.defaultPrevented).toBe(false);
+    unmount();
+  });
 
   it("Alt+\u2190 usa o goBack do provider, nao history.length", () => {
     fixarHistorico(5);

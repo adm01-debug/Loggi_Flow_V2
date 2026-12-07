@@ -616,6 +616,13 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapas 139 a 142 (teclado: menu, tabulacao, foco e atalhos)
+
+- **139** — `src/lib/menuTeclado.ts` e `src/hooks/ui/useMenuTeclado.ts`: setas cima/baixo percorrem os itens do menu (abrem a secao fechada ao passar), Home/End vao as pontas, Enter abre o item em foco e Esc fecha a secao do item. O `<nav id="sidebar-menu">` recebe o `onKeyDown`, cada `Collapsible` leva `data-secao-id` e cada gatilho `data-gatilho-secao`, entao o foco nao escapa para o conteudo no meio da lista. 4 testes em `menuTeclado.test.ts`.
+- **140** — o botao recolher/expandir do menu era o ultimo elemento do DOM da sidebar e o Tab passava pelo menu inteiro antes de alcancar; foi movido para logo depois do logo, com `aria-expanded` e `aria-controls="sidebar-menu"`. Com a sidebar recolhida os itens ficavam sem nome acessivel: gatilhos de secao, itens de menu, gamificacao, admin, Assistente IA e Configuracoes ganharam `aria-label`/`title`. `AppSidebar.test.tsx` cobre a ordem de tabulacao e os nomes.
+- **141** — o bloco `ETAPA 127` do `index.css` so invertia o contorno dentro de `main`; no tema claro cabecalho, trilha, barra inferior e botoes de acao ficavam claros e o foco sumia. O bloco `ETAPA 141` aplica `outline-color: hsl(var(--foreground) / 0.95)` em `.light` e `.high-contrast.light`. O `MobileBottomNav` perdeu o `focus:outline-none`, que anulava o contorno global. `focoTemas.css.test.ts` guarda a regra.
+- **142** — `GlobalShortcut` ganhou `conflito?: string` e a lista `GLOBAL_SHORTCUTS` passou a explicar Alt+seta esquerda, Alt+seta direita e Ctrl+K (teclas que o navegador usa). Alt+seta esquerda sem destino no app nao e mais sequestrado: o atalho fica desabilitado e o navegador volta a pagina normalmente. O guia de atalhos (`KeyboardShortcutsHelp`) mostra a nota abaixo da descricao.
+
 ### Executado — etapas 125 e 126 (atualização sem derrubar formulário · convite de instalação no momento certo)
 
 Criado `src/lib/momentoSeguro.ts` com `haTrabalhoEmAndamento()` (diálogo aberto, texto marcado com `data-em-edicao` ou campo em foco), `marcarEdicao()` e a contagem de usos do app (`registrarUso()`/`usosDoApp()`, chave `loggi:usos`), com 5 testes.
