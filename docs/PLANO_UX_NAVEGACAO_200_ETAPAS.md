@@ -616,6 +616,14 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 183 (redirecionamentos antigos)
+
+Link antigo (e-mail de notificacao, favorito, documento) caia no 404: as telas mudaram de nome ao longo do projeto e nada apontava do endereco velho para o novo.
+
+- Novo `src/lib/redirecionamentos.ts`: 13 enderecos descontinuados mapeados (`/dashboard`, `/home`, `/visao-geral` -> `/`; `/tracking`, `/rastreio` -> `/central-rastreamento`; `/cotacoes` -> `/dashboard-cotacoes`; `/auditoria` -> `/audit-trail`; `/usuarios` -> `/gerenciamento-usuarios`; `/relatorios-pdf` -> `/relatorio-pdf`; e os detalhes no singular `/envio/:id`, `/coleta/:id`, `/ocorrencia/:id`, `/entrega/:id`).
+- Rotas registradas em `src/App.tsx` com `<Navigate replace>` — nao sujam o historico — e `RedirecionarAntigo` para as que carregam `:id`, repassando o parametro.
+- 5 testes: parametro repassado, destino fixo, enderecos internos, sem repeticao, `/dashboard` caindo no inicio.
+
 ### Executado — etapa 182 (404 que ajuda)
 
 A tela de 404 tinha so "Ir para o Início" e "Voltar" — beco sem saida para quem chegava por link velho e sabia o nome da tela ("clientes", "cotacoes"), nao o endereco.
