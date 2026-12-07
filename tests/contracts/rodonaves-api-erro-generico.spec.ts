@@ -59,7 +59,9 @@ describe("rodonaves-api: detalhe do parceiro so no log", () => {
   });
 
   it("a resposta de erro usa o texto do codigo que nos lancamos, nao o do parceiro", () => {
-    expect(blocoHandler).toContain("error: MENSAGEM_POR_CODIGO[error.code],");
+    // A mensagem publica e a nossa traducao (etapa 010) ou o texto do codigo;
+    // o texto cru do parceiro (`error.message`) nunca vai para a resposta.
+    expect(blocoHandler).toContain("?? MENSAGEM_POR_CODIGO[error.code],");
     expect(blocoHandler).not.toContain("error: error.message");
     expect(blocoHandler).toContain("code: error.code,");
     expect(blocoHandler).toContain("gateway: error.gateway,");
