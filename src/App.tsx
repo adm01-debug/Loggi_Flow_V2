@@ -170,7 +170,6 @@ function AppRoutes() {
           comportamento. Uma rota por linha tambem e o que o inventario de
           rotas (scripts/inventario/gerar-rotas.mjs) le. */}
       <RouteTransition>
-      <RouteTransition>
       {/* prettier-ignore */}
       <Routes>
         <Route path="/auth" element={<Auth />} />
@@ -243,7 +242,6 @@ function AppRoutes() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-      </RouteTransition>
       </RouteTransition>
     </div>
   );
