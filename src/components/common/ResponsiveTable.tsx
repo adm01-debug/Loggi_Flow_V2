@@ -2,7 +2,9 @@ import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/common/useMediaQuery";
 import { useLinhasNavegaveis } from "@/hooks/ui/useLinhasNavegaveis";
+import { usePuxarParaAtualizar } from "@/hooks/ui/usePuxarParaAtualizar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Loader2, ArrowDown } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -42,6 +44,8 @@ interface ResponsiveTableProps<T> {
   rowClassName?: (item: T) => string | undefined;
   /** Enquanto carrega, mostra linhas/cartoes de esqueleto no lugar dos dados. */
   carregando?: boolean;
+  /** Etapa 164: no celular, puxar a lista para baixo recarrega. */
+  onRecarregar?: () => unknown;
   className?: string;
   emptyState?: ReactNode;
 }
@@ -64,11 +68,18 @@ export function ResponsiveTable<T>({
   selecionado,
   rowClassName,
   carregando,
+  onRecarregar,
   className,
   emptyState,
 }: ResponsiveTableProps<T>) {
   const isMobile = useIsMobile();
   const { propsLinha } = useLinhasNavegaveis();
+  const { distancia, atualizando } = usePuxarParaAtualizar(
+    async () => {
+      await onRecarregar?.();
+    },
+    Boolean(onRecarregar) && isMobile,
+  );
 
   if (!carregando && data.length === 0 && emptyState) {
     return <>{emptyState}</>;
@@ -129,9 +140,32 @@ export function ResponsiveTable<T>({
     const detalhes = columns.filter((c) => c.priority === 2 || c.priority === 3);
 
     return (
+      <div>
+      {(distancia > 0 || atualizando) && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center justify-center gap-2 text-xs text-muted-foreground overflow-hidden transition-[height]"
+          style={{ height: atualizando ? 36 : distancia }}
+        >
+          {atualizando ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Atualizando…
+            </>
+          ) : (
+            <ArrowDown
+              className="h-4 w-4"
+              style={{ transform: `rotate(${distancia >= 40 ? 180 : 0}deg)` }}
+              aria-hidden="true"
+            />
+          )}
+        </div>
+      )}
       <ul
         aria-label={ariaLabel}
         data-lista-navegavel=""
+        aria-busy={atualizando || undefined}
         className={cn("space-y-3", className)}
       >
         {data.map((item, index) => {
@@ -183,6 +217,7 @@ export function ResponsiveTable<T>({
           );
         })}
       </ul>
+      </div>
     );
   }
 

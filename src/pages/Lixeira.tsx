@@ -109,6 +109,7 @@ export default function Lixeira() {
     return (
       <ResponsiveTable
         ariaLabel="Registros excluídos"
+        onRecarregar={refetch}
         data={visiveis}
         keyExtractor={(registro) => `${registro.tabela}-${registro.id}`}
         columns={[

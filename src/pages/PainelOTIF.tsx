@@ -480,6 +480,7 @@ export default function PainelOTIF() {
             ) : (
               <ResponsiveTable
                 ariaLabel="Desempenho por transportadora"
+                onRecarregar={refetch}
                 data={transportadoraStats}
                 keyExtractor={(t) => t.id}
                 columns={[

@@ -430,6 +430,7 @@ export default function ExportacaoDados() {
               <>
               <ResponsiveTable
                 ariaLabel="Prévia dos registros para exportação"
+                onRecarregar={refetch}
                 data={rows.slice(0, 100)}
                 keyExtractor={(r) => r.id}
                 columns={[

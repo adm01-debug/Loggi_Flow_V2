@@ -401,6 +401,7 @@ export default function DashboardCotacoes() {
             ) : (
               <ResponsiveTable
                 ariaLabel="Cotações"
+                onRecarregar={refetch}
                 data={filtered}
                 keyExtractor={(cotacao) => cotacao.id}
                 columns={[
