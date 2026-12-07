@@ -25,6 +25,8 @@ import {
 } from "./calcularIndicadores";
 import { useEventosNavegacao } from "./useEventosNavegacao";
 import { LinhaDeBaseNavegacao } from "./LinhaDeBaseNavegacao";
+import { ComparacaoPorEtapa } from "./ComparacaoPorEtapa";
+import { useMarcosNavegacao } from "./useMarcosNavegacao";
 
 const DISPOSITIVOS: TipoDispositivo[] = ["celular", "computador"];
 
@@ -201,6 +203,7 @@ const TABELAS: {
 
 export function NavegacaoIndicadores() {
   const { eventos, carregando, erro, atualizadoEm, recarregar } = useEventosNavegacao();
+  const { marcos } = useMarcosNavegacao();
   const [dispositivo, setDispositivo] = useState<TipoDispositivo | "todos">("todos");
 
   const atual = useMemo(
@@ -312,6 +315,8 @@ export function NavegacaoIndicadores() {
       </div>
 
       <LinhaDeBaseNavegacao calc={calcAtual} />
+
+      <ComparacaoPorEtapa eventos={eventos} marcos={marcos} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         {TABELAS.map((tabela) => (

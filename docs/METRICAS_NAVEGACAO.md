@@ -51,6 +51,23 @@ usa para medir o efeito de cada fase entregue.
 O cálculo fica em `calcularIndicadores.ts` (função pura, testada), separado da
 consulta, para o painel nunca depender de uma consulta por número.
 
+## Comparacao por versao
+
+Cada linha de base registrada (etapa 197) marca a hora em que uma etapa foi entregue.
+O bloco **Comparacao por versao** do painel pega esse instante e mostra, para a mesma
+etapa, a semana **antes** × a semana **depois**:
+
+| Coluna | Leitura |
+| --- | --- |
+| Voltar | Queda é o esperado quando a tela foi corrigida |
+| Clique repetido | Queda é o esperado quando o botão passou a responder |
+| Erro de campo | Queda é o esperado quando o rótulo/máscara foi corrigido |
+| Pessoas | Aumento pode ser mais gente usando, não regressão — leia junto com as outras |
+
+A comparação só aparece depois que a semana seguinte ao marco fecha; antes disso a
+janela "depois" está incompleta. Um marco por etapa: se a mesma etapa for marcada
+duas vezes, vale o mais recente.
+
 ## Origem dos eventos por dispositivo
 
 `enviarTelemetria` grava `device_info.tipo` (`celular` quando a largura da tela é
