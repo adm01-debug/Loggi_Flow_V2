@@ -56,3 +56,7 @@ deno.lock
 
 # relatorio de cobertura gerado por `npm run test:coverage` (nao versionar)
 coverage/
+
+# saida do `npx playwright test` (relatorio, traces, videos)
+playwright-report/
+test-results/
