@@ -1,3 +1,4 @@
+-- SECURITY DEFINER justificado: nenhuma funcao nova; as policies usam has_role (DEFINER ja existente, ADR 0014).
 -- Duas tabelas de `public` tinham SELECT so "da propria linha" e duas telas liam
 -- o conjunto inteiro, entao liam um recorte de 1 linha sem erro nenhum.
 -- Medido no banco vivo em 2026-12-07 com `set local role authenticated` + claim `sub`:
