@@ -77,7 +77,7 @@ export function IPAccessRuleDialog({
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="sticky bottom-0">
           <Button variant="outline" onClick={() => { onOpenChange(false); onReset(); }}>Cancelar</Button>
           <Button onClick={onAdd} disabled={isPending}>
             {isPending ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Adicionando...</> : "Adicionar"}

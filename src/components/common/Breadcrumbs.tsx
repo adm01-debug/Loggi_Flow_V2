@@ -60,6 +60,8 @@ const routeLabels: Record<string, string> = {
   "/dashboard-executivo": "Dashboard Executivo",
   "/inteligencia-frete": "Inteligência de Frete",
   "/central-rastreamento": "Central de Rastreamento",
+  "/entregas": "Entregas",
+  "/rastreamento": "Entregas",
   "/painel-otif": "Painel OTIF",
   "/painel-sla": "Painel SLA",
   "/kanban-entregas": "Kanban Entregas",
@@ -86,6 +88,8 @@ const routeCategories: Record<string, { label: string; path: string }> = {
   "/ocorrencias": { label: "Operações", path: "/envios" },
   "/kanban-entregas": { label: "Operações", path: "/envios" },
   "/central-rastreamento": { label: "Operações", path: "/envios" },
+  "/entregas": { label: "Operações", path: "/envios" },
+  "/rastreamento": { label: "Operações", path: "/envios" },
   "/transportadoras": { label: "Rede Logística", path: "/transportadoras" },
   "/rotas-transportadoras": {
     label: "Rede Logística",

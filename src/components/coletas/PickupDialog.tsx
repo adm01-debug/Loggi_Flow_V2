@@ -37,6 +37,8 @@ import { cn } from "@/lib/utils";
 import { Coleta as Pickup, ColetaStatus, ColetaTipo } from "./types";
 import { Database } from "@/integrations/supabase/types";
 import { assertAtualizou } from "@/lib/conflitoVersao";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 
 type ColetaInsert = Database["public"]["Tables"]["coletas"]["Insert"];
 type ColetaUpdate = Database["public"]["Tables"]["coletas"]["Update"];
@@ -73,7 +75,14 @@ export function PickupDialog({
   const [isReverse, setIsReverse] = useState(pickup?.is_reverse || false);
   const [isUrgent, setIsUrgent] = useState(pickup?.is_urgent || false);
 
-  const { register, handleSubmit, reset, setValue, watch } = useForm({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    watch,
+    formState: { isDirty },
+  } = useForm({
     defaultValues: pickup || {
       fornecedor_id: "",
       endereco_coleta: "",
@@ -88,6 +97,14 @@ export function PickupDialog({
       is_urgent: false,
       custo_estimado: 0,
     },
+  });
+
+  // Etapa 076: Esc e clique fora só abandonam a coleta depois de confirmar.
+  const { confirm } = useConfirm();
+  const guard = useDirtyDialogGuard({
+    isDirty,
+    confirm,
+    onConfirmClose: () => onOpenChange(false),
   });
 
   useEffect(() => {
@@ -232,7 +249,10 @@ export function PickupDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] max-h-[95vh] overflow-y-auto bg-black/95 border-white/10 backdrop-blur-2xl rounded-[2.5rem] p-8 scrollbar-none shadow-2xl">
+      <DialogContent
+        {...guard}
+        className="sm:max-w-[700px] max-h-[95vh] overflow-y-auto bg-black/95 border-white/10 backdrop-blur-2xl rounded-[2.5rem] p-8 scrollbar-none shadow-2xl"
+      >
         <DialogHeader className="mb-8">
           <div className="flex items-center justify-between">
             <DialogTitle className="font-black text-3xl tracking-tighter uppercase italic text-white flex items-center gap-3">

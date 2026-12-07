@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
@@ -177,8 +178,12 @@ export default function Coletas() {
     open: abrirDialogo,
     close: fecharDialogo,
   } = useDialogQueryParam("coleta");
-  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [selectedPickup, setSelectedPickup] = useState<Coleta | null>(null);
+  // Etapa 069: a ficha da coleta mora na URL (/coletas/:id). O objeto
+  // `selectedPickup` continua sendo a fonte dos dados; o id so define se a
+  // ficha esta aberta, e a ficha busca a coleta quando chega por link direto.
+  const { id: idColeta } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [pickupToDelete, setPickupToDelete] = useState<Coleta | null>(null);
   const { playAction } = useAudioFeedback();
   const [activeView, setActiveView] = useState("grid");
@@ -243,6 +248,37 @@ export default function Coletas() {
    * snapshot volta a apontar para a linha recém-lida (versão, status e peso
    * esperado inclusive).
    */
+  // Link direto para /coletas/:id: a ficha abre com a coleta que o banco
+  // tem, nao com um snapshot vazio.
+  useEffect(() => {
+    if (!idColeta || selectedPickup?.id === idColeta) return;
+    const naLista = coletas.find((c) => c.id === idColeta);
+    if (naLista) {
+      // setState fora do corpo do efeito: evita render em cascata no commit.
+      const t = setTimeout(() => setSelectedPickup(naLista), 0);
+      return () => clearTimeout(t);
+    }
+    supabase
+      .from("coletas")
+      .select(
+        `id, numero_coleta, endereco_coleta, contato_coleta, tipo_coleta,
+         fornecedor_id, transportadora_id, data_prevista_coleta,
+         data_efetiva_coleta, data_recebimento, qtd_volumes, qtd_recebida,
+         responsavel_recebimento, comprovante_coleta_url,
+         peso_estimado_kg, peso_efetivo, codigo_rastreamento, status,
+         observacoes, is_reverse, is_urgent, custo_estimado, custo_real,
+         created_at, version,
+         fornecedores!fk_coletas_fornecedor(razao_social, nome_fantasia),
+         transportadoras!fk_coletas_transportadora(nome_fantasia)`,
+      )
+      .eq("id", idColeta)
+      .is("deleted_at", null)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) setSelectedPickup(data as unknown as Coleta);
+      });
+  }, [idColeta, coletas, selectedPickup]);
+
   const recarregarSelecionada = useCallback(async () => {
     const { data } = await refetch();
     setSelectedPickup((atual) =>
@@ -841,7 +877,7 @@ export default function Coletas() {
                         onClick={() => {
                           playAction();
                           setSelectedPickup(c);
-                          setIsDetailsOpen(true);
+                          navigate(`/coletas/${c.id}`);
                         }}
                       >
                         <CardContent className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -1032,13 +1068,15 @@ export default function Coletas() {
       />
 
       <PickupDetailsDialog
-        open={isDetailsOpen}
-        onOpenChange={setIsDetailsOpen}
+        open={!!idColeta}
+        onOpenChange={(aberto) => {
+          if (!aberto) navigate("/coletas");
+        }}
         pickup={selectedPickup}
         statusConfig={statusConfig}
         onStatusUpdate={recarregarSelecionada}
         onEdit={(c) => {
-          setIsDetailsOpen(false);
+          navigate("/coletas");
           setSelectedPickup(c);
           abrirDialogo("editar");
         }}

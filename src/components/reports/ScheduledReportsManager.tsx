@@ -8,6 +8,7 @@ import {
   Play,
   Pencil,
 } from "lucide-react";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,6 +30,7 @@ import { getFrequencyLabel, getReportIcon } from "./reportOptions";
 import { ScheduledReportForm } from "./ScheduledReportForm";
 
 export function ScheduledReportsManager() {
+  const { confirmDelete } = useConfirm();
   const {
     reports,
     isLoading,
@@ -260,7 +262,12 @@ export function ScheduledReportsManager() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => deleteReport.mutate(report.id)}
+                        onClick={() =>
+                          confirmDelete(report.name ?? "este relatório", () =>
+                            deleteReport.mutate(report.id),
+                          )
+                        }
+                        aria-label="Excluir agendamento"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>

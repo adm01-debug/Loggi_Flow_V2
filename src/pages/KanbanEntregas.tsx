@@ -137,7 +137,7 @@ function EntregaCard({
               ? "shadow-xl ring-2 ring-primary border-primary scale-105 z-50"
               : "hover:border-primary/30",
           )}
-          onClick={() => navigate(`/rastreamento/${entrega.id}`)}
+          onClick={() => navigate(`/entregas/${entrega.id}`)}
         >
           <div className="flex items-start justify-between mb-2">
             <div className="flex items-center gap-2">

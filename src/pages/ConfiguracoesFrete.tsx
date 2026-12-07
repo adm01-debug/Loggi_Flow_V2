@@ -2,6 +2,9 @@
 import { useState } from "react";
 import { sanitizarUrlSupabase } from "@/lib/supabaseEnv";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
+import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import {
   Card,
   CardContent,
@@ -99,14 +102,36 @@ interface FreightMapping {
 }
 
 export default function FreightConfig() {
+  const { confirmDelete } = useConfirm();
   const queryClient = useQueryClient();
   const [selectedCarrierId, setSelectedCarrierId] = useState<string>("");
   const [carrierFilter, setCarrierFilter] = useState("");
   const [novaRegiao, setNovaRegiao] = useState("");
-  const [novaRegiaoModal, setNovaRegiaoModal] = useState(false);
-  const [novoGatewayModal, setNovoGatewayModal] = useState(false);
+  // Etapa 067: os dois modais de criação moram na URL, então o Voltar fecha.
+  const {
+    isOpen: novaRegiaoModal,
+    open: setNovaRegiaoModal,
+    close: fecharRegiao,
+  } = useDialogQueryParam("nova-regiao");
+  const {
+    isOpen: novoGatewayModal,
+    open: setNovoGatewayModal,
+    close: fecharGateway,
+  } = useDialogQueryParam("novo-gateway");
   const [novoGatewayTransp, setNovoGatewayTransp] = useState("");
   const [novoGatewayUrl, setNovoGatewayUrl] = useState("");
+  // Etapa 076: Esc e clique fora só abandonam a região ou o gateway depois de confirmar.
+  const { confirm } = useConfirm();
+  const guardRegiao = useDirtyDialogGuard({
+    isDirty: novaRegiao.trim().length > 0,
+    confirm,
+    onConfirmClose: fecharRegiao,
+  });
+  const guardGateway = useDirtyDialogGuard({
+    isDirty: novoGatewayUrl.trim().length > 0 || novoGatewayTransp.length > 0,
+    confirm,
+    onConfirmClose: fecharGateway,
+  });
   const [novoGatewayCodigo, setNovoGatewayCodigo] = useState("");
   const [parserCarrierId, setParserCarrierId] = useState("");
   // Os dois interruptores desta aba eram `useState(true)` sem persistência e sem
@@ -287,7 +312,7 @@ export default function FreightConfig() {
     },
     onSuccess: () => {
       toast.success("Gateway criado!");
-      setNovoGatewayModal(false);
+      fecharGateway();
       setNovoGatewayTransp("");
       setNovoGatewayUrl("");
       setNovoGatewayCodigo("");
@@ -338,7 +363,7 @@ export default function FreightConfig() {
     const next = Array.from(new Set([...atual, novaRegiao.trim()]));
     updateCarrier.mutate({ id: selectedCarrier.id, regioes_atendidas: next });
     setNovaRegiao("");
-    setNovaRegiaoModal(false);
+    fecharRegiao();
   };
 
   return (
@@ -595,7 +620,7 @@ export default function FreightConfig() {
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => setNovaRegiaoModal(true)}
+                              onClick={() => setNovaRegiaoModal()}
                             >
                               <Plus className="h-4 w-4 mr-2" />
                               Nova Região
@@ -1015,8 +1040,13 @@ export default function FreightConfig() {
                               variant="ghost"
                               className="text-destructive"
                               onClick={() =>
-                                rule.id && deleteRule.mutate(rule.id)
+                                rule.id &&
+                                confirmDelete(
+                                  `regra de ${rule.event_type}`,
+                                  () => deleteRule.mutate(rule.id as string),
+                                )
                               }
+                              aria-label={`Excluir regra de ${rule.event_type}`}
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
@@ -1145,7 +1175,7 @@ export default function FreightConfig() {
                   <Button
                     className="w-full h-12 border-dashed border-2 rounded-xl"
                     variant="outline"
-                    onClick={() => setNovoGatewayModal(true)}
+                    onClick={() => setNovoGatewayModal()}
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Novo Gateway de Resposta
@@ -1334,8 +1364,13 @@ export default function FreightConfig() {
           </TabsContent>
         </Tabs>
 
-        <Dialog open={novaRegiaoModal} onOpenChange={setNovaRegiaoModal}>
-          <DialogContent>
+        <Dialog
+          open={novaRegiaoModal}
+          onOpenChange={(open) =>
+            open ? setNovaRegiaoModal() : fecharRegiao()
+          }
+        >
+          <DialogContent {...guardRegiao}>
             <DialogHeader icon={<Map className="h-5 w-5" />}>
               <DialogTitle>Nova Região na Malha</DialogTitle>
               <DialogDescription>
@@ -1376,8 +1411,13 @@ export default function FreightConfig() {
           </DialogContent>
         </Dialog>
 
-        <Dialog open={novoGatewayModal} onOpenChange={setNovoGatewayModal}>
-          <DialogContent>
+        <Dialog
+          open={novoGatewayModal}
+          onOpenChange={(open) =>
+            open ? setNovoGatewayModal() : fecharGateway()
+          }
+        >
+          <DialogContent {...guardGateway}>
             <DialogHeader icon={<Globe className="h-5 w-5" />}>
               <DialogTitle>Novo Gateway de Resposta</DialogTitle>
               <DialogDescription>
