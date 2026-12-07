@@ -352,7 +352,7 @@ export function PickupDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[800px] max-h-[95vh] overflow-hidden flex flex-col p-0 bg-black/95 border-white/10 backdrop-blur-2xl rounded-[2.5rem] shadow-2xl">
+      <DialogContent className="sm:max-w-[800px] max-h-[95vh] overflow-hidden flex flex-col p-0 bg-black/95 border-white/10 backdrop-blur-2xl rounded-none max-sm:max-h-none sm:rounded-[2.5rem] shadow-2xl">
         <DialogHeader className="p-8 pb-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="flex items-center gap-5">

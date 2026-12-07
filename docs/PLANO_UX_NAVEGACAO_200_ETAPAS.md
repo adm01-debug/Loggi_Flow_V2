@@ -283,7 +283,7 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 | 083 | Erro dentro do modal | Falha de salvamento aparece no próprio modal, preservando o que foi digitado, em vez de só um toast que desaparece | Nenhum formulário perdido por erro de rede |
 | 084 | Testes de modal | Voltar fecha; Atualizar reabre; Esc com dados pede confirmação; foco retorna ao gatilho | Quatro casos verdes nas telas do lote 1 |
 
-> **Andamento (agente, 2026-12-07).** Feitas: 063 ADR, 064 helper, 065 lotes 1 e 2 na URL, 069 `/coletas/:id`, 070 `/ocorrencias/:id`, 071 `ConfirmProvider` montado, 072 toda exclusao confirma, 074 lote com contagem, 075 `useConfirmExit` com guarda de link, 077 todo `DialogContent` com titulo, 082 rotulos com verbo, 083 `FormErrorAlert`. 073 (so exclusao logica), 076 (guarda de formulario sujo por modal), 078 (aninhamento), 079 (`DetailSheet` sem uso), 080 (celular), 081 (foco e retorno), 084 (casos do lote 1 ? iniciado em `NovoTransportadoraDialogURL.test.tsx`).
+> **Andamento (agente, 2026-12-07).** Feitas: 063 ADR, 064 helper, 065 lotes 1 e 2 na URL, 069 `/coletas/:id`, 070 `/ocorrencias/:id`, 071 `ConfirmProvider` montado, 072 toda exclusao confirma, 074 lote com contagem, 075 `useConfirmExit` com guarda de link, 077 todo `DialogContent` com titulo, 082 rotulos com verbo, 083 `FormErrorAlert`. Feitas depois: 080 celular, 081 foco e retorno, 107 aviso unico. Abertas: 073 (so exclusao logica), 076 (guarda de formulario sujo por modal), 078 (aninhamento), 079 (`DetailSheet` sem uso — `DetailDialog` ja cobre o padrao), 084 (`NovoTransportadoraDialogURL.test.tsx` cobre abrir pela URL, nao abrir sem parametro e manter a query em `Transportadoras.tsx`; falta "Esc com dados pede confirmacao" e o retorno do foco nas telas do lote 1).
 ## Fase 5 — Fluxos de várias etapas, rascunho e retomada (085–106)
 
 O app tem `Stepper` e `StepProgress`, usados por duas páginas (`CotacaoMultiCanal`, `ImportacaoMassa`), enquanto 11 arquivos controlam etapas com `useState` solto e nenhum fluxo salva rascunho.
@@ -319,6 +319,8 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
 | 107 | Um sistema de aviso | Migrar os 19 usos do aviso antigo para o atual e remover o segundo `Toaster` de `App.tsx:191`; um lugar define posição, duração e estilo | Dois avisos nunca mais aparecem empilhados |
+
+> **Andamento (agente, 2026-12-07).** 107 feito: `src/hooks/ui/use-toast.ts` virou um adaptador fino do Sonner (mesma assinatura `toast({ title, description, variant, duration, action })`), o `Toaster` antigo saiu de `App.tsx` e o arquivo `src/components/ui/toaster.tsx` foi removido ? so ha um sistema de aviso. Restam nesta fase: 108+ (catalogo de mensagens), 110-113 (erro de rede, codigo, `ErrorState`), 114-117 (carregamento e otimismo), 118-121 (transicoes, movimento reduzido, uma barra), 122-130 (offline, versao nova, foco visivel, testes de estado).
 | 108 | Mensagem de erro que informa | Catálogo de mensagens: o que falhou, por que e o que fazer; substitui os 83 "Erro ao..." sem detalhe, começando pelas 10 telas mais usadas | Usuário sabe se deve tentar de novo ou chamar suporte |
 | 109 | Mensagem de erro — lote 2 | Demais telas e hooks | Nenhum aviso de uma palavra |
 | 110 | Erro de rede diferenciado | Sem conexão, tempo esgotado e erro do servidor têm mensagens e ações distintas (tentar de novo, aguardar, avisar suporte) | Queda de rede deixa de parecer bug do sistema |

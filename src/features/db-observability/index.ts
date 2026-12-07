@@ -96,3 +96,5 @@ export { ServicesHealthCard } from "./components/ServicesHealthCard";
 export { useServicesHealth } from "./hooks/useServicesHealth";
 export { interpretarHealth } from "./services-health";
 export * from "./types";
+export { SystemIntegrityLogsCard } from "./components/SystemIntegrityLogsCard";
+export { useSystemIntegrityLogs } from "./hooks/useSystemIntegrityLogs";

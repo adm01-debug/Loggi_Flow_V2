@@ -237,7 +237,7 @@ export function WebhookManager() {
               </div>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="sticky bottom-0">
             <Button variant="outline" onClick={() => setShowCreate(false)}>Cancelar</Button>
             <Button onClick={handleCreate} disabled={createWebhook.isPending}>
               {createWebhook.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
