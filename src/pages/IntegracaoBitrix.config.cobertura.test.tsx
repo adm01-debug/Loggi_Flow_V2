@@ -154,6 +154,36 @@ describe("IntegracaoBitrix — webhook", () => {
     expect(spy).not.toHaveBeenCalledWith({ queryKey: ["bitrix-spa-ids"] });
   });
 
+  it("Salvar sem digitar mantem o webhook ja salvo (nao grava vazio)", async () => {
+    h.config = {
+      is_active: true,
+      webhook_url: "https://a.bitrix24.com/rest/1/k/",
+    };
+    montar();
+    await abrirConfiguracoes();
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(h.salvar).toHaveBeenCalledTimes(1));
+    expect(h.salvar).toHaveBeenCalledWith({
+      webhook_url: "https://a.bitrix24.com/rest/1/k/",
+    });
+  });
+
+  it("Abrir CRM usa o webhook salvo quando nada foi digitado", async () => {
+    h.config = {
+      is_active: true,
+      webhook_url: "https://salvo.bitrix24.com.br/rest/1/k/",
+    };
+    const abrir = vi.spyOn(window, "open").mockReturnValue(null);
+    montar();
+    fireEvent.click(await screen.findByRole("button", { name: /Abrir CRM/ }));
+    expect(h.toast.info).not.toHaveBeenCalled();
+    expect(abrir).toHaveBeenCalledWith(
+      "https://salvo.bitrix24.com.br",
+      "_blank",
+      "noopener,noreferrer",
+    );
+  });
+
   it("falha ao salvar mostra aviso com a acao e o detalhe", async () => {
     h.salvar.mockRejectedValue(new Error("falha de gravacao"));
     montar();

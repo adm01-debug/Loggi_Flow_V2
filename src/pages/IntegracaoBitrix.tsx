@@ -89,10 +89,12 @@ const MOTIVO_ALERTA: Record<string, string> = {
 
 export default function IntegracaoBitrix() {
   const qc = useQueryClient();
-  const [webhookUrl, setWebhookUrl] = useState("");
+  // null = nada digitado: vale o webhook salvo (nunca gravar "" por omissão).
+  const [webhookDigitado, setWebhookUrl] = useState<string | null>(null);
   const [spaIds, setSpaIds] = useState<Record<string, string>>({});
 
   const { data: config, salvar: salvarConfig } = useBitrixConfig();
+  const webhookUrl = webhookDigitado ?? config?.webhook_url ?? "";
 
   const { data: logs = [] } = useQuery({
     queryKey: ["bitrix-logs"],
