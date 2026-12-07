@@ -129,6 +129,17 @@ describe("BrowserNotificationPrompt (cobertura)", () => {
     expect(ctor).not.toHaveBeenCalled();
     expect(localStorage.getItem(CHAVE)).toBeNull();
   });
+
+  it("Ativar com permissão negada esconde o convite", async () => {
+    instalarNotification("default");
+    h.requestPermission.mockResolvedValue(false);
+    render(<BrowserNotificationPrompt />);
+    avancar(3000);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Ativar$/ }));
+    });
+    expect(screen.queryByText("Ativar Notificações")).toBeNull();
+  });
 });
 
 describe("NotificationPermissionStatus (cobertura)", () => {

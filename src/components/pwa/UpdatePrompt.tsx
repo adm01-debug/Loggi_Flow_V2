@@ -14,7 +14,15 @@ export function UpdatePrompt() {
 
     let updateInterval: ReturnType<typeof setInterval> | null = null;
 
+    let recarregarTimer: ReturnType<typeof setTimeout> | null = null;
+
+    // Mesma guarda da etapa 125: se outra aba aplicou o SKIP_WAITING, a
+    // recarga espera nao haver formulario aberto.
     const handleControllerChange = () => {
+      if (haTrabalhoEmAndamento()) {
+        recarregarTimer = setTimeout(handleControllerChange, 3000);
+        return;
+      }
       window.location.reload();
     };
 
@@ -42,6 +50,7 @@ export function UpdatePrompt() {
     return () => {
       navigator.serviceWorker.removeEventListener("controllerchange", handleControllerChange);
       if (updateInterval) clearInterval(updateInterval);
+      if (recarregarTimer) clearTimeout(recarregarTimer);
     };
   }, []);
 

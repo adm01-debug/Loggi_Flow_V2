@@ -224,6 +224,17 @@ describe("useIntegrationValidation — validateSingle", () => {
     );
   });
 
+  it("id 'melhorenvio' atualiza o cartão 'Melhor Envio'", async () => {
+    const { result } = renderHook(() => useIntegrationValidation());
+    await act(async () => {
+      await result.current.validateSingle("melhorenvio");
+    });
+    const cartao = result.current.integrations.find(
+      (i) => i.name === "Melhor Envio",
+    );
+    expect(cartao?.status).toBe("connected");
+  });
+
   it("falha mostra toast de erro com a mensagem e marca o cartao", async () => {
     respostas({ "rodonaves-api": { data: null, error: { message: "403" } } });
     const { result } = renderHook(() => useIntegrationValidation());

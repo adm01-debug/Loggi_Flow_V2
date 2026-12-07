@@ -183,6 +183,73 @@ describe("UpdatePrompt (cobertura)", () => {
     });
   });
 
+  describe("controllerchange (outra aba aplicou a versão nova)", () => {
+    const recarregar = vi.fn();
+
+    beforeEach(() => {
+      recarregar.mockClear();
+      vi.stubGlobal("location", { ...window.location, reload: recarregar });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("sem trabalho em andamento recarrega na hora", async () => {
+      const amb = instalarServiceWorker();
+      render(<UpdatePrompt />);
+      await act(async () => {
+        await Promise.resolve();
+      });
+      act(() => {
+        amb.container.emitir("controllerchange");
+      });
+      expect(recarregar).toHaveBeenCalledTimes(1);
+    });
+
+    it("com edição em andamento espera e só recarrega depois que termina", async () => {
+      const amb = instalarServiceWorker();
+      render(<UpdatePrompt />);
+      await act(async () => {
+        await Promise.resolve();
+      });
+      marcarEdicao(true);
+      act(() => {
+        amb.container.emitir("controllerchange");
+      });
+      expect(recarregar).not.toHaveBeenCalled();
+
+      act(() => {
+        vi.advanceTimersByTime(3000);
+      });
+      expect(recarregar).not.toHaveBeenCalled();
+
+      marcarEdicao(false);
+      act(() => {
+        vi.advanceTimersByTime(3000);
+      });
+      expect(recarregar).toHaveBeenCalledTimes(1);
+    });
+
+    it("ao desmontar cancela a recarga pendente", async () => {
+      const amb = instalarServiceWorker();
+      const { unmount } = render(<UpdatePrompt />);
+      await act(async () => {
+        await Promise.resolve();
+      });
+      marcarEdicao(true);
+      act(() => {
+        amb.container.emitir("controllerchange");
+      });
+      unmount();
+      marcarEdicao(false);
+      act(() => {
+        vi.advanceTimersByTime(10000);
+      });
+      expect(recarregar).not.toHaveBeenCalled();
+    });
+  });
+
   it("verifica atualizações de hora em hora", async () => {
     const amb = instalarServiceWorker();
     render(<UpdatePrompt />);

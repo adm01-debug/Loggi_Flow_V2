@@ -340,6 +340,33 @@ describe("useMFA - disableMFA", () => {
   });
 });
 
+describe("useMFA - usuário que chega depois do primeiro render", () => {
+  it("verifyEnrollment e disableMFA gravam o user_id atual, não o do 1º render", async () => {
+    h.user = null;
+    h.unenroll.mockResolvedValue({ error: null });
+    const { result, rerender } = renderHook(() => useMFA());
+    h.user = { id: "user-2" };
+    rerender();
+
+    await act(async () => {
+      await result.current.verifyEnrollment("f1", "123456");
+    });
+    await act(async () => {
+      await result.current.disableMFA("f1");
+    });
+
+    expect(h.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ user_id: "user-2", event_type: "mfa_enabled" }),
+    );
+    expect(h.insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user_id: "user-2",
+        event_type: "mfa_disabled",
+      }),
+    );
+  });
+});
+
 describe("useMFA - getAssuranceLevel", () => {
   it("devolve o nível de garantia atual", async () => {
     const data = { currentLevel: "aal1", nextLevel: "aal2" };

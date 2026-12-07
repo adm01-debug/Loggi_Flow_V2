@@ -207,3 +207,38 @@ describe("ScheduledReportsManager — gerar agora", () => {
     expect(h.toast.success).not.toHaveBeenCalled();
   });
 });
+
+describe("ScheduledReportsManager — falha ao salvar", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    Object.assign(h.estado, { reports: [], isLoading: false });
+  });
+
+  it("mutacao rejeitada nao gera rejeicao sem tratamento e mantem o dialogo aberto", async () => {
+    const naoTratadas: unknown[] = [];
+    const ouvinte = (e: unknown) => naoTratadas.push(e);
+    process.on("unhandledRejection", ouvinte);
+    h.createAsync.mockRejectedValue(new Error("edge fora"));
+    render(<ScheduledReportsManager />);
+    fireEvent.click(
+      screen.getByRole("button", { name: /criar primeiro agendamento/i }),
+    );
+    await screen.findByText("Agendar Relatório");
+    fireEvent.change(screen.getByPlaceholderText(NOME), {
+      target: { value: "Resumo" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(EMAIL), {
+      target: { value: "a@exemplo.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Criar Agendamento" }));
+
+    await waitFor(() => expect(h.createAsync).toHaveBeenCalledTimes(1));
+    await new Promise((r) => setTimeout(r, 20));
+    process.off("unhandledRejection", ouvinte);
+
+    expect(naoTratadas).toEqual([]);
+    expect(screen.getByText("Agendar Relatório")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(NOME)).toHaveValue("Resumo");
+    expect(h.toast.error).not.toHaveBeenCalled();
+  });
+});

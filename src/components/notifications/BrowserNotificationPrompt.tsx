@@ -41,6 +41,7 @@ export function BrowserNotificationPrompt() {
       });
     } else {
       setPermission("denied");
+      setShowPrompt(false);
     }
   };
 

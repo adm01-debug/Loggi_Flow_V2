@@ -60,17 +60,22 @@ export function ScheduledReportsManager() {
       toast.error("Adicione pelo menos um destinatário");
       return;
     }
-    if (editingId) {
-      await updateReport.mutateAsync({
-        ...formData,
-        recipients: validRecipients,
-        id: editingId,
-      });
-    } else {
-      await createReport.mutateAsync({
-        ...formData,
-        recipients: validRecipients,
-      });
+    try {
+      if (editingId) {
+        await updateReport.mutateAsync({
+          ...formData,
+          recipients: validRecipients,
+          id: editingId,
+        });
+      } else {
+        await createReport.mutateAsync({
+          ...formData,
+          recipients: validRecipients,
+        });
+      }
+    } catch {
+      // O onError do hook ja mostra o toast; o dialogo fica aberto para corrigir.
+      return;
     }
     setIsDialogOpen(false);
     resetForm();
