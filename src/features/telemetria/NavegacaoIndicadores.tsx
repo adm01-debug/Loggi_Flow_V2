@@ -27,6 +27,7 @@ import { useEventosNavegacao } from "./useEventosNavegacao";
 import { LinhaDeBaseNavegacao } from "./LinhaDeBaseNavegacao";
 import { ComparacaoPorEtapa } from "./ComparacaoPorEtapa";
 import { useMarcosNavegacao } from "./useMarcosNavegacao";
+import { ComentariosConfusao } from "./ComentariosConfusao";
 
 const DISPOSITIVOS: TipoDispositivo[] = ["celular", "computador"];
 
@@ -317,6 +318,8 @@ export function NavegacaoIndicadores() {
       <LinhaDeBaseNavegacao calc={calcAtual} />
 
       <ComparacaoPorEtapa eventos={eventos} marcos={marcos} />
+
+      <ComentariosConfusao />
 
       <div className="grid gap-4 lg:grid-cols-2">
         {TABELAS.map((tabela) => (
