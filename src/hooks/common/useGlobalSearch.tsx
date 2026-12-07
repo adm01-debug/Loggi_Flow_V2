@@ -2,22 +2,15 @@ import { useState, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  LayoutDashboard,
   Truck,
   Package,
   Building2,
-  Send,
-  BarChart3,
-  Settings,
-  Trophy,
   PackageSearch,
-  History,
-  Shield,
-  AlertTriangle,
   Users,
-  FileCheck,
-  Gift,
+  LayoutDashboard as SystemIcon,
 } from "lucide-react";
+import { telasVisiveis } from "@/lib/registroDeTelas";
+import { useAuth } from "@/hooks/auth/useAuth";
 
 interface SearchResult {
   id: string;
@@ -43,6 +36,7 @@ interface UseGlobalSearchOptions {
 
 export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
   const { minQueryLength = 2 } = options;
+  const { isAdmin } = useAuth();
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
@@ -138,122 +132,19 @@ export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
     enabled: shouldSearch,
   });
 
+  // Etapa 136: as telas vem do registro de rotas (secao + permissao), nao mais
+  // de uma lista fixa que envelhecia a cada pagina nova.
   const systemPages = useMemo(
-    () => [
-      {
-        id: "p1",
-        type: "page" as const,
-        title: "Dashboard",
-        subtitle: "Visão geral do sistema",
-        url: "/",
-        icon: LayoutDashboard,
-      },
-      {
-        id: "p2",
-        type: "page" as const,
-        title: "Analytics",
-        subtitle: "Gráficos e KPIs",
-        url: "/analytics",
-        icon: BarChart3,
-      },
-      {
-        id: "p3",
-        type: "page" as const,
-        title: "Envios",
-        subtitle: "Gestão de entregas para clientes",
-        url: "/envios",
-        icon: Package,
-      },
-      {
-        id: "p4",
-        type: "page" as const,
-        title: "Coletas",
-        subtitle: "Gestão de coletas com fornecedores",
-        url: "/coletas",
-        icon: PackageSearch,
-      },
-      {
-        id: "p5",
-        type: "page" as const,
-        title: "Despachos",
-        subtitle: "Cotação e emissão de fretes",
-        url: "/despachos",
-        icon: Send,
-      },
-      {
-        id: "p6",
-        type: "page" as const,
-        title: "Transportadoras",
-        subtitle: "Cadastro de parceiros logísticos",
-        url: "/transportadoras",
-        icon: Truck,
-      },
-      {
-        id: "p7",
-        type: "page" as const,
-        title: "Conciliação",
-        subtitle: "Conferência de faturas e fretes",
-        url: "/conciliacao",
-        icon: FileCheck,
-      },
-      {
-        id: "p8",
-        type: "page" as const,
-        title: "Ranking",
-        subtitle: "Classificação de performance",
-        url: "/ranking",
-        icon: Trophy,
-      },
-      {
-        id: "p9",
-        type: "page" as const,
-        title: "Loja",
-        subtitle: "Loja de recompensas gamificada",
-        url: "/loja",
-        icon: Gift,
-      },
-      {
-        id: "p10",
-        type: "page" as const,
-        title: "Configurações",
-        subtitle: "Ajustes do sistema e integrações",
-        url: "/configuracoes",
-        icon: Settings,
-      },
-      {
-        id: "p11",
-        type: "page" as const,
-        title: "Audit Trail",
-        subtitle: "Histórico de ações do sistema",
-        url: "/audit-trail",
-        icon: History,
-      },
-      {
-        id: "p12",
-        type: "page" as const,
-        title: "Ocorrências",
-        subtitle: "Gestão de problemas em entregas",
-        url: "/ocorrencias",
-        icon: AlertTriangle,
-      },
-      {
-        id: "p13",
-        type: "page" as const,
-        title: "Segurança",
-        subtitle: "Logs de acesso e rate limit",
-        url: "/seguranca",
-        icon: Shield,
-      },
-      {
-        id: "p14",
-        type: "page" as const,
-        title: "Perfil",
-        subtitle: "Meus dados e conquistas",
-        url: "/perfil",
-        icon: Users,
-      },
-    ],
-    [],
+    (): SearchResult[] =>
+      telasVisiveis(isAdmin).map((tela) => ({
+        id: `tela:${tela.path}`,
+        type: "page",
+        title: tela.label,
+        subtitle: tela.section,
+        url: tela.path,
+        icon: SystemIcon,
+      })),
+    [isAdmin],
   );
 
   // Combine and format results
