@@ -616,6 +616,14 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 188 (alto contraste vale no shell)
+
+O alto contraste trocava so `--background`, `--foreground`, `--border` e `--muted-foreground`. Menu lateral, trilha e barra inferior usam tokens proprios (`--sidebar-*` e `--nav-foreground`), que **nao eram revisitados**: no tema claro, a legenda da barra inferior e a trilha ficavam em **2,0:1** (cinza de 72% de luminosidade do tema escuro sobre fundo claro); no alto contraste, a divisoria do menu ficava em **1,5:1** e o item ativo pintava texto claro sobre um realce de 15% de luminosidade, que fica abaixo do fundo do app.
+
+- `src/index.css`: o tema claro passou a ter `--nav-foreground: 215 25% 30%` (8,7:1), e os dois temas de alto contraste revisitam a navegacao inteira — `--nav-foreground`, `--sidebar-background`, `--sidebar-foreground`, `--sidebar-border`, `--sidebar-accent` e `--sidebar-accent-foreground` — em preto e branco puros.
+- `src/lib/altoContraste.css.test.ts` (20): le os tokens do proprio `index.css`, converte HSL para luminancia relativa e exige **7:1** para texto e **3:1** para divisoria nos quatro temas (escuro, claro, alto contraste escuro, alto contraste claro). Tambem falha se o tema claro ou os de alto contraste deixarem de definir a cor da navegacao, ou se a barra inferior e a trilha deixarem de ler `--nav-foreground`.
+- Resultado medido: legenda da barra/trilha 9,57:1 (escuro), 8,7:1 (claro), 21:1 / 17,7:1 (alto contraste escuro/claro); texto do menu 18,9:1; item ativo 14,8:1; divisoria 21:1.
+
 ### Executado — etapa 187 (tamanho de fonte vale no shell)
 
 `useUserPreferences` gravava `--font-scale` (0,9 / 1 / 1,15 / 1,3) desde a criacao do painel e **nenhuma regra lia a variavel**: escolher Pequena, Grande ou XGrande nao mudava um pixel.
