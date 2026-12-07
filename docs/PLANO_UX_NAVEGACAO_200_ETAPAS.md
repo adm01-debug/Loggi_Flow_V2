@@ -616,6 +616,24 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 186 (testes de link direto nas dez telas)
+
+Dez telas que ja guardam o estado no endereco: **Envios, Coletas, Clientes, Fornecedores, Transportadoras, Ocorrencias, Central de Rastreamento, Dashboard de Cotacoes, Dashboard de Custos e Gestao Melhor Envio**. Cada uma prova tres coisas: link colado abre no mesmo estado, remontar a tela (atualizar) mantem, e Voltar/Avancar andam pelo mesmo estado.
+
+- `src/test/linkDiretoTelas.test.tsx`: uma sonda usa exatamente os hooks das telas (`useFiltersNaUrl`, `usePaginacaoNaUrl`, `useOrdenacaoNaUrl`, `useTabNaUrl`, `usePeriodoNaUrl`) e cada caso declara os valores esperados do proprio link; a conferencia de fonte quebra se a tela deixar de ler a URL (o caso cita o arquivo e os hooks). 20 testes verdes (10 casos x 2).
+- **Achado e correcao**: o Voltar do navegador mudava a URL mas **nao** a lista — `useFilters` lia `inicial` (vindo da URL) so no primeiro render, entao o filtro continuava aplicado. O estado efetivo passou a ser derivado: os valores de `inicial` mandam tambem depois do primeiro render. Quem nao usa URL recebe `SEM_INICIAL` (identidade estavel), entao a filtragem continua memoizada como antes; `useFiltersNaUrl` memoiza o objeto `inicial` pela mesma razao.
+- `useTabNaUrl` e `usePaginacaoNaUrl` ja derivavam da URL: os casos de aba e pagina passavam no Voltar/Avancar.
+- Suite: 324 arquivos / 2399 testes verdes.
+
+### Executado — etapa 185 (copiar link desta visao)
+
+O estado da tela ja vive na URL desde as etapas 171-176 (filtro, busca, pagina, ordenacao, aba, periodo), mas nao havia como entrega-lo a outra pessoa: a operacao combinava a visao pela descricao ("filtra em transito, pagina 3").
+
+- `src/hooks/common/useCopiarLinkDaVisao.ts`: `montarLinkDaVisao(origem, caminhoComBusca)` (origem sem barra duplicada, caminho sempre com barra inicial) e `useCopiarLinkDaVisao()` — copia `origin + pathname + search`, mostra "Link copiado / Abre esta visao com os filtros aplicados" e, se o navegador negar a area de transferencia (iframe, navegador antigo), mostra o link no proprio aviso em vez de falhar em silencio.
+- `src/components/common/BotaoCopiarLink.tsx`: botao reutilizavel com `aria-label` "Copiar link desta visao", icone de link e confirmacao de check por 2 s. Exportado no barrel de `components/common`.
+- `PageHeader` passa a mostra-lo **sempre** ao lado de `actions`/`children` (antes o bloco so aparecia quando havia acoes), e o `Header` global mostra o mesmo botao — assim todas as rotas tem o recurso, nao so as que usam `PageHeader`.
+- Testes: `useCopiarLinkDaVisao.test.ts` (5) — URL com `status`, `page` e `sort` vai inteira; falha de clipboard devolve `null`, nao marca "copiado" e mostra o link no aviso; `BotaoCopiarLink.test.tsx` (1) — rotulo acessivel e clique dispara a copia. Suite: 323 arquivos / 2379 testes verdes.
+
 ### Executado — etapa 184 (enderecos legiveis)
 
 Cinco telas de administracao tinham endereco em ingles no meio de um sistema em portugues: quem via o link nao sabia o que a tela fazia.
