@@ -126,6 +126,25 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
         )}
       </div>
 
+      {/* Etapa 140: o recolher/expandir fica no DOM junto do logo, onde ele
+          aparece na tela — antes era o ultimo elemento e o Tab passava por todo
+          o menu antes de chegar ao botao que estava no topo. */}
+      <Button
+        variant="outline"
+        size="icon"
+        onClick={() => setCollapsed(!collapsed)}
+        aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+        aria-expanded={!collapsed}
+        aria-controls="sidebar-menu"
+        className="absolute -right-3 top-20 w-6 h-6 rounded-full shadow-lg border-2 bg-background z-[60] hover:scale-110 active:scale-95 transition-transform"
+      >
+        {collapsed ? (
+          <ChevronRight className="h-3 w-3" />
+        ) : (
+          <ChevronLeft className="h-3 w-3" />
+        )}
+      </Button>
+
       {/* XP Progress Bar */}
       {!collapsed && (
         <div className="px-4 py-3 border-b border-sidebar-border/50 bg-sidebar-accent/30 shrink-0">
@@ -187,6 +206,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
 
       {/* Navigation */}
       <nav
+        id="sidebar-menu"
         aria-label="M?dulos do sistema"
         onKeyDown={menuTeclado}
         className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-none"
@@ -201,6 +221,9 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
             <CollapsibleTrigger asChild>
               <button
                 data-gatilho-secao={section.id}
+                aria-label={section.title}
+                aria-expanded={openSection === section.id || collapsed}
+                title={collapsed ? section.title : undefined}
                 className={cn(
                   "flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all duration-300 group active-press",
                   isSectionActive(section)
@@ -243,6 +266,8 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                 >
                   <NavLink
                     to={item.url}
+                    aria-label={item.title}
+                    title={collapsed ? item.title : undefined}
                     onMouseEnter={() => prefetch(item.url)}
                     className={cn(
                       "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-500 group/item relative overflow-hidden active-press",
@@ -308,6 +333,8 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
               <NavLink
                 key={item.url}
                 to={item.url}
+                aria-label={item.title}
+                title={collapsed ? item.title : undefined}
                 className={cn(
                   "flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 group",
                   collapsed && "justify-center",
@@ -350,6 +377,8 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
             <NavLink
               key={item.url}
               to={item.url}
+              aria-label={item.title}
+              title={collapsed ? item.title : undefined}
               className={cn(
                 "flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 group",
                 collapsed && "justify-center",
@@ -372,6 +401,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
         <Sheet>
           <SheetTrigger asChild>
             <button
+              aria-label="Assistente IA"
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group w-full",
                 "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent",
@@ -417,6 +447,8 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
       <div className="p-3 border-t border-sidebar-border">
         <NavLink
           to="/configuracoes"
+          aria-label="Configurações"
+          title={collapsed ? "Configurações" : undefined}
           className={cn(
             "flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 group",
             collapsed && "justify-center",
@@ -432,20 +464,6 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
         </NavLink>
       </div>
 
-      {/* Collapse Toggle */}
-      <Button
-        variant="outline"
-        size="icon"
-        onClick={() => setCollapsed(!collapsed)}
-        aria-label={collapsed ? "Expandir" : "Recolher"}
-        className="absolute -right-3 top-20 w-6 h-6 rounded-full shadow-lg border-2 bg-background z-[60] hover:scale-110 active:scale-95 transition-transform"
-      >
-        {collapsed ? (
-          <ChevronRight className="h-3 w-3" />
-        ) : (
-          <ChevronLeft className="h-3 w-3" />
-        )}
-      </Button>
     </div>
   );
 });

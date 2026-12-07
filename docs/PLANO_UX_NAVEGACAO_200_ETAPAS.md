@@ -632,6 +632,12 @@ A regra global de `src/index.css` usava `ring-offset-background` de 2 px com a c
 
 Atalho não dispara ao digitar: `useKeyboardShortcut` passa a ignorar qualquer combinação **sem Ctrl/Cmd** quando o foco está num campo editável (`isTypingTarget`). Alt+N dentro de um campo de texto não navega mais; Ctrl+K e Shift+? continuam valendo porque são universais. Dois casos novos em `src/hooks/common/useKeyboardShortcuts.test.tsx`.
 
+### Executado — etapa 140
+
+A ordem de tabulação do shell segue a ordem visual: atalhos (`SkipLinks`, etapa 060) → menu lateral → busca e cabeçalho → conteúdo (`main`). O que estava fora de ordem era o **recolher/expandir** da sidebar: sendo o último elemento do componente, o Tab atravessava as ~40 telas do menu para só então chegar ao botão que aparece no topo. Ele passou para o DOM logo depois do logo, com `aria-expanded` e `aria-controls="sidebar-menu"`. Com a sidebar recolhida, cada item ficava só com o ícone — sem nome acessível — então todo gatilho de seção e todo item de menu (inclusive gamificação, admin e Configurações) recebeu `aria-label` e `title` com o próprio nome, o que também acaba com a "armadilha" de tabular por itens anônimos.
+
+Testes: `AppSidebar.test.tsx` — 3 casos (ordem do botão, nome acessível de cada item recolhido, estado anunciado e menu controlado).
+
 ### Executado — etapa 139
 
 O menu lateral funciona sem mouse. As setas `↑`/`↓` percorrem os itens na ordem visual (gatilho da seção, depois cada tela dela, depois a próxima seção), param nas pontas em vez de escapar para o conteúdo, `Home`/`End` vão ao primeiro e ao último item, `Enter` abre o item focado e `Esc` fecha a seção aberta devolvendo o foco ao gatilho dela. A lógica pura mora em `src/lib/menuTeclado.ts` e o `onKeyDown` do `<nav>` vem de `src/hooks/ui/useMenuTeclado.ts`; cada `Collapsible` carrega `data-secao-id` e cada gatilho `data-gatilho-secao`, que é como o `Esc` sabe qual seção fechar e onde devolver o foco.
