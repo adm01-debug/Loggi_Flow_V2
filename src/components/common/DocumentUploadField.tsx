@@ -5,12 +5,13 @@ import { DocumentoLinkRenovavel } from "@/components/common/DocumentoLinkRenovav
 import { Progress } from "@/components/ui/progress";
 import { useDocumentUpload } from "@/hooks/data/useDocumentUpload";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 interface DocumentUploadFieldProps {
   /** Current file URL */
   value?: string | null;
   /** Callback when file is uploaded or removed */
-  onChange: (url: string | null) => void;
+  onChange: (url: string | null) => void | Promise<void>;
   /** Storage folder path */
   folder: string;
   /** Label text */
@@ -18,6 +19,11 @@ interface DocumentUploadFieldProps {
   /** Accepted file types */
   accept?: string;
   className?: string;
+}
+
+function mensagemErro(e: unknown): string {
+  if (e && typeof e === "object" && "message" in e) return String(e.message);
+  return "Erro ao salvar o documento.";
 }
 
 /**
@@ -39,7 +45,13 @@ export function DocumentUploadField({
       const file = e.target.files?.[0];
       if (!file) return;
       const url = await upload(file, folder);
-      if (url) onChange(url);
+      if (url) {
+        try {
+          await onChange(url);
+        } catch (err) {
+          toast.error(mensagemErro(err));
+        }
+      }
       // Reset input
       if (inputRef.current) inputRef.current.value = "";
     },
@@ -49,7 +61,13 @@ export function DocumentUploadField({
   const handleRemove = useCallback(async () => {
     if (value) {
       const removed = await remove(value);
-      if (removed) onChange(null);
+      if (removed) {
+        try {
+          await onChange(null);
+        } catch (err) {
+          toast.error(mensagemErro(err));
+        }
+      }
     }
   }, [value, remove, onChange]);
 

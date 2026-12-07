@@ -40,6 +40,7 @@ import {
   type LabelData,
 } from "@/components/labels";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { mensagemRecusaTransicao } from "@/lib/statusTransitions";
 import { AvisarClienteWhatsApp } from "@/components/envios/AvisarClienteWhatsApp";
 import { ScannerButton } from "@/components/scanner/ScannerButton";
@@ -85,6 +86,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { camposBaixaEntrega } from "@/lib/entregaRecebedor";
+import { RecebedorBaixaDialog } from "@/components/shipping/RecebedorBaixaDialog";
 import { format, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -346,6 +349,7 @@ export default function Envios() {
   } = useDialogQueryParam("envio");
   const [showLabels, setShowLabels] = useState(false);
   const [dlgDel, setDlgDel] = useState(false);
+  const [baixaId, setBaixaId] = useState<string | null>(null);
   const [sel, setSel] = useState<Entrega | null>(null);
   // Etapa 068: o detalhe da entrega mora na URL (/envios/:id), entao o link
   // pode ser mandado para o cliente e o Voltar do navegador fecha a ficha.
@@ -503,25 +507,33 @@ export default function Envios() {
     mutationFn: async ({
       id,
       status,
+      recebedor,
     }: {
       id: string;
       status: EntregaStatus;
+      recebedor?: string;
     }) => {
-      const update: { status: EntregaStatus; data_entrega_efetiva?: string } = {
+      const update: {
+        status: EntregaStatus;
+        data_entrega_efetiva?: string;
+        recebedor?: string;
+      } = {
         status,
       };
       if (status === "entregue")
-        update.data_entrega_efetiva = new Date().toISOString();
-      const { error } = await supabase
+        Object.assign(update, camposBaixaEntrega(recebedor));
+      const { error, count } = await supabase
         .from("entregas")
-        .update(update)
+        .update(update, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Atualizar o status da entrega");
 
       await onStatusChange("entrega", id, { status });
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["entregas"] });
+      setBaixaId(null);
       playSuccess();
       toast.success("Status atualizado!");
     },
@@ -1001,12 +1013,7 @@ export default function Envios() {
                           {e.status === "em_transito" && (
                             <DropdownMenuItem
                               className="rounded-xl h-11 font-bold bg-success/5 text-success"
-                              onClick={() =>
-                                updateStatusMut.mutate({
-                                  id: e.id,
-                                  status: "entregue",
-                                })
-                              }
+                              onClick={() => setBaixaId(e.id)}
                             >
                               Confirmar Entrega
                             </DropdownMenuItem>
@@ -1231,12 +1238,16 @@ export default function Envios() {
                   <DocumentUploadField
                     value={sel.comprovante_entrega_url}
                     onChange={async (url) => {
-                      const { error } = await supabase
+                      const { error, count } = await supabase
                         .from("entregas")
-                        .update({ comprovante_entrega_url: url })
+                        .update(
+                          { comprovante_entrega_url: url },
+                          { count: "exact" },
+                        )
                         .eq("id", sel.id);
-                      if (error) toast.error(error.message);
-                      else refetch();
+                      if (error) throw error;
+                      assertGravou(count, "Salvar o comprovante de entrega");
+                      refetch();
                     }}
                     folder={`entregas/${sel.id}/comprovantes`}
                     label="Comprovante de Entrega"
@@ -1244,12 +1255,13 @@ export default function Envios() {
                   <DocumentUploadField
                     value={sel.nf_remessa_url}
                     onChange={async (url) => {
-                      const { error } = await supabase
+                      const { error, count } = await supabase
                         .from("entregas")
-                        .update({ nf_remessa_url: url })
+                        .update({ nf_remessa_url: url }, { count: "exact" })
                         .eq("id", sel.id);
-                      if (error) toast.error(error.message);
-                      else refetch();
+                      if (error) throw error;
+                      assertGravou(count, "Salvar a NF de remessa");
+                      refetch();
                     }}
                     folder={`entregas/${sel.id}/nf`}
                     label="NF Remessa"
@@ -1260,6 +1272,20 @@ export default function Envios() {
             )}
           </>
         </DetailDialog>
+
+        <RecebedorBaixaDialog
+          open={!!baixaId}
+          onOpenChange={(o) => !o && setBaixaId(null)}
+          isLoading={updateStatusMut.isPending}
+          onConfirm={(recebedor) =>
+            baixaId &&
+            updateStatusMut.mutate({
+              id: baixaId,
+              status: "entregue",
+              recebedor,
+            })
+          }
+        />
 
         <AlertDialog open={dlgDel} onOpenChange={setDlgDel}>
           <AlertDialogContent>

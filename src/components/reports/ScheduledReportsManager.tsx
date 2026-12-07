@@ -7,6 +7,7 @@ import {
   Calendar,
   Play,
   Pencil,
+  AlertTriangle,
 } from "lucide-react";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ import {
   ScheduledReportFormData,
 } from "@/hooks/analytics/useScheduledReports";
 import { toast } from "sonner";
+import { descreverExecucao } from "@/lib/execucaoRelatorioAgendado";
 import { getFrequencyLabel, getReportIcon } from "./reportOptions";
 import { ScheduledReportForm } from "./ScheduledReportForm";
 
@@ -211,6 +213,7 @@ export function ScheduledReportsManager() {
           <div className="grid gap-4 md:grid-cols-2">
             {reports.map((report) => {
               const Icon = getReportIcon(report.report_type);
+              const execucao = descreverExecucao(report);
               return (
                 <Card key={report.id}>
                   <CardHeader className="pb-2">
@@ -240,6 +243,29 @@ export function ScheduledReportsManager() {
                         <Mail className="h-4 w-4" />
                         <span>{report.recipients.join(", ")}</span>
                       </div>
+                      <div className="text-muted-foreground">
+                        <span>Último envio: </span>
+                        <span className="text-foreground">
+                          {execucao.ultimoEnvio}
+                        </span>
+                      </div>
+                      <div className="text-muted-foreground">
+                        <span>Próximo envio: </span>
+                        <span className="text-foreground">
+                          {report.is_active ? execucao.proximoEnvio : "Pausado"}
+                        </span>
+                      </div>
+                      {execucao.atrasado && (
+                        <div
+                          role="alert"
+                          className="flex items-center gap-2 text-destructive"
+                        >
+                          <AlertTriangle className="h-4 w-4" />
+                          <span>
+                            Envio atrasado há {execucao.minutosAtraso} min
+                          </span>
+                        </div>
+                      )}
                     </div>
                     <div className="flex gap-2 mt-4">
                       <Button

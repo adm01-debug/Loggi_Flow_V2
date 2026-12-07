@@ -19,6 +19,8 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { GeoBlockingStats } from "./GeoBlockingStats";
 import { GeoBlockingAttemptsLog } from "./GeoBlockingAttemptsLog";
+import { GeoBlockingRulesList } from "./GeoBlockingRulesList";
+import { useGeoBlockingRules } from "@/hooks/security/useGeoBlockingRules";
 
 const COUNTRIES = [
   { code: "BR", name: "Brasil" }, { code: "US", name: "Estados Unidos" }, { code: "PT", name: "Portugal" },
@@ -71,15 +73,7 @@ export function GeoBlockingPanel() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const { data: blockingRules = [] } = useQuery({
-    queryKey: ["geo-blocking-rules"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("geo_blocking_rules").select("*").order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
-    enabled: isAdmin,
-  });
+  const { data: blockingRules = [] } = useGeoBlockingRules(isAdmin);
 
   const { data: rules = [], isLoading: rulesLoading } = useQuery({
     queryKey: ["geo-access-rules"],
@@ -264,6 +258,8 @@ export function GeoBlockingPanel() {
           })()}
         </CardContent>
       </Card>
+
+      <GeoBlockingRulesList />
 
       <GeoBlockingAttemptsLog attempts={blockedAttempts} />
 
