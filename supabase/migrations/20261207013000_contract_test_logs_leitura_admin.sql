@@ -1,3 +1,4 @@
+-- SECURITY DEFINER justificado: so a policy de leitura admin usa has_role (funcao DEFINER ja existente); nenhuma funcao nova nesta migration.
 -- `public.contract_test_logs` recebe o resultado da validacao de contrato de
 -- seis edge functions de entrada (`_shared/contract-validator.ts:50`, importado
 -- por carrier-webhook-receiver, nexus-webhook-receiver, lalamove-webhook,
