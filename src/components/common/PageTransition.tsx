@@ -92,6 +92,33 @@ export function PageTransition({ children, mode = "fade" }: PageTransitionProps)
   );
 }
 
+/**
+ * Etapa 118 do plano de UX: a troca de tela e feita aqui, uma vez, ao redor das
+ * rotas. Cada pagina recebe a propria key (o caminho da rota) e o
+ * AnimatePresence mode="wait" finalmente ve a saida; antes, cada pagina montava
+ * a sua transicao e a key do App descartava a arvore antes da saida.
+ */
+export function RouteTransition({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  const { motionEnabled } = useReducedMotion();
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={location.pathname}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        variants={motionEnabled ? variants.fade : reducedVariants}
+        transition={motionEnabled ? { duration: 0.2, ease: "easeOut" } : { duration: 0.1 }}
+        className="w-full h-full"
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
 // Wrapper for animated route content
 export function AnimatedPage({ children }: { children: ReactNode }) {
   return (

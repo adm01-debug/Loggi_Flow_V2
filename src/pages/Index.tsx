@@ -12,7 +12,6 @@ import {
   Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PageTransition } from "@/components/common/PageTransition";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { KPICard } from "@/components/dashboard/KPICard";
 import { AlertsPanel } from "@/components/dashboard/AlertsPanel";
@@ -341,8 +340,7 @@ export default function Index() {
   if (dashboardHasError) {
     return (
       <MainLayout>
-        <PageTransition>
-          <div className="px-4">
+            <div className="px-4">
             <EmptyState
               variant="error"
               icon={AlertTriangle}
@@ -354,14 +352,12 @@ export default function Index() {
               }}
             />
           </div>
-        </PageTransition>
-      </MainLayout>
+        </MainLayout>
     );
   }
 
   return (
     <MainLayout>
-      <PageTransition>
         <div className="space-y-4 md:space-y-6">
           {/* Header with responsive layout */}
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
@@ -491,7 +487,6 @@ export default function Index() {
             />
           </div>
         </div>
-      </PageTransition>
     </MainLayout>
   );
 }

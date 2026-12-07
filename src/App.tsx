@@ -16,6 +16,7 @@ import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { useGlobalShortcuts } from "@/hooks/common/useKeyboardShortcuts";
 import { NavigationProvider } from "@/hooks/common/useNavigationHistory";
 import { ConfirmProvider } from "@/components/common/ConfirmProvider";
+import { RouteTransition } from "@/components/common/PageTransition";
 
 // Lazy load all pages
 const Index = lazy(() => import("./pages/Index"));
@@ -168,6 +169,8 @@ function AppRoutes() {
           linhas, estourando o max-lines de 400 sem mudar uma virgula de
           comportamento. Uma rota por linha tambem e o que o inventario de
           rotas (scripts/inventario/gerar-rotas.mjs) le. */}
+      <RouteTransition>
+      <RouteTransition>
       {/* prettier-ignore */}
       <Routes>
         <Route path="/auth" element={<Auth />} />
@@ -240,6 +243,8 @@ function AppRoutes() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </RouteTransition>
+      </RouteTransition>
     </div>
   );
 }

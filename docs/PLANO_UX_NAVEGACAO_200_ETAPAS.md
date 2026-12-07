@@ -544,3 +544,8 @@ mensagem.
 
 - Listas deixaram de mostrar spinner solto e passaram a mostrar esqueleto no formato do conteúdo: Transportadoras e Fornecedores (cartões), Ocorrencias e RotasTransportadoras (tabela), Despachos (colunas da malha com cartões), Coletas (cartões altos) — todas usando os esqueletos que já existiam em `src/components/ui/skeleton.tsx`.
 - Entradas de tela cheia de Transportadoras e Coletas passam a usar `PageLoader` (com texto) em vez de spinner cru.
+### Executado — etapa 118 (transição de tela no lugar certo)
+
+- `PageTransition.tsx` ganhou `RouteTransition`, aplicado **uma vez** em volta das rotas (`App.tsx`). A `key` fica no `motion.div`, então o `AnimatePresence mode="wait"` vê a saída e a entrada — antes cada página montava a sua transição e a troca de rota descartava a árvore sem animar.
+- `PageTransition` foi removido das 3 páginas que o usavam (Index, FretesInternos; Clientes e Fornecedores só importavam os itens escalonados).
+- Com "reduzir movimento", a troca vira desvanecer de 0,1 s.
