@@ -11,6 +11,11 @@ import {
 import { getCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { getRedisClient } from "../_shared/redis.ts";
 import {
+  TOKEN_TTL_SECONDS,
+  chaveTokenGateway,
+  validadeDoToken,
+} from "../_shared/rodonaves-token.ts";
+import {
   CEP_CACHE_TTL_SECONDS,
   chaveCacheCep,
   enderecoDaBrasilApi,
@@ -143,13 +148,28 @@ const rodonavesBreaker = getCircuitBreaker("rodonaves", {
   resetTimeout: 60000, // 1 minute
 });
 
-// Token cache (in-memory per isolate)
+// Cache de token por gateway: memoria do isolate + Redis compartilhado.
 const tokenCache: Record<string, { token: string; expiresAt: number }> = {};
+// Single-flight: chamadas simultaneas esperam o mesmo pedido de token.
+const tokenEmVoo = new Map<string, Promise<string>>();
 
-async function getToken(gateway: string): Promise<string> {
-  const cached = tokenCache[gateway];
-  if (cached && Date.now() < cached.expiresAt) return cached.token;
+/** Esquece o token do gateway (memoria e Redis) para forcar renovacao. */
+async function esqueceToken(gateway: string): Promise<void> {
+  delete tokenCache[gateway];
+  const redis = getRedisClient();
+  if (!redis) return;
+  try {
+    await redis.del(chaveTokenGateway(gateway));
+  } catch (error) {
+    log.warn("[rodonaves-api] Falha ao limpar o token no Redis", {
+      gateway,
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
 
+/** Login na RTE. Cada gateway emite o proprio token OAuth. */
+async function pedeToken(gateway: string): Promise<string> {
   const username = Deno.env.get("RODONAVES_USERNAME");
   const password = Deno.env.get("RODONAVES_PASSWORD");
   if (!isSecretConfigured(username) || !isSecretConfigured(password))
@@ -182,13 +202,65 @@ async function getToken(gateway: string): Promise<string> {
     );
   }
   const data = await response.json();
-  // Cache por gateway: cada gateway emite seu próprio token OAuth.
+  if (typeof data.access_token !== "string" || data.access_token === "") {
+    throw new RTEError(
+      "Token vazio na resposta da transportadora",
+      "RTE_AUTH_FAILED",
+      502,
+      gateway,
+    );
+  }
   tokenCache[gateway] = {
     token: data.access_token,
-    // O token OAuth da RTE vive 300 min; renova com 10 min de folga.
-    expiresAt: Date.now() + 290 * 60_000,
+    expiresAt: Date.now() + TOKEN_TTL_SECONDS * 1000,
   };
   return data.access_token;
+}
+
+async function getToken(gateway: string): Promise<string> {
+  const cached = tokenCache[gateway];
+  if (cached && validadeDoToken(cached.expiresAt)) return cached.token;
+
+  const emVoo = tokenEmVoo.get(gateway);
+  if (emVoo) return emVoo;
+
+  const pedido = (async () => {
+    const redis = getRedisClient();
+    const chave = chaveTokenGateway(gateway);
+    if (redis) {
+      try {
+        const doRedis = await redis.get<string>(chave);
+        if (typeof doRedis === "string" && doRedis !== "") {
+          tokenCache[gateway] = {
+            token: doRedis,
+            expiresAt: Date.now() + TOKEN_TTL_SECONDS * 1000,
+          };
+          return doRedis;
+        }
+      } catch (error) {
+        log.warn("[rodonaves-api] Falha ao ler o token no Redis", {
+          gateway,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+
+    const token = await pedeToken(gateway);
+    if (redis) {
+      try {
+        await redis.set(chave, token, { ex: TOKEN_TTL_SECONDS });
+      } catch (error) {
+        log.warn("[rodonaves-api] Falha ao gravar o token no Redis", {
+          gateway,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+    return token;
+  })().finally(() => tokenEmVoo.delete(gateway));
+
+  tokenEmVoo.set(gateway, pedido);
+  return pedido;
 }
 
 // Helper: build query string from params object
@@ -210,13 +282,29 @@ async function apiGet(
   params: Record<string, string | number | boolean | undefined> = {},
 ) {
   return await rodonavesBreaker.execute(async () => {
-    const token = await getToken(gateway);
     const qs = buildQS(params);
     const url = `${gateway}${path}${qs.toString() ? `?${qs}` : ""}`;
-    const res = await fetchWithTimeout(gateway, url, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const body = await res.text();
+
+    const envia = async () => {
+      const token = await getToken(gateway);
+      const res = await fetchWithTimeout(gateway, url, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const body = await res.text();
+      return { res, body };
+    };
+
+    let { res, body } = await envia();
+    if (res.status === 401) {
+      // Token revogado/expirado antes do previsto: descarta e repete uma vez.
+      log.warn("[rodonaves-api] Token recusado (401), renovando", {
+        gateway,
+        path,
+      });
+      await esqueceToken(gateway);
+      ({ res, body } = await envia());
+    }
+
     if (!res.ok) {
       // O corpo do erro vem do parceiro: fica no log, nunca na mensagem.
       log.error("[rodonaves-api] Falha no gateway RTE (GET):", {
@@ -250,26 +338,42 @@ async function apiMutate(
   queryParams?: Record<string, string | number | boolean | undefined>,
 ) {
   return await rodonavesBreaker.execute(async () => {
-    const token = await getToken(gateway);
     const qs = queryParams ? buildQS(queryParams) : new URLSearchParams();
     const url = `${gateway}${path}${qs.toString() ? `?${qs}` : ""}`;
-    const headers: Record<string, string> = {
-      Authorization: `Bearer ${token}`,
+
+    const envia = async () => {
+      const token = await getToken(gateway);
+      const headers: Record<string, string> = {
+        Authorization: `Bearer ${token}`,
+      };
+      const opts: RequestInit = { method, headers };
+      if (body) {
+        headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetchWithTimeout(gateway, url, opts);
+      const texto = await res.text();
+      return { res, texto };
     };
-    const opts: RequestInit = { method, headers };
-    if (body) {
-      headers["Content-Type"] = "application/json";
-      opts.body = JSON.stringify(body);
+
+    let { res, texto } = await envia();
+    if (res.status === 401) {
+      // Token revogado/expirado antes do previsto: descarta e repete uma vez.
+      log.warn("[rodonaves-api] Token recusado (401) na mutacao, renovando", {
+        gateway,
+        path,
+      });
+      await esqueceToken(gateway);
+      ({ res, texto } = await envia());
     }
-    const res = await fetchWithTimeout(gateway, url, opts);
+
     if (!res.ok) {
-      const body = await res.text();
       log.error("[rodonaves-api] Falha no gateway RTE (mutacao):", {
         gateway,
         method,
         path,
         status: res.status,
-        body: body.slice(0, 500),
+        body: texto.slice(0, 500),
       });
       throw new RTEError(
         `${method} ${path} failed`,
@@ -278,11 +382,10 @@ async function apiMutate(
         gateway,
       );
     }
-    const text = await res.text();
     try {
-      return JSON.parse(text);
+      return JSON.parse(texto);
     } catch {
-      return { raw: text };
+      return { raw: texto };
     }
   });
 }

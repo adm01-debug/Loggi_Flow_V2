@@ -50,10 +50,8 @@ describe("rodonaves-api: erro de login nao carrega dado do parceiro", () => {
     expect(src).toContain(
       'throw new Error("RODONAVES credentials not configured");',
     );
-    expect(src).toContain("expiresAt: Date.now() + 290 * 60_000,");
+    expect(src).toContain("expiresAt: Date.now() + TOKEN_TTL_SECONDS * 1000,");
     expect(src).toContain("tokenCache[gateway] = {");
-    expect(src).toContain(
-      "if (cached && Date.now() < cached.expiresAt) return cached.token;",
-    );
+    expect(src).toContain("if (cached && validadeDoToken(cached.expiresAt)) return cached.token;");
   });
 });

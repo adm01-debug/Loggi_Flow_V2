@@ -287,11 +287,22 @@ de preço por kg, nunca cotação real.
 
 ### 009 — Token com validade real e compartilhado
 
-- [ ] Guardar token por gateway no Redis com TTL de 4h50 (R9)
-- [ ] Deduplicar pedidos simultâneos de token
-- [ ] Renovar automaticamente em 401
+- [x] Guardar token por gateway no Redis com TTL de 4h50 (R9)
+- [x] Deduplicar pedidos simultâneos de token
+- [x] Renovar automaticamente em 401
 
 **Pronto quando:** o log mostra no máximo um `/token` por gateway a cada 5 h.
+
+> **Executado em 2026-12-07.** O token OAuth vivia so na memoria do isolate: cada instancia nova pedia
+> `/token` de novo e o parceiro via login repetido. Agora a politica mora em
+> `supabase/functions/_shared/rodonaves-token.ts` (`TOKEN_TTL_SECONDS = 17_400` — 4h50, `chaveTokenGateway`,
+> `validadeDoToken` com 10 min de folga) e o token e guardado em Redis (`rte:token:<host>`, `ex` de 4h50),
+> com a memoria do isolate como primeira camada. Pedidos simultaneos de token ficam deduplicados por
+> `tokenEmVoo` (single-flight: todos esperam a mesma promessa, sem login duplicado). Em 401 a funcao chama
+> `esqueceToken` (limpa memoria e Redis) e repete a requisicao uma unica vez, tanto em `apiGet` quanto em
+> `apiMutate` — antes o 401 virava erro na tela. Redis fora do ar nao impede o login, so perde o
+> compartilhamento. Contrato em `tests/contracts/rodonaves-token-cache.spec.ts` (9 casos).
+
 
 ### 010 — Erros da API traduzidos
 

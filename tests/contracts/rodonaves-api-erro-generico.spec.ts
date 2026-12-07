@@ -16,7 +16,7 @@ function entre(inicio: string, fim: string): string {
 const blocoApiGet = entre("async function apiGet(", "return JSON.parse(body);");
 const blocoApiMutate = entre(
   "async function apiMutate(",
-  "const text = await res.text();",
+  "return JSON.parse(texto);",
 );
 const blocoProtocolos = entre(
   "async function getDeliveryReceiptByProtocols(",
@@ -47,7 +47,7 @@ describe("rodonaves-api: detalhe do parceiro so no log", () => {
       'log.error("[rodonaves-api] Falha no gateway RTE (mutacao):", {',
     );
     expect(blocoApiMutate).toContain("method,");
-    expect(blocoApiMutate).toContain("body: body.slice(0, 500),");
+    expect(blocoApiMutate).toContain("texto.slice(0, 500)");
   });
 
   it("comprovantes por protocolos lanca mensagem fixa", () => {
