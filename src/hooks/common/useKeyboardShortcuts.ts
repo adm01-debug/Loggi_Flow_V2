@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { irParaConteudoPrincipal } from "@/lib/focoConteudo";
 import { NavigationContext } from "./navigationContext";
 
 export interface ShortcutOptions {
@@ -50,6 +51,11 @@ export const GLOBAL_SHORTCUTS: GlobalShortcut[] = [
   {
     keys: ["Alt", "H"],
     description: "Ir para o início",
+    category: "Navegação",
+  },
+  {
+    keys: ["Alt", "C"],
+    description: "Ir direto ao conteúdo principal",
     category: "Navegação",
   },
   {
@@ -129,8 +135,8 @@ export function useKeyboardShortcut(
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (!event.key) return;
-      // Etapa 043: com um di?logo aberto, Alt+? (e todo atalho global) n?o
-      // troca de tela ? quem sai do di?logo ? o pr?prio di?logo.
+      // Etapa 043: com um dialogo aberto, Alt+? (e todo atalho global) n?o
+      // troca de tela: quem sai do dialogo e o proprio dialogo.
       if (
         options.alt &&
         document.querySelector("[role=dialog],[role=alertdialog]")
@@ -262,6 +268,8 @@ export function useGlobalShortcuts() {
   useKeyboardShortcut("h", () => navigate("/"), { alt: true });
   useKeyboardShortcut("n", () => navigate("/despachos"), { alt: true });
   useKeyboardShortcut("p", () => navigate("/perfil"), { alt: true });
+  // Etapa 143: pula o menu e o cabeçalho sem sair da tela.
+  useKeyboardShortcut("c", irParaConteudoPrincipal, { alt: true });
 
   // Sequências G+D e G+C, prometidas em docs/INVENTARIO_FUNCIONALIDADES.md e
   // docs/PLANO_MELHORIAS_2026.md e até aqui inexistentes (ficha 01-15).
