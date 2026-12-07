@@ -467,7 +467,7 @@ Há um canal de telemetria pronto (`useTelemetry` gravando em `telemetry_logs`, 
 ## Só o dono pode fazer
 
 - Confirmar as premissas P1–P5.
-- Decidir os `[AVALIAR]`: 001 (formato do registro), 156 (rotação no tablet), 184 (renomear endereços), 193 (língua da navegação).
+- Decidir os `[AVALIAR]`: 001 (formato do registro), 156 (rotação no tablet), 184 (renomear endereços).
 - Aprovar a telemetria de navegação (194) e o painel (196).
 - Autorizar a conta de teste usada em 167 e 168 (a criação é execução minha) e convocar os cinco operadores (200).
 
@@ -615,6 +615,21 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - `OfflineBanner`: diz o que continua funcionando, o que fica em fila, **quantas operações** esperam e link para a lista.
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
+
+### Executado — etapa 193 (idioma coerente: navegação em português)
+
+**Decisão:** a navegação é em português do Brasil. "Nexus" e "Tactical" saem dos **nomes de tela** (o
+operador precisa reconhecer a tela pelo nome), mas continuam como identidade visual do HUD decorativo (cabeçalho
+de painéis, marca d'água, "Nexus_Pulse" no indicador de saúde) — ali é marca, não rótulo de navegação, e
+trocá-los não muda o que o usuário encontra. `language` no tipo de preferência segue `pt-BR`; não existe pacote
+de tradução (não há `src/i18n.ts`), então "en-US" não tem para onde ir e a interface é toda PT-BR.
+
+- `src/components/layout/menuSections.ts`: "Config Nexus" → **"Configuração de Frete"** (`/config-frete`);
+  "Webhooks Nexus" → **"Webhooks de Integração"** (`/webhooks`). O resto do menu já estava em português.
+- `src/components/freight/FreightAudit.tsx:202`: "Últimas Alterações (Audit Trail)" → **"Últimas Alterações"**.
+- `src/components/layout/menuIdioma.test.ts` (3): falha se qualquer título de menu voltar a conter
+  "Nexus"/"Tactical"/"Trail"/"Settings"/"Overview"; confere o nome de `/config-frete`; e confere que a
+  auditoria de frete não voltou a dizer "Audit Trail".
 
 ### Executado — etapa 191 (preferências alcançáveis pelo menu do usuário)
 

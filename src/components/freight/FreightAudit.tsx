@@ -199,7 +199,7 @@ export function FreightAudit() {
       )}
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm font-medium">Últimas Alterações (Audit Trail)</CardTitle>
+          <CardTitle className="text-sm font-medium">Últimas Alterações</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
