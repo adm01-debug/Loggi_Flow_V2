@@ -616,6 +616,21 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 184 (enderecos legiveis)
+
+Cinco telas de administracao tinham endereco em ingles no meio de um sistema em portugues: quem via o link nao sabia o que a tela fazia.
+
+| Antes | Agora | Rotulo |
+| --- | --- | --- |
+| `/audit-trail` | `/auditoria` | Auditoria |
+| `/admin/db-health` | `/admin/saude-banco` | Saude do Banco |
+| `/admin/quality-gate` | `/admin/portao-qualidade` | Portao de Qualidade |
+| `/api-docs` | `/documentacao-api` | Documentacao API |
+| `/rate-limit` | `/limite-requisicoes` | Limite de Requisicoes |
+
+- Todas as referencias acompanharam: rota (`App.tsx`), menu (`menuSections.ts`), breadcrumb (`Breadcrumbs.tsx`), busca de telas (`registroDeTelas.ts`), secao e historico (`routeSections.ts`, `useNavigationHistory.tsx`), acao rapida do painel (`QuickActions.tsx`) e o atalho do alerta de regressao (`useDbRegressionAlerts.ts`).
+- O endereco antigo continua funcionando: as cinco rotas antigas entraram no mapa de `src/lib/redirecionamentos.ts` (etapa 183) e tem `<Navigate replace>` proprio. `/auditoria`, que antes era legado de `/audit-trail`, virou a rota real.
+
 ### Executado — etapa 183 (redirecionamentos antigos)
 
 Link antigo (e-mail de notificacao, favorito, documento) caia no 404: as telas mudaram de nome ao longo do projeto e nada apontava do endereco velho para o novo.

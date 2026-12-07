@@ -20,9 +20,9 @@ const ROTAS_ADMIN = new Set([
   "/seguranca",
   "/webhooks",
   "/aprovacao-reset-senha",
-  "/audit-trail",
+  "/auditoria",
   "/lixeira",
-  "/rate-limit",
+  "/limite-requisicoes",
 ]);
 
 export const telasDoRegistro: TelaDoRegistro[] = Object.entries(routeSections).map(

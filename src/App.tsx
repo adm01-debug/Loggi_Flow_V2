@@ -229,20 +229,20 @@ function AppRoutes() {
         <Route path="/entregas" element={<ProtectedRoute><CentralRastreamento /></ProtectedRoute>} />
         <Route path="/entregas/:id" element={<ProtectedRoute><RastreamentoRealTime /></ProtectedRoute>} />
         <Route path="/rastreamento/:id" element={<ProtectedRoute><RastreamentoRealTime /></ProtectedRoute>} />
-        <Route path="/audit-trail" element={<ProtectedRoute requiredRole="admin"><AuditTrail /></ProtectedRoute>} />
+        <Route path="/auditoria" element={<ProtectedRoute requiredRole="admin"><AuditTrail /></ProtectedRoute>} />
         <Route path="/lixeira" element={<ProtectedRoute requiredRole="admin"><Lixeira /></ProtectedRoute>} />
         <Route path="/mapa" element={<ProtectedRoute><MapaSite /></ProtectedRoute>} />
-        <Route path="/api-docs" element={<ProtectedRoute requiredRole="admin"><APIDocumentation /></ProtectedRoute>} />
+        <Route path="/documentacao-api" element={<ProtectedRoute requiredRole="admin"><APIDocumentation /></ProtectedRoute>} />
         <Route path="/gerenciamento-usuarios" element={<ProtectedRoute requiredRole="admin"><GerenciamentoUsuarios /></ProtectedRoute>} />
         <Route path="/aprovacao-reset-senha" element={<ProtectedRoute requiredRole="admin"><AprovacaoResetSenha /></ProtectedRoute>} />
         <Route path="/seguranca" element={<ProtectedRoute requiredRole="admin"><Seguranca /></ProtectedRoute>} />
-        <Route path="/rate-limit" element={<ProtectedRoute requiredRole="admin"><RateLimitDashboard /></ProtectedRoute>} />
+        <Route path="/limite-requisicoes" element={<ProtectedRoute requiredRole="admin"><RateLimitDashboard /></ProtectedRoute>} />
         <Route path="/admin/telemetria" element={<ProtectedRoute requiredRole="admin"><AdminTelemetria /></ProtectedRoute>} />
         <Route path="/webhooks" element={<ProtectedRoute requiredRole="admin"><GestaoWebhooks /></ProtectedRoute>} />
         <Route path="/bitrix24" element={<ProtectedRoute requiredRole="admin"><IntegracaoBitrix /></ProtectedRoute>} />
         <Route path="/admin/adr" element={<ProtectedRoute requiredRole="admin"><AdminADR /></ProtectedRoute>} />
-        <Route path="/admin/db-health" element={<ProtectedRoute requiredRole="admin"><AdminDbHealth /></ProtectedRoute>} />
-        <Route path="/admin/quality-gate" element={<ProtectedRoute requiredRole="admin"><AdminQualityGate /></ProtectedRoute>} />
+        <Route path="/admin/saude-banco" element={<ProtectedRoute requiredRole="admin"><AdminDbHealth /></ProtectedRoute>} />
+        <Route path="/admin/portao-qualidade" element={<ProtectedRoute requiredRole="admin"><AdminQualityGate /></ProtectedRoute>} />
         <Route path="/config-frete" element={<ProtectedRoute><ConfiguracoesFrete /></ProtectedRoute>} />
         <Route path="/exportacao" element={<ProtectedRoute><ExportacaoDados /></ProtectedRoute>} />
         <Route path="/rastrear" element={<RastreamentoPublico />} />
@@ -255,13 +255,17 @@ function AppRoutes() {
         <Route path="/tracking" element={<Navigate to="/central-rastreamento" replace />} />
         <Route path="/rastreio" element={<Navigate to="/central-rastreamento" replace />} />
         <Route path="/cotacoes" element={<Navigate to="/dashboard-cotacoes" replace />} />
-        <Route path="/auditoria" element={<Navigate to="/audit-trail" replace />} />
         <Route path="/usuarios" element={<Navigate to="/gerenciamento-usuarios" replace />} />
         <Route path="/relatorios-pdf" element={<Navigate to="/relatorio-pdf" replace />} />
         <Route path="/envio/:id" element={<RedirecionarAntigo para="/envios/:id" />} />
         <Route path="/coleta/:id" element={<RedirecionarAntigo para="/coletas/:id" />} />
         <Route path="/ocorrencia/:id" element={<RedirecionarAntigo para="/ocorrencias/:id" />} />
         <Route path="/entrega/:id" element={<RedirecionarAntigo para="/entregas/:id" />} />
+        <Route path="/audit-trail" element={<Navigate to="/auditoria" replace />} />
+        <Route path="/admin/db-health" element={<Navigate to="/admin/saude-banco" replace />} />
+        <Route path="/admin/quality-gate" element={<Navigate to="/admin/portao-qualidade" replace />} />
+        <Route path="/api-docs" element={<Navigate to="/documentacao-api" replace />} />
+        <Route path="/rate-limit" element={<Navigate to="/limite-requisicoes" replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       </RouteTransition>

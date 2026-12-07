@@ -53,14 +53,14 @@ export const routeSections: Record<string, string> = {
   "/seguranca": "Administração",
   "/webhooks": "Administração",
   "/aprovacao-reset-senha": "Administração",
-  "/audit-trail": "Administração",
+  "/auditoria": "Administração",
   "/lixeira": "Administração",
-  "/admin/db-health": "Administração",
-  "/api-docs": "Administração",
+  "/admin/saude-banco": "Administração",
+  "/documentacao-api": "Administração",
   "/admin/telemetria": "Administração",
-  "/rate-limit": "Administração",
+  "/limite-requisicoes": "Administração",
   "/admin/adr": "Administração",
-  "/admin/quality-gate": "Administração",
+  "/admin/portao-qualidade": "Administração",
 };
 
 /** Etapa 045: a secao do breadcrumb, quando a rota pertence a uma secao do menu. */
