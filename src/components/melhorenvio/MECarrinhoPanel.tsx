@@ -21,6 +21,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useState } from "react";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import {
   Dialog,
   DialogContent,
@@ -89,6 +91,24 @@ export function MECarrinhoPanel() {
     insurance_value: "100",
   });
 
+  // Etapa 076: Esc e clique fora só abandonam a logística reversa depois de confirmar.
+  const { confirm } = useConfirm();
+  const guardReversa = useDirtyDialogGuard({
+    isDirty:
+      showReverse &&
+      Object.values(reverseForm).some(
+        (v) =>
+          v !== "" &&
+          v !== "20" &&
+          v !== "10" &&
+          v !== "30" &&
+          v !== "1" &&
+          v !== "100",
+      ),
+    confirm,
+    onConfirmClose: () => setShowReverse(false),
+  });
+
   const rawData = listarCarrinho.data;
   const rawDataObj = rawData as Record<string, unknown> | undefined;
   let items: MECartItem[] = [];
@@ -97,7 +117,6 @@ export function MECarrinhoPanel() {
   } else if (Array.isArray(rawData)) {
     items = rawData as MECartItem[];
   }
-
 
   const pagination = usePagination(items, { initialPageSize: 10 });
 
@@ -224,7 +243,6 @@ export function MECarrinhoPanel() {
   }
 
   return (
-
     <div className="space-y-4">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
@@ -269,7 +287,6 @@ export function MECarrinhoPanel() {
         <CardContent>
           {stateElement ?? (
             <>
-
               <ScrollArea className="w-full">
                 <Table>
                   <TableHeader>
@@ -390,7 +407,10 @@ export function MECarrinhoPanel() {
           if (!open) setReverseSubmitted(false);
         }}
       >
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-auto">
+        <DialogContent
+          className="max-w-2xl max-h-[85vh] overflow-auto"
+          {...guardReversa}
+        >
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <RotateCcw className="w-5 h-5" /> Logística Reversa

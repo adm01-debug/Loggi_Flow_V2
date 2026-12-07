@@ -176,6 +176,11 @@ export function AuditTrailViewer({
         return "bg-destructive/15 text-destructive";
       case "READ_PII":
         return "bg-warning/15 text-warning";
+      // Aviso ao cliente: a falha tem de saltar da lista, nao sair em cinza.
+      case "AVISO_FALHOU":
+        return "bg-destructive/15 text-destructive";
+      case "AVISO_NAO_ENVIADO":
+        return "bg-warning/15 text-warning";
       default:
         return "bg-muted text-muted-foreground";
     }

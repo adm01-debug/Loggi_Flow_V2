@@ -24,6 +24,11 @@ interface BulkAction {
    * Use nas ações destrutivas que apagam em massa (etapa 051).
    */
   confirmTyping?: string;
+  /**
+   * Rótulo do botão de confirmação, com verbo no início: "Excluir 12 itens",
+   * "Arquivar 8 itens". Sem ele, cai no `label` da ação (etapa 082).
+   */
+  confirmLabel?: string | ((count: number) => string);
 }
 
 interface BulkActionsProps {
@@ -64,6 +69,13 @@ export function BulkActions({
   };
   const confirmDescription = resolveDescription(pendingAction);
 
+  const confirmText = (() => {
+    if (!pendingAction) return "Confirmar";
+    const rotulo = pendingAction.confirmLabel;
+    if (typeof rotulo === "function") return rotulo(selectedIds.length);
+    return rotulo ?? pendingAction.label;
+  })();
+
   return (
     <>
     <ConfirmDialog
@@ -71,7 +83,7 @@ export function BulkActions({
       onOpenChange={(open) => { if (!open) setPendingAction(null); }}
       title={confirmTitle}
       description={confirmDescription}
-      confirmText={pendingAction?.label ?? "Confirmar"}
+      confirmText={confirmText}
       type="danger"
       requireTyping={pendingAction?.confirmTyping}
       onConfirm={() => {

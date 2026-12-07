@@ -14,7 +14,55 @@ import { telefoneValido } from "../_shared/telefone.ts";
 
 const FLAG = "whatsapp_notifications_enabled";
 
-serve(async (req) => {
+/** Só o que a trilha usa, para não depender dos genéricos do supabase-js. */
+interface ClienteTrilha {
+  from(table: string): {
+    insert(row: Record<string, unknown>): PromiseLike<{
+      error: { message: string } | null;
+    }>;
+  };
+}
+
+/**
+ * Ficha 05-05: antes, o aviso que NAO saiu so existia no log da function, que
+ * ninguem da operacao abre. `audit_logs` ja e a trilha lida pela tela de Audit
+ * Trail (src/pages/AuditTrail.tsx) e o envio bem-sucedido ja grava la
+ * (whatsapp-notification/index.ts:339), entao o que falhou passa a aparecer no
+ * mesmo lugar do que deu certo.
+ *
+ * O telefone fica de fora de proposito: `record_id` com a entrega basta para
+ * chegar ao cliente, e dado pessoal nao precisa entrar na trilha.
+ *
+ * `flag_desligada` tambem fica de fora: a flag e um estado global e proposital,
+ * visivel na tela de feature flags; gravar uma linha por mudanca de status de
+ * cada entrega enquanto ela estiver desligada entupiria a trilha sem dizer nada
+ * novo.
+ */
+async function registrarAvisoNaoEnviado(
+  supabase: ClienteTrilha,
+  entregaId: string,
+  action: "AVISO_NAO_ENVIADO" | "AVISO_FALHOU",
+  detalhe: Record<string, unknown>,
+): Promise<void> {
+  const { error } = await supabase.from("audit_logs").insert({
+    table_name: "whatsapp_notification",
+    record_id: entregaId,
+    action,
+    new_data: detalhe,
+  });
+  // A trilha e consequencia, nao causa: falhar aqui nao pode mudar a resposta.
+  if (error) {
+    log.warn("notify-client-status: trilha nao gravada", {
+      entregaId,
+      action,
+      error: error.message,
+    });
+  }
+}
+
+// `handler` exportado para o teste poder chamar a função sem subir servidor
+// (mesmo padrão de scheduled-reports/index.ts).
+export const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -90,6 +138,9 @@ serve(async (req) => {
     )?.contato_telefone;
 
     if (!telefoneValido(telefone)) {
+      await registrarAvisoNaoEnviado(supabase, entregaId, "AVISO_NAO_ENVIADO", {
+        motivo: "sem_telefone",
+      });
       return new Response(
         JSON.stringify({ success: true, skipped: "sem_telefone" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
@@ -106,6 +157,13 @@ serve(async (req) => {
       log.warn("notify-client-status: envio falhou", {
         entregaId,
         error: envio.error,
+      });
+      await registrarAvisoNaoEnviado(supabase, entregaId, "AVISO_FALHOU", {
+        motivo: "envio_falhou",
+        causa: envio.reason,
+        status: envio.status ?? null,
+        // Recorte curto: a mensagem crua pode trazer caminho e host da chamada.
+        detalhe: String(envio.error).slice(0, 300),
       });
       return new Response(
         JSON.stringify({
@@ -142,4 +200,6 @@ serve(async (req) => {
       },
     );
   }
-});
+};
+
+serve(handler);
