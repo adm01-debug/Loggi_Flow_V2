@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Json, TablesUpdate } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 export interface CotacaoMulticanal {
   id: string;
@@ -159,12 +160,16 @@ export const useCotacoesMulticanal = () => {
 
   const selectCotacao = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("cotacoes_multicanal")
-        .update({ status: "selecionado", updated_at: new Date().toISOString() })
+        .update(
+          { status: "selecionado", updated_at: new Date().toISOString() },
+          { count: "exact" },
+        )
         .eq("id", id);
 
       if (error) throw error;
+      assertGravou(count, "Selecionar a cotação");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["cotacoes-multicanal"] });

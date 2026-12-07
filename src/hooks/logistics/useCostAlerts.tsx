@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import { useEffect, useState, useCallback } from "react";
 import { startOfMonth, endOfMonth } from "date-fns";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 export interface AlertaCusto {
   id: string;
@@ -273,12 +274,15 @@ export const useCostAlerts = () => {
   // Delete alert
   const deleteAlerta = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      // UPDATE/DELETE de alertas_custo é só para admin: sem `count` o RLS que
+      // esconde a linha responde 204 sem erro e a tela avisa sucesso à toa.
+      const { error, count } = await supabase
         .from("alertas_custo")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", id);
 
       if (error) throw error;
+      assertGravou(count, "Remover o alerta");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["alertas-custo"] });
@@ -292,31 +296,45 @@ export const useCostAlerts = () => {
   // Mark notification as read
   const markAsRead = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("notificacoes_custo")
-        .update({ lida: true })
+        .update({ lida: true }, { count: "exact" })
         .eq("id", id);
 
       if (error) throw error;
+      assertGravou(count, "Marcar a notificação como lida");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notificacoes-custo"] });
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
     },
   });
 
   // Mark all notifications as read
   const markAllAsRead = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase
+      // Zero linha aqui é legítimo (nada pendente): conta em vez de lançar.
+      const { error, count } = await supabase
         .from("notificacoes_custo")
-        .update({ lida: true })
+        .update({ lida: true }, { count: "exact" })
         .eq("lida", false);
 
       if (error) throw error;
+      return count ?? 0;
     },
-    onSuccess: () => {
+    onSuccess: (quantidade) => {
       queryClient.invalidateQueries({ queryKey: ["notificacoes-custo"] });
-      toast.success("Todas as notificações marcadas como lidas");
+      if (quantidade === 0) {
+        toast.info("Nenhuma notificação pendente para marcar");
+        return;
+      }
+      toast.success(
+        quantidade === 1
+          ? "1 notificação marcada como lida"
+          : `${quantidade} notificações marcadas como lidas`,
+      );
     },
   });
 

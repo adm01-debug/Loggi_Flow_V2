@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { motion } from "framer-motion";
 import { Home, ArrowLeft, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 const NotFound = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { goBack, canGoBack } = useNavigationHistory();
 
   return (
     <div className="min-h-[100dvh] flex items-center justify-center bg-background relative overflow-hidden p-4">
@@ -102,6 +104,10 @@ const NotFound = () => {
         </motion.div>
 
         {/* Action buttons */}
+        {/* Etapa 029 do plano de UX: o Voltar usa a pilha do app e so aparece
+            quando ha para onde voltar. Em acesso direto (link colado, favorito,
+            notificacao do navegador) `navigate(-1)` era um no-op e a tela ficava
+            sem saida; o campo de busca acima cobre o resto. */}
         <motion.div
           className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center"
           initial={{ opacity: 0, y: 20 }}
@@ -116,15 +122,17 @@ const NotFound = () => {
             <Home className="w-5 h-5" />
             Ir para o Início
           </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            onClick={() => navigate(-1)}
-            className="gap-2 min-h-[48px] w-full sm:w-auto"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Voltar
-          </Button>
+          {canGoBack && (
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={goBack}
+              className="gap-2 min-h-[48px] w-full sm:w-auto"
+            >
+              <ArrowLeft className="w-5 h-5" />
+              Voltar
+            </Button>
+          )}
         </motion.div>
 
         {/* Path info */}

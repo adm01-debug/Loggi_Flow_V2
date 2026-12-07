@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { Upload, X, Loader2, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { useImageUpload } from "@/hooks/data/useImageUpload";
 import { pathDoStorage } from "@/lib/storagePath";
@@ -142,6 +142,7 @@ export function ImageUploader({
       {/* Preview Dialog */}
       <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
         <DialogContent className="max-w-3xl p-0 overflow-hidden">
+          <DialogTitle className="sr-only">Pré-visualização da imagem</DialogTitle>
           {previewImage && (
             <img
               src={previewImage}

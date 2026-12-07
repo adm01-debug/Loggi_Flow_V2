@@ -1,15 +1,17 @@
 import { useRef, useCallback } from "react";
-import { Upload, X, FileText, Loader2 } from "lucide-react";
+import { Upload, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DocumentoLinkRenovavel } from "@/components/common/DocumentoLinkRenovavel";
 import { Progress } from "@/components/ui/progress";
 import { useDocumentUpload } from "@/hooks/data/useDocumentUpload";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 interface DocumentUploadFieldProps {
   /** Current file URL */
   value?: string | null;
   /** Callback when file is uploaded or removed */
-  onChange: (url: string | null) => void;
+  onChange: (url: string | null) => void | Promise<void>;
   /** Storage folder path */
   folder: string;
   /** Label text */
@@ -17,6 +19,11 @@ interface DocumentUploadFieldProps {
   /** Accepted file types */
   accept?: string;
   className?: string;
+}
+
+function mensagemErro(e: unknown): string {
+  if (e && typeof e === "object" && "message" in e) return String(e.message);
+  return "Erro ao salvar o documento.";
 }
 
 /**
@@ -38,7 +45,13 @@ export function DocumentUploadField({
       const file = e.target.files?.[0];
       if (!file) return;
       const url = await upload(file, folder);
-      if (url) onChange(url);
+      if (url) {
+        try {
+          await onChange(url);
+        } catch (err) {
+          toast.error(mensagemErro(err));
+        }
+      }
       // Reset input
       if (inputRef.current) inputRef.current.value = "";
     },
@@ -48,7 +61,13 @@ export function DocumentUploadField({
   const handleRemove = useCallback(async () => {
     if (value) {
       const removed = await remove(value);
-      if (removed) onChange(null);
+      if (removed) {
+        try {
+          await onChange(null);
+        } catch (err) {
+          toast.error(mensagemErro(err));
+        }
+      }
     }
   }, [value, remove, onChange]);
 
@@ -68,15 +87,7 @@ export function DocumentUploadField({
 
       {value ? (
         <div className="flex items-center gap-2 p-2 rounded-md border bg-muted/50">
-          <FileText className="w-4 h-4 text-primary flex-shrink-0" />
-          <a
-            href={value}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-primary underline truncate flex-1"
-          >
-            Ver documento
-          </a>
+          <DocumentoLinkRenovavel url={value} onRenovada={onChange} />
           <Button
             type="button"
             variant="ghost"

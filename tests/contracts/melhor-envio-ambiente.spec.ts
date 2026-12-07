@@ -46,6 +46,8 @@ describe("melhor-envio-api: ambiente decidido pelo servidor (etapa 008 / S-04)",
     const painel = fonte("src/pages/GestaoMelhorEnvio.tsx");
     expect(painel).not.toContain("me-sandbox-mode");
     expect(painel).not.toContain("<Switch checked");
-    expect(painel).toContain("action: 'ambiente'");
+    // Aspas simples ou duplas: o contrato e a acao enviada, nao o estilo do
+    // literal (o prettier sem .prettierrc normaliza para aspas duplas).
+    expect(painel).toMatch(/action: ['"]ambiente['"]/);
   });
 });

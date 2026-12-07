@@ -35,6 +35,7 @@ import { useNotificacoesRealtime } from "@/hooks/data/useNotificacoesRealtime";
 import { useDebounce } from "@/hooks/common/useDebounce";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { PushNotificationCard } from "@/components/notifications/PushNotificationCard";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 const typeConfig: Record<string, { icon: LucideIcon; color: string }> = {
   info: { icon: Info, color: "text-info" },
@@ -53,6 +54,8 @@ export default function Notificacoes() {
   const [readFilter, setReadFilter] = useState("all");
 
   const { user } = useAuth();
+  // Etapa 072: nenhuma exclusao em um clique.
+  const { confirmDelete } = useConfirm();
   const userId = user?.id ?? "";
   const [searchInput, setSearchInput] = useState("");
   const termo = useDebounce(searchInput, 350);
@@ -137,17 +140,21 @@ export default function Notificacoes() {
     }
   };
 
-  const bulkDelete = async (ids: string[]) => {
-    const { error } = await supabase
-      .from("notifications")
-      .delete()
-      .in("id", ids);
-    if (error) toast.error("Erro");
-    else {
+  const bulkDelete = (ids: string[]) => {
+    // Etapa 072: a acao em lote diz quantos registros serao afetados.
+    confirmDelete(`${ids.length} notificações selecionadas`, async () => {
+      const { error } = await supabase
+        .from("notifications")
+        .delete()
+        .in("id", ids);
+      if (error) {
+        toast.error("Erro");
+        return;
+      }
       qc.invalidateQueries({ queryKey: ["notifications"] });
       clearSelection();
       toast.success(`${ids.length} excluída(s)`);
-    }
+    });
   };
 
   const handleClearFilters = () => {
@@ -313,7 +320,7 @@ export default function Notificacoes() {
                     size="icon"
                     onClick={(e) => {
                       e.stopPropagation();
-                      deleteMut.mutate(n.id);
+                      confirmDelete(n.title, () => deleteMut.mutateAsync(n.id));
                     }}
                   >
                     <Trash2 className="w-4 h-4 text-muted-foreground" />

@@ -1326,7 +1326,7 @@ export type Database = {
           link_rastreamento?: string | null
           nf_anexo_url?: string | null
           nf_fornecedor?: string | null
-          numero_coleta: string
+          numero_coleta?: string
           observacoes?: string | null
           peso_efetivo?: number | null
           peso_estimado_kg?: number | null
@@ -1983,7 +1983,7 @@ export type Database = {
           longitude?: number | null
           nf_remessa?: string | null
           nf_remessa_url?: string | null
-          numero_entrega: string
+          numero_entrega?: string
           observacoes?: string | null
           ocr_data_extraida?: Json | null
           previsao_entrega?: string | null
@@ -4381,6 +4381,8 @@ export type Database = {
         Row: {
           coins_spent: number
           created_at: string
+          delivered_by: string | null
+          delivery_note: string | null
           id: string
           redeemed_at: string | null
           reward_item_id: string
@@ -4390,6 +4392,8 @@ export type Database = {
         Insert: {
           coins_spent: number
           created_at?: string
+          delivered_by?: string | null
+          delivery_note?: string | null
           id?: string
           redeemed_at?: string | null
           reward_item_id: string
@@ -4399,6 +4403,8 @@ export type Database = {
         Update: {
           coins_spent?: number
           created_at?: string
+          delivered_by?: string | null
+          delivery_note?: string | null
           id?: string
           redeemed_at?: string | null
           reward_item_id?: string
@@ -6009,6 +6015,7 @@ export type Database = {
           data_despacho: string
           data_entrega_efetiva: string
           endereco_entrega: string
+          link_rastreamento: string
           nf_remessa: string
           numero_entrega: string
           previsao_entrega: string

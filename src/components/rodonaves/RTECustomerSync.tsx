@@ -13,6 +13,8 @@ import {
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { RefreshCw, Search, Loader2, Building2, User } from "lucide-react";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 
 interface RTECustomerSyncProps {
   cnpj?: string;
@@ -29,6 +31,13 @@ export function RTECustomerSync({
   const [open, setOpen] = useState(false);
   const [searchCnpj, setSearchCnpj] = useState(cnpj || "");
   const [searching, setSearching] = useState(false);
+  // Etapa 076: Esc e clique fora só abandonam a busca depois de confirmar.
+  const { confirm } = useConfirm();
+  const guardSync = useDirtyDialogGuard({
+    isDirty: searchCnpj !== (cnpj || ""),
+    confirm,
+    onConfirmClose: () => setOpen(false),
+  });
 
   const handleSearch = () => {
     if (!searchCnpj) {
@@ -53,7 +62,7 @@ export function RTECustomerSync({
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md" {...guardSync}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Building2 className="w-5 h-5" />

@@ -40,6 +40,9 @@ const dialogContentVariants = cva(
     "fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] sm:w-full translate-x-[-50%] translate-y-[-50%]",
     "gap-4 border bg-background p-4 sm:p-6 shadow-2xl",
     "max-h-[calc(100vh-2rem)] sm:max-h-[90vh] overflow-y-auto",
+    // Etapa 080: no celular o modal ocupa a tela inteira, abaixo da barra do
+    // sistema (dvh acompanha o teclado), e o conteudo rola por dentro.
+    "max-sm:h-[100dvh] max-sm:w-screen max-sm:max-w-none max-sm:rounded-none",
     "data-[state=open]:animate-in data-[state=closed]:animate-out",
     "duration-300"
   ),
@@ -110,18 +113,61 @@ interface DialogContentProps
     VariantProps<typeof dialogContentVariants> {
   blur?: boolean;
   hideCloseButton?: boolean;
+  /**
+   * Etapa 081: o foco comeca no primeiro campo, nao no botao de fechar.
+   * Use `false` quando o primeiro controle nao deve receber o foco.
+   */
+  autoFocusFirstField?: boolean;
+}
+
+/**
+ * Etapa 081 do PLANO_UX_NAVEGACAO_200_ETAPAS: primeiro controle de verdade da
+ * janela (campo, botao ou link), ignorando o X de fechar e os elementos ocultos.
+ */
+const FOCO_INICIAL =
+  'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), ' +
+  'select:not([disabled]), [contenteditable="true"]';
+
+function focarPrimeiroCampo(conteudo: HTMLElement) {
+  const alvo =
+    conteudo.querySelector<HTMLElement>(FOCO_INICIAL) ??
+    conteudo.querySelector<HTMLElement>(
+      'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+    );
+  alvo?.focus();
 }
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, variant, size, rounded, glow, blur, hideCloseButton, ...props }, ref) => (
+>((
+  {
+    className,
+    children,
+    variant,
+    size,
+    rounded,
+    glow,
+    blur,
+    hideCloseButton,
+    autoFocusFirstField = true,
+    onOpenAutoFocus,
+    ...props
+  },
+  ref,
+) => (
   <DialogPortal>
     <DialogOverlay blur={blur} />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(dialogContentVariants({ variant, size, rounded, glow }), className)}
       {...props}
+      onOpenAutoFocus={(event) => {
+        onOpenAutoFocus?.(event);
+        if (event.defaultPrevented || !autoFocusFirstField) return;
+        event.preventDefault();
+        focarPrimeiroCampo(event.currentTarget as HTMLElement);
+      }}
     >
       {children}
       {!hideCloseButton && (
@@ -178,7 +224,9 @@ const DialogFooter = React.forwardRef<
     ref={ref}
     className={cn(
       "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:space-x-2",
+      // Etapa 080: as acoes do rodape nunca saem da tela no celular.
       "pt-4 border-t border-border/50",
+      "sticky bottom-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80",
       className
     )} 
     {...props} 
