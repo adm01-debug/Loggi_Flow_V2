@@ -513,3 +513,10 @@ função que não funciona — a razão de várias etapas acima terem subido de 
 | Navegação polui a tabela de segurança | `useNavigationHistory.tsx:106-120` grava `page_view` em `security_events`; o painel pede os 200 últimos da mesma tabela (`SecurityEventsPanel.tsx:36`) | Evento real de segurança sai da tela | 196, 014 |
 | Filtro sempre em memória | `useFilters.ts:43` e `usePagination.ts:45` nascem em `useState`; 16 telas dependem deles | Voltar e recarregar zeram o trabalho | 169–174 |
 | Atalho dispara dentro do campo | `useKeyboardShortcuts.ts:38-55` não olha o elemento em foco | Alt+N no meio de um cadastro troca de tela | 132 |
+
+**Fase 6 — etapas 103 e 104 (feitas em 2026-12-08):** o `MFAEnroll` agora avisa, ao
+cancelar no meio da ativacao, que o 2FA ainda nao esta ativo, que a conta segue
+entrando so com a senha e que o segredo nao sera mostrado de novo; oferece
+"Terminar de ativar" e "Sair mesmo assim" (2 testes novos). A revisao de reset de
+senha em `/aprovacao-reset-senha` passou a mostrar o passo atual (Solicitacao →
+Decisao) e o botao vira "Voltar" quando ja ha decisao em andamento.

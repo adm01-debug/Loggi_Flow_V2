@@ -33,6 +33,17 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
   }
   const step: "start" | "verify" =
     enrollmentData && !enrollmentConsumido ? "verify" : "start";
+  // Etapa 103 do plano de UX: durante a ativacao, sair pelo "Cancelar" deixaria
+  // uma conta meio configurada. O aviso diz o que acontece e oferece continuar.
+  const [avisoSaida, setAvisoSaida] = useState(false);
+  const cancelarDuranteAtivacao = () => {
+    if (step === "verify" && onCancel) {
+      setAvisoSaida(true);
+      return;
+    }
+    onCancel?.();
+  };
+
 
   const handleStartEnrollment = async () => {
     try {
@@ -99,7 +110,7 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
               Continuar
             </Button>
             {onCancel && (
-              <Button variant="outline" onClick={onCancel}>
+              <Button variant="outline" onClick={cancelarDuranteAtivacao}>
                 Cancelar
               </Button>
             )}
@@ -178,11 +189,43 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
             Verificar e Ativar
           </Button>
           {onCancel && (
-            <Button variant="outline" onClick={onCancel}>
+            <Button variant="outline" onClick={cancelarDuranteAtivacao}>
               Cancelar
             </Button>
           )}
         </div>
+
+        {avisoSaida && (
+          <div
+            role="alert"
+            className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 space-y-2"
+          >
+            <p className="text-sm font-medium">
+              O 2FA ainda não está ativo nesta conta
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Enquanto você não digitar o código de 6 dígitos, a conta continua
+              entrando só com a senha. O segredo gerado aqui não será mais
+              mostrado depois de sair.
+            </p>
+            <div className="flex gap-2">
+              <Button size="sm" onClick={() => setAvisoSaida(false)}>
+                Terminar de ativar
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setAvisoSaida(false);
+                  setVerificationCode("");
+                  onCancel?.();
+                }}
+              >
+                Sair mesmo assim
+              </Button>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
