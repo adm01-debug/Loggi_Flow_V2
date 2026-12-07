@@ -1,8 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { CheckCircle2, AlertTriangle, Clock, XCircle, MoreVertical, ArrowLeftRight, Loader2, LucideIcon } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/formatters";
@@ -55,82 +54,116 @@ export function ConciliacaoItensTable({
             </div>
           );
         }
-        if (itens.length === 0) {
-          return (
-            <div className="text-center py-8 text-muted-foreground">
-              {allItens.length === 0 ? "Importe um arquivo para começar" : "Nenhum item com este status"}
-            </div>
-          );
-        }
         return (
-        <ScrollArea className="h-[400px]">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Linha</TableHead>
-                <TableHead>Referência</TableHead>
-                <TableHead>Descrição</TableHead>
-                <TableHead>Data</TableHead>
-                <TableHead>Transportadora</TableHead>
-                <TableHead className="text-right">Valor</TableHead>
-                <TableHead className="text-right">Diferença</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {itens.map((item) => {
-                const statusConfig = STATUS_COLORS[item.status];
-                const StatusIcon = statusConfig.icon;
-                return (
-                  <TableRow key={item.id}>
-                    <TableCell className="font-mono text-xs">{item.linha_arquivo}</TableCell>
-                    <TableCell className="font-medium">{item.referencia_externa || "-"}</TableCell>
-                    <TableCell className="max-w-[200px] truncate">{item.descricao || "-"}</TableCell>
-                    <TableCell>{item.data_documento ? formatDate(item.data_documento) : "-"}</TableCell>
-                    <TableCell>{item.transportadora_nome || "-"}</TableCell>
-                    <TableCell className="text-right font-medium">{formatCurrency(item.valor)}</TableCell>
-                    <TableCell className={cn("text-right", item.diferenca_valor && item.diferenca_valor !== 0 && "text-warning font-medium")}>
-                      {item.diferenca_valor !== null ? formatCurrency(item.diferenca_valor) : "-"}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary" className={cn("gap-1", statusConfig.bg, statusConfig.text)}>
-                        <StatusIcon className="w-3 h-3" />
-                        {item.status === "pendente" && "Pendente"}
-                        {item.status === "conciliado" && "Conciliado"}
-                        {item.status === "divergencia" && "Divergência"}
-                        {item.status === "ignorado" && "Ignorado"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-7 w-7">
-                            <MoreVertical className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => onMatchItem(item)}>
-                            <ArrowLeftRight className="w-4 h-4 mr-2" />
-                            {item.status === "divergencia" ? "Resolver Divergência" : "Conciliar Manual"}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => onIgnoreItem(item.id)}>
-                            <XCircle className="w-4 h-4 mr-2" />Ignorar
-                          </DropdownMenuItem>
-                          {item.observacoes && (
-                            <DropdownMenuItem className="text-xs italic text-muted-foreground" disabled>
-                              Obs: {item.observacoes.substring(0, 30)}...
-                            </DropdownMenuItem>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </ScrollArea>
+        <div className="max-h-[400px] overflow-y-auto">
+          <ResponsiveTable
+            ariaLabel="Itens importados da conciliação"
+            data={itens}
+            keyExtractor={(item) => item.id}
+            emptyState={
+              <div className="text-center py-8 text-muted-foreground">
+                {allItens.length === 0 ? "Importe um arquivo para começar" : "Nenhum item com este status"}
+              </div>
+            }
+            columns={[
+              {
+                key: "referencia",
+                header: "Referência",
+                className: "font-medium",
+                render: (item) => item.referencia_externa || "-",
+              },
+              {
+                key: "status",
+                header: "Status",
+                render: (item) => {
+                  const statusConfig = STATUS_COLORS[item.status];
+                  const StatusIcon = statusConfig.icon;
+                  return (
+                    <Badge variant="secondary" className={cn("gap-1", statusConfig.bg, statusConfig.text)}>
+                      <StatusIcon className="w-3 h-3" />
+                      {item.status === "pendente" && "Pendente"}
+                      {item.status === "conciliado" && "Conciliado"}
+                      {item.status === "divergencia" && "Divergência"}
+                      {item.status === "ignorado" && "Ignorado"}
+                    </Badge>
+                  );
+                },
+              },
+              {
+                key: "valor",
+                header: "Valor",
+                headClassName: "text-right",
+                className: "text-right font-medium",
+                render: (item) => formatCurrency(item.valor),
+              },
+              {
+                key: "linha",
+                header: "Linha",
+                priority: 2,
+                className: "font-mono text-xs",
+                render: (item) => item.linha_arquivo,
+              },
+              {
+                key: "descricao",
+                header: "Descrição",
+                priority: 2,
+                className: "max-w-[200px] truncate",
+                render: (item) => item.descricao || "-",
+              },
+              {
+                key: "data",
+                header: "Data",
+                priority: 2,
+                render: (item) => (item.data_documento ? formatDate(item.data_documento) : "-"),
+              },
+              {
+                key: "transportadora",
+                header: "Transportadora",
+                priority: 2,
+                render: (item) => item.transportadora_nome || "-",
+              },
+              {
+                key: "diferenca",
+                header: "Diferença",
+                priority: 3,
+                headClassName: "text-right",
+                className: "text-right",
+                render: (item) => (
+                  <span className={cn(item.diferenca_valor && item.diferenca_valor !== 0 && "text-warning font-medium")}>
+                    {item.diferenca_valor !== null ? formatCurrency(item.diferenca_valor) : "-"}
+                  </span>
+                ),
+              },
+              {
+                key: "acoes",
+                header: "",
+                render: (item) => (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Ações do item importado">
+                        <MoreVertical className="w-4 h-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => onMatchItem(item)}>
+                        <ArrowLeftRight className="w-4 h-4 mr-2" />
+                        {item.status === "divergencia" ? "Resolver Divergência" : "Conciliar Manual"}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => onIgnoreItem(item.id)}>
+                        <XCircle className="w-4 h-4 mr-2" />Ignorar
+                      </DropdownMenuItem>
+                      {item.observacoes && (
+                        <DropdownMenuItem className="text-xs italic text-muted-foreground" disabled>
+                          Obs: {item.observacoes.substring(0, 30)}...
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ),
+              },
+            ]}
+          />
+        </div>
         );
       })()}
     </div>

@@ -4,14 +4,7 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { EmptyState } from "@/components/common/EmptyState";
 import {
   ArrowLeftRight,
@@ -30,7 +23,6 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/formatters";
 
 interface FaturaItem {
@@ -425,76 +417,88 @@ export default function ConciliacaoAutomatica() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Transportadora</TableHead>
-                      <TableHead>NF/Ref</TableHead>
-                      <TableHead className="text-right">Valor Fatura</TableHead>
-                      <TableHead>Entrega</TableHead>
-                      <TableHead className="text-right">
-                        Valor Sistema
-                      </TableHead>
-                      <TableHead className="text-right">Diferença</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {matchResults.map((r, i) => (
-                      <TableRow key={i}>
-                        <TableCell>
-                          {r.status === "conciliado" && (
-                            <Badge className="bg-primary/10 text-primary border-primary/20 gap-1">
-                              <CheckCircle2 className="w-3 h-3" />
-                              OK
-                            </Badge>
-                          )}
-                          {r.status === "divergencia" && (
-                            <Badge className="bg-warning/10 text-warning border-warning/20 gap-1">
-                              <AlertTriangle className="w-3 h-3" />
-                              Diverg.
-                            </Badge>
-                          )}
-                          {r.status === "sem_match" && (
-                            <Badge variant="destructive" className="gap-1">
-                              <XCircle className="w-3 h-3" />
-                              Sem Match
-                            </Badge>
-                          )}
-                        </TableCell>
-                        <TableCell className="font-medium">
-                          {r.fatura.transportadora_nome || "—"}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {r.fatura.numero_nf || "—"}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          R$ {r.fatura.valor_fatura.toFixed(2)}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {r.numero_entrega || "—"}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {r.valor_sistema
-                            ? `R$ ${r.valor_sistema.toFixed(2)}`
-                            : "—"}
-                        </TableCell>
-                        <TableCell
-                          className={cn(
-                            "text-right font-medium",
-                            r.diferenca > 0.01
-                              ? "text-destructive"
-                              : "text-primary",
-                          )}
-                        >
-                          R$ {r.diferenca.toFixed(2)}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+              <ResponsiveTable
+                ariaLabel="Resultado da conciliação"
+                data={matchResults}
+                keyExtractor={(_, i) => String(i)}
+                columns={[
+                  {
+                    key: "status",
+                    header: "Status",
+                    mobileLabel: "Situação",
+                    render: (r) => (
+                      <>
+                        {r.status === "conciliado" && (
+                          <Badge className="bg-primary/10 text-primary border-primary/20 gap-1">
+                            <CheckCircle2 className="w-3 h-3" />
+                            OK
+                          </Badge>
+                        )}
+                        {r.status === "divergencia" && (
+                          <Badge className="bg-warning/10 text-warning border-warning/20 gap-1">
+                            <AlertTriangle className="w-3 h-3" />
+                            Diverg.
+                          </Badge>
+                        )}
+                        {r.status === "sem_match" && (
+                          <Badge variant="destructive" className="gap-1">
+                            <XCircle className="w-3 h-3" />
+                            Sem Match
+                          </Badge>
+                        )}
+                      </>
+                    ),
+                  },
+                  {
+                    key: "transportadora",
+                    header: "Transportadora",
+                    className: "font-medium",
+                    render: (r) => r.fatura.transportadora_nome || "—",
+                  },
+                  {
+                    key: "nf",
+                    header: "NF/Ref",
+                    priority: 2,
+                    className: "font-mono text-xs",
+                    render: (r) => r.fatura.numero_nf || "—",
+                  },
+                  {
+                    key: "fatura",
+                    header: "Valor Fatura",
+                    headClassName: "text-right",
+                    className: "text-right",
+                    render: (r) => `R$ ${r.fatura.valor_fatura.toFixed(2)}`,
+                  },
+                  {
+                    key: "entrega",
+                    header: "Entrega",
+                    priority: 2,
+                    className: "font-mono text-xs",
+                    mobileLabel: "Entrega vinculada",
+                    render: (r) => r.numero_entrega || "—",
+                  },
+                  {
+                    key: "sistema",
+                    header: "Valor Sistema",
+                    headClassName: "text-right",
+                    className: "text-right",
+                    render: (r) =>
+                      r.valor_sistema ? `R$ ${r.valor_sistema.toFixed(2)}` : "—",
+                  },
+                  {
+                    key: "diferenca",
+                    header: "Diferença",
+                    headClassName: "text-right",
+                    className: "text-right font-medium",
+                    render: (r) => (
+                      <span className={r.diferenca > 0.01 ? "text-destructive" : "text-primary"}>
+                        R$ {r.diferenca.toFixed(2)}
+                      </span>
+                    ),
+                  },
+                ]}
+                emptyState={null}
+              />
             </CardContent>
           </Card>
         )}

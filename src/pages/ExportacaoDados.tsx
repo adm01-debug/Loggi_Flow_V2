@@ -24,14 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { exportToCSV, exportToPDF } from "@/lib/exportUtils";
 
 type Entidade = "entregas" | "cotacoes" | "fretes_internos";
@@ -434,53 +427,59 @@ export default function ExportacaoDados() {
                 </div>
               );
             return (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Número</TableHead>
-                      <TableHead>Data</TableHead>
-                      <TableHead>Transportadora</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Origem → Destino</TableHead>
-                      <TableHead className="text-right">Valor</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {rows.slice(0, 100).map((r) => (
-                      <TableRow key={r.id}>
-                        <TableCell className="font-mono text-xs">
-                          {r.numero}
-                        </TableCell>
-                        <TableCell>
-                          {r.data
-                            ? format(parseISO(r.data), "dd/MM/yyyy")
-                            : "—"}
-                        </TableCell>
-                        <TableCell>{r.transportadora}</TableCell>
-                        <TableCell className="capitalize">
-                          {r.status.replace(/_/g, " ")}
-                        </TableCell>
-                        <TableCell
-                          className="max-w-[300px] truncate"
-                          title={r.origem_destino}
-                        >
-                          {r.origem_destino}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {r.valor !== null ? `R$ ${r.valor.toFixed(2)}` : "—"}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-                {rows.length > 100 && (
+              <>
+              <ResponsiveTable
+                ariaLabel="Prévia dos registros para exportação"
+                data={rows.slice(0, 100)}
+                keyExtractor={(r) => r.id}
+                columns={[
+                  {
+                    key: "numero",
+                    header: "Número",
+                    className: "font-mono text-xs",
+                    render: (r) => r.numero,
+                  },
+                  {
+                    key: "status",
+                    header: "Status",
+                    className: "capitalize",
+                    render: (r) => r.status.replace(/_/g, " "),
+                  },
+                  {
+                    key: "data",
+                    header: "Data",
+                    priority: 2,
+                    render: (r) => (r.data ? format(parseISO(r.data), "dd/MM/yyyy") : "—"),
+                  },
+                  {
+                    key: "transportadora",
+                    header: "Transportadora",
+                    priority: 2,
+                    render: (r) => r.transportadora,
+                  },
+                  {
+                    key: "trecho",
+                    header: "Origem → Destino",
+                    priority: 3,
+                    className: "max-w-[300px] truncate",
+                    render: (r) => r.origem_destino,
+                  },
+                  {
+                    key: "valor",
+                    header: "Valor",
+                    headClassName: "text-right",
+                    className: "text-right",
+                    render: (r) => (r.valor !== null ? `R$ ${r.valor.toFixed(2)}` : "—"),
+                  },
+                ]}
+              />
+              {rows.length > 100 && (
                   <p className="text-xs text-muted-foreground text-center py-3">
                     Exibindo 100 de {rows.length} registros. A exportação inclui
                     todos.
                   </p>
                 )}
-              </div>
+              </>
             );
           })()}
         </CardContent>

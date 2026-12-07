@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/common/useMediaQuery";
 import { useLinhasNavegaveis } from "@/hooks/ui/useLinhasNavegaveis";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -29,7 +30,7 @@ export interface ResponsiveColumn<T> {
 interface ResponsiveTableProps<T> {
   data: T[];
   columns: ResponsiveColumn<T>[];
-  keyExtractor: (item: T) => string;
+  keyExtractor: (item: T, index: number) => string;
   /** Nome acessivel da tabela/lista. */
   ariaLabel: string;
   onRowClick?: (item: T) => void;
@@ -39,6 +40,8 @@ interface ResponsiveTableProps<T> {
   selecionado?: (item: T) => boolean;
   /** Destaque por dado (atraso, alerta), igual nas duas versoes. */
   rowClassName?: (item: T) => string | undefined;
+  /** Enquanto carrega, mostra linhas/cartoes de esqueleto no lugar dos dados. */
+  carregando?: boolean;
   className?: string;
   emptyState?: ReactNode;
 }
@@ -60,14 +63,56 @@ export function ResponsiveTable<T>({
   onSelecionar,
   selecionado,
   rowClassName,
+  carregando,
   className,
   emptyState,
 }: ResponsiveTableProps<T>) {
   const isMobile = useIsMobile();
   const { propsLinha } = useLinhasNavegaveis();
 
-  if (data.length === 0 && emptyState) {
+  if (!carregando && data.length === 0 && emptyState) {
     return <>{emptyState}</>;
+  }
+
+  if (carregando) {
+    if (isMobile) {
+      return (
+        <div aria-busy="true" className={cn("space-y-3", className)}>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="card-base p-4 space-y-2">
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-4 w-1/2" />
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return (
+      <div aria-busy="true" className={cn("rounded-xl border border-border overflow-hidden", className)}>
+        <Table aria-label={ariaLabel}>
+          <TableHeader>
+            <TableRow className="bg-muted/50 hover:bg-muted/50">
+              {columns.map((col) => (
+                <TableHead key={col.key} className={cn("text-xs font-semibold uppercase tracking-wider", col.headClassName)}>
+                  {col.header}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <TableRow key={i}>
+                {columns.map((col) => (
+                  <TableCell key={col.key}>
+                    <Skeleton className="h-4 w-full" />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    );
   }
 
   const navegavel = Boolean(onRowClick || onSelecionar);
@@ -89,11 +134,11 @@ export function ResponsiveTable<T>({
         data-lista-navegavel=""
         className={cn("space-y-3", className)}
       >
-        {data.map((item) => {
+        {data.map((item, index) => {
           const marcado = selecionado?.(item) ?? false;
           return (
             <li
-              key={keyExtractor(item)}
+              key={keyExtractor(item, index)}
               onClick={onRowClick ? () => onRowClick(item) : undefined}
               aria-current={marcado ? "true" : undefined}
               className={cn(
@@ -156,11 +201,11 @@ export function ResponsiveTable<T>({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((item) => {
+          {data.map((item, index) => {
             const marcado = selecionado?.(item) ?? false;
             return (
               <TableRow
-                key={keyExtractor(item)}
+                key={keyExtractor(item, index)}
                 onClick={onRowClick ? () => onRowClick(item) : undefined}
                 aria-current={marcado ? "true" : undefined}
                 className={cn(
