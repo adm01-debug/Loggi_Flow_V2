@@ -616,6 +616,13 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 157 (barra inferior com destino coerente)
+
+- `src/components/layout/MobileBottomNav.tsx`: a comparacao era `location.pathname === path`, entao nas rotas filhas (`/envios/:id` aberta em `Envios.tsx:707,975` e `/coletas/:id` em `Coletas.tsx:910`) nenhuma aba ficava marcada. Agora o prefixo tambem marca a aba (aba raiz `/` continua exata).
+- Botao da esquerda (Voltar/Início) ganhou `aria-label` e `aria-current="page"` quando representa a tela atual; o botao "Mais" ganhou `type="button"` e `aria-expanded`.
+- Aba de busca e botao "Mais" ganharam estado de hover (`hover:text-primary`), alinhado com as abas de link que ja tinham indicador animado.
+- Os quatro destinos da barra continuam vindo do registro fixo do componente (Início, Envios, Coletas, Buscar) com rotulo curto e icone consistente; "Mais" abre as categorias com o item atual destacado.
+
 ### Executado — etapa 156 (rotacao liberada)
 
 - `public/manifest.json`: `orientation` saiu de `portrait-primary` para `any` — o app instalado (PWA) passa a acompanhar o giro do aparelho. A trava existia desde que o sistema era so leitura na vertical; hoje as telas de consulta usam `ResponsiveTable` (cartao no celular) e o tablet em paisagem aproveita as colunas do desktop.

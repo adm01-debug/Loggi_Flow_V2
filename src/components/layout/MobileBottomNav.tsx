@@ -128,7 +128,12 @@ export function MobileBottomNav() {
     .filter((cat) => cat.items.length > 0);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
-  const isActive = (path: string) => location.pathname === path;
+  // Etapa 157: comparacao exata fazia a tela atual "sumir" da barra nas rotas
+  // filhas (/envios/123, /coletas/99); agora o prefixo tambem marca a aba.
+  const isActive = (path: string) =>
+    path === "/"
+      ? location.pathname === "/"
+      : location.pathname === path || location.pathname.startsWith(`${path}/`);
 
   return (
     <>
@@ -153,6 +158,8 @@ export function MobileBottomNav() {
                 navigate("/");
               }
             }}
+            aria-label={canGoBack ? "Voltar para a tela anterior" : "Início"}
+            aria-current={!canGoBack && location.pathname === "/" ? "page" : undefined}
             className={cn(
               "flex flex-col items-center justify-center flex-1 py-2 px-1 relative transition-all duration-300 active:scale-90",
               !canGoBack && location.pathname === "/"
@@ -202,6 +209,7 @@ export function MobileBottomNav() {
                   className={cn(
                     "flex flex-col items-center justify-center flex-1 py-2 px-1",
                     "transition-all duration-200 rounded-lg active:scale-90",
+                    "text-nav-foreground hover:text-primary",
                   )}
                   aria-label="Buscar em todo o sistema"
                 >
@@ -282,12 +290,14 @@ export function MobileBottomNav() {
           <Sheet open={isMoreOpen} onOpenChange={setIsMoreOpen}>
             <SheetTrigger asChild>
               <button
+                type="button"
                 className={cn(
                   "flex flex-col items-center justify-center flex-1 py-2 px-1",
                   "transition-all duration-200 rounded-lg",
-                  
+                  "hover:text-primary",
                 )}
                 aria-label="Mais opções"
+                aria-expanded={isMoreOpen}
               >
                 <motion.div
                   animate={{ rotate: isMoreOpen ? 90 : 0 }}
