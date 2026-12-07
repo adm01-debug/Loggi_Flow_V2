@@ -32,6 +32,11 @@ const iconMap: Record<string, LucideIcon> = {
   Package,
   Sparkles,
 };
+const statusLabels: Record<string, string> = {
+  purchased: "Resgatado",
+  pending: "Aguardando entrega",
+  delivered: "Entregue",
+};
 const rarityLabels: Record<string, string> = {
   common: "Comum",
   rare: "Raro",
@@ -100,12 +105,12 @@ export function RewardPurchaseHistory() {
                   </div>
                   <Badge
                     className={
-                      p.status === "purchased"
+                      p.status === "purchased" || p.status === "delivered"
                         ? "bg-success/10 text-success border-success/20"
                         : "bg-muted text-muted-foreground"
                     }
                   >
-                    {p.status === "purchased" ? "Resgatado" : p.status}
+                    {statusLabels[p.status] ?? p.status}
                   </Badge>
                 </CardContent>
               </Card>
