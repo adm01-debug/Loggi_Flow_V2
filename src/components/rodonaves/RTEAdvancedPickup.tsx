@@ -7,6 +7,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { Truck, Plus, Loader2, CalendarDays, RefreshCw, Zap, FileText } from 'lucide-react';
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
+
+const PICKUP_VAZIO = {
+    senderTaxId: '', recipientTaxId: '', pickupDate: '',
+    street: '', number: '', neighborhood: '', city: '', state: '', zipCode: '',
+    volumes: '1', weight: '', merchandiseValue: '', observations: '',
+  };
 
 export function RTEAdvancedPickup() {
   const rte = useRodonavesTracking();
@@ -18,6 +26,14 @@ export function RTEAdvancedPickup() {
     senderTaxId: '', recipientTaxId: '', pickupDate: '', 
     street: '', number: '', neighborhood: '', city: '', state: '', zipCode: '',
     volumes: '1', weight: '', merchandiseValue: '', observations: '',
+  });
+
+  // Etapa 076: Esc e clique fora só abandonam a coleta depois de confirmar.
+  const { confirm } = useConfirm();
+  const guardColeta = useDirtyDialogGuard({
+    isDirty: JSON.stringify(pickupForm) !== JSON.stringify(PICKUP_VAZIO),
+    confirm,
+    onConfirmClose: () => setShowCreate(false),
   });
 
   // Automatic pickup
@@ -169,7 +185,7 @@ export function RTEAdvancedPickup() {
 
       {/* Create Pickup Dialog */}
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg" {...guardColeta}>
           <DialogHeader><DialogTitle>Nova Coleta RTE</DialogTitle></DialogHeader>
           <div className="space-y-3 max-h-[60vh] overflow-y-auto">
             <div className="grid grid-cols-2 gap-3">

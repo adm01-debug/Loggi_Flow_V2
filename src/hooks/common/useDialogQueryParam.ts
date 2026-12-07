@@ -24,7 +24,7 @@ export function useDialogQueryParam(param: string) {
     [param, searchParams, setSearchParams],
   );
 
-  const open = useCallback((next = "1") => setValue(next), [setValue]);
+  const open = useCallback((next: string = "1") => setValue(next), [setValue]);
   const close = useCallback(() => setValue(null), [setValue]);
 
   // `isOpen` derivado nao pode entrar nas deps de um useCallback como boolean

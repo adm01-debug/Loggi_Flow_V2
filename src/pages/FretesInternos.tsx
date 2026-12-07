@@ -1,6 +1,9 @@
 /* eslint-disable max-lines */
 import { FormFields } from "./FretesInternosForm";
 import { emptyForm } from "./FretesInternosForm.schema";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
+import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useState } from "react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { SortIcon } from "@/components/common/SortIcon";
@@ -137,12 +140,35 @@ const filterConfig: FilterConfig<FreteInterno> = {
 
 export default function FretesInternos() {
   const qc = useQueryClient();
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [isEditOpen, setIsEditOpen] = useState(false);
+  // Etapa 067: criar e editar moram na URL (?novo-frete / ?frete), entao o
+  // Voltar fecha o modal e o link do formulário pode ser colado.
+  const {
+    isOpen: isCreateOpen,
+    open: setIsCreateOpen,
+    close: setIsCreateOpenFalse,
+  } = useDialogQueryParam("novo-frete");
+  const {
+    isOpen: isEditOpen,
+    open: setIsEditOpen,
+    close: setIsEditOpenFalse,
+  } = useDialogQueryParam("frete");
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<FreteInterno | null>(null);
   const [form, setForm] = useState(emptyForm);
+  // Etapa 076: Esc e clique fora só abandonam o frete depois de confirmar.
+  const { confirm } = useConfirm();
+  const formSujo = JSON.stringify(form) !== JSON.stringify(emptyForm);
+  const guardNovo = useDirtyDialogGuard({
+    isDirty: formSujo && isCreateOpen,
+    confirm,
+    onConfirmClose: setIsCreateOpenFalse,
+  });
+  const guardEditar = useDirtyDialogGuard({
+    isDirty: formSujo && isEditOpen,
+    confirm,
+    onConfirmClose: setIsEditOpenFalse,
+  });
 
   const {
     data: fretes = [],
@@ -202,7 +228,7 @@ export default function FretesInternos() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["fretes-internos"] });
-      setIsCreateOpen(false);
+      setIsCreateOpenFalse();
       setForm(emptyForm);
       toast.success("Frete criado!");
     },
@@ -234,7 +260,7 @@ export default function FretesInternos() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["fretes-internos"] });
-      setIsEditOpen(false);
+      setIsEditOpenFalse();
       setSelected(null);
       toast.success("Frete atualizado!");
     },
@@ -302,7 +328,7 @@ export default function FretesInternos() {
       xp_reward: f.xp_reward,
       observacoes: f.observacoes || "",
     });
-    setIsEditOpen(true);
+    setIsEditOpen();
   };
 
   const stats = {
@@ -342,7 +368,7 @@ export default function FretesInternos() {
               <Button
                 onClick={() => {
                   setForm(emptyForm);
-                  setIsCreateOpen(true);
+                  setIsCreateOpen();
                 }}
                 size="sm"
                 className="gap-2"
@@ -605,8 +631,13 @@ export default function FretesInternos() {
             />
           )}
 
-          <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-            <DialogContent className="max-w-lg">
+          <Dialog
+            open={isCreateOpen}
+            onOpenChange={(open) =>
+              open ? setIsCreateOpen() : setIsCreateOpenFalse()
+            }
+          >
+            <DialogContent className="max-w-lg" {...guardNovo}>
               <DialogHeader>
                 <DialogTitle>Novo Frete</DialogTitle>
               </DialogHeader>
@@ -614,7 +645,7 @@ export default function FretesInternos() {
               <DialogFooter>
                 <Button
                   variant="outline"
-                  onClick={() => setIsCreateOpen(false)}
+                  onClick={() => setIsCreateOpenFalse()}
                 >
                   Cancelar
                 </Button>
@@ -632,14 +663,19 @@ export default function FretesInternos() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
-          <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-            <DialogContent className="max-w-lg">
+          <Dialog
+            open={isEditOpen}
+            onOpenChange={(open) =>
+              open ? setIsEditOpen() : setIsEditOpenFalse()
+            }
+          >
+            <DialogContent className="max-w-lg" {...guardEditar}>
               <DialogHeader>
                 <DialogTitle>Editar Frete</DialogTitle>
               </DialogHeader>
               <FormFields form={form} setForm={setForm} />
               <DialogFooter>
-                <Button variant="outline" onClick={() => setIsEditOpen(false)}>
+                <Button variant="outline" onClick={() => setIsEditOpenFalse()}>
                   Cancelar
                 </Button>
                 <Button

@@ -110,6 +110,7 @@ export const tableNameLabels: Record<string, string> = {
   cotacoes_frete: "Cotações de Frete",
   profiles: "Perfis",
   user_roles: "Papéis de Usuário",
+  whatsapp_notification: "Aviso ao Cliente (WhatsApp)",
 };
 
 // Helper to get human-readable action names
@@ -119,6 +120,9 @@ export const actionLabels: Record<string, string> = {
   DELETE: "Exclusão",
   READ_PII: "Leitura de Dados Pessoais",
   lgpd_erase: "Exclusão LGPD",
+  SEND: "Aviso enviado",
+  AVISO_NAO_ENVIADO: "Aviso não enviado — cliente sem telefone",
+  AVISO_FALHOU: "Falha ao enviar o aviso",
 };
 
 // Helper to get human-readable field names

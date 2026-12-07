@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -21,6 +23,13 @@ export function RTEPickupActions({ coletaId, protocolNumber, onActionComplete }:
   const [showDates, setShowDates] = useState(false);
   const [newDate, setNewDate] = useState('');
   const [protocol, setProtocol] = useState(protocolNumber?.toString() || '');
+  // Etapa 076: Esc e clique fora só abandonam o reagendamento depois de confirmar.
+  const { confirm } = useConfirm();
+  const guardReagendar = useDirtyDialogGuard({
+    isDirty: newDate !== '',
+    confirm,
+    onConfirmClose: () => setShowReschedule(false),
+  });
 
   const handleCancel = async () => {
     if (!protocol) { toast.error('Informe o protocolo'); return; }
@@ -121,7 +130,7 @@ export function RTEPickupActions({ coletaId, protocolNumber, onActionComplete }:
 
       {/* Reschedule Dialog */}
       <Dialog open={showReschedule} onOpenChange={setShowReschedule}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-sm" {...guardReagendar}>
           <DialogHeader><DialogTitle>Reagendar Coleta RTE</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
             <div>

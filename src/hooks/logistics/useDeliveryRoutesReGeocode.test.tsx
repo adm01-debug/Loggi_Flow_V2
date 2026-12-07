@@ -50,7 +50,7 @@ vi.mock("@/integrations/supabase/client", () => ({
       }),
       update: (payload: Record<string, unknown>) => {
         mocks.update(payload);
-        return { eq: () => mocks.update.mock.results.at(-1)?.value };
+        return { eq: () => mocks.update.mock.results[mocks.update.mock.results.length - 1]?.value };
       },
     }),
     functions: { invoke: mocks.invoke },

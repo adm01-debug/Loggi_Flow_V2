@@ -15,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { StatsCard } from "@/components/common/StatsCard";
+import { TrackingAlertsPanel } from "@/components/logistics/TrackingAlertsPanel";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Pagination } from "@/components/common/Pagination";
 import { usePagination } from "@/hooks/common/usePagination";
@@ -87,7 +88,7 @@ export default function CentralRastreamento() {
   const pagination = usePagination(shipments, { initialPageSize: 20 });
 
   const openDetail = (s: UnifiedShipment) => {
-    navigate(`/rastreamento/${s.id}`);
+    navigate(`/entregas/${s.id}`);
   };
 
   // Deep-link: notificações de predição gravam /central-rastreamento?entrega=<id> ou ?coleta=<id>.
@@ -99,7 +100,7 @@ export default function CentralRastreamento() {
     );
     if (target) {
       setSearchParams({}, { replace: true });
-      navigate(`/rastreamento/${target.id}`);
+      navigate(`/entregas/${target.id}`);
     }
   }, [searchParams, shipments, navigate, setSearchParams]);
 
@@ -386,7 +387,7 @@ export default function CentralRastreamento() {
                               className="h-7 w-7"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                navigate(`/rastreamento/${s.id}`);
+                                navigate(`/entregas/${s.id}`);
                               }}
                             >
                               <Eye className="w-3.5 h-3.5" />
@@ -425,6 +426,8 @@ export default function CentralRastreamento() {
             hasPrevPage={pagination.hasPrevPage}
           />
         )}
+
+        <TrackingAlertsPanel />
       </div>
     </MainLayout>
   );
