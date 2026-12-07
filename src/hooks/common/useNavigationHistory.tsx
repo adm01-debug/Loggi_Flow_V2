@@ -58,7 +58,7 @@ export const routeLabels: Record<string, string> = {
   "/kanban-entregas": "Kanban Entregas",
   "/importacao-massa": "Importação em Massa",
   "/automacao-regras": "Automação de Regras",
-  "/audit-trail": "Audit Trail",
+  "/auditoria": "Auditoria",
   "/lixeira": "Lixeira",
 };
 

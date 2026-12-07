@@ -72,7 +72,7 @@ export default function AuditTrail() {
                 </div>
               </div>
               <div className="flex flex-col">
-                <span className="drop-shadow-2xl">Audit Trail</span>
+                <span className="drop-shadow-2xl">Auditoria</span>
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
                     <div className="w-2 h-2 rounded-full bg-primary animate-ping" />

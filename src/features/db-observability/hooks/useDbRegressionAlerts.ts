@@ -34,7 +34,7 @@ export function useDbRegressionAlerts() {
                 action: {
                   label: "Abrir painel",
                   onClick: () => {
-                    window.location.href = "/admin/db-health";
+                    window.location.href = "/admin/saude-banco";
                   },
                 },
               },
