@@ -6,8 +6,6 @@ import { cn } from "@/lib/utils";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { getRouteSection } from "@/hooks/common/routeSections";
 
-
-
 interface BreadcrumbItem {
   label: string;
   path?: string;

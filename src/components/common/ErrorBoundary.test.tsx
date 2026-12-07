@@ -61,7 +61,9 @@ describe("ErrorBoundary — registro de crash", () => {
     expect(payload.p_metadata.componentStack).toContain("Explode");
     expect(payload.p_metadata.userAgent).toBe(navigator.userAgent);
     // A tela de erro continua aparecendo para o usuário final.
-    expect(screen.getByText("Recuperação de Falha Crítica")).toBeInTheDocument();
+    expect(
+      screen.getByText("Recuperação de Falha Crítica"),
+    ).toBeInTheDocument();
   });
 
   it("não grava nada quando a tela renderiza sem erro", () => {
@@ -85,7 +87,9 @@ describe("ErrorBoundary — registro de crash", () => {
       </ErrorBoundary>,
     );
 
-    expect(screen.getByText("Recuperação de Falha Crítica")).toBeInTheDocument();
+    expect(
+      screen.getByText("Recuperação de Falha Crítica"),
+    ).toBeInTheDocument();
     warn.mockRestore();
     consoleError.mockClear();
   });

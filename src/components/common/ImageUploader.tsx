@@ -142,7 +142,9 @@ export function ImageUploader({
       {/* Preview Dialog */}
       <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
         <DialogContent className="max-w-3xl p-0 overflow-hidden">
-          <DialogTitle className="sr-only">Pré-visualização da imagem</DialogTitle>
+          <DialogTitle className="sr-only">
+            Pré-visualização da imagem
+          </DialogTitle>
           {previewImage && (
             <img
               src={previewImage}

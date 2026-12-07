@@ -120,7 +120,9 @@ export function ProtectedRoute({
       <TelaCentral>
         <div className="max-w-md w-full text-center space-y-4">
           <ShieldAlert className="w-12 h-12 mx-auto text-destructive" />
-          <h1 className="text-2xl font-semibold">Acesso restrito a administradores</h1>
+          <h1 className="text-2xl font-semibold">
+            Acesso restrito a administradores
+          </h1>
           <p className="text-sm text-muted-foreground">
             Seu usuário está autenticado, mas esta página é exclusiva do perfil
             administrador. Se você precisa dela, peça a um administrador para

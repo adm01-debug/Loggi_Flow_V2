@@ -14,7 +14,10 @@ interface LogDataWithStatus {
   status?: string;
 }
 
-export function ActivityTimeline({ recordId, tableName }: ActivityTimelineProps) {
+export function ActivityTimeline({
+  recordId,
+  tableName,
+}: ActivityTimelineProps) {
   const { data: logs = [], isLoading } = useAuditLogs({
     record_id: recordId,
     table_name: tableName,
@@ -49,36 +52,45 @@ export function ActivityTimeline({ recordId, tableName }: ActivityTimelineProps)
   const getStepIcon = (log: AuditLog) => {
     if (log.action === "INSERT") return <Package className="w-4 h-4" />;
     if (log.action === "DELETE") return <AlertCircle className="w-4 h-4" />;
-    
+
     const newData = log.new_data as LogDataWithStatus | null;
     const status = newData?.status;
-    
-    if (status === "entregue" || status === "finalizada") return <CheckCircle2 className="w-4 h-4" />;
+
+    if (status === "entregue" || status === "finalizada")
+      return <CheckCircle2 className="w-4 h-4" />;
     if (status === "em_transito") return <Truck className="w-4 h-4" />;
     if (status === "ocorrencia") return <AlertCircle className="w-4 h-4" />;
-    
+
     return <Clock className="w-4 h-4" />;
   };
 
   const getStepColor = (log: AuditLog) => {
-    if (log.action === "INSERT") return "text-primary bg-primary/10 border-primary/20";
-    if (log.action === "DELETE") return "text-destructive bg-destructive/10 border-destructive/20";
-    
+    if (log.action === "INSERT")
+      return "text-primary bg-primary/10 border-primary/20";
+    if (log.action === "DELETE")
+      return "text-destructive bg-destructive/10 border-destructive/20";
+
     const newData = log.new_data as LogDataWithStatus | null;
     const status = newData?.status;
-    
-    if (status === "entregue" || status === "finalizada") return "text-success bg-success/10 border-success/20";
-    if (status === "ocorrencia") return "text-warning bg-warning/10 border-warning/20";
-    
+
+    if (status === "entregue" || status === "finalizada")
+      return "text-success bg-success/10 border-success/20";
+    if (status === "ocorrencia")
+      return "text-warning bg-warning/10 border-warning/20";
+
     return "text-muted-foreground bg-muted border-border";
   };
 
   const getActionTitle = (action: string) => {
     switch (action) {
-      case "INSERT": return "Criado no Sistema";
-      case "UPDATE": return "Atualização de Dados";
-      case "DELETE": return "Excluído";
-      default: return action;
+      case "INSERT":
+        return "Criado no Sistema";
+      case "UPDATE":
+        return "Atualização de Dados";
+      case "DELETE":
+        return "Excluído";
+      default:
+        return action;
     }
   };
 
@@ -95,10 +107,12 @@ export function ActivityTimeline({ recordId, tableName }: ActivityTimelineProps)
           transition={{ delay: index * 0.05 }}
           className="relative flex gap-4 pb-8 last:pb-0 z-10"
         >
-          <div className={cn(
-            "w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 shadow-sm",
-            getStepColor(log)
-          )}>
+          <div
+            className={cn(
+              "w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 shadow-sm",
+              getStepColor(log),
+            )}
+          >
             {getStepIcon(log)}
           </div>
           <div className="flex-1 pt-1 min-w-0">
@@ -107,20 +121,25 @@ export function ActivityTimeline({ recordId, tableName }: ActivityTimelineProps)
                 {getActionTitle(log.action)}
               </h4>
               <time className="text-[10px] text-muted-foreground font-medium uppercase whitespace-nowrap">
-                {format(new Date(log.created_at), "dd MMM, HH:mm", { locale: ptBR })}
+                {format(new Date(log.created_at), "dd MMM, HH:mm", {
+                  locale: ptBR,
+                })}
               </time>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
-              {log.action === "INSERT" ? "Registro inserido na plataforma." : 
-               `Alterações realizadas por ${log.user_id?.slice(0, 8) || "Sistema"}.`}
+              {log.action === "INSERT"
+                ? "Registro inserido na plataforma."
+                : `Alterações realizadas por ${log.user_id?.slice(0, 8) || "Sistema"}.`}
             </p>
-            {log.action === "UPDATE" && log.new_data && (log.new_data as LogDataWithStatus).status && (
-              <div className="mt-2 flex items-center gap-2">
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted font-medium border border-border">
-                  Status: {(log.new_data as LogDataWithStatus).status}
-                </span>
-              </div>
-            )}
+            {log.action === "UPDATE" &&
+              log.new_data &&
+              (log.new_data as LogDataWithStatus).status && (
+                <div className="mt-2 flex items-center gap-2">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted font-medium border border-border">
+                    Status: {(log.new_data as LogDataWithStatus).status}
+                  </span>
+                </div>
+              )}
           </div>
         </motion.div>
       ))}
