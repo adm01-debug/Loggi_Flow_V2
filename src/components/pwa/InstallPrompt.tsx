@@ -3,6 +3,14 @@ import { Download, X, Smartphone, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { motion, AnimatePresence } from "framer-motion";
+import { registrarUso, usosDoApp } from "@/lib/momentoSeguro";
+
+/**
+ * Etapa 126: o convite so aparece depois que a pessoa ja voltou ao app algumas
+ * vezes — no primeiro minuto de uso ela ainda esta conhecendo a tela.
+ */
+export const USOS_MINIMOS_INSTALAR = 3;
+export const ESPERA_CONVITE_MS = 5000;
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -15,6 +23,10 @@ export function InstallPrompt() {
   const [isInstalled, setIsInstalled] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(display-mode: standalone)").matches,
   );
+
+  useEffect(() => {
+    registrarUso();
+  }, []);
 
   useEffect(() => {
     // Check if already installed
@@ -34,8 +46,9 @@ export function InstallPrompt() {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
       
-      // Show prompt after a delay
-      setTimeout(() => setShowPrompt(true), 5000);
+      // Show prompt only for a returning user, after a delay.
+      if (usosDoApp() < USOS_MINIMOS_INSTALAR) return;
+      setTimeout(() => setShowPrompt(true), ESPERA_CONVITE_MS);
     };
 
     const handleAppInstalled = () => {

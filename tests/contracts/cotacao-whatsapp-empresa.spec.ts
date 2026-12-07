@@ -82,7 +82,12 @@ describe("CotacaoMultiCanal: cotação sai pelo WhatsApp da empresa", () => {
       "const cotarOuRegistrar",
       "const handleNexusBlast",
     );
-    const envio = corpo.indexOf("await enviarCotacaoWhatsappEmpresa(carrier)");
+    // O envio real pode ser retornado direto (o chamador usa o resultado) ou
+    // aguardado antes de cair no pendente; os dois cumprem o contrato.
+    const envio = Math.max(
+      corpo.indexOf("await enviarCotacaoWhatsappEmpresa(carrier)"),
+      corpo.indexOf("return enviarCotacaoWhatsappEmpresa(carrier)"),
+    );
     const pendente = corpo.indexOf("registrarCotacaoPendente(");
     expect(envio).toBeGreaterThan(-1);
     expect(pendente).toBeGreaterThan(envio);

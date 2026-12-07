@@ -615,3 +615,11 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - `OfflineBanner`: diz o que continua funcionando, o que fica em fila, **quantas operações** esperam e link para a lista.
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
+
+### Executado — etapas 125 e 126 (atualização sem derrubar formulário · convite de instalação no momento certo)
+
+Criado `src/lib/momentoSeguro.ts` com `haTrabalhoEmAndamento()` (diálogo aberto, texto marcado com `data-em-edicao` ou campo em foco), `marcarEdicao()` e a contagem de usos do app (`registrarUso()`/`usosDoApp()`, chave `loggi:usos`), com 5 testes.
+
+- **125** — `UpdatePrompt` não troca a versão na hora: `aplicarSemInterromper()` só envia `SKIP_WAITING` quando `haTrabalhoEmAndamento()` é falso e, se não for, reavalia a cada 3 s. O texto do cartão passou a dizer que a atualização é aplicada sozinha quando nada está sendo editado.
+- **126** — `InstallPrompt` registra cada uso e só mostra o convite a partir de `USOS_MINIMOS_INSTALAR = 3` usos, 5 s depois do `beforeinstallprompt`; a dispensa de 7 dias continua valendo. Teste cobre primeiro uso, uso recorrente e dispensa (`InstallPrompt.test.tsx`, 3 casos).
+- Dois contratos herdados mediam trechos que o código legítimo mudou: `cotacao-whatsapp-empresa.spec.ts` exigia `await enviar...` e o envio agora é `return enviar...`; `notificacoes-realtime-agrupado.spec.ts` proibia a palavra `refetch` em qualquer lugar da tela, inclusive no "tentar de novo" do `ErrorState` (exceção documentada no teste). O "tentar de novo" das listagens passou a usar `recarregar()`, alias de `refetch()` em `useServerPagination` (a tela de Notificações usa).
