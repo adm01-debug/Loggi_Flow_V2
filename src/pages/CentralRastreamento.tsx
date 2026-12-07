@@ -294,6 +294,7 @@ export default function CentralRastreamento() {
               return (
                 <ResponsiveTable
                   ariaLabel="Remessas rastreadas"
+                  onRecarregar={refetch}
                   data={pagination.paginatedData}
                   keyExtractor={(s) => s.id}
                   onRowClick={(s) => openDetail(s)}

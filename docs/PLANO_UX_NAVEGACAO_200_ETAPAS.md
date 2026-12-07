@@ -616,6 +616,24 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 164 (puxar para atualizar)
+
+- `src/hooks/ui/usePuxarParaAtualizar.ts` (novo): só em `(pointer: coarse)`, só
+  quando `#main-content` e `window` estão no topo, ignora `[data-no-swipe]`;
+  devolve `{ distancia, atualizando }` e fecha `atualizando` no `finally` da
+  promessa. A distância vive também em `useRef` para o `touchend` não ler valor
+  velho quando a lista re-renderiza no meio do gesto.
+- `src/components/common/ResponsiveTable.tsx`: prop `onRecarregar?`; no celular
+  um indicador `role="status" aria-live="polite"` mostra a seta que gira a
+  partir de 40px e "Atualizando…" durante a recarga; a lista ganha
+  `aria-busy` enquanto atualiza.
+- Telas ligadas (todas já tinham `refetch`): `CentralRastreamento`,
+  `DashboardCotacoes`, `PainelOTIF`, `ExportacaoDados`, `Lixeira`.
+- Teste: `ResponsiveTable.test.tsx` cobre o gesto no celular (chama a recarga e
+  mostra o estado) e a ausência do gesto no desktop.
+- Verificado: `tsc` limpo, `lint:budget` 0/0/0, `src/components/common` +
+  `src/hooks/ui` + `src/pages` = 177 testes verdes.
+
 ### Executado — etapa 163 (gesto para abrir o menu)
 
 - `src/components/layout/MenuLateralCelular.tsx` (novo): o menu lateral completo (mesma arvore do `AppSidebar`) num `Sheet` pela esquerda, com titulo acessivel; no celular ele nao existia — so a barra inferior. Teste `MenuLateralCelular.test.tsx` (2 casos: fechado nao renderiza, aberto expoe o titulo).

@@ -28,6 +28,66 @@ const colunas: ResponsiveColumn<Item>[] = [
 ];
 
 /**
+ * Etapa 164: no celular, puxar a lista para baixo (com o dedo, a partir do
+ * topo) recarrega e mostra o estado "Atualizando"; no desktop nao acontece.
+ */
+function toque(tipo: "touchstart" | "touchmove" | "touchend", y: number) {
+  const evento = new Event(tipo, { bubbles: true });
+  const pontos = tipo === "touchend" ? [] : [{ clientX: 10, clientY: y }];
+  Object.defineProperty(evento, "touches", { value: pontos });
+  Object.defineProperty(evento, "changedTouches", { value: [{ clientX: 10, clientY: y }] });
+  document.body.dispatchEvent(evento);
+}
+
+describe("ResponsiveTable — etapa 164 (puxar para atualizar)", () => {
+  it("no celular puxar para baixo chama a recarga e mostra o estado", async () => {
+    modo.celular = true;
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: (q: string) => ({
+        matches: q.includes("pointer: coarse"),
+        media: q,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }),
+    });
+    const recarregar = vi.fn(() => new Promise((r) => setTimeout(r, 0)));
+    render(
+      <ResponsiveTable
+        ariaLabel="Remessas"
+        data={dados}
+        columns={colunas}
+        keyExtractor={(i) => i.id}
+        onRecarregar={recarregar}
+      />,
+    );
+    toque("touchstart", 40);
+    toque("touchmove", 200);
+    toque("touchend", 200);
+    await screen.findByText("Atualizando…");
+    expect(recarregar).toHaveBeenCalledTimes(1);
+  });
+
+  it("no desktop a recarga por gesto nao existe", () => {
+    modo.celular = false;
+    const recarregar = vi.fn();
+    render(
+      <ResponsiveTable
+        ariaLabel="Remessas"
+        data={dados}
+        columns={colunas}
+        keyExtractor={(i) => i.id}
+        onRecarregar={recarregar}
+      />,
+    );
+    toque("touchstart", 40);
+    toque("touchmove", 200);
+    toque("touchend", 200);
+    expect(recarregar).not.toHaveBeenCalled();
+  });
+});
+
+/**
  * Etapa 150 do PLANO_UX_NAVEGACAO_200_ETAPAS: a listagem principal vira
  * cartoes no celular, com a coluna essencial primeiro e o resto em "ver
  * detalhes"; no desktop continua tabela.
