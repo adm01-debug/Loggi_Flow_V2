@@ -578,3 +578,12 @@ Depois de salvar uma edição, a linha alterada ficava marcada apenas por um avi
 - `src/index.css`: regras para `@media (prefers-reduced-motion: reduce)` (respeitada a menos que o usuário force movimento em Ajustes) e para `html[data-reduce-motion="true"]`; zera duração de animação/transição e desliga as animações contínuas (`animate-pulse`, `ping`, `bounce`, `shimmer`, `breathe`).
 - `PageTransition.tsx`: `AnimatedPage`, `StaggeredContent` e `StaggeredItem` passaram a consultar `useReducedMotion` — sem cascata e sem deslocamento quando o movimento está reduzido.
 - Teste `src/lib/movimentoReduzido.css.test.ts` trava as três garantias (mídia do sistema, interruptor ligado/desligado, animações contínuas desligadas).
+
+
+### Executado — etapa 120 · uma barra de navegação, honesta
+
+Havia duas barras globais com progresso inventado por temporizador (150 ms e 500 ms). A `GlobalLoadingBar` já tinha saído do `MainLayout` numa passada anterior; faltava a barra restante dizer a verdade.
+
+- `NavigationProgressBar.tsx`: agora acende por `useIsFetching` (tela buscando dados) e `useIsMutating` (salvar, excluir, exportar) — espera real, não temporizador — e apaga quando a espera termina ou a rota muda.
+- **Regressão da etapa 118 corrigida**: o `App.tsx` tinha `<RouteTransition>` aberto/fechado **duas vezes** (transição dupla em série); ficou um só.
+- Teste `NavigationProgressBar.test.tsx`: não acende à toa, acende durante busca de dados e durante ação, e apaga ao terminar.
