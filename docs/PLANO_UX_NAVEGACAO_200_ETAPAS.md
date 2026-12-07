@@ -616,6 +616,44 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 169 (regra do que vai para o endereço)
+
+Regra única que os lotes 170–186 seguem. O critério é um só: **se colar o
+endereço em outra sessão reconstrói a mesma tela, o estado vai para a URL**.
+
+**Vai para o endereço**
+
+| Estado | Parâmetro | Como grava |
+| --- | --- | --- |
+| Busca confirmada de uma listagem | `q` | `replace` a cada tecla, `push` ao confirmar (Enter) |
+| Filtro de seleção (status, cliente, transportadora, tipo, origem) | nome curto da coluna em português: `status`, `cliente`, `transportadora`, `tipo` | `push` |
+| Página | `pagina` | `push` |
+| Ordenação | `ordem`, no formato `campo:asc\|desc` | `push` |
+| Aba ativa | `tab` | `push` |
+| Registro ou diálogo aberto | o nome do registro: `entrega`, `coleta`, `cliente`, `novo-cliente` | `push` ao abrir, `replace` ao fechar |
+| Período de painel | `de` e `ate` (ISO `AAAA-MM-DD`) | `push` |
+
+**Não vai para o endereço**
+
+- Rascunho de formulário e qualquer texto digitado antes da confirmação da
+  busca: o Voltar não pode devolver um formulário pela metade.
+- Linhas marcadas para ação em massa (`useSelection`) e o resultado de
+  operações — são estado de uma sessão de trabalho, não da tela.
+- Carregando, erro, toasts, foco e rolagem: transitórios.
+- Dado pessoal (nome de titular, telefone, e-mail, documento). A URL circula em
+  histórico, log de servidor e link compartilhado; o filtro vai pelo
+  identificador (`cliente=<uuid>`), nunca pelo nome.
+
+**Higiene**
+
+- Valor igual ao padrão não aparece na URL: sem filtro, o endereço é o caminho
+  puro (`/coletas`, não `/coletas?status=todos`).
+- Nome de parâmetro em português, curto e estável; nunca o nome da coluna do
+  banco.
+- Parâmetro desconhecido ou inválido é ignorado e a tela abre no padrão — link
+  antigo não vira erro.
+- Um registro por mudança relevante: digitar na busca não enche o histórico.
+
 ### Executado — etapa 168 (testes automáticos de viewport)
 
 - `tests/e2e/viewports.spec.ts` (novo), em `chromium`, `firefox`, `webkit` e
