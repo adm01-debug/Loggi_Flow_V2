@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState, useMemo, useCallback } from "react";
+import { useMemo, useCallback } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,7 @@ import {
   BarChart3,
   Calendar,
 } from "lucide-react";
+import { usePeriodoNaUrl } from "@/hooks/common/usePeriodoNaUrl";
 import { useLogisticsCosts } from "@/hooks/logistics/useLogisticsCosts";
 import { DateRangePicker } from "@/components/common/DateRangePicker";
 import { useRealtime } from "@/hooks/data/useRealtime";
@@ -25,7 +26,6 @@ import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/common/EmptyState";
 import { subDays, format, eachMonthOfInterval, isSameMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { DateRange } from "react-day-picker";
 import {
   BarChart,
   Bar,
@@ -55,7 +55,7 @@ const COLORS = [
 ];
 
 export default function CustosDashboard() {
-  const [dateRange, setDateRange] = useState<DateRange>({
+  const [dateRange, setDateRange] = usePeriodoNaUrl({
     from: subDays(new Date(), 90),
     to: new Date(),
   });
@@ -73,7 +73,7 @@ export default function CustosDashboard() {
 
   const handleRefetch = useCallback(
     () => setDateRange({ from: startDate, to: endDate }),
-    [startDate, endDate],
+    [startDate, endDate, setDateRange],
   );
   // handleRefetch era funcao recriada a cada render — mesmo efeito de arrow inline
   // (contrato em src/hooks/data/useRealtime.tsx).

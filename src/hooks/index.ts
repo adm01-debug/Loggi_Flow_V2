@@ -11,6 +11,7 @@ export * from "./common/usePaginacaoNaUrl";
 export * from "./common/useOrdenacaoNaUrl";
 export * from "./common/useUrlState";
 export * from "./common/useTabNaUrl";
+export * from "./common/usePeriodoNaUrl";
 export * from "./common/useSorting";
 export * from "./common/useDebounce";
 export * from "./common/useLocalStorage";

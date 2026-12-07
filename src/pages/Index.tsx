@@ -48,6 +48,7 @@ import {
   useTransportadoraPerformance,
 } from "@/hooks/analytics/useDashboardMetrics";
 import { useDashboardData } from "@/hooks/analytics/useDashboardData";
+import { usePeriodoNaUrl } from "@/hooks/common/usePeriodoNaUrl";
 import { useDashboardWidgets } from "@/hooks/analytics/useDashboardWidgets";
 import { usePerformanceMonitor } from "@/hooks/analytics/usePerformanceMonitor";
 import { useRealtime } from "@/hooks/data/useRealtime";
@@ -114,7 +115,7 @@ export default function Index() {
     return "Boa noite";
   });
 
-  const [dateRange, setDateRange] = useState<DateRange>({
+  const [dateRange, setDateRange] = usePeriodoNaUrl({
     from: subDays(new Date(), 6),
     to: new Date(),
   });

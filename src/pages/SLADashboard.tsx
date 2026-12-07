@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useCallback } from "react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -15,6 +15,7 @@ import {
   RefreshCw,
   Truck,
 } from "lucide-react";
+import { usePeriodoNaUrl } from "@/hooks/common/usePeriodoNaUrl";
 import { useSLAMetrics } from "@/hooks/logistics/useSLAMetrics";
 import { useCarrierRankings } from "@/hooks/logistics/useCarrierRankings";
 import { DateRangePicker } from "@/components/common/DateRangePicker";
@@ -36,7 +37,7 @@ interface TendenciaSemanal {
 }
 
 export default function SLADashboard() {
-  const [dateRange, setDateRange] = useState<DateRange>({
+  const [dateRange, setDateRange] = usePeriodoNaUrl({
     from: subDays(new Date(), 30),
     to: new Date(),
   });

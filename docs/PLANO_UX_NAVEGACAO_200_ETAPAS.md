@@ -616,6 +616,21 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 176 (período no endereço)
+
+- Utilitário `usePeriodoNaUrl(padrao)`: grava `?de=&ate=` no formato
+  `AAAA-MM-DD` (a data do link, sem fuso), aceita `de` sozinho como um dia e,
+  com valor inválido, volta ao padrão em vez de deixar o painel vazio; período
+  igual ao padrão sai do endereço. As duas datas são gravadas numa escrita só —
+  duas chamadas no mesmo clique apagariam uma à outra.
+- Aplicado nos três painéis com período fixo: painel inicial (7 dias), painel
+  SLA (30 dias) e dashboard de custos (90 dias). O seletor continua o mesmo;
+  mudou só a origem do estado — o período escolhido agora viaja no link e o
+  Voltar desfaz a troca.
+- `Analytics` ficou de fora de propósito: ali o período vazio (`undefined`) é um
+  estado válido da consulta ("sem filtro"), não o padrão — levá-lo ao endereço
+  exigiria um parâmetro sentinela que muda a semântica da tela.
+
 ### Executado — etapa 175 (abas no endereço)
 
 - Utilitário `useTabNaUrl(abas, padrao, chave = "tab")`: só aceita aba
