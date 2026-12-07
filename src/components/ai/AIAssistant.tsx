@@ -213,7 +213,7 @@ export function AIAssistant() {
     return (
       <Button
         onClick={() => setIsMinimized(false)}
-        className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-2xl animate-in zoom-in-50"
+        className="fixed acima-barra-celular md:bottom-6 right-6 h-14 w-14 rounded-full shadow-2xl animate-in zoom-in-50"
       >
         <Bot className="h-6 w-6" />
       </Button>

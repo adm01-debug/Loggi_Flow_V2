@@ -616,6 +616,21 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 158 (barra inferior sem cobrir conteúdo)
+
+- `src/index.css`: utilitário `.acima-barra-celular` — no celular joga o
+  elemento flutuante para `4rem + env(safe-area-inset-bottom) + 1rem`, ou seja
+  acima da barra inferior; no desktop o valor próprio da classe volta a valer.
+- `src/components/layout/MainLayout.tsx`: padding inferior do `<main>` virou
+  `pb-[calc(6rem+env(safe-area-inset-bottom))]` (antes `pb-24` fixo, que ficava
+  menor que a barra nos aparelhos com área segura).
+- Aplicado o utilitário nos flutuantes que ficavam atrás da barra:
+  `MobileQuickActions` (era `bottom-[90px]` fixo), `OnboardingChecklist` (2
+  estados), `InstallPrompt`, `BrowserNotificationPrompt`, `AIAssistant` e
+  `ScrollToTop`.
+- Verificado: `tsc` limpo, `lint:budget` 0/0/0, 89 testes em
+  `components/layout` + `components/common` + `components/onboarding` verdes.
+
 ### Executado — etapa 164 (puxar para atualizar)
 
 - `src/hooks/ui/usePuxarParaAtualizar.ts` (novo): só em `(pointer: coarse)`, só
