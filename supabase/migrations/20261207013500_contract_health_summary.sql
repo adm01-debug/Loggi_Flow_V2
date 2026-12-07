@@ -1,3 +1,4 @@
+-- SECURITY DEFINER justificado: a RPC agrega contract_test_logs, que so admin le por RLS; a funcao exige has_role(admin) na entrada e fixa search_path, mesmo padrao de get_unused_indexes.
 -- Resumo por integracao da validacao de contrato, para o painel "Saude dos
 -- contratos de integracao" em /gestao-webhooks.
 --
