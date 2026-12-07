@@ -15,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { StatsCard } from "@/components/common/StatsCard";
+import { TrackingAlertsPanel } from "@/components/logistics/TrackingAlertsPanel";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Pagination } from "@/components/common/Pagination";
 import { usePagination } from "@/hooks/common/usePagination";
@@ -425,6 +426,8 @@ export default function CentralRastreamento() {
             hasPrevPage={pagination.hasPrevPage}
           />
         )}
+
+        <TrackingAlertsPanel />
       </div>
     </MainLayout>
   );
