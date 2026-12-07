@@ -1,8 +1,9 @@
-import { lazy, Suspense, memo } from "react";
-import { ArrowLeft, Zap, Coins, Flame, User, Trophy, LogOut, ChevronRight, History, Keyboard } from "lucide-react";
+import { lazy, Suspense, memo, useState } from "react";
+import { ArrowLeft, Zap, Coins, Flame, User, Trophy, LogOut, ChevronRight, History, Keyboard, Settings2 } from "lucide-react";
 import { RealtimeStatus } from "@/components/common/RealtimeStatus";
 import { BotaoCopiarLink } from "@/components/common/BotaoCopiarLink";
 import { SystemPulse } from "./SystemPulse";
+import { PainelPreferencias } from "./PainelPreferencias";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,6 +39,7 @@ export const Header = memo(function Header() {
   const location = useLocation();
   const { currentLabel, recentPages, goBack, canGoBack, backTargetLabel } =
     useNavigationHistory();
+  const [preferenciasAbertas, setPreferenciasAbertas] = useState(false);
   
   const prevPage = recentPages.length > 1 ? recentPages[1] : null;
 
@@ -254,6 +256,13 @@ export const Header = memo(function Header() {
               <Keyboard className="w-4 h-4 mr-2 text-primary" />
               Atalhos de teclado
             </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => setPreferenciasAbertas(true)}
+              className="font-medium"
+            >
+              <Settings2 className="w-4 h-4 mr-2 text-primary" />
+              Preferências
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleSignOut} className="text-destructive font-bold focus:bg-destructive/10 focus:text-destructive">
               <LogOut className="w-4 h-4 mr-2" />
@@ -262,6 +271,11 @@ export const Header = memo(function Header() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      <PainelPreferencias
+        aberto={preferenciasAbertas}
+        onOpenChange={setPreferenciasAbertas}
+      />
     </header>
   );
 });
