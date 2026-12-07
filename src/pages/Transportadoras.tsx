@@ -2,7 +2,7 @@
 import { FormFields } from "./TransportadorasForm";
 import { emptyForm } from "./TransportadorasForm.schema";
 import type { NonApiChannel } from "./TransportadorasForm.schema";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useCallback } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -170,6 +170,11 @@ export default function Transportadoras() {
     close: setEditDialogFechar,
   } = useDialogQueryParam("transportadora");
   const [selected, setSelected] = useState<Transportadora | null>(null);
+  // Etapa 084: o modal abre pela URL (?nova-transportadora), sem passar pelo
+  // DialogTrigger. Sem guardar o gatilho a mao, o Radix devolve o foco ao <body>
+  // ao fechar; aqui ele volta para o botao "Nova".
+  const gatilhoNovaRef = useRef<HTMLButtonElement>(null);
+  const devolverFoco = useCallback(() => gatilhoNovaRef.current?.focus(), []);
   const [form, setForm] = useState(emptyForm);
   // Etapa 076: Esc e clique fora s\u00f3 abandonam o formul\u00e1rio depois de confirmar.
   const { confirm } = useConfirm();
@@ -574,6 +579,7 @@ export default function Transportadoras() {
               >
                 <DialogTrigger asChild>
                   <Button
+                    ref={gatilhoNovaRef}
                     size="lg"
                     className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[11px] gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
                   >
@@ -582,6 +588,10 @@ export default function Transportadoras() {
                 </DialogTrigger>
                 <DialogContent
                   {...guardNova}
+                  onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    devolverFoco();
+                  }}
                   className="max-w-2xl max-h-[90vh] overflow-y-auto bg-black/95 border-white/10 backdrop-blur-xl rounded-[2.5rem]"
                 >
                   <DialogHeader>
