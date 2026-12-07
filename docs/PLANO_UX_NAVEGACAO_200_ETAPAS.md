@@ -616,6 +616,27 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 189 (movimento reduzido vale no shell)
+
+A etapa 119 zerou `animation` e `transition` no CSS, mas o shell anima em **JavaScript**: a barra inferior
+usa mola de escala e deslocamento (`motion.div` com `transition={{ type: "spring" }}`), o botao flutuante usa
+`whileHover`/`whileTap`, e a trilha e o cabecalho usam `motion.nav`/`motion.div` com deslocamento. Nada disso e
+CSS, entao `data-reduce-motion` nao alcancava — quem pedia menos movimento continuava vendo mola, escala e
+deslocamento. A transicao de tela (`PageTransition`) e o menu do celular (`Sheet`) ja respeitavam (etapas 118
+e 163, animacao so de opacidade).
+
+- `src/components/accessibility/MotionSeguro.tsx`: envolve a aplicacao em `MotionConfig` com
+  `reducedMotion="always"` quando a opcao esta ligada (desliga transform e layout, mantem o desvanecer) e
+  `"user"` quando esta liberada, para a preferencia do sistema operacional continuar valendo.
+- `src/components/LazyProviders.tsx`: `MotionSeguro` montado logo dentro de `ReducedMotionProvider`, acima de
+  `AppRoutes` — cobre troca de tela, menu lateral, barra inferior, botao flutuante, trilha, cabecalho e
+  qualquer pagina.
+- `src/components/accessibility/MotionSeguro.test.tsx` (4): renderiza com a opcao desligada e ligada (conteudo
+  aparece, `data-reduce-motion` fica `true`/`false`), confere que o provedor monta o controle e que ele usa
+  `"always"`/`"user"`, e que o CSS continua desligando o brilho (`animate-shimmer`) e a transicao da barra de
+  carregamento (`#nprogress .bar`).
+- Suite: 327 arquivos / 2426 testes verdes.
+
 ### Executado — etapa 188 (alto contraste vale no shell)
 
 O alto contraste trocava so `--background`, `--foreground`, `--border` e `--muted-foreground`. Menu lateral, trilha e barra inferior usam tokens proprios (`--sidebar-*` e `--nav-foreground`), que **nao eram revisitados**: no tema claro, a legenda da barra inferior e a trilha ficavam em **2,0:1** (cinza de 72% de luminosidade do tema escuro sobre fundo claro); no alto contraste, a divisoria do menu ficava em **1,5:1** e o item ativo pintava texto claro sobre um realce de 15% de luminosidade, que fica abaixo do fundo do app.
