@@ -632,6 +632,12 @@ A regra global de `src/index.css` usava `ring-offset-background` de 2 px com a c
 
 Atalho não dispara ao digitar: `useKeyboardShortcut` passa a ignorar qualquer combinação **sem Ctrl/Cmd** quando o foco está num campo editável (`isTypingTarget`). Alt+N dentro de um campo de texto não navega mais; Ctrl+K e Shift+? continuam valendo porque são universais. Dois casos novos em `src/hooks/common/useKeyboardShortcuts.test.tsx`.
 
+### Executado — etapa 139
+
+O menu lateral funciona sem mouse. As setas `↑`/`↓` percorrem os itens na ordem visual (gatilho da seção, depois cada tela dela, depois a próxima seção), param nas pontas em vez de escapar para o conteúdo, `Home`/`End` vão ao primeiro e ao último item, `Enter` abre o item focado e `Esc` fecha a seção aberta devolvendo o foco ao gatilho dela. A lógica pura mora em `src/lib/menuTeclado.ts` e o `onKeyDown` do `<nav>` vem de `src/hooks/ui/useMenuTeclado.ts`; cada `Collapsible` carrega `data-secao-id` e cada gatilho `data-gatilho-secao`, que é como o `Esc` sabe qual seção fechar e onde devolver o foco.
+
+Testes: `src/lib/menuTeclado.test.ts` — 4 casos (descer/subir, parar no limite, Home/End, achar a seção e o gatilho).
+
 ### Executado — etapa 138
 
 A busca virou o único lugar para chegar a uma tela **ou** disparar uma ação. As ações rápidas agora abrem o formulário de verdade pela URL — `?coleta=nova`, `?envio=novo`, `?novo-cliente=1`, `?novo-fornecedor=1` — em vez de largar a pessoa na lista para procurar o botão; entraram "Nova Entrega", "Novo Cliente", "Novo Fornecedor" e "Cotar Frete", e saiu o "Novo Despacho" que só levava a `/despachos` (não existe formulário de despacho nessa tela). O `value` composto em cada resultado (`title + subtitle + id`) corrige o filtro do cmdk: antes ele refazia a busca pelo título e escondia justamente o que foi achado por endereço ou código de rastreio.
