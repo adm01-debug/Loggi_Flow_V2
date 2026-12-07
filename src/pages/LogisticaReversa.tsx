@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useState } from "react";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useLogisticaReversaReal } from "@/hooks/logistics/useLogisticaReversaReal";
@@ -165,17 +165,11 @@ export default function LogisticaReversa() {
     return (
       <MainLayout>
         <div className="flex min-h-[50vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar logística reversa"
-            description={
-              listErrorMessage ||
-              "Não foi possível carregar as solicitações. Tente novamente."
-            }
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            detail={listErrorMessage ||
+              "Não foi possível carregar as solicitações. Tente novamente."}
+            onRetry={() => window.location.reload()}
           />
         </div>
       </MainLayout>

@@ -15,6 +15,7 @@ import { LevelUpModal } from "@/components/gamification/LevelUpModal";
 import { useUserPreferences } from "@/features/preferences";
 import { useTouchGestures } from "@/hooks/ui/useTouchGestures";
 import { usePerformanceMonitor } from "@/hooks/analytics/usePerformanceMonitor";
+import { useOnboarding } from "@/hooks/ui/useOnboarding";
 
 const OnboardingWizard = lazy(() =>
   import("@/components/onboarding/OnboardingWizard").then((m) => ({
@@ -60,6 +61,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   useUserPreferences(); // Applies global styles and classes based on stored preferences
   useTouchGestures();
   usePerformanceMonitor();
+  const { reabrirOnboarding } = useOnboarding();
 
   return (
     <div className="flex min-h-screen w-full bg-background">
@@ -74,7 +76,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         id="main-navigation"
         tabIndex={-1}
       >
-        <AppSidebar />
+        <AppSidebar reabrirOnboarding={reabrirOnboarding} />
       </aside>
 
       <div className="flex flex-col flex-1 overflow-hidden">

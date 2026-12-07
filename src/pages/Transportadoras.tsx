@@ -6,7 +6,7 @@ import { useState, useMemo } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -483,17 +483,11 @@ export default function Transportadoras() {
     return (
       <MainLayout>
         <div className="flex min-h-[60vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar transportadoras"
-            description={
-              error?.message ||
-              "Não foi possível carregar as transportadoras. Tente novamente."
-            }
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            detail={error?.message ||
+              "Não foi possível carregar as transportadoras. Tente novamente."}
+            onRetry={() => window.location.reload()}
           />
         </div>
       </MainLayout>

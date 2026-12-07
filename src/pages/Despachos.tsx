@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { FilterBar } from "@/components/common/FilterBar";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -322,17 +322,11 @@ export default function Despachos() {
     return (
       <MainLayout>
         <div className="flex min-h-[60vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar despachos"
-            description={
-              error?.message ||
-              "Nao foi possivel carregar a fila de despacho. Tente novamente."
-            }
-            action={{
-              label: "Tentar novamente",
-              onClick: () => refetch(),
-            }}
+            detail={error?.message ||
+              "Nao foi possivel carregar a fila de despacho. Tente novamente."}
+            onRetry={() => refetch()}
           />
         </div>
       </MainLayout>

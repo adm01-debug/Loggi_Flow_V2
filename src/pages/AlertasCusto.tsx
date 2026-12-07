@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 import { useState, useMemo } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
@@ -477,15 +477,11 @@ export default function AlertasCusto() {
 
         {isErrorAlertas && (
           <div className="flex justify-center py-12">
-            <EmptyState
-              variant="error"
-              title="Erro ao carregar alertas de custo"
-              description="Não foi possível carregar os alertas. Tente novamente em instantes."
-              action={{
-                label: "Tentar novamente",
-                onClick: () => window.location.reload(),
-              }}
-            />
+            <ErrorState
+            title="Erro ao carregar alertas de custo"
+            detail="Não foi possível carregar os alertas. Tente novamente em instantes."
+            onRetry={() => window.location.reload()}
+          />
           </div>
         )}
 

@@ -26,10 +26,14 @@ export function OnboardingProgress({
     progressPercentage,
     isCompleted,
     openWizard,
+    dispensado,
     isLoading,
   } = useOnboarding();
 
   if (isLoading || isCompleted) return null;
+
+  // Etapa 102: fechar o tour esconde o painel, mas "Retomar tour" fica sempre no menu.
+  if (dispensado) return null;
 
   const nextStep = steps.find((s) => !completedSteps.includes(s.id));
 

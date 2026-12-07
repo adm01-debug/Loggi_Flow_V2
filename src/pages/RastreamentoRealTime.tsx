@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 import { useState, useMemo, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
@@ -202,14 +202,10 @@ export default function RastreamentoRealTime() {
     return (
       <MainLayout>
         <div className="flex flex-col items-center justify-center min-h-[60vh]">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar rastreamento em tempo real"
-            description="Não foi possível carregar os envios. Tente novamente em instantes."
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            detail="Não foi possível carregar os envios. Tente novamente em instantes."
+            onRetry={() => window.location.reload()}
           />
         </div>
       </MainLayout>

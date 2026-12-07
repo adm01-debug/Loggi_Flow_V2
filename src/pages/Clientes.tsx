@@ -4,7 +4,7 @@ import { FormFields } from "./ClientesForm";
 import { emptyForm } from "./ClientesForm.schema";
 import { useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
@@ -369,14 +369,11 @@ export default function Clientes() {
     return (
       <MainLayout>
         <div className="flex min-h-[60vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar clientes"
-            description={
-              error?.message ||
-              "Não foi possível carregar clientes. Tente novamente."
-            }
-            action={{ label: "Tentar novamente", onClick: () => refetch() }}
+            detail={error?.message ||
+              "Não foi possível carregar clientes. Tente novamente."}
+            onRetry={() => refetch()}
           />
         </div>
       </MainLayout>

@@ -17,6 +17,7 @@ import {
 import { StatsCard } from "@/components/common/StatsCard";
 import { TrackingAlertsPanel } from "@/components/logistics/TrackingAlertsPanel";
 import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { Pagination } from "@/components/common/Pagination";
 import { usePagination } from "@/hooks/common/usePagination";
 import {
@@ -108,14 +109,10 @@ export default function CentralRastreamento() {
     return (
       <MainLayout>
         <div className="flex min-h-[50vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar rastreamento"
-            description="Não foi possível carregar os envios. Tente novamente em instantes."
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            detail="Não foi possível carregar os envios. Tente novamente em instantes."
+            onRetry={() => window.location.reload()}
           />
         </div>
       </MainLayout>
