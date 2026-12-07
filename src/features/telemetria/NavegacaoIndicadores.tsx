@@ -24,6 +24,7 @@ import {
   type TipoDispositivo,
 } from "./calcularIndicadores";
 import { useEventosNavegacao } from "./useEventosNavegacao";
+import { LinhaDeBaseNavegacao } from "./LinhaDeBaseNavegacao";
 
 const DISPOSITIVOS: TipoDispositivo[] = ["celular", "computador"];
 
@@ -309,6 +310,8 @@ export function NavegacaoIndicadores() {
           </CardContent>
         </Card>
       </div>
+
+      <LinhaDeBaseNavegacao calc={calcAtual} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         {TABELAS.map((tabela) => (
