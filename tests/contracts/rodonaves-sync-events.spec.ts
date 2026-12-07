@@ -165,4 +165,10 @@ describe("sync-tracking: contrato do edge", () => {
   it("nao grava ocorrencia duplicada a cada rodada do cron", () => {
     expect(EDGE).toContain('.eq("tipo_ocorrencia", tipo)');
   });
+
+  it("resolve a transportadora pelo codigo de integracao, nao por nome", () => {
+    // Etapa 020: renomear o cadastro nao pode interromper o cron.
+    expect(EDGE).toContain('codigo_integracao", "rodonaves"');
+    expect(EDGE).not.toContain('.or("nome_fantasia.ilike');
+  });
 });
