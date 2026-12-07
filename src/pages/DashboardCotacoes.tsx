@@ -276,6 +276,7 @@ export default function DashboardCotacoes() {
             title="Erro ao carregar cotações"
             detail={String(error.message)}
             onRetry={() => refetch()}
+            error={error}
           />
         </div>
       </MainLayout>

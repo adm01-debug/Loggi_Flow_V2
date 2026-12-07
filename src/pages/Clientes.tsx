@@ -393,6 +393,7 @@ export default function Clientes() {
             detail={error?.message ||
               "Não foi possível carregar clientes. Tente novamente."}
             onRetry={() => refetch()}
+            error={error}
           />
         </div>
       </MainLayout>

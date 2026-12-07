@@ -110,6 +110,7 @@ export default function SLADashboard() {
             detail={error?.message ||
               "Não foi possível carregar as métricas de SLA. Tente novamente."}
             onRetry={() => refetch()}
+            error={error}
           />
         </div>
       </MainLayout>

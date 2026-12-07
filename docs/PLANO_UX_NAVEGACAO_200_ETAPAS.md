@@ -520,3 +520,14 @@ entrando so com a senha e que o segredo nao sera mostrado de novo; oferece
 "Terminar de ativar" e "Sair mesmo assim" (2 testes novos). A revisao de reset de
 senha em `/aprovacao-reset-senha` passou a mostrar o passo atual (Solicitacao →
 Decisao) e o botao vira "Voltar" quando ja ha decisao em andamento.
+
+**Fase 6 — etapas 110 e 111 (feitas em 2026-12-08):** o `ErrorState` classifica a
+falha (`classificarFalha`: navegador offline, `AbortError`/408/504/"timeout",
+status 5xx, `Failed to fetch`) e troca titulo, explicacao e rotulo do botao —
+sem conexao, tempo esgotado e servidor fora tem textos e acoes distintos; titulo
+dado pela tela continua vencendo. O `ErrorState` ganhou `error`/`tipo`, ligado em
+8 telas (Despachos, Clientes, Transportadoras, SLA, ADR, Logistica Reversa,
+Cotacoes, OTIF). O `ErrorBoundary` passou a gerar **um** codigo curto por crash,
+exibir "Codigo do erro: XXXXXXXX" (antes o id era sorteado a cada render) e
+gravar esse codigo em `registrar_crash_ui.p_metadata.codigoErro` e no inicio da
+mensagem.

@@ -170,6 +170,7 @@ export default function LogisticaReversa() {
             detail={listErrorMessage ||
               "Não foi possível carregar as solicitações. Tente novamente."}
             onRetry={() => window.location.reload()}
+            error={list.error}
           />
         </div>
       </MainLayout>
