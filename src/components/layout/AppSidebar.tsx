@@ -230,7 +230,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                 aria-expanded={openSection === section.id || collapsed}
                 title={collapsed ? section.title : undefined}
                 className={cn(
-                  "flex items-center gap-3 w-full px-4 py-3 rounded-xl transition-all duration-300 group active-press",
+                  "flex items-center gap-3 w-full px-[var(--density-shell-padding-x,1rem)] py-[calc(var(--density-nav-item-padding,0.5rem)*1.5)] rounded-xl transition-all duration-300 group active-press",
                   isSectionActive(section)
                     ? "bg-primary/10 text-primary shadow-sm shadow-primary/5 border border-primary/10"
                     : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground border border-transparent",
@@ -275,7 +275,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                     title={collapsed ? item.title : undefined}
                     onMouseEnter={() => prefetch(item.url)}
                     className={cn(
-                      "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-500 group/item relative overflow-hidden active-press",
+                      "flex items-center gap-3 px-[var(--density-shell-padding-x,1rem)] py-[calc(var(--density-nav-item-padding,0.5rem)*1.5)] rounded-xl transition-all duration-500 group/item relative overflow-hidden active-press",
                       collapsed ? "justify-center" : "ml-4",
                       isActive(item.url)
                         ? "bg-gradient-to-br from-primary via-primary to-primary-glow text-white shadow-lg shadow-primary/25 scale-[1.02] border border-white/10"
@@ -322,7 +322,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
               onClick={() => reabrirOnboarding?.()}
               title="Retomar o tour de primeiros passos"
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 group",
+                "w-full flex items-center gap-3 px-[calc(var(--density-shell-padding-x,1rem)*0.75)] py-[var(--density-nav-item-padding,0.5rem)] rounded-lg transition-all duration-200 group",
                 "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                 collapsed && "justify-center",
               )}
@@ -341,7 +341,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                 aria-label={item.title}
                 title={collapsed ? item.title : undefined}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 group",
+                  "flex items-center gap-3 px-[calc(var(--density-shell-padding-x,1rem)*0.75)] py-[var(--density-nav-item-padding,0.5rem)] rounded-lg transition-all duration-200 group",
                   collapsed && "justify-center",
                   isActive(item.url)
                     ? "bg-gradient-to-r from-xp/20 to-primary/20 text-primary border border-primary/20"
@@ -385,7 +385,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
               aria-label={item.title}
               title={collapsed ? item.title : undefined}
               className={cn(
-                "flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 group",
+                "flex items-center gap-3 px-[calc(var(--density-shell-padding-x,1rem)*0.75)] py-[var(--density-nav-item-padding,0.5rem)] rounded-lg transition-all duration-200 group",
                 collapsed && "justify-center",
                 isActive(item.url)
                   ? "bg-warning/20 text-warning border border-warning/30"
@@ -408,7 +408,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
             <button
               aria-label="Assistente IA"
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 group w-full",
+                "flex items-center gap-3 px-[calc(var(--density-shell-padding-x,1rem)*0.75)] py-[calc(var(--density-nav-item-padding,0.5rem)*1.25)] rounded-xl transition-all duration-200 group w-full",
                 "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent",
                 "text-primary hover:from-primary/25 hover:via-primary/15",
                 "border border-primary/20 hover:border-primary/40",
@@ -455,7 +455,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
           aria-label="Configurações"
           title={collapsed ? "Configurações" : undefined}
           className={cn(
-            "flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 group",
+            "flex items-center gap-3 px-[calc(var(--density-shell-padding-x,1rem)*0.75)] py-[var(--density-nav-item-padding,0.5rem)] rounded-lg transition-all duration-200 group",
             collapsed && "justify-center",
             isActive("/configuracoes")
               ? "bg-sidebar-accent text-sidebar-accent-foreground"
