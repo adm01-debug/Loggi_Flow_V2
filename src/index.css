@@ -430,3 +430,11 @@ html[data-reduce-motion="true"] .animate-breathe {
     min-width: 44px;
   }
 }
+
+/* ETAPA 158: nada flutuante pode ficar atras da barra inferior do celular
+   (64px + safe-area do aparelho). No desktop o valor volta ao normal. */
+@media (max-width: 767px) {
+  .acima-barra-celular {
+    bottom: calc(4rem + env(safe-area-inset-bottom) + 1rem) !important;
+  }
+}

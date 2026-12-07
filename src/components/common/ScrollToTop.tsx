@@ -43,7 +43,7 @@ export function ScrollToTop() {
           initial={{ opacity: 0, scale: 0.8, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.8, y: 20 }}
-          className="fixed bottom-24 right-6 z-50 md:bottom-10"
+          className="fixed acima-barra-celular md:bottom-10 right-6 z-50"
         >
           <Button
             size="icon"

@@ -44,7 +44,7 @@ export function OnboardingChecklist() {
       <motion.div
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
-        className="fixed bottom-4 right-4 z-50"
+        className="fixed acima-barra-celular md:bottom-4 right-4 z-50"
       >
         <Button
           onClick={() => setIsMinimized(false)}
@@ -65,7 +65,7 @@ export function OnboardingChecklist() {
     <motion.div
       initial={{ opacity: 0, x: 20, y: 20 }}
       animate={{ opacity: 1, x: 0, y: 0 }}
-      className="fixed bottom-4 right-4 z-50 w-80"
+      className="fixed acima-barra-celular md:bottom-4 right-4 z-50 w-80"
     >
       <div className="bg-card border border-border rounded-xl shadow-xl overflow-hidden">
         {/* Header */}

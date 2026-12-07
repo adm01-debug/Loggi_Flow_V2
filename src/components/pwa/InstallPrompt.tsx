@@ -93,7 +93,7 @@ export function InstallPrompt() {
         initial={{ opacity: 0, y: 50, scale: 0.9 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 50, scale: 0.9 }}
-        className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50"
+        className="fixed acima-barra-celular md:bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50"
       >
         <Card className="border-primary/20 bg-card/95 backdrop-blur-sm shadow-xl">
           <CardContent className="p-4">

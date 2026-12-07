@@ -86,7 +86,7 @@ export const MobileQuickActions = () => {
   return (
     <div
       className={cn(
-        "md:hidden fixed bottom-[90px] right-6 z-[60] transition-all duration-300",
+        "md:hidden fixed acima-barra-celular right-6 z-[60] transition-all duration-300",
         escondido && !isOpen && "translate-y-28 opacity-0 pointer-events-none",
       )}
     >
