@@ -6,10 +6,11 @@
  * uma rota registrada, e o usuario terminava no 404. Aqui o pai e declarado.
  */
 export const routeParents: Record<string, string> = {
-  "/rastreamento/:id": "/rastreamento",
+  "/rastreamento/:id": "/central-rastreamento",
   "/entregas/:id": "/entregas",
   "/coletas/:id": "/coletas",
   "/envios/:id": "/envios",
+  "/ocorrencias/:id": "/ocorrencias",
   "/cotacao-multicanal/:id": "/cotacao-multicanal",
   "/dashboard-cotacoes/:id": "/dashboard-cotacoes",
   "/conciliacao/:id": "/conciliacao",
@@ -48,7 +49,8 @@ export function getDeclaredParent(pathname: string): string | null {
     const prefixSegments = prefix.split("/").filter(Boolean);
     // So vale para sub-rotas: `/conciliacao` sozinha e a propria pagina.
     if (segments.length > prefixSegments.length) {
-      if (prefixSegments.every((part, i) => part === segments[i])) return parent;
+      if (prefixSegments.every((part, i) => part === segments[i]))
+        return parent;
     }
   }
   return null;

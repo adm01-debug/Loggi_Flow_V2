@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -89,6 +91,15 @@ export function MECartDialog({
     emptyReceiverForm(cepDestino),
   );
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  // Etapa 076: Esc e clique fora só abandonam o destinatário depois de confirmar.
+  const { confirm } = useConfirm();
+  const guardCart = useDirtyDialogGuard({
+    isDirty:
+      JSON.stringify(cartForm) !==
+      JSON.stringify(emptyReceiverForm(cepDestino)),
+    confirm,
+    onConfirmClose: () => onClose(),
+  });
   const [submitted, setSubmitted] = useState(false);
   const [abertura, setAbertura] = useState({ cartDialog, cepDestino });
   if (
@@ -159,7 +170,10 @@ export function MECartDialog({
 
   return (
     <Dialog open={!!cartDialog} onOpenChange={() => onClose()}>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-auto">
+      <DialogContent
+        className="max-w-2xl max-h-[85vh] overflow-auto"
+        {...guardCart}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ShoppingCart className="w-5 h-5" />
