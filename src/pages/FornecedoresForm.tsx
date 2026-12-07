@@ -40,6 +40,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
         <div className="grid gap-2">
           <Label>CNPJ</Label>
           <Input
+            inputMode="numeric"
+            autoComplete="off"
             value={form.cnpj}
             onChange={(e) => setForm({ ...form, cnpj: e.target.value })}
           />
@@ -83,6 +85,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
         <div className="grid gap-2">
           <Label>CEP</Label>
           <Input
+            inputMode="numeric"
+            autoComplete="postal-code"
             value={form.cep}
             onChange={(e) => setForm({ ...form, cep: e.target.value })}
           />
@@ -114,6 +118,8 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
             <div className="grid gap-2">
               <Label>Telefone</Label>
               <Input
+                inputMode="tel"
+                autoComplete="tel"
                 value={form.contato_telefone}
                 onChange={(e) =>
                   setForm({ ...form, contato_telefone: e.target.value })

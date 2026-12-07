@@ -616,6 +616,13 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 154 (teclado numerico certo)
+
+- `src/components/ui/MaskedInput.tsx`: o teclado passa a sair do tipo de mascara (`TECLADO_POR_MASCARA`) — CNPJ, CPF/CNPJ e CEP abrem `inputMode="numeric"`, telefone abre `inputMode="tel"`; quem usa o campo ainda pode sobrescrever.
+- `src/pages/ClientesForm.tsx` e `src/pages/FornecedoresForm.tsx`: CNPJ (`numeric`), CEP (`numeric`, `autocomplete="postal-code"`) e telefone (`tel`, `autocomplete="tel"`).
+- `src/components/rodonaves/RTETrackingPanel.tsx`, `RTEFreightAnomalies.tsx`, `RTECepAutoFill.tsx`, `RTEDeliveryReceipts.tsx` (dois campos) e `RTEOrdersPanel.tsx`: CNPJ/CEP com teclado numerico.
+- `src/components/ui/MaskedInput.test.tsx` (novo): 3 casos — documento/CEP numerico, telefone `tel`, sobrescrita pelo consumidor. `npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0.
+
 ### Executado — etapa 152 (tabela vira cartao — lote 3, telas)
 
 - `src/pages/Lixeira.tsx`: registros excluidos viram cartao no celular (registro, origem e "Restaurar" na frente; status e data de exclusao em detalhes) — restaurar deixou de exigir rolagem lateral.

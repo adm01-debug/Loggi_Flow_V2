@@ -74,7 +74,7 @@ export function RTEDeliveryReceipts() {
         <TabsContent value="proof" className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div><Label>NF Número</Label><Input value={nfNumero} onChange={e => setNfNumero(e.target.value)} /></div>
-            <div><Label>CNPJ Remetente</Label><Input value={cnpj} onChange={e => setCnpj(e.target.value)} /></div>
+            <div><Label>CNPJ Remetente</Label><Input inputMode="numeric" value={cnpj} onChange={e => setCnpj(e.target.value)} /></div>
             <div><Label>Chave NF-e</Label><Input value={invoiceKey} onChange={e => setInvoiceKey(e.target.value)} /></div>
             <div><Label>Protocolo</Label><Input value={protocolNumber} onChange={e => setProtocolNumber(e.target.value)} /></div>
           </div>
@@ -93,7 +93,7 @@ export function RTEDeliveryReceipts() {
         <TabsContent value="info" className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
             <div><Label>NF Número</Label><Input value={nfNumero} onChange={e => setNfNumero(e.target.value)} /></div>
-            <div><Label>CNPJ Remetente</Label><Input value={cnpj} onChange={e => setCnpj(e.target.value)} /></div>
+            <div><Label>CNPJ Remetente</Label><Input inputMode="numeric" value={cnpj} onChange={e => setCnpj(e.target.value)} /></div>
             <div><Label>Protocolo</Label><Input value={protocolNumber} onChange={e => setProtocolNumber(e.target.value)} /></div>
           </div>
           <Button onClick={() => rte.getDeliveryInfo({ nfNumero: nfNumero || undefined, cnpjRemetente: cnpj || undefined, protocolNumber: protocolNumber || undefined })} disabled={rte.isLoadingDeliveryInfo}>
