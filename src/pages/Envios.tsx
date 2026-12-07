@@ -103,10 +103,10 @@ import { useAcoesDeListagem } from "@/hooks/ui/useAcoesDeListagem";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { OnboardingTooltip } from "@/components/onboarding/OnboardingTooltip";
-import { usePagination } from "@/hooks/common/usePagination";
+import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
 import type { FilterConfig } from "@/hooks/common/useFilters";
-import { useSorting } from "@/hooks/common/useSorting";
+import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
@@ -446,11 +446,11 @@ export default function Envios() {
     playWhoosh();
     clearFilters();
   };
-  const { sortedData, toggleSort, getSortDirection } = useSorting(
+  const { sortedData, toggleSort, getSortDirection } = useOrdenacaoNaUrl(
     filteredData,
     { defaultKey: "created_at", defaultDirection: "desc" },
   );
-  const pagination = usePagination(sortedData, { initialPageSize: 10 });
+  const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 10 });
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
 

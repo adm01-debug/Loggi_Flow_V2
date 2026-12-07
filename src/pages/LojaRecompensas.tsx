@@ -40,9 +40,9 @@ import { cn } from "@/lib/utils";
 
 import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
-import { usePagination } from "@/hooks/common/usePagination";
+import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
-import { useSorting } from "@/hooks/common/useSorting";
+import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { RewardPurchaseHistory } from "@/components/rewards/RewardPurchaseHistory";
 import { RewardDeliveryManager } from "@/components/rewards/RewardDeliveryManager";
 
@@ -164,11 +164,11 @@ export default function LojaRecompensas() {
     clearFilters,
     hasActiveFilters,
   } = useFilters(tabFiltered, filterConfig);
-  const { sortedData, toggleSort, getSortDirection } = useSorting(
+  const { sortedData, toggleSort, getSortDirection } = useOrdenacaoNaUrl(
     filteredData,
     { defaultKey: "coins_cost", defaultDirection: "asc" },
   );
-  const pagination = usePagination(sortedData, { initialPageSize: 9 });
+  const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 9 });
 
   const redeemMutation = useMutation({
     mutationFn: async (reward: RewardItem) => {

@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { Pagination } from "@/components/common/Pagination";
 import { ResponsiveTable } from "@/components/common/ResponsiveTable";
-import { usePagination } from "@/hooks/common/usePagination";
+import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import {
   useUnifiedTracking,
   UnifiedShipment,
@@ -100,7 +100,7 @@ export default function CentralRastreamento() {
     summary: predSummary,
   } = useDelayPrediction();
 
-  const pagination = usePagination(shipments, { initialPageSize: 20 });
+  const pagination = usePaginacaoNaUrl(shipments, { initialPageSize: 20 });
   // Etapa 144: linha marcada com Espaco, para o operador achar onde parou.
   const [linhaMarcada, setLinhaMarcada] = useState<string | null>(null);
 

@@ -23,6 +23,24 @@ export function useUrlState(
   opcoes: UrlStateOptions = {},
 ) {
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // Etapa 174: varios valores gravados numa unica escrita (tamanho + pagina,
+  // ordem completa) — duas chamadas no mesmo clique partem do mesmo snapshot
+  // e a segunda desfaz a primeira (etapa 171 do plano).
+  const gravarVarios = useCallback(
+    (valores: Record<string, string | number>, opcoesEscrita: UrlStateOptions = {}) => {
+      setSearchParams((anterior) => {
+        const proximo = new URLSearchParams(anterior);
+        for (const [chave, valor] of Object.entries(valores)) {
+          const texto = String(valor);
+          if (texto === "") proximo.delete(chave);
+          else proximo.set(chave, texto);
+        }
+        return proximo;
+      }, opcoesEscrita.modo === "replace" ? { replace: true } : undefined);
+    },
+    [setSearchParams],
+  );
   const valor = searchParams.get(chave) ?? padrao;
   const modo = opcoes.modo ?? "push";
 
@@ -43,5 +61,5 @@ export function useUrlState(
     [chave, padrao, modo, setSearchParams],
   );
 
-  return [valor, definir] as const;
+  return [valor, definir, gravarVarios] as const;
 }

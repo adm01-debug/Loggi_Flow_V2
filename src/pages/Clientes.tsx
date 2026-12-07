@@ -73,10 +73,10 @@ import { FilterBar } from "@/components/common/FilterBar";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { OnboardingTooltip } from "@/components/onboarding/OnboardingTooltip";
-import { usePagination } from "@/hooks/common/usePagination";
+import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
 import type { FilterConfig } from "@/hooks/common/useFilters";
-import { useSorting } from "@/hooks/common/useSorting";
+import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { CSVImporter } from "@/components/common/CSVImporter";
 import {
   Dialog as ImportDialog,
@@ -230,7 +230,7 @@ export default function Clientes() {
   } = useFiltersNaUrl(list, filterConfig);
 
   // Hook de Ordenação
-  const { sortedData, toggleSort, getSortDirection } = useSorting(
+  const { sortedData, toggleSort, getSortDirection } = useOrdenacaoNaUrl(
     filteredData,
     {
       defaultKey: "razao_social",
@@ -239,7 +239,7 @@ export default function Clientes() {
   );
 
   // Hook de Paginação
-  const pagination = usePagination(sortedData, { initialPageSize: 12 });
+  const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 12 });
 
   // Hook de Seleção para Bulk Actions
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =

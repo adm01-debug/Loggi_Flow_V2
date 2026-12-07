@@ -25,7 +25,7 @@ import {
 import { FilterBar } from "@/components/common/FilterBar";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
-import { usePagination } from "@/hooks/common/usePagination";
+import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { Input } from "@/components/ui/input";
 import { ScannerButton } from "@/components/scanner/ScannerButton";
@@ -138,7 +138,7 @@ export default function GestaoBox() {
     clearFilters,
     hasActiveFilters,
   } = useFilters(boxesList, filterConfig);
-  const pagination = usePagination(filteredData, { initialPageSize: 16 });
+  const pagination = usePaginacaoNaUrl(filteredData, { initialPageSize: 16 });
   const { selectedIds, clearSelection } = useSelection(
     pagination.paginatedData,
   );

@@ -6,9 +6,17 @@ interface UsePaginationOptions {
   initialPage?: number;
   initialPageSize?: number;
   pageSizeOptions?: number[];
+  /**
+   * Etapa 174: pagina e tamanho controlados de fora (a URL). Quando informados,
+   * o hook le deles e delega `setPage`/`setPageSize` a estes setters.
+   */
+  page?: number;
+  onPageChange?: (page: number) => void;
+  pageSize?: number;
+  onPageSizeChange?: (size: number) => void;
 }
 
-interface UsePaginationReturn<T> {
+export interface UsePaginationReturn<T> {
   // Estado
   currentPage: number;
   pageSize: number;
@@ -42,10 +50,26 @@ export function usePagination<T>(
     initialPage = 1,
     initialPageSize = 10,
     pageSizeOptions = [5, 10, 20, 50, 100],
+    page: pageControlada,
+    onPageChange,
+    pageSize: tamanhoControlado,
+    onPageSizeChange,
   } = options;
 
-  const [currentPage, setCurrentPage] = useState(initialPage);
-  const [pageSize, setPageSizeState] = useState(initialPageSize);
+  const [paginaInterna, setCurrentPageInterno] = useState(initialPage);
+  const [tamanhoInterno, setPageSizeInterno] = useState(initialPageSize);
+
+  const currentPage = pageControlada ?? paginaInterna;
+  const pageSize = tamanhoControlado ?? tamanhoInterno;
+
+  const setCurrentPage = (page: number) => {
+    if (pageControlada !== undefined) onPageChange?.(page);
+    else setCurrentPageInterno(page);
+  };
+  const setPageSizeState = (size: number) => {
+    if (tamanhoControlado !== undefined) onPageSizeChange?.(size);
+    else setPageSizeInterno(size);
+  };
 
   const totalItems = data.length;
   const totalPages = Math.ceil(totalItems / pageSize);
@@ -69,7 +93,10 @@ export function usePagination<T>(
 
   const setPageSize = (size: number) => {
     setPageSizeState(size);
-    setCurrentPage(1); // Reset para primeira página
+    // Reset para a primeira pagina. Em modo controlado quem escreve a URL grava
+    // tamanho e pagina numa chamada so: duas escritas no mesmo clique se
+    // desfazem (ver etapa 171 do plano).
+    if (tamanhoControlado === undefined) setCurrentPageInterno(1);
   };
 
   const nextPage = () => setPage(currentPage + 1);

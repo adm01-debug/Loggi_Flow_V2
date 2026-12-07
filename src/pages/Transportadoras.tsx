@@ -66,10 +66,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { usePagination } from "@/hooks/common/usePagination";
+import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
 import type { FilterConfig } from "@/hooks/common/useFilters";
-import { useSorting } from "@/hooks/common/useSorting";
+import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { cn } from "@/lib/utils";
 import { assertAtualizou } from "@/lib/conflitoVersao";
@@ -253,11 +253,11 @@ export default function Transportadoras() {
 
   const { filteredData, filters, setSearch, clearFilters, hasActiveFilters } =
     useFiltersNaUrl(filteredByCustom, filterConfig);
-  const { sortedData, toggleSort, getSortDirection } = useSorting(
+  const { sortedData, toggleSort, getSortDirection } = useOrdenacaoNaUrl(
     filteredData,
     { defaultKey: "nome_fantasia", defaultDirection: "asc" },
   );
-  const pagination = usePagination(sortedData, { initialPageSize: 12 });
+  const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 12 });
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
 
