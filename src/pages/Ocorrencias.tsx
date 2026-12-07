@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { EmptyState } from "@/components/common/EmptyState";
 import { SortIcon } from "@/components/common/SortIcon";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -120,8 +121,11 @@ const emptyForm = {
 
 export default function Ocorrencias() {
   const qc = useQueryClient();
-  const [dlgCreate, setDlgCreate] = useState(false);
-  const [dlgEdit, setDlgEdit] = useState(false);
+  // Etapa 067: os modais moram na URL (?nova-ocorrencia / ?ocorrencia).
+  const dlgNovo = useDialogQueryParam("nova-ocorrencia");
+  const dlgEditar = useDialogQueryParam("ocorrencia");
+  const dlgCreate = dlgNovo.isOpen;
+  const dlgEdit = dlgEditar.isOpen;
   const [sel, setSel] = useState<Ocorrencia | null>(null);
   // Etapa 070: a ficha da ocorrencia mora na URL (/ocorrencias/:id), entao o
   // link pode ser colado no chat e o Voltar fecha a ficha.
@@ -134,12 +138,12 @@ export default function Ocorrencias() {
   const guardNovo = useDirtyDialogGuard({
     isDirty: formSujo && dlgCreate,
     confirm,
-    onConfirmClose: () => setDlgCreate(false),
+    onConfirmClose: () => dlgNovo.close(),
   });
   const guardEditar = useDirtyDialogGuard({
     isDirty: formSujo && dlgEdit,
     confirm,
-    onConfirmClose: () => setDlgEdit(false),
+    onConfirmClose: () => dlgEditar.close(),
   });
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
   const [tipoFilter, setTipoFilter] = useState<string>("");
@@ -248,7 +252,7 @@ export default function Ocorrencias() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["ocorrencias"] });
-      setDlgCreate(false);
+      dlgNovo.close();
       setForm(emptyForm);
       setUploadedPhotos([]);
       toast.success("Ocorrência registrada!");
@@ -281,7 +285,7 @@ export default function Ocorrencias() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["ocorrencias"] });
-      setDlgEdit(false);
+      dlgEditar.close();
       setSel(null);
       toast.success("Ocorrência atualizada!");
     },
@@ -326,7 +330,7 @@ export default function Ocorrencias() {
       entrega_id: o.entrega_id || "",
     });
     setUploadedPhotos(o.fotos_urls || []);
-    setDlgEdit(true);
+    dlgEditar.open();
   };
 
   const handleClearFilters = () => {
@@ -390,7 +394,7 @@ export default function Ocorrencias() {
             onClick={() => {
               setForm(emptyForm);
               setUploadedPhotos([]);
-              setDlgCreate(true);
+              dlgNovo.open();
             }}
             className="gap-2"
           >
@@ -720,7 +724,10 @@ export default function Ocorrencias() {
           />
         )}
 
-        <Dialog open={dlgCreate} onOpenChange={setDlgCreate}>
+        <Dialog
+          open={dlgCreate}
+          onOpenChange={(v) => (v ? dlgNovo.open() : dlgNovo.close())}
+        >
           <DialogContent
             className="max-w-lg max-h-[90vh] overflow-y-auto"
             {...guardNovo}
@@ -819,7 +826,7 @@ export default function Ocorrencias() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDlgCreate(false)}>
+              <Button variant="outline" onClick={() => dlgNovo.close()}>
                 Cancelar
               </Button>
               <Button
@@ -837,7 +844,10 @@ export default function Ocorrencias() {
           </DialogContent>
         </Dialog>
 
-        <Dialog open={dlgEdit} onOpenChange={setDlgEdit}>
+        <Dialog
+          open={dlgEdit}
+          onOpenChange={(v) => (v ? dlgEditar.open() : dlgEditar.close())}
+        >
           <DialogContent
             className="max-w-lg max-h-[90vh] overflow-y-auto"
             {...guardEditar}
@@ -936,7 +946,7 @@ export default function Ocorrencias() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDlgEdit(false)}>
+              <Button variant="outline" onClick={() => dlgEditar.close()}>
                 Cancelar
               </Button>
               <Button
