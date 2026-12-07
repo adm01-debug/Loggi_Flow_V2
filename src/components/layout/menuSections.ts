@@ -136,7 +136,7 @@ export const menuSections: MenuSection[] = [
       { title: "Rodonaves RTE", url: "/gestao-rodonaves", icon: Truck },
       { title: "Melhor Envio", url: "/melhor-envio", icon: Package },
       { title: "Bitrix24 CRM", url: "/bitrix24", icon: Building2 },
-      { title: "Config Nexus", url: "/config-frete", icon: Cog },
+      { title: "Configuração de Frete", url: "/config-frete", icon: Cog },
     ],
   },
   {
@@ -172,7 +172,7 @@ export const gamificationItems = [
 export const adminItems = [
   { title: "Usuários", url: "/gerenciamento-usuarios", icon: Users },
   { title: "Segurança", url: "/seguranca", icon: Shield },
-  { title: "Webhooks Nexus", url: "/webhooks", icon: Webhook },
+  { title: "Webhooks de Integração", url: "/webhooks", icon: Webhook },
   { title: "Reset Senha", url: "/aprovacao-reset-senha", icon: KeyRound },
   { title: "Auditoria", url: "/auditoria", icon: History },
   { title: "Lixeira", url: "/lixeira", icon: Trash2 },
