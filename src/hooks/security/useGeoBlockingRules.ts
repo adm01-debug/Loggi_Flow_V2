@@ -60,7 +60,8 @@ export function useGeoBlockingRules(enabled = true) {
       const { data, error } = await supabase
         .from("geo_blocking_rules")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500);
       if (error) throw error;
       return data ?? [];
     },
