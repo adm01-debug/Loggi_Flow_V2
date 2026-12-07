@@ -549,3 +549,9 @@ mensagem.
 - `PageTransition.tsx` ganhou `RouteTransition`, aplicado **uma vez** em volta das rotas (`App.tsx`). A `key` fica no `motion.div`, então o `AnimatePresence mode="wait"` vê a saída e a entrada — antes cada página montava a sua transição e a troca de rota descartava a árvore sem animar.
 - `PageTransition` foi removido das 3 páginas que o usavam (Index, FretesInternos; Clientes e Fornecedores só importavam os itens escalonados).
 - Com "reduzir movimento", a troca vira desvanecer de 0,1 s.
+
+### Executado — etapa 115 (carregamento de ação e clique repetido)
+
+- Botões que disparam gravação passaram a bloquear e a mostrar pendência: "Marcar todas como lidas" (Notificações), Salvar do webhook Bitrix (com "Salvando..."), excluir webhook, excluir agendamento de relatório e excluir alerta de custo; o interruptor do webhook fica desabilitado durante a gravação.
+- Levantamento: os 10 botões `type="submit"` do app e os de salvar/editar de Clientes, Fornecedores, FretesInternos, Ocorrências, Aprovação de Reset, observabilidade de banco e Cotação de Frete já tinham `disabled` + indicador; verificados um a um.
+- Notificações: os dois `toast.error("Erro")` viraram mensagem do catálogo (etapas 108/109) e a tela de erro da listagem passou a usar `ErrorState`.

@@ -20,6 +20,8 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { textoDeFalha } from "@/lib/mensagensErro";
+import { ErrorState } from "@/components/common/ErrorState";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -132,7 +134,7 @@ export default function Notificacoes() {
       .from("notifications")
       .update({ read: true })
       .in("id", ids);
-    if (error) toast.error("Erro");
+    if (error) toast.error(textoDeFalha("marcar as notificações selecionadas como lidas", error));
     else {
       qc.invalidateQueries({ queryKey: ["notifications"] });
       clearSelection();
@@ -148,7 +150,7 @@ export default function Notificacoes() {
         .delete()
         .in("id", ids);
       if (error) {
-        toast.error("Erro");
+        toast.error(textoDeFalha("excluir as notificações selecionadas", error));
         return;
       }
       qc.invalidateQueries({ queryKey: ["notifications"] });
@@ -166,10 +168,11 @@ export default function Notificacoes() {
   if (pagination.isError)
     return (
       <MainLayout>
-        <div className="flex flex-col items-center py-12">
-          <AlertCircle className="w-12 h-12 text-destructive mb-4" />
-          <p>Erro: {(pagination.error as Error | null)?.message}</p>
-        </div>
+        <ErrorState
+          title="Não foi possível carregar as notificações"
+          onRetry={() => pagination.refetch()}
+          error={pagination.error}
+        />
       </MainLayout>
     );
 
@@ -192,9 +195,12 @@ export default function Notificacoes() {
           <Button
             variant="outline"
             onClick={() => markAllReadMut.mutate()}
-            disabled={stats.unread === 0}
+            // Etapa 115: clique repetido nao dispara duas requisicoes.
+            disabled={stats.unread === 0 || markAllReadMut.isPending}
+            loading={markAllReadMut.isPending}
+            loadingText="Marcando..."
           >
-            <CheckCheck className="w-4 h-4 mr-2" />
+            {!markAllReadMut.isPending && <CheckCheck className="w-4 h-4 mr-2" />}
             Marcar todas como lidas
           </Button>
         </div>

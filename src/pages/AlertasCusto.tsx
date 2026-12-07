@@ -557,6 +557,7 @@ export default function AlertasCusto() {
                   <Button
                     variant="ghost"
                     size="icon"
+                    disabled={deleteAlerta.isPending}
                     onClick={() =>
                       confirmDelete(a.nome || "este alerta", () =>
                         deleteAlerta.mutate(a.id),

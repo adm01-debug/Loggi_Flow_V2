@@ -285,7 +285,8 @@ export function ScheduledReportsManager() {
                         <Pencil className="h-4 w-4 mr-1" />
                         Editar
                       </Button>
-                      <Button
+                      <Button disabled={deleteReport.isPending}
+                        
                         variant="ghost"
                         size="sm"
                         onClick={() =>

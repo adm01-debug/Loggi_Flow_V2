@@ -133,9 +133,10 @@ export function WebhookManager() {
                       <div className="flex items-center gap-2 shrink-0">
                         <Switch
                           checked={wh.active}
+                          disabled={toggleWebhook.isPending}
                           onCheckedChange={(active) => toggleWebhook.mutate({ id: wh.id, active })}
                         />
-                        <Button variant="ghost" size="icon" className="text-destructive" onClick={() => confirmDelete(wh.url, () => deleteWebhook.mutate(wh.id))} aria-label="Excluir webhook">
+                        <Button variant="ghost" size="icon" className="text-destructive" disabled={deleteWebhook.isPending} onClick={() => confirmDelete(wh.url, () => deleteWebhook.mutate(wh.id))} aria-label="Excluir webhook">
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       </div>
