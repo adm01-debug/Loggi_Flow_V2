@@ -616,6 +616,16 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 152 (tabela vira cartao — lote 3, telas)
+
+- `src/pages/Lixeira.tsx`: registros excluidos viram cartao no celular (registro, origem e "Restaurar" na frente; status e data de exclusao em detalhes) — restaurar deixou de exigir rolagem lateral.
+- `src/pages/conciliacao/ConciliacaoDialogs.tsx`: a lista de entregas para vincular dentro do dialogo tambem vira cartao, mantendo o destaque verde da entrega com valor identico e os botoes Aprovar/Contestar.
+- `src/pages/cotacao-multicanal/CotacaoResultsTable.tsx`: cotacoes recebidas viram cartao (transportadora, valor, status e a acao Registrar/Escolher na frente; prazo, canal e observacao em detalhes), com a melhor cotacao destacada.
+- `src/pages/aprovacao-reset/ResetRequestsTable.tsx`: solicitacoes de reset viram cartao (email, status e Aprovar/Rejeitar na frente; datas em detalhes).
+- `src/pages/admin/QualityGate.tsx`: as duas tabelas de diagnostico (categorias e arquivos) usam `ResponsiveTable` com as colunas de contagem na frente.
+- Ficam para a proxima leva os paineis internos de `src/components` (seguranca, integracoes, observabilidade do banco), que sao telas de diagnostico em desktop.
+- `npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0; `npx vitest run src/pages src/components/common src/hooks/ui` = 172 verdes.
+
 ### Executado — etapa 151 (tabela vira cartao — lote 2)
 
 - `src/components/common/ResponsiveTable.tsx` ganhou `carregando`: enquanto a lista nao chega, o celular mostra 5 cartoes de esqueleto e o desktop mostra 5 linhas de esqueleto com as colunas reais — o esqueleto passa a ter a forma do conteudo tambem nas listagens migradas. `keyExtractor` agora recebe o indice, para listas sem id proprio.
