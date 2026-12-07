@@ -616,6 +616,14 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 160 (formulario longo no celular)
+
+- `src/components/ui/dialog.tsx` (`DialogFooter`): o rodape ja era fixo (etapa 080); agora respeita `env(safe-area-inset-bottom)` no celular (nao fica sob a barra de gestos) e os botoes ocupam a largura toda abaixo de `sm`, sem encostar no teclado aberto.
+- `src/hooks/common/useFocoPrimeiraFalha.ts` (novo): rola ate o primeiro campo invalido (`aria-invalid` ou `data-campo-invalido`) e poe o foco nele, com `scrollIntoView` + `focus({ preventScroll: true })`. Teste `useFocoPrimeiraFalha.test.tsx` (2 casos).
+- `src/pages/ClientesForm.tsx`: Razao Social e Endereco (obrigatorios, marcados com `*`) ganharam `aria-invalid` e `data-campo-invalido`; `Label` passou a apontar para o campo (`htmlFor`/`id`).
+- `src/pages/Clientes.tsx`: o botao Salvar ficava simplesmente desabilitado quando Razao Social ou Endereco estavam vazios — no celular o usuario nao descobria o motivo. Agora ele fica clicavel, rola ate o campo e mostra o erro no campo; desabilita so durante o envio.
+- `npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0; `npx vitest run src/pages src/hooks src/components/common` = 584 testes verdes.
+
 ### Executado — etapa 159 (acoes rapidas revistas)
 
 - `src/components/layout/MobileQuickActions.tsx`: o botao flutuante ficava fixo em `bottom-[90px] right-6` sem nunca sair do caminho. Ganhou `useBotaoSomeAoRolar`: ao descer a pagina ele recolhe para baixo com transicao e libera o toque; ao subir (ou rolar menos de 96px do topo) volta. Com o menu aberto ele nunca se esconde.

@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/common/ErrorState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { useDestaqueAlterado } from "@/hooks/common/useDestaqueAlterado";
+import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -242,6 +243,18 @@ export default function Clientes() {
   // Hook de Seleção para Bulk Actions
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
+
+  // Etapa 160: ao tentar salvar com campo obrigatorio vazio, o formulario rola
+  // ate o primeiro campo faltando e poe o foco nele.
+  const focarPrimeiraFalha = useFocoPrimeiraFalha();
+  const salvarNovoCliente = () => {
+    if (!form.razao_social || !form.endereco_completo) {
+      const caixa = document.getElementById("form-novo-cliente");
+      if (!focarPrimeiraFalha(caixa)) caixa?.querySelector("input")?.focus();
+      return;
+    }
+    createMut.mutate(form);
+  };
 
   const createMut = useMutation({
     mutationFn: async (d: typeof emptyForm) => {
@@ -777,7 +790,11 @@ export default function Clientes() {
         open={dlgCreate}
         onOpenChange={(open) => (open ? setDlgCreate() : setDlgCreateFechar())}
       >
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" {...guardNovo}>
+        <DialogContent
+          id="form-novo-cliente"
+          className="max-w-2xl max-h-[90vh] overflow-y-auto"
+          {...guardNovo}
+        >
           <DialogHeader>
             <DialogTitle>Novo Cliente</DialogTitle>
           </DialogHeader>
@@ -793,14 +810,7 @@ export default function Clientes() {
             <Button variant="outline" onClick={() => setDlgCreateFechar()}>
               Cancelar
             </Button>
-            <Button
-              onClick={() => createMut.mutate(form)}
-              disabled={
-                !form.razao_social ||
-                !form.endereco_completo ||
-                createMut.isPending
-              }
-            >
+            <Button onClick={salvarNovoCliente} disabled={createMut.isPending}>
               {createMut.isPending && (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               )}

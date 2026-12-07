@@ -227,6 +227,10 @@ const DialogFooter = React.forwardRef<
       // Etapa 080: as acoes do rodape nunca saem da tela no celular.
       "pt-4 border-t border-border/50",
       "sticky bottom-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80",
+      // Etapa 160: no celular o rodape fixo nao encosta na borda nem fica sob
+      // a barra de gestos do aparelho; os botoes tambem nao encostam no teclado.
+      "pb-[env(safe-area-inset-bottom)] md:pb-0",
+      "[&_button]:w-full sm:[&_button]:w-auto",
       className
     )} 
     {...props} 
