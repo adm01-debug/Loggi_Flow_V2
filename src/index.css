@@ -136,6 +136,10 @@
     --accent-foreground: 222 47% 11.2%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
+    /* ETAPA 188: a trilha e a barra inferior leem --nav-foreground. Sem
+       sobrescrever no tema claro, o cinza de 72% de luminosidade do tema
+       escuro ficava em 2,0:1 sobre o fundo claro e a legenda sumia. */
+    --nav-foreground: 215 25% 30%;
   }
 
   /* HIGH CONTRAST MODE */
@@ -144,6 +148,15 @@
     --muted-foreground: 215 20% 95%;
     --foreground: 0 0% 100%;
     --background: 0 0% 0%;
+    /* ETAPA 188: o menu e a barra inferior usam tokens proprios. O alto
+       contraste trocava so o fundo do app e deixava a navegacao com borda de
+       20% de luminosidade (1,5:1) e item ativo a 15% do fundo da barra. */
+    --nav-foreground: 0 0% 100%;
+    --sidebar-background: 0 0% 0%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 100%;
+    --sidebar-accent: 0 0% 100%;
+    --sidebar-accent-foreground: 0 0% 0%;
   }
 
   .high-contrast.light {
@@ -151,6 +164,12 @@
     --muted-foreground: 215 16% 10%;
     --foreground: 0 0% 0%;
     --background: 0 0% 100%;
+    --nav-foreground: 215 16% 10%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-border: 0 0% 0%;
+    --sidebar-accent: 0 0% 0%;
+    --sidebar-accent-foreground: 0 0% 100%;
   }
 }
 
