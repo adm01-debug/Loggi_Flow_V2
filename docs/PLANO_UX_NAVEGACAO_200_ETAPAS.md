@@ -628,6 +628,14 @@ Criado `src/lib/momentoSeguro.ts` com `haTrabalhoEmAndamento()` (diálogo aberto
 
 A regra global de `src/index.css` usava `ring-offset-background` de 2 px com a cor `--ring` (azul) — sobre o menu lateral escuro e o cabecalho de mesmo tom o anel quase nao aparecia. O bloco "ETAPA 127" troca o anel por `outline` de 2 px com `outline-offset: 2px` (branco sobre superficies escuras, `foreground` dentro de `main`) mais um `box-shadow` de 4 px na cor de destaque, aplicado a `a[href]`, `button`, `[role=tab|menuitem|button]` e `summary` em `:focus-visible` — atinge menu lateral, Voltar do cabecalho (`Header`), Voltar das paginas (`PageBackButton`), trilha (`BreadcrumbLink`) e bottom nav. `MobileBottomNav.test.tsx` continua verde (as classes antigas permanecem). O anel so aparece com teclado, nunca no clique.
 
+### Executado — etapa 130
+
+Testes de estado das telas principais: cada tela testada prova carregando, erro, vazio e cheio.
+
+- `src/lib/estadosDeTela.ts` — regra unica da ordem dos estados (carregando antes de erro, erro antes de vazio, so cheio por ultimo), com teste proprio.
+- `src/test/estadosDeTela.mock.tsx` — duble do Supabase para teste: aceita qualquer consulta encadeada, enfileira resposta por tabela, falha alto quando falta resposta (evita teste verde por engano).
+- Telas cobertas com 4 casos cada: Clientes, Envios, Coletas, Fornecedores, Kanban de Entregas e Central de Rastreamento.
+
 ### Executado — etapa 128 (resposta ao toque antes da tela trocar)
 
 So o menu lateral e o bottom nav tinham retorno ao toque (`active-press`, `active:scale-90`); a linha de tabela e a maioria dos botoes nao tinham nada. Foi acrescentado o bloco "ETAPA 128" em `src/index.css`: em aparelho sem mouse (`@media (hover: none)`) `a[href]`, `button`, `[role=button]` e `[role=menuitem]` comprimem para 97% e clareiam em 80 ms no `:active` — o eco aparece no toque, nao no fim do download da rota. A variante `interactive` de `TableRow` ganhou `active:bg-primary/15` e transicao de 100 ms. Teste `src/lib/respostaAoTouch.css.test.ts` garante a regra e o escopo so em `hover: none`.
