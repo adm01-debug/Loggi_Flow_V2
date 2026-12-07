@@ -616,6 +616,22 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 191 (preferências alcançáveis pelo menu do usuário)
+
+Tema, densidade, acessibilidade e gamificação só eram alcançáveis entrando em `Configuracoes` — sair da tela
+em que o operador estava para trocar a fonte ou o contraste. Os controles existiam (`PreferencePanel`) e
+funcionavam, mas a porta de entrada era uma só.
+
+- `src/components/layout/PainelPreferencias.tsx`: `Sheet` lateral com o `PreferencePanel` carregado por
+  `lazy` (o painel só entra no bundle quando alguém abre) e `Suspense` com esqueleto. Rótulo acessível
+  "Preferências" e a frase que evita expectativa errada: a escolha vale para este navegador (é a etapa 192 que
+  leva a preferência para o banco).
+- `src/components/layout/Header.tsx`: item "Preferências" no menu do usuário, ao lado de "Atalhos de teclado",
+  e o painel montado no cabeçalho (fora do dropdown, para não desmontar ao fechar o menu).
+- `src/components/layout/PainelPreferencias.test.tsx` (4): abre com o rótulo acessível, mostra o conteúdo,
+  explica o alcance da preferência, não monta nada quando fechado, e falha se o cabeçalho perder a entrada ou o
+  `onOpenChange`.
+
 ### Executado — etapa 190 (densidade vale no menu, na barra inferior e no cabeçalho)
 
 A escolha Compacta/Confortável só chegava às tabelas (`--table-padding`, `--density-font-size`) e ao padding
