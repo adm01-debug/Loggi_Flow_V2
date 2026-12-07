@@ -2,7 +2,7 @@ import { lazy, Suspense, memo, useEffect } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/auth/useAuth";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { MfaGateProvider } from "@/hooks/auth/useMfaGate";
@@ -15,6 +15,7 @@ import { nomeDaTela } from "@/lib/nomeDaTela";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 import { useGlobalShortcuts } from "@/hooks/common/useKeyboardShortcuts";
 import { useRevalidarAoVoltarParaAba } from "@/hooks/data/useRevalidarAoVoltarParaAba";
+import { RedirecionarAntigo } from "@/components/common/RedirecionarAntigo";
 import { NavigationProvider } from "@/hooks/common/useNavigationHistory";
 import { ConfirmProvider } from "@/components/common/ConfirmProvider";
 import { RouteTransition } from "@/components/common/PageTransition";
@@ -246,6 +247,21 @@ function AppRoutes() {
         <Route path="/exportacao" element={<ProtectedRoute><ExportacaoDados /></ProtectedRoute>} />
         <Route path="/rastrear" element={<RastreamentoPublico />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        {/* Etapa 183: enderecos descontinuados caem na rota atual (mapa em
+            src/lib/redirecionamentos.ts), com replace para nao sujar o historico. */}
+        <Route path="/dashboard" element={<Navigate to="/" replace />} />
+        <Route path="/visao-geral" element={<Navigate to="/" replace />} />
+        <Route path="/home" element={<Navigate to="/" replace />} />
+        <Route path="/tracking" element={<Navigate to="/central-rastreamento" replace />} />
+        <Route path="/rastreio" element={<Navigate to="/central-rastreamento" replace />} />
+        <Route path="/cotacoes" element={<Navigate to="/dashboard-cotacoes" replace />} />
+        <Route path="/auditoria" element={<Navigate to="/audit-trail" replace />} />
+        <Route path="/usuarios" element={<Navigate to="/gerenciamento-usuarios" replace />} />
+        <Route path="/relatorios-pdf" element={<Navigate to="/relatorio-pdf" replace />} />
+        <Route path="/envio/:id" element={<RedirecionarAntigo para="/envios/:id" />} />
+        <Route path="/coleta/:id" element={<RedirecionarAntigo para="/coletas/:id" />} />
+        <Route path="/ocorrencia/:id" element={<RedirecionarAntigo para="/ocorrencias/:id" />} />
+        <Route path="/entrega/:id" element={<RedirecionarAntigo para="/entregas/:id" />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       </RouteTransition>
