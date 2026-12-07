@@ -616,6 +616,17 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 167 (roteiro de teste em aparelho real)
+
+- `docs/ROTEIRO_TESTE_APARELHO_REAL.md` (novo): roteiro dos cinco fluxos de
+  campo (coleta, conferência/box, rastreio, ocorrência, cotação) em celular e
+  tablet, iOS e Android, com preparação de dado, passos e resultado esperado,
+  bloco específico de tablet (modo ícone, sem coluna de prioridade 2) e tabela
+  de achados com gravidade e etapa aberta.
+- **Não executado**: não há aparelho físico nesta sessão. O roteiro registra
+  isso no topo e a execução depende de quem tem o aparelho; cada achado vira
+  etapa de correção.
+
 ### Executado — etapa 166 (leitura de QR sem sair do fluxo)
 
 - `src/components/common/FilterBar.tsx`: nova prop `acoes` — um slot no canto
