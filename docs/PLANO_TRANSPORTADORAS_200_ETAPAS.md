@@ -247,11 +247,24 @@ de preço por kg, nunca cotação real.
 
 ### 007 — Corrigir health dos gateways
 
-- [ ] Caminhos `/webapi/healthcheck` para quotation, customer e selfattendance (R8)
-- [ ] Marcar DNE como "offline conhecido" sem disparar alerta repetido
-- [ ] Conferir o cron `rte-gateway-health-check` gravando o resultado correto
+- [x] Caminhos `/webapi/healthcheck` para quotation, customer e selfattendance (R8)
+- [x] Marcar DNE como "offline conhecido" sem disparar alerta repetido
+- [x] Conferir o cron `rte-gateway-health-check` gravando o resultado correto
 
 **Pronto quando:** o painel de SLO mostra 7/8 online, igual ao health do MCP.
+
+> **Executado em 2026-12-07.** `HEALTH_TARGETS` mandava cotacao e clientes para `/api/healthcheck`, mas
+> esses dois hosts so publicam `/webapi/healthcheck` (endpoints 12 e 13 de
+> `docs/ANALISE_API_RODONAVES.md`). Como `online` e `res.status > 0`, um 404 de rota errada passava como
+> "no ar" e a latencia coletada era a de um erro - agora cotacao e clientes medem a rota certa; rastreio,
+> coleta, malha e financeiro seguem em `/api/healthcheck` e autoatendimento em `/webapi/healthcheck`.
+> DNE virou descontinuado explicito (`GATEWAYS_DESCONTINUADOS` + `gatewayDescontinuado` em
+> `src/lib/rodonaves/capabilities.ts`): registros antigos que ainda existam em `rte_gateway_health` saem do
+> uptime/SLO (`separarDescontinuados` em `useGatewayHealth`) e aparecem no painel como "Descontinuado", em
+> tom neutro, em vez de "Critico 0%". A queda sustentada (`rte_gateway_sustained_downtime`) tambem filtra
+> DNE, entao nenhum alerta repetido e disparado. O cron `rte-gateway-health-check` (`*/15`, migration
+> `20260901000000_cron_jobs_canonical.sql`) ja chama `health-all` com `persist: true` - conferido e travado
+> por contrato. Contrato em `tests/contracts/rodonaves-health-gateways.spec.ts` (9 casos).
 
 ### 008 — Endereço por CEP no endpoint real
 

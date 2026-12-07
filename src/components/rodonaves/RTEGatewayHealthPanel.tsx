@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Activity, RefreshCw, ShieldAlert, ShieldCheck, Timer } from "lucide-react";
+import { Activity, CircleSlash, RefreshCw, ShieldAlert, ShieldCheck, Timer } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,27 +29,39 @@ function uptimeTone(pct: number): { label: string; className: string } {
   return { label: "Crítico", className: "bg-destructive/10 text-destructive border-destructive/20" };
 }
 
-interface GatewayRowProps {
-  item: GatewayUptime;
+function StatusShield({ online }: { online: boolean }) {
+  if (online) {
+    return <ShieldCheck className="h-4 w-4 text-primary" aria-hidden />;
+  }
+  return <ShieldAlert className="h-4 w-4 text-destructive" aria-hidden />;
 }
 
-function GatewayRow({ item }: GatewayRowProps) {
-  const tone = uptimeTone(item.uptimePct);
+interface GatewayRowProps {
+  item: GatewayUptime;
+  /** Gateway fora de operação: histórico é informativo, não é queda. */
+  descontinuado?: boolean;
+}
+
+function GatewayRow({ item, descontinuado = false }: GatewayRowProps) {
+  const tone = descontinuado
+    ? { label: "Descontinuado", className: "bg-muted text-muted-foreground border-border" }
+    : uptimeTone(item.uptimePct);
+  const verbo = item.checks === 1 ? "verificação" : "verificações";
+  const subtitulo = descontinuado
+    ? "Fora de operação — endereçamento por ViaCEP/IBGE"
+    : `${item.checks} ${verbo} no período`;
+  const icone = descontinuado
+    ? <CircleSlash className="h-4 w-4 text-muted-foreground" aria-hidden />
+    : <StatusShield online={item.lastOnline} />;
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-border p-3 md:flex-row md:items-center md:justify-between">
       <div className="flex items-center gap-3">
-        {item.lastOnline ? (
-          <ShieldCheck className="h-4 w-4 text-primary" aria-hidden />
-        ) : (
-          <ShieldAlert className="h-4 w-4 text-destructive" aria-hidden />
-        )}
+        {icone}
         <div>
           <p className="text-sm font-medium text-foreground">
             {GATEWAY_LABEL[item.gateway] ?? item.gateway}
           </p>
-          <p className="text-xs text-muted-foreground">
-            {item.checks} verificaç{item.checks === 1 ? "ão" : "ões"} no período
-          </p>
+          <p className="text-xs text-muted-foreground">{subtitulo}</p>
         </div>
       </div>
 
@@ -84,7 +96,7 @@ export interface RTEGatewayHealthPanelProps {
  * latência média/P95 e execução manual de verificação.
  */
 export function RTEGatewayHealthPanel({ hours = 24, className }: RTEGatewayHealthPanelProps) {
-  const { history, uptime, downtime, isLoading, error, runCheck } = useGatewayHealth(hours);
+  const { history, knownOffline, uptime, downtime, isLoading, error, runCheck } = useGatewayHealth(hours);
 
   const summary = useMemo(() => {
     if (uptime.length === 0) return { online: 0, total: 0, avgUptime: 0 };
@@ -185,6 +197,12 @@ export function RTEGatewayHealthPanel({ hours = 24, className }: RTEGatewayHealt
         {!isLoading &&
           !error &&
           uptime.map((item) => <GatewayRow key={item.gateway} item={item} />)}
+
+        {!isLoading &&
+          !error &&
+          knownOffline.map((item) => (
+            <GatewayRow key={item.gateway} item={item} descontinuado />
+          ))}
 
         {!isLoading && !error && uptime.length > 0 && (
           <RTEGatewaySLOPanel
