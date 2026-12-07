@@ -40,6 +40,7 @@ import {
   type LabelData,
 } from "@/components/labels";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { mensagemRecusaTransicao } from "@/lib/statusTransitions";
 import { AvisarClienteWhatsApp } from "@/components/envios/AvisarClienteWhatsApp";
 import { ScannerButton } from "@/components/scanner/ScannerButton";
@@ -1231,12 +1232,16 @@ export default function Envios() {
                   <DocumentUploadField
                     value={sel.comprovante_entrega_url}
                     onChange={async (url) => {
-                      const { error } = await supabase
+                      const { error, count } = await supabase
                         .from("entregas")
-                        .update({ comprovante_entrega_url: url })
+                        .update(
+                          { comprovante_entrega_url: url },
+                          { count: "exact" },
+                        )
                         .eq("id", sel.id);
-                      if (error) toast.error(error.message);
-                      else refetch();
+                      if (error) throw error;
+                      assertGravou(count, "Salvar o comprovante de entrega");
+                      refetch();
                     }}
                     folder={`entregas/${sel.id}/comprovantes`}
                     label="Comprovante de Entrega"
@@ -1244,12 +1249,13 @@ export default function Envios() {
                   <DocumentUploadField
                     value={sel.nf_remessa_url}
                     onChange={async (url) => {
-                      const { error } = await supabase
+                      const { error, count } = await supabase
                         .from("entregas")
-                        .update({ nf_remessa_url: url })
+                        .update({ nf_remessa_url: url }, { count: "exact" })
                         .eq("id", sel.id);
-                      if (error) toast.error(error.message);
-                      else refetch();
+                      if (error) throw error;
+                      assertGravou(count, "Salvar a NF de remessa");
+                      refetch();
                     }}
                     folder={`entregas/${sel.id}/nf`}
                     label="NF Remessa"
