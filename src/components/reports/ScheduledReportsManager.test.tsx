@@ -1,5 +1,15 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render as rtlRender,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import type { ReactElement } from "react";
+import { ConfirmProvider } from "@/components/common/ConfirmProvider";
+
+const render = (ui: ReactElement) =>
+  rtlRender(<ConfirmProvider>{ui}</ConfirmProvider>);
 
 // O backend de relatorios agendados ja aceitava `action: "update"`
 // (supabase/functions/scheduled-reports/fields.ts) e o hook ja expunha
@@ -7,13 +17,13 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 // corrigir um agendamento errado nem pausar um que estava enviando email todo
 // dia. Estes testes fixam as duas acoes que faltavam.
 
-const { updateMutate, updateMutateAsync, createMutateAsync } = vi.hoisted(
-  () => ({
+const { updateMutate, updateMutateAsync, createMutateAsync, deleteMutate } =
+  vi.hoisted(() => ({
     updateMutate: vi.fn(),
     updateMutateAsync: vi.fn().mockResolvedValue({ success: true }),
     createMutateAsync: vi.fn().mockResolvedValue({ success: true }),
-  }),
-);
+    deleteMutate: vi.fn(),
+  }));
 
 const report = {
   id: "rel-1",
@@ -40,7 +50,7 @@ vi.mock("@/hooks/analytics/useScheduledReports", () => ({
       mutateAsync: updateMutateAsync,
       isPending: false,
     },
-    deleteReport: { mutate: vi.fn() },
+    deleteReport: { mutate: deleteMutate },
     generateReport: { mutateAsync: vi.fn(), isPending: false },
   }),
 }));
@@ -99,5 +109,17 @@ describe("ScheduledReportsManager", () => {
       id: "rel-1",
       is_active: false,
     });
+  });
+
+  it("pergunta antes de excluir e so chama o banco no confirmado", async () => {
+    render(<ScheduledReportsManager />);
+    fireEvent.click(await screen.findByRole("button", { name: /excluir agendamento/i }));
+
+    expect(deleteMutate).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: /^excluir$/i }));
+
+    await waitFor(() =>
+      expect(deleteMutate).toHaveBeenCalledWith(report.id),
+    );
   });
 });

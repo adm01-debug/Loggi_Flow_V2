@@ -140,23 +140,19 @@ export default function Relatorios() {
   const { data: userLevels = [] } = useQuery({
     queryKey: ["relatorios-users"],
     queryFn: async () => {
-      const { data: levels, error } = await supabase
-        .from("user_levels")
-        .select("*")
-        .order("total_xp", { ascending: false })
-        .limit(5);
+      // `get_leaderboard` (SECURITY DEFINER) já devolve o nome: `profiles` é
+      // self-only, então a junção feita aqui antes trocava o nome dos colegas por
+      // "User a1b2c3" para quem não é admin.
+      const { data, error } = await supabase.rpc("get_leaderboard", {
+        limit_count: 5,
+        period_filter: "all",
+      });
       if (error) throw error;
-      const userIds = (levels || []).map((l) => l.user_id);
-      const { data: profiles } = await supabase
-        .from("profiles")
-        .select("id, full_name")
-        .in("id", userIds);
-      const profilesMap = new Map((profiles || []).map((p) => [p.id, p]));
-      return (levels || []).map((l) => ({
-        ...l,
-        name:
-          profilesMap.get(l.user_id)?.full_name ||
-          `User ${l.user_id.slice(0, 6)}`,
+      return (data ?? []).map((l) => ({
+        user_id: l.user_id,
+        total_xp: l.total_xp,
+        level: l.level,
+        name: l.full_name || `User ${l.user_id.slice(0, 6)}`,
       }));
     },
   });

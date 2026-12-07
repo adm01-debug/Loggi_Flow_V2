@@ -5,6 +5,10 @@ import { emptyForm } from "./ClientesForm.schema";
 import { useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { EmptyState } from "@/components/common/EmptyState";
+import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
+import { FormErrorAlert } from "@/components/common/FormErrorAlert";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -144,13 +148,35 @@ const filterConfig: FilterConfig<Cliente> = {
 
 export default function Clientes() {
   const qc = useQueryClient();
-  const [dlgCreate, setDlgCreate] = useState(false);
-  const [dlgEdit, setDlgEdit] = useState(false);
+  // Etapa 065: criar e editar moram na URL (?novo-cliente / ?cliente), entao o
+  // Voltar fecha o modal, Atualizar reabre e o link do formulario pode ser colado.
+  const {
+    isOpen: dlgCreate,
+    open: setDlgCreate,
+    close: setDlgCreateFechar,
+  } = useDialogQueryParam("novo-cliente");
+  const {
+    isOpen: dlgEdit,
+    open: setDlgEdit,
+    close: setDlgEditFechar,
+  } = useDialogQueryParam("cliente");
   const [dlgView, setDlgView] = useState(false);
   const [dlgDel, setDlgDel] = useState(false);
   const [sel, setSel] = useState<Cliente | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [dlgImport, setDlgImport] = useState(false);
+  const { confirm } = useConfirm();
+  const formSujo = JSON.stringify(form) !== JSON.stringify(emptyForm);
+  const guardNovo = useDirtyDialogGuard({
+    isDirty: dlgCreate && formSujo,
+    confirm,
+    onConfirmClose: setDlgCreateFechar,
+  });
+  const guardEditar = useDirtyDialogGuard({
+    isDirty: dlgEdit && formSujo,
+    confirm,
+    onConfirmClose: setDlgEditFechar,
+  });
   const [showConfetti, setShowConfetti] = useState(false);
   const { width, height } = useWindowSize();
 
@@ -235,7 +261,7 @@ export default function Clientes() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["clientes"] });
-      setDlgCreate(false);
+      setDlgCreateFechar();
       setForm(emptyForm);
       setShowConfetti(true);
       setTimeout(() => setShowConfetti(false), 5000);
@@ -267,7 +293,7 @@ export default function Clientes() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["clientes"] });
-      setDlgEdit(false);
+      setDlgEditFechar();
       setSel(null);
       toast.success("Cliente atualizado!");
     },
@@ -323,7 +349,7 @@ export default function Clientes() {
       horario_entrega: c.horario_entrega || "",
       restricoes_entrega: c.restricoes_entrega || "",
     });
-    setDlgEdit(true);
+    setDlgEdit("editar");
   };
 
   const stats = {
@@ -404,7 +430,7 @@ export default function Clientes() {
                   cnpj: (data.TaxIdRegistration as string) || "",
                   endereco_completo: (data.Address as string) || "",
                 });
-                setDlgCreate(true);
+                setDlgCreate("novo");
               }}
             />
             <Button
@@ -419,7 +445,7 @@ export default function Clientes() {
               size="lg"
               onClick={() => {
                 setForm(emptyForm);
-                setDlgCreate(true);
+                setDlgCreate("novo");
               }}
               className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
             >
@@ -539,6 +565,7 @@ export default function Clientes() {
                 confirmDescription: (count) =>
                   `Você está prestes a excluir ${count} cliente(s). Esta ação não pode ser desfeita.`,
                 confirmTyping: "EXCLUIR",
+                confirmLabel: (count) => `Excluir ${count} clientes`,
               },
             ]}
           />
@@ -695,7 +722,7 @@ export default function Clientes() {
             <Button
               variant="outline"
               className="mt-4"
-              onClick={() => setDlgCreate(true)}
+              onClick={() => setDlgCreate("novo")}
             >
               Cadastrar
             </Button>
@@ -725,14 +752,24 @@ export default function Clientes() {
       </div>
 
       {/* Dialogs */}
-      <Dialog open={dlgCreate} onOpenChange={setDlgCreate}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <Dialog
+        open={dlgCreate}
+        onOpenChange={(open) => (open ? setDlgCreate() : setDlgCreateFechar())}
+      >
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" {...guardNovo}>
           <DialogHeader>
             <DialogTitle>Novo Cliente</DialogTitle>
           </DialogHeader>
+          {/* Etapa 083: erro de gravação aparece aqui, com o formulário intacto. */}
+          <FormErrorAlert
+            error={createMut.error}
+            title="Não foi possível cadastrar o cliente"
+            onRetry={() => createMut.mutate(form)}
+            retrying={createMut.isPending}
+          />
           <FormFields form={form} setForm={setForm} />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDlgCreate(false)}>
+            <Button variant="outline" onClick={() => setDlgCreateFechar()}>
               Cancelar
             </Button>
             <Button
@@ -752,14 +789,23 @@ export default function Clientes() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={dlgEdit} onOpenChange={setDlgEdit}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <Dialog
+        open={dlgEdit}
+        onOpenChange={(open) => (open ? setDlgEdit() : setDlgEditFechar())}
+      >
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" {...guardEditar}>
           <DialogHeader>
             <DialogTitle>Editar Cliente</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={updateMut.error}
+            title="Não foi possível salvar o cliente"
+            onRetry={() => sel && updateMut.mutate({ id: sel.id, d: form })}
+            retrying={updateMut.isPending}
+          />
           <FormFields form={form} setForm={setForm} />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDlgEdit(false)}>
+            <Button variant="outline" onClick={() => setDlgEditFechar()}>
               Cancelar
             </Button>
             <Button

@@ -77,7 +77,7 @@ export function MEEtiquetasPanel() {
     imprimirEtiquetas.mutate({ orders: selectedIds }, {
       onSuccess: (data) => {
         const d = data as Record<string, unknown>;
-        if (d?.url) window.open(d.url as string, '_blank');
+        if (d?.url) window.open(d.url as string, '_blank', 'noopener,noreferrer');
       },
     });
   };
@@ -86,7 +86,7 @@ export function MEEtiquetasPanel() {
     imprimirEtiquetasArquivo.mutate(id, {
       onSuccess: (data) => {
         const d = data as Record<string, unknown>;
-        if (d?.url) window.open(d.url as string, '_blank');
+        if (d?.url) window.open(d.url as string, '_blank', 'noopener,noreferrer');
       },
     });
   };

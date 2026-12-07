@@ -221,7 +221,7 @@ export function GeoBlockingPanel() {
                     </div>
                   )}
                 </div>
-                <DialogFooter>
+                <DialogFooter className="sticky bottom-0">
                   <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancelar</Button>
                   <Button onClick={handleAddCountry} disabled={addCountryMutation.isPending}>{addCountryMutation.isPending ? "Adicionando..." : "Adicionar"}</Button>
                 </DialogFooter>
@@ -275,7 +275,7 @@ export function GeoBlockingPanel() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => deleteConfirmId && deleteCountryMutation.mutate(deleteConfirmId)}>Remover</AlertDialogAction>
+            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => deleteConfirmId && deleteCountryMutation.mutate(deleteConfirmId)}>Remover país</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

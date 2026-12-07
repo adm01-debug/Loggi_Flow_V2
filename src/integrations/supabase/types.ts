@@ -4381,6 +4381,8 @@ export type Database = {
         Row: {
           coins_spent: number
           created_at: string
+          delivered_by: string | null
+          delivery_note: string | null
           id: string
           redeemed_at: string | null
           reward_item_id: string
@@ -4390,6 +4392,8 @@ export type Database = {
         Insert: {
           coins_spent: number
           created_at?: string
+          delivered_by?: string | null
+          delivery_note?: string | null
           id?: string
           redeemed_at?: string | null
           reward_item_id: string
@@ -4399,6 +4403,8 @@ export type Database = {
         Update: {
           coins_spent?: number
           created_at?: string
+          delivered_by?: string | null
+          delivery_note?: string | null
           id?: string
           redeemed_at?: string | null
           reward_item_id?: string

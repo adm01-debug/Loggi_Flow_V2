@@ -1,5 +1,7 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { act, renderHook } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { NavigationContext } from "./navigationContext";
 import {
   formatShortcut,
   GLOBAL_SHORTCUTS,
@@ -230,14 +232,51 @@ describe("useGlobalShortcuts — para onde cada atalho navega", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it("Alt+← volta na pilha quando há histórico", () => {
+  function wrapperCom(goBack: () => void) {
+    return ({ children }: { children: ReactNode }) => (
+      <NavigationContext.Provider
+        value={
+          {
+            goBack,
+            canGoBack: true,
+            recentPages: [],
+            currentLabel: "Pagina",
+            direction: "forward",
+            getPageLabel: (q: string) => q,
+          } as never
+        }
+      >
+        {children}
+      </NavigationContext.Provider>
+    );
+  }
+
+  it("Alt+\u2190 usa o goBack do provider, nao history.length", () => {
     fixarHistorico(5);
-    renderHook(() => useGlobalShortcuts());
+    const providerGoBack = vi.fn();
+    renderHook(() => useGlobalShortcuts(), {
+      wrapper: wrapperCom(providerGoBack),
+    });
     press("ArrowLeft", undefined, { altKey: true });
-    expect(navigateMock).toHaveBeenCalledWith(-1);
+    expect(providerGoBack).toHaveBeenCalledTimes(1);
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 
-  it("Alt+← sem histórico cai para a home em vez de sair do app", () => {
+  it("Alt+\u2190 com di\u00e1logo aberto n\u00e3o troca de tela (etapa 043)", () => {
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    document.body.appendChild(dialog);
+    const providerGoBack = vi.fn();
+    const { unmount } = renderHook(() => useGlobalShortcuts(), {
+      wrapper: wrapperCom(providerGoBack),
+    });
+    press("ArrowLeft", dialog, { altKey: true });
+    expect(providerGoBack).not.toHaveBeenCalled();
+    dialog.remove();
+    unmount();
+  });
+
+  it("Alt+← sem provider cai para a home em vez de sair do app", () => {
     fixarHistorico(1);
     renderHook(() => useGlobalShortcuts());
     press("ArrowLeft", undefined, { altKey: true });
