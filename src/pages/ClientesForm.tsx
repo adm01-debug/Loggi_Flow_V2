@@ -21,8 +21,11 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
   return (
     <div className="grid gap-4 py-4">
       <div className="grid gap-2">
-        <Label>Razão Social *</Label>
+        <Label htmlFor="cliente-razao-social">Razão Social *</Label>
         <Input
+          id="cliente-razao-social"
+          aria-invalid={!form.razao_social ? true : undefined}
+          data-campo-invalido={!form.razao_social ? "true" : undefined}
           value={form.razao_social}
           onChange={(e) => setForm({ ...form, razao_social: e.target.value })}
         />
@@ -48,8 +51,11 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
         </div>
       </div>
       <div className="grid gap-2">
-        <Label>Endereço *</Label>
+        <Label htmlFor="cliente-endereco">Endereço *</Label>
         <Textarea
+          id="cliente-endereco"
+          aria-invalid={!form.endereco_completo ? true : undefined}
+          data-campo-invalido={!form.endereco_completo ? "true" : undefined}
           value={form.endereco_completo}
           onChange={(e) =>
             setForm({ ...form, endereco_completo: e.target.value })
