@@ -616,6 +616,19 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 173 (filtros no endereço — lote 3)
+
+- **Central de Rastreamento**: busca (`q`, digitada e por scanner) e aba de
+  status (`status`) moram no endereço. `useUnifiedTracking` ganhou a opção
+  `inicial`, aplicada no primeiro render; os dois setters locais gravam no
+  hook e na URL. Valor de `status` fora das abas conhecidas (link editado à
+  mão) cai em `all` em vez de deixar a tela vazia.
+- **Dashboard de Cotações**: o filtro de canal (`canal`) vai para o endereço.
+  A aba da tela (`tab`) é assunto da etapa 175.
+- **Conciliação Financeira**: o filtro de situação (`status`) vai para o
+  endereço.
+- **Painel OTIF** não tem filtro próprio — nada a migrar, conferido no código.
+
 ### Executado — etapa 172 (filtros no endereço — lote 2)
 
 - **Clientes**, **Fornecedores** e **Transportadoras** passaram a usar

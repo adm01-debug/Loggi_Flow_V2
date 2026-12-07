@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { ScannerButton } from "@/components/scanner/ScannerButton";
+import { useUrlState } from "@/hooks/common/useUrlState";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatsCard } from "@/components/common/StatsCard";
@@ -62,17 +63,36 @@ function formatDate(date: string | null): string {
 export default function CentralRastreamento() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  // Etapa 173: busca e filtro de status moram no endereco. O valor da URL e o
+  // estado inicial do hook; os setters abaixo mantem os dois em sincronia.
+  const [buscaDaUrl, gravarBusca] = useUrlState("q", "", { modo: "replace" });
+  const [filtroDaUrl, gravarFiltro] = useUrlState("status", "all");
+  // Endereco com valor desconhecido abre no padrao (regra da etapa 169).
+  const filtroInicial = FILTER_TABS.some((t) => t.value === filtroDaUrl)
+    ? (filtroDaUrl as TrackingFilter)
+    : "all";
   const {
     shipments,
     summary,
     isLoading,
     isError,
     filter,
-    setFilter,
+    setFilter: aplicarFiltro,
     searchTerm,
-    setSearchTerm,
+    setSearchTerm: aplicarBusca,
     refetch,
-  } = useUnifiedTracking();
+  } = useUnifiedTracking({
+    inicial: { filter: filtroInicial, searchTerm: buscaDaUrl },
+  });
+
+  const setSearchTerm = (valor: string) => {
+    aplicarBusca(valor);
+    gravarBusca(valor.trim() === "" ? null : valor);
+  };
+  const setFilter = (valor: TrackingFilter) => {
+    aplicarFiltro(valor);
+    gravarFiltro(valor);
+  };
 
   const {
     isLoading: isPredicting,
