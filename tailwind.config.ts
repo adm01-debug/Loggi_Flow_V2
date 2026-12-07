@@ -41,6 +41,10 @@ export default {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",
         },
+        // Etapa 129: tom dos itens de navegacao nao selecionados.
+        nav: {
+          foreground: "hsl(var(--nav-foreground))",
+        },
         accent: {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",

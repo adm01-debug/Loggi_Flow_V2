@@ -632,3 +632,7 @@ A regra global de `src/index.css` usava `ring-offset-background` de 2 px com a c
 
 So o menu lateral e o bottom nav tinham retorno ao toque (`active-press`, `active:scale-90`); a linha de tabela e a maioria dos botoes nao tinham nada. Foi acrescentado o bloco "ETAPA 128" em `src/index.css`: em aparelho sem mouse (`@media (hover: none)`) `a[href]`, `button`, `[role=button]` e `[role=menuitem]` comprimem para 97% e clareiam em 80 ms no `:active` — o eco aparece no toque, nao no fim do download da rota. A variante `interactive` de `TableRow` ganhou `active:bg-primary/15` e transicao de 100 ms. Teste `src/lib/respostaAoTouch.css.test.ts` garante a regra e o escopo so em `hover: none`.
 
+### Executado — etapa 129 (contraste nos elementos de navegacao)
+
+Os itens nao selecionados do bottom nav, o "Mais", a trilha e o Voltar das paginas usavam `--muted-foreground` (215 16% 47% no tema escuro) em rotulos de 10 px — abaixo do contraste minimo de 4,5:1. Criado o token `--nav-foreground: 215 25% 72%` (`text-nav-foreground` no Tailwind), aplicado em `MobileBottomNav` (itens, "Mais", rotulo do Voltar/Inicio, icone), `BreadcrumbList` e `PageBackButton`; os rotulos do bottom nav subiram de 10 para 11 px com `tracking-tight` e o "Mais" passou a usar o mesmo peso dos demais. `contrasteNavegacao.test.ts` calcula a luminancia pela formula WCAG e exige >= 4,5:1 sobre `--background`, alem de travar o token e os tres consumidores.
+

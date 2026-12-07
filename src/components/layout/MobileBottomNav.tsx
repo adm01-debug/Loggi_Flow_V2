@@ -150,7 +150,7 @@ export function MobileBottomNav() {
               "flex flex-col items-center justify-center flex-1 py-2 px-1 relative transition-all duration-300 active:scale-90",
               !canGoBack && location.pathname === "/"
                 ? "text-primary"
-                : "text-muted-foreground",
+                : "text-nav-foreground",
             )}
           >
             <motion.div
@@ -172,7 +172,12 @@ export function MobileBottomNav() {
                 />
               )}
             </motion.div>
-            <span className="text-[10px] mt-1 font-bold uppercase tracking-tighter">
+            <span
+              className={cn(
+                "text-[11px] mt-1 font-bold uppercase tracking-tight",
+                location.pathname === "/" && !canGoBack ? "text-primary" : "text-nav-foreground",
+              )}
+            >
               {canGoBack ? "Voltar" : "Início"}
             </span>
           </button>
@@ -226,8 +231,10 @@ export function MobileBottomNav() {
 
                 <span
                   className={cn(
-                    "text-[10px] mt-1 font-bold uppercase tracking-tighter transition-colors",
-                    active ? "text-primary" : "text-muted-foreground",
+                    // Etapa 129: 10 px com 46% de luminosidade nao passava no
+                    // contraste minimo; 11 px e --nav-foreground legivel.
+                    "text-[11px] mt-1 font-bold uppercase tracking-tight transition-colors",
+                    active ? "text-primary" : "text-nav-foreground",
                   )}
                 >
                   {item.label}
@@ -260,13 +267,13 @@ export function MobileBottomNav() {
                   {isMoreOpen ? (
                     <X className="w-5 h-5 text-primary" />
                   ) : (
-                    <Menu className="w-5 h-5 text-muted-foreground" />
+                    <Menu className="w-5 h-5 text-nav-foreground" />
                   )}
                 </motion.div>
                 <span
                   className={cn(
-                    "text-[10px] mt-1 font-medium",
-                    isMoreOpen ? "text-primary" : "text-muted-foreground",
+                    "text-[11px] mt-1 font-bold uppercase tracking-tight",
+                    isMoreOpen ? "text-primary" : "text-nav-foreground",
                   )}
                 >
                   Mais

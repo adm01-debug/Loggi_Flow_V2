@@ -94,6 +94,10 @@
     --border: 222 47% 15%;
     --input: 222 47% 12%;
     --ring: 199 89% 48%;
+    /* ETAPA 129: cinza dos itens de navegacao nao selecionados. O
+       --muted-foreground (46%) nao passava no contraste minimo sobre o fundo do
+       app; 62% de luminosidade passa e continua abaixo do branco do selecionado. */
+    --nav-foreground: 215 25% 72%;
 
     /* ===== STATUS COLORS ===== */
     --success: 160 84% 39%;
