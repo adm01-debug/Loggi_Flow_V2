@@ -4,6 +4,7 @@
 
 // Layout & Structure
 export { PageHeader } from './PageHeader';
+export { BotaoCopiarLink } from './BotaoCopiarLink';
 export { Breadcrumbs } from './Breadcrumbs';
 export { PageTransition } from './PageTransition';
 
