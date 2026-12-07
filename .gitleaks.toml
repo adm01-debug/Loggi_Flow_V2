@@ -1,6 +1,13 @@
 # Config do gitleaks (usada pelos workflows de security).
-# Allowlist SOMENTE para credenciais públicas por design — nunca adicione
-# service_role, sb_secret_, senhas ou tokens privados aqui.
+# Allowlist SOMENTE para credenciais públicas por design e falsos positivos
+# comprovados — nunca adicione service_role, sb_secret_, senhas ou tokens
+# privados aqui.
+#
+# Estrutura: `[[rules]]` rededefine uma regra padrão do gitleaks para anexar
+# `[rules.allowlist]`. O allowlist GLOBAL ([allowlist]) não é aplicado quando
+# a varredura roda em modo `git` (que é o caso da CI), por isso os falsos
+# positivos precisam ficar na regra que os disparou.
+
 [extend]
 useDefault = true
 
@@ -16,7 +23,6 @@ paths = [
   '''tests/security/.*\.spec\.ts$''',
   # schema-manifest.json é gerado por scripts/db-audit/manifest.sql com md5()
   # das definições do schema (32 hex determinísticos) — snapshot, não credencial.
-  # O generic-api-key dispara por entropia + nomes de chave; nada a vazar aqui.
   '''supabase/schema-manifest\.json$''',
 ]
 regexes = [
@@ -25,4 +31,40 @@ regexes = [
   '''eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[A-Za-z0-9_-]*cm9sZSI6ImFub24i[A-Za-z0-9_-]*''',
   # Token público do Mapbox (pk.*) — escopo somente-leitura de tiles.
   '''pk\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+''',
+]
+
+# --- Falsos positivos de entropia (generic-api-key) -------------------------
+# Rededefine a regra padrão com o mesmo regex/entropy e acrescenta um
+# allowlist. Qualquer valor fora dos padrões abaixo continua sendo barrado
+# (inclusive as chaves reais que já estiveram no histórico).
+[[rules]]
+id = "generic-api-key"
+description = "Detected a Generic API Key, potentially exposing access to various services and sensitive operations."
+regex = '''(?i)[\w.-]{0,50}?(?:access|auth|(?-i:[Aa]pi|API)|credential|creds|key|passw(?:or)?d|secret|token)(?:[ \t\w.-]{0,20})[\s'"]{0,3}(?:=|>|:{1,3}=|\|\||:|=>|\?=|,)[\x60'"\s=]{0,5}([\w.=-]{10,150}|[a-z0-9][a-z0-9+/]{11,}={0,3})(?:[\x60'"\s;]|\\[nr]|$)'''
+entropy = 3.5
+keywords = ["access", "api", "auth", "key", "credential", "creds", "passwd", "password", "secret", "token"]
+[rules.allowlist]
+description = "Falsos positivos de entropia, não credenciais"
+regexTarget = "line"
+regexes = [
+  # Rótulo de série/atributo de gráfico: dataKey="p95LatencyMs".
+  '''dataKey="[A-Za-z0-9_]+"''',
+  # Chave PÚBLICA VAPID de exemplo da documentação de Web Push (vai no bundle).
+  '''vapidKey = 'BEl62[^']*''',
+  # Relatório de auditoria que apenas cita NOMES de secrets, sem valor.
+  '''rodonaves-api, src/lib/rodonaves''',
+]
+
+# --- Placeholder do exemplo curl da API pública -----------------------------
+[[rules]]
+id = "curl-auth-header"
+description = "Discovered a potential authorization token provided in a curl command header, which could compromise the curl accessed resource."
+regex = '''\bcurl\b(?:.*?|.*?(?:[\r\n]{1,2}.*?){1,5})[ \t\n\r](?:-H|--header)(?:=|[ \t]{0,5})(?:"(?i)(?:Authorization:[ \t]{0,5}(?:Basic[ \t]([a-z0-9+/]{8,}={0,3})|(?:Bearer|(?:Api-)?Token)[ \t]([\w=~@.+/-]{8,})|([\w=~@.+/-]{8,}))|(?:(?:X-(?:[a-z]+-)?)?(?:Api-?)?(?:Key|Token)):[ \t]{0,5}([\w=~@.+/-]{8,}))"|'(?i)(?:Authorization:[ \t]{0,5}(?:Basic[ \t]([a-z0-9+/]{8,}={0,3})|(?:Bearer|(?:Api-)?Token)[ \t]([\w=~@.+/-]{8,})|([\w=~@.+/-]{8,}))|(?:(?:X-(?:[a-z]+-)?)?(?:Api-?)?(?:Key|Token)):[ \t]{0,5}([\w=~@.+/-]{8,}))')(?:\B|\s|\z)'''
+entropy = 2.75
+keywords = ["curl"]
+[rules.allowlist]
+description = "Placeholder da documentação da API pública"
+regexTarget = "line"
+regexes = [
+  '''x-api-key: lf_sua_chave_aqui''',
 ]
