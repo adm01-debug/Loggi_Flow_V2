@@ -6,6 +6,10 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  eventosDoRastreio,
+  type EventoTimeline,
+} from "@/lib/rodonaves";
+import {
   useRodonavesTracking,
   RODONAVES_STATUS_MAP,
 } from "@/hooks/logistics/useRodonavesTracking";
@@ -98,20 +102,21 @@ export function RTETrackingPanel() {
   };
 
   const renderEvents = (data: unknown) => {
-    if (!data) return null;
-    const d = data as { data?: { Tracking?: Array<Record<string, unknown>> } };
-    const events = d?.data?.Tracking || (Array.isArray(d?.data) ? d.data : []);
-    if (!Array.isArray(events) || events.length === 0)
+    if (data === undefined) return null;
+    // O spec v3 devolve `events[]`; a resposta antiga, `Events[]`/`Tracking[]`.
+    // O helper resolve os tres nomes e devolve a linha do tempo normalizada.
+    const timeline = eventosDoRastreio(data);
+    if (timeline.vazio)
       return (
         <p className="text-sm text-muted-foreground">
-          Nenhum evento encontrado
+          Nenhum evento para este rastreio
         </p>
       );
 
     return (
       <div className="space-y-2 max-h-96 overflow-y-auto">
-        {events.map((ev: Record<string, unknown>, i: number) => {
-          const code = Number(ev.CodigoOcorrencia || ev.occurrenceCode || 0);
+        {timeline.events.map((ev: EventoTimeline, i: number) => {
+          const code = Number(ev.codigo ?? 0);
           const status = (RODONAVES_STATUS_MAP as Record<number, { label: string; severity: string } | undefined>)[code];
           const severityColors: Record<string, string> = {
             info: "bg-primary/10 text-primary",
@@ -124,24 +129,17 @@ export function RTETrackingPanel() {
             <div key={i} className="p-3 rounded-lg border bg-card space-y-1">
               <div className="flex items-center justify-between">
                 <Badge className={severityColors[status?.severity || "info"]}>
-                  {status?.label ||
-                    String(
-                      ev.DescricaoOcorrencia ||
-                        ev.description ||
-                        `Código ${code}`,
-                    )}
+                  {status?.label || ev.descricao}
                 </Badge>
                 <span className="text-xs text-muted-foreground">
-                  {String(ev.DataOcorrencia || ev.date || "")}{" "}
-                  {String(ev.HoraOcorrencia || ev.time || "")}
+                  {ev.data} {ev.hora}
                 </span>
               </div>
-              {Boolean(ev.Cidade || ev.city) && (
+              {ev.cidade && (
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <MapPin className="w-3 h-3" />
-                  {String(ev.Cidade || ev.city)}/
-                  {String(ev.UF || ev.state || "")} -{" "}
-                  {String(ev.Filial || ev.branch || "")}
+                  {ev.cidade}/{ev.uf ?? ""}
+                  {ev.filial ? ` - ${ev.filial}` : ""}
                 </p>
               )}
             </div>
@@ -182,10 +180,14 @@ export function RTETrackingPanel() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid grid-cols-4 w-full">
+        <TabsList className="grid grid-cols-5 w-full">
           <TabsTrigger value="single">
             <Search className="w-3 h-3 mr-1" />
             Individual
+          </TabsTrigger>
+          <TabsTrigger value="steps">
+            <Clock className="w-3 h-3 mr-1" />
+            Passos
           </TabsTrigger>
           <TabsTrigger value="batch">
             <ListOrdered className="w-3 h-3 mr-1" />
@@ -254,26 +256,28 @@ export function RTETrackingPanel() {
               )}
               Rastrear
             </Button>
-            <Button
-              variant="outline"
-              onClick={handleSteps}
-              disabled={rte.isLoadingSteps}
-            >
-              {rte.isLoadingSteps ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              ) : (
-                <Clock className="w-4 h-4 mr-2" />
-              )}
-              Passos Detalhados
-            </Button>
           </div>
           {renderEvents(rte.trackingResult)}
-          {rte.trackingSteps && (
-            <div className="mt-4">
-              <h4 className="text-sm font-semibold mb-2">Passos Detalhados</h4>
-              {renderBatchResults(rte.trackingSteps)}
-            </div>
-          )}
+        </TabsContent>
+
+        <TabsContent value="steps" className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Os passos detalhados quebram a rota em trechos; use o mesmo
+            protocolo preenchido na aba Individual.
+          </p>
+          <Button
+            variant="outline"
+            onClick={handleSteps}
+            disabled={rte.isLoadingSteps}
+          >
+            {rte.isLoadingSteps ? (
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            ) : (
+              <Clock className="w-4 h-4 mr-2" />
+            )}
+            Passos Detalhados
+          </Button>
+          {rte.trackingSteps && renderBatchResults(rte.trackingSteps)}
         </TabsContent>
 
         <TabsContent value="batch" className="space-y-4">

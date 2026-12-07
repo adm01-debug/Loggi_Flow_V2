@@ -214,11 +214,18 @@ de preço por kg, nunca cotação real.
 
 ### 005 — Rastreio unitário na tela
 
-- [ ] `RTETrackingPanel` e `useRodonavesTracking` usam o tipo `TrackingResponse` do spec (R12)
-- [ ] Linha do tempo com `Events` e, em aba, `trackingSteps`
-- [ ] Estado vazio para resposta 204
+- [x] `RTETrackingPanel` e `useRodonavesTracking` usam o tipo `TrackingResponse` do spec (R12)
+- [x] Linha do tempo com `Events` e, em aba, `trackingSteps`
+- [x] Estado vazio para resposta 204
 
-**Pronto quando:** rastrear um protocolo real mostra todos os eventos.
+> **Executado em 2026-12-07.** O tipo `TrackingResponse` e o helper `eventosDoRastreio` moram em
+> `src/lib/rodonaves/trackingTypes.ts` (reexportado por `src/lib/rodonaves/index.ts`). O helper normaliza
+> `events[]` (spec v3, camelCase), `Events[]` e `Tracking[]` (legado) para `EventoTimeline` — o painel não lê
+> mais `d?.data?.Tracking` direto. Os passos detalhados ganharam aba própria (`steps`) e o botão saiu da aba
+> Individual. O 204 é tratado no `apiGet` do edge: `res.text()` é lido uma vez, 204/205 e corpo vazio devolvem
+> `null` em vez de estourar no `res.json()`, e a tela mostra "Nenhum evento para este rastreio". Contratos em
+> `src/lib/rodonaves/trackingTypes.test.ts` (6 casos) e `tests/contracts/rodonaves-rastreio-tela.spec.ts`
+> (5 casos). **Pendente:** a chamada real (`pronto quando`) segue dependente dos secrets RTE.
 
 ### 006 — Neutralizar o webhook Rodonaves
 
