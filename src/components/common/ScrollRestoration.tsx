@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
+import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 
 // Etapa 053: por sessao do navegador, nao por modulo - sobrevive a recarga e nao
 // vaza posicao entre abas/usuario diferente (SessionStorage zera ao fechar a aba).
@@ -15,6 +16,19 @@ const scrollPositions = new Map<string, number>(
   })(),
 );
 
+/** Etapa 122: grava uma posicao sem depender da ordem de carregamento. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function registrarPosicao(caminho: string, posicao: number) {
+  scrollPositions.set(caminho, posicao);
+  persistScrollPositions();
+}
+
+/** Etapa 122: posicao salva para o caminho (undefined = tela ainda nao visitada). */
+// eslint-disable-next-line react-refresh/only-export-components
+export function posicaoSalva(caminho: string): number | undefined {
+  return scrollPositions.get(caminho);
+}
+
 function persistScrollPositions() {
   try {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...scrollPositions]));
@@ -25,7 +39,12 @@ function persistScrollPositions() {
 
 export function ScrollRestoration() {
   const location = useLocation();
+  const { direction } = useNavigationHistory();
   const prevPathRef = useRef(location.pathname);
+
+  // Etapa 122: a posicao de uma tela so volta quando o usuario VOLTA para ela.
+  // Antes, abrir a tela pelo menu de novo caia no meio da lista de antes.
+  const deveRetomar = direction === "back";
 
   useEffect(() => {
     const mainContent = document.getElementById("main-content");
@@ -39,7 +58,9 @@ export function ScrollRestoration() {
     }
 
     // Restore scroll position or scroll to top
-    const savedPosition = scrollPositions.get(location.pathname);
+    const savedPosition = deveRetomar
+      ? scrollPositions.get(location.pathname)
+      : undefined;
     if (savedPosition !== undefined) {
       requestAnimationFrame(() => {
         mainContent.scrollTo({ top: savedPosition, behavior: "instant" });
@@ -69,7 +90,7 @@ export function ScrollRestoration() {
     return () => {
       if (timer) clearTimeout(timer);
     };
-  }, [location.pathname]);
+  }, [location.pathname, deveRetomar]);
 
   return null;
 }
