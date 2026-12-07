@@ -59,7 +59,6 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/common/PageHeader";
 import { StatsCard } from "@/components/common/StatsCard";
 import {
-  PageTransition,
   StaggeredContent,
   StaggeredItem,
 } from "@/components/common/PageTransition";
@@ -357,7 +356,6 @@ export default function FretesInternos() {
 
   return (
     <MainLayout>
-      <PageTransition>
         <div className="space-y-6">
           <PageHeader
             as="h1"
@@ -777,7 +775,6 @@ export default function FretesInternos() {
             </AlertDialogContent>
           </AlertDialog>
         </div>
-      </PageTransition>
     </MainLayout>
   );
 }

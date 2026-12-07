@@ -539,3 +539,9 @@ mensagem.
 - **108/109** (`src/lib/mensagensErro.ts`): catálogo único de falha — título no formato "Não foi possível <ação>", explicação em linguagem de negócio, o que fazer (conectar, repetir, aguardar, suporte) e detalhe técnico separado. Adotado em 13 arquivos (19 avisos de erro). `descreverFalha()` serve quando a tela já escreve o próprio título.
 - **110** (`ErrorState`): falha de rede, tempo esgotado e servidor com ícone, texto e ação diferentes; título da tela continua vencendo.
 - **111** (`ErrorBoundary`): código de erro estável de 8 caracteres, mostrado na tela e gravado na telemetria junto com a mensagem.
+
+### Executado — etapa 118 (transição de tela no lugar certo)
+
+- `PageTransition.tsx` ganhou `RouteTransition`, aplicado **uma vez** em volta das rotas (`App.tsx`). A `key` fica no `motion.div`, então o `AnimatePresence mode="wait"` vê a saída e a entrada — antes cada página montava a sua transição e a troca de rota descartava a árvore sem animar.
+- `PageTransition` foi removido das 3 páginas que o usavam (Index, FretesInternos; Clientes e Fornecedores só importavam os itens escalonados).
+- Com "reduzir movimento", a troca vira desvanecer de 0,1 s.
