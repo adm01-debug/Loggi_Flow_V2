@@ -7,7 +7,7 @@ interface SkipLink {
 }
 
 const defaultLinks: SkipLink[] = [
-  { id: "main-content", label: "Ir para conte?do principal" },
+  { id: "main-content", label: "Ir para conteúdo principal" },
   { id: "main-navigation", label: "Ir para navegação" },
   { id: "search", label: "Ir para busca" },
 ];
@@ -38,7 +38,6 @@ export function SkipLinks({ links = defaultLinks }: SkipLinksProps) {
               href={`#${link.id}`}
               className={cn(
                 buttonVariants({ variant: "default", size: "sm" }),
-                "focus:outline-none focus:ring-2 focus:ring-ring",
               )}
             >
               {link.label}

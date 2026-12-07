@@ -616,6 +616,13 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 143 (pular o menu em um comando)
+
+- `src/lib/focoConteudo.ts` centraliza `irParaConteudoPrincipal()`: foca o `<main id="main-content" tabIndex={-1}>` do `MainLayout` e devolve `false` quando a tela nao tem conteudo principal.
+- **Alt+C** entra em `GLOBAL_SHORTCUTS` e no `useGlobalShortcuts` — pula menu e cabecalho sem trocar de tela; aparece no guia de atalhos.
+- O skip link "Ir para conteudo principal" aparecia quebrado (`conte?do`) e tinha `focus:outline-none`, que anulava o contorno de foco global; o texto foi corrigido e o contorno volta a valer.
+- Testes: `focoConteudo.test.ts` (foca o main · sem main devolve false) e `atalhoConteudo.test.tsx` (Alt+C foca o main e nao navega).
+
 ### Executado — etapas 139 a 142 (teclado: menu, tabulacao, foco e atalhos)
 
 - **139** — `src/lib/menuTeclado.ts` e `src/hooks/ui/useMenuTeclado.ts`: setas cima/baixo percorrem os itens do menu (abrem a secao fechada ao passar), Home/End vao as pontas, Enter abre o item em foco e Esc fecha a secao do item. O `<nav id="sidebar-menu">` recebe o `onKeyDown`, cada `Collapsible` leva `data-secao-id` e cada gatilho `data-gatilho-secao`, entao o foco nao escapa para o conteudo no meio da lista. 4 testes em `menuTeclado.test.ts`.
