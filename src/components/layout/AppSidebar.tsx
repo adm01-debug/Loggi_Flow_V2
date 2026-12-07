@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import {
   adminItems,
   gamificationItems,
+  itensVisiveis,
   menuSections,
   type MenuSection,
 } from "./menuSections";
@@ -210,7 +211,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                       {section.title}
                     </span>
                     <span className="text-[10px] font-bold text-muted-foreground/40 tabular-nums mr-1">
-                      {section.items.length}
+                      {itensVisiveis(section.items, isAdmin).length}
                     </span>
                     <ChevronDown
                       className={cn(
@@ -223,7 +224,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
               </button>
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-1 mt-1">
-              {section.items.map((item, idx) => (
+              {itensVisiveis(section.items, isAdmin).map((item, idx) => (
                 <div
                   key={item.url}
                   className="animate-in fade-in slide-in-from-left-2 duration-150"

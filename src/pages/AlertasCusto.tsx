@@ -41,6 +41,8 @@ import {
 import { useCostAlerts } from "@/hooks/logistics/useCostAlerts";
 import { NotificacoesCustoPanel } from "@/components/alertas/NotificacoesCustoPanel";
 import { EditarAlertaCustoDialog } from "@/components/alertas/EditarAlertaCustoDialog";
+import { AlertasCustoRestrito } from "@/components/alertas/AlertasCustoRestrito";
+import { useAuth } from "@/hooks/auth/useAuth";
 import { useSmartAlerts } from "@/hooks/logistics/useSmartAlerts";
 import { cn } from "@/lib/utils";
 
@@ -96,6 +98,7 @@ interface Alerta {
 export default function AlertasCusto() {
   // Etapa 072: nenhuma exclusao em um clique.
   const { confirmDelete } = useConfirm();
+  const { isAdmin } = useAuth();
   const {
     alertas = [],
     notificacoes,
@@ -226,6 +229,18 @@ export default function AlertasCusto() {
     notificacoes: notificacoes?.length || 0,
   };
 
+  // RLS: so admin le alertas_custo. Leitura vazia sem erro para outro papel =
+  // sem permissao (nao "nenhum alerta").
+  if (!isAdmin && !isLoadingAlertas && !isErrorAlertas && stats.total === 0) {
+    return (
+      <MainLayout>
+        <AlertasCustoRestrito />
+      </MainLayout>
+    );
+  }
+
+  const apenasAdmin = isAdmin ? undefined : "Somente administradores";
+
   return (
     <MainLayout>
       <div className="space-y-6">
@@ -242,13 +257,18 @@ export default function AlertasCusto() {
             </p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => checkCosts()}>
+            <Button
+              variant="outline"
+              onClick={() => checkCosts()}
+              disabled={!isAdmin}
+              title={apenasAdmin}
+            >
               <RefreshCw className="w-4 h-4 mr-2" />
               Verificar
             </Button>
             <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
               <DialogTrigger asChild>
-                <Button>
+                <Button disabled={!isAdmin} title={apenasAdmin}>
                   <Plus className="w-4 h-4 mr-2" />
                   Novo Alerta
                 </Button>
@@ -506,6 +526,7 @@ export default function AlertasCusto() {
                   <Checkbox
                     checked={isSelected(a.id)}
                     onCheckedChange={() => toggle(a.id)}
+                    disabled={!isAdmin}
                   />
                   <div
                     className={cn(
@@ -542,6 +563,7 @@ export default function AlertasCusto() {
                   </div>
                   <Switch
                     checked={a.ativo}
+                    disabled={!isAdmin}
                     onCheckedChange={(v) =>
                       updateAlerta.mutate({ id: a.id, ativo: v })
                     }
@@ -550,6 +572,7 @@ export default function AlertasCusto() {
                     variant="ghost"
                     size="icon"
                     aria-label={`Editar ${a.nome}`}
+                    disabled={!isAdmin}
                     onClick={() => setEditandoId(a.id)}
                   >
                     <Pencil className="w-4 h-4" />
@@ -557,7 +580,7 @@ export default function AlertasCusto() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    disabled={deleteAlerta.isPending}
+                    disabled={!isAdmin || deleteAlerta.isPending}
                     onClick={() =>
                       confirmDelete(a.nome || "este alerta", () =>
                         deleteAlerta.mutate(a.id),
