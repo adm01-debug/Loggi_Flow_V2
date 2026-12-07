@@ -120,10 +120,18 @@ export function useDocumentUpload(options: UseDocumentUploadOptions = {}) {
         );
         const storagePath = pathMatch ? pathMatch[1] : filePath;
 
-        const { error } = await supabase.storage
+        const { data, error } = await supabase.storage
           .from(bucket)
           .remove([storagePath]);
         if (error) throw error;
+        // O storage devolve sucesso com lista vazia quando o RLS esconde o objeto
+        // (só quem enviou o arquivo ou um admin remove).
+        if (!data || data.length === 0) {
+          toast.error(
+            "Não foi possível remover: só quem enviou o arquivo ou um administrador pode removê-lo.",
+          );
+          return false;
+        }
         toast.success("Arquivo removido.");
         return true;
       } catch {

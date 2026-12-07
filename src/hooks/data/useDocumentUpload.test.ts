@@ -52,7 +52,7 @@ beforeEach(() => {
     },
     error: null,
   });
-  remove.mockResolvedValue({ error: null });
+  remove.mockResolvedValue({ error: null, data: [{ name: "x.pdf" }] });
 });
 
 describe("useDocumentUpload — guardas antes de tocar o storage", () => {
@@ -171,5 +171,18 @@ describe("useDocumentUpload — remoção", () => {
     });
 
     expect(remove).toHaveBeenCalledWith(["comprovantes/x.pdf"]);
+  });
+
+  it("avisa e devolve false quando o storage não removeu nada (RLS)", async () => {
+    remove.mockResolvedValueOnce({ error: null, data: [] });
+    const { result } = renderHook(() => useDocumentUpload());
+    let ok = true;
+    await act(async () => {
+      ok = await result.current.remove("comprovantes/x.pdf");
+    });
+
+    expect(ok).toBe(false);
+    expect(sucesso).not.toHaveBeenCalled();
+    expect(erro).toHaveBeenCalledWith(expect.stringContaining("só quem enviou"));
   });
 });
