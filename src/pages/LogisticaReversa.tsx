@@ -5,6 +5,8 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useLogisticaReversaReal } from "@/hooks/logistics/useLogisticaReversaReal";
 import { type LogisticaReversa } from "@/hooks";
+import { LogisticaReversaFormDialog } from "@/components/logistics/LogisticaReversaFormDialog";
+import type { PayloadReversa } from "@/hooks/logistics/logisticaReversaForm";
 import {
   RotateCcw,
   Plus,
@@ -17,6 +19,7 @@ import {
   Truck,
   AlertCircle,
   MoreHorizontal,
+  Pencil,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,25 +51,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { useExport } from "@/hooks/common/useExport";
 import { toast } from "sonner";
 
 export default function LogisticaReversa() {
-  const { list, create, updateStatus } = useLogisticaReversaReal();
+  const { list, create, update, updateStatus } = useLogisticaReversaReal();
   const listError = list.isError;
   const listErrorMessage = list.error?.message;
   const { exportToCSV } = useExport();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [createForm, setCreateForm] = useState({
-    motivo: "",
-    descricao_detalhada: "",
-    prioridade: "media" as "alta" | "media" | "baixa",
-    codigo_rastreio_reverso: "",
-  });
+  const [editItem, setEditItem] = useState<LogisticaReversa | null>(null);
   const [selectedItem, setSelectedItem] = useState<LogisticaReversa | null>(
     null,
   );
@@ -130,25 +126,20 @@ export default function LogisticaReversa() {
           .includes(searchTerm.toLowerCase())),
   );
 
-  const handleCreate = () => {
-    if (!createForm.motivo.trim()) {
-      toast.error("Informe o motivo da solicitação.");
+  const closeForm = () => {
+    setIsCreateOpen(false);
+    setEditItem(null);
+  };
+
+  const handleSubmitForm = (payload: PayloadReversa) => {
+    if (editItem) {
+      update.mutate(
+        { id: editItem.id, dados: payload },
+        { onSuccess: closeForm },
+      );
       return;
     }
-    create.mutate({
-      motivo: createForm.motivo.trim(),
-      descricao_detalhada: createForm.descricao_detalhada.trim() || null,
-      prioridade: createForm.prioridade,
-      codigo_rastreio_reverso:
-        createForm.codigo_rastreio_reverso.trim() || null,
-    });
-    setIsCreateOpen(false);
-    setCreateForm({
-      motivo: "",
-      descricao_detalhada: "",
-      prioridade: "media",
-      codigo_rastreio_reverso: "",
-    });
+    create.mutate(payload, { onSuccess: closeForm });
   };
 
   const handleExport = () => {
@@ -223,7 +214,10 @@ export default function LogisticaReversa() {
             <Button
               size="lg"
               className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
-              onClick={() => setIsCreateOpen(true)}
+              onClick={() => {
+                setEditItem(null);
+                setIsCreateOpen(true);
+              }}
             >
               <Plus className="w-5 h-5" /> Nova Solicitação
             </Button>
@@ -427,6 +421,12 @@ export default function LogisticaReversa() {
                               >
                                 <Search className="w-4 h-4" /> Detalhes
                               </DropdownMenuItem>
+                              <DropdownMenuItem
+                                className="gap-2"
+                                onClick={() => setEditItem(item)}
+                              >
+                                <Pencil className="w-4 h-4" /> Editar
+                              </DropdownMenuItem>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem
                                 className="gap-2 text-blue-500"
@@ -480,89 +480,15 @@ export default function LogisticaReversa() {
           </CardContent>
         </Card>
 
-        <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Nova Solicitação de Logística Reversa</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="lr-motivo">Motivo *</Label>
-                <Input
-                  id="lr-motivo"
-                  placeholder="Ex.: Produto avariado no transporte"
-                  value={createForm.motivo}
-                  onChange={(e) =>
-                    setCreateForm((p) => ({ ...p, motivo: e.target.value }))
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="lr-descricao">Descrição detalhada</Label>
-                <Textarea
-                  id="lr-descricao"
-                  placeholder="Detalhes da ocorrência..."
-                  value={createForm.descricao_detalhada}
-                  onChange={(e) =>
-                    setCreateForm((p) => ({
-                      ...p,
-                      descricao_detalhada: e.target.value,
-                    }))
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="lr-rastreio">Código de rastreio reverso</Label>
-                <Input
-                  id="lr-rastreio"
-                  placeholder="Opcional"
-                  value={createForm.codigo_rastreio_reverso}
-                  onChange={(e) =>
-                    setCreateForm((p) => ({
-                      ...p,
-                      codigo_rastreio_reverso: e.target.value,
-                    }))
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Prioridade</Label>
-                <div className="flex gap-2">
-                  {(["alta", "media", "baixa"] as const).map((p) => {
-                    const label = {
-                      alta: "Alta",
-                      media: "Média",
-                      baixa: "Baixa",
-                    }[p];
-                    return (
-                      <Button
-                        key={p}
-                        type="button"
-                        size="sm"
-                        variant={
-                          createForm.prioridade === p ? "default" : "outline"
-                        }
-                        onClick={() =>
-                          setCreateForm((prev) => ({ ...prev, prioridade: p }))
-                        }
-                      >
-                        {label}
-                      </Button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsCreateOpen(false)}>
-                Cancelar
-              </Button>
-              <Button onClick={handleCreate} disabled={create.isPending}>
-                Criar Solicitação
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <LogisticaReversaFormDialog
+          open={isCreateOpen || editItem !== null}
+          onOpenChange={(open) => {
+            if (!open) closeForm();
+          }}
+          item={editItem}
+          isSaving={create.isPending || update.isPending}
+          onSubmit={handleSubmitForm}
+        />
 
         <Dialog
           open={selectedItem !== null}

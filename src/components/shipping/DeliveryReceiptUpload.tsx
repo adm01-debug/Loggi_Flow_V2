@@ -13,6 +13,7 @@ import {
 import { useAuth } from "@/hooks/auth/useAuth";
 import { getSignedDocumentUrl } from "@/services/api/storageService";
 import { supabase } from "@/integrations/supabase/client";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
@@ -115,7 +116,7 @@ export function DeliveryReceiptUpload({
       });
 
       // Update basic info first
-      const { error: updateError } = await supabase
+      const { error: updateError, count } = await supabase
         .from("entregas")
         .update({
           comprovante_entrega_url: publicUrl,
@@ -124,10 +125,11 @@ export function DeliveryReceiptUpload({
             uploaded_at: new Date().toISOString(),
             original_name: file.name,
           },
-        })
+        }, { count: "exact" })
         .eq("id", entregaId);
 
       if (updateError) throw updateError;
+      assertGravou(count, "Vincular comprovante à entrega");
 
       setPreview(publicUrl);
 
@@ -154,12 +156,13 @@ export function DeliveryReceiptUpload({
 
   const removeReceipt = async () => {
     try {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("entregas")
-        .update({ comprovante_entrega_url: null })
+        .update({ comprovante_entrega_url: null }, { count: "exact" })
         .eq("id", entregaId);
 
       if (error) throw error;
+      assertGravou(count, "Remover comprovante da entrega");
       setPreview(null);
       toast.success("Comprovante removido");
     } catch {

@@ -1,6 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { assertGravou } from "@/lib/conflitoVersao";
+import type { PayloadReversa } from "./logisticaReversaForm";
 
 export interface LogisticaReversa {
   id: string;
@@ -18,6 +20,54 @@ export interface LogisticaReversa {
   clientes?: { razao_social: string };
   entregas?: { codigo_rastreamento: string };
 }
+
+export interface OpcaoCliente {
+  id: string;
+  razao_social: string;
+  nome_fantasia: string | null;
+}
+
+export interface OpcaoEntrega {
+  id: string;
+  numero_entrega: string;
+  codigo_rastreamento: string | null;
+  cliente_id: string | null;
+}
+
+/** Clientes e entregas ativos para vincular a uma devolução (só carrega com o formulário aberto). */
+export const useVinculosReversa = (enabled: boolean) => {
+  const clientes = useQuery({
+    queryKey: ["logistica-reversa", "opcoes-clientes"],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("id, razao_social, nome_fantasia")
+        .is("deleted_at", null)
+        .order("razao_social", { ascending: true })
+        .limit(1000);
+      if (error) throw error;
+      return (data ?? []) as OpcaoCliente[];
+    },
+  });
+
+  const entregas = useQuery({
+    queryKey: ["logistica-reversa", "opcoes-entregas"],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("entregas")
+        .select("id, numero_entrega, codigo_rastreamento, cliente_id")
+        .is("deleted_at", null)
+        .order("created_at", { ascending: false })
+        .limit(1000);
+      if (error) throw error;
+      return (data ?? []) as OpcaoEntrega[];
+    },
+  });
+
+  return { clientes, entregas };
+};
 
 export const useLogisticaReversaReal = () => {
   const queryClient = useQueryClient();
@@ -60,6 +110,28 @@ export const useLogisticaReversaReal = () => {
     },
   });
 
+  const update = useMutation({
+    mutationFn: async ({ id, dados }: { id: string; dados: PayloadReversa }) => {
+      const { error, count } = await supabase
+        .from("logistica_reversa")
+        .update(
+          { ...dados, updated_at: new Date().toISOString() },
+          { count: "exact" },
+        )
+        .eq("id", id);
+
+      if (error) throw error;
+      assertGravou(count, "Editar a solicitação de logística reversa");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["logistica-reversa"] });
+      toast.success("Solicitação atualizada com sucesso!");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Erro ao atualizar solicitação.");
+    },
+  });
+
   const updateStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
       const { data, error } = await supabase
@@ -78,5 +150,5 @@ export const useLogisticaReversaReal = () => {
     },
   });
 
-  return { list, create, updateStatus };
+  return { list, create, update, updateStatus };
 };
