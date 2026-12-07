@@ -16,7 +16,10 @@ interface PageHeaderProps {
   /**
    * Etapa 054 e 055: quem usa PageHeader ja tem o titulo da pagina, entao o
    * componente emite o `h1`. O foco na troca de rota depende dele
-   * (ScrollRestoration procura o primeiro `h1` de #main-content).
+   * (ScrollRestoration procura o primeiro `h1` de #main-content). O padrao era
+   * `h2`, o que deixava a pagina sem `h1` quando o autor nao passava `as`
+   * (caso de `Pendencias.tsx`); agora o padrao e `h1` e quem usa como
+   * sub-secao pede `as="h2"` de proposito.
    */
   as?: "h1" | "h2";
 }
@@ -30,7 +33,7 @@ export function PageHeader({
   children,
   showBack = true,
   backFallback,
-  as = "h2",
+  as = "h1",
 }: PageHeaderProps) {
   const Heading = as;
   return (
