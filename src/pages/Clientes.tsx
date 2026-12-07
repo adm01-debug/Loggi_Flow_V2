@@ -74,7 +74,8 @@ import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { OnboardingTooltip } from "@/components/onboarding/OnboardingTooltip";
 import { usePagination } from "@/hooks/common/usePagination";
-import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
+import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
+import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
 import { CSVImporter } from "@/components/common/CSVImporter";
 import {
@@ -226,7 +227,7 @@ export default function Clientes() {
     hasActiveFilters,
     totalFiltered,
     totalOriginal,
-  } = useFilters(list, filterConfig);
+  } = useFiltersNaUrl(list, filterConfig);
 
   // Hook de Ordenação
   const { sortedData, toggleSort, getSortDirection } = useSorting(

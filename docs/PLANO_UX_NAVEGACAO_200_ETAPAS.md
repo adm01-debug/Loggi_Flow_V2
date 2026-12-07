@@ -616,6 +616,16 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 172 (filtros no endereço — lote 2)
+
+- **Clientes**, **Fornecedores** e **Transportadoras** passaram a usar
+  `useFiltersNaUrl` no lugar de `useFilters`: busca (`q`) e status (`status`)
+  moram no endereço, o link colado abre a lista filtrada e "Limpar" devolve o
+  endereço puro. Nenhuma mudança de comportamento fora disso — a barra de
+  filtros, a contagem e o estado vazio continuam os mesmos.
+- Os filtros de seleção próprios de cada tela (`setFilter`) continuam locais;
+  eles entram no lote seguinte.
+
 ### Executado — etapa 171 (filtros no endereço — lote 1)
 
 - `src/hooks/common/useFiltersNaUrl.ts` (novo): mesma superfície de
