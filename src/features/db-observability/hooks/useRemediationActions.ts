@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import type { RemediationSuggestion } from "../types";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 export interface RemediationAction {
   id: string;
@@ -67,7 +68,7 @@ export function useApplyRemediation() {
       toast.success("Ação marcada como em andamento");
       qc.invalidateQueries({ queryKey: QK });
     },
-    onError: (e: Error) => toast.error(`Falha: ${e.message}`),
+    onError: (e: Error) => toast.error(textoDeFalha("concluir a ação", e.message)),
   });
 }
 
@@ -101,6 +102,6 @@ export function useUpdateRemediationStatus() {
       toast.success(msg);
       qc.invalidateQueries({ queryKey: QK });
     },
-    onError: (e: Error) => toast.error(`Falha: ${e.message}`),
+    onError: (e: Error) => toast.error(textoDeFalha("concluir a ação", e.message)),
   });
 }

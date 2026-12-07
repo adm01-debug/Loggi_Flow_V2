@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 export interface IndexProposal {
   id: string;
@@ -96,7 +97,7 @@ export function useApplyIndexProposal() {
       toast.success("Índice aplicado com sucesso");
       qc.invalidateQueries({ queryKey: ["index-proposals"] });
     },
-    onError: (e: Error) => toast.error(`Falha ao aplicar: ${e.message}`),
+    onError: (e: Error) => toast.error(textoDeFalha("aplicar a alteração", e.message)),
   });
 }
 
@@ -139,6 +140,6 @@ export function useMeasureIndexImpact() {
       }
       qc.invalidateQueries({ queryKey: ["index-proposals"] });
     },
-    onError: (e: Error) => toast.error(`Falha ao medir: ${e.message}`),
+    onError: (e: Error) => toast.error(textoDeFalha("medir o resultado", e.message)),
   });
 }

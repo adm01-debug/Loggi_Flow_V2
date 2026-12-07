@@ -10,6 +10,7 @@ import {
 import { toast } from 'sonner';
 import { useFeatureFlags } from '@/hooks/security/useFeatureFlags';
 import { isFlagDisabled, type FeatureFlagRow } from '@/lib/featureFlagValue';
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 // ==========================================
 // TYPES
@@ -151,7 +152,8 @@ function useRodonavesMutation<TParams>(
       return invokeRodonaves(action, params as object);
     },
     onSuccess: successMsg ? () => toast.success(successMsg) : undefined,
-    onError: (err: Error) => toast.error(`${errorPrefix}: ${err.message}`),
+    // Etapa 108: o prefixo descreve a acao; o texto do catalogo diz a causa e o que fazer.
+    onError: (err: Error) => toast.error(textoDeFalha(errorPrefix.toLowerCase(), err)),
   });
 }
 
@@ -174,7 +176,7 @@ export function useRodonavesTracking() {
       setTrackingResult(data);
       toast.success('Rastreamento atualizado!');
     },
-    onError: (err: Error) => toast.error(`Erro no rastreamento: ${err.message}`),
+    onError: (err: Error) => toast.error(textoDeFalha("consultar o rastreamento", err)),
   });
 
   const trackBatchMutation = useRodonavesMutation<{
@@ -305,7 +307,7 @@ export function useRodonavesTracking() {
       toast.success(`${synced} entrega(s) atualizada(s) via Rodonaves`);
     },
     onError: (err: Error) => {
-      toast.error(`Falha ao sincronizar com Rodonaves: ${err.message}`);
+      toast.error(textoDeFalha("sincronizar com a Rodonaves", err));
     },
   });
 

@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 export function useFeatureFlag(key: string) {
   const { data, isLoading } = useQuery({
@@ -93,7 +94,7 @@ export function useFeatureFlagsAdmin() {
       toast.success(isEnabled ? "Flag ativada" : "Flag desativada");
     },
     onError: (err: Error) =>
-      toast.error(`Não foi possível salvar: ${err.message}`),
+      toast.error(textoDeFalha("salvar as alterações", err.message)),
   });
 
   const setMetadataNumber = useMutation({
@@ -124,7 +125,7 @@ export function useFeatureFlagsAdmin() {
       toast.success(`Valor salvo: ${value}`);
     },
     onError: (err: Error) =>
-      toast.error(`Não foi possível salvar: ${err.message}`),
+      toast.error(textoDeFalha("salvar as alterações", err.message)),
   });
 
   return {

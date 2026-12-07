@@ -28,6 +28,7 @@ import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useToast } from "@/hooks/ui/use-toast";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { descreverFalha } from "@/lib/mensagensErro";
 
 interface ADR {
   id: string;
@@ -91,8 +92,8 @@ export default function AdminADR() {
     },
     onError: (error: Error) => {
       toast({
-        title: "Erro",
-        description: error.message,
+        title: "Não foi possível registrar a ADR",
+        description: descreverFalha(error),
         variant: "destructive",
       });
     },
