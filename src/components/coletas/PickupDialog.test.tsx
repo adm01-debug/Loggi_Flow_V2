@@ -1,5 +1,12 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { ConfirmProvider } from "@/components/common/ConfirmProvider";
+
+// Esc/clique fora (etapa 076) usam o ConfirmProvider, entao todo render passa por ele.
+function render(ui: ReactElement) {
+  return rtlRender(<ConfirmProvider>{ui}</ConfirmProvider>);
+}
 
 // Etapa 281 — a criacao de coleta mora no dialogo (nao ha hook): PickupDialog.tsx:162.
 // O duplo do Supabase e o de src/test, mas o `insert` fica espionado para provar

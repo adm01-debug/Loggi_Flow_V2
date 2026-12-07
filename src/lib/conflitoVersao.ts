@@ -14,3 +14,56 @@ export const MENSAGEM_CONFLITO_VERSAO =
 export function assertAtualizou(count: number | null | undefined): void {
   if (count === 0) throw new Error(MENSAGEM_CONFLITO_VERSAO);
 }
+
+/**
+ * Escrita **sem** travamento otimista que não afetou nenhuma linha.
+ *
+ * Mesma mecânica do `assertAtualizou`, causa diferente — e por isso mensagem
+ * diferente. Em 51 tabelas de `public` as policies de UPDATE/DELETE exigem
+ * `has_role(auth.uid(), 'admin')` enquanto o SELECT vale para qualquer autenticado
+ * (medido no catálogo em `docs/contexto/supabase/snapshot.json`, coleta de 2026-12-06).
+ * Quando o RLS esconde a linha, o UPDATE casa com zero linhas, o `error` do cliente
+ * fica `null` e a tela avisa sucesso: o colaborador que não é admin salva, lê
+ * "atualizado!" e nada foi gravado.
+ *
+ * O cliente não consegue separar as três causas possíveis de zero linha — sem
+ * permissão, registro já apagado, ou filtro que não casa mais —, então a mensagem
+ * nomeia as duas que o usuário pode resolver, em vez de culpar "outro usuário"
+ * como a mensagem de conflito de versão faz.
+ */
+export class EscritaSemEfeitoError extends Error {
+  constructor(acao: string) {
+    super(
+      `${acao}: nada foi alterado. Seu usuário pode não ter permissão para esta ação, ou o registro não existe mais. Recarregue a tela e tente de novo.`,
+    );
+    this.name = "EscritaSemEfeitoError";
+  }
+}
+
+/**
+ * Exige que a escrita tenha afetado ao menos uma linha. Use em toda ação sobre um
+ * registro específico (editar, resolver, mover para a lixeira, excluir): nessas, zero
+ * linha nunca é sucesso.
+ *
+ * Peça `{ count: "exact" }` no `update`/`delete` — igual ao travamento otimista — e
+ * passe o `count` aqui. Sem `count` (null/undefined) não há o que decidir, como no
+ * `assertAtualizou`.
+ *
+ * ```ts
+ * const { error, count } = await supabase
+ *   .from("alertas_custo")
+ *   .delete({ count: "exact" })
+ *   .eq("id", id);
+ * if (error) throw error;
+ * assertGravou(count, "Remover o alerta");
+ * ```
+ *
+ * @param acao o que o usuário tentou fazer, em português e no infinitivo
+ *   ("Salvar a ocorrência"); entra na mensagem que ele lê.
+ */
+export function assertGravou(
+  count: number | null | undefined,
+  acao: string,
+): void {
+  if (count === 0) throw new EscritaSemEfeitoError(acao);
+}

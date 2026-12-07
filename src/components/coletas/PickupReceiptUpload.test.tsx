@@ -60,9 +60,10 @@ describe("PickupReceiptUpload", () => {
     expect(caminho.endsWith(".jpg")).toBe(true);
 
     await waitFor(() =>
-      expect(updateMock).toHaveBeenCalledWith({
-        comprovante_coleta_url: "https://exemplo/assinada",
-      }),
+      expect(updateMock).toHaveBeenCalledWith(
+        { comprovante_coleta_url: "https://exemplo/assinada" },
+        { count: "exact" },
+      ),
     );
     expect(eqMock).toHaveBeenCalledWith("id", COLETA);
     expect(aoSalvar).toHaveBeenCalled();
@@ -101,11 +102,30 @@ describe("PickupReceiptUpload", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Remover/i }));
     await waitFor(() =>
-      expect(updateMock).toHaveBeenCalledWith({
-        comprovante_coleta_url: null,
-      }),
+      expect(updateMock).toHaveBeenCalledWith(
+        { comprovante_coleta_url: null },
+        { count: "exact" },
+      ),
     );
     expect(aoSalvar).toHaveBeenCalled();
+  });
+
+  it("RLS que filtra a linha (0 afetadas) não vira falso 'Comprovante removido'", async () => {
+    eqMock.mockResolvedValue({ error: null, count: 0 });
+    render(
+      <PickupReceiptUpload
+        coletaId={COLETA}
+        currentUrl="https://exemplo/antigo"
+        onUploadSuccess={aoSalvar}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Remover/i }));
+    await waitFor(() => expect(toastSonner.error).toHaveBeenCalled());
+    expect(String(toastSonner.error.mock.calls[0][0])).toContain(
+      "nada foi alterado",
+    );
+    expect(toastSonner.success).not.toHaveBeenCalled();
+    expect(aoSalvar).not.toHaveBeenCalled();
   });
 });
 

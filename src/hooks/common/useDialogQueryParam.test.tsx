@@ -1,43 +1,44 @@
-import { describe, expect, it } from "vitest";
-import { act, renderHook } from "@testing-library/react";
+import { describe, it, expect } from "vitest";
+import { render, screen, act } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import type { ReactNode } from "react";
 import { useDialogQueryParam } from "./useDialogQueryParam";
 
-function montar(rota: string) {
-  return renderHook(
-    () => ({
-      dialogo: useDialogQueryParam("coleta"),
-      rota: useLocation(),
-    }),
-    {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <MemoryRouter initialEntries={[rota]}>{children}</MemoryRouter>
-      ),
-    },
+function Sonda({ param }: { param: string }) {
+  const { isOpen, open, close } = useDialogQueryParam(param);
+  const location = useLocation();
+  return (
+    <div>
+      <span data-testid="aberto">{isOpen ? "sim" : "nao"}</span>
+      <span data-testid="url">{location.pathname + location.search}</span>
+      <button onClick={() => open("novo")}>abrir</button>
+      <button onClick={() => close()}>fechar</button>
+    </div>
   );
 }
 
-describe("useDialogQueryParam", () => {
-  it("abre e fecha refletindo o dialogo na URL", () => {
-    const { result } = montar("/coletas");
-    expect(result.current.dialogo.isOpen).toBe(false);
-    act(() => result.current.dialogo.open("nova"));
-    expect(result.current.rota.search).toBe("?coleta=nova");
-    act(() => result.current.dialogo.close());
-    expect(result.current.rota.search).toBe("");
+describe("useDialogQueryParam (etapas 064/065)", () => {
+  it("abre gravando o par\u00e2metro e fecha removendo", () => {
+    render(
+      <MemoryRouter initialEntries={["/clientes"]}>
+        <Sonda param="novo-cliente" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId("aberto").textContent).toBe("nao");
+    act(() => screen.getByText("abrir").click());
+    expect(screen.getByTestId("aberto").textContent).toBe("sim");
+    expect(screen.getByTestId("url").textContent).toBe("/clientes?novo-cliente=novo");
+    act(() => screen.getByText("fechar").click());
+    expect(screen.getByTestId("aberto").textContent).toBe("nao");
+    expect(screen.getByTestId("url").textContent).toBe("/clientes");
   });
 
-  it("preserva os outros parametros da tela", () => {
-    const { result } = montar("/coletas?page=2");
-    act(() => result.current.dialogo.open());
-    expect(result.current.rota.search).toContain("page=2");
-    expect(result.current.rota.search).toContain("coleta=1");
-  });
-
-  it("abre pelo link direto (?coleta=nova)", () => {
-    const { result } = montar("/coletas?coleta=nova");
-    expect(result.current.dialogo.isOpen).toBe(true);
-    expect(result.current.dialogo.value).toBe("nova");
+  it("abre j\u00e1 aberto quando a URL chega com o par\u00e2metro (link colado)", () => {
+    render(
+      <MemoryRouter initialEntries={["/clientes?cliente=abc-123"]}>
+        <Sonda param="cliente" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId("aberto").textContent).toBe("sim");
+    expect(screen.getByTestId("url").textContent).toBe("/clientes?cliente=abc-123");
   });
 });

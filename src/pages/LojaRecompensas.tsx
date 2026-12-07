@@ -31,6 +31,7 @@ import {
   Sparkles,
   LucideIcon,
   History,
+  PackageCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -43,6 +44,7 @@ import { usePagination } from "@/hooks/common/usePagination";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
 import { RewardPurchaseHistory } from "@/components/rewards/RewardPurchaseHistory";
+import { RewardDeliveryManager } from "@/components/rewards/RewardDeliveryManager";
 
 interface RewardItem {
   id: string;
@@ -115,7 +117,7 @@ const filterConfig: FilterConfig<RewardItem> = {
 
 export default function LojaRecompensas() {
   const qc = useQueryClient();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { userLevel, gamificacaoAtiva } = useGamification();
   const [selectedReward, setSelectedReward] = useState<RewardItem | null>(null);
   const [confirmDialog, setConfirmDialog] = useState(false);
@@ -303,6 +305,12 @@ export default function LojaRecompensas() {
               <History className="w-4 h-4 mr-1" />
               Meus Resgates
             </TabsTrigger>
+            {isAdmin && (
+              <TabsTrigger value="entregas">
+                <PackageCheck className="w-4 h-4 mr-1" />
+                Entregas
+              </TabsTrigger>
+            )}
           </TabsList>
         </Tabs>
 
@@ -438,16 +446,20 @@ export default function LojaRecompensas() {
           </div>
         )}
 
-        {!isLoading && sortedData.length === 0 && tab !== "historico" && (
-          <div className="flex flex-col items-center py-12">
-            <ShoppingCart className="w-12 h-12 text-muted-foreground/30 mb-4" />
-            <p className="text-muted-foreground">
-              Nenhuma recompensa encontrada
-            </p>
-          </div>
-        )}
+        {!isLoading &&
+          sortedData.length === 0 &&
+          tab !== "historico" &&
+          tab !== "entregas" && (
+            <div className="flex flex-col items-center py-12">
+              <ShoppingCart className="w-12 h-12 text-muted-foreground/30 mb-4" />
+              <p className="text-muted-foreground">
+                Nenhuma recompensa encontrada
+              </p>
+            </div>
+          )}
 
         {tab === "historico" && <RewardPurchaseHistory />}
+        {tab === "entregas" && <RewardDeliveryManager />}
         {sortedData.length > 0 && (
           <Pagination
             currentPage={pagination.currentPage}

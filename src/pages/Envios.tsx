@@ -1,7 +1,11 @@
 /* eslint-disable max-lines */
 import { useState, useCallback } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { DetailDialog } from "@/components/common/DetailDialog";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { SortIcon } from "@/components/common/SortIcon";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -341,14 +345,24 @@ export default function Envios() {
     close: fecharEnvio,
   } = useDialogQueryParam("envio");
   const [showLabels, setShowLabels] = useState(false);
-  const [dlgView, setDlgView] = useState(false);
   const [dlgDel, setDlgDel] = useState(false);
   const [sel, setSel] = useState<Entrega | null>(null);
+  // Etapa 068: o detalhe da entrega mora na URL (/envios/:id), entao o link
+  // pode ser mandado para o cliente e o Voltar do navegador fecha a ficha.
+  const { id: idSelecionada } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [previewLabel, setPreviewLabel] = useState<LabelData | null>(null);
   const [printMode, setPrintMode] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const { width, height } = useWindowSize();
   const [form, setForm] = useState(emptyForm);
+  // Etapa 076: Esc e clique fora só abandonam o envio depois de confirmar.
+  const { confirm } = useConfirm();
+  const guardEnvio = useDirtyDialogGuard({
+    isDirty: dlgCreate && JSON.stringify(form) !== JSON.stringify(emptyForm),
+    confirm,
+    onConfirmClose: fecharEnvio,
+  });
   const { playSuccess, playError, playWhoosh } = useAudioFeedback();
 
   const {
@@ -671,7 +685,7 @@ export default function Envios() {
                   );
                   if (entrega) {
                     setSel(entrega);
-                    setDlgView(true);
+                    navigate(`/envios/${entrega.id}`);
                   } else {
                     toast.error(`Código não encontrado: ${result.text}`);
                   }
@@ -939,7 +953,7 @@ export default function Envios() {
                             className="rounded-xl h-11 font-bold gap-2"
                             onClick={() => {
                               setSel(e);
-                              setDlgView(true);
+                              navigate(`/envios/${e.id}`);
                             }}
                           >
                             <Eye className="w-4 h-4 text-primary" /> Ver
@@ -1049,7 +1063,10 @@ export default function Envios() {
           open={dlgCreate}
           onOpenChange={(open) => (open ? abrirEnvio() : fecharEnvio())}
         >
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogContent
+            className="max-w-lg max-h-[90vh] overflow-y-auto"
+            {...guardEnvio}
+          >
             <DialogHeader>
               <DialogTitle>Nova Entrega</DialogTitle>
             </DialogHeader>
@@ -1169,11 +1186,14 @@ export default function Envios() {
           </DialogContent>
         </Dialog>
 
-        <Dialog open={dlgView} onOpenChange={setDlgView}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{sel?.numero_entrega}</DialogTitle>
-            </DialogHeader>
+        <DetailDialog
+          open={!!idSelecionada}
+          onOpenChange={(aberto) => {
+            if (!aberto) navigate("/envios");
+          }}
+          title={sel?.numero_entrega ?? "Entrega"}
+        >
+          <>
             {sel && (
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
@@ -1238,8 +1258,8 @@ export default function Envios() {
                 <RodonavesActions entrega={sel} />
               </div>
             )}
-          </DialogContent>
-        </Dialog>
+          </>
+        </DetailDialog>
 
         <AlertDialog open={dlgDel} onOpenChange={setDlgDel}>
           <AlertDialogContent>
