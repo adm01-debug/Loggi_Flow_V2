@@ -350,6 +350,8 @@ export default function Envios() {
   const [showLabels, setShowLabels] = useState(false);
   const [dlgDel, setDlgDel] = useState(false);
   const [baixaId, setBaixaId] = useState<string | null>(null);
+  const [baixaLote, setBaixaLote] = useState<string[] | null>(null);
+  const [baixaLoteLoading, setBaixaLoteLoading] = useState(false);
   const [sel, setSel] = useState<Entrega | null>(null);
   // Etapa 068: o detalhe da entrega mora na URL (/envios/:id), entao o link
   // pode ser mandado para o cliente e o Voltar do navegador fecha a ficha.
@@ -561,22 +563,37 @@ export default function Envios() {
     },
   });
 
-  const bulkUpdateStatus = async (ids: string[], status: EntregaStatus) => {
-    const { error } = await supabase
-      .from("entregas")
-      .update({ status })
-      .in("id", ids);
-    if (error)
-      toast.error(
-        mensagemRecusaTransicao(error, "entrega") ?? "Erro: " + error.message,
-      );
-    else {
+  const bulkBaixaEntregue = async (ids: string[], recebedor: string) => {
+    setBaixaLoteLoading(true);
+    try {
+      const { error, count } = await supabase
+        .from("entregas")
+        .update(
+          { status: "entregue", ...camposBaixaEntrega(recebedor) },
+          { count: "exact" },
+        )
+        .in("id", ids);
+      if (error) throw error;
+      assertGravou(count, "Marcar as entregas como entregues");
       qc.invalidateQueries({ queryKey: ["entregas"] });
       clearSelection();
-      toast.success(`${ids.length} entrega(s) atualizada(s)!`);
+      setBaixaLote(null);
+      const feitas = count ?? ids.length;
+      if (feitas < ids.length)
+        toast.warning(
+          `${feitas} de ${ids.length} entrega(s) atualizada(s). As demais não puderam ser alteradas.`,
+        );
+      else toast.success(`${ids.length} entrega(s) atualizada(s)!`);
       for (const id of ids) {
-        await onStatusChange("entrega", id, { status });
+        await onStatusChange("entrega", id, { status: "entregue" });
       }
+    } catch (err) {
+      toast.error(
+        mensagemRecusaTransicao(err, "entrega") ??
+          (err instanceof Error ? err.message : "Erro ao atualizar entregas"),
+      );
+    } finally {
+      setBaixaLoteLoading(false);
     }
   };
 
@@ -828,7 +845,7 @@ export default function Envios() {
                 id: "entregue",
                 label: "Marcar Entregue",
                 icon: CheckCircle2,
-                onClick: (ids) => bulkUpdateStatus(ids, "entregue"),
+                onClick: (ids) => setBaixaLote(ids),
               },
             ]}
           />
@@ -1274,17 +1291,26 @@ export default function Envios() {
         </DetailDialog>
 
         <RecebedorBaixaDialog
-          open={!!baixaId}
-          onOpenChange={(o) => !o && setBaixaId(null)}
-          isLoading={updateStatusMut.isPending}
-          onConfirm={(recebedor) =>
-            baixaId &&
-            updateStatusMut.mutate({
-              id: baixaId,
-              status: "entregue",
-              recebedor,
-            })
-          }
+          open={!!baixaId || !!baixaLote}
+          onOpenChange={(o) => {
+            if (!o) {
+              setBaixaId(null);
+              setBaixaLote(null);
+            }
+          }}
+          isLoading={updateStatusMut.isPending || baixaLoteLoading}
+          onConfirm={(recebedor) => {
+            if (baixaLote) {
+              void bulkBaixaEntregue(baixaLote, recebedor);
+              return;
+            }
+            if (baixaId)
+              updateStatusMut.mutate({
+                id: baixaId,
+                status: "entregue",
+                recebedor,
+              });
+          }}
         />
 
         <AlertDialog open={dlgDel} onOpenChange={setDlgDel}>
