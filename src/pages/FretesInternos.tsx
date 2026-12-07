@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { SortIcon } from "@/components/common/SortIcon";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { assertGravou, EscritaSemEfeitoError } from "@/lib/conflitoVersao";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
@@ -243,20 +244,24 @@ export default function FretesInternos() {
       id: string;
       data: typeof emptyForm;
     }) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("fretes_internos")
-        .update({
-          origem: data.origem,
-          destino: data.destino,
-          motorista: data.motorista || null,
-          quantidade_itens: data.quantidade_itens,
-          previsao_entrega: data.previsao_entrega || null,
-          xp_reward: data.xp_reward,
-          observacoes: data.observacoes || null,
-        })
+        .update(
+          {
+            origem: data.origem,
+            destino: data.destino,
+            motorista: data.motorista || null,
+            quantidade_itens: data.quantidade_itens,
+            previsao_entrega: data.previsao_entrega || null,
+            xp_reward: data.xp_reward,
+            observacoes: data.observacoes || null,
+          },
+          { count: "exact" },
+        )
         .is("deleted_at", null)
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Atualizar o frete");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["fretes-internos"] });
@@ -269,11 +274,12 @@ export default function FretesInternos() {
 
   const deleteMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("fretes_internos")
-        .update({ deleted_at: new Date().toISOString() })
+        .update({ deleted_at: new Date().toISOString() }, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Excluir o frete");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["fretes-internos"] });
@@ -281,6 +287,7 @@ export default function FretesInternos() {
       setSelected(null);
       toast.success("Frete excluído!");
     },
+    onError: (e) => toast.error("Erro: " + e.message),
   });
 
   const updateStatusMut = useMutation({
@@ -290,26 +297,32 @@ export default function FretesInternos() {
       };
       if (status === "entregue")
         update.data_entrega_efetiva = new Date().toISOString();
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("fretes_internos")
-        .update(update)
+        .update(update, { count: "exact" })
         .is("deleted_at", null)
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Atualizar o status do frete");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["fretes-internos"] });
       toast.success("Status atualizado!");
     },
+    onError: (e) => toast.error("Erro: " + e.message),
   });
 
   const bulkUpdateStatus = async (ids: string[], status: FreteStatus) => {
-    const { error } = await supabase
+    const { error, count } = await supabase
       .from("fretes_internos")
-      .update({ status })
+      .update({ status }, { count: "exact" })
       .is("deleted_at", null)
       .in("id", ids);
     if (error) toast.error("Erro: " + error.message);
+    else if (count === 0)
+      toast.error(
+        new EscritaSemEfeitoError("Atualizar o status dos fretes").message,
+      );
     else {
       qc.invalidateQueries({ queryKey: ["fretes-internos"] });
       clearSelection();

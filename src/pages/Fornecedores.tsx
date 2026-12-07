@@ -10,6 +10,7 @@ import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { assertGravou } from "@/lib/conflitoVersao";
 import {
   Building2,
   Plus,
@@ -260,22 +261,26 @@ export default function Fornecedores() {
 
   const updateMut = useMutation({
     mutationFn: async ({ id, d }: { id: string; d: typeof emptyForm }) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("fornecedores")
-        .update({
-          razao_social: d.razao_social,
-          nome_fantasia: d.nome_fantasia || null,
-          cnpj: d.cnpj || null,
-          endereco_completo: d.endereco_completo,
-          cidade: d.cidade || null,
-          estado: d.estado || null,
-          cep: d.cep || null,
-          contato_nome: d.contato_nome || null,
-          contato_email: d.contato_email || null,
-          contato_telefone: d.contato_telefone || null,
-        })
+        .update(
+          {
+            razao_social: d.razao_social,
+            nome_fantasia: d.nome_fantasia || null,
+            cnpj: d.cnpj || null,
+            endereco_completo: d.endereco_completo,
+            cidade: d.cidade || null,
+            estado: d.estado || null,
+            cep: d.cep || null,
+            contato_nome: d.contato_nome || null,
+            contato_email: d.contato_email || null,
+            contato_telefone: d.contato_telefone || null,
+          },
+          { count: "exact" },
+        )
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Atualizar o fornecedor");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["fornecedores"] });
@@ -288,11 +293,12 @@ export default function Fornecedores() {
 
   const deleteMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("fornecedores")
-        .update({ deleted_at: new Date().toISOString() })
+        .update({ deleted_at: new Date().toISOString() }, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Mover o fornecedor para a lixeira");
     },
     onSuccess: (_data, id) => {
       qc.invalidateQueries({ queryKey: ["fornecedores"] });
@@ -309,11 +315,12 @@ export default function Fornecedores() {
 
   const restoreMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("fornecedores")
-        .update({ deleted_at: null })
+        .update({ deleted_at: null }, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Restaurar o fornecedor");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["fornecedores"] });
@@ -324,11 +331,12 @@ export default function Fornecedores() {
 
   const bulkDeleteMut = useMutation({
     mutationFn: async (ids: string[]) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("fornecedores")
-        .update({ deleted_at: new Date().toISOString() })
+        .update({ deleted_at: new Date().toISOString() }, { count: "exact" })
         .in("id", ids);
       if (error) throw error;
+      assertGravou(count, "Mover os fornecedores para a lixeira");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["fornecedores"] });
