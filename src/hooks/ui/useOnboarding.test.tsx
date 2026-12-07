@@ -56,6 +56,12 @@ describe("useOnboarding — etapas 101 e 102", () => {
     expect(window.localStorage.getItem("loggi-flow-onboarding-dismissed:u-onboarding")).toBeNull();
   });
 
+  it("quem nunca comecou nao aparece como concluido", () => {
+    const { result } = renderHook(() => useOnboarding(), { wrapper });
+
+    expect(result.current.isCompleted).toBe(false);
+  });
+
   it("fechar sem dispensar nao marca a dispensa", () => {
     const { result } = renderHook(() => useOnboarding(), { wrapper });
 

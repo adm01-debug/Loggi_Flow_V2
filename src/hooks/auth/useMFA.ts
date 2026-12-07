@@ -74,6 +74,20 @@ export function useMFA() {
     }
   }, []);
 
+  // Log security event helper
+  const logSecurityEvent = useCallback(async (eventType: string, description: string) => {
+    try {
+      await supabase.from("security_events").insert({
+        user_id: user?.id,
+        event_type: eventType,
+        description,
+        severity: "info",
+      });
+    } catch {
+      // Silent fail - security event logging is non-critical
+    }
+  }, [user?.id]);
+
   // Verify and complete enrollment
   const verifyEnrollment = useCallback(async (factorId: string, code: string) => {
     setIsLoading(true);
@@ -108,8 +122,7 @@ export function useMFA() {
     } finally {
       setIsLoading(false);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [logSecurityEvent]);
 
   // Verify MFA code during login
   const verifyCode = useCallback(async (factorId: string, code: string) => {
@@ -158,8 +171,7 @@ export function useMFA() {
     } finally {
       setIsLoading(false);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [logSecurityEvent]);
 
   // Get current assurance level
   const getAssuranceLevel = useCallback(async () => {
@@ -171,20 +183,6 @@ export function useMFA() {
     
     return data;
   }, []);
-
-  // Log security event helper
-  const logSecurityEvent = async (eventType: string, description: string) => {
-    try {
-      await supabase.from("security_events").insert({
-        user_id: user?.id,
-        event_type: eventType,
-        description,
-        severity: "info",
-      });
-    } catch {
-      // Silent fail - security event logging is non-critical
-    }
-  };
 
   return {
     isLoading,

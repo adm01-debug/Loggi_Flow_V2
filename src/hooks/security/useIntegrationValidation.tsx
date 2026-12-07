@@ -223,7 +223,7 @@ export function useIntegrationValidation() {
 
         setIntegrations((prev) =>
           prev.map((i) =>
-            i.name.toLowerCase() === name.toLowerCase() ? result : i,
+            i.name.toLowerCase() === result.name.toLowerCase() ? result : i,
           ),
         );
 

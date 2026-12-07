@@ -282,12 +282,13 @@ export function useSLANotifications() {
 
       // Don't notify for the same alert twice in this session
       if (processedIds.current.has(alertKey)) return;
-      processedIds.current.add(alertKey);
 
       // Check if this type of alert is enabled
       if (alertType === "critical" && !config.criticalAlerts) return;
       if (alertType === "warning" && !config.warningAlerts) return;
       if (!config.enabled) return;
+
+      processedIds.current.add(alertKey);
 
       // Play sound
       if (config.soundEnabled) {
