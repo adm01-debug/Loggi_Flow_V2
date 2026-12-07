@@ -417,3 +417,16 @@ html[data-reduce-motion="true"] .animate-shimmer,
 html[data-reduce-motion="true"] .animate-breathe {
   animation: none !important;
 }
+
+/* ETAPA 155: alvo de toque de 44px (WCAG 2.5.5) em qualquer aparelho de toque.
+   O Button.tsx ja garante 44px nos tamanhos default/icon/lg/xl, mas sm (36px),
+   icon-sm (36px) e os botoes nativos (<button>/[role="button"]) escapavam.
+   A regra vale apenas em telas de toque (pointer: coarse), para nao engordar o
+   desktop. Botao inline que precisa ficar pequeno sai com data-alvo-compacto. */
+@media (pointer: coarse) {
+  button:not([data-alvo-compacto]),
+  [role="button"]:not([data-alvo-compacto]) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

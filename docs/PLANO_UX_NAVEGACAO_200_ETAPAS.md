@@ -616,6 +616,16 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 155 (alvo de toque de 44px)
+
+- `src/index.css`: regra unica para tela de toque (`@media (pointer: coarse)`) que garante `min-height/min-width: 44px` (WCAG 2.5.5) em todo `button` e `[role="button"]` — cobre o `size="sm"`/`icon-sm` do `Button.tsx` (36px) e os 60 `<button>` nativos (barra inferior, sidebar, modais, mapa). Quem precisa ficar pequeno sai com `data-alvo-compacto`.
+- `src/pages/Clientes.tsx` e `Fornecedores.tsx`: o menu de acoes (⋮) forcava `h-8 w-8`; agora usa o `size="icon"` padrao, que ja e 44px.
+- `src/pages/conciliacao/ConciliacaoItensTable.tsx`: o mesmo menu forcava `h-7 w-7`.
+- `src/components/integrations/WebhookManager.tsx`: botao de copiar secret forcava `h-6 w-6` e nao tinha rotulo; passou a `size="icon"` com `aria-label="Copiar secret do webhook"`.
+- `src/pages/Despachos.tsx`: o cartao de despacho abria detalhes por `onClick` num `motion.div` sem papel nem teclado; ganhou `role="button"`, `tabIndex`, `aria-label`, acionamento por Enter/Espaco e anel de foco visivel.
+- `src/components/layout/MobileBottomNav.tsx`: a barra inferior tinha altura fixa `h-16`; passou a `min-h-16` para nao cortar os alvos maiores.
+- `npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0; `npx vitest run src/pages src/components/ui src/components/common src/components/layout` = verdes.
+
 ### Executado — etapa 154 (teclado numerico certo)
 
 - `src/components/ui/MaskedInput.tsx`: o teclado passa a sair do tipo de mascara (`TECLADO_POR_MASCARA`) — CNPJ, CPF/CNPJ e CEP abrem `inputMode="numeric"`, telefone abre `inputMode="tel"`; quem usa o campo ainda pode sobrescrever.

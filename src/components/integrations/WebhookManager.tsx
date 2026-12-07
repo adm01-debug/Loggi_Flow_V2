@@ -148,7 +148,7 @@ export function WebhookManager() {
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-muted-foreground">Secret:</span>
                       <code className="text-xs bg-muted px-1 py-0.5 rounded">{wh.secret.slice(0, 12)}...</code>
-                      <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => { navigator.clipboard.writeText(wh.secret); toast.success('Secret copiado!'); }}>
+                      <Button variant="ghost" size="icon" aria-label="Copiar secret do webhook" onClick={() => { navigator.clipboard.writeText(wh.secret); toast.success('Secret copiado!'); }}>
                         <Copy className="w-3 h-3" />
                       </Button>
                     </div>
