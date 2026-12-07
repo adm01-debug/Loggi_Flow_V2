@@ -67,7 +67,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { usePagination } from "@/hooks/common/usePagination";
-import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
+import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
+import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useSorting } from "@/hooks/common/useSorting";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { cn } from "@/lib/utils";
@@ -251,7 +252,7 @@ export default function Transportadoras() {
   );
 
   const { filteredData, filters, setSearch, clearFilters, hasActiveFilters } =
-    useFilters(filteredByCustom, filterConfig);
+    useFiltersNaUrl(filteredByCustom, filterConfig);
   const { sortedData, toggleSort, getSortDirection } = useSorting(
     filteredData,
     { defaultKey: "nome_fantasia", defaultDirection: "asc" },

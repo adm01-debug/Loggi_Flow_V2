@@ -70,7 +70,8 @@ import { FilterBar } from "@/components/common/FilterBar";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { usePagination } from "@/hooks/common/usePagination";
-import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
+import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
+import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useDestaqueAlterado } from "@/hooks/common/useDestaqueAlterado";
 import { useSorting } from "@/hooks/common/useSorting";
 
@@ -226,7 +227,7 @@ export default function Fornecedores() {
     hasActiveFilters,
     totalFiltered,
     totalOriginal,
-  } = useFilters(list, filterConfig);
+  } = useFiltersNaUrl(list, filterConfig);
   const { sortedData, toggleSort, getSortDirection } = useSorting(
     filteredData,
     { defaultKey: "razao_social", defaultDirection: "asc" },
