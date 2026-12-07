@@ -113,6 +113,7 @@ export function RTEFreightAnomalies() {
           <Label htmlFor="anomaly-cnpj">CNPJ Remetente *</Label>
           <Input
             id="anomaly-cnpj"
+            inputMode="numeric"
             value={cnpj}
             onChange={(e) => setCnpj(e.target.value)}
             placeholder="00.000.000/0000-00"

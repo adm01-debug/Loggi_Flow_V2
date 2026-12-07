@@ -38,7 +38,7 @@ export function RTEOrdersPanel() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div><Label>CNPJ Remetente *</Label><Input value={cnpj} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" /></div>
+        <div><Label>CNPJ Remetente *</Label><Input inputMode="numeric" value={cnpj} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" /></div>
         <div><Label>Data Início *</Label><Input type="date" value={startDate} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value)} /></div>
         <div><Label>Data Fim *</Label><Input type="date" value={endDate} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value)} /></div>
         <div><Label>NF (opcional)</Label><Input value={invoiceNumber} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInvoiceNumber(e.target.value)} /></div>

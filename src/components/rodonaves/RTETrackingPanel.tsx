@@ -216,6 +216,7 @@ export function RTETrackingPanel() {
             <div>
               <Label>CNPJ Remetente</Label>
               <Input
+                inputMode="numeric"
                 value={cnpj}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setCnpj(e.target.value)

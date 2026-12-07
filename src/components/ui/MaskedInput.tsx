@@ -8,6 +8,14 @@ interface MaskedInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: boolean;
 }
 
+/** Teclado certo no celular: documento e CEP sao numeros, telefone abre o de ligacao. */
+const TECLADO_POR_MASCARA: Record<MaskedInputProps["maskType"], "numeric" | "tel"> = {
+  cnpj: "numeric",
+  "cpf-cnpj": "numeric",
+  cep: "numeric",
+  phone: "tel",
+};
+
 export const MaskedInput = forwardRef<HTMLInputElement, MaskedInputProps>(
   ({ maskType, onChange, className, error, ...props }, ref) => {
     const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -35,6 +43,7 @@ export const MaskedInput = forwardRef<HTMLInputElement, MaskedInputProps>(
 
     return (
       <Input
+        inputMode={TECLADO_POR_MASCARA[maskType]}
         {...props}
         ref={ref}
         onChange={handleInput}

@@ -74,6 +74,7 @@ export function RTECepAutoFill({
       <div className="flex-1">
         <label className="text-sm font-medium">{label}</label>
         <Input
+          inputMode="numeric"
           value={cep}
           onChange={(e) => setCep(formatCep(e.target.value))}
           placeholder="00000-000"
