@@ -616,6 +616,13 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 150 (tabela vira cartao — lote 1)
+
+- `src/components/common/ResponsiveTable.tsx` deixou de ser codigo morto: ganhou `ariaLabel` (nome da lista/tabela), `onRowClick`/`onSelecionar`/`selecionado`/`rowClassName` e o cartao do celular virou `<ul data-lista-navegavel>` de `<li>` com `aria-current`; o resto das colunas fica atras de "Ver detalhes" (etapa 153) e a tabela do desktop tambem recebe nome acessivel e navegacao por teclado.
+- `src/hooks/ui/useLinhasNavegaveis.ts`: as setas agora acham as linhas em `table` **ou** em `[data-lista-navegavel]` (antes so `tbody` de tabela), entao a etapa 144 vale nos cartoes.
+- `src/pages/CentralRastreamento.tsx`, `src/pages/DashboardCotacoes.tsx` e `src/pages/PainelOTIF.tsx` (lote 1 do plano) trocaram tabela crua por `ResponsiveTable`: no celular viram cartao (sem rolagem lateral), e a coluna que decide a acao vem primeiro (numero/transportadora/status/OTIF); as acoes de cotacao deixaram de existir so no `hover`, agora aparecem tambem no cartao.
+- `src/components/common/ResponsiveTable.test.tsx` (novo): 4 casos — cartoes com coluna essencial e "ver detalhes" no celular; Enter abre e Espaco marca; setas percorrem cartoes; desktop segue tabela com cabecalho e clique. `npx vitest run src/components/common src/pages/__tests__ src/hooks/ui` = 106+ verdes; `npx tsc --noEmit` e `npm run lint:budget` 0/0.
+
 ### Executado — etapa 149 (um so `useIsMobile`)
 
 - `src/hooks/common/useMediaQuery.ts` passou a ser a unica fonte, com os cortes do Tailwind exportados: `CONSULTA_CELULAR` = `(max-width: 767px)`, `CONSULTA_TABLET` = `(min-width: 768px) and (max-width: 1023px)`, `CONSULTA_DESKTOP` = `(min-width: 1024px)`. Antes o celular ia ate 768px inclusive enquanto o `md:` do Tailwind comeca em 768 — a mesma largura recebia os dois layouts.

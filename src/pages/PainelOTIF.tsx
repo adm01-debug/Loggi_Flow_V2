@@ -3,15 +3,8 @@ import { useMemo } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { EmptyState } from "@/components/common/EmptyState";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { ErrorState } from "@/components/common/ErrorState";
 import {
   Target,
@@ -485,82 +478,100 @@ export default function PainelOTIF() {
                 description="Cadastre entregas com transportadoras"
               />
             ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-16">Rank</TableHead>
-                      <TableHead>Transportadora</TableHead>
-                      <TableHead className="text-center">Entregas</TableHead>
-                      <TableHead className="text-center">No Prazo</TableHead>
-                      <TableHead className="text-center">Atrasadas</TableHead>
-                      <TableHead className="text-center">OTIF</TableHead>
-                      <TableHead className="text-center">Tempo Médio</TableHead>
-                      <TableHead className="text-right">Custo Total</TableHead>
-                      <TableHead className="text-center">
-                        Classificação
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {transportadoraStats.map((t, index) => (
-                      <motion.tr
-                        key={t.id}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.05 }}
-                        className="border-b"
-                      >
-                        <TableCell className="font-bold text-lg">
-                          {getRankIcon(index)}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <Truck className="w-4 h-4 text-muted-foreground" />
-                            <span className="font-medium">
-                              {t.nome_fantasia}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-center">
-                          {t.total_entregas}
-                        </TableCell>
-                        <TableCell className="text-center text-success font-medium">
-                          {t.entregas_no_prazo}
-                        </TableCell>
-                        <TableCell className="text-center text-destructive font-medium">
-                          {t.entregas_atrasadas}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <div className="space-y-1">
-                            <span
-                              className={`font-bold ${getOTIFColor(t.otif_rate)}`}
-                            >
-                              {t.otif_rate.toFixed(1)}%
-                            </span>
-                            <Progress value={t.otif_rate} className="h-1.5" />
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <div className="flex items-center justify-center gap-1">
-                            <Timer className="w-3 h-3 text-muted-foreground" />
-                            {t.tempo_medio_dias.toFixed(1)}d
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-right font-medium">
-                          R${" "}
-                          {t.custo_total.toLocaleString("pt-BR", {
-                            minimumFractionDigits: 2,
-                          })}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          {getOTIFBadge(t.otif_rate)}
-                        </TableCell>
-                      </motion.tr>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+              <ResponsiveTable
+                ariaLabel="Desempenho por transportadora"
+                data={transportadoraStats}
+                keyExtractor={(t) => t.id}
+                columns={[
+                  {
+                    key: "rank",
+                    header: "Rank",
+                    priority: 1,
+                    headClassName: "w-16",
+                    className: "font-bold text-lg",
+                    render: (t) => getRankIcon(transportadoraStats.indexOf(t)),
+                  },
+                  {
+                    key: "transportadora",
+                    header: "Transportadora",
+                    priority: 1,
+                    render: (t) => (
+                      <div className="flex items-center gap-2">
+                        <Truck className="w-4 h-4 text-muted-foreground" />
+                        <span className="font-medium">{t.nome_fantasia}</span>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "entregas",
+                    header: "Entregas",
+                    priority: 2,
+                    headClassName: "text-center",
+                    className: "text-center",
+                    render: (t) => t.total_entregas,
+                  },
+                  {
+                    key: "no_prazo",
+                    header: "No Prazo",
+                    priority: 2,
+                    headClassName: "text-center",
+                    className: "text-center text-success font-medium",
+                    render: (t) => t.entregas_no_prazo,
+                  },
+                  {
+                    key: "atrasadas",
+                    header: "Atrasadas",
+                    priority: 2,
+                    headClassName: "text-center",
+                    className: "text-center text-destructive font-medium",
+                    render: (t) => t.entregas_atrasadas,
+                  },
+                  {
+                    key: "otif",
+                    header: "OTIF",
+                    priority: 1,
+                    headClassName: "text-center",
+                    render: (t) => (
+                      <div className="space-y-1">
+                        <span className={`font-bold ${getOTIFColor(t.otif_rate)}`}>
+                          {t.otif_rate.toFixed(1)}%
+                        </span>
+                        <Progress value={t.otif_rate} className="h-1.5" />
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "tempo",
+                    header: "Tempo Médio",
+                    priority: 2,
+                    headClassName: "text-center",
+                    className: "text-center",
+                    render: (t) => (
+                      <div className="flex items-center justify-center gap-1">
+                        <Timer className="w-3 h-3 text-muted-foreground" />
+                        {t.tempo_medio_dias.toFixed(1)}d
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "custo",
+                    header: "Custo Total",
+                    priority: 2,
+                    headClassName: "text-right",
+                    className: "text-right font-medium",
+                    render: (t) => (
+                      <>R$ {t.custo_total.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</>
+                    ),
+                  },
+                  {
+                    key: "classificacao",
+                    header: "Classificação",
+                    priority: 1,
+                    headClassName: "text-center",
+                    render: (t) => getOTIFBadge(t.otif_rate),
+                  },
+                ]}
+              />
             )}
           </CardContent>
         </Card>
