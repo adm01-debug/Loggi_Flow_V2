@@ -7,14 +7,6 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
   Dialog,
   DialogContent,
   DialogFooter,
@@ -31,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EmptyState } from "@/components/common/EmptyState";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { ErrorState } from "@/components/common/ErrorState";
 import { StatsCard } from "@/components/common/StatsCard";
 import {
@@ -406,98 +399,112 @@ export default function DashboardCotacoes() {
                 description="Crie cotações na página Cotação Multi-Canal"
               />
             ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Transportadora</TableHead>
-                      <TableHead>Trecho</TableHead>
-                      <TableHead>Canal</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Valor</TableHead>
-                      <TableHead>Prazo</TableHead>
-                      <TableHead>Expira em</TableHead>
-                      <TableHead className="text-right">Ações</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filtered.map((cotacao) => (
-                      <TableRow key={cotacao.id} className="group">
-                        <TableCell className="font-medium">
-                          {cotacao.transportadora?.nome_fantasia || "N/A"}
-                        </TableCell>
-                        <TableCell>
-                          <span className="font-mono text-xs">
-                            {cotacao.origem_estado} → {cotacao.destino_estado}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <CanalBadge canal={cotacao.canal} />
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge
-                            status={cotacao.status}
-                            retryCount={cotacao.retry_count}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          {cotacao.valor_cotado ? (
-                            <span className="font-semibold">
-                              R$ {cotacao.valor_cotado.toFixed(2)}
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground">—</span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {cotacao.prazo_dias ? `${cotacao.prazo_dias}d` : "—"}
-                        </TableCell>
-                        <TableCell>
-                          <TimeRemaining expiresAt={cotacao.expires_at} />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-7 w-7 p-0"
-                              title="Ver Logs"
-                              onClick={() => {
-                                setSelectedCotacao(cotacao);
-                                setLogsDialog(true);
-                              }}
-                            >
-                              <History className="w-3.5 h-3.5" />
-                            </Button>
-                            {cotacao.status === "pendente" && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="h-7 text-xs gap-1"
-                                onClick={() => {
-                                  setSelectedCotacao(cotacao);
-                                  setRespondDialog(true);
-                                }}
-                              >
-                                <Send className="w-3 h-3" /> Registrar
-                              </Button>
-                            )}
-                            {cotacao.status === "respondido" && (
-                              <Button
-                                size="sm"
-                                className="h-7 text-xs gap-1"
-                                onClick={() => selectCotacao.mutate(cotacao.id)}
-                              >
-                                <Award className="w-3 h-3" /> Selecionar
-                              </Button>
-                            )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+              <ResponsiveTable
+                ariaLabel="Cotações"
+                data={filtered}
+                keyExtractor={(cotacao) => cotacao.id}
+                columns={[
+                  {
+                    key: "transportadora",
+                    header: "Transportadora",
+                    priority: 1,
+                    className: "font-medium",
+                    render: (cotacao) => cotacao.transportadora?.nome_fantasia || "N/A",
+                  },
+                  {
+                    key: "trecho",
+                    header: "Trecho",
+                    priority: 1,
+                    render: (cotacao) => (
+                      <span className="font-mono text-xs">
+                        {cotacao.origem_estado} → {cotacao.destino_estado}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "canal",
+                    header: "Canal",
+                    priority: 2,
+                    render: (cotacao) => <CanalBadge canal={cotacao.canal} />,
+                  },
+                  {
+                    key: "status",
+                    header: "Status",
+                    priority: 1,
+                    render: (cotacao) => (
+                      <StatusBadge status={cotacao.status} retryCount={cotacao.retry_count} />
+                    ),
+                  },
+                  {
+                    key: "valor",
+                    header: "Valor",
+                    priority: 1,
+                    render: (cotacao) =>
+                      cotacao.valor_cotado ? (
+                        <span className="font-semibold">R$ {cotacao.valor_cotado.toFixed(2)}</span>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      ),
+                  },
+                  {
+                    key: "prazo",
+                    header: "Prazo",
+                    priority: 2,
+                    render: (cotacao) => (cotacao.prazo_dias ? `${cotacao.prazo_dias}d` : "—"),
+                  },
+                  {
+                    key: "expira",
+                    header: "Expira em",
+                    priority: 2,
+                    render: (cotacao) => <TimeRemaining expiresAt={cotacao.expires_at} />,
+                  },
+                  {
+                    key: "acoes",
+                    header: "Ações",
+                    priority: 1,
+                    headClassName: "text-right",
+                    render: (cotacao) => (
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 w-7 p-0"
+                          title="Ver Logs"
+                          aria-label="Ver logs da cotação"
+                          onClick={() => {
+                            setSelectedCotacao(cotacao);
+                            setLogsDialog(true);
+                          }}
+                        >
+                          <History className="w-3.5 h-3.5" />
+                        </Button>
+                        {cotacao.status === "pendente" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-xs gap-1"
+                            onClick={() => {
+                              setSelectedCotacao(cotacao);
+                              setRespondDialog(true);
+                            }}
+                          >
+                            <Send className="w-3 h-3" /> Registrar
+                          </Button>
+                        )}
+                        {cotacao.status === "respondido" && (
+                          <Button
+                            size="sm"
+                            className="h-7 text-xs gap-1"
+                            onClick={() => selectCotacao.mutate(cotacao.id)}
+                          >
+                            <Award className="w-3 h-3" /> Selecionar
+                          </Button>
+                        )}
+                      </div>
+                    ),
+                  },
+                ]}
+              />
             )}
           </CardContent>
         </Card>

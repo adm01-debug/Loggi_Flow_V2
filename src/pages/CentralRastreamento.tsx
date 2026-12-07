@@ -6,21 +6,13 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { StatsCard } from "@/components/common/StatsCard";
 import { TrackingAlertsPanel } from "@/components/logistics/TrackingAlertsPanel";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { Pagination } from "@/components/common/Pagination";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { usePagination } from "@/hooks/common/usePagination";
-import { useLinhasNavegaveis } from "@/hooks/ui/useLinhasNavegaveis";
 import {
   useUnifiedTracking,
   UnifiedShipment,
@@ -88,7 +80,6 @@ export default function CentralRastreamento() {
   } = useDelayPrediction();
 
   const pagination = usePagination(shipments, { initialPageSize: 20 });
-  const { propsLinha } = useLinhasNavegaveis();
   // Etapa 144: linha marcada com Espaco, para o operador achar onde parou.
   const [linhaMarcada, setLinhaMarcada] = useState<string | null>(null);
 
@@ -301,112 +292,118 @@ export default function CentralRastreamento() {
                   />
                 );
               return (
-                <div className="overflow-x-auto">
-                  <Table aria-label="Remessas rastreadas">
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="w-20">Tipo</TableHead>
-                        <TableHead>Número</TableHead>
-                        <TableHead>Destino</TableHead>
-                        <TableHead>Transportadora</TableHead>
-                        <TableHead className="text-center">Status</TableHead>
-                        <TableHead className="text-center">Previsão</TableHead>
-                        <TableHead className="text-center">Atraso</TableHead>
-                        <TableHead className="w-16" />
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {pagination.paginatedData.map((s, i) => (
-                        <motion.tr
-                          key={s.id}
-                          initial={{ opacity: 0, x: -5 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: i * 0.02 }}
-                          className={cn(
-                            "border-b cursor-pointer hover:bg-muted/50 transition-colors",
-                            s.atrasado && "bg-destructive/5",
-                            linhaMarcada === s.id && "ring-2 ring-inset ring-primary bg-primary/5",
+                <ResponsiveTable
+                  ariaLabel="Remessas rastreadas"
+                  data={pagination.paginatedData}
+                  keyExtractor={(s) => s.id}
+                  onRowClick={(s) => openDetail(s)}
+                  onSelecionar={(s) =>
+                    setLinhaMarcada((atual) => (atual === s.id ? null : s.id))
+                  }
+                  selecionado={(s) => linhaMarcada === s.id}
+                  rowClassName={(s) => (s.atrasado ? "bg-destructive/5" : undefined)}
+                  columns={[
+                    {
+                      key: "tipo",
+                      header: "Tipo",
+                      priority: 1,
+                      headClassName: "w-20",
+                      render: (s) => (
+                        <Badge variant="outline" className="text-[10px]">
+                          {s.tipo === "entrega" ? "📦 Entrega" : "🚚 Coleta"}
+                        </Badge>
+                      ),
+                    },
+                    {
+                      key: "numero",
+                      header: "Número",
+                      priority: 1,
+                      className: "font-mono text-sm font-medium",
+                      render: (s) => s.numero,
+                    },
+                    {
+                      key: "destino",
+                      header: "Destino",
+                      priority: 1,
+                      render: (s) => (
+                        <>
+                          <div className="max-w-[200px] truncate text-sm" title={s.destino}>
+                            {s.destino}
+                          </div>
+                          {s.cliente && (
+                            <span className="text-xs text-muted-foreground">
+                              {s.cliente}
+                            </span>
                           )}
-                          onClick={() => openDetail(s)}
-                          {...propsLinha({
-                            onAbrir: () => openDetail(s),
-                            onSelecionar: () =>
-                              setLinhaMarcada((atual) =>
-                                atual === s.id ? null : s.id,
-                              ),
-                          })}
+                        </>
+                      ),
+                    },
+                    {
+                      key: "transportadora",
+                      header: "Transportadora",
+                      priority: 2,
+                      className: "text-sm",
+                      render: (s) => s.transportadora,
+                    },
+                    {
+                      key: "status",
+                      header: "Status",
+                      priority: 1,
+                      headClassName: "text-center",
+                      render: (s) => (
+                        <Badge
+                          variant="outline"
+                          className="text-[10px]"
+                          style={{ borderColor: s.statusColor, color: s.statusColor }}
                         >
-                          <TableCell>
-                            <Badge variant="outline" className="text-[10px]">
-                              {s.tipo === "entrega"
-                                ? "📦 Entrega"
-                                : "🚚 Coleta"}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="font-mono text-sm font-medium">
-                            {s.numero}
-                          </TableCell>
-                          <TableCell>
-                            <div
-                              className="max-w-[200px] truncate text-sm"
-                              title={s.destino}
-                            >
-                              {s.destino}
-                            </div>
-                            {s.cliente && (
-                              <span className="text-xs text-muted-foreground">
-                                {s.cliente}
-                              </span>
-                            )}
-                          </TableCell>
-                          <TableCell className="text-sm">
-                            {s.transportadora}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <Badge
-                              variant="outline"
-                              className="text-[10px]"
-                              style={{
-                                borderColor: s.statusColor,
-                                color: s.statusColor,
-                              }}
-                            >
-                              {s.statusLabel}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-center text-xs text-muted-foreground">
-                            {formatDate(s.previsao)}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            {s.atrasado ? (
-                              <Badge
-                                variant="destructive"
-                                className="text-[10px]"
-                              >
-                                {s.diasAtraso}d
-                              </Badge>
-                            ) : (
-                              <span className="text-xs text-success">✓</span>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-7 w-7"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                navigate(`/entregas/${s.id}`);
-                              }}
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                            </Button>
-                          </TableCell>
-                        </motion.tr>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+                          {s.statusLabel}
+                        </Badge>
+                      ),
+                    },
+                    {
+                      key: "previsao",
+                      header: "Previsão",
+                      priority: 2,
+                      headClassName: "text-center",
+                      className: "text-center text-xs text-muted-foreground",
+                      render: (s) => formatDate(s.previsao),
+                    },
+                    {
+                      key: "atraso",
+                      header: "Atraso",
+                      priority: 1,
+                      headClassName: "text-center",
+                      render: (s) =>
+                        s.atrasado ? (
+                          <Badge variant="destructive" className="text-[10px]">
+                            {s.diasAtraso}d
+                          </Badge>
+                        ) : (
+                          <span className="text-xs text-success">✓</span>
+                        ),
+                    },
+                    {
+                      key: "acoes",
+                      header: "",
+                      priority: 2,
+                      headClassName: "w-16",
+                      render: (s) => (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7"
+                          aria-label={`Abrir ${s.numero}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/entregas/${s.id}`);
+                          }}
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </Button>
+                      ),
+                    },
+                  ]}
+                />
               );
             })()}
           </CardContent>

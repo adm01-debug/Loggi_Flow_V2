@@ -1,0 +1,117 @@
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+
+const modo = vi.hoisted(() => ({ celular: false }));
+
+vi.mock("@/hooks/common/useMediaQuery", () => ({
+  useIsMobile: () => modo.celular,
+}));
+
+import { ResponsiveTable, type ResponsiveColumn } from "./ResponsiveTable";
+
+interface Item {
+  id: string;
+  numero: string;
+  cliente: string;
+  peso: string;
+}
+
+const dados: Item[] = [
+  { id: "a", numero: "ENT-0001", cliente: "Padaria Sol", peso: "12 kg" },
+  { id: "b", numero: "ENT-0002", cliente: "Mercado Luz", peso: "8 kg" },
+];
+
+const colunas: ResponsiveColumn<Item>[] = [
+  { key: "numero", header: "Número", priority: 1, render: (i) => i.numero },
+  { key: "cliente", header: "Cliente", priority: 1, render: (i) => i.cliente },
+  { key: "peso", header: "Peso", priority: 2, render: (i) => i.peso },
+];
+
+/**
+ * Etapa 150 do PLANO_UX_NAVEGACAO_200_ETAPAS: a listagem principal vira
+ * cartoes no celular, com a coluna essencial primeiro e o resto em "ver
+ * detalhes"; no desktop continua tabela.
+ */
+describe("ResponsiveTable (etapa 150)", () => {
+  it("no celular mostra cartoes com as colunas essenciais e os detalhes atras do resumo", () => {
+    modo.celular = true;
+    render(
+      <ResponsiveTable
+        ariaLabel="Remessas rastreadas"
+        data={dados}
+        columns={colunas}
+        keyExtractor={(i) => i.id}
+      />,
+    );
+
+    const lista = screen.getByRole("list", { name: "Remessas rastreadas" });
+    expect(lista.getAttribute("data-lista-navegavel")).toBe("");
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByText("ENT-0001")).toBeTruthy();
+    expect(screen.getAllByText("Ver detalhes")).toHaveLength(2);
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("no celular Enter abre o registro e Espaco marca a linha", () => {
+    modo.celular = true;
+    const abrir = vi.fn();
+    const marcar = vi.fn();
+    render(
+      <ResponsiveTable
+        ariaLabel="Remessas"
+        data={dados}
+        columns={colunas}
+        keyExtractor={(i) => i.id}
+        onRowClick={abrir}
+        onSelecionar={marcar}
+        selecionado={(i) => i.id === "b"}
+      />,
+    );
+
+    const cartoes = screen.getAllByRole("listitem");
+    fireEvent.keyDown(cartoes[0], { key: "Enter" });
+    fireEvent.keyDown(cartoes[0], { key: " " });
+    expect(abrir).toHaveBeenCalledWith(dados[0]);
+    expect(marcar).toHaveBeenCalledWith(dados[0]);
+    expect(cartoes[1].getAttribute("aria-current")).toBe("true");
+    expect(cartoes[0].getAttribute("aria-current")).toBeNull();
+  });
+
+  it("as setas percorrem os cartoes sem mouse", () => {
+    modo.celular = true;
+    render(
+      <ResponsiveTable
+        ariaLabel="Remessas"
+        data={dados}
+        columns={colunas}
+        keyExtractor={(i) => i.id}
+        onRowClick={() => {}}
+      />,
+    );
+
+    const cartoes = screen.getAllByRole("listitem");
+    cartoes[0].focus();
+    fireEvent.keyDown(cartoes[0], { key: "ArrowDown" });
+    expect(document.activeElement).toBe(cartoes[1]);
+  });
+
+  it("no desktop continua tabela com cabecalho e clique na linha", () => {
+    modo.celular = false;
+    const abrir = vi.fn();
+    render(
+      <ResponsiveTable
+        ariaLabel="Remessas rastreadas"
+        data={dados}
+        columns={colunas}
+        keyExtractor={(i) => i.id}
+        onRowClick={abrir}
+      />,
+    );
+
+    expect(screen.getByRole("table", { name: "Remessas rastreadas" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Número" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Peso" })).toBeTruthy();
+    fireEvent.click(screen.getByText("ENT-0002"));
+    expect(abrir).toHaveBeenCalledWith(dados[1]);
+  });
+});

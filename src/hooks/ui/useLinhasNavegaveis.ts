@@ -16,8 +16,11 @@ export interface OpcoesLinha {
  *
  * Setas cima/baixo percorrem as linhas, Home/End vao as pontas, Enter abre o
  * registro e Espaco marca a linha — sem mouse. A navegacao busca as linhas no
- * DOM (`tbody [data-linha-navegavel]`), entao funciona com paginacao e filtro
- * sem precisar passar o array de dados.
+ * DOM (`[data-linha-navegavel]` dentro da tabela ou da lista de cartoes), entao
+ * funciona com paginacao e filtro sem precisar passar o array de dados.
+ *
+ * Etapa 150: no celular a mesma lista e de cartoes (`<ul data-lista-navegavel>`),
+ * e as setas continuam valendo — o contêiner das linhas nao e mais so `table`.
  *
  * So age quando a propria linha esta em foco: tecla dentro de um botao ou
  * checkbox da linha continua sendo do botao.
@@ -28,8 +31,8 @@ export function useLinhasNavegaveis() {
       if (event.target !== event.currentTarget) return;
       const linhas = Array.from(
         event.currentTarget
-          .closest("table")
-          ?.querySelectorAll<HTMLElement>(`tbody [${ATRIBUTO_LINHA}]`) ?? [],
+          .closest("table, [data-lista-navegavel]")
+          ?.querySelectorAll<HTMLElement>(`[${ATRIBUTO_LINHA}]`) ?? [],
       );
       if (linhas.length === 0) return;
       const atual = linhas.indexOf(event.currentTarget);
