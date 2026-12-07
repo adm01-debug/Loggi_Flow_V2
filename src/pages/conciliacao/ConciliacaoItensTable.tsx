@@ -140,7 +140,7 @@ export function ConciliacaoItensTable({
                 render: (item) => (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="Ações do item importado">
+                      <Button variant="ghost" size="icon" aria-label="Ações do item importado">
                         <MoreVertical className="w-4 h-4" />
                       </Button>
                     </DropdownMenuTrigger>

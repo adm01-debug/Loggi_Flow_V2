@@ -142,7 +142,7 @@ export function MobileBottomNav() {
         role="navigation"
         aria-label="Mobile navigation"
       >
-        <div className="flex items-center justify-around h-16 px-2">
+        <div className="flex items-center justify-around min-h-16 px-2">
           {/* Dynamic Mobile Back/Home Button */}
           <button
             onClick={() => {
