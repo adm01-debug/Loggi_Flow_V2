@@ -280,7 +280,7 @@ export default function RastreamentoRealTime() {
             <Button
               variant="outline"
               size="icon"
-              onClick={goBack}
+              onClick={() => goBack("pagina")}
               className="h-12 w-12 rounded-2xl border-2 hover:bg-primary/5"
             >
               <ArrowLeft className="w-5 h-5" />

@@ -15,6 +15,10 @@ import { NavigationContext } from "./navigationContext";
 import { recentPagesStorageKey } from "./recentPagesStorage";
 import { getDeclaredParent } from "./routeParents";
 import type { VisitedPage, NavigationContextValue } from "./navigationContext";
+import {
+  registrarEventoNavegacao,
+  type OrigemVoltar,
+} from "@/lib/telemetriaNavegacao";
 // Route labels for display
 // eslint-disable-next-line react-refresh/only-export-components
 export const routeLabels: Record<string, string> = {
@@ -194,6 +198,15 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     };
     trackPageView();
 
+    // Etapa 194: a troca de tela vira evento de produto em telemetry_logs.
+    // Nao bloqueia a pintura: a tela aparece antes da gravacao terminar.
+    if (user?.id) {
+      registrarEventoNavegacao(
+        { tipo: "tela", rota: currentPath, rotulo: label },
+        user.id,
+      ).catch(() => undefined);
+    }
+
     prevPathRef.current = currentPath;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname, user?.id]);
@@ -206,14 +219,24 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   // Sem entrada anterior, cai no pai da rota atual (registro de rotas) ou "/".
   // `window.history.length > 2` nunca mais e criterio: ele conta a sessao
   // inteira do navegador, nao a navegacao dentro do app.
-  const goBack = useCallback(() => {
-    const target = historyStack[historyStack.length - 2];
-    if (target) {
-      navigate(-1);
-      return;
-    }
-    navigate(getFallbackPath(location.pathname));
-  }, [historyStack, location.pathname, navigate]);
+  const goBack = useCallback(
+    (origem: OrigemVoltar = "cabecalho") => {
+      const previous = historyStack[historyStack.length - 2];
+      const destino = previous ?? getFallbackPath(location.pathname);
+      if (user?.id) {
+        registrarEventoNavegacao(
+          { tipo: "voltar", rota: location.pathname, destino, origem },
+          user.id,
+        ).catch(() => undefined);
+      }
+      if (previous) {
+        navigate(-1);
+        return;
+      }
+      navigate(getFallbackPath(location.pathname));
+    },
+    [historyStack, location.pathname, navigate, user],
+  );
 
   // Etapa 134: Alt+-> vai para o caminho que o Voltar deixou e nunca dispara
   // sem destino.
@@ -305,6 +328,7 @@ export function useNavigationHistory(): NavigationContextValue {
 function useStandaloneNavigation(): NavigationContextValue {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [recentPages] = useState<VisitedPage[]>([]);
   const [stack, setStack] = useState<string[]>([]);
   const prevRef = useRef(location.pathname);
@@ -338,10 +362,23 @@ function useStandaloneNavigation(): NavigationContextValue {
     [],
   );
 
-  const goBack = useCallback(() => {
-    if (stack.length > 1) navigate(-1);
-    else navigate(getFallbackPath(location.pathname));
-  }, [stack.length, location.pathname, navigate]);
+  // Etapa 194: sem provider o destino e o pai declarado; a origem vem do
+  // controle que chamou, para a telemetria diferenciar cabecalho, gesto etc.
+  const goBack = useCallback(
+    (origem: OrigemVoltar = "cabecalho") => {
+      const previous = stack[stack.length - 2];
+      const destino = previous ?? getFallbackPath(location.pathname);
+      if (user?.id) {
+        registrarEventoNavegacao(
+          { tipo: "voltar", rota: location.pathname, destino, origem },
+          user.id,
+        ).catch(() => undefined);
+      }
+      if (previous) navigate(-1);
+      else navigate(getFallbackPath(location.pathname));
+    },
+    [stack, location.pathname, navigate, user],
+  );
 
   const backTargetLabel = getPageLabel(
     stack[stack.length - 2] ?? getFallbackPath(location.pathname),

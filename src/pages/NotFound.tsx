@@ -134,7 +134,7 @@ const NotFound = () => {
             <Button
               size="lg"
               variant="outline"
-              onClick={goBack}
+              onClick={() => goBack("pagina")}
               className="gap-2 min-h-[48px] w-full sm:w-auto"
             >
               <ArrowLeft className="w-5 h-5" />

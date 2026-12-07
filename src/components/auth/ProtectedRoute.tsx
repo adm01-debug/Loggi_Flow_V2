@@ -127,7 +127,7 @@ export function ProtectedRoute({
             ajustar seu perfil.
           </p>
           <div className="flex flex-col sm:flex-row gap-2 justify-center">
-            <Button onClick={goBack} variant="outline" className="gap-2">
+            <Button onClick={() => goBack("pagina")} variant="outline" className="gap-2">
               <ArrowLeft className="w-4 h-4" />
               Voltar para a página anterior
             </Button>

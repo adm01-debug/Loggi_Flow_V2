@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/command";
 import { useGlobalSearch } from "@/hooks/common/useGlobalSearch";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { registrarEventoNavegacao } from "@/lib/telemetriaNavegacao";
 import { useTheme } from "next-themes";
 import { useToast } from "@/hooks/ui/use-toast";
 import { EVENTO_ABRIR_BUSCA } from "@/lib/buscaGlobal";
@@ -34,7 +35,7 @@ export function GlobalSearch() {
   const navigate = useNavigate();
   const location = useLocation();
   const origem = `${location.pathname}${location.search}`;
-  const { signOut, isAdmin } = useAuth();
+  const { signOut, isAdmin, user } = useAuth();
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
 
@@ -62,8 +63,19 @@ export function GlobalSearch() {
 
   // Etapa 039: a busca sai do empilhamento (fecha com `replace`) e o destino
   // recebe a origem, para o Voltar devolver a pessoa a tela de onde buscou.
-  const irPara = (url: string) =>
+  const irPara = (url: string) => {
+    // Etapa 194: a busca registra termo, tamanho do resultado e a escolha.
+    registrarEventoNavegacao(
+      {
+        tipo: "busca",
+        termo: query,
+        resultados: results.length,
+        escolhido: url,
+      },
+      user?.id,
+    ).catch(() => undefined);
     navigate(url, { state: { from: origem } });
+  };
 
   const handleCommand = (callback: () => void) => {
     callback();
