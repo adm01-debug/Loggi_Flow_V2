@@ -308,13 +308,32 @@ export default function Clientes() {
         .eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: (_data, id) => {
       qc.invalidateQueries({ queryKey: ["clientes"] });
       setDlgDel(false);
       setSel(null);
-      toast.success("Cliente movido para lixeira!");
+      // Etapa 073: a exclusao e logica (deleted_at), entao o aviso oferece desfazer.
+      toast.success("Cliente movido para lixeira!", {
+        action: { label: "Desfazer", onClick: () => restoreMut.mutate(id) },
+        duration: 10_000,
+      });
     },
     onError: (e) => toast.error("Erro ao remover: " + e.message),
+  });
+
+  const restoreMut = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from("clientes")
+        .update({ deleted_at: null })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["clientes"] });
+      toast.success("Cliente restaurado!");
+    },
+    onError: (e) => toast.error("Erro ao restaurar: " + e.message),
   });
 
   const bulkDeleteMut = useMutation({
@@ -898,9 +917,8 @@ export default function Clientes() {
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir cliente?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta ação não pode ser desfeita. O cliente "
-              {sel?.nome_fantasia || sel?.razao_social}" será excluído
-              permanentemente.
+              O cliente "{sel?.nome_fantasia || sel?.razao_social}" vai para a
+              lixeira e pode ser restaurado depois.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

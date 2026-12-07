@@ -294,13 +294,32 @@ export default function Fornecedores() {
         .eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: (_data, id) => {
       qc.invalidateQueries({ queryKey: ["fornecedores"] });
       setDlgDel(false);
       setSel(null);
-      toast.success("Fornecedor movido para lixeira!");
+      // Etapa 073: a exclusao e logica (deleted_at), entao o aviso oferece desfazer.
+      toast.success("Fornecedor movido para lixeira!", {
+        action: { label: "Desfazer", onClick: () => restoreMut.mutate(id) },
+        duration: 10_000,
+      });
     },
     onError: (e) => toast.error("Erro ao remover: " + e.message),
+  });
+
+  const restoreMut = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from("fornecedores")
+        .update({ deleted_at: null })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["fornecedores"] });
+      toast.success("Fornecedor restaurado!");
+    },
+    onError: (e) => toast.error("Erro ao restaurar: " + e.message),
   });
 
   const bulkDeleteMut = useMutation({

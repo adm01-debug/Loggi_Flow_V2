@@ -196,12 +196,31 @@ export default function Coletas() {
         .eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: (_data, id) => {
       qc.invalidateQueries({ queryKey: COLETAS_QUERY_KEY });
       setPickupToDelete(null);
-      toast.success("Coleta movida para lixeira!");
+      // Etapa 073: a exclusao e logica (deleted_at), entao o aviso oferece desfazer.
+      toast.success("Coleta movida para lixeira!", {
+        action: { label: "Desfazer", onClick: () => restoreColetaMut.mutate(id) },
+        duration: 10_000,
+      });
     },
     onError: (e) => toast.error("Erro ao remover coleta: " + e.message),
+  });
+
+  const restoreColetaMut = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from("coletas")
+        .update({ deleted_at: null })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: COLETAS_QUERY_KEY });
+      toast.success("Coleta restaurada!");
+    },
+    onError: (e) => toast.error("Erro ao restaurar coleta: " + e.message),
   });
 
   const {

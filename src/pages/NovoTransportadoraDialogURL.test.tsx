@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { cleanup } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
@@ -51,6 +51,8 @@ vi.mock("@/integrations/supabase/client", () => {
   const encadeado = () => {
     cadeia.select = () => cadeia;
     cadeia.is = () => cadeia;
+    // useSmartAlerts (via MainLayout) encadeia `.not(...)` antes do `.limit()`.
+    cadeia.not = () => cadeia;
     cadeia.order = () => cadeia;
     cadeia.limit = () => Promise.resolve({ data: [], error: null });
     return cadeia;
@@ -110,6 +112,26 @@ describe("Transportadoras: modal na URL (etapa 084)", () => {
     montar("/transportadoras");
     await waitFor(() => expect(caminhoAtual).toBe("/transportadoras"));
     expect(screen.queryByText("Nova Transportadora")).not.toBeInTheDocument();
+  });
+
+  it("Esc sem dados fecha sem perguntar e devolve o foco ao gatilho", async () => {
+    montar("/transportadoras?nova-transportadora=1");
+    const titulo = await screen.findByText("Nova Transportadora");
+    const dialogo = titulo.closest('[role="dialog"]') as HTMLElement;
+    // O gatilho e o botao "Nova" da barra de acoes. Ele nao esta no aria-hidden do
+    // modal, entao consultar pela role funciona enquanto o modal esta aberto.
+    const gatilho = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("button"),
+    ).find((b) => b.textContent?.trim().endsWith("Nova"));
+    expect(dialogo).not.toBeNull();
+    expect(gatilho).toBeTruthy();
+
+    fireEvent.keyDown(dialogo, { key: "Escape" });
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: /Nova Transportadora/i })).toBeNull(),
+    );
+    await waitFor(() => expect(document.activeElement).toBe(gatilho));
   });
 
   it("link direto com query mantem o parametro visivel na rota", async () => {
