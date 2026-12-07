@@ -263,8 +263,7 @@ describe("useSmartAlerts prazos criticos", () => {
     };
     expect(opcoes.action.label).toBe("Ver detalhes");
     opcoes.action.onClick();
-    // a acao navega para fora da tela atual (o destino exato esta na lista de bugs)
-    expect(local.href).not.toBe("/");
+    expect(local.href).toBe("/coletas");
   });
 });
 

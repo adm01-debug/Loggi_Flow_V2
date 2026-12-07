@@ -27,6 +27,12 @@ export interface SystemAlert {
   read: boolean;
 }
 
+const ROTAS_ENTIDADE = {
+  coleta: "/coletas",
+  entrega: "/entregas",
+  ocorrencia: "/ocorrencias",
+} as const;
+
 // Store alerts in memory (would be persisted in a real app)
 let alertsStore: SystemAlert[] = [];
 let alertListeners: ((alerts: SystemAlert[]) => void)[] = [];
@@ -67,7 +73,8 @@ const addAlert = (alert: Omit<SystemAlert, "id" | "createdAt" | "read">) => {
             label: "Ver detalhes",
             onClick: () => {
               // Navigate to entity
-              window.location.href = `/${alert.entityType}`;
+              if (alert.entityType)
+                window.location.href = ROTAS_ENTIDADE[alert.entityType];
             },
           }
         : undefined,

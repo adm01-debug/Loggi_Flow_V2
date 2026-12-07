@@ -257,7 +257,7 @@ export function useOnboarding() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const completedSteps = progress?.completed_steps || [];
   const currentStepIndex = progress?.current_step || 0;
-  const isCompleted = progress?.completed_at !== null;
+  const isCompleted = Boolean(progress?.completed_at);
   const progressPercentage = (completedSteps.length / ONBOARDING_STEPS.length) * 100;
 
   const isStepCompleted = useCallback((stepId: string) => {

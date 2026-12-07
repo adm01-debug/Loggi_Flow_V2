@@ -251,4 +251,31 @@ describe("useSLANotifications polling e configuracao", () => {
     expect(mocks.toast).toHaveBeenCalledTimes(1);
     expect(audio.contextos).toHaveLength(0);
   });
+
+  it("aviso ignorado com o tipo desligado reaparece quando o usuario liga o tipo", async () => {
+    instalarNotification("default");
+    dadosPolling(
+      [
+        {
+          id: "1",
+          numero_entrega: "E-11",
+          status: "pendente",
+          previsao_entrega: "2026-12-07T17:00:00.000Z",
+        },
+      ],
+      [],
+    );
+    const { result } = renderHook(() => useSLANotifications());
+    await avancarPolling();
+    expect(mocks.toast).not.toHaveBeenCalled();
+
+    act(() => {
+      result.current.setConfig({
+        ...result.current.config,
+        warningAlerts: true,
+      });
+    });
+    await avancarPolling();
+    expect(mocks.toast).toHaveBeenCalledTimes(1);
+  });
 });

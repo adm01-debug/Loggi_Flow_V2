@@ -138,6 +138,14 @@ describe("useOnboarding — progresso e mutacoes", () => {
     expect(result.current.isStepCompleted("first_delivery")).toBe(false);
   });
 
+  it("usuario novo (sem registro) e carregando nao contam como onboarding concluido", async () => {
+    h.progress = { data: null, error: null };
+    const { result } = setup();
+    expect(result.current.isCompleted).toBe(false);
+    await flush();
+    expect(result.current.isCompleted).toBe(false);
+  });
+
   it("onboarding concluido (completed_at preenchido) marca isCompleted", async () => {
     h.progress = {
       data: andamento({ completed_at: "2026-01-01T00:00:00Z" }),
