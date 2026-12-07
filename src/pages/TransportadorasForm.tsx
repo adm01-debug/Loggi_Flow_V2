@@ -17,6 +17,7 @@ import { UFS } from "@/lib/ufs";
 import { FreightWebhooksTab } from "@/components/transportadoras/FreightWebhooks";
 import { NormalizationMapping } from "@/components/transportadoras/NormalizationMapping";
 import type { FormState, NonApiChannel } from "./TransportadorasForm.schema";
+import { HomologacaoField } from "./TransportadorasHomologacaoField";
 
 type FormFieldsProps = {
   form: FormState;
@@ -139,13 +140,7 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Switch
-            checked={form.homologada}
-            onCheckedChange={(v) => setForm({ ...form, homologada: v })}
-          />
-          <Label>Homologada</Label>
-        </div>
+        <HomologacaoField form={form} setForm={setForm} />
         <div className="flex items-center gap-2">
           <Switch
             checked={form.api_disponivel}

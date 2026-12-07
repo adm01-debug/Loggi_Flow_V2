@@ -12,7 +12,10 @@ export const emptyForm = {
   whatsapp_operacional: "",
   url_rastreamento: "",
   observacoes: "",
-  homologada: true,
+  // RB-092: transportadora nova nasce "a validar". A homologacao (checklist e
+  // avaliador da Logistica) e feita no Singu V2 e chega aqui pela sincronizacao;
+  // o banco recusa ligar por esta tela.
+  homologada: false,
   // Os tres campos abaixo decidem negocio e nenhuma tela os gravava: ficavam no
   // valor de semente para sempre. `score_performance` e o desempenho usado na
   // recomendacao quando a transportadora ainda nao tem historico de entregas

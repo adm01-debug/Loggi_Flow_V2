@@ -158,7 +158,7 @@ export const useTransportadoraRotas = (filters?: RotaFilter) => {
       .select(
         `
         *,
-        transportadora:transportadoras (
+        transportadora:transportadoras!inner (
           id,
           nome_fantasia,
           razao_social,
@@ -171,6 +171,8 @@ export const useTransportadoraRotas = (filters?: RotaFilter) => {
         )
       `,
       )
+      // RB-092: so transportadora homologada entra na cotacao.
+      .eq("transportadora.homologada", true)
       .eq("origem_estado", origemEstado)
       .eq("destino_estado", destinoEstado)
       .eq("ativo", true);
