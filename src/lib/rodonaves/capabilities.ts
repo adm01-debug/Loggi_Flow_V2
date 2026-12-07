@@ -25,10 +25,15 @@ export type RTEGateway =
 export type RTECapabilityStatus =
   "liberado" | "bloqueado" | "offline" | "instavel" | "nao_testado";
 
+/** Natureza do acesso: leitura (GET) ou escrita (POST/PUT/DELETE). */
+export type RTEEscopoTipo = "leitura" | "escrita";
+
 export interface RTECapability {
   readonly action: string;
   readonly gateway: RTEGateway;
   readonly status: RTECapabilityStatus;
+  /** `escrita` quando a ação altera cadastro, cotação ou coleta na RTE. */
+  readonly escopo?: RTEEscopoTipo;
   /** Explicação exibida ao operador quando a ação não está disponível. */
   readonly note?: string;
   /** Ação liberada a ser usada no lugar desta (rota alternativa). */
@@ -85,11 +90,7 @@ const CAPABILITIES: readonly RTECapability[] = [
     fallback: "track-batch",
   },
   { action: "track-batch-by-params", gateway: "tracking", status: "liberado" },
-  {
-    action: "track-batch-by-occurrence",
-    gateway: "tracking",
-    status: "liberado",
-  },
+  { action: "track-batch-by-occurrence", gateway: "tracking", status: "liberado" },
   { action: "tracking-steps", gateway: "tracking", status: "liberado" },
   { action: "delivery-proof", gateway: "tracking", status: "liberado" },
   {
@@ -126,16 +127,8 @@ const CAPABILITIES: readonly RTECapability[] = [
     status: "bloqueado",
     note: "Comprovante de ocorrência pertence ao escopo de operação interna.",
   },
-  {
-    action: "occurrence-receipt-list",
-    gateway: "tracking",
-    status: "bloqueado",
-  },
-  {
-    action: "occurrence-receipt-image",
-    gateway: "tracking",
-    status: "bloqueado",
-  },
+  { action: "occurrence-receipt-list", gateway: "tracking", status: "bloqueado" },
+  { action: "occurrence-receipt-image", gateway: "tracking", status: "bloqueado" },
   {
     action: "orders",
     gateway: "tracking",
@@ -143,7 +136,7 @@ const CAPABILITIES: readonly RTECapability[] = [
     note: "ordersbydaterangepagination responde 403 (sem permissão).",
     fallback: "track-batch",
   },
-  { action: "sync-tracking", gateway: "tracking", status: "liberado" },
+  { action: "sync-tracking", gateway: "tracking", status: "liberado", escopo: "escrita" },
   { action: "resolve-address", gateway: "tracking", status: "liberado" },
 
   // ---------- quotation ----------
@@ -152,36 +145,22 @@ const CAPABILITIES: readonly RTECapability[] = [
     action: "generate-quotation",
     gateway: "quotation",
     status: "instavel",
+    escopo: "escrita",
     note: "Gera protocolo permanente, mas apresenta inconsistências na RTE.",
   },
   {
     action: "generate-first-quotation",
     gateway: "quotation",
     status: "instavel",
+    escopo: "escrita",
     note: "Endpoint retorna HTTP 500 na RTE (bug do servidor).",
   },
-  {
-    action: "digital-carrier-quotation",
-    gateway: "quotation",
-    status: "nao_testado",
-  },
-  {
-    action: "update-quotation-contact",
-    gateway: "quotation",
-    status: "nao_testado",
-  },
-  {
-    action: "update-quotation-invoice-key",
-    gateway: "quotation",
-    status: "nao_testado",
-  },
+  { action: "digital-carrier-quotation", gateway: "quotation", status: "nao_testado", escopo: "escrita" },
+  { action: "update-quotation-contact", gateway: "quotation", status: "nao_testado", escopo: "escrita" },
+  { action: "update-quotation-invoice-key", gateway: "quotation", status: "nao_testado", escopo: "escrita" },
   { action: "cubage-factor", gateway: "quotation", status: "liberado" },
   { action: "deadline", gateway: "quotation", status: "liberado" },
-  {
-    action: "validate-customer-quotation",
-    gateway: "quotation",
-    status: "nao_testado",
-  },
+  { action: "validate-customer-quotation", gateway: "quotation", status: "nao_testado" },
 
   // ---------- pickup ----------
   { action: "pickup-get", gateway: "pickup", status: "liberado" },
@@ -194,24 +173,17 @@ const CAPABILITIES: readonly RTECapability[] = [
     note: "getavaliablepickupdatebyparms responde 403 (sem permissão).",
     fallback: "pickup-available-dates",
   },
-  { action: "pickup-create", gateway: "pickup", status: "nao_testado" },
-  {
-    action: "pickup-create-by-quotation",
-    gateway: "pickup",
-    status: "nao_testado",
-  },
-  { action: "pickup-reschedule", gateway: "pickup", status: "nao_testado" },
-  { action: "pickup-cancel", gateway: "pickup", status: "nao_testado" },
-  {
-    action: "pickup-reschedule-or-finalize",
-    gateway: "pickup",
-    status: "nao_testado",
-  },
-  { action: "pickup-automatic", gateway: "pickup", status: "nao_testado" },
+  { action: "pickup-create", gateway: "pickup", status: "nao_testado", escopo: "escrita" },
+  { action: "pickup-create-by-quotation", gateway: "pickup", status: "nao_testado", escopo: "escrita" },
+  { action: "pickup-reschedule", gateway: "pickup", status: "nao_testado", escopo: "escrita" },
+  { action: "pickup-cancel", gateway: "pickup", status: "nao_testado", escopo: "escrita" },
+  { action: "pickup-reschedule-or-finalize", gateway: "pickup", status: "nao_testado", escopo: "escrita" },
+  { action: "pickup-automatic", gateway: "pickup", status: "nao_testado", escopo: "escrita" },
   {
     action: "pickup-resend-express",
     gateway: "pickup",
     status: "bloqueado",
+    escopo: "escrita",
     note: "Coleta Express requer liberação de escopo junto ao comercial RTE.",
   },
 
@@ -220,6 +192,7 @@ const CAPABILITIES: readonly RTECapability[] = [
     action: "customer-save",
     gateway: "customer",
     status: "bloqueado",
+    escopo: "escrita",
     note: "CRUD de clientes é escopo de operação interna da RTE.",
   },
   { action: "customer-get-by-id", gateway: "customer", status: "bloqueado" },
@@ -233,10 +206,10 @@ const CAPABILITIES: readonly RTECapability[] = [
   { action: "customer-search", gateway: "customer", status: "bloqueado" },
   { action: "customer-search-full", gateway: "customer", status: "bloqueado" },
   { action: "address-list", gateway: "customer", status: "bloqueado" },
-  { action: "address-create", gateway: "customer", status: "bloqueado" },
-  { action: "address-update", gateway: "customer", status: "bloqueado" },
-  { action: "address-delete", gateway: "customer", status: "bloqueado" },
-  { action: "person-update", gateway: "customer", status: "bloqueado" },
+  { action: "address-create", gateway: "customer", status: "bloqueado", escopo: "escrita" },
+  { action: "address-update", gateway: "customer", status: "bloqueado", escopo: "escrita" },
+  { action: "address-delete", gateway: "customer", status: "bloqueado", escopo: "escrita" },
+  { action: "person-update", gateway: "customer", status: "bloqueado", escopo: "escrita" },
 
   // ---------- selfattendance ----------
   {
@@ -279,14 +252,11 @@ const CAPABILITIES: readonly RTECapability[] = [
     action: "self-attendance-quotation",
     gateway: "selfattendance",
     status: "bloqueado",
+    escopo: "escrita",
     note: "nova-cotacao (SelfAttendance) responde 403 (sem permissão).",
     fallback: "quotation",
   },
-  {
-    action: "self-attendance-delivery-time",
-    gateway: "selfattendance",
-    status: "liberado",
-  },
+  { action: "self-attendance-delivery-time", gateway: "selfattendance", status: "liberado" },
 
   // ---------- unittocity ----------
   { action: "unit-to-city", gateway: "unittocity", status: "liberado" },

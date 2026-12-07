@@ -5,9 +5,19 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { FileText, Download, Loader2, Image, Eye, ListOrdered } from 'lucide-react';
+import {
+  canDispatch,
+  capabilityReason,
+  dispatchBlockReason,
+} from "@/lib/rodonaves";
 
 export function RTEDeliveryReceipts() {
   const rte = useRodonavesTracking();
+  // Comprovante de ocorrencia pertence ao escopo interno da RTE (403): o botao
+  // fica desabilitado com o motivo em vez de chamar a edge para falhar.
+  const reasonOf = (action: string) => dispatchBlockReason(action) ?? undefined;
+  const blocked = (action: string) => !canDispatch(action);
+  const noteOf = (action: string) => capabilityReason(action) ?? undefined;
   const [tab, setTab] = useState('proof');
 
   // Single proof
@@ -82,7 +92,11 @@ export function RTEDeliveryReceipts() {
             <Button onClick={() => rte.getDeliveryProof(params)} disabled={rte.isLoadingProof}>
               {rte.isLoadingProof ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}Comprovante Normal
             </Button>
-            <Button variant="outline" onClick={() => rte.getDeliveryProofHQ(params)}>
+            <Button
+              variant="outline"
+              onClick={() => rte.getDeliveryProofHQ(params)}
+              title={noteOf("delivery-proof-hq")}
+            >
               <Download className="w-4 h-4 mr-2" />Comprovante HD
             </Button>
           </div>
@@ -96,7 +110,7 @@ export function RTEDeliveryReceipts() {
             <div><Label>CNPJ Remetente</Label><Input inputMode="numeric" value={cnpj} onChange={e => setCnpj(e.target.value)} /></div>
             <div><Label>Protocolo</Label><Input value={protocolNumber} onChange={e => setProtocolNumber(e.target.value)} /></div>
           </div>
-          <Button onClick={() => rte.getDeliveryInfo({ nfNumero: nfNumero || undefined, cnpjRemetente: cnpj || undefined, protocolNumber: protocolNumber || undefined })} disabled={rte.isLoadingDeliveryInfo}>
+          <Button onClick={() => rte.getDeliveryInfo({ nfNumero: nfNumero || undefined, cnpjRemetente: cnpj || undefined, protocolNumber: protocolNumber || undefined })} disabled={rte.isLoadingDeliveryInfo} title={noteOf("delivery-info")}>
             {rte.isLoadingDeliveryInfo ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Eye className="w-4 h-4 mr-2" />}Consultar Info
           </Button>
           {renderResult(rte.deliveryInfo)}
@@ -108,13 +122,27 @@ export function RTEDeliveryReceipts() {
             <div><Label>Código Ocorrência *</Label><Input value={occurrenceCode} onChange={e => setOccurrenceCode(e.target.value)} /></div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => rte.getOccurrenceReceipt({ billOfLadingId: parseInt(billOfLadingId), occurrenceCode, loadImageContent: true })}>
+            <Button
+              disabled={blocked("occurrence-receipt")}
+              title={reasonOf("occurrence-receipt")}
+              onClick={() => rte.getOccurrenceReceipt({ billOfLadingId: parseInt(billOfLadingId), occurrenceCode, loadImageContent: true })}
+            >
               <FileText className="w-4 h-4 mr-2" />Comprovante
             </Button>
-            <Button variant="outline" onClick={() => rte.getOccurrenceReceiptList({ billOfLadingId: parseInt(billOfLadingId), occurrenceCode })}>
+            <Button
+              variant="outline"
+              disabled={blocked("occurrence-receipt-list")}
+              title={reasonOf("occurrence-receipt-list")}
+              onClick={() => rte.getOccurrenceReceiptList({ billOfLadingId: parseInt(billOfLadingId), occurrenceCode })}
+            >
               <ListOrdered className="w-4 h-4 mr-2" />Lista
             </Button>
-            <Button variant="outline" onClick={() => rte.getOccurrenceReceiptImage({ billOfLadingId: parseInt(billOfLadingId), occurrenceCode })}>
+            <Button
+              variant="outline"
+              disabled={blocked("occurrence-receipt-image")}
+              title={reasonOf("occurrence-receipt-image")}
+              onClick={() => rte.getOccurrenceReceiptImage({ billOfLadingId: parseInt(billOfLadingId), occurrenceCode })}
+            >
               <Image className="w-4 h-4 mr-2" />Imagem
             </Button>
           </div>
@@ -129,10 +157,13 @@ export function RTEDeliveryReceipts() {
             <Input value={batchProtocols} onChange={e => setBatchProtocols(e.target.value)} placeholder="123456, 789012, ..." />
           </div>
           <div className="flex gap-2">
-            <Button onClick={() => rte.getDeliveryReceiptByProtocols({ protocols: batchProtocols.split(',').map(p => p.trim()).filter(Boolean) })}>
+            <Button
+              onClick={() => rte.getDeliveryReceiptByProtocols({ protocols: batchProtocols.split(',').map(p => p.trim()).filter(Boolean) })}
+              title={noteOf("delivery-receipt-by-protocols")}
+            >
               <Download className="w-4 h-4 mr-2" />Baixar por Protocolos
             </Button>
-            <Button variant="outline" onClick={() => {
+            <Button variant="outline" title={noteOf("delivery-receipt-batch")} onClick={() => {
               const protocols = batchProtocols.split(',').map(p => p.trim()).filter(Boolean);
               rte.getDeliveryReceiptBatch({ body: { protocolNumber: protocols } });
             }}>

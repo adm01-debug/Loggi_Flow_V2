@@ -6,9 +6,18 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { Calculator, FileText, Truck, RefreshCw, Key } from "lucide-react";
+import {
+  canDispatch,
+  capabilityWarning,
+  dispatchBlockReason,
+} from "@/lib/rodonaves";
 
 export function RTEAdvancedQuotation() {
   const rte = useRodonavesTracking();
+  // Acao sabidamente bloqueada na RTE nao sai: o botao mostra o motivo.
+  const reasonOf = (action: string) => dispatchBlockReason(action) ?? undefined;
+  const warningOf = (action: string) => capabilityWarning(action) ?? undefined;
+  const blocked = (action: string) => !canDispatch(action);
   const [tab, setTab] = useState("generate");
 
   // Generate quotation
@@ -172,6 +181,8 @@ export function RTEAdvancedQuotation() {
             </div>
           </div>
           <Button
+            disabled={blocked("generate-quotation")}
+            title={reasonOf("generate-quotation")}
             onClick={() =>
               rte.generateQuotation({
                 body: {
@@ -273,6 +284,8 @@ export function RTEAdvancedQuotation() {
             </div>
           </div>
           <Button
+            disabled={blocked("generate-first-quotation")}
+            title={reasonOf("generate-first-quotation")}
             onClick={() =>
               rte.generateFirstQuotation({
                 body: {
@@ -374,6 +387,11 @@ export function RTEAdvancedQuotation() {
             </div>
           </div>
           <Button
+            disabled={blocked("digital-carrier-quotation")}
+            title={
+              reasonOf("digital-carrier-quotation") ??
+              warningOf("digital-carrier-quotation")
+            }
             onClick={() =>
               rte.digitalCarrierQuotation({
                 body: {
@@ -443,6 +461,11 @@ export function RTEAdvancedQuotation() {
             </div>
           </div>
           <Button
+            disabled={blocked("update-quotation-contact")}
+            title={
+              reasonOf("update-quotation-contact") ??
+              warningOf("update-quotation-contact")
+            }
             onClick={() =>
               rte.updateQuotationContact({
                 body: {
@@ -485,6 +508,11 @@ export function RTEAdvancedQuotation() {
             </div>
           </div>
           <Button
+            disabled={blocked("update-quotation-invoice-key")}
+            title={
+              reasonOf("update-quotation-invoice-key") ??
+              warningOf("update-quotation-invoice-key")
+            }
             onClick={() =>
               rte.updateQuotationInvoiceKey({
                 body: {
@@ -512,6 +540,11 @@ export function RTEAdvancedQuotation() {
             />
           </div>
           <Button
+            disabled={blocked("pickup-create-by-quotation")}
+            title={
+              reasonOf("pickup-create-by-quotation") ??
+              warningOf("pickup-create-by-quotation")
+            }
             onClick={() =>
               rte.createPickupByQuotation({
                 body: { QuotationId: pickupQuotationId },
