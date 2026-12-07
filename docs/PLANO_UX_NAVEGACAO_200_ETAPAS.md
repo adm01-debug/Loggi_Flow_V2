@@ -616,6 +616,18 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 170 (ferramenta de estado na URL)
+
+- `src/hooks/common/useUrlState.ts` (novo): `useUrlState(chave, padrao, { modo })`
+  devolve `[valor, definir]`. Le o parametro com o padrao quando ele falta,
+  grava sem recarregar a tela e preserva os outros parametros. Valor igual ao
+  padrao sai da URL; `modo: "replace"` troca o registro do historico em vez de
+  empilhar (busca digitada), e o padrao `push` cria um registro por mudanca.
+- Exportado no barril `src/hooks/index.ts`.
+- `useUrlState.test.tsx`: 5 casos — padrao sem sujar o endereco, nao derruba os
+  outros parametros, limpar volta ao padrao, link colado abre com o valor da
+  URL e `PUSH`/`REPLACE` aparecem no tipo de navegacao.
+
 ### Executado — etapa 169 (regra do que vai para o endereço)
 
 Regra única que os lotes 170–186 seguem. O critério é um só: **se colar o
