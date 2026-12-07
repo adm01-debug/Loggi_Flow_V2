@@ -8,30 +8,50 @@
   .nexus-anomaly-pulse {
     animation: nexus-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
-  
+
   .nexus-anomaly-glitch {
     animation: nexus-glitch 0.3s infinite;
   }
-  
+
   @keyframes nexus-pulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.5); opacity: 0.5; box-shadow: 0 0 30px #ef4444; }
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.5);
+      opacity: 0.5;
+      box-shadow: 0 0 30px #ef4444;
+    }
   }
-  
+
   @keyframes nexus-glitch {
-    0% { transform: translate(0); }
-    20% { transform: translate(-2px, 2px); }
-    40% { transform: translate(-2px, -2px); }
-    60% { transform: translate(2px, 2px); }
-    80% { transform: translate(2px, -2px); }
-    100% { transform: translate(0); }
+    0% {
+      transform: translate(0);
+    }
+    20% {
+      transform: translate(-2px, 2px);
+    }
+    40% {
+      transform: translate(-2px, -2px);
+    }
+    60% {
+      transform: translate(2px, 2px);
+    }
+    80% {
+      transform: translate(2px, -2px);
+    }
+    100% {
+      transform: translate(0);
+    }
   }
 }
 
 @layer base {
   :root {
-    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
-    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-display: "Outfit", system-ui, sans-serif;
 
     /* ===== BASE - Cyberpunk / Dark Tech Mode ===== */
     --background: 222 47% 4%;
@@ -58,7 +78,7 @@
     /* ===== MUTED - Subtle Grey ===== */
     --muted: 222 47% 12%;
     --muted-foreground: 215 20% 65%;
-    
+
     /* ===== HIGH CONTRAST MODE ===== */
     --high-contrast-muted-foreground: 215 20% 85%;
 
@@ -82,7 +102,7 @@
     --warning-foreground: 45 93% 5%;
     --info: 199 89% 48%;
     --info-foreground: 199 89% 98%;
-    
+
     /* ===== GAMIFICATION COLORS ===== */
     --coins: 45 100% 50%;
     --xp: 199 89% 48%;
@@ -90,7 +110,7 @@
     --rank-gold: 45 100% 50%;
     --rank-silver: 0 0% 75%;
     --rank-bronze: 30 50% 45%;
-    
+
     --radius: 0.5rem;
   }
 
@@ -113,7 +133,7 @@
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
   }
-  
+
   /* HIGH CONTRAST MODE */
   .high-contrast {
     --border: 0 0% 100%;
@@ -138,22 +158,24 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  
+
   .font-dyslexic {
-    font-family: 'OpenDyslexic', sans-serif !important;
+    font-family: "OpenDyslexic", sans-serif !important;
   }
 }
 
 :root {
-  --font-scale: 1.0;
+  --font-scale: 1;
   --ui-padding: 1rem;
-  
+
   /* Modern Shadows */
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-lg:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl:
+    0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --shadow-glow-primary: 0 0 15px -3px hsl(var(--primary) / 0.4);
   --shadow-glow-success: 0 0 15px -3px hsl(var(--success) / 0.4);
   --shadow-header: 0 4px 20px -5px rgb(0 0 0 / 0.05);
@@ -190,8 +212,12 @@ body {
   line-height: 1.4;
 }
 
-.p-4 { padding: var(--ui-padding) !important; }
-.md\:p-6 { padding: calc(var(--ui-padding) * 1.5) !important; }
+.p-4 {
+  padding: var(--ui-padding) !important;
+}
+.md\:p-6 {
+  padding: calc(var(--ui-padding) * 1.5) !important;
+}
 
 @layer base {
   * {
@@ -216,7 +242,9 @@ body {
   left: 0;
   width: 100%;
   height: 3px;
-  box-shadow: 0 0 10px hsl(var(--primary)), 0 0 5px hsl(var(--primary));
+  box-shadow:
+    0 0 10px hsl(var(--primary)),
+    0 0 5px hsl(var(--primary));
 }
 
 #nprogress .peg {
@@ -225,8 +253,10 @@ body {
   right: 0px;
   width: 100px;
   height: 100%;
-  box-shadow: 0 0 10px hsl(var(--primary)), 0 0 5px hsl(var(--primary));
-  opacity: 1.0;
+  box-shadow:
+    0 0 10px hsl(var(--primary)),
+    0 0 5px hsl(var(--primary));
+  opacity: 1;
   transform: rotate(3deg) translate(0px, -4px);
 }
 
@@ -296,4 +326,35 @@ html {
 * {
   scrollbar-width: thin;
   scrollbar-color: hsl(var(--muted-foreground) / 0.2) transparent;
+}
+
+/* ETAPA 119: o sistema de menos movimento grava data-reduce-motion no <html>
+   (ReducedMotion.tsx). Antes nada lia esse dado: as animacoes seguiam rodando
+   mesmo com a preferencia do sistema ou com a opcao ligada nos ajustes. */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduce-motion="false"]) *,
+  html:not([data-reduce-motion="false"]) *::before,
+  html:not([data-reduce-motion="false"]) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-reduce-motion="true"] .animate-pulse,
+html[data-reduce-motion="true"] .animate-ping,
+html[data-reduce-motion="true"] .animate-bounce,
+html[data-reduce-motion="true"] .animate-shimmer,
+html[data-reduce-motion="true"] .animate-breathe {
+  animation: none !important;
 }

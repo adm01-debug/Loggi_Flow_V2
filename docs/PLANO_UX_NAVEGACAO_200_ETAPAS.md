@@ -569,3 +569,12 @@ Depois de salvar uma edição, a linha alterada ficava marcada apenas por um avi
 - Novo `src/hooks/common/useDestaqueAlterado.ts`: guarda o id salvo e apaga o destaque sozinho após `DESTAQUE_MS` (2,6 s), reiniciando o tempo se outro registro for salvo.
 - **Clientes** e **Fornecedores**: o `onSuccess` da edição destaca o registro salvo e o cartão recebe `ring-2 ring-emerald-500/70` + sombra suave, distinguindo do destaque de seleção (azul).
 - Testes: `useDestaqueAlterado.test.ts` (apaga sozinho; salvar outro troca e reinicia o tempo).
+
+
+### Executado — etapa 119 · o movimento respeita a preferência
+
+`ReducedMotion.tsx` já gravava `data-reduce-motion` no `<html>`, mas **nada lia** o dado: nem CSS, nem componente — só `PageTransition` consultava o contexto.
+
+- `src/index.css`: regras para `@media (prefers-reduced-motion: reduce)` (respeitada a menos que o usuário force movimento em Ajustes) e para `html[data-reduce-motion="true"]`; zera duração de animação/transição e desliga as animações contínuas (`animate-pulse`, `ping`, `bounce`, `shimmer`, `breathe`).
+- `PageTransition.tsx`: `AnimatedPage`, `StaggeredContent` e `StaggeredItem` passaram a consultar `useReducedMotion` — sem cascata e sem deslocamento quando o movimento está reduzido.
+- Teste `src/lib/movimentoReduzido.css.test.ts` trava as três garantias (mídia do sistema, interruptor ligado/desligado, animações contínuas desligadas).

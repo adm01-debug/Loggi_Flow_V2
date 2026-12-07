@@ -38,37 +38,41 @@ const reducedVariants: Variants = {
   exit: { opacity: 0 },
 };
 
-export function PageTransition({ children, mode = "fade" }: PageTransitionProps) {
+export function PageTransition({
+  children,
+  mode = "fade",
+}: PageTransitionProps) {
   const location = useLocation();
   const { direction } = useNavigationHistory();
   // Etapa 012/118: o key fica aqui, entao esta e a animacao de troca de tela do app.
   // Com "reduzir movimento" ligado (sistema ou preferencia salva), so o desvanecer
   // fica: sem deslocamento, sem desfoque, sem giro.
   const { motionEnabled } = useReducedMotion();
-  
+
   const directionalVariants = useMemo(() => {
     const isBack = direction === "back";
     return {
-      initial: { 
-        opacity: 0, 
+      initial: {
+        opacity: 0,
         x: isBack ? -30 : 30,
         filter: "blur(8px)",
       },
-      animate: { 
-        opacity: 1, 
+      animate: {
+        opacity: 1,
         x: 0,
         filter: "blur(0px)",
       },
-      exit: { 
-        opacity: 0, 
+      exit: {
+        opacity: 0,
         x: isBack ? 30 : -30,
         filter: "blur(8px)",
-        zIndex: 0
+        zIndex: 0,
       },
     };
   }, [direction]);
 
-  const fullVariants = mode === "directional" ? directionalVariants : variants[mode];
+  const fullVariants =
+    mode === "directional" ? directionalVariants : variants[mode];
   const activeVariants = motionEnabled ? fullVariants : reducedVariants;
 
   return (
@@ -110,7 +114,9 @@ export function RouteTransition({ children }: { children: ReactNode }) {
         animate="animate"
         exit="exit"
         variants={motionEnabled ? variants.fade : reducedVariants}
-        transition={motionEnabled ? { duration: 0.2, ease: "easeOut" } : { duration: 0.1 }}
+        transition={
+          motionEnabled ? { duration: 0.2, ease: "easeOut" } : { duration: 0.1 }
+        }
         className="w-full h-full"
       >
         {children}
@@ -121,11 +127,13 @@ export function RouteTransition({ children }: { children: ReactNode }) {
 
 // Wrapper for animated route content
 export function AnimatedPage({ children }: { children: ReactNode }) {
+  // Etapa 119: com menos movimento, so o desvanecer (sem deslocamento).
+  const { motionEnabled } = useReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: motionEnabled ? 10 : 0 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
+      transition={{ duration: motionEnabled ? 0.3 : 0.12, ease: "easeOut" }}
     >
       {children}
     </motion.div>
@@ -133,7 +141,16 @@ export function AnimatedPage({ children }: { children: ReactNode }) {
 }
 
 // Staggered list animation for page content
-export function StaggeredContent({ children, className }: { children: ReactNode; className?: string }) {
+export function StaggeredContent({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  // Etapa 119: sem menos movimento, os itens entram em cascata; com menos
+  // movimento, todos aparecem juntos.
+  const { motionEnabled } = useReducedMotion();
   return (
     <motion.div
       className={className}
@@ -143,10 +160,9 @@ export function StaggeredContent({ children, className }: { children: ReactNode;
         hidden: { opacity: 0 },
         visible: {
           opacity: 1,
-          transition: {
-            staggerChildren: 0.1,
-            delayChildren: 0.1,
-          },
+          transition: motionEnabled
+            ? { staggerChildren: 0.1, delayChildren: 0.1 }
+            : { staggerChildren: 0, delayChildren: 0 },
         },
       }}
     >
@@ -155,19 +171,25 @@ export function StaggeredContent({ children, className }: { children: ReactNode;
   );
 }
 
-export function StaggeredItem({ children, className }: { children: ReactNode; className?: string }) {
+export function StaggeredItem({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const { motionEnabled } = useReducedMotion();
   return (
     <motion.div
       className={className}
       variants={{
-        hidden: { opacity: 0, y: 20 },
-        visible: { 
-          opacity: 1, 
+        hidden: { opacity: 0, y: motionEnabled ? 20 : 0 },
+        visible: {
+          opacity: 1,
           y: 0,
-          transition: {
-            duration: 0.4,
-            ease: [0.25, 0.1, 0.25, 1],
-          },
+          transition: motionEnabled
+            ? { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }
+            : { duration: 0 },
         },
       }}
     >
