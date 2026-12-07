@@ -22,6 +22,35 @@ export function rememberRouteBeforeAuth(path: string) {
   }
 }
 
+// Etapa 178 do plano de UX: expirar a sessao avisa em vez de sumir com a tela.
+const SESSION_EXPIRED_KEY = "auth:sessaoExpirada";
+
+/** Guarda a tela atual (com os filtros) como destino do proximo login. */
+export function rememberCurrentRoute() {
+  if (typeof window === "undefined") return;
+  rememberRouteBeforeAuth(`${window.location.pathname}${window.location.search}`);
+}
+
+/** Marca que a sessao caiu por tempo: o login avisa a pessoa ao reaparecer. */
+export function markSessionExpired() {
+  try {
+    sessionStorage.setItem(SESSION_EXPIRED_KEY, "1");
+  } catch {
+    // storage bloqueado: segue sem o aviso
+  }
+}
+
+/** Le e limpa a marca de sessao expirada (uma vez por login). */
+export function consumeSessionExpired(): boolean {
+  try {
+    const marcado = sessionStorage.getItem(SESSION_EXPIRED_KEY) === "1";
+    sessionStorage.removeItem(SESSION_EXPIRED_KEY);
+    return marcado;
+  } catch {
+    return false;
+  }
+}
+
 export function consumeRememberedRoute(): string {
   try {
     const path = sessionStorage.getItem(RETURN_TO_KEY);

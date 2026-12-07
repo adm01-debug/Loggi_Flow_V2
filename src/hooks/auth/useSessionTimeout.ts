@@ -1,6 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
+import {
+  markSessionExpired,
+  rememberCurrentRoute,
+} from "@/services/api/authService";
 
 // Session configuration
 const SESSION_DURATION_HOURS = 24;
@@ -42,6 +46,9 @@ export function useSessionTimeout() {
   }, []);
 
   const signOut = useCallback(async () => {
+    // Etapa 178: sair nao custa o trabalho em andamento — a tela onde a pessoa
+    // estava fica guardada e o proximo login devolve ela para la.
+    rememberCurrentRoute();
     try {
       await supabase.auth.signOut();
     } catch {
@@ -72,6 +79,7 @@ export function useSessionTimeout() {
       }
 
       if (isExpired) {
+        markSessionExpired();
         signOut();
       }
     };

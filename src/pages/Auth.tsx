@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useDestinoPosLogin } from "@/hooks/auth/useDestinoPosLogin";
+import { consumeSessionExpired } from "@/services/api/authService";
 import { useToast } from "@/hooks/ui/use-toast";
 import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -71,6 +72,15 @@ export default function Auth() {
     if (!authLoading && user)
       navigate(destinoPosLogin(), { replace: true });
   }, [user, authLoading, navigate, destinoPosLogin]);
+
+  // Etapa 178: quem caiu por tempo precisa saber por que voltou ao login.
+  useEffect(() => {
+    if (consumeSessionExpired())
+      toast({
+        title: "Sessão expirada",
+        description: "Entre de novo que voltamos para a tela onde você estava.",
+      });
+  }, [toast]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
