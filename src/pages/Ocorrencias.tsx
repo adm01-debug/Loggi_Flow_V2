@@ -25,6 +25,7 @@ import {
   Calendar,
   MessageSquare,
   Camera,
+  Trash2,
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
@@ -73,6 +74,8 @@ import { useSorting } from "@/hooks/common/useSorting";
 import { useComments } from "@/hooks/common/useComments";
 import { useImageUpload } from "@/hooks/data/useImageUpload";
 import { useEntityHistory } from "@/hooks/security/useEntityHistory";
+import { useAuth } from "@/hooks/auth/useAuth";
+import { useExcluirOcorrencia } from "@/hooks/logistics/useExcluirOcorrencia";
 
 interface Ocorrencia {
   id: string;
@@ -134,6 +137,8 @@ export default function Ocorrencias() {
   const [form, setForm] = useState(emptyForm);
   // Etapa 076: Esc e clique fora só abandonam a ocorrência depois de confirmar.
   const { confirm } = useConfirm();
+  const { isAdmin } = useAuth();
+  const excluirMut = useExcluirOcorrencia();
   const formSujo = JSON.stringify(form) !== JSON.stringify(emptyForm);
   const guardNovo = useDirtyDialogGuard({
     isDirty: formSujo && dlgCreate,
@@ -677,6 +682,30 @@ export default function Ocorrencias() {
                             >
                               <CheckCircle2 className="w-4 h-4 mr-2" />
                               Resolver
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                        {isAdmin && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive"
+                              onClick={() =>
+                                confirm({
+                                  type: "danger",
+                                  title: "Excluir ocorrência?",
+                                  description:
+                                    "Isto apaga a ocorrência, sem volta. Use só para registro feito por engano.",
+                                  verb: "Excluir",
+                                  onConfirm: () =>
+                                    excluirMut
+                                      .mutateAsync(o.id)
+                                      .catch(() => undefined),
+                                })
+                              }
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Excluir
                             </DropdownMenuItem>
                           </>
                         )}

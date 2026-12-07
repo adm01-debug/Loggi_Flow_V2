@@ -26,9 +26,9 @@ const { assertGravou } = await import("@/lib/conflitoVersao");
 function urlExpirada(): string {
   const exp = Math.floor(Date.now() / 1000) - 3600;
   const payload = btoa(JSON.stringify({ exp }))
-    .replaceAll("=", "")
     .replace(/\+/g, "-")
-    .replace(/\//g, "_");
+    .replace(/\//g, "_")
+    .replace(/=/g, "");
   return `https://x.supabase.co/storage/v1/object/sign/documents/entregas/1/a.pdf?token=h.${payload}.s`;
 }
 

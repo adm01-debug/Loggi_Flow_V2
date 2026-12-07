@@ -2,7 +2,7 @@
 -- quem entregou nem a observação. Fluxo: purchased/pending -> delivered (redeemed_at = data da entrega).
 -- Sem DDL de policy: "Admins podem atualizar compras" (UPDATE, has_role admin) e
 -- "Admins podem ver todas compras" (SELECT) já existem no banco vivo (conferido em 2026-12-07).
--- Não usa SECURITY DEFINER.
+-- Esta migration nao cria funcao nem view: so colunas, comentarios e trigger.
 
 ALTER TABLE public.reward_purchases
   ADD COLUMN IF NOT EXISTS delivered_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
