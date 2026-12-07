@@ -555,3 +555,8 @@ mensagem.
 - Botões que disparam gravação passaram a bloquear e a mostrar pendência: "Marcar todas como lidas" (Notificações), Salvar do webhook Bitrix (com "Salvando..."), excluir webhook, excluir agendamento de relatório e excluir alerta de custo; o interruptor do webhook fica desabilitado durante a gravação.
 - Levantamento: os 10 botões `type="submit"` do app e os de salvar/editar de Clientes, Fornecedores, FretesInternos, Ocorrências, Aprovação de Reset, observabilidade de banco e Cotação de Frete já tinham `disabled` + indicador; verificados um a um.
 - Notificações: os dois `toast.error("Erro")` viraram mensagem do catálogo (etapas 108/109) e a tela de erro da listagem passou a usar `ErrorState`.
+
+### Executado — etapa 116 (atualização otimista)
+
+- Kanban de entregas: o cartão muda de coluna no instante do soltar; a lista anterior fica guardada e volta sozinha se a gravação falhar (transição recusada, conflito de versão ou rede). O banco só confirma depois.
+- Notificações: "marcar como lida" atualiza o aviso na hora e derruba a contagem de não lidas, com reversão em caso de erro (`marcarLidaNaTela` no hook + `ajustarContagem`).
