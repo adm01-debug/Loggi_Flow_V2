@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { useMediaQuery } from "@/hooks/common/useMediaQuery";
+import { useIsMobile } from "@/hooks/common/useMediaQuery";
 import {
   Table,
   TableBody,
@@ -37,7 +37,7 @@ export function ResponsiveTable<T>({
   className,
   emptyState,
 }: ResponsiveTableProps<T>) {
-  const isMobile = useMediaQuery("(max-width: 768px)");
+  const isMobile = useIsMobile();
 
   if (data.length === 0 && emptyState) {
     return <>{emptyState}</>;

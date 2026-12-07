@@ -616,6 +616,13 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 149 (um so `useIsMobile`)
+
+- `src/hooks/common/useMediaQuery.ts` passou a ser a unica fonte, com os cortes do Tailwind exportados: `CONSULTA_CELULAR` = `(max-width: 767px)`, `CONSULTA_TABLET` = `(min-width: 768px) and (max-width: 1023px)`, `CONSULTA_DESKTOP` = `(min-width: 1024px)`. Antes o celular ia ate 768px inclusive enquanto o `md:` do Tailwind comeca em 768 — a mesma largura recebia os dois layouts.
+- `src/hooks/ui/use-mobile.tsx` deixou de ser um segundo hook e virou `export { useIsMobile }` do arquivo unico; o `sidebar.tsx` continua importando pelo caminho antigo sem mudanca.
+- `src/components/analytics/DrillDownModal.tsx` e `src/components/common/ResponsiveTable.tsx` trocaram o `useMediaQuery("(max-width: 768px)")` escrito a mao por `useIsMobile()` — os tres limites diferentes viraram um.
+- `src/hooks/common/useMediaQuery.test.ts`: os casos de breakpoint passaram a ler as constantes exportadas (nenhuma string duplicada) e entraram 2 casos novos — os tres cortes valem 767/768-1023/1024 e o caminho antigo devolve exatamente o mesmo hook. `npx vitest run src/hooks/common/useMediaQuery.test.ts src/components/ui` = 33 verdes; `npx tsc --noEmit` e `npm run lint:budget` 0/0.
+
 ### Executado — etapa 148 (testes de teclado) e fim da Fase 7
 
 - `src/components/accessibility/SkipLinks.test.tsx` (novo): 3 casos — os atalhos de salto sao os primeiros a receber o foco e estao na ordem certa; `irParaConteudoPrincipal()` (Alt+C) move o foco para o `<main>`; o link de salto aponta para `#main-content`.
