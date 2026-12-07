@@ -1,16 +1,29 @@
 import { WifiOff, RefreshCw, CloudOff } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useOnlineStatus } from "@/hooks/common/useOnlineStatus";
+import { useFilaPendencias } from "@/hooks/common/useFilaPendencias";
 import { motion } from "framer-motion";
 
+/**
+ * Etapa 123 do plano de UX: antes o aviso so dizia "algumas funcionalidades
+ * podem estar indisponiveis". Agora diz o que continua funcionando, o que esta
+ * em fila (etapa 124) e o que fazer.
+ */
 export function OfflineBanner() {
   const { isOnline } = useOnlineStatus();
+  const { total } = useFilaPendencias();
 
   const handleRetry = () => {
     window.location.reload();
   };
 
   if (isOnline) return null;
+
+  const emFila =
+    total === 1
+      ? "1 operação aguardando conexão."
+      : `${total} operações aguardando conexão.`;
 
   return (
     <motion.div
@@ -23,8 +36,18 @@ export function OfflineBanner() {
           <WifiOff className="w-4 h-4" />
           <span className="font-medium">Você está offline</span>
           <span className="hidden sm:inline text-warning-foreground/80">
-            — Algumas funcionalidades podem estar indisponíveis
+            — consultar o que já foi carregado continua funcionando; salvar
+            fica em fila e envia ao reconectar.
           </span>
+          <span className="text-warning-foreground/90">{emFila}</span>
+          {total > 0 && (
+            <Link
+              to="/pendencias"
+              className="underline underline-offset-2 hover:text-warning-foreground"
+            >
+              Ver pendências
+            </Link>
+          )}
           <Button
             variant="secondary"
             size="sm"

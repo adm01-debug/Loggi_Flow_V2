@@ -47,6 +47,8 @@ const RastreamentoMotorista = lazy(
   () => import("./pages/RastreamentoMotorista"),
 );
 const Notificacoes = lazy(() => import("./pages/Notificacoes"));
+// Etapa 124: fila de operacoes feitas sem conexao.
+const Pendencias = lazy(() => import("./pages/Pendencias"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const RastreamentoPublico = lazy(() => import("./pages/RastreamentoPublico"));
 const APIDocumentation = lazy(() => import("./pages/APIDocumentation"));
@@ -199,6 +201,7 @@ function AppRoutes() {
         <Route path="/mapa-rotas" element={<ProtectedRoute><MapaRotas /></ProtectedRoute>} />
         <Route path="/rastreamento-motorista" element={<ProtectedRoute><RastreamentoMotorista /></ProtectedRoute>} />
         <Route path="/notificacoes" element={<ProtectedRoute><Notificacoes /></ProtectedRoute>} />
+        <Route path="/pendencias" element={<ProtectedRoute><Pendencias /></ProtectedRoute>} />
         <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
         <Route path="/loja" element={<ProtectedRoute><LojaRecompensas /></ProtectedRoute>} />
         <Route path="/conciliacao" element={<ProtectedRoute><ConciliacaoFinanceira /></ProtectedRoute>} />

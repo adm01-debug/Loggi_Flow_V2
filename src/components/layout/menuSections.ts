@@ -10,6 +10,7 @@ import {
   Award,
   BarChart3,
   Bell,
+  CloudOff,
   Box,
   Building2,
   Calculator,
@@ -165,6 +166,7 @@ export const gamificationItems = [
   { title: "Conquistas", url: "/conquistas", icon: Zap },
   { title: "Loja", url: "/loja", icon: Package },
   { title: "Notificações", url: "/notificacoes", icon: Bell },
+  { title: "Pendências", url: "/pendencias", icon: CloudOff },
 ];
 
 export const adminItems = [

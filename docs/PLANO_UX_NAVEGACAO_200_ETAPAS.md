@@ -604,3 +604,14 @@ Uma regra só, lida da fonte única de navegação (`useNavigationHistory().dire
 - Qualquer outra entrada (menu, link, busca, atalho) → começa no topo.
 
 Antes, a posição era retomada em *toda* chegada à tela, então abrir Clientes pelo menu de novo caía no meio da lista. `registrarPosicao`/`posicaoSalva` foram exportados para teste. `ScrollRestoration.test.tsx`: entrar abre no topo; voltar retoma 640 px.
+
+
+### Executado — etapas 123 e 124 · aviso de offline útil e fila de pendências visível
+
+A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem nenhum leitor**: o usuário achava que tinha salvo e nada era reenviado; o aviso de offline dizia apenas "algumas funcionalidades podem estar indisponíveis".
+
+- `src/lib/filaPendencias.ts`: formato e armazenamento únicos (`pendingOperations`), leitura tolerante a lixo, gravação que avisa a mesma aba e as outras abas, remoção por id e descrição em linguagem de negócio ("Alterar Entrega").
+- `useFilaPendencias`: leitura reativa usada pelo **banner** e pela **tela** — nunca discordam.
+- `OfflineBanner`: diz o que continua funcionando, o que fica em fila, **quantas operações** esperam e link para a lista.
+- Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
+- Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
