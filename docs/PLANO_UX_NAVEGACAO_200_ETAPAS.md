@@ -616,6 +616,14 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 159 (acoes rapidas revistas)
+
+- `src/components/layout/MobileQuickActions.tsx`: o botao flutuante ficava fixo em `bottom-[90px] right-6` sem nunca sair do caminho. Ganhou `useBotaoSomeAoRolar`: ao descer a pagina ele recolhe para baixo com transicao e libera o toque; ao subir (ou rolar menos de 96px do topo) volta. Com o menu aberto ele nunca se esconde.
+- Escuta de `scroll` com `capture` no `window`, entao funciona tanto na rolagem da pagina quanto na rolagem interna do `<main className="overflow-y-auto">` do `MainLayout`.
+- Botao principal ganhou `aria-label` (Abrir/Fechar acoes rapidas) e `aria-expanded`; o fundo escuro do menu aberto virou `role="button"` com rotulo e `data-alvo-compacto` (a regra de 44px da etapa 155 nao infla a area de toque que cobre a tela).
+- Posicao `bottom-[90px]` mantem o botao acima da barra inferior (`min-h-16` + safe area) em todas as telas.
+- `npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0.
+
 ### Executado — etapa 157 (barra inferior com destino coerente)
 
 - `src/components/layout/MobileBottomNav.tsx`: a comparacao era `location.pathname === path`, entao nas rotas filhas (`/envios/:id` aberta em `Envios.tsx:707,975` e `/coletas/:id` em `Coletas.tsx:910`) nenhuma aba ficava marcada. Agora o prefixo tambem marca a aba (aba raiz `/` continua exata).
