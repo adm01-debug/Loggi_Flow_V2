@@ -75,19 +75,43 @@ describe("rótulos PT-BR", () => {
     expect(rotuloUpload("failed")).toBe("Falhou");
     expect(rotuloUpload("x")).toBe("x");
     expect(rotuloOcr("processed")).toBe("OCR concluído");
+    expect(rotuloOcr("not_implemented")).toBe("OCR não executado");
     expect(rotuloOcr(null)).toBe("—");
   });
 });
 
 describe("mapearRegistro", () => {
-  it("marca falha por status ou por mensagem de erro", () => {
+  it("falha é só upload_status failed; error_message de OCR não conta", () => {
     expect(mapearRegistro(linha(), new Map()).falhou).toBe(false);
     expect(
       mapearRegistro(linha({ upload_status: "failed" }), new Map()).falhou,
     ).toBe(true);
+    // Caso real da edge ocr-receipt-processor: upload ok + OCR não implementado.
+    const ok = mapearRegistro(
+      linha({
+        ocr_status: "not_implemented",
+        error_message: "OCR automático não implementado nesta function.",
+      }),
+      new Map(),
+    );
+    expect(ok.falhou).toBe(false);
+    expect(ok.destacarErro).toBe(false);
+    expect(ok.statusOcr).toBe("not_implemented");
+  });
+
+  it("destaca erro quando o upload ou o OCR falharam", () => {
     expect(
-      mapearRegistro(linha({ error_message: "RLS" }), new Map()).falhou,
+      mapearRegistro(
+        linha({ upload_status: "failed", error_message: "RLS" }),
+        new Map(),
+      ).destacarErro,
     ).toBe(true);
+    const ocr = mapearRegistro(
+      linha({ ocr_status: "failed", error_message: "timeout" }),
+      new Map(),
+    );
+    expect(ocr.falhou).toBe(false);
+    expect(ocr.destacarErro).toBe(true);
   });
 
   it("resolve nome do usuário e número da entrega, com null quando faltam", () => {
