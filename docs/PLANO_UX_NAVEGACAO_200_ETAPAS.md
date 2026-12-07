@@ -616,6 +616,28 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 174 (página e ordenação no endereço)
+
+- `usePagination` e `useSorting` ganharam um **modo controlado** opcional
+  (`page`/`onPageChange`, `pageSize`/`onPageSizeChange`, `sort`/`onSortChange`).
+  Sem essas opções o comportamento antigo (estado interno) continua idêntico —
+  nenhum consumidor fora do escopo mudou.
+- Dois hooks novos, com a mesma superfície dos originais:
+  - `usePaginacaoNaUrl` grava `?pagina` e `?tamanho`; valor igual ao padrão sai
+    do endereço; trocar o tamanho grava tamanho e volta para a página 1 numa
+    **única** escrita (duas escritas no mesmo clique se desfazem, etapa 171).
+  - `useOrdenacaoNaUrl` grava `?ordem=campo:asc`; chave inexistente nas linhas
+    (link editado à mão) é ignorada e a lista volta ao padrão.
+- Aplicados nas 13 telas de listagem: Envios, Coletas, Clientes,
+  Fornecedores, Transportadoras, Ocorrências, Fretes Internos,
+  Alertas de Custo, Ranking, Loja de Recompensas, Central de Rastreamento,
+  Gestão de Box e Conquistas. Voltar do navegador desfaz a troca de página e
+  de ordenação; o link colado abre na mesma página e na mesma ordem.
+- Ficaram de fora os painéis internos (trilha de auditoria, gestão de fretes,
+  Melhor Envio): não são destino de link — a URL é a da tela que os hospeda.
+- `src/pages/LojaRecompensas.test.tsx` passou a renderizar dentro de
+  `MemoryRouter`: a página agora lê a URL, e o teste montava a tela sem router.
+
 ### Executado — etapa 173 (filtros no endereço — lote 3)
 
 - **Central de Rastreamento**: busca (`q`, digitada e por scanner) e aba de

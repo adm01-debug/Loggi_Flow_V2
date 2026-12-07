@@ -54,10 +54,10 @@ import { FilterBar } from "@/components/common/FilterBar";
 import { ScannerButton } from "@/components/scanner/ScannerButton";
 import { VirtualizedList } from "@/components/common/VirtualizedList";
 import { RealtimeBadge } from "@/components/common/RealtimeBadge";
-import { usePagination } from "@/hooks/common/usePagination";
+import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
 import type { FilterConfig } from "@/hooks/common/useFilters";
-import { useSorting } from "@/hooks/common/useSorting";
+import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { PickupDialog } from "@/components/coletas/PickupDialog";
 import { PickupDetailsDialog } from "@/components/coletas/PickupDetailsDialog";
@@ -345,11 +345,11 @@ export default function Coletas() {
     totalFiltered,
     totalOriginal,
   } = useFiltersNaUrl(coletas, filterConfig);
-  const { sortedData } = useSorting(filteredData, {
+  const { sortedData } = useOrdenacaoNaUrl(filteredData, {
     defaultKey: "created_at",
     defaultDirection: "desc",
   });
-  const pagination = usePagination(sortedData, { initialPageSize: 10 });
+  const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 10 });
 
   const stats = useMemo(() => {
     const finalizadas = coletas.filter((c) => c.status === "finalizada");

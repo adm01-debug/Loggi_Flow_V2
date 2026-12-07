@@ -49,9 +49,9 @@ import { useGamification } from "@/hooks/gamification/useGamification";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
-import { usePagination } from "@/hooks/common/usePagination";
+import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
-import { useSorting } from "@/hooks/common/useSorting";
+import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 
 type AchievementRarity = "common" | "rare" | "epic" | "legendary";
 
@@ -309,11 +309,11 @@ export default function Conquistas() {
     totalFiltered,
     totalOriginal,
   } = useFilters(tabFiltered, filterConfig);
-  const { sortedData } = useSorting(filteredData, {
+  const { sortedData } = useOrdenacaoNaUrl(filteredData, {
     defaultKey: "unlocked",
     defaultDirection: "desc",
   });
-  const pagination = usePagination(sortedData, { initialPageSize: 12 });
+  const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 12 });
 
   const stats = useMemo(
     () => ({

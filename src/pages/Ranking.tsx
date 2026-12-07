@@ -23,9 +23,9 @@ import { useGamification } from "@/hooks/gamification/useGamification";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
-import { usePagination } from "@/hooks/common/usePagination";
+import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
-import { useSorting } from "@/hooks/common/useSorting";
+import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -165,11 +165,11 @@ export default function Ranking() {
   );
   const { filteredData, filters, setSearch, clearFilters, hasActiveFilters } =
     useFilters(filteredByLevel, filterConfig);
-  const { sortedData, toggleSort, getSortDirection } = useSorting(
+  const { sortedData, toggleSort, getSortDirection } = useOrdenacaoNaUrl(
     filteredData,
     { defaultKey: "xp", defaultDirection: "desc" },
   );
-  const pagination = usePagination(sortedData, { initialPageSize: 10 });
+  const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 10 });
   const top3 = sortedData.slice(0, 3);
 
   type SortableField = keyof RankUser;

@@ -70,9 +70,9 @@ import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
 import { Timeline } from "@/components/common/Timeline";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
-import { usePagination } from "@/hooks/common/usePagination";
+import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
-import { useSorting } from "@/hooks/common/useSorting";
+import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { useEntityHistory } from "@/hooks/security/useEntityHistory";
 
 type FreteStatus =
@@ -199,11 +199,11 @@ export default function FretesInternos() {
     totalFiltered,
     totalOriginal,
   } = useFilters(fretes, filterConfig);
-  const { sortedData, toggleSort, getSortDirection } = useSorting(
+  const { sortedData, toggleSort, getSortDirection } = useOrdenacaoNaUrl(
     filteredData,
     { defaultKey: "created_at", defaultDirection: "desc" },
   );
-  const pagination = usePagination(sortedData, { initialPageSize: 10 });
+  const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 10 });
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
   const { history } = useEntityHistory({

@@ -70,10 +70,10 @@ import { ImageUploader } from "@/components/common/ImageUploader";
 import { Timeline } from "@/components/common/Timeline";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { DetailDialog } from "@/components/common/DetailDialog";
-import { usePagination } from "@/hooks/common/usePagination";
+import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
 import type { FilterConfig } from "@/hooks/common/useFilters";
-import { useSorting } from "@/hooks/common/useSorting";
+import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { useComments } from "@/hooks/common/useComments";
 import { useImageUpload } from "@/hooks/data/useImageUpload";
 import { useEntityHistory } from "@/hooks/security/useEntityHistory";
@@ -233,11 +233,11 @@ export default function Ocorrencias() {
 
   const { filteredData, filters, setSearch, clearFilters, hasActiveFilters } =
     useFiltersNaUrl(filteredByCustom, filterConfig);
-  const { sortedData, toggleSort, getSortDirection } = useSorting(
+  const { sortedData, toggleSort, getSortDirection } = useOrdenacaoNaUrl(
     filteredData,
     { defaultKey: "created_at", defaultDirection: "desc" },
   );
-  const pagination = usePagination(sortedData, { initialPageSize: 10 });
+  const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 10 });
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
   const {

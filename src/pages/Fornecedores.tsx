@@ -69,11 +69,11 @@ import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
-import { usePagination } from "@/hooks/common/usePagination";
+import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
 import { useFiltersNaUrl } from "@/hooks/common/useFiltersNaUrl";
 import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useDestaqueAlterado } from "@/hooks/common/useDestaqueAlterado";
-import { useSorting } from "@/hooks/common/useSorting";
+import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 
 interface Fornecedor {
   id: string;
@@ -228,11 +228,11 @@ export default function Fornecedores() {
     totalFiltered,
     totalOriginal,
   } = useFiltersNaUrl(list, filterConfig);
-  const { sortedData, toggleSort, getSortDirection } = useSorting(
+  const { sortedData, toggleSort, getSortDirection } = useOrdenacaoNaUrl(
     filteredData,
     { defaultKey: "razao_social", defaultDirection: "asc" },
   );
-  const pagination = usePagination(sortedData, { initialPageSize: 12 });
+  const pagination = usePaginacaoNaUrl(sortedData, { initialPageSize: 12 });
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(pagination.paginatedData);
 

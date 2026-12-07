@@ -11,6 +11,12 @@ export interface SortState<T> {
 export interface UseSortingOptions<T> {
   defaultKey?: keyof T;
   defaultDirection?: SortDirection;
+  /**
+   * Etapa 174: ordenacao controlada de fora (a URL). Quando informada, o hook
+   * le dela e delega `toggleSort`/`setSort`/`clearSort` a este setter.
+   */
+  sort?: SortState<T>;
+  onSortChange?: (sort: SortState<T>) => void;
 }
 
 export interface UseSortingReturn<T> {
@@ -27,35 +33,48 @@ export function useSorting<T extends Record<string, any>>(
   data: T[],
   options: UseSortingOptions<T> = {}
 ): UseSortingReturn<T> {
-  const { defaultKey = null, defaultDirection = null } = options;
+  const {
+    defaultKey = null,
+    defaultDirection = null,
+    sort: sortControlado,
+    onSortChange,
+  } = options;
 
-  const [sortState, setSortState] = useState<SortState<T>>({
+  const [sortInterno, setSortInterno] = useState<SortState<T>>({
     key: defaultKey,
     direction: defaultDirection,
   });
 
-  const toggleSort = useCallback((key: keyof T) => {
-    setSortState((prev) => {
-      if (prev.key !== key) {
-        return { key, direction: "asc" };
-      }
-      if (prev.direction === "asc") {
-        return { key, direction: "desc" };
-      }
-      if (prev.direction === "desc") {
-        return { key: null, direction: null };
-      }
-      return { key, direction: "asc" };
-    });
-  }, []);
+  const sortState = sortControlado ?? sortInterno;
 
-  const setSort = useCallback((key: keyof T | null, direction: SortDirection) => {
-    setSortState({ key, direction });
-  }, []);
+  const aplicar = useCallback(
+    (proximo: SortState<T>) => {
+      if (sortControlado !== undefined) onSortChange?.(proximo);
+      else setSortInterno(proximo);
+    },
+    [sortControlado, onSortChange],
+  );
+
+  const toggleSort = useCallback(
+    (key: keyof T) => {
+      if (sortState.key !== key) aplicar({ key, direction: "asc" });
+      else if (sortState.direction === "asc") aplicar({ key, direction: "desc" });
+      else if (sortState.direction === "desc") aplicar({ key: null, direction: null });
+      else aplicar({ key, direction: "asc" });
+    },
+    [aplicar, sortState.key, sortState.direction],
+  );
+
+  const setSort = useCallback(
+    (key: keyof T | null, direction: SortDirection) => {
+      aplicar({ key, direction });
+    },
+    [aplicar],
+  );
 
   const clearSort = useCallback(() => {
-    setSortState({ key: null, direction: null });
-  }, []);
+    aplicar({ key: null, direction: null });
+  }, [aplicar]);
 
   const getSortDirection = useCallback(
     (key: keyof T): SortDirection => {
