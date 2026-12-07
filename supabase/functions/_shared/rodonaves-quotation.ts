@@ -1,0 +1,198 @@
+/**
+ * Cotação Rodonaves (`POST /api/v1/simula-cotacao`, quotation gateway 1.33.26.0).
+ *
+ * O front envia nomes legados em português (`cepOrigem`, `peso`…). A API v3
+ * recusa o corpo legado com 400 "OriginCityId obrigatório" — o gateway passou a
+ * exigir o id da cidade de origem e destino (R1 do plano de transportadoras).
+ */
+
+export interface PackRequest {
+  AmountPackages: number;
+  Weight: number;
+  Length?: number;
+  Height?: number;
+  Width?: number;
+}
+
+export interface QuotationInput {
+  cepOrigem: unknown;
+  cepDestino: unknown;
+  peso: unknown;
+  volumes?: unknown;
+  valorMercadoria?: unknown;
+  cnpjRemetente?: unknown;
+  /** Ids de cidade do TMS (campo `CityId` da ação `city-by-zipcode`). */
+  originCityId?: unknown;
+  destinationCityId?: unknown;
+  packs?: unknown;
+  ncm?: unknown;
+}
+
+export interface QuotationBody {
+  OriginZipCode: string;
+  OriginCityId: number;
+  DestinationZipCode: string;
+  DestinationCityId: number;
+  TotalWeight: number;
+  EletronicInvoiceValue: number;
+  CustomerTaxIdRegistration?: string;
+  TotalPackages?: number;
+  Packs: PackRequest[];
+  NcmCode?: string;
+}
+
+const ONLY_DIGITS = /\D/g;
+const CNPJ_CPF = /^\d{11,14}$/;
+
+export function normalizaCep(valor: unknown): string {
+  return String(valor ?? "").replace(ONLY_DIGITS, "");
+}
+
+/** Aceita número, string numérica ou o objeto `{ CityId }` da busca por CEP. */
+export function normalizaCityId(valor: unknown): number | undefined {
+  const bruto =
+    valor !== null && typeof valor === "object"
+      ? (valor as Record<string, unknown>).CityId
+      : valor;
+  const numero = Number(bruto);
+  return Number.isInteger(numero) && numero > 0 ? numero : undefined;
+}
+
+/** A API recusa `Packs` vazio com medidas, mas aceita `[]` sem medidas. */
+export function normalizaPacks(valor: unknown): PackRequest[] {
+  if (!Array.isArray(valor)) return [];
+  return valor.flatMap((item) => {
+    const pack = item as Record<string, unknown>;
+    const weight = Number(pack.Weight ?? pack.weight);
+    if (!Number.isFinite(weight) || weight <= 0) return [];
+    const amount = Number(pack.AmountPackages ?? pack.amountPackages ?? 1);
+    const dimensao = (chave: string) => {
+      const n = Number(pack[chave] ?? pack[chave.toLowerCase()]);
+      return Number.isFinite(n) && n > 0 ? n : undefined;
+    };
+    return [
+      {
+        AmountPackages: Number.isInteger(amount) && amount > 0 ? amount : 1,
+        Weight: weight,
+        Length: dimensao("Length"),
+        Height: dimensao("Height"),
+        Width: dimensao("Width"),
+      },
+    ];
+  });
+}
+
+/**
+ * Monta o corpo v3. Devolve `undefined` quando falta CEP ou id de cidade, para o
+ * chamador responder 422 explicando qual campo resolver antes de cotar.
+ */
+export function montaSimulacaoCotacao(
+  entrada: QuotationInput,
+): QuotationBody | undefined {
+  const originZip = normalizaCep(entrada.cepOrigem);
+  const destinationZip = normalizaCep(entrada.cepDestino);
+  const originCityId = normalizaCityId(entrada.originCityId);
+  const destinationCityId = normalizaCityId(entrada.destinationCityId);
+  if (!originZip || !destinationZip || !originCityId || !destinationCityId) {
+    return undefined;
+  }
+
+  const peso = Number(entrada.peso);
+  const totalPackages = Number(entrada.volumes);
+  const cnpj = String(entrada.cnpjRemetente ?? "").replace(ONLY_DIGITS, "");
+  const ncm = String(entrada.ncm ?? "").replace(ONLY_DIGITS, "");
+  const valor = Number(entrada.valorMercadoria);
+
+  return {
+    OriginZipCode: originZip,
+    OriginCityId: originCityId,
+    DestinationZipCode: destinationZip,
+    DestinationCityId: destinationCityId,
+    TotalWeight: Number.isFinite(peso) && peso > 0 ? peso : 1,
+    EletronicInvoiceValue: Number.isFinite(valor) && valor > 0 ? valor : 0,
+    CustomerTaxIdRegistration: CNPJ_CPF.test(cnpj) ? cnpj : undefined,
+    TotalPackages:
+      Number.isInteger(totalPackages) && totalPackages > 0
+        ? totalPackages
+        : undefined,
+    Packs: normalizaPacks(entrada.packs),
+    NcmCode: ncm || undefined,
+  };
+}
+
+/** Campos obrigatórios do spec 1.33.26.0 (quotation gateway). */
+export const CAMPOS_OBRIGATORIOS = [
+  "OriginZipCode",
+  "OriginCityId",
+  "DestinationZipCode",
+  "DestinationCityId",
+  "TotalWeight",
+  "EletronicInvoiceValue",
+  "CustomerTaxIdRegistration",
+] as const;
+
+/** Campos obrigatórios do spec que o corpo não conseguiu preencher. */
+export function camposObrigatoriosFaltando(body: QuotationBody): string[] {
+  const preenchidos = body as unknown as Record<string, unknown>;
+  return CAMPOS_OBRIGATORIOS.filter((campo) => preenchidos[campo] === undefined);
+}
+
+/** Numero aceitando "1.234,56" (pt-BR) e "1234.56" (en-US). */
+export function numeroBrasileiro(valor: unknown): number | undefined {
+  if (valor === undefined || valor === null || valor === "") return undefined;
+  const texto = String(valor).trim();
+  const normalizado = texto.includes(",")
+    ? texto.replace(/\./g, "").replace(",", ".")
+    : texto;
+  const n = Number(normalizado);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+/** Valor e prazo da resposta, aceitando `Data[]` ou o item único. */
+export function resumoCotacao(resposta: unknown): {
+  protocolo?: number;
+  frete?: number;
+  prazoDias?: number;
+} {
+  const corpo = (resposta ?? {}) as Record<string, unknown>;
+  const primeiro = Array.isArray(corpo.Data)
+    ? (corpo.Data[0] as Record<string, unknown> | undefined)
+    : undefined;
+  if (!primeiro) return {};
+  const numero = numeroBrasileiro;
+  return {
+    protocolo: numero(primeiro.ProtocolId),
+    frete: numero(primeiro.FreightValue),
+    prazoDias: numero(primeiro.DeliveryTime ?? primeiro.DeliveryTimeDays),
+  };
+}
+/**
+ * Campos legados que a tela de cotação já consome (`QuotationResult.data` em
+ * `useRodonavesTracking.tsx`). A resposta v3 traz `Data[]`; sem este envelope a
+ * tela mostraria "a Rodonaves não retornou cotação" mesmo com frete calculado.
+ */
+export interface EnvelopeLegado {
+  Valor: number;
+  ValorFrete: number;
+  PrazoEntrega?: number;
+  Protocolo?: number;
+}
+
+export function envelopeLegado(resposta: unknown): EnvelopeLegado | undefined {
+  const resumo = resumoCotacao(resposta);
+  if (resumo.frete === undefined) return undefined;
+  const corpo = (resposta ?? {}) as Record<string, unknown>;
+  const primeiro = Array.isArray(corpo.Data)
+    ? (corpo.Data[0] as Record<string, unknown> | undefined)
+    : undefined;
+  const desconto = numeroBrasileiro(primeiro?.Discount);
+  const valor = desconto !== undefined && desconto > 0
+    ? Math.max(0, resumo.frete - desconto)
+    : resumo.frete;
+  return {
+    Valor: valor,
+    ValorFrete: resumo.frete,
+    PrazoEntrega: resumo.prazoDias,
+    Protocolo: resumo.protocolo,
+  };
+}

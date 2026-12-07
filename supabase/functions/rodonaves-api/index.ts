@@ -14,6 +14,12 @@ import { log } from "../_shared/logger.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { mapWithLimit, withFallback } from "./fallback.ts";
+import {
+  camposObrigatoriosFaltando,
+  envelopeLegado,
+  montaSimulacaoCotacao,
+  normalizaCityId,
+} from "../_shared/rodonaves-quotation.ts";
 
 // Rodonaves API Gateways
 const TRACKING_GATEWAY = "https://tracking-apigateway.rte.com.br";
@@ -854,14 +860,55 @@ async function getOrders(p: Record<string, unknown>) {
 // ==========================================
 
 async function simulateQuotation(p: Record<string, unknown>) {
-  return apiMutate(QUOTATION_GATEWAY, "POST", "/api/v1/simula-cotacao", {
-    CepOrigem: p.cepOrigem,
-    CepDestino: p.cepDestino,
-    Peso: p.peso,
-    Volumes: p.volumes,
-    ValorMercadoria: p.valorMercadoria,
-    CnpjRemetente: p.cnpjRemetente,
+  const body = montaSimulacaoCotacao({
+    cepOrigem: p.cepOrigem,
+    cepDestino: p.cepDestino,
+    peso: p.peso,
+    volumes: p.volumes,
+    valorMercadoria: p.valorMercadoria,
+    cnpjRemetente: p.cnpjRemetente,
+    originCityId: p.originCityId,
+    destinationCityId: p.destinationCityId,
+    packs: p.packs,
+    ncm: p.ncm,
   });
+  if (!body) {
+    throw new RTEError(
+      "Cotação exige o id da cidade de origem e destino: informe originCityId/destinationCityId ou rode a ação city-by-zipcode antes",
+      "RTE_BAD_REQUEST",
+      422,
+      QUOTATION_GATEWAY,
+    );
+  }
+  const faltando = camposObrigatoriosFaltando(body);
+  if (faltando.length > 0) {
+    throw new RTEError(
+      `Cotação sem campo obrigatório da API v3: ${faltando.join(", ")}`,
+      "RTE_BAD_REQUEST",
+      422,
+      QUOTATION_GATEWAY,
+    );
+  }
+  return apiMutate(QUOTATION_GATEWAY, "POST", "/api/v1/simula-cotacao", body);
+}
+
+/** Id de cidade do TMS a partir do CEP (selfattendance `city/zipcode`). */
+async function resolveCityIdByZip(
+  zipCode: string,
+  campo: "originCityId" | "destinationCityId",
+): Promise<number> {
+  const data = await searchCityByZipCode(zipCode);
+  const item = Array.isArray(data) ? data[0] : data;
+  const cityId = normalizaCityId(item);
+  if (!cityId) {
+    throw new RTEError(
+      `Não foi possível obter ${campo} para o CEP ${zipCode}: a busca de cidade não devolveu CityId`,
+      "RTE_BAD_REQUEST",
+      422,
+      SELFATTENDANCE_GATEWAY,
+    );
+  }
+  return cityId;
 }
 
 // NEW: Generate actual quotation (creates in TMS)
@@ -1611,9 +1658,18 @@ Deno.serve(async (req) => {
           min: 0,
         });
 
+        // A API v3 exige o id da cidade de origem e destino: usa o informado ou
+        // resolve pelo CEP na busca de cidade da selfattendance.
+        const originCityId =
+          normalizaCityId(params.originCityId) ??
+          (await resolveCityIdByZip(cepOrigem, "originCityId"));
+        const destinationCityId =
+          normalizaCityId(params.destinationCityId) ??
+          (await resolveCityIdByZip(cepDestino, "destinationCityId"));
+
         // Try cache first
         const redis = getRedisClient();
-        const cacheKey = `rodonaves_quote_${cepOrigem}_${cepDestino}_${peso}_${volumes}_${valorMercadoria}`;
+        const cacheKey = `rodonaves_quote_${cepOrigem}_${cepDestino}_${originCityId}_${destinationCityId}_${peso}_${volumes}_${valorMercadoria}`;
         if (redis) {
           const cached = await redis.get(cacheKey);
           if (cached) {
@@ -1629,7 +1685,17 @@ Deno.serve(async (req) => {
           volumes,
           valorMercadoria,
           cnpjRemetente: params.cnpjRemetente || cnpjDefault,
+          originCityId,
+          destinationCityId,
+          packs: params.packs,
+          ncm: params.ncm,
         });
+
+        // Envelope legado: a tela de cotação lê data.Valor/data.PrazoEntrega.
+        const legado = envelopeLegado(result);
+        if (legado) {
+          result = { ...(result as Record<string, unknown>), ...legado };
+        }
 
         // Store in cache
         if (redis) {
