@@ -539,3 +539,8 @@ mensagem.
 - **108/109** (`src/lib/mensagensErro.ts`): catálogo único de falha — título no formato "Não foi possível <ação>", explicação em linguagem de negócio, o que fazer (conectar, repetir, aguardar, suporte) e detalhe técnico separado. Adotado em 13 arquivos (19 avisos de erro). `descreverFalha()` serve quando a tela já escreve o próprio título.
 - **110** (`ErrorState`): falha de rede, tempo esgotado e servidor com ícone, texto e ação diferentes; título da tela continua vencendo.
 - **111** (`ErrorBoundary`): código de erro estável de 8 caracteres, mostrado na tela e gravado na telemetria junto com a mensagem.
+
+### Executado — etapa 114 (esqueleto com a forma do conteúdo)
+
+- Listas deixaram de mostrar spinner solto e passaram a mostrar esqueleto no formato do conteúdo: Transportadoras e Fornecedores (cartões), Ocorrencias e RotasTransportadoras (tabela), Despachos (colunas da malha com cartões), Coletas (cartões altos) — todas usando os esqueletos que já existiam em `src/components/ui/skeleton.tsx`.
+- Entradas de tela cheia de Transportadoras e Coletas passam a usar `PageLoader` (com texto) em vez de spinner cru.
