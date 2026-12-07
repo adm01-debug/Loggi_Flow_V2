@@ -616,6 +616,15 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 146 (listagens anunciadas para leitor de tela)
+
+- `src/components/ui/table.tsx`: `TableHead` ganhou `scope` (padrao `"col"`), aplicado antes do spread das props — cabecalho de coluna passa a ser anunciado junto com a celula; cabeçalho de linha continua possivel com `scope="row"`.
+- `src/components/common/FilterBar.tsx`: o contador (`12 DE 340 FILTRADOS`) virou regiao `role="status" aria-live="polite"`; o texto visual continua igual (`aria-hidden`) e um `sr-only` anuncia a frase normal — "12 de 340 registros".
+- `src/components/common/Pagination.tsx`: os numeros `atual / total` ficaram `aria-hidden` e um `sr-only` com `role="status" aria-live="polite"` anuncia "Pagina X de Y" a cada troca. Os botoes ja tinham `aria-label` (primeira, anterior, proxima, ultima).
+- `src/pages/CentralRastreamento.tsx`: `<Table aria-label="Remessas rastreadas">`.
+- `src/pages/LogisticaReversa.tsx`: `<Table aria-label="Solicitacoes de logistica reversa">`.
+- `src/components/common/listagensAcessiveis.test.tsx`: 4 casos — cabecalho com `scope="col"` associado a tabela nomeada, `scope="row"` quando pedido, contagem filtrada anunciada e pagina atual anunciada. `npx vitest run src/components/common/listagensAcessiveis.test.tsx` = 4 verdes; `npx tsc --noEmit` e `npm run lint:budget` 0/0.
+
 ### Executado — etapa 145 (atalhos de trabalho na listagem)
 
 - `src/hooks/ui/useAcoesDeListagem.ts`: **N** abre o novo registro, **E** exporta o que esta filtrado e **F** leva o foco ao campo de busca. Nao dispara ao digitar, com dialogo aberto ou com modificador.
