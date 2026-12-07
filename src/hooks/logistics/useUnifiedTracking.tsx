@@ -122,10 +122,15 @@ function calcDiasAtraso(previsao: string | null, status: string): number {
 // HOOK
 // ==========================================
 
-export function useUnifiedTracking() {
+export interface UseUnifiedTrackingOptions {
+  /** Etapa 173 do plano de UX: estado inicial vindo do endereco (link colado). */
+  inicial?: { filter?: TrackingFilter; searchTerm?: string };
+}
+
+export function useUnifiedTracking(opcoes: UseUnifiedTrackingOptions = {}) {
   const { user } = useAuth();
-  const [filter, setFilter] = useState<TrackingFilter>("all");
-  const [searchTerm, setSearchTerm] = useState("");
+  const [filter, setFilter] = useState<TrackingFilter>(opcoes.inicial?.filter ?? "all");
+  const [searchTerm, setSearchTerm] = useState(opcoes.inicial?.searchTerm ?? "");
 
   // Fetch entregas with transportadora info
   const {

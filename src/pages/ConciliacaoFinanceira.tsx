@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import { useState, useRef } from "react";
 import { ErrorState } from "@/components/common/ErrorState";
+import { useUrlState } from "@/hooks/common/useUrlState";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import {
@@ -81,7 +82,8 @@ export default function ConciliacaoFinanceira() {
     periodo_inicio: "",
     periodo_fim: "",
   });
-  const [filterStatus, setFilterStatus] = useState<string>("all");
+  // Etapa 173: filtro de status da conferencia mora no endereco.
+  const [filterStatus, setFilterStatus] = useUrlState("status", "all");
   const [dlgDelete, setDlgDelete] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
