@@ -493,9 +493,13 @@ async function checkCoverage(rawZip: string, cnpjs: readonly string[] = []) {
 
 const HEALTH_TARGETS: Array<{ name: string; base: string; path: string }> = [
   { name: "tracking", base: TRACKING_GATEWAY, path: "/api/healthcheck" },
-  { name: "quotation", base: QUOTATION_GATEWAY, path: "/api/healthcheck" },
+  // QUOTATION_GATEWAY e CUSTOMER_GATEWAY só publicam o healthcheck em
+  // `/webapi/healthcheck` (docs/ANALISE_API_RODONAVES.md, endpoints 12 e 13).
+  // `/api/healthcheck` nesses hosts responde 404 — o que passava como "online"
+  // porque qualquer status HTTP conta, medindo a latência de uma rota errada.
+  { name: "quotation", base: QUOTATION_GATEWAY, path: "/webapi/healthcheck" },
   { name: "pickup", base: PICKUP_GATEWAY, path: "/api/healthcheck" },
-  { name: "customer", base: CUSTOMER_GATEWAY, path: "/api/healthcheck" },
+  { name: "customer", base: CUSTOMER_GATEWAY, path: "/webapi/healthcheck" },
   {
     name: "selfattendance",
     base: SELFATTENDANCE_GATEWAY,

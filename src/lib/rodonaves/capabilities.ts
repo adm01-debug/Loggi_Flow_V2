@@ -60,6 +60,19 @@ export const GATEWAY_LATENCY: Readonly<
   dne: { p50: 9000, p95: 9000 },
 };
 
+/**
+ * Gateways descontinuados pela transportadora: não entram no health-check e
+ * não devem gerar alerta de SLO. `dne-apigateway.rte.com.br` não resolve em
+ * DNS (NXDOMAIN) e nenhuma capability usa esse gateway — o endereçamento já
+ * vai por selfattendance → ViaCEP → BrasilAPI.
+ */
+export const GATEWAYS_DESCONTINUADOS: readonly RTEGateway[] = ["dne"];
+
+/** `true` quando o gateway saiu de operação e não deve pesar em saúde/SLO. */
+export function gatewayDescontinuado(gateway: string): boolean {
+  return (GATEWAYS_DESCONTINUADOS as readonly string[]).includes(gateway);
+}
+
 const CAPABILITIES: readonly RTECapability[] = [
   // ---------- tracking ----------
   { action: "track", gateway: "tracking", status: "liberado" },

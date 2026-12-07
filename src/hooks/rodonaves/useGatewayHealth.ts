@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { gatewayDescontinuado } from "@/lib/rodonaves/capabilities";
 
 /** Resultado bruto de uma verificação de gateway retornado pela edge function. */
 export interface GatewayCheck {
@@ -97,6 +98,24 @@ export interface GatewayDowntime {
 }
 
 /**
+ * Separa o histórico entre gateways em operação e descontinuados. Registros
+ * antigos de gateways que saíram de operação continuam no banco, mas não podem
+ * contar como queda nem alimentar o SLO.
+ */
+export function separarDescontinuados(rows: GatewayHealthRow[]): {
+  ativos: GatewayHealthRow[];
+  descontinuados: GatewayHealthRow[];
+} {
+  const ativos: GatewayHealthRow[] = [];
+  const descontinuados: GatewayHealthRow[] = [];
+  for (const row of rows) {
+    if (gatewayDescontinuado(row.gateway)) descontinuados.push(row);
+    else ativos.push(row);
+  }
+  return { ativos, descontinuados };
+}
+
+/**
  * Histórico + execução manual do health-check dos gateways da Rodonaves.
  * O histórico é somente leitura no cliente; a gravação ocorre no backend.
  */
@@ -158,10 +177,15 @@ export function useGatewayHealth(hours = 24) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: HISTORY_KEY }),
   });
 
+  const { ativos, descontinuados } = separarDescontinuados(history.data ?? []);
+
   return {
-    history: history.data ?? [],
-    uptime: aggregateUptime(history.data ?? []),
-    downtime: downtime.data ?? [],
+    history: ativos,
+    knownOffline: aggregateUptime(descontinuados),
+    uptime: aggregateUptime(ativos),
+    downtime: (downtime.data ?? []).filter(
+      (item) => !gatewayDescontinuado(item.gateway),
+    ),
     isLoading: history.isLoading,
     error: history.error as Error | null,
     refetch: history.refetch,
