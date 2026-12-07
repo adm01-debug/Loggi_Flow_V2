@@ -7,6 +7,7 @@ import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { versaoMudou } from "@/lib/conflitoVersao";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -88,6 +89,9 @@ interface Fornecedor {
   contato_email: string | null;
   contato_telefone: string | null;
   created_at: string;
+  // Etapa 181: a lista ja traz `updated_at` no select("*"); e a versao usada
+  // para saber se outra aba salvou o mesmo registro.
+  updated_at: string | null;
   total_coletas?: number;
   coletas_pendentes?: number;
   ultima_coleta?: string | null;
@@ -261,8 +265,29 @@ export default function Fornecedores() {
     onError: (e) => toast.error("Erro: " + e.message),
   });
 
+  // Etapa 181: duas abas no mesmo fornecedor. Antes de gravar, confere se outra
+  // sessao salvou depois que o formulario abriu; se salvou, a tela avisa em vez
+  // de sobrescrever o colega em silencio.
   const updateMut = useMutation({
-    mutationFn: async ({ id, d }: { id: string; d: typeof emptyForm }) => {
+    mutationFn: async ({
+      id,
+      d,
+      sobrescrever,
+    }: {
+      id: string;
+      d: typeof emptyForm;
+      sobrescrever?: boolean;
+    }) => {
+      if (!sobrescrever && sel?.updated_at) {
+        const { data: atual } = await supabase
+          .from("fornecedores")
+          .select("updated_at")
+          .eq("id", id)
+          .maybeSingle();
+        if (versaoMudou(sel.updated_at, atual?.updated_at)) {
+          return { conflito: true as const };
+        }
+      }
       const { error } = await supabase
         .from("fornecedores")
         .update({
@@ -279,8 +304,27 @@ export default function Fornecedores() {
         })
         .eq("id", id);
       if (error) throw error;
+      return { conflito: false as const };
     },
-    onSuccess: () => {
+    onSuccess: (resultado, vars) => {
+      if (resultado.conflito) {
+        confirm({
+          title: "Este fornecedor mudou em outra aba",
+          description:
+            "Outra sessão salvou este cadastro depois que você abriu o formulário. Salvar agora substitui o que ela gravou; descartar recarrega a versão nova.",
+          confirmText: "Salvar mesmo assim",
+          cancelText: "Descartar minhas mudanças",
+          verb: "Salvar",
+          type: "warning",
+          onConfirm: () => updateMut.mutate({ ...vars, sobrescrever: true }),
+          onCancel: () => {
+            qc.invalidateQueries({ queryKey: ["fornecedores"] });
+            setDlgEditFechar();
+            setSel(null);
+          },
+        });
+        return;
+      }
       qc.invalidateQueries({ queryKey: ["fornecedores"] });
       // Etapa 117: a linha salva fica destacada na lista por alguns segundos.
       if (sel) destacar(sel.id);

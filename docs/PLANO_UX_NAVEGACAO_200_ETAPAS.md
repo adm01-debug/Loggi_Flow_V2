@@ -616,6 +616,13 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+### Executado — etapa 181 (uma tarefa por aba sem conflito)
+
+`transportadoras`, `coletas` e `entregas` ja tinham travamento otimista por coluna `version` (ficha 01-05). `clientes` e `fornecedores` nao tem essa coluna — a versao vem de `updated_at`, estampado pelo gatilho a cada escrita — e o formulario reescrevia o cadastro inteiro sem conferir nada: duas abas no mesmo cliente (ou operador e colega) e o ultimo a salvar apagava o trabalho do primeiro sem aviso.
+
+- Novo `versaoMudou(versaoCarregada, versaoAtual)` em `src/lib/conflitoVersao.ts` + 4 testes. `updated_at` nulo dos dois lados nao vira conflito (linha anterior ao gatilho).
+- `Clientes.tsx` e `Fornecedores.tsx`: antes do `update`, releem o `updated_at` da linha; se mudou, nao grava — abre a confirmacao "Este cadastro mudou em outra aba" com **Salvar mesmo assim** (grava com `sobrescrever: true`) e **Descartar minhas mudancas** (recarrega a lista e fecha o formulario). A decisao fica com a pessoa; nada e sobrescrito em silencio.
+
 ### Executado — etapa 180 (dados frescos ao voltar para a aba)
 
 `refetchOnWindowFocus` esta desligado de proposito no `queryClient` (`src/App.tsx`) — recarregar a cada troca de janela piscava a tela e multiplicava requests. O efeito colateral era dado velho ao voltar depois de um tempo fora.

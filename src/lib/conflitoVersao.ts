@@ -16,6 +16,19 @@ export function assertAtualizou(count: number | null | undefined): void {
 }
 
 /**
+ * Versao lida por `updated_at`, para tabelas que nao tem coluna `version`
+ * (`clientes`, `fornecedores`). `updated_at` nulo dos dois lados nao e conflito:
+ * linha anterior ao gatilho que estampa a data.
+ */
+export function versaoMudou(
+  versaoCarregada: string | null | undefined,
+  versaoAtual: string | null | undefined,
+): boolean {
+  if (!versaoCarregada || !versaoAtual) return false;
+  return versaoCarregada !== versaoAtual;
+}
+
+/**
  * Escrita **sem** travamento otimista que não afetou nenhuma linha.
  *
  * Mesma mecânica do `assertAtualizou`, causa diferente — e por isso mensagem
