@@ -150,11 +150,25 @@ de preço por kg, nunca cotação real.
 
 ### 002 — Sincronização lendo `Events[]`
 
-- [ ] `sync-tracking` usa o último evento de `Events` ordenado por `Date` (R2)
-- [ ] Status derivado de `EventCode`+`ProcedaCode` pelo dicionário `eventCodes.ts` (R4, R13)
-- [ ] Ocorrência gravada com código e descrição reais
+- [x] `sync-tracking` usa o último evento de `Events` ordenado por `Date` (R2)
+- [x] Status derivado de `EventCode`+`ProcedaCode` pelo dicionário `eventCodes.ts` (R4, R13)
+- [x] Ocorrência gravada com código e descrição reais
 
 **Pronto quando:** uma entrega Rodonaves em trânsito muda de status sem clique.
+
+> **Executado em 2026-12-07.** O sync lia `trackingData.Events[0]` — o **primeiro** item do array, não o
+> mais recente — e derivava o status de faixas numéricas soltas (`mapTrackingCodeToStatus`), o que fechava a
+> entrega como `entregue` se o primeiro evento da lista fosse antigo. O dicionário canônico saiu de
+> `src/lib/rodonaves/` para `supabase/functions/_shared/rodonaves-events.ts` (o edge não importava de
+> `src/lib`); `src/lib/rodonaves/eventCodes.ts` virou reexport, então nenhum consumidor do front mudou.
+> Novo `supabase/functions/_shared/rodonaves-tracking.ts`: `eventosCrus` (aceita `events` do spec 1.27.3 e
+> `Events` legado), `eventosOrdenados` (por `date`, aceitando ISO e `dd/mm/aaaa hh:mm`), `ultimoEvento`,
+> `statusDoEvento` (exceção vence fase; fase desconhecida devolve `null` e mantém o status atual). A ação
+> `track` também normaliza `events` minúsculo para o shape legado `Tracking[]` lido por
+> `RTETrackingPanel`/`Envios` — antes esses eventos não apareciam na tela. Ocorrência passou a ser gravada
+> uma vez por código (`RTE-<EventCode>/<ProcedaCode>`), não a cada rodada do cron. Contrato em
+> `tests/contracts/rodonaves-sync-events.spec.ts` (23 casos), incluindo os testes de fonte que impedem o
+> retorno de `Events[0]`/`mapTrackingCodeToStatus`. **Pendente:** chamada real — depende dos secrets RTE.
 
 ### 003 — Tirar o domínio `01wapi` do código
 

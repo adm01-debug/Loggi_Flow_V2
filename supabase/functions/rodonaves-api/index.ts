@@ -20,6 +20,11 @@ import {
   montaSimulacaoCotacao,
   normalizaCityId,
 } from "../_shared/rodonaves-quotation.ts";
+import {
+  eventosOrdenados,
+  statusDoEvento,
+  ultimoEvento,
+} from "../_shared/rodonaves-tracking.ts";
 
 // Rodonaves API Gateways
 const TRACKING_GATEWAY = "https://tracking-apigateway.rte.com.br";
@@ -172,21 +177,7 @@ async function getToken(gateway: string): Promise<string> {
   return data.access_token;
 }
 
-/**
- * Mapeia ProcedaCode (API v3 de rastreio) para o status interno.
- * Mesma tabela usada em rodonaves-webhook: 1 = entregue, 2-6 e 20-27 em
- * trânsito, 7-10 saiu para entrega, 40-73 e 80-85 (extravio) = ocorrência.
- */
-function mapTrackingCodeToStatus(code: number): string {
-  if (code === 1) return "entregue";
-  if (code >= 7 && code <= 10) return "saiu_entrega";
-  if ((code >= 2 && code <= 6) || (code >= 20 && code <= 27))
-    return "em_transito";
-  if ((code >= 40 && code <= 73) || (code >= 80 && code <= 85))
-    return "ocorrencia";
-  return "em_transito";
-}
-
+// Helper: build query string from params object
 // Helper: build query string from params object
 function buildQS(
   params: Record<string, string | number | boolean | undefined>,
@@ -1453,25 +1444,26 @@ Deno.serve(async (req) => {
           protocolNumber: params.protocolNumber,
           isCustomerPortal: params.isCustomerPortal,
         });
-        // A v3 devolve Events[]; o RTETrackingPanel lê o shape legado
-        // Tracking[]. Normaliza aqui para manter a UI funcionando.
-        if (
-          result != null &&
-          typeof result === "object" &&
-          Array.isArray((result as Record<string, unknown>).Events)
-        ) {
-          const payload = result as Record<string, unknown>;
-          payload.Tracking = (payload.Events as Record<string, unknown>[]).map(
+        // O spec v3 devolve `events[]` (minúsculo, camelCase); chamadas antigas
+        // viam `Events[]`. O RTETrackingPanel e a página Envios leem o shape
+        // legado `Tracking[]`, então normaliza para os dois nomes.
+        const eventos = eventosOrdenados(result);
+        if (result != null && typeof result === "object" && eventos.length > 0) {
+          (result as Record<string, unknown>).Events = eventos.map(
             (ev) => ({
-              DataOcorrencia: ev.EventDate,
-              HoraOcorrencia: ev.EventTime,
-              DescricaoOcorrencia: ev.Description,
-              Cidade: ev.City,
-              UF: ev.State,
-              Filial: ev.Branch,
-              CodigoOcorrencia: ev.ProcedaCode ?? ev.EventCode,
+              EventCode: ev.evento.rawCode,
+              ProcedaCode: ev.evento.rawCode,
+              Description: ev.descricao ?? ev.evento.label,
+              EventDate: ev.data?.slice(0, 10) ?? "",
+              EventTime: ev.data?.slice(11, 16) ?? "",
             }),
           );
+          (result as Record<string, unknown>).Tracking = eventos.map((ev) => ({
+            DataOcorrencia: ev.data?.slice(0, 10) ?? "",
+            HoraOcorrencia: ev.data?.slice(11, 16) ?? "",
+            DescricaoOcorrencia: ev.descricao ?? ev.evento.label,
+            CodigoOcorrencia: ev.evento.rawCode,
+          }));
         }
         break;
       }
@@ -1998,12 +1990,12 @@ Deno.serve(async (req) => {
               invoiceNumber: entrega.nf_remessa || "",
             });
 
-            if (trackingData?.Events?.length > 0) {
-              const latestEvent = trackingData.Events[0];
-              const newStatus = mapTrackingCodeToStatus(
-                latestEvent.ProcedaCode ?? latestEvent.EventCode,
-              );
-              if (newStatus !== "ocorrencia" && newStatus !== entrega.status) {
+            const ultimo = ultimoEvento(trackingData);
+            const newStatus = statusDoEvento(ultimo);
+            const descricaoEvento =
+              ultimo?.descricao ?? ultimo?.evento.label ?? null;
+            if (ultimo && newStatus && newStatus !== "ocorrencia") {
+              if (newStatus !== entrega.status) {
                 await supabase
                   .from("entregas")
                   .update({
@@ -2016,14 +2008,26 @@ Deno.serve(async (req) => {
                 updates.push({
                   id: entrega.id,
                   status: newStatus,
-                  lastEvent: latestEvent.Description,
+                  lastEvent: descricaoEvento ?? "Evento RTE",
                 });
               }
-              if (newStatus === "ocorrencia") {
+            }
+            if (ultimo && newStatus === "ocorrencia") {
+              const tipo = `RTE-${ultimo.evento.rawCode}`;
+              // O cron roda a cada poucos minutos: sem esta checagem a mesma
+              // exceção do rastreio virava uma ocorrência nova a cada rodada.
+              const { data: existente } = await supabase
+                .from("ocorrencias")
+                .select("id")
+                .eq("entrega_id", entrega.id)
+                .eq("tipo_ocorrencia", tipo)
+                .limit(1)
+                .maybeSingle();
+              if (!existente) {
                 await supabase.from("ocorrencias").insert({
                   entrega_id: entrega.id,
-                  tipo_ocorrencia: `RTE-${latestEvent.ProcedaCode ?? latestEvent.EventCode}`,
-                  descricao: latestEvent.Description,
+                  tipo_ocorrencia: tipo,
+                  descricao: descricaoEvento ?? ultimo.evento.label,
                 });
               }
             }
