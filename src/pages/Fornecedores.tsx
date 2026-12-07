@@ -5,6 +5,8 @@ import { useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -150,6 +152,19 @@ export default function Fornecedores() {
   const [dlgDel, setDlgDel] = useState(false);
   const [sel, setSel] = useState<Fornecedor | null>(null);
   const [form, setForm] = useState(emptyForm);
+  // Etapa 076: Esc e clique fora s\u00f3 abandonam o formul\u00e1rio depois de confirmar.
+  const { confirm } = useConfirm();
+  const formSujo = JSON.stringify(form) !== JSON.stringify(emptyForm);
+  const guardNovo = useDirtyDialogGuard({
+    isDirty: formSujo && dlgCreate,
+    confirm,
+    onConfirmClose: setDlgCreateFechar,
+  });
+  const guardEditar = useDirtyDialogGuard({
+    isDirty: formSujo && dlgEdit,
+    confirm,
+    onConfirmClose: setDlgEditFechar,
+  });
 
   const {
     data: list = [],
@@ -662,7 +677,10 @@ export default function Fornecedores() {
             open ? setDlgCreate() : setDlgCreateFechar()
           }
         >
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogContent
+            className="max-w-lg max-h-[90vh] overflow-y-auto"
+            {...guardNovo}
+          >
             <DialogHeader>
               <DialogTitle>Novo Fornecedor</DialogTitle>
             </DialogHeader>
@@ -691,7 +709,10 @@ export default function Fornecedores() {
           open={dlgEdit}
           onOpenChange={(open) => (open ? setDlgEdit() : setDlgEditFechar())}
         >
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogContent
+            className="max-w-lg max-h-[90vh] overflow-y-auto"
+            {...guardEditar}
+          >
             <DialogHeader>
               <DialogTitle>Editar Fornecedor</DialogTitle>
             </DialogHeader>

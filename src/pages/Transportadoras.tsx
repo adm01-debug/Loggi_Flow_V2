@@ -53,6 +53,8 @@ import { useSelection } from "@/hooks/common/useSelection";
 import { OnboardingTooltip } from "@/components/onboarding/OnboardingTooltip";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -168,6 +170,19 @@ export default function Transportadoras() {
   } = useDialogQueryParam("transportadora");
   const [selected, setSelected] = useState<Transportadora | null>(null);
   const [form, setForm] = useState(emptyForm);
+  // Etapa 076: Esc e clique fora s\u00f3 abandonam o formul\u00e1rio depois de confirmar.
+  const { confirm } = useConfirm();
+  const formSujo = JSON.stringify(form) !== JSON.stringify(emptyForm);
+  const guardNova = useDirtyDialogGuard({
+    isDirty: formSujo && dialogOpen,
+    confirm,
+    onConfirmClose: setDialogOpenFechar,
+  });
+  const guardEditar = useDirtyDialogGuard({
+    isDirty: formSujo && editDialog,
+    confirm,
+    onConfirmClose: setEditDialogFechar,
+  });
   const [estadoFilter, setEstadoFilter] = useState("");
   const [ativaFilter, setAtivaFilter] = useState("");
 
@@ -570,7 +585,10 @@ export default function Transportadoras() {
                     <Plus className="w-5 h-5" /> Nova
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-black/95 border-white/10 backdrop-blur-xl rounded-[2.5rem]">
+                <DialogContent
+                  {...guardNova}
+                  className="max-w-2xl max-h-[90vh] overflow-y-auto bg-black/95 border-white/10 backdrop-blur-xl rounded-[2.5rem]"
+                >
                   <DialogHeader>
                     <DialogTitle className="font-black text-2xl tracking-tighter uppercase italic text-white">
                       Nova Transportadora
@@ -962,7 +980,10 @@ export default function Transportadoras() {
           open ? setEditDialog() : setEditDialogFechar()
         }
       >
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent
+          className="max-w-2xl max-h-[90vh] overflow-y-auto"
+          {...guardEditar}
+        >
           <DialogHeader>
             <DialogTitle>Editar Transportadora</DialogTitle>
           </DialogHeader>

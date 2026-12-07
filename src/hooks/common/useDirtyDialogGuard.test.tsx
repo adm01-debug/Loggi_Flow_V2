@@ -6,12 +6,12 @@ function Sonda({
   isDirty,
   confirm,
   onClose,
-  ultimo,
+  captura,
 }: {
   isDirty: boolean;
   confirm: ReturnType<typeof vi.fn>;
   onClose: () => void;
-  ultimo?: { evento?: Event };
+  captura?: (evento: Event) => void;
 }) {
   const guard = useDirtyDialogGuard({
     isDirty,
@@ -19,7 +19,7 @@ function Sonda({
     onConfirmClose: onClose,
   });
   const fora = (event: Event) => {
-    if (ultimo) ultimo.evento = event;
+    captura?.(event);
     guard.onInteractOutside(event);
   };
   return (
@@ -132,29 +132,43 @@ describe("useDirtyDialogGuard", () => {
   it("clique fora com dados pede confirma\u00e7\u00e3o", () => {
     const confirm = vi.fn();
     const onClose = vi.fn();
-    const ultimo: { evento?: Event } = {};
+    let recebido: Event | undefined;
     const { getByTestId } = render(
-      <Sonda isDirty confirm={confirm} onClose={onClose} ultimo={ultimo} />,
+      <Sonda
+        isDirty
+        confirm={confirm}
+        onClose={onClose}
+        captura={(evento) => {
+          recebido = evento;
+        }}
+      />,
     );
     fireEvent.pointerDown(getByTestId("sonda"));
-    expect(ultimo.evento?.defaultPrevented).toBe(true);
+    expect(recebido as Event | undefined).toBeDefined();
+    expect(recebido as unknown as Event).toHaveProperty(
+      "defaultPrevented",
+      true,
+    );
     expect(confirm).toHaveBeenCalledTimes(1);
   });
 
-  it("clique fora com dados limpos n\u00e3o pergunta nada", () => {
+  it("clique fora com dados limpos não pergunta nada", () => {
     const confirm = vi.fn();
     const onClose = vi.fn();
-    const ultimo: { evento?: Event } = {};
+    let recebido: Event | undefined;
     const { getByTestId } = render(
       <Sonda
         isDirty={false}
         confirm={confirm}
         onClose={onClose}
-        ultimo={ultimo}
+        captura={(evento) => {
+          recebido = evento;
+        }}
       />,
     );
     fireEvent.pointerDown(getByTestId("sonda"));
-    expect(ultimo.evento?.defaultPrevented).toBe(false);
+    expect(recebido).toBeDefined();
+    expect(recebido?.defaultPrevented).toBe(false);
     expect(confirm).not.toHaveBeenCalled();
   });
 });
