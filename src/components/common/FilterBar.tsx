@@ -154,11 +154,25 @@ export function FilterBar({
           )}
           
           {totalFiltered !== undefined && totalOriginal !== undefined && (
-            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">
-              <div className="w-1.5 h-1.5 rounded-full bg-primary/40 animate-pulse" />
-              {totalFiltered === totalOriginal
-                ? `${totalOriginal} REGISTROS_SYNC`
-                : `${totalFiltered} DE ${totalOriginal} FILTRADOS`}
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60"
+            >
+              <div
+                aria-hidden="true"
+                className="w-1.5 h-1.5 rounded-full bg-primary/40 animate-pulse"
+              />
+              <span aria-hidden="true">
+                {totalFiltered === totalOriginal
+                  ? `${totalOriginal} REGISTROS_SYNC`
+                  : `${totalFiltered} DE ${totalOriginal} FILTRADOS`}
+              </span>
+              <span className="sr-only">
+                {totalFiltered === totalOriginal
+                  ? `${totalOriginal} registros`
+                  : `${totalFiltered} de ${totalOriginal} registros`}
+              </span>
             </div>
           )}
         </div>

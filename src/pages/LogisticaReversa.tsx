@@ -335,7 +335,7 @@ export default function LogisticaReversa() {
           </CardHeader>
           <CardContent>
             <div className="rounded-md border">
-              <Table>
+              <Table aria-label="Solicitações de logística reversa">
                 <TableHeader>
                   <TableRow className="bg-muted/50">
                     <TableHead className="w-[100px]">ID</TableHead>

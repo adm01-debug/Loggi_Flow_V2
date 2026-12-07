@@ -95,10 +95,23 @@ export function Pagination({
           <ChevronLeft className="h-4 w-4" />
         </Button>
 
-        <div className="flex items-center gap-1 px-2 sm:px-3 min-w-[80px] justify-center">
-          <span className="text-sm font-medium">{currentPage}</span>
-          <span className="text-sm text-muted-foreground">/</span>
-          <span className="text-sm font-medium">{totalPages}</span>
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-1 px-2 sm:px-3 min-w-[80px] justify-center"
+        >
+          <span aria-hidden="true" className="text-sm font-medium">
+            {currentPage}
+          </span>
+          <span aria-hidden="true" className="text-sm text-muted-foreground">
+            /
+          </span>
+          <span aria-hidden="true" className="text-sm font-medium">
+            {totalPages}
+          </span>
+          <span className="sr-only">
+            Página {currentPage} de {totalPages}
+          </span>
         </div>
 
         <Button

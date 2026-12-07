@@ -302,7 +302,7 @@ export default function CentralRastreamento() {
                 );
               return (
                 <div className="overflow-x-auto">
-                  <Table>
+                  <Table aria-label="Remessas rastreadas">
                     <TableHeader>
                       <TableRow>
                         <TableHead className="w-20">Tipo</TableHead>

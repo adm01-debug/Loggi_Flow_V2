@@ -136,7 +136,7 @@ const TableHead = React.forwardRef<
     sortDirection?: "asc" | "desc" | null;
     onSort?: () => void;
   }
->(({ className, sortable, sortDirection, onSort, children, ...props }, ref) => {
+>(({ className, sortable, sortDirection, onSort, children, scope = "col", ...props }, ref) => {
   const SortIcon = (() => {
     if (sortDirection === "asc") return ArrowUp;
     if (sortDirection === "desc") return ArrowDown;
@@ -150,6 +150,7 @@ const TableHead = React.forwardRef<
         sortable && "cursor-pointer select-none hover:text-foreground group",
         className,
       )}
+      scope={scope}
       onClick={sortable ? onSort : undefined}
       {...props}
     >
