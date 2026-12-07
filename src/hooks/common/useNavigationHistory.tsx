@@ -299,7 +299,7 @@ export function useNavigationHistory(): NavigationContextValue {
     if (pathname === "/auth" || pathname === "/reset-password") return;
     const label =
       routeLabels[pathname] || pathname.split("/").pop() || "Página";
-    document.title = `${label} · Loggi Flow`;
+    document.title = `${label} · LogiFlow`;
   }, [pathname]);
   if (ctx) return ctx;
   // eslint-disable-next-line react-hooks/rules-of-hooks
