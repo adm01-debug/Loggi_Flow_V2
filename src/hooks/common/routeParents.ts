@@ -6,7 +6,7 @@
  * uma rota registrada, e o usuario terminava no 404. Aqui o pai e declarado.
  */
 export const routeParents: Record<string, string> = {
-  "/rastreamento/:id": "/rastreamento",
+  "/rastreamento/:id": "/central-rastreamento",
   "/entregas/:id": "/entregas",
   "/coletas/:id": "/coletas",
   "/envios/:id": "/envios",

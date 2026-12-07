@@ -3,7 +3,12 @@ import { getDeclaredParent } from "./routeParents";
 
 describe("getDeclaredParent (etapa 032)", () => {
   it("leva a pagina de detalhe para a lista, nao para o segmento da URL", () => {
-    expect(getDeclaredParent("/rastreamento/abc-123")).toBe("/rastreamento");
+    // Etapa 068: o detalhe de entrega passou a morar em /entregas/:id, e
+    // /rastreamento/:id (link antigo) volta para a central, nao para um
+    // segmento que nao existe como rota.
+    expect(getDeclaredParent("/rastreamento/abc-123")).toBe(
+      "/central-rastreamento",
+    );
     expect(getDeclaredParent("/entregas/42")).toBe("/entregas");
     expect(getDeclaredParent("/conciliacao/2026-12")).toBe("/conciliacao");
   });
@@ -11,6 +16,7 @@ describe("getDeclaredParent (etapa 032)", () => {
   it("so vale para sub-rotas: a propria pagina nao e filha de si mesma", () => {
     expect(getDeclaredParent("/conciliacao")).toBeNull();
     expect(getDeclaredParent("/rastreamento")).toBeNull();
+    expect(getDeclaredParent("/entregas")).toBeNull();
     expect(getDeclaredParent("/dashboard")).toBeNull();
   });
 

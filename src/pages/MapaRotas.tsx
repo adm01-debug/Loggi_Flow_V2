@@ -448,7 +448,7 @@ export default function MapaRotas() {
                     size="sm"
                     className="w-full h-10 rounded-xl font-black uppercase tracking-widest text-[9px]"
                     onClick={() =>
-                      navigate(`/rastreamento/${selectedRoute.id}`)
+                      navigate(`/entregas/${selectedRoute.id}`)
                     }
                   >
                     <Navigation className="w-3.5 h-3.5" /> Abrir Tracking
