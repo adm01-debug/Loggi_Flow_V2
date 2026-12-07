@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { Json, TablesUpdate } from "@/integrations/supabase/types";
 
 export type EntityType = "coleta" | "entrega" | "ocorrencia" | "frete";
@@ -250,12 +251,13 @@ export function useBusinessRules() {
 
   const deleteRule = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("business_rules")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", id);
 
       if (error) throw error;
+      assertGravou(count, "Excluir a regra de negócio");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["business-rules"] });

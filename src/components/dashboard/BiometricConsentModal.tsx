@@ -166,7 +166,7 @@ export function BiometricConsentModal({
           )}
         </div>
 
-        <DialogFooter className="sm:justify-center flex-col sm:flex-row gap-3">
+        <DialogFooter className="sticky bottom-0 sm:justify-center flex-col sm:flex-row gap-3">
           <Button
             variant="ghost"
             onClick={onClose}

@@ -30,6 +30,7 @@ import {
   Bell,
   Plus,
   Trash2,
+  Pencil,
   DollarSign,
   MapPin,
   CheckCircle2,
@@ -39,6 +40,7 @@ import {
 } from "lucide-react";
 import { useCostAlerts } from "@/hooks/logistics/useCostAlerts";
 import { NotificacoesCustoPanel } from "@/components/alertas/NotificacoesCustoPanel";
+import { EditarAlertaCustoDialog } from "@/components/alertas/EditarAlertaCustoDialog";
 import { useSmartAlerts } from "@/hooks/logistics/useSmartAlerts";
 import { cn } from "@/lib/utils";
 
@@ -97,6 +99,7 @@ export default function AlertasCusto() {
   const {
     alertas = [],
     notificacoes,
+    transportadoras,
     isLoadingAlertas,
     isErrorAlertas,
     checkCosts,
@@ -110,6 +113,7 @@ export default function AlertasCusto() {
   useSmartAlerts();
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [editandoId, setEditandoId] = useState<string | null>(null);
   const [tipoFilter, setTipoFilter] = useState("all");
   const [ativoFilter, setAtivoFilter] = useState("all");
   const [newAlertForm, setNewAlertForm] = useState({
@@ -213,6 +217,8 @@ export default function AlertasCusto() {
     }
     clearSelection();
   };
+
+  const alertaEditando = alertas.find((x) => x.id === editandoId) ?? null;
 
   const stats = {
     total: alertasList.length,
@@ -547,6 +553,14 @@ export default function AlertasCusto() {
                   <Button
                     variant="ghost"
                     size="icon"
+                    aria-label={`Editar ${a.nome}`}
+                    onClick={() => setEditandoId(a.id)}
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() =>
                       confirmDelete(a.nome || "este alerta", () =>
                         deleteAlerta.mutate(a.id),
@@ -587,6 +601,14 @@ export default function AlertasCusto() {
             onLastPage={pagination.lastPage}
           />
         )}
+
+        <EditarAlertaCustoDialog
+          alerta={alertaEditando}
+          transportadoras={transportadoras}
+          onOpenChange={(aberto) => {
+            if (!aberto) setEditandoId(null);
+          }}
+        />
       </div>
     </MainLayout>
   );

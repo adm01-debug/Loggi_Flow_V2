@@ -1,5 +1,7 @@
 import { MainLayout } from "@/components/layout/MainLayout";
 import { WebhookManager } from "@/components/integrations/WebhookManager";
+import { AutomationAuditLogsPanel } from "@/components/integrations/AutomationAuditLogsPanel";
+import { WebhookEventosProcessadosPanel } from "@/components/integrations/WebhookEventosProcessadosPanel";
 import { Webhook } from "lucide-react";
 
 export default function GestaoWebhooks() {
@@ -33,6 +35,8 @@ export default function GestaoWebhooks() {
           </div>
         </div>
         <WebhookManager />
+        <AutomationAuditLogsPanel />
+        <WebhookEventosProcessadosPanel />
       </div>
     </MainLayout>
   );

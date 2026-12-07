@@ -215,7 +215,7 @@ function MitigationRow({ row, currentOtif, onMeasure, onDelete }: RowProps) {
                 />
               </div>
             </div>
-            <DialogFooter>
+            <DialogFooter className="sticky bottom-0">
               <Button variant="ghost" onClick={() => setOpen(false)}>
                 Cancelar
               </Button>

@@ -88,5 +88,4 @@ export {
 export { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent, ChartStyle } from './chart';
 
 // Toast
-export { Toaster } from './toaster';
 export { useToast, toast } from './use-toast';

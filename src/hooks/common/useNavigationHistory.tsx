@@ -52,6 +52,8 @@ export const routeLabels: Record<string, string> = {
   "/dashboard-executivo": "Dashboard Executivo",
   "/inteligencia-frete": "Inteligência de Frete",
   "/central-rastreamento": "Central de Rastreamento",
+  "/entregas": "Entregas",
+  "/rastreamento": "Entregas",
   "/painel-otif": "Painel OTIF",
   "/kanban-entregas": "Kanban Entregas",
   "/importacao-massa": "Importação em Massa",

@@ -2,12 +2,14 @@ import { useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { AuditTrailViewer } from "@/components/audit/AuditTrailViewer";
 import { DecisionAudit } from "@/components/freight/DecisionAudit";
+import { ReceiptAuditPanel } from "@/components/audit/ReceiptAuditPanel";
 import {
   History,
   Shield,
   Download,
   Brain,
   Database,
+  FileCheck2,
   Loader2,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -117,7 +119,7 @@ export default function AuditTrail() {
         </div>
 
         <Tabs defaultValue="decisions" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 max-w-[400px]">
+          <TabsList className="grid w-full grid-cols-3 max-w-[600px]">
             <TabsTrigger value="decisions" className="gap-2">
               <Brain className="h-4 w-4" />
               Decisões de Frete
@@ -125,6 +127,10 @@ export default function AuditTrail() {
             <TabsTrigger value="general" className="gap-2">
               <Database className="h-4 w-4" />
               Logs do Sistema
+            </TabsTrigger>
+            <TabsTrigger value="receipts" className="gap-2">
+              <FileCheck2 className="h-4 w-4" />
+              Comprovantes
             </TabsTrigger>
           </TabsList>
 
@@ -134,6 +140,10 @@ export default function AuditTrail() {
 
           <TabsContent value="general" className="card-base">
             <AuditTrailViewer maxHeight="calc(100vh - 450px)" />
+          </TabsContent>
+
+          <TabsContent value="receipts" className="card-base">
+            <ReceiptAuditPanel />
           </TabsContent>
         </Tabs>
       </div>
