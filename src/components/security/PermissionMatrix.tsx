@@ -15,6 +15,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader2, Shield, Save, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 interface Permission {
   id: string;
@@ -112,22 +113,31 @@ export function PermissionMatrix() {
   const saveMutation = useMutation({
     mutationFn: async () => {
       for (const [key, shouldHave] of pendingChanges.entries()) {
-        const [role, permissionId] = key.split("-") as [AppRole, string];
+        // O id da permissão é UUID e tem hífen: `split("-")` o truncava no
+        // primeiro segmento e o insert falhava (erro que ninguém lia).
+        const separador = key.indexOf("-");
+        const role = key.slice(0, separador) as AppRole;
+        const permissionId = key.slice(separador + 1);
         const currentlyHas = rolePermissions.some(
           (rp) => rp.role === role && rp.permission_id === permissionId,
         );
 
+        // Antes nenhum resultado era conferido: o RLS (role_permissions só admin
+        // escreve) devolvia erro ou zero linhas e a tela avisava "atualizadas".
         if (shouldHave && !currentlyHas) {
-          await supabase.from("role_permissions").insert({
+          const { error } = await supabase.from("role_permissions").insert({
             role,
             permission_id: permissionId,
           });
+          if (error) throw error;
         } else if (!shouldHave && currentlyHas) {
-          await supabase
+          const { error, count } = await supabase
             .from("role_permissions")
-            .delete()
+            .delete({ count: "exact" })
             .eq("role", role)
             .eq("permission_id", permissionId);
+          if (error) throw error;
+          assertGravou(count, "Remover a permissão");
         }
       }
     },
@@ -137,8 +147,8 @@ export function PermissionMatrix() {
       setPendingChanges(new Map());
       toast.success("Permissões atualizadas com sucesso!");
     },
-    onError: () => {
-      toast.error("Erro ao salvar permissões");
+    onError: (error: Error) => {
+      toast.error("Erro ao salvar permissões: " + error.message);
     },
   });
 

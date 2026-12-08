@@ -19,6 +19,7 @@ interface Registro {
   order: string[];
   range: [number, number] | null;
   update: Record<string, unknown> | null;
+  opcoesUpdate?: { count?: string };
 }
 
 const estado = vi.hoisted(() => ({
@@ -30,12 +31,16 @@ const estado = vi.hoisted(() => ({
   },
   contagem: { data: null as unknown, count: 7, error: null as unknown },
   updateError: null as unknown,
+  updateCount: undefined as number | null | undefined,
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
   interface Chain {
     select: (colunas: string, opcoes?: { head?: boolean }) => Chain;
-    update: (valores: Record<string, unknown>) => Chain;
+    update: (
+      valores: Record<string, unknown>,
+      opcoes?: { count?: string },
+    ) => Chain;
     not: (coluna: string, operador: string, valor: unknown) => Chain;
     eq: (coluna: string, valor: unknown) => Chain;
     order: (coluna: string, opcoes?: { ascending?: boolean }) => Chain;
@@ -61,8 +66,9 @@ vi.mock("@/integrations/supabase/client", () => {
         registro.head = opcoes?.head === true;
         return chain;
       },
-      update: (valores) => {
+      update: (valores, opcoes) => {
         registro.update = valores;
+        registro.opcoesUpdate = opcoes;
         return chain;
       },
       not: (coluna, operador, valor) => {
@@ -83,10 +89,10 @@ vi.mock("@/integrations/supabase/client", () => {
       },
       then: (aceitar, recusar) => {
         if (registro.update) {
-          return Promise.resolve({ error: estado.updateError }).then(
-            aceitar,
-            recusar,
-          );
+          return Promise.resolve({
+            error: estado.updateError,
+            count: estado.updateCount,
+          }).then(aceitar, recusar);
         }
         return Promise.resolve(
           registro.head ? estado.contagem : estado.pagina,
@@ -120,6 +126,7 @@ beforeEach(() => {
   estado.pagina = { data: [], count: 0, error: null };
   estado.contagem = { data: null, count: 7, error: null };
   estado.updateError = null;
+  estado.updateCount = undefined;
 });
 
 function consultaDaPagina() {
@@ -210,6 +217,19 @@ describe("useTrackingAlerts", () => {
     expect(baixa?.eq).toEqual(["id=alerta-1"]);
     expect(baixa?.update?.resolved).toBe(true);
     expect(typeof baixa?.update?.resolved_at).toBe("string");
+  });
+
+  it("zero linhas na baixa (RLS escondeu o alerta) vira erro em vez de sucesso", async () => {
+    estado.pagina = { data: [linha()], count: 1, error: null };
+    estado.updateCount = 0;
+    const { result } = renderHookWithQuery(() => useTrackingAlerts());
+
+    await waitFor(() => expect(result.current.alertas).toHaveLength(1));
+    await expect(result.current.darBaixa("alerta-1")).rejects.toThrow(
+      "nada foi alterado",
+    );
+    const baixa = estado.registros.find((registro) => registro.update);
+    expect(baixa?.opcoesUpdate).toEqual({ count: "exact" });
   });
 
   it("propaga erro da baixa em vez de fingir sucesso", async () => {
