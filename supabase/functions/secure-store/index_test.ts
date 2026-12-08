@@ -20,6 +20,30 @@ smokeTest("secure-store: rejects unauthenticated / no key leak", async () => {
   assert(!/FIELD_ENCRYPTION_KEY/i.test(body));
 });
 
+const envOpt = (n: string): string | undefined => {
+  try {
+    return Deno.env.get(n) || undefined;
+  } catch {
+    return undefined; // sem --allow-env
+  }
+};
+const NONADMIN_JWT = envOpt("SMOKE_NONADMIN_JWT");
+
+smokeTest("secure-store: usuario sem papel admin = 403", async () => {
+  if (!NONADMIN_JWT) return;
+  const res = await fetch(FN_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: ANON,
+      Authorization: `Bearer ${NONADMIN_JWT}`,
+    },
+    body: JSON.stringify({ action: "encrypt", value: "pii" }),
+  });
+  await res.text();
+  assertEquals([403, 429].includes(res.status), true);
+});
+
 smokeTest("secure-store: rejects invalid action shape", async () => {
   const res = await fetch(FN_URL, {
     method: "POST",

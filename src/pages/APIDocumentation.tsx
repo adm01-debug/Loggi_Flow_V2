@@ -108,7 +108,7 @@ const endpoints: Endpoint[] = [
     method: "POST",
     path: "/functions/v1/secure-store",
     auth: true,
-    description: "Armazenar credenciais de integrações",
+    description: "Cifrar/decifrar campos sensíveis (AES-GCM); exige papel admin",
     category: "seguranca",
   },
   {
