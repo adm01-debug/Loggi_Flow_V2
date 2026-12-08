@@ -17,10 +17,10 @@ describe("PainelPreferencias (etapa 191)", () => {
     ).toBeTruthy();
   });
 
-  it("explica que a escolha vale para este navegador", async () => {
+  it("explica que a escolha acompanha a conta", async () => {
     render(<PainelPreferencias aberto onOpenChange={() => {}} />);
     expect(
-      screen.getByText(/valem para este navegador/i),
+      screen.getByText(/acompanham a sua conta/i),
     ).toBeTruthy();
   });
 
