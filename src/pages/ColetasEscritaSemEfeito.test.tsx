@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { makeQueryClient } from "@/test/renderWithQuery";
+import { Provedores } from "@/test/estadosDeTela.mock";
 
 // UPDATE em coletas é só para admin. Sem { count: "exact" } o RLS que esconde a
 // linha responde sucesso com zero linhas e a tela avisava "Coleta movida para
@@ -93,7 +94,9 @@ function renderPagina() {
   return render(
     <QueryClientProvider client={makeQueryClient()}>
       <MemoryRouter initialEntries={["/coletas"]}>
-        <Coletas />
+        <Provedores>
+          <Coletas />
+        </Provedores>
       </MemoryRouter>
     </QueryClientProvider>,
   );

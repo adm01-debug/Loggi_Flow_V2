@@ -20,6 +20,7 @@ vi.mock("@/hooks/ui/use-toast", () => ({
 
 import { FreightWebhooksTab } from "./FreightWebhooks";
 import { makeQueryClient } from "@/test/renderWithQuery";
+import { Provedores } from "@/test/estadosDeTela.mock";
 
 const LINHA = {
   id: "w-1",
@@ -48,7 +49,9 @@ function montarBanco(escrita: { error?: unknown; count?: number | null }) {
 function renderizar() {
   return render(
     <QueryClientProvider client={makeQueryClient()}>
-      <FreightWebhooksTab transportadoraId="t-1" />
+      <Provedores>
+        <FreightWebhooksTab transportadoraId="t-1" />
+      </Provedores>
     </QueryClientProvider>,
   );
 }
@@ -98,7 +101,7 @@ describe("FreightWebhooksTab — escrita sem efeito", () => {
     fireEvent.click(
       screen
         .getAllByRole("button")
-        .find((b) => b.querySelector("svg.lucide-trash-2"))!,
+        .find((b) => b.querySelector(String.raw`svg[class*="trash"]`))!,
     );
 
     await waitFor(() => expect(del).toHaveBeenCalled());
@@ -115,7 +118,7 @@ describe("FreightWebhooksTab — escrita sem efeito", () => {
     fireEvent.click(
       screen
         .getAllByRole("button")
-        .find((b) => b.querySelector("svg.lucide-trash-2"))!,
+        .find((b) => b.querySelector(String.raw`svg[class*="trash"]`))!,
     );
 
     await waitFor(() =>
