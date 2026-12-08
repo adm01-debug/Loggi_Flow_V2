@@ -321,7 +321,9 @@ export default function Transportadoras() {
 
   const updateMutation = useMutation({
     mutationFn: async () => {
-      if (!selected) return;
+      if (!selected) {
+        throw new Error("Nenhuma transportadora selecionada para editar.");
+      }
       // `data_homologacao` so tinha o default `now()` do insert: dizia quando a
       // transportadora foi cadastrada, nao desde quando esta homologada. Ao
       // ligar a homologacao, estampa a data; desligar preserva o historico.
