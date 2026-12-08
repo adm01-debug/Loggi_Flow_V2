@@ -524,11 +524,26 @@ de preço por kg, nunca cotação real.
 
 ### 029 — Idempotência nas escritas
 
-- [ ] Chave de idempotência em cotação com protocolo, coleta e pedido Lalamove
-- [ ] Reaproveitar `_shared/idempotency.ts`
-- [ ] Repetir a chamada devolve o mesmo resultado
+- [x] Chave de idempotência em cotação com protocolo, coleta e pedido Lalamove
+- [x] Reaproveitar `_shared/idempotency.ts`
+- [ ] Repetir a chamada devolve o mesmo resultado — a tabela `idempotency_keys` só guarda a chave,
+      não a resposta; hoje a repetição devolve 409 `escrita_repetida`. O replay literal (devolver o
+      envelope anterior) exige coluna nova `[DDL]`.
 
-**Pronto quando:** clique duplo não cria duas coletas.
+**Pronto quando:** clique duplo não cria duas coletas. — **atendido**: `book`, `pickup`, `cancel` e
+`proof` passam pela guarda; a chave vem do header `Idempotency-Key` (ou `body.idempotencyKey`) e, sem
+chave informada, sai do SHA-256 do corpo canônico, então o mesmo clique com o mesmo corpo cai na
+mesma chave. Leitura (`quote`, `track`, `coverage`) nunca é bloqueada.
+
+**Executado em 2026-12-10**
+- `supabase/functions/_shared/carrierIdempotency.ts` (novo, puro): `normalizarPayload` (JSON canônico),
+  `chaveDeEscrita` (SHA-256 via Web Crypto; chave informada tem precedência).
+- `_shared/carrierGateway.ts`: `IdempotencyGuard` injetado, `OPERACOES_ESCRITA` (`book`, `pickup`,
+  `cancel`, `proof`), 409 `escrita_repetida`, replay quando a guarda guarda o envelope, e chave repassada
+  no `CarrierContext`.
+- `carrier-gateway/index.ts`: lê `Idempotency-Key`, chama `claimIdempotencyKey('carrier-gateway', chave)`.
+- `tests/contracts/carrier-idempotency.spec.ts`: 8 casos (ordem das chaves, chave informada, clique duplo,
+  replay, leitura livre, guarda fora do ar).
 
 ### 030 — Timeouts e retentativas por perfil
 
