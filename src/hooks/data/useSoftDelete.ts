@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { assertGravou } from "@/lib/conflitoVersao";
 import type { Database } from "@/integrations/supabase/types";
 
 type TableName = keyof Database["public"]["Tables"];
@@ -16,17 +17,24 @@ export function useSoftDelete(
 
   const softDeleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await (
+      const { error, count } = await (
         supabase.from(tableName) as unknown as {
-          update: (v: Record<string, unknown>) => {
-            eq: (c: string, v: string) => Promise<{ error: Error | null }>;
+          update: (
+            v: Record<string, unknown>,
+            opts: { count: "exact" },
+          ) => {
+            eq: (
+              c: string,
+              v: string,
+            ) => Promise<{ error: Error | null; count: number | null }>;
           };
         }
       )
-        .update({ deleted_at: new Date().toISOString() })
+        .update({ deleted_at: new Date().toISOString() }, { count: "exact" })
         .eq("id", id);
 
       if (error) throw error;
+      assertGravou(count, "Mover o item para a lixeira");
       // Sem insert manual em audit_logs: as 6 tabelas com deleted_at tem o trigger
       // public.audit_log_trigger (AFTER INSERT/UPDATE/DELETE, por linha), que ja grava
       // old_data/new_data reais. O insert daqui gravava uma segunda linha, mais pobre
@@ -56,17 +64,24 @@ export function useSoftDelete(
   // "Desfazer": por isso ele e declarado como `function` (hoisted) antes de tudo.
   const restoreMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await (
+      const { error, count } = await (
         supabase.from(tableName) as unknown as {
-          update: (v: Record<string, unknown>) => {
-            eq: (c: string, v: string) => Promise<{ error: Error | null }>;
+          update: (
+            v: Record<string, unknown>,
+            opts: { count: "exact" },
+          ) => {
+            eq: (
+              c: string,
+              v: string,
+            ) => Promise<{ error: Error | null; count: number | null }>;
           };
         }
       )
-        .update({ deleted_at: null })
+        .update({ deleted_at: null }, { count: "exact" })
         .eq("id", id);
 
       if (error) throw error;
+      assertGravou(count, "Restaurar o item");
       return id;
     },
     onSuccess: () => {

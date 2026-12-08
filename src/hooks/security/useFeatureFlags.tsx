@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 export function useFeatureFlag(key: string) {
   const { data, isLoading } = useQuery({
@@ -81,12 +82,16 @@ export function useFeatureFlagsAdmin() {
       id: string;
       isEnabled: boolean;
     }) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("feature_flags")
-        .update({ is_enabled: isEnabled, updated_at: new Date().toISOString() })
+        .update(
+          { is_enabled: isEnabled, updated_at: new Date().toISOString() },
+          { count: "exact" },
+        )
         .eq("id", id);
 
       if (error) throw error;
+      assertGravou(count, "Alterar a flag");
       return isEnabled;
     },
     onSuccess: (isEnabled) => {
@@ -109,15 +114,19 @@ export function useFeatureFlagsAdmin() {
       field: string;
       value: number;
     }) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("feature_flags")
-        .update({
-          metadata: { ...(metadata ?? {}), [field]: value } as Json,
-          updated_at: new Date().toISOString(),
-        })
+        .update(
+          {
+            metadata: { ...(metadata ?? {}), [field]: value } as Json,
+            updated_at: new Date().toISOString(),
+          },
+          { count: "exact" },
+        )
         .eq("id", id);
 
       if (error) throw error;
+      assertGravou(count, "Salvar o valor da flag");
       return value;
     },
     onSuccess: (value) => {
