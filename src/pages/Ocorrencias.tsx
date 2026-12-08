@@ -29,6 +29,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -79,6 +80,7 @@ import { useImageUpload } from "@/hooks/data/useImageUpload";
 import { useEntityHistory } from "@/hooks/security/useEntityHistory";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useExcluirOcorrencia } from "@/hooks/logistics/useExcluirOcorrencia";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 interface Ocorrencia {
   id: string;
@@ -283,20 +285,24 @@ export default function Ocorrencias() {
       id: string;
       d: typeof emptyForm & { resolvida?: boolean; fotos_urls?: string[] };
     }) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("ocorrencias")
-        .update({
-          tipo_ocorrencia: d.tipo_ocorrencia,
-          descricao: d.descricao || null,
-          acao_tomada: d.acao_tomada || null,
-          coleta_id: d.coleta_id || null,
-          entrega_id: d.entrega_id || null,
-          fotos_urls: d.fotos_urls || null,
-          resolvida: d.resolvida,
-          data_resolucao: d.resolvida ? new Date().toISOString() : null,
-        })
+        .update(
+          {
+            tipo_ocorrencia: d.tipo_ocorrencia,
+            descricao: d.descricao || null,
+            acao_tomada: d.acao_tomada || null,
+            coleta_id: d.coleta_id || null,
+            entrega_id: d.entrega_id || null,
+            fotos_urls: d.fotos_urls || null,
+            resolvida: d.resolvida,
+            data_resolucao: d.resolvida ? new Date().toISOString() : null,
+          },
+          { count: "exact" },
+        )
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Atualizar a ocorrência");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["ocorrencias"] });
@@ -309,30 +315,40 @@ export default function Ocorrencias() {
 
   const resolveMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("ocorrencias")
-        .update({ resolvida: true, data_resolucao: new Date().toISOString() })
+        .update(
+          { resolvida: true, data_resolucao: new Date().toISOString() },
+          { count: "exact" },
+        )
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Resolver a ocorrência");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["ocorrencias"] });
       toast.success("Resolvida!");
     },
+    onError: (e) => toast.error("Erro: " + e.message),
   });
   const bulkResolveMut = useMutation({
     mutationFn: async (ids: string[]) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("ocorrencias")
-        .update({ resolvida: true, data_resolucao: new Date().toISOString() })
+        .update(
+          { resolvida: true, data_resolucao: new Date().toISOString() },
+          { count: "exact" },
+        )
         .in("id", ids);
       if (error) throw error;
+      assertGravou(count, "Resolver as ocorrências");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["ocorrencias"] });
       clearSelection();
       toast.success(`${selectedIds.length} resolvida(s)!`);
     },
+    onError: (e) => toast.error("Erro: " + e.message),
   });
 
   const openEdit = (o: Ocorrencia) => {
@@ -393,30 +409,24 @@ export default function Ocorrencias() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-display text-foreground flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-destructive/20 to-destructive/10">
-                <AlertTriangle className="w-6 h-6 text-destructive" />
-              </div>
-              Ocorrências
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Registre e acompanhe ocorrências
-            </p>
-          </div>
-          <Button
-            onClick={() => {
-              setForm(emptyForm);
-              setUploadedPhotos([]);
-              dlgNovo.open();
-            }}
-            className="gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Nova
-          </Button>
-        </div>
+        <PageHeader
+          title="Ocorrências"
+          description="Registre e acompanhe ocorrências"
+          icon={AlertTriangle}
+          actions={
+            <Button
+              onClick={() => {
+                setForm(emptyForm);
+                setUploadedPhotos([]);
+                dlgNovo.open();
+              }}
+              className="gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Nova
+            </Button>
+          }
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <motion.div

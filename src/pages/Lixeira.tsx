@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, Inbox, RotateCcw, Trash2 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -167,36 +168,31 @@ export default function Lixeira() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold flex items-center gap-2">
-              <Trash2 className="h-6 w-6 text-primary" />
-              Lixeira
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Registros excluídos das tabelas com exclusão lógica. Restaurar
-              devolve o registro para as telas do sistema.
-            </p>
-          </div>
-          <Select
-            value={filtro}
-            onValueChange={(valor) =>
-              setFiltro(valor as TabelaLixeira | "todas")
-            }
-          >
-            <SelectTrigger className="w-full sm:w-64" aria-label="Filtrar por origem">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="todas">Todas as origens</SelectItem>
-              {TABELAS_LIXEIRA.map((tabela) => (
-                <SelectItem key={tabela} value={tabela}>
-                  {CONFIG_LIXEIRA[tabela].label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <PageHeader
+          title="Lixeira"
+          description="Registros excluídos das tabelas com exclusão lógica. Restaurar devolve o registro para as telas do sistema."
+          icon={Trash2}
+          actions={
+            <Select
+              value={filtro}
+              onValueChange={(valor) =>
+                setFiltro(valor as TabelaLixeira | "todas")
+              }
+            >
+              <SelectTrigger className="w-full sm:w-64" aria-label="Filtrar por origem">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todas">Todas as origens</SelectItem>
+                {TABELAS_LIXEIRA.map((tabela) => (
+                  <SelectItem key={tabela} value={tabela}>
+                    {CONFIG_LIXEIRA[tabela].label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          }
+        />
 
         <Card>
           <CardHeader className="pb-2">

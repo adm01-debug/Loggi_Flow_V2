@@ -73,7 +73,10 @@ export function ScrollRestoration() {
     // pode ainda nao existir e ninguem recebia o foco. Tenta por ate ~1 s.
     let tentativas = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let desmontado = false;
     const focarTitulo = () => {
+      // O timer/rAF pode disparar depois que o jsdom da desmonte (sem `document`).
+      if (desmontado || typeof document === "undefined") return;
       const alvo = document.getElementById("main-content");
       const h1 = alvo?.querySelector("h1");
       if (h1 instanceof HTMLElement) {
@@ -89,6 +92,8 @@ export function ScrollRestoration() {
     prevPathRef.current = location.pathname;
     return () => {
       if (timer) clearTimeout(timer);
+      // O rAF tambem pode disparar depois da desmonte: desmontado, nao foca mais.
+      desmontado = true;
     };
   }, [location.pathname, deveRetomar]);
 
