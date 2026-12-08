@@ -35,7 +35,9 @@ describe("DetailDialog: foco e teclado (etapa 147)", () => {
 
     const dialogo = await screen.findByRole("dialog");
     expect(dialogo.getAttribute("data-state")).toBe("open");
-    expect(screen.getByRole("heading", { name: "Entrega ENT-2026-0001" })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Entrega ENT-2026-0001" }),
+    ).toBeTruthy();
     await new Promise((r) => setTimeout(r, 30));
     expect(dialogo.contains(document.activeElement)).toBe(true);
   });

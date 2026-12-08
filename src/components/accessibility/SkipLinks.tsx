@@ -36,9 +36,7 @@ export function SkipLinks({ links = defaultLinks }: SkipLinksProps) {
           <li key={link.id}>
             <a
               href={`#${link.id}`}
-              className={cn(
-                buttonVariants({ variant: "default", size: "sm" }),
-              )}
+              className={cn(buttonVariants({ variant: "default", size: "sm" }))}
             >
               {link.label}
             </a>

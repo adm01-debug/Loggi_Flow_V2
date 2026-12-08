@@ -12,10 +12,19 @@ interface BoxGridProps {
   isLoading?: boolean;
 }
 
-export function BoxGrid({ boxes, onBoxClick, onDrop, isLoading }: BoxGridProps) {
+export function BoxGrid({
+  boxes,
+  onBoxClick,
+  onDrop,
+  isLoading,
+}: BoxGridProps) {
   const [dragOverBox, setDragOverBox] = useState<number | null>(null);
 
-  const handleDragOver = (e: React.DragEvent, boxNumber: number, isOccupied: boolean) => {
+  const handleDragOver = (
+    e: React.DragEvent,
+    boxNumber: number,
+    isOccupied: boolean,
+  ) => {
     e.preventDefault();
     if (!isOccupied) {
       setDragOverBox(boxNumber);
@@ -26,12 +35,16 @@ export function BoxGrid({ boxes, onBoxClick, onDrop, isLoading }: BoxGridProps) 
     setDragOverBox(null);
   };
 
-  const handleDrop = (e: React.DragEvent, boxNumber: number, isOccupied: boolean) => {
+  const handleDrop = (
+    e: React.DragEvent,
+    boxNumber: number,
+    isOccupied: boolean,
+  ) => {
     e.preventDefault();
     setDragOverBox(null);
-    
+
     if (isOccupied) return;
-    
+
     const deliveryId = e.dataTransfer.getData("deliveryId");
     const version = parseInt(e.dataTransfer.getData("version") || "0");
     if (deliveryId) {
@@ -56,15 +69,18 @@ export function BoxGrid({ boxes, onBoxClick, onDrop, isLoading }: BoxGridProps) 
     <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
       {boxes.map((box, index) => {
         const isDragOver = dragOverBox === box.number && !box.isOccupied;
-        
-        let bgColorClass = "bg-background border-dashed border-muted-foreground/20 hover:border-primary/50 hover:bg-primary/5";
+
+        let bgColorClass =
+          "bg-background border-dashed border-muted-foreground/20 hover:border-primary/50 hover:bg-primary/5";
         if (box.isOccupied) {
           if (box.isUrgent) {
-            bgColorClass = "bg-destructive/10 border-destructive hover:bg-destructive/20 shadow-sm";
+            bgColorClass =
+              "bg-destructive/10 border-destructive hover:bg-destructive/20 shadow-sm";
           } else if (box.isCrossDocking) {
             bgColorClass = "bg-info/10 border-info hover:bg-info/20 shadow-sm";
           } else {
-            bgColorClass = "bg-warning/10 border-warning hover:bg-warning/20 shadow-sm";
+            bgColorClass =
+              "bg-warning/10 border-warning hover:bg-warning/20 shadow-sm";
           }
         }
 
@@ -81,7 +97,8 @@ export function BoxGrid({ boxes, onBoxClick, onDrop, isLoading }: BoxGridProps) 
             className={cn(
               "aspect-square rounded-xl border-2 p-2 cursor-pointer transition-all duration-200 flex flex-col items-center justify-center gap-1 relative overflow-hidden group",
               bgColorClass,
-              isDragOver && "ring-2 ring-primary ring-offset-2 ring-offset-background scale-105"
+              isDragOver &&
+                "ring-2 ring-primary ring-offset-2 ring-offset-background scale-105",
             )}
           >
             {/* Box Number */}
@@ -92,7 +109,10 @@ export function BoxGrid({ boxes, onBoxClick, onDrop, isLoading }: BoxGridProps) 
             {/* Cross Docking Badge */}
             {box.isOccupied && box.isCrossDocking && (
               <div className="absolute top-1 right-1">
-                <Badge variant="info" className="h-4 px-1 text-[8px] font-bold uppercase animate-pulse">
+                <Badge
+                  variant="info"
+                  className="h-4 px-1 text-[8px] font-bold uppercase animate-pulse"
+                >
                   CD
                 </Badge>
               </div>
@@ -103,8 +123,12 @@ export function BoxGrid({ boxes, onBoxClick, onDrop, isLoading }: BoxGridProps) 
               <>
                 <div className="relative">
                   {(() => {
-                    if (box.isUrgent) return <AlertTriangle className="w-6 h-6 text-destructive" />;
-                    if (box.isCrossDocking) return <ArrowRightLeft className="w-6 h-6 text-info" />;
+                    if (box.isUrgent)
+                      return (
+                        <AlertTriangle className="w-6 h-6 text-destructive" />
+                      );
+                    if (box.isCrossDocking)
+                      return <ArrowRightLeft className="w-6 h-6 text-info" />;
                     return <Package className="w-6 h-6 text-warning" />;
                   })()}
                   {box.isUrgent && (
@@ -122,7 +146,9 @@ export function BoxGrid({ boxes, onBoxClick, onDrop, isLoading }: BoxGridProps) 
             ) : (
               <>
                 <div className="w-6 h-6 rounded-full border-2 border-dashed border-muted-foreground/30 group-hover:border-primary/50 group-hover:scale-110 transition-transform" />
-                <span className="text-[10px] text-muted-foreground font-medium group-hover:text-primary">Livre</span>
+                <span className="text-[10px] text-muted-foreground font-medium group-hover:text-primary">
+                  Livre
+                </span>
               </>
             )}
 

@@ -62,7 +62,9 @@ describe("movimento reduzido no shell (etapa 189)", () => {
   it("o CSS desliga brilho e transicao da barra de carregamento", () => {
     const css = ler("src/index.css");
     expect(css).toContain("#nprogress .bar");
-    expect(css).toMatch(/html\[data-reduce-motion="true"\] \*,[\s\S]*transition-duration: 0\.001ms !important;/);
+    expect(css).toMatch(
+      /html\[data-reduce-motion="true"\] \*,[\s\S]*transition-duration: 0\.001ms !important;/,
+    );
     expect(css).toMatch(/html\[data-reduce-motion="true"\] \.animate-shimmer/);
   });
 });

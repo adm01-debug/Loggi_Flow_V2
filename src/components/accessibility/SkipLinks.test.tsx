@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { SkipLinks } from "./SkipLinks";
-import { ID_CONTEUDO_PRINCIPAL, irParaConteudoPrincipal } from "@/lib/focoConteudo";
+import {
+  ID_CONTEUDO_PRINCIPAL,
+  irParaConteudoPrincipal,
+} from "@/lib/focoConteudo";
 
 /**
  * Etapa 148 do PLANO_UX_NAVEGACAO_200_ETAPAS: Tab comeca pelos atalhos de
@@ -45,7 +48,9 @@ describe("SkipLinks e conteudo principal (etapa 148)", () => {
         <SkipLinks />
       </MemoryRouter>,
     );
-    const link = screen.getByRole("link", { name: "Ir para conteúdo principal" });
+    const link = screen.getByRole("link", {
+      name: "Ir para conteúdo principal",
+    });
     fireEvent.click(link);
     expect(link.getAttribute("href")).toBe(`#${ID_CONTEUDO_PRINCIPAL}`);
   });

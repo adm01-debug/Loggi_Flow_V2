@@ -14,7 +14,9 @@ describe("BotaoCopiarLink (etapa 185)", () => {
     copiar.mockResolvedValue("https://app.promo.com/coletas?page=2");
     render(<BotaoCopiarLink />);
 
-    const botao = screen.getByRole("button", { name: "Copiar link desta visão" });
+    const botao = screen.getByRole("button", {
+      name: "Copiar link desta visão",
+    });
     fireEvent.click(botao);
 
     expect(copiar).toHaveBeenCalledTimes(1);

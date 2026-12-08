@@ -2,7 +2,13 @@ import { lazy, Suspense, memo, useEffect } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
 import { AuthProvider } from "@/hooks/auth/useAuth";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { MfaGateProvider } from "@/hooks/auth/useMfaGate";
@@ -177,8 +183,8 @@ function AppRoutes() {
           comportamento. Uma rota por linha tambem e o que o inventario de
           rotas (scripts/inventario/gerar-rotas.mjs) le. */}
       <RouteTransition>
-      {/* prettier-ignore */}
-      <Routes>
+        {/* prettier-ignore */}
+        <Routes>
         <Route path="/auth" element={<Auth />} />
         <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
         <Route path="/fretes-internos" element={<ProtectedRoute><FretesInternos /></ProtectedRoute>} />
@@ -287,27 +293,27 @@ const App = () => (
               ele. Montado aqui para todo o app ter o mesmo caminho de
               confirmacao. */}
           <ConfirmProvider>
-          <TooltipProvider>
-            {/* Etapa 107: um so Toaster. O antigo ficava sobreposto ao Sonner. */}
-            <Sonner />
-            <BrowserRouter>
-              {/* Fonte unica da navegacao (etapas 013/014/022 do plano de UX):
+            <TooltipProvider>
+              {/* Etapa 107: um so Toaster. O antigo ficava sobreposto ao Sonner. */}
+              <Sonner />
+              <BrowserRouter>
+                {/* Fonte unica da navegacao (etapas 013/014/022 do plano de UX):
                   montado UMA vez; Header, bottom nav, breadcrumbs e transicoes
                   leem o mesmo contexto. Fora do `key` de rota, para a pilha
                   sobreviver a navegacao. */}
-              <NavigationProvider>
-                <CanalConfuso />
-                <NavigationProgressBar />
-                <Suspense fallback={<PageLoader />}>
-                  <LazyProviders>
-                    <ErrorBoundary>
-                      <AppRoutes />
-                    </ErrorBoundary>
-                  </LazyProviders>
-                </Suspense>
-              </NavigationProvider>
-            </BrowserRouter>
-          </TooltipProvider>
+                <NavigationProvider>
+                  <CanalConfuso />
+                  <NavigationProgressBar />
+                  <Suspense fallback={<PageLoader />}>
+                    <LazyProviders>
+                      <ErrorBoundary>
+                        <AppRoutes />
+                      </ErrorBoundary>
+                    </LazyProviders>
+                  </Suspense>
+                </NavigationProvider>
+              </BrowserRouter>
+            </TooltipProvider>
           </ConfirmProvider>
         </MfaGateProvider>
       </AuthProvider>

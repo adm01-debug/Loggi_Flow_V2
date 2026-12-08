@@ -53,7 +53,9 @@ describe("ProtectedRoute sem permissao de admin (etapa 019)", () => {
 
   it("oferece o caminho de volta ao inicio", () => {
     renderizar();
-    fireEvent.click(screen.getByRole("button", { name: /ir para o in[ií]cio/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /ir para o in[ií]cio/i }),
+    );
     expect(screen.getByText("tela inicial")).toBeInTheDocument();
   });
 

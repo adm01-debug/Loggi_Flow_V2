@@ -120,14 +120,20 @@ export function ProtectedRoute({
       <TelaCentral>
         <div className="max-w-md w-full text-center space-y-4">
           <ShieldAlert className="w-12 h-12 mx-auto text-destructive" />
-          <h1 className="text-2xl font-semibold">Acesso restrito a administradores</h1>
+          <h1 className="text-2xl font-semibold">
+            Acesso restrito a administradores
+          </h1>
           <p className="text-sm text-muted-foreground">
             Seu usuário está autenticado, mas esta página é exclusiva do perfil
             administrador. Se você precisa dela, peça a um administrador para
             ajustar seu perfil.
           </p>
           <div className="flex flex-col sm:flex-row gap-2 justify-center">
-            <Button onClick={() => goBack("pagina")} variant="outline" className="gap-2">
+            <Button
+              onClick={() => goBack("pagina")}
+              variant="outline"
+              className="gap-2"
+            >
               <ArrowLeft className="w-4 h-4" />
               Voltar para a página anterior
             </Button>
