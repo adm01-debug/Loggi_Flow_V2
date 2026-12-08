@@ -21,10 +21,14 @@ import {
   type GatewayResult,
 } from "../_shared/carrierGateway.ts";
 import { DEFAULT_CARRIER_ADAPTERS } from "../_shared/carrierRegistry.ts";
+import { claimIdempotencyKey } from "../_shared/idempotency.ts";
 import type { CarrierSlug } from "../_shared/carrierAdapter.ts";
 
 /** Cotação/tracking são interativos: 120/min por IP cobre a tela e o lote. */
 const RATE_LIMIT = { maxRequests: 120, windowMs: 60_000 };
+
+/** Header padr?o de idempot?ncia; o corpo (`idempotencyKey`) serve de alternativa. */
+const IDEMPOTENCY_HEADER = "Idempotency-Key";
 
 /** Mesmo par usado pelas outras edges; o adapter da etapa 025 não faz sozinho. */
 const CIRCUIT = { failureThreshold: 5, resetTimeoutMs: 30_000 };
@@ -123,12 +127,23 @@ export async function handler(req: Request): Promise<Response> {
   }
 
   const pedido = (body ?? {}) as Record<string, unknown>;
+  // Etapa 029: `Idempotency-Key` no header tem preced?ncia sobre o campo do
+  // corpo ? o front pode usar o header sem poluir o payload da transportadora.
+  const chaveInformada = req.headers.get(IDEMPOTENCY_HEADER) ?? pedido.idempotencyKey;
+
   const resultado = await routeCarrierRequest({
     adapters: DEFAULT_CARRIER_ADAPTERS,
-    body: pedido,
+    body: { ...pedido, idempotencyKey: chaveInformada },
     context: { requestId, userId: auth.claims.sub },
     breaker: (slug: CarrierSlug, call) =>
       withCircuitBreaker(`carrier:${slug}`, call, CIRCUIT),
+    // A tabela `idempotency_keys` s? guarda a chave (provider + event_id), n?o a
+    // resposta: a repeti??o devolve 409 em vez do envelope anterior. Guardar a
+    // resposta exige coluna nova (`[DDL]`, etapa 029 item 3).
+    idempotency: async (chave) => {
+      const claim = await claimIdempotencyKey("carrier-gateway", chave);
+      return claim.duplicate ? { repetida: true } : { repetida: false };
+    },
   });
 
   log.info("carrier-gateway", {

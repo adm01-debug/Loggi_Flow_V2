@@ -17,6 +17,7 @@ import {
   type CarrierSlug,
   createCarrierEnvelope,
 } from "./carrierAdapter.ts";
+import { chaveDeEscrita } from "./carrierIdempotency.ts";
 
 /** O que a tela (etapa 035) precisa saber: quem atende e o que cada um faz. */
 export interface GatewayCatalogEntry {
@@ -30,6 +31,8 @@ export interface GatewayRequestBody {
   operation?: unknown;
   payload?: unknown;
   dryRun?: boolean;
+  /** Etapa 029: mesma chave = mesma escrita. O `index.ts` também lê o header. */
+  idempotencyKey?: unknown;
 }
 
 /** Recusa antes de qualquer chamada: corpo do gateway, não envelope de transportadora. */
@@ -55,6 +58,21 @@ export type BreakerRunner = (
 ) => Promise<CarrierEnvelope<unknown>>;
 
 const chamadaDireta: BreakerRunner = (_slug, call) => call();
+
+/**
+ * Etapa 029: opera??es que mudam algo na transportadora. S? elas passam pela
+ * guarda de idempot?ncia ? leitura nunca ? bloqueada por chave repetida.
+ */
+export const OPERACOES_ESCRITA: readonly CarrierOperation[] = ["book", "pickup", "cancel", "proof"];
+
+/**
+ * Guarda de idempot?ncia injetada pelo `index.ts`. Devolve `repetida: true`
+ * quando a chave j? foi usada, com o envelope guardado quando existir. Pura
+ * aqui de prop?sito: quem fala com o banco ? o `index.ts`.
+ */
+export type IdempotencyGuard = (
+  chave: string,
+) => Promise<{ repetida: false } | { repetida: true; envelope?: CarrierEnvelope<unknown> }>;
 
 function texto(valor: unknown): string {
   return typeof valor === "string" ? valor.trim().toLowerCase() : "";
@@ -125,6 +143,7 @@ export async function routeCarrierRequest(args: {
   body: GatewayRequestBody;
   context?: CarrierContext;
   breaker?: BreakerRunner;
+  idempotency?: IdempotencyGuard;
 }): Promise<GatewayResult> {
   const adapter = resolveAdapter(args.adapters, args.body.carrier);
   if (!adapter) {
@@ -149,9 +168,45 @@ export async function routeCarrierRequest(args: {
     );
   }
 
+  // Etapa 029 ? chave da escrita. Vale a que o chamador manda (header ou
+  // corpo); sem ela, a chave sai do conte?do normalizado, ent?o um clique
+  // duplo com o mesmo corpo cai na mesma chave e n?o cria duas coletas.
+  let chaveEscrita: string | undefined;
+  if (args.idempotency && OPERACOES_ESCRITA.includes(operation)) {
+    chaveEscrita = await chaveDeEscrita({
+      carrier: adapter.slug,
+      operation,
+      payload: args.body.payload,
+      informada: args.body.idempotencyKey,
+    });
+    let guarda: Awaited<ReturnType<IdempotencyGuard>>;
+    try {
+      guarda = await args.idempotency(chaveEscrita);
+    } catch {
+      // Idempot?ncia indispon?vel n?o derruba a chamada: segue sem ela, como o
+      // `claimIdempotencyKey` faz em falha de infraestrutura.
+      guarda = { repetida: false };
+    }
+    if (guarda.repetida) {
+      if (guarda.envelope) {
+        return {
+          status: statusForEnvelope(guarda.envelope),
+          body: { ...guarda.envelope, idempotent_replay: true } as CarrierEnvelope<unknown>,
+        };
+      }
+      return rejeicao(
+        409,
+        "escrita_repetida",
+        "Esta escrita j? foi processada com a mesma chave; aguarde a resposta anterior",
+        { chave: chaveEscrita },
+      );
+    }
+  }
+
   const context: CarrierContext = {
     ...args.context,
     ...(args.body.dryRun !== undefined ? { dryRun: args.body.dryRun === true } : {}),
+    ...(chaveEscrita ? { idempotencyKey: chaveEscrita } : {}),
   };
   const breaker = args.breaker ?? chamadaDireta;
 

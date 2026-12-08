@@ -72,6 +72,8 @@ export interface CarrierContext {
   /** Ensaio: calcula e devolve nada sem escrever na transportadora. */
   dryRun?: boolean;
   userId?: string;
+  /** Etapa 029: chave que identifica esta escrita (repeti??o devolve o mesmo). */
+  idempotencyKey?: string;
 }
 
 export interface CarrierHandlerResult<T> {
