@@ -24,7 +24,10 @@ const mocks = vi.hoisted(() => ({
     data: null as unknown,
     error: null as { message: string } | null,
   },
-  remocao: { error: null as { message: string } | null },
+  remocao: {
+    error: null as { message: string } | null,
+    count: 1 as number | null,
+  },
   limpeza: { error: null as { message: string } | null },
   chamadas: [] as Chamada[],
   toastSucesso: vi.fn(),
@@ -111,7 +114,7 @@ beforeEach(() => {
   mocks.rolesDoUsuario = { data: [], error: null };
   mocks.todasAsRoles = { data: [], error: null };
   mocks.insercao = { data: null, error: null };
-  mocks.remocao = { error: null };
+  mocks.remocao = { error: null, count: 1 };
   mocks.limpeza = { error: null };
   mocks.chamadas = [];
   mocks.toastSucesso.mockReset();
@@ -315,7 +318,7 @@ describe("useRole - remover papel", () => {
       ),
     );
     expect(comDelete()?.ops).toEqual([
-      "delete()",
+      'delete({"count":"exact"})',
       `eq(user_id|${ALVO})`,
       `eq(role|${ADMIN})`,
     ]);
@@ -323,7 +326,22 @@ describe("useRole - remover papel", () => {
 
   it("avisa o operador quando a remocao falha", async () => {
     mocks.auth = { user: { id: USUARIO }, isAdmin: true };
-    mocks.remocao = { error: ERRO_RLS };
+    mocks.remocao = { error: ERRO_RLS, count: null };
+
+    const { result } = renderHookWithQuery(() => useRole());
+    await act(async () => {
+      result.current.removeRole({ userId: ALVO, role: ADMIN });
+    });
+
+    await waitFor(() =>
+      expect(mocks.toastErro).toHaveBeenCalledWith("Erro ao remover role"),
+    );
+    expect(mocks.toastSucesso).not.toHaveBeenCalled();
+  });
+
+  it("zero linhas removidas (RLS filtrou) nao avisa sucesso", async () => {
+    mocks.auth = { user: { id: USUARIO }, isAdmin: true };
+    mocks.remocao = { error: null, count: 0 };
 
     const { result } = renderHookWithQuery(() => useRole());
     await act(async () => {

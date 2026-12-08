@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 type AppRole = "admin" | "user";
 
@@ -80,13 +81,14 @@ export function useRole() {
   // Remove role from user
   const removeRoleMutation = useMutation({
     mutationFn: async ({ userId, role }: { userId: string; role: AppRole }) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("user_roles")
-        .delete()
+        .delete({ count: "exact" })
         .eq("user_id", userId)
         .eq("role", role);
       
       if (error) throw error;
+      assertGravou(count, "Remover a role");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-roles"] });
