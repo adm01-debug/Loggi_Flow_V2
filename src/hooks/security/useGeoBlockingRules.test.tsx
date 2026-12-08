@@ -30,6 +30,7 @@ vi.mock("@/integrations/supabase/client", () => {
     estado.chamadas.push(reg);
     const chain: Record<string, unknown> = {};
     chain.order = () => chain;
+    chain.limit = () => chain;
     chain.eq = (c: string, v: string) => {
       reg.eq = [c, v];
       return chain;
