@@ -34,9 +34,9 @@ describe("secure-store: CORS resolvido pela origem da requisicao", () => {
   it("todas as respostas usam os cabecalhos resolvidos", () => {
     const respostas = src.match(/new Response\(/g) ?? [];
     const comHeaders = src.match(/\.\.\.headers/g) ?? [];
-    // 10 respostas: OPTIONS usa `{ headers }` direto, as outras 9 espalham.
-    expect(respostas).toHaveLength(10);
-    expect(comHeaders).toHaveLength(9);
+    // 9 respostas: OPTIONS usa `{ headers }` direto, as outras 8 espalham.
+    expect(respostas).toHaveLength(9);
+    expect(comHeaders).toHaveLength(8);
     expect(src).toContain('return new Response("ok", { headers });');
   });
 
@@ -51,7 +51,7 @@ describe("secure-store: CORS resolvido pela origem da requisicao", () => {
     expect(src.indexOf('checkRateLimit(req, "secure-store"')).toBeLessThan(
       src.indexOf("await req.json()"),
     );
-    expect(src.indexOf('req.headers.get("Authorization")')).toBeLessThan(
+    expect(src.indexOf('requireRole(req, ["admin"])')).toBeLessThan(
       src.indexOf("await req.json()"),
     );
   });
@@ -64,5 +64,36 @@ describe("secure-store: CORS resolvido pela origem da requisicao", () => {
     expect(bloco).toContain('JSON.stringify({ error: "internal_error" })');
     expect(bloco).toContain("status: 500,");
     expect(bloco).not.toContain("plaintext");
+  });
+});
+
+describe("secure-store: so admin cifra/decifra (401 sem sessao, 403 sem papel)", () => {
+  it("usa requireRole so com admin, depois do limite de taxa", () => {
+    expect(src).toContain('import { requireRole } from "../_shared/auth.ts";');
+    expect(src).toContain('const auth = await requireRole(req, ["admin"]);');
+    expect(src).not.toContain('"user"');
+    expect(src.indexOf('checkRateLimit(req, "secure-store"')).toBeLessThan(
+      src.indexOf("requireRole(req"),
+    );
+  });
+
+  it("nega com o status do guard, sem vazar detalhe", () => {
+    const i = src.indexOf("if (!auth.ok)");
+    expect(i).toBeGreaterThan(-1);
+    const bloco = src.slice(i, i + 400);
+    expect(bloco).toContain('auth.status === 403 ? "Forbidden" : "Unauthorized"');
+    expect(bloco).toContain("status: auth.status,");
+    expect(bloco).toContain("return new Response(");
+  });
+
+  it("nao sobrou a checagem antiga que aceitava qualquer usuario logado", () => {
+    expect(src).not.toContain("getClaims");
+    expect(src).not.toContain("createClient");
+  });
+
+  it("a tela de documentacao nao promete mais armazenar credenciais e diz o papel", () => {
+    const doc = readFileSync(join(process.cwd(), "src/pages/APIDocumentation.tsx"), "utf8");
+    expect(doc).not.toContain("Armazenar credenciais de integrações");
+    expect(doc).toContain("Cifrar/decifrar campos sensíveis (AES-GCM); exige papel admin");
   });
 });
