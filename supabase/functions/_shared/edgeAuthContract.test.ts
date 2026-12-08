@@ -9,6 +9,9 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 
 /** Quem é chamada por usuário autenticado (front) e/ou por outra edge (service_role). */
 const EXIGEM_REQUIRE_USER = [
+  // Etapa 026 do plano de transportadoras (2026-12-09): porta única das
+  // transportadoras, chamada pelo front como as demais.
+  "carrier-gateway",
   "smart-carrier-selection",
   "check-rate-limit",
   "bitrix24-integration",
