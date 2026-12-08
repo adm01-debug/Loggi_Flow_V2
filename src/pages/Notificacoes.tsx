@@ -22,6 +22,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { ErrorState } from "@/components/common/ErrorState";
 import { ajustarContagem } from "@/hooks/data/ajustarContagemNotificacoes";
 import { formatDistanceToNow } from "date-fns";
@@ -88,11 +89,12 @@ export default function Notificacoes() {
   // anterior se a gravacao falhar.
   const markReadMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("notifications")
-        .update({ read: true })
+        .update({ read: true }, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Marcar a notificação como lida");
     },
     onMutate: async (id: string) => {
       await qc.cancelQueries({ queryKey: ["notifications"] });
@@ -135,15 +137,20 @@ export default function Notificacoes() {
 
   const deleteMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("notifications")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Excluir a notificação");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["notifications"] });
       toast.success("Excluída!");
+    },
+    onError: (erro: Error) => {
+      // O catch do confirmDelete engole a rejeição; o aviso ao usuário é este.
+      toast.error(textoDeFalha("excluir a notificação", erro));
     },
   });
 
@@ -338,7 +345,7 @@ export default function Notificacoes() {
                     size="icon"
                     onClick={(e) => {
                       e.stopPropagation();
-                      confirmDelete(n.title, () => deleteMut.mutateAsync(n.id));
+                      confirmDelete(n.title, () => deleteMut.mutateAsync(n.id).catch(() => undefined));
                     }}
                   >
                     <Trash2 className="w-4 h-4 text-muted-foreground" />
