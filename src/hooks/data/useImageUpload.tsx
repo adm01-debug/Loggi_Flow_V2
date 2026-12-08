@@ -130,8 +130,13 @@ export function useImageUpload(bucket: string = "ocorrencias-fotos") {
 
   const deleteImage = async (path: string): Promise<boolean> => {
     try {
-      const { error } = await supabase.storage.from(bucket).remove([path]);
+      const { data, error } = await supabase.storage.from(bucket).remove([path]);
       if (error) throw error;
+      // Lista vazia = o RLS escondeu o objeto (só quem enviou ou admin remove).
+      if (!data || data.length === 0) {
+        toast.error("Não foi possível excluir: só quem enviou a imagem ou um administrador pode excluí-la.");
+        return false;
+      }
       return true;
     } catch {
       toast.error("Erro ao excluir imagem");
