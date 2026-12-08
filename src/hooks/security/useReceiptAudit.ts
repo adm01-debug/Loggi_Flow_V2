@@ -103,7 +103,8 @@ async function buscarNomes(ids: string[]): Promise<Map<string, string>> {
   const { data } = await supabase
     .from("profiles")
     .select("id, full_name, email")
-    .in("id", ids);
+    .in("id", ids)
+    .limit(ids.length);
   for (const p of data ?? []) {
     const nome = p.full_name || p.email;
     if (nome) nomes.set(p.id, nome);
