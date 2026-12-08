@@ -1,27 +1,25 @@
 import { logisticsBreaker } from "../resilience/CircuitBreaker";
 
 export class BaseService {
-  protected static async call<T>(
-    operation: () => Promise<{ data: T | null; error: unknown }>,
+  static async call<R extends { error: unknown }>(
+    operation: () => PromiseLike<R>,
     metadata: { category: string; message: string },
-  ): Promise<T> {
+  ): Promise<R> {
     return await logisticsBreaker.execute(async () => {
       const startTime = Date.now();
-      const { data, error } = await operation();
+      const result = await operation();
       const duration = Date.now() - startTime;
 
-      if (error) {
-        // Telemetry would be logged here via a global singleton or similar
-        console.error(`[Service Error] ${metadata.category}:`, error);
-        throw error;
+      if (result.error) {
+        console.error(`[Service Error] ${metadata.category} - ${metadata.message}:`, result.error);
+        throw result.error;
       }
 
-      // Optional: Log slow queries
       if (duration > 1000) {
         console.warn(`[Slow Query] ${metadata.category} took ${duration}ms`);
       }
 
-      return data as T;
+      return result;
     });
   }
 }

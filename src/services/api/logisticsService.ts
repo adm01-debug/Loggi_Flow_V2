@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { BaseService } from "@/services/base/BaseService";
 
 export interface CotacaoFrete {
   id: string;
@@ -16,48 +17,53 @@ export interface CotacaoFrete {
 
 export const logisticsService = {
   async fetchCotacoes(): Promise<CotacaoFrete[]> {
-    const { data, error } = await supabase
-      .from("cotacoes_frete")
-      .select(
-        `
+    const { data } = await BaseService.call(
+      () =>
+        supabase
+          .from("cotacoes_frete")
+          .select(
+            `
         *,
         transportadora:transportadoras(nome_fantasia),
         entrega:entregas(numero_entrega, endereco_entrega)
       `,
-      )
-      .order("created_at", { ascending: false })
-      .limit(200);
+          )
+          .order("created_at", { ascending: false })
+          .limit(200),
+      { category: "cotacoes_frete", message: "Buscar cotacoes de frete" },
+    );
 
-    if (error) throw error;
     return data as CotacaoFrete[];
   },
 
   async selectCotacao(id: string, entregaId: string): Promise<void> {
-    // Deselect all others for same entrega
-    const { error: deselectError } = await supabase
-      .from("cotacoes_frete")
-      .update({ selecionada: false })
-      .eq("entrega_id", entregaId);
+    await BaseService.call(
+      () =>
+        supabase
+          .from("cotacoes_frete")
+          .update({ selecionada: false })
+          .eq("entrega_id", entregaId),
+      { category: "cotacoes_frete", message: "Desmarcar cotacoes da entrega" },
+    );
 
-    if (deselectError) throw deselectError;
+    const { count } = await BaseService.call(
+      () =>
+        supabase
+          .from("cotacoes_frete")
+          .update({ selecionada: true }, { count: "exact" })
+          .eq("id", id),
+      { category: "cotacoes_frete", message: "Selecionar cotacao" },
+    );
 
-    // Select this one
-    const { error, count } = await supabase
-      .from("cotacoes_frete")
-      .update({ selecionada: true }, { count: "exact" })
-      .eq("id", id);
-
-    if (error) throw error;
     assertGravou(count, "Selecionar a cotação");
   },
 
   async deleteCotacao(id: string): Promise<void> {
-    const { error, count } = await supabase
-      .from("cotacoes_frete")
-      .delete({ count: "exact" })
-      .eq("id", id);
+    const { count } = await BaseService.call(
+      () => supabase.from("cotacoes_frete").delete({ count: "exact" }).eq("id", id),
+      { category: "cotacoes_frete", message: "Excluir cotacao" },
+    );
 
-    if (error) throw error;
     assertGravou(count, "Excluir a cotação");
   },
 };
