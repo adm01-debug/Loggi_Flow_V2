@@ -118,3 +118,23 @@ o que foi fechado.
 
 Nenhum codigo de produto ficou preso em stash. O que existe fora da `main` esta em PR aberta de outro
 agente, e a lista delas foi conferida uma a uma.
+
+## Revisao de 08/12 (noite) - 54 branches, cobertura e features
+
+Segunda varredura do mesmo dia, com criterio mais duro: em vez de `git cherry` sozinho, cada commit unico
+foi medido por **linhas de diferenca por arquivo** contra `origin/main` (`src/` e `supabase/`), e nao pelo
+diff da branch contra a main (que infla com o que a main ganhou depois). Resultado:
+
+| Item | Situacao |
+|---|---|
+| 54 branches com commit unico | 24 tem PR aberta; das 30 restantes, 26 tiveram o conteudo confirmado na `main` (squash muda o patch-id, por isso `git cherry` as marca como unicas) |
+| `b797e2b92` - 74 arquivos de teste de cobertura | **70 estavam ausentes** da `main`. Recuperados 52 (757 testes). Era a causa raiz do piso vermelho em `Unit & Integration Tests` |
+| 3 features sem PR (`useLgpdErase`, `ClimaAtualCard`, `AlertasCustoRestrito`) | recuperadas em #864 |
+| 2 testes de regressao de `c6a78243` | recuperados; expuseram titulo `null` na busca para transportadora sem nome fantasia (corrigido) |
+
+Depois de #864 e #865, o job `Unit & Integration Tests` **passou** pela primeira vez
+(run 48054500245): era ele que reprovava toda PR por cobertura, e nao por teste quebrado.
+
+Ficaram fora, com motivo registrado: 20 arquivos de teste cujo alvo nao existe mais no codigo
+(`Transportadoras.*`, `IntegracaoBitrix.config`, `useSLANotifications.*`, `LojaRecompensas.resgate`,
+`useQRScanner.frames`) - recupera-los seria testar arquivo removido de proposito.
