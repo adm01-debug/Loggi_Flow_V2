@@ -90,3 +90,31 @@ unico Voltar por viewport). O corpo vivo da branch (cron `predict-delays`) e ide
 atras da `main`, e leva a conclusao errada nos dois sentidos. O que decide e comparar **conteudo por arquivo**:
 `git show origin/main:<arquivo>` contra a linha que a branch adiciona. Branch atras da `main` so se avalia pelo
 commit (`git show <sha> -- <arquivos>`).
+
+### 4. Stashes e refs soltas ? varredura de 326 refs
+
+A auditoria de 07/12 conferiu sete refs e concluiu que as outras eram artefato. Reconferencia de 08/12
+usou criterio mais amplo: para cada uma das 326 refs de `origin-arquivo` (fora os bundles), listou os
+arquivos que existem na ref e **nao** existem em `origin/main`, filtrando por `src/`, `supabase/functions/`,
+`tests/`, `scripts/` e `.github/`. Saíram 20 arquivos. Todos os 20 ja existiram na `main` e foram
+**removidos de proposito**, com PR e veredicto no historico:
+
+| Arquivo | Removido por |
+|---|---|
+| `useSelfHealing.ts`, `useNexusSimulator.ts` | #300 (etapas 068/069 ? hooks mortos) |
+| `service-wrapper.ts` | #305 (etapa 082 ? sem importador) |
+| `utils/performance.ts` | #304 (etapas 080/081 ? auditoria de hooks mortos) |
+| `LogisticsService.ts`, `api-schemas.ts`, `utils/logger.ts`, `TiltCard.tsx`, `GamificationPanel.tsx` | #526 (etapa 080 ? 6 modulos sem importador) |
+| `get-mapbox-token/index.ts` | #516 (etapa 295/S-08 ? token Mapbox revogado) |
+| `i18n.ts` | #632 (andaime de i18n e cartao do n8n) |
+| `useDensity.ts`, `useRodonavesWebhook.tsx` | #584 (codigo morto) |
+| `GiftCard`, `BadgeCard`, `AchievementBadge`, `CompactAchievementBadge` | limpeza de gamificacao; hoje resta `AchievementNotification.tsx` |
+
+Os outros quatro sao artefato de sessao ou historico: `kpi-benchmark-paralelo.spec.ts` (superado pela
+consulta unica da etapa 220), `modules-integrity.spec.ts` (#584), `scripts/origem_remediacao_*.sql` e
+`scripts/cleanup_triggers_source.sql` (etapa 060 tirou SQL historico de `scripts/`) e quatro workflows de
+debug de nov/2026 que existiam para inspecionar segredo e schema em producao ? recria-los seria reabrir
+o que foi fechado.
+
+Nenhum codigo de produto ficou preso em stash. O que existe fora da `main` esta em PR aberta de outro
+agente, e a lista delas foi conferida uma a uma.
