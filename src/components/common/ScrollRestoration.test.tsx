@@ -47,6 +47,25 @@ describe("ScrollRestoration — foco (etapa 121)", () => {
     await waitFor(() => expect(document.activeElement?.tagName).toBe("H1"), { timeout: 2000 });
     principal.remove();
   });
+
+  it("desmontado nao foca mais o titulo que aparece depois", async () => {
+    const principal = document.createElement("main");
+    principal.id = "main-content";
+    document.body.appendChild(principal);
+    principal.scrollTo = (() => {}) as HTMLElement["scrollTo"];
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={["/vazia"]}>
+        <ScrollRestoration />
+      </MemoryRouter>,
+    );
+    unmount();
+    // Timer/rAF em voo apos a desmonte: antes, o callback seguia e focava.
+    principal.innerHTML = "<h1>Depois</h1>";
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.activeElement?.tagName).not.toBe("H1");
+    principal.remove();
+  });
 });
 
 describe("ScrollRestoration — volta ao topo (etapa 122)", () => {

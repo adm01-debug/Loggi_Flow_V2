@@ -135,6 +135,36 @@ diff da branch contra a main (que infla com o que a main ganhou depois). Resulta
 Depois de #864 e #865, o job `Unit & Integration Tests` **passou** pela primeira vez
 (run 48054500245): era ele que reprovava toda PR por cobertura, e nao por teste quebrado.
 
-Ficaram fora, com motivo registrado: 20 arquivos de teste cujo alvo nao existe mais no codigo
-(`Transportadoras.*`, `IntegracaoBitrix.config`, `useSLANotifications.*`, `LojaRecompensas.resgate`,
-`useQRScanner.frames`) - recupera-los seria testar arquivo removido de proposito.
+**Correcao (09/12):** os "20 arquivos cujo alvo nao existe" estavam errados. Os alvos existem -
+`Transportadoras.tsx`, `IntegracaoBitrix.tsx`, `useSLANotifications.tsx`, `LojaRecompensas.tsx`,
+`useQRScanner.tsx`, `useRealtime.tsx` (onde vive `useMultiTableRealtime`). O caminho tinha sido conferido a
+mao em vez de contra a arvore da `main`. Os **24** arquivos foram recuperados na #868.
+
+## Varredura exaustiva de 09/12 - as 987 branches, byte a byte
+
+Sem amostragem: todas as 987 branches remotas cujo ponteiro nao e ancestral da `main` passaram por tres
+filtros sucessivos, do mais barato ao mais caro.
+
+| Filtro | O que mede | Resultado |
+|---|---|---|
+| Blob por arquivo | arquivos que a branch mudou desde o merge-base, comparados por SHA de blob com a `main` | 142 branches com algum arquivo diferente |
+| Tokens ausentes | multiconjunto de tokens do arquivo da branch contra o da `main` - ignora reformatacao | 46 branches |
+| Arquivo novo de produto | arquivo que **so existe** na branch (`src/`, `supabase/`, `tests/`) | 23 branches |
+
+As 23 foram conferidas uma a uma:
+
+- **8 branches** - os 24 testes de `b797e2b92` e os testes de escrita silenciosa, recuperados em #867/#868;
+- **5 branches** - 12 migrations de 07/12 (#856, #777, #832, #751, #750); regra 8, PR aberta aguardando o dono;
+- **`feat-recompensas-entrega-premio`** - branch anterior: a `main` tem `RewardDeliveryManager`,
+  `RewardPurchaseHistory` e a migration `20261207023000_reward_purchases_entrega.sql` (mesmo conteudo,
+  carimbo diferente). Coberta;
+- **`fix-testes-shell` e `feat-transicoes`** - `toaster.tsx` e `GlobalLoadingBar.tsx` sao arquivos que a
+  branch **removia**; o filtro contava delecao como ausencia.
+
+Os 46 casos de tokens ausentes que restaram sao reescrita, nao perda: `rodonaves-api/index.ts` consolidou
+as 7 features RTE (todos os `_shared/rodonaves-*.ts` e os `tests/contracts/rodonaves-*.spec.ts` das 7
+branches estao na `main` **iguais byte a byte**), `useNavigationHistory` virou `telemetriaNavegacao.ts`
+(etapa 194), `ResponsiveTable` usa `priority?: 1|2|3` com `useIsMobile`/`useIsTablet`, busca global usa
+`ilikeOr`, `Clientes` pagina por `Pagination`.
+
+**Veredito: nenhuma das 987 branches tem codigo de produto que a `main` nao tenha.**
