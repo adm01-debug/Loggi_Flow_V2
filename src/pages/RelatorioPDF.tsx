@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import { useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -483,17 +484,11 @@ export default function RelatorioPDF() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-display flex items-center gap-3">
-            <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
-              <FileText className="w-6 h-6 text-primary" />
-            </div>
-            Relatórios PDF
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Gere relatórios profissionais exportáveis em PDF
-          </p>
-        </div>
+        <PageHeader
+          title="Relatórios PDF"
+          description="Gere relatórios profissionais exportáveis em PDF"
+          icon={FileText}
+        />
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <StatsCard

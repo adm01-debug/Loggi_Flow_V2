@@ -37,9 +37,29 @@ import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { Database } from "@/integrations/supabase/types";
 import { normalizarLinkRastreio } from "@/lib/linkRastreio";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { TAGS_ENTREGA, alternarTag, normalizarTags } from "@/lib/tagsEntrega";
 
 type EntregaStatus = Database["public"]["Enums"]["entrega_status"];
+
+/**
+ * Mensagem de falha de um UPDATE em `entregas`, ou null se gravou. A policy de
+ * UPDATE exige admin: quando o RLS filtra, o PostgREST devolve `error: null`
+ * com zero linhas, e a tela avisava sucesso sem ter salvado.
+ */
+function erroDeEscrita(
+  error: { message: string } | null,
+  count: number | null,
+  acao: string,
+): string | null {
+  if (error) return error.message;
+  try {
+    assertGravou(count, acao);
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+}
 
 interface TimelineEvent {
   id: string;
@@ -188,17 +208,21 @@ export function ExpeditionDetailsDialog({
     const valor = normalizado.valor;
 
     setSalvandoLink(true);
-    const { error } = await supabase
+    const { error, count } = await supabase
       .from("entregas")
-      .update({
-        link_rastreamento: valor,
-        updated_at: new Date().toISOString(),
-      })
+      .update(
+        {
+          link_rastreamento: valor,
+          updated_at: new Date().toISOString(),
+        },
+        { count: "exact" },
+      )
       .eq("id", delivery.id);
     setSalvandoLink(false);
 
-    if (error) {
-      toast.error("Erro ao salvar o rastreio: " + error.message);
+    const falha = erroDeEscrita(error, count, "Salvar o link de rastreio");
+    if (falha) {
+      toast.error("Erro ao salvar o rastreio: " + falha);
       return;
     }
     setLinkEditado(null);
@@ -216,14 +240,18 @@ export function ExpeditionDetailsDialog({
   const alternarEtiqueta = async (tag: string) => {
     const proximas = alternarTag(delivery.tags, tag);
     setSalvandoTag(tag);
-    const { error } = await supabase
+    const { error, count } = await supabase
       .from("entregas")
-      .update({ tags: proximas, updated_at: new Date().toISOString() })
+      .update(
+        { tags: proximas, updated_at: new Date().toISOString() },
+        { count: "exact" },
+      )
       .eq("id", delivery.id);
     setSalvandoTag(null);
 
-    if (error) {
-      toast.error("Erro ao salvar a etiqueta: " + error.message);
+    const falha = erroDeEscrita(error, count, "Salvar a etiqueta");
+    if (falha) {
+      toast.error("Erro ao salvar a etiqueta: " + falha);
       return;
     }
     playSuccess();
@@ -251,12 +279,13 @@ export function ExpeditionDetailsDialog({
       updates.data_despacho = new Date().toISOString();
     }
 
-    const { error } = await supabase
+    const { error: erroUpdate, count } = await supabase
       .from("entregas")
-      .update(updates)
+      .update(updates, { count: "exact" })
       .eq("id", delivery.id);
+    const falha = erroDeEscrita(erroUpdate, count, "Atualizar o status");
 
-    if (!error) {
+    if (!falha) {
       // Record history
       await supabase.from("kanban_history").insert({
         delivery_id: delivery.id,
@@ -273,7 +302,7 @@ export function ExpeditionDetailsDialog({
       onStatusUpdate();
       fetchTimeline();
     } else {
-      toast.error("Erro ao atualizar status: " + error.message);
+      toast.error("Erro ao atualizar status: " + falha);
     }
   };
 

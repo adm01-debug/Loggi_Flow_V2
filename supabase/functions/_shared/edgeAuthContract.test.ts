@@ -92,14 +92,14 @@ Deno.test(
 );
 
 Deno.test(
-  "nenhuma das 10 voltou a tratar o Authorization como opcional",
+  "nenhuma das 11 voltou a tratar o Authorization como opcional",
   async () => {
     const todas = [
       ...EXIGEM_REQUIRE_USER,
       ...EXIGEM_SEGREDO_INTERNO,
       ...EXIGEM_PAPEL,
     ];
-    assertEquals(todas.length, 10);
+    assertEquals(todas.length, 11);
     for (const nome of todas) {
       const src = await fonte(nome);
       const linhas = src.split("\n");

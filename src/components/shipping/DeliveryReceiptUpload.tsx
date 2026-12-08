@@ -18,6 +18,11 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
+import {
+  estadoOcrDaResposta,
+  montarAvisoOcr,
+  type AvisoOcr,
+} from "@/lib/ocrComprovante";
 
 interface DeliveryReceiptUploadProps {
   entregaId: string;
@@ -32,6 +37,7 @@ export function DeliveryReceiptUpload({
 }: DeliveryReceiptUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [isProcessingOCR, setIsProcessingOCR] = useState(false);
+  const [avisoOcr, setAvisoOcr] = useState<AvisoOcr | null>(null);
   const [preview, setPreview] = useState<string | null>(currentUrl || null);
   const { user } = useAuth();
   // `ocr_comprovante_enabled` esta no banco (hoje ligada) e nenhum codigo a
@@ -41,19 +47,18 @@ export function DeliveryReceiptUpload({
 
   const processarOcr = async (filePath: string) => {
     setIsProcessingOCR(true);
-    toast.info("Processando OCR para extração de dados...");
-    const { error: ocrError } = await supabase.functions.invoke(
+    setAvisoOcr(null);
+    const { data, error: ocrError } = await supabase.functions.invoke(
       "ocr-receipt-processor",
       { body: { storage_path: filePath, delivery_id: entregaId } },
     );
-    if (ocrError) {
-      console.error("OCR Error:", ocrError);
-      toast.warning(
-        "Comprovante enviado, mas houve erro no processamento OCR.",
-      );
-    } else {
-      toast.success("Dados extraídos via OCR com sucesso!");
-    }
+    if (ocrError) console.error("OCR Error:", ocrError);
+    const aviso = montarAvisoOcr(estadoOcrDaResposta(ocrError, data));
+    setAvisoOcr(aviso);
+    const mensagem = `${aviso.titulo}: ${aviso.detalhe}`;
+    if (aviso.tom === "alerta") toast.warning(mensagem);
+    else if (aviso.tom === "sucesso") toast.success(mensagem);
+    else toast.info(mensagem);
   };
 
   const handleFileUpload = async (
@@ -137,15 +142,15 @@ export function DeliveryReceiptUpload({
       if (
         isFlagDisabled(flags as FeatureFlagRow[], "ocr_comprovante_enabled")
       ) {
-        toast.info(
-          "OCR desativado nas configurações — comprovante salvo sem extração.",
-        );
+        const aviso = montarAvisoOcr("desativado");
+        setAvisoOcr(aviso);
+        toast.info(`${aviso.titulo}: ${aviso.detalhe}`);
       } else {
         await processarOcr(filePath);
       }
 
       onUploadSuccess?.(publicUrl);
-      toast.success("Comprovante vinculado com sucesso!");
+      toast.success("Comprovante recebido e vinculado à entrega.");
     } catch (error: unknown) {
       toast.error("Falha no protocolo de upload: " + (error instanceof Error ? error.message : String(error)));
     } finally {
@@ -238,28 +243,38 @@ export function DeliveryReceiptUpload({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3">
-            <div className="p-4 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-between group hover:border-primary/20 transition-all">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-primary/10">
-                  <Search className="w-4 h-4 text-primary" />
+          {(isProcessingOCR || avisoOcr) && (
+            <div className="grid grid-cols-1 gap-3">
+              <div
+                role="status"
+                className={cn(
+                  "p-4 rounded-2xl bg-white/5 border flex items-center justify-between gap-3",
+                  avisoOcr?.tom === "alerta"
+                    ? "border-warning/40"
+                    : "border-white/5",
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-xl bg-primary/10">
+                    <Search className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold text-white/60">
+                      Comprovante recebido
+                    </p>
+                    <p className="text-xs font-semibold text-white">
+                      {avisoOcr
+                        ? `${avisoOcr.titulo}: ${avisoOcr.detalhe}`
+                        : "Lendo o comprovante (OCR)..."}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.2em]">
-                    Status OCR
-                  </p>
-                  <p className="text-[10px] font-black text-white uppercase tracking-widest">
-                    {isProcessingOCR
-                      ? "Processando_IA..."
-                      : "Extração_Completa"}
-                  </p>
-                </div>
+                {isProcessingOCR && (
+                  <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                )}
               </div>
-              {isProcessingOCR && (
-                <Loader2 className="w-4 h-4 animate-spin text-primary" />
-              )}
             </div>
-          </div>
+          )}
         </div>
       ) : (
         <label
