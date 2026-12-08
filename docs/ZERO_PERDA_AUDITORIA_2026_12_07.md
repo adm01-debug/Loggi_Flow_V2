@@ -58,3 +58,35 @@ mostrou 7 refs com arquivo novo ausente; todas verificadas:
 
 Nenhum trabalho de agente de IA ficou perdido. O que existe fora da `main` está em PRs abertas de outros
 agentes (somente leitura para esta sessão) ou em dependabot fechado por decisão de versão.
+
+## Revisao de 08/12/2026 ? o que esta auditoria deu por concluido sem estar
+
+Tres conclusoes acima nao se sustentaram na reconferencia byte a byte. Registro abaixo, com a correcao.
+
+### 1. #732/#841 ? baixa com recebedor so estava completa na via individual
+
+A tabela de PRs fechadas citava `camposBaixaEntrega` em `Envios.tsx` como prova de que a #732 estava na
+`main`. Estava ? na baixa **individual**. A acao em lote "Marcar Entregue" continuava gravando apenas
+`{ status }`, sem recebedor (`Envios.tsx`, `bulkUpdateStatus`). Recuperado na PR #861, com `bulkBaixaEntregue`,
+`assertGravou` e aviso de baixa parcial.
+
+### 2. #841 ? dos seis `fix-*261207-0805`, entraram tres
+
+O texto dizia que as seis correcoes foram recuperadas na #841. A propria #841 lista tres rejeicoes por
+suspeita de regressao (`LogisticsMapWidget.tsx`, `PickupDialog.tsx`, `Transportadoras.tsx`). A suspeita era
+legitima para o patch inteiro, mas nao para as correcoes pontuais: dava para trazer so a linha corrigida sem
+desfazer `MapaUtilizavel` (etapa 161) nem os hooks da etapa 172/174. Recuperado na PR #862, com as etapas
+preservadas e `*.cobertura.test.tsx` da branch original.
+
+### 3. `arquivo/20261206/fix-cron-auth-legado` ? reconferida
+
+Os tres arquivos que ela tem e a `main` nao (`GlobalLoadingBar.tsx`, `RecentlyVisited.tsx`, `ui/toaster.tsx`)
+foram removidos de proposito na `main` por #740, #703 e #720, com substitutos no lugar (`NavigationProgressBar`,
+unico Voltar por viewport). O corpo vivo da branch (cron `predict-delays`) e identico ao da `main`.
+
+### Metodo ? o que nao serve para decidir
+
+`git diff --shortstat origin/main <branch>` mostra dezenas de milhares de "deletions" quando a branch esta
+atras da `main`, e leva a conclusao errada nos dois sentidos. O que decide e comparar **conteudo por arquivo**:
+`git show origin/main:<arquivo>` contra a linha que a branch adiciona. Branch atras da `main` so se avalia pelo
+commit (`git show <sha> -- <arquivos>`).
