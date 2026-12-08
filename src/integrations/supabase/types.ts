@@ -5236,6 +5236,7 @@ export type Database = {
           sla_critico_horas: number
           sla_medio_horas: number
           sla_meta_on_time_pct: number
+          ui_preferences: Json | null
           updated_at: string
           user_id: string
         }
@@ -5246,6 +5247,7 @@ export type Database = {
           sla_critico_horas?: number
           sla_medio_horas?: number
           sla_meta_on_time_pct?: number
+          ui_preferences?: Json | null
           updated_at?: string
           user_id: string
         }
@@ -5256,6 +5258,7 @@ export type Database = {
           sla_critico_horas?: number
           sla_medio_horas?: number
           sla_meta_on_time_pct?: number
+          ui_preferences?: Json | null
           updated_at?: string
           user_id?: string
         }
