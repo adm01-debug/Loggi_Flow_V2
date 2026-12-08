@@ -1,0 +1,199 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
+import { makeQueryClient } from "@/test/renderWithQuery";
+import { TooltipProvider } from "@/components/ui/tooltip";
+
+// UPDATE em ocorrencias é só para admin. Sem { count: "exact" } o RLS que esconde a
+// linha responde sucesso com zero linhas e a tela avisava "Resolvida!" / "Ocorrência
+// atualizada!" sem ter gravado nada.
+
+const { updateMock, toastSuccess, toastError } = vi.hoisted(() => ({
+  updateMock: vi.fn(),
+  toastSuccess: vi.fn(),
+  toastError: vi.fn(),
+}));
+
+const OCORRENCIA = {
+  id: "o-1",
+  tipo_ocorrencia: "atraso",
+  descricao: "Caminhão atrasou",
+  acao_tomada: null,
+  prioridade: "media",
+  resolvida: false,
+  data_resolucao: null,
+  created_at: "2026-12-05T10:00:00Z",
+  coleta_id: null,
+  entrega_id: null,
+  fotos_urls: null,
+  coleta: null,
+  entrega: null,
+};
+
+vi.mock("@/integrations/supabase/client", () => {
+  const from = (tabela: string) => {
+    const dados = tabela === "ocorrencias" ? [OCORRENCIA] : [];
+    const leitura: Record<string, unknown> = {};
+    const resposta = () => Promise.resolve({ data: dados, error: null });
+    for (const m of ["select", "is", "eq", "order", "in"]) {
+      leitura[m] = () => leitura;
+    }
+    leitura.limit = resposta;
+    leitura.maybeSingle = () => Promise.resolve({ data: null, error: null });
+    return { ...leitura, update: updateMock };
+  };
+  return { supabase: { from } };
+});
+
+vi.mock("sonner", () => ({
+  toast: { success: toastSuccess, error: toastError },
+}));
+vi.mock("@/components/layout/MainLayout", () => ({
+  MainLayout: ({ children }: { children: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+}));
+vi.mock("@/components/common/ConfirmProvider", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@/components/common/ConfirmProvider")
+  >()),
+  useConfirm: () => ({ confirm: vi.fn() }),
+}));
+vi.mock("@/hooks/auth/useAuth", () => ({
+  useAuth: () => ({ isAdmin: false }),
+}));
+vi.mock("@/hooks/common/useComments", () => ({
+  useComments: () => ({
+    comments: [],
+    addComment: vi.fn(),
+    deleteComment: vi.fn(),
+    isLoading: false,
+  }),
+}));
+vi.mock("@/hooks/security/useEntityHistory", () => ({
+  useEntityHistory: () => ({ history: [] }),
+}));
+vi.mock("@/hooks/data/useImageUpload", () => ({
+  useImageUpload: () => ({ uploading: false }),
+}));
+
+import Ocorrencias from "./Ocorrencias";
+
+/** update(valores, opcoes) -> { eq, in } que resolve com o resultado dado. */
+function montarUpdate(resultado: { error?: unknown; count?: number | null }) {
+  const eq = vi.fn(() => Promise.resolve(resultado));
+  const emLote = vi.fn(() => Promise.resolve(resultado));
+  updateMock.mockReturnValue({ eq, in: emLote });
+  return { eq, emLote };
+}
+
+function renderPagina() {
+  return render(
+    <QueryClientProvider client={makeQueryClient()}>
+      <TooltipProvider>
+        <MemoryRouter initialEntries={["/ocorrencias"]}>
+          <Ocorrencias />
+        </MemoryRouter>
+      </TooltipProvider>
+    </QueryClientProvider>,
+  );
+}
+
+async function abrirMenuDaLinha() {
+  await screen.findByText("Caminhão atrasou");
+  const gatilho = screen
+    .getAllByRole("button")
+    .find((b) => b.querySelector("svg.lucide-ellipsis-vertical"));
+  if (!gatilho) throw new Error("menu da linha não encontrado");
+  fireEvent.keyDown(gatilho, { key: "Enter" });
+}
+
+describe("Ocorrencias — escrita sem efeito", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("Resolver com count 1 pede count exact e avisa sucesso", async () => {
+    const { eq } = montarUpdate({ error: null, count: 1 });
+    renderPagina();
+
+    await abrirMenuDaLinha();
+    fireEvent.click(await screen.findByRole("menuitem", { name: /resolver/i }));
+
+    await waitFor(() =>
+      expect(toastSuccess).toHaveBeenCalledWith("Resolvida!"),
+    );
+    expect(updateMock).toHaveBeenCalledWith(
+      expect.objectContaining({ resolvida: true }),
+      { count: "exact" },
+    );
+    expect(eq).toHaveBeenCalledWith("id", "o-1");
+    expect(toastError).not.toHaveBeenCalled();
+  });
+
+  it("Resolver com count 0 avisa falha e não avisa sucesso", async () => {
+    montarUpdate({ error: null, count: 0 });
+    renderPagina();
+
+    await abrirMenuDaLinha();
+    fireEvent.click(await screen.findByRole("menuitem", { name: /resolver/i }));
+
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(
+        expect.stringContaining("Resolver a ocorrência"),
+      ),
+    );
+    expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it("Resolver em lote com count 0 avisa falha e não avisa sucesso", async () => {
+    const { emLote } = montarUpdate({ error: null, count: 0 });
+    renderPagina();
+
+    await screen.findByText("Caminhão atrasou");
+    fireEvent.click(screen.getAllByRole("checkbox")[0]);
+    fireEvent.click(await screen.findByRole("button", { name: /resolver/i }));
+
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(
+        expect.stringContaining("Resolver as ocorrências"),
+      ),
+    );
+    expect(emLote).toHaveBeenCalledWith("id", ["o-1"]);
+    expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it("Salvar a edição com count 0 avisa falha e não avisa sucesso", async () => {
+    montarUpdate({ error: null, count: 0 });
+    renderPagina();
+
+    await abrirMenuDaLinha();
+    fireEvent.click(await screen.findByRole("menuitem", { name: /editar/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /salvar/i }));
+
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(
+        expect.stringContaining("Atualizar a ocorrência"),
+      ),
+    );
+    expect(updateMock).toHaveBeenCalledWith(expect.any(Object), {
+      count: "exact",
+    });
+    expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it("Salvar a edição com count 1 avisa sucesso", async () => {
+    montarUpdate({ error: null, count: 1 });
+    renderPagina();
+
+    await abrirMenuDaLinha();
+    fireEvent.click(await screen.findByRole("menuitem", { name: /editar/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /salvar/i }));
+
+    await waitFor(() =>
+      expect(toastSuccess).toHaveBeenCalledWith("Ocorrência atualizada!"),
+    );
+    expect(toastError).not.toHaveBeenCalled();
+  });
+});

@@ -115,6 +115,24 @@ describe("useDeliveryRoutes.reGeocodeDelivery", () => {
     expect(ok).toBe(false);
   });
 
+  it("devolve falha quando o UPDATE casa com zero linhas (RLS filtrou)", async () => {
+    mocks.invoke.mockResolvedValue({
+      data: { coordinates: { lat: -23.5, lng: -46.6 } },
+      error: null,
+    });
+    mocks.update.mockReturnValue(Promise.resolve({ error: null, count: 0 }));
+
+    const { result } = montar();
+    await waitFor(() => expect(result.current.data?.length).toBe(1));
+
+    let ok: boolean | undefined;
+    await act(async () => {
+      ok = await result.current.reGeocodeDelivery("e1");
+    });
+
+    expect(ok).toBe(false);
+  });
+
   it("devolve falha quando o endereco nao geocodifica", async () => {
     mocks.invoke.mockResolvedValue({ data: null, error: { message: "nada" } });
     mocks.update.mockReturnValue(Promise.resolve({ error: null }));

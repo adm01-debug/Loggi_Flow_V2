@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { EmptyState } from "@/components/common/EmptyState";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -280,24 +281,18 @@ export default function LojaRecompensas() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-display flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-coins/10">
-                <ShoppingCart className="w-6 h-6 text-coins" />
-              </div>
-              Loja de Recompensas
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Troque suas moedas por prêmios
-            </p>
-          </div>
-          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-coins/15 text-coins">
-            <Coins className="w-5 h-5" />
-            <span className="font-bold text-lg">{coins}</span>
-            <span className="text-sm">moedas</span>
-          </div>
-        </div>
+        <PageHeader
+          title="Loja de Recompensas"
+          description="Troque suas moedas por prêmios"
+          icon={ShoppingCart}
+          actions={
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-coins/15 text-coins">
+              <Coins className="w-5 h-5" />
+              <span className="font-bold text-lg">{coins}</span>
+              <span className="text-sm">moedas</span>
+            </div>
+          }
+        />
 
         {!gamificacaoAtiva && (
           <div className="rounded-lg border border-warning/40 bg-warning/5 px-4 py-3 text-sm">
