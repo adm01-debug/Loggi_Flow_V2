@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -176,15 +177,11 @@ export default function AprovacaoResetSenha() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-display font-bold flex items-center gap-2">
-            <KeyRound className="h-8 w-8 text-primary" />
-            Aprovação de Reset de Senha
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Gerencie as solicitações de recuperação de senha
-          </p>
-        </div>
+        <PageHeader
+          title="Aprovação de Reset de Senha"
+          description="Gerencie as solicitações de recuperação de senha"
+          icon={KeyRound}
+        />
 
         <div className="grid gap-4 md:grid-cols-3">
           <Card>

@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import { useMemo, useCallback } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -154,29 +155,23 @@ export default function CustosDashboard() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-display flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10">
-                <DollarSign className="w-6 h-6 text-primary" />
-              </div>
-              Dashboard de Custos
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Análise completa de custos logísticos por período
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <DateRangePicker
-              value={dateRange}
-              onChange={(r) => r && setDateRange(r)}
-            />
-            <Button variant="outline" onClick={handleRefetch}>
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Atualizar
-            </Button>
-          </div>
-        </div>
+        <PageHeader
+          title="Dashboard de Custos"
+          description="Análise completa de custos logísticos por período"
+          icon={DollarSign}
+          actions={
+            <div className="flex gap-2">
+              <DateRangePicker
+                value={dateRange}
+                onChange={(r) => r && setDateRange(r)}
+              />
+              <Button variant="outline" onClick={handleRefetch}>
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Atualizar
+              </Button>
+            </div>
+          }
+        />
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

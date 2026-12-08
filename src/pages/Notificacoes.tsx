@@ -15,6 +15,7 @@ import {
   LucideIcon,
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -196,31 +197,25 @@ export default function Notificacoes() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-display text-foreground flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10">
-                <Bell className="w-6 h-6 text-primary" />
-              </div>
-              Notificações
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              {stats.unread} não lida(s) de {stats.total}
-            </p>
-            <PushNotificationCard />
-          </div>
-          <Button
-            variant="outline"
-            onClick={() => markAllReadMut.mutate()}
-            // Etapa 115: clique repetido nao dispara duas requisicoes.
-            disabled={stats.unread === 0 || markAllReadMut.isPending}
-            loading={markAllReadMut.isPending}
-            loadingText="Marcando..."
-          >
-            {!markAllReadMut.isPending && <CheckCheck className="w-4 h-4 mr-2" />}
-            Marcar todas como lidas
-          </Button>
-        </div>
+        <PageHeader
+          title="Notificações"
+          description={`${stats.unread} não lida(s) de ${stats.total}`}
+          icon={Bell}
+          actions={
+            <Button
+              variant="outline"
+              onClick={() => markAllReadMut.mutate()}
+              // Etapa 115: clique repetido nao dispara duas requisicoes.
+              disabled={stats.unread === 0 || markAllReadMut.isPending}
+              loading={markAllReadMut.isPending}
+              loadingText="Marcando..."
+            >
+              {!markAllReadMut.isPending && <CheckCheck className="w-4 h-4 mr-2" />}
+              Marcar todas como lidas
+            </Button>
+          }
+        />
+        <PushNotificationCard />
 
         <FilterBar
           search={searchInput}

@@ -3,6 +3,7 @@ import { useState, useRef } from "react";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useUrlState } from "@/hooks/common/useUrlState";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -173,23 +174,17 @@ export default function ConciliacaoFinanceira() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-display flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-success/20 to-success/10">
-                <FileSpreadsheet className="w-6 h-6 text-success" />
-              </div>
-              Conciliação Financeira
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Compare e reconcilie dados financeiros
-            </p>
-          </div>
-          <Button onClick={() => setDlgNova(true)} disabled={!conciliacaoAtiva}>
-            <Plus className="w-4 h-4 mr-2" />
-            Nova Conciliação
-          </Button>
-        </div>
+        <PageHeader
+          title="Conciliação Financeira"
+          description="Compare e reconcilie dados financeiros"
+          icon={FileSpreadsheet}
+          actions={
+            <Button onClick={() => setDlgNova(true)} disabled={!conciliacaoAtiva}>
+              <Plus className="w-4 h-4 mr-2" />
+              Nova Conciliação
+            </Button>
+          }
+        />
 
         {!conciliacaoAtiva && (
           <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
