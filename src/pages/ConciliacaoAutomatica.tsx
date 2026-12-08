@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import { useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -227,36 +228,30 @@ export default function ConciliacaoAutomatica() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-display flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
-                <ArrowLeftRight className="w-6 h-6 text-primary" />
-              </div>
-              Conciliação Automática
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Cruzamento automático de faturas com entregas do sistema
-            </p>
-          </div>
-          <Button
-            onClick={runAutoMatch}
-            disabled={isProcessing || !itensImportados?.length}
-            className="gap-2"
-          >
-            {isProcessing ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Processando...
-              </>
-            ) : (
-              <>
-                <Wand2 className="w-4 h-4" />
-                Executar Conciliação
-              </>
-            )}
-          </Button>
-        </div>
+        <PageHeader
+          title="Conciliação Automática"
+          description="Cruzamento automático de faturas com entregas do sistema"
+          icon={ArrowLeftRight}
+          actions={
+            <Button
+              onClick={runAutoMatch}
+              disabled={isProcessing || !itensImportados?.length}
+              className="gap-2"
+            >
+              {isProcessing ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Processando...
+                </>
+              ) : (
+                <>
+                  <Wand2 className="w-4 h-4" />
+                  Executar Conciliação
+                </>
+              )}
+            </Button>
+          }
+        />
 
         {/* KPIs */}
         {showResults && (

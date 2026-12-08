@@ -29,6 +29,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -393,30 +394,24 @@ export default function Ocorrencias() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-display text-foreground flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-destructive/20 to-destructive/10">
-                <AlertTriangle className="w-6 h-6 text-destructive" />
-              </div>
-              Ocorrências
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Registre e acompanhe ocorrências
-            </p>
-          </div>
-          <Button
-            onClick={() => {
-              setForm(emptyForm);
-              setUploadedPhotos([]);
-              dlgNovo.open();
-            }}
-            className="gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Nova
-          </Button>
-        </div>
+        <PageHeader
+          title="Ocorrências"
+          description="Registre e acompanhe ocorrências"
+          icon={AlertTriangle}
+          actions={
+            <Button
+              onClick={() => {
+                setForm(emptyForm);
+                setUploadedPhotos([]);
+                dlgNovo.open();
+              }}
+              className="gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Nova
+            </Button>
+          }
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <motion.div

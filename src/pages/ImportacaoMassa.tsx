@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Stepper } from "@/components/ui/stepper";
 import { Progress } from "@/components/ui/progress";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -380,17 +381,11 @@ export default function ImportacaoMassa() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-display flex items-center gap-3">
-            <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10">
-              <Upload className="w-6 h-6 text-primary" />
-            </div>
-            Importação em Massa
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Importe dados via CSV ou Excel com validação automática
-          </p>
-        </div>
+        <PageHeader
+          title="Importação em Massa"
+          description="Importe dados via CSV ou Excel com validação automática"
+          icon={Upload}
+        />
 
         {importacao.banner && (
           <Card className="border-destructive/40 bg-destructive/5">

@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import { useState, useMemo, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -285,36 +286,30 @@ export default function DashboardCotacoes() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-display flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
-                <FileText className="w-6 h-6 text-primary" />
-              </div>
-              Dashboard de Cotações
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Acompanhe todas as cotações em andamento e compare preços
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              onClick={() => (window.location.href = "/cotacao-multicanal")}
-              size="sm"
-              className="gap-2"
-            >
-              <Zap className="w-4 h-4" /> Nova cotação
-            </Button>
-            <Button
-              onClick={() => refetch()}
-              variant="outline"
-              size="sm"
-              className="gap-2"
-            >
-              <RefreshCw className="w-4 h-4" /> Atualizar
-            </Button>
-          </div>
-        </div>
+        <PageHeader
+          title="Dashboard de Cotações"
+          description="Acompanhe todas as cotações em andamento e compare preços"
+          icon={FileText}
+          actions={
+            <div className="flex gap-2">
+              <Button
+                onClick={() => (window.location.href = "/cotacao-multicanal")}
+                size="sm"
+                className="gap-2"
+              >
+                <Zap className="w-4 h-4" /> Nova cotação
+              </Button>
+              <Button
+                onClick={() => refetch()}
+                variant="outline"
+                size="sm"
+                className="gap-2"
+              >
+                <RefreshCw className="w-4 h-4" /> Atualizar
+              </Button>
+            </div>
+          }
+        />
 
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           <StatsCard
