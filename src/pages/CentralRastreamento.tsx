@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -139,36 +140,30 @@ export default function CentralRastreamento() {
     <MainLayout>
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-display flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
-                <Radar className="w-6 h-6 text-primary" />
-              </div>
-              Central de Rastreamento
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Hub unificado — entregas, coletas, todas as transportadoras
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={refetch}>
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Atualizar
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => analyzeDelays()}
-              disabled={isPredicting}
-            >
-              <Brain
-                className={cn("w-4 h-4 mr-2", isPredicting && "animate-pulse")}
-              />
-              Predição IA
-            </Button>
-          </div>
-        </div>
+        <PageHeader
+          title="Central de Rastreamento"
+          description="Hub unificado — entregas, coletas, todas as transportadoras"
+          icon={Radar}
+          actions={
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={refetch}>
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Atualizar
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => analyzeDelays()}
+                disabled={isPredicting}
+              >
+                <Brain
+                  className={cn("w-4 h-4 mr-2", isPredicting && "animate-pulse")}
+                />
+                Predição IA
+              </Button>
+            </div>
+          }
+        />
 
         {/* KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">

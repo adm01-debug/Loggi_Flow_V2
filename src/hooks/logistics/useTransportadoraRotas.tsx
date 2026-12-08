@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 export interface TransportadoraRota {
   id: string;
@@ -244,12 +245,13 @@ export const useTransportadoraRotas = (filters?: RotaFilter) => {
   // Delete route
   const deleteRota = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("transportadora_rotas")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", id);
 
       if (error) throw error;
+      assertGravou(count, "Remover a rota");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["transportadora-rotas"] });
