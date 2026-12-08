@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { ErrorState } from "@/components/common/ErrorState";
 import { supabase } from "@/integrations/supabase/client";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useToast } from "@/hooks/ui/use-toast";
 import { format } from "date-fns";
@@ -102,15 +103,23 @@ export default function AdminADR() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("architecture_decisions")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Remover a ADR");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["architecture-decisions"] });
       toast({ title: "Sucesso", description: "ADR removida." });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Erro ao remover ADR",
+        description: error.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -130,8 +139,10 @@ export default function AdminADR() {
         <div className="flex min-h-[50vh] items-center justify-center">
           <ErrorState
             title="Erro ao carregar ADRs"
-            detail={error?.message ||
-              "Não foi possível carregar as decisões de arquitetura. Tente novamente."}
+            detail={
+              error?.message ||
+              "Não foi possível carregar as decisões de arquitetura. Tente novamente."
+            }
             onRetry={() => window.location.reload()}
             error={error}
           />

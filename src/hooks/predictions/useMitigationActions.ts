@@ -5,11 +5,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
+import { assertGravou } from "@/lib/conflitoVersao";
 import type { RootCauseCategory } from "@/lib/predictions/rootCauseAnalyzer";
 import type { MitigationPriority } from "@/lib/predictions/mitigationRecommender";
 import { textoDeFalha } from "@/lib/mensagensErro";
 
-export type MitigationStatus = "planejada" | "em_execucao" | "concluida" | "cancelada";
+export type MitigationStatus =
+  "planejada" | "em_execucao" | "concluida" | "cancelada";
 
 export interface MitigationActionRow {
   id: string;
@@ -100,7 +102,8 @@ export function useMitigationActions() {
       qc.invalidateQueries({ queryKey: KEY });
       toast.success("Mitigação registrada");
     },
-    onError: (e: Error) => toast.error(textoDeFalha("registrar a ação", e.message)),
+    onError: (e: Error) =>
+      toast.error(textoDeFalha("registrar a ação", e.message)),
   });
 
   const measure = useMutation({
@@ -123,18 +126,24 @@ export function useMitigationActions() {
       qc.invalidateQueries({ queryKey: KEY });
       toast.success("Impacto medido e registrado");
     },
-    onError: (e: Error) => toast.error(textoDeFalha("medir o resultado", e.message)),
+    onError: (e: Error) =>
+      toast.error(textoDeFalha("medir o resultado", e.message)),
   });
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("mitigation_actions").delete().eq("id", id);
+      const { error, count } = await supabase
+        .from("mitigation_actions")
+        .delete({ count: "exact" })
+        .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Remover a mitigação");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: KEY });
       toast.success("Mitigação removida");
     },
+    onError: (e: Error) => toast.error(`Falha ao remover: ${e.message}`),
   });
 
   return { list, create, measure, remove };

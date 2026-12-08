@@ -315,7 +315,7 @@ describe("useRole - remover papel", () => {
       ),
     );
     expect(comDelete()?.ops).toEqual([
-      "delete()",
+      'delete({"count":"exact"})',
       `eq(user_id|${ALVO})`,
       `eq(role|${ADMIN})`,
     ]);

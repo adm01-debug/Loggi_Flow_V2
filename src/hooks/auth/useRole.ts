@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 type AppRole = "admin" | "user";
 
@@ -21,12 +22,12 @@ export function useRole() {
     queryKey: ["user-roles", user?.id],
     queryFn: async () => {
       if (!user?.id) return [];
-      
+
       const { data, error } = await supabase
         .from("user_roles")
         .select("*")
         .eq("user_id", user.id);
-      
+
       if (error) throw error;
       return data as UserRole[];
     },
@@ -41,7 +42,7 @@ export function useRole() {
         .from("user_roles")
         .select("*")
         .order("created_at", { ascending: false });
-      
+
       if (error) throw error;
       return data as UserRole[];
     },
@@ -52,10 +53,7 @@ export function useRole() {
   const assignRoleMutation = useMutation({
     mutationFn: async ({ userId, role }: { userId: string; role: AppRole }) => {
       // First remove existing roles
-      await supabase
-        .from("user_roles")
-        .delete()
-        .eq("user_id", userId);
+      await supabase.from("user_roles").delete().eq("user_id", userId);
 
       // Then assign new role
       const { data, error } = await supabase
@@ -63,7 +61,7 @@ export function useRole() {
         .insert({ user_id: userId, role })
         .select()
         .single();
-      
+
       if (error) throw error;
       return data;
     },
@@ -80,13 +78,14 @@ export function useRole() {
   // Remove role from user
   const removeRoleMutation = useMutation({
     mutationFn: async ({ userId, role }: { userId: string; role: AppRole }) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("user_roles")
-        .delete()
+        .delete({ count: "exact" })
         .eq("user_id", userId)
         .eq("role", role);
-      
+
       if (error) throw error;
+      assertGravou(count, "Remover a role");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-roles"] });

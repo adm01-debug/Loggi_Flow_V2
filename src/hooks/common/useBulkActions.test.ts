@@ -28,7 +28,7 @@ vi.mock("@/integrations/supabase/client", () => {
         updateMock(...args);
         return api;
       },
-      in: vi.fn().mockResolvedValue({ error: null }),
+      in: vi.fn().mockResolvedValue({ error: null, count: 3 }),
     };
     return api;
   };
@@ -136,7 +136,12 @@ describe("useBulkActions — mutation dispatch", () => {
     act(() => result.current.selectAll(items));
     act(() => result.current.bulkUpdate({ name: "X" }));
 
-    await waitFor(() => expect(updateMock).toHaveBeenCalledWith({ name: "X" }));
+    await waitFor(() =>
+      expect(updateMock).toHaveBeenCalledWith(
+        { name: "X" },
+        { count: "exact" },
+      ),
+    );
   });
 
   it("bulkSoftDelete writes deleted_at ISO timestamp", async () => {
@@ -173,7 +178,10 @@ describe("useBulkActions — mutation dispatch", () => {
     act(() => result.current.bulkRestore());
 
     await waitFor(() =>
-      expect(updateMock).toHaveBeenCalledWith({ deleted_at: null }),
+      expect(updateMock).toHaveBeenCalledWith(
+        { deleted_at: null },
+        { count: "exact" },
+      ),
     );
   });
 

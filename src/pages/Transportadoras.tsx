@@ -72,7 +72,7 @@ import type { FilterConfig } from "@/hooks/common/useFilters";
 import { useOrdenacaoNaUrl } from "@/hooks/common/useOrdenacaoNaUrl";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { cn } from "@/lib/utils";
-import { assertAtualizou } from "@/lib/conflitoVersao";
+import { assertAtualizou, assertGravou } from "@/lib/conflitoVersao";
 import { descreverFalha } from "@/lib/mensagensErro";
 
 interface CarrierCredentials {
@@ -379,11 +379,14 @@ export default function Transportadoras() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      // UPDATE de transportadoras é só para admin: sem `count` o RLS que esconde
+      // a linha responde sem erro e a tela avisava "Excluído!" sem excluir.
+      const { error, count } = await supabase
         .from("transportadoras")
-        .update({ deleted_at: new Date().toISOString() })
+        .update({ deleted_at: new Date().toISOString() }, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Excluir a transportadora");
     },
     onSuccess: () => {
       toast({ title: "Sucesso", description: "Excluído!" });
@@ -410,20 +413,36 @@ export default function Transportadoras() {
     }) => {
       // Ao ligar, estampa `data_homologacao` apenas nas que ainda nao estavam
       // homologadas, para nao reescrever a data de quem ja era.
-      const { error } = homologada
+      // `count` evita o falso sucesso quando o RLS (UPDATE só admin) esconde as
+      // linhas. Ao ligar, zero linha só é erro se a tela mostrava alguma ainda
+      // não homologada (o filtro exclui as que já eram).
+      const { error, count } = homologada
         ? await supabase
             .from("transportadoras")
-            .update({
-              homologada: true,
-              data_homologacao: new Date().toISOString(),
-            })
+            .update(
+              {
+                homologada: true,
+                data_homologacao: new Date().toISOString(),
+              },
+              { count: "exact" },
+            )
             .in("id", ids)
             .not("homologada", "is", true)
         : await supabase
             .from("transportadoras")
-            .update({ homologada: false })
+            .update({ homologada: false }, { count: "exact" })
             .in("id", ids);
       if (error) throw error;
+      const esperavaGravar =
+        !homologada || list.some((t) => ids.includes(t.id) && !t.homologada);
+      if (esperavaGravar) {
+        assertGravou(
+          count,
+          homologada
+            ? "Ativar as transportadoras"
+            : "Desativar as transportadoras",
+        );
+      }
       return { ids, homologada };
     },
     onSuccess: ({ ids, homologada }) => {
@@ -494,8 +513,10 @@ export default function Transportadoras() {
         <div className="flex min-h-[60vh] items-center justify-center">
           <ErrorState
             title="Erro ao carregar transportadoras"
-            detail={error?.message ||
-              "Não foi possível carregar as transportadoras. Tente novamente."}
+            detail={
+              error?.message ||
+              "Não foi possível carregar as transportadoras. Tente novamente."
+            }
             onRetry={() => window.location.reload()}
             error={error}
           />

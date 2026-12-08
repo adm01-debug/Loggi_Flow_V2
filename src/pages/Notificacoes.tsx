@@ -22,6 +22,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { ErrorState } from "@/components/common/ErrorState";
 import { ajustarContagem } from "@/hooks/data/ajustarContagemNotificacoes";
 import { formatDistanceToNow } from "date-fns";
@@ -58,7 +59,6 @@ export default function Notificacoes() {
   const [readFilter, setReadFilter] = useState("all");
 
   const { user } = useAuth();
-  // Etapa 072: nenhuma exclusao em um clique.
   const { confirmDelete } = useConfirm();
   const userId = user?.id ?? "";
   const [searchInput, setSearchInput] = useState("");
@@ -74,25 +74,25 @@ export default function Notificacoes() {
   const rows = pagination.rows;
   const stats = pagination.stats;
 
-  // Etapa 216 (P-02): o agrupamento dos avisos de tempo real vive em src/hooks/data/useNotificacoesRealtime.ts.
-  // Manter aqui as ~60 linhas do agrupamento estouraria o orcamento de 400 linhas deste arquivo.
+  // Etapa 216: o agrupamento dos avisos de tempo real vive em src/hooks/data/useNotificacoesRealtime.ts
+  // (as ~60 linhas aqui estourariam o orcamento de 400 linhas deste arquivo).
   useNotificacoesRealtime({
-    filtroAtivo: typeFilter !== "all" || readFilter !== "all" || termo.trim() !== "",
+    filtroAtivo:
+      typeFilter !== "all" || readFilter !== "all" || termo.trim() !== "",
   });
 
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
     useSelection(rows);
 
-  // Etapa 116: marcar como lida responde na hora, sem esperar o banco — o aviso
-  // ja aparece lido, a contagem de nao lidas cai e a lista volta ao estado
-  // anterior se a gravacao falhar.
+  // Etapa 116: marcar como lida responde na hora e volta ao estado anterior se falhar.
   const markReadMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("notifications")
-        .update({ read: true })
+        .update({ read: true }, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Marcar a notificação como lida");
     },
     onMutate: async (id: string) => {
       await qc.cancelQueries({ queryKey: ["notifications"] });
@@ -104,7 +104,9 @@ export default function Notificacoes() {
       return { anterior };
     },
     onError: (erro: Error, _id, contexto) => {
-      contexto?.anterior.forEach(([chave, dados]) => qc.setQueryData(chave, dados));
+      contexto?.anterior.forEach(([chave, dados]) =>
+        qc.setQueryData(chave, dados),
+      );
       toast.error(textoDeFalha("marcar a notificação como lida", erro));
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
@@ -135,16 +137,20 @@ export default function Notificacoes() {
 
   const deleteMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("notifications")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Excluir a notificação");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["notifications"] });
       toast.success("Excluída!");
     },
+    onError: (erro: Error) =>
+      // O catch do confirmDelete engole a rejeição; o aviso ao usuário é este.
+      toast.error(textoDeFalha("excluir a notificação", erro)),
   });
 
   const bulkMarkRead = async (ids: string[]) => {
@@ -152,7 +158,10 @@ export default function Notificacoes() {
       .from("notifications")
       .update({ read: true })
       .in("id", ids);
-    if (error) toast.error(textoDeFalha("marcar as notificações selecionadas como lidas", error));
+    if (error)
+      toast.error(
+        textoDeFalha("marcar as notificações selecionadas como lidas", error),
+      );
     else {
       qc.invalidateQueries({ queryKey: ["notifications"] });
       clearSelection();
@@ -161,14 +170,15 @@ export default function Notificacoes() {
   };
 
   const bulkDelete = (ids: string[]) => {
-    // Etapa 072: a acao em lote diz quantos registros serao afetados.
     confirmDelete(`${ids.length} notificações selecionadas`, async () => {
       const { error } = await supabase
         .from("notifications")
         .delete()
         .in("id", ids);
       if (error) {
-        toast.error(textoDeFalha("excluir as notificações selecionadas", error));
+        toast.error(
+          textoDeFalha("excluir as notificações selecionadas", error),
+        );
         return;
       }
       qc.invalidateQueries({ queryKey: ["notifications"] });
@@ -205,12 +215,13 @@ export default function Notificacoes() {
             <Button
               variant="outline"
               onClick={() => markAllReadMut.mutate()}
-              // Etapa 115: clique repetido nao dispara duas requisicoes.
               disabled={stats.unread === 0 || markAllReadMut.isPending}
               loading={markAllReadMut.isPending}
               loadingText="Marcando..."
             >
-              {!markAllReadMut.isPending && <CheckCheck className="w-4 h-4 mr-2" />}
+              {!markAllReadMut.isPending && (
+                <CheckCheck className="w-4 h-4 mr-2" />
+              )}
               Marcar todas como lidas
             </Button>
           }
@@ -226,7 +237,6 @@ export default function Notificacoes() {
               key: "type",
               label: "Tipo",
               value: typeFilter,
-              // Enum do banco: opcao fora dele faz o PostgREST recusar a consulta.
               options: TIPOS_NOTIFICACAO.map((t) => ({ value: t, label: t })),
               onChange: setTypeFilter,
             },
@@ -243,7 +253,9 @@ export default function Notificacoes() {
           ]}
           onClearFilters={handleClearFilters}
           hasActiveFilters={
-            searchInput.trim() !== "" || typeFilter !== "all" || readFilter !== "all"
+            searchInput.trim() !== "" ||
+            typeFilter !== "all" ||
+            readFilter !== "all"
           }
           totalFiltered={pagination.total}
           totalOriginal={stats.total}
@@ -360,7 +372,6 @@ export default function Notificacoes() {
             currentPage={pagination.currentPage}
             totalPages={pagination.totalPages}
             pageSize={pagination.pageSize}
-            // "X de Y" vem do servidor: `rows.length` e sempre o tamanho da pagina.
             totalItems={pagination.total}
             startIndex={
               pagination.total > 0
