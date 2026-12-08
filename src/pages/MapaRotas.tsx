@@ -24,6 +24,7 @@ import {
   type DeliveryRoute,
 } from "@/hooks/logistics/useDeliveryRoutes";
 import { MapboxMap, MapMarker } from "@/components/map";
+import { ClimaAtualCard } from "@/components/logistics/ClimaAtualCard";
 import { useMapWeatherSync } from "@/hooks/logistics/useMapWeatherSync";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { cn } from "@/lib/utils";
@@ -444,12 +445,23 @@ export default function MapaRotas() {
                       {getStatusLabel(selectedRoute.status)}
                     </Badge>
                   </div>
+                  {/* Só coordenada persistida: a de fallback é o centro do estado. */}
+                  <ClimaAtualCard
+                    lat={
+                      selectedRoute.geocoded
+                        ? selectedRoute.coordinates?.lat
+                        : null
+                    }
+                    lon={
+                      selectedRoute.geocoded
+                        ? selectedRoute.coordinates?.lng
+                        : null
+                    }
+                  />
                   <Button
                     size="sm"
                     className="w-full h-10 rounded-xl font-black uppercase tracking-widest text-[9px]"
-                    onClick={() =>
-                      navigate(`/entregas/${selectedRoute.id}`)
-                    }
+                    onClick={() => navigate(`/entregas/${selectedRoute.id}`)}
                   >
                     <Navigation className="w-3.5 h-3.5" /> Abrir Tracking
                   </Button>
