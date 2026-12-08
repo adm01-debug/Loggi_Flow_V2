@@ -49,6 +49,8 @@ export interface MenuItem {
   title: string;
   url: string;
   icon: ElementType;
+  /** Tela cuja leitura e admin-only no banco (RLS): nao aparece no menu para os demais. */
+  adminOnly?: boolean;
 }
 
 export interface MenuSection {
@@ -56,6 +58,11 @@ export interface MenuSection {
   title: string;
   icon: ElementType;
   items: MenuItem[];
+}
+
+/** Itens do menu que o papel enxerga; `adminOnly` some para quem nao e admin. */
+export function itensVisiveis(items: MenuItem[], isAdmin: boolean): MenuItem[] {
+  return isAdmin ? items : items.filter((item) => !item.adminOnly);
 }
 
 export const menuSections: MenuSection[] = [
@@ -86,7 +93,12 @@ export const menuSections: MenuSection[] = [
         icon: TrendingUp,
       },
       { title: "Conciliação", url: "/conciliacao", icon: FileCheck },
-      { title: "Alertas Custo", url: "/alertas-custo", icon: AlertTriangle },
+      {
+        title: "Alertas Custo",
+        url: "/alertas-custo",
+        icon: AlertTriangle,
+        adminOnly: true,
+      },
     ],
   },
   {
