@@ -7,6 +7,7 @@ import {
 } from "@/hooks/logistics/useBusinessRules";
 import { Database, Json } from "@/integrations/supabase/types";
 import { useTelemetry } from "@/hooks/analytics/useTelemetry";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 /**
  * Envia o e-mail da acao `send_email` pela edge function `resend-email`
@@ -110,7 +111,13 @@ async function acaoNotificar(
   });
 }
 
-/** Aplica a mudanca de status da acao change_status na tabela da entidade. */
+/**
+ * Aplica a mudanca de status da acao change_status na tabela da entidade.
+ * UPDATE de coletas/entregas/ocorrencias e so para admin (RLS): sem permissao o
+ * PostgREST devolve sucesso com zero linhas, entao `count` e conferido e o erro
+ * sobe para o `executeActions` registrar a falha, em vez de logar a acao como
+ * executada.
+ */
 async function acaoAlterarStatus(
   novoStatus: string,
   rule: BusinessRule,
@@ -118,21 +125,29 @@ async function acaoAlterarStatus(
 ): Promise<void> {
   const table = resolveEntityTable(rule.entity_type);
   if (table === "coletas") {
-    const { error } = await supabase
+    const { error, count } = await supabase
       .from("coletas")
-      .update({
-        status: novoStatus as Database["public"]["Enums"]["coleta_status"],
-      })
+      .update(
+        {
+          status: novoStatus as Database["public"]["Enums"]["coleta_status"],
+        },
+        { count: "exact" },
+      )
       .eq("id", entityId);
-    if (error) console.warn("regra change_status (coleta):", error.message);
+    if (error) throw error;
+    assertGravou(count, `Regra "${rule.name}": alterar o status da coleta`);
   } else if (table === "entregas") {
-    const { error } = await supabase
+    const { error, count } = await supabase
       .from("entregas")
-      .update({
-        status: novoStatus as Database["public"]["Enums"]["entrega_status"],
-      })
+      .update(
+        {
+          status: novoStatus as Database["public"]["Enums"]["entrega_status"],
+        },
+        { count: "exact" },
+      )
       .eq("id", entityId);
-    if (error) console.warn("regra change_status (entrega):", error.message);
+    if (error) throw error;
+    assertGravou(count, `Regra "${rule.name}": alterar o status da entrega`);
   } else {
     // ocorrencias nao tem coluna status: o estado e o booleano resolvida.
     const resolvida = [
@@ -143,13 +158,18 @@ async function acaoAlterarStatus(
       "fechada",
       "fechado",
     ].includes(novoStatus.toLowerCase());
-    await supabase
+    const { error, count } = await supabase
       .from("ocorrencias")
-      .update({
-        resolvida,
-        data_resolucao: resolvida ? new Date().toISOString() : null,
-      })
+      .update(
+        {
+          resolvida,
+          data_resolucao: resolvida ? new Date().toISOString() : null,
+        },
+        { count: "exact" },
+      )
       .eq("id", entityId);
+    if (error) throw error;
+    assertGravou(count, `Regra "${rule.name}": alterar o status da ocorrência`);
   }
 }
 
