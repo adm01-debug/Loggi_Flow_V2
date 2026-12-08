@@ -407,7 +407,7 @@ Legenda de runtime: **V** = verificado em execução · **NV** = `NAO_VERIFICADO
 | Relatórios agendados                  | 🟦     | NV      | Edge `scheduled-reports` implantada; tabela `scheduled_reports`; **sem agendador versionado e 0 chamadores em `src/`**                                                   |
 | Auto-healing Nexus                    | ✅     | V       | Edge `nexus-auto-healing` responde `{"success":true,"repairs_executed":0,"latency_ms":147}`                                                                              |
 | Protocolo Nexus                       | 🟨     | NV      | Edge `execute-protocol` implantada (401); RPC `execute_nexus_protocol`; tabela `nexus_tactical_logs`                                                                     |
-| Ingestão BioSync                      | 🟦     | V       | Edge `ingest-biosync` implantada, **mas `index.ts:43` gera `heart_rate` com `Math.random()`** quando ausente; 0 chamadores em `src/`; `bio_sync_alert_rules` tem 1 regra |
+| Ingestão BioSync                      | 🟡     | V       | Edge `ingest-biosync` escreve `bio_sync_telemetry`; `heart_rate` validado por `parseBioSyncInput` (sem `Math.random()`); auth só por `x-internal-secret` (`INTERNAL_FN_SECRET`), nunca publicada; 0 chamadores em `src/`; `bio_sync_alert_rules` tem 1 regra |
 
 ### 6.6 Segurança e conformidade
 
