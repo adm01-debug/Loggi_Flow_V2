@@ -168,3 +168,32 @@ branches estao na `main` **iguais byte a byte**), `useNavigationHistory` virou `
 `ilikeOr`, `Clientes` pagina por `Pagination`.
 
 **Veredito: nenhuma das 987 branches tem codigo de produto que a `main` nao tenha.**
+
+## Revisao de 08/12 (madrugada) - 46 PRs fechadas sem merge
+
+Terceira varredura: nao branches, mas **PRs que foram fechadas sem merge** (`mergedAt == null`). Sao 46
+(`gh pr list --state closed`), numeros 561-577, 586, 591, 598, 599, 601, 606, 617, 644, 649, 702, 723,
+724, 729, 730, 731, 732, 734, 735, 736, 737, 738, 747, 748, 749, 766, 769, 773, 774, 775, 800.
+
+Metrica: para cada PR, quantas linhas `+` do diff (com 15+ caracteres, sem pontuacao) **nao** existem no
+conteudo versionado da `main`. Linhas que so mudaram de quebra por prettier contam como ausentes, entao
+PR documental (`docs/audit/*.md`) deu falso positivo e precisou de conferencia a mao.
+
+| Situacao | PRs |
+|---|---|
+| Recuperadas em PR nova (10) | #735 -> **#873**, #737 -> **#876**, #738 -> **#874**, #747 -> **#877**, #748 -> **#875**, #749 -> **#878**, #773 -> **#871**, #774 -> **#872**, #775 -> **#879**, #724 (so a migration) -> **#880** |
+| Ja incorporadas na `main` (34) | 561-577 (16 auditorias: arquivo identico na `main`), 591, 598 (migrations e docs ja presentes), 599, 601 (gates `check-rollbacks`/`check-definer` na `main`), 606, 617, 644, 649, 723, 729, 730, 731, 732, 734, 736, 769, 800 |
+| Sem trabalho a recuperar (2) | #586 (bump de dev dependency `terser` 5.51.2 -> 5.51.4), #702 (diff vazio: doc do ecossistema Promo, nao pertence a este repo) |
+
+### #724 - codigo na `main`, migration fora
+
+O que essa varredura encontrou de unico: o #724 entregou codigo (`RewardDeliveryManager`,
+`useRewardDeliveries`) **e** uma migration (`delivered_by`, `delivery_note` em `reward_purchases`). O
+codigo entrou; a migration nao. As colunas existem em producao (`GET /rest/v1/reward_purchases?select=
+delivered_by,delivery_note` -> 200), mas reconstruir o banco pelo repo produziria a tabela sem elas.
+Recuperada em #880 (regra 8: DDL, PR aberta para o dono).
+
+### #617 - helper de MFA sem consumidor, por decisao
+
+`public.exigir_aal2()` esta na `main` (migration `20261205000000`) e **nenhuma policy usa**: a propria
+migration registra que a adocao e decisao do dono, tabela por tabela. Nao e trabalho esquecido.
