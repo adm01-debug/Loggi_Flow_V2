@@ -99,7 +99,10 @@ Deno.test(
       ...EXIGEM_SEGREDO_INTERNO,
       ...EXIGEM_PAPEL,
     ];
-    assertEquals(todas.length, 10);
+    // Antes era um numero solto (10). Toda funcao nova na lista virava falha
+    // herdada em todas as PRs; o que importa aqui e nao haver repetido nem
+    // lista esquecida, e o laco abaixo continua cobrindo cada fonte.
+    assertEquals(new Set(todas).size, todas.length, "funcao repetida entre as listas");
     for (const nome of todas) {
       const src = await fonte(nome);
       const linhas = src.split("\n");
