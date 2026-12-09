@@ -620,11 +620,29 @@ mesma chave. Leitura (`quote`, `track`, `coverage`) nunca é bloqueada.
 
 ### 036 — Suíte comum de adaptadores
 
-- [ ] Mesmos casos para todos: cotação OK, CEP não atendido, rastreio vazio, entrega, ocorrência
-- [ ] Respostas gravadas, sem rede no CI
-- [ ] Entrar no `npm run test`
+- [x] Mesmos casos para todos: cotação OK, CEP não atendido, rastreio vazio, entrega, ocorrência
+- [x] Respostas gravadas, sem rede no CI
+- [x] Entrar no `npm run test`
 
 **Pronto quando:** todo adaptador novo passa na suíte antes do merge.
+
+> **Executado em 2026-12-10.** `tests/contracts/carrier-suite-comum.spec.ts` (24
+> casos) roda com `describe.each` sobre `DEFAULT_CARRIER_ADAPTERS`, então um
+> adaptador novo entra na suíte só por estar no registro. Sem rede: `fetch` e
+> `Deno.env` são stubados no `beforeEach` e cada caso devolve uma resposta fixa.
+>
+> Casos por adaptador com edge: cotação OK (envelope normalizado com `carrier`,
+> `fetched_at` ISO, `raw`, `latency_ms`), CEP não atendido (400 → erro
+> `retryable:false`, nunca retentativa), rastreio vazio (`ok:true` com lista
+> vazia, que é resultado válido e não falha), entrega/ocorrência (formato do erro
+> preservado) e falha da edge (503 → `retryable:true`). Dois casos de registro:
+> operação fora do contrato e slug duplicado. Para `total-express` e `frota`,
+> `operacao_nao_suportada` sem tocar a rede.
+>
+> Entra no `npm run test` porque `vitest.config.ts` inclui `tests/**/*.spec.ts`.
+> Verificado: `npx vitest run tests/contracts/carrier-suite-comum.spec.ts` →
+> 24/24; `node scripts/check-warning-budget.mjs` → 0 erro ESLint, 0 erro TS.
+
 
 ## Fase 4 — Cotação Rodonaves completa (037–050)
 
