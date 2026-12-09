@@ -2,6 +2,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ErrorState } from "@/components/common/ErrorState";
+import { escapeHtml } from "@/components/map/MapboxMap.helpers";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
@@ -143,10 +144,10 @@ export default function RastreamentoRealTime() {
         popupHTML: `
           <div class="p-3 bg-black/90 border border-white/10 rounded-xl backdrop-blur-md min-w-[200px]">
             <div class="text-[9px] font-black text-primary uppercase tracking-widest mb-1">Destino Protocolado</div>
-            <div class="text-xs font-bold text-white mb-2">${shipment?.destino}</div>
+            <div class="text-xs font-bold text-white mb-2">${escapeHtml(shipment?.destino ?? "")}</div>
             <div class="flex items-center justify-between pt-2 border-t border-white/5">
               <span class="text-[8px] font-medium text-white/40 uppercase">Status</span>
-              <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-primary/10 text-primary">${shipment?.statusLabel}</span>
+              <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-primary/10 text-primary">${escapeHtml(shipment?.statusLabel ?? "")}</span>
             </div>
           </div>
         `,
@@ -176,18 +177,18 @@ export default function RastreamentoRealTime() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.5"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-5l-4-4h-3v10a1 1 0 0 0 1 1Z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
               </div>
               <div>
-                <div class="text-[10px] font-black text-primary uppercase tracking-widest">Veículo_${shipment.numero}</div>
+                <div class="text-[10px] font-black text-primary uppercase tracking-widest">Veículo_${escapeHtml(shipment.numero ?? "")}</div>
                 <div class="text-sm font-black text-white italic">ÚLTIMA POSIÇÃO GPS</div>
               </div>
             </div>
             <div class="space-y-2">
               <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase">
                 <span>Status</span>
-                <span class="text-primary font-black">${shipment?.statusLabel}</span>
+                <span class="text-primary font-black">${escapeHtml(shipment?.statusLabel ?? "")}</span>
               </div>
               <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase">
                 <span>Previsão</span>
-                <span class="text-white">${formatDate(shipment?.previsao)}</span>
+                <span class="text-white">${escapeHtml(formatDate(shipment?.previsao))}</span>
               </div>
               <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase pt-2 border-t border-white/5">
                 <span>Telemetria GPS</span>
@@ -251,7 +252,8 @@ export default function RastreamentoRealTime() {
             onClick={() => navigate("/central-rastreamento")}
             className="h-14 px-10 rounded-2xl font-black uppercase tracking-widest text-xs gap-3"
           >
-            <ArrowLeft className="w-5 h-5" /> Voltar para Central de Rastreamento
+            <ArrowLeft className="w-5 h-5" /> Voltar para Central de
+            Rastreamento
           </Button>
         </div>
       </MainLayout>
