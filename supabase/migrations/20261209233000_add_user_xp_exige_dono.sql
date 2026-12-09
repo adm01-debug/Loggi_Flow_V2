@@ -19,6 +19,11 @@
 -- `authenticated`) e for diferente de p_user_id. service_role/postgres (sem
 -- JWT, auth.uid() nulo) continuam podendo passar qualquer p_user_id, para uma
 -- futura automacao server-side nao ficar bloqueada.
+--
+-- SECURITY DEFINER justificado: precisa de SECURITY DEFINER para gravar em
+-- user_levels independente de RLS (como antes); o que muda e so o novo
+-- IF que compara auth.uid() com p_user_id para impedir que um usuario
+-- autenticado credite XP/moeda em outra conta via RPC direto.
 -- =============================================================================
 
 CREATE OR REPLACE FUNCTION public.add_user_xp(
