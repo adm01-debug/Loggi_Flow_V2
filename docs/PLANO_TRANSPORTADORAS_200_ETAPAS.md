@@ -531,13 +531,35 @@ de preço por kg, nunca cotação real.
 > 035, quando a tela existir; 027 substitui o repasse da Rodonaves por adaptador
 > nativo com o dicionário da 016. Credenciais (031) seguem nos segredos.
 
-### 027 — Adaptador Rodonaves
+### 027 ? Adaptador Rodonaves
 
-- [ ] Encapsula `rodonaves-api` corrigida (fase 1)
-- [ ] Usa o dicionário 016 para normalizar eventos
-- [ ] Fallbacks do MCP (ViaCEP, IBGE, CityId estático, fator 300) portados
+- [x] Encapsula `rodonaves-api` corrigida (fase 1)
+- [x] Usa o dicion?rio 016 para normalizar eventos
+- [x] Fallbacks do MCP (ViaCEP, IBGE, CityId est?tico, fator 300) portados
 
-**Pronto quando:** a suíte da etapa 036 passa para Rodonaves.
+**Pronto quando:** a su?te da etapa 036 passa para Rodonaves. ? **atendido**: o adaptador ? o
+`createProxyAdapter` sobre `rodonaves-api`, que j? roda as corre??es da fase 1; a normaliza??o l?
+`codigos_rastreio` (etapa 016) e cai no mapa est?tico s? no que o banco n?o cobre; e a edge porta
+os fallbacks (endere?o `selfattendance ? ViaCEP ? BrasilAPI`, CityId por CEP, fator de cubagem 300).
+
+**Executado em 2026-12-10**
+- `supabase/functions/_shared/carrierDicionarioCodigos.ts` (novo, puro): `criarDicionario` (indexa
+  `codigos_rastreio` por `sistema:codigo`, descarta sistema inv?lido/c?digo vazio, filtra por
+  transportadora), `consultarCodigo` (normaliza "06" para "6"), `classificarEvento` (fase,
+  categoria, severidade e r?tulo do banco com queda para `rodonaves-events.ts`; devolve `conhecido`
+  e a `fonte` da decis?o) e `codigosPendentes`. Com `DICIONARIO_VAZIO` o resultado ? id?ntico ao
+  normalizador anterior ? ligar o banco ? aditivo, n?o muda nada at? algu?m cadastrar c?digo.
+- `_shared/rodonaves-tracking.ts`: `eventosOrdenados` e `ultimoEvento` aceitam dicion?rio opcional e
+  `codigosDesconhecidos` lista o que ningu?m classificou.
+- `supabase/functions/rodonaves-api/index.ts`: `carregarDicionarioRodonaves` (best-effort; sem
+  banco/RLS/erro de rede volta ao est?tico) usado na a??o `track` e no `sync-tracking`; c?digo
+  desconhecido passa a ser gravado em `codigos_rastreio` com `conhecido = false` em vez de sumir,
+  ent?o a tela de pend?ncias da etapa 195 tem o que listar.
+- `tests/contracts/carrier-dicionario.spec.ts`: 18 casos (dicion?rio vazio id?ntico, fase do banco
+  vencendo, `conhecido = false`, proceda operacional neutralizando exce??o, r?tulo vs descri??o,
+  StepCode, linha inv?lida, filtro por transportadora, pend?ncias, rastreio com e sem dicion?rio).
+- Guarda de `tests/contracts/rodonaves-sync-events.spec.ts` atualizada para a chamada com
+  dicion?rio, mantendo a inten??o (?ltimo evento cronol?gico + dicion?rio can?nico).
 
 ### 028 — Status canônico único
 
