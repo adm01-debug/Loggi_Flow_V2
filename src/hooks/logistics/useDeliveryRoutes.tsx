@@ -1,4 +1,3 @@
-/* eslint-disable sonarjs/prefer-single-boolean-return */
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -6,6 +5,7 @@ import { toast } from "sonner";
 import { useCallback, useEffect, useState } from "react";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { deslocamentoEstavel } from "@/lib/mapFallback";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 export { getStatusColor, getStatusLabel } from "./deliveryStatus";
 
@@ -102,18 +102,18 @@ const saveCoordinatesToDB = async (
   lng: number,
 ): Promise<boolean> => {
   try {
-    const { error } = await supabase
+    const geocoded_at = new Date().toISOString();
+    const { error, count } = await supabase
       .from("entregas")
-      .update({
-        latitude: lat,
-        longitude: lng,
-        geocoded_at: new Date().toISOString(),
-      })
+      .update(
+        { latitude: lat, longitude: lng, geocoded_at },
+        { count: "exact" },
+      )
       .eq("id", deliveryId);
 
-    if (error) {
-      return false;
-    }
+    // Erro ou zero linha (RLS filtrou o UPDATE) caem no catch -> false.
+    if (error) throw error;
+    assertGravou(count, "Salvar as coordenadas da entrega");
     return true;
   } catch {
     return false;

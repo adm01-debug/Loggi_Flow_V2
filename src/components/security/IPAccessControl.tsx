@@ -9,6 +9,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/ui/use-toast";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { Globe, Plus, Trash2, Loader2, CheckCircle, XCircle } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -62,8 +63,9 @@ export function IPAccessControl() {
 
   const toggleRuleMutation = useMutation({
     mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
-      const { error } = await supabase.from("ip_access_rules").update({ is_active, updated_at: new Date().toISOString() }).eq("id", id);
+      const { error, count } = await supabase.from("ip_access_rules").update({ is_active, updated_at: new Date().toISOString() }, { count: "exact" }).eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Atualizar a regra de IP");
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["ip-access-rules"] }),
     onError: (error) => toast({ title: "Erro ao atualizar regra", description: error.message, variant: "destructive" }),
@@ -71,8 +73,9 @@ export function IPAccessControl() {
 
   const deleteRuleMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("ip_access_rules").delete().eq("id", id);
+      const { error, count } = await supabase.from("ip_access_rules").delete({ count: "exact" }).eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Remover a regra de IP");
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["ip-access-rules"] }); toast({ title: "Regra removida" }); setDeleteRuleId(null); },
     onError: (error) => toast({ title: "Erro ao remover regra", description: error.message, variant: "destructive" }),

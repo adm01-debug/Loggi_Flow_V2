@@ -28,6 +28,7 @@ Ler antes de mexer em transportadora, WhatsApp, webhook, IA ou qualquer edge fun
 | `carrier-webhook-receiver`                                     | HMAC com `CARRIER_WEBHOOK_SECRET`                                                                   |
 | `nexus-webhook-receiver`                                       | HMAC com `NEXUS_WEBHOOK_SECRET` (se o secret existir, é obrigatório)                                |
 | `predict-delays-scheduled`                                     | header `x-internal-secret` (`INTERNAL_FN_SECRET`) ou `Bearer service_role` — chamada pelo `pg_cron` |
+| `ingest-biosync`                                               | `requireInternalSecret` — só header `x-internal-secret` (`INTERNAL_FN_SECRET`); nunca publicada     |
 | `evolution-whatsapp`, `melhor-envio-api`, `log-security-event` | `requireUser` — JWT do usuário validado no código via Supabase Auth                                 |
 | `resend-email`                                                 | `requireInternalSecret` ou `Bearer service_role` — chamada interna                                  |
 | `webhook-status`                                               | Authorization header obrigatório                                                                    |

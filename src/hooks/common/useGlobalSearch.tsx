@@ -215,7 +215,8 @@ export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
       allResults.push({
         id: t.id,
         type: "transportadora",
-        title: t.nome_fantasia,
+        // Sem nome fantasia o titulo cai na razao social (nunca null na busca).
+        title: t.nome_fantasia || t.razao_social,
         subtitle: t.razao_social,
         url: "/transportadoras",
         icon: Truck,

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import {
   Card,
   CardContent,
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 import { ErrorState } from "@/components/common/ErrorState";
 import { supabase } from "@/integrations/supabase/client";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useToast } from "@/hooks/ui/use-toast";
 import { format } from "date-fns";
@@ -101,15 +103,23 @@ export default function AdminADR() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("architecture_decisions")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Remover a ADR");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["architecture-decisions"] });
       toast({ title: "Sucesso", description: "ADR removida." });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Erro ao remover ADR",
+        description: error.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -142,26 +152,22 @@ export default function AdminADR() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold flex items-center gap-2">
-              <BookOpen className="w-8 h-8 text-primary" />
-              Decisões de Arquitetura (ADR)
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Registro formal de decisões técnicas significativas do sistema.
-            </p>
-          </div>
-          <Button onClick={() => setIsAdding(!isAdding)}>
-            {isAdding ? (
-              "Cancelar"
-            ) : (
-              <>
-                <Plus className="w-4 h-4 mr-2" /> Nova Decisão
-              </>
-            )}
-          </Button>
-        </div>
+        <PageHeader
+          title="Decisões de Arquitetura (ADR)"
+          description="Registro formal de decisões técnicas significativas do sistema."
+          icon={BookOpen}
+          actions={
+            <Button onClick={() => setIsAdding(!isAdding)}>
+              {isAdding ? (
+                "Cancelar"
+              ) : (
+                <>
+                  <Plus className="w-4 h-4 mr-2" /> Nova Decisão
+                </>
+              )}
+            </Button>
+          }
+        />
 
         {isAdding && (
           <Card className="border-primary/50 shadow-lg animate-in fade-in slide-in-from-top-4">

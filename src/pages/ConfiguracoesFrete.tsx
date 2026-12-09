@@ -26,6 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { TablesUpdate } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import {
@@ -175,17 +176,20 @@ export default function FreightConfig() {
 
   const deleteRule = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("freight_selection_rules")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Excluir a regra de seleção");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["freight-selection-rules"] });
       refetchRules();
       toast.success("Regra excluída");
     },
+    onError: (e) =>
+      toast.error(`Não foi possível excluir a regra: ${e.message}`),
   });
 
   // 2. Integration Mappings
@@ -220,16 +224,19 @@ export default function FreightConfig() {
       id,
       ...updates
     }: TablesUpdate<"transportadoras"> & { id: string }) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("transportadoras")
-        .update(updates)
+        .update(updates, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Atualizar a configuração da transportadora");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["carriers-config"] });
       toast.success("Configuração da transportadora atualizada!");
     },
+    onError: (e) =>
+      toast.error(`Não foi possível atualizar a transportadora: ${e.message}`),
   });
 
   const loadedCarrier = carriers.find((c) => c.id === selectedCarrierId);
@@ -237,11 +244,12 @@ export default function FreightConfig() {
 
   const toggleMapping = useMutation({
     mutationFn: async (m: FreightMapping) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("freight_integration_mappings")
-        .update({ is_active: !m.is_active })
+        .update({ is_active: !m.is_active }, { count: "exact" })
         .eq("id", m.id);
       if (error) throw error;
+      assertGravou(count, "Atualizar o gateway");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({

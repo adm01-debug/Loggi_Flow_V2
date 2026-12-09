@@ -1,7 +1,14 @@
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useMemo } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalStorage } from "@/hooks/common/useLocalStorage";
+import { useAuth } from "@/hooks/auth/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
+import { QUERY_STALE_TIME } from "@/lib/queryConfig";
 import { UserPreferences, AccessibilitySettings } from "../types";
 import { densityCssVars } from "../densityTokens";
+
+const PREFERENCES_STORAGE_KEY = "logiflow-user-prefs";
 
 const DEFAULT_PREFERENCES: UserPreferences = {
   density: "standard",
@@ -22,17 +29,98 @@ const DEFAULT_PREFERENCES: UserPreferences = {
   },
 };
 
+/** Preferências salvas antes de um campo novo existir ficam com o padrão do campo. */
+function mesclar(salvas: Partial<UserPreferences> | null | undefined): UserPreferences {
+  if (!salvas) return DEFAULT_PREFERENCES;
+  return {
+    ...DEFAULT_PREFERENCES,
+    ...salvas,
+    accessibility: {
+      ...DEFAULT_PREFERENCES.accessibility,
+      ...(salvas.accessibility ?? {}),
+    },
+    gamification: {
+      ...DEFAULT_PREFERENCES.gamification,
+      ...(salvas.gamification ?? {}),
+    },
+  };
+}
+
+/**
+ * Etapa 192: a preferência acompanha o usuário, não o navegador. O localStorage
+ * continua como cache (funciona deslogado e antes da resposta do banco); a linha
+ * em `user_panel_preferences.ui_preferences` é a fonte de verdade entre máquinas.
+ */
 export function useUserPreferences() {
-  const [preferences, setPreferences] = useLocalStorage<UserPreferences>(
-    "logiflow-user-prefs",
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [locais, setLocais] = useLocalStorage<UserPreferences>(
+    PREFERENCES_STORAGE_KEY,
     DEFAULT_PREFERENCES,
+  );
+
+  const { data: remotas } = useQuery({
+    queryKey: ["user-ui-preferences", user?.id],
+    enabled: !!user?.id,
+    staleTime: QUERY_STALE_TIME.USER,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("user_panel_preferences")
+        .select("ui_preferences")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+
+      const salvas = data?.ui_preferences as Partial<UserPreferences> | null;
+      if (salvas) return mesclar(salvas);
+
+      // Primeiro acesso deste usuário ao banco: sobe o que já estava neste navegador.
+      const iniciais = mesclar(locais);
+      const { error: erroSalvar } = await supabase
+        .from("user_panel_preferences")
+        .upsert(
+          { user_id: user!.id, ui_preferences: iniciais as unknown as Json },
+          { onConflict: "user_id" },
+        );
+      if (erroSalvar) throw erroSalvar;
+      return iniciais;
+    },
+  });
+
+  const preferences = useMemo(
+    () => mesclar(remotas ?? locais),
+    [remotas, locais],
+  );
+
+  const { mutate: salvarNoBanco } = useMutation({
+    mutationFn: async (proximas: UserPreferences) => {
+      if (!user?.id) return;
+      const { error } = await supabase
+        .from("user_panel_preferences")
+        .upsert(
+          { user_id: user.id, ui_preferences: proximas as unknown as Json },
+          { onConflict: "user_id" },
+        );
+      if (error) throw error;
+    },
+    onSuccess: (_data, proximas) => {
+      queryClient.setQueryData(["user-ui-preferences", user?.id], proximas);
+    },
+  });
+
+  const persistir = useCallback(
+    (proximas: UserPreferences) => {
+      setLocais(proximas);
+      if (user?.id) salvarNoBanco(proximas);
+    },
+    [setLocais, salvarNoBanco, user?.id],
   );
 
   const updatePreference = useCallback(
     <K extends keyof UserPreferences>(key: K, value: UserPreferences[K]) => {
-      setPreferences((prev) => ({ ...prev, [key]: value }));
+      persistir({ ...preferences, [key]: value });
     },
-    [setPreferences],
+    [persistir, preferences],
   );
 
   const updateAccessibility = useCallback(
@@ -40,12 +128,12 @@ export function useUserPreferences() {
       key: K,
       value: AccessibilitySettings[K],
     ) => {
-      setPreferences((prev) => ({
-        ...prev,
-        accessibility: { ...prev.accessibility, [key]: value },
-      }));
+      persistir({
+        ...preferences,
+        accessibility: { ...preferences.accessibility, [key]: value },
+      });
     },
-    [setPreferences],
+    [persistir, preferences],
   );
 
   const updateGamification = useCallback(
@@ -53,12 +141,12 @@ export function useUserPreferences() {
       key: K,
       value: UserPreferences["gamification"][K],
     ) => {
-      setPreferences((prev) => ({
-        ...prev,
-        gamification: { ...prev.gamification, [key]: value },
-      }));
+      persistir({
+        ...preferences,
+        gamification: { ...preferences.gamification, [key]: value },
+      });
     },
-    [setPreferences],
+    [persistir, preferences],
   );
 
   useEffect(() => {

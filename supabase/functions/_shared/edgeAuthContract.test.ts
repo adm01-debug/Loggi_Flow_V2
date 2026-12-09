@@ -9,6 +9,9 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 
 /** Quem é chamada por usuário autenticado (front) e/ou por outra edge (service_role). */
 const EXIGEM_REQUIRE_USER = [
+  // Etapa 026 do plano de transportadoras (2026-12-09): porta única das
+  // transportadoras, chamada pelo front como as demais.
+  "carrier-gateway",
   "smart-carrier-selection",
   "check-rate-limit",
   "bitrix24-integration",
@@ -89,14 +92,14 @@ Deno.test(
 );
 
 Deno.test(
-  "nenhuma das 10 voltou a tratar o Authorization como opcional",
+  "nenhuma das 11 voltou a tratar o Authorization como opcional",
   async () => {
     const todas = [
       ...EXIGEM_REQUIRE_USER,
       ...EXIGEM_SEGREDO_INTERNO,
       ...EXIGEM_PAPEL,
     ];
-    assertEquals(todas.length, 10);
+    assertEquals(todas.length, 11);
     for (const nome of todas) {
       const src = await fonte(nome);
       const linhas = src.split("\n");

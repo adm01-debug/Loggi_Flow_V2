@@ -5236,6 +5236,7 @@ export type Database = {
           sla_critico_horas: number
           sla_medio_horas: number
           sla_meta_on_time_pct: number
+          ui_preferences: Json | null
           updated_at: string
           user_id: string
         }
@@ -5246,6 +5247,7 @@ export type Database = {
           sla_critico_horas?: number
           sla_medio_horas?: number
           sla_meta_on_time_pct?: number
+          ui_preferences?: Json | null
           updated_at?: string
           user_id: string
         }
@@ -5256,6 +5258,7 @@ export type Database = {
           sla_critico_horas?: number
           sla_medio_horas?: number
           sla_meta_on_time_pct?: number
+          ui_preferences?: Json | null
           updated_at?: string
           user_id?: string
         }
@@ -5636,6 +5639,18 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      contract_health_summary: {
+        Args: { p_dias?: number }
+        Returns: {
+          integracao: string
+          invalidos: number
+          latencia_media_ms: number
+          sonda_legado: number
+          total: number
+          ultimo_em: string
+          ultimo_erro: string
+        }[]
       }
       count_prediction_breach_days: {
         Args: { _carrier?: string; _target: number }

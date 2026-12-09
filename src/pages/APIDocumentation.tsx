@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -107,7 +108,7 @@ const endpoints: Endpoint[] = [
     method: "POST",
     path: "/functions/v1/secure-store",
     auth: true,
-    description: "Armazenar credenciais de integrações",
+    description: "Cifrar/decifrar campos sensíveis (AES-GCM); exige papel admin",
     category: "seguranca",
   },
   {
@@ -207,19 +208,11 @@ export default function APIDocumentation() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-display flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-muted to-muted/50">
-                <Code className="w-6 h-6 text-muted-foreground" />
-              </div>
-              API Documentation
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Edge functions do Supabase (Supabase Functions)
-            </p>
-          </div>
-        </div>
+        <PageHeader
+          title="API Documentation"
+          description="Edge functions do Supabase (Supabase Functions)"
+          icon={Code}
+        />
 
         <div className="grid grid-cols-4 gap-4">
           <div className="stat-card text-center">

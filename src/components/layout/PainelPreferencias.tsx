@@ -36,8 +36,8 @@ export function PainelPreferencias({
         <SheetHeader>
           <SheetTitle>Preferências</SheetTitle>
           <SheetDescription>
-            Tema, densidade, acessibilidade e gamificação valem para este
-            navegador.
+            Tema, densidade, acessibilidade e gamificação acompanham a sua
+            conta em qualquer navegador.
           </SheetDescription>
         </SheetHeader>
         <div className="mt-4">

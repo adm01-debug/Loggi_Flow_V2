@@ -15,12 +15,14 @@ import {
   LucideIcon,
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { ErrorState } from "@/components/common/ErrorState";
 import { ajustarContagem } from "@/hooks/data/ajustarContagemNotificacoes";
 import { formatDistanceToNow } from "date-fns";
@@ -87,11 +89,12 @@ export default function Notificacoes() {
   // anterior se a gravacao falhar.
   const markReadMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("notifications")
-        .update({ read: true })
+        .update({ read: true }, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Marcar a notificação como lida");
     },
     onMutate: async (id: string) => {
       await qc.cancelQueries({ queryKey: ["notifications"] });
@@ -134,15 +137,20 @@ export default function Notificacoes() {
 
   const deleteMut = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("notifications")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Excluir a notificação");
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["notifications"] });
       toast.success("Excluída!");
+    },
+    onError: (erro: Error) => {
+      // O catch do confirmDelete engole a rejeição; o aviso ao usuário é este.
+      toast.error(textoDeFalha("excluir a notificação", erro));
     },
   });
 
@@ -196,31 +204,25 @@ export default function Notificacoes() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-display text-foreground flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10">
-                <Bell className="w-6 h-6 text-primary" />
-              </div>
-              Notificações
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              {stats.unread} não lida(s) de {stats.total}
-            </p>
-            <PushNotificationCard />
-          </div>
-          <Button
-            variant="outline"
-            onClick={() => markAllReadMut.mutate()}
-            // Etapa 115: clique repetido nao dispara duas requisicoes.
-            disabled={stats.unread === 0 || markAllReadMut.isPending}
-            loading={markAllReadMut.isPending}
-            loadingText="Marcando..."
-          >
-            {!markAllReadMut.isPending && <CheckCheck className="w-4 h-4 mr-2" />}
-            Marcar todas como lidas
-          </Button>
-        </div>
+        <PageHeader
+          title="Notificações"
+          description={`${stats.unread} não lida(s) de ${stats.total}`}
+          icon={Bell}
+          actions={
+            <Button
+              variant="outline"
+              onClick={() => markAllReadMut.mutate()}
+              // Etapa 115: clique repetido nao dispara duas requisicoes.
+              disabled={stats.unread === 0 || markAllReadMut.isPending}
+              loading={markAllReadMut.isPending}
+              loadingText="Marcando..."
+            >
+              {!markAllReadMut.isPending && <CheckCheck className="w-4 h-4 mr-2" />}
+              Marcar todas como lidas
+            </Button>
+          }
+        />
+        <PushNotificationCard />
 
         <FilterBar
           search={searchInput}
@@ -343,7 +345,7 @@ export default function Notificacoes() {
                     size="icon"
                     onClick={(e) => {
                       e.stopPropagation();
-                      confirmDelete(n.title, () => deleteMut.mutateAsync(n.id));
+                      confirmDelete(n.title, () => deleteMut.mutateAsync(n.id).catch(() => undefined));
                     }}
                   >
                     <Trash2 className="w-4 h-4 text-muted-foreground" />

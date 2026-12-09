@@ -10,7 +10,15 @@ fluxos de várias etapas, feedback, teclado, celular, endereço compartilhável,
   endereço, métricas) e verificação adversarial de cada achado, relendo o arquivo citado: **89 confirmados,
   37 parciais (linha ou contagem corrigida neste texto), 0 refutados**. O apêndice A lista os achados que
   mudam a prioridade das etapas.
-- **Estado:** plano. Nenhuma etapa executada.
+- **Estado:** plano em execução. Até 2026-12-10, as etapas marcadas com ✅ estão no
+  código da `main` (verificadas lendo o arquivo, não pela existência do número em
+  comentário): 048–054 (trilha e histórico do provider, Voltar ao topo no
+  `#main-content`, restauração por sessão, `h1` via `PageHeader`), 059 e 060
+  (atalhos como âncora real, alvos existentes em `SkipLinks.tsx`) e 061 e 062
+  (`/mapa` e `EmptyStateGuide`). 055–057 (adotar `PageHeader` em todas as
+  páginas) continuam pendentes: a etapa 055 entregou 17 páginas nesta rodada
+  (22 com `PageHeader` de 60 páginas que declaram `h1`); faltam as que ainda
+  usam cabeçalho próprio.
 - **Não verificado:** comportamento em aparelho real (iOS, Android, tablet), medições de contraste com
   ferramenta, teste com usuário. Contagens vêm de `grep` no commit base.
 
@@ -239,21 +247,21 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | 045 | Breadcrumb hierárquico de verdade | `Breadcrumbs.tsx:82-129` define pai apontando para página irmã (Operações → `/envios`, Financeiro → `/custos`, Gamificação → `/ranking`); passar a usar `section` e `parent` do registro | Trilha reflete a estrutura do menu |
 | 046 | Seção sem link falso | Crumb de seção vira texto (ou link para um hub real, se existir) em vez de apontar para uma das páginas da seção | Clicar na trilha nunca leva a lugar inesperado |
 | 047 | Categorias alinhadas à sidebar | Divergências como `/central-rastreamento` em "Operações" no breadcrumb e "Rede Logística" na sidebar desaparecem com o registro único | Mesma hierarquia nas duas superfícies |
-| 048 | Histórico fora do breadcrumb | Hoje o último item do breadcrumb é um dropdown de histórico, concorrendo com o do header e com `RecentlyVisited`; deixar a trilha só como trilha | Breadcrumb mostra onde o usuário está, não onde esteve |
-| 049 | Um só lugar para "visitados recentemente" | Consolidar o dropdown do header, o do breadcrumb e `RecentlyVisited.tsx` numa fonte do provider, com limite e deduplicação | Uma lista, coerente em qualquer tela |
-| 050 | Histórico que sobrevive a recarga | `recentPages` persistido por usuário, limpo no `signOut` (hoje fica no `localStorage` após sair) | Trocar de usuário não herda histórico alheio |
-| 051 | Breadcrumb no mobile | Trilha compacta (último pai + atual) em vez de esconder; sem quebra de linha em 360px | Em celular o usuário sabe em que ramo está |
-| 052 | "Voltar ao topo" que aparece | `ScrollToTop.tsx:11,23` escuta `window.scrollY` e rola `window`, mas o contêiner rolável é `<main id="main-content">` (`MainLayout.tsx:85-86`): o botão **nunca aparece** hoje. Passar a observar o elemento certo | Botão surge após rolar a listagem e leva ao topo |
-| 053 | Posição de scroll por rota | `ScrollRestoration` guarda a posição num `Map` em memória e compara com um `useRef` que o remount por rota (`App.tsx:116`) já recria com a rota nova: a posição **nunca é salva**. Corrigir junto com a etapa 012 e persistir por sessão | Voltar para uma lista longa retoma a posição |
-| 054 | Foco anunciado na troca de rota | A restauração foca o primeiro `h1` (`ScrollRestoration.tsx`), mas muitas páginas não têm `h1` visível: garantir `h1` por página via `PageHeader` (hoje em 3 páginas) | Leitor de tela anuncia a tela nova em todas as rotas |
-| 055 | `PageHeader` em todas as páginas | Componente único com título, descrição, ações e slot de breadcrumb; adotado em lote (20 páginas) | Cabeçalho igual em toda a aplicação |
+| ✅ 048 | Histórico fora do breadcrumb | Hoje o último item do breadcrumb é um dropdown de histórico, concorrendo com o do header e com `RecentlyVisited`; deixar a trilha só como trilha | Breadcrumb mostra onde o usuário está, não onde esteve |
+| ✅ 049 | Um só lugar para "visitados recentemente" | Consolidar o dropdown do header, o do breadcrumb e `RecentlyVisited.tsx` numa fonte do provider, com limite e deduplicação | Uma lista, coerente em qualquer tela |
+| ✅ 050 | Histórico que sobrevive a recarga | `recentPages` persistido por usuário, limpo no `signOut` (hoje fica no `localStorage` após sair) | Trocar de usuário não herda histórico alheio |
+| ✅ 051 | Breadcrumb no mobile | Trilha compacta (último pai + atual) em vez de esconder; sem quebra de linha em 360px | Em celular o usuário sabe em que ramo está |
+| ✅ 052 | "Voltar ao topo" que aparece | `ScrollToTop.tsx:11,23` escuta `window.scrollY` e rola `window`, mas o contêiner rolável é `<main id="main-content">` (`MainLayout.tsx:85-86`): o botão **nunca aparece** hoje. Passar a observar o elemento certo | Botão surge após rolar a listagem e leva ao topo |
+| ✅ 053 | Posição de scroll por rota | `ScrollRestoration` guarda a posição num `Map` em memória e compara com um `useRef` que o remount por rota (`App.tsx:116`) já recria com a rota nova: a posição **nunca é salva**. Corrigir junto com a etapa 012 e persistir por sessão | Voltar para uma lista longa retoma a posição |
+| ✅ 054 | Foco anunciado na troca de rota | A restauração foca o primeiro `h1` (`ScrollRestoration.tsx`), mas muitas páginas não têm `h1` visível: garantir `h1` por página via `PageHeader` (hoje em 3 páginas) | Leitor de tela anuncia a tela nova em todas as rotas |
+| 055 | `PageHeader` em todas as páginas | Componente único com título, descrição, ações e slot de breadcrumb; adotado em lote (20 páginas). Lote 1 entregue: 17 páginas | Cabeçalho igual em toda a aplicação |
 | 056 | `PageHeader` — lote 2 | 20 páginas seguintes | — |
 | 057 | `PageHeader` — lote 3 | Páginas restantes; `document.title` sai do mesmo título | 61/61 rotas com cabeçalho e título coerentes |
 | 058 | Landmarks sem duplicação | `MainLayout.tsx:73-79` tem `<aside>` envolvendo outro `<aside>` (`AppSidebar.tsx:233`, fecha em `:559`); a `<nav aria-label="Navegação breadcrumb">` do layout envolve outra `nav aria-label="Breadcrumb"` (`Breadcrumbs.tsx:169-174`); e `AppSidebar.tsx:322` tem `nav` sem nome | Um landmark por região, com nome único |
-| 059 | Skip link que funciona | O terceiro link aponta para `id="search"` (`SkipLinks.tsx:11`), que não existe em nenhum elemento, e a função falha em silêncio; dar o id ao campo de busca do header ou remover o link | Os três atalhos levam a destinos reais |
-| 060 | Skip link com link real | `SkipLinks.tsx:28-46` usa `<Button onClick>` com `getElementById`/`scrollIntoView` em vez de `<a href="#id">`: trocar por âncora real, que o leitor de tela anuncia como atalho | Tab inicial oferece atalho navegável por teclado |
-| 061 | Mapa do site | Página `/mapa` (ou painel) gerada do registro, com busca e agrupamento: saída para quem se perdeu e inventário para o time | Usuário encontra qualquer tela em um lugar |
-| 062 | Estado vazio que ensina o caminho | `EmptyState`/`EmptyStatePresets` com ação primária e link para a tela relacionada nas 10 listagens principais | Tela vazia sempre oferece o próximo passo |
+| ✅ 059 | Skip link que funciona | O terceiro link aponta para `id="search"` (`SkipLinks.tsx:11`), que não existe em nenhum elemento, e a função falha em silêncio; dar o id ao campo de busca do header ou remover o link | Os três atalhos levam a destinos reais |
+| ✅ 060 | Skip link com link real | `SkipLinks.tsx:28-46` usa `<Button onClick>` com `getElementById`/`scrollIntoView` em vez de `<a href="#id">`: trocar por âncora real, que o leitor de tela anuncia como atalho | Tab inicial oferece atalho navegável por teclado |
+| ✅ 061 | Mapa do site | Página `/mapa` (ou painel) gerada do registro, com busca e agrupamento: saída para quem se perdeu e inventário para o time | Usuário encontra qualquer tela em um lugar |
+| ✅ 062 | Estado vazio que ensina o caminho | `EmptyState`/`EmptyStatePresets` com ação primária e link para a tela relacionada nas 10 listagens principais | Tela vazia sempre oferece o próximo passo |
 ## Fase 4 — Modais, painéis e ações irreversíveis (063–084)
 
 Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única rota com parâmetro (`/rastreamento/:id`), e um `ConfirmProvider` pronto que ninguém usa.

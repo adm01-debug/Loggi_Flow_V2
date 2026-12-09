@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useConfirmExit } from "@/hooks/common/useConfirmExit";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -144,37 +145,31 @@ export default function Profile() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-display flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10">
-                <User className="w-6 h-6 text-primary" />
-              </div>
-              Meu Perfil
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Gerencie suas informações
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {isDirty && (
-              <Badge
-                variant="outline"
-                className="text-warning border-warning animate-pulse"
-              >
-                Alterações não salvas
-              </Badge>
-            )}
-            <Button onClick={handleSave} disabled={saving || !isDirty}>
-              {saving ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              ) : (
-                <Save className="w-4 h-4 mr-2" />
+        <PageHeader
+          title="Meu Perfil"
+          description="Gerencie suas informações"
+          icon={User}
+          actions={
+            <div className="flex items-center gap-2">
+              {isDirty && (
+                <Badge
+                  variant="outline"
+                  className="text-warning border-warning animate-pulse"
+                >
+                  Alterações não salvas
+                </Badge>
               )}
-              Salvar
-            </Button>
-          </div>
-        </div>
+              <Button onClick={handleSave} disabled={saving || !isDirty}>
+                {saving ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <Save className="w-4 h-4 mr-2" />
+                )}
+                Salvar
+              </Button>
+            </div>
+          }
+        />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="card-base p-6 text-center">
             <div className="relative inline-block mb-4">

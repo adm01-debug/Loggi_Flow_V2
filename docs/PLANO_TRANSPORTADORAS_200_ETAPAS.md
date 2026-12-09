@@ -461,19 +461,75 @@ de preço por kg, nunca cotação real.
 
 ### 025 — Contrato `CarrierAdapter`
 
-- [ ] Operações: `quote`, `book`, `pickup`, `track`, `proof`, `cancel`, `coverage`, `invoices`
-- [ ] Toda resposta normalizada com `carrier`, `raw`, `fetched_at`
-- [ ] Cada adaptador declara quais operações suporta
+- [x] Operações: `quote`, `book`, `pickup`, `track`, `proof`, `cancel`, `coverage`, `invoices`
+- [x] Toda resposta normalizada com `carrier`, `raw`, `fetched_at`
+- [x] Cada adaptador declara quais operações suporta
 
 **Pronto quando:** o front não conhece mais nenhuma API de transportadora diretamente.
 
+> **Executado em 2026-12-09.** `supabase/functions/_shared/carrierAdapter.ts`:
+> `CARRIER_OPERATIONS` com as 8 operações, `CarrierEnvelope` com `carrier`,
+> `raw`, `fetched_at` (e `latency_ms`, `request_id`), `CarrierError` com
+> `retryable` decidido por status (429/408/5xx), e `defineCarrierAdapter`, que
+> **recusa na importação** um adaptador que declara operação sem handler ou tem
+> handler de operação não declarada. `execute` nunca lança: exceção do handler
+> vira envelope `ok:false`, então uma transportadora caída não muda o formato da
+> resposta do gateway.
+>
+> Verificado: `tests/contracts/carrier-adapter.spec.ts` (10 casos) — formato das
+> três chaves obrigatórias, operação não suportada sem chamar handler, exceção
+> virando erro do contrato, `retryable` por status, declaração inconsistente
+> quebrando a construção. `tsc --noEmit` e ESLint do teste: limpos.
+>
+> Não feito nesta etapa (depende das seguintes): nenhum consumidor ainda chama o
+> contrato — o gateway da 026 é quem roteia, e a troca das chamadas do front só
+> acontece nele. `[AVALIAR]` da 031 (credenciais) segue parado nos segredos.
+
 ### 026 — Edge `carrier-gateway`
 
-- [ ] Roteia para os adaptadores Rodonaves, Lalamove, Melhor Envio, Total Express e frota
-- [ ] JWT obrigatório, rate limit e CORS restrito
-- [ ] Circuit breaker por transportadora
+- [x] Roteia para os adaptadores Rodonaves, Lalamove, Melhor Envio, Total Express e frota
+- [x] JWT obrigatório, rate limit e CORS restrito
+- [x] Circuit breaker por transportadora
 
 **Pronto quando:** derrubar uma transportadora não afeta as outras.
+
+> **Executado em 2026-12-09.** `supabase/functions/carrier-gateway/index.ts` +
+> `_shared/carrierGateway.ts` (roteamento puro) + `_shared/carrierRegistry.ts`
+> (registro de adaptadores). O corpo é sempre `{ carrier, operation, payload }`
+> e a resposta é o envelope da 025, com status derivado do tipo de falha
+> (`429` limite, `504` tempo esgotado, `422` pedido recusado — inclusive quando a
+> transportadora responde `401`, que não é falha de sessão de quem chamou —,
+> `503` circuito aberto, `502` o resto).
+>
+> JWT: `requireUser` fail-closed (a anon key é pública e passa pelo
+> `verify_jwt` default); rate limit `120/min` por IP pelo `_shared/rateLimiter`;
+> CORS por origem (`getCorsHeaders`); circuit breaker `carrier:<slug>` com
+> `withCircuitBreaker` — uma transportadora aberta não muda a chave das outras.
+> `GET` devolve o catálogo (transportadora, rótulo, operações) para a tela da
+> 035; `POST` roteia.
+>
+> Transportadoras: `rodonaves`, `lalamove` e `melhor-envio` entram por adaptador
+> de repasse (`createProxyAdapter`), traduzindo a operação do contrato para as
+> ações que as edges já têm de fato (`quotation`, `pickup-create`,
+> `pickup-create-by-quotation`, `delivery-proof`, `pickup-cancel`,
+> `check-coverage`, `track`; `/quotations` e `/orders` da Lalamove;
+> `calcularFrete`, `comprarFretes`, `rastrearEnvios`, `cancelarEtiquetas` do
+> Melhor Envio). `total-express` e `frota` não têm edge nem API neste repositório
+> (medido: nenhum `*total*`/`*frota*` em `supabase/functions/`), então aparecem
+> no catálogo sem operação e respondem `operacao_nao_suportada` — a tela diz
+> "não instalada" em vez de "desconhecida".
+>
+> Verificado: `tests/contracts/carrier-gateway.spec.ts` (15 casos) — catálogo,
+> recusa de transportadora/operação, handler não chamado quando a operação não é
+> declarada, exceção do adaptador virando envelope, `dryRun` repassado, status por
+> tipo de falha, circuito de uma não travando a outra, `orderId` obrigatório na
+> Lalamove. `carrier-gateway` entrou em `EXIGEM_REQUIRE_USER` do
+> `edgeAuthContract.test.ts` (o gate de auth das edges).
+>
+> Não feito nesta etapa (depende das seguintes): o front ainda chama
+> `rodonaves-api`/`lalamove-api`/`melhor-envio-api` direto — a troca é da etapa
+> 035, quando a tela existir; 027 substitui o repasse da Rodonaves por adaptador
+> nativo com o dicionário da 016. Credenciais (031) seguem nos segredos.
 
 ### 027 — Adaptador Rodonaves
 
@@ -493,11 +549,26 @@ de preço por kg, nunca cotação real.
 
 ### 029 — Idempotência nas escritas
 
-- [ ] Chave de idempotência em cotação com protocolo, coleta e pedido Lalamove
-- [ ] Reaproveitar `_shared/idempotency.ts`
-- [ ] Repetir a chamada devolve o mesmo resultado
+- [x] Chave de idempotência em cotação com protocolo, coleta e pedido Lalamove
+- [x] Reaproveitar `_shared/idempotency.ts`
+- [ ] Repetir a chamada devolve o mesmo resultado — a tabela `idempotency_keys` só guarda a chave,
+      não a resposta; hoje a repetição devolve 409 `escrita_repetida`. O replay literal (devolver o
+      envelope anterior) exige coluna nova `[DDL]`.
 
-**Pronto quando:** clique duplo não cria duas coletas.
+**Pronto quando:** clique duplo não cria duas coletas. — **atendido**: `book`, `pickup`, `cancel` e
+`proof` passam pela guarda; a chave vem do header `Idempotency-Key` (ou `body.idempotencyKey`) e, sem
+chave informada, sai do SHA-256 do corpo canônico, então o mesmo clique com o mesmo corpo cai na
+mesma chave. Leitura (`quote`, `track`, `coverage`) nunca é bloqueada.
+
+**Executado em 2026-12-10**
+- `supabase/functions/_shared/carrierIdempotency.ts` (novo, puro): `normalizarPayload` (JSON canônico),
+  `chaveDeEscrita` (SHA-256 via Web Crypto; chave informada tem precedência).
+- `_shared/carrierGateway.ts`: `IdempotencyGuard` injetado, `OPERACOES_ESCRITA` (`book`, `pickup`,
+  `cancel`, `proof`), 409 `escrita_repetida`, replay quando a guarda guarda o envelope, e chave repassada
+  no `CarrierContext`.
+- `carrier-gateway/index.ts`: lê `Idempotency-Key`, chama `claimIdempotencyKey('carrier-gateway', chave)`.
+- `tests/contracts/carrier-idempotency.spec.ts`: 8 casos (ordem das chaves, chave informada, clique duplo,
+  replay, leitura livre, guarda fora do ar).
 
 ### 030 — Timeouts e retentativas por perfil
 
