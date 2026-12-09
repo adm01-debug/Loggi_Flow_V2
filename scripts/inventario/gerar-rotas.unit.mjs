@@ -102,13 +102,17 @@ const adminItems = [
   { title: "Usuários", url: "/admin/usuarios", icon: Users },
   { title: "Coletas (admin)", url: "/coletas", icon: Box },
 ];
-export const AppSidebar = () => (<nav><NavLink to="/sobre">Sobre</NavLink></nav>);
+`;
+// Etapa 061: o menu e lido de menuSections.ts (fonte unica), nao da AppSidebar.
+const MENU_TS = `${MENU}
+export const menuSections = [];
 `;
 
 const ARQUIVOS = {
   'src/App.tsx': APP,
   'src/index.css': 'body{}',
-  'src/components/layout/AppSidebar.tsx': MENU,
+  'src/components/layout/AppSidebar.tsx': 'export const AppSidebar = () => (<nav><NavLink to="/sobre">Sobre</NavLink></nav>);\n',
+  'src/components/layout/menuSections.ts': MENU_TS,
   'src/components/auth/ProtectedRoute.tsx': 'export const ProtectedRoute = ({ children }) => children;\n',
   'src/components/LazyProviders.tsx': 'export default function LazyProviders({ children }) { return children; }\n',
   'src/pages/Index.tsx': `import { MainLayout } from "@/components/layout/MainLayout";
@@ -317,8 +321,8 @@ test('lerMenu: itens { title, url } em qualquer ordem de chave, com lista e grup
 });
 
 test('lerMenu: menu sem nenhum item reconhecivel falha em vez de devolver vazio', (t) => {
-  assert.throws(() => lerMenu(montar(t, { trocar: { 'src/components/layout/AppSidebar.tsx': 'export const AppSidebar = () => null;\n' } })), /nenhum item \{ title, url \}/);
-  assert.throws(() => lerMenu(montar(t, { sem: ['src/components/layout/AppSidebar.tsx'] })), { code: 'ENOENT' });
+  assert.throws(() => lerMenu(montar(t, { trocar: { 'src/components/layout/menuSections.ts': 'export const menuSections = [];\n', 'src/components/layout/AppSidebar.tsx': 'export const AppSidebar = () => null;\n' } })), /nenhum item \{ title, url \}/);
+  assert.throws(() => lerMenu(montar(t, { sem: ['src/components/layout/menuSections.ts'] })), { code: 'ENOENT' });
 });
 
 // ---------- fecho ----------
@@ -422,7 +426,7 @@ test('CLI: o mesmo arquivo em qualquer locale (antes a ordem vinha de localeComp
 test('CLI: sem o arquivo de rotas ou de menu falha fechado (exit 2) e nao grava nada', async (t) => {
   const casos = {
     'sem src/App.tsx (antes: aviso "pulando" e exit 0)': [{ sem: ['src/App.tsx'] }, /arquivo esperado nao existe: .*src[\\/]App\.tsx/],
-    'sem o menu': [{ sem: ['src/components/layout/AppSidebar.tsx'] }, /arquivo esperado nao existe: .*AppSidebar\.tsx/],
+    'sem o menu': [{ sem: ['src/components/layout/menuSections.ts'] }, /arquivo esperado nao existe: .*menuSections\.ts/],
     'App.tsx sem <Routes>': [{ trocar: { 'src/App.tsx': 'export default () => null;\n' } }, /nao tem <Routes>/],
   };
   for (const [nome, [opcoes, erro]] of Object.entries(casos)) {
@@ -481,10 +485,13 @@ test('repo real: o parser enxerga todas as <Route> de src/App.tsx e todos os ite
   assert.ok(inv.urls.some((u) => u.papeis.includes('admin')), 'requiredRole="admin"');
   assert.ok(inv.urls.some((u) => !u.protegida) && inv.urls.some((u) => u.protegida));
 
-  const menu = fs.readFileSync(path.join(REPO, 'src/components/layout/AppSidebar.tsx'), 'utf8');
+  // Etapa 061: os itens do menu sairam de AppSidebar.tsx para menuSections.ts (fonte unica).
+  const menu = fs.readFileSync(path.join(REPO, 'src/components/layout/menuSections.ts'), 'utf8');
   // Titulo longo quebra o item em varias linhas: conta ocorrencias de `url: "..."`, nao linhas.
   const itens = [...menu.matchAll(/\burl:\s*["'`]/g)].length;
-  const fixos = new Set([...menu.matchAll(/\bto="(\/[^"]*)"/g)].map((m) => m[1]));
+  // O link fixo do rodape continua em AppSidebar.tsx: soma na faixa esperada.
+  const links = fs.readFileSync(path.join(REPO, 'src/components/layout/AppSidebar.tsx'), 'utf8');
+  const fixos = new Set([...links.matchAll(/\bto="(\/[^"]*)"/g)].map((m) => m[1]));
   assert.ok(itens > 0);
   assert.ok(inv.resumo.itens_de_menu >= itens && inv.resumo.itens_de_menu <= itens + fixos.size);
 
