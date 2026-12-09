@@ -1,0 +1,174 @@
+import { describe, expect, it } from "vitest";
+import {
+  classificarTeste,
+  cruzarIntegracoes,
+  operacaoDeTeste,
+  payloadDeTeste,
+  situacaoDaIntegracao,
+  type CadastroTransportadora,
+  type CatalogoTransportadora,
+} from "./saudeTransportadoras";
+
+const cadastro = (
+  extra: Partial<CadastroTransportadora> = {},
+): CadastroTransportadora => ({
+  id: "t-1",
+  codigo_integracao: "rodonaves",
+  nome_fantasia: "Rodonaves",
+  razao_social: "RTE Rodonaves",
+  api_disponivel: true,
+  homologada: true,
+  data_homologacao: "2026-12-01T00:00:00Z",
+  prazo_medio_dias: 4,
+  score_performance: 90,
+  updated_at: "2026-12-09T10:00:00Z",
+  ...extra,
+});
+
+const entrada = (
+  extra: Partial<CatalogoTransportadora> = {},
+): CatalogoTransportadora => ({
+  slug: "rodonaves",
+  label: "Rodonaves",
+  operations: ["quote", "track", "coverage"],
+  ...extra,
+});
+
+describe("situacaoDaIntegracao", () => {
+  it("sem opera??o instalada n?o h? integra??o, mesmo com cadastro", () => {
+    expect(situacaoDaIntegracao(entrada({ operations: [] }), cadastro())).toBe(
+      "sem_integracao",
+    );
+  });
+
+  it("adapter instalado sem cadastro aparece como cadastro ausente", () => {
+    expect(situacaoDaIntegracao(entrada(), null)).toBe("cadastro_ausente");
+  });
+
+  it("api indispon?vel vence homologa??o", () => {
+    expect(
+      situacaoDaIntegracao(entrada(), cadastro({ api_disponivel: false })),
+    ).toBe("api_indisponivel");
+  });
+
+  it("api dispon?vel sem homologa??o n?o ? integrada", () => {
+    expect(
+      situacaoDaIntegracao(entrada(), cadastro({ homologada: false })),
+    ).toBe("nao_homologada");
+  });
+
+  it("api dispon?vel e homologada ? integrada", () => {
+    expect(situacaoDaIntegracao(entrada(), cadastro())).toBe("integrada");
+  });
+});
+
+describe("cruzarIntegracoes", () => {
+  it("liga cadastro ao adapter pelo codigo_integracao", () => {
+    const linhas = cruzarIntegracoes([entrada()], [cadastro()]);
+    expect(linhas).toHaveLength(1);
+    expect(linhas[0].cadastro?.id).toBe("t-1");
+    expect(linhas[0].situacao).toBe("integrada");
+    expect(linhas[0].situacaoLabel).toBe("Integrada");
+  });
+
+  it("transportadora sem adapter aparece como sem integra??o", () => {
+    const linhas = cruzarIntegracoes(
+      [entrada({ slug: "total-express", label: "Total Express", operations: [] })],
+      [],
+    );
+    expect(linhas[0].situacao).toBe("sem_integracao");
+  });
+
+  it("cadastro com c?digo que nenhum adapter atende n?o some da tela", () => {
+    const linhas = cruzarIntegracoes([entrada()], [
+      cadastro(),
+      cadastro({ id: "t-2", codigo_integracao: "jadlog", nome_fantasia: "Jadlog" }),
+    ]);
+    const jadlog = linhas.find((linha) => linha.slug === "jadlog");
+    expect(jadlog).toBeDefined();
+    expect(jadlog?.situacao).toBe("sem_integracao");
+    expect(jadlog?.label).toBe("Jadlog");
+  });
+
+  it("ignora cadastro sem c?digo de integra??o", () => {
+    const linhas = cruzarIntegracoes([entrada()], [
+      cadastro({ codigo_integracao: null }),
+    ]);
+    expect(linhas).toHaveLength(1);
+    expect(linhas[0].cadastro).toBeNull();
+  });
+});
+
+describe("operacaoDeTeste", () => {
+  it("prefere cobertura, que ? a leitura mais barata da RTE", () => {
+    expect(operacaoDeTeste(["quote", "track", "coverage"])).toBe("coverage");
+  });
+
+  it("cai para track quando n?o h? cobertura", () => {
+    expect(operacaoDeTeste(["book", "track"])).toBe("track");
+  });
+
+  it("sem opera??o de leitura n?o h? teste poss?vel", () => {
+    expect(operacaoDeTeste(["book", "cancel"])).toBeNull();
+    expect(operacaoDeTeste([])).toBeNull();
+  });
+});
+
+describe("payloadDeTeste", () => {
+  it("Rodonaves testa por CEP", () => {
+    expect(payloadDeTeste("rodonaves", "01001000")).toEqual({ cep: "01001000" });
+  });
+
+  it("demais recebem o corpo m?nimo (a recusa 4xx j? prova conex?o)", () => {
+    expect(payloadDeTeste("melhor-envio", "01001000")).toEqual({});
+  });
+});
+
+describe("classificarTeste", () => {
+  it("envelope ok ? conectado e mostra a lat?ncia", () => {
+    const resultado = classificarTeste({ ok: true, latency_ms: 120 });
+    expect(resultado.estado).toBe("conectado");
+    expect(resultado.detalhe).toContain("120 ms");
+  });
+
+  it("4xx que n?o ? credencial prova que a API respondeu", () => {
+    const resultado = classificarTeste({
+      ok: false,
+      error: { code: "payload_invalido", message: "cep ausente", httpStatus: 422, retryable: false },
+    });
+    expect(resultado.estado).toBe("respondeu_com_erro");
+    expect(resultado.detalhe).toContain("422");
+  });
+
+  it("401 ? problema de credencial, n?o de rede", () => {
+    const resultado = classificarTeste({
+      ok: false,
+      error: { code: "nao_autorizado", httpStatus: 401, retryable: false },
+    });
+    expect(resultado.estado).toBe("credencial_recusada");
+  });
+
+  it("timeout tem estado pr?prio", () => {
+    expect(
+      classificarTeste({ ok: false, error: { code: "tempo_esgotado" } }).estado,
+    ).toBe("tempo_esgotado");
+    expect(
+      classificarTeste({ ok: false, error: { httpStatus: 504, retryable: true } })
+        .estado,
+    ).toBe("tempo_esgotado");
+  });
+
+  it("5xx ? instabilidade, vale repetir", () => {
+    expect(
+      classificarTeste({ ok: false, error: { httpStatus: 503, retryable: true } })
+        .estado,
+    ).toBe("instavel");
+  });
+
+  it("erro sem status nem c?digo conhecido ? indispon?vel", () => {
+    expect(
+      classificarTeste({ ok: false, error: { code: "transportadora_indisponivel" } })
+        .estado,
+    ).toBe("indisponivel");
+  });
+});
