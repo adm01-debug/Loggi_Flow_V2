@@ -1,10 +1,14 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { validateContract } from "../_shared/contract-validator.ts";
-import { ValidationError, validationErrorResponse } from "../_shared/validate.ts";
+import {
+  ValidationError,
+  validationErrorResponse,
+} from "../_shared/validate.ts";
 import { parseReceiptRequest } from "./parse.ts";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { requireUser } from "../_shared/auth.ts";
 
 serve(async (req) => {
   const headers = getCorsHeaders(req);
@@ -12,10 +16,19 @@ serve(async (req) => {
     return new Response("ok", { headers });
   }
 
+  // Ficha 07-06: sem isto, a chave publica (anon) bastava para gastar OCR.
+  const auth = await requireUser(req);
+  if (!auth.ok) {
+    return new Response(JSON.stringify({ error: "unauthorized" }), {
+      status: 401,
+      headers: { ...headers, "Content-Type": "application/json" },
+    });
+  }
+
   try {
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
     const body = await req.json();
@@ -23,18 +36,21 @@ serve(async (req) => {
     // Contract Validation
     const { isValid, errors } = await validateContract(
       supabaseAdmin,
-      'ocr-receipt-processor',
+      "ocr-receipt-processor",
       body,
       (p) => {
         parseReceiptRequest(p);
-      }
+      },
     );
 
     if (!isValid) {
-      return new Response(JSON.stringify({ error: "Invalid Contract", details: errors }), {
-        headers: { ...headers, "Content-Type": "application/json" },
-        status: 400,
-      });
+      return new Response(
+        JSON.stringify({ error: "Invalid Contract", details: errors }),
+        {
+          headers: { ...headers, "Content-Type": "application/json" },
+          status: 400,
+        },
+      );
     }
 
     // Valores validados: o corpo bruto não é usado em `download` nem nos filtros.
@@ -52,7 +68,9 @@ serve(async (req) => {
     // efeitos reais a partir dele: marcava a entrega como 'entregue' e o
     // registro de auditoria como 'processed' — ambos falsos. Corrige a causa
     // raiz: não fabricar dado nem aplicar efeito colateral sem extração real.
-    log.info(`OCR não implementado para entrega ${deliveryId}; upload fica para revisão manual.`);
+    log.info(
+      `OCR não implementado para entrega ${deliveryId}; upload fica para revisão manual.`,
+    );
 
     const extractedData = {
       extraction_date: new Date().toISOString(),
@@ -65,17 +83,19 @@ serve(async (req) => {
     await supabaseAdmin
       .from("delivery_receipt_audit")
       .update({
-        ocr_status: 'not_implemented',
-        error_message: 'OCR automático não implementado nesta function.',
+        ocr_status: "not_implemented",
+        error_message: "OCR automático não implementado nesta function.",
       })
       .eq("delivery_id", deliveryId)
       .eq("storage_path", storagePath);
 
-    return new Response(JSON.stringify({ success: true, data: extractedData }), {
-      headers: { ...headers, "Content-Type": "application/json" },
-      status: 200,
-    });
-
+    return new Response(
+      JSON.stringify({ success: true, data: extractedData }),
+      {
+        headers: { ...headers, "Content-Type": "application/json" },
+        status: 200,
+      },
+    );
   } catch (error: any) {
     if (error instanceof ValidationError) {
       return validationErrorResponse(error, headers);

@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { log } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { requireUser } from "../_shared/auth.ts";
 
 /**
  * Geocodificacao por OpenStreetMap (Nominatim) com apoio do ViaCEP e fallback Photon.
@@ -10,7 +11,8 @@ import { getCorsHeaders } from "../_shared/cors.ts";
  */
 
 // A politica do Nominatim exige um User-Agent identificavel.
-const USER_AGENT = "LoggiFlowV2/1.0 (logistica; github.com/adm01-debug/Loggi_Flow_V2)";
+const USER_AGENT =
+  "LoggiFlowV2/1.0 (logistica; github.com/adm01-debug/Loggi_Flow_V2)";
 
 const ALLOWED_HOSTS = [
   "nominatim.openstreetmap.org",
@@ -127,6 +129,12 @@ serve(async (req) => {
       status,
       headers: { ...headers, "Content-Type": "application/json" },
     });
+
+  // Ficha 07-06: sem isto, a chave publica (anon) bastava para chamar.
+  const auth = await requireUser(req);
+  if (!auth.ok) {
+    return json({ error: "unauthorized" }, 401);
+  }
 
   try {
     const { address } = await req.json();

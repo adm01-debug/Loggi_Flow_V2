@@ -45,3 +45,44 @@
 - **Nota**: nenhuma das 10 está em `supabase/config.toml`, então o `verify_jwt` da plataforma segue
   valendo como primeira camada — mas ele aceita a anon key, que é pública. A checagem no código é a que
   de fato distingue quem chama.
+
+## Segunda onda (achado #4 da auditoria exaustiva de 2026-12-05)
+
+A auditoria de 2026-12-05 (`docs/audit/2026-12-05_auditoria_exaustiva/B_fichas_pendencias.md:174`)
+re-mediu e achou mais 10 functions fora da lista original, todas com `Authorization` tratado como
+inteiramente ausente (nenhuma chamava `requireUser`/`requireInternalSecret`): `accuracy-meta-monitor`,
+`geocode-address`, `get-weather-data`, `lalamove-api`, `lalamove-tracking`, `nexus-auto-healing`,
+`normalize-freight-response`, `ocr-receipt-processor`, `predict-delays`, `rodonaves-api`. Nenhuma está
+em `supabase/config.toml`, mesmo furo: `verify_jwt` da plataforma aceita a anon key, pública.
+`lalamove-api` cria e cancela pedido pago na Lalamove; `predict-delays` aceita `force:true` (gasta IA,
+ficha 06-08) — ambos chamáveis por qualquer um com a chave pública do bundle.
+
+**Checagem aplicada**, por quem chama de verdade (mapeado via `grep` em `src/`, `invokeFunction` e
+`cron.job` no banco):
+
+| Função                       | Chamador real                                                                                                      | Checagem                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| `geocode-address`            | front (`useGeocoding`)                                                                                             | `requireUser` obrigatório                       |
+| `get-weather-data`           | front (`useClimaAtual`)                                                                                            | `requireUser` obrigatório                       |
+| `lalamove-api`               | front (`useLalamoveOrders`)                                                                                        | `requireUser` obrigatório                       |
+| `lalamove-tracking`          | front (`useLalamoveTracking`)                                                                                      | `requireUser` obrigatório                       |
+| `normalize-freight-response` | front (`NormalizationMapping`) + edge `nexus-webhook-receiver` (service_role)                                      | `requireUser` obrigatório (aceita service_role) |
+| `ocr-receipt-processor`      | front (`DeliveryReceiptUpload`)                                                                                    | `requireUser` obrigatório                       |
+| `predict-delays`             | front (`useDelayPrediction`) + edge `predict-delays-scheduled` (service_role)                                      | `requireUser` obrigatório (aceita service_role) |
+| `accuracy-meta-monitor`      | front (3 hooks) + cron `accuracy-meta-monitor-daily` (manda `x-internal-secret` + `apikey`=anon, não service_role) | `requireInternalSecret` **ou** `requireUser`    |
+| `nexus-auto-healing`         | front (`RealtimeStatus`, botão manual) + cron `nexus-auto-healing-daily` (idem)                                    | `requireInternalSecret` **ou** `requireUser`    |
+| `rodonaves-api`              | front (3 hooks) + cron `rte-gateway-health-check` (idem, a cada 15 min)                                            | `requireInternalSecret` **ou** `requireUser`    |
+
+Confirmado no banco (`cron.job`, somente leitura) que os 3 crons acima mandam
+`Authorization: Bearer <anon_key>` — **não** `service_role` — por isso essas 3 precisam aceitar o
+segredo interno como alternativa a `requireUser`, e não só `service_role` como as da primeira onda.
+
+- **Gate contra regressão**: `supabase/functions/_shared/edgeAuthContract.test.ts` estendido com as 10
+  novas (7 em `EXIGEM_REQUIRE_USER`, 3 em `EXIGEM_SEGREDO_OU_USUARIO`, novo). Total do gate: 21 funções.
+- **Verificado**: `npm run validate:no-console` OK (163 arquivos). `deno test`/`deno check` — **NÃO
+  VERIFICADO** nesta sessão: binário `deno` ausente neste ambiente; a CI (`ci-nexus.yml`) roda a suíte
+  Deno completa, incluindo o gate estendido, no PR. Os smoke tests existentes de cada uma das 10
+  (`index_test.ts`, ignorados em CI sem `VITE_SUPABASE_URL`) continuam válidos: todos só afirmam
+  `status < 500` e ausência de segredo no corpo — 401 satisfaz os dois.
+- **Status**: RESOLVIDO (2026-12-09) — as 10 da segunda onda fechadas. Total de functions com guarda
+  de identidade no código: 21 (11 da primeira onda + 10 desta).

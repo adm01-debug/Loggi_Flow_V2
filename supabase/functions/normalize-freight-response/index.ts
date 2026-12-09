@@ -8,11 +8,21 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
+import { requireUser } from "../_shared/auth.ts";
 
 serve(async (req) => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers });
+  }
+
+  // Ficha 07-06: sem isto, a chave publica (anon) bastava para chamar.
+  const auth = await requireUser(req);
+  if (!auth.ok) {
+    return new Response(JSON.stringify({ error: "unauthorized" }), {
+      status: 401,
+      headers: { ...headers, "Content-Type": "application/json" },
+    });
   }
 
   try {
@@ -120,7 +130,8 @@ serve(async (req) => {
             messages: [
               {
                 role: "system",
-                content: config.ai_prompt ||
+                content:
+                  config.ai_prompt ||
                   'Extract freight price and delivery days from the text. Return JSON: {"price": number, "days": number}',
               },
               { role: "user", content: text },
