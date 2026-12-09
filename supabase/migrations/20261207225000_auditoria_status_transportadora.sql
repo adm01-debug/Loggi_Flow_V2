@@ -43,14 +43,19 @@ BEGIN
     v_depois := jsonb_build_object('status', NEW.status);
   END IF;
 
-  INSERT INTO public.audit_logs (user_id, action, entity_type, entity_id, old_values, new_values, created_at)
+  -- Colunas reais de `audit_logs` (manifesto 2026-12-09): `table_name`,
+  -- `record_id`, `old_data`, `new_data`, `changed_fields`. `action` tem CHECK
+  -- para INSERT/UPDATE/DELETE, entao o marco vem em `changed_fields` e
+  -- `new_data.origem`, nao em `action`.
+  INSERT INTO public.audit_logs (user_id, action, table_name, record_id, old_data, new_data, changed_fields, created_at)
   VALUES (
     v_uid,
-    'status_alterado',
+    'UPDATE',
     TG_TABLE_NAME,
-    NEW.id,
+    NEW.id::text,
     v_antes,
     v_depois || jsonb_build_object('origem', CASE WHEN v_uid IS NULL THEN 'servico' ELSE 'usuario' END),
+    CASE WHEN TG_TABLE_NAME = 'codigos_rastreio' THEN ARRAY['conhecido'] ELSE ARRAY['status'] END,
     now()
   );
   RETURN NEW;
@@ -75,5 +80,6 @@ CREATE TRIGGER codigos_rastreio_audita
   AFTER UPDATE OF conhecido ON public.codigos_rastreio
   FOR EACH ROW EXECUTE FUNCTION public.registrar_alteracao_status();
 
-CREATE INDEX IF NOT EXISTS audit_logs_entity_idx
-  ON public.audit_logs (entity_type, entity_id, created_at DESC);
+-- Sem indice novo: `audit_logs` e particionada e ja tem
+-- idx_audit_logs_record_composite (record_id, table_name, created_at DESC) e
+-- as particoes com (record_id, table_name, created_at).
