@@ -26,10 +26,10 @@ const FUNCOES: Record<string, number> = {
   "bitrix24-integration": 29, // +4: fila PENDING_ALERT consumida (05-01 item 5)
   "execute-protocol": 4, // -1: os dois 401 viraram um, com requireRole (07-06)
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
-  "ocr-receipt-processor": 4,
+  "ocr-receipt-processor": 5, // +1: 401 do requireUser (07-06)
   "webhook-status": 5,
-  "normalize-freight-response": 4,
-  "nexus-auto-healing": 4, // +1: 405 para metodo que nao e POST (funcao grava reparos)
+  "normalize-freight-response": 5, // +1: 401 do requireUser (07-06)
+  "nexus-auto-healing": 5, // +1: 405 para metodo que nao e POST (funcao grava reparos) / +1: 401 do requireUser ou requireInternalSecret (07-06)
   "accuracy-weekly-digest": 8, // +1: 401 do disparo em massa (07-06)
   "geocode-address": 2,
 };
