@@ -2227,14 +2227,15 @@ Deno.serve(async (req) => {
         const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
         const supabase = createClient(supabaseUrl, supabaseKey);
 
+        // Etapa 020: a transportadora e resolvida pelo codigo estavel, nao por
+        // nome. Antes `.or(nome_fantasia.ilike.%rodonaves%)`: renomear o
+        // cadastro fazia o cron parar de sincronizar em silencio.
         const { data: entregas, error: fetchError } = await supabase
           .from("entregas")
           .select(
-            "id, nf_remessa, codigo_rastreamento, status, transportadora_id, transportadoras!inner(nome_fantasia)",
+            "id, nf_remessa, codigo_rastreamento, status, transportadora_id, transportadoras!inner(nome_fantasia, codigo_integracao)",
           )
-          .or("nome_fantasia.ilike.%rodonaves%,nome_fantasia.ilike.%rte%", {
-            referencedTable: "transportadoras",
-          })
+          .eq("transportadoras.codigo_integracao", "rodonaves")
           .not("status", "in", '("entregue","finalizado")')
           .not("nf_remessa", "is", null);
 
