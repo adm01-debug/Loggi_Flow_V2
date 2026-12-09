@@ -5,7 +5,8 @@
  * Le o codigo, nao documentacao:
  *  - URLs:  src/App.tsx (as <Route> dentro de <Routes>: path, pagina, ProtectedRoute/requiredRole,
  *           Navigate, rota aninhada, `index` e `*`; rota comentada nao conta)
- *  - Menu:  src/components/layout/AppSidebar.tsx (itens `{ title, url }`: rotulo, lista e grupo)
+ *  - Menu:  src/components/layout/menuSections.ts (itens `{ title, url }`: rotulo, lista e grupo).
+ *           Ate a etapa 061 vivia dentro de AppSidebar.tsx; o menu virou fonte unica em menuSections.ts.
  *  - Para cada URL com pagina (`telas`): segue os imports a partir do arquivo da pagina (mesma
  *    pasta, src/hooks/, src/services/, src/lib/, src/features/, src/utils/ e ate MAX_SALTOS_FEATURE
  *    saltos em src/components/) e lista hooks, edge functions invocadas, RPCs, tabelas (.from e /rest/v1) e
@@ -27,7 +28,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const RAIZ_PADRAO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SAIDA_REL = 'inventario/estado/rotas.json';
 const ARQUIVO_ROTAS = 'src/App.tsx';
-const ARQUIVO_MENU = 'src/components/layout/AppSidebar.tsx';
+const ARQUIVO_MENU = 'src/components/layout/menuSections.ts';
+// O rodape do menu tem link fixo (`to="/x"`) que nao vive na fonte unica; continua lido de AppSidebar.
+const ARQUIVO_MENU_LINKS = 'src/components/layout/AppSidebar.tsx';
 const PASTA_PAGINAS = 'src/pages';
 const EXTENSOES = ['.tsx', '.ts', '.jsx', '.js', '/index.tsx', '/index.ts'];
 
@@ -307,7 +310,8 @@ export function lerUrls(raiz) {
 
 /** Itens `{ title, url }` do menu lateral: url -> [{ rotulo, secao (nome da lista), grupo (titulo da secao) }]. */
 export function lerMenu(raiz) {
-  const texto = semComentarios(ler(raiz, ARQUIVO_MENU));
+  const fontes = fs.existsSync(path.join(raiz, ARQUIVO_MENU_LINKS)) ? [ARQUIVO_MENU, ARQUIVO_MENU_LINKS] : [ARQUIVO_MENU];
+  const texto = fontes.map((arquivo) => semComentarios(ler(raiz, arquivo))).join('\n');
   const listas = [...texto.matchAll(/const\s+(\w+)\s*(?::[^=]+)?=\s*\[/g)].map((m) => ({ nome: m[1], pos: m.index }));
   const grupos = [...texto.matchAll(/\btitle:\s*(["'`])((?:(?!\1).)+)\1\s*,\s*icon:\s*[\w.]+\s*,\s*items:/g)].map((m) => ({ titulo: m[2], pos: m.index }));
   const menu = {};
