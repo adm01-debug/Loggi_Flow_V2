@@ -437,24 +437,24 @@ serve(async (req) => {
         // (ou atualiza) uma linha em `entregas`, usando o ID do card como
         // `codigo_rastreamento` — é a chave estável entre Bitrix e sistema, e a
         // mesma que o webhook de entrada usa para achar a entrega.
-        // O título do card é o número da entrega; sem ele o card não é ingerível
-        // (entregas.numero_entrega é NOT NULL) e entra na contagem de ignorados.
+        // O título do card é o número da entrega. Card sem título só ficava de
+        // fora por entregas.numero_entrega ser NOT NULL sem DEFAULT; a migration
+        // #634 (20261205140000) deu DEFAULT proximo_numero_entrega() à coluna,
+        // então o card sem título agora é inserido (numero_entrega sai do
+        // DEFAULT), e só entra em ignorados se o insert falhar de fato.
         let entregasInseridas = 0;
         let entregasAtualizadas = 0;
         const entregasIgnoradas: string[] = [];
         for (const item of itensDe(entregasData)) {
           const codigo = String(item.id);
           const numero = String(item.title ?? "").trim();
-          if (!numero) {
-            entregasIgnoradas.push(codigo);
-            continue;
-          }
           const { data: existente } = await supabase
             .from("entregas")
             .select("id")
             .eq("codigo_rastreamento", codigo)
             .maybeSingle();
           if (existente?.id) {
+            if (!numero) continue;
             const { error } = await supabase
               .from("entregas")
               .update({ numero_entrega: numero })
@@ -466,11 +466,13 @@ serve(async (req) => {
             }
           } else {
             const { error } = await supabase.from("entregas").insert({
-              numero_entrega: numero,
+              ...(numero ? { numero_entrega: numero } : {}),
               codigo_rastreamento: codigo,
               endereco_entrega: "Importado do Bitrix24",
               status: "aguardando_producao",
-              observacoes: "Ingerido pelo sync_deals (Bitrix24)",
+              observacoes: numero
+                ? "Ingerido pelo sync_deals (Bitrix24)"
+                : "Ingerido pelo sync_deals (Bitrix24) — card sem título, número gerado pelo sistema",
             });
             if (error) {
               entregasIgnoradas.push(codigo);
@@ -484,24 +486,23 @@ serve(async (req) => {
         // entregas — a SPA era lida e os ids guardados, mas nenhum card virava
         // linha em `coletas`. Mesmo padrão das entregas: ID do card como
         // `codigo_rastreamento` (chave estável), título como `numero_coleta`
-        // (NOT NULL UNIQUE) e endereço literal honesto, já que o mapa de
-        // `ufCrm_*` ainda depende da credencial do Bitrix (ver ficha).
+        // e endereço literal honesto, já que o mapa de `ufCrm_*` ainda depende
+        // da credencial do Bitrix (ver ficha). Card sem título também deixou de
+        // ser descartado: a migration #634 deu DEFAULT proximo_numero_coleta()
+        // a numero_coleta, então o insert sai do DEFAULT em vez de pular o card.
         let coletasInseridas = 0;
         let coletasAtualizadas = 0;
         const coletasIgnoradas: string[] = [];
         for (const item of itensDe(coletasData)) {
           const codigo = String(item.id);
           const numero = String(item.title ?? "").trim();
-          if (!numero) {
-            coletasIgnoradas.push(codigo);
-            continue;
-          }
           const { data: existente } = await supabase
             .from("coletas")
             .select("id")
             .eq("codigo_rastreamento", codigo)
             .maybeSingle();
           if (existente?.id) {
+            if (!numero) continue;
             const { error } = await supabase
               .from("coletas")
               .update({ numero_coleta: numero })
@@ -513,11 +514,13 @@ serve(async (req) => {
             }
           } else {
             const { error } = await supabase.from("coletas").insert({
-              numero_coleta: numero,
+              ...(numero ? { numero_coleta: numero } : {}),
               endereco_coleta: "Importado do Bitrix24",
               codigo_rastreamento: codigo,
               status: "aguardando_liberacao",
-              observacoes: "Ingerido pelo sync_deals (Bitrix24)",
+              observacoes: numero
+                ? "Ingerido pelo sync_deals (Bitrix24)"
+                : "Ingerido pelo sync_deals (Bitrix24) — card sem título, número gerado pelo sistema",
             });
             if (error) {
               coletasIgnoradas.push(codigo);

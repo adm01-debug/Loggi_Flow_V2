@@ -138,10 +138,37 @@ o caminho e o codigo continua descartando.
 
 **O que isso muda no "bloqueio unico"**: a leitura dos cards ja acontece (os ids entram em
 `bitrix_sync_logs`), entao a numerao nao depende mais de `BITRIX24_WEBHOOK_URL` ter valor
-valido *para coletas* — depende so' para **qualidade de campo** (`ufCrm_*` → endereco, peso,
+valido _para coletas_ — depende so' para **qualidade de campo** (`ufCrm_*` → endereco, peso,
 NF, status).
 
 **Correcao de premissa**: a secao anterior dizia que `numero_entrega` NOT NULL impedia ingerir
 card sem titulo. A partir da #634 esse argumento nao vale mais para nenhuma das duas tabelas;
 o que continua valendo e' a ausencia do mapa de campos. Registrado para nao repetir a
 conclusao velha.
+
+## Código atualizado (2026-12-09) — card sem título deixou de ser descartado
+
+O registro acima dizia "isso não mudou o código ainda" — mudou agora.
+`supabase/functions/bitrix24-integration/index.ts`, nos dois laços de `sync_deals`
+(entregas e coletas): o `if (!numero) { ignorados.push(codigo); continue; }` que pulava
+o card inteiro saiu de antes da checagem de existente. Resultado:
+
+- card **existente** (achado por `codigo_rastreamento`) sem título: não atualiza
+  `numero_entrega`/`numero_coleta` (mesmo comportamento de antes), só não re-ingere o que
+  já ingeriu.
+- card **novo** sem título: antes caía direto em `entregas_ignoradas`/`coletas_ignoradas` e
+  nunca virava linha. Agora é inserido sem o campo `numero_entrega`/`numero_coleta` no
+  payload, o banco preenche pelo `DEFAULT proximo_numero_entrega()`/`proximo_numero_coleta()`
+  da migration #634, e `observacoes` registra que o número foi gerado pelo sistema (não veio
+  do Bitrix). Só volta a entrar em ignorados se o `insert` falhar de fato (erro do banco).
+
+**Verificado**: `npm run validate:no-console` — limpo (163 arquivos). `npx eslint` não cobre
+`supabase/functions` (ignorado por padrão do projeto). `deno check` não pôde ser executado
+nesta sessão — binário `deno` ausente no ambiente; a CI roda a checagem Deno no PR. Sem teste
+unitário prévio para `sync_deals` (só existe smoke test de payload inválido em
+`index_test.ts`) — não criei harness de mock novo para isso, fora do escopo mínimo desta
+correção.
+
+**O que continua igual**: o mapa de `ufCrm_*` (endereço, peso, NF, status reais) segue
+bloqueado por `BITRIX24_WEBHOOK_URL` ter valor placeholder — decisão/ação do dono, descrita
+nas seções acima.
