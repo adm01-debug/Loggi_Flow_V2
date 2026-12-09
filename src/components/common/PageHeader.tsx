@@ -11,6 +11,13 @@ interface PageHeaderProps {
   iconClassName?: string;
   actions?: ReactNode;
   children?: ReactNode;
+  /**
+   * Reserva do ADR 0016: o Voltar do layout vem do `Header` (desktop) e da
+   * `MobileBottomNav` (mobile), entao o PageHeader NAO desenha botao. As duas
+   * props existem para quando o PageHeader for usado fora do `MainLayout`, com
+   * o `PageBackButton` no lugar do slot abaixo - hoje nenhuma tela passa por
+   * elas (`grep showBack src/` so acha o PageHeader e o teste dele).
+   */
   showBack?: boolean;
   backFallback?: string;
   /**
@@ -44,7 +51,10 @@ export function PageHeader({
       className="flex flex-col gap-4 mb-8"
     >
       <div className="flex flex-col gap-3">
-        {/* Back button row handled by MainLayout */}
+        {/* Slot do Voltar: vazio de proposito. O ADR 0016 deixa um unico
+            Voltar por viewport - `Header` no desktop (Header.tsx:92-112) e
+            `MobileBottomNav` no mobile. Fora do `MainLayout` (ex.: fluxo de
+            autenticacao) este slot recebe o `PageBackButton`. */}
 
         {/* Title row */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between group">
