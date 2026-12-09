@@ -19,6 +19,11 @@ import {
 } from "./carrierAdapter.ts";
 import { chaveDeEscrita } from "./carrierIdempotency.ts";
 import { executarComPerfil, type Sleep } from "./carrierRetry.ts";
+import {
+  bloqueioDeOperacao,
+  mensagemBloqueio,
+} from "./carrierFlags.ts";
+import type { FeatureFlagRow } from "./featureFlags.ts";
 
 /** O que a tela (etapa 035) precisa saber: quem atende e o que cada um faz. */
 export interface GatewayCatalogEntry {
@@ -147,6 +152,10 @@ export async function routeCarrierRequest(args: {
   idempotency?: IdempotencyGuard;
   /** Etapa 030: injetado no teste para não esperar o backoff de verdade. */
   retry?: { sleep?: Sleep; semente?: number };
+  /** Etapa 034: flags `carrier:*` carregadas pela borda; vazio = tudo liberado. */
+  flags?: readonly FeatureFlagRow[];
+  /** Etapa 034: papel do usuário, para as flags com `apenas_admin`. */
+  isAdmin?: boolean;
 }): Promise<GatewayResult> {
   const adapter = resolveAdapter(args.adapters, args.body.carrier);
   if (!adapter) {
@@ -169,6 +178,23 @@ export async function routeCarrierRequest(args: {
       "Operação não existe no contrato",
       { recebida: texto(args.body.operation) || null, validas: [...CARRIER_OPERATIONS] },
     );
+  }
+
+  // Etapa 034 — flag por transportadora e por operação. Flag ausente não
+  // bloqueia: desligar uma automação aqui não exige deploy. O bloqueio vem
+  // antes da idempotência para a escrita desligada não gastar a chave.
+  if (args.flags) {
+    const motivo = bloqueioDeOperacao(args.flags, adapter.slug, operation, {
+      isAdmin: args.isAdmin,
+    });
+    if (motivo) {
+      return rejeicao(
+        503,
+        motivo,
+        mensagemBloqueio(motivo, adapter.slug, operation),
+        { carrier: adapter.slug, operation },
+      );
+    }
   }
 
   // Etapa 029 ? chave da escrita. Vale a que o chamador manda (header ou

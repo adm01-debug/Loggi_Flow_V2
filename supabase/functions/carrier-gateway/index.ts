@@ -23,6 +23,12 @@ import {
 import { DEFAULT_CARRIER_ADAPTERS } from "../_shared/carrierRegistry.ts";
 import { claimIdempotencyKey } from "../_shared/idempotency.ts";
 import type { CarrierSlug } from "../_shared/carrierAdapter.ts";
+import {
+  PREFIXO_FLAGS_CARRIER,
+  precisaSaberAdmin,
+} from "../_shared/carrierFlags.ts";
+import type { FeatureFlagRow } from "../_shared/featureFlags.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 /** Cotação/tracking são interativos: 120/min por IP cobre a tela e o lote. */
 const RATE_LIMIT = { maxRequests: 120, windowMs: 60_000 };
@@ -32,6 +38,54 @@ const IDEMPOTENCY_HEADER = "Idempotency-Key";
 
 /** Mesmo par usado pelas outras edges; o adapter da etapa 025 não faz sozinho. */
 const CIRCUIT = { failureThreshold: 5, resetTimeoutMs: 30_000 };
+
+/**
+ * Etapa 034 — flags `carrier:*` (interruptor por transportadora e por
+ * operação). Best-effort: sem banco ou com erro de leitura a lista volta vazia
+ * e nada é bloqueado, que é o comportamento anterior às flags.
+ */
+async function carregarFlagsCarrier(): Promise<FeatureFlagRow[]> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) return [];
+  try {
+    const supabase = createClient(supabaseUrl, serviceKey);
+    const { data, error } = await supabase
+      .from("feature_flags")
+      .select("key, is_enabled, metadata")
+      .like("key", `${PREFIXO_FLAGS_CARRIER}%`);
+    if (error) {
+      log.warn("[carrier-gateway] Falha ao ler as flags carrier:*", {
+        erro: error.message,
+      });
+      return [];
+    }
+    return (data ?? []) as FeatureFlagRow[];
+  } catch (erro) {
+    log.warn("[carrier-gateway] Flags carrier:* indisponíveis", {
+      erro: erro instanceof Error ? erro.message : String(erro),
+    });
+    return [];
+  }
+}
+
+/** Papel do usuário só é consultado quando alguma flag exige `admin`. */
+async function ehAdmin(sub: string | undefined): Promise<boolean> {
+  if (!sub) return false;
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) return false;
+  try {
+    const supabase = createClient(supabaseUrl, serviceKey);
+    const { data } = await supabase.rpc("has_role", {
+      _role: "admin",
+      _user_id: sub,
+    });
+    return data === true;
+  } catch {
+    return false;
+  }
+}
 
 function jsonResponse(req: Request, resultado: GatewayResult): Response {
   const headers = getCorsHeaders(req);
@@ -131,10 +185,17 @@ export async function handler(req: Request): Promise<Response> {
   // corpo ? o front pode usar o header sem poluir o payload da transportadora.
   const chaveInformada = req.headers.get(IDEMPOTENCY_HEADER) ?? pedido.idempotencyKey;
 
+  const flags = await carregarFlagsCarrier();
+  const isAdmin = precisaSaberAdmin(flags)
+    ? await ehAdmin(auth.claims.sub)
+    : undefined;
+
   const resultado = await routeCarrierRequest({
     adapters: DEFAULT_CARRIER_ADAPTERS,
     body: { ...pedido, idempotencyKey: chaveInformada },
     context: { requestId, userId: auth.claims.sub },
+    flags,
+    ...(isAdmin !== undefined ? { isAdmin } : {}),
     breaker: (slug: CarrierSlug, call) =>
       withCircuitBreaker(`carrier:${slug}`, call, CIRCUIT),
     // A tabela `idempotency_keys` s? guarda a chave (provider + event_id), n?o a
