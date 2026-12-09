@@ -81,10 +81,14 @@ failed` (`buildRows: serviço sem medição NÃO gera linha`). Gates: `deno chec
      conferir: `SELECT service_name, status, latency_ms, last_check FROM public.system_heartbeat
 ORDER BY service_name;` — `latency_ms` deixa de ser nulo e `last_check` passa a andar de 5 em
      5 min.
-- **Dívida vizinha (fora do escopo desta ficha)**: `supabase/functions/nexus-auto-healing/index.ts:69-74`
-  faz upsert de `service_name: 'database', status: 'operational'` com a latência do próprio reparo —
-  pode sobrescrever a medição da sonda com um valor mais otimista. `public.record_heartbeat()` fica
-  órfã (EXECUTE só para `postgres` e `service_role`); apagá-la é decisão do dono.
+- **Dívida vizinha (fora do escopo desta ficha, corrigida em 2026-12-09)**: `nexus-auto-healing/index.ts:69-74`
+  fazia upsert de `service_name: 'database', status: 'operational'` com a latência do próprio reparo —
+  sobrescrevia a medição real da sonda (`health-probe`, cron de 5 em 5 min) com um valor otimista sem
+  medir nada, uma vez por dia (`nexus-auto-healing-daily`, `22 5 * * *`). Achado #? da auditoria
+  exaustiva de 2026-12-05 (`B_fichas_pendencias.md:182`, ficha marcada PARCIAL por isto). **Removido**:
+  o upsert saiu de `nexus-auto-healing/index.ts` por completo — quem mede heartbeat de verdade é só o
+  `health-probe`. `public.record_heartbeat()` continua órfã (EXECUTE só para `postgres`/`service_role`);
+  apagá-la é decisão do dono.
 
 ## Aplicação (2026-12-03) — RESOLVIDO
 
