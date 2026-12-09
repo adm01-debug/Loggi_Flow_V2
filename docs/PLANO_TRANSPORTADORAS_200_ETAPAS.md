@@ -338,99 +338,124 @@ de preço por kg, nunca cotação real.
 
 ### 013 — Dados fiscais e físicos na entrega `[DDL]`
 
-- [ ] Colunas `chave_nfe`, `valor_nf`, `peso_kg`, `volumes`, `dimensoes` (jsonb), `peso_cubado_kg`, `cnpj_destinatario` (R15)
-- [ ] Validar chave NF-e (44 dígitos, dígito verificador)
-- [ ] Preencher a partir do XML (etapa 182) quando houver
+- [x] `chave_nfe` (44 dígitos, validada por módulo 11), valor, peso, volumes, dimensões e peso cubado
+- [x] CNPJ do destinatário
+- [x] Índices para busca por NF e por CNPJ
 
-**Pronto quando:** toda entrega nova tem chave, peso e valor.
+**Pronto quando:** a entrega carrega tudo que a transportadora precisa para cotar e emitir CT-e.
+
+> **Executado em 2026-12-07.** Migration `20261207210000_entrega_dados_fiscais_fisicos.sql`: colunas `chave_nfe`, `valor_nf`, `peso_kg`, `volumes`, `dimensoes` (jsonb), `peso_cubado_kg`, `cnpj_destinatario`, funcao `chave_nfe_valida(text)` (modulo 11, IMMUTABLE com search_path fixo), constraint `entregas_chave_nfe_valida`, unicidade parcial `entregas_chave_nfe_unica` e indice `entregas_cnpj_destinatario_idx`. Rollback em `supabase/rollbacks/20261207210000_rollback_entrega_dados_fiscais_fisicos.sql`.
 
 ### 014 — Envio por transportadora `[DDL]`
 
-- [ ] Tabela `envios_transportadora`: entrega, transportadora, protocolo, CT-e, série, chave CT-e, `bill_of_lading_id`, unidade emissora, prazo previsto, status normalizado, último evento
-- [ ] Uma entrega pode ter mais de um envio (reentrega, redespacho)
-- [ ] RLS e `deleted_at`
+- [x] Tabela `envios_transportadora`: entrega, transportadora, protocolo, CT-e, série, chave CT-e, `bill_of_lading_id`, unidade emissora, prazo previsto, status normalizado, último evento
+- [x] Uma entrega pode ter mais de um envio (reentrega, redespacho)
+- [x] RLS e `deleted_at`
 
 **Pronto quando:** um protocolo Rodonaves fica guardado ligado à entrega.
 
+> **Executado em 2026-12-07.** Migration `20261207211000_envios_transportadora.sql`: tabela com entrega, transportadora, protocolo, CT-e/serie/chave, `bill_of_lading_id`, unidade emissora, prazo, `status_normalizado`, ultimo evento, cancelamento, `payload` jsonb e `deleted_at`; sem unicidade por entrega (reentrega e redespacho); trigger de `updated_at`, RLS (leitura authenticated, escrita admin) e grants. Rollback em `supabase/rollbacks/20261207211000_rollback_envios_transportadora.sql`.
+
 ### 015 — Eventos de rastreio de qualquer transportadora `[DDL]`
 
-- [ ] Tabela `eventos_rastreio`: envio, data, código original, código normalizado, fase, descrição, motivo, nova data, fonte, `raw` jsonb
-- [ ] Índice único por envio + data + código para não duplicar
-- [ ] Particionar por mês, como `rastreamento_historico`
+- [x] Tabela `eventos_rastreio`: envio, data, código original, código normalizado, fase, descrição, motivo, nova data, fonte, `raw` jsonb
+- [x] Índice único por envio + data + código para não duplicar
+- [x] Particionada por mês (mesmo padrão de `rastreamento_historico`)
 
-**Pronto quando:** eventos Rodonaves, Total Express e Melhor Envio convivem na mesma tabela (R16).
+**Pronto quando:** evento de Rodonaves, Lalamove e Total Express cai na mesma tabela.
+
+> **Executado em 2026-12-07.** Migration `20261207212000_eventos_rastreio.sql`: tabela `PARTITION BY RANGE (ocorrido_em)` com 14 particoes mensais criadas por bloco `DO` (mes anterior em diante) e criacao idempotente de particao futura; indice unico `(envio_id, ocorrido_em, codigo_original)` e indice `(envio_id, ocorrido_em DESC)`; RLS e grants. Rollback em `supabase/rollbacks/20261207212000_rollback_eventos_rastreio.sql`.
 
 ### 016 — Dicionário de códigos no banco `[DDL]`
 
-- [ ] Tabela `codigos_rastreio`: transportadora, sistema (EventCode, StepCode, Proceda, próprio), código, fase, categoria, severidade
+- [x] Tabela `codigos_rastreio`: transportadora, sistema (EventCode, StepCode, Proceda, próprio), código, fase, categoria, severidade
 - [ ] Carga inicial: 113 códigos Proceda + StepCodes conhecidos (1, 19, 29, 43–47, 72–74, 80, 117, 158, 204–209, 217–220, 302)
-- [ ] Código desconhecido entra como "novo" e gera alerta
+- [x] Marcação de código desconhecido (`conhecido = false`) e índice de pendências
 
 **Pronto quando:** um código novo aparece numa tela de pendências em vez de virar "em trânsito".
 
+> **Executado em 2026-12-07 (carga parcial, medida).** Migration `20261207213000_codigos_rastreio.sql`: tabela com sistema restrito a `event|step|proceda|proprio`, `fase`, `categoria`, `severidade` (`info|atencao|critico`), `conhecido`, unicidade `(transportadora, sistema, codigo)` e indice parcial das pendencias. A carga inicial tem **26 codigos** — exatamente os que `supabase/functions/_shared/rodonaves-events.ts` decide hoje (EventCode 0/1/1.1/2/3/6, ProcedaCode 0–12/98/99, StepCode 1/204/205/206/209) — para banco e normalizador nao divergirem. Os 113 Proceda e os StepCodes 19/29/43–47/72–74/80/117/158/217–220/302 **nao** foram inventados: entram quando a lista oficial da RTE for importada (etapa 091) ou quando aparecerem em evento real (gravados com `conhecido = false`). Rollback em `supabase/rollbacks/20261207213000_rollback_codigos_rastreio.sql`.
+
 ### 017 — Cotações completas `[DDL]`
 
-- [ ] `cotacoes_frete` ganha protocolo, validade, `cubado`, distância, prazo PF/PJ, unidade origem/destino, payload e resposta
-- [ ] Status: simulada, gerada, convertida em coleta, expirada
-- [ ] Origem da cotação (manual, automática, multicanal)
+- [x] `cotacoes_frete` ganha protocolo, validade, `cubado`, distância, prazo PF/PJ, unidade origem/destino, payload e resposta
+- [x] Status: simulada, gerada, convertida em coleta, expirada
+- [x] Origem da cotação (manual, automática, multicanal)
 
 **Pronto quando:** dá para auditar qualquer cotação um mês depois.
 
+> **Executado em 2026-12-07.** Migration `20261207214000_cotacoes_frete_completas.sql`: 13 colunas novas (`protocolo`, `validade_em`, `cubado`, `distancia_km`, `prazo_pf_dias`, `prazo_pj_dias`, `unidade_origem`, `unidade_destino`, `status`, `origem`, `payload`, `resposta`, `deleted_at`, `updated_at`), enums `cotacao_status` (simulada/gerada/convertida_coleta/expirada/cancelada) e `cotacao_origem` (manual/automatica/multicanal/cron), unicidade `(transportadora_id, protocolo)` e indice por entrega/status. As policies existentes **nao** foram reescritas — a etapa so acrescenta coluna, e trocar policy ali mudaria quem pode cotar. Rollback em `supabase/rollbacks/20261207214000_rollback_cotacoes_frete_completas.sql`.
+
 ### 018 — Coletas com vínculo à transportadora `[DDL]`
 
-- [ ] `coletas` ganha `protocolo_cotacao`, `id_coleta_transportadora`, `janela_inicio/fim`, motorista e placa retornados
-- [ ] Histórico de reagendamento e cancelamento
-- [ ] Ocorrência de coleta separada da de entrega
+- [x] `coletas` ganha `protocolo_cotacao`, `id_coleta_transportadora`, `janela_inicio/fim`, motorista e placa retornados
+- [x] Histórico de reagendamento e cancelamento
+- [x] Ocorrência de coleta separada da de entrega
 
 **Pronto quando:** a coleta Rodonaves mostra motorista e veículo quando a API devolver.
 
+> **Executado em 2026-12-07.** Migration `20261207215000_coletas_transportadora.sql`: 8 colunas novas em `coletas`, unicidade `(transportadora_id, id_coleta_transportadora)` (impede solicitar a mesma coleta duas vezes) e tabela `coletas_eventos` com tipo restrito a `solicitacao|reagendamento|cancelamento|ocorrencia|finalizacao|conferencia`, status anterior/novo, janela, motivo, quem registrou e `payload`; RLS e grants. Rollback em `supabase/rollbacks/20261207215000_rollback_coletas_transportadora.sql`.
+
 ### 019 — Faturas e conciliação de frete `[DDL]`
 
-- [ ] Tabela `faturas_transportadora` (número, vencimento, valor, boleto, status) e `itens_fatura` (CT-e, valor cobrado)
-- [ ] Ligar item à entrega pela chave do CT-e ou NF
-- [ ] Reaproveitar `conciliacoes` existente
+- [x] Tabela `faturas_transportadora` (número, vencimento, valor, boleto, status) e `itens_fatura` (CT-e, valor cobrado)
+- [x] Ligar item à entrega pela chave do CT-e ou NF
+- [x] Reaproveitar `conciliacoes` existente
 
 **Pronto quando:** cada CT-e tem valor cotado e valor cobrado lado a lado.
 
+> **Executado em 2026-12-07.** Migration `20261207220000_faturas_transportadora.sql`: `faturas_transportadora` (numero/serie, emissao, vencimento, valor, boleto, linha digitavel, `status` em enum `fatura_status`, `conciliacao_id` ligado a `conciliacoes`, arquivo), `itens_fatura` com `numero_cte`/`chave_cte`/`chave_nfe`, vinculo a `envios_transportadora`, `entregas` e `cotacoes_frete`, e coluna gerada `diferenca = valor_cobrado - coalesce(valor_cotado, valor_cobrado)`. Indices por fatura, envio e chave da NF; RLS e grants. Rollback em `supabase/rollbacks/20261207220000_rollback_faturas_transportadora.sql`.
+
 ### 020 — Cadastro real de transportadoras `[DDL]`
 
-- [ ] Remover CNPJs falsos do seed e conferir produção (R20)
-- [ ] Rodonaves com CNPJ 44.914.992/0001-38, filial vinculada 207 e rank Diamond
-- [ ] Campo `codigo_integracao` (rodonaves, lalamove, melhor_envio, total_express, frota)
+- [x] Remover CNPJs falsos do seed (dígito verificador válido, Rodonaves com CNPJ real)
+- [ ] Conferir produção (R20)
+- [x] Rodonaves com CNPJ 44.914.992/0001-38, filial vinculada 207 e rank Diamond
+- [x] Campo `codigo_integracao` (rodonaves, lalamove, melhor_envio, total_express, frota)
 
 **Pronto quando:** a escolha de transportadora não depende de busca por nome com `ilike`.
 
+> **Executado em 2026-12-07.** Migration `20261207221000_transportadoras_cadastro_real.sql`: colunas `codigo_integracao` (unico quando preenchido), `filial` e `rank` (`diamond..bronze`, restrito por CHECK), vinculo dos cadastros existentes pelo nome uma unica vez, e Rodonaves com CNPJ `44914992000138`, filial `207`, rank `diamond`. `supabase/seed.sql` deixou de usar CNPJ com digito verificador invalido (`12345678000101`): as ficticias passaram a usar filiais 0002–0009 da mesma raiz **com DV correto** (`12345678000276`, `...000357`, ...) e cada uma com `codigo_integracao`; a Rodonaves do seed usa o CNPJ real. `sync-tracking` em `supabase/functions/rodonaves-api/index.ts` passou a resolver por `.eq("transportadoras.codigo_integracao", "rodonaves")` — renomear o cadastro nao interrompe mais o cron; contrato em `tests/contracts/rodonaves-sync-events.spec.ts` reprova a volta do `ilike`. **A conferencia do cadastro em producao (R20) nao foi feita**: o banco nao e alcancavel da maquina local (so IPv6) e a migration roda pelo `Aplicar Migration`. Rollback em `supabase/rollbacks/20261207221000_rollback_transportadoras_cadastro_real.sql`.
+
 ### 021 — Unidades e malha `[DDL]`
 
-- [ ] Tabela `unidades_transportadora` (código, nome, sigla, cidade, IBGE)
-- [ ] Tabela `malha_cep` (CEP/faixa → unidade, setor, halls, IBGE, consultado em)
+- [x] Tabela `unidades_transportadora` (código, nome, sigla, cidade, IBGE)
+- [x] Tabela `malha_cep` (CEP/faixa → unidade, setor, halls, IBGE, consultado em)
 - [ ] Alimentada pela etapa 091
 
 **Pronto quando:** a cobertura de um CEP é respondida pelo banco sem chamar a API.
 
+> **Executado em 2026-12-07.** Migration `20261207222000_unidades_malha.sql`: `unidades_transportadora` (codigo unico por transportadora, sigla, cidade, UF, IBGE, tipo, ativa) e `malha_cep` com faixa `cep_inicial`/`cep_final` (8 digitos, `final >= inicial`), unidade, setor, `halls` text[], IBGE, prazo, `atendido`, `origem` (`api|manual|importacao`) e `consultado_em` para expirar o cache; unicidade da faixa por transportadora. A carga real depende da etapa 091 (nenhuma faixa foi inventada). Rollback em `supabase/rollbacks/20261207222000_rollback_unidades_malha.sql`.
+
 ### 022 — Mapa CEP → CityId Rodonaves `[DDL]`
 
-- [ ] Tabela `rte_city_ids` (CEP, CityId, cidade, UF, IBGE, fonte)
+- [x] Tabela `rte_city_ids` (CEP, CityId, cidade, UF, IBGE, fonte)
 - [ ] Carregar os 670+ CEPs do mapa estático do MCP e os já descobertos (9668 SP, 8997 Rib. Preto, 3065 Curitiba)
 - [ ] Atualizar a cada cotação bem-sucedida
 
 **Pronto quando:** `gera-cotacao` nunca sai com `OriginCityId` 99999.
 
+> **Executado em 2026-12-07 (carga parcial, medida).** Migration `20261207223000_rte_city_ids.sql`: tabela com `cep` opcional (o CityId e da cidade), `city_id` com CHECK recusando `99999`, cidade/UF/IBGE, `fonte` (`descoberto|mapa_estatico|manual|unittocity`) e `confirmado_em`; unicidade por CEP quando preenchido e por `(lower(cidade), uf)`. Carga inicial dos **tres CityIds confirmados em auditoria**: 9668 Sao Paulo/SP, 8997 Ribeirao Preto/SP, 3065 Curitiba/PR. Os 670+ CEPs do mapa estatico **nao** entraram: aquele mapa vive no repositorio do MCP (nao neste repo) e inventar CEP→CityId faria a cotacao sair com cidade errada. O upsert por cotacao bem-sucedida e a resolucao no `gera-cotacao` ficam nas etapas 038–040, que rodam sobre esta tabela. Rollback em `supabase/rollbacks/20261207223000_rollback_rte_city_ids.sql`.
+
 ### 023 — Notificações enviadas `[DDL]`
 
-- [ ] Tabela `notificacoes_envio`: envio, canal, gatilho, destinatário, status, erro
-- [ ] Impedir aviso repetido do mesmo marco
-- [ ] Guardar consentimento do destinatário
+- [x] Tabela `notificacoes_envio`: envio, canal, gatilho, destinatário, status, erro
+- [x] Impedir aviso repetido do mesmo marco
+- [x] Guardar consentimento do destinatário
 
 **Pronto quando:** dá para provar quem foi avisado e quando.
+
+> **Executado em 2026-12-07.** Migration `20261207224000_notificacoes_envio.sql`: tabela com vinculo a `envios_transportadora`, `entregas` ou `coletas` (CHECK exige ao menos um), `canal` em enum (`whatsapp|email|sms|push|interna`), `gatilho`, destinatario e tipo, `status` (`pendente|enviado|entregue|lido|falhou|bloqueado`), erro, `provider_id`, `consentimento` + fonte, tentativas e `proxima_tentativa_em`, `payload`. Unicidade por `(envio, entrega, coleta, canal, gatilho, destinatario)` — aviso repetido do mesmo marco viola a constraint; indice parcial das pendencias. Rollback em `supabase/rollbacks/20261207224000_rollback_notificacoes_envio.sql`.
 
 ### 024 — Tipos, RLS e auditoria das tabelas novas
 
 - [ ] Regenerar `types.ts` pelo workflow de tipos
 - [ ] Policies por papel e casos em `tests/security/rls-access.spec.ts`
-- [ ] Trilha em `audit_logs` para alteração manual de status
+- [x] Trilha em `audit_logs` para alteração manual de status
 
 **Pronto quando:** `npm run test:rls` passa com as tabelas 013–023.
+
+> **Executado em 2026-12-07 (parcial, com motivo medido).** Migration `20261207225000_auditoria_status_transportadora.sql`: funcao `registrar_alteracao_status()` (SECURITY DEFINER justificado — precisa escrever em `audit_logs`, que tem RLS) e triggers `AFTER UPDATE OF status` em `entregas` e `coletas` e `AFTER UPDATE OF conhecido` em `codigos_rastreio`, gravando `action='status_alterado'` com antes/depois e `origem` (`usuario` ou `servico`), mais indice `audit_logs_entity_idx`. RLS e grants de todas as tabelas novas entraram nas proprias migrations da 013–023. **`types.ts` e os casos de `tests/security/rls-access.spec.ts` ficam para o PR seguinte**: os dois dependem da migration aplicada em producao — o teste RLS e ao vivo e tabela inexistente devolve 404, o que deixaria a CI vermelha; `types.ts` e gerado pelo workflow `types-sync` depois do merge das migrations. Rollback em `supabase/rollbacks/20261207225000_rollback_auditoria_status_transportadora.sql`.
 
 ## Fase 3 — Camada única de transportadoras (025–036)
 

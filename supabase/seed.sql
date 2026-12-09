@@ -28,18 +28,22 @@ VALUES
 ON CONFLICT (user_id, role) DO NOTHING;
 
 -- 3. Transportadoras (10 carriers)
-INSERT INTO public.transportadoras (id, razao_social, nome_fantasia, cnpj, homologada, api_disponivel, score_performance)
+-- Rodonaves usa o CNPJ real (44.914.992/0001-38) e o codigo de integracao que o
+-- backend resolve. As demais sao ficticias de ambiente local: o digito
+-- verificador e valido (filiais 0002..0009 da mesma raiz) para nao quebrar
+-- validateCNPJDigits, e o codigo_integracao evita busca por nome.
+INSERT INTO public.transportadoras (id, razao_social, nome_fantasia, cnpj, codigo_integracao, filial, rank, homologada, api_disponivel, score_performance)
 VALUES 
-  (gen_random_uuid(), 'Lalamove Brasil LTDA', 'Lalamove', '12345678000101', true, true, 95),
-  (gen_random_uuid(), 'Rodonaves Transportes e Encomendas', 'Rodonaves', '98765432000199', true, true, 92),
-  (gen_random_uuid(), 'Correios - Empresa Brasileira de Correios e Telégrafos', 'Correios', '34028316000103', true, true, 85),
-  (gen_random_uuid(), 'Loggi Tecnologia LTDA', 'Loggi', '12345678000102', true, true, 88),
-  (gen_random_uuid(), 'Braspress Transportes Urgentes', 'Braspress', '12345678000103', true, false, 90),
-  (gen_random_uuid(), 'Jamef Transportes', 'Jamef', '12345678000104', true, false, 93),
-  (gen_random_uuid(), 'Azul Cargo Express', 'Azul Cargo', '12345678000105', true, true, 94),
-  (gen_random_uuid(), 'Total Express', 'Total Express', '12345678000106', true, true, 87),
-  (gen_random_uuid(), 'Jadlog Logística', 'Jadlog', '12345678000107', true, true, 89),
-  (gen_random_uuid(), 'Expresso São Miguel', 'São Miguel', '12345678000108', false, false, 75);
+  (gen_random_uuid(), 'Lalamove Brasil LTDA', 'Lalamove', '12345678000276', 'lalamove', NULL, 'gold', true, true, 95),
+  (gen_random_uuid(), 'Rodonaves Transportes e Encomendas', 'Rodonaves', '44914992000138', 'rodonaves', '207', 'diamond', true, true, 92),
+  (gen_random_uuid(), 'Correios - Empresa Brasileira de Correios e Telégrafos', 'Correios', '34028316000103', 'correios', NULL, 'silver', true, true, 85),
+  (gen_random_uuid(), 'Loggi Tecnologia LTDA', 'Loggi', '12345678000357', 'loggi', NULL, 'gold', true, true, 88),
+  (gen_random_uuid(), 'Braspress Transportes Urgentes', 'Braspress', '12345678000438', 'braspress', NULL, 'gold', true, false, 90),
+  (gen_random_uuid(), 'Jamef Transportes', 'Jamef', '12345678000519', 'jamef', NULL, 'platinum', true, false, 93),
+  (gen_random_uuid(), 'Azul Cargo Express', 'Azul Cargo', '12345678000608', 'azul_cargo', NULL, 'gold', true, true, 94),
+  (gen_random_uuid(), 'Total Express', 'Total Express', '12345678000780', 'total_express', NULL, 'silver', true, true, 87),
+  (gen_random_uuid(), 'Jadlog Logística', 'Jadlog', '12345678000861', 'jadlog', NULL, 'silver', true, true, 89),
+  (gen_random_uuid(), 'Expresso São Miguel', 'São Miguel', '12345678000942', 'sao_miguel', NULL, 'bronze', false, false, 75);
 
 -- 4. Entregas Demo (50 deliveries - partial list for brevity, logic follows)
 -- Using a loop in a temporary function to generate 50 rows
