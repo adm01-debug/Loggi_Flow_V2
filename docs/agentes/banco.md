@@ -180,8 +180,12 @@ supabase/migrations/20261202120000_streak_por_auth_uid.sql
 supabase/rollbacks/20261202120000_rollback_streak_por_auth_uid.sql
 ```
 
-- O rollback é aplicado pelo **mesmo** workflow (`aplicar-migration.yml`), apontando o arquivo de
-  rollback — não existe reversão automática.
+- O rollback é aplicado pelo **mesmo** workflow (`aplicar-migration.yml`) apontando o arquivo de
+  rollback, com `confirmacao=REVERTER` — não existe reversão automática. O workflow acha a versão pelo
+  **timestamp** do arquivo (as 14 primeiras posições) em `supabase_migrations.schema_migrations`, roda o
+  rollback e retira essa versão do tracking na mesma transação; por isso o slug do rollback pode diferir
+  do slug da migration, mas o timestamp não pode. Se houver zero ou mais de uma versão com o timestamp,
+  nada é revertido.
 - Migration que **só adiciona** (função nova, coluna nullable, índice) tem rollback trivial (`DROP ...
 IF EXISTS`). Migration que **remove ou altera** dado precisa dizer no comentário do topo o que **não**
   volta: dado apagado não retorna com `DROP`.
