@@ -1272,6 +1272,54 @@ export type Database = {
         }
         Relationships: []
       }
+      codigos_rastreio: {
+        Row: {
+          categoria: string | null
+          codigo: string
+          conhecido: boolean
+          created_at: string
+          fase: string | null
+          first_seen_at: string | null
+          id: string
+          observacoes: string | null
+          rotulo: string | null
+          severidade: string
+          sistema: string
+          transportadora: string
+          updated_at: string
+        }
+        Insert: {
+          categoria?: string | null
+          codigo: string
+          conhecido?: boolean
+          created_at?: string
+          fase?: string | null
+          first_seen_at?: string | null
+          id?: string
+          observacoes?: string | null
+          rotulo?: string | null
+          severidade?: string
+          sistema: string
+          transportadora: string
+          updated_at?: string
+        }
+        Update: {
+          categoria?: string | null
+          codigo?: string
+          conhecido?: boolean
+          created_at?: string
+          fase?: string | null
+          first_seen_at?: string | null
+          id?: string
+          observacoes?: string | null
+          rotulo?: string | null
+          severidade?: string
+          sistema?: string
+          transportadora?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       coletas: {
         Row: {
           codigo_rastreamento: string | null
@@ -1288,15 +1336,22 @@ export type Database = {
           endereco_coleta: string
           fornecedor_id: string | null
           id: string
+          id_coleta_transportadora: string | null
           is_reverse: boolean | null
           is_urgent: boolean | null
+          janela_fim: string | null
+          janela_inicio: string | null
           link_rastreamento: string | null
+          motorista_nome: string | null
+          motorista_telefone: string | null
           nf_anexo_url: string | null
           nf_fornecedor: string | null
           numero_coleta: string
           observacoes: string | null
+          payload: Json | null
           peso_efetivo: number | null
           peso_estimado_kg: number | null
+          protocolo_cotacao: string | null
           qtd_recebida: number | null
           qtd_volumes: number | null
           responsavel_recebimento: string | null
@@ -1304,6 +1359,7 @@ export type Database = {
           tipo_coleta: Database["public"]["Enums"]["coleta_tipo"]
           transportadora_id: string | null
           updated_at: string
+          veiculo_placa: string | null
           version: number | null
         }
         Insert: {
@@ -1321,15 +1377,22 @@ export type Database = {
           endereco_coleta: string
           fornecedor_id?: string | null
           id?: string
+          id_coleta_transportadora?: string | null
           is_reverse?: boolean | null
           is_urgent?: boolean | null
+          janela_fim?: string | null
+          janela_inicio?: string | null
           link_rastreamento?: string | null
+          motorista_nome?: string | null
+          motorista_telefone?: string | null
           nf_anexo_url?: string | null
           nf_fornecedor?: string | null
           numero_coleta?: string
           observacoes?: string | null
+          payload?: Json | null
           peso_efetivo?: number | null
           peso_estimado_kg?: number | null
+          protocolo_cotacao?: string | null
           qtd_recebida?: number | null
           qtd_volumes?: number | null
           responsavel_recebimento?: string | null
@@ -1337,6 +1400,7 @@ export type Database = {
           tipo_coleta?: Database["public"]["Enums"]["coleta_tipo"]
           transportadora_id?: string | null
           updated_at?: string
+          veiculo_placa?: string | null
           version?: number | null
         }
         Update: {
@@ -1354,15 +1418,22 @@ export type Database = {
           endereco_coleta?: string
           fornecedor_id?: string | null
           id?: string
+          id_coleta_transportadora?: string | null
           is_reverse?: boolean | null
           is_urgent?: boolean | null
+          janela_fim?: string | null
+          janela_inicio?: string | null
           link_rastreamento?: string | null
+          motorista_nome?: string | null
+          motorista_telefone?: string | null
           nf_anexo_url?: string | null
           nf_fornecedor?: string | null
           numero_coleta?: string
           observacoes?: string | null
+          payload?: Json | null
           peso_efetivo?: number | null
           peso_estimado_kg?: number | null
+          protocolo_cotacao?: string | null
           qtd_recebida?: number | null
           qtd_volumes?: number | null
           responsavel_recebimento?: string | null
@@ -1370,6 +1441,7 @@ export type Database = {
           tipo_coleta?: Database["public"]["Enums"]["coleta_tipo"]
           transportadora_id?: string | null
           updated_at?: string
+          veiculo_placa?: string | null
           version?: number | null
         }
         Relationships: [
@@ -1385,6 +1457,59 @@ export type Database = {
             columns: ["transportadora_id"]
             isOneToOne: false
             referencedRelation: "transportadoras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coletas_eventos: {
+        Row: {
+          coleta_id: string
+          created_at: string
+          id: string
+          janela_fim: string | null
+          janela_inicio: string | null
+          motivo: string | null
+          ocorrido_em: string
+          payload: Json | null
+          registrado_por: string | null
+          status_anterior: Database["public"]["Enums"]["coleta_status"] | null
+          status_novo: Database["public"]["Enums"]["coleta_status"] | null
+          tipo: string
+        }
+        Insert: {
+          coleta_id: string
+          created_at?: string
+          id?: string
+          janela_fim?: string | null
+          janela_inicio?: string | null
+          motivo?: string | null
+          ocorrido_em?: string
+          payload?: Json | null
+          registrado_por?: string | null
+          status_anterior?: Database["public"]["Enums"]["coleta_status"] | null
+          status_novo?: Database["public"]["Enums"]["coleta_status"] | null
+          tipo: string
+        }
+        Update: {
+          coleta_id?: string
+          created_at?: string
+          id?: string
+          janela_fim?: string | null
+          janela_inicio?: string | null
+          motivo?: string | null
+          ocorrido_em?: string
+          payload?: Json | null
+          registrado_por?: string | null
+          status_anterior?: Database["public"]["Enums"]["coleta_status"] | null
+          status_novo?: Database["public"]["Enums"]["coleta_status"] | null
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coletas_eventos_coleta_id_fkey"
+            columns: ["coleta_id"]
+            isOneToOne: false
+            referencedRelation: "coletas"
             referencedColumns: ["id"]
           },
         ]
@@ -1577,34 +1702,76 @@ export type Database = {
       cotacoes_frete: {
         Row: {
           created_at: string
+          cubado: boolean
+          deleted_at: string | null
+          distancia_km: number | null
           entrega_id: string
           id: string
           observacoes: string | null
+          origem: Database["public"]["Enums"]["cotacao_origem"]
+          payload: Json | null
           prazo_dias: number | null
+          prazo_pf_dias: number | null
+          prazo_pj_dias: number | null
+          protocolo: string | null
+          resposta: Json | null
           selecionada: boolean | null
+          status: Database["public"]["Enums"]["cotacao_status"]
           transportadora_id: string
+          unidade_destino: string | null
+          unidade_origem: string | null
+          updated_at: string
+          validade_em: string | null
           valor: number
           version: number | null
         }
         Insert: {
           created_at?: string
+          cubado?: boolean
+          deleted_at?: string | null
+          distancia_km?: number | null
           entrega_id: string
           id?: string
           observacoes?: string | null
+          origem?: Database["public"]["Enums"]["cotacao_origem"]
+          payload?: Json | null
           prazo_dias?: number | null
+          prazo_pf_dias?: number | null
+          prazo_pj_dias?: number | null
+          protocolo?: string | null
+          resposta?: Json | null
           selecionada?: boolean | null
+          status?: Database["public"]["Enums"]["cotacao_status"]
           transportadora_id: string
+          unidade_destino?: string | null
+          unidade_origem?: string | null
+          updated_at?: string
+          validade_em?: string | null
           valor: number
           version?: number | null
         }
         Update: {
           created_at?: string
+          cubado?: boolean
+          deleted_at?: string | null
+          distancia_km?: number | null
           entrega_id?: string
           id?: string
           observacoes?: string | null
+          origem?: Database["public"]["Enums"]["cotacao_origem"]
+          payload?: Json | null
           prazo_dias?: number | null
+          prazo_pf_dias?: number | null
+          prazo_pj_dias?: number | null
+          protocolo?: string | null
+          resposta?: Json | null
           selecionada?: boolean | null
+          status?: Database["public"]["Enums"]["cotacao_status"]
           transportadora_id?: string
+          unidade_destino?: string | null
+          unidade_origem?: string | null
+          updated_at?: string
+          validade_em?: string | null
           valor?: number
           version?: number | null
         }
@@ -1929,7 +2096,9 @@ export type Database = {
       entregas: {
         Row: {
           box_alocado: string | null
+          chave_nfe: string | null
           cliente_id: string | null
+          cnpj_destinatario: string | null
           codigo_rastreamento: string | null
           comprovante_audit_info: Json | null
           comprovante_entrega_url: string | null
@@ -1938,6 +2107,7 @@ export type Database = {
           data_despacho: string | null
           data_entrega_efetiva: string | null
           deleted_at: string | null
+          dimensoes: Json | null
           endereco_entrega: string
           geocoded_at: string | null
           id: string
@@ -1951,6 +2121,8 @@ export type Database = {
           numero_entrega: string
           observacoes: string | null
           ocr_data_extraida: Json | null
+          peso_cubado_kg: number | null
+          peso_kg: number | null
           previsao_entrega: string | null
           recebedor: string | null
           status: Database["public"]["Enums"]["entrega_status"]
@@ -1959,12 +2131,16 @@ export type Database = {
           transportadora_id: string | null
           updated_at: string
           valor_frete: number | null
+          valor_nf: number | null
           version: number | null
+          volumes: number | null
           weather_risk_score: number | null
         }
         Insert: {
           box_alocado?: string | null
+          chave_nfe?: string | null
           cliente_id?: string | null
+          cnpj_destinatario?: string | null
           codigo_rastreamento?: string | null
           comprovante_audit_info?: Json | null
           comprovante_entrega_url?: string | null
@@ -1973,6 +2149,7 @@ export type Database = {
           data_despacho?: string | null
           data_entrega_efetiva?: string | null
           deleted_at?: string | null
+          dimensoes?: Json | null
           endereco_entrega: string
           geocoded_at?: string | null
           id?: string
@@ -1986,6 +2163,8 @@ export type Database = {
           numero_entrega?: string
           observacoes?: string | null
           ocr_data_extraida?: Json | null
+          peso_cubado_kg?: number | null
+          peso_kg?: number | null
           previsao_entrega?: string | null
           recebedor?: string | null
           status?: Database["public"]["Enums"]["entrega_status"]
@@ -1994,12 +2173,16 @@ export type Database = {
           transportadora_id?: string | null
           updated_at?: string
           valor_frete?: number | null
+          valor_nf?: number | null
           version?: number | null
+          volumes?: number | null
           weather_risk_score?: number | null
         }
         Update: {
           box_alocado?: string | null
+          chave_nfe?: string | null
           cliente_id?: string | null
+          cnpj_destinatario?: string | null
           codigo_rastreamento?: string | null
           comprovante_audit_info?: Json | null
           comprovante_entrega_url?: string | null
@@ -2008,6 +2191,7 @@ export type Database = {
           data_despacho?: string | null
           data_entrega_efetiva?: string | null
           deleted_at?: string | null
+          dimensoes?: Json | null
           endereco_entrega?: string
           geocoded_at?: string | null
           id?: string
@@ -2021,6 +2205,8 @@ export type Database = {
           numero_entrega?: string
           observacoes?: string | null
           ocr_data_extraida?: Json | null
+          peso_cubado_kg?: number | null
+          peso_kg?: number | null
           previsao_entrega?: string | null
           recebedor?: string | null
           status?: Database["public"]["Enums"]["entrega_status"]
@@ -2029,7 +2215,9 @@ export type Database = {
           transportadora_id?: string | null
           updated_at?: string
           valor_frete?: number | null
+          valor_nf?: number | null
           version?: number | null
+          volumes?: number | null
           weather_risk_score?: number | null
         }
         Relationships: [
@@ -2042,6 +2230,87 @@ export type Database = {
           },
           {
             foreignKeyName: "entregas_transportadora_id_fkey"
+            columns: ["transportadora_id"]
+            isOneToOne: false
+            referencedRelation: "transportadoras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      envios_transportadora: {
+        Row: {
+          bill_of_lading_id: string | null
+          cancelado_em: string | null
+          chave_cte: string | null
+          created_at: string
+          deleted_at: string | null
+          entrega_id: string
+          id: string
+          motivo_cancelamento: string | null
+          numero_cte: string | null
+          payload: Json | null
+          prazo_previsto: string | null
+          protocolo: string | null
+          serie_cte: string | null
+          status_normalizado: string | null
+          transportadora_id: string
+          ultimo_evento_descricao: string | null
+          ultimo_evento_em: string | null
+          unidade_emissora: string | null
+          updated_at: string
+        }
+        Insert: {
+          bill_of_lading_id?: string | null
+          cancelado_em?: string | null
+          chave_cte?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          entrega_id: string
+          id?: string
+          motivo_cancelamento?: string | null
+          numero_cte?: string | null
+          payload?: Json | null
+          prazo_previsto?: string | null
+          protocolo?: string | null
+          serie_cte?: string | null
+          status_normalizado?: string | null
+          transportadora_id: string
+          ultimo_evento_descricao?: string | null
+          ultimo_evento_em?: string | null
+          unidade_emissora?: string | null
+          updated_at?: string
+        }
+        Update: {
+          bill_of_lading_id?: string | null
+          cancelado_em?: string | null
+          chave_cte?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          entrega_id?: string
+          id?: string
+          motivo_cancelamento?: string | null
+          numero_cte?: string | null
+          payload?: Json | null
+          prazo_previsto?: string | null
+          protocolo?: string | null
+          serie_cte?: string | null
+          status_normalizado?: string | null
+          transportadora_id?: string
+          ultimo_evento_descricao?: string | null
+          ultimo_evento_em?: string | null
+          unidade_emissora?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "envios_transportadora_entrega_id_fkey"
+            columns: ["entrega_id"]
+            isOneToOne: false
+            referencedRelation: "entregas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "envios_transportadora_transportadora_id_fkey"
             columns: ["transportadora_id"]
             isOneToOne: false
             referencedRelation: "transportadoras"
@@ -2078,6 +2347,761 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      eventos_rastreio: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eventos_rastreio_envio_id_fkey"
+            columns: ["envio_id"]
+            isOneToOne: false
+            referencedRelation: "envios_transportadora"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      eventos_rastreio_y202611: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      eventos_rastreio_y202612: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      eventos_rastreio_y202701: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      eventos_rastreio_y202702: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      eventos_rastreio_y202703: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      eventos_rastreio_y202704: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      eventos_rastreio_y202705: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      eventos_rastreio_y202706: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      eventos_rastreio_y202707: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      eventos_rastreio_y202708: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      eventos_rastreio_y202709: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      eventos_rastreio_y202710: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      eventos_rastreio_y202711: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      eventos_rastreio_y202712: {
+        Row: {
+          codigo_normalizado: string | null
+          codigo_original: string
+          created_at: string
+          descricao: string | null
+          envio_id: string
+          fase: string | null
+          fonte: string
+          id: string
+          motivo: string | null
+          nova_data: string | null
+          ocorrido_em: string
+          raw: Json | null
+        }
+        Insert: {
+          codigo_normalizado?: string | null
+          codigo_original: string
+          created_at?: string
+          descricao?: string | null
+          envio_id: string
+          fase?: string | null
+          fonte: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em: string
+          raw?: Json | null
+        }
+        Update: {
+          codigo_normalizado?: string | null
+          codigo_original?: string
+          created_at?: string
+          descricao?: string | null
+          envio_id?: string
+          fase?: string | null
+          fonte?: string
+          id?: string
+          motivo?: string | null
+          nova_data?: string | null
+          ocorrido_em?: string
+          raw?: Json | null
+        }
+        Relationships: []
+      }
+      faturas_transportadora: {
+        Row: {
+          arquivo_url: string | null
+          boleto_url: string | null
+          conciliacao_id: string | null
+          created_at: string
+          deleted_at: string | null
+          emissao: string | null
+          id: string
+          linha_digitavel: string | null
+          numero: string
+          observacoes: string | null
+          serie: string | null
+          status: Database["public"]["Enums"]["fatura_status"]
+          transportadora_id: string
+          updated_at: string
+          valor_total: number | null
+          vencimento: string | null
+        }
+        Insert: {
+          arquivo_url?: string | null
+          boleto_url?: string | null
+          conciliacao_id?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          emissao?: string | null
+          id?: string
+          linha_digitavel?: string | null
+          numero: string
+          observacoes?: string | null
+          serie?: string | null
+          status?: Database["public"]["Enums"]["fatura_status"]
+          transportadora_id: string
+          updated_at?: string
+          valor_total?: number | null
+          vencimento?: string | null
+        }
+        Update: {
+          arquivo_url?: string | null
+          boleto_url?: string | null
+          conciliacao_id?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          emissao?: string | null
+          id?: string
+          linha_digitavel?: string | null
+          numero?: string
+          observacoes?: string | null
+          serie?: string | null
+          status?: Database["public"]["Enums"]["fatura_status"]
+          transportadora_id?: string
+          updated_at?: string
+          valor_total?: number | null
+          vencimento?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "faturas_transportadora_conciliacao_id_fkey"
+            columns: ["conciliacao_id"]
+            isOneToOne: false
+            referencedRelation: "conciliacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "faturas_transportadora_transportadora_id_fkey"
+            columns: ["transportadora_id"]
+            isOneToOne: false
+            referencedRelation: "transportadoras"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       feature_flags: {
         Row: {
@@ -2624,6 +3648,95 @@ export type Database = {
         }
         Relationships: []
       }
+      itens_fatura: {
+        Row: {
+          chave_cte: string | null
+          chave_nfe: string | null
+          cotacao_id: string | null
+          created_at: string
+          diferenca: number | null
+          entrega_id: string | null
+          envio_id: string | null
+          fatura_id: string
+          id: string
+          motivo_divergencia: string | null
+          numero_cte: string | null
+          payload: Json | null
+          peso_cobrado_kg: number | null
+          status: string
+          updated_at: string
+          valor_cobrado: number
+          valor_cotado: number | null
+        }
+        Insert: {
+          chave_cte?: string | null
+          chave_nfe?: string | null
+          cotacao_id?: string | null
+          created_at?: string
+          diferenca?: number | null
+          entrega_id?: string | null
+          envio_id?: string | null
+          fatura_id: string
+          id?: string
+          motivo_divergencia?: string | null
+          numero_cte?: string | null
+          payload?: Json | null
+          peso_cobrado_kg?: number | null
+          status?: string
+          updated_at?: string
+          valor_cobrado: number
+          valor_cotado?: number | null
+        }
+        Update: {
+          chave_cte?: string | null
+          chave_nfe?: string | null
+          cotacao_id?: string | null
+          created_at?: string
+          diferenca?: number | null
+          entrega_id?: string | null
+          envio_id?: string | null
+          fatura_id?: string
+          id?: string
+          motivo_divergencia?: string | null
+          numero_cte?: string | null
+          payload?: Json | null
+          peso_cobrado_kg?: number | null
+          status?: string
+          updated_at?: string
+          valor_cobrado?: number
+          valor_cotado?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "itens_fatura_cotacao_id_fkey"
+            columns: ["cotacao_id"]
+            isOneToOne: false
+            referencedRelation: "cotacoes_frete"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itens_fatura_entrega_id_fkey"
+            columns: ["entrega_id"]
+            isOneToOne: false
+            referencedRelation: "entregas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itens_fatura_envio_id_fkey"
+            columns: ["envio_id"]
+            isOneToOne: false
+            referencedRelation: "envios_transportadora"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "itens_fatura_fatura_id_fkey"
+            columns: ["fatura_id"]
+            isOneToOne: false
+            referencedRelation: "faturas_transportadora"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kanban_history: {
         Row: {
           action_by: string | null
@@ -2800,6 +3913,72 @@ export type Database = {
           },
         ]
       }
+      malha_cep: {
+        Row: {
+          atendido: boolean
+          cep_final: string
+          cep_inicial: string
+          codigo_ibge: string | null
+          consultado_em: string
+          created_at: string
+          halls: string[] | null
+          id: string
+          origem: string
+          prazo_dias: number | null
+          setor: string | null
+          transportadora_id: string
+          unidade_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          atendido?: boolean
+          cep_final: string
+          cep_inicial: string
+          codigo_ibge?: string | null
+          consultado_em?: string
+          created_at?: string
+          halls?: string[] | null
+          id?: string
+          origem?: string
+          prazo_dias?: number | null
+          setor?: string | null
+          transportadora_id: string
+          unidade_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          atendido?: boolean
+          cep_final?: string
+          cep_inicial?: string
+          codigo_ibge?: string | null
+          consultado_em?: string
+          created_at?: string
+          halls?: string[] | null
+          id?: string
+          origem?: string
+          prazo_dias?: number | null
+          setor?: string | null
+          transportadora_id?: string
+          unidade_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "malha_cep_transportadora_id_fkey"
+            columns: ["transportadora_id"]
+            isOneToOne: false
+            referencedRelation: "transportadoras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "malha_cep_unidade_id_fkey"
+            columns: ["unidade_id"]
+            isOneToOne: false
+            referencedRelation: "unidades_transportadora"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mitigation_actions: {
         Row: {
           actions: Json
@@ -2939,6 +4118,94 @@ export type Database = {
             columns: ["alerta_id"]
             isOneToOne: false
             referencedRelation: "alertas_custo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notificacoes_envio: {
+        Row: {
+          canal: Database["public"]["Enums"]["notificacao_canal"]
+          coleta_id: string | null
+          consentimento: boolean
+          consentimento_fonte: string | null
+          created_at: string
+          destinatario: string
+          destinatario_tipo: string | null
+          entrega_id: string | null
+          enviado_em: string | null
+          envio_id: string | null
+          erro: string | null
+          gatilho: string
+          id: string
+          payload: Json | null
+          provider_id: string | null
+          proxima_tentativa_em: string | null
+          status: Database["public"]["Enums"]["notificacao_status"]
+          tentativas: number
+          updated_at: string
+        }
+        Insert: {
+          canal: Database["public"]["Enums"]["notificacao_canal"]
+          coleta_id?: string | null
+          consentimento?: boolean
+          consentimento_fonte?: string | null
+          created_at?: string
+          destinatario: string
+          destinatario_tipo?: string | null
+          entrega_id?: string | null
+          enviado_em?: string | null
+          envio_id?: string | null
+          erro?: string | null
+          gatilho: string
+          id?: string
+          payload?: Json | null
+          provider_id?: string | null
+          proxima_tentativa_em?: string | null
+          status?: Database["public"]["Enums"]["notificacao_status"]
+          tentativas?: number
+          updated_at?: string
+        }
+        Update: {
+          canal?: Database["public"]["Enums"]["notificacao_canal"]
+          coleta_id?: string | null
+          consentimento?: boolean
+          consentimento_fonte?: string | null
+          created_at?: string
+          destinatario?: string
+          destinatario_tipo?: string | null
+          entrega_id?: string | null
+          enviado_em?: string | null
+          envio_id?: string | null
+          erro?: string | null
+          gatilho?: string
+          id?: string
+          payload?: Json | null
+          provider_id?: string | null
+          proxima_tentativa_em?: string | null
+          status?: Database["public"]["Enums"]["notificacao_status"]
+          tentativas?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificacoes_envio_coleta_id_fkey"
+            columns: ["coleta_id"]
+            isOneToOne: false
+            referencedRelation: "coletas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notificacoes_envio_entrega_id_fkey"
+            columns: ["entrega_id"]
+            isOneToOne: false
+            referencedRelation: "entregas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notificacoes_envio_envio_id_fkey"
+            columns: ["envio_id"]
+            isOneToOne: false
+            referencedRelation: "envios_transportadora"
             referencedColumns: ["id"]
           },
         ]
@@ -4486,6 +5753,45 @@ export type Database = {
           },
         ]
       }
+      rte_city_ids: {
+        Row: {
+          cep: string | null
+          cidade: string
+          city_id: number
+          codigo_ibge: string | null
+          confirmado_em: string | null
+          created_at: string
+          fonte: string
+          id: string
+          uf: string
+          updated_at: string
+        }
+        Insert: {
+          cep?: string | null
+          cidade: string
+          city_id: number
+          codigo_ibge?: string | null
+          confirmado_em?: string | null
+          created_at?: string
+          fonte?: string
+          id?: string
+          uf: string
+          updated_at?: string
+        }
+        Update: {
+          cep?: string | null
+          cidade?: string
+          city_id?: number
+          codigo_ibge?: string | null
+          confirmado_em?: string | null
+          created_at?: string
+          fonte?: string
+          id?: string
+          uf?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       rte_gateway_health: {
         Row: {
           checked_at: string
@@ -4994,6 +6300,7 @@ export type Database = {
         Row: {
           api_disponivel: boolean | null
           cnpj: string
+          codigo_integracao: string | null
           contato_comercial: string
           coverage_details: Json | null
           created_at: string
@@ -5001,12 +6308,14 @@ export type Database = {
           data_homologacao: string | null
           deleted_at: string | null
           email_comercial: string
+          filial: string | null
           homologada: boolean | null
           id: string
           nome_fantasia: string
           non_api_config: Json | null
           observacoes: string | null
           prazo_medio_dias: number | null
+          rank: string | null
           razao_social: string
           regioes_atendidas: string[] | null
           score_performance: number | null
@@ -5018,6 +6327,7 @@ export type Database = {
         Insert: {
           api_disponivel?: boolean | null
           cnpj: string
+          codigo_integracao?: string | null
           contato_comercial: string
           coverage_details?: Json | null
           created_at?: string
@@ -5025,12 +6335,14 @@ export type Database = {
           data_homologacao?: string | null
           deleted_at?: string | null
           email_comercial: string
+          filial?: string | null
           homologada?: boolean | null
           id?: string
           nome_fantasia: string
           non_api_config?: Json | null
           observacoes?: string | null
           prazo_medio_dias?: number | null
+          rank?: string | null
           razao_social: string
           regioes_atendidas?: string[] | null
           score_performance?: number | null
@@ -5042,6 +6354,7 @@ export type Database = {
         Update: {
           api_disponivel?: boolean | null
           cnpj?: string
+          codigo_integracao?: string | null
           contato_comercial?: string
           coverage_details?: Json | null
           created_at?: string
@@ -5049,12 +6362,14 @@ export type Database = {
           data_homologacao?: string | null
           deleted_at?: string | null
           email_comercial?: string
+          filial?: string | null
           homologada?: boolean | null
           id?: string
           nome_fantasia?: string
           non_api_config?: Json | null
           observacoes?: string | null
           prazo_medio_dias?: number | null
+          rank?: string | null
           razao_social?: string
           regioes_atendidas?: string[] | null
           score_performance?: number | null
@@ -5064,6 +6379,62 @@ export type Database = {
           whatsapp_operacional?: string | null
         }
         Relationships: []
+      }
+      unidades_transportadora: {
+        Row: {
+          ativa: boolean
+          cidade: string | null
+          codigo: string
+          codigo_ibge: string | null
+          created_at: string
+          id: string
+          nome: string | null
+          observacoes: string | null
+          sigla: string | null
+          tipo: string | null
+          transportadora_id: string
+          uf: string | null
+          updated_at: string
+        }
+        Insert: {
+          ativa?: boolean
+          cidade?: string | null
+          codigo: string
+          codigo_ibge?: string | null
+          created_at?: string
+          id?: string
+          nome?: string | null
+          observacoes?: string | null
+          sigla?: string | null
+          tipo?: string | null
+          transportadora_id: string
+          uf?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ativa?: boolean
+          cidade?: string | null
+          codigo?: string
+          codigo_ibge?: string | null
+          created_at?: string
+          id?: string
+          nome?: string | null
+          observacoes?: string | null
+          sigla?: string | null
+          tipo?: string | null
+          transportadora_id?: string
+          uf?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unidades_transportadora_transportadora_id_fkey"
+            columns: ["transportadora_id"]
+            isOneToOne: false
+            referencedRelation: "transportadoras"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_achievements: {
         Row: {
@@ -5599,6 +6970,7 @@ export type Database = {
         Args: { p_pid: number; p_terminate?: boolean }
         Returns: boolean
       }
+      chave_nfe_valida: { Args: { p_chave: string }; Returns: boolean }
       check_and_alert_health_regression: { Args: never; Returns: Json }
       check_and_alert_rollback_wal: { Args: never; Returns: Json }
       cleanup_old_contract_test_logs: {
@@ -6363,6 +7735,13 @@ export type Database = {
         | "divergencia"
         | "finalizada"
       coleta_tipo: "lalamove" | "transportadora"
+      cotacao_origem: "manual" | "automatica" | "multicanal" | "cron"
+      cotacao_status:
+        | "simulada"
+        | "gerada"
+        | "convertida_coleta"
+        | "expirada"
+        | "cancelada"
       entrega_status:
         | "aguardando_producao"
         | "pronto_despacho"
@@ -6374,6 +7753,13 @@ export type Database = {
         | "entregue"
         | "ocorrencia"
         | "finalizado"
+      fatura_status:
+        | "recebida"
+        | "em_conferencia"
+        | "conciliada"
+        | "contestada"
+        | "paga"
+        | "cancelada"
       frete_interno_status:
         | "pendente"
         | "em_transito"
@@ -6381,6 +7767,14 @@ export type Database = {
         | "atrasado"
         | "cancelado"
       frete_tipo: "cif" | "fob" | "cortesia"
+      notificacao_canal: "whatsapp" | "email" | "sms" | "push" | "interna"
+      notificacao_status:
+        | "pendente"
+        | "enviado"
+        | "entregue"
+        | "lido"
+        | "falhou"
+        | "bloqueado"
       notification_type:
         | "info"
         | "success"
@@ -6525,6 +7919,14 @@ export const Constants = {
         "finalizada",
       ],
       coleta_tipo: ["lalamove", "transportadora"],
+      cotacao_origem: ["manual", "automatica", "multicanal", "cron"],
+      cotacao_status: [
+        "simulada",
+        "gerada",
+        "convertida_coleta",
+        "expirada",
+        "cancelada",
+      ],
       entrega_status: [
         "aguardando_producao",
         "pronto_despacho",
@@ -6537,6 +7939,14 @@ export const Constants = {
         "ocorrencia",
         "finalizado",
       ],
+      fatura_status: [
+        "recebida",
+        "em_conferencia",
+        "conciliada",
+        "contestada",
+        "paga",
+        "cancelada",
+      ],
       frete_interno_status: [
         "pendente",
         "em_transito",
@@ -6545,6 +7955,15 @@ export const Constants = {
         "cancelado",
       ],
       frete_tipo: ["cif", "fob", "cortesia"],
+      notificacao_canal: ["whatsapp", "email", "sms", "push", "interna"],
+      notificacao_status: [
+        "pendente",
+        "enviado",
+        "entregue",
+        "lido",
+        "falhou",
+        "bloqueado",
+      ],
       notification_type: ["info", "success", "warning", "error", "achievement"],
     },
   },
