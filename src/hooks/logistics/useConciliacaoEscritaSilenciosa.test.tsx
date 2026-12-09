@@ -56,7 +56,10 @@ vi.mock("sonner", () => ({
 
 vi.mock("@/lib/conciliacaoImport", () => ({
   readSheetRows: () => Promise.resolve([{ valor: 10 }]),
-  parseImportRows: () => [{ conciliacao_id: "c1", valor: 10 }],
+  parseImportRows: () => ({
+    itens: [{ conciliacao_id: "c1", valor: 10 }],
+    valoresIlegiveis: [],
+  }),
 }));
 
 vi.mock("@/hooks/security/useFeatureFlags", () => ({
