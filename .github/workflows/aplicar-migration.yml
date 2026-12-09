@@ -1,19 +1,21 @@
-# Aplica um arquivo de supabase/migrations/ no banco oficial.
+# Aplica um arquivo de supabase/migrations/ ou de supabase/rollbacks/ no banco oficial.
 # Gatilho: manual (workflow_dispatch). Pre-requisito: secret DESTINO_URL no environment banco-leitura.
 # Motivo: o repo nao tinha caminho automatizado para DDL; migrations ficavam so no git e o
 # types-sync quebrava por divergencia entre o schema real e src/integrations/supabase/types.ts.
-# Seguranca: exige digitar APLICAR, roda dentro de transacao com ON_ERROR_STOP=1 e so aceita
-# caminhos dentro de supabase/migrations/.
+# Seguranca: exige digitar APLICAR (ou REVERTER), roda dentro de transacao com ON_ERROR_STOP=1 e so
+# aceita caminhos dentro de supabase/migrations/ ou supabase/rollbacks/.
+# Rollback: a versao registrada no tracking e a do *timestamp* da migration, encontrada no banco,
+# nunca o nome derivado do arquivo - o slug do rollback nao acompanha sempre o slug da migration.
 name: Aplicar Migration
 
 on:
   workflow_dispatch:
     inputs:
       arquivo:
-        description: "Caminho da migration (ex.: supabase/migrations/20261117150000_add_peso_efetivo_coletas.sql)"
+        description: "Caminho da migration (supabase/migrations/...) ou do rollback (supabase/rollbacks/...)"
         required: true
       confirmacao:
-        description: 'Digite APLICAR para confirmar a escrita no banco oficial'
+        description: 'Digite APLICAR para migration, REVERTER para rollback'
         required: true
         default: ""
 
@@ -32,7 +34,15 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - name: Validar confirmacao, credencial e caminho
         run: |
-          if [ "$CONFIRMACAO" != "APLICAR" ]; then
+          MODO=migration
+          case "$ARQUIVO" in
+            supabase/rollbacks/*.sql) MODO=rollback ;;
+          esac
+          if [ "$MODO" = "rollback" ] && [ "$CONFIRMACAO" != "REVERTER" ]; then
+            echo "::error::Rollback remove DDL do banco oficial: digite REVERTER para confirmar."
+            exit 1
+          fi
+          if [ "$MODO" = "migration" ] && [ "$CONFIRMACAO" != "APLICAR" ]; then
             echo "::error::Confirmacao ausente: digite APLICAR para escrever no banco oficial."
             exit 1
           fi
@@ -41,8 +51,8 @@ jobs:
             exit 1
           fi
           case "$ARQUIVO" in
-            supabase/migrations/*.sql) ;;
-            *) echo "::error::So aceito arquivos dentro de supabase/migrations/ terminados em .sql."; exit 1 ;;
+            supabase/migrations/*.sql|supabase/rollbacks/*.sql) ;;
+            *) echo "::error::So aceito arquivos dentro de supabase/migrations/ ou supabase/rollbacks/ terminados em .sql."; exit 1 ;;
           esac
           if [ ! -f "$ARQUIVO" ]; then
             echo "::error::Arquivo $ARQUIVO nao existe na main."
@@ -51,6 +61,7 @@ jobs:
       - name: Instalar cliente PostgreSQL
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
       - name: Aplicar migration em transacao e registrar no tracking
+        if: ${{ !startsWith(inputs.arquivo, 'supabase/rollbacks/') }}
         run: |
           VERSION=$(basename "$ARQUIVO")
           JA_APLICADA=$(psql "$DESTINO_URL" -X -At -c "SELECT 1 FROM supabase_migrations.schema_migrations WHERE version = '$VERSION';")
@@ -64,3 +75,27 @@ jobs:
             printf "\nINSERT INTO supabase_migrations.schema_migrations (version, statements) VALUES ('%s', '{}') ON CONFLICT (version) DO NOTHING;\n" "$VERSION"
           } | psql "$DESTINO_URL" -v ON_ERROR_STOP=1 --single-transaction
           echo "OK"
+      - name: Reverter rollback em transacao e retirar o registro do tracking
+        if: ${{ startsWith(inputs.arquivo, 'supabase/rollbacks/') }}
+        run: |
+          TIMESTAMP=$(basename "$ARQUIVO" | cut -d_ -f1)
+          if ! echo "$TIMESTAMP" | grep -Eq '^[0-9]{14}$'; then
+            echo "::error::Nome fora do padrao: o rollback deve comecar com 14 digitos de timestamp."
+            exit 1
+          fi
+          QTD=$(psql "$DESTINO_URL" -X -At -c "SELECT count(*) FROM supabase_migrations.schema_migrations WHERE version LIKE '${TIMESTAMP}_%';")
+          if [ "$QTD" = "0" ]; then
+            echo "::error::Nada a reverter: nenhuma migration aplicada com o timestamp $TIMESTAMP."
+            exit 1
+          fi
+          if [ "$QTD" != "1" ]; then
+            echo "::error::$QTD migrations registradas com o timestamp $TIMESTAMP; rollback ambiguo, nada foi revertido."
+            exit 1
+          fi
+          VERSION=$(psql "$DESTINO_URL" -X -At -c "SELECT version FROM supabase_migrations.schema_migrations WHERE version LIKE '${TIMESTAMP}_%';")
+          echo "Revertendo $ARQUIVO -> retira $VERSION do schema_migrations"
+          {
+            cat "$ARQUIVO"
+            printf "\nDELETE FROM supabase_migrations.schema_migrations WHERE version = '%s';\n" "$VERSION"
+          } | psql "$DESTINO_URL" -v ON_ERROR_STOP=1 --single-transaction
+          echo "::notice::$VERSION revertida e fora do tracking; a migration pode ser reaplicada."
