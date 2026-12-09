@@ -572,11 +572,40 @@ mesma chave. Leitura (`quote`, `track`, `coverage`) nunca é bloqueada.
 
 ### 030 — Timeouts e retentativas por perfil
 
-- [ ] Manter perfis por gateway e aplicar backoff exponencial só em 5xx e tempo esgotado
-- [ ] Nunca repetir escrita sem idempotência
-- [ ] Registrar latência por chamada
+- [x] Manter perfis por gateway e aplicar backoff exponencial só em 5xx e tempo esgotado
+- [x] Nunca repetir escrita sem idempotência
+- [x] Registrar latência por chamada
 
 **Pronto quando:** a taxa de erro por instabilidade da RTE cai sem duplicar escrita.
+
+> **Executado em 2026-12-10.** `supabase/functions/_shared/carrierRetry.ts` (novo,
+> puro): `PERFIS_RETENTATIVA` por transportadora — Rodonaves 3 tentativas/15 s,
+> Lalamove 2/12 s, Melhor Envio 2/20 s, Total Express 2/15 s, frota 1/10 s — e
+> `atrasoMs` com exponencial + jitter de até 25%, teto por perfil.
+> `executarComPerfil` usa o `timeoutMs` do perfil quando o chamador não define,
+> repete **somente leitura** (`podeRepetir`) em erro `retryable` (5xx, 408, 429,
+> tempo esgotado) e nunca em `circuito_aberto`, `operacao_nao_suportada` ou
+> `pedido_sem_id`.
+>
+> `_shared/carrierGateway.ts`: o `execute` do adaptador passou a rodar dentro de
+> `executarComPerfil`; cada tentativa passa pelo circuito `carrier:<slug>`.
+> `_shared/carrierAdapter.ts`: `CarrierEnvelope.attempts` (novo, aditivo) diz
+> quantas chamadas houve e `latency_ms` soma todas as tentativas — é o registro
+> de latência por chamada do item 3; persistir isso por operação continua na
+> etapa 032 (`carrier_api_calls` `[DDL]`).
+>
+> Escrita (`book`, `pickup`, `cancel`, `proof`) nunca é repetida: a guarda da
+> 029 já marca a chave antes da chamada, então repetir devolveria `409` em vez do
+> resultado da primeira.
+>
+> Verificado: `tests/contracts/carrier-retry.spec.ts` (17 casos) — perfis,
+> `podeRepetir`, decisão de retentativa, backoff (dobra, respeita teto, perfil
+> sem espera), sucesso sem espera, leitura instável repetindo e somando latência,
+> escrita não repetindo, esgotamento devolvendo o último erro, precedência do
+> `timeoutMs` do chamador, e gateway repetindo cotação (2 chamadas, 200) sem
+> repetir coleta (1 chamada, 502). Suíte de carrier inteira: 50/50; `tsc --noEmit`
+> e warning budget limpos.
+
 
 ### 031 — Credenciais por transportadora `[SEGREDO]`
 

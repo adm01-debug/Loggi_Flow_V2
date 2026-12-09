@@ -18,6 +18,7 @@ import {
   createCarrierEnvelope,
 } from "./carrierAdapter.ts";
 import { chaveDeEscrita } from "./carrierIdempotency.ts";
+import { executarComPerfil, type Sleep } from "./carrierRetry.ts";
 
 /** O que a tela (etapa 035) precisa saber: quem atende e o que cada um faz. */
 export interface GatewayCatalogEntry {
@@ -144,6 +145,8 @@ export async function routeCarrierRequest(args: {
   context?: CarrierContext;
   breaker?: BreakerRunner;
   idempotency?: IdempotencyGuard;
+  /** Etapa 030: injetado no teste para não esperar o backoff de verdade. */
+  retry?: { sleep?: Sleep; semente?: number };
 }): Promise<GatewayResult> {
   const adapter = resolveAdapter(args.adapters, args.body.carrier);
   if (!adapter) {
@@ -212,13 +215,35 @@ export async function routeCarrierRequest(args: {
 
   let envelope: CarrierEnvelope<unknown>;
   try {
-    envelope = await breaker(adapter.slug, () =>
-      adapter.execute(operation, args.body.payload, context),
-    );
+    envelope = await executarComPerfil({
+      slug: adapter.slug,
+      operation,
+      ...(args.context?.timeoutMs !== undefined ? { timeoutMs: args.context.timeoutMs } : {}),
+      ...(args.retry?.sleep ? { sleep: args.retry.sleep } : {}),
+      ...(args.retry?.semente !== undefined ? { semente: args.retry.semente } : {}),
+      // Cada tentativa passa pelo circuito da transportadora: se ele abrir no
+      // meio do backoff, a próxima tentativa já responde `circuito_aberto`.
+      execute: (timeoutMs) =>
+        breaker(adapter.slug, () =>
+          adapter.execute(operation, args.body.payload, { ...context, timeoutMs }),
+        ).catch((causa: unknown) =>
+          createCarrierEnvelope({
+            carrier: adapter.slug,
+            operation,
+            error: {
+              code: "circuito_aberto",
+              message:
+                causa instanceof Error ? causa.message : `Circuito aberto para ${adapter.label}`,
+              retryable: true,
+              detail: causa instanceof Error ? causa.name : undefined,
+            },
+            requestId: context.requestId,
+          }),
+        ),
+    });
   } catch (causa) {
-    // Só acontece quando o circuito está aberto: o adaptador já transforma
-    // exceção do handler em envelope. Queda de uma transportadora fica contida
-    // aqui e nas outras chaves do breaker.
+    // O adaptador já transforma exceção do handler em envelope; isto é a rede
+    // de segurança para um `execute` que escape do contrato.
     envelope = createCarrierEnvelope({
       carrier: adapter.slug,
       operation,

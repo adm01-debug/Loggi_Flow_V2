@@ -62,6 +62,11 @@ export interface CarrierEnvelope<T> {
   fetched_at: string;
   latency_ms: number;
   request_id?: string;
+  /**
+   * Etapa 030: quantas vezes a transportadora foi chamada nesta requisição
+   * (1 = sem retentativa). É a evidência de que o backoff agiu.
+   */
+  attempts?: number;
 }
 
 export interface CarrierContext {
