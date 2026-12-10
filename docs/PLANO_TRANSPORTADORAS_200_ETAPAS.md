@@ -235,7 +235,7 @@ de preço por kg, nunca cotação real.
 
 > **Executado em 2026-12-07.** A tradução de código saiu do webhook e mora em
 > `supabase/functions/_shared/rodonaves-webhook-status.ts` (`statusDoWebhook`), que passa pelo dicionário
-> canônico. O mapa antigo marcava `1` como entregue — no dicionário `1` é *transferência* e a entrega é `6`
+> canônico. O mapa antigo marcava `1` como entregue — no dicionário `1` é _transferência_ e a entrega é `6`
 > — e ainda lia `6` como em trânsito; agora `1` → `em_transito`, `3` → `saiu_entrega`, `6` → `entregue`,
 > e a série `80–85` é exceção de extravio/parcial (`ocorrencia`, nunca entrega). O tipo da ocorrência vem da
 > categoria de exceção (`9` → extravio, `8` → avaria, `5` → endereço incorreto, `2` → ausente), dentro de
@@ -284,7 +284,6 @@ de preço por kg, nunca cotação real.
 > cache. `resolve-address` usa essa cadeia; `address-by-zipcode` tenta a rota real e cai nela quando a RTE
 > responde 403. Contrato em `tests/contracts/rodonaves-endereco-cep.spec.ts` (11 casos).
 
-
 ### 009 — Token com validade real e compartilhado
 
 - [x] Guardar token por gateway no Redis com TTL de 4h50 (R9)
@@ -302,7 +301,6 @@ de preço por kg, nunca cotação real.
 > `esqueceToken` (limpa memoria e Redis) e repete a requisicao uma unica vez, tanto em `apiGet` quanto em
 > `apiMutate` — antes o 401 virava erro na tela. Redis fora do ar nao impede o login, so perde o
 > compartilhamento. Contrato em `tests/contracts/rodonaves-token-cache.spec.ts` (9 casos).
-
 
 ### 010 — Erros da API traduzidos
 
@@ -449,13 +447,22 @@ de preço por kg, nunca cotação real.
 
 ### 024 — Tipos, RLS e auditoria das tabelas novas
 
-- [ ] Regenerar `types.ts` pelo workflow de tipos
-- [ ] Policies por papel e casos em `tests/security/rls-access.spec.ts`
+- [x] Regenerar `types.ts` pelo workflow de tipos
+- [x] Policies por papel e casos em `tests/security/rls-access.spec.ts`
 - [x] Trilha em `audit_logs` para alteração manual de status
 
 **Pronto quando:** `npm run test:rls` passa com as tabelas 013–023.
 
 > **Executado em 2026-12-07 (parcial, com motivo medido).** Migration `20261207225000_auditoria_status_transportadora.sql`: funcao `registrar_alteracao_status()` (SECURITY DEFINER justificado — precisa escrever em `audit_logs`, que tem RLS) e triggers `AFTER UPDATE OF status` em `entregas` e `coletas` e `AFTER UPDATE OF conhecido` em `codigos_rastreio`, gravando `action='status_alterado'` com antes/depois e `origem` (`usuario` ou `servico`), mais indice `audit_logs_entity_idx`. RLS e grants de todas as tabelas novas entraram nas proprias migrations da 013–023. **`types.ts` e os casos de `tests/security/rls-access.spec.ts` ficam para o PR seguinte**: os dois dependem da migration aplicada em producao — o teste RLS e ao vivo e tabela inexistente devolve 404, o que deixaria a CI vermelha; `types.ts` e gerado pelo workflow `types-sync` depois do merge das migrations. Rollback em `supabase/rollbacks/20261207225000_rollback_auditoria_status_transportadora.sql`.
+>
+> **Completado em 2026-12-10.** `types.ts` já tinha entrada completa para as 10 tabelas (regenerado pelo
+> `types-sync` depois do merge das migrations 013–023, confirmado por leitura direta). Faltavam só os casos
+> de RLS: adicionadas as 10 tabelas (`envios_transportadora`, `eventos_rastreio`, `codigos_rastreio`,
+> `coletas_eventos`, `faturas_transportadora`, `itens_fatura`, `unidades_transportadora`, `malha_cep`,
+> `rte_city_ids`, `notificacoes_envio`) à lista `SENSITIVE` de `tests/security/rls-access.spec.ts` —
+> mesma policy (`SELECT authenticated`, escrita só `admin`) confirmada ao vivo via MCP Supabase antes de
+> cada inclusão. `npm run test:rls` segue pulando localmente (Supabase inalcançável desta máquina) e roda
+> de verdade na CI.
 
 ## Fase 3 — Camada única de transportadoras (025–036)
 
@@ -543,6 +550,7 @@ de preço por kg, nunca cotação real.
 os fallbacks (endere?o `selfattendance ? ViaCEP ? BrasilAPI`, CityId por CEP, fator de cubagem 300).
 
 **Executado em 2026-12-10**
+
 - `supabase/functions/_shared/carrierDicionarioCodigos.ts` (novo, puro): `criarDicionario` (indexa
   `codigos_rastreio` por `sistema:codigo`, descarta sistema inv?lido/c?digo vazio, filtra por
   transportadora), `consultarCodigo` (normaliza "06" para "6"), `classificarEvento` (fase,
@@ -583,6 +591,7 @@ chave informada, sai do SHA-256 do corpo canônico, então o mesmo clique com o 
 mesma chave. Leitura (`quote`, `track`, `coverage`) nunca é bloqueada.
 
 **Executado em 2026-12-10**
+
 - `supabase/functions/_shared/carrierIdempotency.ts` (novo, puro): `normalizarPayload` (JSON canônico),
   `chaveDeEscrita` (SHA-256 via Web Crypto; chave informada tem precedência).
 - `_shared/carrierGateway.ts`: `IdempotencyGuard` injetado, `OPERACOES_ESCRITA` (`book`, `pickup`,
@@ -628,7 +637,6 @@ mesma chave. Leitura (`quote`, `track`, `coverage`) nunca é bloqueada.
 > repetir coleta (1 chamada, 502). Suíte de carrier inteira: 50/50; `tsc --noEmit`
 > e warning budget limpos.
 
-
 ### 031 — Credenciais por transportadora `[SEGREDO]`
 
 - [ ] Segredos `RODONAVES_*`, `LALAMOVE_*`, `MELHOR_ENVIO_*`, `TOTAL_EXPRESS_*` só no Supabase
@@ -667,6 +675,7 @@ global, então dá para derrubar `frota:book` mantendo cotação no ar. A granul
 operações do contrato (`quote`, `book`, `pickup`, `track`, `proof`, `cancel`, `coverage`,
 `invoices`), inclusive as escritas de `OPERACOES_ESCRITA` — coleta automática (`pickup`), cotação
 com protocolo (`book`) e comprovante (`proof`).
+
 - **Flag ausente não bloqueia.** A ausência de linha é o estado normal; o bloqueio só existe quando
   alguém grava `is_enabled = false`, o que mantém o comportamento atual intacto (aditivo).
 - **Liberar primeiro para admin:** `metadata.apenas_admin = true` (ou `"true"`) libera a operação só
@@ -753,7 +762,6 @@ com protocolo (`book`) e comprovante (`proof`).
 > Entra no `npm run test` porque `vitest.config.ts` inclui `tests/**/*.spec.ts`.
 > Verificado: `npx vitest run tests/contracts/carrier-suite-comum.spec.ts` →
 > 24/24; `node scripts/check-warning-budget.mjs` → 0 erro ESLint, 0 erro TS.
-
 
 ## Fase 4 — Cotação Rodonaves completa (037–050)
 
