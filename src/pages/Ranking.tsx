@@ -68,6 +68,7 @@ export default function Ranking() {
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_leaderboard", {
         limit_count: 100,
+        period_filter: period,
       });
       if (error) throw error;
       return (data ?? []) as LeaderboardEntry[];
@@ -109,52 +110,39 @@ export default function Ranking() {
       if (ids.length === 0) return [];
       const { data, error } = await supabase
         .from("user_levels")
-        .select("user_id, last_activity_date, rank_display:user_ranks(*)")
+        .select("user_id, rank_display:user_ranks(*)")
         .in("user_id", ids);
       if (error) throw error;
       return (data ?? []) as Array<{
         user_id: string;
-        last_activity_date?: string | null;
         rank_display?: RankUser["rank_display"];
       }>;
     },
     enabled: extrasIds.length > 0,
   });
 
-  const [now] = useState(() => Date.now());
-  const periodCutoff = useMemo(() => {
-    if (period === "all") return null;
-    const days = period === "weekly" ? 7 : 30;
-    return now - days * 24 * 60 * 60 * 1000;
-  }, [period, now]);
-
   const users: RankUser[] = useMemo(() => {
     const extrasByUser = new Map(
       (levelExtras || []).map((l) => [l.user_id, l]),
     );
-    const entries = (leaderboard || [])
-      .map((u) => {
-        const extra = extrasByUser.get(u.user_id);
-        return { u, extra };
-      })
-      .filter(({ extra }) => {
-        if (!periodCutoff) return true;
-        if (!extra?.last_activity_date) return true;
-        return new Date(extra.last_activity_date).getTime() >= periodCutoff;
-      });
-    return entries.map(({ u, extra }, index) => ({
-      id: u.user_id,
-      name: u.full_name || "Usuário",
-      avatar: u.avatar_url || undefined,
-      xp: u.total_xp || 0,
-      level: u.level || 1,
-      streak: u.streak_days || 0,
-      coins: u.coins || 0,
-      achievements: Number(u.achievements_count) || 0,
-      rank: period === "all" ? Number(u.rank) || index + 1 : index + 1,
-      rank_display: extra?.rank_display,
-    }));
-  }, [leaderboard, levelExtras, period, periodCutoff]);
+    // `get_leaderboard` ja filtra e ordena pelo periodo pedido (ficha 02-08);
+    // `total_xp` aqui e XP ganho na janela quando period != "all".
+    return (leaderboard || []).map((u, index) => {
+      const extra = extrasByUser.get(u.user_id);
+      return {
+        id: u.user_id,
+        name: u.full_name || "Usuário",
+        avatar: u.avatar_url || undefined,
+        xp: u.total_xp || 0,
+        level: u.level || 1,
+        streak: u.streak_days || 0,
+        coins: u.coins || 0,
+        achievements: Number(u.achievements_count) || 0,
+        rank: Number(u.rank) || index + 1,
+        rank_display: extra?.rank_display,
+      };
+    });
+  }, [leaderboard, levelExtras]);
 
   const currentUserRank = useMemo(
     () => (user?.id ? users.find((u) => u.id === user.id) : null),
