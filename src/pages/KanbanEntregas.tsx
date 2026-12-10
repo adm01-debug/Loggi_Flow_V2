@@ -17,17 +17,15 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Package,
-  Send,
-  Truck,
   CheckCircle2,
   Clock,
-  FileText,
   GripVertical,
   RefreshCw,
   Search,
   Eye,
 } from "lucide-react";
 import { toast } from "sonner";
+import { COLUMNS } from "./KanbanEntregas.colunas";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useRuleTriggers } from "@/hooks/logistics/useRuleTriggers";
@@ -77,44 +75,6 @@ interface KanbanEntrega {
   cliente: { razao_social: string; nome_fantasia: string | null } | null;
   transportadora: { nome_fantasia: string } | null;
 }
-
-const COLUMNS = [
-  {
-    id: "pronto_despacho",
-    title: "Pronto Despacho",
-    icon: Package,
-    color: "text-info",
-    bgColor: "bg-info/5",
-  },
-  {
-    id: "nf_emitida",
-    title: "NF Emitida",
-    icon: FileText,
-    color: "text-primary",
-    bgColor: "bg-primary/5",
-  },
-  {
-    id: "despachado",
-    title: "Despachado",
-    icon: Send,
-    color: "text-primary",
-    bgColor: "bg-primary/5",
-  },
-  {
-    id: "em_transito",
-    title: "Em Trânsito",
-    icon: Truck,
-    color: "text-warning",
-    bgColor: "bg-warning/5",
-  },
-  {
-    id: "entregue",
-    title: "Entregue",
-    icon: CheckCircle2,
-    color: "text-success",
-    bgColor: "bg-success/5",
-  },
-] as const;
 
 function EntregaCard({
   entrega,
@@ -346,7 +306,9 @@ export default function KanbanEntregas() {
     // volta ao estado anterior (capturado aqui antes de mexer).
     onMutate: async ({ id, status }) => {
       await queryClient.cancelQueries({ queryKey: ["kanban-entregas"] });
-      const anterior = queryClient.getQueryData<KanbanEntrega[]>(["kanban-entregas"]);
+      const anterior = queryClient.getQueryData<KanbanEntrega[]>([
+        "kanban-entregas",
+      ]);
       queryClient.setQueryData<KanbanEntrega[]>(["kanban-entregas"], (atual) =>
         atual?.map((e) =>
           e.id === id
