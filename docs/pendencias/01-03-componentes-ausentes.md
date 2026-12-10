@@ -14,3 +14,14 @@
   faria — implementá-los é decisão de produto. O exemplo de `import` na linha 99, que importava
   `SavedFiltersDropdown` e `TrashBin`, foi corrigido para não quebrar quem copiar.
   `docs/MELHORIAS.md` não diz mais "Components CRUD 18+ / 100%".
+
+## Execução (2026-12-10) — achado da auditoria 2026-12-05, RESOLVIDO
+
+A reauditoria de 2026-12-05 marcou PARCIAL dizendo que `Clientes.tsx` avisa "movido para lixeira" sem
+existir lixeira. Verificado nesta data: **a lixeira existe e já cobria `clientes`** desde o PR #651
+(`2e0af813`, "feat(lixeira): tela para ver e restaurar registros excluídos") — anterior a esta
+reauditoria. `src/pages/Lixeira.tsx` está roteado em `/lixeira` (`App.tsx:234`, só admin), no menu
+(`menuSections.ts:190`) e `useDeletedRecords.ts` lista `clientes` entre as 6 tabelas com `deleted_at`
+suportadas. `Clientes.tsx` também tem fluxo próprio de restaurar/desfazer (`:396-405`). Teste
+`Lixeira.test.tsx` passa 2/2. Nenhuma mudança de código necessária — só o registro de que o item já
+estava fechado antes da reauditoria apontá-lo como pendente.
