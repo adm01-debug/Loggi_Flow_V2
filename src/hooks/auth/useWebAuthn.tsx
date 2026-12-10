@@ -232,12 +232,15 @@ export function useWebAuthn() {
    * credencial no banco. Como login, isso seria bypass — e o formato convidava o
    * próximo agente a ligar no `Auth.tsx`.
    *
-   * O que existe de verdade é o uso atual: confirmar biometria de **quem já está
-   * logado** (`BiometricConsentModal`). Então a função passou a:
-   *   - exigir sessão (`user`) e recusar sem ela;
-   *   - procurar a credencial **restrita ao usuário da sessão**, para não poder
+   * O único chamador (`BiometricConsentModal`) foi removido em 2026-12-10 (ficha
+   * 03-07): a "autorização" que ele produzia não destravava nada de real em
+   * `IntelligentLogisticsWidget` — só mudava o rótulo do próprio botão. Esta
+   * função continua aqui, correta e sem chamador, para quem precisar de
+   * confirmação de presença de verdade (sem virar login):
+   *   - exige sessão (`user`) e recusa sem ela;
+   *   - procura a credencial **restrita ao usuário da sessão**, para não poder
    *     resolver no id de outra pessoa;
-   *   - devolver só `credentialId` — não há `userId` para alguém "virar".
+   *   - devolve só `credentialId` — não há `userId` para alguém "virar".
    *
    * Login por passkey de verdade exige edge function com challenge guardado no
    * servidor, verificação da assinatura contra a chave pública e emissão de
