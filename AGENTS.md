@@ -116,7 +116,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 ## Serviços
 
 - **Vercel** — ler `docs/agentes/deploy.md` ao confirmar deploy ou mexer em env/domínio. Projeto
-  `loggi-flow-v2` (team `juca1`), Vite, Node 24.x, `https://loggi-flow-v2.vercel.app`; **merge em `main` =
+  `loggi-flow-v2` (team `tipromos-projects`), Vite, Node 24.x, `https://loggi-flow-v2.vercel.app`; **merge em `main` =
   deploy de produção**. Nunca segredo de servidor no Vercel; `VITE_*` vai para o bundle e é público.
 - **Edge functions** — 44 em `supabase/functions/` (medido 2026-12-02: `ls -d supabase/functions/*/ | wc -l` = 45, menos `_shared`); deploy **automatico em merge para a `main`**
   quando o diff toca `supabase/functions/**` (e tambem manual por `workflow_dispatch`), pelo
