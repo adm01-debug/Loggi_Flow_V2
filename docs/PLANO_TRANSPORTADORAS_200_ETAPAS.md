@@ -561,13 +561,22 @@ os fallbacks (endere?o `selfattendance ? ViaCEP ? BrasilAPI`, CityId por CEP, fa
 - Guarda de `tests/contracts/rodonaves-sync-events.spec.ts` atualizada para a chamada com
   dicion?rio, mantendo a inten??o (?ltimo evento cronol?gico + dicion?rio can?nico).
 
-### 028 — Status canônico único
+### 028 ? Status can?nico ?nico
 
-- [ ] Fases: cotado, coleta agendada, coletado, transferência, distribuição, no destino, em rota, entregue, ocorrência, devolvido, extraviado, cancelado
-- [ ] Mapa de cada transportadora para essas fases
+- [x] Fases: cotado, coleta agendada, coletado, transfer?ncia, distribui??o, no destino, em rota, entregue, ocorr?ncia, devolvido, extraviado, cancelado
+- [x] Mapa de cada transportadora para essas fases
 - [ ] Enum `entrega_status` alinhado `[DDL]`
 
-**Pronto quando:** kanban e painéis usam as mesmas fases para todas.
+**Pronto quando:** kanban e pain?is usam as mesmas fases para todas.?**atendido** no que n?o exige DDL.
+
+**Executado em 2026-12-10 (etapa 028)**
+
+- `supabase/functions/_shared/carrierStatusCanonico.ts`: as 12 fases (`FASES_CANONICAS`), r?tulos (`FASE_LABELS`), fases finais (`FASES_FINAIS`, `ehFaseFinal`), ponte para o enum (`ENTREGA_STATUS_POR_FASE`, `FASE_POR_ENTREGA_STATUS`, `faseDeEntregaStatus`, `paraEntregaStatus`), mapas por transportadora (`faseDeEventoRodonaves`, `faseDeStatusBruto`) e reconcilia??o (`classificarStatus`) com normaliza??o de acento/caixa/separador.
+- `supabase/functions/carrier-webhook-receiver/index.ts`: `mapCarrierStatus` deixou de ter tradu??o pr?pria e delega ao can?nico ? havia duas verdades sobre o mesmo status.
+- `src/pages/KanbanEntregas.tsx`: o quadro tinha 5 colunas e a consulta devolve 9 status, ent?o entrega em `aguardando_producao`, `cotacao_frete`, `saiu_entrega` ou `ocorrencia` sumia da tela; agora as 9 t?m coluna, na ordem do fluxo.
+- Decis?o: `ENTREGA_STATUS_POR_FASE` foi ancorado no comportamento atual de `statusDoEvento` (`rodonaves-tracking.ts:155`) para n?o mudar dado j? gravado ? `coletado` continua `em_transito`, devolvido/extraviado viram `ocorrencia`, cancelado vira `finalizado`. A edge `rodonaves-api` n?o foi tocada porque j? concorda com o can?nico.
+- Prova: `tests/contracts/carrier-status-canonico.spec.ts` cruza as 7 fases do evento Rodonaves com as 12 exce??es (84 combina??es) e exige que `faseDeEventoRodonaves` + `ENTREGA_STATUS_POR_FASE` d? o mesmo resultado de `statusDoEvento`; `tests/contracts/kanban-colunas.spec.ts` exige coluna para todo status da consulta.
+- Pendente (regra 8): o enum `entrega_status` tem 10 valores e n?o expressa `coletado`, `transferencia`, `distribuicao`, `no_destino`, `devolvido`, `extraviado` nem `cancelado`; essas fases s?o derivadas na leitura e alinhar o enum exige migration.
 
 ### 029 — Idempotência nas escritas
 

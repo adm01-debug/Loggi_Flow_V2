@@ -16,6 +16,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
+  AlertTriangle,
+  MapPin,
   Package,
   Send,
   Truck,
@@ -78,7 +80,27 @@ interface KanbanEntrega {
   transportadora: { nome_fantasia: string } | null;
 }
 
-const COLUMNS = [
+/**
+ * Colunas do quadro. Precisa cobrir todo status que a consulta devolve: a query s?
+ * exclui `finalizado`, ent?o um status sem coluna aqui some da tela (era o caso de
+ * `aguardando_producao`, `cotacao_frete`, `saiu_entrega` e `ocorrencia`). O contrato
+ * `tests/contracts/kanban-colunas.spec.ts` prova a cobertura.
+ */
+export const COLUMNS = [
+  {
+    id: "aguardando_producao",
+    title: "Aguardando Produ??o",
+    icon: Clock,
+    color: "text-muted-foreground",
+    bgColor: "bg-muted/30",
+  },
+  {
+    id: "cotacao_frete",
+    title: "Cota??o de Frete",
+    icon: FileText,
+    color: "text-info",
+    bgColor: "bg-info/5",
+  },
   {
     id: "pronto_despacho",
     title: "Pronto Despacho",
@@ -108,11 +130,25 @@ const COLUMNS = [
     bgColor: "bg-warning/5",
   },
   {
+    id: "saiu_entrega",
+    title: "Saiu para Entrega",
+    icon: MapPin,
+    color: "text-warning",
+    bgColor: "bg-warning/5",
+  },
+  {
     id: "entregue",
     title: "Entregue",
     icon: CheckCircle2,
     color: "text-success",
     bgColor: "bg-success/5",
+  },
+  {
+    id: "ocorrencia",
+    title: "Ocorr?ncia",
+    icon: AlertTriangle,
+    color: "text-destructive",
+    bgColor: "bg-destructive/5",
   },
 ] as const;
 

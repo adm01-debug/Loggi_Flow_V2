@@ -12,50 +12,18 @@ import {
 import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { UUID_V4 } from "../_shared/uuid.ts";
+import { paraEntregaStatus } from "../_shared/carrierStatusCanonico.ts";
 
 /**
  * Mapeia status/evento livre de um webhook genérico para o enum entrega_status.
  * Retorna null quando não reconhece — nesse caso a entrega não é tocada.
+ *
+ * Etapa 028: a tradução é a mesma das telas (`carrierStatusCanonico`), então o
+ * webhook passa a reconhecer devolução, extravio e cancelamento — antes esses
+ * eventos caíam em null e o frete ficava parado na fase anterior.
  */
 export function mapCarrierStatus(raw: string): string | null {
-  const s = raw.toLowerCase();
-  if (s.includes("entreg") || s.includes("delivered") || s === "delivered") {
-    return "entregue";
-  }
-  if (
-    s.includes("ocorrenc") ||
-    s.includes("problema") ||
-    s.includes("incidente")
-  ) {
-    return "ocorrencia";
-  }
-  if (
-    s.includes("em_transito") ||
-    s.includes("transito") ||
-    s.includes("in_transit")
-  ) {
-    return "em_transito";
-  }
-  if (s.includes("saiu_entrega") || s.includes("out_for_delivery")) {
-    return "saiu_entrega";
-  }
-  if (
-    s.includes("despach") ||
-    s.includes("despatched") ||
-    s.includes("shipped")
-  ) {
-    return "despachado";
-  }
-  if (s.includes("finaliz") || s.includes("finished")) {
-    return "finalizado";
-  }
-  if (s.includes("aguardando_producao") || s.includes("pending")) {
-    return "aguardando_producao";
-  }
-  if (s.includes("nf_emitida") || s.includes("invoice")) {
-    return "nf_emitida";
-  }
-  return null;
+  return paraEntregaStatus("generico", raw);
 }
 
 /**
