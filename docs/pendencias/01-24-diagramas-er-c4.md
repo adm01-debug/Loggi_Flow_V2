@@ -21,3 +21,15 @@
   3. `docs/infra/supabase.tf`: marcado no topo como **ILUSTRATIVO, não aplicado** — nenhum workflow cita
      terraform, o recurso `lovable_project` não corresponde a nada, e a fonte de verdade do banco é o
      snapshot em `origin/contexto:docs/contexto/supabase/`. Não foi apagado para não perder o esboço.
+
+## Execução (2026-12-10) — achado da auditoria 2026-12-05, resíduo do "Achados extras" de 2026-11-29
+
+A resolução de 2026-12-02 cobriu os 3 itens originais da ficha, mas não o "achado extra" do mesmo
+sweep: `ARCHITECTURE_C4.md:52-54` (nível 3, diagrama de componentes) continuava com `UI_Entregas[Page:
+Entregas]`, `Hook_Entregas[useEntregas]` e `Service_Entregas[Entregas Service]` — nenhum dos três
+existe (`grep -rln useEntregas src/` vazio; a página real é `src/pages/KanbanEntregas.tsx`).
+
+- **Fix**: o diagrama agora mostra `Page: KanbanEntregas` → `useQuery/useMutation (TanStack Query)` →
+  `Cliente Supabase` → RLS → tabela, que é o fluxo real (sem hook nem service dedicados por feature;
+  `KanbanEntregas.tsx` chama o cliente Supabase direto via TanStack Query).
+- **Status**: RESOLVIDO (2026-12-10)
