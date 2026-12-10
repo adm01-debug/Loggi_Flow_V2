@@ -10,6 +10,7 @@ import {
   TrendingUp,
   ShieldCheck,
   Loader2,
+  PackageCheck,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useGlobalHealthScore } from "@/features/db-observability/hooks/useGlobalHealthScore";
@@ -123,7 +124,7 @@ function deriveLabels(args: {
   if (args.details && args.details.resolution_rate_pct != null) {
     deployLabel = `${args.details.resolution_rate_pct.toFixed(1)}% de entregas concluídas`;
   } else {
-    deployLabel = "— sem fonte de deploys";
+    deployLabel = "— sem fonte de resolução de entregas";
   }
 
   let sloLabel: string;
@@ -189,11 +190,14 @@ export function DORAMetrics() {
 
   const indicators = [
     {
-      label: "Frequência de Deploy",
+      // Não existe fonte de deploy frequency no app (ficha 03-01): o card mostra a
+      // taxa de resolução de entregas, não cadência de deploy — rótulo e ícone
+      // precisam dizer isso, não inventar uma métrica DORA que não é medida aqui.
+      label: "Resolução de Entregas",
       value: deployLabel,
       trend: null,
       status: levelForScore(details?.resolution_rate_pct ?? null),
-      icon: Rocket,
+      icon: PackageCheck,
     },
     {
       label: "Disponibilidade (SLO)",
