@@ -66,3 +66,20 @@ usava `p.nome`, mas `profiles` tem `full_name` — função recriada em produç�
 `docs/LGPD_COMPLIANCE.md` atualizado com o que existe (RPC + tela) e a cobertura real (registro pelo
 front; consultas fora da RPC não são auditadas). Gate: `tsc` limpo, `lint:budget` verde, 71 arquivos /
 627 testes passando.
+
+## Execução (2026-12-10) — achado da auditoria 2026-12-05, ficha 01-20: doc regrediu
+
+A seção "AUDIT TRAIL" de `docs/LGPD_COMPLIANCE.md` voltou a dizer "registro de leitura não existe" —
+provavelmente sobrescrita por uma revisão posterior da seção de `lgpd-erase-user` que não preservou a
+atualização desta ficha. Confirmado na produção (`SUPABASE - LOGGI FLOW V2 - MCP`, leitura): a RPC
+`fn_registrar_leitura_pii` existe e funciona (`information_schema.routines`); `audit_logs` não tem
+coluna `correlation_id` própria (correlation id vai dentro de `new_data`, como a RPC já fazia desde o
+início — isso nunca foi um bug, só a frase do doc estava desatualizada). Único chamador real:
+`grep -rl fn_registrar_leitura_pii src/` → só `AuditTrailViewer.tsx`.
+
+- **Fix**: `docs/LGPD_COMPLIANCE.md` corrigido para descrever o estado real (RPC existe, cobertura é
+  só a tela da trilha), mantendo o aviso de não afirmar cobertura total.
+- **Ainda em aberto, decisão do dono**: estender a chamada da RPC para as telas que mostram PII de
+  cliente/motorista/colaborador — qual telas e como (hook único vs. por tela) é decisão de arquitetura,
+  não cabe nesta correção de doc.
+- **Status**: RESOLVIDO (2026-12-10) para o texto; cobertura ampliada segue decisão do dono.
