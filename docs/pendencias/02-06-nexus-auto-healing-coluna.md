@@ -30,3 +30,28 @@ usada quando não há nada melhor, e o log de reparo (`system_integrity_logs`) a
 duas fontes foi usada. PR: `claude/fix-nexus-auto-healing-data-fabricada-*`.
 
 - **Status**: RESOLVIDO (2026-12-09)
+
+## Execução (2026-12-10) — último resíduo da reauditoria: sem autenticação
+
+A reauditoria de 2026-12-05 também achou que a função não tinha nenhuma guarda
+de autenticação (ficha 07-06/06-06) — só checava o método (`POST`), aceitando
+qualquer portador da `anon key` (pública): a função não está em
+`supabase/config.toml`, então o `verify_jwt` da plataforma aceita a anon key.
+Os outros dois resíduos daquela reauditoria (data fabricada, heartbeat falso)
+já estavam corrigidos pelo PR #914, acima.
+
+**Corrigido**: guarda `requireInternalSecret` (o cron de `20261203200000` já
+manda `x-internal-secret`) ou `requireUser` (qualquer usuário autenticado) —
+não `service_role` como em `db-health-snapshot`, porque `RealtimeStatus.tsx:43`
+chama esta function direto do app, com a sessão de qualquer usuário logado
+(botão "Quick Audit" no `Header.tsx`), sem papel especial.
+
+**Verificado**: `npx tsc --noEmit` (0 erros); `npm run validate:no-console` (OK,
+164 arquivos); `npx vitest run` — 470 arquivos / 3864 testes, 0 falhas (inclui
+`tests/contracts/cors-onda5.spec.ts`, ajustado de 4→5 respostas pelo novo guard,
+e `tests/contracts/erro-generico-varredura.spec.ts`, inalterado — a mensagem de
+erro genérico não mudou). `deno test` NÃO VERIFICADO — binário `deno` ausente
+neste sandbox; o smoke test `index_test.ts` já tolera `status < 500`, que o
+novo 401 satisfaz.
+
+- **Status**: RESOLVIDO (2026-12-10)
