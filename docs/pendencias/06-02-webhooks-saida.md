@@ -77,3 +77,26 @@ ainda era anterior ao campo `entity`. Medido agora:
   posterior ao commit que o introduziu.
 
 Nada aqui depende do dono. A ficha fecha.
+
+## Execução (2026-12-10) — a tela prometia um disparo que não existe
+
+A re-auditoria de 2026-12-05 achou que o fechamento acima resolveu só a metade "tela" (CRUD de
+`freight_webhooks`), não a metade "disparo": `FreightWebhooks.tsx:216-219` dizia ao usuário "Endpoint que
+recebe o evento assinado" — afirmando uma capacidade que não existe em nenhum lugar do código. Confirmado:
+`grep -rn "freight_webhooks" supabase/functions/` continua vazio (zero disparador); `freight_webhooks` tem
+0 linhas em produção; nenhuma trigger `AFTER INSERT/UPDATE` em `entregas`/`cotacoes` lê essa tabela, ao
+contrário do padrão já aplicado para `client_webhooks` (`tr_webhook_entregas`/`tr_webhook_coletas` →
+`fn_webhook_status_alterado`, migration `20261203190000`, essa sim ativa).
+
+**Feito:** `FreightWebhooks.tsx` — texto trocado para "Cadastro do endpoint da transportadora... O envio
+automático de eventos para este endpoint ainda não foi implementado — nenhum evento é disparado hoje."
+Só texto estático, sem tocar schema, trigger ou função.
+
+**Fora do escopo:** implementar o disparo real (trigger em `entregas`/cotações lendo `freight_webhooks`
+por `event_type`, HTTP assinado via `net.http_post`, reaproveitando o padrão de
+`fn_webhook_status_alterado`) é feature nova — decisão/priorização do dono.
+
+**Verificado**: `npx vitest run src/components/transportadoras/FreightWebhooks.test.tsx` → 4/4; `npx tsc
+--noEmit` e `npx eslint` limpos.
+
+**Status**: RESOLVIDO (2026-12-10) para a honestidade da UI. Disparo real segue decisão do dono.
