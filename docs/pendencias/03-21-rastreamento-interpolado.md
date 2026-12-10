@@ -11,3 +11,24 @@
   (achado #6).~~ **Corrigido em 2026-12-09**: os 4 pontos de interpolação em
   `RastreamentoRealTime.tsx` (destino, statusLabel ×2, numero, previsão formatada) passam por
   `escapeHtml` de `MapboxMap.helpers.ts`, o mesmo helper já usado pelo resto do componente de mapa.
+
+## Execução (2026-12-10) — "botão sem ação" (segunda metade da linha 03-21 da auditoria)
+
+A mesma linha da re-auditoria de 2026-12-05 também achava um botão sem ação em
+`RastreamentoRealTime.tsx:739` (número da linha já deslocado pelo fix do XSS acima). Achado:
+as linhas "Gestor Logístico" e `{shipment.transportadora}` (seção "Equipe Responsável") tinham
+`cursor-pointer`, `group-hover:scale-110` e uma seta `ChevronRight` que reage ao hover — toda a
+linguagem visual de botão clicável — mas nenhum `onClick`. Confirmado que não há telefone, e-mail
+ou qualquer contato real associado a "Gestor Logístico" ou à transportadora neste componente
+(`grep` no arquivo não acha campo de contato no `shipment`): não dava para wirear uma ação real
+sem inventar dado.
+
+**Feito:** removido `cursor-pointer`, os efeitos de hover (`group`, `group-hover:*`) e o ícone
+`ChevronRight` das duas linhas — ficam como informação estática, sem fingir que reagem a clique.
+Import `ChevronRight` removido (ficou sem uso no arquivo).
+
+**Verificado**: `npx tsc --noEmit` e `npx eslint src/pages/RastreamentoRealTime.tsx` limpos;
+nenhum teste referenciava essas classes ou o ícone.
+
+**Status**: RESOLVIDO (2026-12-10) — os dois achados da linha 03-21 da re-auditoria (XSS e botão
+sem ação) estão fechados.
