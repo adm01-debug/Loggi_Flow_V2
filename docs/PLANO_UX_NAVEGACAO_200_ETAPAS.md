@@ -255,6 +255,17 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 > contraste: 24 arquivos / 139 testes verdes; `tsc --noEmit` limpo, ESLint limpo, warning budget dentro,
 > `validate:doc-paths` e `validate:agents-facts` OK.
 
+> **Etapa 058 fechada em 2026-12-10.** Dos tres achados, dois ja estavam corrigidos por outro agente
+> (a `AppSidebar` nao tem mais `<aside>` — hoje e um unico `<nav aria-label="Módulos do sistema">`
+> dentro do `aside` do layout — e `src/components/accessibility/SkipLinks.tsx` ja usa ancoras `#id` reais
+> com os tres destinos existentes). Faltava o `nav` do breadcrumb: o `MainLayout` envolvia o
+> `<Breadcrumbs>` em `<nav aria-label="Navegação breadcrumb">` e o componente traz o proprio
+> `<nav aria-label="Breadcrumb">`, entao o leitor de tela anunciava a mesma região duas vezes. O wrapper
+> passou a ser `<div>` com as mesmas classes (espacamento e animacao preservados).
+> Verificado: `tests/contracts/landmarks-navegacao.spec.ts` (3 casos: layout sem `nav` proprio e ainda
+> renderizando `<Breadcrumbs>` com o landmark dele; `AppSidebar` com um unico `nav` nomeado e sem `aside`;
+> layout com um unico `main` e um unico `aside`) — sem a correcao o primeiro caso falha, porque o
+> `MainLayout` da `main` tinha exatamente um `<nav`.
 ## Fase 3 — Histórico, breadcrumbs e orientação (045–062)
 
 | # | Etapa | O que fazer | Pronto quando |
@@ -272,7 +283,7 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | 055 | `PageHeader` em todas as páginas | Componente único com título, descrição, ações e slot de breadcrumb; adotado em lote (20 páginas). Lote 1 entregue: 17 páginas | Cabeçalho igual em toda a aplicação |
 | 056 | `PageHeader` — lote 2 | 20 páginas seguintes | — |
 | 057 | `PageHeader` — lote 3 | Páginas restantes; `document.title` sai do mesmo título | 61/61 rotas com cabeçalho e título coerentes |
-| 058 | Landmarks sem duplicação | `MainLayout.tsx:73-79` tem `<aside>` envolvendo outro `<aside>` (`AppSidebar.tsx:233`, fecha em `:559`); a `<nav aria-label="Navegação breadcrumb">` do layout envolve outra `nav aria-label="Breadcrumb"` (`Breadcrumbs.tsx:169-174`); e `AppSidebar.tsx:322` tem `nav` sem nome | Um landmark por região, com nome único |
+| ✅ 058 | Landmarks sem duplicação | `MainLayout.tsx:73-79` tem `<aside>` envolvendo outro `<aside>` (`AppSidebar.tsx:233`, fecha em `:559`); a `<nav aria-label="Navegação breadcrumb">` do layout envolve outra `nav aria-label="Breadcrumb"` (`Breadcrumbs.tsx:169-174`); e `AppSidebar.tsx:322` tem `nav` sem nome | Um landmark por região, com nome único |
 | ✅ 059 | Skip link que funciona | O terceiro link aponta para `id="search"` (`SkipLinks.tsx:11`), que não existe em nenhum elemento, e a função falha em silêncio; dar o id ao campo de busca do header ou remover o link | Os três atalhos levam a destinos reais |
 | ✅ 060 | Skip link com link real | `SkipLinks.tsx:28-46` usa `<Button onClick>` com `getElementById`/`scrollIntoView` em vez de `<a href="#id">`: trocar por âncora real, que o leitor de tela anuncia como atalho | Tab inicial oferece atalho navegável por teclado |
 | ✅ 061 | Mapa do site | Página `/mapa` (ou painel) gerada do registro, com busca e agrupamento: saída para quem se perdeu e inventário para o time | Usuário encontra qualquer tela em um lugar |
