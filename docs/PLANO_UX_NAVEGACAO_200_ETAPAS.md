@@ -221,7 +221,7 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | 023 | Um atalho Alt+← | Remover o listener de `Header.tsx:44-52` e deixar só `useKeyboardShortcuts.ts:66-73`, que segue com a lógica atual; ligá-lo ao `goBack` do provedor é a etapa 022, não condição desta | Alt+← volta uma página, não duas |
 | 024 | Login sem armadilha | `Auth.tsx:68,142,148,189` usa `navigate("/")` sem `replace`, deixando `/auth` no histórico | Depois de entrar, Voltar não cai na tela de login |
 | 025 | Voltar do header | Único controle no desktop: ícone `ArrowLeft`, `aria-label` dinâmico ("Voltar para Envios"), tooltip com o destino, nunca escondido | Posição fixa em todas as 61 rotas |
-| 026 | `PageBackButton` resolvido | Ou vira `hidden md:flex` sem duplicar o header, ou é removido; a prop `fallbackPath` declarada e nunca lida (`PageBackButton.tsx:8`) passa a funcionar | Um só Voltar por viewport |
+| ✅ 026 | `PageBackButton` resolvido | Ou vira `hidden md:flex` sem duplicar o header, ou é removido; a prop `fallbackPath` declarada e nunca lida (`PageBackButton.tsx:8`) passa a funcionar | Um só Voltar por viewport |
 | 027 | Voltar no mobile | Bottom nav mantém "Início" fixo e o Voltar sai do slot rotativo (hoje "Início" desaparece fora da raiz, `MobileBottomNav.tsx:150-165`) | Usuário sempre acha o início no celular |
 | 028 | Gesto de borda | `useTouchGestures.ts:33-37` dispara `navigate(-1)` na faixa 0–40px, a mesma do gesto nativo, protegido apenas por `pathname !== "/"` (`:34`): usar `goBack` com fallback, desligar onde o gesto nativo já existe e tirar `location` das dependências (`:50`), que hoje reinscreve os ouvintes a cada rota | Um swipe = um voltar |
 | 029 | Voltar no 404 | `NotFound.tsx:119-127` usa `navigate(-1)` cru, que não faz nada em acesso direto: usar `goBack`, oferecer início e busca | 404 nunca fica sem saída |
@@ -232,7 +232,7 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | 034 | Voltar de wizard | Dentro de fluxo multi-etapa, Voltar recua uma etapa, não sai do fluxo; sair pede confirmação (Fase 5) | Nenhum passo perdido por engano |
 | 035 | Voltar fecha modal | Com o estado do modal na URL (Fase 4), Voltar fecha o modal em vez de sair da página | Voltar com modal aberto nunca "pula" a tela |
 | 036 | Direção da animação | `PageTransition.tsx:36-39` lê `direction`, mas sua instância do hook tem `directionRef` próprio (`useNavigationHistory.tsx:68,144`) e recebe sempre `"none"`; com o provider (013), a animação passa a seguir ir/voltar | Transição comunica o sentido da navegação |
-| 037 | Estado desabilitado coerente | Hoje `PageBackButton.tsx:21` retorna `null` quando não pode voltar e `Header.tsx:105` renderiza o botão desabilitado com `opacity-30`; um só comportamento | Não há botão fantasma em nenhuma tela |
+| ✅ 037 | Estado desabilitado coerente | Hoje `PageBackButton.tsx:21` retorna `null` quando não pode voltar e `Header.tsx:105` renderiza o botão desabilitado com `opacity-30`; um só comportamento | Não há botão fantasma em nenhuma tela |
 | 038 | Voltar após salvar | Depois de salvar, ir para a listagem com `replace`, para o Voltar não reabrir o formulário enviado | Voltar após salvar não ressubmete nem confunde |
 | 039 | Voltar na busca | Resultado da busca abre o destino e o Voltar retorna à tela de origem, não à busca vazia | Fluxo de busca sem loop |
 | 040 | Voltar em links externos | `window.open` para etiqueta, comprovante e rastreio do parceiro em nova aba (com `noopener`), para o contexto não ser perdido | Nenhum link externo rouba a aba do app |
@@ -240,6 +240,21 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | 042 | Voltar com sessão expirada | `SessionTimeoutWarning` guarda a rota atual; após reautenticar, volta para onde estava | Expirar a sessão não joga o usuário para o início |
 | 043 | Testes do Voltar | `src/components/layout/__tests__`: Alt+← volta uma vez; deep link + Voltar vai ao pai; raiz desabilita; modal fecha antes de sair | Suíte cobre os 4 cenários |
 | 044 | E2E do Voltar | Playwright: login → listagem → detalhe → Voltar → mesma linha e filtro; mobile: swipe e bottom nav | Cenário verde em chromium e mobile |
+> **Etapas 026 e 037 fechadas em 2026-12-10.** ADR 0016 (`docs/adr/0016-navegacao-voltar.md`) foi lido e
+> prevalece: o `PageBackButton` **nao** entra no `MainLayout` — o desktop ja tem o Voltar do `Header`
+> (`hidden md:inline-flex`) e o mobile o da `MobileBottomNav`, entao o componente ficaria como segundo
+> botao no mesmo viewport. O ADR, porem, manda mante-lo para telas fora do `MainLayout`, e a unica sem
+> alternativa era `/auth`: `Auth.tsx` agora monta `<PageBackButton />` no canto superior esquerdo, acima
+> do `AnimatedBackground` (o `/auth` nao tem `Header` nem bottom nav e o navegador era a unica saida).
+> `fallbackPath` deixa de ser prop morta: sem historico e com fallback, o clique navega para o destino
+> declarado pela tela em vez de cair na home; sem historico e sem fallback, o botao **existe** desabilitado
+> (`opacity-30`), igual ao `Header` — era a inconsistencia da 037 (`return null`).
+> Verificado: `src/components/common/PageBackButton.test.tsx` (4 casos: volta pela pilha com
+> `goBack("pagina")`, `fallbackPath` navegando, desabilitado sem historico e sem fallback, `aria-label`
+> com o destino quando a tela passa `label`); `src/pages/Auth` + `src/components/common` + teste de
+> contraste: 24 arquivos / 139 testes verdes; `tsc --noEmit` limpo, ESLint limpo, warning budget dentro,
+> `validate:doc-paths` e `validate:agents-facts` OK.
+
 ## Fase 3 — Histórico, breadcrumbs e orientação (045–062)
 
 | # | Etapa | O que fazer | Pronto quando |

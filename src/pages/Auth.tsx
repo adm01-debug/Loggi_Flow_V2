@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useDestinoPosLogin } from "@/hooks/auth/useDestinoPosLogin";
 import { consumeSessionExpired } from "@/services/api/authService";
 import { useToast } from "@/hooks/ui/use-toast";
+import { PageBackButton } from "@/components/common/PageBackButton";
 import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { AnimatedBackground, AuthHeroSection } from "./auth/AuthHeroSection";
@@ -212,6 +213,11 @@ export default function Auth() {
 
   return (
     <div className="min-h-[100dvh] flex flex-col lg:flex-row bg-background relative overflow-hidden">
+      {/* ADR 0016 / etapa 026: fora do MainLayout nao existe Header nem
+          MobileBottomNav, entao o Voltar desta tela e o PageBackButton. */}
+      <div className="absolute top-4 left-4 z-20">
+        <PageBackButton />
+      </div>
       <AnimatedBackground />
       <AuthHeroSection />
       <AuthFormPanel
