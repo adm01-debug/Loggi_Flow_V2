@@ -126,7 +126,7 @@ describe("RTEPickupActions", () => {
     ).toBe("2026-12-10T10:00");
   });
 
-  it("cancela a coleta e notifica o chamador", () => {
+  it("pede confirmação antes de cancelar, e só cancela se confirmado", () => {
     const onActionComplete = vi.fn();
     render(
       <RTEPickupActions
@@ -135,6 +135,19 @@ describe("RTEPickupActions", () => {
       />,
     );
     fireEvent.click(botao(/Cancelar Coleta/));
+
+    // Clicar no botão só abre a confirmação — ainda não cancela nada.
+    expect(rteMock.cancelPickup).not.toHaveBeenCalled();
+    expect(confirmMock).toHaveBeenCalledTimes(1);
+    expect(confirmMock.mock.calls[0][0]).toMatchObject({
+      type: "danger",
+      description: expect.stringContaining("42"),
+    });
+
+    // Confirmar é o que de fato cancela o protocolo na Rodonaves.
+    act(() => {
+      confirmMock.mock.calls[0][0].onConfirm();
+    });
     expect(rteMock.cancelPickup).toHaveBeenCalledWith({ protocol: 42 });
     expect(onActionComplete).toHaveBeenCalledTimes(1);
   });
