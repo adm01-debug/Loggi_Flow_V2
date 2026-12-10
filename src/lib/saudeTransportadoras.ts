@@ -32,6 +32,11 @@ export interface CatalogoTransportadora {
   slug: string;
   label: string;
   operations: OperacaoTransportadora[];
+  /**
+   * Etapa 031: o gateway diz "configurado / não configurado" a partir dos
+   * segredos da edge. O valor da chave nunca chega aqui.
+   */
+  credenciais?: { configurado: boolean; faltando: string[] };
 }
 
 /** Colunas de `transportadoras` que a tela mostra (nenhuma credencial). */
@@ -69,6 +74,19 @@ export interface LinhaIntegracao {
   situacao: SituacaoIntegracao;
   /** R?tulo curto para o badge da tela. */
   situacaoLabel: string;
+  /**
+   * Etapa 031: resumo vindo do gateway ("configurado / não configurado").
+   * `null` quando a transportadora não tem credencial própria.
+   */
+  credenciais: { configurado: boolean; faltando: string[] } | null;
+}
+
+/** Texto da tela para o resumo de credenciais da etapa 031. */
+export function textoCredenciais(
+  credenciais: LinhaIntegracao["credenciais"],
+): "configurado" | "não configurado" | "sem credencial" {
+  if (!credenciais) return "sem credencial";
+  return credenciais.configurado ? "configurado" : "não configurado";
 }
 
 const SITUACAO_LABEL: Record<SituacaoIntegracao, string> = {
@@ -133,6 +151,7 @@ export function cruzarIntegracoes(
       cadastro,
       situacao,
       situacaoLabel: SITUACAO_LABEL[situacao],
+      credenciais: entrada.credenciais ?? null,
     };
   });
 
@@ -149,6 +168,7 @@ export function cruzarIntegracoes(
       cadastro,
       situacao: "sem_integracao",
       situacaoLabel: SITUACAO_LABEL.sem_integracao,
+      credenciais: null,
     });
   }
 

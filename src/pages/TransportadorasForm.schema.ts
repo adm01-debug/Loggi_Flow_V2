@@ -27,7 +27,6 @@ export const emptyForm = {
   score_performance: "",
   prazo_medio_dias: "",
   api_disponivel: false,
-  credentials: { api_key: "", api_user: "", api_password: "", endpoint: "" },
   non_api_config: {
     type: "whatsapp" as "whatsapp" | "email" | "portal",
     template: "",

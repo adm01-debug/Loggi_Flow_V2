@@ -122,7 +122,10 @@ export async function handler(req: Request): Promise<Response> {
 
   if (req.method === "GET") {
     return new Response(
-      JSON.stringify({ ok: true, carriers: gatewayCatalog(DEFAULT_CARRIER_ADAPTERS) }),
+      JSON.stringify({
+        ok: true,
+        carriers: gatewayCatalog(DEFAULT_CARRIER_ADAPTERS, Deno.env.toObject()),
+      }),
       {
         status: 200,
         headers: {

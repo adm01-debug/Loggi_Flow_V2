@@ -660,13 +660,53 @@ mesma chave. Leitura (`quote`, `track`, `coverage`) nunca é bloqueada.
 > e warning budget limpos.
 
 ### 031 — Credenciais por transportadora `[SEGREDO]`
-
-- [ ] Segredos `RODONAVES_*`, `LALAMOVE_*`, `MELHOR_ENVIO_*`, `TOTAL_EXPRESS_*` só no Supabase
-- [ ] Remover a coluna `transportadoras.credentials` do front (somente servidor)
-- [ ] Tela mostra só "configurado / não configurado"
-
+- [x] Segredos `RODONAVES_*`, `LALAMOVE_*`, `MELHOR_ENVIO_*`, `TOTAL_EXPRESS_*` só no Supabase
+- [x] Remover a coluna `transportadoras.credentials` do front (somente servidor)
+- [x] Tela mostra só "configurado / não configurado"
+- [ ] `[DDL]` Dropar a coluna `transportadoras.credentials` (sobra sem leitor)
 **Pronto quando:** nenhuma credencial chega ao navegador.
-
+> **Executado em 2026-12-10.** Diagnóstico: nenhuma Edge Function lia
+> `transportadoras.credentials` — `rodonaves-api:244` usa `RODONAVES_USERNAME`/
+> `RODONAVES_PASSWORD`, `lalamove-tracking:64` usa `LALAMOVE_API_KEY`/
+> `LALAMOVE_API_SECRET`, `melhor-envio-api:78` usa `MELHOR_ENVIO_TOKEN` e
+> total-express/frota não usam chave. A coluna era lida só pelo navegador via
+> RLS, e mesmo assim nunca servia para nada: credencial em texto no browser sem
+> leitor no servidor.
+>
+> `supabase/functions/_shared/carrierCredentials.ts` (novo, puro):
+> `SEGREDOS_POR_TRANSPORTADORA` (rodonaves, lalamove, melhor-envio e as chaves de
+> cada uma), `chavesDeSegredo`, `credenciaisConfiguradas` → `{ configurado, faltando }`
+> usando o `isSecretConfigured` de `_shared/secretConfig.ts` (vazio, espaços,
+> `<entre_sinais>` e qualquer valor contendo "placeholder" contam como não
+> configurado), `resumoDaTransportadora` (devolve slug, chaves, configurado,
+> faltando e o texto — nunca o valor), `todasAsChavesDeSegredo`.
+>
+> `_shared/carrierGateway.ts`: `GatewayCatalogEntry.credenciais?` (aditivo) e
+> `gatewayCatalog(adapters, env?)` preenchendo o resumo quando recebe `env`.
+> `carrier-gateway/index.ts` (GET) passa `Deno.env.toObject()`: o resumo é
+> calculado no servidor e o valor do segredo não sai na resposta.
+>
+> Front: removidos `interface CarrierCredentials`, o campo em `Transportadora`,
+> as gravações de insert/update e o preenchimento ao editar em
+> `src/pages/Transportadoras.tsx`; removido `credentials` do `emptyForm` em
+> `TransportadorasForm.schema.ts`; a aba "API" de `TransportadorasForm.tsx`
+> virou texto explicativo (sem input de chave, usuário ou senha).
+> `src/lib/saudeTransportadoras.ts`: `CatalogoTransportadora.credenciais?`,
+> `LinhaIntegracao.credenciais` (obrigatório, `null` nas órfãs), helper
+> `textoCredenciais` e a propagação em `cruzarIntegracoes`;
+> `src/pages/IntegracoesTransportadoras.tsx` mostra "configurado"/"não
+> configurado" com `data-testid="credenciais-<slug>"` e `title` listando as
+> chaves que faltam.
+>
+> Verificado: `tests/contracts/carrier-credentials.spec.ts` (6 casos, incluindo
+> prova de que o resumo não contém o valor da chave); `TransportadorasForm.cobertura.test.tsx`
+> agora garante que a aba "API" não pede credencial e que o formulário não tem
+> mais `credentials`; `Transportadoras.editar.cobertura.test.tsx` idem. Suíte de
+> `tests/contracts` + `src/pages` (118 arquivos, 1077 testes) verde,
+> `tsc --noEmit` limpo, warning budget 0/0/0 e `validate:doc-paths` OK.
+>
+> Pendente `[DDL]`/regra 8: dropar a coluna `transportadoras.credentials`, agora
+> sem nenhum leitor no código. Fica para PR de migration com o dono.
 ### 032 — Registro de chamadas
 
 - [ ] Tabela `carrier_api_calls` (transportadora, operação, status, latência, erro, usuário) `[DDL]`

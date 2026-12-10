@@ -23,6 +23,7 @@ import {
   bloqueioDeOperacao,
   mensagemBloqueio,
 } from "./carrierFlags.ts";
+import { credenciaisConfiguradas } from "./carrierCredentials.ts";
 import type { FeatureFlagRow } from "./featureFlags.ts";
 
 /** O que a tela (etapa 035) precisa saber: quem atende e o que cada um faz. */
@@ -30,6 +31,11 @@ export interface GatewayCatalogEntry {
   slug: CarrierSlug;
   label: string;
   operations: CarrierOperation[];
+  /**
+   * Etapa 031: "configurado / n?o configurado" sem dizer qual valor est?. S?
+   * quem monta o cat?logo conhece o `Deno.env`; o `slug` sozinho n?o basta.
+   */
+  credenciais?: { configurado: boolean; faltando: string[] };
 }
 
 export interface GatewayRequestBody {
@@ -87,11 +93,13 @@ function texto(valor: unknown): string {
 /** Catálogo estável para UI e para o erro "transportadora desconhecida". */
 export function gatewayCatalog(
   adapters: readonly CarrierAdapter[],
+  env?: Record<string, string | undefined>,
 ): GatewayCatalogEntry[] {
   return adapters.map((adapter) => ({
     slug: adapter.slug,
     label: adapter.label,
     operations: [...adapter.operations],
+    ...(env ? { credenciais: credenciaisConfiguradas(adapter.slug, env) } : {}),
   }));
 }
 

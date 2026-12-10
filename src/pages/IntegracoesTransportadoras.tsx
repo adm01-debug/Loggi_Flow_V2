@@ -28,6 +28,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useSaudeTransportadoras } from "@/hooks/logistics/useSaudeTransportadoras";
 import {
   operacaoDeTeste,
+  textoCredenciais,
   type EstadoDoTeste,
   type LinhaIntegracao,
   type SituacaoIntegracao,
@@ -143,6 +144,27 @@ function CartaoIntegracao({
                 {linha.cadastro.api_disponivel ? "sim" : "n?o"}
               </dd>
             </div>
+            {linha.credenciais && (
+              <div className="flex justify-between gap-2 text-[11px]">
+                <dt className="text-white/40">Credenciais</dt>
+                <dd
+                  data-testid={`credenciais-${linha.slug}`}
+                  className={cn(
+                    "font-medium",
+                    linha.credenciais.configurado
+                      ? "text-emerald-400"
+                      : "text-destructive",
+                  )}
+                  title={
+                    linha.credenciais.configurado
+                      ? "Segredos da Edge Function preenchidos"
+                      : `Faltando: ${linha.credenciais.faltando.join(", ")}`
+                  }
+                >
+                  {textoCredenciais(linha.credenciais)}
+                </dd>
+              </div>
+            )}
             <div className="flex justify-between gap-2">
               <dt className="text-white/40">Homologada</dt>
               <dd className="text-white/70">
