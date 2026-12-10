@@ -6,8 +6,9 @@ Protocolos de resposta rápida para manutenção da excelência 10/10.
 
 1. **Verificar Status Cloud:** painel do Supabase (projeto `jvfhclubfpxrtrrazrgr`) e dashboard do Vercel (projeto `loggi-flow-v2`, team `juca1`). **Não há Cloudflare** na frente da aplicação.
 2. **PWA Offline:** O sistema deve exibir o `OfflineBanner` automaticamente.
-3. **Rollback de Migration:** **não há script de contingência automático.** Existem 11 arquivos em
-   `supabase/rollbacks/`, um por migration que ganhou rollback — aplicar é manual, pelo workflow
+3. **Rollback de Migration:** **não há script de contingência automático.** Existem 68 arquivos em
+   `supabase/rollbacks/` (confira com `ls supabase/rollbacks/*.sql | wc -l` — este número desatualiza
+   a cada rollback novo), um por migration que ganhou rollback — aplicar é manual, pelo workflow
    `aplicar-migration.yml` (`workflow_dispatch`, digitando `APLICAR`) apontando o arquivo de rollback,
    ou direto no SQL editor do Supabase. Migration sem arquivo de rollback correspondente **não tem
    volta automática** (ficha `docs/pendencias/09-07-migrations-sem-rollback.md`).
