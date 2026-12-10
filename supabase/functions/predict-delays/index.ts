@@ -8,6 +8,7 @@ import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { getWeatherForRoutes } from "../_shared/weather.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { isFlagDisabled } from "../_shared/featureFlags.ts";
+import { requireUser } from "../_shared/auth.ts";
 
 const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY")!;
 
@@ -15,6 +16,17 @@ export const handler = async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Ficha 07-06: sem isto, a chave publica (anon) bastava para chamar, inclusive
+  // com force:true (gasta IA). Cliente manda sessao do usuario; o cron manda
+  // Bearer service_role via predict-delays-scheduled.
+  const auth = await requireUser(req);
+  if (!auth.ok) {
+    return new Response(JSON.stringify({ error: "unauthorized" }), {
+      status: 401,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   try {

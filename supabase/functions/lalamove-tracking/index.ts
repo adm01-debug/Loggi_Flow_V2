@@ -12,6 +12,7 @@ import { parseDriverId, parseOrderId } from "./parse.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { isFlagDisabled } from "../_shared/featureFlags.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { requireUser } from "../_shared/auth.ts";
 
 const LALAMOVE_SANDBOX_URL = "https://rest.sandbox.lalamove.com";
 const LALAMOVE_PRODUCTION_URL = "https://rest.lalamove.com";
@@ -101,6 +102,15 @@ serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Ficha 07-06: sem isto, a chave publica (anon) bastava para chamar.
+  const auth = await requireUser(req);
+  if (!auth.ok) {
+    return new Response(JSON.stringify({ error: "unauthorized" }), {
+      status: 401,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   let action: string | undefined;

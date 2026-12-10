@@ -16,6 +16,15 @@ const EXIGEM_REQUIRE_USER = [
   "check-rate-limit",
   "bitrix24-integration",
   "whatsapp-notification",
+  // Achado #4 da auditoria exaustiva de 2026-12-05 (ficha 07-06, segunda onda):
+  // só front (autenticado) e/ou edge→edge (service_role via invokeFunction).
+  "geocode-address",
+  "get-weather-data",
+  "lalamove-api",
+  "lalamove-tracking",
+  "normalize-freight-response",
+  "ocr-receipt-processor",
+  "predict-delays",
 ];
 
 /** Quem só o cron chama: x-internal-secret ou Bearer service_role. */
@@ -24,6 +33,18 @@ const EXIGEM_SEGREDO_INTERNO = [
   "db-health-weekly-report",
   "db-regression-monitor",
   "accuracy-weekly-digest",
+];
+
+/**
+ * Segunda onda (2026-12-05): front autenticado **e** cron no mesmo endpoint.
+ * O cron manda `x-internal-secret` (não service_role — o `apikey` dele é a
+ * anon key); o front manda a sessão do usuário. Por isso a checagem é
+ * condicional: só exige `requireUser` quando o segredo interno não veio.
+ */
+const EXIGEM_SEGREDO_OU_USUARIO = [
+  "accuracy-meta-monitor",
+  "nexus-auto-healing",
+  "rodonaves-api",
 ];
 
 /**
@@ -44,7 +65,8 @@ Deno.test("funções chamadas pelo front exigem requireUser", async () => {
   for (const nome of EXIGEM_REQUIRE_USER) {
     const src = await fonte(nome);
     assert(
-      src.includes('from "../_shared/auth.ts"'),
+      src.includes('from "../_shared/auth.ts"') ||
+        src.includes("from '../_shared/auth.ts'"),
       `${nome}: não importa os helpers de auth`,
     );
     assert(
@@ -92,14 +114,36 @@ Deno.test(
 );
 
 Deno.test(
-  "nenhuma das 11 voltou a tratar o Authorization como opcional",
+  "funções de front+cron exigem segredo interno ou requireUser",
+  async () => {
+    for (const nome of EXIGEM_SEGREDO_OU_USUARIO) {
+      const src = await fonte(nome);
+      assert(
+        src.includes("requireInternalSecret(req)"),
+        `${nome}: não chama requireInternalSecret(req)`,
+      );
+      assert(
+        src.includes("requireUser(req)"),
+        `${nome}: não chama requireUser(req)`,
+      );
+      assert(
+        src.includes("if (!auth.ok)"),
+        `${nome}: não recusa quando requireUser falha`,
+      );
+    }
+  },
+);
+
+Deno.test(
+  "nenhuma das 21 voltou a tratar o Authorization como opcional",
   async () => {
     const todas = [
       ...EXIGEM_REQUIRE_USER,
       ...EXIGEM_SEGREDO_INTERNO,
       ...EXIGEM_PAPEL,
+      ...EXIGEM_SEGREDO_OU_USUARIO,
     ];
-    assertEquals(todas.length, 11);
+    assertEquals(todas.length, 21);
     for (const nome of todas) {
       const src = await fonte(nome);
       const linhas = src.split("\n");

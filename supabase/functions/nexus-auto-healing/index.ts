@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 
 serve(async (req) => {
   const headers = getCorsHeaders(req);
@@ -15,6 +16,19 @@ serve(async (req) => {
       status: 405,
       headers: { ...headers, "Content-Type": "application/json" },
     });
+  }
+
+  // Ficha 07-06: sem isto, a chave publica (anon) bastava para disparar o
+  // auto-reparo. Cron interno manda x-internal-secret; botão da UI manda a
+  // sessão do usuário logado.
+  if (!requireInternalSecret(req)) {
+    const auth = await requireUser(req);
+    if (!auth.ok) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
+    }
   }
 
   try {

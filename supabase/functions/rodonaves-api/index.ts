@@ -2,6 +2,7 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import {
   requireString,
   requireNumber,
@@ -75,10 +76,7 @@ async function carregarDicionarioRodonaves(): Promise<DicionarioCodigos> {
       });
       return DICIONARIO_VAZIO;
     }
-    return criarDicionario(
-      (data ?? []) as LinhaCodigoRastreio[],
-      "rodonaves",
-    );
+    return criarDicionario((data ?? []) as LinhaCodigoRastreio[], "rodonaves");
   } catch (erro) {
     log.warn("[rodonaves-api] Dicion?rio de c?digos indispon?vel", {
       erro: erro instanceof Error ? erro.message : String(erro),
@@ -177,7 +175,12 @@ function erroDoGateway(
 ): RTEError {
   const traduzido = traduzErroDaRte(status, corpo);
   if (!traduzido) {
-    return new RTEError(mensagemTecnica, classifyStatus(status), status, gateway);
+    return new RTEError(
+      mensagemTecnica,
+      classifyStatus(status),
+      status,
+      gateway,
+    );
   }
   return new RTEError(mensagemTecnica, traduzido.code, status, gateway, {
     publica: traduzido.mensagem,
@@ -1686,6 +1689,19 @@ Deno.serve(async (req) => {
     return corsResponse(req);
   }
 
+  // Ficha 07-06: sem isto, a chave publica (anon) bastava para chamar. Cron
+  // interno (rte-gateway-health-check) manda x-internal-secret; UI manda a
+  // sessao do usuario logado.
+  if (!requireInternalSecret(req)) {
+    const auth = await requireUser(req);
+    if (!auth.ok) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+  }
+
   try {
     const rl = await checkRateLimit(req, "rodonaves-api", { maxRequests: 30 });
     if (!rl.allowed) {
@@ -1756,16 +1772,18 @@ Deno.serve(async (req) => {
         // legado `Tracking[]`, então normaliza para os dois nomes.
         const dicionarioCodigos = await carregarDicionarioRodonaves();
         const eventos = eventosOrdenados(result, dicionarioCodigos);
-        if (result != null && typeof result === "object" && eventos.length > 0) {
-          (result as Record<string, unknown>).Events = eventos.map(
-            (ev) => ({
-              EventCode: ev.evento.rawCode,
-              ProcedaCode: ev.evento.rawCode,
-              Description: ev.descricao ?? ev.evento.label,
-              EventDate: ev.data?.slice(0, 10) ?? "",
-              EventTime: ev.data?.slice(11, 16) ?? "",
-            }),
-          );
+        if (
+          result != null &&
+          typeof result === "object" &&
+          eventos.length > 0
+        ) {
+          (result as Record<string, unknown>).Events = eventos.map((ev) => ({
+            EventCode: ev.evento.rawCode,
+            ProcedaCode: ev.evento.rawCode,
+            Description: ev.descricao ?? ev.evento.label,
+            EventDate: ev.data?.slice(0, 10) ?? "",
+            EventTime: ev.data?.slice(11, 16) ?? "",
+          }));
           (result as Record<string, unknown>).Tracking = eventos.map((ev) => ({
             DataOcorrencia: ev.data?.slice(0, 10) ?? "",
             HoraOcorrencia: ev.data?.slice(11, 16) ?? "",
@@ -2317,7 +2335,8 @@ Deno.serve(async (req) => {
                     codigo: pendente.codigo,
                     conhecido: false,
                     observacoes:
-                      "Visto no sync de rastreio em " + new Date().toISOString(),
+                      "Visto no sync de rastreio em " +
+                      new Date().toISOString(),
                   })),
                   {
                     onConflict: "transportadora,sistema,codigo",
@@ -2325,12 +2344,15 @@ Deno.serve(async (req) => {
                   },
                 );
               } catch (erroPendente) {
-                log.warn("[rodonaves-api] Falha ao registrar c?digo desconhecido", {
-                  erro:
-                    erroPendente instanceof Error
-                      ? erroPendente.message
-                      : String(erroPendente),
-                });
+                log.warn(
+                  "[rodonaves-api] Falha ao registrar c?digo desconhecido",
+                  {
+                    erro:
+                      erroPendente instanceof Error
+                        ? erroPendente.message
+                        : String(erroPendente),
+                  },
+                );
               }
             }
             const newStatus = statusDoEvento(ultimo);
@@ -2449,7 +2471,9 @@ Deno.serve(async (req) => {
           code: error.code,
           gateway: error.gateway,
           error: error.detalhe?.publica ?? MENSAGEM_POR_CODIGO[error.code],
-          campos: error.detalhe?.campos.length ? error.detalhe.campos : undefined,
+          campos: error.detalhe?.campos.length
+            ? error.detalhe.campos
+            : undefined,
         }),
         {
           status,
