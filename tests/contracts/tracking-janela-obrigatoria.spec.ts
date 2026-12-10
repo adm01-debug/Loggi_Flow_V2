@@ -3,9 +3,15 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { TrackingDateRange } from "@/hooks/logistics/useTrackingAnalytics";
 
-const HOOK = join(process.cwd(), "src/hooks/logistics/useTrackingAnalytics.tsx");
+const HOOK = join(
+  process.cwd(),
+  "src/hooks/logistics/useTrackingAnalytics.tsx",
+);
 const src = readFileSync(HOOK, "utf8");
-const pagina = readFileSync(join(process.cwd(), "src/pages/Analytics.tsx"), "utf8");
+const pagina = readFileSync(
+  join(process.cwd(), "src/pages/Analytics.tsx"),
+  "utf8",
+);
 
 /** A assinatura exportada, do nome ate o `=> {`. */
 function assinatura(): string {
@@ -16,9 +22,9 @@ function assinatura(): string {
   return src.slice(inicio, fim);
 }
 
-/** A cadeia do query builder: do `.from('rastreamento_historico')` ate o `;`. */
+/** A cadeia do query builder: do `.from("rastreamento_historico")` ate o `;`. */
 function cadeiaDoServidor(): string {
-  const inicio = src.indexOf(".from('rastreamento_historico')");
+  const inicio = src.indexOf('.from("rastreamento_historico")');
   expect(inicio).toBeGreaterThan(-1);
   const fim = src.indexOf(";", inicio);
   expect(fim).toBeGreaterThan(inicio);
@@ -34,16 +40,22 @@ describe("useTrackingAnalytics: janela de datas obrigatoria (etapa 206, P-01)", 
 
   it("aplica os dois filtros sem if", () => {
     const cadeia = cadeiaDoServidor();
-    expect(cadeia).toContain(".gte('recorded_at', from.toISOString())");
-    expect(cadeia).toContain(".lte('recorded_at', to.toISOString())");
+    expect(cadeia).toContain('.gte("recorded_at", from.toISOString())');
+    expect(cadeia).toContain('.lte("recorded_at", to.toISOString())');
     expect(src).not.toContain("if (dateFrom)");
     expect(src).not.toContain("if (dateTo)");
   });
 
   it("monta a queryKey com a janela em ISO", () => {
-    expect(src).toContain(
-      "queryKey: ['tracking-analytics', user?.id, from.toISOString(), to.toISOString()]",
-    );
+    const inicio = src.indexOf("queryKey: [");
+    expect(inicio).toBeGreaterThan(-1);
+    const fim = src.indexOf("],", inicio);
+    expect(fim).toBeGreaterThan(inicio);
+    const chave = src.slice(inicio, fim);
+    expect(chave).toContain('"tracking-analytics"');
+    expect(chave).toContain("user?.id");
+    expect(chave).toContain("from.toISOString()");
+    expect(chave).toContain("to.toISOString()");
   });
 
   it("mantem o teto de 5000 — janela de data nao substitui teto", () => {
@@ -56,7 +68,9 @@ describe("useTrackingAnalytics: janela de datas obrigatoria (etapa 206, P-01)", 
     expect(pagina).toContain("useTrackingAnalytics(trackingRange)");
     expect(pagina).not.toContain("useTrackingAnalytics()");
     expect(pagina).toContain("const trackingRange = {");
-    expect(pagina).toContain("to: dateRange?.to || dateRange?.from || new Date(),");
+    expect(pagina).toContain(
+      "to: dateRange?.to || dateRange?.from || new Date(),",
+    );
   });
 
   it("a janela e obrigatoria no tipo, nao apenas na convencao", () => {

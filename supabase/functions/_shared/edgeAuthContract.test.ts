@@ -25,6 +25,9 @@ const EXIGEM_REQUIRE_USER = [
   "normalize-freight-response",
   "ocr-receipt-processor",
   "predict-delays",
+  // Ficha 03-19 (2026-12-10): o Nexus Blast registrava "Email Automático
+  // Enviado" sem mandar nada; esta function manda de verdade.
+  "send-cotacao-email",
 ];
 
 /** Quem só o cron chama: x-internal-secret ou Bearer service_role. */
@@ -135,7 +138,7 @@ Deno.test(
 );
 
 Deno.test(
-  "nenhuma das 21 voltou a tratar o Authorization como opcional",
+  "nenhuma das 22 voltou a tratar o Authorization como opcional",
   async () => {
     const todas = [
       ...EXIGEM_REQUIRE_USER,
@@ -143,7 +146,7 @@ Deno.test(
       ...EXIGEM_PAPEL,
       ...EXIGEM_SEGREDO_OU_USUARIO,
     ];
-    assertEquals(todas.length, 21);
+    assertEquals(todas.length, 22);
     for (const nome of todas) {
       const src = await fonte(nome);
       const linhas = src.split("\n");
