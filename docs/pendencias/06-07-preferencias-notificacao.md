@@ -17,3 +17,21 @@
   consultar `user_notification_preferences` — ou seja, a linha é criada e o front deixa de exibir. Para
   não gerar a notificação na origem (e não mandar e-mail), os triggers precisam ler a tabela, que é DDL
   em produção.
+
+## Reconfirmação (2026-12-10) — achado da auditoria 2026-12-05 confirmado no banco ao vivo, decisão do dono
+
+Re-verificado via `pg_get_functiondef` (MCP, somente leitura) das 6 funções `notify_*`
+(`notify_coleta_atrasada`, `notify_entrega_atrasada`, `notify_entrega_concluida`,
+`notify_frete_interno_concluido`, `notify_ocorrencia_registrada`, `notify_conquista_desbloqueada`):
+nenhuma referencia `user_notification_preferences`; todas fazem `INSERT INTO notifications SELECT ...
+FROM user_roles` sem filtro. Confirmado ainda ativas via `db_list_triggers`. Não existe envio de e-mail
+real nesse caminho hoje (nenhuma chama `resend-email`) — "e-mail gerado mesmo desligado" da frase da
+auditoria não corresponde a um envio real, só a exibição no sino é filtrada no cliente.
+
+**Decisão do dono (é DDL em produção)**: trocar o `INSERT ... FROM user_roles` por um `JOIN
+user_notification_preferences` (ou `LEFT JOIN` + `COALESCE(..., true)`) nas 6 funções, mapeando cada
+trigger para a coluna de preferência já usada no front (`useNotificationPreferences.tsx:31-44`). Também
+decidir a categoria de `notify_frete_interno_concluido` (não tem coluna própria hoje) e se a condição
+deve respeitar `notifications_push` como portão mestre. Efeito: notificações hoje sempre gravadas
+deixariam de ser gravadas para quem desligou a categoria — impacta qualquer relatório que dependa de
+`notifications` conter todo evento.
