@@ -268,6 +268,19 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 > `MainLayout` da `main` tinha exatamente um `<nav`.
 ## Fase 3 — Histórico, breadcrumbs e orientação (045–062)
 
+> **Etapa 075 fechada em 2026-12-10.** O `useConfirmExit` da `main` chamava `useBlocker`, que o proprio
+> roteador recusa fora de roteador de dados: montado em `BrowserRouter` ele lanca `invariant` no render e
+> derrubava `/configuracoes` (`Configuracoes.tsx:74`) e `/perfil` (`Profile.tsx:73`). O teste existente
+> passava porque usava `createMemoryRouter` (que **e** roteador de dados), mascarando a falha. A retencao
+> agora segue o caminho indicado nesta etapa: clique em link interno (menu, barra inferior, breadcrumb,
+> cartoes) e interceptado na captura do `document`, e os controles de Voltar/Avancar do app consultam a fila
+> `src/lib/guardaSaida.ts` (`tentarSair`) antes de navegar -- `useNavigationHistory.tsx` (`goBack`). O
+> `beforeunload` continua igual. Verificado: `src/hooks/common/useConfirmExit.test.tsx` (5 casos, agora com
+> `BrowserRouter`: renderiza sem lancar, `beforeunload` sujo e limpo, link interno sujo pede confirmacao e
+> link limpo segue direto); `tsc --noEmit`, ESLint dos 4 arquivos e 150 arquivos / 1297 testes da area.
+> Limite conhecido: o botao Voltar do navegador (fora do app) nao e interceptavel em `BrowserRouter`; para
+> cobri-lo o app precisa migrar para `createBrowserRouter`, decisao de arquitetura registrada na 075.
+
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
 | 045 | Breadcrumb hierárquico de verdade | `Breadcrumbs.tsx:82-129` define pai apontando para página irmã (Operações → `/envios`, Financeiro → `/custos`, Gamificação → `/ranking`); passar a usar `section` e `parent` do registro | Trilha reflete a estrutura do menu |
@@ -306,7 +319,7 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 | 072 | Toda exclusão confirma | Hoje excluem em um clique, sem nenhum diálogo: `AlertasCusto.tsx:549`, `Notificacoes.tsx:353`, `ConfiguracoesFrete.tsx:967`, `WebhookManager.tsx:92`, `ScheduledReportsManager.tsx:339`, `AdminADR.tsx:283` (exclusão física) e a ação em lote de `Notificacoes.tsx:282` (`.delete().in(...)`, `:170-178`). Todas passam pelo `useConfirm`, com o nome do registro no texto | Nenhuma exclusão em um clique |
 | 073 | Exclusão com desfazer `[AVALIAR]` | Onde a exclusão é lógica (`deleted_at`), o aviso de sucesso oferece "Desfazer" por 10 segundos. Levantar e decidir caso a caso as exclusões físicas: notificações (`Notificacoes.tsx:143-179`), decisões de arquitetura (`AdminADR.tsx:99-105`), alertas de custo (`useCostAlerts.tsx:273`), regras de frete (`ConfiguracoesFrete.tsx:139-145`), webhooks de cliente (`useClientWebhooks.tsx:92-95`) e relatórios agendados (`scheduled-reports/index.ts:55`) — cada uma vira exclusão lógica (pede coluna nova, decisão do dono) ou fica só com a confirmação da 072, registrado na tabela do plano | Cada exclusão tem destino escrito: desfazer ou confirmação, nada implícito |
 | 074 | Ações em lote conferem | `BulkActions` mostra quantos e quais registros serão afetados antes de executar | "Excluir 37 selecionados" diz o que são |
-| 075 | Saída protegida | `useConfirmExit` só registra `beforeunload` (F5 e fechar aba); o trecho de navegação interna é um comentário vazio (`useConfirmExit.ts:21-26`), então clicar no menu descarta o formulário em silêncio. Implementar o bloqueio de navegação interna — e `useBlocker` **não serve** enquanto o app usa `BrowserRouter` (`App.tsx:193`), que não é roteador de dados: ou migrar para `createBrowserRouter` (decisão de arquitetura, `[AVALIAR]`) ou interceptar na saída, cobrindo também os `NavLink` do menu (`AppSidebar.tsx:371,418`) e da barra inferior, não só as chamadas a `navigate` | Clicar no menu ou na barra inferior com formulário sujo pergunta antes |
+| ✅ 075 | Saída protegida | `useConfirmExit` só registra `beforeunload` (F5 e fechar aba); o trecho de navegação interna é um comentário vazio (`useConfirmExit.ts:21-26`), então clicar no menu descarta o formulário em silêncio. Implementar o bloqueio de navegação interna — e `useBlocker` **não serve** enquanto o app usa `BrowserRouter` (`App.tsx:193`), que não é roteador de dados: ou migrar para `createBrowserRouter` (decisão de arquitetura, `[AVALIAR]`) ou interceptar na saída, cobrindo também os `NavLink` do menu (`AppSidebar.tsx:371,418`) e da barra inferior, não só as chamadas a `navigate` | Clicar no menu ou na barra inferior com formulário sujo pergunta antes |
 | 076 | Esc e clique fora conscientes | Não existe **nenhum** `onEscapeKeyDown`/`onInteractOutside`/`onPointerDownOutside` no `src` inteiro: todo modal de formulário descarta o preenchido em silêncio (ex.: `Clientes.tsx:916-941`, `PickupDialog.tsx:201,456`). Formulário sujo passa a pedir confirmação; leitura fecha direto | Ninguém perde um formulário por um clique no fundo |
 | 077 | Modal com nome acessível | 5 `DialogContent` sem `DialogTitle` (entre eles `OnboardingWizard`, `WelcomeModal`, `LevelUpModal`, `ImageUploader`): título visível ou `VisuallyHidden` | Radix para de avisar e o leitor de tela anuncia o diálogo |
 | 078 | Sem modal sobre modal | Mapear os casos de diálogo aninhado e trocar por etapa dentro do mesmo painel | Nenhuma pilha de dois modais |
