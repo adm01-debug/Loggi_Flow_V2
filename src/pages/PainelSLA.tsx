@@ -94,7 +94,7 @@ const RISCO_STYLES: Record<
 
 export default function PainelSLA() {
   const { user } = useAuth();
-  const { metas, saveMetas, isSaving } = useSLAMetas();
+  const { metas, updateMetas, isSaving } = useSLAMetas();
   // Efeito colateral de proposito: o hook avisa (toast + linha em
   // `notifications`) as entregas criticas com os mesmos limiares da tela. A
   // lista em si ja e renderizada abaixo, por isso o retorno nao e usado.
@@ -244,9 +244,15 @@ export default function PainelSLA() {
   }, [items]);
 
   const salvarMetas = () => {
-    saveMetas(draftMetas);
-    setDialogOpen(false);
-    toast.success("Metas de SLA atualizadas");
+    updateMetas(draftMetas, {
+      onSuccess: () => {
+        setDialogOpen(false);
+        toast.success("Metas de SLA atualizadas");
+      },
+      onError: (error: Error) => {
+        toast.error("Erro ao salvar metas: " + error.message);
+      },
+    });
   };
 
   const isLoading = loadingEntregas || loadingColetas;
