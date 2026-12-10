@@ -104,17 +104,31 @@ export const ENTITY_FIELDS: Record<
 };
 
 /**
- * Gatilhos **oferecidos na UI**. Só `on_status_change` dispara de verdade hoje:
- * `useRuleTriggers.onStatusChange` é o único ponto que chama `evaluateRules`, a
- * partir de 17 telas. `on_create`, `on_update`, `low_performance` e `high_cost`
- * continuam no tipo `TriggerEvent` (regra antiga no banco pode usá-los) mas saíram
- * do seletor: oferecer gatilho que nunca dispara é prometer automação que não
- * existe. Fazê-los disparar é trabalho de servidor (trigger/edge) — ficha
- * `docs/pendencias/06-01-motor-regras.md`.
+ * Gatilhos **oferecidos na UI**, por entidade. `on_status_change` dispara no
+ * cliente (`useRuleTriggers.onStatusChange`, 17 telas). `on_create`/`on_update`
+ * já disparam no servidor para `coleta`/`entrega` (triggers `tr_regras_coletas`/
+ * `tr_regras_entregas` → `fn_regras_executar`, migration 20261203180000) — por
+ * isso só entram no seletor para essas duas entidades. `ocorrencia`/`frete` não
+ * têm trigger de servidor nenhum, então continuam só com `on_status_change`.
+ * `low_performance`/`high_cost` continuam fora do seletor em qualquer entidade:
+ * nenhum disparador (cliente ou servidor) os aciona — oferecê-los seria
+ * prometer automação que não existe. Ficha `docs/pendencias/06-01-motor-regras.md`.
  */
-export const TRIGGER_EVENTS: { value: TriggerEvent; label: string }[] = [
-  { value: "on_status_change", label: "Quando status mudar" },
-];
+export function getTriggerEventsForEntity(
+  entityType: EntityType,
+): { value: TriggerEvent; label: string }[] {
+  const base: { value: TriggerEvent; label: string }[] = [
+    { value: "on_status_change", label: "Quando status mudar" },
+  ];
+  if (entityType === "coleta" || entityType === "entrega") {
+    return [
+      { value: "on_create", label: "Quando for criado(a)" },
+      { value: "on_update", label: "Quando qualquer campo mudar" },
+      ...base,
+    ];
+  }
+  return base;
+}
 
 export const CONDITION_OPERATORS: {
   value: ConditionOperator;
