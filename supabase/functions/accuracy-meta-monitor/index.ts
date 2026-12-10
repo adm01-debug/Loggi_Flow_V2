@@ -6,6 +6,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
+import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import {
   decideEscalation,
   DEFAULT_ESCALATION,
@@ -42,6 +43,19 @@ export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Ficha 07-06: sem isto, a chave publica (anon) bastava para disparar o
+  // monitor. Cron interno manda x-internal-secret; chamada da UI manda a
+  // sessao do usuario logado.
+  if (!requireInternalSecret(req)) {
+    const auth = await requireUser(req);
+    if (!auth.ok) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
   }
 
   try {

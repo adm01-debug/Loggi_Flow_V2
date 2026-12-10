@@ -40,8 +40,12 @@ describe("campos do FluentValidation", () => {
   });
 
   it("aceita mensagem unica (string) alem da lista", () => {
-    const campos = camposDoErro({ errors: { Volumes: "must be greater than 0" } });
-    expect(campos).toEqual([{ campo: "Volumes", mensagem: "deve ser maior que zero" }]);
+    const campos = camposDoErro({
+      errors: { Volumes: "must be greater than 0" },
+    });
+    expect(campos).toEqual([
+      { campo: "Volumes", mensagem: "deve ser maior que zero" },
+    ]);
   });
 
   it("devolve lista vazia quando nao ha errors", () => {
@@ -72,7 +76,9 @@ describe("traducao do erro", () => {
   it("unidade nao localizada aponta o CEP de destino", () => {
     const erro = traduzErroDaRte(
       400,
-      JSON.stringify({ message: "Não localizada unidade para o CEP informado" }),
+      JSON.stringify({
+        message: "Não localizada unidade para o CEP informado",
+      }),
     );
     expect(erro?.mensagem).toContain("nao localizou uma unidade");
   });
@@ -93,7 +99,9 @@ describe("traducao do erro", () => {
 
   it("401/403 nao sao traduzidos aqui (tem codigo proprio)", () => {
     expect(traduzErroDaRte(401, "")).toBeNull();
-    expect(traduzErroDaRte(403, JSON.stringify({ message: "forbidden" }))).toBeNull();
+    expect(
+      traduzErroDaRte(403, JSON.stringify({ message: "forbidden" })),
+    ).toBeNull();
   });
 
   it("corpo vazio ou invalido nao quebra a traducao", () => {
@@ -104,14 +112,20 @@ describe("traducao do erro", () => {
 
 describe("gateway usa a traducao", () => {
   it("apiGet e apiMutate montam o erro pelo helper", () => {
-    expect(edge).toContain('throw erroDoGateway(gateway, `GET ${path} failed`, res.status, body);');
+    expect(edge).toContain(
+      "throw erroDoGateway(gateway, `GET ${path} failed`, res.status, body);",
+    );
     expect(edge).toContain("${method} ${path} failed");
     expect(edge).toContain("function erroDoGateway(");
   });
 
   it("resposta devolve a mensagem publica e os campos", () => {
-    expect(edge).toContain("error.detalhe?.publica ?? MENSAGEM_POR_CODIGO[error.code]");
-    expect(edge).toContain("campos: error.detalhe?.campos.length ? error.detalhe.campos : undefined");
+    expect(edge).toContain(
+      "error.detalhe?.publica ?? MENSAGEM_POR_CODIGO[error.code]",
+    );
+    expect(edge).toContain(
+      "campos: error.detalhe?.campos.length\n            ? error.detalhe.campos\n            : undefined,",
+    );
   });
 
   it("o corpo cru do parceiro continua indo para o log, cortado em 500", () => {

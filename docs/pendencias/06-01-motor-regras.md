@@ -67,3 +67,36 @@ passed (5) | Tests 27 passed (27)`; os 19 novos estão em
   de fato. O lugar certo é o servidor (trigger no banco ou edge function reagindo à mudança), porque o
   motor hoje roda no navegador de quem está com a tela aberta: regra que depende de evento de criação
   não pode depender de alguém ter o app aberto. É DDL/arquitetura.
+
+## Execução (2026-12-10) — `on_create`/`on_update` já disparam no servidor desde 2026-12-03; só a UI não sabia
+
+A re-auditoria de 2026-12-05 achou o comentário acima de `TRIGGER_EVENTS` (useBusinessRules.tsx) dizendo
+que `on_create`/`on_update` "nunca disparam" e que ligá-los "é trabalho de servidor" — isso ficou
+desatualizado pela própria "Execução (2026-12-03)" registrada mais acima nesta ficha: a migration
+`20261203180000_motor_regras_servidor.sql` já aplicou `tr_regras_coletas`/`tr_regras_entregas`, testados
+em produção, e confirmados ainda ativos hoje via `db_list_triggers` no banco oficial. Ou seja: o servidor
+já faz a parte dele para `coleta`/`entrega` desde 2026-12-03; só a UI continuava sem oferecer o gatilho.
+`low_performance`/`high_cost` continuam genuinamente sem nenhum disparador (nem cliente, nem servidor) —
+esses sim seguem fora do seletor.
+
+**Feito:**
+
+- `src/hooks/logistics/useBusinessRules.tsx` — `TRIGGER_EVENTS` (array fixo) trocado por
+  `getTriggerEventsForEntity(entityType)`: para `coleta`/`entrega` devolve `on_create`, `on_update` e
+  `on_status_change`; para `ocorrencia`/`frete` (sem trigger de servidor) devolve só
+  `on_status_change`. `low_performance`/`high_cost` continuam fora em qualquer entidade.
+- `src/components/automation/RuleEditor.tsx` — usa `getTriggerEventsForEntity(entityType)` para montar
+  a lista de gatilhos; ao trocar a entidade, se o gatilho atual não for suportado pela nova entidade
+  (ex.: ir de "coleta" com `on_create` para "ocorrência"), volta para `on_status_change` automaticamente.
+- `src/hooks/logistics/getTriggerEventsForEntity.test.ts` (novo) — 5 casos: coleta/entrega oferecem
+  on_create/on_update, ocorrência/frete não oferecem, e low_performance/high_cost nunca aparecem.
+
+**Fora do escopo**: estender trigger de servidor para `ocorrencia`/`frete`, ou dar disparador a
+`low_performance`/`high_cost`, é DDL/arquitetura nova — decisão do dono, não incluída aqui.
+
+**Verificado**: `npx vitest run src/hooks/logistics/getTriggerEventsForEntity.test.ts
+src/hooks/logistics/useBusinessRuleEngine.test.tsx` → 12/12 passando; `npx tsc --noEmit` e `npx eslint`
+nos 3 arquivos tocados limpos.
+
+**Status**: RESOLVIDO (2026-12-10) para a parte de UI/honestidade do comentário. Estender o motor de
+servidor a mais entidades/gatilhos continua decisão do dono.

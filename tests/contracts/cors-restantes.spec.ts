@@ -15,7 +15,8 @@ const FUNCOES: Record<string, { respostas: number; comHeaders: number }> = {
   // +1: o 403 do gateway desligado (`respostaGatewayInativo`, ficha 09-10), usado nos dois
   // caminhos tratados (messages.upsert e generic_api) e com `...headers` espalhado.
   "nexus-webhook-receiver": { respostas: 14, comHeaders: 8 },
-  "get-weather-data": { respostas: 3, comHeaders: 2 },
+  // +1 resposta / +1 header: 401 do requireUser (ficha 07-06)
+  "get-weather-data": { respostas: 4, comHeaders: 3 },
 };
 
 const ler = (fn: string) =>

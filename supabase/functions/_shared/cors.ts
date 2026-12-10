@@ -3,7 +3,10 @@
  *
  * `ALLOWED_ORIGINS` aceita uma lista separada por vírgula. Quando a origem da
  * requisição estiver na lista, ela é ecoada (permitindo credenciais); caso
- * contrário cai no primeiro item configurado ou em `*`.
+ * contrário cai no primeiro item configurado. Sem `ALLOWED_ORIGINS` configurada
+ * (variável ausente ou vazia), a lista fica vazia e nenhum `Access-Control-
+ * Allow-Origin` é emitido — falha fechada, em vez do antigo padrão `*`. Não
+ * afeta chamadas servidor-a-servidor nem cron (o navegador é quem aplica CORS).
  */
 
 import { REQUEST_ID_HEADER, registrarRequestId } from "./requestId.ts";
@@ -19,7 +22,7 @@ const BASE_HEADERS: Record<string, string> = {
 };
 
 function allowedOrigins(): string[] {
-  return (Deno.env.get("ALLOWED_ORIGINS") || "*")
+  return (Deno.env.get("ALLOWED_ORIGINS") || "")
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);
@@ -28,7 +31,9 @@ function allowedOrigins(): string[] {
 /** Headers CORS estáticos (compatibilidade com funções antigas). */
 export const corsHeaders: Record<string, string> = {
   ...BASE_HEADERS,
-  "Access-Control-Allow-Origin": allowedOrigins()[0] || "*",
+  ...(allowedOrigins()[0]
+    ? { "Access-Control-Allow-Origin": allowedOrigins()[0] }
+    : {}),
 };
 
 /**
@@ -63,7 +68,7 @@ export function getCorsHeaders(req?: Request): Record<string, string> {
   return {
     ...BASE_HEADERS,
     ...correlacao,
-    "Access-Control-Allow-Origin": list[0] || "*",
+    ...(list[0] ? { "Access-Control-Allow-Origin": list[0] } : {}),
     Vary: "Origin",
   };
 }

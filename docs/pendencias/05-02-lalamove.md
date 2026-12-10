@@ -54,3 +54,29 @@ Verificado: `npx tsc --noEmit` limpo; `npx eslint` limpo; `npm run validate:no-c
 
 Observação: `createOrder` não é chamado por nenhuma tela hoje (só `getQuotation` em
 `CotacaoMultiCanal.tsx:294`); a persistência fica pronta para quando a criação de pedido ganhar UI.
+
+## Execução (2026-12-10) — achado da auditoria 2026-12-05, RESOLVIDO
+
+A auditoria encontrou dois defeitos novos, que o item 3 acima não cobria:
+
+1. **Cotação com coordenadas falsas**: `CotacaoMultiCanal.tsx` chamava `lalamove.getQuotation` com
+   `{ lat: 0, lng: 0, address: cepOrigem }` para origem e destino — a Lalamove cobra por distância real
+   entre os pontos, então a cotação saía calculada a partir do meio do Atlântico, sem nunca avisar.
+   **Corrigido**: geocodifica os CEPs via `useGeocoding().geocodeAddress` (helper já existente, usa
+   `geocode-address`) antes de montar os `stops`; se a geocodificação falhar, lança erro em vez de seguir
+   com coordenada inválida — extraído para `cotarLalamove()` para não inflar a complexidade cognitiva do
+   laço de canais automáticos.
+2. **Analytics corrompida pelo lat/lng=0 do pedido**: a linha inicial `pedido_criado` que `createOrder`
+   grava em `rastreamento_historico` (item 3 acima) usa `latitude: 0, longitude: 0` como sentinela — a
+   coluna é `NOT NULL` sem default, confirmado no catálogo (`information_schema.columns`), então não há
+   como omitir. `useTrackingAnalytics.tsx` somava essa linha na distância/velocidade de **todo** pedido,
+   criando um "trecho" fantasma até o meio do Atlântico na primeira iteração. **Corrigido**: filtra pontos
+   `lat===0 && lng===0` antes do cálculo (`analyzeTrackingData`, agora exportado e testado em
+   `useTrackingAnalytics.test.ts`). Hoje sem efeito em produção — `select count(*) from
+rastreamento_historico` = 0 linhas (integração ainda com `lalamove_enabled` desligada) — mas corrige o
+   cálculo antes que a integração entre em uso real.
+3. **`lalamove-api` sem auth** (`index.ts:78+`, citado pela mesma linha da auditoria): já corrigido na
+   PR #913 (ficha 07-06, segunda onda) — não duplicado aqui.
+
+**Verificado**: `npx vitest run src/hooks/logistics/useTrackingAnalytics.test.ts` (2 testes, passou);
+`npm run typecheck` limpo; `npx eslint` 0 erros/0 warnings nos arquivos tocados.

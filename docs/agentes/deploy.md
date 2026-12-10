@@ -5,7 +5,7 @@ Ler quando for confirmar um deploy, mexer em env vars do Vercel, domínio ou dep
 | O que                      | Valor                                                                                                                                                                                                                                                                                   |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Projeto Vercel             | `loggi-flow-v2` (`prj_nlhANvvSlulm7XwtN46kKeMhEKdw`)                                                                                                                                                                                                                                    |
-| Team                       | `juca1` (`team_QyN41X0q8hrqhW80AwokbFLv`)                                                                                                                                                                                                                                               |
+| Team                       | `tipromos-projects` (`team_RYtxTa2SnebW6ylLtaurvM2K`)                                                                                                                                                                                                                                               |
 | URL de produção            | `https://loggi-flow-v2.vercel.app` (também é a `homepage` do repo no GitHub)                                                                                                                                                                                                            |
 | Aliases                    | `loggi-flow-v2-juca1.vercel.app`, `loggi-flow-v2-git-main-juca1.vercel.app`                                                                                                                                                                                                             |
 | Framework / build / output | Vite + React · `npm run build` (roda `prebuild` = `validate-csp`) · `dist/` · Node **24.x** no Vercel (a CI do GitHub usa Node 20)                                                                                                                                                      |
@@ -63,7 +63,7 @@ horários.
   `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SENTRY_DSN`, `VITE_CD_ORIGEM_LAT`,
   `VITE_CD_ORIGEM_LNG`. Lista anterior ("N8N, GOOGLE_MAPS, APP_NAME, APP_ENV, ENABLE_*") era falsa — nenhum
   arquivo de `src/` ou do `vite.config.ts` as lia.
-- **Limpeza feita em 2026-12-05 (Vercel, projeto `juca1/loggi-flow-v2`):** **34 vars apagadas** (production
+- **Limpeza feita em 2026-12-05 (Vercel, projeto `tipromos-projects/loggi-flow-v2`):** **34 vars apagadas** (production
   + as poucas que existiam em preview), sobrando exatamente as cinco acima. Saíram: os 13 segredos de servidor
   (`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWT_SECRET`, `POSTGRES_*`, `LALAMOVE_*`), as
   6 mortas da integração Supabase↔Vercel (`NEXT_PUBLIC_SUPABASE_*`, `SUPABASE_ANON_KEY`,

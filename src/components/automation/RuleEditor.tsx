@@ -41,7 +41,7 @@ import {
   ActionType,
   ConditionOperator,
   ENTITY_FIELDS,
-  TRIGGER_EVENTS,
+  getTriggerEventsForEntity,
   CONDITION_OPERATORS,
   ACTION_TYPES,
   CreateRuleInput,
@@ -91,6 +91,7 @@ export function RuleEditor({ open, onOpenChange, editRule }: RuleEditorProps) {
   );
 
   const availableFields = ENTITY_FIELDS[entityType] || [];
+  const availableTriggerEvents = getTriggerEventsForEntity(entityType);
 
   const addCondition = () => {
     setConditions([
@@ -185,7 +186,18 @@ export function RuleEditor({ open, onOpenChange, editRule }: RuleEditorProps) {
                 <Label>Entidade</Label>
                 <Select
                   value={entityType}
-                  onValueChange={(v) => setEntityType(v as EntityType)}
+                  onValueChange={(v) => {
+                    const novaEntidade = v as EntityType;
+                    setEntityType(novaEntidade);
+                    // A entidade escolhida pode não suportar o gatilho atual (ex.:
+                    // só coleta/entrega disparam on_create/on_update no servidor).
+                    // Voltar para on_status_change evita deixar a regra com um
+                    // gatilho que a nova entidade nunca dispara.
+                    const suportado = getTriggerEventsForEntity(
+                      novaEntidade,
+                    ).some((e) => e.value === triggerEvent);
+                    if (!suportado) setTriggerEvent("on_status_change");
+                  }}
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -208,7 +220,7 @@ export function RuleEditor({ open, onOpenChange, editRule }: RuleEditorProps) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {TRIGGER_EVENTS.map((e) => (
+                    {availableTriggerEvents.map((e) => (
                       <SelectItem key={e.value} value={e.value}>
                         {e.label}
                       </SelectItem>

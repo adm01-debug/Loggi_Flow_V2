@@ -70,6 +70,7 @@ const Seguranca = lazy(() => import("./pages/Seguranca"));
 const RateLimitDashboard = lazy(() => import("./pages/RateLimitDashboard"));
 const GestaoRodonaves = lazy(() => import("./pages/GestaoRodonaves"));
 const GestaoMelhorEnvio = lazy(() => import("./pages/GestaoMelhorEnvio"));
+const IntegracoesTransportadoras = lazy(() => import("./pages/IntegracoesTransportadoras"));
 const DashboardExecutivo = lazy(() => import("./pages/DashboardExecutivo"));
 const InteligenciaFrete = lazy(() => import("./pages/InteligenciaFrete"));
 const CotacaoMultiCanal = lazy(() => import("./pages/CotacaoMultiCanal"));
@@ -214,6 +215,7 @@ function AppRoutes() {
         <Route path="/logistica-reversa" element={<ProtectedRoute><LogisticaReversa /></ProtectedRoute>} />
         <Route path="/gestao-rodonaves" element={<ProtectedRoute><GestaoRodonaves /></ProtectedRoute>} />
         <Route path="/melhor-envio" element={<ProtectedRoute><GestaoMelhorEnvio /></ProtectedRoute>} />
+        <Route path="/integracoes-transportadoras" element={<ProtectedRoute requiredRole="admin"><IntegracoesTransportadoras /></ProtectedRoute>} />
         <Route path="/dashboard-executivo" element={<ProtectedRoute><DashboardExecutivo /></ProtectedRoute>} />
         <Route path="/inteligencia-frete" element={<ProtectedRoute><InteligenciaFrete /></ProtectedRoute>} />
         <Route path="/cotacao-multicanal" element={<ProtectedRoute><CotacaoMultiCanal /></ProtectedRoute>} />

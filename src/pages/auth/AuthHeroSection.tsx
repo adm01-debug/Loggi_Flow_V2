@@ -49,7 +49,7 @@ const testimonials = [
     company: "LogiFlow",
     avatar: "A",
     content:
-      "Modelos preditivos sinalizam entregas com risco de atraso antes de elas acontecerem, ativando correção automática.",
+      "Modelos preditivos sinalizam entregas com risco de atraso antes de elas acontecerem.",
     rating: 5,
   },
   {
@@ -58,7 +58,7 @@ const testimonials = [
     company: "LogiFlow",
     avatar: "F",
     content:
-      "Seleção automática da transportadora por custo e prazo, com conciliação e OCR de comprovantes integrados.",
+      "Seleção automática da transportadora por custo e prazo, com conciliação financeira integrada.",
     rating: 5,
   },
   {

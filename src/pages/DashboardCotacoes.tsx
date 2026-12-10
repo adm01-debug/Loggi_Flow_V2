@@ -411,7 +411,8 @@ export default function DashboardCotacoes() {
                     header: "Transportadora",
                     priority: 1,
                     className: "font-medium",
-                    render: (cotacao) => cotacao.transportadora?.nome_fantasia || "N/A",
+                    render: (cotacao) =>
+                      cotacao.transportadora?.nome_fantasia || "N/A",
                   },
                   {
                     key: "trecho",
@@ -434,7 +435,10 @@ export default function DashboardCotacoes() {
                     header: "Status",
                     priority: 1,
                     render: (cotacao) => (
-                      <StatusBadge status={cotacao.status} retryCount={cotacao.retry_count} />
+                      <StatusBadge
+                        status={cotacao.status}
+                        retryCount={cotacao.retry_count}
+                      />
                     ),
                   },
                   {
@@ -443,7 +447,9 @@ export default function DashboardCotacoes() {
                     priority: 1,
                     render: (cotacao) =>
                       cotacao.valor_cotado ? (
-                        <span className="font-semibold">R$ {cotacao.valor_cotado.toFixed(2)}</span>
+                        <span className="font-semibold">
+                          R$ {cotacao.valor_cotado.toFixed(2)}
+                        </span>
                       ) : (
                         <span className="text-muted-foreground">—</span>
                       ),
@@ -452,13 +458,16 @@ export default function DashboardCotacoes() {
                     key: "prazo",
                     header: "Prazo",
                     priority: 2,
-                    render: (cotacao) => (cotacao.prazo_dias ? `${cotacao.prazo_dias}d` : "—"),
+                    render: (cotacao) =>
+                      cotacao.prazo_dias ? `${cotacao.prazo_dias}d` : "—",
                   },
                   {
                     key: "expira",
                     header: "Expira em",
                     priority: 2,
-                    render: (cotacao) => <TimeRemaining expiresAt={cotacao.expires_at} />,
+                    render: (cotacao) => (
+                      <TimeRemaining expiresAt={cotacao.expires_at} />
+                    ),
                   },
                   {
                     key: "acoes",
@@ -643,6 +652,10 @@ export default function DashboardCotacoes() {
                 </div>
               )}
               {selectedCotacao?.status === "pendente" && (
+                // Nada aqui reenvia a cotação a transportadora nenhuma — não existe
+                // chamada de gateway/webhook de saída para isso (ficha 03-20). O botão
+                // só grava uma nota de acompanhamento manual; o rótulo e o texto do log
+                // não podem prometer um reenvio que não acontece.
                 <Button
                   variant="outline"
                   className="w-full gap-2 text-xs"
@@ -654,16 +667,16 @@ export default function DashboardCotacoes() {
                       workflow_logs: [
                         ...(selectedCotacao.workflow_logs ?? []),
                         {
-                          action: "retentativa_manual",
+                          action: "nota_acompanhamento_manual",
                           timestamp: new Date().toISOString(),
                           details:
-                            "Retentativa disparada manualmente pelo usuário",
+                            "Operador registrou acompanhamento manual (nenhum reenvio automático à transportadora)",
                         },
                       ],
                     });
                   }}
                 >
-                  <RotateCcw className="w-3.5 h-3.5" /> Forçar Retentativa
+                  <RotateCcw className="w-3.5 h-3.5" /> Registrar Acompanhamento
                 </Button>
               )}
             </div>

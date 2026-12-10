@@ -41,6 +41,8 @@ import {
 } from "@/hooks/logistics/useCotacoesMulticanal";
 import { useLalamoveOrders } from "@/hooks/logistics/useLalamoveOrders";
 import { useEvolutionWhatsApp } from "@/hooks/integrations/useEvolutionWhatsApp";
+import { useCotacaoEmail } from "@/hooks/integrations/useCotacaoEmail";
+import { useGeocoding } from "@/hooks/integrations/useGeocoding";
 import { paraWhatsappE164 } from "@/lib/telefoneWhatsapp";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
@@ -123,6 +125,8 @@ export default function CotacaoMultiCanal() {
   // como pendente "sem instancia configurada no front". `list_instances` diz
   // quais conexoes existem, e agora o envio sai daqui.
   const { sendCotacao, instancias } = useEvolutionWhatsApp();
+  const { sendCotacaoEmail } = useCotacaoEmail();
+  const { geocodeAddress } = useGeocoding();
   const [instanciaWhatsapp, setInstanciaWhatsapp] = useState("");
   const conexoesWhatsapp = instancias.data ?? [];
   // Com uma conexao so, escolher nao e decisao: e clique a mais.
@@ -168,7 +172,11 @@ export default function CotacaoMultiCanal() {
   const [blastCancelado, setBlastCancelado] = useState(false);
   const [statusCanais, setStatusCanais] = useState<
     Record<CanalAutomatico, StatusCanal>
-  >({ Rodonaves: "aguardando", "Melhor Envio": "aguardando", Lalamove: "aguardando" });
+  >({
+    Rodonaves: "aguardando",
+    "Melhor Envio": "aguardando",
+    Lalamove: "aguardando",
+  });
   const [falhasCanais, setFalhasCanais] = useState<
     Partial<Record<CanalAutomatico, string>>
   >({});
@@ -234,15 +242,58 @@ export default function CotacaoMultiCanal() {
     });
   };
 
+  // Ficha 05-02: ia com lat:0,lng:0 (meio do Atlântico) — a Lalamove cobra por
+  // distância real entre os pontos, então a cotação saía errada sem nunca
+  // avisar. Geocodifica o CEP antes de cotar. Extraído para não inflar a
+  // complexidade cognitiva de consultarCanaisAutomaticos.
+  const cotarLalamove = async (
+    cepOrigem: string,
+    cepDestino: string,
+    disponiveis: TransportadoraComCanal[],
+  ) => {
+    const [geoOrigem, geoDestino] = await Promise.all([
+      geocodeAddress(cepOrigem),
+      geocodeAddress(cepDestino),
+    ]);
+    if (!geoOrigem.coordinates || !geoDestino.coordinates) {
+      throw new Error(
+        "Não foi possível localizar o endereço de origem/destino para a Lalamove",
+      );
+    }
+    const res = await lalamove.getQuotation.mutateAsync({
+      stops: [
+        {
+          lat: geoOrigem.coordinates.lat,
+          lng: geoOrigem.coordinates.lng,
+          address: cepOrigem,
+        },
+        {
+          lat: geoDestino.coordinates.lat,
+          lng: geoDestino.coordinates.lng,
+          address: cepDestino,
+        },
+      ],
+    });
+    if (!res?.priceBreakdown) {
+      throw new Error("A Lalamove não retornou preço");
+    }
+    registrarCotacaoExterna(disponiveis, {
+      nome: "Lalamove",
+      valor_cotado: parseFloat(res.priceBreakdown.total),
+      prazo_dias: 1,
+      observacoes: "Cotação automática Lalamove",
+    });
+  };
+
   // Etapas 095/096: dispara os canais automáticos um a um, guardando status e
   // mensagem de erro de cada um. `somente` repete só o que falhou.
   const consultarCanaisAutomaticos = async (
     disponiveis: TransportadoraComCanal[],
     somente?: CanalAutomatico[],
   ) => {
-    const alvos = somente ?? CANAIS_AUTOMATICOS.filter(
-      (c) => c !== "Lalamove" || lalamoveAtiva,
-    );
+    const alvos =
+      somente ??
+      CANAIS_AUTOMATICOS.filter((c) => c !== "Lalamove" || lalamoveAtiva);
     if (alvos.length === 0) return;
 
     const peso = parseFloat(pesoKg);
@@ -314,21 +365,7 @@ export default function CotacaoMultiCanal() {
               });
             });
           } else {
-            const res = await lalamove.getQuotation.mutateAsync({
-              stops: [
-                { lat: 0, lng: 0, address: cepOrigem },
-                { lat: 0, lng: 0, address: cepDestino },
-              ],
-            });
-            if (!res?.priceBreakdown) {
-              throw new Error("A Lalamove não retornou preço");
-            }
-            registrarCotacaoExterna(disponiveis, {
-              nome: "Lalamove",
-              valor_cotado: parseFloat(res.priceBreakdown.total),
-              prazo_dias: 1,
-              observacoes: "Cotação automática Lalamove",
-            });
+            await cotarLalamove(cepOrigem, cepDestino, disponiveis);
           }
           setStatusCanais((atual) => ({ ...atual, [canal]: "ok" }));
         } catch (e) {
@@ -460,6 +497,34 @@ export default function CotacaoMultiCanal() {
     );
   };
 
+  // Sem regex de duas quantificadoras encadeadas (backtracking superlinear);
+  // checagem simples equivalente a "um @, domínio com ponto, sem espaço/<>".
+  const emailValido = (email: string): boolean => {
+    if (!email || /[\s<>]/.test(email)) return false;
+    const arroba = email.indexOf("@");
+    if (arroba <= 0 || arroba !== email.lastIndexOf("@")) return false;
+    const dominio = email.slice(arroba + 1);
+    return dominio.includes(".") && dominio.length > 2;
+  };
+
+  const enviarCotacaoPorEmail = async (carrier: TransportadoraComCanal) => {
+    await sendCotacaoEmail.mutateAsync({
+      to: carrier.email as string,
+      transportadora: carrier.transportadora?.nome_fantasia || "Transportadora",
+      origem: [origemEstado, origemCidade].filter(Boolean).join(" - "),
+      destino: [destinoEstado, destinoCidade].filter(Boolean).join(" - "),
+      peso_kg: pesoKg || undefined,
+      volumes,
+      valor_mercadoria: valorMercadoria || undefined,
+    });
+    return registrarCotacaoPendente(
+      carrier,
+      "email",
+      pesoKg ? parseFloat(pesoKg) : undefined,
+      "Nexus Blast: e-mail de cotação enviado automaticamente",
+    );
+  };
+
   const cotarOuRegistrar = async (
     carrier: TransportadoraComCanal,
   ): Promise<string | undefined> => {
@@ -482,11 +547,17 @@ export default function CotacaoMultiCanal() {
       );
     }
 
+    // Ficha 03-19: o registro dizia "Email Automático Enviado" sem mandar
+    // nada. Com e-mail cadastrado e válido, manda de verdade; sem isso,
+    // mantém o registro honesto de cotação pendente, como no WhatsApp acima.
+    if (emailValido(carrier.email || "")) {
+      return enviarCotacaoPorEmail(carrier);
+    }
     return registrarCotacaoPendente(
       carrier,
       "email",
       pesoKg ? parseFloat(pesoKg) : undefined,
-      "Nexus Blast: Email Automático Enviado",
+      "Nexus Blast: aguardando envio manual (sem e-mail cadastrado)",
     );
   };
 
@@ -518,7 +589,9 @@ export default function CotacaoMultiCanal() {
       // Etapa 097: cancelar para o laço antes do próximo item; o que já saiu
       // fica registrado e é informado no fim.
       if (cancelarBlastRef.current) break;
-      setBlastItemAtual(carrier.transportadora?.nome_fantasia || "Transportadora");
+      setBlastItemAtual(
+        carrier.transportadora?.nome_fantasia || "Transportadora",
+      );
       try {
         const cotacaoId = await cotarOuRegistrar(carrier);
         succeeded++;
@@ -582,7 +655,9 @@ export default function CotacaoMultiCanal() {
     const novasFalhas: { transportadora: string; mensagem: string }[] = [];
     for (const carrier of alvo) {
       if (cancelarBlastRef.current) break;
-      setBlastItemAtual(carrier.transportadora?.nome_fantasia || "Transportadora");
+      setBlastItemAtual(
+        carrier.transportadora?.nome_fantasia || "Transportadora",
+      );
       try {
         const cotacaoId = await cotarOuRegistrar(carrier);
         ok++;
@@ -1060,7 +1135,10 @@ export default function CotacaoMultiCanal() {
 
         {Object.keys(falhasCanais).length > 0 &&
           Object.entries(falhasCanais).map(([canal, mensagem]) => (
-            <Card key={canal} className="border-destructive/40 bg-destructive/5">
+            <Card
+              key={canal}
+              className="border-destructive/40 bg-destructive/5"
+            >
               <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="text-xs">
                   <span className="font-medium text-destructive">
@@ -1071,7 +1149,9 @@ export default function CotacaoMultiCanal() {
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={statusCanais[canal as CanalAutomatico] === "andamento"}
+                  disabled={
+                    statusCanais[canal as CanalAutomatico] === "andamento"
+                  }
                   onClick={() => void repetirCanal(canal as CanalAutomatico)}
                 >
                   Repetir {canal}
@@ -1122,7 +1202,9 @@ export default function CotacaoMultiCanal() {
                   <>
                     {conexoesWhatsapp.length > 1 ? (
                       <div className="space-y-1.5">
-                        <Label className="text-xs">Conexão usada no envio</Label>
+                        <Label className="text-xs">
+                          Conexão usada no envio
+                        </Label>
                         <Select
                           value={conexaoEscolhida}
                           onValueChange={setInstanciaWhatsapp}
@@ -1530,7 +1612,9 @@ export default function CotacaoMultiCanal() {
         </Dialog>
         <Dialog open={coverageDialog} onOpenChange={setCoverageDialog}>
           <DialogContent className="max-w-4xl p-0 overflow-hidden">
-            <DialogTitle className="sr-only">Cobertura da rede LogiFlow</DialogTitle>
+            <DialogTitle className="sr-only">
+              Cobertura da rede LogiFlow
+            </DialogTitle>
             <NexusCoverageMap />
           </DialogContent>
         </Dialog>

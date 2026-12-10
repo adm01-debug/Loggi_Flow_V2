@@ -20,3 +20,20 @@
 - **Falta (do dono)**: o caminho (a) — criar a RPC `force_logout_all` (SECURITY DEFINER, só admin) e
   uma tela de troca de chaves. A tela exige decisão de arquitetura, porque secret de edge function não
   é legível pelo front.
+
+## Execução (2026-12-10) — achado da auditoria 2026-12-05, ficha 01-19: contagem de rollback desatualizada de novo
+
+A contagem de rollbacks em `docs/INCIDENT_PLAYBOOK.md:9` (fixada em "11" na decisão de 2026-12-02)
+ficou obsoleta de novo — a auditoria de 2026-12-05 mediu 35, e hoje são 68. É um número que muda a
+cada migration com rollback nova; fixar o valor sempre vai desatualizar.
+
+- **Fix**: troquei "11" pelo valor atual (68) e acrescentei o comando de confirmação
+  (`ls supabase/rollbacks/*.sql | wc -l`) na própria frase, mesmo padrão já usado em `AGENTS.md` para
+  a contagem de migrations — assim quem ler sabe que precisa confirmar, não vai confiar num número
+  parado.
+- **Ainda em aberto, decisão do dono**: o caminho (a) desta ficha (RPC `force_logout_all` +
+  tela de troca de chaves) não foi criado nesta execução — é feature de segurança nova (decisão de
+  como revogar sessão no Supabase: Admin API por usuário vs. acesso direto ao schema `auth`), não
+  correção do texto do playbook.
+- **Status**: RESOLVIDO (2026-12-10) para o texto do playbook; RPC/tela seguem como caminho (a),
+  decisão do dono.

@@ -56,13 +56,32 @@ export function toISODate(value: unknown): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString().split("T")[0];
 }
 
+/** Linha cujo valor nao foi reconhecido como numero. */
+export interface LinhaValorIlegivel {
+  linha_arquivo: number;
+  valor_bruto: string;
+}
+
+export interface ResultadoImportacao {
+  itens: ConciliacaoImportItem[];
+  valoresIlegiveis: LinhaValorIlegivel[];
+}
+
 // Maps raw spreadsheet rows into reconciliation items, parsing localized money
 // values and dates defensively. Header lookups are case-flexible aliases.
+//
+// Valor ilegivel (item 67 da auditoria de 2026-11-28): a linha CONTINUA sendo
+// importada, com valor 0, para nao desaparecer da tela — mas sai tambem em
+// `valoresIlegiveis`, para a tela dizer QUAIS linhas nao foram lidas. Antes o
+// `?? 0` era calado: uma fatura de R$ 5.000 com valor em formato estranho
+// entrava como R$ 0,00, virava divergencia falsa na conciliacao e ninguem
+// ficava sabendo que o numero nem tinha sido lido.
 export function parseImportRows(
   rows: Record<string, unknown>[],
   conciliacaoId: string,
-): ConciliacaoImportItem[] {
-  return rows.map((row, idx) => {
+): ResultadoImportacao {
+  const valoresIlegiveis: LinhaValorIlegivel[] = [];
+  const itens = rows.map((row, idx): ConciliacaoImportItem => {
     const referencia = String(
       row["numero"] || row["referencia"] || row["documento"] || row["id"] || "",
     );
@@ -76,16 +95,27 @@ export function parseImportRows(
       row["transportadora"] || row["fornecedor"] || row["carrier"] || "",
     );
 
+    const linha = idx + 2;
+    const valor = parseLocaleNumber(valorRaw);
+    if (valor === null) {
+      valoresIlegiveis.push({
+        linha_arquivo: linha,
+        valor_bruto: String(valorRaw),
+      });
+    }
+
     return {
       conciliacao_id: conciliacaoId,
-      linha_arquivo: idx + 2,
+      linha_arquivo: linha,
       referencia_externa: referencia,
       descricao,
       data_documento: toISODate(dataDoc),
-      valor: parseLocaleNumber(valorRaw) ?? 0,
+      valor: valor ?? 0,
       transportadora_nome: transportadora,
       dados_originais: row as unknown as Record<string, never>,
       status: "pendente",
     };
   });
+
+  return { itens, valoresIlegiveis };
 }

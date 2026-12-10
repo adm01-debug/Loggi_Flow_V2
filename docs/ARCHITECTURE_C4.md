@@ -50,16 +50,19 @@ graph TD
 
 ## Level 3: Component Diagram (Logistics Feature)
 
+Não há hook ou service dedicados por feature — a página chama o cliente Supabase direto via
+TanStack Query (`src/pages/KanbanEntregas.tsx`).
+
 ```mermaid
 graph TD
-    UI_Entregas[Page: Entregas]
-    Hook_Entregas[useEntregas]
-    Service_Entregas[Entregas Service]
+    UI_Entregas[Page: KanbanEntregas]
+    Query_Entregas["useQuery/useMutation (TanStack Query)"]
+    Supabase_Client[Cliente Supabase]
     RLS_Policy{RLS Policies}
     DB_Table[(Table: entregas)]
 
-    UI_Entregas --> Hook_Entregas
-    Hook_Entregas --> Service_Entregas
-    Service_Entregas --> RLS_Policy
+    UI_Entregas --> Query_Entregas
+    Query_Entregas --> Supabase_Client
+    Supabase_Client --> RLS_Policy
     RLS_Policy --> DB_Table
 ```

@@ -65,7 +65,10 @@ vi.mock("sonner", () => ({
 
 vi.mock("@/lib/conciliacaoImport", () => ({
   readSheetRows: lerPlanilhaMock,
-  parseImportRows: () => [{ conciliacao_id: "c1", valor: 10 }],
+  parseImportRows: () => ({
+    itens: [{ conciliacao_id: "c1", valor: 10 }],
+    valoresIlegiveis: [],
+  }),
 }));
 
 const flags = vi.hoisted(() => ({

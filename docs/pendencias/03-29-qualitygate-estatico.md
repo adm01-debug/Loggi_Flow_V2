@@ -115,3 +115,16 @@ Dois testes novos: "teto de avisos divergente reprova" e "sem .warning-budget.js
 
 **Sobra o item 1** (rodar `check-quality-report-fresh` na CI): exige editar `.github/workflows/ci.yml`, que e
 regra 8 — fica registrado para o dono, nao e bloqueio (o check ja roda em `scripts-tests.yml`).
+
+## Reconfirmação (2026-12-10) — achado da auditoria 2026-12-05 confirmado, decisão do dono
+
+Re-verificado hoje: `public/quality-gate-report.json` continua com `generatedAt` manual (6 dias quando
+medido), e `grep` em todos os 17 workflows de `.github/workflows/` por `quality-gate-report`/
+`check-quality-report-fresh`/`generate-quality-report` não acha nenhuma ocorrência — o script de frescor
+(`scripts/check-quality-report-fresh.mjs`, já testado em `scripts/gates/check-quality-report-fresh.unit.mjs`,
+7/7) continua fora de qualquer passo de CI. A UI (`src/pages/admin/QualityGate.tsx`) já avisa quando o
+retrato passa de 7 dias, então não mente silenciosamente — só nenhum PR é bloqueado por retrato velho.
+
+**Decisão do dono**: adicionar `node scripts/check-quality-report-fresh.mjs` a um job de `.github/workflows/ci.yml`
+(ou criar workflow agendado que roda `npm run quality:report` e abre PR) — edição de CI/workflow, regra 8
+do AGENTS.md, não aplicável sem aprovação explícita.

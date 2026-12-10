@@ -41,3 +41,22 @@ src/hooks/logistics` → **36 passed**.
 
 **Falta (do dono)**: item 3 — validar as 10 ações `nao_testado` e as 2 `instavel` contra a RTE real,
 executando uma coleta de verdade.
+
+## Execução (2026-12-10) — "Cancelar Coleta" sem confirmação (achado novo, pós item 1)
+
+Ligar `RTEPickupActions` a uma tela real (execução de 2026-12-03 acima) trouxe um risco que não existia
+quando o componente era código morto: o botão "Cancelar Coleta" chamava `rte.cancelPickup` **direto** ao
+clicar, sem nenhuma confirmação — um clique acidental cancelava de verdade o protocolo na Rodonaves, sem
+volta. O próprio componente já importa `useConfirm` (usado no guard de Esc do reagendamento), só não
+aplicava ao cancelamento.
+
+**Feito:** `src/components/rodonaves/RTEPickupActions.tsx`, `handleCancel` — antes de chamar
+`rte.cancelPickup`, abre `confirm({ type: "danger", title: "Cancelar coleta na Rodonaves?", ... })`; só
+cancela se o usuário confirmar. Nenhum import novo, nenhuma dependência nova.
+
+**Verificado**: `npx tsc --noEmit` e `npx eslint` limpos; teste de cobertura
+(`RTEPickupActions.cobertura.test.tsx`) ajustado para o novo fluxo (clicar não cancela mais direto; só o
+`onConfirm` cancela) — 50/50 passando nos 4 arquivos de teste tocados/relacionados.
+
+**Status**: resolvido o risco de cancelamento acidental. Item 3 (validar as 10 `nao_testado`/2 `instavel`
+contra a RTE real) continua pendente do dono.
