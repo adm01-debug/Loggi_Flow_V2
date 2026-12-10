@@ -160,28 +160,18 @@ describe("TransportadorasForm.FormFields — aba Geral", () => {
 });
 
 describe("TransportadorasForm.FormFields — aba API", () => {
-  it("grava as credenciais preservando os demais campos", () => {
+  it("não pede credencial: ela vive nos segredos da Edge Function (etapa 031)", () => {
     render(<Harness inicial={{ ...emptyForm, razao_social: "Mantida" }} />);
     abrirAba("API");
-    fireEvent.change(
-      screen.getByPlaceholderText("https://api.transportadora.com/v1"),
-      {
-        target: { value: "https://api.x.com/v2" },
-      },
-    );
-    fireEvent.change(campo("API Key / Token"), { target: { value: "tok" } });
-    fireEvent.change(campo("Usuário API"), { target: { value: "usr" } });
-    fireEvent.change(campo("Senha API"), { target: { value: "pwd" } });
+    expect(
+      screen.queryByPlaceholderText("https://api.transportadora.com/v1"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("API Key / Token")).not.toBeInTheDocument();
+    expect(screen.queryByText("Senha API")).not.toBeInTheDocument();
+    expect(screen.getByText(/segredos das Edge Functions/)).toBeInTheDocument();
     const e = estado();
-    expect(e.credentials).toEqual({
-      endpoint: "https://api.x.com/v2",
-      api_key: "tok",
-      api_user: "usr",
-      api_password: "pwd",
-    });
+    expect(e).not.toHaveProperty("credentials");
     expect(e.razao_social).toBe("Mantida");
-    expect(campo("API Key / Token")).toHaveAttribute("type", "password");
-    expect(campo("Senha API")).toHaveAttribute("type", "password");
   });
 });
 

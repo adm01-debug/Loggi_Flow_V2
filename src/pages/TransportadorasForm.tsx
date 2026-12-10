@@ -162,67 +162,13 @@ export function FormFields({ form, setForm, selected }: FormFieldsProps) {
       </TabsContent>
 
       <TabsContent value="api" className="space-y-4">
-        <div className="grid gap-2">
-          <Label>Endpoint API</Label>
-          <Input
-            placeholder="https://api.transportadora.com/v1"
-            value={form.credentials.endpoint}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                credentials: { ...form.credentials, endpoint: e.target.value },
-              })
-            }
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label>API Key / Token</Label>
-          <Input
-            type="password"
-            value={form.credentials.api_key}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                credentials: { ...form.credentials, api_key: e.target.value },
-              })
-            }
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="grid gap-2">
-            <Label>Usuário API</Label>
-            <Input
-              value={form.credentials.api_user}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  credentials: {
-                    ...form.credentials,
-                    api_user: e.target.value,
-                  },
-                })
-              }
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label>Senha API</Label>
-            <Input
-              type="password"
-              value={form.credentials.api_password}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  credentials: {
-                    ...form.credentials,
-                    api_password: e.target.value,
-                  },
-                })
-              }
-            />
-          </div>
-        </div>
+        <p className="text-sm text-muted-foreground">
+          As credenciais de API ficam nos segredos das Edge Functions, nunca
+          neste cadastro: a tela lê apenas "configurado" ou "não
+          configurado" (etapa 031). O teste de conexão fica em Integrações
+          de Transportadoras.
+        </p>
       </TabsContent>
-
       <TabsContent value="automacao" className="space-y-4">
         <div className="grid gap-2">
           <Label>Canal de Cotação</Label>

@@ -259,7 +259,7 @@ describe("Transportadoras — editar", () => {
       api_disponivel: false,
       observacoes: "",
     });
-    expect((formAtual().credentials as Estado).api_key).toBe("");
+    expect(formAtual()).not.toHaveProperty("credentials");
     expect((formAtual().coverage_details as Estado).states).toEqual([]);
   });
 

@@ -75,12 +75,6 @@ import { cn } from "@/lib/utils";
 import { assertAtualizou, assertGravou } from "@/lib/conflitoVersao";
 import { descreverFalha } from "@/lib/mensagensErro";
 
-interface CarrierCredentials {
-  api_key: string;
-  api_user: string;
-  api_password: string;
-  endpoint: string;
-}
 interface NonApiConfig {
   type: NonApiChannel;
   template: string;
@@ -114,7 +108,6 @@ interface Transportadora {
   score_performance?: number | null;
   prazo_medio_dias?: number | null;
   api_disponivel?: boolean | null;
-  credentials?: CarrierCredentials | null;
   non_api_config?: NonApiConfig | null;
   coverage_details?: CoverageDetails | null;
   /** Travamento otimista (ficha 01-05). Nula em linha antiga: filtro omitido. */
@@ -299,7 +292,6 @@ export default function Transportadoras() {
         score_performance: notaParaBanco(),
         prazo_medio_dias: prazoParaBanco(),
         api_disponivel: form.api_disponivel,
-        credentials: form.credentials,
         non_api_config: form.non_api_config,
         coverage_details: form.coverage_details,
       });
@@ -350,8 +342,7 @@ export default function Transportadoras() {
             score_performance: notaParaBanco(),
             prazo_medio_dias: prazoParaBanco(),
             api_disponivel: form.api_disponivel,
-            credentials: form.credentials,
-            non_api_config: form.non_api_config,
+                non_api_config: form.non_api_config,
             coverage_details: form.coverage_details,
           },
           { count: "exact" },
@@ -478,7 +469,6 @@ export default function Transportadoras() {
       prazo_medio_dias:
         t.prazo_medio_dias == null ? "" : String(t.prazo_medio_dias),
       api_disponivel: t.api_disponivel ?? false,
-      credentials: t.credentials || emptyForm.credentials,
       non_api_config: t.non_api_config || emptyForm.non_api_config,
       coverage_details: t.coverage_details || emptyForm.coverage_details,
     });
