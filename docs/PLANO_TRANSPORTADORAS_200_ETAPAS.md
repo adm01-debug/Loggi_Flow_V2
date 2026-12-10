@@ -362,7 +362,20 @@ de preço por kg, nunca cotação real.
 
 **Pronto quando:** evento de Rodonaves, Lalamove e Total Express cai na mesma tabela.
 
-> **Executado em 2026-12-07.** Migration `20261207212000_eventos_rastreio.sql`: tabela `PARTITION BY RANGE (ocorrido_em)` com 14 particoes mensais criadas por bloco `DO` (mes anterior em diante) e criacao idempotente de particao futura; indice unico `(envio_id, ocorrido_em, codigo_original)` e indice `(envio_id, ocorrido_em DESC)`; RLS e grants. Rollback em `supabase/rollbacks/20261207212000_rollback_eventos_rastreio.sql`.
+> **Executado em 2026-12-07.** Migration `20261207212000_eventos_rastreio.sql`: tabela `PARTITION BY RANGE (ocorrido_em)` com 14 particoes mensais criadas por bloco `DO` (mes anterior em diante) e criacao idempotente de particao futura; indice unico `(envio_id, ocorrido_em, codigo_original)` e indice `(envio_id, ocorrido_em DESC)`; RLS e grants no pai. Rollback em `supabase/rollbacks/20261207212000_rollback_eventos_rastreio.sql`.
+>
+> **Furo de segurança achado e corrigido em 2026-12-10 (DDL, decisão do dono).** `ALTER TABLE ... ENABLE ROW
+LEVEL SECURITY` do pai **não desce para partição existente** — medido ao vivo via MCP Supabase: as 14
+> partições tinham `rls=false` enquanto o pai tinha as duas policies certas; grant padrão do Supabase (igual
+> a `rastreamento_historico`) dava `anon` SELECT e `authenticated` INSERT/UPDATE/DELETE sem nenhum filtro
+> nas partições — furava "só autenticado lê" e "só admin escreve" do pai. `ensure_monthly_partition()`
+> (cron da etapa 051) também não tinha ramo para `eventos_rastreio`: partição futura nasceria com RLS ligada
+> mas zero policy, negando tudo até para admin. Tabela tem 0 linhas hoje (etapa 015 sem consumidor de
+> produto ainda), então não houve exposição real de dado — mas o furo era real e ficaria exposto no primeiro
+> `INSERT`. Migration `20261210073000_rls_particoes_eventos_rastreio.sql` liga RLS + replica as duas
+> policies nas 14 partições e acrescenta o ramo `eventos_rastreio` em `ensure_monthly_partition()`. Não
+> aplicada ainda — PR aberta, aguardando o dono. Rollback em
+> `supabase/rollbacks/20261210073000_rollback_rls_particoes_eventos_rastreio.sql`.
 
 ### 016 — Dicionário de códigos no banco `[DDL]`
 
