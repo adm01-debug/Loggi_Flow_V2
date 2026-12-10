@@ -707,6 +707,10 @@ export default function RastreamentoRealTime() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="px-0 space-y-6">
+                {/* Linhas informativas, sem ação ao clicar (ficha 03-21): nenhum telefone ou
+                    contato real existe para "Gestor Logístico"/transportadora aqui, então
+                    cursor-pointer, hover e seta de navegação saíram — fingir que é clicável
+                    engana quem tenta interagir. */}
                 <div className="flex items-center gap-4">
                   <div className="relative">
                     <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
