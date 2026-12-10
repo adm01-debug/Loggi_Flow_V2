@@ -655,11 +655,30 @@ mesma chave. Leitura (`quote`, `track`, `coverage`) nunca é bloqueada.
 
 ### 034 — Feature flags por transportadora e operação
 
-- [ ] Flag para cada escrita (coleta automática, cotação com protocolo, cadastro de cliente)
-- [ ] Liberar primeiro para admin
-- [ ] Desligar em um clique
+- [x] Flag para cada escrita (coleta automática, cotação com protocolo, cadastro de cliente) — **atendido**
+- [x] Liberar primeiro para admin — **atendido**
+- [x] Desligar em um clique — **atendido**
 
 **Pronto quando:** qualquer automação nova pode ser desligada sem deploy.
+
+**Executado em 2026-12-10 (etapa 034).** Chave da flag: `carrier:<slug>` desliga a transportadora
+inteira e `carrier:<slug>:<operação>` desliga só uma operação; a flag da operação vence a
+global, então dá para derrubar `frota:book` mantendo cotação no ar. A granularidade cobre as oito
+operações do contrato (`quote`, `book`, `pickup`, `track`, `proof`, `cancel`, `coverage`,
+`invoices`), inclusive as escritas de `OPERACOES_ESCRITA` — coleta automática (`pickup`), cotação
+com protocolo (`book`) e comprovante (`proof`).
+- **Flag ausente não bloqueia.** A ausência de linha é o estado normal; o bloqueio só existe quando
+  alguém grava `is_enabled = false`, o que mantém o comportamento atual intacto (aditivo).
+- **Liberar primeiro para admin:** `metadata.apenas_admin = true` (ou `"true"`) libera a operação só
+  para quem tem o papel `admin`; o RPC `has_role` só é chamado quando alguma flag pede, para não
+  pagar uma consulta por chamada.
+- **Desligar em um clique:** a tela `FeatureFlagsManager` lista todas as linhas de `feature_flags` com
+  switch, sem deploy. O bloqueio responde `503` com `code` = `operacao_desligada` ou `somente_admin` e
+  acontece antes da idempotência — tentar com a operação desligada não gasta a chave de escrita
+  repetida, então religar a flag permite repetir a mesma requisição.
+- Arquivos: `supabase/functions/_shared/carrierFlags.ts` (novo, puro),
+  `_shared/carrierGateway.ts` (parâmetros `flags`/`isAdmin`), `supabase/functions/carrier-gateway/index.ts`
+  (`carregarFlagsCarrier`, `ehAdmin`). Prova: `tests/contracts/carrier-flags.spec.ts` (16 casos).
 
 ### 035 — Tela "Integrações de transportadoras"
 

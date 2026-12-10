@@ -219,7 +219,10 @@ export function useConciliacao() {
         }
 
         // Map rows to items (localized money/date parsing handled in the helper)
-        const items = parseImportRows(rows, conciliacaoId);
+        const { itens: items, valoresIlegiveis } = parseImportRows(
+          rows,
+          conciliacaoId,
+        );
 
         const { error: insertError } = await supabase
           .from("conciliacao_itens_importados")
@@ -248,6 +251,24 @@ export function useConciliacao() {
           queryKey: ["conciliacao_itens", conciliacaoId],
         });
         toast.success(`${items.length} itens importados!`);
+
+        // Linha com valor ilegivel entra com 0 e viraria divergencia falsa sem
+        // ninguem saber que o numero nem foi lido (item 67 da auditoria). O
+        // aviso nomeia as linhas para o usuario corrigir a planilha.
+        if (valoresIlegiveis.length > 0) {
+          const amostra = valoresIlegiveis
+            .slice(0, 5)
+            .map((l) => `linha ${l.linha_arquivo} ("${l.valor_bruto}")`)
+            .join(", ");
+          const resto =
+            valoresIlegiveis.length > 5
+              ? ` e outras ${valoresIlegiveis.length - 5}`
+              : "";
+          toast.warning(
+            `Valor nao reconhecido em ${valoresIlegiveis.length} linha(s), importadas com R$ 0,00: ${amostra}${resto}. Corrija a planilha e importe de novo.`,
+            { duration: 12000 },
+          );
+        }
       } catch (error) {
         toast.error("Erro ao importar: " + (error as Error).message);
         throw error;
