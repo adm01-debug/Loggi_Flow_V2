@@ -2,14 +2,23 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const HOOK = join(process.cwd(), "src/hooks/logistics/useTrackingAnalytics.tsx");
+const HOOK = join(
+  process.cwd(),
+  "src/hooks/logistics/useTrackingAnalytics.tsx",
+);
 const src = readFileSync(HOOK, "utf8");
-const EXPORTACAO = readFileSync(join(process.cwd(), "src/pages/ExportacaoDados.tsx"), "utf8");
-const AUDIT = readFileSync(join(process.cwd(), "src/pages/AuditTrail.tsx"), "utf8");
+const EXPORTACAO = readFileSync(
+  join(process.cwd(), "src/pages/ExportacaoDados.tsx"),
+  "utf8",
+);
+const AUDIT = readFileSync(
+  join(process.cwd(), "src/pages/AuditTrail.tsx"),
+  "utf8",
+);
 
-/** A cadeia do query builder: do `.from('rastreamento_historico')` ate o `;`. */
+/** A cadeia do query builder: do `.from("rastreamento_historico")` ate o `;`. */
 function criteriosDoServidor(): string {
-  const inicio = src.indexOf(".from('rastreamento_historico')");
+  const inicio = src.indexOf('.from("rastreamento_historico")');
   expect(inicio).toBeGreaterThan(-1);
   const fim = src.indexOf(";", inicio);
   expect(fim).toBeGreaterThan(inicio);
@@ -20,7 +29,10 @@ function criteriosDoServidor(): string {
 function trechoDoAgrupamento(): string {
   const inicio = src.indexOf("if (error) throw error;");
   expect(inicio).toBeGreaterThan(-1);
-  const fim = src.indexOf("groupedByOrder[point.lalamove_order_id].push(point);", inicio);
+  const fim = src.indexOf(
+    "groupedByOrder[point.lalamove_order_id].push(point);",
+    inicio,
+  );
   expect(fim).toBeGreaterThan(inicio);
   return src.slice(inicio, fim);
 }
@@ -51,14 +63,16 @@ describe("useTrackingAnalytics: teto na leitura de rastreamento_historico (etapa
     const corte = cadeia.indexOf(".limit(");
     expect(ordem).toBeGreaterThan(-1);
     expect(corte).toBeGreaterThan(ordem);
-    expect(cadeia).toContain(".order('recorded_at', { ascending: false })");
+    expect(cadeia).toContain('.order("recorded_at", { ascending: false })');
     // com ascending: true o teto guardaria os pontos mais antigos da tabela
     expect(cadeia).not.toContain("ascending: true");
   });
 
   it("reinverte para ordem cronologica antes de agrupar", () => {
     const trecho = trechoDoAgrupamento();
-    expect(trecho).toContain("const orderedPoints = [...(data || [])].reverse();");
+    expect(trecho).toContain(
+      "const orderedPoints = [...(data || [])].reverse();",
+    );
     expect(trecho).toContain("orderedPoints.forEach((point) => {");
     // o array original nao pode ser consumido direto, nem mutado pelo reverse
     expect(trecho).not.toContain("(data || []).forEach");
