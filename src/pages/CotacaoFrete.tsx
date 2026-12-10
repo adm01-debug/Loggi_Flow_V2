@@ -283,8 +283,8 @@ export default function CotacaoFrete() {
                     Economia Garantida
                   </h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    Nossa IA compara automaticamente tabelas e histórico do
-                    Bitrix24 para encontrar discrepâncias de até 50%.
+                    Comparamos o preço de todas as transportadoras cotadas para
+                    este envio e mostramos o menor valor encontrado.
                   </p>
                   {quotationStats ? (
                     <div className="space-y-3">
