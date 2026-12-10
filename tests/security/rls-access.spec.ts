@@ -80,6 +80,19 @@ const SENSITIVE = [
   "nexus_tactical_logs",
   "kanban_history",
   "carrier_rankings",
+  // Etapas 013-023 do plano de transportadoras (DDL 2026-12-07): mesmo padrão
+  // de policy (SELECT authenticated, escrita admin) — etapa 024 pedia estes
+  // casos e não foram escritos antes.
+  "envios_transportadora",
+  "eventos_rastreio",
+  "codigos_rastreio",
+  "coletas_eventos",
+  "faturas_transportadora",
+  "itens_fatura",
+  "unidades_transportadora",
+  "malha_cep",
+  "rte_city_ids",
+  "notificacoes_envio",
 ] as const;
 
 describe("RLS · leitura anônima bloqueada em tabelas sensíveis", () => {
@@ -101,6 +114,16 @@ describe("RLS · escrita anônima bloqueada em tabelas sensíveis", () => {
     "bitrix_sync_config",
     "freight_webhooks",
     "delivery_receipt_audit",
+    "envios_transportadora",
+    "eventos_rastreio",
+    "codigos_rastreio",
+    "coletas_eventos",
+    "faturas_transportadora",
+    "itens_fatura",
+    "unidades_transportadora",
+    "malha_cep",
+    "rte_city_ids",
+    "notificacoes_envio",
   ] as const) {
     it(`INSERT em ${table} é rejeitado`, async (ctx) => {
       if (!online) ctx.skip();
