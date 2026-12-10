@@ -682,11 +682,52 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 035 — Tela "Integrações de transportadoras"
 
-- [ ] Status, escopo liberado, últimas falhas e última sincronização por transportadora
-- [ ] Botão "testar conexão"
-- [ ] Unificar `GestaoRodonaves`, `GestaoMelhorEnvio` e a parte de transportadoras
+- [x] Status e escopo liberado por transportadora
+- [x] Botão "testar conexão"
+- [x] Ponto de entrada único com atalho para `GestaoRodonaves` e `GestaoMelhorEnvio`
+- [ ] Últimas falhas e última sincronização por transportadora (depende da 032)
 
 **Pronto quando:** o admin vê a saúde de todas as integrações em uma tela.
+
+> **Executado em 2026-12-09.** `src/pages/IntegracoesTransportadoras.tsx`
+> (rota `/integracoes-transportadoras`, `ProtectedRoute requiredRole="admin"`,
+> item em Rede Logística), `src/hooks/logistics/useSaudeTransportadoras.ts` e
+> `src/lib/saudeTransportadoras.ts` (módulo puro).
+>
+> A tela cruza o catálogo do gateway (`GET carrier-gateway`, etapa 026) com o
+> cadastro de `transportadoras` por `codigo_integracao` e mostra, por
+> transportadora: operações instaladas, `api_disponivel`, `homologada`, data de
+> homologação, prazo médio e a **situação** em cinco estados — `integrada`,
+> `nao_homologada`, `api_indisponivel`, `cadastro_ausente` e `sem_integracao`.
+> Cadastro cujo `codigo_integracao` nenhum adaptador atende **não some** da tela:
+> aparece no fim como "sem integração", para o admin ver o inventário completo.
+> Nenhuma credencial é lida pela tela — o `select` não inclui
+> `transportadoras.credentials` (metade do item 2 da etapa 031).
+>
+> "Testar conexão" chama o gateway com a **operação de leitura mais barata** que
+> o adaptador declara (`coverage` > `track` > `invoices` > `quote`) e classifica
+> o envelope em `conectado`, `respondeu_com_erro`, `credencial_recusada`,
+> `tempo_esgotado`, `instavel` ou `indisponivel`. A distinção que importa: 4xx
+> que não é 401/403 **prova conexão** (a API respondeu e só recusou o payload
+> de teste) — tratar todo `ok:false` como "caída" daria alarme falso em duas das
+> quatro integrações, que não têm operação de leitura sem dado de negócio.
+> Rodonaves testa por CEP (`coverage`); as demais usam corpo mínimo.
+>
+> Verificado: `src/lib/saudeTransportadoras.test.ts` (20 casos) — os cinco
+> estados, cadastro órfão que permanece na lista, cadastro sem código ignorado,
+> escolha da operação de teste, classificação dos seis desfechos.
+> `npx vitest run src/lib/saudeTransportadoras.test.ts` 20/20;
+> `tsc --noEmit -p tsconfig.app.json` sem erro; ESLint dos arquivos tocados sem
+> erro nem warning; `lint:budget` 0/0/0.
+>
+> Não feito nesta etapa (depende das seguintes): "últimas falhas" e "última
+> sincronização" por transportadora exigem o registro de chamadas da **032**
+> (`carrier_api_calls`, `[DDL]`) — hoje o `updated_at` do cadastro é a única data
+> disponível e a tela a rotula como "Cadastro atualizado em", sem fingir que é
+> sincronização. As telas `GestaoRodonaves` e `GestaoMelhorEnvio` continuam
+> existindo com suas funções: a 035 é o ponto de entrada (saúde + atalho), não
+> a remoção delas — apagar aqui perderia sincronização em massa, anomalias e
+> health que só elas têm.
 
 ### 036 — Suíte comum de adaptadores
 
