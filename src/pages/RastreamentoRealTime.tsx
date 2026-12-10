@@ -19,7 +19,6 @@ import {
   User,
   History,
   Navigation,
-  ChevronRight,
   Share2,
   Copy,
   Target,
@@ -708,9 +707,9 @@ export default function RastreamentoRealTime() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="px-0 space-y-6">
-                <div className="flex items-center gap-4 group cursor-pointer">
+                <div className="flex items-center gap-4">
                   <div className="relative">
-                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform">
+                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
                       <User className="w-6 h-6 text-primary" />
                     </div>
                     <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-success border-2 border-black animate-pulse" />
@@ -723,11 +722,10 @@ export default function RastreamentoRealTime() {
                       Promobrindes SP - Matriz
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-white/20 group-hover:text-primary group-hover:translate-x-1 transition-all" />
                 </div>
 
-                <div className="flex items-center gap-4 group cursor-pointer">
-                  <div className="w-12 h-12 rounded-2xl bg-warning/10 flex items-center justify-center border border-warning/20 group-hover:scale-110 transition-transform">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-warning/10 flex items-center justify-center border border-warning/20">
                     <Truck className="w-6 h-6 text-warning" />
                   </div>
                   <div className="flex-1">
@@ -738,7 +736,6 @@ export default function RastreamentoRealTime() {
                       Transportador Homologado Nexus
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-white/20 group-hover:text-warning group-hover:translate-x-1 transition-all" />
                 </div>
 
                 <Separator className="bg-white/5" />
