@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Card,
@@ -18,14 +17,12 @@ import {
   HeartPulse,
   Brain,
   Cpu,
-  Fingerprint,
   Radio,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLogisticsIntelligence } from "@/hooks/logistics/useLogisticsIntelligence";
 import { useGamification } from "@/hooks/gamification/useGamification";
 import { cn } from "@/lib/utils";
-import { BiometricConsentModal } from "./BiometricConsentModal";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   truck: Truck,
@@ -44,8 +41,6 @@ export function IntelligentLogisticsWidget() {
   const navigate = useNavigate();
   const { healthScore, optimizations } = useLogisticsIntelligence();
   const { nexusScore } = useGamification();
-  const [isBiometricOpen, setIsBiometricOpen] = useState(false);
-  const [isBiometricAuthorized, setIsBiometricAuthorized] = useState(false);
 
   const getScoreColor = (score: number) => {
     if (score >= 90)
@@ -257,47 +252,8 @@ export function IntelligentLogisticsWidget() {
               </AnimatePresence>
             </div>
           </div>
-
-          {/* Hyper-Visual Footer CTA */}
-          <div className="relative p-6 rounded-[2rem] bg-black border-2 border-primary/30 overflow-hidden group/footer hover:border-primary transition-all duration-700 shadow-[0_0_40px_rgba(234,56,76,0.1)]">
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-transparent animate-shimmer" />
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-6 relative z-10">
-              <div className="flex items-center gap-5">
-                <div className="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center border border-primary/30 group-hover/footer:rotate-[360deg] transition-transform duration-1000">
-                  <Fingerprint className="h-7 w-7 text-primary animate-pulse" />
-                </div>
-                <div>
-                  <span className="text-xs font-black text-white uppercase tracking-[0.3em]">
-                    IA Consciência Ativa
-                  </span>
-                  <p className="text-[10px] font-bold text-primary/70 uppercase tracking-tighter mt-1">
-                    Sincronize sua biometria para autorizar otimizações
-                  </p>
-                </div>
-              </div>
-              <Button
-                size="lg"
-                onClick={() => setIsBiometricOpen(true)}
-                disabled={isBiometricAuthorized}
-                className={cn(
-                  "w-full sm:w-auto h-12 px-10 text-[11px] font-black uppercase tracking-[0.2em] transition-all group-hover/footer:px-12 rounded-full",
-                  isBiometricAuthorized
-                    ? "bg-success text-white cursor-default"
-                    : "bg-primary text-white hover:bg-white hover:text-primary shadow-[0_0_30px_rgba(234,56,76,0.5)]",
-                )}
-              >
-                {isBiometricAuthorized ? "SINCRONIZADO" : "SINCRONIZAR AGORA"}
-              </Button>
-            </div>
-          </div>
         </CardContent>
       </div>
-
-      <BiometricConsentModal
-        isOpen={isBiometricOpen}
-        onClose={() => setIsBiometricOpen(false)}
-        onConfirm={() => setIsBiometricAuthorized(true)}
-      />
     </Card>
   );
 }

@@ -21,22 +21,22 @@ describe("lalamove-api: resposta de erro do parceiro nao chega ao chamador", () 
     expect(src).not.toContain("details: errorText");
     expect(src).not.toContain("details:");
     expect(blocoUpstream).toContain(
-      "message: 'Transportadora recusou a solicitacao',",
+      'message: "Transportadora recusou a solicitacao",',
     );
     expect(blocoUpstream.split("errorText").length - 1).toBe(3);
   });
 
   it("o corpo do parceiro vai para o log, com o status HTTP dele", () => {
     expect(blocoUpstream).toContain(
-      "log.error('Lalamove upstream error', {\n        status: response.status,\n        errorText: errorText.slice(0, 500),",
+      'log.error("Lalamove upstream error", {\n        status: response.status,\n        errorText: errorText.slice(0, 500),',
     );
   });
 
   it("o catch nao ecoa a mensagem do erro nem texto do parceiro", () => {
     expect(blocoDoCatch).not.toContain("error: error.message,");
     expect(blocoDoCatch).not.toContain("details");
-    expect(blocoDoCatch).toContain("? 'Transportadora indisponivel'");
-    expect(blocoDoCatch).toContain(": 'Falha ao chamar a transportadora',");
+    expect(blocoDoCatch).toContain('? "Transportadora indisponivel"');
+    expect(blocoDoCatch).toContain(': "Falha ao chamar a transportadora",');
     expect(blocoDoCatch).toContain("circuitOpen: isBreaker,");
     expect(blocoDoCatch).toContain("status: isBreaker ? 503 : 500,");
   });
@@ -46,13 +46,15 @@ describe("lalamove-api: resposta de erro do parceiro nao chega ao chamador", () 
     expect(blocoUpstream).toContain(
       "throw new Error(`Lalamove Server Error: ${response.status}`);",
     );
-    expect(src).toContain("error.message.includes('Circuit Breaker')");
+    expect(src).toContain('error.message.includes("Circuit Breaker")');
   });
 
   it("payload invalido segue 422 e a chamada ao parceiro nao mudou", () => {
     expect(src).toContain("if (error instanceof ValidationError) {");
-    expect(src).toContain("return validationErrorResponse(error, corsHeaders)");
+    expect(src).toContain(
+      "return validationErrorResponse(error, corsHeaders);",
+    );
     expect(src).toContain("safeFetch(`${LALAMOVE_BASE_URL}${path}`, {");
-    expect(src).toContain("const errorText = await response.text()");
+    expect(src).toContain("const errorText = await response.text();");
   });
 });

@@ -27,3 +27,17 @@
   `otherSessions` e o texto honesto do toast.
 - **Falta (do dono)**: revogar **um** aparelho específico exige edge function com
   `auth.admin.signOut(jwt)` ou equivalente — decisão de arquitetura (função nova com `service_role`).
+
+## Reconfirmação (2026-12-10) — achado da auditoria 2026-12-05 confirmado, decisão do dono
+
+Re-verificado: `useDeviceSessions.ts:179-215` (`revokeSessionMutation`, encerrar 1 aparelho) só faz
+`DELETE` da linha em `user_sessions` — nenhum `signOut`/Admin API é chamado para aquele dispositivo. O
+refresh token do aparelho continua válido no Supabase Auth; um aparelho roubado permanece logado. A
+função-irmã `revokeAllOtherSessionsMutation` ("desconectar todas as outras") já revoga de verdade no
+servidor — essa parte está correta. O toast em `useDeviceSessions.ts:206-210` já avisa honestamente o
+usuário sobre essa limitação (não mente), mas a capacidade de cortar 1 aparelho específico não existe.
+
+**Decisão do dono (arquitetura + custo)**: revogar sessão de um aparelho específico exige edge function
+nova com `service_role` chamando a Admin API do Supabase Auth (`auth.admin.signOut` ou equivalente),
+protegida para só aceitar revogar sessão do próprio chamador — nunca de outro `user_id` (vetor de logout
+forçado de terceiros se mal validado). Não há correção de frontend possível sem essa função nova.

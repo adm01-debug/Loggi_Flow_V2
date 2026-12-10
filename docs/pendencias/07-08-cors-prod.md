@@ -56,6 +56,21 @@ O item 3 (padrão `*` quando a variável falta) fica de pé como endurecimento: 
 então o caminho não é alcançado. Quando o domínio próprio (fora do `vercel.app`) entrar, basta acrescentar na
 mesma variável, separado por vírgula.
 
+## Endurecimento (2026-12-10) — item 3 RESOLVIDO
+
+`_shared/cors.ts` trocou o padrão de `allowedOrigins()`: sem `ALLOWED_ORIGINS` (ausente ou vazia) a lista
+agora é `[]`, não `["*"]`. Efeito em `corsHeaders` e `getCorsHeaders()`: quando a lista está vazia, o header
+`Access-Control-Allow-Origin` deixa de ser emitido (antes caía em `*`) — navegador passa a bloquear por
+padrão em vez de liberar qualquer origem. Não afeta `*` explícito (quem configurar `ALLOWED_ORIGINS=*` de
+propósito continua recebendo `*`) nem chamada servidor-a-servidor/cron (CORS só existe no navegador).
+
+**Medido antes do deploy que não haveria regressão**: `curl -X OPTIONS` real contra
+`health-check` em produção com `Origin: https://loggi-flow-v2.vercel.app` devolveu
+`access-control-allow-origin: https://loggi-flow-v2.vercel.app` (204) — confirma que `ALLOWED_ORIGINS`
+está definida hoje, então o caminho vazio (novo comportamento) não é exercitado em produção; o endurecimento
+é defesa em profundidade para o dia em que a variável for removida ou esquecida num ambiente novo, não uma
+mudança de comportamento atual.
+
 ## Achado colateral (mesma data) — o Auth apontava para o domínio errado
 
 Ao medir os domínios, apareceu um problema maior que o CORS: o **`site_url` do Auth** estava em

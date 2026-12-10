@@ -2,6 +2,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ErrorState } from "@/components/common/ErrorState";
+import { escapeHtml } from "@/components/map/MapboxMap.helpers";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,6 @@ import {
   User,
   History,
   Navigation,
-  ChevronRight,
   Share2,
   Copy,
   Target,
@@ -143,10 +143,10 @@ export default function RastreamentoRealTime() {
         popupHTML: `
           <div class="p-3 bg-black/90 border border-white/10 rounded-xl backdrop-blur-md min-w-[200px]">
             <div class="text-[9px] font-black text-primary uppercase tracking-widest mb-1">Destino Protocolado</div>
-            <div class="text-xs font-bold text-white mb-2">${shipment?.destino}</div>
+            <div class="text-xs font-bold text-white mb-2">${escapeHtml(shipment?.destino ?? "")}</div>
             <div class="flex items-center justify-between pt-2 border-t border-white/5">
               <span class="text-[8px] font-medium text-white/40 uppercase">Status</span>
-              <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-primary/10 text-primary">${shipment?.statusLabel}</span>
+              <span class="text-[9px] font-black px-2 py-0.5 rounded-full bg-primary/10 text-primary">${escapeHtml(shipment?.statusLabel ?? "")}</span>
             </div>
           </div>
         `,
@@ -176,18 +176,18 @@ export default function RastreamentoRealTime() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.5"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-5l-4-4h-3v10a1 1 0 0 0 1 1Z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
               </div>
               <div>
-                <div class="text-[10px] font-black text-primary uppercase tracking-widest">Veículo_${shipment.numero}</div>
+                <div class="text-[10px] font-black text-primary uppercase tracking-widest">Veículo_${escapeHtml(shipment.numero ?? "")}</div>
                 <div class="text-sm font-black text-white italic">ÚLTIMA POSIÇÃO GPS</div>
               </div>
             </div>
             <div class="space-y-2">
               <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase">
                 <span>Status</span>
-                <span class="text-primary font-black">${shipment?.statusLabel}</span>
+                <span class="text-primary font-black">${escapeHtml(shipment?.statusLabel ?? "")}</span>
               </div>
               <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase">
                 <span>Previsão</span>
-                <span class="text-white">${formatDate(shipment?.previsao)}</span>
+                <span class="text-white">${escapeHtml(formatDate(shipment?.previsao))}</span>
               </div>
               <div class="flex justify-between text-[9px] font-bold text-white/30 uppercase pt-2 border-t border-white/5">
                 <span>Telemetria GPS</span>
@@ -251,7 +251,8 @@ export default function RastreamentoRealTime() {
             onClick={() => navigate("/central-rastreamento")}
             className="h-14 px-10 rounded-2xl font-black uppercase tracking-widest text-xs gap-3"
           >
-            <ArrowLeft className="w-5 h-5" /> Voltar para Central de Rastreamento
+            <ArrowLeft className="w-5 h-5" /> Voltar para Central de
+            Rastreamento
           </Button>
         </div>
       </MainLayout>
@@ -706,9 +707,13 @@ export default function RastreamentoRealTime() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="px-0 space-y-6">
-                <div className="flex items-center gap-4 group cursor-pointer">
+                {/* Linhas informativas, sem ação ao clicar (ficha 03-21): nenhum telefone ou
+                    contato real existe para "Gestor Logístico"/transportadora aqui, então
+                    cursor-pointer, hover e seta de navegação saíram — fingir que é clicável
+                    engana quem tenta interagir. */}
+                <div className="flex items-center gap-4">
                   <div className="relative">
-                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:scale-110 transition-transform">
+                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
                       <User className="w-6 h-6 text-primary" />
                     </div>
                     <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-success border-2 border-black animate-pulse" />
@@ -721,11 +726,10 @@ export default function RastreamentoRealTime() {
                       Promobrindes SP - Matriz
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-white/20 group-hover:text-primary group-hover:translate-x-1 transition-all" />
                 </div>
 
-                <div className="flex items-center gap-4 group cursor-pointer">
-                  <div className="w-12 h-12 rounded-2xl bg-warning/10 flex items-center justify-center border border-warning/20 group-hover:scale-110 transition-transform">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-warning/10 flex items-center justify-center border border-warning/20">
                     <Truck className="w-6 h-6 text-warning" />
                   </div>
                   <div className="flex-1">
@@ -736,7 +740,6 @@ export default function RastreamentoRealTime() {
                       Transportador Homologado Nexus
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-white/20 group-hover:text-warning group-hover:translate-x-1 transition-all" />
                 </div>
 
                 <Separator className="bg-white/5" />

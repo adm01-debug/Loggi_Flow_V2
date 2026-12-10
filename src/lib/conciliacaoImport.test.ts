@@ -3,6 +3,12 @@ import * as XLSX from "xlsx";
 import { toISODate, parseImportRows, readSheetRows } from "./conciliacaoImport";
 
 const CONC = "conc-1";
+
+// `parseImportRows` passou a devolver { itens, valoresIlegiveis } (item 67 da
+// auditoria). Os casos abaixo que so olham as linhas usam este atalho; os
+// valores ilegiveis tem grupo proprio no fim do arquivo.
+const itensDe = (rows: Record<string, unknown>[], conciliacaoId: string) =>
+  parseImportRows(rows, conciliacaoId).itens;
 const ACME = "Acme";
 
 describe("toISODate", () => {
@@ -36,7 +42,7 @@ describe("parseImportRows", () => {
       },
       { referencia: "NF-2", total: 99.9 },
     ];
-    const items = parseImportRows(rows, "conc-1");
+    const items = itensDe(rows, "conc-1");
 
     expect(items[0]).toMatchObject({
       conciliacao_id: "conc-1",
@@ -56,7 +62,7 @@ describe("parseImportRows", () => {
   });
 
   it("defaults unparseable values to 0", () => {
-    const items = parseImportRows([{ numero: "X", valor: "abc" }], "c");
+    const items = itensDe([{ numero: "X", valor: "abc" }], "c");
     expect(items[0].valor).toBe(0);
   });
 });
@@ -192,13 +198,13 @@ describe("toISODate - casos de borda", () => {
 
 describe("parseImportRows - casos de borda", () => {
   it("planilha sem linhas devolve nenhum item", () => {
-    expect(parseImportRows([], CONC)).toEqual([]);
+    expect(itensDe([], CONC)).toEqual([]);
   });
 
   it("linha sem nenhuma coluna conhecida vira item neutro, nao quebra", () => {
     // Coluna faltando e o caso mais comum de planilha de terceiro. O item
     // precisa chegar na tela com valor 0 e data nula para ser recusado a mao.
-    const [item] = parseImportRows([{ coluna_estranha: "x" }], CONC);
+    const [item] = itensDe([{ coluna_estranha: "x" }], CONC);
 
     expect(item).toMatchObject({
       referencia_externa: "",
@@ -213,7 +219,7 @@ describe("parseImportRows - casos de borda", () => {
   it("aceita os apelidos de coluna em portugues", () => {
     // documento/observacao/valor_frete/data_documento/fornecedor sao os nomes
     // que vem dos ERPs usados; perder um apelido zera a coluna na importacao.
-    const [item] = parseImportRows(
+    const [item] = itensDe(
       [
         {
           documento: "CTE-7",
@@ -236,7 +242,7 @@ describe("parseImportRows - casos de borda", () => {
   });
 
   it("aceita os apelidos de coluna em ingles", () => {
-    const [item] = parseImportRows(
+    const [item] = itensDe(
       [
         {
           id: "INV-3",
@@ -261,7 +267,7 @@ describe("parseImportRows - casos de borda", () => {
   it("converte referencia numerica para texto", () => {
     // Numero de nota vem como number quando a coluna e numerica; o banco
     // espera texto e comparar 123 com "123" quebraria o match da conciliacao.
-    const [item] = parseImportRows([{ numero: 12345 }], CONC);
+    const [item] = itensDe([{ numero: 12345 }], CONC);
 
     expect(item.referencia_externa).toBe("12345");
   });
@@ -269,17 +275,14 @@ describe("parseImportRows - casos de borda", () => {
   it("preserva valor negativo em formato BR (estorno/credito)", () => {
     // Credito lancado como negativo nao pode virar 0 nem positivo: o saldo
     // da conciliacao ficaria errado em dobro.
-    const [item] = parseImportRows(
-      [{ numero: "NF-5", valor: "-1.250,50" }],
-      CONC,
-    );
+    const [item] = itensDe([{ numero: "NF-5", valor: "-1.250,50" }], CONC);
 
     expect(item.valor).toBe(-1250.5);
   });
 
   it("valor nao numerico cai para 0 e nao para NaN", () => {
     // NaN gravado em coluna numeric estoura o insert; 0 e recusavel na tela.
-    const [item] = parseImportRows([{ numero: "NF-6", valor: "R$ --," }], CONC);
+    const [item] = itensDe([{ numero: "NF-6", valor: "R$ --," }], CONC);
 
     expect(item.valor).toBe(0);
     expect(Number.isNaN(item.valor)).toBe(false);
@@ -288,7 +291,7 @@ describe("parseImportRows - casos de borda", () => {
   it("numera a linha do arquivo somando o cabecalho", () => {
     // `linha_arquivo` e o que o operador usa para achar a linha na planilha:
     // a primeira linha de dados e a 2 do arquivo.
-    const itens = parseImportRows(
+    const itens = itensDe(
       [{ numero: "A" }, { numero: "B" }, { numero: "C" }],
       CONC,
     );
@@ -299,7 +302,7 @@ describe("parseImportRows - casos de borda", () => {
   it("guarda a linha original em dados_originais", () => {
     // Rastreabilidade: o operador precisa ver a linha crua que gerou o item.
     const bruta = { numero: "NF-8", coluna_extra: "mantida" };
-    const [item] = parseImportRows([bruta], CONC);
+    const [item] = itensDe([bruta], CONC);
 
     expect(item.dados_originais).toEqual(bruta);
     expect(item.conciliacao_id).toBe(CONC);
@@ -309,10 +312,59 @@ describe("parseImportRows - casos de borda", () => {
     // O parser nao deduplica (a deteccao de duplicata e feita depois); o que
     // ele garante e que as duas ocorrencias nao se perdem nem se sobrescrevem.
     const bruta = { numero: "NF-9", valor: "10,00" };
-    const itens = parseImportRows([{ ...bruta }, { ...bruta }], CONC);
+    const itens = itensDe([{ ...bruta }, { ...bruta }], CONC);
 
     expect(itens).toHaveLength(2);
     expect(itens[0].referencia_externa).toBe(itens[1].referencia_externa);
     expect(itens[0].linha_arquivo).not.toBe(itens[1].linha_arquivo);
+  });
+});
+
+describe("parseImportRows - valor ilegivel sai nomeado, nao calado", () => {
+  // Antes do conserto o `?? 0` era calado: uma fatura com valor em formato
+  // estranho entrava como R$ 0,00, virava divergencia falsa na conciliacao e
+  // ninguem ficava sabendo que o numero nem tinha sido lido.
+  it("nomeia a linha e o valor bruto que nao foi lido", () => {
+    const r = parseImportRows(
+      [
+        { numero: "NF-1", valor: "1.250,00" },
+        { numero: "NF-2", valor: "abc" },
+      ],
+      CONC,
+    );
+    expect(r.itens).toHaveLength(2);
+    expect(r.valoresIlegiveis).toEqual([
+      { linha_arquivo: 3, valor_bruto: "abc" },
+    ]);
+  });
+
+  it("a linha ilegivel continua importada, com zero, para nao desaparecer", () => {
+    const r = parseImportRows([{ numero: "NF-3", valor: "R$ --," }], CONC);
+    expect(r.itens).toHaveLength(1);
+    expect(r.itens[0].valor).toBe(0);
+    expect(r.itens[0].referencia_externa).toBe("NF-3");
+    // O valor original fica guardado para auditoria.
+    expect(r.itens[0].dados_originais).toEqual({
+      numero: "NF-3",
+      valor: "R$ --,",
+    });
+  });
+
+  it("planilha toda legivel nao gera aviso", () => {
+    const r = parseImportRows(
+      [
+        { numero: "A", valor: "1.250" },
+        { numero: "B", valor: 99.5 },
+      ],
+      CONC,
+    );
+    expect(r.valoresIlegiveis).toEqual([]);
+    expect(r.itens.map((i) => i.valor)).toEqual([1250, 99.5]);
+  });
+
+  it("coluna de valor ausente nao conta como ilegivel (cai em zero por falta de dado)", () => {
+    const r = parseImportRows([{ numero: "SEM-VALOR" }], CONC);
+    expect(r.valoresIlegiveis).toEqual([]);
+    expect(r.itens[0].valor).toBe(0);
   });
 });

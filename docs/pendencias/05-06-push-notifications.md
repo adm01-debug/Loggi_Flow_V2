@@ -21,3 +21,17 @@
 - **Falta (do dono)**: garantir que `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY` e `VAPID_PRIVATE_KEY` estão nos
   secrets de edge function em produção (`supabase secrets set`, nomes em
   `scripts/ops/set_missing_secrets.sh`). Sem eles o front agora **avisa** em vez de fingir.
+
+## Reconfirmação (2026-12-10) — achado da auditoria 2026-12-05 confirmado, decisão do dono
+
+Re-verificado hoje: `sendPushNotification` (`src/hooks/notifications/usePushNotifications.tsx:232-259`)
+continua sem nenhum chamador fora do próprio hook — `grep -rn "sendPushNotification" src supabase` só
+acha a própria definição e o retorno do hook. `PushNotificationCard.tsx` usa só
+`isSupported/permission/isSubscribed/subscribe/unsubscribe`, nunca `sendPushNotification`. A inscrição
+push funciona (permissão, chave VAPID, service worker); o que falta é algum evento de negócio (ou um
+botão de teste) chamar a função — e isso nunca foi feito.
+
+**Decisão do dono**: qual evento deve disparar push (atraso de SLA, entrega concluída, nova atribuição) e
+para quem (motorista, operador, cliente) — muda comportamento de produto e gera volume de chamadas ao
+`push-send`. Caminho mínimo de validação, sem decidir o gatilho de produção: botão de teste em
+`PushNotificationCard.tsx` chamando `sendPushNotification` do próprio hook.

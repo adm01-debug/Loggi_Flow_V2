@@ -1,0 +1,256 @@
+// Cruzamento entre o cat?logo do `carrier-gateway` (etapa 026) e o cadastro de
+// `transportadoras`, consumido pela tela da etapa 035 do
+// PLANO_TRANSPORTADORAS_200_ETAPAS.
+//
+// M?dulo puro de prop?sito: n?o importa React nem Supabase, ent?o o vitest
+// cobre a classifica??o sem rede (mesmo desenho de `carrierGateway.ts`).
+
+/** Espelha `CARRIER_OPERATIONS` de `supabase/functions/_shared/carrierAdapter.ts`. */
+export const OPERACOES_TRANSPORTADORA = [
+  "quote",
+  "book",
+  "pickup",
+  "track",
+  "proof",
+  "cancel",
+  "coverage",
+  "invoices",
+] as const;
+
+export type OperacaoTransportadora = (typeof OPERACOES_TRANSPORTADORA)[number];
+
+/** Opera??es que s? leem: podem ser usadas como teste de conex?o. */
+const OPERACOES_DE_LEITURA: readonly OperacaoTransportadora[] = [
+  "coverage",
+  "track",
+  "invoices",
+  "quote",
+];
+
+/** O que o `GET carrier-gateway` devolve por transportadora. */
+export interface CatalogoTransportadora {
+  slug: string;
+  label: string;
+  operations: OperacaoTransportadora[];
+}
+
+/** Colunas de `transportadoras` que a tela mostra (nenhuma credencial). */
+export interface CadastroTransportadora {
+  id: string;
+  codigo_integracao: string | null;
+  nome_fantasia: string;
+  razao_social: string;
+  api_disponivel: boolean | null;
+  homologada: boolean | null;
+  data_homologacao: string | null;
+  prazo_medio_dias: number | null;
+  score_performance: number | null;
+  updated_at: string;
+}
+
+/**
+ * `sem_integracao`: a transportadora existe no cat?logo, mas nenhum adaptador
+ * foi instalado ainda (caso de `total-express` e `frota`).
+ * `cadastro_ausente`: h? adaptador, mas nenhuma linha em `transportadoras`
+ * aponta para ele por `codigo_integracao`.
+ */
+export type SituacaoIntegracao =
+  | "integrada"
+  | "nao_homologada"
+  | "api_indisponivel"
+  | "cadastro_ausente"
+  | "sem_integracao";
+
+export interface LinhaIntegracao {
+  slug: string;
+  label: string;
+  operations: OperacaoTransportadora[];
+  cadastro: CadastroTransportadora | null;
+  situacao: SituacaoIntegracao;
+  /** R?tulo curto para o badge da tela. */
+  situacaoLabel: string;
+}
+
+const SITUACAO_LABEL: Record<SituacaoIntegracao, string> = {
+  integrada: "Integrada",
+  nao_homologada: "N?o homologada",
+  api_indisponivel: "API indispon?vel",
+  cadastro_ausente: "Sem cadastro",
+  sem_integracao: "Sem integra??o",
+};
+
+/** Operacao mais barata que prova conectividade, na ordem de prefer?ncia. */
+export function operacaoDeTeste(
+  operations: readonly OperacaoTransportadora[],
+): OperacaoTransportadora | null {
+  for (const operacao of OPERACOES_DE_LEITURA) {
+    if (operations.includes(operacao)) return operacao;
+  }
+  return null;
+}
+
+/**
+ * Payload m?nimo por opera??o de teste. N?o ? payload de neg?cio: quando a
+ * API recusa por dado faltando ela responde 4xx, o que j? prova que o link e a
+ * credencial chegaram l?.
+ */
+export function payloadDeTeste(
+  slug: string,
+  cep: string,
+): Record<string, unknown> {
+  if (slug === "rodonaves") return { cep };
+  return {};
+}
+
+export function situacaoDaIntegracao(
+  catalogo: CatalogoTransportadora,
+  cadastro: CadastroTransportadora | null,
+): SituacaoIntegracao {
+  if (catalogo.operations.length === 0) return "sem_integracao";
+  if (!cadastro) return "cadastro_ausente";
+  if (cadastro.api_disponivel === false) return "api_indisponivel";
+  if (cadastro.homologada !== true) return "nao_homologada";
+  return "integrada";
+}
+
+/** Junta cat?logo e cadastro. Um cadastro sem adapter aparece como extra. */
+export function cruzarIntegracoes(
+  catalogo: readonly CatalogoTransportadora[],
+  cadastros: readonly CadastroTransportadora[],
+): LinhaIntegracao[] {
+  const porSlug = new Map<string, CadastroTransportadora>();
+  for (const cadastro of cadastros) {
+    if (cadastro.codigo_integracao) porSlug.set(cadastro.codigo_integracao, cadastro);
+  }
+
+  const linhas: LinhaIntegracao[] = catalogo.map((entrada) => {
+    const cadastro = porSlug.get(entrada.slug) ?? null;
+    const situacao = situacaoDaIntegracao(entrada, cadastro);
+    return {
+      slug: entrada.slug,
+      label: entrada.label,
+      operations: entrada.operations,
+      cadastro,
+      situacao,
+      situacaoLabel: SITUACAO_LABEL[situacao],
+    };
+  });
+
+  // Cadastro apontando para um `codigo_integracao` que nenhum adaptador atende:
+  // aparece na tela para n?o sumir silenciosamente do invent?rio do admin.
+  for (const cadastro of cadastros) {
+    const codigo = cadastro.codigo_integracao;
+    if (!codigo) continue;
+    if (catalogo.some((entrada) => entrada.slug === codigo)) continue;
+    linhas.push({
+      slug: codigo,
+      label: cadastro.nome_fantasia || cadastro.razao_social,
+      operations: [],
+      cadastro,
+      situacao: "sem_integracao",
+      situacaoLabel: SITUACAO_LABEL.sem_integracao,
+    });
+  }
+
+  return linhas;
+}
+
+export type EstadoDoTeste =
+  | "conectado"
+  | "credencial_recusada"
+  | "respondeu_com_erro"
+  | "tempo_esgotado"
+  | "instavel"
+  | "indisponivel";
+
+export interface ResultadoDoTeste {
+  estado: EstadoDoTeste;
+  titulo: string;
+  detalhe: string;
+}
+
+/** O m?nimo do envelope que a classifica??o precisa (evita depender do tipo deno). */
+export interface EnvelopeDeTeste {
+  ok: boolean;
+  latency_ms?: number;
+  fetched_at?: string;
+  error?: {
+    code?: string;
+    message?: string;
+    retryable?: boolean;
+    httpStatus?: number;
+  } | null;
+}
+
+const TITULO: Record<EstadoDoTeste, string> = {
+  conectado: "Conectado",
+  credencial_recusada: "Credencial recusada",
+  respondeu_com_erro: "Respondeu com erro",
+  tempo_esgotado: "Tempo esgotado",
+  instavel: "Inst?vel",
+  indisponivel: "Indispon?vel",
+};
+
+/**
+ * 4xx != queda: a transportadora respondeu e recusou o payload de teste. 401 e
+ * 403 s?o o caso ?nico em que o corpo prova problema de credencial.
+ */
+export function classificarTeste(envelope: EnvelopeDeTeste): ResultadoDoTeste {
+  const erro = envelope.error ?? undefined;
+  const status = erro?.httpStatus;
+  const latencia =
+    typeof envelope.latency_ms === "number" ? ` em ${envelope.latency_ms} ms` : "";
+
+  if (envelope.ok) {
+    return {
+      estado: "conectado",
+      titulo: TITULO.conectado,
+      detalhe: `A transportadora respondeu${latencia}.`,
+    };
+  }
+
+  if (erro?.code === "tempo_esgotado" || status === 504) {
+    return {
+      estado: "tempo_esgotado",
+      titulo: TITULO.tempo_esgotado,
+      detalhe: erro?.message || "A transportadora n?o respondeu no prazo.",
+    };
+  }
+
+  if (status === 401 || status === 403) {
+    return {
+      estado: "credencial_recusada",
+      titulo: TITULO.credencial_recusada,
+      detalhe: erro?.message || "A transportadora recusou a credencial.",
+    };
+  }
+
+  if (status !== undefined && status >= 400 && status < 500 && !erro?.retryable) {
+    return {
+      estado: "respondeu_com_erro",
+      titulo: TITULO.respondeu_com_erro,
+      detalhe: erro?.message
+        ? `Conex?o OK, resposta ${status}: ${erro.message}`
+        : `Conex?o OK, a API recusou o payload de teste (${status}).`,
+    };
+  }
+
+  if (erro?.retryable || (status !== undefined && status >= 500)) {
+    return {
+      estado: "instavel",
+      titulo: TITULO.instavel,
+      detalhe: erro?.message || "Instabilidade da transportadora; vale repetir.",
+    };
+  }
+
+  return {
+    estado: "indisponivel",
+    titulo: TITULO.indisponivel,
+    detalhe: erro?.message || "N?o foi poss?vel falar com a transportadora.",
+  };
+}
+
+/** Tom do badge por situa??o; a tela traduz em classe CSS. */
+export function situacaoCritica(situacao: SituacaoIntegracao): boolean {
+  return situacao === "integrada";
+}

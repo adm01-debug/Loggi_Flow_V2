@@ -2,6 +2,7 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import {
   requireString,
   requireNumber,
@@ -46,10 +47,50 @@ import {
   type EnderecoMalha,
 } from "../_shared/rodonaves-coverage.ts";
 import {
+  codigosDesconhecidos,
   eventosOrdenados,
   statusDoEvento,
   ultimoEvento,
 } from "../_shared/rodonaves-tracking.ts";
+
+/**
+ * Etapa 027 ? dicion?rio de c?digos (etapa 016) lido do banco. Best-effort:
+ * sem banco, sem RLS ou com erro de rede o rastreio segue com o mapa est?tico
+ * de `rodonaves-events.ts`, que ? o comportamento anterior.
+ */
+async function carregarDicionarioRodonaves(): Promise<DicionarioCodigos> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) return DICIONARIO_VAZIO;
+  try {
+    const supabase = createClient(supabaseUrl, serviceKey);
+    const { data, error } = await supabase
+      .from("codigos_rastreio")
+      .select(
+        "transportadora, sistema, codigo, fase, categoria, severidade, rotulo, conhecido",
+      )
+      .eq("transportadora", "rodonaves");
+    if (error) {
+      log.warn("[rodonaves-api] Falha ao ler o dicion?rio de c?digos", {
+        erro: error.message,
+      });
+      return DICIONARIO_VAZIO;
+    }
+    return criarDicionario((data ?? []) as LinhaCodigoRastreio[], "rodonaves");
+  } catch (erro) {
+    log.warn("[rodonaves-api] Dicion?rio de c?digos indispon?vel", {
+      erro: erro instanceof Error ? erro.message : String(erro),
+    });
+    return DICIONARIO_VAZIO;
+  }
+}
+
+import {
+  DICIONARIO_VAZIO,
+  criarDicionario,
+  type DicionarioCodigos,
+  type LinhaCodigoRastreio,
+} from "../_shared/carrierDicionarioCodigos.ts";
 
 // Rodonaves API Gateways
 const TRACKING_GATEWAY = "https://tracking-apigateway.rte.com.br";
@@ -134,7 +175,12 @@ function erroDoGateway(
 ): RTEError {
   const traduzido = traduzErroDaRte(status, corpo);
   if (!traduzido) {
-    return new RTEError(mensagemTecnica, classifyStatus(status), status, gateway);
+    return new RTEError(
+      mensagemTecnica,
+      classifyStatus(status),
+      status,
+      gateway,
+    );
   }
   return new RTEError(mensagemTecnica, traduzido.code, status, gateway, {
     publica: traduzido.mensagem,
@@ -1643,6 +1689,19 @@ Deno.serve(async (req) => {
     return corsResponse(req);
   }
 
+  // Ficha 07-06: sem isto, a chave publica (anon) bastava para chamar. Cron
+  // interno (rte-gateway-health-check) manda x-internal-secret; UI manda a
+  // sessao do usuario logado.
+  if (!requireInternalSecret(req)) {
+    const auth = await requireUser(req);
+    if (!auth.ok) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+  }
+
   try {
     const rl = await checkRateLimit(req, "rodonaves-api", { maxRequests: 30 });
     if (!rl.allowed) {
@@ -1711,17 +1770,20 @@ Deno.serve(async (req) => {
         // O spec v3 devolve `events[]` (minúsculo, camelCase); chamadas antigas
         // viam `Events[]`. O RTETrackingPanel e a página Envios leem o shape
         // legado `Tracking[]`, então normaliza para os dois nomes.
-        const eventos = eventosOrdenados(result);
-        if (result != null && typeof result === "object" && eventos.length > 0) {
-          (result as Record<string, unknown>).Events = eventos.map(
-            (ev) => ({
-              EventCode: ev.evento.rawCode,
-              ProcedaCode: ev.evento.rawCode,
-              Description: ev.descricao ?? ev.evento.label,
-              EventDate: ev.data?.slice(0, 10) ?? "",
-              EventTime: ev.data?.slice(11, 16) ?? "",
-            }),
-          );
+        const dicionarioCodigos = await carregarDicionarioRodonaves();
+        const eventos = eventosOrdenados(result, dicionarioCodigos);
+        if (
+          result != null &&
+          typeof result === "object" &&
+          eventos.length > 0
+        ) {
+          (result as Record<string, unknown>).Events = eventos.map((ev) => ({
+            EventCode: ev.evento.rawCode,
+            ProcedaCode: ev.evento.rawCode,
+            Description: ev.descricao ?? ev.evento.label,
+            EventDate: ev.data?.slice(0, 10) ?? "",
+            EventTime: ev.data?.slice(11, 16) ?? "",
+          }));
           (result as Record<string, unknown>).Tracking = eventos.map((ev) => ({
             DataOcorrencia: ev.data?.slice(0, 10) ?? "",
             HoraOcorrencia: ev.data?.slice(11, 16) ?? "",
@@ -2241,6 +2303,7 @@ Deno.serve(async (req) => {
 
         if (fetchError) throw fetchError;
 
+        const dicionarioCodigos = await carregarDicionarioRodonaves();
         const cnpjRemetente = params.cnpjRemetente || cnpjDefault;
         const updates: Array<{
           id: string;
@@ -2255,7 +2318,43 @@ Deno.serve(async (req) => {
               invoiceNumber: entrega.nf_remessa || "",
             });
 
-            const ultimo = ultimoEvento(trackingData);
+            const ultimo = ultimoEvento(trackingData, dicionarioCodigos);
+
+            // Etapa 016/027: c?digo que ningu?m classificou entra como pend?ncia
+            // (`conhecido = false`) em vez de sumir no rastreio.
+            const pendentes = codigosDesconhecidos(
+              trackingData,
+              dicionarioCodigos,
+            );
+            if (pendentes.length > 0) {
+              try {
+                await supabase.from("codigos_rastreio").upsert(
+                  pendentes.map((pendente) => ({
+                    transportadora: "rodonaves",
+                    sistema: pendente.sistema,
+                    codigo: pendente.codigo,
+                    conhecido: false,
+                    observacoes:
+                      "Visto no sync de rastreio em " +
+                      new Date().toISOString(),
+                  })),
+                  {
+                    onConflict: "transportadora,sistema,codigo",
+                    ignoreDuplicates: true,
+                  },
+                );
+              } catch (erroPendente) {
+                log.warn(
+                  "[rodonaves-api] Falha ao registrar c?digo desconhecido",
+                  {
+                    erro:
+                      erroPendente instanceof Error
+                        ? erroPendente.message
+                        : String(erroPendente),
+                  },
+                );
+              }
+            }
             const newStatus = statusDoEvento(ultimo);
             const descricaoEvento =
               ultimo?.descricao ?? ultimo?.evento.label ?? null;
@@ -2372,7 +2471,9 @@ Deno.serve(async (req) => {
           code: error.code,
           gateway: error.gateway,
           error: error.detalhe?.publica ?? MENSAGEM_POR_CODIGO[error.code],
-          campos: error.detalhe?.campos.length ? error.detalhe.campos : undefined,
+          campos: error.detalhe?.campos.length
+            ? error.detalhe.campos
+            : undefined,
         }),
         {
           status,

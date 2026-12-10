@@ -214,8 +214,9 @@ export function FreightWebhooksTab({
       <div className="flex items-start gap-2 text-xs text-muted-foreground">
         <Webhook className="w-4 h-4 shrink-0 mt-0.5" />
         <p>
-          Endpoint que recebe o evento assinado. A URL precisa ser HTTPS e
-          responder 2xx.
+          Cadastro do endpoint da transportadora. A URL precisa ser HTTPS. O
+          envio automático de eventos para este endpoint ainda não foi
+          implementado — nenhum evento é disparado hoje.
         </p>
       </div>
 

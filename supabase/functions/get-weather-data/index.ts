@@ -2,12 +2,15 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { getWeather } from "../_shared/weather.ts";
+import { requireUser } from "../_shared/auth.ts";
 
 // Padrão: São Paulo (mesmo de antes), usado quando lat/lon não são enviados.
 const PADRAO = { lat: -23.5505, lon: -46.6333 };
 
 /** Lê lat/lon da query ou do corpo JSON e valida a faixa; lança se a coordenada for inválida. */
-async function lerCoordenadas(req: Request): Promise<{ lat: number; lon: number }> {
+async function lerCoordenadas(
+  req: Request,
+): Promise<{ lat: number; lon: number }> {
   const url = new URL(req.url);
   let lat: unknown = url.searchParams.get("lat");
   let lon: unknown = url.searchParams.get("lon");
@@ -19,8 +22,15 @@ async function lerCoordenadas(req: Request): Promise<{ lat: number; lon: number 
   if (lat == null && lon == null) return PADRAO;
   const la = Number(lat);
   const lo = Number(lon);
-  if (!Number.isFinite(la) || !Number.isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) {
-    throw new Error(`coordenadas invalidas: lat=${String(lat)} lon=${String(lon)}`);
+  if (
+    !Number.isFinite(la) ||
+    !Number.isFinite(lo) ||
+    Math.abs(la) > 90 ||
+    Math.abs(lo) > 180
+  ) {
+    throw new Error(
+      `coordenadas invalidas: lat=${String(lat)} lon=${String(lon)}`,
+    );
   }
   return { lat: la, lon: lo };
 }
@@ -29,6 +39,15 @@ serve(async (req) => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers });
+  }
+
+  // Ficha 07-06: sem isto, a chave publica (anon) bastava para chamar.
+  const auth = await requireUser(req);
+  if (!auth.ok) {
+    return new Response(JSON.stringify({ error: "unauthorized" }), {
+      headers: { ...headers, "Content-Type": "application/json" },
+      status: 401,
+    });
   }
 
   try {

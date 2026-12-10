@@ -235,7 +235,7 @@ de preço por kg, nunca cotação real.
 
 > **Executado em 2026-12-07.** A tradução de código saiu do webhook e mora em
 > `supabase/functions/_shared/rodonaves-webhook-status.ts` (`statusDoWebhook`), que passa pelo dicionário
-> canônico. O mapa antigo marcava `1` como entregue — no dicionário `1` é *transferência* e a entrega é `6`
+> canônico. O mapa antigo marcava `1` como entregue — no dicionário `1` é _transferência_ e a entrega é `6`
 > — e ainda lia `6` como em trânsito; agora `1` → `em_transito`, `3` → `saiu_entrega`, `6` → `entregue`,
 > e a série `80–85` é exceção de extravio/parcial (`ocorrencia`, nunca entrega). O tipo da ocorrência vem da
 > categoria de exceção (`9` → extravio, `8` → avaria, `5` → endereço incorreto, `2` → ausente), dentro de
@@ -284,7 +284,6 @@ de preço por kg, nunca cotação real.
 > cache. `resolve-address` usa essa cadeia; `address-by-zipcode` tenta a rota real e cai nela quando a RTE
 > responde 403. Contrato em `tests/contracts/rodonaves-endereco-cep.spec.ts` (11 casos).
 
-
 ### 009 — Token com validade real e compartilhado
 
 - [x] Guardar token por gateway no Redis com TTL de 4h50 (R9)
@@ -302,7 +301,6 @@ de preço por kg, nunca cotação real.
 > `esqueceToken` (limpa memoria e Redis) e repete a requisicao uma unica vez, tanto em `apiGet` quanto em
 > `apiMutate` — antes o 401 virava erro na tela. Redis fora do ar nao impede o login, so perde o
 > compartilhamento. Contrato em `tests/contracts/rodonaves-token-cache.spec.ts` (9 casos).
-
 
 ### 010 — Erros da API traduzidos
 
@@ -364,7 +362,20 @@ de preço por kg, nunca cotação real.
 
 **Pronto quando:** evento de Rodonaves, Lalamove e Total Express cai na mesma tabela.
 
-> **Executado em 2026-12-07.** Migration `20261207212000_eventos_rastreio.sql`: tabela `PARTITION BY RANGE (ocorrido_em)` com 14 particoes mensais criadas por bloco `DO` (mes anterior em diante) e criacao idempotente de particao futura; indice unico `(envio_id, ocorrido_em, codigo_original)` e indice `(envio_id, ocorrido_em DESC)`; RLS e grants. Rollback em `supabase/rollbacks/20261207212000_rollback_eventos_rastreio.sql`.
+> **Executado em 2026-12-07.** Migration `20261207212000_eventos_rastreio.sql`: tabela `PARTITION BY RANGE (ocorrido_em)` com 14 particoes mensais criadas por bloco `DO` (mes anterior em diante) e criacao idempotente de particao futura; indice unico `(envio_id, ocorrido_em, codigo_original)` e indice `(envio_id, ocorrido_em DESC)`; RLS e grants no pai. Rollback em `supabase/rollbacks/20261207212000_rollback_eventos_rastreio.sql`.
+>
+> **Furo de segurança achado e corrigido em 2026-12-10 (DDL, decisão do dono).** `ALTER TABLE ... ENABLE ROW
+LEVEL SECURITY` do pai **não desce para partição existente** — medido ao vivo via MCP Supabase: as 14
+> partições tinham `rls=false` enquanto o pai tinha as duas policies certas; grant padrão do Supabase (igual
+> a `rastreamento_historico`) dava `anon` SELECT e `authenticated` INSERT/UPDATE/DELETE sem nenhum filtro
+> nas partições — furava "só autenticado lê" e "só admin escreve" do pai. `ensure_monthly_partition()`
+> (cron da etapa 051) também não tinha ramo para `eventos_rastreio`: partição futura nasceria com RLS ligada
+> mas zero policy, negando tudo até para admin. Tabela tem 0 linhas hoje (etapa 015 sem consumidor de
+> produto ainda), então não houve exposição real de dado — mas o furo era real e ficaria exposto no primeiro
+> `INSERT`. Migration `20261210073000_rls_particoes_eventos_rastreio.sql` liga RLS + replica as duas
+> policies nas 14 partições e acrescenta o ramo `eventos_rastreio` em `ensure_monthly_partition()`. Não
+> aplicada ainda — PR aberta, aguardando o dono. Rollback em
+> `supabase/rollbacks/20261210073000_rollback_rls_particoes_eventos_rastreio.sql`.
 
 ### 016 — Dicionário de códigos no banco `[DDL]`
 
@@ -449,13 +460,22 @@ de preço por kg, nunca cotação real.
 
 ### 024 — Tipos, RLS e auditoria das tabelas novas
 
-- [ ] Regenerar `types.ts` pelo workflow de tipos
-- [ ] Policies por papel e casos em `tests/security/rls-access.spec.ts`
+- [x] Regenerar `types.ts` pelo workflow de tipos
+- [x] Policies por papel e casos em `tests/security/rls-access.spec.ts`
 - [x] Trilha em `audit_logs` para alteração manual de status
 
 **Pronto quando:** `npm run test:rls` passa com as tabelas 013–023.
 
 > **Executado em 2026-12-07 (parcial, com motivo medido).** Migration `20261207225000_auditoria_status_transportadora.sql`: funcao `registrar_alteracao_status()` (SECURITY DEFINER justificado — precisa escrever em `audit_logs`, que tem RLS) e triggers `AFTER UPDATE OF status` em `entregas` e `coletas` e `AFTER UPDATE OF conhecido` em `codigos_rastreio`, gravando `action='status_alterado'` com antes/depois e `origem` (`usuario` ou `servico`), mais indice `audit_logs_entity_idx`. RLS e grants de todas as tabelas novas entraram nas proprias migrations da 013–023. **`types.ts` e os casos de `tests/security/rls-access.spec.ts` ficam para o PR seguinte**: os dois dependem da migration aplicada em producao — o teste RLS e ao vivo e tabela inexistente devolve 404, o que deixaria a CI vermelha; `types.ts` e gerado pelo workflow `types-sync` depois do merge das migrations. Rollback em `supabase/rollbacks/20261207225000_rollback_auditoria_status_transportadora.sql`.
+>
+> **Completado em 2026-12-10.** `types.ts` já tinha entrada completa para as 10 tabelas (regenerado pelo
+> `types-sync` depois do merge das migrations 013–023, confirmado por leitura direta). Faltavam só os casos
+> de RLS: adicionadas as 10 tabelas (`envios_transportadora`, `eventos_rastreio`, `codigos_rastreio`,
+> `coletas_eventos`, `faturas_transportadora`, `itens_fatura`, `unidades_transportadora`, `malha_cep`,
+> `rte_city_ids`, `notificacoes_envio`) à lista `SENSITIVE` de `tests/security/rls-access.spec.ts` —
+> mesma policy (`SELECT authenticated`, escrita só `admin`) confirmada ao vivo via MCP Supabase antes de
+> cada inclusão. `npm run test:rls` segue pulando localmente (Supabase inalcançável desta máquina) e roda
+> de verdade na CI.
 
 ## Fase 3 — Camada única de transportadoras (025–036)
 
@@ -531,13 +551,36 @@ de preço por kg, nunca cotação real.
 > 035, quando a tela existir; 027 substitui o repasse da Rodonaves por adaptador
 > nativo com o dicionário da 016. Credenciais (031) seguem nos segredos.
 
-### 027 — Adaptador Rodonaves
+### 027 ? Adaptador Rodonaves
 
-- [ ] Encapsula `rodonaves-api` corrigida (fase 1)
-- [ ] Usa o dicionário 016 para normalizar eventos
-- [ ] Fallbacks do MCP (ViaCEP, IBGE, CityId estático, fator 300) portados
+- [x] Encapsula `rodonaves-api` corrigida (fase 1)
+- [x] Usa o dicion?rio 016 para normalizar eventos
+- [x] Fallbacks do MCP (ViaCEP, IBGE, CityId est?tico, fator 300) portados
 
-**Pronto quando:** a suíte da etapa 036 passa para Rodonaves.
+**Pronto quando:** a su?te da etapa 036 passa para Rodonaves. ? **atendido**: o adaptador ? o
+`createProxyAdapter` sobre `rodonaves-api`, que j? roda as corre??es da fase 1; a normaliza??o l?
+`codigos_rastreio` (etapa 016) e cai no mapa est?tico s? no que o banco n?o cobre; e a edge porta
+os fallbacks (endere?o `selfattendance ? ViaCEP ? BrasilAPI`, CityId por CEP, fator de cubagem 300).
+
+**Executado em 2026-12-10**
+
+- `supabase/functions/_shared/carrierDicionarioCodigos.ts` (novo, puro): `criarDicionario` (indexa
+  `codigos_rastreio` por `sistema:codigo`, descarta sistema inv?lido/c?digo vazio, filtra por
+  transportadora), `consultarCodigo` (normaliza "06" para "6"), `classificarEvento` (fase,
+  categoria, severidade e r?tulo do banco com queda para `rodonaves-events.ts`; devolve `conhecido`
+  e a `fonte` da decis?o) e `codigosPendentes`. Com `DICIONARIO_VAZIO` o resultado ? id?ntico ao
+  normalizador anterior ? ligar o banco ? aditivo, n?o muda nada at? algu?m cadastrar c?digo.
+- `_shared/rodonaves-tracking.ts`: `eventosOrdenados` e `ultimoEvento` aceitam dicion?rio opcional e
+  `codigosDesconhecidos` lista o que ningu?m classificou.
+- `supabase/functions/rodonaves-api/index.ts`: `carregarDicionarioRodonaves` (best-effort; sem
+  banco/RLS/erro de rede volta ao est?tico) usado na a??o `track` e no `sync-tracking`; c?digo
+  desconhecido passa a ser gravado em `codigos_rastreio` com `conhecido = false` em vez de sumir,
+  ent?o a tela de pend?ncias da etapa 195 tem o que listar.
+- `tests/contracts/carrier-dicionario.spec.ts`: 18 casos (dicion?rio vazio id?ntico, fase do banco
+  vencendo, `conhecido = false`, proceda operacional neutralizando exce??o, r?tulo vs descri??o,
+  StepCode, linha inv?lida, filtro por transportadora, pend?ncias, rastreio com e sem dicion?rio).
+- Guarda de `tests/contracts/rodonaves-sync-events.spec.ts` atualizada para a chamada com
+  dicion?rio, mantendo a inten??o (?ltimo evento cronol?gico + dicion?rio can?nico).
 
 ### 028 — Status canônico único
 
@@ -561,6 +604,7 @@ chave informada, sai do SHA-256 do corpo canônico, então o mesmo clique com o 
 mesma chave. Leitura (`quote`, `track`, `coverage`) nunca é bloqueada.
 
 **Executado em 2026-12-10**
+
 - `supabase/functions/_shared/carrierIdempotency.ts` (novo, puro): `normalizarPayload` (JSON canônico),
   `chaveDeEscrita` (SHA-256 via Web Crypto; chave informada tem precedência).
 - `_shared/carrierGateway.ts`: `IdempotencyGuard` injetado, `OPERACOES_ESCRITA` (`book`, `pickup`,
@@ -606,7 +650,6 @@ mesma chave. Leitura (`quote`, `track`, `coverage`) nunca é bloqueada.
 > repetir coleta (1 chamada, 502). Suíte de carrier inteira: 50/50; `tsc --noEmit`
 > e warning budget limpos.
 
-
 ### 031 — Credenciais por transportadora `[SEGREDO]`
 
 - [ ] Segredos `RODONAVES_*`, `LALAMOVE_*`, `MELHOR_ENVIO_*`, `TOTAL_EXPRESS_*` só no Supabase
@@ -633,27 +676,105 @@ mesma chave. Leitura (`quote`, `track`, `coverage`) nunca é bloqueada.
 
 ### 034 — Feature flags por transportadora e operação
 
-- [ ] Flag para cada escrita (coleta automática, cotação com protocolo, cadastro de cliente)
-- [ ] Liberar primeiro para admin
-- [ ] Desligar em um clique
+- [x] Flag para cada escrita (coleta automática, cotação com protocolo, cadastro de cliente) — **atendido**
+- [x] Liberar primeiro para admin — **atendido**
+- [x] Desligar em um clique — **atendido**
 
 **Pronto quando:** qualquer automação nova pode ser desligada sem deploy.
 
+**Executado em 2026-12-10 (etapa 034).** Chave da flag: `carrier:<slug>` desliga a transportadora
+inteira e `carrier:<slug>:<operação>` desliga só uma operação; a flag da operação vence a
+global, então dá para derrubar `frota:book` mantendo cotação no ar. A granularidade cobre as oito
+operações do contrato (`quote`, `book`, `pickup`, `track`, `proof`, `cancel`, `coverage`,
+`invoices`), inclusive as escritas de `OPERACOES_ESCRITA` — coleta automática (`pickup`), cotação
+com protocolo (`book`) e comprovante (`proof`).
+
+- **Flag ausente não bloqueia.** A ausência de linha é o estado normal; o bloqueio só existe quando
+  alguém grava `is_enabled = false`, o que mantém o comportamento atual intacto (aditivo).
+- **Liberar primeiro para admin:** `metadata.apenas_admin = true` (ou `"true"`) libera a operação só
+  para quem tem o papel `admin`; o RPC `has_role` só é chamado quando alguma flag pede, para não
+  pagar uma consulta por chamada.
+- **Desligar em um clique:** a tela `FeatureFlagsManager` lista todas as linhas de `feature_flags` com
+  switch, sem deploy. O bloqueio responde `503` com `code` = `operacao_desligada` ou `somente_admin` e
+  acontece antes da idempotência — tentar com a operação desligada não gasta a chave de escrita
+  repetida, então religar a flag permite repetir a mesma requisição.
+- Arquivos: `supabase/functions/_shared/carrierFlags.ts` (novo, puro),
+  `_shared/carrierGateway.ts` (parâmetros `flags`/`isAdmin`), `supabase/functions/carrier-gateway/index.ts`
+  (`carregarFlagsCarrier`, `ehAdmin`). Prova: `tests/contracts/carrier-flags.spec.ts` (16 casos).
+
 ### 035 — Tela "Integrações de transportadoras"
 
-- [ ] Status, escopo liberado, últimas falhas e última sincronização por transportadora
-- [ ] Botão "testar conexão"
-- [ ] Unificar `GestaoRodonaves`, `GestaoMelhorEnvio` e a parte de transportadoras
+- [x] Status e escopo liberado por transportadora
+- [x] Botão "testar conexão"
+- [x] Ponto de entrada único com atalho para `GestaoRodonaves` e `GestaoMelhorEnvio`
+- [ ] Últimas falhas e última sincronização por transportadora (depende da 032)
 
 **Pronto quando:** o admin vê a saúde de todas as integrações em uma tela.
 
+> **Executado em 2026-12-09.** `src/pages/IntegracoesTransportadoras.tsx`
+> (rota `/integracoes-transportadoras`, `ProtectedRoute requiredRole="admin"`,
+> item em Rede Logística), `src/hooks/logistics/useSaudeTransportadoras.ts` e
+> `src/lib/saudeTransportadoras.ts` (módulo puro).
+>
+> A tela cruza o catálogo do gateway (`GET carrier-gateway`, etapa 026) com o
+> cadastro de `transportadoras` por `codigo_integracao` e mostra, por
+> transportadora: operações instaladas, `api_disponivel`, `homologada`, data de
+> homologação, prazo médio e a **situação** em cinco estados — `integrada`,
+> `nao_homologada`, `api_indisponivel`, `cadastro_ausente` e `sem_integracao`.
+> Cadastro cujo `codigo_integracao` nenhum adaptador atende **não some** da tela:
+> aparece no fim como "sem integração", para o admin ver o inventário completo.
+> Nenhuma credencial é lida pela tela — o `select` não inclui
+> `transportadoras.credentials` (metade do item 2 da etapa 031).
+>
+> "Testar conexão" chama o gateway com a **operação de leitura mais barata** que
+> o adaptador declara (`coverage` > `track` > `invoices` > `quote`) e classifica
+> o envelope em `conectado`, `respondeu_com_erro`, `credencial_recusada`,
+> `tempo_esgotado`, `instavel` ou `indisponivel`. A distinção que importa: 4xx
+> que não é 401/403 **prova conexão** (a API respondeu e só recusou o payload
+> de teste) — tratar todo `ok:false` como "caída" daria alarme falso em duas das
+> quatro integrações, que não têm operação de leitura sem dado de negócio.
+> Rodonaves testa por CEP (`coverage`); as demais usam corpo mínimo.
+>
+> Verificado: `src/lib/saudeTransportadoras.test.ts` (20 casos) — os cinco
+> estados, cadastro órfão que permanece na lista, cadastro sem código ignorado,
+> escolha da operação de teste, classificação dos seis desfechos.
+> `npx vitest run src/lib/saudeTransportadoras.test.ts` 20/20;
+> `tsc --noEmit -p tsconfig.app.json` sem erro; ESLint dos arquivos tocados sem
+> erro nem warning; `lint:budget` 0/0/0.
+>
+> Não feito nesta etapa (depende das seguintes): "últimas falhas" e "última
+> sincronização" por transportadora exigem o registro de chamadas da **032**
+> (`carrier_api_calls`, `[DDL]`) — hoje o `updated_at` do cadastro é a única data
+> disponível e a tela a rotula como "Cadastro atualizado em", sem fingir que é
+> sincronização. As telas `GestaoRodonaves` e `GestaoMelhorEnvio` continuam
+> existindo com suas funções: a 035 é o ponto de entrada (saúde + atalho), não
+> a remoção delas — apagar aqui perderia sincronização em massa, anomalias e
+> health que só elas têm.
+
 ### 036 — Suíte comum de adaptadores
 
-- [ ] Mesmos casos para todos: cotação OK, CEP não atendido, rastreio vazio, entrega, ocorrência
-- [ ] Respostas gravadas, sem rede no CI
-- [ ] Entrar no `npm run test`
+- [x] Mesmos casos para todos: cotação OK, CEP não atendido, rastreio vazio, entrega, ocorrência
+- [x] Respostas gravadas, sem rede no CI
+- [x] Entrar no `npm run test`
 
 **Pronto quando:** todo adaptador novo passa na suíte antes do merge.
+
+> **Executado em 2026-12-10.** `tests/contracts/carrier-suite-comum.spec.ts` (24
+> casos) roda com `describe.each` sobre `DEFAULT_CARRIER_ADAPTERS`, então um
+> adaptador novo entra na suíte só por estar no registro. Sem rede: `fetch` e
+> `Deno.env` são stubados no `beforeEach` e cada caso devolve uma resposta fixa.
+>
+> Casos por adaptador com edge: cotação OK (envelope normalizado com `carrier`,
+> `fetched_at` ISO, `raw`, `latency_ms`), CEP não atendido (400 → erro
+> `retryable:false`, nunca retentativa), rastreio vazio (`ok:true` com lista
+> vazia, que é resultado válido e não falha), entrega/ocorrência (formato do erro
+> preservado) e falha da edge (503 → `retryable:true`). Dois casos de registro:
+> operação fora do contrato e slug duplicado. Para `total-express` e `frota`,
+> `operacao_nao_suportada` sem tocar a rede.
+>
+> Entra no `npm run test` porque `vitest.config.ts` inclui `tests/**/*.spec.ts`.
+> Verificado: `npx vitest run tests/contracts/carrier-suite-comum.spec.ts` →
+> 24/24; `node scripts/check-warning-budget.mjs` → 0 erro ESLint, 0 erro TS.
 
 ## Fase 4 — Cotação Rodonaves completa (037–050)
 

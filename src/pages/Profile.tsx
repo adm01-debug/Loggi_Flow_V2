@@ -66,7 +66,9 @@ export default function Profile() {
   // Comparamos contra o último valor "limpo" conhecido.
   const persistedName =
     profile?.full_name || user?.user_metadata?.full_name || "";
-  const isDirty = form.full_name !== persistedName;
+  const persistedPhone = (user?.user_metadata?.phone as string) || "";
+  const isDirty =
+    form.full_name !== persistedName || form.phone !== persistedPhone;
 
   useConfirmExit(isDirty);
 
@@ -79,6 +81,16 @@ export default function Profile() {
         .update({ full_name: form.full_name })
         .eq("id", user.id);
       if (error) throw error;
+      // Ficha 04-03: telefone nao tem coluna em profiles (so full_name,
+      // avatar_url, cargo) — vive em user_metadata, igual full_name ja
+      // vivia antes de ganhar a coluna. Sem isto o campo era editavel e
+      // o clique em Salvar nunca gravava o telefone.
+      if (form.phone !== persistedPhone) {
+        const { error: phoneError } = await supabase.auth.updateUser({
+          data: { phone: form.phone },
+        });
+        if (phoneError) throw phoneError;
+      }
       // P21: atualiza o profile em memória para que o cabeçalho/avatar
       // reflitam o novo nome sem precisar de refetch. Se o hook não
       // expuser refreshProfile, ignora — o próximo load já virá correto.

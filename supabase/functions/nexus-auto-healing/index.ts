@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 
 serve(async (req) => {
   const headers = getCorsHeaders(req);
@@ -17,6 +18,19 @@ serve(async (req) => {
     });
   }
 
+  // Ficha 07-06: sem isto, a chave publica (anon) bastava para disparar o
+  // auto-reparo. Cron interno manda x-internal-secret; botão da UI manda a
+  // sessão do usuário logado.
+  if (!requireInternalSecret(req)) {
+    const auth = await requireUser(req);
+    if (!auth.ok) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
+    }
+  }
+
   try {
     const supabaseAdmin = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
@@ -27,6 +41,36 @@ serve(async (req) => {
     const start = Date.now();
     const repairs = [];
 
+    // Busca em audit_logs (etapa 024, trigger em produção desde 2026-12-07) o
+    // instante real em que o status virou `statusAlvo` — created_at do
+    // trigger, não updated_at (que qualquer edição posterior do registro
+    // empurra pra frente). Sem linha de auditoria (registro de antes do
+    // trigger, ou status mudado fora do UPDATE normal), cai no updated_at
+    // como antes — pior fonte, mas melhor que nada.
+    async function dataRealDoStatus(
+      tabela: "entregas" | "coletas",
+      id: string,
+      statusAlvo: string,
+      fallback: string,
+    ): Promise<{ data: string; fonte: "audit_logs" | "updated_at" }> {
+      const { data } = await supabaseAdmin
+        .from("audit_logs")
+        .select("created_at, new_data")
+        .eq("table_name", tabela)
+        .eq("record_id", id)
+        .contains("changed_fields", ["status"])
+        .order("created_at", { ascending: false })
+        .limit(5);
+
+      const linha = (data ?? []).find(
+        (l) =>
+          (l.new_data as { status?: string } | null)?.status === statusAlvo,
+      );
+      return linha
+        ? { data: linha.created_at as string, fonte: "audit_logs" }
+        : { data: fallback, fonte: "updated_at" };
+    }
+
     // 1. Repair: Entregas 'entregue' with no delivery date
     const { data: missingDates, error: err1 } = await supabaseAdmin
       .from("entregas")
@@ -36,16 +80,22 @@ serve(async (req) => {
 
     if (missingDates && missingDates.length > 0) {
       for (const item of missingDates) {
+        const { data: dataEfetiva, fonte } = await dataRealDoStatus(
+          "entregas",
+          item.id,
+          "entregue",
+          item.updated_at,
+        );
         await supabaseAdmin
           .from("entregas")
-          .update({ data_entrega_efetiva: item.updated_at })
+          .update({ data_entrega_efetiva: dataEfetiva })
           .eq("id", item.id);
 
         repairs.push({
           type: "data_repair",
           entity: "entregas",
           id: item.id,
-          fix: "Set data_entrega_efetiva from updated_at",
+          fix: `Set data_entrega_efetiva from ${fonte}`,
         });
       }
     }
@@ -59,30 +109,35 @@ serve(async (req) => {
 
     if (missingColDates && missingColDates.length > 0) {
       for (const item of missingColDates) {
+        const { data: dataEfetiva, fonte } = await dataRealDoStatus(
+          "coletas",
+          item.id,
+          "coletada",
+          item.updated_at,
+        );
         await supabaseAdmin
           .from("coletas")
-          .update({ data_efetiva_coleta: item.updated_at })
+          .update({ data_efetiva_coleta: dataEfetiva })
           .eq("id", item.id);
 
         repairs.push({
           type: "data_repair",
           entity: "coletas",
           id: item.id,
-          fix: "Set data_efetiva_coleta from updated_at",
+          fix: `Set data_efetiva_coleta from ${fonte}`,
         });
       }
     }
 
-    // 3. System Heartbeat Update
+    // Nota (ficha 07-13, "dívida vizinha"): esta função já upou
+    // system_heartbeat.database="operational" com a latência do próprio
+    // reparo, sem medir nada — podia sobrescrever um "down"/"degraded" real
+    // gravado pela sonda (health-probe, cron de 5 em 5 min) com um valor
+    // otimista de mentira. Removido: quem mede heartbeat de verdade agora é
+    // health-probe; auto-healing só repara dado de entrega/coleta.
     const latency = Date.now() - start;
-    await supabaseAdmin.from("system_heartbeat").upsert({
-      service_name: "database",
-      status: "operational",
-      latency_ms: latency,
-      last_check: new Date().toISOString(),
-    });
 
-    // 4. Log repairs if any
+    // 3. Log repairs if any
     if (repairs.length > 0) {
       await supabaseAdmin.from("system_integrity_logs").insert(
         repairs.map((r) => ({

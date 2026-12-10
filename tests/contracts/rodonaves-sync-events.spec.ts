@@ -158,7 +158,8 @@ describe("sync-tracking: contrato do edge", () => {
   });
 
   it("usa o ultimo evento cronologico e o dicionario canonico", () => {
-    expect(EDGE).toContain("ultimoEvento(trackingData)");
+    // Etapa 027: o sync passa o dicionario do banco; sem ele, cai no estatico.
+    expect(EDGE).toContain("ultimoEvento(trackingData, dicionarioCodigos)");
     expect(EDGE).toContain("statusDoEvento(ultimo)");
   });
 

@@ -37,7 +37,12 @@ O que o texto anterior afirmava e **não acontece**:
 com histórico, e a gravação explícita do `lgpd_erase`. Visível em `/auditoria`
 (`AuditTrailViewer.tsx`).
 
-**O que não existe (revisado em 2026-12-02, ficha 01-20):** registro de **leitura** de PII e
-_correlation id_. Nenhuma consulta de leitura é registrada, e `audit_logs` não tem coluna de
-correlação. Implementar isso é migration (coluna nova) mais gravação nas edges e RPCs — DDL em
-produção, decisão do dono. Até então, **não afirme a terceiros que toda consulta a PII é auditada.**
+**O que existe desde 2026-12-03** (migration `20261203210000_lgpd_fks_e_leitura_pii.sql`, ficha
+01-20): a RPC `fn_registrar_leitura_pii` grava `action: "READ_PII"` em `audit_logs` (correlation id
+dentro de `new_data`, não em coluna própria — `audit_logs` não tem coluna de correlação). Hoje só
+`AuditTrailViewer.tsx` chama essa RPC, ao abrir a própria trilha (ler quem alterou o quê é, em si,
+ler PII de alguém).
+
+**O que não existe:** chamada dessa RPC nas outras telas que mostram PII (cadastro de cliente,
+motorista, colaborador, etc.) — decidir quais telas devem logar e como (hook único vs. chamada por
+tela) é decisão do dono. Até então, **não afirme a terceiros que toda consulta a PII é auditada.**

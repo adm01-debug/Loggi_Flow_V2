@@ -76,8 +76,10 @@ export default function MapaRotas() {
     radius: z.radius,
     severity: z.severity === "critical" ? "high" : z.severity,
   }));
-  const [lastSync] = useState<Date>(new Date());
-  const [isLiveData] = useState<boolean>(true);
+  const lastSync = deliveryRoutes?.dataUpdatedAt
+    ? new Date(deliveryRoutes.dataUpdatedAt)
+    : undefined;
+  const isLiveData = timeTravelValue === 100;
   const [, setBioData] = useState<{
     heart_rate: number;
     fatigue_index: string;
@@ -498,7 +500,8 @@ export default function MapaRotas() {
                       <p className="text-xs text-white/40 font-bold uppercase">
                         {isLiveData
                           ? "Tempo Real (Nexus_Prime)"
-                          : "Restore_Point: " + lastSync.toLocaleString()}
+                          : "Restore_Point: " +
+                            (lastSync?.toLocaleString() ?? "—")}
                       </p>
                     </div>
                   </div>

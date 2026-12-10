@@ -131,15 +131,15 @@ describe("lalamove-api: path/method por lista fechada (etapa 149 / B-04)", () =>
     expect(fonte).not.toContain("pathParts");
     expect(fonte).not.toContain("routePath");
     expect(fonte).not.toContain("routeMethod");
-    expect(fonte).toContain("if (route === 'quotation') {");
-    expect(fonte).toContain("if (route === 'create_order') {");
-    expect(fonte).toContain("if (route === 'get_order') {");
-    expect(fonte).toContain("if (route === 'cancel_order') {");
-    expect(fonte).toContain("lalamoveRequest('GET', upstreamPath)");
-    expect(fonte).toContain("lalamoveRequest('PUT', upstreamPath)");
+    expect(fonte).toContain('if (route === "quotation") {');
+    expect(fonte).toContain('if (route === "create_order") {');
+    expect(fonte).toContain('if (route === "get_order") {');
+    expect(fonte).toContain('if (route === "cancel_order") {');
+    expect(fonte).toContain('lalamoveRequest("GET", upstreamPath)');
+    expect(fonte).toContain('lalamoveRequest("PUT", upstreamPath)');
     expect(fonte).toContain("if (error instanceof ValidationError) {");
     expect(fonte).toContain(
-      "return validationErrorResponse(error, corsHeaders)",
+      "return validationErrorResponse(error, corsHeaders);",
     );
   });
 });

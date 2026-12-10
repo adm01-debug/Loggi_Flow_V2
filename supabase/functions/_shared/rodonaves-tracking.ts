@@ -8,11 +8,19 @@
  * canônico (`rodonaves-events.ts`), não de faixas numéricas soltas.
  */
 import {
+  DICIONARIO_VAZIO,
+  classificarEvento,
+  consultarCodigo,
+  type DicionarioCodigos,
+} from "./carrierDicionarioCodigos.ts";
+import {
+  exceptionFromProcedaCode,
+  normalizeCode,
   normalizeRTEEvent,
+  phaseFromEventCode,
   type RTENormalizedEvent,
   type RTERawCode,
 } from "./rodonaves-events.ts";
-
 /** Status de entrega que a sincronização pode devolver. */
 export type StatusSincronizado =
   | "em_transito"
@@ -71,7 +79,10 @@ function epochDoEvento(evento: Record<string, unknown>): number {
 }
 
 /** Eventos normalizados, do mais recente para o mais antigo. */
-export function eventosOrdenados(payload: unknown): EventoRastreio[] {
+export function eventosOrdenados(
+  payload: unknown,
+  dicionario: DicionarioCodigos = DICIONARIO_VAZIO,
+): EventoRastreio[] {
   return eventosCrus(payload)
     .map((evento, indice) => ({ evento, indice, epoch: epochDoEvento(evento) }))
     .sort((a, b) => b.epoch - a.epoch || b.indice - a.indice)
@@ -79,13 +90,13 @@ export function eventosOrdenados(payload: unknown): EventoRastreio[] {
       const descricao = campo(evento, "description");
       const data = campo(evento, "date");
       return {
-        evento: normalizeRTEEvent({
+        evento: classificarEvento(dicionario, {
           system: "event",
           eventCode: campo(evento, "eventCode") as RTERawCode,
           procedaCode: campo(evento, "procedaCode") as RTERawCode,
           description: (descricao as string | null) ?? null,
           date: (data as string | null) ?? null,
-        }),
+        }).evento,
         descricao: typeof descricao === "string" ? descricao : null,
         data: typeof data === "string" ? data : null,
       };
@@ -93,9 +104,47 @@ export function eventosOrdenados(payload: unknown): EventoRastreio[] {
 }
 
 /** Último evento do rastreio (o de data mais recente), se houver. */
-export function ultimoEvento(payload: unknown): EventoRastreio | null {
-  const ordenados = eventosOrdenados(payload);
+export function ultimoEvento(
+  payload: unknown,
+  dicionario: DicionarioCodigos = DICIONARIO_VAZIO,
+): EventoRastreio | null {
+  const ordenados = eventosOrdenados(payload, dicionario);
   return ordenados.length > 0 ? ordenados[0] : null;
+}
+
+/**
+ * Códigos que o rastreio viu e ninguém classificou (nem banco, nem mapa
+ * estático). O sync grava esses códigos em `codigos_rastreio` com
+ * `conhecido = false` para eles aparecerem na tela de pendências em vez de o
+ * envio ficar parado em "em trânsito" sem ninguém saber.
+ */
+export function codigosDesconhecidos(
+  payload: unknown,
+  dicionario: DicionarioCodigos = DICIONARIO_VAZIO,
+): Array<{ sistema: "event" | "proceda"; codigo: string }> {
+  const achados = new Map<string, { sistema: "event" | "proceda"; codigo: string }>();
+  for (const evento of eventosCrus(payload)) {
+    const eventCode = normalizeCode(campo(evento, "eventCode") as RTERawCode);
+    if (
+      eventCode !== "" &&
+      consultarCodigo(dicionario, "event", eventCode) === null &&
+      phaseFromEventCode(eventCode) === "desconhecido"
+    ) {
+      achados.set(`event:${eventCode}`, { sistema: "event", codigo: eventCode });
+    }
+    const procedaCode = normalizeCode(campo(evento, "procedaCode") as RTERawCode);
+    if (
+      procedaCode !== "" &&
+      consultarCodigo(dicionario, "proceda", procedaCode) === null &&
+      exceptionFromProcedaCode(procedaCode) === null
+    ) {
+      achados.set(`proceda:${procedaCode}`, {
+        sistema: "proceda",
+        codigo: procedaCode,
+      });
+    }
+  }
+  return [...achados.values()];
 }
 
 /**
