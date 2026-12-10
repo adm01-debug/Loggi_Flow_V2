@@ -42,3 +42,11 @@ data de recebimento) e, medido, nenhum cron a chamava — só um botão em
 - `docs/agentes/integracoes.md` atualizado: `nexus-auto-healing` saiu de "sob demanda" e
   entrou na lista de cron; `AGENTS.md` 290 → 291 migrations.
 - Gates: `validate:rollbacks` 291/30/0, `validate:secdef` 123/0, `validate:agents-facts` OK.
+
+## Achado da auditoria exaustiva de 2026-12-05
+
+O job (`nexus-auto-healing-daily`) de fato existe e roda — a parte desta ficha está correta. O que a
+auditoria marcou ERRADO é a _consequência_ de rodar sem checar nada: a function que o cron chama
+inventava `data_entrega_efetiva`/`data_efetiva_coleta` a partir de `updated_at` e sobrescrevia o
+heartbeat. Ver `docs/pendencias/02-06-nexus-auto-healing-coluna.md` e `docs/pendencias/07-13-heartbeat.md`
+— ambas corrigidas em 2026-12-09.
