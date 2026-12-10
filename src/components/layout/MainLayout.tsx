@@ -88,12 +88,12 @@ export function MainLayout({ children }: MainLayoutProps) {
             aria-label="Conteúdo principal"
           >
             <div className="max-w-[1600px] mx-auto w-full min-h-full flex flex-col">
-              <nav
-                aria-label="Navegação breadcrumb"
-                className="flex items-center gap-4 mb-8 animate-in fade-in slide-in-from-left-4 duration-500 ease-out-expo"
-              >
+              {/* Etapa 058: o wrapper e div, nao nav -- o <Breadcrumbs> ja traz o
+                landmark (nav aria-label="Breadcrumb"); dois navs aninhados
+                fazem o leitor de tela anunciar a mesma regiao duas vezes. */}
+              <div className="flex items-center gap-4 mb-8 animate-in fade-in slide-in-from-left-4 duration-500 ease-out-expo">
                 <Breadcrumbs className="flex-1" />
-              </nav>
+              </div>
 
               <Suspense fallback={null}>
                 <OnboardingProgress variant="full" className="mb-6" />
