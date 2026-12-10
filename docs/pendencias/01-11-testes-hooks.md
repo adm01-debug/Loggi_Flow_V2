@@ -20,3 +20,29 @@
   - `docs/MELHORIAS.md` não diz mais "test/ (17 arquivos)": são 4, de infraestrutura.
 - **Falta**: `Pagination` e `FilterBar` (componentes) seguem sem teste de render. Os hooks que eles
   usam estão cobertos, que é onde mora a lógica.
+
+## Execução (2026-12-10) — Pagination e FilterBar ganharam teste de render
+
+Confirmado que nenhum dos dois ainda tinha teste (`find src -iname "Pagination.test*" -o -iname
+"FilterBar.test*"` vazio antes desta execução).
+
+**Feito:**
+
+- `src/components/common/Pagination.test.tsx` — 6 casos: não renderiza com lista vazia, mostra
+  intervalo/página atual, desabilita primeira/anterior sem página anterior, desabilita próxima/última
+  sem página seguinte, chama os 4 callbacks de navegação ao clicar, chama `onPageSizeChange` com o
+  número (não a string) escolhido.
+- `src/components/common/FilterBar.test.tsx` — 7 casos: propaga texto de busca, só mostra "Limpar busca"
+  com texto e limpa ao clicar, só renderiza o select de status com `statusOptions`+`onStatusChange` e
+  propaga a troca, renderiza um select por `extraFilter` e propaga a troca, só mostra "Resetar Filtros"
+  com `hasActiveFilters` e chama `onClearFilters`, mostra a contagem igual/diferente entre filtrado e
+  original, renderiza o conteúdo de `acoes`.
+- `Select` do shadcn (Radix, com portal) foi mockado como `<select>` nativo nos dois testes, seguindo o
+  padrão já usado em `QuotationForm.test.tsx` — testar o componente real sem precisar simular
+  pointer-capture do jsdom.
+
+**Verificado**: `npx vitest run src/components/common/Pagination.test.tsx
+src/components/common/FilterBar.test.tsx` → 13/13 passando; `npx eslint` nos 2 arquivos → 0 problemas;
+`npx tsc --noEmit` → 0 erros.
+
+**Status**: RESOLVIDO (2026-12-10) — hooks e componentes de 1.11 cobertos.
