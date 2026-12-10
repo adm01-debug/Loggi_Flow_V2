@@ -140,23 +140,23 @@ Os testes moram ao lado do código (`src/**/*.test.ts(x)`) e em `tests/`
 
 ### Tabelas Principais
 
-| Tabela             | Descrição                                                                                 |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| `profiles`         | Perfis de usuários                                                                        |
-| `coletas`          | Coletas de fornecedores                                                                   |
-| `entregas`         | Entregas para clientes                                                                    |
-| `ocorrencias`      | Registro de problemas                                                                     |
-| `clientes`         | Cadastro de clientes                                                                      |
-| `fornecedores`     | Cadastro de fornecedores                                                                  |
-| `transportadoras`  | Cadastro de transportadoras                                                               |
-| `fretes_internos`  | Movimentações internas                                                                    |
-| `user_levels`      | Níveis de gamificação                                                                     |
-| `achievements`     | Conquistas desbloqueáveis                                                                 |
-| `reward_items`     | Recompensas da loja (o nome `rewards` nunca existiu; conferido no catálogo em 2026-12-02) |
-| `reward_purchases` | Resgates feitos pelos usuários                                                            |
-| `comments`         | Comentários em entidades                                                                  |
-| `notifications`    | Notificações do sistema                                                                   |
-| `activity_logs`    | Logs de atividades                                                                        |
+| Tabela             | Descrição                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `profiles`         | Perfis de usuários                                                                                            |
+| `coletas`          | Coletas de fornecedores                                                                                       |
+| `entregas`         | Entregas para clientes                                                                                        |
+| `ocorrencias`      | Registro de problemas                                                                                         |
+| `clientes`         | Cadastro de clientes                                                                                          |
+| `fornecedores`     | Cadastro de fornecedores                                                                                      |
+| `transportadoras`  | Cadastro de transportadoras                                                                                   |
+| `fretes_internos`  | Movimentações internas                                                                                        |
+| `user_levels`      | Níveis de gamificação                                                                                         |
+| `achievements`     | Conquistas desbloqueáveis                                                                                     |
+| `reward_items`     | Recompensas da loja (o nome `rewards` nunca existiu; conferido no catálogo em 2026-12-02)                     |
+| `reward_purchases` | Resgates feitos pelos usuários                                                                                |
+| `comments`         | Comentários em entidades                                                                                      |
+| `notifications`    | Notificações do sistema                                                                                       |
+| `audit_logs`       | Logs de atividades (particionada por mês; `activity_logs` nunca existiu, conferido no catálogo em 2026-12-10) |
 
 ## Padrões de Código
 

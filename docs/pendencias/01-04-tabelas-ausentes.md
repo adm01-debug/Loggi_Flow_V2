@@ -18,3 +18,13 @@
 
 Criar as tabelas segue sendo DDL em produção, ou seja, decisão do dono — e só se o produto quiser
 filtros salvos, versionamento ou log de atividade.
+
+## Execução (2026-12-10) — achado da auditoria 2026-12-05, RESOLVIDO
+
+A reauditoria de 2026-12-05 encontrou um resíduo da rodada de 2026-12-02: `docs/ARCHITECTURE.md:159`
+ainda listava `activity_logs` como tabela existente ("Logs de atividades"). Confirmado no catálogo
+(`information_schema.tables`) que `activity_logs` não existe — mas quem cumpre esse papel hoje é a
+tabela real `audit_logs` (particionada por mês: `audit_logs_y2026m07`...`y2027m07`), com colunas
+`table_name`, `record_id`, `action`, `old_data`, `new_data`, `user_id` etc. — exatamente o "log de
+atividades" que a linha descrevia, só com outro nome. Trocado `activity_logs` por `audit_logs` na
+tabela, com nota do nome inexistente. Verificado só a tabela em questão (mudança de doc, sem código).
