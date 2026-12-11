@@ -580,9 +580,11 @@ função que não funciona — a razão de várias etapas acima terem subido de 
 > (`useQuotationFlow`) ao passo `despachar` e a tela nao desenhava nada: "Selecionar" guardava a escolha e
 > nao acontecia nada visivel. O passo agora e um cartao (`DespacharCotacao`) que escolhe a entrega que
 > recebe a transportadora e grava a cotacao em `cotacoes_frete` ja marcada como selecionada
-> (`logisticsService.createCotacao`), com "Voltar aos resultados" preservando a escolha. Etapas 086 e 087
-> seguem abertas para os outros fluxos; a conclusao com link para o registro (etapa 098) do fluxo de cotacao
-> ainda nao existe.
+> (`logisticsService.createCotacao`), com "Voltar aos resultados" preservando a escolha. Ao gravar, o fluxo
+> termina na tela de conclusao (etapa 098, `DespachoConcluido`): mostra transportadora, valor, prazo e entrega,
+> o codigo da cotacao, "Ver cotacoes registradas" (aba Cotacoes Salvas), "Acompanhar entrega" (`/entregas/:id`)
+> e "Nova cotacao". `createCotacao` passou a devolver o id criado para alimentar essa tela. Etapas 086 e 087
+> seguem abertas para os outros fluxos.
 
 ### A.2 Caminhos que enganam o usuário
 

@@ -30,20 +30,28 @@ import { useDespacharCotacao } from "@/hooks/logistics/useDespacharCotacao";
 import { formatCurrency } from "@/lib/formatters";
 import type { QuotationResult } from "@/hooks/logistics/useFreightQuotation";
 
+export interface DespachoConcluidoDados {
+  cotacaoId: string;
+  entregaId: string;
+  entregaNumero: string;
+  transportadoraNome: string;
+  valorTotal: number;
+  prazoDias: number | null;
+}
 interface DespacharCotacaoProps {
   result: QuotationResult;
   destino?: string;
   pesoKg?: number;
   volumes?: number;
   onVoltar: () => void;
-  onConcluir: () => void;
+  onConcluir: (dados: DespachoConcluidoDados) => void;
 }
 
 /**
- * Etapa 086: o `selectAndAdvance` do fluxo de cotacao levava o passo para
- * "despachar" e a tela nao desenhava nada -- "Selecionar" parece nao fazer
+ * Etapa 086: o `selectAndAdvance` do fluxo de cotação levava o passo para
+ * "despachar" e a tela não desenhava nada -- "Selecionar" parece não fazer
  * efeito. Este cartao fecha o passo: escolhe a entrega que recebe a
- * transportadora escolhida e grava a cotacao em `cotacoes_frete`.
+ * transportadora escolhida e grava a cotação em `cotacoes_frete`.
  */
 export function DespacharCotacao({
   result,
@@ -60,6 +68,7 @@ export function DespacharCotacao({
 
   const handleConfirmar = () => {
     if (!entregaId) return;
+    const entrega = entregas.find((e) => e.id === entregaId);
     confirmar.mutate(
       {
         entrega_id: entregaId,
@@ -68,7 +77,17 @@ export function DespacharCotacao({
         prazo_dias: result.prazo_dias ?? null,
         observacoes: observacoes.trim() || null,
       },
-      { onSuccess: () => onConcluir() },
+      {
+        onSuccess: (cotacaoId) =>
+          onConcluir({
+            cotacaoId,
+            entregaId,
+            entregaNumero: entrega?.numero_entrega ?? entregaId.slice(0, 8),
+            transportadoraNome: result.transportadora_nome,
+            valorTotal: result.valor_total,
+            prazoDias: result.prazo_dias ?? null,
+          }),
+      },
     );
   };
 
@@ -77,7 +96,7 @@ export function DespacharCotacao({
     conteudoEntregas = (
       <ErrorState
         title="Erro ao carregar entregas"
-        description="Nao foi possivel listar as entregas disponiveis para despacho."
+        description="Não foi possível listar as entregas disponíveis para despacho."
         onRetry={() => refetch()}
       />
     );
@@ -122,7 +141,7 @@ export function DespacharCotacao({
         </CardTitle>
         <CardDescription>
           Escolha a entrega que vai com esta transportadora para registrar a
-          cotacao escolhida.
+          cotação escolhida.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -163,12 +182,12 @@ export function DespacharCotacao({
         {conteudoEntregas}
 
         <div className="space-y-2">
-          <Label htmlFor="observacoes-despacho">Observacoes (opcional)</Label>
+          <Label htmlFor="observacoes-despacho">Observações (opcional)</Label>
           <Textarea
             id="observacoes-despacho"
             value={observacoes}
             onChange={(e) => setObservacoes(e.target.value)}
-            placeholder="Instrucoes para a transportadora"
+            placeholder="Instruções para a transportadora"
             rows={2}
           />
         </div>
