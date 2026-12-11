@@ -148,7 +148,7 @@ describe("classificarTeste", () => {
     expect(resultado.estado).toBe("credencial_recusada");
   });
 
-  it("timeout tem estado pr?prio", () => {
+  it("timeout tem estado próprio", () => {
     expect(
       classificarTeste({ ok: false, error: { code: "tempo_esgotado" } }).estado,
     ).toBe("tempo_esgotado");

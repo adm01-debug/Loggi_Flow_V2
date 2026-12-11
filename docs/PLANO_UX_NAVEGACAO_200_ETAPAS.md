@@ -1442,7 +1442,7 @@ endereço em outra sessão reconstrói a mesma tela, o estado vai para a URL**.
 
 - `src/lib/focoConteudo.ts` centraliza `irParaConteudoPrincipal()`: foca o `<main id="main-content" tabIndex={-1}>` do `MainLayout` e devolve `false` quando a tela nao tem conteudo principal.
 - **Alt+C** entra em `GLOBAL_SHORTCUTS` e no `useGlobalShortcuts` — pula menu e cabecalho sem trocar de tela; aparece no guia de atalhos.
-- O skip link "Ir para conteudo principal" aparecia quebrado (`conte?do`) e tinha `focus:outline-none`, que anulava o contorno de foco global; o texto foi corrigido e o contorno volta a valer.
+- O skip link "Ir para conteudo principal" aparecia quebrado (`conteúdo`) e tinha `focus:outline-none`, que anulava o contorno de foco global; o texto foi corrigido e o contorno volta a valer.
 - Testes: `focoConteudo.test.ts` (foca o main · sem main devolve false) e `atalhoConteudo.test.tsx` (Alt+C foca o main e nao navega).
 
 ### Executado — etapas 139 a 142 (teclado: menu, tabulacao, foco e atalhos)

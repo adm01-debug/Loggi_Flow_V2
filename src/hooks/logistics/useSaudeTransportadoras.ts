@@ -57,7 +57,7 @@ async function carregarCatalogo(): Promise<CatalogoTransportadora[]> {
   if (error) throw new Error(await mensagemDaEdge(error));
   const corpo = data as { ok?: boolean; carriers?: CatalogoTransportadora[] } | null;
   if (!corpo?.ok || !Array.isArray(corpo.carriers)) {
-    throw new Error("O gateway devolveu um cat?logo inv?lido");
+    throw new Error("O gateway devolveu um catálogo inválido");
   }
   return corpo.carriers;
 }

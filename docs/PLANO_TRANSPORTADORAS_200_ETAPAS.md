@@ -554,33 +554,33 @@ LEVEL SECURITY` do pai **não desce para partição existente** — medido ao vi
 ### 027 ? Adaptador Rodonaves
 
 - [x] Encapsula `rodonaves-api` corrigida (fase 1)
-- [x] Usa o dicion?rio 016 para normalizar eventos
-- [x] Fallbacks do MCP (ViaCEP, IBGE, CityId est?tico, fator 300) portados
+- [x] Usa o dicionário 016 para normalizar eventos
+- [x] Fallbacks do MCP (ViaCEP, IBGE, CityId estático, fator 300) portados
 
-**Pronto quando:** a su?te da etapa 036 passa para Rodonaves. ? **atendido**: o adaptador ? o
-`createProxyAdapter` sobre `rodonaves-api`, que j? roda as corre??es da fase 1; a normaliza??o l?
-`codigos_rastreio` (etapa 016) e cai no mapa est?tico s? no que o banco n?o cobre; e a edge porta
-os fallbacks (endere?o `selfattendance ? ViaCEP ? BrasilAPI`, CityId por CEP, fator de cubagem 300).
+**Pronto quando:** a suíte da etapa 036 passa para Rodonaves. ? **atendido**: o adaptador ? o
+`createProxyAdapter` sobre `rodonaves-api`, que j? roda as correções da fase 1; a normalização l?
+`codigos_rastreio` (etapa 016) e cai no mapa estático s? no que o banco não cobre; e a edge porta
+os fallbacks (endereço `selfattendance ? ViaCEP ? BrasilAPI`, CityId por CEP, fator de cubagem 300).
 
 **Executado em 2026-12-10**
 
 - `supabase/functions/_shared/carrierDicionarioCodigos.ts` (novo, puro): `criarDicionario` (indexa
-  `codigos_rastreio` por `sistema:codigo`, descarta sistema inv?lido/c?digo vazio, filtra por
+  `codigos_rastreio` por `sistema:codigo`, descarta sistema inválido/código vazio, filtra por
   transportadora), `consultarCodigo` (normaliza "06" para "6"), `classificarEvento` (fase,
-  categoria, severidade e r?tulo do banco com queda para `rodonaves-events.ts`; devolve `conhecido`
-  e a `fonte` da decis?o) e `codigosPendentes`. Com `DICIONARIO_VAZIO` o resultado ? id?ntico ao
-  normalizador anterior ? ligar o banco ? aditivo, n?o muda nada at? algu?m cadastrar c?digo.
-- `_shared/rodonaves-tracking.ts`: `eventosOrdenados` e `ultimoEvento` aceitam dicion?rio opcional e
-  `codigosDesconhecidos` lista o que ningu?m classificou.
+  categoria, severidade e rótulo do banco com queda para `rodonaves-events.ts`; devolve `conhecido`
+  e a `fonte` da decisão) e `codigosPendentes`. Com `DICIONARIO_VAZIO` o resultado ? idêntico ao
+  normalizador anterior ? ligar o banco ? aditivo, não muda nada at? alguém cadastrar código.
+- `_shared/rodonaves-tracking.ts`: `eventosOrdenados` e `ultimoEvento` aceitam dicionário opcional e
+  `codigosDesconhecidos` lista o que ninguém classificou.
 - `supabase/functions/rodonaves-api/index.ts`: `carregarDicionarioRodonaves` (best-effort; sem
-  banco/RLS/erro de rede volta ao est?tico) usado na a??o `track` e no `sync-tracking`; c?digo
+  banco/RLS/erro de rede volta ao estático) usado na ação `track` e no `sync-tracking`; código
   desconhecido passa a ser gravado em `codigos_rastreio` com `conhecido = false` em vez de sumir,
-  ent?o a tela de pend?ncias da etapa 195 tem o que listar.
-- `tests/contracts/carrier-dicionario.spec.ts`: 18 casos (dicion?rio vazio id?ntico, fase do banco
-  vencendo, `conhecido = false`, proceda operacional neutralizando exce??o, r?tulo vs descri??o,
-  StepCode, linha inv?lida, filtro por transportadora, pend?ncias, rastreio com e sem dicion?rio).
+  então a tela de pendências da etapa 195 tem o que listar.
+- `tests/contracts/carrier-dicionario.spec.ts`: 18 casos (dicionário vazio idêntico, fase do banco
+  vencendo, `conhecido = false`, proceda operacional neutralizando exceção, rótulo vs descrição,
+  StepCode, linha inválida, filtro por transportadora, pendências, rastreio com e sem dicionário).
 - Guarda de `tests/contracts/rodonaves-sync-events.spec.ts` atualizada para a chamada com
-  dicion?rio, mantendo a inten??o (?ltimo evento cronol?gico + dicion?rio can?nico).
+  dicionário, mantendo a intenção (?ltimo evento cronológico + dicionário canônico).
 
 ### 028 ? Status canônico único
 

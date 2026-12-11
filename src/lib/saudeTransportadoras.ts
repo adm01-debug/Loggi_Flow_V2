@@ -1,8 +1,8 @@
-// Cruzamento entre o cat?logo do `carrier-gateway` (etapa 026) e o cadastro de
+// Cruzamento entre o catálogo do `carrier-gateway` (etapa 026) e o cadastro de
 // `transportadoras`, consumido pela tela da etapa 035 do
 // PLANO_TRANSPORTADORAS_200_ETAPAS.
 //
-// M?dulo puro de prop?sito: não importa React nem Supabase, então o vitest
+// Módulo puro de propósito: não importa React nem Supabase, então o vitest
 // cobre a classificação sem rede (mesmo desenho de `carrierGateway.ts`).
 
 /** Espelha `CARRIER_OPERATIONS` de `supabase/functions/_shared/carrierAdapter.ts`. */
@@ -54,7 +54,7 @@ export interface CadastroTransportadora {
 }
 
 /**
- * `sem_integracao`: a transportadora existe no cat?logo, mas nenhum adaptador
+ * `sem_integracao`: a transportadora existe no catálogo, mas nenhum adaptador
  * foi instalado ainda (caso de `total-express` e `frota`).
  * `cadastro_ausente`: há adaptador, mas nenhuma linha em `transportadoras`
  * aponta para ele por `codigo_integracao`.
@@ -72,7 +72,7 @@ export interface LinhaIntegracao {
   operations: OperacaoTransportadora[];
   cadastro: CadastroTransportadora | null;
   situacao: SituacaoIntegracao;
-  /** R?tulo curto para o badge da tela. */
+  /** Rótulo curto para o badge da tela. */
   situacaoLabel: string;
   /**
    * Etapa 031: resumo vindo do gateway ("configurado / não configurado").
@@ -97,7 +97,7 @@ const SITUACAO_LABEL: Record<SituacaoIntegracao, string> = {
   sem_integracao: "Sem integração",
 };
 
-/** Operacao mais barata que prova conectividade, na ordem de prefer?ncia. */
+/** Operacao mais barata que prova conectividade, na ordem de preferência. */
 export function operacaoDeTeste(
   operations: readonly OperacaoTransportadora[],
 ): OperacaoTransportadora | null {
@@ -110,7 +110,7 @@ export function operacaoDeTeste(
 /**
  * Payload mínimo por operação de teste. Não é payload de negócio: quando a
  * API recusa por dado faltando ela responde 4xx, o que já prova que o link e a
- * credencial chegaram l?.
+ * credencial chegaram lá.
  */
 export function payloadDeTeste(
   slug: string,
@@ -131,7 +131,7 @@ export function situacaoDaIntegracao(
   return "integrada";
 }
 
-/** Junta cat?logo e cadastro. Um cadastro sem adapter aparece como extra. */
+/** Junta catálogo e cadastro. Um cadastro sem adapter aparece como extra. */
 export function cruzarIntegracoes(
   catalogo: readonly CatalogoTransportadora[],
   cadastros: readonly CadastroTransportadora[],
@@ -156,7 +156,7 @@ export function cruzarIntegracoes(
   });
 
   // Cadastro apontando para um `codigo_integracao` que nenhum adaptador atende:
-  // aparece na tela para não sumir silenciosamente do invent?rio do admin.
+  // aparece na tela para não sumir silenciosamente do inventário do admin.
   for (const cadastro of cadastros) {
     const codigo = cadastro.codigo_integracao;
     if (!codigo) continue;
@@ -207,13 +207,13 @@ const TITULO: Record<EstadoDoTeste, string> = {
   credencial_recusada: "Credencial recusada",
   respondeu_com_erro: "Respondeu com erro",
   tempo_esgotado: "Tempo esgotado",
-  instavel: "Inst?vel",
+  instavel: "Instável",
   indisponivel: "Indisponível",
 };
 
 /**
  * 4xx != queda: a transportadora respondeu e recusou o payload de teste. 401 e
- * 403 s?o o caso ?nico em que o corpo prova problema de credencial.
+ * 403 são o caso único em que o corpo prova problema de credencial.
  */
 export function classificarTeste(envelope: EnvelopeDeTeste): ResultadoDoTeste {
   const erro = envelope.error ?? undefined;

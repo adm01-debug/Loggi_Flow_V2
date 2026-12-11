@@ -32,8 +32,8 @@ export interface GatewayCatalogEntry {
   label: string;
   operations: CarrierOperation[];
   /**
-   * Etapa 031: "configurado / n?o configurado" sem dizer qual valor est?. S?
-   * quem monta o cat?logo conhece o `Deno.env`; o `slug` sozinho n?o basta.
+   * Etapa 031: "configurado / não configurado" sem dizer qual valor está. Só
+   * quem monta o catálogo conhece o `Deno.env`; o `slug` sozinho não basta.
    */
   credenciais?: { configurado: boolean; faltando: string[] };
 }
@@ -72,15 +72,15 @@ export type BreakerRunner = (
 const chamadaDireta: BreakerRunner = (_slug, call) => call();
 
 /**
- * Etapa 029: opera??es que mudam algo na transportadora. S? elas passam pela
- * guarda de idempot?ncia ? leitura nunca ? bloqueada por chave repetida.
+ * Etapa 029: operações que mudam algo na transportadora. Só elas passam pela
+ * guarda de idempotência — leitura nunca é bloqueada por chave repetida.
  */
 export const OPERACOES_ESCRITA: readonly CarrierOperation[] = ["book", "pickup", "cancel", "proof"];
 
 /**
- * Guarda de idempot?ncia injetada pelo `index.ts`. Devolve `repetida: true`
- * quando a chave j? foi usada, com o envelope guardado quando existir. Pura
- * aqui de prop?sito: quem fala com o banco ? o `index.ts`.
+ * Guarda de idempotência injetada pelo `index.ts`. Devolve `repetida: true`
+ * quando a chave já foi usada, com o envelope guardado quando existir. Pura
+ * aqui de propósito: quem fala com o banco é o `index.ts`.
  */
 export type IdempotencyGuard = (
   chave: string,
@@ -205,9 +205,9 @@ export async function routeCarrierRequest(args: {
     }
   }
 
-  // Etapa 029 ? chave da escrita. Vale a que o chamador manda (header ou
-  // corpo); sem ela, a chave sai do conte?do normalizado, ent?o um clique
-  // duplo com o mesmo corpo cai na mesma chave e n?o cria duas coletas.
+  // Etapa 029 — chave da escrita. Vale a que o chamador manda (header ou
+  // corpo); sem ela, a chave sai do conteúdo normalizado, então um clique
+  // duplo com o mesmo corpo cai na mesma chave e não cria duas coletas.
   let chaveEscrita: string | undefined;
   if (args.idempotency && OPERACOES_ESCRITA.includes(operation)) {
     chaveEscrita = await chaveDeEscrita({
@@ -220,7 +220,7 @@ export async function routeCarrierRequest(args: {
     try {
       guarda = await args.idempotency(chaveEscrita);
     } catch {
-      // Idempot?ncia indispon?vel n?o derruba a chamada: segue sem ela, como o
+      // Idempotência indisponível não derruba a chamada: segue sem ela, como o
       // `claimIdempotencyKey` faz em falha de infraestrutura.
       guarda = { repetida: false };
     }
@@ -234,7 +234,7 @@ export async function routeCarrierRequest(args: {
       return rejeicao(
         409,
         "escrita_repetida",
-        "Esta escrita j? foi processada com a mesma chave; aguarde a resposta anterior",
+        "Esta escrita já foi processada com a mesma chave; aguarde a resposta anterior",
         { chave: chaveEscrita },
       );
     }

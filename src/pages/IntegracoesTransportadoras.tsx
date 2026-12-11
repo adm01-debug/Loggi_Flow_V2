@@ -180,7 +180,7 @@ function CartaoIntegracao({
               </dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="text-white/40">Prazo m?dio</dt>
+              <dt className="text-white/40">Prazo médio</dt>
               <dd className="text-white/70">
                 {linha.cadastro.prazo_medio_dias != null
                   ? `${linha.cadastro.prazo_medio_dias} d`
@@ -331,7 +331,7 @@ export default function IntegracoesTransportadoras() {
         {!isLoading && linhas.length === 0 && (
           <EmptyState
             variant="data"
-            title="Nenhuma transportadora no cat?logo"
+            title="Nenhuma transportadora no catálogo"
             description="O gateway não devolveu nenhuma transportadora. Confira se a função carrier-gateway está publicada."
             action={{ label: "Atualizar", onClick: () => refetch() }}
           />

@@ -54,9 +54,9 @@ import {
 } from "../_shared/rodonaves-tracking.ts";
 
 /**
- * Etapa 027 ? dicion?rio de c?digos (etapa 016) lido do banco. Best-effort:
- * sem banco, sem RLS ou com erro de rede o rastreio segue com o mapa est?tico
- * de `rodonaves-events.ts`, que ? o comportamento anterior.
+ * Etapa 027 — dicionário de códigos (etapa 016) lido do banco. Best-effort:
+ * sem banco, sem RLS ou com erro de rede o rastreio segue com o mapa estático
+ * de `rodonaves-events.ts`, que é o comportamento anterior.
  */
 async function carregarDicionarioRodonaves(): Promise<DicionarioCodigos> {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -71,14 +71,14 @@ async function carregarDicionarioRodonaves(): Promise<DicionarioCodigos> {
       )
       .eq("transportadora", "rodonaves");
     if (error) {
-      log.warn("[rodonaves-api] Falha ao ler o dicion?rio de c?digos", {
+      log.warn("[rodonaves-api] Falha ao ler o dicionário de códigos", {
         erro: error.message,
       });
       return DICIONARIO_VAZIO;
     }
     return criarDicionario((data ?? []) as LinhaCodigoRastreio[], "rodonaves");
   } catch (erro) {
-    log.warn("[rodonaves-api] Dicion?rio de c?digos indispon?vel", {
+    log.warn("[rodonaves-api] Dicionário de códigos indisponível", {
       erro: erro instanceof Error ? erro.message : String(erro),
     });
     return DICIONARIO_VAZIO;
@@ -2320,7 +2320,7 @@ Deno.serve(async (req) => {
 
             const ultimo = ultimoEvento(trackingData, dicionarioCodigos);
 
-            // Etapa 016/027: c?digo que ningu?m classificou entra como pend?ncia
+            // Etapa 016/027: código que ninguém classificou entra como pendência
             // (`conhecido = false`) em vez de sumir no rastreio.
             const pendentes = codigosDesconhecidos(
               trackingData,
@@ -2345,7 +2345,7 @@ Deno.serve(async (req) => {
                 );
               } catch (erroPendente) {
                 log.warn(
-                  "[rodonaves-api] Falha ao registrar c?digo desconhecido",
+                  "[rodonaves-api] Falha ao registrar código desconhecido",
                   {
                     erro:
                       erroPendente instanceof Error

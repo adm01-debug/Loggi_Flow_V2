@@ -235,7 +235,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   }, [navigate]);
 
   // Etapa 025: o Voltar anuncia o destino. Sem pilha (link direto, recarga) o
-  // destino e o pai declarado da rota, nao "In?cio".
+  // destino e o pai declarado da rota, nao "Início".
   const backTargetLabel = useMemo(() => {
     const previous = historyStack[historyStack.length - 2];
     const target = previous ?? getFallbackPath(location.pathname);

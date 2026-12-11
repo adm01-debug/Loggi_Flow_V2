@@ -150,7 +150,7 @@ export function useKeyboardShortcut(
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (!event.key) return;
-      // Etapa 043: com um dialogo aberto, Alt+? (e todo atalho global) n?o
+      // Etapa 043: com um dialogo aberto, Alt+? (e todo atalho global) não
       // troca de tela: quem sai do dialogo e o proprio dialogo.
       if (
         options.alt &&

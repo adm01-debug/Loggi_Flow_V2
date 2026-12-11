@@ -2,13 +2,13 @@ import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 
 /**
- * Etapa 038 (e 035) do plano de UX: um di?logo aberto mora na URL.
+ * Etapa 038 (e 035) do plano de UX: um diálogo aberto mora na URL.
  *
- * Sem isso, salvar exigia fechar o di?logo e o Voltar reabria o formul?rio j?
- * enviado ? e o Voltar do navegador n?o fechava o modal, sa?a da tela.
+ * Sem isso, salvar exigia fechar o diálogo e o Voltar reabria o formulário já
+ * enviado — e o Voltar do navegador não fechava o modal, saía da tela.
  *
  * `param = null` fecha; `param = "novo"` (ou outro valor livre) abre. Ao fechar,
- * a entrada ? trocada com `replace`, para o Voltar n?o voltar ao formul?rio.
+ * a entrada é trocada com `replace`, para o Voltar não voltar ao formulário.
  */
 export function useDialogQueryParam(param: string) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -28,7 +28,7 @@ export function useDialogQueryParam(param: string) {
   const close = useCallback(() => setValue(null), [setValue]);
 
   // `isOpen` derivado nao pode entrar nas deps de um useCallback como boolean
-  // solto: o objeto de retorno e recriado a cada render, e isso e proposital ?
+  // solto: o objeto de retorno e recriado a cada render, e isso e proposital —
   // quem usa nao guarda em memo.
   const isOpen = useMemo(() => value !== null, [value]);
 

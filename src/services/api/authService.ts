@@ -9,8 +9,8 @@ export interface Profile {
   cargo: string | null;
 }
 
-// Etapa 042 do plano de UX: sess?o expirada n?o joga o usu?rio no in?cio.
-// A rota de onde ele saiu fica guardada e o login devolve a pessoa para l?.
+// Etapa 042 do plano de UX: sessão expirada não joga o usuário no início.
+// A rota de onde ele saiu fica guardada e o login devolve a pessoa para lá.
 const RETURN_TO_KEY = "auth:returnTo";
 
 export function rememberRouteBeforeAuth(path: string) {
@@ -18,7 +18,7 @@ export function rememberRouteBeforeAuth(path: string) {
   try {
     sessionStorage.setItem(RETURN_TO_KEY, path);
   } catch {
-    // storage bloqueado: cai no comportamento antigo (in?cio)
+    // storage bloqueado: cai no comportamento antigo (início)
   }
 }
 
