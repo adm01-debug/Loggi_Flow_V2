@@ -35,7 +35,7 @@ import {
 } from "@/lib/saudeTransportadoras";
 import { cn } from "@/lib/utils";
 
-/** Telas que j? existem por transportadora (etapa 035, item "unificar"). */
+/** Telas que já existem por transportadora (etapa 035, item "unificar"). */
 const TELA_DA_TRANSPORTADORA: Record<string, { url: string; label: string }> = {
   rodonaves: { url: "/gestao-rodonaves", label: "Abrir Rodonaves RTE" },
   "melhor-envio": { url: "/melhor-envio", label: "Abrir Melhor Envio" },
@@ -93,7 +93,7 @@ function CartaoIntegracao({
   const Icone = resultado ? ICONE_DO_TESTE[resultado.estado] : null;
   const nomeDoCadastro = linha.cadastro
     ? linha.cadastro.nome_fantasia || linha.cadastro.razao_social
-    : "Nenhum cadastro aponta para esta integra??o";
+    : "Nenhum cadastro aponta para esta integração";
 
   return (
     <Card className="bg-black/40 border-white/10">
@@ -121,7 +121,7 @@ function CartaoIntegracao({
         <div className="flex flex-wrap gap-1.5">
           {linha.operations.length === 0 ? (
             <span className="text-xs text-white/40">
-              Nenhuma opera??o instalada
+              Nenhuma operação instalada
             </span>
           ) : (
             linha.operations.map((op) => (
@@ -139,9 +139,9 @@ function CartaoIntegracao({
         {linha.cadastro && (
           <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
             <div className="flex justify-between gap-2">
-              <dt className="text-white/40">API dispon?vel</dt>
+              <dt className="text-white/40">API disponível</dt>
               <dd className="text-white/70">
-                {linha.cadastro.api_disponivel ? "sim" : "n?o"}
+                {linha.cadastro.api_disponivel ? "sim" : "não"}
               </dd>
             </div>
             {linha.credenciais && (
@@ -168,11 +168,11 @@ function CartaoIntegracao({
             <div className="flex justify-between gap-2">
               <dt className="text-white/40">Homologada</dt>
               <dd className="text-white/70">
-                {linha.cadastro.homologada ? "sim" : "n?o"}
+                {linha.cadastro.homologada ? "sim" : "não"}
               </dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="text-white/40">Homologa??o</dt>
+              <dt className="text-white/40">Homologação</dt>
               <dd className="text-white/70">
                 {linha.cadastro.data_homologacao
                   ? formatarData(linha.cadastro.data_homologacao)
@@ -221,7 +221,7 @@ function CartaoIntegracao({
               ) : (
                 <Plug className="w-3.5 h-3.5" />
               )}
-              Testar conex?o
+              Testar conexão
             </Button>
             {tela && (
               <Button size="sm" variant="ghost" asChild className="gap-1.5">
@@ -235,8 +235,8 @@ function CartaoIntegracao({
 
           {!operacao && linha.operations.length > 0 && (
             <p className="text-[11px] text-white/40">
-              Nenhuma opera??o de leitura declarada: n?o h? teste sem dado de
-              neg?cio.
+              Nenhuma operação de leitura declarada: não há teste sem dado de
+              negócio.
             </p>
           )}
 
@@ -283,8 +283,8 @@ export default function IntegracoesTransportadoras() {
     <MainLayout>
       <div className="space-y-6">
         <PageHeader
-          title="Integra??es de transportadoras"
-          description="Sa?de de cada transportadora em uma tela: o que a integra??o faz, se o cadastro est? homologado e se a API responde."
+          title="Integrações de transportadoras"
+          description="Saúde de cada transportadora em uma tela: o que a integração faz, se o cadastro está homologado e se a API responde."
           icon={Cable}
           actions={
             <Button
@@ -305,7 +305,7 @@ export default function IntegracoesTransportadoras() {
               <AlertTriangle className="w-4 h-4 text-destructive mt-0.5" />
               <div className="flex-1">
                 <p className="text-sm font-semibold text-destructive">
-                  N?o foi poss?vel carregar as integra??es
+                  Não foi possível carregar as integrações
                 </p>
                 <p className="text-xs text-white/60">{erro}</p>
               </div>
@@ -332,7 +332,7 @@ export default function IntegracoesTransportadoras() {
           <EmptyState
             variant="data"
             title="Nenhuma transportadora no cat?logo"
-            description="O gateway n?o devolveu nenhuma transportadora. Confira se a fun??o carrier-gateway est? publicada."
+            description="O gateway não devolveu nenhuma transportadora. Confira se a função carrier-gateway está publicada."
             action={{ label: "Atualizar", onClick: () => refetch() }}
           />
         )}
@@ -370,10 +370,10 @@ export default function IntegracoesTransportadoras() {
             </div>
 
             <p className="text-[11px] text-white/40">
-              O teste usa a opera??o de leitura mais barata de cada integra??o:
-              resposta 4xx prova que a API respondeu e s? recusou o payload de
-              teste. Hist?rico de falhas por opera??o depende do registro de
-              chamadas (etapa 032) e ainda n?o existe.
+              O teste usa a operação de leitura mais barata de cada integração:
+              resposta 4xx prova que a API respondeu e só recusou o payload de
+              teste. Histórico de falhas por operação depende do registro de
+              chamadas (etapa 032) e ainda não existe.
             </p>
           </>
         )}

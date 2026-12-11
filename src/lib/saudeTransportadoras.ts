@@ -2,8 +2,8 @@
 // `transportadoras`, consumido pela tela da etapa 035 do
 // PLANO_TRANSPORTADORAS_200_ETAPAS.
 //
-// M?dulo puro de prop?sito: n?o importa React nem Supabase, ent?o o vitest
-// cobre a classifica??o sem rede (mesmo desenho de `carrierGateway.ts`).
+// M?dulo puro de prop?sito: não importa React nem Supabase, então o vitest
+// cobre a classificação sem rede (mesmo desenho de `carrierGateway.ts`).
 
 /** Espelha `CARRIER_OPERATIONS` de `supabase/functions/_shared/carrierAdapter.ts`. */
 export const OPERACOES_TRANSPORTADORA = [
@@ -19,7 +19,7 @@ export const OPERACOES_TRANSPORTADORA = [
 
 export type OperacaoTransportadora = (typeof OPERACOES_TRANSPORTADORA)[number];
 
-/** Opera??es que s? leem: podem ser usadas como teste de conex?o. */
+/** Operações que só leem: podem ser usadas como teste de conexão. */
 const OPERACOES_DE_LEITURA: readonly OperacaoTransportadora[] = [
   "coverage",
   "track",
@@ -56,7 +56,7 @@ export interface CadastroTransportadora {
 /**
  * `sem_integracao`: a transportadora existe no cat?logo, mas nenhum adaptador
  * foi instalado ainda (caso de `total-express` e `frota`).
- * `cadastro_ausente`: h? adaptador, mas nenhuma linha em `transportadoras`
+ * `cadastro_ausente`: há adaptador, mas nenhuma linha em `transportadoras`
  * aponta para ele por `codigo_integracao`.
  */
 export type SituacaoIntegracao =
@@ -91,10 +91,10 @@ export function textoCredenciais(
 
 const SITUACAO_LABEL: Record<SituacaoIntegracao, string> = {
   integrada: "Integrada",
-  nao_homologada: "N?o homologada",
-  api_indisponivel: "API indispon?vel",
+  nao_homologada: "Não homologada",
+  api_indisponivel: "API indisponível",
   cadastro_ausente: "Sem cadastro",
-  sem_integracao: "Sem integra??o",
+  sem_integracao: "Sem integração",
 };
 
 /** Operacao mais barata que prova conectividade, na ordem de prefer?ncia. */
@@ -108,8 +108,8 @@ export function operacaoDeTeste(
 }
 
 /**
- * Payload m?nimo por opera??o de teste. N?o ? payload de neg?cio: quando a
- * API recusa por dado faltando ela responde 4xx, o que j? prova que o link e a
+ * Payload mínimo por operação de teste. Não é payload de negócio: quando a
+ * API recusa por dado faltando ela responde 4xx, o que já prova que o link e a
  * credencial chegaram l?.
  */
 export function payloadDeTeste(
@@ -156,7 +156,7 @@ export function cruzarIntegracoes(
   });
 
   // Cadastro apontando para um `codigo_integracao` que nenhum adaptador atende:
-  // aparece na tela para n?o sumir silenciosamente do invent?rio do admin.
+  // aparece na tela para não sumir silenciosamente do invent?rio do admin.
   for (const cadastro of cadastros) {
     const codigo = cadastro.codigo_integracao;
     if (!codigo) continue;
@@ -189,7 +189,7 @@ export interface ResultadoDoTeste {
   detalhe: string;
 }
 
-/** O m?nimo do envelope que a classifica??o precisa (evita depender do tipo deno). */
+/** O mínimo do envelope que a classificação precisa (evita depender do tipo deno). */
 export interface EnvelopeDeTeste {
   ok: boolean;
   latency_ms?: number;
@@ -208,7 +208,7 @@ const TITULO: Record<EstadoDoTeste, string> = {
   respondeu_com_erro: "Respondeu com erro",
   tempo_esgotado: "Tempo esgotado",
   instavel: "Inst?vel",
-  indisponivel: "Indispon?vel",
+  indisponivel: "Indisponível",
 };
 
 /**
@@ -233,7 +233,7 @@ export function classificarTeste(envelope: EnvelopeDeTeste): ResultadoDoTeste {
     return {
       estado: "tempo_esgotado",
       titulo: TITULO.tempo_esgotado,
-      detalhe: erro?.message || "A transportadora n?o respondeu no prazo.",
+      detalhe: erro?.message || "A transportadora não respondeu no prazo.",
     };
   }
 
@@ -250,8 +250,8 @@ export function classificarTeste(envelope: EnvelopeDeTeste): ResultadoDoTeste {
       estado: "respondeu_com_erro",
       titulo: TITULO.respondeu_com_erro,
       detalhe: erro?.message
-        ? `Conex?o OK, resposta ${status}: ${erro.message}`
-        : `Conex?o OK, a API recusou o payload de teste (${status}).`,
+        ? `Conexão OK, resposta ${status}: ${erro.message}`
+        : `Conexão OK, a API recusou o payload de teste (${status}).`,
     };
   }
 
@@ -266,11 +266,11 @@ export function classificarTeste(envelope: EnvelopeDeTeste): ResultadoDoTeste {
   return {
     estado: "indisponivel",
     titulo: TITULO.indisponivel,
-    detalhe: erro?.message || "N?o foi poss?vel falar com a transportadora.",
+    detalhe: erro?.message || "Não foi possível falar com a transportadora.",
   };
 }
 
-/** Tom do badge por situa??o; a tela traduz em classe CSS. */
+/** Tom do badge por situação; a tela traduz em classe CSS. */
 export function situacaoCritica(situacao: SituacaoIntegracao): boolean {
   return situacao === "integrada";
 }

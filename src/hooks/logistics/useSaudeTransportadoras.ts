@@ -43,7 +43,7 @@ async function mensagemDaEdge(erro: unknown): Promise<string> {
       }
       if (typeof corpo.code === "string") return corpo.code;
     } catch {
-      // corpo n?o era JSON: cai na mensagem padr?o
+      // corpo não era JSON: cai na mensagem padrão
     }
   }
   const direta = (erro as { message?: unknown } | null)?.message;
@@ -98,8 +98,8 @@ export function useSaudeTransportadoras() {
   });
 
   /**
-   * Chama uma opera??o de leitura pelo gateway. 4xx n?o ? erro aqui: prova que
-   * a transportadora respondeu, ent?o vira resultado classificado, n?o exce??o.
+   * Chama uma operação de leitura pelo gateway. 4xx não é erro aqui: prova que
+   * a transportadora respondeu, então vira resultado classificado, não exceção.
    */
   const testarConexao = useCallback(
     async (linha: LinhaIntegracao, cep = "01001000") => {
@@ -111,9 +111,9 @@ export function useSaudeTransportadoras() {
           ...atual,
           [linha.slug]: {
             estado: "indisponivel",
-            titulo: "Sem opera??o de leitura",
+            titulo: "Sem operação de leitura",
             detalhe:
-              "Nenhum adaptador instalado para esta transportadora: n?o h? o que testar ainda.",
+              "Nenhum adaptador instalado para esta transportadora: não há o que testar ainda.",
           },
         }));
         return;
@@ -155,7 +155,7 @@ export function useSaudeTransportadoras() {
             [linha.slug]: {
               estado: "indisponivel",
               titulo: "Resposta inesperada",
-              detalhe: "O gateway n?o devolveu o envelope da transportadora.",
+              detalhe: "O gateway não devolveu o envelope da transportadora.",
             },
           }));
           return;
@@ -166,7 +166,7 @@ export function useSaudeTransportadoras() {
         setResultados((atual) => ({ ...atual, [linha.slug]: resultado }));
       } catch (erro) {
         setErroTeste(
-          erro instanceof Error ? erro.message : "Falha ao testar conex?o",
+          erro instanceof Error ? erro.message : "Falha ao testar conexão",
         );
       } finally {
         setTestando(null);
