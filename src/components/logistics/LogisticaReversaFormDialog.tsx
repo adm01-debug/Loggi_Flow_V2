@@ -1,5 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -54,13 +56,27 @@ const rotuloEntrega = (e: OpcaoEntrega) =>
 
 /** O conteúdo só monta com o diálogo aberto: o estado nasce já preenchido e as listas só carregam aí. */
 export function LogisticaReversaFormDialog(props: Props) {
+  const [sujo, setSujo] = useState(false);
+  const { confirm } = useConfirm();
+  const guard = useDirtyDialogGuard({
+    isDirty: sujo,
+    confirm,
+    onConfirmClose: () => {
+      setSujo(false);
+      props.onOpenChange(false);
+    },
+  });
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent
+        {...guard}
+        className="max-w-md max-h-[90vh] overflow-y-auto"
+      >
         <ConteudoFormulario
           key={props.item?.id ?? "nova"}
           item={props.item}
           isSaving={props.isSaving}
+          onDirtyChange={setSujo}
           onCancel={() => props.onOpenChange(false)}
           onSubmit={props.onSubmit}
         />
@@ -74,10 +90,18 @@ function ConteudoFormulario({
   isSaving,
   onCancel,
   onSubmit,
-}: Pick<Props, "item" | "isSaving" | "onSubmit"> & { onCancel: () => void }) {
-  const [form, setForm] = useState<FormReversa>(
-    item ? formDeReversa(item) : FORM_REVERSA_VAZIO,
+  onDirtyChange,
+}: Pick<Props, "item" | "isSaving" | "onSubmit"> & {
+  onCancel: () => void;
+  onDirtyChange: (sujo: boolean) => void;
+}) {
+  const inicial = useMemo<FormReversa>(
+    () => (item ? formDeReversa(item) : FORM_REVERSA_VAZIO),
+    [item],
   );
+  const [form, setForm] = useState<FormReversa>(inicial);
+  const sujo = JSON.stringify(form) !== JSON.stringify(inicial);
+  useEffect(() => onDirtyChange(sujo), [sujo, onDirtyChange]);
   const { clientes, entregas } = useVinculosReversa(true);
 
   const opcoesClientes = useMemo(() => {

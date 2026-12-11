@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Plus, MapPin, ArrowRight } from "lucide-react";
+import { UFS_NOMES } from "@/lib/ufs";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,36 +26,6 @@ import {
   RotaFormData,
   TransportadoraRota,
 } from "@/hooks/logistics/useTransportadoraRotas";
-
-const ESTADOS_BRASIL = [
-  { sigla: "AC", nome: "Acre" },
-  { sigla: "AL", nome: "Alagoas" },
-  { sigla: "AP", nome: "Amapá" },
-  { sigla: "AM", nome: "Amazonas" },
-  { sigla: "BA", nome: "Bahia" },
-  { sigla: "CE", nome: "Ceará" },
-  { sigla: "DF", nome: "Distrito Federal" },
-  { sigla: "ES", nome: "Espírito Santo" },
-  { sigla: "GO", nome: "Goiás" },
-  { sigla: "MA", nome: "Maranhão" },
-  { sigla: "MT", nome: "Mato Grosso" },
-  { sigla: "MS", nome: "Mato Grosso do Sul" },
-  { sigla: "MG", nome: "Minas Gerais" },
-  { sigla: "PA", nome: "Pará" },
-  { sigla: "PB", nome: "Paraíba" },
-  { sigla: "PR", nome: "Paraná" },
-  { sigla: "PE", nome: "Pernambuco" },
-  { sigla: "PI", nome: "Piauí" },
-  { sigla: "RJ", nome: "Rio de Janeiro" },
-  { sigla: "RN", nome: "Rio Grande do Norte" },
-  { sigla: "RS", nome: "Rio Grande do Sul" },
-  { sigla: "RO", nome: "Rondônia" },
-  { sigla: "RR", nome: "Roraima" },
-  { sigla: "SC", nome: "Santa Catarina" },
-  { sigla: "SP", nome: "São Paulo" },
-  { sigla: "SE", nome: "Sergipe" },
-  { sigla: "TO", nome: "Tocantins" },
-];
 
 interface Transportadora {
   id: string;
@@ -85,21 +58,35 @@ export function RotaFormDialog({
   const open = controlado ? openExterno : openInterno;
   const setOpen =
     controlado && setOpenExterno ? setOpenExterno : setOpenInterno;
-  const [formData, setFormData] = useState<RotaFormData>({
-    transportadora_id: rota?.transportadora_id || "",
-    origem_estado: rota?.origem_estado || "",
-    origem_cidade: rota?.origem_cidade || undefined,
-    origem_cep_inicio: rota?.origem_cep_inicio || undefined,
-    origem_cep_fim: rota?.origem_cep_fim || undefined,
-    destino_estado: rota?.destino_estado || "",
-    destino_cidade: rota?.destino_cidade || undefined,
-    destino_cep_inicio: rota?.destino_cep_inicio || undefined,
-    destino_cep_fim: rota?.destino_cep_fim || undefined,
-    prazo_dias: rota?.prazo_dias || 5,
-    preco_por_kg: rota?.preco_por_kg || 0,
-    taxa_fixa: rota?.taxa_fixa || 0,
-    ativo: rota?.ativo ?? true,
-    observacoes: rota?.observacoes || undefined,
+  const inicial = useMemo<RotaFormData>(
+    () => ({
+      transportadora_id: rota?.transportadora_id || "",
+      origem_estado: rota?.origem_estado || "",
+      origem_cidade: rota?.origem_cidade || undefined,
+      origem_cep_inicio: rota?.origem_cep_inicio || undefined,
+      origem_cep_fim: rota?.origem_cep_fim || undefined,
+      destino_estado: rota?.destino_estado || "",
+      destino_cidade: rota?.destino_cidade || undefined,
+      destino_cep_inicio: rota?.destino_cep_inicio || undefined,
+      destino_cep_fim: rota?.destino_cep_fim || undefined,
+      prazo_dias: rota?.prazo_dias || 5,
+      preco_por_kg: rota?.preco_por_kg || 0,
+      taxa_fixa: rota?.taxa_fixa || 0,
+      ativo: rota?.ativo ?? true,
+      observacoes: rota?.observacoes || undefined,
+    }),
+    [rota],
+  );
+  const [formData, setFormData] = useState<RotaFormData>(inicial);
+  const sujo = JSON.stringify(formData) !== JSON.stringify(inicial);
+  const { confirm } = useConfirm();
+  const guard = useDirtyDialogGuard({
+    isDirty: sujo,
+    confirm,
+    onConfirmClose: () => {
+      setFormData(inicial);
+      setOpen(false);
+    },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -122,7 +109,10 @@ export function RotaFormDialog({
           )}
         </DialogTrigger>
       )}
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent
+        {...guard}
+        className="max-w-2xl max-h-[90vh] overflow-y-auto"
+      >
         <DialogHeader>
           <DialogTitle>{isEdit ? "Editar Rota" : "Nova Rota"}</DialogTitle>
         </DialogHeader>
@@ -171,7 +161,7 @@ export function RotaFormDialog({
                     <SelectValue placeholder="Estado" />
                   </SelectTrigger>
                   <SelectContent>
-                    {ESTADOS_BRASIL.map((e) => (
+                    {UFS_NOMES.map((e) => (
                       <SelectItem key={e.sigla} value={e.sigla}>
                         {e.sigla} - {e.nome}
                       </SelectItem>
@@ -248,7 +238,7 @@ export function RotaFormDialog({
                     <SelectValue placeholder="Estado" />
                   </SelectTrigger>
                   <SelectContent>
-                    {ESTADOS_BRASIL.map((e) => (
+                    {UFS_NOMES.map((e) => (
                       <SelectItem key={e.sigla} value={e.sigla}>
                         {e.sigla} - {e.nome}
                       </SelectItem>

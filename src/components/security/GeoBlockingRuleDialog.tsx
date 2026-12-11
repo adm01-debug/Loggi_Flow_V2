@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,6 +13,8 @@ import {
   type GeoBlockingRuleInput,
   type GeoRuleType,
 } from "@/hooks/security/useGeoBlockingRules";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 
 const VAZIO: GeoBlockingRuleInput = {
   country_code: "",
@@ -43,9 +45,13 @@ function formInicial(rule: GeoBlockingRule | null): GeoBlockingRuleInput {
 }
 
 /** Montado só com o diálogo aberto (Radix desmonta o conteúdo): o estado nasce da regra. */
-function RuleForm({ rule, saving, onCancel, onSubmit }: Omit<Props, "open" | "onOpenChange"> & { onCancel: () => void }) {
+function RuleForm({ rule, saving, onCancel, onSubmit, onDirtyChange }: Omit<Props, "open" | "onOpenChange"> & { onCancel: () => void; onDirtyChange: (sujo: boolean) => void }) {
   const [form, setForm] = useState<GeoBlockingRuleInput>(() => formInicial(rule));
   const [erro, setErro] = useState<string | null>(null);
+  const inicial = useMemo(() => formInicial(rule), [rule]);
+  useEffect(() => {
+    onDirtyChange(JSON.stringify(form) !== JSON.stringify(inicial));
+  }, [form, inicial, onDirtyChange]);
 
   const handleSubmit = () => {
     const msg = validarRegraGeo(form);
@@ -103,10 +109,33 @@ function RuleForm({ rule, saving, onCancel, onSubmit }: Omit<Props, "open" | "on
 }
 
 export function GeoBlockingRuleDialog({ open, onOpenChange, rule, saving, onSubmit }: Props) {
+  const [sujo, setSujo] = useState(false);
+  const { confirm } = useConfirm();
+  // Etapa 076: Esc e clique fora so abandonam o formulario depois de confirmar.
+  const guard = useDirtyDialogGuard({
+    isDirty: sujo,
+    confirm,
+    onConfirmClose: () => {
+      setSujo(false);
+      onOpenChange(false);
+    },
+  });
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <RuleForm rule={rule} saving={saving} onSubmit={onSubmit} onCancel={() => onOpenChange(false)} />
+    <Dialog
+      open={open}
+      onOpenChange={(proximo) => {
+        if (!proximo) setSujo(false);
+        onOpenChange(proximo);
+      }}
+    >
+      <DialogContent {...guard}>
+        <RuleForm
+          rule={rule}
+          saving={saving}
+          onSubmit={onSubmit}
+          onCancel={() => onOpenChange(false)}
+          onDirtyChange={setSujo}
+        />
       </DialogContent>
     </Dialog>
   );
