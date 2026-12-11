@@ -351,7 +351,7 @@ serve(async (req) => {
 | **Menções @usuário**       | Supabase + React            | `src/hooks/useMentions.tsx (nao localizado em 2026-11-23)`, `src/components/common/CommentSection.tsx` | Autocomplete de usuários     |
 | **Timeline/Histórico**     | Supabase + React Query      | `src/hooks/security/useEntityHistory.tsx`, `src/components/common/Timeline.tsx`                        | Histórico de alterações      |
 | **Skeleton Loading**       | Shadcn/UI                   | `src/components/ui/skeleton.tsx`, `src/components/ui/skeletons.tsx`                                    | Placeholders animados        |
-| **Command Palette (⌘K)**   | cmdk                        | `src/components/common/SearchCommand.tsx`                                                              | Busca global rápida          |
+| **Command Palette (⌘K)**   | cmdk                        | `src/components/search/GlobalSearch.tsx`                                                               | Busca global rápida          |
 | **Atalhos de Teclado**     | React Hooks                 | `src/hooks/common/useKeyboardShortcuts.ts`, `src/components/common/KeyboardShortcutsHelp.tsx`          | Hotkeys customizáveis        |
 | **Tooltips**               | Radix UI                    | `src/components/onboarding/OnboardingTooltip.tsx`, `src/components/ui/tooltip.tsx`                     | Dicas contextuais            |
 | **Dialogs/Modals**         | Radix UI                    | `src/components/ui/dialog.tsx`, `src/components/common/ConfirmDialog.tsx`                              | Modais acessíveis            |
