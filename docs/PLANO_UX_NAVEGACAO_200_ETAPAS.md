@@ -576,6 +576,14 @@ função que não funciona — a razão de várias etapas acima terem subido de 
 | Etapa de despacho da cotação nunca é desenhada | `CotacaoFrete.tsx:195,246` chama `selectAndAdvance`, que guarda a escolha e muda o passo para "despachar" (`useQuotationFlow.tsx:226-229`), mas a tela não renderiza esse passo (`grep despachar src/pages/CotacaoFrete.tsx` vazio) | "Selecionar" guarda a escolha e a tela não avança | 085–089, 098 |
 | Guarda de saída só no F5 | `useConfirmExit.ts:21-26` tem comentário vazio no lugar do bloqueio de rota | Clicar no menu descarta o formulário | 075 |
 
+> **Passo "despachar" da cotacao ligado em 2026-12-11.** `selectAndAdvance` levava o fluxo
+> (`useQuotationFlow`) ao passo `despachar` e a tela nao desenhava nada: "Selecionar" guardava a escolha e
+> nao acontecia nada visivel. O passo agora e um cartao (`DespacharCotacao`) que escolhe a entrega que
+> recebe a transportadora e grava a cotacao em `cotacoes_frete` ja marcada como selecionada
+> (`logisticsService.createCotacao`), com "Voltar aos resultados" preservando a escolha. Etapas 086 e 087
+> seguem abertas para os outros fluxos; a conclusao com link para o registro (etapa 098) do fluxo de cotacao
+> ainda nao existe.
+
 ### A.2 Caminhos que enganam o usuário
 
 | Achado | Evidência | Efeito hoje | Etapa |

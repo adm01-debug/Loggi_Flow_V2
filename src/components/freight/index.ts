@@ -4,6 +4,7 @@
 export { SmartCarrierSelector } from './SmartCarrierSelector';
 export { QuotationForm } from './QuotationForm';
 export { QuotationResults } from './QuotationResults';
+export { DespacharCotacao } from './DespacharCotacao';
 export { FreightTableManager } from './FreightTableManager';
 export { RodonavesQuotation } from './RodonavesQuotation';
 export { QuotationHistory } from './QuotationHistory';

@@ -15,7 +15,6 @@
     "src/components/coletas/PickupDetailsDialog.tsx:audit_logs": 1,
     "src/components/predictions/PredictionAccuracyTimeline.tsx:v_prediction_accuracy_daily_carrier": 2,
     "src/components/security/GeoBlockingPanel.tsx:geo_access_rules": 1,
-    "src/components/security/GeoBlockingPanel.tsx:geo_blocking_rules": 1,
     "src/components/security/IPAccessControl.tsx:ip_access_rules": 1,
     "src/components/security/PermissionMatrix.tsx:role_permissions": 1,
     "src/components/security/SecurityOverviewPanel.tsx:known_devices": 1,
@@ -59,7 +58,6 @@
     "src/pages/GerenciamentoUsuarios.tsx:profiles": 1,
     "src/pages/GerenciamentoUsuarios.tsx:user_roles": 1,
     "src/pages/Ranking.tsx:user_levels": 1,
-    "src/pages/Relatorios.tsx:profiles": 1,
     "src/services/api/authService.ts:user_roles": 1
   }
 }
