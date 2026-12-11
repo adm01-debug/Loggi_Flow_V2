@@ -135,12 +135,54 @@ export const melhorEnvioAdapter = createProxyAdapter({
 });
 
 /**
+ * Receita para uma transportadora nova com API REST simples (Basic/Bearer/
+ * header fixo + JSON) — pedido de 2026-12-11 para o sistema aceitar qualquer
+ * transportadora sem edge function nova. Ver `genericRestCarrierAdapter.ts`
+ * para o contrato completo. Nenhum destes passos mexe em `carrier-gateway` ou
+ * em `index.ts`: o gateway já expõe a transportadora assim que ela entra em
+ * `DEFAULT_CARRIER_ADAPTERS`, mais abaixo.
+ *
+ * 1. `carrierAdapter.ts`: acrescentar o slug em `CarrierSlug`.
+ * 2. `carrierRetry.ts`: o compilador vai pedir um perfil em
+ *    `PERFIS_RETENTATIVA` para o slug novo — escolher por quão cara/instável é
+ *    a chamada (ver o comentário da constante).
+ * 3. `carrierCredentials.ts`: acrescentar as chaves de `Deno.env` em
+ *    `SEGREDOS_POR_TRANSPORTADORA`, para a tela mostrar "configurado".
+ * 4. Aqui: `createRestCarrierAdapter({ slug, label, baseUrlEnv, auth, env,
+ *    operations })` e acrescentar o resultado em `DEFAULT_CARRIER_ADAPTERS`.
+ *
+ * Exemplo (não ligado — só documentação; a transportadora real nasce em uma
+ * PR própria, com a credencial já liberada pelo dono):
+ *
+ * ```ts
+ * export const exemploAdapter = createRestCarrierAdapter({
+ *   slug: "exemplo",
+ *   label: "Exemplo Transportes",
+ *   baseUrlEnv: "EXEMPLO_BASE_URL",
+ *   auth: { type: "basic", userEnv: "EXEMPLO_USER", passEnv: "EXEMPLO_PASS" },
+ *   env: Deno.env.toObject(),
+ *   operations: {
+ *     quote: { method: "POST", path: () => "/v1/cotacao", body: corpo },
+ *     track: { method: "GET", path: (i) => `/v1/rastreio/${idDoPedido(i, "pedidoId")}` },
+ *   },
+ * });
+ * ```
+ *
+ * Transportadora com fluxo fora do padrão REST simples (SOAP, assinatura
+ * própria, paginação exótica) continua escrevendo um adaptador dedicado como
+ * os de Rodonaves/Lalamove acima. `createRestCarrierAdapter` fica disponível
+ * em `./genericRestCarrierAdapter.ts` para quando a transportadora real for
+ * acrescentada (import só nessa PR, para não sobrar import sem uso aqui).
+ */
+
+/**
  * `total-express` e `frota` ainda não têm edge nem API neste repositório
  * (medido em 2026-12-09: nenhum `supabase/functions/*total*`, `*frota*`).
  * Ficam registrados sem operação para o gateway responder "não faz esta
  * operação" com o nome certo, em vez de "transportadora desconhecida": quem
  * abrir a tela vê que a transportadora existe e que a integração dela ainda não
- * foi instalada. Trocar por adaptador nativo não muda o contrato do gateway.
+ * foi instalada. Trocar por adaptador nativo não muda o contrato do gateway —
+ * pode usar `createRestCarrierAdapter` (acima) assim que vier a credencial.
  */
 export const totalExpressAdapter = defineCarrierAdapter({
   slug: "total-express",
