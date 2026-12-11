@@ -110,7 +110,7 @@ describe("descartar o que foi digitado", () => {
     ).toBeInTheDocument();
     fireEvent.click(await screen.findByRole("button", { name: "Descartar" }));
     await waitFor(() =>
-      expect(screen.queryByLabelText("Nome do pa?s")).toBeNull(),
+      expect(screen.queryByLabelText("Nome do país")).toBeNull(),
     );
     expect(h.criar).not.toHaveBeenCalled();
   });

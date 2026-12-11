@@ -60,7 +60,7 @@ export default function MapaSite() {
       <PageHeader
         as="h1"
         title="Mapa do sistema"
-        description="Todas as telas do LogiFlow, agrupadas por ?rea ? a sa?da para quem se perdeu."
+        description="Todas as telas do LogiFlow, agrupadas por área — a saída para quem se perdeu."
         icon={Map}
       />
 
@@ -77,7 +77,7 @@ export default function MapaSite() {
             id="mapa-busca"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar tela pelo nome ou pelo endere?o..."
+            placeholder="Buscar tela pelo nome ou pelo endereço..."
             className="pl-9"
             autoComplete="off"
           />

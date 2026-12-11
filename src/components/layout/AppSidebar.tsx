@@ -214,7 +214,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
       {/* Navigation */}
       <nav
         id="sidebar-menu"
-        aria-label="M?dulos do sistema"
+        aria-label="Módulos do sistema"
         onKeyDown={menuTeclado}
         className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-none"
       >

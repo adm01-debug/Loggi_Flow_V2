@@ -291,7 +291,7 @@ export default function AdminADR() {
                   variant="ghost"
                   size="icon"
                   className="opacity-0 group-hover:opacity-100 text-destructive"
-                  aria-label="Excluir decis?o"
+                  aria-label="Excluir decisão"
                   onClick={() =>
                     confirmDelete(adr.title, () =>
                       deleteMutation.mutate(adr.id),

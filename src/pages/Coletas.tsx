@@ -176,7 +176,7 @@ export default function Coletas() {
 
   const qc = useQueryClient();
   // Etapa 038: o formulario mora na URL (?coleta=1). Salvar troca a entrada,
-  // entao o Voltar nao reabre a coleta enviada ? e o Voltar do navegador fecha.
+  // entao o Voltar nao reabre a coleta enviada — e o Voltar do navegador fecha.
   const {
     isOpen: isDialogOpen,
     open: abrirDialogo,
