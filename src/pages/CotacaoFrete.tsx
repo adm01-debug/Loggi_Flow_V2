@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -25,6 +25,7 @@ import {
   QuotationHistory,
   CargoTemplates,
   ScenarioSimulator,
+  DespacharCotacao,
 } from "@/components/freight";
 import { TransportadoraRanking } from "@/components/dashboard/TransportadoraRanking";
 import { formatCurrency } from "@/lib/formatters";
@@ -33,6 +34,11 @@ import type { QuotationFormData } from "@/components/freight/QuotationForm";
 
 export default function CotacaoFrete() {
   const flow = useQuotationFlow();
+  const [tab, setTab] = useState("cotacao");
+  // Etapa 086: escolher um resultado leva o fluxo ao passo "despachar"; a aba
+  // de cotacao e onde esse passo e desenhado, inclusive quando a escolha veio
+  // da aba de recomendacao (IA).
+  const abaAtiva = flow.step === "despachar" ? "cotacao" : tab;
 
   const handleCalculate = useCallback(
     (data: QuotationFormData) => {
@@ -164,7 +170,7 @@ export default function CotacaoFrete() {
           </div>
         </div>
 
-        <Tabs defaultValue="cotacao">
+        <Tabs value={abaAtiva} onValueChange={setTab}>
           <TabsList className="flex-wrap">
             <TabsTrigger value="cotacao">
               <Calculator className="w-4 h-4 mr-1" />
@@ -198,12 +204,25 @@ export default function CotacaoFrete() {
           </TabsList>
 
           <TabsContent value="cotacao" className="space-y-4">
-            <QuotationForm onSubmit={handleCalculate} />
-            <QuotationResults
-              results={flow.quotationResults}
-              hasSearched={flow.hasSearched}
-              onSelect={(r) => flow.selectAndAdvance(r)}
-            />
+            {flow.step === "despachar" && flow.selectedResult ? (
+              <DespacharCotacao
+                result={flow.selectedResult}
+                destino={flow.cargoData?.estado_destino}
+                pesoKg={flow.cargoData?.peso_kg}
+                volumes={flow.cargoData?.volumes}
+                onVoltar={() => flow.setStep("resultados")}
+                onConcluir={flow.resetFlow}
+              />
+            ) : (
+              <>
+                <QuotationForm onSubmit={handleCalculate} />
+                <QuotationResults
+                  results={flow.quotationResults}
+                  hasSearched={flow.hasSearched}
+                  onSelect={(r) => flow.selectAndAdvance(r)}
+                />
+              </>
+            )}
           </TabsContent>
 
           <TabsContent value="rodonaves" className="space-y-4">
