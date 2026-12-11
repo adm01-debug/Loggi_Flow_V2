@@ -2,6 +2,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { motion } from "framer-motion";
 import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -189,17 +190,14 @@ export default function Ranking() {
     return (
       <MainLayout>
         <div className="flex min-h-[50vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar ranking"
             description={
               error?.message ||
               "Não foi possível carregar o ranking. Tente novamente."
             }
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            onRetry={() => window.location.reload()}
+            error={error}
           />
         </div>
       </MainLayout>

@@ -9,7 +9,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DollarSign,
   TrendingUp,
-  AlertTriangle,
   TrendingDown,
   Truck,
   Package,
@@ -24,7 +23,7 @@ import { useLogisticsCosts } from "@/hooks/logistics/useLogisticsCosts";
 import { DateRangePicker } from "@/components/common/DateRangePicker";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { cn } from "@/lib/utils";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { subDays, format, eachMonthOfInterval, isSameMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
@@ -137,15 +136,10 @@ export default function CustosDashboard() {
     return (
       <MainLayout>
         <div className="px-2">
-          <EmptyState
-            variant="error"
-            icon={AlertTriangle}
+          <ErrorState
             title="Erro ao carregar custos"
             description="Não foi possível carregar os custos logísticos. Tente novamente."
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            onRetry={() => window.location.reload()}
           />
         </div>
       </MainLayout>

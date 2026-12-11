@@ -5,7 +5,7 @@ import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useState } from "react";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { SortIcon } from "@/components/common/SortIcon";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -354,14 +354,14 @@ export default function FretesInternos() {
     return (
       <MainLayout>
         <div className="flex min-h-[60vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar fretes internos"
             description={
               error?.message ||
               "Não foi possível carregar fretes internos. Tente novamente."
             }
-            action={{ label: "Tentar novamente", onClick: () => refetch() }}
+            error={error}
+            onRetry={() => refetch()}
           />
         </div>
       </MainLayout>

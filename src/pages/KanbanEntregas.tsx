@@ -10,7 +10,7 @@ import {
 import { assertAtualizou } from "@/lib/conflitoVersao";
 import { camposBaixaEntrega } from "@/lib/entregaRecebedor";
 import { RecebedorBaixaDialog } from "@/components/shipping/RecebedorBaixaDialog";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -390,17 +390,14 @@ export default function KanbanEntregas() {
     return (
       <MainLayout>
         <div className="flex min-h-[50vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar entregas"
             description={
               error?.message ||
               "Não foi possível carregar as entregas do kanban. Tente novamente."
             }
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            onRetry={() => window.location.reload()}
+            error={error}
           />
         </div>
       </MainLayout>

@@ -28,7 +28,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import {
@@ -318,17 +318,13 @@ export default function Relatorios() {
     return (
       <MainLayout>
         <div className="flex min-h-[50vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar relatórios"
             description={
               errorMessage ||
               "Não foi possível carregar os dados dos relatórios. Tente novamente."
             }
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            onRetry={() => window.location.reload()}
           />
         </div>
       </MainLayout>

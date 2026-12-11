@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, Inbox, RotateCcw, Trash2 } from "lucide-react";
+import { Inbox, RotateCcw, Trash2 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -82,12 +83,10 @@ export default function Lixeira() {
 
     if (isError) {
       return (
-        <EmptyState
-          variant="error"
-          icon={AlertTriangle}
+        <ErrorState
           title="Erro ao carregar a lixeira"
           description="Não foi possível ler os registros excluídos."
-          action={{ label: "Tentar novamente", onClick: () => refetch() }}
+          onRetry={() => refetch()}
         />
       );
     }

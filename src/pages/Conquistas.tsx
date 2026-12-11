@@ -4,7 +4,6 @@ import { motion } from "framer-motion";
 import {
   Zap,
   Trophy,
-  AlertTriangle,
   Flame,
   Star,
   Target,
@@ -47,6 +46,7 @@ import { cn } from "@/lib/utils";
 import { useGamification } from "@/hooks/gamification/useGamification";
 
 import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
 import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
@@ -334,15 +334,10 @@ export default function Conquistas() {
     return (
       <MainLayout>
         <div className="px-2">
-          <EmptyState
-            variant="error"
-            icon={AlertTriangle}
+          <ErrorState
             title="Erro ao carregar conquistas"
             description="Não foi possível carregar suas conquistas e progresso. Tente novamente."
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            onRetry={() => window.location.reload()}
           />
         </div>
       </MainLayout>

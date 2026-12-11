@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { SortIcon } from "@/components/common/SortIcon";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
@@ -393,14 +393,14 @@ export default function Ocorrencias() {
     return (
       <MainLayout>
         <div className="flex min-h-[60vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar ocorrências"
             description={
               error?.message ||
               "Não foi possível carregar ocorrências. Tente novamente."
             }
-            action={{ label: "Tentar novamente", onClick: () => refetch() }}
+            error={error}
+            onRetry={() => refetch()}
           />
         </div>
       </MainLayout>

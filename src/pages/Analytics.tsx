@@ -19,7 +19,7 @@ import { useKPIBenchmark } from "@/hooks/analytics/useKPIBenchmark";
 import { useTrackingAnalytics } from "@/hooks/logistics/useTrackingAnalytics";
 import { DateRangePicker } from "@/components/common/DateRangePicker";
 import { cn } from "@/lib/utils";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { subDays } from "date-fns";
 import { DateRange as DayPickerDateRange } from "react-day-picker";
 import {
@@ -101,13 +101,12 @@ export default function Analytics() {
     return (
       <MainLayout>
         <div className="px-2">
-          <EmptyState
-            variant="error"
-            icon={BarChart3}
+          <ErrorState
             title="Erro ao carregar Analytics"
             description={String(
               error?.message ?? "Falha na consulta de métricas",
             )}
+            error={error}
           />
         </div>
       </MainLayout>

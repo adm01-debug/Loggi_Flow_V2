@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import {
   Download,
   FileSpreadsheet,
@@ -267,17 +267,14 @@ export default function ExportacaoDados() {
   if (isError) {
     return (
       <div className="container mx-auto p-6 space-y-6">
-        <EmptyState
-          variant="error"
+        <ErrorState
           title="Erro ao carregar dados"
           description={
             error?.message ||
             "Não foi possível carregar os dados para exportação. Tente novamente."
           }
-          action={{
-            label: "Tentar novamente",
-            onClick: () => window.location.reload(),
-          }}
+          onRetry={() => window.location.reload()}
+          error={error}
         />
       </div>
     );
