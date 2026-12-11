@@ -428,3 +428,32 @@ precisar, executar a etapa RTE correspondente primeiro.
 - Confirmar as premissas P1–P7.
 - Autorizar as PRs `[DDL]` e `[SEGREDO]`.
 - Fase 10: confirmar contratos (Correios, Jadlog, Jamef, Azul Cargo, Loggi).
+
+## Execução registrada — 2026-12-11
+
+Adaptador implementado e registrado em `supabase/functions/_shared/carrierRegistry.ts`
+(`braspressAdapter`, via `createRestCarrierAdapter`, infra genérica da #962), sem edge
+dedicada própria — decisão deliberada: a etapa 019 previa uma edge `braspress-api` nos
+moldes de `rodonaves-api`, mas o adaptador REST genérico já cobre chamada HTTP + Basic
+Auth + timeout sem precisar de outra função Deno. Escopo coberto nesta rodada:
+
+- **021 (zero à esquerda)**: `documentoOuCep()` preserva CNPJ/CEP como string com
+  zero-padding — testado em `carrierRegistry.braspress.test.ts`.
+- **027 (consignado)**: `tipoFrete === 3` exige `cnpjConsignado`, senão recusa local
+  sem chamar a rede — testado.
+- **035 (contrato comum)**: `braspressAdapter` implementa `quote`/`track` do
+  `CarrierAdapter` e passa em `tests/contracts/carrier-suite-comum.spec.ts` (suíte
+  genérica rodada contra todos os adaptadores) e nos specs de catálogo/retry.
+- **024 (parcial)**: só valida cubagem não vazia antes da chamada; dígito verificador
+  de CNPJ, 8 dígitos de CEP e soma de volumes×cubagem continuam pendentes.
+
+**Não implementado nesta rodada** (fica para quando a senha de produção for trocada e
+o primeiro uso real acontecer): 023 (conversão cm→m da cubagem), 025 (limite de peso
+por modal), 026 (regra FOB), 028–034 (retry com jitter/429, rate limit próprio, erros
+traduzidos, distinção 401/403 no health, `BRASPRESS_ENV`, log em `carrier_api_calls`,
+`raw` jsonb), 036–039 (normalizador de tracking, fuso horário, fixtures de homologação,
+teste de contrato contra a doc oficial).
+
+**Nenhuma chamada real à API Braspress foi feita** — sem credencial de produção
+disponível (etapa 001 continua bloqueada, dependendo do dono solicitar nova senha).
+Validação feita só com `fetch` stubado (testes Deno e vitest).

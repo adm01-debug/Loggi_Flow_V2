@@ -41,12 +41,13 @@ function adaptadorFake(args: {
 }
 
 describe("carrier-gateway: catálogo", () => {
-  it("anuncia as cinco transportadoras do plano com as operações de cada uma", () => {
+  it("anuncia as seis transportadoras do plano com as operações de cada uma", () => {
     const catalogo = gatewayCatalog(DEFAULT_CARRIER_ADAPTERS);
     expect(catalogo.map((c) => c.slug)).toEqual([
       "rodonaves",
       "lalamove",
       "melhor-envio",
+      "braspress",
       "total-express",
       "frota",
     ]);

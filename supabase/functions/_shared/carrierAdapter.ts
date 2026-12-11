@@ -32,6 +32,7 @@ export type CarrierSlug =
   | "rodonaves"
   | "lalamove"
   | "melhor-envio"
+  | "braspress"
   | "total-express"
   | "frota";
 

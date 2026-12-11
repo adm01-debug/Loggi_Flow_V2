@@ -20,6 +20,10 @@ export const SEGREDOS_POR_TRANSPORTADORA: Readonly<
   rodonaves: ["RODONAVES_USERNAME", "RODONAVES_PASSWORD"],
   lalamove: ["LALAMOVE_API_KEY", "LALAMOVE_API_SECRET"],
   "melhor-envio": ["MELHOR_ENVIO_TOKEN"],
+  // Braspress não tem edge própria (usa createRestCarrierAdapter direto), então
+  // a URL base também vem de secret — nunca fixa no código (etapa 020 do
+  // PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS).
+  braspress: ["BRASPRESS_BASE_URL", "BRASPRESS_USER", "BRASPRESS_PASS"],
 };
 
 export interface ResumoCredenciais {
