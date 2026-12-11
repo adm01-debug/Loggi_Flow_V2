@@ -97,7 +97,7 @@ export const logisticsService = {
     return (data ?? []) as EntregaParaCotacao[];
   },
 
-  async createCotacao(nova: NovaCotacaoFrete): Promise<void> {
+  async createCotacao(nova: NovaCotacaoFrete): Promise<string> {
     await BaseService.call(
       () =>
         supabase
@@ -107,15 +107,23 @@ export const logisticsService = {
       { category: "cotacoes_frete", message: "Desmarcar cotacoes da entrega" },
     );
 
-    const { count } = await BaseService.call(
+    const { data, count } = await BaseService.call(
       () =>
         supabase
           .from("cotacoes_frete")
-          .insert({ ...nova, selecionada: true }, { count: "exact" }),
+          .insert({ ...nova, selecionada: true }, { count: "exact" })
+          .select("id")
+          .maybeSingle(),
       { category: "cotacoes_frete", message: "Registrar cotacao do despacho" },
     );
 
     assertGravou(count, "Registrar a cotacao do despacho");
+    // Etapa 098: o id criado alimenta a tela de conclusao do fluxo.
+    const criada = data as { id?: string } | null;
+    if (!criada?.id) {
+      throw new Error("A cotacao nao foi registrada");
+    }
+    return criada.id;
   },
 
   async deleteCotacao(id: string): Promise<void> {

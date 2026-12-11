@@ -108,11 +108,20 @@ describe("DespacharCotacao", () => {
 
     // O fluxo so reinicia depois que o servidor confirmou a gravacao.
     const opcoes = confirmar.mutate.mock.calls[0][1] as {
-      onSuccess: () => void;
+      onSuccess: (cotacaoId: string) => void;
     };
     expect(onConcluir).not.toHaveBeenCalled();
-    opcoes.onSuccess();
-    expect(onConcluir).toHaveBeenCalled();
+    opcoes.onSuccess("33333333-3333-3333-3333-333333333333");
+    // Etapa 098: a conclusao recebe o que foi criado, para montar a tela final.
+    expect(onConcluir).toHaveBeenCalledWith(
+      expect.objectContaining({
+        cotacaoId: "33333333-3333-3333-3333-333333333333",
+        entregaId: entregas[0].id,
+        entregaNumero: entregas[0].numero_entrega,
+        transportadoraNome: resultado.transportadora_nome,
+        valorTotal: resultado.valor_total,
+      }),
+    );
   });
 
   it("volta aos resultados sem gravar nada", () => {

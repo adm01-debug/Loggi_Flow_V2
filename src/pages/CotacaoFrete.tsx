@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -26,7 +26,9 @@ import {
   CargoTemplates,
   ScenarioSimulator,
   DespacharCotacao,
+  DespachoConcluido,
 } from "@/components/freight";
+import type { DespachoConcluidoDados } from "@/components/freight/DespacharCotacao";
 import { TransportadoraRanking } from "@/components/dashboard/TransportadoraRanking";
 import { formatCurrency } from "@/lib/formatters";
 import { CotacoesFreteManager } from "@/components/freight/CotacoesFreteManager";
@@ -39,7 +41,24 @@ export default function CotacaoFrete() {
   // de cotacao e onde esse passo e desenhado, inclusive quando a escolha veio
   // da aba de recomendacao (IA).
   const abaAtiva = flow.step === "despachar" ? "cotacao" : tab;
-
+  // Etapa 098: a cotacao registrada no passo de despacho ganha uma tela de
+  // conclusao com o que foi criado, o registro e a proxima acao.
+  const [concluido, setConcluido] = useState<DespachoConcluidoDados | null>(
+    null,
+  );
+  const handleDespachoConcluido = useCallback(
+    (dados: DespachoConcluidoDados) => setConcluido(dados),
+    [],
+  );
+  const handleVerCotacoes = useCallback(() => {
+    setConcluido(null);
+    flow.resetFlow();
+    setTab("cotacoes-salvas");
+  }, [flow]);
+  const handleNovaCotacao = useCallback(() => {
+    setConcluido(null);
+    flow.resetFlow();
+  }, [flow]);
   const handleCalculate = useCallback(
     (data: QuotationFormData) => {
       flow.calculate(data);
@@ -101,6 +120,39 @@ export default function CotacaoFrete() {
     melhor_preco: r.melhor_preco ? "Sim" : "",
     melhor_prazo: r.melhor_prazo ? "Sim" : "",
   }));
+
+  let conteudoCotacao: ReactNode;
+  if (concluido) {
+    conteudoCotacao = (
+      <DespachoConcluido
+        dados={concluido}
+        onVerCotacoes={handleVerCotacoes}
+        onNovaCotacao={handleNovaCotacao}
+      />
+    );
+  } else if (flow.step === "despachar" && flow.selectedResult) {
+    conteudoCotacao = (
+      <DespacharCotacao
+        result={flow.selectedResult}
+        destino={flow.cargoData?.estado_destino}
+        pesoKg={flow.cargoData?.peso_kg}
+        volumes={flow.cargoData?.volumes}
+        onVoltar={() => flow.setStep("resultados")}
+        onConcluir={handleDespachoConcluido}
+      />
+    );
+  } else {
+    conteudoCotacao = (
+      <>
+        <QuotationForm onSubmit={handleCalculate} />
+        <QuotationResults
+          results={flow.quotationResults}
+          hasSearched={flow.hasSearched}
+          onSelect={(r) => flow.selectAndAdvance(r)}
+        />
+      </>
+    );
+  }
 
   if (flow.isErrorTabelas) {
     return (
@@ -204,25 +256,7 @@ export default function CotacaoFrete() {
           </TabsList>
 
           <TabsContent value="cotacao" className="space-y-4">
-            {flow.step === "despachar" && flow.selectedResult ? (
-              <DespacharCotacao
-                result={flow.selectedResult}
-                destino={flow.cargoData?.estado_destino}
-                pesoKg={flow.cargoData?.peso_kg}
-                volumes={flow.cargoData?.volumes}
-                onVoltar={() => flow.setStep("resultados")}
-                onConcluir={flow.resetFlow}
-              />
-            ) : (
-              <>
-                <QuotationForm onSubmit={handleCalculate} />
-                <QuotationResults
-                  results={flow.quotationResults}
-                  hasSearched={flow.hasSearched}
-                  onSelect={(r) => flow.selectAndAdvance(r)}
-                />
-              </>
-            )}
+            {conteudoCotacao}
           </TabsContent>
 
           <TabsContent value="rodonaves" className="space-y-4">
