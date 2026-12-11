@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -221,36 +222,33 @@ export default function Ranking() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground flex items-center gap-2 sm:gap-3">
-              <div className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-warning/20 to-warning/10">
-                <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-warning" />
-              </div>
-              <span className="truncate">Ranking Global</span>
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground mt-1">
-              Competição saudável entre operadores
-            </p>
-          </div>
-          <Tabs
-            value={period}
-            onValueChange={(v) => setPeriod(v as "weekly" | "monthly" | "all")}
-            className="w-full md:w-auto"
-          >
-            <TabsList className="grid grid-cols-3 w-full md:w-auto">
-              <TabsTrigger value="weekly" className="text-xs sm:text-sm">
-                Semanal
-              </TabsTrigger>
-              <TabsTrigger value="monthly" className="text-xs sm:text-sm">
-                Mensal
-              </TabsTrigger>
-              <TabsTrigger value="all" className="text-xs sm:text-sm">
-                Geral
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
+        <PageHeader
+          title="Ranking Global"
+          description="Competição saudável entre operadores"
+          icon={Trophy}
+          iconClassName="bg-gradient-to-br from-warning/20 to-warning/10 border-transparent [&_svg]:text-warning"
+          actions={
+            <Tabs
+              value={period}
+              onValueChange={(v) =>
+                setPeriod(v as "weekly" | "monthly" | "all")
+              }
+              className="w-full md:w-auto"
+            >
+              <TabsList className="grid grid-cols-3 w-full md:w-auto">
+                <TabsTrigger value="weekly" className="text-xs sm:text-sm">
+                  Semanal
+                </TabsTrigger>
+                <TabsTrigger value="monthly" className="text-xs sm:text-sm">
+                  Mensal
+                </TabsTrigger>
+                <TabsTrigger value="all" className="text-xs sm:text-sm">
+                  Geral
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          }
+        />
 
         {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">

@@ -39,6 +39,7 @@ import {
   Bell,
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -374,21 +375,12 @@ export default function Conquistas() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-warning/20 to-warning/5 shadow-inner">
-              <Trophy className="w-8 h-8 text-warning" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-extrabold tracking-tight">
-                Galeria de Conquistas
-              </h1>
-              <p className="text-muted-foreground">
-                Sua jornada rumo à excelência logística
-              </p>
-            </div>
-          </div>
-        </div>
+        <PageHeader
+          title="Galeria de Conquistas"
+          description="Sua jornada rumo à excelência logística"
+          icon={Trophy}
+          iconClassName="bg-gradient-to-br from-warning/20 to-warning/5 border-transparent shadow-inner [&_svg]:text-warning"
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="stat-card p-6 flex items-center gap-4">

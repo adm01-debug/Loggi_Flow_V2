@@ -4,6 +4,7 @@ import { SortIcon } from "@/components/common/SortIcon";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -244,146 +245,144 @@ export default function AlertasCusto() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-display flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-destructive/10">
-                <AlertTriangle className="w-6 h-6 text-destructive" />
-              </div>
-              Alertas de Custo
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Configure alertas para monitorar custos de frete
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={() => checkCosts()}
-              disabled={!isAdmin}
-              title={apenasAdmin}
-            >
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Verificar
-            </Button>
-            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-              <DialogTrigger asChild>
-                <Button disabled={!isAdmin} title={apenasAdmin}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Novo Alerta
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Novo Alerta</DialogTitle>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="grid gap-2">
-                    <Label>Nome</Label>
-                    <Input
-                      value={newAlertForm.nome}
-                      onChange={(e) =>
-                        setNewAlertForm({
-                          ...newAlertForm,
-                          nome: e.target.value,
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label>Tipo</Label>
-                    <Select
-                      value={newAlertForm.tipo}
-                      onValueChange={(v) =>
-                        setNewAlertForm({ ...newAlertForm, tipo: v })
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="valor_maximo">
-                          Valor Máximo
-                        </SelectItem>
-                        <SelectItem value="valor_minimo">
-                          Valor Mínimo
-                        </SelectItem>
-                        <SelectItem value="variacao">Variação %</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="grid gap-2">
-                    <Label>Valor Limite</Label>
-                    <Input
-                      type="number"
-                      value={newAlertForm.valor_limite}
-                      onChange={(e) =>
-                        setNewAlertForm({
-                          ...newAlertForm,
-                          valor_limite: Number(e.target.value),
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
+        <PageHeader
+          title="Alertas de Custo"
+          description="Configure alertas para monitorar custos de frete"
+          icon={AlertTriangle}
+          iconClassName="bg-destructive/10 border-destructive/20 shadow-destructive/5 [&_svg]:text-destructive"
+          actions={
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() => checkCosts()}
+                disabled={!isAdmin}
+                title={apenasAdmin}
+              >
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Verificar
+              </Button>
+              <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button disabled={!isAdmin} title={apenasAdmin}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Novo Alerta
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Novo Alerta</DialogTitle>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
                     <div className="grid gap-2">
-                      <Label>Origem</Label>
-                      <Select
-                        value={newAlertForm.estado_origem}
-                        onValueChange={(v) =>
-                          setNewAlertForm({ ...newAlertForm, estado_origem: v })
-                        }
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Todos" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {ESTADOS_BRASIL.map((uf) => (
-                            <SelectItem key={uf} value={uf}>
-                              {uf}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="grid gap-2">
-                      <Label>Destino</Label>
-                      <Select
-                        value={newAlertForm.estado_destino}
-                        onValueChange={(v) =>
+                      <Label>Nome</Label>
+                      <Input
+                        value={newAlertForm.nome}
+                        onChange={(e) =>
                           setNewAlertForm({
                             ...newAlertForm,
-                            estado_destino: v,
+                            nome: e.target.value,
                           })
+                        }
+                      />
+                    </div>
+                    <div className="grid gap-2">
+                      <Label>Tipo</Label>
+                      <Select
+                        value={newAlertForm.tipo}
+                        onValueChange={(v) =>
+                          setNewAlertForm({ ...newAlertForm, tipo: v })
                         }
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Todos" />
+                          <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {ESTADOS_BRASIL.map((uf) => (
-                            <SelectItem key={uf} value={uf}>
-                              {uf}
-                            </SelectItem>
-                          ))}
+                          <SelectItem value="valor_maximo">
+                            Valor Máximo
+                          </SelectItem>
+                          <SelectItem value="valor_minimo">
+                            Valor Mínimo
+                          </SelectItem>
+                          <SelectItem value="variacao">Variação %</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
+                    <div className="grid gap-2">
+                      <Label>Valor Limite</Label>
+                      <Input
+                        type="number"
+                        value={newAlertForm.valor_limite}
+                        onChange={(e) =>
+                          setNewAlertForm({
+                            ...newAlertForm,
+                            valor_limite: Number(e.target.value),
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="grid gap-2">
+                        <Label>Origem</Label>
+                        <Select
+                          value={newAlertForm.estado_origem}
+                          onValueChange={(v) =>
+                            setNewAlertForm({
+                              ...newAlertForm,
+                              estado_origem: v,
+                            })
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Todos" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ESTADOS_BRASIL.map((uf) => (
+                              <SelectItem key={uf} value={uf}>
+                                {uf}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="grid gap-2">
+                        <Label>Destino</Label>
+                        <Select
+                          value={newAlertForm.estado_destino}
+                          onValueChange={(v) =>
+                            setNewAlertForm({
+                              ...newAlertForm,
+                              estado_destino: v,
+                            })
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Todos" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ESTADOS_BRASIL.map((uf) => (
+                              <SelectItem key={uf} value={uf}>
+                                {uf}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <DialogFooter>
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsAddDialogOpen(false)}
-                  >
-                    Cancelar
-                  </Button>
-                  <Button onClick={handleCreateAlert}>Criar</Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </div>
-        </div>
+                  <DialogFooter>
+                    <Button
+                      variant="outline"
+                      onClick={() => setIsAddDialogOpen(false)}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button onClick={handleCreateAlert}>Criar</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+          }
+        />
 
         <div className="grid grid-cols-3 gap-4">
           <div className="stat-card text-center">
@@ -498,10 +497,10 @@ export default function AlertasCusto() {
         {isErrorAlertas && (
           <div className="flex justify-center py-12">
             <ErrorState
-            title="Erro ao carregar alertas de custo"
-            detail="Não foi possível carregar os alertas. Tente novamente em instantes."
-            onRetry={() => window.location.reload()}
-          />
+              title="Erro ao carregar alertas de custo"
+              detail="Não foi possível carregar os alertas. Tente novamente em instantes."
+              onRetry={() => window.location.reload()}
+            />
           </div>
         )}
 

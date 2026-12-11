@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -116,38 +117,35 @@ export default function Analytics() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground flex items-center gap-2 sm:gap-3">
-              <div className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10">
-                <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
+        <PageHeader
+          title="Analytics"
+          description="Análise completa de performance logística"
+          icon={BarChart3}
+          actions={
+            <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-none">
+              <div className="shrink-0">
+                <DateRangePicker
+                  value={dateRange}
+                  onChange={handleDateRangeChange}
+                />
               </div>
-              <span className="truncate">Analytics</span>
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground mt-1">
-              Análise completa de performance logística
-            </p>
-          </div>
-          <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-none">
-            <div className="shrink-0">
-              <DateRangePicker
-                value={dateRange}
-                onChange={handleDateRangeChange}
-              />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setDateRange({
+                    from: subDays(new Date(), 30),
+                    to: new Date(),
+                  })
+                }
+                className="shrink-0 h-10"
+              >
+                <RefreshCw className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Atualizar</span>
+              </Button>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                setDateRange({ from: subDays(new Date(), 30), to: new Date() })
-              }
-              className="shrink-0 h-10"
-            >
-              <RefreshCw className="w-4 h-4 sm:mr-2" />
-              <span className="hidden sm:inline">Atualizar</span>
-            </Button>
-          </div>
-        </div>
+          }
+        />
 
         {/* Stats Grid - Responsive */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
