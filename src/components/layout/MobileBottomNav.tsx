@@ -27,7 +27,7 @@ import {
   Keyboard,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { registrarEventoNavegacao } from "@/lib/telemetriaNavegacao";
@@ -330,6 +330,7 @@ export function MobileBottomNav() {
               side="bottom"
               className="h-[75vh] rounded-t-3xl overflow-hidden flex flex-col p-0 border-t-2 border-primary/20"
             >
+              <SheetTitle className="sr-only">Mais módulos</SheetTitle>
               <div className="w-12 h-1.5 bg-muted rounded-full mx-auto my-3 shrink-0" />
               <div className="flex-1 overflow-y-auto px-4 pb-10">
                 {visibleMoreCategories.map((cat) => (
