@@ -6309,7 +6309,10 @@ export type Database = {
           deleted_at: string | null
           email_comercial: string
           filial: string | null
-          homologada: boolean | null
+          homologacao_origem: string | null
+          homologacao_singu_id: string | null
+          homologacao_validade: string | null
+          homologada: boolean
           id: string
           nome_fantasia: string
           non_api_config: Json | null
@@ -6336,7 +6339,10 @@ export type Database = {
           deleted_at?: string | null
           email_comercial: string
           filial?: string | null
-          homologada?: boolean | null
+          homologacao_origem?: string | null
+          homologacao_singu_id?: string | null
+          homologacao_validade?: string | null
+          homologada?: boolean
           id?: string
           nome_fantasia: string
           non_api_config?: Json | null
@@ -6363,7 +6369,10 @@ export type Database = {
           deleted_at?: string | null
           email_comercial?: string
           filial?: string | null
-          homologada?: boolean | null
+          homologacao_origem?: string | null
+          homologacao_singu_id?: string | null
+          homologacao_validade?: string | null
+          homologada?: boolean
           id?: string
           nome_fantasia?: string
           non_api_config?: Json | null
