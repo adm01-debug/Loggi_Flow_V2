@@ -51,14 +51,15 @@ export const Header = memo(function Header() {
 
   const handleSignOut = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      await supabase.from('security_events').insert({
-        user_id: user?.id,
-        event_type: 'logout',
-        description: 'Logout manual realizado pelo usuário',
-        severity: 'low',
-        ip_address: 'client-side',
-        metadata: { timestamp: new Date().toISOString() }
+      // Etapa 146 do plano frontend/contratos: o IP e decidido no servidor
+      // (`log-security-event` le `x-forwarded-for`), nunca no navegador.
+      await supabase.functions.invoke('log-security-event', {
+        body: {
+          event_type: 'logout',
+          description: 'Logout manual realizado pelo usuário',
+          severity: 'info',
+          metadata: { timestamp: new Date().toISOString() },
+        },
       });
       await signOut();
       navigate("/auth");
