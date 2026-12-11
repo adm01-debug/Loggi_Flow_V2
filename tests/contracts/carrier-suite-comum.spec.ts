@@ -22,6 +22,19 @@ const PAYLOAD = {
   zipCode: "01310100",
   destinationZipCode: "20040020",
   nf: "12345",
+  // Campos exclusivos do adaptador Braspress (createRestCarrierAdapter): os
+  // demais adaptadores de repasse ignoram chaves extras, então acrescentar
+  // aqui não muda o comportamento deles.
+  notaFiscal: "12345",
+  cnpjRemetente: "36835552000167",
+  cnpjDestinatario: "11222333000181",
+  cepOrigem: "01310100",
+  cepDestino: "20040020",
+  tipoFrete: 1,
+  vlrMercadoria: 1500,
+  peso: 50,
+  volumes: 10,
+  cubagem: [{ comprimento: 0.67, largura: 0.67, altura: 0.46, volumes: 10 }],
 };
 
 const denoStub = {
@@ -29,6 +42,9 @@ const denoStub = {
     get: (chave: string) => {
       if (chave === "SUPABASE_URL") return "https://projeto.supabase.co";
       if (chave === "SUPABASE_SERVICE_ROLE_KEY") return "service-role-de-teste";
+      if (chave === "BRASPRESS_BASE_URL") return "https://api.braspress.test";
+      if (chave === "BRASPRESS_USER") return "usuario-teste";
+      if (chave === "BRASPRESS_PASS") return "senha-teste";
       return undefined;
     },
   },

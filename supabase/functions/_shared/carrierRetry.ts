@@ -32,12 +32,16 @@ export interface RetryProfile {
  * - Melhor Envio agrega várias transportadoras e responde devagar (timeout
  *   maior evita "tempo esgotado" falso), mas repetir é caro: duas tentativas.
  * - Lalamove responde rápido; duas tentativas bastam.
+ * - Braspress não documenta limite de taxa (plano Braspress, achado B7): perfil
+ *   como o da Rodonaves, mas sem repetir 429 cego (a doc não define
+ *   `Retry-After`; duas tentativas evitam rajada sem resposta).
  * - Total Express e frota não têm edge ainda: perfil neutro.
  */
 export const PERFIS_RETENTATIVA: Readonly<Record<CarrierSlug, RetryProfile>> = {
   rodonaves: { attempts: 3, timeoutMs: 15_000, baseDelayMs: 300, maxDelayMs: 2_000 },
   lalamove: { attempts: 2, timeoutMs: 12_000, baseDelayMs: 250, maxDelayMs: 1_000 },
   "melhor-envio": { attempts: 2, timeoutMs: 20_000, baseDelayMs: 400, maxDelayMs: 1_500 },
+  braspress: { attempts: 2, timeoutMs: 15_000, baseDelayMs: 300, maxDelayMs: 1_500 },
   "total-express": { attempts: 2, timeoutMs: 15_000, baseDelayMs: 300, maxDelayMs: 1_000 },
   frota: { attempts: 1, timeoutMs: 10_000, baseDelayMs: 0, maxDelayMs: 0 },
 };

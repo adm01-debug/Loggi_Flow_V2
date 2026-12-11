@@ -18,6 +18,7 @@ import {
   type CarrierSlug,
 } from "./carrierAdapter.ts";
 import { invokeFunction } from "./invokeFunction.ts";
+import { createRestCarrierAdapter } from "./genericRestCarrierAdapter.ts";
 
 type CorpoBuilder = (input: unknown) => Record<string, unknown>;
 
@@ -176,6 +177,155 @@ export const melhorEnvioAdapter = createProxyAdapter({
  */
 
 /**
+ * Braspress — primeira transportadora real usando `createRestCarrierAdapter`
+ * (decisão registrada em 2026-12-11,
+ * `docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md`, Fase 1–3).
+ *
+ * Cobre só `quote` e `track`: é tudo que a API oficial da Braspress expõe
+ * (cotação e rastreio v1/v2/v3); coleta, comprovante e fatura continuam por
+ * canal manual (ADR da etapa 018, ainda não escrito).
+ *
+ * `BRASPRESS_BASE_URL`/`BRASPRESS_USER`/`BRASPRESS_PASS` são secrets de edge —
+ * nenhum valor fixo no código (corrige o achado B1 da auditoria do MCP
+ * enviado: token de produção hard-coded). Sem a secret configurada, o
+ * adaptador falha com `credencial_ausente` antes de qualquer chamada de rede;
+ * é o estado esperado até o dono trocar a senha exposta (etapa 001) e cadastrar
+ * a nova no Supabase (etapa 006).
+ */
+type DenoEnvGlobal = { env: { get(chave: string): string | undefined } };
+
+/**
+ * Leitura preguiçosa do ambiente, mesmo padrão de `invokeFunction.ts:readEnv`.
+ * `createRestCarrierAdapter` guarda o `env` recebido e só lê as chaves dentro
+ * do handler (em tempo de chamada); um `Proxy` aqui faz essa leitura cair
+ * sempre em `globalThis.Deno` no momento da chamada, não no import do módulo —
+ * necessário porque `Deno` não existe no vitest antes do `beforeEach` rodar
+ * (`tests/contracts/carrier-suite-comum.spec.ts` só o define lá, via
+ * `vi.stubGlobal`, depois que este módulo já foi importado).
+ */
+const BRASPRESS_ENV: Record<string, string | undefined> = new Proxy(
+  {},
+  {
+    get: (_alvo, chave: string) =>
+      (globalThis as { Deno?: DenoEnvGlobal }).Deno?.env.get(chave),
+  },
+) as Record<string, string | undefined>;
+
+function somenteDigitos(valor: unknown): string {
+  return String(valor ?? "").replace(/\D/g, "");
+}
+
+/**
+ * CNPJ/CPF/CEP sempre como string com zeros à esquerda preservados — corrige o
+ * achado B4 do MCP Braspress enviado (ele converte para `number` e o CEP
+ * `01310100` vira `1310100`). `tamanho` trunca à direita só por segurança;
+ * documento maior que o esperado é erro de quem chamou, não deste adaptador.
+ */
+function documentoOuCep(valor: unknown, tamanho: number): string {
+  return somenteDigitos(valor).padStart(tamanho, "0").slice(-tamanho);
+}
+
+function erroPayloadInvalido(mensagem: string): Error & { code: string } {
+  const erro = new Error(mensagem) as Error & { code: string };
+  erro.code = "payload_invalido";
+  return erro;
+}
+
+interface BraspressCubagem {
+  comprimento: number;
+  largura: number;
+  altura: number;
+  volumes: number;
+}
+
+interface BraspressCotacaoInput {
+  cnpjRemetente?: unknown;
+  cnpjDestinatario?: unknown;
+  modal?: "R" | "A";
+  // Payload vem de um `Record<string, unknown>` não confiável (corpo da
+  // requisição) — a validação de verdade acontece em tempo de execução logo
+  // abaixo; o tipo aqui só documenta o formato esperado.
+  tipoFrete?: unknown;
+  cepOrigem?: unknown;
+  cepDestino?: unknown;
+  vlrMercadoria?: unknown;
+  peso?: unknown;
+  volumes?: unknown;
+  cubagem?: BraspressCubagem[];
+  cnpjConsignado?: unknown;
+}
+
+/**
+ * Corpo de `/v1/cotacao/calcular/json` — valida localmente o que a API
+ * recusaria de qualquer forma (etapa 024/027), para não gastar uma chamada
+ * de rede com um pedido já sabido inválido.
+ */
+function corpoCotacaoBraspress(input: unknown): Record<string, unknown> {
+  const dados = corpo(input) as BraspressCotacaoInput;
+  if (!dados.cubagem || dados.cubagem.length === 0) {
+    throw erroPayloadInvalido("cotação braspress exige ao menos um item de cubagem");
+  }
+  const tipoFrete = Number(dados.tipoFrete);
+  const corpoFinal: Record<string, unknown> = {
+    cnpjRemetente: documentoOuCep(dados.cnpjRemetente, 14),
+    cnpjDestinatario: documentoOuCep(dados.cnpjDestinatario, 14),
+    modal: dados.modal ?? "R",
+    tipoFrete: String(tipoFrete),
+    cepOrigem: documentoOuCep(dados.cepOrigem, 8),
+    cepDestino: documentoOuCep(dados.cepDestino, 8),
+    vlrMercadoria: dados.vlrMercadoria,
+    peso: dados.peso,
+    volumes: dados.volumes,
+    cubagem: dados.cubagem,
+  };
+  if (tipoFrete === 3) {
+    if (!dados.cnpjConsignado) {
+      throw erroPayloadInvalido("frete consignado (tipoFrete 3) exige cnpjConsignado");
+    }
+    corpoFinal.cnpjConsignado = documentoOuCep(dados.cnpjConsignado, 14);
+  }
+  return corpoFinal;
+}
+
+/**
+ * Caminho de `/v3/tracking/...` — por NF quando o chamador manda `notaFiscal`,
+ * por número de pedido quando manda `numeroPedido` (contrato único `track` do
+ * gateway cobrindo as duas consultas oficiais).
+ */
+function caminhoTrackBraspress(input: unknown): string {
+  const dados = corpo(input);
+  const cnpj = documentoOuCep(dados.cnpj ?? dados.cnpjRemetente, 14);
+  const notaFiscal = dados.notaFiscal;
+  if (typeof notaFiscal === "string" || typeof notaFiscal === "number") {
+    return `/v3/tracking/byNf/${cnpj}/${encodeURIComponent(String(notaFiscal))}/json`;
+  }
+  const numeroPedido = dados.numeroPedido;
+  if (typeof numeroPedido === "string" || typeof numeroPedido === "number") {
+    return `/v3/tracking/byNumPedido/${cnpj}/${encodeURIComponent(String(numeroPedido))}/json`;
+  }
+  throw erroPayloadInvalido("rastreio braspress exige notaFiscal ou numeroPedido");
+}
+
+export const braspressAdapter = createRestCarrierAdapter({
+  slug: "braspress",
+  label: "Braspress",
+  baseUrlEnv: "BRASPRESS_BASE_URL",
+  auth: { type: "basic", userEnv: "BRASPRESS_USER", passEnv: "BRASPRESS_PASS" },
+  env: BRASPRESS_ENV,
+  operations: {
+    quote: {
+      method: "POST",
+      path: () => "/v1/cotacao/calcular/json",
+      body: corpoCotacaoBraspress,
+    },
+    track: {
+      method: "GET",
+      path: caminhoTrackBraspress,
+    },
+  },
+});
+
+/**
  * `total-express` e `frota` ainda não têm edge nem API neste repositório
  * (medido em 2026-12-09: nenhum `supabase/functions/*total*`, `*frota*`).
  * Ficam registrados sem operação para o gateway responder "não faz esta
@@ -203,6 +353,7 @@ export const DEFAULT_CARRIER_ADAPTERS: readonly CarrierAdapter[] = [
   rodonavesAdapter,
   lalamoveAdapter,
   melhorEnvioAdapter,
+  braspressAdapter,
   totalExpressAdapter,
   frotaAdapter,
 ];

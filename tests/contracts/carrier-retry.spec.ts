@@ -55,7 +55,7 @@ describe("carrier-retry: perfis", () => {
     expect(perfilDe("melhor-envio").timeoutMs).toBeGreaterThan(
       perfilDe("lalamove").timeoutMs,
     );
-    expect(Object.keys(PERFIS_RETENTATIVA)).toHaveLength(5);
+    expect(Object.keys(PERFIS_RETENTATIVA)).toHaveLength(6);
   });
 
   it("frota não repete (não tem edge externa)", () => {
