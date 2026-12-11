@@ -6,8 +6,6 @@ import { cn } from "@/lib/utils";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { getRouteSection } from "@/hooks/common/routeSections";
 
-
-
 interface BreadcrumbItem {
   label: string;
   path?: string;
@@ -19,108 +17,6 @@ interface BreadcrumbsProps {
   className?: string;
   showHome?: boolean;
 }
-
-// Mapeamento de rotas para labels
-const routeLabels: Record<string, string> = {
-  "/": "Dashboard",
-  "/analytics": "Analytics",
-  "/sla-dashboard": "Dashboard SLA",
-  "/calendario": "Calendário",
-  "/custos": "Custos Logísticos",
-  "/conciliacao": "Conciliação",
-  "/alertas-custo": "Alertas de Custo",
-  "/coletas": "Coletas",
-  "/despachos": "Cotação e Despacho",
-  "/envios": "Envios",
-  "/fretes-internos": "Fretes Internos",
-  "/gestao-box": "Gestão de BOX",
-  "/ocorrencias": "Ocorrências",
-  "/transportadoras": "Transportadoras",
-  "/rotas-transportadoras": "Rotas",
-  "/cotacao-frete": "Cotação Frete",
-  "/mapa-rotas": "Mapa de Rotas",
-  "/rastreamento-motorista": "Rastreamento",
-  "/fornecedores": "Fornecedores",
-  "/clientes": "Clientes",
-  "/relatorios": "Relatórios",
-  "/ranking": "Ranking",
-  "/conquistas": "Conquistas",
-  "/loja": "Loja de Recompensas",
-  "/notificacoes": "Notificações",
-  "/gerenciamento-usuarios": "Usuários",
-  "/seguranca": "Segurança",
-  "/aprovacao-reset-senha": "Reset de Senha",
-  "/auditoria": "Auditoria",
-  "/lixeira": "Lixeira",
-  "/configuracoes": "Configurações",
-  "/perfil": "Perfil",
-  "/auth": "Autenticação",
-  "/melhor-envio": "Melhor Envio",
-  "/gestao-rodonaves": "Rodonaves",
-  "/dashboard-executivo": "Dashboard Executivo",
-  "/inteligencia-frete": "Inteligência de Frete",
-  "/central-rastreamento": "Central de Rastreamento",
-  "/entregas": "Entregas",
-  "/rastreamento": "Entregas",
-  "/painel-otif": "Painel OTIF",
-  "/painel-sla": "Painel SLA",
-  "/kanban-entregas": "Kanban Entregas",
-  "/importacao-massa": "Importação em Massa",
-  "/automacao-regras": "Automação de Regras",
-};
-
-// Mapeamento de categorias com rotas de referência
-const routeCategories: Record<string, { label: string; path: string }> = {
-  "/analytics": { label: "Visão Geral", path: "/" },
-  "/sla-dashboard": { label: "Visão Geral", path: "/" },
-  "/calendario": { label: "Visão Geral", path: "/" },
-  "/dashboard-executivo": { label: "Visão Geral", path: "/" },
-  "/painel-otif": { label: "Visão Geral", path: "/" },
-  "/custos": { label: "Financeiro", path: "/custos" },
-  "/conciliacao": { label: "Financeiro", path: "/custos" },
-  "/alertas-custo": { label: "Financeiro", path: "/custos" },
-  "/inteligencia-frete": { label: "Financeiro", path: "/custos" },
-  "/coletas": { label: "Operações", path: "/envios" },
-  "/despachos": { label: "Operações", path: "/envios" },
-  "/envios": { label: "Operações", path: "/envios" },
-  "/fretes-internos": { label: "Operações", path: "/envios" },
-  "/gestao-box": { label: "Operações", path: "/envios" },
-  "/ocorrencias": { label: "Operações", path: "/envios" },
-  "/kanban-entregas": { label: "Operações", path: "/envios" },
-  "/central-rastreamento": { label: "Operações", path: "/envios" },
-  "/entregas": { label: "Operações", path: "/envios" },
-  "/rastreamento": { label: "Operações", path: "/envios" },
-  "/transportadoras": { label: "Rede Logística", path: "/transportadoras" },
-  "/rotas-transportadoras": {
-    label: "Rede Logística",
-    path: "/transportadoras",
-  },
-  "/cotacao-frete": { label: "Rede Logística", path: "/transportadoras" },
-  "/mapa-rotas": { label: "Rede Logística", path: "/transportadoras" },
-  "/rastreamento-motorista": {
-    label: "Rede Logística",
-    path: "/transportadoras",
-  },
-  "/fornecedores": { label: "Cadastros", path: "/fornecedores" },
-  "/clientes": { label: "Cadastros", path: "/clientes" },
-  "/relatorios": { label: "Cadastros", path: "/relatorios" },
-  "/ranking": { label: "Gamificação", path: "/ranking" },
-  "/conquistas": { label: "Gamificação", path: "/ranking" },
-  "/loja": { label: "Gamificação", path: "/ranking" },
-  "/notificacoes": { label: "Gamificação", path: "/ranking" },
-  "/gerenciamento-usuarios": {
-    label: "Administração",
-    path: "/gerenciamento-usuarios",
-  },
-  "/seguranca": { label: "Administração", path: "/seguranca" },
-  "/aprovacao-reset-senha": { label: "Administração", path: "/seguranca" },
-  "/auditoria": { label: "Administração", path: "/auditoria" },
-  "/lixeira": { label: "Administração", path: "/lixeira" },
-  "/melhor-envio": { label: "Integrações", path: "/melhor-envio" },
-  "/gestao-rodonaves": { label: "Integrações", path: "/gestao-rodonaves" },
-  "/importacao-massa": { label: "Administração", path: "/configuracoes" },
-  "/automacao-regras": { label: "Administração", path: "/configuracoes" },
-};
 
 export const Breadcrumbs = memo(function Breadcrumbs({
   items,

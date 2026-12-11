@@ -326,9 +326,9 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
-| 045 | Breadcrumb hierárquico de verdade | `Breadcrumbs.tsx:82-129` define pai apontando para página irmã (Operações → `/envios`, Financeiro → `/custos`, Gamificação → `/ranking`); passar a usar `section` e `parent` do registro | Trilha reflete a estrutura do menu |
-| 046 | Seção sem link falso | Crumb de seção vira texto (ou link para um hub real, se existir) em vez de apontar para uma das páginas da seção | Clicar na trilha nunca leva a lugar inesperado |
-| 047 | Categorias alinhadas à sidebar | Divergências como `/central-rastreamento` em "Operações" no breadcrumb e "Rede Logística" na sidebar desaparecem com o registro único | Mesma hierarquia nas duas superfícies |
+| ✅ 045 | Breadcrumb hierárquico de verdade | `Breadcrumbs.tsx` usa `getRouteSection` (`routeSections.ts`) em vez do mapa local de pai/página irmã | Trilha reflete a estrutura do menu |
+| ✅ 046 | Seção sem link falso | Crumb de seção é sempre texto (`<span>`), nunca `<Link>` — não existe hub de seção para apontar | Clicar na trilha nunca leva a lugar inesperado |
+| ✅ 047 | Categorias alinhadas à sidebar | `routeSections.ts` tinha 2 rotas da sidebar sem entrada (`/integracoes-transportadoras`, `/pendencias`) — adicionadas; teste novo (`routeSections.test.ts`) garante que toda rota de `menuSections.ts` (fonte única, etapa 061) cai na mesma seção em `routeSections.ts` | Mesma hierarquia nas duas superfícies |
 | ✅ 048 | Histórico fora do breadcrumb | Hoje o último item do breadcrumb é um dropdown de histórico, concorrendo com o do header e com `RecentlyVisited`; deixar a trilha só como trilha | Breadcrumb mostra onde o usuário está, não onde esteve |
 | ✅ 049 | Um só lugar para "visitados recentemente" | Consolidar o dropdown do header, o do breadcrumb e `RecentlyVisited.tsx` numa fonte do provider, com limite e deduplicação | Uma lista, coerente em qualquer tela |
 | ✅ 050 | Histórico que sobrevive a recarga | `recentPages` persistido por usuário, limpo no `signOut` (hoje fica no `localStorage` após sair) | Trocar de usuário não herda histórico alheio |
