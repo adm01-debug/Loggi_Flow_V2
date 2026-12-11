@@ -709,11 +709,36 @@ mesma chave. Leitura (`quote`, `track`, `coverage`) nunca é bloqueada.
 > sem nenhum leitor no código. Fica para PR de migration com o dono.
 ### 032 — Registro de chamadas
 
-- [ ] Tabela `carrier_api_calls` (transportadora, operação, status, latência, erro, usuário) `[DDL]`
-- [ ] Retenção de 30 dias
-- [ ] Painel de erros por operação
+- [x] Tabela `carrier_api_calls` (transportadora, operação, status, latência, erro, usuário) `[DDL]` — **atendido**
+- [x] Retenção de 30 dias — **atendido**
+- [x] Painel de erros por operação — **atendido**
 
 **Pronto quando:** dá para responder "por que essa cotação falhou ontem".
+
+**Executado em 2026-12-11 (etapa 032).** Migration
+`20261211195500_carrier_api_calls.sql` (`[DDL]`, PR aguardando aprovação do
+dono): tabela `public.carrier_api_calls` (`carrier`, `operation`, `status_code`,
+`ok`, `latency_ms`, `error_code`, `error_message`, `user_id`, `request_id`,
+`created_at`), índices `(carrier, created_at desc)`, `(created_at desc)` e
+parcial `where ok = false` para o painel de erros; RLS ligada, leitura só para
+`admin` (`has_role`) e escrita reservada ao `service_role`. Retenção:
+`public.cleanup_carrier_api_calls(days_to_keep int default 30)` (`SECURITY
+DEFINER`, `search_path` fixo) + cron `cleanup-carrier-api-calls-daily` às 03:55.
+
+- **Gravação best-effort:** `supabase/functions/_shared/carrierApiCalls.ts`
+  (`registrarChamadaDeTransportadora`) insere uma linha por chamada do
+  `carrier-gateway`; sem env ou com erro do banco devolve `false` e a resposta da
+  transportadora segue igual — o registro nunca derruba a cotação.
+- **Painel:** `src/hooks/logistics/useCarrierApiCalls.ts` lê as 400 chamadas mais
+  recentes e `resumirPorTransportadora` devolve `ultimaEm`, `total24h`,
+  `falhas24h` e `ultimaFalha` por slug;
+  `src/components/logistics/CarrierCallSummary.tsx` renderiza no card da 035.
+  Enquanto a migration não estiver aplicada a consulta falha e o hook devolve
+  `null`: a tela volta a ser exatamente o que era antes.
+- Prova: `src/hooks/logistics/useCarrierApiCalls.test.ts` (6 casos — janela de
+  24h, falha mais recente, tudo-ok sem inventar falha, separação por
+  transportadora, objeto vazio, tamanho da janela). `tsc --noEmit` limpo,
+  ESLint sem erro nem warning nos arquivos tocados.
 
 ### 033 — Fila de trabalhos assíncronos
 
@@ -756,7 +781,7 @@ com protocolo (`book`) e comprovante (`proof`).
 - [x] Status e escopo liberado por transportadora
 - [x] Botão "testar conexão"
 - [x] Ponto de entrada único com atalho para `GestaoRodonaves` e `GestaoMelhorEnvio`
-- [ ] Últimas falhas e última sincronização por transportadora (depende da 032)
+- [x] Últimas falhas e última sincronização por transportadora (depende da 032) — **atendido**
 
 **Pronto quando:** o admin vê a saúde de todas as integrações em uma tela.
 
@@ -791,11 +816,12 @@ com protocolo (`book`) e comprovante (`proof`).
 > `tsc --noEmit -p tsconfig.app.json` sem erro; ESLint dos arquivos tocados sem
 > erro nem warning; `lint:budget` 0/0/0.
 >
-> Não feito nesta etapa (depende das seguintes): "últimas falhas" e "última
-> sincronização" por transportadora exigem o registro de chamadas da **032**
-> (`carrier_api_calls`, `[DDL]`) — hoje o `updated_at` do cadastro é a única data
-> disponível e a tela a rotula como "Cadastro atualizado em", sem fingir que é
-> sincronização. As telas `GestaoRodonaves` e `GestaoMelhorEnvio` continuam
+> **Últimas falhas e última chamada (2026-12-11).** Com a 032, cada card passou
+> a mostrar "Última chamada", o volume de 24h e a falha mais recente (operação,
+> código/mensagem e horário) via `CarrierCallSummary`. "Última sincronização" no
+> sentido de lote continua sem fonte: o que existe é a chamada individual — o
+> `updated_at` do cadastro segue rotulado "Cadastro atualizado em", sem fingir
+> ser sincronização. As telas `GestaoRodonaves` e `GestaoMelhorEnvio` continuam
 > existindo com suas funções: a 035 é o ponto de entrada (saúde + atalho), não
 > a remoção delas — apagar aqui perderia sincronização em massa, anomalias e
 > health que só elas têm.
