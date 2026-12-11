@@ -35,6 +35,7 @@ import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { mapWithLimit, withFallback } from "./fallback.ts";
 import {
   camposObrigatoriosFaltando,
+  cidadeDoItem,
   dataPrevistaEntrega,
   envelopeLegado,
   montaSimulacaoCotacao,
@@ -1142,11 +1143,98 @@ async function simulateQuotation(p: Record<string, unknown>) {
   return apiMutate(QUOTATION_GATEWAY, "POST", "/api/v1/simula-cotacao", body);
 }
 
+/**
+ * Etapa 042: CityId já confirmado no cache `rte_city_ids` (etapa 022). Best-effort:
+ * sem env, sem tabela ou com erro de rede devolve `undefined` e a resolução segue
+ * pela busca por CEP, que é o comportamento anterior.
+ */
+async function lerCityIdDoCache(cep: string | null): Promise<number | undefined> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!cep || !supabaseUrl || !serviceKey) return undefined;
+  try {
+    const supabase = createClient(supabaseUrl, serviceKey);
+    const { data, error } = await supabase
+      .from("rte_city_ids")
+      .select("city_id")
+      .eq("cep", cep)
+      .maybeSingle();
+    if (error) {
+      log.warn("[rodonaves-api] Cache rte_city_ids indisponível", {
+        erro: error.message,
+      });
+      return undefined;
+    }
+    return normalizaCityId((data as { city_id?: unknown } | null)?.city_id);
+  } catch (erro) {
+    log.warn("[rodonaves-api] Cache rte_city_ids sem resposta", {
+      erro: erro instanceof Error ? erro.message : String(erro),
+    });
+    return undefined;
+  }
+}
+
+/**
+ * Grava o CityId descoberto para a próxima cotação (item 022 "atualizar a cada
+ * cotação bem-sucedida"). Best-effort: duplicidade, RLS ou erro de rede só geram
+ * log — a cotação já tem o CityId em mãos.
+ */
+async function gravarCityIdNoCache(
+  cep: string | null,
+  item: unknown,
+  cityId: number,
+): Promise<void> {
+  const local = cidadeDoItem(item);
+  if (!cep || !local) return;
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) return;
+  try {
+    const supabase = createClient(supabaseUrl, serviceKey);
+    const { error } = await supabase.from("rte_city_ids").insert({
+      cep,
+      city_id: cityId,
+      cidade: local.cidade,
+      uf: local.uf,
+      fonte: "descoberto",
+      confirmado_em: new Date().toISOString(),
+    });
+    if (error) {
+      // Cidade já cadastrada (carga inicial da 022) sem CEP: completa o CEP para
+      // a próxima cotação sair do cache. Conflito de CEP ou de cidade com outro
+      // CEP só gera log.
+      const { error: erroUpdate } = await supabase
+        .from("rte_city_ids")
+        .update({ cep, confirmado_em: new Date().toISOString() })
+        .ilike("cidade", local.cidade)
+        .eq("uf", local.uf)
+        .is("cep", null);
+      if (erroUpdate) {
+        log.warn("[rodonaves-api] CEP não gravado no cache de CityId", {
+          cep,
+          erro: error.message,
+        });
+      }
+    }
+  } catch (erro) {
+    log.warn("[rodonaves-api] Cache de CityId indisponível para gravação", {
+      cep,
+      erro: erro instanceof Error ? erro.message : String(erro),
+    });
+  }
+}
+
 /** Id de cidade do TMS a partir do CEP (selfattendance `city/zipcode`). */
 async function resolveCityIdByZip(
   zipCode: string,
   campo: "originCityId" | "destinationCityId",
 ): Promise<number> {
+  const cep = normalizaCep(zipCode);
+  // Etapa 042: o cache da etapa 022 evita uma chamada por cotação e é a fonte
+  // confirmada do CityId (a tabela recusa 99999 por CHECK).
+  const doCache = await lerCityIdDoCache(cep);
+  if (doCache) return doCache;
+
   const data = await searchCityByZipCode(zipCode);
   const item = Array.isArray(data) ? data[0] : data;
   const cityId = normalizaCityId(item);
@@ -1158,6 +1246,7 @@ async function resolveCityIdByZip(
       SELFATTENDANCE_GATEWAY,
     );
   }
+  await gravarCityIdNoCache(cep, item, cityId);
   return cityId;
 }
 
@@ -1253,7 +1342,9 @@ async function prazoPorCotacao(p: Record<string, unknown>) {
     peso: p.peso ?? 1,
     volumes: p.volumes ?? 1,
     valorMercadoria: p.valorMercadoria ?? 100,
-    cnpjRemetente: p.cnpjRemetente ?? cnpjDefault,
+    // `cnpjDefault` vive no handler; aqui (nível de módulo) o default vem do env.
+    cnpjRemetente:
+      p.cnpjRemetente || Deno.env.get("RODONAVES_CNPJ_REMETENTE") || "",
     originCityId,
     destinationCityId,
   });

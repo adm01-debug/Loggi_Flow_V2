@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CAMPOS_OBRIGATORIOS,
   camposObrigatoriosFaltando,
+  cidadeDoItem,
   envelopeLegado,
   montaSimulacaoCotacao,
   normalizaCityId,
@@ -107,6 +108,31 @@ describe("cotacao Rodonaves — normalizadores", () => {
     expect(normalizaCityId("8997")).toBe(8997);
     expect(normalizaCityId({ CityId: 42 })).toBe(42);
     expect(normalizaCityId(0)).toBeUndefined();
+  });
+
+  it("bloqueia o CityId generico 99999 que a API devolve sem cidade", () => {
+    expect(normalizaCityId(99999)).toBeUndefined();
+    expect(normalizaCityId("99999")).toBeUndefined();
+    expect(normalizaCityId({ CityId: 99999 })).toBeUndefined();
+  });
+
+  it("extrai cidade e UF da busca por CEP nos dois formatos de campo", () => {
+    expect(
+      cidadeDoItem({ CityName: "Curitiba", StateAbbreviation: "pr" }),
+    ).toEqual({ cidade: "Curitiba", uf: "PR" });
+    expect(cidadeDoItem({ City: "Recife", StateCode: "PE" })).toEqual({
+      cidade: "Recife",
+      uf: "PE",
+    });
+  });
+
+  it("não grava no cache quando cidade ou UF não vieram", () => {
+    expect(cidadeDoItem({ CityName: "Curitiba" })).toBeUndefined();
+    expect(cidadeDoItem({ CityName: "Curitiba", StateAbbreviation: "PAR" }))
+      .toBeUndefined();
+    expect(cidadeDoItem({ StateAbbreviation: "PR" })).toBeUndefined();
+    expect(cidadeDoItem(null)).toBeUndefined();
+    expect(cidadeDoItem("Curitiba")).toBeUndefined();
   });
 
   it("descarta pacote sem peso positivo", () => {
