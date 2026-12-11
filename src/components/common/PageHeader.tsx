@@ -3,6 +3,7 @@ import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { BotaoCopiarLink } from "@/components/common/BotaoCopiarLink";
+import { PageBackButton } from "@/components/common/PageBackButton";
 
 interface PageHeaderProps {
   title: string;
@@ -16,7 +17,8 @@ interface PageHeaderProps {
    * `MobileBottomNav` (mobile), entao o PageHeader NAO desenha botao. As duas
    * props existem para quando o PageHeader for usado fora do `MainLayout`, com
    * o `PageBackButton` no lugar do slot abaixo - hoje nenhuma tela passa por
-   * elas (`grep showBack src/` so acha o PageHeader e o teste dele).
+   * elas hoje, porque dentro do `MainLayout` o Voltar do `Header`/`MobileBottomNav`
+   * ja cobre a tela.
    */
   showBack?: boolean;
   backFallback?: string;
@@ -38,7 +40,7 @@ export function PageHeader({
   iconClassName,
   actions,
   children,
-  showBack = true,
+  showBack = false,
   backFallback,
   as = "h1",
 }: PageHeaderProps) {
@@ -51,10 +53,17 @@ export function PageHeader({
       className="flex flex-col gap-4 mb-8"
     >
       <div className="flex flex-col gap-3">
-        {/* Slot do Voltar: vazio de proposito. O ADR 0016 deixa um unico
-            Voltar por viewport - `Header` no desktop (Header.tsx:92-112) e
-            `MobileBottomNav` no mobile. Fora do `MainLayout` (ex.: fluxo de
-            autenticacao) este slot recebe o `PageBackButton`. */}
+        {/* Slot do Voltar (etapas 026 e 037). Fica vazio por padrao: dentro do
+            `MainLayout` o ADR 0016 deixa um unico Voltar por viewport - `Header`
+            no desktop e `MobileBottomNav` no mobile. Quem usa fora do layout
+            (fluxo de autenticacao) pede `showBack`. */}
+        {showBack && (
+          <PageBackButton
+            fallbackPath={backFallback}
+            showLabel={false}
+            className="self-start"
+          />
+        )}
 
         {/* Title row */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between group">
