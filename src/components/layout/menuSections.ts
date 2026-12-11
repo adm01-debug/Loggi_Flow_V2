@@ -146,7 +146,7 @@ export const menuSections: MenuSection[] = [
         url: "/rastreamento-motorista",
         icon: Navigation,
       },
-      { title: "Integra??es de Transportadoras", url: "/integracoes-transportadoras", icon: Cable },
+      { title: "Integrações de Transportadoras", url: "/integracoes-transportadoras", icon: Cable },
       { title: "Rodonaves RTE", url: "/gestao-rodonaves", icon: Truck },
       { title: "Melhor Envio", url: "/melhor-envio", icon: Package },
       { title: "Bitrix24 CRM", url: "/bitrix24", icon: Building2 },
