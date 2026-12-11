@@ -7,7 +7,7 @@
         "registrar_alteracao_status()",
         "registrar_crash_ui(p_message text, p_stack_trace text, p_url text, p_metadata jsonb)"
     ],
-    "generated_at": "2026-12-09",
+    "generated_at": "2026-12-11",
     "anon_table_select": [
         "achievements",
         "ai_chat_messages",
@@ -159,6 +159,6 @@
         "webhook_inbound_failures"
     ],
     "how_to_regenerate": "scripts/db-audit/grants-baseline.sql (E26)",
-    "service_role_execute_count": 129,
+    "service_role_execute_count": 131,
     "authenticated_execute_count": 62
 }
