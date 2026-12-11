@@ -44,6 +44,9 @@ export interface QuotationBody {
 const ONLY_DIGITS = /\D/g;
 const CNPJ_CPF = /^\d{11,14}$/;
 
+/** CityId genérico da RTE para "cidade não encontrada". */
+const CITY_ID_GENERICO = 99999;
+
 export function normalizaCep(valor: unknown): string {
   return String(valor ?? "").replace(ONLY_DIGITS, "");
 }
@@ -55,7 +58,34 @@ export function normalizaCityId(valor: unknown): number | undefined {
       ? (valor as Record<string, unknown>).CityId
       : valor;
   const numero = Number(bruto);
+  // 99999 é o CityId genérico que a API devolve quando não acha a cidade: usá-lo
+  // faz a cotação falhar lá na frente com erro obscuro (bug conhecido da RTE).
+  if (numero === CITY_ID_GENERICO) return undefined;
   return Number.isInteger(numero) && numero > 0 ? numero : undefined;
+}
+
+const textoDe = (valor: unknown): string =>
+  typeof valor === "string" ? valor.trim() : "";
+
+/**
+ * Cidade e UF da resposta de `city/zipcode` (etapa 042), para gravar no cache
+ * `rte_city_ids`: os nomes de campo variam entre `CityName`/`City` e
+ * `StateAbbreviation`/`StateCode`/`UF`. Sem cidade ou UF o cache não é gravado.
+ */
+export function cidadeDoItem(
+  valor: unknown,
+): { cidade: string; uf: string } | undefined {
+  if (valor === null || typeof valor !== "object") return undefined;
+  const item = valor as Record<string, unknown>;
+  const cidade =
+    textoDe(item.CityName) || textoDe(item.City) || textoDe(item.Cidade);
+  const uf =
+    textoDe(item.StateAbbreviation) ||
+    textoDe(item.StateCode) ||
+    textoDe(item.UF) ||
+    textoDe(item.Uf);
+  if (!cidade || uf.length !== 2) return undefined;
+  return { cidade, uf: uf.toUpperCase() };
 }
 
 /** A API recusa `Packs` vazio com medidas, mas aceita `[]` sem medidas. */

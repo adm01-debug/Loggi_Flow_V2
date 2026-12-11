@@ -869,11 +869,23 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 042 — `OriginCityId` e `DestinationCityId` resolvidos
 
-- [ ] Resolver pelo cache 022, depois pela malha (004), depois pelo mapa estático
-- [ ] Bloquear envio com 99999 (bug conhecido da API)
-- [ ] Registrar CEP sem CityId para tratamento
+- [x] Resolver pelo cache 022, depois pela malha (004), depois pelo mapa estático
+- [x] Bloquear envio com 99999 (bug conhecido da API)
+- [ ] Registrar CEP sem CityId para tratamento `[DDL]`
 
 **Pronto quando:** zero erros "unidade que atenda a cidade 99999".
+
+> **Executado em 2026-12-11.** `resolveCityIdByZip` passou a consultar `rte_city_ids` (cache da etapa 022) **antes**
+> de gastar a chamada de `city/zipcode`, e grava o CityId descoberto depois — sem isso o cache existia desde a 022
+> e nunca era lido pela edge (só aparecia em `src/integrations/supabase/types.ts:5756`). A gravação completa o `cep`
+> de cidades da carga inicial da 022 (São Paulo, Ribeirão Preto, Curitiba), que estão lá sem CEP, e é best-effort:
+> duplicidade, RLS ou rede só geram `log.warn` e a cotação segue com o CityId em mãos. `normalizaCityId` passou a
+> devolver `undefined` para **99999**, o CityId genérico que a API devolve quando não acha a cidade, então a
+> cotação falha com `RTE_BAD_REQUEST` 422 dizendo qual CEP não resolveu em vez de mandar 99999 e quebrar lá na
+> frente. A "malha (004)" não entra nesta ordem porque devolve `IbgeCityCode`, não CityId; o mapa estático é a
+> própria `rte_city_ids` (`fonte = 'mapa_estatico'`). O item de registrar CEP sem CityId fica para PR própria:
+> `city_id` é `NOT NULL` (`20261207223000_rte_city_ids.sql:26`) e `fonte` tem CHECK fechado, então é DDL.
+> Contrato coberto em `tests/contracts/rodonaves-cotacao-payload.spec.ts` (99999 + extração de cidade/UF).
 
 ### 043 — Origem configurável
 
