@@ -10,8 +10,7 @@ const mocks = vi.hoisted(() => ({
   goBack: vi.fn(),
   haptic: vi.fn(),
   getUser: vi.fn(),
-  insert: vi.fn(),
-  from: vi.fn(),
+  invoke: vi.fn(),
   cfg: {
     profile: null as null | {
       full_name: string | null;
@@ -59,7 +58,7 @@ vi.mock("@/hooks/common/useNavigationHistory", () => ({
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: { getUser: mocks.getUser },
-    from: mocks.from,
+    functions: { invoke: mocks.invoke },
   },
 }));
 
@@ -95,10 +94,8 @@ beforeEach(() => {
   mocks.haptic.mockReset();
   mocks.getUser.mockReset();
   mocks.getUser.mockResolvedValue({ data: { user: { id: "u-1" } } });
-  mocks.insert.mockReset();
-  mocks.insert.mockResolvedValue({ error: null });
-  mocks.from.mockReset();
-  mocks.from.mockReturnValue({ insert: mocks.insert });
+  mocks.invoke.mockReset();
+  mocks.invoke.mockResolvedValue({ data: null, error: null });
   mocks.cfg.profile = null;
   mocks.cfg.isAdmin = false;
   mocks.cfg.userLevel = undefined;
@@ -244,24 +241,24 @@ describe("Header — menu do usuario", () => {
     abrirMenuUsuario();
     fireEvent.click(screen.getByRole("menuitem", { name: /Sair do Sistema/ }));
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/auth"));
-    expect(mocks.from).toHaveBeenCalledWith("security_events");
-    const payload = mocks.insert.mock.calls[0][0];
-    expect(payload).toMatchObject({
-      user_id: "u-1",
-      event_type: "logout",
-      severity: "low",
-      ip_address: "client-side",
+    expect(mocks.invoke).toHaveBeenCalledWith("log-security-event", {
+      body: expect.objectContaining({
+        event_type: "logout",
+        severity: "info",
+      }),
     });
+    const payload = mocks.invoke.mock.calls[0][1].body;
+    expect(payload).not.toHaveProperty("user_id");
+    expect(payload).not.toHaveProperty("ip_address");
     expect(typeof payload.metadata.timestamp).toBe("string");
     expect(mocks.signOut).toHaveBeenCalledTimes(1);
   });
 
   it("Sair ainda encerra a sessao quando o registro do evento falha", async () => {
-    mocks.getUser.mockRejectedValue(new Error("sem rede"));
+    mocks.invoke.mockRejectedValue(new Error("sem rede"));
     abrirMenuUsuario();
     fireEvent.click(screen.getByRole("menuitem", { name: /Sair do Sistema/ }));
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith("/auth"));
-    expect(mocks.insert).not.toHaveBeenCalled();
     expect(mocks.signOut).toHaveBeenCalledTimes(1);
   });
 });
