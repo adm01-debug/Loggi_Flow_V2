@@ -336,9 +336,9 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | ✅ 052 | "Voltar ao topo" que aparece | `ScrollToTop.tsx:11,23` escuta `window.scrollY` e rola `window`, mas o contêiner rolável é `<main id="main-content">` (`MainLayout.tsx:85-86`): o botão **nunca aparece** hoje. Passar a observar o elemento certo | Botão surge após rolar a listagem e leva ao topo |
 | ✅ 053 | Posição de scroll por rota | `ScrollRestoration` guarda a posição num `Map` em memória e compara com um `useRef` que o remount por rota (`App.tsx:116`) já recria com a rota nova: a posição **nunca é salva**. Corrigir junto com a etapa 012 e persistir por sessão | Voltar para uma lista longa retoma a posição |
 | ✅ 054 | Foco anunciado na troca de rota | A restauração foca o primeiro `h1` (`ScrollRestoration.tsx`), mas muitas páginas não têm `h1` visível: garantir `h1` por página via `PageHeader` (hoje em 3 páginas) | Leitor de tela anuncia a tela nova em todas as rotas |
-| 055 | `PageHeader` em todas as páginas | Componente único com título, descrição, ações e slot de breadcrumb; adotado em lote (20 páginas). Lote 1 entregue: 17 páginas | Cabeçalho igual em toda a aplicação |
-| 056 | `PageHeader` — lote 2 | 20 páginas seguintes | — |
-| 057 | `PageHeader` — lote 3 | Páginas restantes; `document.title` sai do mesmo título | 61/61 rotas com cabeçalho e título coerentes |
+| ✅ 055 | `PageHeader` em todas as páginas | Componente único com título, descrição, ações e slot de breadcrumb; adotado em lote (20 páginas). Lote 1 entregue: 17 páginas | Cabeçalho igual em toda a aplicação |
+| ✅ 056 | `PageHeader` — lote 2 | 20 páginas seguintes | — |
+| ✅ 057 | `PageHeader` — lote 3 | Páginas restantes com cabeçalho simples (escopo redefinido, ver nota abaixo); `document.title` sai do mesmo título | 61/61 rotas com cabeçalho e título coerentes |
 
 > **Etapas 056/057 — escopo redefinido em 2026-12-11.** Das 37 páginas com `<h1>` próprio sem
 > `PageHeader`, pelo menos 20-25 usam deliberadamente um design "Nexus" com marca própria: ícone grande
