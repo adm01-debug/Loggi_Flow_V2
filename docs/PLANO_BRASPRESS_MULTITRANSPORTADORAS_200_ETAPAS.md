@@ -11,6 +11,12 @@ transportadoras que **não** estão no plano Rodonaves (`docs/PLANO_TRANSPORTADO
 - **Estado:** plano. Nenhuma etapa executada.
 - **Não verificado:** chamada real à API Braspress (a tentativa de cotação de teste foi bloqueada pela
   política desta sessão) e dados de produção do banco `jvfhclubfpxrtrrazrgr` (MCP do banco não conectado).
+- **Decisão registrada (2026-12-11):** Braspress é a próxima transportadora a implementar, à frente de
+  Total Express/Frenet/JadLog/Correios/Jamef/Azul/Loggi — já tem documentação oficial lida, cobre cotação e
+  rastreio (as duas operações mais usadas) e o `_shared/genericRestCarrierAdapter.ts` (PR #962) já resolve o
+  boilerplate de HTTP/auth necessário. Execução continua bloqueada na etapa 001: só o dono pode pedir a nova
+  senha de produção à Braspress (a atual está exposta em texto plano nos arquivos desta pasta de rede —
+  achado B1/B2 na seção 3). Nenhum código de produção foi escrito para Braspress nesta decisão.
 
 ## Marcas
 
