@@ -40,10 +40,9 @@
 - ✅ 3.2 Import CSV/Excel Real
 - ✅ 3.3 Upload de Comprovantes/NFs (`DocumentUploadField` + Storage bucket `documents`)
 - ✅ 3.4 Loja de Recompensas Funcional
-- ⚠️ 3.5 Relatórios Agendados — **a geração e o envio funcionam; o "agendado" não.** `scheduled-reports`
-  só roda quando alguém a chama com uma `action`: não há job de pg_cron para ela (conferido em
-  `origin/contexto:docs/contexto/supabase/cron.md` em 2026-12-02) e nada lê `next_send_at`/`is_active`.
-  Na prática o relatório sai quando um humano aperta o botão. Ficha
+- ✅ 3.5 Relatórios Agendados — **corrigido em 2026-12-03**: ação `run_due` criada em
+  `scheduled-reports/index.ts` e agendada via pg_cron (`20261202160000_cron_relatorios_agendados.sql`,
+  job `scheduled-reports-run-due`, a cada 10 min), já executando em produção. Ficha
   `docs/pendencias/06-03-relatorios-agendados.md`
 - ✅ 3.6 Rastreamento Público Funcional
 - ✅ 3.7 Validação de CNPJ com Dígitos Verificadores (`validateCNPJDigits` já implementado)
