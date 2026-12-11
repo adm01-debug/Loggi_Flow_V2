@@ -254,6 +254,13 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 > com o destino quando a tela passa `label`); `src/pages/Auth` + `src/components/common` + teste de
 > contraste: 24 arquivos / 139 testes verdes; `tsc --noEmit` limpo, ESLint limpo, warning budget dentro,
 > `validate:doc-paths` e `validate:agents-facts` OK.
+> **Complemento das etapas 026 e 037 (2026-12-10).** O `PageHeader` declarava `showBack` e `backFallback`
+> como reserva para uso fora do `MainLayout`, mas nada era desenhado: `showBack` vinha `true` por padrao em
+> um slot sempre vazio, e as duas props nunca eram lidas. Agora `showBack` vem `false` (dentro do layout o
+> Voltar e do `Header`/`MobileBottomNav`, como o ADR 0016 manda) e, quando a tela pede, o slot desenha o
+> `PageBackButton` com `fallbackPath` - mesmo comportamento da 037, com o botao sempre visivel. Verificado:
+> `src/components/common/PageHeader.test.tsx` ganhou 2 casos (sem `showBack` nao ha Voltar; com `showBack`
+> o Voltar aparece) e os testes de `PageHeader`, `PageBackButton` e contraste passam (13 testes).
 
 > **Etapa 058 fechada em 2026-12-10.** Dos tres achados, dois ja estavam corrigidos por outro agente
 > (a `AppSidebar` nao tem mais `<aside>` — hoje e um unico `<nav aria-label="Módulos do sistema">`
