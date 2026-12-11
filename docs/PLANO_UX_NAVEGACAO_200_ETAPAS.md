@@ -280,15 +280,16 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 > link limpo segue direto); `tsc --noEmit`, ESLint dos 4 arquivos e 150 arquivos / 1297 testes da area.
 >
 > **Etapa 076 fechada em 2026-12-11.** O hook `useDirtyDialogGuard` ja existia e cobria 13 modais; estes
-> cinco continuavam sem guarda e descartavam o preenchido em silencio no Esc e no clique no fundo:
+> seis continuavam sem guarda e descartavam o preenchido em silencio no Esc e no clique no fundo:
 > `RecebedorBaixaDialog`, `RotaFormDialog`, `LogisticaReversaFormDialog`, `GeoBlockingRuleDialog` e
-> `EditarAlertaCustoDialog`. Como o estado do formulario vive no componente filho, o pai passou a ser dono
+> `EditarAlertaCustoDialog`, `ScheduledReportsManager`. Como o estado do formulario vive no componente filho
+> (nos cinco primeiros; no `ScheduledReportsManager` o `formData` ja vivia no pai), ele passou a ser dono
 > do booleano `sujo` e o filho reporta a mudanca por `onDirtyChange`. Com dado alterado, Esc e clique fora
 > perguntam "Descartar o que foi digitado?"; sem alteracao, fecham direto. A lista de UFs por extenso saiu
 > de `RotaFormDialog` (quarta copia da mesma lista) para `src/lib/ufs.ts` como `UFS_NOMES`, porque a guarda
 > levava o arquivo a 414 linhas contra o limite de 400. Verificado: um caso novo por modal (Esc com dado
 > digitado pede confirmacao e so fecha ao descartar, e em `RotaFormDialog` o Esc com dados intactos fecha
-> sem perguntar), `tsc --noEmit`, ESLint com 0 warnings, `lint:budget`, 135 arquivos / 1202 testes da area.
+> sem perguntar), `tsc --noEmit`, ESLint com 0 warnings, `lint:budget`, 140 arquivos / 1228 testes da area.
 > Limite conhecido: o botao Voltar do navegador (fora do app) nao e interceptavel em `BrowserRouter`; para
 > cobri-lo o app precisa migrar para `createBrowserRouter`, decisao de arquitetura registrada na 075.
 
@@ -341,7 +342,7 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 | 083 | Erro dentro do modal | Falha de salvamento aparece no próprio modal, preservando o que foi digitado, em vez de só um toast que desaparece | Nenhum formulário perdido por erro de rede |
 | 084 | Testes de modal | Voltar fecha; Atualizar reabre; Esc com dados pede confirmação; foco retorna ao gatilho | Quatro casos verdes nas telas do lote 1 |
 
-> **Andamento (agente, 2026-12-07).** Feitas: 063 ADR, 064 helper, 065 lotes 1 e 2 na URL, 069 `/coletas/:id`, 070 `/ocorrencias/:id`, 071 `ConfirmProvider` montado, 072 toda exclusao confirma, 074 lote com contagem, 075 `useConfirmExit` com guarda de link, 076 guarda de formulario sujo nos 5 modais que faltavam, 077 todo `DialogContent` com titulo, 082 rotulos com verbo, 083 `FormErrorAlert`. Feitas depois: 080 celular, 081 foco e retorno, 107 aviso unico. Abertas: 073 (so exclusao logica), 078 (aninhamento), 079 (`DetailSheet` sem uso — `DetailDialog` ja cobre o padrao), 084 (`NovoTransportadoraDialogURL.test.tsx` cobre abrir pela URL, nao abrir sem parametro e manter a query em `Transportadoras.tsx`; falta "Esc com dados pede confirmacao" e o retorno do foco nas telas do lote 1).
+> **Andamento (agente, 2026-12-07).** Feitas: 063 ADR, 064 helper, 065 lotes 1 e 2 na URL, 069 `/coletas/:id`, 070 `/ocorrencias/:id`, 071 `ConfirmProvider` montado, 072 toda exclusao confirma, 074 lote com contagem, 075 `useConfirmExit` com guarda de link, 076 guarda de formulario sujo nos 6 modais que faltavam, 077 todo `DialogContent` com titulo, 082 rotulos com verbo, 083 `FormErrorAlert`. Feitas depois: 080 celular, 081 foco e retorno, 107 aviso unico. Abertas: 073 (so exclusao logica), 078 (aninhamento), 079 (`DetailSheet` sem uso — `DetailDialog` ja cobre o padrao), 084 (`NovoTransportadoraDialogURL.test.tsx` cobre abrir pela URL, nao abrir sem parametro e manter a query em `Transportadoras.tsx`; falta "Esc com dados pede confirmacao" e o retorno do foco nas telas do lote 1).
 
 > **Fase 4 fechada em 2026-12-08.** 073: `useSoftDelete` (Lixeira de clientes, coletas e entregas) e as exclusões lógicas de `Clientes`, `Fornecedores` e `Coletas` agora oferecem "Desfazer" por 10 s; o texto "será excluído permanentemente" saiu do diálogo de cliente, que vai para a lixeira. Exclusões físicas (notificações, ADR, regras de frete, webhooks, alertas de custo, relatórios agendados) ficam com a confirmação da 072 — virar exclusão lógica exige coluna nova e é decisão do dono. 084: `NovoTransportadoraDialogURL.test.tsx` ganhou o quarto caso (Esc sem dados fecha e devolve o foco ao "Nova"). O teste expôs um bug real: como o modal abre pela URL, sem `DialogTrigger` montado, o Radix devolvia o foco ao `<body>`; `Transportadoras.tsx` agora guarda o botão e o devolve em `onCloseAutoFocus`. Também corrigido o mock encadeado do teste (`not` faltando), que gerava 2 rejeições não tratadas. 078 (aninhamento) e 079 (`DetailSheet`) seguem abertas: nenhum diálogo deste lote empilha dois modais e o `DetailDialog` já cobre as visualizações longas.
 ## Fase 5 — Fluxos de várias etapas, rascunho e retomada (085–106)

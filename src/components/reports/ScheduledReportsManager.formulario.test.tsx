@@ -207,4 +207,30 @@ describe("ScheduledReportsManager — editar agendamento", () => {
     expect(screen.getByPlaceholderText(NOME)).toHaveValue("");
     expect(screen.getByPlaceholderText(EMAIL)).toHaveValue("");
   });
+  it("Esc com formulario alterado pede confirmacao e so fecha ao descartar", async () => {
+    render(<ScheduledReportsManager />);
+    await abrirCriacao();
+    fireEvent.change(screen.getByPlaceholderText(NOME), {
+      target: { value: "Rascunho" },
+    });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(
+      await screen.findByText("Descartar o que foi digitado?"),
+    ).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Descartar" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+  });
+  it("Esc com formulario limpo fecha sem pedir confirmacao", async () => {
+    render(<ScheduledReportsManager />);
+    await abrirCriacao();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(
+      screen.queryByText("Descartar o que foi digitado?"),
+    ).not.toBeInTheDocument();
+  });
 });
