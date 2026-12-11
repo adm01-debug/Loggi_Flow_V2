@@ -913,11 +913,20 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 046 — Fator de cubagem do cliente `[RTE]`
 
-- [ ] Chamar `peso-cubado`; em 403 usar 300 e marcar "fator padrão"
-- [ ] Reconsultar semanalmente para detectar liberação
-- [ ] Guardar o fator em `transportadoras`
+- [x] Chamar `peso-cubado`; em 403 usar 300 e marcar "fator padrão"
+- [ ] Reconsultar semanalmente para detectar liberação `[DDL]`
+- [ ] Guardar o fator em `transportadoras` `[DDL]`
 
 **Pronto quando:** o cálculo local usa o fator real assim que liberado.
+
+> **Executado antes de 2026-12-11 (marcado agora).** O item 1 já estava em produção sem o
+> checkmark: `getCubageFactor` (`supabase/functions/rodonaves-api/index.ts:1298`) chama
+> `/api/v1/peso-cubado` por `withFallback` e, no 403, devolve `CubingFactor`/`CubageFactor` 300 com
+> a nota "confirme antes de faturar". A tela consome: `RodonavesQuotation.tsx:72` resolve o fator,
+> `:265` mostra `Fator 300 kg/m³ (padrão de mercado — consulte o cliente para confirmar)` e
+> `resolveTaxableWeight` calcula o peso cubado. Os itens 2 e 3 são `[DDL]`: exigem cron novo e
+> coluna em `transportadoras` (hoje só `codigo_integracao`, `filial` e `rank` foram adicionadas em
+> `20261207221000_transportadoras_cadastro_real.sql`).
 
 ### 047 — Distância e custo por km
 
