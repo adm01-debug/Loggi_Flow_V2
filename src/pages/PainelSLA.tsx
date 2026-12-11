@@ -12,7 +12,7 @@ import {
   Settings2,
   CheckCircle2,
 } from "lucide-react";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useSLAMetas, type SLAMetas } from "@/hooks/sla/useSLAMetas";
@@ -262,17 +262,13 @@ export default function PainelSLA() {
   if (isError) {
     return (
       <div className="container mx-auto p-6 space-y-6">
-        <EmptyState
-          variant="error"
+        <ErrorState
           title="Erro ao carregar o Painel de SLA"
           description={
             errorMessage ||
             "Não foi possível carregar os itens de SLA. Tente novamente."
           }
-          action={{
-            label: "Tentar novamente",
-            onClick: () => window.location.reload(),
-          }}
+          onRetry={() => window.location.reload()}
         />
       </div>
     );

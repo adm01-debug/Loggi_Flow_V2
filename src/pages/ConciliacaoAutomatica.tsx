@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import {
   ArrowLeftRight,
   CheckCircle2,
@@ -210,9 +211,7 @@ export default function ConciliacaoAutomatica() {
     return (
       <MainLayout>
         <div className="px-2">
-          <EmptyState
-            variant="error"
-            icon={AlertTriangle}
+          <ErrorState
             title="Erro ao carregar conciliação"
             description={String(
               errorEntregas?.message ??

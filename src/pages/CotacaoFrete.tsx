@@ -4,7 +4,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Calculator,
   TrendingUp,
-  AlertTriangle,
   MapPin,
   Truck,
   Clock,
@@ -14,7 +13,7 @@ import {
   TrendingDown,
 } from "lucide-react";
 import { DataExporter } from "@/components/common/DataExporter";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { useQuotationFlow } from "@/hooks/logistics/useQuotationFlow";
 import { type TabelaFrete } from "@/hooks";
 import {
@@ -101,15 +100,10 @@ export default function CotacaoFrete() {
     return (
       <MainLayout>
         <div className="px-2">
-          <EmptyState
-            variant="error"
-            icon={AlertTriangle}
+          <ErrorState
             title="Erro ao carregar tabelas de frete"
             description="Não foi possível carregar as tabelas de frete e transportadoras. Tente novamente."
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            onRetry={() => window.location.reload()}
           />
         </div>
       </MainLayout>

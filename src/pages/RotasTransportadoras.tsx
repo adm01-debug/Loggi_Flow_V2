@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Route, Truck, Upload, Loader2 } from "lucide-react";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -89,14 +89,10 @@ export default function RotasTransportadoras() {
     return (
       <MainLayout>
         <div className="flex min-h-[50vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar rotas de transportadoras"
             description="Não foi possível carregar as rotas. Tente novamente em instantes."
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            onRetry={() => window.location.reload()}
           />
         </div>
       </MainLayout>

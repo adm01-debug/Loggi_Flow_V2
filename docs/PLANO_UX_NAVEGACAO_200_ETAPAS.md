@@ -262,6 +262,21 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 > `src/components/common/PageHeader.test.tsx` ganhou 2 casos (sem `showBack` nao ha Voltar; com `showBack`
 > o Voltar aparece) e os testes de `PageHeader`, `PageBackButton` e contraste passam (13 testes).
 
+> **Etapa 113 fechada em 2026-12-11.** As 25 telas que ainda mostravam falha de carregamento pelo
+> `EmptyState variant="error"` (Envios, Coletas, Fornecedores, Ocorrencias, KanbanEntregas, Ranking,
+> Relatorios, RelatorioPDF, PainelSLA, RotasTransportadoras, Analytics, CalendarioLogistico, Conquistas,
+> CotacaoFrete, CustosDashboard, DashboardExecutivo, ExportacaoDados, FretesInternos,
+> GerenciamentoUsuarios, Index, InteligenciaFrete, Lixeira, LojaRecompensas, MapaRotas e
+> ConciliacaoAutomatica) passaram a usar o `ErrorState` da 112: titulo e explicacao iguais aos de antes,
+> mensagem do erro em `error` (o componente ja classifica rede, tempo esgotado e servidor) e
+> "Tentar novamente" religado ao caminho que a tela ja tinha - `refetch()` onde existia consulta ativa
+> (o botao antes recarregava a pagina inteira) e recarga so onde nao havia. Nenhuma tela perdeu botao:
+> as duas que nao tinham botao (Analytics e ConciliacaoAutomatica) seguem sem repetir, como estavam. Sobra so o
+> preset `ErroGenerico` (`EmptyStatePresets.tsx`), que nao tem consumidor no app.
+> Verificado: 25 arquivos (`+87/-154`), `tsc --noEmit` limpo, ESLint sem aviso, warning budget dentro,
+> `tests/contracts/errorstate-padronizado.spec.ts` (3 casos: nenhuma pagina com `variant="error"`, pagina
+> que importa `ErrorState` renderiza, retry nunca e `window.location.reload()` solto - os tres falham na
+> `main`), 180 arquivos / 1435 testes verdes em `src/pages` + `src/components/common` + `tests/contracts`.
 > **Etapa 058 fechada em 2026-12-10.** Dos tres achados, dois ja estavam corrigidos por outro agente
 > (a `AppSidebar` nao tem mais `<aside>` — hoje e um unico `<nav aria-label="Módulos do sistema">`
 > dentro do `aside` do layout — e `src/components/accessibility/SkipLinks.tsx` ja usa ancoras `#id` reais
@@ -378,13 +393,13 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 | --- | --- | --- | --- |
 | 107 | Um sistema de aviso | Migrar os 19 usos do aviso antigo para o atual e remover o segundo `Toaster` de `App.tsx:191`; um lugar define posição, duração e estilo | Dois avisos nunca mais aparecem empilhados |
 
-> **Andamento (agente, 2026-12-08).** Feitas agora: 101 (o tour guarda a etapa e a dispensa por usuário no navegador e o `useOnboarding` voltou a ser a fonte única de `showWizard`) e 102 (fechar é lembrado, o painel sai da tela e o menu ganhou "Retomar tour", via `reabrirOnboarding` injetado em `AppSidebar` por `MainLayout`). 112 feito: existe `src/components/common/ErrorState.tsx` (título, explicação, detalhe, "Tentar novamente" e caminho alternativo) com teste. 113 parcial: 15 listagens já usam `ErrorState` no lugar do `EmptyState variant="error"` (Envios, Despachos, Clientes, Transportadoras, CentralRastreamento, RastreamentoRealTime, SLADashboard, LogisticaReversa, AlertasCusto, PainelOTIF, Conciliação, AdminADR e DashboardCotações); restam as demais para a 113. 120 feito: existiam duas barras de carregamento globais (`NavigationProgressBar` em `App.tsx` e `GlobalLoadingBar` em `MainLayout`, esta sempre por cima porque vinha depois no DOM com `z-[9999]`); a `GlobalLoadingBar` foi removida e ficou só a do router. 121 feito: `AppRoutes` chama `useAnunciarRota`, que usa `useRouteAnnouncer` e fala o nome da tela do menu a cada troca de rota (antes o leitor de tela não era avisado). 119 feito no `PageTransition`: com "reduzir movimento" (do sistema ou salvo), a troca de tela vira desvanecer de 0,12 s, sem deslocamento/desfoque/giro. Abertas nesta fase: 108-109 (catálogo de mensagens), 110-111 (erro de rede e código), 114-118 (esqueleto, carregamento de ação, otimismo, transição real só na entrada).
+> **Andamento (agente, 2026-12-08).** Feitas agora: 101 (o tour guarda a etapa e a dispensa por usuário no navegador e o `useOnboarding` voltou a ser a fonte única de `showWizard`) e 102 (fechar é lembrado, o painel sai da tela e o menu ganhou "Retomar tour", via `reabrirOnboarding` injetado em `AppSidebar` por `MainLayout`). 112 feito: existe `src/components/common/ErrorState.tsx` (título, explicação, detalhe, "Tentar novamente" e caminho alternativo) com teste. 113 fechado: todas as 25 telas que restavam com `EmptyState variant="error"` usam o `ErrorState` com repetir religado ao `refetch` quando a tela tem consulta (ver bloco da 113). 120 feito: existiam duas barras de carregamento globais (`NavigationProgressBar` em `App.tsx` e `GlobalLoadingBar` em `MainLayout`, esta sempre por cima porque vinha depois no DOM com `z-[9999]`); a `GlobalLoadingBar` foi removida e ficou só a do router. 121 feito: `AppRoutes` chama `useAnunciarRota`, que usa `useRouteAnnouncer` e fala o nome da tela do menu a cada troca de rota (antes o leitor de tela não era avisado). 119 feito no `PageTransition`: com "reduzir movimento" (do sistema ou salvo), a troca de tela vira desvanecer de 0,12 s, sem deslocamento/desfoque/giro. Abertas nesta fase: 108-109 (catálogo de mensagens), 110-111 (erro de rede e código), 114-118 (esqueleto, carregamento de ação, otimismo, transição real só na entrada).
 | 108 | Mensagem de erro que informa | Catálogo de mensagens: o que falhou, por que e o que fazer; substitui os 83 "Erro ao..." sem detalhe, começando pelas 10 telas mais usadas | Usuário sabe se deve tentar de novo ou chamar suporte |
 | 109 | Mensagem de erro — lote 2 | Demais telas e hooks | Nenhum aviso de uma palavra |
 | 110 | Erro de rede diferenciado | Sem conexão, tempo esgotado e erro do servidor têm mensagens e ações distintas (tentar de novo, aguardar, avisar suporte) | Queda de rede deixa de parecer bug do sistema |
 | 111 | Erro com identificador | Falha inesperada mostra um código curto que também vai para o monitoramento, para o suporte achar o caso | Suporte localiza o erro pelo código que o usuário leu |
 | 112 | Componente de erro de tela | Criar `ErrorState` (hoje não existe) com título, explicação, "tentar de novo" e caminho alternativo | Disponível para as 30 páginas sem estado de erro |
-| 113 | Estado de erro nas listagens | Adotar nas 10 listagens principais | Tela com falha mostra o que houve e o botão de repetir |
+| ✅ 113 | Estado de erro nas listagens | Adotar nas 10 listagens principais | Tela com falha mostra o que houve e o botão de repetir |
 | 114 | Estado de carregamento igual | `Skeleton` com a forma do conteúdo real (tabela, cartão, gráfico) nas 20 telas mais lentas; nunca a tela saltar do vazio para o cheio | Sem "pisca" na entrada das telas |
 | 115 | Carregamento de ação | Botão que dispara requisição mostra pendência e bloqueia duplo clique em todos os formulários | Nenhum envio duplicado por clique ansioso |
 | 116 | Atualização otimista nas ações rápidas | Hoje não há nenhuma (`onMutate` não aparece no código): aplicar em marcar como lido, favoritar, mudar status no kanban, com reversão em caso de falha | Ação rápida responde na hora |

@@ -2,7 +2,7 @@
 import { useState, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { DetailDialog } from "@/components/common/DetailDialog";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
@@ -654,14 +654,14 @@ export default function Envios() {
     return (
       <MainLayout>
         <div className="flex min-h-[60vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar entregas"
             description={
               error?.message ||
               "Não foi possível carregar entregas. Tente novamente."
             }
-            action={{ label: "Tentar novamente", onClick: () => refetch() }}
+            error={error}
+            onRetry={() => refetch()}
           />
         </div>
       </MainLayout>

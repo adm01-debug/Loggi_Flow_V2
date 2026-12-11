@@ -38,7 +38,7 @@ import {
   widgetsDisponiveis,
 } from "@/components/dashboard/widgetOrder";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { DateRangePicker } from "@/components/common/DateRangePicker";
 import { subDays } from "date-fns";
 import { DateRange } from "react-day-picker";
@@ -342,15 +342,10 @@ export default function Index() {
     return (
       <MainLayout>
             <div className="px-4">
-            <EmptyState
-              variant="error"
-              icon={AlertTriangle}
+            <ErrorState
               title="Erro ao carregar o dashboard"
               description="Não foi possível carregar as métricas do dashboard. Tente novamente."
-              action={{
-                label: "Tentar novamente",
-                onClick: () => window.location.reload(),
-              }}
+              onRetry={() => window.location.reload()}
             />
           </div>
         </MainLayout>

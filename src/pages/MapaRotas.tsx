@@ -32,7 +32,7 @@ import { Slider } from "@/components/ui/slider";
 import { supabase } from "@/integrations/supabase/client";
 import { exportToCSV, exportToPDF } from "@/lib/exportUtils";
 import { CinematicHUD } from "@/components/map/CinematicHUD";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -333,14 +333,10 @@ export default function MapaRotas() {
     return (
       <MainLayout>
         <div className="flex min-h-[60vh] items-center justify-center">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar rotas"
             description="Não foi possível carregar as rotas de entrega. Tente novamente em instantes."
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            onRetry={() => window.location.reload()}
           />
         </div>
       </MainLayout>

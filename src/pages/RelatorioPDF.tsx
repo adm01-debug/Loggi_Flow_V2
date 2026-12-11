@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { StatsCard } from "@/components/common/StatsCard";
 import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import {
   FileText,
   Download,
@@ -450,13 +451,12 @@ export default function RelatorioPDF() {
     return (
       <MainLayout>
         <div className="px-2">
-          <EmptyState
-            variant="error"
-            icon={FileText}
+          <ErrorState
             title="Erro ao carregar relatório"
             description={String(
               error?.message ?? "Falha na consulta de entregas",
             )}
+            error={error}
           />
         </div>
       </MainLayout>

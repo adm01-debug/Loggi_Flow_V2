@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useState } from "react";
-import { EmptyState } from "@/components/common/EmptyState";
+import { ErrorState } from "@/components/common/ErrorState";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { toast } from "sonner";
 import { useFreightIntelligence } from "@/hooks/logistics/useFreightIntelligence";
@@ -88,17 +88,14 @@ export default function InteligenciaFrete() {
     return (
       <MainLayout>
         <div className="flex items-center justify-center min-h-[50vh]">
-          <EmptyState
-            variant="error"
+          <ErrorState
             title="Erro ao carregar Inteligência de Frete"
             description={
               error?.message ||
               "Não foi possível carregar os dados. Tente novamente."
             }
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
+            onRetry={() => window.location.reload()}
+            error={error}
           />
         </div>
       </MainLayout>
