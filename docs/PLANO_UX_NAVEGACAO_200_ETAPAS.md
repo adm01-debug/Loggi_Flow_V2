@@ -210,6 +210,15 @@ Sem esta fase, toda melhoria de navegação é aplicada em quatro lugares difere
 | 019 | Redirect sem permissão explicado | `ProtectedRoute.tsx:29-31` troca o `<Navigate to="/" replace>` silencioso por página 403 com explicação e dois caminhos (voltar / ir ao início) | Admin ausente vê motivo, não um salto inexplicado |
 | 020 | Duplicatas e nomes divergentes | `/audit-trail` está em duas seções (`AppSidebar.tsx:163` e `:194`); "Coletas Compras" vs "Coletas", "Executivo" vs "Dashboard Executivo", "Dashboard SLA" vs "Painel SLA" | Um destino, um nome, em todas as superfícies |
 
+> **Etapa 011 fechada em 2026-12-11.** `PainelSLA.tsx` e `ExportacaoDados.tsx` renderizavam fora do
+> `MainLayout` (incluindo os retornos de erro) — as duas rotas protegidas ficavam sem sidebar, header,
+> breadcrumb ou Voltar, um "beco sem saída" dentro do app. Ambas passaram a envolver seu conteúdo em
+> `<MainLayout>` (estado de erro e estado normal), como as demais 55 páginas, sem esperar a rota de
+> layout das etapas 008–010. Aproveitado para também fechar as etapas 056/057 (ver nota abaixo): os dois
+> cabeçalhos próprios (`<h1>` + ações soltas) viraram `PageHeader`, preservando ícone, ações (Configurar
+> metas / Atualizar prévia + exportar) e textos. Verificado: `tsc --noEmit` limpo, `vitest run src/pages`
+> 249 testes verdes, `lint:budget` 0/0/0.
+
 ## Fase 2 — Botão Voltar: um padrão, comportamento previsível (021–044)
 
 Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e `window.history.length` como critério.
@@ -330,6 +339,22 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | 055 | `PageHeader` em todas as páginas | Componente único com título, descrição, ações e slot de breadcrumb; adotado em lote (20 páginas). Lote 1 entregue: 17 páginas | Cabeçalho igual em toda a aplicação |
 | 056 | `PageHeader` — lote 2 | 20 páginas seguintes | — |
 | 057 | `PageHeader` — lote 3 | Páginas restantes; `document.title` sai do mesmo título | 61/61 rotas com cabeçalho e título coerentes |
+
+> **Etapas 056/057 — escopo redefinido em 2026-12-11.** Das 37 páginas com `<h1>` próprio sem
+> `PageHeader`, pelo menos 20-25 usam deliberadamente um design "Nexus" com marca própria: ícone grande
+> em caixa com gradiente, tipografia `text-4xl` a `text-6xl` `font-black uppercase italic` e codinomes
+> únicos por tela (ex.: "Identity Nexus" em `GerenciamentoUsuarios`, "Cyber Security" em `Seguranca`,
+> "Supply Matrix" em `Fornecedores`, "Nexus Tactical_Grid" em `MapaRotas`, "Kanban de Entregas 10/10" em
+> `KanbanEntregas`, entre outras). O `PageHeader` genérico não suporta tipografia grande nem codinome —
+> migrá-las seria **regredir uma identidade visual estabelecida**, não terminar um trabalho incompleto.
+> Decisão: só migram para `PageHeader` as páginas com cabeçalho simples, já no mesmo padrão de
+> `CustosDashboard.tsx` (ícone pequeno em caixa com gradiente, título + descrição em texto normal):
+> `Analytics.tsx`, `DashboardExecutivo.tsx`, `AlertasCusto.tsx`, `Conquistas.tsx`, `Ranking.tsx`,
+> `PainelSLA.tsx` e `ExportacaoDados.tsx` (as duas últimas fechadas junto com a etapa 011, que também as
+> trouxe para dentro do `MainLayout`). As páginas "Nexus" ficam fora do escopo de 056/057 por design
+> intencional, não por omissão. Verificado: `tsc --noEmit` limpo, `vitest run src/pages` 249 testes
+> verdes, `prettier --check` sem diferença de formatação além dos arquivos tocados, `lint:budget` 0/0/0.
+
 | ✅ 058 | Landmarks sem duplicação | `MainLayout.tsx:73-79` tem `<aside>` envolvendo outro `<aside>` (`AppSidebar.tsx:233`, fecha em `:559`); a `<nav aria-label="Navegação breadcrumb">` do layout envolve outra `nav aria-label="Breadcrumb"` (`Breadcrumbs.tsx:169-174`); e `AppSidebar.tsx:322` tem `nav` sem nome | Um landmark por região, com nome único |
 | ✅ 059 | Skip link que funciona | O terceiro link aponta para `id="search"` (`SkipLinks.tsx:11`), que não existe em nenhum elemento, e a função falha em silêncio; dar o id ao campo de busca do header ou remover o link | Os três atalhos levam a destinos reais |
 | ✅ 060 | Skip link com link real | `SkipLinks.tsx:28-46` usa `<Button onClick>` com `getElementById`/`scrollIntoView` em vez de `<a href="#id">`: trocar por âncora real, que o leitor de tela anuncia como atalho | Tab inicial oferece atalho navegável por teclado |

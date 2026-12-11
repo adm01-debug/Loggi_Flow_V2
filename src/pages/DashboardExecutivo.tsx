@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { ErrorState } from "@/components/common/ErrorState";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
@@ -454,28 +455,17 @@ export default function DashboardExecutivo() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground flex items-center gap-3">
-              <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10">
-                <BarChart3 className="w-6 h-6 text-primary" />
-              </div>
-              Dashboard Executivo
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Visão C-level —{" "}
-              {format(new Date(), "MMMM yyyy", { locale: ptBR })}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
+        <PageHeader
+          title="Dashboard Executivo"
+          description={`Visão C-level — ${format(new Date(), "MMMM yyyy", { locale: ptBR })}`}
+          icon={BarChart3}
+          actions={
             <AIAssistantToggle
               showAI={showAI}
               onToggle={() => setShowAI(!showAI)}
             />
-          </div>
-        </div>
+          }
+        />
 
         {/* AI Overlay / Section */}
         {showAI && (

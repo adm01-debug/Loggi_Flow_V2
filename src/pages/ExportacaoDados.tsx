@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/common/ErrorState";
+import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/common/PageHeader";
 import {
   Download,
   FileSpreadsheet,
@@ -266,222 +268,225 @@ export default function ExportacaoDados() {
 
   if (isError) {
     return (
-      <div className="container mx-auto p-6 space-y-6">
-        <ErrorState
-          title="Erro ao carregar dados"
-          description={
-            error?.message ||
-            "Não foi possível carregar os dados para exportação. Tente novamente."
-          }
-          onRetry={() => window.location.reload()}
-          error={error}
-        />
-      </div>
+      <MainLayout>
+        <div className="container mx-auto p-6 space-y-6">
+          <ErrorState
+            title="Erro ao carregar dados"
+            description={
+              error?.message ||
+              "Não foi possível carregar os dados para exportação. Tente novamente."
+            }
+            onRetry={() => window.location.reload()}
+            error={error}
+          />
+        </div>
+      </MainLayout>
     );
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <header>
-        <h1 className="text-3xl font-bold flex items-center gap-2">
-          <Download className="h-8 w-8 text-primary" />
-          Exportação de Dados
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          Gere relatórios em CSV e PDF de fretes, cotações e entregas por
-          período e transportadora.
-        </p>
-      </header>
+    <MainLayout>
+      <div className="container mx-auto p-6 space-y-6">
+        <PageHeader
+          title="Exportação de Dados"
+          description="Gere relatórios em CSV e PDF de fretes, cotações e entregas por período e transportadora."
+          icon={Download}
+        />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2">
-            <Filter className="h-4 w-4" /> Filtros
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="space-y-2">
-            <Label>Tipo de dado</Label>
-            <Select
-              value={entidade}
-              onValueChange={(v) => setEntidade(v as Entidade)}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="entregas">Entregas</SelectItem>
-                <SelectItem value="cotacoes">Cotações de frete</SelectItem>
-                <SelectItem value="fretes_internos">Fretes internos</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-2">
-            <Label>Data inicial</Label>
-            <Input
-              type="date"
-              value={dataInicio}
-              onChange={(e) => setDataInicio(e.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>Data final</Label>
-            <Input
-              type="date"
-              value={dataFim}
-              onChange={(e) => setDataFim(e.target.value)}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>Transportadora</Label>
-            <Select
-              value={transportadoraId}
-              onValueChange={setTransportadoraId}
-              disabled={entidade === "fretes_internos"}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Todas" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="todas">Todas</SelectItem>
-                {(transportadoras ?? []).map((t) => (
-                  <SelectItem key={t.id} value={t.id}>
-                    {t.nome_fantasia}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Filter className="h-4 w-4" /> Filtros
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="space-y-2">
+              <Label>Tipo de dado</Label>
+              <Select
+                value={entidade}
+                onValueChange={(v) => setEntidade(v as Entidade)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="entregas">Entregas</SelectItem>
+                  <SelectItem value="cotacoes">Cotações de frete</SelectItem>
+                  <SelectItem value="fretes_internos">
+                    Fretes internos
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="md:col-span-4 flex flex-wrap items-center gap-3 pt-2">
-            <Button
-              variant="outline"
-              onClick={() => refetch()}
-              disabled={isFetching}
-            >
-              {isFetching ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              ) : (
-                <Filter className="h-4 w-4 mr-2" />
-              )}
-              Atualizar prévia
-            </Button>
-            <div className="flex-1" />
-            <Button
-              onClick={handleExportCSV}
-              disabled={!rows || rows.length === 0 || exporting !== null}
-              className="gap-2"
-            >
-              {exporting === "csv" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <FileSpreadsheet className="h-4 w-4" />
-              )}
-              Exportar CSV
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={handleExportPDF}
-              disabled={!rows || rows.length === 0 || exporting !== null}
-              className="gap-2"
-            >
-              {exporting === "pdf" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <FileText className="h-4 w-4" />
-              )}
-              Exportar PDF
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-base">
-            Prévia — {ENTIDADE_LABEL[entidade]}
-          </CardTitle>
-          <div className="text-sm text-muted-foreground">
-            {summary.total} registro(s)
-            {summary.valor > 0 && (
-              <span className="ml-4">
-                Total: <strong>R$ {summary.valor.toFixed(2)}</strong>
-              </span>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          {(() => {
-            if (isLoading)
-              return (
-                <div className="p-8 text-center text-muted-foreground">
-                  Carregando…
-                </div>
-              );
-            if (!rows || rows.length === 0)
-              return (
-                <div className="p-8 text-center text-muted-foreground">
-                  Nenhum registro encontrado para o filtro atual.
-                </div>
-              );
-            return (
-              <>
-              <ResponsiveTable
-                ariaLabel="Prévia dos registros para exportação"
-                onRecarregar={refetch}
-                data={rows.slice(0, 100)}
-                keyExtractor={(r) => r.id}
-                columns={[
-                  {
-                    key: "numero",
-                    header: "Número",
-                    className: "font-mono text-xs",
-                    render: (r) => r.numero,
-                  },
-                  {
-                    key: "status",
-                    header: "Status",
-                    className: "capitalize",
-                    render: (r) => r.status.replace(/_/g, " "),
-                  },
-                  {
-                    key: "data",
-                    header: "Data",
-                    priority: 2,
-                    render: (r) => (r.data ? format(parseISO(r.data), "dd/MM/yyyy") : "—"),
-                  },
-                  {
-                    key: "transportadora",
-                    header: "Transportadora",
-                    priority: 2,
-                    render: (r) => r.transportadora,
-                  },
-                  {
-                    key: "trecho",
-                    header: "Origem → Destino",
-                    priority: 3,
-                    className: "max-w-[300px] truncate",
-                    render: (r) => r.origem_destino,
-                  },
-                  {
-                    key: "valor",
-                    header: "Valor",
-                    headClassName: "text-right",
-                    className: "text-right",
-                    render: (r) => (r.valor !== null ? `R$ ${r.valor.toFixed(2)}` : "—"),
-                  },
-                ]}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Data inicial</Label>
+              <Input
+                type="date"
+                value={dataInicio}
+                onChange={(e) => setDataInicio(e.target.value)}
               />
-              {rows.length > 100 && (
-                  <p className="text-xs text-muted-foreground text-center py-3">
-                    Exibindo 100 de {rows.length} registros. A exportação inclui
-                    todos.
-                  </p>
+            </div>
+            <div className="space-y-2">
+              <Label>Data final</Label>
+              <Input
+                type="date"
+                value={dataFim}
+                onChange={(e) => setDataFim(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Transportadora</Label>
+              <Select
+                value={transportadoraId}
+                onValueChange={setTransportadoraId}
+                disabled={entidade === "fretes_internos"}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Todas" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todas">Todas</SelectItem>
+                  {(transportadoras ?? []).map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      {t.nome_fantasia}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="md:col-span-4 flex flex-wrap items-center gap-3 pt-2">
+              <Button
+                variant="outline"
+                onClick={() => refetch()}
+                disabled={isFetching}
+              >
+                {isFetching ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <Filter className="h-4 w-4 mr-2" />
                 )}
-              </>
-            );
-          })()}
-        </CardContent>
-      </Card>
-    </div>
+                Atualizar prévia
+              </Button>
+              <div className="flex-1" />
+              <Button
+                onClick={handleExportCSV}
+                disabled={!rows || rows.length === 0 || exporting !== null}
+                className="gap-2"
+              >
+                {exporting === "csv" ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <FileSpreadsheet className="h-4 w-4" />
+                )}
+                Exportar CSV
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={handleExportPDF}
+                disabled={!rows || rows.length === 0 || exporting !== null}
+                className="gap-2"
+              >
+                {exporting === "pdf" ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <FileText className="h-4 w-4" />
+                )}
+                Exportar PDF
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="text-base">
+              Prévia — {ENTIDADE_LABEL[entidade]}
+            </CardTitle>
+            <div className="text-sm text-muted-foreground">
+              {summary.total} registro(s)
+              {summary.valor > 0 && (
+                <span className="ml-4">
+                  Total: <strong>R$ {summary.valor.toFixed(2)}</strong>
+                </span>
+              )}
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            {(() => {
+              if (isLoading)
+                return (
+                  <div className="p-8 text-center text-muted-foreground">
+                    Carregando…
+                  </div>
+                );
+              if (!rows || rows.length === 0)
+                return (
+                  <div className="p-8 text-center text-muted-foreground">
+                    Nenhum registro encontrado para o filtro atual.
+                  </div>
+                );
+              return (
+                <>
+                  <ResponsiveTable
+                    ariaLabel="Prévia dos registros para exportação"
+                    onRecarregar={refetch}
+                    data={rows.slice(0, 100)}
+                    keyExtractor={(r) => r.id}
+                    columns={[
+                      {
+                        key: "numero",
+                        header: "Número",
+                        className: "font-mono text-xs",
+                        render: (r) => r.numero,
+                      },
+                      {
+                        key: "status",
+                        header: "Status",
+                        className: "capitalize",
+                        render: (r) => r.status.replace(/_/g, " "),
+                      },
+                      {
+                        key: "data",
+                        header: "Data",
+                        priority: 2,
+                        render: (r) =>
+                          r.data ? format(parseISO(r.data), "dd/MM/yyyy") : "—",
+                      },
+                      {
+                        key: "transportadora",
+                        header: "Transportadora",
+                        priority: 2,
+                        render: (r) => r.transportadora,
+                      },
+                      {
+                        key: "trecho",
+                        header: "Origem → Destino",
+                        priority: 3,
+                        className: "max-w-[300px] truncate",
+                        render: (r) => r.origem_destino,
+                      },
+                      {
+                        key: "valor",
+                        header: "Valor",
+                        headClassName: "text-right",
+                        className: "text-right",
+                        render: (r) =>
+                          r.valor !== null ? `R$ ${r.valor.toFixed(2)}` : "—",
+                      },
+                    ]}
+                  />
+                  {rows.length > 100 && (
+                    <p className="text-xs text-muted-foreground text-center py-3">
+                      Exibindo 100 de {rows.length} registros. A exportação
+                      inclui todos.
+                    </p>
+                  )}
+                </>
+              );
+            })()}
+          </CardContent>
+        </Card>
+      </div>
+    </MainLayout>
   );
 }
