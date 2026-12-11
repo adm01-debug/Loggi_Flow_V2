@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -60,15 +62,21 @@ function FormularioEdicao({
   alerta,
   transportadoras,
   onFechar,
+  onDirtyChange,
 }: {
   alerta: AlertaCusto;
   transportadoras: TransportadoraOpcao[];
   onFechar: () => void;
+  onDirtyChange: (sujo: boolean) => void;
 }) {
   const editar = useEditarAlertaCusto();
-  const [form, setForm] = useState<AlertaCustoFormValues>(() =>
-    alertaParaForm(alerta),
+  const inicial = useMemo<AlertaCustoFormValues>(
+    () => alertaParaForm(alerta),
+    [alerta],
   );
+  const [form, setForm] = useState<AlertaCustoFormValues>(inicial);
+  const sujo = JSON.stringify(form) !== JSON.stringify(inicial);
+  useEffect(() => onDirtyChange(sujo), [sujo, onDirtyChange]);
   const [erros, setErros] = useState<ErrosAlertaCusto>({});
 
   const atualizar = <K extends keyof AlertaCustoFormValues>(
@@ -242,9 +250,19 @@ export function EditarAlertaCustoDialog({
   transportadoras = [],
   onOpenChange,
 }: Props) {
+  const [sujo, setSujo] = useState(false);
+  const { confirm } = useConfirm();
+  const guard = useDirtyDialogGuard({
+    isDirty: sujo,
+    confirm,
+    onConfirmClose: () => {
+      setSujo(false);
+      onOpenChange(false);
+    },
+  });
   return (
     <Dialog open={alerta !== null} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent {...guard}>
         <DialogHeader>
           <DialogTitle>Editar alerta de custo</DialogTitle>
           <DialogDescription>
@@ -256,6 +274,7 @@ export function EditarAlertaCustoDialog({
             key={alerta.id}
             alerta={alerta}
             transportadoras={transportadoras}
+            onDirtyChange={setSujo}
             onFechar={() => onOpenChange(false)}
           />
         )}

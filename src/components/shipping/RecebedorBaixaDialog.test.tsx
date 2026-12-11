@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { RecebedorBaixaDialog } from "./RecebedorBaixaDialog";
+import { ConfirmProvider } from "@/components/common/ConfirmProvider";
 
 function abrir(
   props: Partial<Parameters<typeof RecebedorBaixaDialog>[0]> = {},
@@ -8,12 +9,14 @@ function abrir(
   const onConfirm = vi.fn();
   const onOpenChange = vi.fn();
   render(
-    <RecebedorBaixaDialog
-      open
-      onOpenChange={onOpenChange}
-      onConfirm={onConfirm}
-      {...props}
-    />,
+    <ConfirmProvider>
+      <RecebedorBaixaDialog
+        open
+        onOpenChange={onOpenChange}
+        onConfirm={onConfirm}
+        {...props}
+      />
+    </ConfirmProvider>,
   );
   return { onConfirm, onOpenChange };
 }
@@ -69,5 +72,20 @@ describe("RecebedorBaixaDialog", () => {
       screen.getByRole("button", { name: /confirmar entrega/i }),
     ).toBeDisabled();
     expect(screen.getByRole("button", { name: /cancelar/i })).toBeDisabled();
+  });
+});
+
+describe("descartar o que foi digitado", () => {
+  it("Esc com o formulario alterado pede confirmacao e so fecha ao descartar", async () => {
+    const onOpenChange = vi.fn();
+    abrir({ onOpenChange });
+    digitar("Ana Lima");
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(
+      await screen.findByText("Descartar o que foi digitado?"),
+    ).toBeInTheDocument();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Descartar" }));
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   });
 });

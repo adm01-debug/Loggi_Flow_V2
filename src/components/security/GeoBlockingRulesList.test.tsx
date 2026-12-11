@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { GeoBlockingRulesList } from "./GeoBlockingRulesList";
+import { ConfirmProvider } from "@/components/common/ConfirmProvider";
+
+const envolver = (ui: React.ReactElement) => <ConfirmProvider>{ui}</ConfirmProvider>;
 
 const h = vi.hoisted(() => ({
   query: { data: [] as unknown[], isLoading: false, error: null as Error | null },
@@ -45,19 +48,19 @@ beforeEach(() => {
 describe("GeoBlockingRulesList", () => {
   it("mostra carregando, erro e vazio", () => {
     h.query = { data: [], isLoading: true, error: null };
-    const { rerender } = render(<GeoBlockingRulesList />);
+    const { rerender } = render(envolver(<GeoBlockingRulesList />));
     expect(screen.getByText("Carregando...")).toBeTruthy();
     h.query = { data: [], isLoading: false, error: new Error("boom") };
-    rerender(<GeoBlockingRulesList />);
+    rerender(envolver(<GeoBlockingRulesList />));
     expect(screen.getByRole("alert").textContent).toContain("boom");
     h.query = { data: [], isLoading: false, error: null };
-    rerender(<GeoBlockingRulesList />);
+    rerender(envolver(<GeoBlockingRulesList />));
     expect(screen.getByText("Nenhuma regra avançada cadastrada")).toBeTruthy();
   });
 
   it("lista a regra e alterna o status", () => {
     h.query = { data: [regra], isLoading: false, error: null };
-    render(<GeoBlockingRulesList />);
+    render(envolver(<GeoBlockingRulesList />));
     expect(screen.getByText("Brasil")).toBeTruthy();
     expect(screen.getByText("Bloquear")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Ativar regra BR"));
@@ -65,7 +68,7 @@ describe("GeoBlockingRulesList", () => {
   });
 
   it("cria nova regra pelo formulário e valida o código", () => {
-    render(<GeoBlockingRulesList />);
+    render(envolver(<GeoBlockingRulesList />));
     fireEvent.click(screen.getByText("Nova Regra"));
     fireEvent.click(screen.getByText("Salvar"));
     expect(screen.getByRole("alert").textContent).toMatch(/2 letras/);
@@ -79,7 +82,7 @@ describe("GeoBlockingRulesList", () => {
 
   it("edita a regra existente", () => {
     h.query = { data: [regra], isLoading: false, error: null };
-    render(<GeoBlockingRulesList />);
+    render(envolver(<GeoBlockingRulesList />));
     fireEvent.click(screen.getByLabelText("Editar regra BR"));
     fireEvent.change(screen.getByLabelText("Nome do país"), { target: { value: "Brasil X" } });
     fireEvent.click(screen.getByText("Salvar"));
@@ -88,10 +91,27 @@ describe("GeoBlockingRulesList", () => {
 
   it("exclui só depois de confirmar", () => {
     h.query = { data: [regra], isLoading: false, error: null };
-    render(<GeoBlockingRulesList />);
+    render(envolver(<GeoBlockingRulesList />));
     fireEvent.click(screen.getByLabelText("Excluir regra BR"));
     expect(h.excluir).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText("Excluir regra"));
     expect(h.excluir.mock.calls[0][0]).toBe("r1");
+  });
+});
+
+describe("descartar o que foi digitado", () => {
+  it("Esc com o formulario alterado pede confirmacao e so fecha ao descartar", async () => {
+    render(envolver(<GeoBlockingRulesList />));
+    fireEvent.click(screen.getByText("Nova Regra"));
+    fireEvent.change(screen.getByLabelText(/Nome do pa.s/), { target: { value: "Argentina" } });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(
+      await screen.findByText("Descartar o que foi digitado?"),
+    ).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Descartar" }));
+    await waitFor(() =>
+      expect(screen.queryByLabelText("Nome do pa?s")).toBeNull(),
+    );
+    expect(h.criar).not.toHaveBeenCalled();
   });
 });

@@ -54,6 +54,10 @@ vi.mock("@/components/ui/select", () => {
 });
 
 import { EditarAlertaCustoDialog } from "./EditarAlertaCustoDialog";
+import { ConfirmProvider } from "@/components/common/ConfirmProvider";
+
+const renderEnvolvido = (ui: React.ReactElement) =>
+  render(<ConfirmProvider>{ui}</ConfirmProvider>);
 
 const base: AlertaCusto = {
   id: "a-1",
@@ -75,7 +79,7 @@ const transportadoras = [
 ];
 
 function abrir(alerta: AlertaCusto, onOpenChange = vi.fn()) {
-  render(
+  renderEnvolvido(
     <EditarAlertaCustoDialog
       alerta={alerta}
       transportadoras={transportadoras}

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { LogisticaReversa } from "@/hooks/logistics/useLogisticaReversaReal";
 
@@ -31,6 +31,10 @@ vi.mock("@/hooks/logistics/useLogisticaReversaReal", () => ({
 }));
 
 import { LogisticaReversaFormDialog } from "./LogisticaReversaFormDialog";
+import { ConfirmProvider } from "@/components/common/ConfirmProvider";
+
+const renderEnvolvido = (ui: React.ReactElement) =>
+  render(<ConfirmProvider>{ui}</ConfirmProvider>);
 
 const item = {
   id: "r1",
@@ -52,7 +56,7 @@ describe("LogisticaReversaFormDialog", () => {
 
   it("edição envia cliente, entrega e o novo valor de estorno", () => {
     const onSubmit = vi.fn();
-    render(
+    renderEnvolvido(
       <LogisticaReversaFormDialog
         open
         onOpenChange={vi.fn()}
@@ -79,7 +83,7 @@ describe("LogisticaReversaFormDialog", () => {
 
   it("valor inválido bloqueia o envio e avisa", () => {
     const onSubmit = vi.fn();
-    render(
+    renderEnvolvido(
       <LogisticaReversaFormDialog
         open
         onOpenChange={vi.fn()}
@@ -101,7 +105,7 @@ describe("LogisticaReversaFormDialog", () => {
 
   it("nova solicitação sem vínculo envia nulls", () => {
     const onSubmit = vi.fn();
-    render(
+    renderEnvolvido(
       <LogisticaReversaFormDialog
         open
         onOpenChange={vi.fn()}
@@ -121,5 +125,30 @@ describe("LogisticaReversaFormDialog", () => {
         valor_estorno: null,
       }),
     );
+  });
+});
+
+describe("descartar o que foi digitado", () => {
+  it("Esc com o formulario alterado pede confirmacao e so fecha ao descartar", async () => {
+    const onOpenChange = vi.fn();
+    renderEnvolvido(
+      <LogisticaReversaFormDialog
+        open
+        onOpenChange={onOpenChange}
+        item={item}
+        isSaving={false}
+        onSubmit={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Valor de estorno (R$)"), {
+      target: { value: "99,90" },
+    });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(
+      await screen.findByText("Descartar o que foi digitado?"),
+    ).toBeInTheDocument();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Descartar" }));
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   });
 });

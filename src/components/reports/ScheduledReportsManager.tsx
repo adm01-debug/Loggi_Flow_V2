@@ -10,6 +10,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,8 +32,30 @@ import { descreverExecucao } from "@/lib/execucaoRelatorioAgendado";
 import { getFrequencyLabel, getReportIcon } from "./reportOptions";
 import { ScheduledReportForm } from "./ScheduledReportForm";
 
+const formVazio = (): ScheduledReportFormData => ({
+  name: "",
+  report_type: "entregas",
+  frequency: "weekly",
+  day_of_week: 1,
+  time_of_day: "08:00",
+  recipients: [""],
+  is_active: true,
+});
+
+const formDeReport = (report: ScheduledReport): ScheduledReportFormData => ({
+  name: report.name,
+  report_type: report.report_type,
+  frequency: report.frequency,
+  day_of_week: report.day_of_week ?? 1,
+  day_of_month: report.day_of_month,
+  // `time` do banco vem como HH:MM:SS; <input type="time"> espera HH:MM.
+  time_of_day: report.time_of_day.slice(0, 5),
+  recipients: report.recipients.length > 0 ? report.recipients : [""],
+  is_active: report.is_active,
+});
+
 export function ScheduledReportsManager() {
-  const { confirmDelete } = useConfirm();
+  const { confirm, confirmDelete } = useConfirm();
   const {
     reports,
     isLoading,
@@ -43,15 +66,8 @@ export function ScheduledReportsManager() {
   } = useScheduledReports();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [formData, setFormData] = useState<ScheduledReportFormData>({
-    name: "",
-    report_type: "entregas",
-    frequency: "weekly",
-    day_of_week: 1,
-    time_of_day: "08:00",
-    recipients: [""],
-    is_active: true,
-  });
+  const [formData, setFormData] = useState<ScheduledReportFormData>(formVazio());
+  const [inicial, setInicial] = useState<ScheduledReportFormData>(formVazio());
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,17 +98,19 @@ export function ScheduledReportsManager() {
   };
 
   const resetForm = () => {
-    setFormData({
-      name: "",
-      report_type: "entregas",
-      frequency: "weekly",
-      day_of_week: 1,
-      time_of_day: "08:00",
-      recipients: [""],
-      is_active: true,
-    });
+    setFormData(formVazio());
+    setInicial(formVazio());
     setEditingId(null);
   };
+  const sujo = JSON.stringify(formData) !== JSON.stringify(inicial);
+  const guard = useDirtyDialogGuard({
+    isDirty: isDialogOpen && sujo,
+    confirm,
+    onConfirmClose: () => {
+      setIsDialogOpen(false);
+      resetForm();
+    },
+  });
 
   const openCreate = () => {
     resetForm();
@@ -101,17 +119,9 @@ export function ScheduledReportsManager() {
 
   const openEdit = (report: ScheduledReport) => {
     setEditingId(report.id);
-    setFormData({
-      name: report.name,
-      report_type: report.report_type,
-      frequency: report.frequency,
-      day_of_week: report.day_of_week ?? 1,
-      day_of_month: report.day_of_month,
-      // `time` do banco vem como HH:MM:SS; <input type="time"> espera HH:MM.
-      time_of_day: report.time_of_day.slice(0, 5),
-      recipients: report.recipients.length > 0 ? report.recipients : [""],
-      is_active: report.is_active,
-    });
+    const dados = formDeReport(report);
+    setFormData(dados);
+    setInicial(dados);
     setIsDialogOpen(true);
   };
 
@@ -163,7 +173,7 @@ export function ScheduledReportsManager() {
               Novo Agendamento
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-lg">
+          <DialogContent {...guard} className="max-w-lg">
             <DialogHeader>
               <DialogTitle>
                 {editingId ? "Editar Agendamento" : "Agendar Relatório"}

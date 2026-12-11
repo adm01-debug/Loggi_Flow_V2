@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +12,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RECEBEDOR_MAX, validarRecebedor } from "@/lib/entregaRecebedor";
+import { useConfirm } from "@/components/common/ConfirmProvider";
+import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 
 interface RecebedorBaixaDialogProps {
   open: boolean;
@@ -24,14 +26,19 @@ interface RecebedorBaixaDialogProps {
 function RecebedorForm({
   onCancel,
   onConfirm,
+  onDirtyChange,
   isLoading,
 }: {
   onCancel: () => void;
   onConfirm: (recebedor: string) => void;
+  onDirtyChange: (sujo: boolean) => void;
   isLoading: boolean;
 }) {
   const [nome, setNome] = useState("");
   const [erro, setErro] = useState<string | null>(null);
+  useEffect(() => {
+    onDirtyChange(nome.trim().length > 0);
+  }, [nome, onDirtyChange]);
 
   const enviar = (ev: React.FormEvent) => {
     ev.preventDefault();
@@ -101,9 +108,26 @@ export function RecebedorBaixaDialog({
   onConfirm,
   isLoading = false,
 }: RecebedorBaixaDialogProps) {
+  const [sujo, setSujo] = useState(false);
+  const { confirm } = useConfirm();
+  // Etapa 076: Esc e clique fora so abandonam o formulario depois de confirmar.
+  const guard = useDirtyDialogGuard({
+    isDirty: sujo,
+    confirm,
+    onConfirmClose: () => {
+      setSujo(false);
+      onOpenChange(false);
+    },
+  });
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+    <Dialog
+      open={open}
+      onOpenChange={(proximo) => {
+        if (!proximo) setSujo(false);
+        onOpenChange(proximo);
+      }}
+    >
+      <DialogContent {...guard}>
         <DialogHeader>
           <DialogTitle>Confirmar entrega</DialogTitle>
           <DialogDescription>
@@ -114,6 +138,7 @@ export function RecebedorBaixaDialog({
         <RecebedorForm
           onCancel={() => onOpenChange(false)}
           onConfirm={onConfirm}
+          onDirtyChange={setSujo}
           isLoading={isLoading}
         />
       </DialogContent>

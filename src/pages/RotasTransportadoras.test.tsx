@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { makeQueryClient } from "@/test/renderWithQuery";
+import { ConfirmProvider } from "@/components/common/ConfirmProvider";
 
 // `useTransportadoraRotas` ja expunha `updateRota` e `deleteRota`, mas a
 // pagina destruturava so `addRota`: uma rota cadastrada errada ficava na base
@@ -74,7 +75,10 @@ import RotasTransportadoras from "./RotasTransportadoras";
 function renderPagina() {
   return render(
     <QueryClientProvider client={makeQueryClient()}>
-      <RotasTransportadoras />
+      {/* O formulario de rota pede confirmacao ao fechar sujo (etapa 076). */}
+      <ConfirmProvider>
+        <RotasTransportadoras />
+      </ConfirmProvider>
     </QueryClientProvider>,
   );
 }

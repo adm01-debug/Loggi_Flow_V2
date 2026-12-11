@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { RotaFormDialog } from "./RotaFormDialog";
+import { ConfirmProvider } from "@/components/common/ConfirmProvider";
+
+const renderEnvolvido = (ui: React.ReactElement) =>
+  render(<ConfirmProvider>{ui}</ConfirmProvider>);
 import type { TransportadoraRota } from "@/hooks/logistics/useTransportadoraRotas";
 
 // O dialogo passou a aceitar controle externo (`open`/`onOpenChange`) porque a
@@ -34,7 +38,7 @@ describe("RotaFormDialog", () => {
     const onSubmit = vi.fn();
     const onOpenChange = vi.fn();
 
-    render(
+    renderEnvolvido(
       <RotaFormDialog
         transportadoras={transportadoras}
         rota={rota}
@@ -101,7 +105,7 @@ describe("RotaFormDialog", () => {
   it("limpa campo opcional para undefined quando esvaziado", () => {
     const onSubmit = vi.fn();
 
-    render(
+    renderEnvolvido(
       <RotaFormDialog
         transportadoras={transportadoras}
         rota={rota}
@@ -120,7 +124,7 @@ describe("RotaFormDialog", () => {
   });
 
   it("sem controle externo abre pelo gatilho proprio e fecha no cancelar", () => {
-    render(
+    renderEnvolvido(
       <RotaFormDialog transportadoras={transportadoras} onSubmit={vi.fn()} />,
     );
 
@@ -131,5 +135,45 @@ describe("RotaFormDialog", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(screen.queryByText("Adicionar Rota")).not.toBeInTheDocument();
+  });
+});
+
+describe("descartar o que foi digitado", () => {
+  it("Esc com o formulario alterado pede confirmacao e so fecha ao descartar", async () => {
+    const onOpenChange = vi.fn();
+    renderEnvolvido(
+      <RotaFormDialog
+        transportadoras={transportadoras}
+        rota={rota}
+        onSubmit={vi.fn()}
+        open
+        onOpenChange={onOpenChange}
+      />,
+    );
+    fireEvent.change(screen.getByPlaceholderText("Ex: Curitiba"), {
+      target: { value: "Campinas" },
+    });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(
+      await screen.findByText("Descartar o que foi digitado?"),
+    ).toBeInTheDocument();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Descartar" }));
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  });
+  it("Esc com os dados intactos fecha sem perguntar", async () => {
+    const onOpenChange = vi.fn();
+    renderEnvolvido(
+      <RotaFormDialog
+        transportadoras={transportadoras}
+        rota={rota}
+        onSubmit={vi.fn()}
+        open
+        onOpenChange={onOpenChange}
+      />,
+    );
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    expect(screen.queryByText("Descartar o que foi digitado?")).toBeNull();
   });
 });

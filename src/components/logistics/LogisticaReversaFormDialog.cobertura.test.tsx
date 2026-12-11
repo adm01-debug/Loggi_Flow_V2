@@ -27,6 +27,10 @@ vi.mock("@/hooks/logistics/useLogisticaReversaReal", () => ({
 }));
 
 import { LogisticaReversaFormDialog } from "./LogisticaReversaFormDialog";
+import { ConfirmProvider } from "@/components/common/ConfirmProvider";
+
+const renderEnvolvido = (ui: React.ReactElement) =>
+  render(<ConfirmProvider>{ui}</ConfirmProvider>);
 
 const clientes = [
   { id: "c1", razao_social: "Acme Ltda", nome_fantasia: "Acme" },
@@ -71,7 +75,7 @@ const itemBase = {
 
 function abrir(item: LogisticaReversa | null = null, isSaving = false) {
   const props = { onOpenChange: vi.fn(), onSubmit: vi.fn() };
-  render(
+  renderEnvolvido(
     <LogisticaReversaFormDialog
       open
       item={item}
