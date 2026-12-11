@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { NavigationContext } from "./navigationContext";
 import { recentPagesStorageKey } from "./recentPagesStorage";
 import { getDeclaredParent } from "./routeParents";
+import { tentarSair } from "@/lib/guardaSaida";
 import type { VisitedPage, NavigationContextValue } from "./navigationContext";
 import {
   registrarEventoNavegacao,
@@ -204,17 +205,22 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     (origem: OrigemVoltar = "cabecalho") => {
       const previous = historyStack[historyStack.length - 2];
       const destino = previous ?? getFallbackPath(location.pathname);
-      if (user?.id) {
-        registrarEventoNavegacao(
-          { tipo: "voltar", rota: location.pathname, destino, origem },
-          user.id,
-        ).catch(() => undefined);
-      }
-      if (previous) {
-        navigate(-1);
-        return;
-      }
-      navigate(getFallbackPath(location.pathname));
+      const sair = () => {
+        if (user?.id) {
+          registrarEventoNavegacao(
+            { tipo: "voltar", rota: location.pathname, destino, origem },
+            user.id,
+          ).catch(() => undefined);
+        }
+        if (previous) {
+          navigate(-1);
+          return;
+        }
+        navigate(getFallbackPath(location.pathname));
+      };
+      // Etapa 075: formulario sujo retem a saida ate o usuario confirmar.
+      if (!tentarSair(sair)) return;
+      sair();
     },
     [historyStack, location.pathname, navigate, user],
   );
