@@ -63,7 +63,10 @@ jobs:
       - name: Aplicar migration em transacao e registrar no tracking
         if: ${{ !startsWith(inputs.arquivo, 'supabase/rollbacks/') }}
         run: |
-          VERSION=$(basename "$ARQUIVO")
+          # Ficha 10-11: o comparador do Supabase casa "version" literalmente contra o nome
+          # do arquivo sem extensao (<timestamp>_<nome>). Gravar com ".sql" grudado corrompe
+          # schema_migrations e derruba o check "Supabase Preview" em toda PR seguinte.
+          VERSION=$(basename "$ARQUIVO" .sql)
           JA_APLICADA=$(psql "$DESTINO_URL" -X -At -c "SELECT 1 FROM supabase_migrations.schema_migrations WHERE version = '$VERSION';")
           if [ "$JA_APLICADA" = "1" ]; then
             echo "::error::Migration '$VERSION' ja consta no schema_migrations; nada foi aplicado."
