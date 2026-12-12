@@ -1,10 +1,12 @@
 import {
   assertEquals,
   assertExists,
+  assertStringIncludes,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   cotarEmParalelo,
   escolherMelhor,
+  explicarFalhaDeCotacao,
   mesclarFontes,
   motivosDeRestricao,
   normalizarPesos,
@@ -269,4 +271,16 @@ Deno.test("pontuarOpcoes escolhe quem tem prazo real menor", () => {
     { custo: 0, prazo: 1, desempenho: 0 },
   );
   assertEquals(resultado.opcoes[0].nome, "b");
+});
+
+
+Deno.test("explicarFalhaDeCotacao traduz os motivos conhecidos (etapa 159)", () => {
+  assertStringIncludes(explicarFalhaDeCotacao("tempo_esgotado"), "tempo limite");
+  assertStringIncludes(
+    explicarFalhaDeCotacao("cotacao_real_sem_valor"),
+    "sem preco ou prazo",
+  );
+  assertStringIncludes(explicarFalhaDeCotacao("HTTP 401"), "credencial");
+  assertStringIncludes(explicarFalhaDeCotacao("aborted"), "conexao");
+  assertStringIncludes(explicarFalhaDeCotacao("qualquer outra"), "indisponivel");
 });

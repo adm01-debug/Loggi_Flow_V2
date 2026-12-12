@@ -18,6 +18,8 @@ export interface CarrierRecommendation {
   onTimeRate: number | null;
   totalEntregas: number;
   regiao: string;
+  /** Etapa 159: "real" veio da API agora, "tabela" e preco de tabela. */
+  fonte?: "real" | "tabela";
   rank: number;
   aiReason: string;
   confidence: number;
@@ -33,10 +35,18 @@ export interface CarrierDescartada {
   motivo: string;
 }
 
+/** Etapa 159: cotacao real que falhou e caiu para a tabela, com motivo legivel. */
+export interface CarrierComFalha {
+  carrierId: string;
+  nome: string;
+  motivo: string;
+}
+
 export interface SmartSelectionResult {
   success: boolean;
   recommendations: CarrierRecommendation[];
   descartadas?: CarrierDescartada[];
+  falhasCotacao?: CarrierComFalha[];
   generalAnalysis?: string;
   analysisType?: 'ai' | 'algorithmic';
   error?: string;

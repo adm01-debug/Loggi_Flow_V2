@@ -292,6 +292,25 @@ export function escolherMelhor(
 export interface FalhaDeCotacao {
   carrierId: string;
   motivo: string;
+  nome?: string;
+}
+
+/**
+ * Etapa 159: traduz o motivo tecnico da falha de cotacao real para o texto que
+ * aparece na tela, antes de mostrar o preco de tabela.
+ */
+export function explicarFalhaDeCotacao(motivo: string): string {
+  if (motivo === "tempo_esgotado") return "nao respondeu no tempo limite";
+  if (motivo === "cotacao_real_sem_valor") {
+    return "a API respondeu sem preco ou prazo";
+  }
+  if (motivo.includes("401") || motivo.includes("403")) {
+    return "credencial recusada pela transportadora";
+  }
+  if (motivo.includes("timeout") || motivo.includes("abort")) {
+    return "conexao interrompida";
+  }
+  return "cotacao real indisponivel";
 }
 
 /**

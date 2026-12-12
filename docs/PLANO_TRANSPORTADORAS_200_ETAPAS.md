@@ -2199,10 +2199,26 @@ com protocolo (`book`) e comprovante (`proof`).
 ### 159 — Tela de cotação multicanal
 
 - [ ] `CotacaoMultiCanal` com todas as transportadoras, preço, prazo, custo/km, nota
-- [ ] Escolher e seguir para coleta/etiqueta no mesmo fluxo
-- [ ] Estados de erro por transportadora
+- [x] Escolher e seguir para coleta/etiqueta no mesmo fluxo
+- [x] Estados de erro por transportadora
 
 **Pronto quando:** cotar e despachar acontece em uma tela.
+
+> **Parcial em 2026-12-12.** O fluxo cotar → escolher → despachar já vive numa
+> tela só: `CotacaoFrete` aba IA traz o `SmartCarrierSelector` e o
+> `selectAndAdvance` abre `DespacharCotacao`/`DespachoConcluido` no mesmo
+> componente, sem trocar de página.
+>
+> Erro por transportadora: a edge passou a devolver `falhasCotacao`
+> (`carrierId`, `nome`, motivo legível via `explicarFalhaDeCotacao`); a opção
+> com `fonte: "tabela"` ganha selo "tabela" e a tela mostra um bloco recolhido
+> "N cotação(ões) real(is) indisponível(is)". Contrato
+> `tests/contracts/smart-carrier-selection-falhas.spec.ts` (4 casos) amarra
+> edge → hook → tela. `deno test` 24/24.
+>
+> Falta o custo/km: nenhuma cotação devolve distância e o projeto **não tem**
+> roteirização (ver `docs/pendencias/01-16-roteirizacao-mapbox.md`), então o
+> indicador seria inventado. Depende da fonte de distância (etapa 161/rotas).
 
 ### 160 — Várias origens
 

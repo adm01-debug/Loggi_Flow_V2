@@ -320,6 +320,15 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                         <CardTitle className="flex items-center gap-2 mt-2">
                           <Truck className="h-5 w-5 text-muted-foreground" />
                           {rec.nome}
+                          {rec.fonte === "tabela" && (
+                            <Badge
+                              variant="outline"
+                              className="text-[11px] font-normal"
+                              title="Preco de tabela: a cotacao real desta transportadora nao respondeu"
+                            >
+                              tabela
+                            </Badge>
+                          )}
                         </CardTitle>
                       </CardHeader>
 
@@ -452,6 +461,32 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                           {item.nome}
                         </span>
                         {" \u2014 "}
+                        {item.motivo}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {result && (result.falhasCotacao?.length ?? 0) > 0 && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <Card className="border-warning/30 bg-warning/5">
+              <CardContent className="pt-4">
+                <details>
+                  <summary className="cursor-pointer text-sm font-medium text-muted-foreground">
+                    {result.falhasCotacao!.length} cotacao(oes) real(is)
+                    indisponivel(is) - usando preco de tabela
+                  </summary>
+                  <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+                    {result.falhasCotacao!.map((item) => (
+                      <li key={item.carrierId}>
+                        <span className="font-medium text-foreground">
+                          {item.nome}
+                        </span>
+                        {" - "}
                         {item.motivo}
                       </li>
                     ))}

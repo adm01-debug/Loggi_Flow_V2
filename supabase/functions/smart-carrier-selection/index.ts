@@ -12,6 +12,7 @@ import { parseSmartSelectionInput } from "./parse.ts";
 import { requireUser } from "../_shared/auth.ts";
 import {
   cotarEmParalelo,
+  explicarFalhaDeCotacao,
   mesclarFontes,
   pontuarOpcoes,
   type CandidatoDoFrete,
@@ -322,6 +323,7 @@ serve(async (req) => {
         ) {
           falhas.push({
             carrierId: candidato.carrierId,
+            nome: candidato.nome,
             motivo: item.erro ?? "cotacao_real_sem_valor",
           });
           return;
@@ -419,6 +421,11 @@ serve(async (req) => {
         success: true,
         recommendations,
         descartadas,
+        falhasCotacao: falhas.map((falha) => ({
+          carrierId: falha.carrierId,
+          nome: falha.nome ?? falha.carrierId,
+          motivo: explicarFalhaDeCotacao(falha.motivo),
+        })),
         analysisType: "algorithmic",
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
