@@ -38,6 +38,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { Database } from "@/integrations/supabase/types";
 import { normalizarLinkRastreio } from "@/lib/linkRastreio";
 import { ImportarXmlNfe } from "@/components/shipping/ImportarXmlNfe";
+import { ImportarXmlCte } from "@/components/shipping/ImportarXmlCte";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { TAGS_ENTREGA, alternarTag, normalizarTags } from "@/lib/tagsEntrega";
 
@@ -89,6 +90,10 @@ export interface ExpeditionDelivery {
   comprovante_entrega_url?: string | null;
   link_rastreamento?: string | null;
   tags?: string[] | null;
+  /** Etapa 185: o XML do CT-e confere frete e peso contra estes dois campos. */
+  valor_frete?: number | null;
+  peso_kg?: number | null;
+  transportadora_id?: string | null;
 }
 
 interface ExpeditionDetailsDialogProps {
@@ -440,6 +445,16 @@ export function ExpeditionDetailsDialog({
 
               <ImportarXmlNfe
                 entregaId={delivery.id}
+                onAplicado={onStatusUpdate}
+              />
+
+              <ImportarXmlCte
+                entregaId={delivery.id}
+                transportadoraId={delivery.transportadora_id ?? null}
+                entrega={{
+                  valor_frete: delivery.valor_frete ?? null,
+                  peso_kg: delivery.peso_kg ?? null,
+                }}
                 onAplicado={onStatusUpdate}
               />
 

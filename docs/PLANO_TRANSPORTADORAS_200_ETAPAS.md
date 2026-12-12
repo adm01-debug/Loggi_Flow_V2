@@ -3035,11 +3035,40 @@ Pendente da terceira caixa: alimentar cotação/etiqueta/EDI a partir da chave g
 
 ### 185 — XML do CT-e
 
-- [ ] Guardar XML/chave do CT-e quando disponível
-- [ ] Conferir valor, peso e tomador
+- [x] Guardar XML/chave do CT-e quando disponível
+- [x] Conferir valor, peso e tomador
 - [ ] Base para contestação
 
 **Pronto quando:** CT-e fica arquivado junto da entrega.
+
+**Feito (261213):** `src/lib/xmlCte.ts` lê `cteProc/CTe/infCte` e devolve chave
+de 44 dígitos, número, série, CFOP, natureza, emissão, protocolo, emitente,
+tomador (por `ide/toma` 0 rem / 1 exped / 2 receb / 3 dest / 4 `toma4`), frete
+(`vPrest/vTPrest`), valor da carga, peso (primeira medida de `infQ` na ordem
+peso bruto → real → cubado, para não dobrar o peso somando bruto com cubado),
+CEPs/cidades/UF de remetente e destinatário e as chaves de NF-e vinculadas.
+Campo ausente volta `null`, nunca zero inventado; XML inválido, sem `infCte` ou
+sem chave de 44 dígitos é recusado com mensagem.
+
+`src/components/shipping/ImportarXmlCte.tsx` está montado em
+`ExpeditionDetailsDialog.tsx` na aba de detalhes, abaixo do importador de NF-e:
+mostra um resumo do conhecimento e uma lista âmbar de divergências de frete e
+peso (tolerância de 1 centavo/1 grama) comparando `divergenciasCte()` com a
+entrega; gravar atualiza o envio vigente da entrega em `envios_transportadora`
+(`numero_cte`, `serie_cte`, `chave_cte`, `protocolo`, `payload` com origem
+`xml_cte`, tomador, frete, peso e chaves de NF-e) ou cria um envio novo se não
+houver nenhum vivo. Os índices únicos de chave/protocolo da migration
+`20261207211000` protegem contra CT-e repetido. O botão fica desabilitado
+quando a entrega não tem transportadora — o envio exige uma.
+
+Validado: `tsc -p tsconfig.app.json` limpo, eslint limpo nos 4 arquivos,
+`vitest run src/lib/xmlCte.test.ts src/components/shipping src/lib` = 96
+arquivos / 899 testes verdes (7 deles do parser de CT-e).
+
+Pendente: "base para contestação" — guardar o XML original (hoje só os campos
+extraídos vão para `payload`) depende de bucket de Storage, e a comparação
+automática tomador do CT-e × destinatário da entrega esbarra na ausência de
+CPF/CNPJ do destinatário no schema de `entregas` (mesmo bloqueio da etapa 149).
 
 ### 186 — Pacote de documentos do envio
 
