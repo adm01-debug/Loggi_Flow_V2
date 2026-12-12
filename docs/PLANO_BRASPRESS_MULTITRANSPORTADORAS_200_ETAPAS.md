@@ -550,10 +550,9 @@ traduzidos, distinção 401/403 no health, `BRASPRESS_ENV`, log em `carrier_api_
 `raw` jsonb), 036–039 (normalizador de tracking, fuso horário, fixtures de homologação,
 teste de contrato contra a doc oficial).
 
-**Atualização 2026-12-12** — 030, 031, 032, 036 e 037 fecharam (detalhe na seção
-"Execução registrada — 2026-12-12" no fim do documento); 026 e 034 também já estão na
-`main` (regra FOB/consignado recusada localmente sem destinatário identificado, e
-`raw`/`carrier_api_calls` da #972). Seguem pendentes: 023, 025, 028, 029, 033, 038, 039.
+**Atualização 2026-12-13** — 025 fechou (limite de peso do modal aéreo recusado localmente,
+com teto configurável por ambiente; detalhe em "Execução registrada — 2026-12-13"). Seguem
+pendentes: 023, 028, 029, 033, 038, 039.
 
 **Nenhuma chamada real à API Braspress foi feita** — sem credencial de produção
 disponível (etapa 001 continua bloqueada, dependendo do dono solicitar nova senha).
@@ -588,3 +587,19 @@ de fora. Tudo dentro de `_shared` + `src/lib` + `tests`: sem DDL, sem segredo, s
 Suíte completa: 557 arquivos / 4496 testes verdes; `lint:budget` com 0 warnings/0 erros;
 `tsc --noEmit` limpo. Continua **sem chamada real** à API (etapa 001 bloqueada pela senha
 de produção).
+## Execução registrada — 2026-12-13 (etapa 025)
+
+- **025 (limite por modal)** — `supabase/functions/_shared/braspressLimites.ts` guarda o
+  teto do aéreo (500 kg, valor que a doc oficial declara e o achado B11 mostra nunca ter
+  sido aplicado), lido de `BRASPRESS_PESO_MAX_AEREO_KG` a cada chamada, com padrão 500 kg
+  quando a variável falta ou é inválida. `corpoCotacaoBraspress` recusa o pedido antes de
+  qualquer requisição: o operador lê "modal aéreo da Braspress aceita até 500 kg e o pedido
+  tem 600 kg — cote no modal rodoviário" em vez de receber a recusa genérica da API depois
+  de uma cotação que nunca poderia existir. O rodoviário segue sem teto (a doc não declara
+  limite). Evidência: `tests/contracts/braspress-limites.spec.ts` (10 testes), incluindo o
+  caso em que o `fetch` não é chamado e o caso em que `BRASPRESS_PESO_MAX_AEREO_KG=800`
+  libera o mesmo pedido.
+
+A etapa 015 (limites por transportadora no banco, `[DDL]`) continua pendente: quando ela
+existir, o teto passa a vir de `transportadoras.limite_peso_modal` e o ambiente fica só como
+sobreposição de emergência.
