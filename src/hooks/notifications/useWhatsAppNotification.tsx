@@ -8,6 +8,7 @@ type WhatsAppAction =
   | "send_status_update"
   | "send_delivery_notification"
   | "send_delivery_receipt"
+  | "send_pickup_instructions"
   | "send_collection_alert"
   | "send_custom";
 
@@ -82,6 +83,10 @@ export function useWhatsAppNotification() {
   const sendDeliveryReceipt = (phone: string, entregaId: string) =>
     sendNotification({ action: "send_delivery_receipt", phone, entrega_id: entregaId });
 
+  // Etapa 096: endereco da filial quando o cliente precisa retirar a carga.
+  const sendPickupInstructions = (phone: string, entregaId: string) =>
+    sendNotification({ action: "send_pickup_instructions", phone, entrega_id: entregaId });
+
   const sendDeliveryConfirmation = (phone: string, entregaId: string) =>
     sendNotification({ action: "send_delivery_notification", phone, entrega_id: entregaId });
 
@@ -98,6 +103,7 @@ export function useWhatsAppNotification() {
     sendStatusUpdate,
     sendDeliveryConfirmation,
     sendDeliveryReceipt,
+    sendPickupInstructions,
     sendCollectionAlert,
     sendCustomMessage,
   };

@@ -1,4 +1,4 @@
-import { FileText, MessageCircle } from "lucide-react";
+import { FileText, MapPin, MessageCircle } from "lucide-react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useWhatsAppNotification } from "@/hooks/notifications/useWhatsAppNotification";
 
@@ -26,6 +26,7 @@ export function AvisarClienteWhatsApp({
     sendStatusUpdate,
     sendDeliveryConfirmation,
     sendDeliveryReceipt,
+    sendPickupInstructions,
   } = useWhatsAppNotification();
   const numero = telefone?.trim() || "";
   let rotulo = "Avisar Cliente (WhatsApp)";
@@ -53,6 +54,23 @@ export function AvisarClienteWhatsApp({
       >
         <MessageCircle className="w-4 h-4 text-success" /> {rotulo}
       </DropdownMenuItem>
+      {status === "ocorrencia" && (
+        <DropdownMenuItem
+          className="rounded-xl h-11 font-bold gap-2"
+          disabled={!numero || isSending || !whatsappAtivo}
+          title={
+            whatsappAtivo
+              ? "Envia o endereco da filial para o cliente retirar a carga"
+              : "Ative a flag whatsapp_notifications_enabled em Configuracoes"
+          }
+          onClick={() => {
+            if (!numero || !whatsappAtivo) return;
+            void sendPickupInstructions(numero, entregaId);
+          }}
+        >
+          <MapPin className="w-4 h-4 text-success" /> Enviar endereco de retirada
+        </DropdownMenuItem>
+      )}
       {CONCLUIDOS.includes(status) && (
         <DropdownMenuItem
           className="rounded-xl h-11 font-bold gap-2"

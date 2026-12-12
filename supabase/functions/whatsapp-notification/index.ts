@@ -6,12 +6,19 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireUser } from "../_shared/auth.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { linkDoComprovanteVencido } from "../_shared/linkComprovante.ts";
+import {
+  cepDoEndereco,
+  localDeRetirada,
+  mensagemDeRetirada,
+  unidadeDeRetirada,
+} from "../_shared/unidadeRetirada.ts";
 
 interface WhatsAppRequest {
   action:
     | "send_status_update"
     | "send_delivery_notification"
     | "send_delivery_receipt"
+    | "send_pickup_instructions"
     | "send_collection_alert"
     | "send_delay_alert"
     | "send_normalization_alert"
@@ -258,6 +265,85 @@ serve(async (req) => {
             ? `Entregue em: *${formatDate(entrega.data_entrega_efetiva)}*\n`
             : "") +
           `\nBaixe o comprovante: ${entrega.comprovante_entrega_url}`;
+        break;
+      }
+
+      case "send_pickup_instructions": {
+        if (!body.entrega_id) {
+          return new Response(
+            JSON.stringify({ success: false, error: "entrega_id required" }),
+            {
+              status: 400,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        const { data: entrega } = await supabase
+          .from("entregas")
+          .select("numero_entrega, endereco_entrega, previsao_entrega, transportadora_id")
+          .eq("id", body.entrega_id)
+          .single();
+
+        if (!entrega) {
+          return new Response(
+            JSON.stringify({ success: false, error: "Delivery not found" }),
+            {
+              status: 404,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        // Etapa 096: o endereco da filial vive em `unidades_transportadora`, e a
+        // unidade que atende o CEP vem de `malha_cep`. Sem essa ligacao a
+        // mensagem nao sai — cliente sem endereco vai para o lugar errado.
+        const cep = cepDoEndereco(entrega.endereco_entrega);
+        let unidade: ReturnType<typeof unidadeDeRetirada> | null = null;
+        if (cep) {
+          let consulta = supabase
+            .from("malha_cep")
+            .select(
+              "cep_inicial, unidades_transportadora(codigo, nome, cidade, uf, logradouro, numero, complemento, bairro, cep, telefone, horario_funcionamento)",
+            )
+            .eq("cep_inicial", cep)
+            .eq("atendido", true)
+            .order("consultado_em", { ascending: false })
+            .limit(1);
+          if (entrega.transportadora_id) {
+            consulta = consulta.eq("transportadora_id", entrega.transportadora_id);
+          }
+          const { data: malha } = await consulta;
+          const linha = malha?.[0]?.unidades_transportadora as unknown;
+          if (linha && typeof linha === "object") {
+            unidade = unidadeDeRetirada(linha as Record<string, unknown>);
+          }
+        }
+
+        const local = unidade ? localDeRetirada(unidade) : null;
+        const texto = mensagemDeRetirada({
+          numeroEntrega: entrega.numero_entrega,
+          local: local ?? localDeRetirada(unidadeDeRetirada({})),
+          previsaoEntrega: entrega.previsao_entrega,
+        });
+
+        if (!local?.disponivel || !texto) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: cep
+                ? "Endereco da unidade de retirada nao cadastrado — complete o cadastro da unidade"
+                : "CEP do destino nao encontrado no endereco da entrega",
+            }),
+            {
+              status: 409,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        templateName = "pickup_instructions";
+        message = texto;
         break;
       }
 

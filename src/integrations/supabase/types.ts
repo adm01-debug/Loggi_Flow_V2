@@ -6501,14 +6501,21 @@ export type Database = {
       unidades_transportadora: {
         Row: {
           ativa: boolean
+          bairro: string | null
+          cep: string | null
           cidade: string | null
           codigo: string
           codigo_ibge: string | null
+          complemento: string | null
           created_at: string
+          horario_funcionamento: string | null
           id: string
+          logradouro: string | null
           nome: string | null
+          numero: string | null
           observacoes: string | null
           sigla: string | null
+          telefone: string | null
           tipo: string | null
           transportadora_id: string
           uf: string | null
@@ -6516,14 +6523,21 @@ export type Database = {
         }
         Insert: {
           ativa?: boolean
+          bairro?: string | null
+          cep?: string | null
           cidade?: string | null
           codigo: string
           codigo_ibge?: string | null
+          complemento?: string | null
           created_at?: string
+          horario_funcionamento?: string | null
           id?: string
+          logradouro?: string | null
           nome?: string | null
+          numero?: string | null
           observacoes?: string | null
           sigla?: string | null
+          telefone?: string | null
           tipo?: string | null
           transportadora_id: string
           uf?: string | null
@@ -6531,14 +6545,21 @@ export type Database = {
         }
         Update: {
           ativa?: boolean
+          bairro?: string | null
+          cep?: string | null
           cidade?: string | null
           codigo?: string
           codigo_ibge?: string | null
+          complemento?: string | null
           created_at?: string
+          horario_funcionamento?: string | null
           id?: string
+          logradouro?: string | null
           nome?: string | null
+          numero?: string | null
           observacoes?: string | null
           sigla?: string | null
+          telefone?: string | null
           tipo?: string | null
           transportadora_id?: string
           uf?: string | null

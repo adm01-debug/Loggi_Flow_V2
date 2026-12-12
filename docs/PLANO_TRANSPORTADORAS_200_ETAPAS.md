@@ -1936,11 +1936,24 @@ menor que 3 entregas — amostra pequena não vira promessa de prazo.
 
 ### 096 — Unidade mais próxima para retirada
 
-- [ ] Mostrar unidade de destino e endereço para "cliente retira" (StepCode 29)
-- [ ] Mensagem ao cliente com endereço da filial
+- [x] Mostrar unidade de destino e endereço para "cliente retira" (StepCode 29)
+- [x] Mensagem ao cliente com endereço da filial
 - [ ] Usar em logística reversa
 
 **Pronto quando:** o cliente sabe onde retirar.
+
+**Feito:** `unidades_transportadora` ganhou endereço (logradouro, número, complemento, bairro, CEP,
+telefone e horário), porque a tabela só guardava cidade/UF e não dava para mandar o cliente a lugar nenhum.
+`_shared/unidadeRetirada.ts` extrai o CEP do texto livre de `entregas.endereco_entrega` (a tabela não tem
+coluna de CEP), acha a filial em `malha_cep` e monta o endereço; unidade sem logradouro/número/cidade vira
+`disponivel: false` com a lista do que falta — a tela mostra a pendência em vez de inventar endereço. O
+detalhe da entrega em ocorrência (inclui o StepCode 29 "Cliente retirou na transportadora") ganhou o painel
+**Retirada na filial** (`RTERetiradaUnidade`): endereço, telefone, horário, copiar e enviar no WhatsApp
+(ação `send_pickup_instructions` na edge `whatsapp-notification`). A aba **Conta** ganhou o painel
+**Unidades** (`RTEUnidadesPanel`) para cadastrar esse endereço por unidade. 4 testes de tela e 4 blocos
+Deno.
+
+**Logística reversa:** pendente — depende de existir coleta reversa na conta RTE (hoje só coleta comum).
 
 ## Fase 9 — Financeiro e auditoria (097–108)
 
