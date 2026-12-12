@@ -489,7 +489,7 @@ Hoje existem dois diálogos de busca montados ao mesmo tempo, ambos escutando Ct
 | ✅ 143 | Atalho para o conteúdo | Atalho (e skip link) que leva direto ao conteúdo principal, com foco real no `main` | Teclado pula o menu em um comando |
 | 144 | Tabela navegável por teclado | Setas entre linhas, Enter abre o detalhe, Espaço seleciona nas listagens principais | Operador trabalha a fila sem mouse |
 | 145 | Atalho de ação na tabela | Em listagem: tecla para novo registro, para exportar e para filtrar, exibidos na ajuda de atalhos | Tarefas repetitivas ficam mais rápidas |
-| 146 | Leitor de tela nas listagens | Cabeçalhos associados, contagem de resultados anunciada e mudança de página informada | Lista é compreensível sem ver a tela |
+| ✅ 146 | Leitor de tela nas listagens | Cabeçalhos associados, contagem de resultados anunciada e mudança de página informada | Lista é compreensível sem ver a tela |
 | 147 | Diálogos sem armadilha | Foco preso ao diálogo enquanto aberto, Esc previsível e retorno ao gatilho (complementa a Fase 4) | Teclado nunca fica solto atrás do modal |
 | 148 | Testes de teclado | Ctrl+K abre uma busca; Alt+N em campo de texto não navega; Tab segue a ordem; Esc fecha | Quatro casos verdes |
 ## Fase 8 — Celular, tablet e gestos (149–168)
@@ -1743,3 +1743,14 @@ A linha original da etapa 004 pedia filtro `mobile` no registro. A solução fin
 | 168 | Playwright cobre 360px, 768px e 1280px, com barra inferior visível, menu lateral oculto e nenhuma rolagem lateral | `tests/e2e/viewports.spec.ts:25`, `:36-42` |
 | 197 | Linha de base de navegação registrável e indicadores calculados sobre ela | `src/features/telemetria/LinhaDeBaseNavegacao.tsx`, `indicadores.ts` (6 indicadores), `AdminTelemetria.tsx:232` |
 | 198 | Comparação por versão: cada etapa entregue é marcada e comparada com a semana seguinte | `src/features/telemetria/marcos.ts`, `useMarcosNavegacao.ts`, `ComparacaoPorEtapa.tsx` |
+
+### Evidência — etapa 146 (leitor de tela nas listagens)
+
+| Arquivo | Trecho | O que entrega |
+| --- | --- | --- |
+| `src/components/common/ResponsiveTable.tsx:81-91` | `useLiveRegionOpcional()` + `useEffect` sobre `total`/`carregando` | toda listagem que usa o componente anuncia "N resultados na lista" quando o filtro ou a página mudam |
+| `src/components/accessibility/LiveRegion.tsx:61-73` | `useLiveRegionOpcional()` | variante que não lança exceção fora do provider, então tabela em teste ou tela pública continua funcionando |
+| `src/components/accessibility/LiveRegion.tsx:17-45` | `role="status"`/`role="alert"` | anúncio lido sem mover o foco |
+| `src/components/common/ResponsiveTable.test.tsx` | 9 testes verdes | listagem, vazio, carregando e erro preservados |
+
+Cabeçalhos já eram anunciados por `<th scope="col">` do `TableHeader`; a contagem e a mudança de página são o que faltava. **NÃO VERIFICADO**: leitura real por NVDA/VoiceOver — sem operador de leitor de tela nesta sessão.
