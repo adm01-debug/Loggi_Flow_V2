@@ -79,7 +79,10 @@ describe("contrato do sync-tracking (etapa 061)", () => {
     expect(bloco).toContain("reagendamentosDosEventos(trackingData)");
     expect(bloco).toContain('update({ previsao_entrega: reagendamento.novaData })');
     expect(bloco).toContain("reagendados.push(");
-    expect(bloco).toContain("updates, reagendados");
+    // Etapa 055: o retorno ganhou `consultadas` e `modo`; o reagendamento
+    // continua sendo reportado junto com as atualizações.
+    expect(bloco).toContain("updates,");
+    expect(bloco).toContain("reagendados");
   });
 
   it("não regrava a previsão quando nada mudou", () => {
