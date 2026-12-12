@@ -886,10 +886,25 @@ com protocolo (`book`) e comprovante (`proof`).
 ### 041 — Cotação com protocolo no fechamento
 
 - [ ] `gera-cotacao` disparada quando a entrega é confirmada (premissa 4)
-- [ ] Campos obrigatórios: CNPJ destinatário, contato, telefone
-- [ ] Guardar `ProtocolNumber` no envio
+- [x] Campos obrigatórios: CNPJ destinatário, contato, telefone
+- [x] Guardar `ProtocolNumber` no envio
 
 **Pronto quando:** todo pedido fechado tem protocolo Rodonaves.
+
+> **Executado em 2026-12-12 (itens 2 e 3).** `supabase/functions/_shared/cotacaoFechamento.ts` concentra a
+> regra: `camposFaltando` exige CNPJ/CPF de destinatário com 11 ou 14 dígitos, `ContactName` e `ContactPhone`;
+> `protocoloDaResposta` varre `data`/`Data`/`Result`/corpo cru atrás de `ProtocolNumber`/`protocolNumber`/`Protocol`.
+> A Edge passou a recusar as três gerações (`generate-quotation`, `generate-first-quotation`,
+> `digital-carrier-quotation`) com 422 nomeando o que falta, em vez de deixar a RTE devolver cotação sem número.
+> Quando o body traz `EntregaId`/`entregaId`, o protocolo é gravado no envio vivo (`envios_transportadora`),
+> com `status_normalizado = 'cotado'`, sem sobrescrever protocolo de um despacho anterior — o mesmo envio é
+> reaproveitado por `garantirEnvioDaEntrega`. A tela "Gerar TMS"/"Primeira"/"Digital" ganhou campos Contato,
+> Telefone e um ID de entrega opcional, desabilita o botão enquanto o fechamento está incompleto e mostra o
+> protocolo recebido. 8 testes Deno + 4 Vitest.
+>
+> O item 1 continua aberto com motivo registrado: não existe no sistema um evento único de "pedido fechado"
+> (`entregas.status` não tem estado `confirmado`), então disparar sozinho exigiria inventar o gatilho. A regra
+> de negócio fica para quando o dono definir qual transição fecha o pedido (premissa 4).
 
 ### 042 — `OriginCityId` e `DestinationCityId` resolvidos
 

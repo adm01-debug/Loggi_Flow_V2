@@ -520,6 +520,13 @@ export function useRodonavesTracking() {
     getQuotationAsync: quotationMutation.mutateAsync,
     quotationResult: quotationMutation.data as QuotationResult | undefined,
     isQuoting: quotationMutation.isPending,
+    /** Etapa 041: resposta das geracoes com o protocolo gravado no envio. */
+    generateQuotationResult: generateQuotationMutation.data as
+      { protocolo?: string; data?: Record<string, unknown> } | undefined,
+    generateFirstQuotationResult: generateFirstQuotationMutation.data as
+      { protocolo?: string; data?: Record<string, unknown> } | undefined,
+    digitalCarrierQuotationResult: digitalCarrierQuotationMutation.data as
+      { protocolo?: string; data?: Record<string, unknown> } | undefined,
 
     generateQuotation: generateQuotationMutation.mutate,
     generateFirstQuotation: generateFirstQuotationMutation.mutate,

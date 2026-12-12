@@ -6,6 +6,120 @@ type SupabaseAdmin = ReturnType<typeof createClient<any, "public", "public">>;
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+/**
+ * Etapa 041 — o TMS so gera cotacao com protocolo quando o pedido esta fechado.
+ * Sem CNPJ do destinatario, contato e telefone a RTE devolve cotacao sem
+ * numero, e o envio fica sem a chave de rastreio. O 422 explica o que faltou.
+ */
+function validarFechamentoDaCotacao(body: unknown): void {
+  const faltando = camposFaltando((body ?? {}) as Record<string, unknown>);
+  if (faltando.length === 0) return;
+  throw new RTEError(
+    mensagemDeFechamentoIncompleto(faltando),
+    "RTE_BAD_REQUEST",
+    422,
+    QUOTATION_GATEWAY,
+  );
+}
+
+function idDaEntregaDoBody(params: Record<string, unknown>): string | null {
+  for (const chave of ["entregaId", "entrega_id", "EntregaId"]) {
+    const valor = params[chave];
+    if (typeof valor === "string" && valor.trim()) return valor.trim();
+  }
+  return null;
+}
+
+/**
+ * Etapa 041 — grava o `ProtocolNumber` no envio vivo da entrega.
+ *
+ * Reentrega tem envio proprio: o protocolo so entra no envio quando ele ainda
+ * nao tem numero, para nao apagar o identificador do despacho anterior.
+ */
+async function registrarProtocoloNoEnvio(
+  supabase: SupabaseAdmin,
+  params: { entregaId: string; protocolo: string },
+): Promise<string | null> {
+  const { data: entrega, error } = await supabase
+    .from("entregas")
+    .select("id, codigo_rastreamento, transportadora_id")
+    .eq("id", params.entregaId)
+    .maybeSingle();
+  if (error || !entrega) {
+    log.warn("[rodonaves-api] Entrega da cotacao nao encontrada", {
+      entrega: params.entregaId,
+      erro: error?.message,
+    });
+    return null;
+  }
+  let transportadoraId = (entrega.transportadora_id as string | null) ?? null;
+  if (!transportadoraId) {
+    const { data: rodonaves } = await supabase
+      .from("transportadoras")
+      .select("id")
+      .eq("codigo_integracao", "rodonaves")
+      .maybeSingle();
+    transportadoraId = (rodonaves?.id as string | undefined) ?? null;
+  }
+  if (!transportadoraId) return null;
+
+  const envioId = await garantirEnvioDaEntrega(supabase, {
+    id: entrega.id as string,
+    codigo_rastreamento: (entrega.codigo_rastreamento as string | null) ?? null,
+    transportadora_id: transportadoraId,
+  });
+  if (!envioId) return null;
+
+  const { data: envio } = await supabase
+    .from("envios_transportadora")
+    .select("protocolo")
+    .eq("id", envioId)
+    .maybeSingle();
+  const protocoloAtual = (envio?.protocolo as string | null) ?? null;
+  if (protocoloAtual && protocoloAtual.trim()) return envioId;
+
+  const { error: erroUpdate } = await supabase
+    .from("envios_transportadora")
+    .update({
+      protocolo: params.protocolo,
+      status_normalizado: "cotado",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", envioId);
+  if (erroUpdate) {
+    log.warn("[rodonaves-api] Protocolo nao gravado no envio", {
+      envio: envioId,
+      erro: erroUpdate.message,
+    });
+    return envioId;
+  }
+  return envioId;
+}
+
+/**
+ * Etapa 041 — depois de gerar a cotacao, guarda o protocolo no envio e o
+ * devolve no corpo para a tela mostrar o numero.
+ */
+async function registrarProtocoloDaCotacao(
+  params: Record<string, unknown>,
+  result: unknown,
+): Promise<unknown> {
+  const protocolo = protocoloDaResposta(result);
+  if (!protocolo) return result;
+  const comProtocolo =
+    result && typeof result === "object" && !Array.isArray(result)
+      ? { ...(result as Record<string, unknown>), protocolo }
+      : result;
+  const entregaId = idDaEntregaDoBody(params);
+  if (!entregaId) return comProtocolo;
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+  await registrarProtocoloNoEnvio(supabase, { entregaId, protocolo });
+  return comProtocolo;
+}
+
 import {
   requireString,
   requireNumber,
@@ -54,6 +168,11 @@ import {
   mensagemForaDeCobertura,
   chaveDeSimulacao,
 } from "../_shared/rodonaves-quotation.ts";
+import {
+  camposFaltando,
+  mensagemDeFechamentoIncompleto,
+  protocoloDaResposta,
+} from "../_shared/cotacaoFechamento.ts";
 import {
   extraiMalha,
   parametrosMalha,
@@ -2731,12 +2850,20 @@ Deno.serve(async (req) => {
       }
 
       case "generate-quotation": {
-        result = await generateQuotation({ body: params.body });
+        validarFechamentoDaCotacao(params.body);
+        result = await registrarProtocoloDaCotacao(
+          params,
+          await generateQuotation({ body: params.body }),
+        );
         break;
       }
 
       case "generate-first-quotation": {
-        result = await generateFirstQuotation({ body: params.body });
+        validarFechamentoDaCotacao(params.body);
+        result = await registrarProtocoloDaCotacao(
+          params,
+          await generateFirstQuotation({ body: params.body }),
+        );
         break;
       }
 
@@ -2746,7 +2873,11 @@ Deno.serve(async (req) => {
       }
 
       case "digital-carrier-quotation": {
-        result = await generateDigitalCarrierQuotation({ body: params.body });
+        validarFechamentoDaCotacao(params.body);
+        result = await registrarProtocoloDaCotacao(
+          params,
+          await generateDigitalCarrierQuotation({ body: params.body }),
+        );
         break;
       }
 
