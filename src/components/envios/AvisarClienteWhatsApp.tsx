@@ -1,4 +1,4 @@
-import { MessageCircle } from "lucide-react";
+import { FileText, MessageCircle } from "lucide-react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useWhatsAppNotification } from "@/hooks/notifications/useWhatsAppNotification";
 
@@ -25,6 +25,7 @@ export function AvisarClienteWhatsApp({
     whatsappAtivo,
     sendStatusUpdate,
     sendDeliveryConfirmation,
+    sendDeliveryReceipt,
   } = useWhatsAppNotification();
   const numero = telefone?.trim() || "";
   let rotulo = "Avisar Cliente (WhatsApp)";
@@ -32,24 +33,44 @@ export function AvisarClienteWhatsApp({
   else if (!numero) rotulo = "Sem telefone do cliente";
 
   return (
-    <DropdownMenuItem
-      className="rounded-xl h-11 font-bold gap-2"
-      disabled={!numero || isSending || !whatsappAtivo}
-      title={
-        whatsappAtivo
-          ? undefined
-          : "Ative a flag whatsapp_notifications_enabled em Configurações para avisar o cliente"
-      }
-      onClick={() => {
-        if (!numero || !whatsappAtivo) return;
-        if (CONCLUIDOS.includes(status)) {
-          void sendDeliveryConfirmation(numero, entregaId);
-          return;
+    <>
+      <DropdownMenuItem
+        className="rounded-xl h-11 font-bold gap-2"
+        disabled={!numero || isSending || !whatsappAtivo}
+        title={
+          whatsappAtivo
+            ? undefined
+            : "Ative a flag whatsapp_notifications_enabled em Configurações para avisar o cliente"
         }
-        void sendStatusUpdate(numero, entregaId);
-      }}
-    >
-      <MessageCircle className="w-4 h-4 text-success" /> {rotulo}
-    </DropdownMenuItem>
+        onClick={() => {
+          if (!numero || !whatsappAtivo) return;
+          if (CONCLUIDOS.includes(status)) {
+            void sendDeliveryConfirmation(numero, entregaId);
+            return;
+          }
+          void sendStatusUpdate(numero, entregaId);
+        }}
+      >
+        <MessageCircle className="w-4 h-4 text-success" /> {rotulo}
+      </DropdownMenuItem>
+      {CONCLUIDOS.includes(status) && (
+        <DropdownMenuItem
+          className="rounded-xl h-11 font-bold gap-2"
+          disabled={!numero || isSending || !whatsappAtivo}
+          title={
+            whatsappAtivo
+              ? "Envia o link do comprovante de entrega sob pedido do cliente"
+              : "Ative a flag whatsapp_notifications_enabled em Configurações"
+          }
+          onClick={() => {
+            if (!numero || !whatsappAtivo) return;
+            void sendDeliveryReceipt(numero, entregaId);
+          }}
+        >
+          <FileText className="w-4 h-4 text-success" /> Enviar comprovante
+          (WhatsApp)
+        </DropdownMenuItem>
+      )}
+    </>
   );
 }

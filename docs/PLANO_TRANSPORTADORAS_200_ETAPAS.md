@@ -1445,9 +1445,21 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 068 — Comprovante para o cliente
 
-- [ ] Link assinado na página pública de rastreio
-- [ ] Envio por WhatsApp sob pedido
-- [ ] Prazo de expiração do link
+- [x] Link assinado na página pública de rastreio
+- [x] Envio por WhatsApp sob pedido
+- [x] Prazo de expiração do link
+
+> **Executado em 2026-12-12.** O link assinado já aparecia em
+> `RastreamentoPublico` (via `get_public_tracking`). O que faltava era o prazo:
+> `_shared/linkComprovante.ts` lê o `exp` do JWT em `?token=` da URL de 365
+> dias (`validadeDoLinkAssinado`, `linkDoComprovanteVencido`,
+> `mensagemDeValidadeDoLink`), e a página passou a mostrar "Disponível até
+> dd/mm/aaaa" e a bloquear o botão quando vencido. O envio sob pedido virou a
+> action `send_delivery_receipt` na edge `whatsapp-notification` (404 sem
+> comprovante, 409 com link vencido, senão manda o link), disparada pelo item
+> "Enviar comprovante (WhatsApp)" em `AvisarClienteWhatsApp` — só para entrega
+> concluída. 5 testes Deno + 2 testes de tela. **Não verificado** contra
+> Evolution/RTE reais: sem credencial nesta sessão.
 
 **Pronto quando:** o cliente baixa o comprovante sem pedir ao atendimento.
 

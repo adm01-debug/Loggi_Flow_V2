@@ -7,6 +7,7 @@ import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 type WhatsAppAction =
   | "send_status_update"
   | "send_delivery_notification"
+  | "send_delivery_receipt"
   | "send_collection_alert"
   | "send_custom";
 
@@ -77,6 +78,10 @@ export function useWhatsAppNotification() {
   const sendStatusUpdate = (phone: string, entregaId: string) =>
     sendNotification({ action: "send_status_update", phone, entrega_id: entregaId });
 
+  // Etapa 068: comprovante enviado ao cliente sob pedido.
+  const sendDeliveryReceipt = (phone: string, entregaId: string) =>
+    sendNotification({ action: "send_delivery_receipt", phone, entrega_id: entregaId });
+
   const sendDeliveryConfirmation = (phone: string, entregaId: string) =>
     sendNotification({ action: "send_delivery_notification", phone, entrega_id: entregaId });
 
@@ -92,6 +97,7 @@ export function useWhatsAppNotification() {
     sendNotification,
     sendStatusUpdate,
     sendDeliveryConfirmation,
+    sendDeliveryReceipt,
     sendCollectionAlert,
     sendCustomMessage,
   };

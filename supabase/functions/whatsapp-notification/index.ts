@@ -5,11 +5,13 @@ import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireUser } from "../_shared/auth.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
+import { linkDoComprovanteVencido } from "../_shared/linkComprovante.ts";
 
 interface WhatsAppRequest {
   action:
     | "send_status_update"
     | "send_delivery_notification"
+    | "send_delivery_receipt"
     | "send_collection_alert"
     | "send_delay_alert"
     | "send_normalization_alert"
@@ -206,6 +208,56 @@ serve(async (req) => {
           `Entregue em: *${formatDate(entrega.data_entrega_efetiva)}*\n` +
           (entrega.recebedor ? `Recebedor: ${entrega.recebedor}\n` : "") +
           `\nObrigado pela confiança!`;
+        break;
+      }
+
+      case "send_delivery_receipt": {
+        if (!body.entrega_id) {
+          return new Response(
+            JSON.stringify({ success: false, error: "entrega_id required" }),
+            { status: 400, headers: { ...headers, "Content-Type": "application/json" } },
+          );
+        }
+
+        const { data: entrega } = await supabase
+          .from("entregas")
+          .select(
+            "numero_entrega, recebedor, data_entrega_efetiva, comprovante_entrega_url",
+          )
+          .eq("id", body.entrega_id)
+          .single();
+
+        // Etapa 068: o comprovante so vai sob pedido e so existe se o webhook
+        // conseguiu baixar — sem ele a mensagem nao pode sair.
+        if (!entrega?.comprovante_entrega_url) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "Comprovante indisponivel para esta entrega",
+            }),
+            { status: 404, headers: { ...headers, "Content-Type": "application/json" } },
+          );
+        }
+
+        if (linkDoComprovanteVencido(entrega.comprovante_entrega_url)) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "Link do comprovante vencido — gere um novo antes de enviar",
+            }),
+            { status: 409, headers: { ...headers, "Content-Type": "application/json" } },
+          );
+        }
+
+        templateName = "delivery_receipt";
+        message =
+          `📄 *LogiFlow - Comprovante de Entrega*\n\n` +
+          `Pedido: *${entrega.numero_entrega}*\n` +
+          (entrega.recebedor ? `Recebedor: ${entrega.recebedor}\n` : "") +
+          (entrega.data_entrega_efetiva
+            ? `Entregue em: *${formatDate(entrega.data_entrega_efetiva)}*\n`
+            : "") +
+          `\nBaixe o comprovante: ${entrega.comprovante_entrega_url}`;
         break;
       }
 

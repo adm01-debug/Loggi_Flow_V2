@@ -78,6 +78,41 @@ describe("AvisarClienteWhatsApp", () => {
     });
   });
 
+  it("entrega concluida oferece o envio do comprovante sob pedido", async () => {
+    render(
+      <AvisarClienteWhatsApp
+        entregaId="e-3"
+        telefone="41999998888"
+        status="entregue"
+      />,
+    );
+    const botao = screen.getByRole("button", {
+      name: /enviar comprovante \(whatsapp\)/i,
+    });
+    fireEvent.click(botao);
+    await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
+    expect(invokeMock).toHaveBeenCalledWith("whatsapp-notification", {
+      body: {
+        action: "send_delivery_receipt",
+        phone: "41999998888",
+        entrega_id: "e-3",
+      },
+    });
+  });
+
+  it("entrega em transito nao oferece comprovante", () => {
+    render(
+      <AvisarClienteWhatsApp
+        entregaId="e-4"
+        telefone="41999998888"
+        status="em_transito"
+      />,
+    );
+    expect(
+      screen.queryByRole("button", { name: /enviar comprovante/i }),
+    ).toBeNull();
+  });
+
   it("entrega concluida manda a confirmacao de entrega", async () => {
     render(
       <AvisarClienteWhatsApp
