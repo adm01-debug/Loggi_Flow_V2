@@ -11,6 +11,7 @@ import { isTestModeRequest } from "../_shared/testMode.ts";
 import { statusDoWebhook } from "../_shared/rodonaves-webhook-status.ts";
 import { eventoIndicaEntrega } from "../_shared/comprovanteRodonaves.ts";
 import { guardarComprovanteDaEntrega } from "../_shared/comprovanteNoStorage.ts";
+import { notificarClientesDeStatus } from "../_shared/notificarClientesDeStatus.ts";
 
 // A traducao do codigo para o status interno mora em
 // _shared/rodonaves-webhook-status.ts e passa pelo dicionario canonico:
@@ -301,6 +302,21 @@ serve(async (req: Request) => {
           message: erro instanceof Error ? erro.message : String(erro),
         });
       }
+    }
+
+    // Etapa 176: cliente externo recebe a mudanca de fase pelo `webhook-status`
+    // (HMAC + historico em `webhook_deliveries`). Antes essa edge existia e nunca
+    // era chamada, entao nenhum `client_webhooks` disparava. Fail-open: o evento
+    // da RTE ja foi processado e nao pode ser recusado por causa disso.
+    if (entrega.status !== newStatus) {
+      await notificarClientesDeStatus(supabaseUrl, {
+        entity: "entrega",
+        id: entrega.id,
+        oldStatus: entrega.status,
+        newStatus,
+        numeroEntrega: entrega.numero_entrega,
+        codigoRastreamento: codigo_rastreamento ?? null,
+      });
     }
 
     log.info(`Entrega ${entrega.numero_entrega} updated to ${newStatus}`);

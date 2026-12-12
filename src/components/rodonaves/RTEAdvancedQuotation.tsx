@@ -1,11 +1,14 @@
 /* eslint-disable max-lines */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
-import { useFeatureFlag } from "@/hooks/security/useFeatureFlags";
+import {
+  useFeatureFlag,
+  useModoAprovacaoColeta,
+} from "@/hooks/security/useFeatureFlags";
 import { proximaDataDeColeta } from "@/lib/rodonaves/coletaAutomatica";
 import {
   clienteRteExato,
@@ -46,7 +49,13 @@ export function RTEAdvancedQuotation() {
   const coletaPosFaturamentoLigada = useFeatureFlag(
     "carrier:rodonaves:pickup-after-invoice",
   );
+  // Etapa 077 item 3: `automatica` cria a coleta da cotação vinculada sem clique;
+  // `confirmar` mantém o botão. Padrão seguro quando não há configuração salva.
+  const { modo: modoAprovacaoColeta } = useModoAprovacaoColeta();
   const sugestaoDeColeta = proximaDataDeColeta(new Date());
+  // Guarda de idempotência do agendamento automático: uma tentativa por cotação,
+  // para re-render/reabrir a aba não criar coletas duplicadas na RTE.
+  const coletasAutomaticasRef = useRef<Set<string>>(new Set());
 
   // Generate quotation
   const [genForm, setGenForm] = useState({
@@ -152,6 +161,23 @@ export function RTEAdvancedQuotation() {
     rte.generateQuotationResult?.protocolo ??
     rte.generateFirstQuotationResult?.protocolo ??
     rte.digitalCarrierQuotationResult?.protocolo;
+
+  // Etapa 077 item 3: com `modo_coleta = automatica` a coleta da cotação vinculada
+  // é criada sem clique — uma tentativa por cotação (guard em ref).
+  const quotationIdParaColeta = invoiceForm.quotationId.trim();
+  useEffect(() => {
+    if (!coletaPosFaturamentoLigada || modoAprovacaoColeta !== "automatica") return;
+    if (!quotationIdParaColeta) return;
+    if (blocked("pickup-create-by-quotation")) return;
+    if (coletasAutomaticasRef.current.has(quotationIdParaColeta)) return;
+    coletasAutomaticasRef.current.add(quotationIdParaColeta);
+    rte.createPickupByQuotation({
+      body: { QuotationId: quotationIdParaColeta },
+    });
+    // `blocked`/`rte` são recriados a cada render; o guard por cotação acima já
+    // garante uma chamada só, então omiti-los é intencional.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coletaPosFaturamentoLigada, modoAprovacaoColeta, quotationIdParaColeta]);
 
   return (
     <div className="space-y-4">
@@ -798,6 +824,12 @@ export function RTEAdvancedQuotation() {
                 A RTE confirma a data na criação; a data acima é referência da
                 operação.
               </p>
+              {modoAprovacaoColeta === "automatica" && (
+                <p className="text-xs text-success">
+                  Aprovação automática ativa: a coleta é criada assim que esta
+                  cotação é vinculada.
+                </p>
+              )}
             </div>
           )}
         </TabsContent>

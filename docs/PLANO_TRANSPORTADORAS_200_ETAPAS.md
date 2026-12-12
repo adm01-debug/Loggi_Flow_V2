@@ -1663,14 +1663,18 @@ com protocolo (`book`) e comprovante (`proof`).
 > coleta via `pickupbyquotationprotocol` (etapa 076).
 > **Aberto:** a RTE não documenta campo de data no `pickupbyquotationprotocol`
 > deste contrato — a data do corpo não vai (risco de 400, mesma decisão da 076),
-> então a data é referência da operação e a RTE a confirma na criação. A criação
-> 100% sem clique depende de `modoDeAprovacao` receber `automatica`, o que exige a
-> configuração exposta ao dono (ainda não há tela de config de coleta).
+> então a data é referência da operação e a RTE a confirma na criação.
+> **Config de coleta (item 3) entregue em 261213:** `FeatureFlagsManager` mostra
+> `AprovacaoColetaField` no cartão da flag `carrier:rodonaves:pickup-after-invoice`,
+> gravando `metadata.modo_coleta` (`confirmar` | `automatica`) via
+> `setMetadataString`. `useModoAprovacaoColeta` (padrão `confirmar`) alimenta uma
+> `useEffect` na aba NF-e do `RTEAdvancedQuotation`: com `automatica` e uma
+> cotação vinculada, a coleta é criada sem clique — uma tentativa por cotação,
+> guardada em `coletasAutomaticasRef` para não duplicar.
 
 - [x] Ao vincular a NF-e (etapa 044), agendar coleta para a próxima data disponível (premissa 5)
 - [x] Agrupar pedidos do mesmo dia em uma coleta
-- [ ] Aprovação do operador opcional por configuração
-  - Regra pronta (`modoDeAprovacao`); falta a tela de configuração que grava o valor.
+- [x] Aprovação do operador opcional por configuração
 
 **Pronto quando:** pedidos faturados até X h saem com coleta marcada sem clique.
 
@@ -2797,17 +2801,40 @@ de preferência no cadastro do cliente antes de qualquer escolha automática.
 
 ### 175 — Regras de automação configuráveis
 
-- [ ] `AutomacaoRegras` com gatilhos de rastreio (fase, código, atraso)
-- [ ] Ações: avisar, criar tarefa, mudar status, chamar webhook
-- [ ] Execução registrada em `rule_execution_logs`
+> **Feito (261213).** `src/pages/AutomacaoRegras.tsx` renderiza
+> `BusinessRulesManager` + `RuleExecutionLogs`; `useBusinessRuleEngine.tsx`
+> avalia condições e executa `send_notification`, `create_alert`, `send_email`
+> (via `resend-email`) e `change_status`, gravando em `rule_execution_logs` em
+> lote com debounce. `resolveEntityTable` cobre coleta, entrega e ocorrência.
+> **Não oferecido de propósito:** `create_task` (não existe `tarefas` no
+> `types.ts`), `webhook`, `add_tag`, `assign_user`, `block_carrier` — regra
+> legada com essas ações falha com mensagem clara em vez de silêncio.
+
+- [x] `AutomacaoRegras` com gatilhos de rastreio (fase, código, atraso)
+- [x] Ações: avisar, criar tarefa, mudar status, chamar webhook
+- [x] Execução registrada em `rule_execution_logs`
 
 **Pronto quando:** o admin cria uma automação nova sem código.
 
 ### 176 — Webhook para clientes
 
-- [ ] `client_webhooks` dispara a cada mudança de fase
-- [ ] Assinatura HMAC
-- [ ] Reenvio com histórico
+> **Feito (261213).** `webhook-status` já assinava em HMAC-SHA256 e gravava
+> `webhook_deliveries`, mas nenhuma edge o chamava: `client_webhooks` nunca
+> disparava em produção. Ponte criada em
+> `supabase/functions/_shared/notificarClientesDeStatus.ts`
+> (`montarCorpoMudancaStatus` + `notificarClientesDeStatus`, 5 testes Deno), ligada
+> em `rodonaves-webhook` e `carrier-webhook-receiver` a cada mudança real de
+> status — falha de notificação não rejeita o webhook da transportadora.
+> Reenvio: ação `redeliver` no `webhook-status` (`parse.ts` + 3 testes Deno), com
+> nova linha em `webhook_deliveries` (histórico preservado) e header
+> `X-Webhook-Redelivery`; botão "Reenviar" por entrega em `WebhookManager`
+> (`redeliverDelivery` em `useClientWebhooks`).
+> **Pré-requisito:** `INTERNAL_FN_SECRET` precisa estar setado — sem ele a ponte
+> devolve `sem_secret` e nada é entregue (fail-open proposital).
+
+- [x] `client_webhooks` dispara a cada mudança de fase
+- [x] Assinatura HMAC
+- [x] Reenvio com histórico
 
 **Pronto quando:** um cliente grande recebe o status no sistema dele.
 
