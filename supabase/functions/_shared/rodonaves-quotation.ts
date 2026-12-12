@@ -36,7 +36,9 @@ export interface QuotationBody {
   TotalWeight: number;
   EletronicInvoiceValue: number;
   CustomerTaxIdRegistration?: string;
-  TotalPackages?: number;
+  /** Sempre enviado: sem ele a API recusa a simulacao (etapa 037). */
+  TotalPackages: number;
+  /** Sempre enviado, mesmo vazio: e o formato que a API aceita. */
   Packs: PackRequest[];
   NcmCode?: string;
 }
@@ -141,10 +143,10 @@ export function montaSimulacaoCotacao(
     TotalWeight: Number.isFinite(peso) && peso > 0 ? peso : 1,
     EletronicInvoiceValue: Number.isFinite(valor) && valor > 0 ? valor : 0,
     CustomerTaxIdRegistration: CNPJ_CPF.test(cnpj) ? cnpj : undefined,
+    // Etapa 037 item 2: a API recusa a simulacao sem `TotalPackages`. Ausente ou
+    // invalido no pedido, vai 1 — o mesmo criterio de `TotalWeight`.
     TotalPackages:
-      Number.isInteger(totalPackages) && totalPackages > 0
-        ? totalPackages
-        : undefined,
+      Number.isInteger(totalPackages) && totalPackages > 0 ? totalPackages : 1,
     Packs: normalizaPacks(entrada.packs),
     NcmCode: ncm || undefined,
   };

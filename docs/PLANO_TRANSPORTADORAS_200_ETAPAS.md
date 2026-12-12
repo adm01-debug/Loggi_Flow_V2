@@ -829,11 +829,24 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 037 — Simulação no padrão
 
-- [ ] Usar `simula-cotacao` para qualquer cotação sem pedido fechado (premissa 4)
-- [ ] Sempre enviar `Packs` e `TotalPackages` (sem eles a API recusa)
-- [ ] Gravar em `cotacoes_frete` como "simulada"
+- [x] Usar `simula-cotacao` para qualquer cotação sem pedido fechado (premissa 4)
+- [x] Sempre enviar `Packs` e `TotalPackages` (sem eles a API recusa)
+- [ ] Gravar em `cotacoes_frete` como "simulada" `[DDL]`
 
 **Pronto quando:** toda simulação fica registrada com valor e prazo.
+
+> **Fechado 2026-12-13 (itens 1 e 2).** Item 1: `_shared/rodonaves-quotation.ts`
+> e o unico caminho de cotacao do `rodonaves-api` e ele fala com
+> `POST /api/v1/simula-cotacao` (`rodonaves-api/index.ts:2297`) — toda cotacao
+> feita no sistema e simulacao, com ou sem pedido fechado.
+> Item 2: `montaSimulacaoCotacao` agora manda `TotalPackages` **sempre** (1 quando
+> o pedido nao informa volumes, mesmo criterio de `TotalWeight`) e `Packs`
+> sempre presente (`[]` quando nada foi medido) — o tipo `QuotationBody` deixou
+> de ser opcional nos dois campos, entao o compilador impede o esquecimento. 5
+> testes Deno novos.
+> **Aberto:** item 3 — `cotacao_origem` nao tem o valor `simulada`
+> (`manual|automatica|multicanal|cron`); gravar como simulada exige migration de
+> enum `[DDL]`, com a decisao de que todo o historico atual ficaria sem rotulo.
 
 ### 038 — Cache de simulação
 
