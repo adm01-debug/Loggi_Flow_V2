@@ -441,14 +441,15 @@ export default function Despachos() {
           </p>
         </div>
 
-        {isLoading ? (
+        {isLoading && (
           <div className="flex flex-col items-center justify-center py-32 space-y-4">
             <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
             <p className="text-[10px] font-black text-primary uppercase tracking-[0.5em]">
               Carregando Malha Logística...
             </p>
           </div>
-        ) : despachos.length === 0 ? (
+        )}
+        {!isLoading && despachos.length === 0 && (
           // Etapa 130: tela sem nenhum despacho explica o caminho em vez de mostrar 4 colunas vazias.
           <div className="px-2">
             <EmptyStateGuide
@@ -458,7 +459,8 @@ export default function Despachos() {
               link={{ label: "Ir para as coletas", to: "/coletas" }}
             />
           </div>
-        ) : (
+        )}
+        {!isLoading && despachos.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-2">
             {columns.map((col) => {
               const config = statusConfig[col];

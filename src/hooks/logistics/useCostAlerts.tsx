@@ -382,7 +382,6 @@ export const useCostAlerts = () => {
       return data;
     },
   });
-
   return {
     alertas,
     notificacoes,

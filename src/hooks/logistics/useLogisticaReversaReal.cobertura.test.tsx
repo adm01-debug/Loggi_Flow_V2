@@ -155,7 +155,7 @@ describe("useLogisticaReversaReal", () => {
       "clientes (razao_social)",
     );
     expect(String(chamadasDe("select")[0][0])).toContain(
-      "entregas (codigo_rastreamento)",
+      "entregas (id, codigo_rastreamento",
     );
     expect(chamadasDe("order")[0]).toEqual([
       "created_at",

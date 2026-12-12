@@ -1,4 +1,3 @@
-import { limparRascunhosDeFluxo } from "@/hooks/common/useRascunhoFluxo";
 import {
   createContext,
   useContext,
@@ -232,8 +231,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
-    // Etapa 090: rascunho de fluxo e por usuario e nao sobrevive ao logout.
-    limparRascunhosDeFluxo();
     await authService.signOut();
     // Etapa 090: rascunho pertence ao usuario que saiu, nunca ao proximo.
     limparTodosOsRascunhos();
@@ -283,13 +280,4 @@ export function useAuth() {
     throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
-}
-
-/**
- * Mesma sessao, sem exigir o `AuthProvider`: componentes que so precisam do id
- * do usuario para dado local (rascunho de fluxo) continuam renderizando em
- * teste isolado.
- */
-export function useAuthOpcional() {
-  return useContext(AuthContext) ?? null;
 }

@@ -152,7 +152,11 @@ describe("webhook-status: entrada validada (etapa 147 / B-04)", () => {
     ]) {
       expect(erro({ action }).field).toBe("action");
     }
-    expect(ALLOWED_ACTIONS).toEqual(["notify_status_change", "list_webhooks"]);
+    expect(ALLOWED_ACTIONS).toEqual([
+      "notify_status_change",
+      "list_webhooks",
+      "redeliver",
+    ]);
   });
 
   it("list_webhooks não exige data", () => {
