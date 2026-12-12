@@ -187,6 +187,25 @@ As 200 etapas trazem a lista completa; abaixo as seis decisões que organizam to
 
 ---
 
+> **Quarto lote, 2026-12-13 — etapas sem comentário que já estavam entregues.** A lista "sem referência"
+> da auditoria foi feita procurando o número da etapa no código; estas não citam o número mas o
+> comportamento existe:
+>
+> | Etapa | O que foi conferido |
+> | --- | --- |
+> | 011 | `PainelSLA.tsx:265-277,282` e `ExportacaoDados.tsx:271-283,288` — todas as saídas, inclusive a de carregamento, passam pelo `MainLayout` |
+> | 020 | `menuSections.ts:191` — `/auditoria` aparece uma vez só; a duplicata saiu |
+> | 022 | `useNavigationHistory.tsx:202-225` — o próprio comentário diz que `window.history.length > 2` não é mais critério; `goBack` usa a pilha interna |
+> | 027 | `MobileBottomNav.tsx:53` — "Início" é fixo e o Voltar ocupa o slot rotativo (`:168`, `:202`) |
+> | 077 | nenhum arquivo com `DialogContent` ficou sem `DialogTitle`/`VisuallyHidden` |
+> | 137 | `Header.tsx:171` — busca no cabeçalho a partir do tablet, no celular pela barra inferior |
+> | 152 | `GerenciamentoUsuarios.tsx:18,354` — a tabela de 6 colunas virou `ResponsiveTable` |
+> | 156 | `public/manifest.json:9` — `"orientation": "any"` |
+> | 162 | `MapaUtilizavel.tsx:58` aplica `data-no-swipe`, respeitado por `useTouchGestures.ts:15` e `useGestoBordaEsquerda.ts:26` |
+>
+> A etapa 017 ficou de fora: `AppSidebar.tsx:85` mantém acordeão exclusivo (só uma seção aberta), então a
+> seção da rota atual não fica aberta sozinha quando outra é expandida — precisa de decisão de produto.
+
 > **Terceiro lote, 2026-12-13** (arquivo conferido antes do checkmark):
 >
 > | Etapa | O que foi conferido |
@@ -250,7 +269,7 @@ Sem esta fase, toda melhoria de navegação é aplicada em quatro lugares difere
 | 008 | Layout route única | `MainLayout` vira rota pai com `<Outlet/>`; as 55 páginas param de importar `MainLayout` (lote 1: 15 páginas) | Sidebar e header montam uma vez só |
 | 009 | Layout route — lote 2 | 20 páginas seguintes | — |
 | 010 | Layout route — lote 3 | 20 páginas restantes | `grep -rl "<MainLayout" src/pages` vazio |
-| 011 | Páginas órfãs no shell | `PainelSLA.tsx:297` e `ExportacaoDados.tsx:292` renderizam sem sidebar, header, breadcrumb ou Voltar (o mesmo nos retornos de carregamento, `:279` e `:274`): envolver em `<MainLayout>` agora, como as outras 55 — sem esperar a rota de layout das etapas 008–010, que as absorve depois | As duas ganham o shell e nenhum "beco sem saída" permanece |
+| ✅ 011 | Páginas órfãs no shell | `PainelSLA.tsx:297` e `ExportacaoDados.tsx:292` renderizam sem sidebar, header, breadcrumb ou Voltar (o mesmo nos retornos de carregamento, `:279` e `:274`): envolver em `<MainLayout>` agora, como as outras 55 — sem esperar a rota de layout das etapas 008–010, que as absorve depois | As duas ganham o shell e nenhum "beco sem saída" permanece |
 | 012 | Fim do remount por rota | Remover `key={location.pathname}` (`App.tsx:116`), que hoje remonta o shell inteiro e zera `collapsed` e `openSection` da sidebar (`AppSidebar.tsx:203,220`); se precisar de animação de troca, aplicá-la ao conteúdo | Estado do shell sobrevive à navegação |
 | 013 | Histórico em provider único | `useNavigationHistory` é chamado em 7 lugares (`App.tsx:111`, `Header.tsx:38`, `MobileBottomNav.tsx:109`, `PageBackButton.tsx:19`, `Breadcrumbs.tsx:137`, `RecentlyVisited.tsx:17`, `PageTransition.tsx:36`) e cada instância tem sua própria pilha e seu próprio `directionRef` (`:66,:68`); virar `NavigationProvider` montado uma vez, com os demais consumindo o contexto | Todas as superfícies leem o mesmo histórico |
 | 014 | Um `page_view` por navegação | O `insert` em `security_events` (`useNavigationHistory.tsx:109-121`, dentro do efeito que começa em `:70`) roda em cada instância montada, multiplicando registros por navegação; mover para o provider | Uma linha por navegação, conferida por query |
@@ -259,7 +278,7 @@ Sem esta fase, toda melhoria de navegação é aplicada em quatro lugares difere
 | 017 | Item ativo e seção aberta | Seção da sidebar abre conforme a rota atual (acordeão exclusivo hoje fecha o contexto); `aria-current="page"` no item ativo em desktop e mobile | Usuário vê onde está nas duas superfícies |
 | ✅ 018 | Itens sem permissão não aparecem | Filtrar por `requiresAdmin` (hoje `/seguranca` na bottom nav e "Auditoria Nexus" na sidebar aparecem para todos e levam a redirect mudo) | Usuário comum não vê link que não pode abrir |
 | ✅ 019 | Redirect sem permissão explicado | `ProtectedRoute.tsx:29-31` troca o `<Navigate to="/" replace>` silencioso por página 403 com explicação e dois caminhos (voltar / ir ao início) | Admin ausente vê motivo, não um salto inexplicado |
-| 020 | Duplicatas e nomes divergentes | `/audit-trail` está em duas seções (`AppSidebar.tsx:163` e `:194`); "Coletas Compras" vs "Coletas", "Executivo" vs "Dashboard Executivo", "Dashboard SLA" vs "Painel SLA" | Um destino, um nome, em todas as superfícies |
+| ✅ 020 | Duplicatas e nomes divergentes | `/audit-trail` está em duas seções (`AppSidebar.tsx:163` e `:194`); "Coletas Compras" vs "Coletas", "Executivo" vs "Dashboard Executivo", "Dashboard SLA" vs "Painel SLA" | Um destino, um nome, em todas as superfícies |
 
 > **Etapa 011 fechada em 2026-12-11.** `PainelSLA.tsx` e `ExportacaoDados.tsx` renderizavam fora do
 > `MainLayout` (incluindo os retornos de erro) — as duas rotas protegidas ficavam sem sidebar, header,
@@ -277,12 +296,12 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
 | 021 | Decisão registrada | ADR `docs/adr/0016-navegacao-voltar.md`: desktop = Voltar no header (sempre visível, desabilitado só na raiz); mobile = slot fixo na bottom nav + gesto nativo; nunca dois no mesmo viewport | Dono aprova o padrão |
-| 022 | `goBack` confiável | No provider: usa a pilha interna do app; sem entrada anterior, vai para o `fallbackPath` da rota (pai no registro) ou `/`; nunca `window.history.length > 2` (`useNavigationHistory.tsx:134`, repetido em `useKeyboardShortcuts.ts:69`) | Deep link direto + Voltar leva ao pai, não para fora do app |
+| ✅ 022 | `goBack` confiável | No provider: usa a pilha interna do app; sem entrada anterior, vai para o `fallbackPath` da rota (pai no registro) ou `/`; nunca `window.history.length > 2` (`useNavigationHistory.tsx:134`, repetido em `useKeyboardShortcuts.ts:69`) | Deep link direto + Voltar leva ao pai, não para fora do app |
 | 023 | Um atalho Alt+← | Remover o listener de `Header.tsx:44-52` e deixar só `useKeyboardShortcuts.ts:66-73`, que segue com a lógica atual; ligá-lo ao `goBack` do provedor é a etapa 022, não condição desta | Alt+← volta uma página, não duas |
 | 024 | Login sem armadilha | `Auth.tsx:68,142,148,189` usa `navigate("/")` sem `replace`, deixando `/auth` no histórico | Depois de entrar, Voltar não cai na tela de login |
 | ✅ 025 | Voltar do header | Único controle no desktop: ícone `ArrowLeft`, `aria-label` dinâmico ("Voltar para Envios"), tooltip com o destino, nunca escondido | Posição fixa em todas as 61 rotas |
 | ✅ 026 | `PageBackButton` resolvido | Ou vira `hidden md:flex` sem duplicar o header, ou é removido; a prop `fallbackPath` declarada e nunca lida (`PageBackButton.tsx:8`) passa a funcionar | Um só Voltar por viewport |
-| 027 | Voltar no mobile | Bottom nav mantém "Início" fixo e o Voltar sai do slot rotativo (hoje "Início" desaparece fora da raiz, `MobileBottomNav.tsx:150-165`) | Usuário sempre acha o início no celular |
+| ✅ 027 | Voltar no mobile | Bottom nav mantém "Início" fixo e o Voltar sai do slot rotativo (hoje "Início" desaparece fora da raiz, `MobileBottomNav.tsx:150-165`) | Usuário sempre acha o início no celular |
 | ✅ 028 | Gesto de borda | `useTouchGestures.ts:33-37` dispara `navigate(-1)` na faixa 0–40px, a mesma do gesto nativo, protegido apenas por `pathname !== "/"` (`:34`): usar `goBack` com fallback, desligar onde o gesto nativo já existe e tirar `location` das dependências (`:50`), que hoje reinscreve os ouvintes a cada rota | Um swipe = um voltar |
 | ✅ 029 | Voltar no 404 | `NotFound.tsx:119-127` usa `navigate(-1)` cru, que não faz nada em acesso direto: usar `goBack`, oferecer início e busca | 404 nunca fica sem saída |
 | ✅ 030 | Voltar no ErrorBoundary | `ErrorBoundary.tsx:40-45` faz `history.back()` + reset em 100ms e pode voltar ao próprio erro; checar histórico e cair em `/` | "Voltar ao Seguro" nunca repete a tela quebrada |
@@ -431,7 +450,7 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 | 074 | Ações em lote conferem | `BulkActions` mostra quantos e quais registros serão afetados antes de executar | "Excluir 37 selecionados" diz o que são |
 | ✅ 075 | Saída protegida | `useConfirmExit` só registra `beforeunload` (F5 e fechar aba); o trecho de navegação interna é um comentário vazio (`useConfirmExit.ts:21-26`), então clicar no menu descarta o formulário em silêncio. Implementar o bloqueio de navegação interna — e `useBlocker` **não serve** enquanto o app usa `BrowserRouter` (`App.tsx:193`), que não é roteador de dados: ou migrar para `createBrowserRouter` (decisão de arquitetura, `[AVALIAR]`) ou interceptar na saída, cobrindo também os `NavLink` do menu (`AppSidebar.tsx:371,418`) e da barra inferior, não só as chamadas a `navigate` | Clicar no menu ou na barra inferior com formulário sujo pergunta antes |
 | ✅ 076 | Esc e clique fora conscientes | Não existe **nenhum** `onEscapeKeyDown`/`onInteractOutside`/`onPointerDownOutside` no `src` inteiro: todo modal de formulário descarta o preenchido em silêncio (ex.: `Clientes.tsx:916-941`, `PickupDialog.tsx:201,456`). Formulário sujo passa a pedir confirmação; leitura fecha direto | Ninguém perde um formulário por um clique no fundo |
-| 077 | Modal com nome acessível | 5 `DialogContent` sem `DialogTitle` (entre eles `OnboardingWizard`, `WelcomeModal`, `LevelUpModal`, `ImageUploader`): título visível ou `VisuallyHidden` | Radix para de avisar e o leitor de tela anuncia o diálogo |
+| ✅ 077 | Modal com nome acessível | 5 `DialogContent` sem `DialogTitle` (entre eles `OnboardingWizard`, `WelcomeModal`, `LevelUpModal`, `ImageUploader`): título visível ou `VisuallyHidden` | Radix para de avisar e o leitor de tela anuncia o diálogo |
 | 078 | Sem modal sobre modal | Mapear os casos de diálogo aninhado e trocar por etapa dentro do mesmo painel | Nenhuma pilha de dois modais |
 | 079 | Painel de detalhe no lugar de modal grande | `DetailSheet` (existe, sem uso) para visualizações longas, com largura confortável e scroll interno | Detalhe deixa de caber mal num modal central |
 | ✅ 080 | Modal utilizável no celular | Diálogos em tela cheia abaixo de `sm`, com cabeçalho fixo, rodapé de ações sempre visível e scroll interno | Ações não ficam fora da tela no celular |
@@ -517,7 +536,7 @@ Hoje existem dois diálogos de busca montados ao mesmo tempo, ambos escutando Ct
 | 134 | Alt+→ coerente | Hoje `navigate(1)` avança no histórico sem checar se há para onde; usar a pilha do provider e desabilitar quando não houver | Avançar nunca é um atalho morto |
 | 135 ✅ | Busca que abre o registro | `useGlobalSearch.tsx:169-184` já devolve `/envios/:id` e `/coletas/:id` (rotas das etapas 068–069) e `GlobalSearch.tsx` navega direto para lá; `Envios.tsx`/`Coletas.tsx` leem o `:id` via `useParams` e abrem o registro | Achar pelo número leva ao registro, não à lista |
 | 136 | Busca que encontra telas | Além de registros, a busca lista rotas do registro (Fase 1), com seção e permissão respeitadas | "Onde configuro frete?" resolve na busca |
-| 137 | Busca no celular e no tablet | O gatilho do cabeçalho é `hidden lg:block` (`Header.tsx:170`), então abaixo de 1024px o único acesso é o botão solto que `SearchCommand` monta no fim do shell (`MainLayout.tsx:120-126`, `SearchCommand.tsx:64-73`) — existe, mas fora de lugar. Ao consolidar a busca (131), substituir esse acesso por um gatilho na barra inferior ou no cabeçalho | Busca alcançável no celular, em lugar previsível |
+| ✅ 137 | Busca no celular e no tablet | O gatilho do cabeçalho é `hidden lg:block` (`Header.tsx:170`), então abaixo de 1024px o único acesso é o botão solto que `SearchCommand` monta no fim do shell (`MainLayout.tsx:120-126`, `SearchCommand.tsx:64-73`) — existe, mas fora de lugar. Ao consolidar a busca (131), substituir esse acesso por um gatilho na barra inferior ou no cabeçalho | Busca alcançável no celular, em lugar previsível |
 | 138 | Ações rápidas na busca | Comandos como "nova coleta" e "novo despacho" aparecem na busca, aproveitando o que `GlobalSearch` já faz com tema e sair; e corrigir o filtro do `cmdk`, que refaz a busca pelo título (`SearchCommand.tsx:109`) e esconde o que foi achado por endereço ou código de rastreio | Um lugar para ir a qualquer tela ou ação, sem perder resultado |
 | 139 | Navegação por teclado no menu | Setas percorrem itens, Enter abre, Esc fecha seção; foco não escapa para o conteúdo no meio da lista | Menu operável sem mouse |
 | 140 | Ordem de tabulação do shell | Sequência: atalhos, menu, busca, cabeçalho, conteúdo; sem armadilha de foco na sidebar colapsada | Tab percorre a tela na ordem visual |
@@ -538,17 +557,17 @@ A barra inferior já trata a área segura do aparelho, mas `ResponsiveTable` (o 
 | 149 | Um só `useIsMobile` | Existem dois: `hooks/ui/use-mobile.tsx` (limite 767px) e `hooks/common/useMediaQuery.ts` (limite 768px), usados por arquivos diferentes; manter um e ajustar o limite ao Tailwind | Nenhuma tela se comporta como celular e desktop ao mesmo tempo |
 | 150 | Tabela vira cartão no celular | `ResponsiveTable` existe, já trata o celular (`:47`) e só é citado pelo próprio barril; 38 arquivos montam tabela crua. Adotar nas listagens principais (lote 1: Central de Rastreamento, Dashboard de Cotações, Painel OTIF) | Tabela deixa de exigir rolagem lateral no celular |
 | 151 | Tabela vira cartão — lote 2 | Conciliação, Logística Reversa, Exportação, Gerenciamento de Usuários | — |
-| 152 | Tabela vira cartão — lote 3 | Demais telas com tabela crua (38 arquivos no total, 13 deles em `src/pages`), a começar por `GerenciamentoUsuarios.tsx:338-346`, com 6 colunas | Nenhuma tabela crua em tela pequena |
+| ✅ 152 | Tabela vira cartão — lote 3 | Demais telas com tabela crua (38 arquivos no total, 13 deles em `src/pages`), a começar por `GerenciamentoUsuarios.tsx:338-346`, com 6 colunas | Nenhuma tabela crua em tela pequena |
 | 153 | Coluna essencial primeiro | Em cartão, mostrar o que decide a ação (código, cliente, status, prazo) e esconder o resto atrás de "ver detalhes" | Operador decide sem abrir o registro |
 | 154 | Teclado numérico certo | `inputMode` aparece em 2 lugares no `src` inteiro; CNPJ, CEP e telefone são texto livre em `Clientes.tsx:439-441,482-484,513-516` e `Fornecedores.tsx:388-390,431-433,462-465`, abrindo teclado alfabético no celular | Cadastro no celular abre o teclado certo |
 | 155 | Alvos de toque adequados | Revisar botões de ícone e linhas clicáveis para o mínimo de 44px em telas de toque | Nenhum alvo pequeno nas telas de campo |
-| 156 | Rotação liberada | O manifesto fixa `portrait-primary`; um sistema com tabelas e mapas precisa de paisagem no tablet | Tablet em paisagem usa a tela inteira |
+| ✅ 156 | Rotação liberada | O manifesto fixa `portrait-primary`; um sistema com tabelas e mapas precisa de paisagem no tablet | Tablet em paisagem usa a tela inteira |
 | 157 | Barra inferior com destino coerente | Itens vindos do registro (Fase 1), com rótulo curto, ícone consistente e indicação da tela atual | Usuário sabe onde está na barra |
 | 158 | Barra inferior sem cobrir conteúdo | Conferir o espaçamento inferior nas 13 telas com tabela e nos formulários longos | Nenhum botão fica atrás da barra |
 | 159 | Ações rápidas revistas | O botão flutuante não cobre ação da tela nem a barra; some ao rolar para baixo e volta ao subir | Botão flutuante deixa de atrapalhar |
 | 160 | Formulário longo no celular | Rodapé de ação fixo, rolagem para o campo com erro e teclado que não cobre o campo ativo | Cadastro no celular é concluído sem zoom |
 | 161 | Mapa utilizável no celular | Altura adequada, gesto de arrastar que não conflita com a rolagem da página, controles ao alcance do polegar | Mapa deixa de prender a rolagem |
-| 162 | Gesto nativo respeitado e mapa livre | Onde o sistema já tem gesto de voltar, não registrar o próprio (etapa 028); e aplicar o `data-no-swipe` que o hook já verifica (`useTouchGestures.ts:13`) e **nenhum elemento usa**, no mapa de `RastreamentoMotorista.tsx:190` e nos mapas de telas internas — na raiz o gesto não navega, por causa da guarda `pathname !== "/"` (`useTouchGestures.ts:34`), então o mapa do painel inicial não é afetado | Um gesto, um voltar; arrastar o mapa de uma tela interna não navega |
+| ✅ 162 | Gesto nativo respeitado e mapa livre | Onde o sistema já tem gesto de voltar, não registrar o próprio (etapa 028); e aplicar o `data-no-swipe` que o hook já verifica (`useTouchGestures.ts:13`) e **nenhum elemento usa**, no mapa de `RastreamentoMotorista.tsx:190` e nos mapas de telas internas — na raiz o gesto não navega, por causa da guarda `pathname !== "/"` (`useTouchGestures.ts:34`), então o mapa do painel inicial não é afetado | Um gesto, um voltar; arrastar o mapa de uma tela interna não navega |
 | 163 | Gesto para abrir o menu | Deslizar da borda esquerda abre o menu no celular, com a mesma animação do botão | Menu alcançável com uma mão |
 | 164 | Rolagem com puxar para atualizar | Nas listagens em celular, puxar para baixo recarrega a consulta e mostra o estado de atualização | Operador atualiza a fila sem procurar botão |
 | 165 | Tablet com layout próprio | Entre 769px e 1024px, sidebar em modo ícone e tabela com menos colunas, em vez de herdar o desktop | Tablet deixa de ser um desktop apertado |
