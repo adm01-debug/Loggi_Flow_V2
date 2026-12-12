@@ -187,6 +187,21 @@ As 200 etapas trazem a lista completa; abaixo as seis decisões que organizam to
 
 ---
 
+> **Segundo lote, 2026-12-13** (mesmo critério do lote anterior: arquivo aberto e comportamento conferido):
+>
+> | Etapa | O que foi conferido |
+> | --- | --- |
+> | 016 | `useNavigationHistory.tsx:301` — título da aba no hook público, vale com ou sem provider |
+> | 019 | `ProtectedRoute.tsx:115` — sem permissão mostra explicação em vez de jogar em "/" |
+> | 028 | `useTouchGestures.ts:5` — gesto usa o mesmo `goBack` do botão |
+> | 030 | `ErrorBoundary.tsx:101` — sem histórico o "Voltar ao Seguro" leva à home |
+> | 073 | `Clientes.tsx:383` e `Coletas.tsx:217` — exclusão lógica com "Desfazer" no aviso |
+> | 080 | `dialog.tsx:43,227` — modal de tela inteira no celular, rodapé sempre visível |
+> | 082 | `ConfirmProvider.tsx:18` — rótulo do botão diz o que acontece ("Excluir", "Arquivar") |
+> | 107 | `App.tsx:293` — um só sistema de aviso (`Sonner`), sem Toaster sobreposto |
+> | 108 | `useRodonavesTracking.tsx:162` — texto de falha pelo catálogo, não mensagem seca |
+> | 116 | `Notificacoes.tsx:87` e `KanbanEntregas.tsx:305` — resposta imediata com reversão se falhar |
+
 > **Lote fechado em 2026-12-13** (evidência conferida arquivo a arquivo, não só o checkmark):
 >
 > | Etapa | O que foi conferido |
@@ -226,10 +241,10 @@ Sem esta fase, toda melhoria de navegação é aplicada em quatro lugares difere
 | 013 | Histórico em provider único | `useNavigationHistory` é chamado em 7 lugares (`App.tsx:111`, `Header.tsx:38`, `MobileBottomNav.tsx:109`, `PageBackButton.tsx:19`, `Breadcrumbs.tsx:137`, `RecentlyVisited.tsx:17`, `PageTransition.tsx:36`) e cada instância tem sua própria pilha e seu próprio `directionRef` (`:66,:68`); virar `NavigationProvider` montado uma vez, com os demais consumindo o contexto | Todas as superfícies leem o mesmo histórico |
 | 014 | Um `page_view` por navegação | O `insert` em `security_events` (`useNavigationHistory.tsx:109-121`, dentro do efeito que começa em `:70`) roda em cada instância montada, multiplicando registros por navegação; mover para o provider | Uma linha por navegação, conferida por query |
 | 015 | Estado da sidebar persistente | `AppSidebar.tsx:203` usa `useState(false)`; persistir (ou adotar o `SidebarProvider` de `ui/sidebar.tsx`, que já traz cookie `sidebar:state` e atalho Ctrl+B em `:21,:26` e hoje só é re-exportado pelo barril, sem nenhum consumidor) | Recarregar mantém a sidebar como o usuário deixou |
-| 016 | Título da aba por rota | Só 2 páginas setam `document.title`; o provider passa a definir `"<label> · Loggi Flow"` a partir do registro | Histórico e abas do navegador ficam legíveis |
+| ✅ 016 | Título da aba por rota | Só 2 páginas setam `document.title`; o provider passa a definir `"<label> · Loggi Flow"` a partir do registro | Histórico e abas do navegador ficam legíveis |
 | 017 | Item ativo e seção aberta | Seção da sidebar abre conforme a rota atual (acordeão exclusivo hoje fecha o contexto); `aria-current="page"` no item ativo em desktop e mobile | Usuário vê onde está nas duas superfícies |
 | ✅ 018 | Itens sem permissão não aparecem | Filtrar por `requiresAdmin` (hoje `/seguranca` na bottom nav e "Auditoria Nexus" na sidebar aparecem para todos e levam a redirect mudo) | Usuário comum não vê link que não pode abrir |
-| 019 | Redirect sem permissão explicado | `ProtectedRoute.tsx:29-31` troca o `<Navigate to="/" replace>` silencioso por página 403 com explicação e dois caminhos (voltar / ir ao início) | Admin ausente vê motivo, não um salto inexplicado |
+| ✅ 019 | Redirect sem permissão explicado | `ProtectedRoute.tsx:29-31` troca o `<Navigate to="/" replace>` silencioso por página 403 com explicação e dois caminhos (voltar / ir ao início) | Admin ausente vê motivo, não um salto inexplicado |
 | 020 | Duplicatas e nomes divergentes | `/audit-trail` está em duas seções (`AppSidebar.tsx:163` e `:194`); "Coletas Compras" vs "Coletas", "Executivo" vs "Dashboard Executivo", "Dashboard SLA" vs "Painel SLA" | Um destino, um nome, em todas as superfícies |
 
 > **Etapa 011 fechada em 2026-12-11.** `PainelSLA.tsx` e `ExportacaoDados.tsx` renderizavam fora do
@@ -254,9 +269,9 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | ✅ 025 | Voltar do header | Único controle no desktop: ícone `ArrowLeft`, `aria-label` dinâmico ("Voltar para Envios"), tooltip com o destino, nunca escondido | Posição fixa em todas as 61 rotas |
 | ✅ 026 | `PageBackButton` resolvido | Ou vira `hidden md:flex` sem duplicar o header, ou é removido; a prop `fallbackPath` declarada e nunca lida (`PageBackButton.tsx:8`) passa a funcionar | Um só Voltar por viewport |
 | 027 | Voltar no mobile | Bottom nav mantém "Início" fixo e o Voltar sai do slot rotativo (hoje "Início" desaparece fora da raiz, `MobileBottomNav.tsx:150-165`) | Usuário sempre acha o início no celular |
-| 028 | Gesto de borda | `useTouchGestures.ts:33-37` dispara `navigate(-1)` na faixa 0–40px, a mesma do gesto nativo, protegido apenas por `pathname !== "/"` (`:34`): usar `goBack` com fallback, desligar onde o gesto nativo já existe e tirar `location` das dependências (`:50`), que hoje reinscreve os ouvintes a cada rota | Um swipe = um voltar |
+| ✅ 028 | Gesto de borda | `useTouchGestures.ts:33-37` dispara `navigate(-1)` na faixa 0–40px, a mesma do gesto nativo, protegido apenas por `pathname !== "/"` (`:34`): usar `goBack` com fallback, desligar onde o gesto nativo já existe e tirar `location` das dependências (`:50`), que hoje reinscreve os ouvintes a cada rota | Um swipe = um voltar |
 | ✅ 029 | Voltar no 404 | `NotFound.tsx:119-127` usa `navigate(-1)` cru, que não faz nada em acesso direto: usar `goBack`, oferecer início e busca | 404 nunca fica sem saída |
-| 030 | Voltar no ErrorBoundary | `ErrorBoundary.tsx:40-45` faz `history.back()` + reset em 100ms e pode voltar ao próprio erro; checar histórico e cair em `/` | "Voltar ao Seguro" nunca repete a tela quebrada |
+| ✅ 030 | Voltar no ErrorBoundary | `ErrorBoundary.tsx:40-45` faz `history.back()` + reset em 100ms e pode voltar ao próprio erro; checar histórico e cair em `/` | "Voltar ao Seguro" nunca repete a tela quebrada |
 | 031 | Ícone e texto padronizados | `ArrowLeft` para rota (`PageBackButton.tsx:40`, `Header.tsx:112`, `MobileBottomNav.tsx:151`, `NotFound.tsx:125`), `ChevronLeft` só para passo de wizard (hoje em `ErrorBoundary.tsx:93` e `OnboardingWizard.tsx:349`); texto "Voltar para <destino>" legível (hoje há "Voltar para Central_Node", `RastreamentoRealTime.tsx:251`) | Nenhuma variação fora do padrão |
 | 032 | Voltar em páginas de detalhe | Páginas com pai claro (`/rastreamento/:id`, `admin/*`, `conciliacao/*`, `cotacao-multicanal/*`, `dashboard-cotacoes/*`) declaram `parent` no registro e o Voltar usa esse destino | Voltar leva ao pai, não a uma tela aleatória |
 | 033 | Voltar com filtro preservado | Voltar para uma listagem restaura filtro, página e ordenação (depende da Fase 9) | Volta para a mesma linha que o usuário estava vendo |
@@ -398,16 +413,16 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 | 070 | Detalhe de ocorrência com rota | `/ocorrencias/:id` nos mesmos termos | — |
 | 071 ✅ | Confirmação única | `ConfirmProvider` existia completo (inclui exigir digitação e contagem regressiva) mas não estava montado — já corrigido: montado em `App.tsx` (PR #705) e adotado por `AlertasCusto`, `Notificacoes`, `ConfiguracoesFrete`, `WebhookManager`, `ScheduledReportsManager`, `AdminADR` | Primeiro uso de `useConfirm` funciona; `AlertDialog` solto sai dos 16 arquivos |
 | 072 | Toda exclusão confirma | Hoje excluem em um clique, sem nenhum diálogo: `AlertasCusto.tsx:549`, `Notificacoes.tsx:353`, `ConfiguracoesFrete.tsx:967`, `WebhookManager.tsx:92`, `ScheduledReportsManager.tsx:339`, `AdminADR.tsx:283` (exclusão física) e a ação em lote de `Notificacoes.tsx:282` (`.delete().in(...)`, `:170-178`). Todas passam pelo `useConfirm`, com o nome do registro no texto | Nenhuma exclusão em um clique |
-| 073 | Exclusão com desfazer `[AVALIAR]` | Onde a exclusão é lógica (`deleted_at`), o aviso de sucesso oferece "Desfazer" por 10 segundos. Levantar e decidir caso a caso as exclusões físicas: notificações (`Notificacoes.tsx:143-179`), decisões de arquitetura (`AdminADR.tsx:99-105`), alertas de custo (`useCostAlerts.tsx:273`), regras de frete (`ConfiguracoesFrete.tsx:139-145`), webhooks de cliente (`useClientWebhooks.tsx:92-95`) e relatórios agendados (`scheduled-reports/index.ts:55`) — cada uma vira exclusão lógica (pede coluna nova, decisão do dono) ou fica só com a confirmação da 072, registrado na tabela do plano | Cada exclusão tem destino escrito: desfazer ou confirmação, nada implícito |
+| ✅ 073 | Exclusão com desfazer `[AVALIAR]` | Onde a exclusão é lógica (`deleted_at`), o aviso de sucesso oferece "Desfazer" por 10 segundos. Levantar e decidir caso a caso as exclusões físicas: notificações (`Notificacoes.tsx:143-179`), decisões de arquitetura (`AdminADR.tsx:99-105`), alertas de custo (`useCostAlerts.tsx:273`), regras de frete (`ConfiguracoesFrete.tsx:139-145`), webhooks de cliente (`useClientWebhooks.tsx:92-95`) e relatórios agendados (`scheduled-reports/index.ts:55`) — cada uma vira exclusão lógica (pede coluna nova, decisão do dono) ou fica só com a confirmação da 072, registrado na tabela do plano | Cada exclusão tem destino escrito: desfazer ou confirmação, nada implícito |
 | 074 | Ações em lote conferem | `BulkActions` mostra quantos e quais registros serão afetados antes de executar | "Excluir 37 selecionados" diz o que são |
 | ✅ 075 | Saída protegida | `useConfirmExit` só registra `beforeunload` (F5 e fechar aba); o trecho de navegação interna é um comentário vazio (`useConfirmExit.ts:21-26`), então clicar no menu descarta o formulário em silêncio. Implementar o bloqueio de navegação interna — e `useBlocker` **não serve** enquanto o app usa `BrowserRouter` (`App.tsx:193`), que não é roteador de dados: ou migrar para `createBrowserRouter` (decisão de arquitetura, `[AVALIAR]`) ou interceptar na saída, cobrindo também os `NavLink` do menu (`AppSidebar.tsx:371,418`) e da barra inferior, não só as chamadas a `navigate` | Clicar no menu ou na barra inferior com formulário sujo pergunta antes |
 | ✅ 076 | Esc e clique fora conscientes | Não existe **nenhum** `onEscapeKeyDown`/`onInteractOutside`/`onPointerDownOutside` no `src` inteiro: todo modal de formulário descarta o preenchido em silêncio (ex.: `Clientes.tsx:916-941`, `PickupDialog.tsx:201,456`). Formulário sujo passa a pedir confirmação; leitura fecha direto | Ninguém perde um formulário por um clique no fundo |
 | 077 | Modal com nome acessível | 5 `DialogContent` sem `DialogTitle` (entre eles `OnboardingWizard`, `WelcomeModal`, `LevelUpModal`, `ImageUploader`): título visível ou `VisuallyHidden` | Radix para de avisar e o leitor de tela anuncia o diálogo |
 | 078 | Sem modal sobre modal | Mapear os casos de diálogo aninhado e trocar por etapa dentro do mesmo painel | Nenhuma pilha de dois modais |
 | 079 | Painel de detalhe no lugar de modal grande | `DetailSheet` (existe, sem uso) para visualizações longas, com largura confortável e scroll interno | Detalhe deixa de caber mal num modal central |
-| 080 | Modal utilizável no celular | Diálogos em tela cheia abaixo de `sm`, com cabeçalho fixo, rodapé de ações sempre visível e scroll interno | Ações não ficam fora da tela no celular |
+| ✅ 080 | Modal utilizável no celular | Diálogos em tela cheia abaixo de `sm`, com cabeçalho fixo, rodapé de ações sempre visível e scroll interno | Ações não ficam fora da tela no celular |
 | 081 | Foco e retorno | Foco inicial no primeiro campo (não no botão de fechar) e retorno ao gatilho ao fechar | Teclado volta de onde saiu |
-| 082 | Ações destrutivas distinguíveis | Botão destrutivo com rótulo que diz a ação ("Excluir cliente"), nunca só "Confirmar"; ação primária à direita, consistente | Usuário lê o que vai acontecer antes de clicar |
+| ✅ 082 | Ações destrutivas distinguíveis | Botão destrutivo com rótulo que diz a ação ("Excluir cliente"), nunca só "Confirmar"; ação primária à direita, consistente | Usuário lê o que vai acontecer antes de clicar |
 | 083 | Erro dentro do modal | Falha de salvamento aparece no próprio modal, preservando o que foi digitado, em vez de só um toast que desaparece | Nenhum formulário perdido por erro de rede |
 | 084 | Testes de modal | Voltar fecha; Atualizar reabre; Esc com dados pede confirmação; foco retorna ao gatilho | Quatro casos verdes nas telas do lote 1 |
 
@@ -450,10 +465,10 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
-| 107 | Um sistema de aviso | Migrar os 19 usos do aviso antigo para o atual e remover o segundo `Toaster` de `App.tsx:191`; um lugar define posição, duração e estilo | Dois avisos nunca mais aparecem empilhados |
+| ✅ 107 | Um sistema de aviso | Migrar os 19 usos do aviso antigo para o atual e remover o segundo `Toaster` de `App.tsx:191`; um lugar define posição, duração e estilo | Dois avisos nunca mais aparecem empilhados |
 
 > **Andamento (agente, 2026-12-08).** Feitas agora: 101 (o tour guarda a etapa e a dispensa por usuário no navegador e o `useOnboarding` voltou a ser a fonte única de `showWizard`) e 102 (fechar é lembrado, o painel sai da tela e o menu ganhou "Retomar tour", via `reabrirOnboarding` injetado em `AppSidebar` por `MainLayout`). 112 feito: existe `src/components/common/ErrorState.tsx` (título, explicação, detalhe, "Tentar novamente" e caminho alternativo) com teste. 113 fechado: todas as 25 telas que restavam com `EmptyState variant="error"` usam o `ErrorState` com repetir religado ao `refetch` quando a tela tem consulta (ver bloco da 113). 120 feito: existiam duas barras de carregamento globais (`NavigationProgressBar` em `App.tsx` e `GlobalLoadingBar` em `MainLayout`, esta sempre por cima porque vinha depois no DOM com `z-[9999]`); a `GlobalLoadingBar` foi removida e ficou só a do router. 121 feito: `AppRoutes` chama `useAnunciarRota`, que usa `useRouteAnnouncer` e fala o nome da tela do menu a cada troca de rota (antes o leitor de tela não era avisado). 119 feito no `PageTransition`: com "reduzir movimento" (do sistema ou salvo), a troca de tela vira desvanecer de 0,12 s, sem deslocamento/desfoque/giro. Abertas nesta fase: 108-109 (catálogo de mensagens), 110-111 (erro de rede e código), 114-118 (esqueleto, carregamento de ação, otimismo, transição real só na entrada).
-| 108 | Mensagem de erro que informa | Catálogo de mensagens: o que falhou, por que e o que fazer; substitui os 83 "Erro ao..." sem detalhe, começando pelas 10 telas mais usadas | Usuário sabe se deve tentar de novo ou chamar suporte |
+| ✅ 108 | Mensagem de erro que informa | Catálogo de mensagens: o que falhou, por que e o que fazer; substitui os 83 "Erro ao..." sem detalhe, começando pelas 10 telas mais usadas | Usuário sabe se deve tentar de novo ou chamar suporte |
 | 109 | Mensagem de erro — lote 2 | Demais telas e hooks | Nenhum aviso de uma palavra |
 | ✅ 110 | Erro de rede diferenciado | Sem conexão, tempo esgotado e erro do servidor têm mensagens e ações distintas (tentar de novo, aguardar, avisar suporte) | Queda de rede deixa de parecer bug do sistema |
 | ✅ 111 | Erro com identificador | Falha inesperada mostra um código curto que também vai para o monitoramento, para o suporte achar o caso | Suporte localiza o erro pelo código que o usuário leu |
@@ -461,7 +476,7 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 | ✅ 113 | Estado de erro nas listagens | Adotar nas 10 listagens principais | Tela com falha mostra o que houve e o botão de repetir |
 | 114 | Estado de carregamento igual | `Skeleton` com a forma do conteúdo real (tabela, cartão, gráfico) nas 20 telas mais lentas; nunca a tela saltar do vazio para o cheio | Sem "pisca" na entrada das telas |
 | 115 | Carregamento de ação | Botão que dispara requisição mostra pendência e bloqueia duplo clique em todos os formulários | Nenhum envio duplicado por clique ansioso |
-| 116 | Atualização otimista nas ações rápidas | Hoje não há nenhuma (`onMutate` não aparece no código): aplicar em marcar como lido, favoritar, mudar status no kanban, com reversão em caso de falha | Ação rápida responde na hora |
+| ✅ 116 | Atualização otimista nas ações rápidas | Hoje não há nenhuma (`onMutate` não aparece no código): aplicar em marcar como lido, favoritar, mudar status no kanban, com reversão em caso de falha | Ação rápida responde na hora |
 | 117 | Confirmação visível do que mudou | Após salvar, destacar a linha alterada na lista por alguns segundos, em vez de só um aviso que passa | Usuário vê o efeito, não só a mensagem |
 | 118 ✅ | Transição coerente | `PageTransition` passou a animar uma única vez, ao redor das rotas (`PageTransition.tsx:100`), em vez de 4 páginas com `AnimatePresence` que nunca via a saída | Navegação tem o mesmo ritmo, ou nenhuma animação fingida |
 | 119 ✅ | Movimento respeita a preferência | `ReducedMotion.tsx` grava `data-reduce-motion`; `movimentoReduzido.css` já reage a essa marca e a `@media (prefers-reduced-motion)`, e `PageTransition.tsx:130-151` reduz a animação quando ativo | Transições e brilhos param com a preferência do sistema |
