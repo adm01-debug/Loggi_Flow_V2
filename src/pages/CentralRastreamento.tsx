@@ -23,8 +23,14 @@ import {
 } from "@/hooks/logistics/useUnifiedTracking";
 import { useDelayPrediction } from "@/hooks/logistics/useDelayPrediction";
 import {
+  avaliarSituacaoDaRemessa,
+  ROTULO_SITUACAO,
+  type SituacaoDaRemessa,
+} from "@/lib/rodonaves/situacaoDaRemessa";
+import {
   Radar,
   Truck,
+  ShieldAlert,
   Package,
   AlertTriangle,
   Clock,
@@ -37,7 +43,7 @@ import {
 import { cn } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 
 const FILTER_TABS: {
@@ -101,7 +107,31 @@ export default function CentralRastreamento() {
     summary: predSummary,
   } = useDelayPrediction();
 
-  const pagination = usePaginacaoNaUrl(shipments, { initialPageSize: 20 });
+  // Etapa 063/064: classificação operacional de cada envio (parado, atrasado,
+  // ocorrência, extravio) e filtro por essa classificação.
+  const situacoes = useMemo(() => {
+    const mapa = new Map<string, SituacaoDaRemessa>();
+    for (const envio of shipments) mapa.set(envio.id, avaliarSituacaoDaRemessa(envio));
+    return mapa;
+  }, [shipments]);
+  const [situacaoFiltrada, gravarSituacao] = useUrlState("situacao", "todas");
+  const enviosVisiveis = useMemo(() => {
+    if (situacaoFiltrada === "todas") return shipments;
+    return shipments.filter(
+      (envio) => situacoes.get(envio.id) === situacaoFiltrada,
+    );
+  }, [shipments, situacoes, situacaoFiltrada]);
+  const contagemPorSituacao = useMemo(() => {
+    const contagem: Record<string, number> = {};
+    for (const envio of shipments) {
+      const situacao = situacoes.get(envio.id) ?? "em_andamento";
+      contagem[situacao] = (contagem[situacao] ?? 0) + 1;
+    }
+    return contagem;
+  }, [shipments, situacoes]);
+  const problemas = (contagemPorSituacao.extravio ?? 0) + (contagemPorSituacao.ocorrencia ?? 0);
+
+  const pagination = usePaginacaoNaUrl(enviosVisiveis, { initialPageSize: 20 });
   // Etapa 144: linha marcada com Espaco, para o operador achar onde parou.
   const [linhaMarcada, setLinhaMarcada] = useState<string | null>(null);
 
@@ -200,6 +230,61 @@ export default function CentralRastreamento() {
         </div>
 
         {/* Exception Alert */}
+        {/* Etapa 063/064: situação operacional por envio (parado, atrasado,
+            ocorrência, extravio) com filtro e contador. */}
+        {problemas > 0 && (
+          <Card className="border-warning/30 bg-warning/5">
+            <CardContent className="pt-4 flex items-center gap-3 flex-wrap">
+              <ShieldAlert className="w-5 h-5 text-warning" />
+              <span className="text-sm font-medium">
+                {problemas} envio(s) com problema na trilha
+              </span>
+              <div className="flex flex-wrap gap-1 ml-auto">
+                {(
+                  ["extravio", "ocorrencia", "atrasado", "parado"] as const
+                ).map((situacao) =>
+                  (contagemPorSituacao[situacao] ?? 0) > 0 ? (
+                    <Badge
+                      key={situacao}
+                      variant="outline"
+                      className={cn("text-[10px] cursor-pointer", ROTULO_SITUACAO[situacao].classe)}
+                      onClick={() => gravarSituacao(situacao)}
+                    >
+                      {ROTULO_SITUACAO[situacao].rotulo}:{" "}
+                      {contagemPorSituacao[situacao]}
+                    </Badge>
+                  ) : null,
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">Situação:</span>
+          <Button
+            variant={situacaoFiltrada === "todas" ? "secondary" : "ghost"}
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() => gravarSituacao("todas")}
+          >
+            Todas ({shipments.length})
+          </Button>
+          {(
+            ["extravio", "ocorrencia", "atrasado", "parado", "em_andamento", "entregue"] as const
+          ).map((situacao) => (
+            <Button
+              key={situacao}
+              variant={situacaoFiltrada === situacao ? "secondary" : "ghost"}
+              size="sm"
+              className="h-7 text-xs"
+              onClick={() => gravarSituacao(situacao)}
+            >
+              {ROTULO_SITUACAO[situacao].rotulo} ({contagemPorSituacao[situacao] ?? 0})
+            </Button>
+          ))}
+        </div>
+
         {summary.atrasados > 0 && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -384,6 +469,26 @@ export default function CentralRastreamento() {
                           {s.statusLabel}
                         </Badge>
                       ),
+                    },
+                    {
+                      key: "situacao",
+                      header: "Situação",
+                      priority: 2,
+                      headClassName: "text-center",
+                      render: (s) => {
+                        const situacao = situacoes.get(s.id) ?? "em_andamento";
+                        return (
+                          <Badge
+                            variant="outline"
+                            className={cn(
+                              "text-[10px]",
+                              ROTULO_SITUACAO[situacao].classe,
+                            )}
+                          >
+                            {ROTULO_SITUACAO[situacao].rotulo}
+                          </Badge>
+                        );
+                      },
                     },
                     {
                       key: "previsao",

@@ -45,6 +45,7 @@ const CalendarioLogistico = lazy(() => import("./pages/CalendarioLogistico"));
 const CotacaoFrete = lazy(() => import("./pages/CotacaoFrete"));
 const CustosDashboard = lazy(() => import("./pages/CustosDashboard"));
 const AlertasCusto = lazy(() => import("./pages/AlertasCusto"));
+const DossieRenegociacao = lazy(() => import("./pages/DossieRenegociacao"));
 const MapaRotas = lazy(() => import("./pages/MapaRotas"));
 const RastreamentoMotorista = lazy(
   () => import("./pages/RastreamentoMotorista"),
@@ -204,6 +205,7 @@ function AppRoutes() {
         <Route path="/cotacao-frete" element={<ProtectedRoute><CotacaoFrete /></ProtectedRoute>} />
         <Route path="/custos" element={<ProtectedRoute><CustosDashboard /></ProtectedRoute>} />
         <Route path="/alertas-custo" element={<ProtectedRoute><AlertasCusto /></ProtectedRoute>} />
+        <Route path="/dossie-renegociacao" element={<ProtectedRoute><DossieRenegociacao /></ProtectedRoute>} />
         <Route path="/mapa-rotas" element={<ProtectedRoute><MapaRotas /></ProtectedRoute>} />
         <Route path="/rastreamento-motorista" element={<ProtectedRoute><RastreamentoMotorista /></ProtectedRoute>} />
         <Route path="/notificacoes" element={<ProtectedRoute><Notificacoes /></ProtectedRoute>} />

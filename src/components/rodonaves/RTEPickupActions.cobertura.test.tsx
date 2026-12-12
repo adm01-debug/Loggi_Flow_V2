@@ -7,6 +7,8 @@ const { rteMock, confirmMock, toastError } = vi.hoisted(() => ({
     reschedulePickup: vi.fn(),
     getAvailablePickupDates: vi.fn(),
     getPickupByProtocol: vi.fn(),
+    createPickupByQuotation: vi.fn(),
+    pickupRescheduleOrFinalize: vi.fn(),
     isCanceling: false,
     isRescheduling: false,
     pickupResult: undefined as unknown,
@@ -18,6 +20,12 @@ const { rteMock, confirmMock, toastError } = vi.hoisted(() => ({
 
 vi.mock("@/hooks/logistics/useRodonavesTracking", () => ({
   useRodonavesTracking: () => rteMock,
+}));
+
+// Etapa 076: a criacao por cotacao so aparece com a flag ligada.
+const flagMock = vi.hoisted(() => ({ ligada: false }));
+vi.mock("@/hooks/security/useFeatureFlags", () => ({
+  useFeatureFlag: () => ({ isEnabled: flagMock.ligada, isLoading: false }),
 }));
 
 vi.mock("@/components/common/ConfirmProvider", () => ({
@@ -35,6 +43,8 @@ function resetRte() {
   rteMock.reschedulePickup.mockReset();
   rteMock.getAvailablePickupDates.mockReset();
   rteMock.getPickupByProtocol.mockReset();
+  rteMock.createPickupByQuotation.mockReset();
+  rteMock.pickupRescheduleOrFinalize.mockReset();
   rteMock.isCanceling = false;
   rteMock.isRescheduling = false;
   rteMock.pickupResult = undefined;
@@ -49,6 +59,107 @@ describe("RTEPickupActions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     resetRte();
+  });
+
+  it("sem a flag da etapa 076, a criação por cotação fica escondida", () => {
+    flagMock.ligada = false;
+    render(<RTEPickupActions coletaId="c1" />);
+    expect(screen.queryByRole("button", { name: /Criar pela cotação/ })).toBeNull();
+  });
+
+  it("com a flag ligada, cria a coleta pela cotação e manda o coletaId", () => {
+    flagMock.ligada = true;
+    const onActionComplete = vi.fn();
+    render(
+      <RTEPickupActions coletaId="c1" onActionComplete={onActionComplete} />,
+    );
+
+    act(() => {
+      fireEvent.click(botao(/Criar pela cotação/));
+    });
+    act(() => {
+      fireEvent.change(screen.getByPlaceholderText("Ex: QT-12345"), {
+        target: { value: "QT-777" },
+      });
+    });
+    act(() => {
+      fireEvent.click(botao(/^Criar coleta$/));
+    });
+
+    expect(rteMock.createPickupByQuotation).toHaveBeenCalledWith({
+      body: { QuotationId: "QT-777" },
+      coletaId: "c1",
+    });
+    expect(onActionComplete).toHaveBeenCalled();
+    flagMock.ligada = false;
+  });
+
+  it("protocolo salvo na coleta já vem preenchido no campo", () => {
+    flagMock.ligada = false;
+    render(<RTEPickupActions protocoloInicial="55" />);
+    expect(campoProtocolo()).toHaveValue(55);
+  });
+
+  it("ocorrência sem motivo não é enviada", () => {
+    render(<RTEPickupActions pickupIdInicial="900" />);
+    act(() => {
+      fireEvent.click(botao(/Ocorrência/));
+    });
+    act(() => {
+      fireEvent.click(botao(/Registrar ocorrência/));
+    });
+
+    expect(rteMock.pickupRescheduleOrFinalize).not.toHaveBeenCalled();
+    expect(toastError).toHaveBeenCalledWith("Escolha o motivo da baixa");
+  });
+
+  it("ocorrência com motivo manda id, motivo, observação e finalização", () => {
+    const onActionComplete = vi.fn();
+    render(
+      <RTEPickupActions pickupIdInicial="900" onActionComplete={onActionComplete} />,
+    );
+    act(() => {
+      fireEvent.click(botao(/Ocorrência/));
+    });
+    act(() => {
+      fireEvent.change(screen.getByPlaceholderText("Ex: 1"), {
+        target: { value: "7" },
+      });
+      fireEvent.change(screen.getByPlaceholderText("O que aconteceu no portão"), {
+        target: { value: "portão fechado" },
+      });
+    });
+    act(() => {
+      fireEvent.click(botao(/Registrar ocorrência/));
+    });
+
+    expect(rteMock.pickupRescheduleOrFinalize).toHaveBeenCalledWith({
+      pickupId: 900,
+      writeoffId: 7,
+      writeoffObservation: "portão fechado",
+      finalizingOccurrence: true,
+    });
+    expect(onActionComplete).toHaveBeenCalled();
+  });
+
+  it("desmarcar finalizar mantém a coleta aberta", () => {
+    render(<RTEPickupActions pickupIdInicial="900" />);
+    act(() => {
+      fireEvent.click(botao(/Ocorrência/));
+    });
+    act(() => {
+      fireEvent.change(screen.getByPlaceholderText("Ex: 1"), {
+        target: { value: "7" },
+      });
+      fireEvent.click(screen.getByRole("checkbox"));
+    });
+    act(() => {
+      fireEvent.click(botao(/Registrar ocorrência/));
+    });
+
+    expect(rteMock.pickupRescheduleOrFinalize).toHaveBeenCalledWith(
+      expect.objectContaining({ finalizingOccurrence: false }),
+    );
   });
 
   it("desabilita as ações enquanto não há protocolo", () => {

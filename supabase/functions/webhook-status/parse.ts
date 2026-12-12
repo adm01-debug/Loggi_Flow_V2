@@ -8,8 +8,9 @@ import {
 export const ALLOWED_ACTIONS = [
   "notify_status_change",
   "list_webhooks",
+  // Etapa 176: reenvio de uma entrega anterior (historico em webhook_deliveries).
+  "redeliver",
 ] as const;
-
 export const ALLOWED_ENTITIES = ["entrega", "coleta"] as const;
 
 export interface StatusChangeData {
@@ -25,6 +26,7 @@ export interface StatusChangeData {
 
 export type ParsedWebhookStatusRequest =
   | { action: "notify_status_change"; data: StatusChangeData }
+  | { action: "redeliver"; data: { delivery_id: string } }
   | { action: "list_webhooks" };
 
 /**
@@ -37,6 +39,15 @@ export function parseWebhookStatusInput(
 ): ParsedWebhookStatusRequest {
   const action = requireEnum(body, "action", ALLOWED_ACTIONS);
   if (action === "list_webhooks") return { action };
+
+  /** Reenvio: so o id da entrega ja registrada em `webhook_deliveries`. */
+  if (action === "redeliver") {
+    const data = requireRecord(body, "data");
+    return {
+      action,
+      data: { delivery_id: requireString(data, "delivery_id") },
+    };
+  }
 
   const data = requireRecord(body, "data");
   // `entity` ausente = entrega: os chamadores antigos (e o front) não mandam o campo.

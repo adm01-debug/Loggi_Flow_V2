@@ -90,3 +90,51 @@ describe("mensagemDeFalha (etapas 108-110)", () => {
     expect(mensagemDeFalha("x", { status: 504 }).acao).toBe("aguardar");
   });
 });
+
+describe("etapa 075 item 3: 403 no reagendamento da coleta", () => {
+  it("aponta as datas disponiveis em vez de mandar pedir acesso", () => {
+    const m = mensagemDeFalha("erro ao reagendar a coleta", { status: 403 });
+
+    expect(m.explicacao).toMatch(/não liberou o reagendamento/i);
+    expect(m.oQueFazer).toMatch(/Datas disponíveis/);
+    expect(m.oQueFazer).not.toMatch(/administrador/i);
+  });
+
+  it("403 em outra acao continua pedindo liberacao de acesso", () => {
+    const m = mensagemDeFalha("salvar a transportadora", { status: 403 });
+
+    expect(m.oQueFazer).toMatch(/administrador/i);
+  });
+});
+
+describe("etapa 044: cotacao vencida na transportadora", () => {
+  it("explica que precisa recotar antes de repetir", () => {
+    const m = mensagemDeFalha(
+      "atualizar o contato",
+      new Error("Cotação expirada na Rodonaves"),
+    );
+
+    expect(m.explicacao).toBe("A cotação na transportadora já venceu.");
+    expect(m.oQueFazer).toMatch(/Recotar/);
+    expect(m.acao).toBe("repetir");
+    expect(m.detalhe).toContain("expirada");
+  });
+
+  it("reconhece o texto em ingles da API", () => {
+    const m = mensagemDeFalha(
+      "vincular a NF-e",
+      new Error("Quotation expired: validity 2026-12-01"),
+    );
+
+    expect(m.explicacao).toBe("A cotação na transportadora já venceu.");
+  });
+
+  it("prazo vencido de outro assunto nao vira cotacao", () => {
+    const m = mensagemDeFalha(
+      "salvar o contrato",
+      new Error("Contrato vencido em 2025"),
+    );
+
+    expect(m.explicacao).not.toBe("A cotação na transportadora já venceu.");
+  });
+});

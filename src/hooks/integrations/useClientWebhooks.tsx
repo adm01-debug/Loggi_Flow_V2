@@ -139,6 +139,29 @@ export function useClientWebhooks() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const redeliverDelivery = useMutation({
+    // Etapa 176: reenvio de uma tentativa anterior. O dispatcher assina de novo
+    // (HMAC) e grava a nova tentativa em `webhook_deliveries`, preservando o historico.
+    mutationFn: async (deliveryId: string) => {
+      const { data, error } = await supabase.functions.invoke("webhook-status", {
+        body: { action: "redeliver", data: { delivery_id: deliveryId } },
+      });
+      if (error) throw error;
+      const resposta = data as { success?: boolean; status?: number } | null;
+      if (!resposta?.success) {
+        throw new Error(
+          `Reenvio recusado pelo destino (HTTP ${resposta?.status ?? "?"})`,
+        );
+      }
+      return resposta;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["webhook-deliveries"] });
+      toast.success("Webhook reenviado!");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   return {
     webhooks,
     deliveries,
@@ -150,5 +173,6 @@ export function useClientWebhooks() {
     createWebhook,
     toggleWebhook,
     deleteWebhook,
+    redeliverDelivery,
   };
 }

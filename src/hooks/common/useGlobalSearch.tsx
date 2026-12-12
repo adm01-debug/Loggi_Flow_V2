@@ -151,7 +151,9 @@ export function useGlobalSearch(options: UseGlobalSearchOptions = {}) {
       systemPages.forEach((p) => {
         if (
           p.title.toLowerCase().includes(searchQuery) ||
-          p.subtitle.toLowerCase().includes(searchQuery)
+          p.subtitle.toLowerCase().includes(searchQuery) ||
+          // Etapa 136: quem digita o slug da rota ("sla-dashboard") tambem acha.
+          p.url.toLowerCase().includes(searchQuery)
         ) {
           allResults.push(p);
         }

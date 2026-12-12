@@ -848,6 +848,8 @@ export function PickupDetailsDialog({
                 <div className="rounded-[2rem] bg-white/5 border border-white/10 p-6">
                   <RTEPickupActions
                     coletaId={pickup.id}
+                    protocoloInicial={pickup.protocolo_cotacao ?? null}
+                    pickupIdInicial={pickup.id_coleta_transportadora ?? null}
                     onActionComplete={onStatusUpdate}
                   />
                 </div>

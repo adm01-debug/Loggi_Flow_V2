@@ -84,8 +84,10 @@ export default function ResetPassword() {
       toast({ title: "Senha redefinida com sucesso!" });
       
       // Redirect after 2 seconds
+      // Etapa 038: saida pos-salvar usa replace — o Voltar nao pode reabrir o
+      // formulario de senha que ja foi enviado.
       setTimeout(() => {
-        navigate("/");
+        navigate("/", { replace: true });
       }, 2000);
     }
   };

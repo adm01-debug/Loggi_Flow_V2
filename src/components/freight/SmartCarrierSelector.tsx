@@ -1,5 +1,7 @@
 /* eslint-disable max-lines */
 import { useState } from "react";
+import { RegrasPreferencia } from "./RegrasPreferencia";
+import type { RegrasPreferenciaPayload } from "@/lib/regrasPreferencia";
 import {
   Card,
   CardContent,
@@ -82,6 +84,9 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
   const { isLoading, result, analyzeCarriers, clearResult } =
     useSmartCarrierSelection();
 
+  // Etapa 157: regra escolhida na tela vai junto no payload.
+  const [regras, setRegras] = useState<RegrasPreferenciaPayload | undefined>();
+
   const [formData, setFormData] = useState({
     estado_destino: "",
     peso_kg: "",
@@ -99,6 +104,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
       peso_kg: parseFloat(formData.peso_kg),
       urgencia: formData.urgencia,
       tipo_carga: formData.tipo_carga || undefined,
+      regras,
     });
   };
 
@@ -244,6 +250,14 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
               </Button>
             </div>
           </div>
+          <details className="mt-4">
+            <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
+              Regras do cliente/produto
+            </summary>
+            <div className="mt-2">
+              <RegrasPreferencia onMudar={setRegras} />
+            </div>
+          </details>
         </CardContent>
       </Card>
 
@@ -320,6 +334,15 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                         <CardTitle className="flex items-center gap-2 mt-2">
                           <Truck className="h-5 w-5 text-muted-foreground" />
                           {rec.nome}
+                          {rec.fonte === "tabela" && (
+                            <Badge
+                              variant="outline"
+                              className="text-[11px] font-normal"
+                              title="Preco de tabela: a cotacao real desta transportadora nao respondeu"
+                            >
+                              tabela
+                            </Badge>
+                          )}
                         </CardTitle>
                       </CardHeader>
 
@@ -347,6 +370,19 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                               <p className="font-semibold">
                                 {rec.prazoDias} dias
                               </p>
+                              {rec.prazoRealMedio != null &&
+                                rec.prazoRealMedio !== rec.prazoDias && (
+                                  <p
+                                    className={`text-[11px] ${
+                                      rec.prazoRealMedio > rec.prazoDias
+                                        ? "text-destructive"
+                                        : "text-success"
+                                    }`}
+                                    title="Prazo corrigido pelos desvios do historico de entregas"
+                                  >
+                                    historico: {rec.prazoRealMedio} dias
+                                  </p>
+                                )}
                             </div>
                           </div>
 
@@ -420,6 +456,73 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 );
               })}
             </div>
+          </motion.div>
+        )}
+
+        {result && (result.regrasAplicadas?.length ?? 0) > 0 && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <Card className="border-primary/20 bg-primary/5">
+              <CardContent className="pt-4">
+                <p className="text-xs font-medium">Regras aplicadas</p>
+                <ul className="mt-1 list-inside list-disc text-xs text-muted-foreground">
+                  {result.regrasAplicadas!.map((regra) => (
+                    <li key={regra}>{regra}</li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {result && (result.descartadas?.length ?? 0) > 0 && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <Card className="border-muted bg-muted/30">
+              <CardContent className="pt-4">
+                <details>
+                  <summary className="cursor-pointer text-sm font-medium text-muted-foreground">
+                    {result.descartadas!.length} transportadora(s) fora por
+                    restricao
+                  </summary>
+                  <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+                    {result.descartadas!.map((item) => (
+                      <li key={item.carrierId}>
+                        <span className="font-medium text-foreground">
+                          {item.nome}
+                        </span>
+                        {" \u2014 "}
+                        {item.motivo}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {result && (result.falhasCotacao?.length ?? 0) > 0 && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <Card className="border-warning/30 bg-warning/5">
+              <CardContent className="pt-4">
+                <details>
+                  <summary className="cursor-pointer text-sm font-medium text-muted-foreground">
+                    {result.falhasCotacao!.length} cotacao(oes) real(is)
+                    indisponivel(is) - usando preco de tabela
+                  </summary>
+                  <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+                    {result.falhasCotacao!.map((item) => (
+                      <li key={item.carrierId}>
+                        <span className="font-medium text-foreground">
+                          {item.nome}
+                        </span>
+                        {" - "}
+                        {item.motivo}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </CardContent>
+            </Card>
           </motion.div>
         )}
 

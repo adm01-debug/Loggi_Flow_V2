@@ -9,6 +9,7 @@ import { getWeatherForRoutes } from "../_shared/weather.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { isFlagDisabled } from "../_shared/featureFlags.ts";
 import { requireUser } from "../_shared/auth.ts";
+import { atrasoEmDiasUteis } from "../_shared/diasUteis.ts";
 
 const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY")!;
 
@@ -196,6 +197,10 @@ export const handler = async (req: Request) => {
       delayRate = (delayed / historicalDeliveries.length) * 100;
     }
 
+    // Etapa 060 item 3: o critério da RTE é prazo em dias úteis. Só
+    // `dias_em_transito` (corrido) fazia um frete parado no fim de semana
+    // parecer mais atrasado do que é, e a IA errava o risco para cima.
+    const referencia = new Date();
     const entregasForAnalysis = (entregas || []).map((e: any) => ({
       id: e.id,
       numero: e.numero_entrega,
@@ -211,6 +216,7 @@ export const handler = async (req: Request) => {
               (1000 * 60 * 60 * 24),
           )
         : 0,
+      dias_uteis_em_atraso: atrasoEmDiasUteis(e.previsao_entrega, referencia),
     }));
 
     const coletasForAnalysis = (coletas || []).map((c: any) => ({
@@ -220,6 +226,7 @@ export const handler = async (req: Request) => {
       previsao: c.data_prevista_coleta,
       status: c.status,
       transportadora: c.transportadoras?.nome_fantasia || "N/A",
+      dias_uteis_em_atraso: atrasoEmDiasUteis(c.data_prevista_coleta, referencia),
     }));
 
     // Sem nada em transito nao ha o que prever, e a analise custa uma chamada
@@ -272,6 +279,7 @@ export const handler = async (req: Request) => {
       stats: { delayRate: delayRate.toFixed(1), occurrences: occurrenceStats },
       clima: weather.summary,
     })}
+    Em "dias_uteis_em_atraso" está o atraso em dias úteis (0 = no prazo, critério da transportadora; ignore "dias_em_transito" para julgar atraso).
     Retorne um JSON array (max 10 itens críticos). Para "fatores", use APENAS estes nomes: "clima", "historico_transportadora", "distancia", "horario", "sazonalidade", "ocorrencias_recentes", "tempo_transito". Peso 0-100, impacto "positivo"|"negativo"|"neutro":
     [{
       "id": "uuid",

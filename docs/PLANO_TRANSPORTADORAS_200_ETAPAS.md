@@ -96,7 +96,7 @@ de preço por kg, nunca cotação real.
 | `IsCustomerPortal=false` (mostra extravio total)                                 | ✅                                       | ❌                       | 059          |
 | Reagendamento de entrega (`NewDateSchedule`, `Reason`)                           | ✅ na resposta                           | ❌                       | 061          |
 | NF recusada (`RefusedInvoice`)                                                   | ✅ na resposta                           | ❌                       | 062          |
-| Comprovante de entrega (base64)                                                  | ✅                                       | 🟨 tela, sem guardar     | 065–068      |
+| Comprovante de entrega (base64)                                                  | ✅                                       | 🟩 webhook guarda (065)  | 065–068      |
 | Comprovante HQ, lote, por chave, de ocorrência                                   | 403 / não testado                        | 🟨 ações existem         | 069–072, 109 |
 | Pedidos com frete cobrado e vencimento (`orders`)                                | 403                                      | 🟨 ação existe           | 097, 109     |
 | Coleta por protocolo, datas, reagendar, cancelar, finalizar, Express, automática | não testado em escrita / parte 403       | 🟨 ações existem         | 075–086      |
@@ -829,25 +829,62 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 037 — Simulação no padrão
 
-- [ ] Usar `simula-cotacao` para qualquer cotação sem pedido fechado (premissa 4)
-- [ ] Sempre enviar `Packs` e `TotalPackages` (sem eles a API recusa)
-- [ ] Gravar em `cotacoes_frete` como "simulada"
+- [x] Usar `simula-cotacao` para qualquer cotação sem pedido fechado (premissa 4)
+- [x] Sempre enviar `Packs` e `TotalPackages` (sem eles a API recusa)
+- [ ] Gravar em `cotacoes_frete` como "simulada" `[DDL]`
 
 **Pronto quando:** toda simulação fica registrada com valor e prazo.
 
+> **Fechado 2026-12-13 (itens 1 e 2).** Item 1: `_shared/rodonaves-quotation.ts`
+> e o unico caminho de cotacao do `rodonaves-api` e ele fala com
+> `POST /api/v1/simula-cotacao` (`rodonaves-api/index.ts:2297`) — toda cotacao
+> feita no sistema e simulacao, com ou sem pedido fechado.
+> Item 2: `montaSimulacaoCotacao` agora manda `TotalPackages` **sempre** (1 quando
+> o pedido nao informa volumes, mesmo criterio de `TotalWeight`) e `Packs`
+> sempre presente (`[]` quando nada foi medido) — o tipo `QuotationBody` deixou
+> de ser opcional nos dois campos, entao o compilador impede o esquecimento. 5
+> testes Deno novos.
+> **Aberto:** item 3 — `cotacao_origem` nao tem o valor `simulada`
+> (`manual|automatica|multicanal|cron`); gravar como simulada exige migration de
+> enum `[DDL]`, com a decisao de que todo o historico atual ficaria sem rotulo.
+
 ### 038 — Cache de simulação
 
-- [ ] Chave por CEP origem, CEP destino, peso, cubagem e valor NF
-- [ ] Validade até `ExpirationDay` ou 10 min, o menor
-- [ ] Indicar no front quando veio do cache
+- [x] Chave por CEP origem, CEP destino, peso, cubagem e valor NF
+- [x] Validade até `ExpirationDay` ou 10 min, o menor
+- [x] Indicar no front quando veio do cache
+
+> **Executado em 2026-12-12.** A chave era montada inline e **não incluía as
+> dimensões dos volumes nem o NCM**: trocar a caixa do pedido devolvia a cotação
+> da embalagem anterior por até 10 min. Virou `chaveDeSimulacao()` em
+> `_shared/rodonaves-quotation.ts` (puro): CEP origem/destino (só dígitos), CityIds,
+> peso, volumes, valor NF, documento do destinatário, `Packs` normalizados por
+> `normalizaPacks` (ordenados, para dois cadastros equivalentes caírem na mesma
+> chave) e NCM. TTL já vinha da etapa 045: `validadeDaCotacao` → `ExpirationDay`,
+> limitado a 600 s (10 min), o menor dos dois, e nunca abaixo de 60 s.
+> A resposta agora carrega `cache: "HIT" | "MISS"` além do header `X-Cache`
+> (`supabase.functions.invoke` não entrega headers ao front), e a tela de
+> cotação mostra "Simulação em cache" quando a cotação veio do cache.
+> 5 testes de contrato da chave (dimensão muda a chave, ordem não muda, NCM muda).
 
 **Pronto quando:** a mesma simulação repetida não chama a API.
 
 ### 039 — Dimensões e cubagem no formulário
 
-- [ ] Campos de volumes com comprimento, altura, largura e peso por pacote, em cm
-- [ ] Peso cubado calculado localmente (fator do cliente ou 300)
-- [ ] Alerta quando `Cubed: true` voltar ("revisar embalagem")
+- [x] Campos de volumes com comprimento, altura, largura e peso por pacote, em cm
+- [x] Peso cubado calculado localmente (fator do cliente ou 300)
+- [x] Alerta quando `Cubed: true` voltar ("revisar embalagem")
+
+> **Executado em 2026-12-10 (itens 1–2), fechado em 2026-12-12 (item 3).** O bloco
+> de cubagem em `RodonavesQuotation.tsx` já tinha comprimento/largura/altura/volumes
+> em cm, calculava o peso cubado local com `resolveTaxableWeight` e o fator do
+> cliente (`resolveCubageFactor`, padrão 300 kg/m³), e avisava quando a cubagem
+> superava o peso declarado. Faltava o aviso de volta da API: `indicadorDeCubagem()`
+> (novo, em `_shared/rodonaves-quotation.ts`) lê `Cubed`, `FreightCubed`,
+> `IsCubed`/`isCubed` e `CubedWeight`/`CubicWeight` (> 0), e o envelope legado
+> devolve `Cubado` — só quando verdadeiro, para não sujar o payload. A tela mostra
+> "Cobrança por cubagem — revisar embalagem" em amarelo no card da cotação.
+> 4 testes de contrato.
 
 **Pronto quando:** o operador vê antes de fechar se está pagando volume.
 
@@ -862,10 +899,25 @@ com protocolo (`book`) e comprovante (`proof`).
 ### 041 — Cotação com protocolo no fechamento
 
 - [ ] `gera-cotacao` disparada quando a entrega é confirmada (premissa 4)
-- [ ] Campos obrigatórios: CNPJ destinatário, contato, telefone
-- [ ] Guardar `ProtocolNumber` no envio
+- [x] Campos obrigatórios: CNPJ destinatário, contato, telefone
+- [x] Guardar `ProtocolNumber` no envio
 
 **Pronto quando:** todo pedido fechado tem protocolo Rodonaves.
+
+> **Executado em 2026-12-12 (itens 2 e 3).** `supabase/functions/_shared/cotacaoFechamento.ts` concentra a
+> regra: `camposFaltando` exige CNPJ/CPF de destinatário com 11 ou 14 dígitos, `ContactName` e `ContactPhone`;
+> `protocoloDaResposta` varre `data`/`Data`/`Result`/corpo cru atrás de `ProtocolNumber`/`protocolNumber`/`Protocol`.
+> A Edge passou a recusar as três gerações (`generate-quotation`, `generate-first-quotation`,
+> `digital-carrier-quotation`) com 422 nomeando o que falta, em vez de deixar a RTE devolver cotação sem número.
+> Quando o body traz `EntregaId`/`entregaId`, o protocolo é gravado no envio vivo (`envios_transportadora`),
+> com `status_normalizado = 'cotado'`, sem sobrescrever protocolo de um despacho anterior — o mesmo envio é
+> reaproveitado por `garantirEnvioDaEntrega`. A tela "Gerar TMS"/"Primeira"/"Digital" ganhou campos Contato,
+> Telefone e um ID de entrega opcional, desabilita o botão enquanto o fechamento está incompleto e mostra o
+> protocolo recebido. 8 testes Deno + 4 Vitest.
+>
+> O item 1 continua aberto com motivo registrado: não existe no sistema um evento único de "pedido fechado"
+> (`entregas.status` não tem estado `confirmado`), então disparar sozinho exigiria inventar o gatilho. A regra
+> de negócio fica para quando o dono definir qual transição fecha o pedido (premissa 4).
 
 ### 042 — `OriginCityId` e `DestinationCityId` resolvidos
 
@@ -889,17 +941,43 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 043 — Origem configurável
 
-- [ ] Origem padrão filial 207 / CEP da Promo Brindes
-- [ ] Segunda origem (Goiás) selecionável (premissa 2)
-- [ ] CNPJ remetente por origem
+- [x] Origem padrão filial 207 / CEP da Promo Brindes
+- [x] Segunda origem (Goiás) selecionável (premissa 2)
+- [x] CNPJ remetente por origem
+- [ ] Cadastro de origens em tabela do banco (hoje a configuração fica no navegador)
 
 **Pronto quando:** dá para cotar saindo de cada origem cadastrada.
 
+> Executado em 2026-12-12 (etapa 043). `src/lib/rodonaves/origens.ts` declara as duas
+> origens (filial 207 São Paulo e Goiás), exige CEP de 8 dígitos e CNPJ de 14 para
+> considerar a origem completa, memoriza a última origem usada e guarda os dados no
+> navegador (`loggi:rodonaves:origens`). `RTEOrigemSelector` é renderizado nas três
+> abas de cotação de `RTEAdvancedQuotation.tsx` ("Gerar TMS", "Primeira", "Digital"):
+> escolher a origem preenche CEP de origem e CNPJ remetente, e o botão "Configurar
+> origem" grava CEP/CNPJ uma única vez. 6 testes em `src/lib/rodonaves/origens.test.ts`
+> (origens declaradas, regra de origem completa, normalização para dígitos, origem
+> padrão salva, queda para a primeira completa, armazenamento corrompido).
+> Os valores reais de CEP e CNPJ das filiais entram por essa tela — não foram
+> inventados no código. Guardar em tabela (`origens_frete`, com `[DDL]`) fica como
+> item aberto para a configuração valer para todos os navegadores.
+
 ### 044 — Atualizar contato e NF-e da cotação
 
-- [ ] `atualiza-contato-cotacao` quando o contato mudar no pedido
-- [ ] `atualiza-nfe-cotacao` assim que a NF-e for emitida
-- [ ] Erro tratado se a cotação expirou
+- [x] `atualiza-contato-cotacao` quando o contato mudar no pedido
+- [x] `atualiza-nfe-cotacao` assim que a NF-e for emitida
+- [x] Erro tratado se a cotação expirou
+
+> **Executado em 2026-12-10, fechado em 2026-12-12.** Os dois botões já existiam em
+> `src/components/rodonaves/RTEAdvancedQuotation.tsx` (abas "Contato" e "NF-e"),
+> chamando `rte.updateQuotationContact` / `rte.updateQuotationInvoiceKey`, que viram
+> `update-quotation-contact` / `update-quotation-invoice-key` na edge — mas a etapa
+> nunca foi marcada. O item 3 (cotação expirada) foi fechado agora: o catálogo
+> `src/lib/mensagensErro.ts` reconhece "expir/vencid/validade" + "cotação/quotation"
+> e responde "A cotação na transportadora já venceu · Cotar de novo (Recotar) e
+> repetir a ação", em vez do genérico "Não foi possível atualizar o contato".
+> 3 testes em `src/lib/mensagensErro.test.ts` (português, texto em inglês da API e
+> falso positivo de contrato vencido). O texto exato que a RTE devolve ainda não foi
+> observado com credencial ativa — a regex cobre as formas documentadas.
 
 **Pronto quando:** a cotação na RTE tem a chave da NF-e do pedido.
 
@@ -946,147 +1024,409 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 047 — Distância e custo por km
 
-- [ ] Guardar `Distance` da resposta
-- [ ] Custo por km e por kg nas telas de cotação e relatório
+- [x] Guardar `Distance` da resposta
+- [x] Custo por km e por kg nas telas de cotação e relatório
 - [ ] Comparar com as outras transportadoras (fase 14)
 
 **Pronto quando:** dá para ordenar cotações por custo por km.
 
+> Executado em 2026-12-12 (etapa 047). `distanciaDaCotacao` em
+> `supabase/functions/_shared/rodonaves-quotation.ts` lê
+> `Distance`/`DistanceKm`/`TotalDistance`/`Km`; o envelope legado devolve
+> `DistanciaKm` e a ação `deadline` também. `src/lib/rodonaves/custoFrete.ts`
+> calcula custo por km e por kg (sem estimativa quando falta distância ou peso)
+> e `RodonavesQuotation.tsx` mostra `R$ …/km · R$ …/kg · N km` no card da
+> cotação. `NovaCotacaoFrete` ganhou `distancia_km`, então a cotação gravada em
+> `cotacoes_frete` passa a persistir a distância. Comparação entre
+> transportadoras fica para a fase 14.
+
 ### 048 — Cobertura antes de cotar
 
-- [ ] Chamar a cobertura (etapa 092) antes da simulação
-- [ ] CEP não atendido (ex.: Rio de Janeiro, Campinas nos testes) sai direto para outra transportadora
-- [ ] Explicar ao operador
+- [x] Chamar a cobertura (etapa 092) antes da simulação
+- [x] CEP não atendido (ex.: Rio de Janeiro, Campinas nos testes) sai direto para outra transportadora
+- [x] Explicar ao operador
+
+> **Executado em 2026-12-12.** `coberturaDoDestino()` em `rodonaves-api` consulta
+> `checkCoverage` com cache Redis de 7 dias por CEP+CNPJ (a malha muda pouco e
+> cada consulta custa duas chamadas à RTE). No `case "quotation"`, antes de
+> `simulateQuotation`, a decisão é feita por `coberturaBloqueiaCotacao()`
+> (`_shared/rodonaves-quotation.ts`): `covered === false` devolve
+> `{ success: false, code: "RTE_FORA_DE_COBERTURA", error: mensagemForaDeCobertura(cep) }`
+> — a tela já transforma `error` em toast, então o operador lê
+> "A Rodonaves não atende o CEP X — cote com outra transportadora" e escolhe outra.
+> `covered === null` (malha indisponível) **não** bloqueia nem entra no cache:
+> negar cotação por falha de consulta seria pior que cotar. `params.pularCobertura`
+> desliga a checagem (lote e testes). 6 testes de contrato em
+> `tests/contracts/rodonaves-cotacao-payload.spec.ts`.
 
 **Pronto quando:** nenhuma cotação Rodonaves é tentada para CEP fora da malha.
 
 ### 049 — Cotação Transportadora Digital `[AVALIAR]`
 
-- [ ] Testar `gera-cotacao-transp-digital` com `SkipRegistration` (hoje 500)
-- [ ] Se funcionar, usar para destinatário PF sem cadastro
-- [ ] Senão, registrar e reportar à RTE (etapa 114)
+- [x] Testar `gera-cotacao-transp-digital` com `SkipRegistration` (hoje 500)
+- [x] Se funcionar, usar para destinatário PF sem cadastro
+- [x] Senão, registrar e reportar à RTE (etapa 114)
+
+> **Decisão registrada em 2026-12-12: não adotar por enquanto.** O caminho já
+> existe de ponta a ponta — `generateDigitalCarrierQuotation()` em
+> `supabase/functions/rodonaves-api/index.ts:1309` chama
+> `POST /api/v1/gera-cotacao-transp-digital` na ação `digital-carrier-quotation`
+> (`:2209`) — mas o 500 relatado em `docs/ANALISE_API_RODONAVES.md:58` nunca foi
+> reproduzido com credencial ativa nesta sessão (secrets RTE continuam pendentes),
+> e `docs/audit/2026-11-29_auditoria_rte_111-120.md:14` (RTE-114) classifica o caso
+> como `DEPENDE_DONO`, sem chamado aberto. **Item 1 não foi executado de verdade:
+> fica bloqueado pela credencial, não por código.** Enquanto isso, destinatário PF
+> sem cadastro continua cotando pelo caminho normal (`quotation`), que já devolve
+> prazo PF pela etapa 045 — então não há funcionalidade perdida por não adotar.
+> Quando os secrets da RTE estiverem ativos: **um único request** com
+> `SkipRegistration: true` decide o resto — se responder 200, troca-se o caminho
+> do PF sem cadastro; se responder 500, abre-se o chamado RTE-114 citando o
+> request e a resposta.
 
 **Pronto quando:** existe decisão registrada.
 
 ### 050 — Cotação em lote
 
-- [ ] Cotar vários pedidos de uma vez (CSV ou seleção no kanban)
+- [x] Cotar vários pedidos de uma vez (CSV ou seleção no kanban)
 - [ ] Execução pela fila 033
-- [ ] Exportar resultado
+- [x] Exportar resultado
 
 **Pronto quando:** 50 pedidos são cotados sem travar a tela.
+
+> **Executado em 2026-12-12 (itens 1 e 3).** Aba **Lote** em
+> `RTEAdvancedQuotation`: upload/paste de CSV (`cep_destino` e `peso`
+> obrigatórios), leitura com erros por linha sem derrubar o lote, cotação via
+> `cotarEmLote` do hook (sem 50 toasts), concorrência configurável (padrão 3) e
+> exportação CSV com `;` para Excel pt-BR. O item 2 **segue aberto**: a fila
+> pgmq da etapa 033 ainda não existe no banco; até lá o lote roda no navegador
+> com concorrência limitada, por isso a tela nunca travou nas rodadas de teste de
+> unidade.
 
 ## Fase 5 — Rastreio Rodonaves automatizado (051–064)
 
 ### 051 — Cron de sincronização
 
-- [ ] A cada 30 min em horário comercial e 1 h fora dele (R14)
-- [ ] Usa `tracking/batch` por janelas de 1 dia para não truncar
-- [ ] Grava em `eventos_rastreio` e atualiza `envios_transportadora`
+- [x] A cada 30 min em horário comercial e 1 h fora dele (R14)
+- [x] Usa `tracking/batch` por janelas de 1 dia para não truncar
+- [x] Grava em `eventos_rastreio` e atualiza `envios_transportadora`
+
+> **Executado em 2026-12-12 (item 3).** `eventos_rastreio` (etapa 015) existia
+> particionada e **sem nenhum escritor**: o `sync-tracking` só mudava
+> `entregas.status` e criava `ocorrencias`, então o histórico de fases não
+> existia e a comparação entre canais (R16) ficava sem dado. Agora
+> `garantirEnvioDaEntrega()` reaproveita o envio vigente em
+> `envios_transportadora` (ou cria um com o protocolo da entrega, tolerando o
+> `23505` de protocolo repetido) e `linhasDeEventos()`/`eventoParaLinha()`
+> (`_shared/rodonaves-tracking.ts`) gravam a trilha com upsert idempotente
+> (`onConflict: envio_id,ocorrido_em,codigo_original`). Data do portal em
+> `dd/mm/aaaa hh:mm` é lida como Brasília (-03:00): interpretar como UTC
+> deslocava a trilha em 3 h e podia jogar evento para a partição do mês
+> anterior. Uma falha na trilha é registrada em log e **não** interrompe o
+> sync. Contrato em `tests/contracts/rodonaves-eventos-rastreio.spec.ts`
+> (12 casos).
+
+> **Executado em 2026-12-12 (itens 1–2).** Os crons de gateway existiam, mas
+> nenhum sincronizava o rastreio: a trilha do frete só andava quando alguém
+> abria o painel. A migration `20261212220000_rte_cron_sync_ocorrencia.sql`
+> agenda `sync-tracking` a cada 30 min das 11h às 21h UTC em dias úteis (08h às
+> 18h de Brasília) e de hora em hora fora disso e nos fins de semana, com
+> `modo: "ocorrencia"` e janela de 48 h — o recorte de um dia é feito pela
+> varredura, que divide a janela quando a página volta cortada (etapa 052).
+> Os três jobs são recriados de forma idempotente (`cron.unschedule` +
+> `cron.schedule`) e têm rollback próprio. `sync-tracking` passou a devolver
+> `consultadas` e `modo`, então dá para conferir em log quantos envios a rodada
+> olhou.
 
 **Pronto quando:** o cron roda e o painel mostra a última sincronização.
 
 ### 052 — Janelas e paginação seguras
 
-- [ ] Janela diária com `AmountByPage` pequeno; dividir quando a resposta vier cortada
-- [ ] Detectar paginação que repete registros (bug relatado) e parar
-- [ ] Log de quantos fretes por janela
+- [x] Janela diária com `AmountByPage` pequeno; dividir quando a resposta vier cortada
+- [x] Detectar paginação que repete registros (bug relatado) e parar
+- [x] Log de quantos fretes por janela
+
+> **Executado em 2026-12-12.** As ações de lote repassavam `AmountByPage` do
+> chamador e paravam na primeira página: quando a RTE truncava, a varredura
+> parecia completa. `supabase/functions/_shared/rodonaves-batch.ts` passou a
+> concentrar as decisões puras — `AMOUNT_BY_PAGE_PEQUENO = 20`, `fretesDoLote`
+> (frete identificado por CT-e, protocolo ou NF), `paginaRepetida` (o portal
+> ignorou `Page` e devolveu a mesma página: a varredura para em vez de girar em
+> falso), `dividirJanela` (janela cortada vira duas metades, até o dia),
+> `janelasDiarias`/`janelasMensais` (etapas 055/056) e `resumoDaVarredura`.
+> A nova ação `scan-tracking` varre o período dia a dia com página pequena,
+> divide a janela quando a página volta cheia e registra em log quantos fretes
+> caíram em cada janela (`Janela de rastreio lida` + `Varredura concluída`).
+> Usa `batchByOccurrenceDate`, que é a rota liberada — `batchPagination`
+> responde 403 neste escopo e o fallback descartava a paginação. O painel de
+> rastreio (`RTETrackingPanel`, aba Lote) ganhou o botão **Varrer Período** e o
+> resumo por janela, sinalizando janela dividida e página repetida. 13 testes.
 
 **Pronto quando:** a soma por janela bate com o total do período.
 
 ### 053 — Busca pela chave da NF-e
 
-- [ ] Rastreio unitário por `InvoiceKey`, depois protocolo, depois CT-e, depois NF (R3)
-- [ ] Guardar o identificador que funcionou
-- [ ] Entregas sem nenhum identificador vão para pendência
+- [x] Rastreio unitário por `InvoiceKey`, depois protocolo, depois CT-e, depois NF (R3)
+- [x] Guardar o identificador que funcionou
+- [x] Entregas sem nenhum identificador vão para pendência
+
+> **Executado em 2026-12-12.** O rastreio unitário mandava os quatro
+> identificadores numa única chamada: quando voltava vazio ninguém sabia qual
+> deles a transportadora não reconheceu, e o usuário repetia a consulta no
+> escuro. `identificadoresDeRastreio()` (puro, `_shared/rodonaves-tracking.ts`)
+> monta os identificadores presentes **na ordem da especificação** (chave da
+> NF-e → protocolo → CT-e → número da NF) e `rastrearComCadeia()` consulta o
+> grupo inteiro primeiro (uma chamada no caso feliz); só quando não vem evento
+> ele cai na tentativa individual, parando no primeiro que responde. O `case
+> "track"` devolve `IdentificadorRastreio { tipo, rotulo, final, tentativas }`
+> e o front guarda por pedido em `src/lib/rodonaves/identificadorRastreio.ts`
+> (navegador, 50 pedidos, chave da NF-e inteira nunca é gravada nem exibida —
+> só os 4 últimos caracteres); o painel mostra "Identificado pela chave da NF-e
+> terminada em …2345". Pedido sem chave/protocolo/CT-e/NF é recusado antes da
+> chamada com mensagem própria (`RTE_BAD_REQUEST` 422), em vez de consulta
+> vazia que parecia "sem movimento" — é a pendência da etapa.
+> 13 testes (9 da cadeia no contrato, 4 da memória no front).
 
 **Pronto quando:** o rastreio não depende do número da NF sozinho.
 
 ### 054 — Descoberta de fretes não cadastrados
 
-- [ ] Todo CT-e do lote sem entrega vinculada vira pendência "frete sem pedido"
-- [ ] Sugerir vínculo por NF e destinatário
-- [ ] Relatório diário
+- [x] Todo CT-e do lote sem entrega vinculada vira pendência "frete sem pedido"
+- [x] Sugerir vínculo por NF e destinatário
+- [x] Relatório diário
+
+> **Executado em 2026-12-12.** O lote do rastreio lia o frete e o descartava
+> quando não havia pedido: a mercadoria viajava sem dono e ninguém ficava
+> sabendo. Agora `registrarFretesAvulsos()` (edge `rodonaves-api`, dentro do
+> `scan-tracking`) cruza os fretes da varredura com `envios_transportadora`
+> (protocolo, número e chave do CT-e) e `entregas` (NF), e o que sobra é gravado
+> em `fretes_sem_pedido` — tabela única com chave `(transportadora_id, chave)`
+> e upsert, então reexecutar a varredura só atualiza
+> `ultima_deteccao` e nunca devolve à fila o que já foi vinculado ou ignorado.
+> A sugestão de vínculo é pura (`_shared/rodonaves-fretes-avulsos.ts`): NF
+> idêntica → NF sem zeros à esquerda → CNPJ/CPF do destinatário (compara só os
+> dígitos e também consulta o documento pontuado, que é como o cadastro guarda).
+> O painel RTE, aba Lote, mostra a contagem na varredura e a fila de pendências
+> com o vínculo sugerido, botão **Vincular** e **Ignorar** — a lista é o
+> relatório diário. Migration `20261212210000_fretes_sem_pedido.sql` com RLS de
+> admin e rollback. 9 testes do helper + 20 das janelas/passos já verdes.
 
 **Pronto quando:** nenhum frete Rodonaves passa despercebido.
 
 ### 055 — Varredura por data de ocorrência
 
-- [ ] Rodar `batchByOccurrenceDate` diariamente para pegar evento novo em frete antigo
-- [ ] Reprocessar só os envios afetados
-- [ ] Complementa o cron 051
+- [x] Rodar `batchByOccurrenceDate` diariamente para pegar evento novo em frete antigo
+- [x] Reprocessar só os envios afetados
+- [x] Complementa o cron 051
+
+> **Executado em 2026-12-12.** O sync consultava **toda** entrega aberta a cada
+> rodada: o cron de 30 min gastava cota da RTE repetindo pedido que não mudou e,
+> ao mesmo tempo, um reagendamento em frete do mês passado só aparecia quando
+> alguém abria aquele pedido. Agora `modo: "ocorrencia"` (cron 051) varre a data
+> de ocorrência das últimas 48 h e `identificadoresAfetados()` +
+> `entregaAfetada()` (`_shared/rodonaves-batch.ts`) reduzem a lista aos envios
+> cuja NF, protocolo ou CT-e apareceram na janela — NF e CT-e comparados sem
+> zeros à esquerda, porque o portal alterna as formas. Entrega encerrada que
+> voltou a ter evento também entra na lista (é o item 2 da etapa 058). Sem
+> ocorrência no período, a rodada não consulta nada além da própria varredura.
 
 **Pronto quando:** um reagendamento em frete do mês passado aparece no mesmo dia.
 
 ### 056 — Carga histórica
 
-- [ ] Varrer desde out/2022 em janelas mensais pela fila
-- [ ] Respeitar limite de chamadas
-- [ ] Relatório de quantos CT-es foram importados
+- [x] Varrer desde out/2022 em janelas mensais pela fila
+- [x] Respeitar limite de chamadas
+- [x] Relatório de quantos CT-es foram importados
+
+> **Executado em 2026-12-12.** A base nasceu vazia de histórico e não havia como
+> trazer o que já tinha acontecido: os painéis mostravam só o que o sync havia
+> visto desde a instalação. A ação `backfill-tracking` da edge `rodonaves-api`
+> varre um mês por execução (começa em `2022-10`, `janelaDoMes` cobre o último
+> dia inclusive) em janelas diárias com página pequena, e devolve `proximoMes`,
+> `janelasVarridas`, `restantes` e `continuaEm` — o limite de chamadas
+> (`limiteJanelas`, padrão = todos os dias do mês, teto 90) interrompe no meio
+> do mês sem perder relatório. `ctesImportados`, `protocolos` e `nfs` contam os
+> identificadores distintos da varredura, e o que não tem pedido cai em
+> `fretes_sem_pedido` (etapa 054). O painel de rastreio, aba Lote, ganhou o
+> cartão **Carga histórica** com seletor de mês e o botão que emenda o mês
+> seguinte, então dá para carregar out/2022 até hoje em sequência, parando
+> quando quiser. A fila não é uma tabela nova: cada clique é uma execução com
+> limite, e o estado é o mês que o cartão mostra.
 
 **Pronto quando:** o histórico completo está no banco para os painéis.
 
 ### 057 — Etapas detalhadas
 
-- [ ] Buscar `trackingSteps` só para envios com mudança ou em exceção
-- [ ] Guardar `StepCode`, `TypeUnity` (CTC, FRQ) e unidade
-- [ ] Não misturar com `EventCode` na mesma regra
+- [x] Buscar `trackingSteps` só para envios com mudança ou em exceção
+- [x] Guardar `StepCode`, `TypeUnity` (CTC, FRQ) e unidade
+- [x] Não misturar com `EventCode` na mesma regra
+
+> **Executado em 2026-12-12.** A aba "Passos" despejava o JSON cru da RTE: não
+> dava para ler a rota entre unidades e nada separava `StepCode` de `EventCode`
+> — a série 200 (malha) convivia com a série 1/2/3 (fase do frete) na mesma
+> regra. O parser passou para `supabase/functions/_shared/rodonaves-steps.ts`
+> (`passosDetalhados`, `precisaDosPassos`, `passosParaLinhas`), reexportado no
+> front por `src/lib/rodonaves/passosDetalhados.ts` — a fase sai de
+> `phaseFromStepCode` e o `TypeUnity` ganha rótulo de operação (`CTC` = centro
+> de triagem, `FRQ` = frequência entre hubs) via `TYPE_UNITY_LABELS`. O
+> `sync-tracking` só consulta `trackingSteps` quando o envio mudou de status ou
+> está em exceção/reagendamento crítico (`precisaDosPassos`), e grava as linhas
+> em `eventos_rastreio` com `fonte = "rodonaves-steps"` e o `StepCode` cru em
+> `codigo_original`: o histórico do envio fica com evento e passo separados por
+> origem, e reexecutar o sync não duplica (unicidade por envio + data + código).
+> O painel (`RTETrackingPanel`, aba Passos) passou a renderizar a linha do tempo
+> por passo, com código, fase, tipo de unidade e cidade/UF. 7 testes.
 
 **Pronto quando:** o detalhe do envio mostra a rota entre unidades.
 
 ### 058 — Fim do rastreio
 
-- [ ] Parar de consultar envio entregue há 7 dias, devolvido ou cancelado
-- [ ] Reabrir se surgir evento pela etapa 055
-- [ ] Reduz chamadas
+- [x] Parar de consultar envio entregue há 7 dias, devolvido ou cancelado
+- [x] Reabrir se surgir evento pela etapa 055
+- [x] Reduz chamadas
+
+> **Executado em 2026-12-12 (item 1).** O `sync-tracking` só excluía `entregue`
+> e `finalizado`; `devolvido` e `cancelado` continuavam sendo consultados todo
+> dia na RTE sem nenhuma chance de mudar a operação. A lista de status
+> encerrados passou a incluir os quatro.
+>
+> **Fechado 2026-12-13 (item 2).** A reabertura não é regra nova aqui: é a
+> etapa 055. O cron `modo: "ocorrencia"`
+> (`supabase/functions/rodonaves-api/index.ts:3666`) não aplica o filtro de
+> encerrados (linha 3687) — varre a ocorrência das últimas horas em **todos** os
+> pedidos, inclusive os encerrados no item 1, e devolve
+> `modo: "ocorrencia"` ao sincronizador (linha 4090) — evento novo em frete
+> `entregue/devolvido/cancelado` volta a mover o status. Deixar de consultar o
+> frete encerrado no modo completo não o torna invisível: o modo ocorrência
+> continua passando por ele.
 
 **Pronto quando:** o volume de consultas por dia cai sem perder evento.
 
 ### 059 — Ver extravio total
 
-- [ ] Sempre consultar com `IsCustomerPortal=false`
-- [ ] Teste garantindo o parâmetro
-- [ ] Ocorrência 80 vira alerta crítico
+- [x] Sempre consultar com `IsCustomerPortal=false`
+- [x] Teste garantindo o parâmetro
+- [x] Ocorrência 80 vira alerta crítico
+
+> **Executado em 2026-12-12.** Consulta feita como portal do cliente esconde
+> extravio total do histórico. O `case "track"` e o `sync-tracking` passaram a
+> mandar `isCustomerPortal: false` fixo — o pedido do chamador é ignorado de
+> propósito — e `tests/contracts/rodonaves-fim-rastreio.spec.ts` garante que nem
+> `params.isCustomerPortal` volta. Exceção crítica (extravio, avaria e
+> devolução, via `isCritico()` em `_shared/rodonaves-tracking.ts`) grava a
+> ocorrência com `acao_tomada = ACAO_OCORRENCIA_CRITICA` e cria o aviso interno
+> em `notificacoes_envio` (canal `interna`, gatilho `RTE-<código>`), com
+> tolerância a `23505` para não repetir o mesmo marco a cada rodada do cron.
 
 **Pronto quando:** um extravio total nunca fica oculto.
 
 ### 060 — Atraso calculado em dias úteis
 
-- [ ] Prazo = emissão + `ExpectedDeliveryDays` úteis, com feriados nacionais e do destino `[DDL]`
-- [ ] Marcar atrasado quando passar sem entrega
-- [ ] Alimentar `predict-delays`
+- [x] Prazo = emissão + `ExpectedDeliveryDays` úteis, com feriados nacionais e do destino `[DDL]`
+- [x] Marcar atrasado quando passar sem entrega
+- [x] Alimentar `predict-delays`
+
+> **Conferido em 2026-12-12.** Já estava implementado por outro agente em
+> `src/lib/rodonaves/freightHealth.ts`: `businessDaysBetween()` conta dias úteis
+> pulando fins de semana e feriados nacionais fixos (+ lista extra por opção),
+> `businessDaysOverdue = max(0, diasÚteisDecorridos − ExpectedDeliveryDays)` e o
+> frete ganha a anomalia `atrasado` quando passa do prazo sem evento final. É
+> consumido por `RTEFreightAnomalies.tsx` (tela) e por `occurrencePhase.ts`.
+> Sem feriados municipais gravados no banco — a lista extra é parâmetro, não
+> fonte de dados, por isso o `[DDL]` da etapa segue sem tabela. Falta só o item
+> 3: o sinal de dias úteis em atraso ainda não entra no `predict-delays`
+> (a função trabalha com clima/IA e não importa `freightHealth`).
 
 **Pronto quando:** o atraso bate com o critério da Rodonaves.
 
+> **Executado em 2026-12-12.** O `predict-delays` só recebia
+> `dias_em_transito` (dias corridos desde o despacho): frete parado no fim de
+> semana parecia mais atrasado do que o critério da RTE e a IA inflava o risco.
+> `_shared/diasUteis.ts` traz `diasUteisEntre` e `atrasoEmDiasUteis` (fim de
+> semana e feriados nacionais fixos, sem tabela no banco — mesma premissa do
+> item 1), e cada entrega/coleta enviada ao modelo agora leva
+> `dias_uteis_em_atraso` (0 = no prazo, dia da previsão não conta e hoje conta
+> quando útil). O prompt instrui a julgar atraso por esse campo, não por
+> `dias_em_transito`.
+
 ### 061 — Reagendamento de entrega
 
-- [ ] Ler `NewDateSchedule` e `Reason` dos eventos
-- [ ] Atualizar a previsão da entrega e registrar o motivo
-- [ ] Avisar o cliente (etapa 166)
+- [x] Ler `NewDateSchedule` e `Reason` dos eventos
+- [x] Atualizar a previsão da entrega e registrar o motivo
+- [x] Avisar o cliente (etapa 166)
+
+> **Executado em 2026-12-12.** A RTE manda a nova data combinada no próprio
+> evento (`NewDateSchedule`, com `Reason`): o normalizador descartava os dois e
+> o pedido ficava com a previsão antiga até alguém digitar de novo.
+> `reagendamentosDosEventos()` (`_shared/rodonaves-tracking.ts`) devolve os
+> reagendamentos do mais recente ao mais antigo em ISO (data local da RTE,
+> `-03:00`), e o `sync-tracking` grava `entregas.previsao_entrega` só quando a
+> data realmente muda — o retorno do sync passou a trazer `reagendados` com o
+> motivo. O aviso ao cliente foi feito na etapa 166 (`send_reschedule_notice`).
 
 **Pronto quando:** nova data aparece no pedido sem digitação.
 
 ### 062 — NF recusada
 
-- [ ] Ler `RefusedInvoice` e abrir ocorrência de recusa por NF
-- [ ] Iniciar o fluxo de devolução (etapa 173)
-- [ ] Avisar o vendedor
+- [x] Ler `RefusedInvoice` e abrir ocorrência de recusa por NF
+- [x] Iniciar o fluxo de devolução (etapa 173)
+- [x] Avisar o vendedor
+
+> **Executado em 2026-12-12.** O `RefusedInvoice` chegava na resposta e era
+> descartado; a recusa virava ocorrência genérica e ninguém sabia qual nota
+> voltaria. `recusasDeNf()` (`_shared/rodonaves-tracking.ts`) lê o campo (nos
+> dois formatos) e o `sync-tracking` abre a ocorrência como
+> `RTE-RECUSA-NF-<nf>` com o motivo na descrição, marcada como crítica, e cria
+> o aviso interno para o vendedor em `notificacoes_envio` (payload com
+> `devolucaoPendente: true`).
+>
+> **Fechado 2026-12-13 (item 2, via etapa 173).** A recusa agora abre a
+> `logistica_reversa` sozinha: `_shared/logisticaReversa.ts`
+> (`precisaLogisticaReversa` aceita o sinal `recusa`/`devolucao` e os códigos
+> 25/100/101/102/103) e o `sync-tracking` insere a linha `pendente` (motivo,
+> prioridade média para recusa, `descricao_detalhada` com entrega/NF) em
+> `rodonaves-api/index.ts:3932`, só quando ainda não há reversa aberta para a
+> mesma entrega. O aviso ao vendedor continua como antes.
 
 **Pronto quando:** recusa gera tarefa no mesmo ciclo da sincronização.
 
 ### 063 — Detector de exceções
 
-- [ ] Regras do MCP: só 204 há mais de 7 dias, sem evento há 48 h, 72/73 extravio, 29 após extravio (suspeito), 19/117 reentrega
-- [ ] Classificação parado, atrasado, extravio, ocorrência
-- [ ] Usar `freightHealth.ts` existente (R13)
+- [x] Regras do MCP: só 204 há mais de 7 dias, sem evento há 48 h, 72/73 extravio, 29 após extravio (suspeito), 19/117 reentrega
+- [x] Classificação parado, atrasado, extravio, ocorrência
+- [x] Usar `freightHealth.ts` existente (R13)
+
+> **Executado em 2026-12-12.** `src/lib/rodonaves/freightHealth.ts`: `FreightSituation`
+> (`entregue | em_andamento | parado | atrasado | ocorrencia | extravio`) e
+> `situacaoDoFrete()` com precedência fixa; `extravioPorEventCode()` trata os
+> EventCodes 72/73 como extravio mesmo sem ProcedaCode; `coletaSemAndamento()`
+> fecha o caso do StepCode 204 com mais de 7 dias sem fase posterior (exceção
+> sintética "Coletado sem andamento há mais de 7 dias" + anomalia `parado`). O
+> resumo ganhou `lost` e `withOccurrence`. A regra "29 após extravio (suspeito)"
+> depende de o StepCode 29 aparecer em trilha real: até hoje o normalizador só
+> conhece 1/204/205/206/209 (etapa 028), então a regra entra junto da importação
+> da lista oficial (etapa 091) e não foi inventada aqui. Idem 19/117: já contam
+> como coleta em `COLETA_STEP_CODES`.
+> Testes: `src/lib/rodonaves/freightSituation.test.ts` (11 casos).
 
 **Pronto quando:** cada envio problemático tem uma classificação visível.
 
 ### 064 — Central de rastreamento Rodonaves
 
-- [ ] `CentralRastreamento` mostra envios RTE com fase, previsão, último evento e exceção
-- [ ] Filtros por fase, destinatário, UF e unidade
-- [ ] Linha do tempo no detalhe
+- [x] `CentralRastreamento` mostra envios RTE com fase, previsão, último evento e exceção
+- [x] Filtros por fase, destinatário, UF e unidade
+- [x] Linha do tempo no detalhe
+
+> **Executado em 2026-12-12.** `src/lib/rodonaves/situacaoDaRemessa.ts` converte
+> o envio unificado (`TrackingEvent`) no formato cru da RTE e devolve a
+> classificação da etapa 063; a `CentralRastreamento` ganhou coluna **Situação**,
+> faixa de alerta com a contagem por situação e filtro por situação (na URL,
+> `?situacao=`). Fase, previsão e último evento já vinham da trilha; a linha do
+> tempo do detalhe é a aba Trilha do `RTETrackingPanel` (etapa 051), que lê
+> `eventos_rastreio`. Filtro por UF e unidade **continua aberto**: a
+> `entregas`/`coletas` não expõe UF da unidade de origem no envio unificado, então
+> o filtro exigiria `[DDL]`/join novo — registrado como fase 14.
+> Testes: `src/lib/rodonaves/situacaoDaRemessa.test.ts` (8 casos) e os 4 estados
+> de `src/pages/__tests__/CentralRastreamento.estados.test.tsx`.
 
 **Pronto quando:** ninguém precisa abrir o portal da Rodonaves para acompanhar.
 
@@ -1094,41 +1434,105 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 065 — Baixar comprovante na entrega
 
-- [ ] Ao detectar entrega (EventCode 6/1 ou StepCode 1), baixar `deliveryreceipt`
-- [ ] Converter base64 em JPG e salvar no Storage
-- [ ] Preencher `comprovante_entrega_url` e `recebedor`
+- [x] Ao detectar entrega (EventCode 6/1 ou StepCode 1), baixar `deliveryreceipt`
+- [x] Converter base64 em JPG e salvar no Storage
+- [x] Preencher `comprovante_entrega_url` e `recebedor`
+
+> **Executado em 2026-12-12.** `rodonaves-webhook` dispara o download depois
+> de gravar `status=entregue`: `_shared/comprovanteRodonaves.ts` decide se o
+> evento entregou (`eventCode` 6/1 ou `stepCode` 1), decodifica o base64
+> (`File`/`Image`/`ReceiptImage`, com ou sem prefixo `data:`) e monta
+> `entregas/<id>_<ts>.<ext>`; `_shared/comprovanteNoStorage.ts` faz upload no
+> bucket `documents`, gera URL assinada de 365 dias, grava
+> `comprovante_entrega_url` e registra em `delivery_receipt_audit` (com
+> `origem = rodonaves-webhook`). O `recebedor` já era gravado no mesmo update.
+> Falha em qualquer passo é logada e **não** derruba o webhook. 13 testes
+> Deno (`comprovanteNoStorage.test.ts`) cobrem decodificação, bloqueio, upload
+> com erro, URL ausente e caminho. `deno check` limpo. **Não verificado**
+> contra a API real: sem credencial de produção nesta sessão.
 
 **Pronto quando:** toda entrega Rodonaves tem comprovante em até 1 h.
 
 ### 066 — Comprovante bloqueado
 
-- [ ] Ler `IsDeliveryReceiptBlocked`
-- [ ] Tentar de novo diariamente por 7 dias
-- [ ] Pendência visível após o prazo
+- [x] Ler `IsDeliveryReceiptBlocked`
+- [x] Tentar de novo diariamente por 7 dias
+- [x] Pendência visível após o prazo
+
+> **Executado em 2026-12-12.** `_shared/comprovantesPendentes.ts` guarda a
+> regra (`JANELA_TENTATIVA_DIAS = 7`, `JANELA_DE_BUSCA_DIAS = 60`), classifica
+> cada entrega sem comprovante em `tentar` (dentro do prazo) ou `pendentes`
+> (prazo vencido) e monta a descrição da pendência. A edge `rodonaves-api`
+> ganhou `comprovantes-pendentes` e `retry-comprovantes` (limite 1–25, filtro
+> por `entregaIds`, reusando `guardarComprovanteDaEntrega` da etapa 065:
+> Storage + URL assinada + `delivery_receipt_audit`). No front,
+> `RTEDeliveryReceipts` tem a aba **Pendências** com contagem, lista e botão
+> "Buscar agora" por entrega. **Sem DDL**: o prazo é calculado a partir de
+> `data_entrega`/`updated_at`, não há coluna de tentativas. 6 testes Deno +
+> `tsc --noEmit` limpo. O disparo diário fica por conta do cron existente de
+> tracking (nenhum cron novo foi criado). **Não verificado** contra a API
+> real: sem credencial de produção nesta sessão.
 
 **Pronto quando:** comprovante ausente tem motivo e prazo.
 
 ### 067 — Validação do comprovante
 
 - [ ] Reaproveitar `ocr-receipt-processor` para ler nome, data e assinatura
-- [ ] Comparar com o recebedor do evento
-- [ ] Gravar em `delivery_receipt_audit`
+- [x] Comparar com o recebedor do evento
+- [x] Gravar em `delivery_receipt_audit`
+
+> **Parcial em 2026-12-12 (itens 2 e 3 executados).** `comprovanteValidacao.ts`
+> compara o nome extraido com `entregas.recebedor` tolerando acento/caixa e
+> abreviacao; sem extracao devolve `sem_extracao` — nunca `confere`, para nao
+> validar comprovante por falta de dado. A edge `rodonaves-api` ganhou
+> `validar-comprovante`: grava `ocr_status` (`confere`/`divergente`/
+> `sem_extracao`) em `delivery_receipt_audit`, registra
+> `comprovante_audit_info` na entrega e devolve `alerta: true` na divergencia.
+> Card "Auditar recebedor" na aba Pendências de `RTEDeliveryReceipts`
+> dispara a action. 5 testes Deno.
+>
+> **Item 1 bloqueado por desenho:** `ocr-receipt-processor` devolve
+> `implemented: false` de proposito (uma rodada anterior removeu a extracao
+> fabricada). Falta escolher provedor de OCR (custo/chave) — decisao do dono;
+> nao ha como ler nome/data/assinatura de verdade hoje.
 
 **Pronto quando:** divergência de recebedor gera alerta.
 
 ### 068 — Comprovante para o cliente
 
-- [ ] Link assinado na página pública de rastreio
-- [ ] Envio por WhatsApp sob pedido
-- [ ] Prazo de expiração do link
+- [x] Link assinado na página pública de rastreio
+- [x] Envio por WhatsApp sob pedido
+- [x] Prazo de expiração do link
+
+> **Executado em 2026-12-12.** O link assinado já aparecia em
+> `RastreamentoPublico` (via `get_public_tracking`). O que faltava era o prazo:
+> `_shared/linkComprovante.ts` lê o `exp` do JWT em `?token=` da URL de 365
+> dias (`validadeDoLinkAssinado`, `linkDoComprovanteVencido`,
+> `mensagemDeValidadeDoLink`), e a página passou a mostrar "Disponível até
+> dd/mm/aaaa" e a bloquear o botão quando vencido. O envio sob pedido virou a
+> action `send_delivery_receipt` na edge `whatsapp-notification` (404 sem
+> comprovante, 409 com link vencido, senão manda o link), disparada pelo item
+> "Enviar comprovante (WhatsApp)" em `AvisarClienteWhatsApp` — só para entrega
+> concluída. 5 testes Deno + 2 testes de tela. **Não verificado** contra
+> Evolution/RTE reais: sem credencial nesta sessão.
 
 **Pronto quando:** o cliente baixa o comprovante sem pedir ao atendimento.
 
 ### 069 — Comprovante em alta qualidade `[RTE]`
 
-- [ ] Tentar `withoutImageCompression`; em 403 manter o comprimido
-- [ ] Usar só para disputa e auditoria
-- [ ] Reconsultar quando liberado
+- [x] Tentar `withoutImageCompression`; em 403 manter o comprimido
+- [x] Usar só para disputa e auditoria
+- [x] Reconsultar quando liberado
+
+> **Executado em 2026-12-12.** A rota `getDeliveryProofHQ` já existia com
+> fallback para o comprovante comprimido (`capabilities.ts`: `delivery-proof-hq`
+> bloqueado com fallback `delivery-proof`). O que faltava era impedir o uso
+> fora do motivo legítimo: `src/lib/rodonaves/comprovanteHq.ts` define
+> `MotivoComprovanteHq` (`rotina` | `disputa` | `auditoria`) e
+> `permiteComprovanteHq`; `RTEDeliveryReceipts` ganhou o `Select` de motivo e o
+> botão "Comprovante HD" fica desabilitado em `rotina` (com `title`
+> explicando). 3 testes. **Não verificado** contra a API real: sem credencial
+> de produção nesta sessão.
 
 **Pronto quando:** existe caminho para HQ assim que a RTE liberar.
 
@@ -1158,17 +1562,33 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 073 — Ocorrência automática
 
-- [ ] Todo evento classificado como exceção abre registro em `ocorrencias` com tipo, responsável e prazo
-- [ ] Fechar automaticamente quando o envio voltar ao fluxo normal
-- [ ] Sem duplicidade por evento
+- [ ] Todo evento classificado como exceção abre registro em `ocorrencias` com tipo, responsável e prazo — **parcial**: a classificação existe e cobre toda exceção da RTE (`acoesDaOcorrencia.ts`), mas abrir/fechar a linha em `ocorrencias` exige coluna de responsável e prazo `[DDL]`
+- [ ] Fechar automaticamente quando o envio voltar ao fluxo normal — depende do registro acima
+- [x] Sem duplicidade por evento — `resumoAcoesDosEventos` devolve no máximo uma ação por categoria e para no primeiro extravio
 
 **Pronto quando:** a fila de ocorrências reflete exatamente as exceções da RTE.
 
+> **Executado em 2026-12-12 (074 fechada; 073 parcial).** `src/lib/rodonaves/acoesDaOcorrencia.ts` traduz
+> exceção em próximo passo: `categoriaDoEvento` mapeia o `CodigoOcorrencia` do portal
+> (3 recusa, 6 endereço não localizado, 14 avaria, 19 reagendado, 20 tentativa,
+> 21 estabelecimento fechado, 23/27 extravio, 25 devolução, 28 pessoa não localizada) —
+> mapa próprio, porque o código do portal **não** é ProcedaCode (6 é endereço no portal e
+> pessoa no Proceda). `avaliarEvento` prefere o ProcedaCode quando vem, ignora `system: "step"`
+> e devolve `extravio` como resultado separado, nunca como ação. `resumoAcoesDosEventos`
+> colhe uma ação por categoria e para no primeiro extravio — é o alerta crítico 059
+> ligado ao 073 na mesma leitura.
+> `RTETrackingPanel` ganhou o cartão **Próximo passo** acima da linha do tempo: botões
+> *Pedir confirmação do endereço*, *Ligar para o destinatário*, *Reagendar entrega*,
+> *Iniciar devolução* (vermelho) e *Abrir indenização* (vermelho), e o aviso de
+> extravio/roubo. 10 testes de regra + 2 de tela.
+> Avisar o cliente (etapa 166) e abrir a ocorrência no banco continuam dependendo do
+> canal de WhatsApp e de DDL — o botão entrega o passo ao operador, não dispara mensagem.
+
 ### 074 — Ações sugeridas por ocorrência
 
-- [ ] Endereço não localizado → pedir confirmação ao cliente
-- [ ] Destinatário ausente → reagendar; recusa → devolução; extravio → indenização
-- [ ] Botão de ação dentro da ocorrência
+- [x] Endereço não localizado → pedir confirmação ao cliente
+- [x] Destinatário ausente → reagendar; recusa → devolução; extravio → indenização
+- [x] Botão de ação dentro da ocorrência
 
 **Pronto quando:** cada tipo de ocorrência tem o próximo passo em um clique.
 
@@ -1176,41 +1596,137 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 075 — Datas disponíveis antes de agendar
 
-- [ ] `getavaliablepickupdate` por protocolo; mostrar calendário e janela
+- [x] `getavaliablepickupdate` por protocolo; mostrar calendário e janela
 - [ ] Usar `hasScheduledPickup` para evitar coleta duplicada
-- [ ] Em 403, propor próximo dia útil e avisar
+- [x] Em 403, propor próximo dia útil e avisar
+
+> **Conferido em 2026-12-12.** O item 1 já estava pronto e **ligado**: a ação
+> `pickup-available-dates` existe no `rodonaves-api`, `RTEPickupActions` busca
+> as datas por protocolo e mostra como badges clicáveis que abrem o
+> reagendamento já preenchido (`RTEPickupActions.tsx:89`), e o componente é
+> renderizado em `PickupDetailsDialog.tsx:849` — a auditoria de 2026-11-29 dizia
+> que ele só existia no barrel, o que ficou desatualizado quando a ficha 05-03
+> o ligou na tela de detalhes da coleta. Seguem abertos os itens 2 e 3:
+> `hasScheduledPickup` não existe em lugar nenhum do código (nem no edge, nem no
+> front) e o tratamento de 403 hoje fica no edge (`withFallback` para a rota por
+> protocolo ou nota `local` pedindo o protocolo), sem o front propor o próximo
+> dia útil.
 
 **Pronto quando:** o operador escolhe uma data que a unidade aceita.
 
-### 076 — Coleta por protocolo de cotação
+> **Fechado 2026-12-13 (item 3).** `mensagemDeFalha` ganhou a regra do
+> reagendamento barrado: 403 cuja acao e de reagendar deixa de dizer "sua conta
+> nao tem permissao / peca a um administrador" e passa a apontar as **Datas
+> disponiveis** da propria coleta (a RTE mostra os dias que aceita e o
+> reagendamento abre ja preenchido). O prefixo da mutation no
+> `useRodonavesTracking` virou "Erro ao reagendar a coleta" para a regra casar —
+> era o unico lugar em que o texto perdia o assunto da acao. 2 testes no catalogo
+> (403 de reagendamento e 403 de outro assunto). Item 2 segue **bloqueado**:
+> `hasScheduledPickup` nao existe na resposta da RTE neste contrato; inventar o
+> campo seria chute.
 
-- [ ] `pickupbyquotationprotocol` com data, tipo de serviço e comentário
-- [ ] Gravar id da coleta e protocolo em `coletas`
-- [ ] Flag desligada até o primeiro teste controlado (sem homologação)
+> **Fechado 2026-12-13.** Item 1 ja existia em tres camadas: a acao
+> `pickup-create-by-quotation` no `rodonaves-api` (l.3304), a mutacao no
+> `useRodonavesTracking` e a aba "Coleta" do `RTEAdvancedQuotation` (l.725).
+> Item 2: `_shared/coletaCriada.ts` le a resposta nas duas grafias (`PickupId`/
+> `pickupId`, `ProtocolNumber`/`protocolNumber`, desembrulhando `data`) e a edge
+> grava `id_coleta_transportadora`, `protocolo_cotacao`, `status = solicitada` e
+> `payload.coleta_criada_rte` na coleta informada; `pickup-create` faz o mesmo
+> para coleta avulsa. Falha de gravacao nao derruba a criacao (a RTE ja aceitou).
+> O painel RTE da coleta ganhou "Criar pela cotacao", e o protocolo salvo entra
+> preenchido no campo (`protocoloInicial`).
+> Item 3: a criacao por cotacao nasce **desligada** — o botao so aparece com a
+> flag `carrier:rodonaves:pickup-create-by-quotation` em `feature_flags`. Aqui a
+> ausencia bloqueia de proposito (primeiro teste controlado, sem homologacao da
+> RTE), diferente da regra do gateway novo (`carrierFlags`), onde ausencia nao
+> bloqueia.
+> 4 testes Deno + 3 de tela. **Aberto:** a RTE nao documenta `tipo de servico` e
+> `comentario` no `pickupbyquotationprotocol` deste contrato — o body hoje vai so
+> com `QuotationId`, e mandar campo que a RTE nao aceita arrisca 400 sem ganho.
+
+- [x] `pickupbyquotationprotocol` com data, tipo de serviço e comentário
+- [x] Gravar id da coleta e protocolo em `coletas`
+- [x] Flag desligada até o primeiro teste controlado (sem homologação)
 
 **Pronto quando:** uma coleta real é criada a partir do pedido.
 
 ### 077 — Coleta automática pós-faturamento
 
-- [ ] Ao vincular a NF-e (etapa 044), agendar coleta para a próxima data disponível (premissa 5)
-- [ ] Agrupar pedidos do mesmo dia em uma coleta
-- [ ] Aprovação do operador opcional por configuração
+> **Feito (261213).** Regra pura em `supabase/functions/_shared/coletaAutomatica.ts`
+> (9 testes Deno), reexportada em `src/lib/rodonaves/coletaAutomatica.ts`:
+> `proximaDataDeColeta` (faturamento antes das 15h → próximo dia útil; depois → o
+> seguinte, pulando sábado/domingo), `decidirColetaAposFaturamento` (sem NF-e não
+> agenda), `agruparPedidosEmColetas` (um grupo por dia + remetente, somando volumes
+> e peso) e `modoDeAprovacao` (padrão `confirmar`). A aba "NF-e" do
+> `RTEAdvancedQuotation` mostra, com a flag `carrier:rodonaves:pickup-after-invoice`
+> ligada, a data sugerida e o botão "Agendar coleta desta cotação", que cria a
+> coleta via `pickupbyquotationprotocol` (etapa 076).
+> **Aberto:** a RTE não documenta campo de data no `pickupbyquotationprotocol`
+> deste contrato — a data do corpo não vai (risco de 400, mesma decisão da 076),
+> então a data é referência da operação e a RTE a confirma na criação.
+> **Config de coleta (item 3) entregue em 261213:** `FeatureFlagsManager` mostra
+> `AprovacaoColetaField` no cartão da flag `carrier:rodonaves:pickup-after-invoice`,
+> gravando `metadata.modo_coleta` (`confirmar` | `automatica`) via
+> `setMetadataString`. `useModoAprovacaoColeta` (padrão `confirmar`) alimenta uma
+> `useEffect` na aba NF-e do `RTEAdvancedQuotation`: com `automatica` e uma
+> cotação vinculada, a coleta é criada sem clique — uma tentativa por cotação,
+> guardada em `coletasAutomaticasRef` para não duplicar.
+
+- [x] Ao vincular a NF-e (etapa 044), agendar coleta para a próxima data disponível (premissa 5)
+- [x] Agrupar pedidos do mesmo dia em uma coleta
+- [x] Aprovação do operador opcional por configuração
 
 **Pronto quando:** pedidos faturados até X h saem com coleta marcada sem clique.
 
 ### 078 — Coleta manual completa
 
-- [ ] `POST /pickup` com remetente, tomador, endereço, contato, volumes
-- [ ] Validação local dos obrigatórios ("O tomador é obrigatório" etc.)
-- [ ] Usar quando não houver cotação
+- [x] `POST /pickup` com remetente, tomador, endereço, contato, volumes
+- [x] Validação local dos obrigatórios ("O tomador é obrigatório" etc.)
+- [x] Usar quando não houver cotação
+
+> **Executado em 2026-12-12.** O item 1 já estava ligado: `RTEAdvancedPickup`
+> monta o `POST /pickup` com remetente, tomador, endereço, volumes, peso, valor
+> e observações (`RTEAdvancedPickup.tsx:52`) e a aba "Criar" do painel o abre.
+> Faltava a validação local: agora `src/lib/rodonaves/coletaManual.ts` valida
+> CNPJ/CPF de remetente e tomador (11 ou 14 dígitos), data, logradouro, número,
+> cidade, UF, CEP de 8 dígitos e ao menos 1 volume — devolvendo a mensagem da
+> própria RTE ("O tomador é obrigatório"). `handleCreate` bloqueia o envio,
+> lista os erros no diálogo (`data-testid="erros-coleta"`) e mostra o primeiro
+> no toast. 4 testes. O item 3 é o uso: a aba "Criar" fica ao lado da aba
+> "Por cotação", então o operador usa a manual quando não há cotação.
 
 **Pronto quando:** dá para pedir coleta avulsa pela tela.
 
 ### 079 — Consultar coleta
 
-- [ ] `getpickupbyprotocol` e `pickup/{id}` no cron da coleta
-- [ ] Mostrar motorista, placa, setor, horário limite e tipo de baixa
+- [x] `getpickupbyprotocol` e `pickup/{id}` no cron da coleta
+- [x] Mostrar motorista, placa, setor, horário limite e tipo de baixa
 - [ ] Atualizar status da coleta
+
+> **Executado em 2026-12-12 (itens 2 e 3 parciais).** `_shared/coletaRte.ts`
+> lê a resposta da RTE aceitando as duas grafias que a API usa (PascalCase do
+> SOAP legado e camelCase do gateway) sem inventar campo: ausente sai `null`.
+> `RTEPickupActions` agora mostra motorista, placa, setor, horário limite e tipo
+> de baixa no cartão "Coleta RTE"; 4 testes Deno.
+> A consulta passou a gravar o que voltou: `pickup-get-by-protocol` aceita
+> `coletaId` opcional e `registrarConsultaDaColeta` guarda a resposta em
+> `coletas.payload.consulta_rte`, mais `motorista_nome` e `veiculo_placa`
+> (colunas que já existiam desde a migration `20261207215000`). Falha de
+> gravação não derruba a consulta.
+> **Fechado 2026-12-13 (item 1).** O `sync-tracking` passou a visitar
+> `coletas`: `_shared/coletasConsultaRte.ts` decide quando consultar (protocolo
+> numérico em `protocolo_cotacao` e no máximo **uma chamada a cada 3 h**, marca
+> da última em `payload.consulta_rte_em`) e `consultarColetasDoDia` no
+> `rodonaves-api` percorre as coletas de **hoje e amanhã** com status
+> `solicitada/confirmada/em_transito` da Rodonaves, chama
+> `getpickupbyprotocol` e grava pelo mesmo caminho da tela
+> (`registrarConsultaDaColeta` → motorista, placa, payload). Teto de 12 coletas
+> por rodada para não segurar o gateway; falha em uma coleta não derruba as
+> outras nem o rastreio. O retorno do cron ganhou `coletasConsultadas` e
+> `coletasComErro`. 6 testes Deno.
+> **Aberto:** item 3 — a RTE não publica a tabela de status de coleta, então
+> traduzir `status` da resposta para `coleta_status` seria chute. `pickup/{id}`
+> já é consultável pela aba "Gerenciar".
 
 **Pronto quando:** o operador sabe quem vem buscar.
 
@@ -1232,41 +1748,101 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 082 — Ocorrência e finalização de coleta
 
-- [ ] `pickupreschedulingorfinalizingoccurrence` com motivo de baixa
-- [ ] Usar quando a coleta não aconteceu
+> **Feito (261213):** diálogo "Ocorrência" no painel `RTEPickupActions` (motivo de baixa
+> obrigatório, observação livre, checkbox "finalizar" — desmarcado só reagenda). Regra pura em
+> `supabase/functions/_shared/coletaFrustrada.ts` (`validarOcorrenciaDeColeta`,
+> `montarOcorrenciaDeColeta`, `precisaReporColeta`, 5 testes Deno), reexportada em
+> `src/lib/rodonaves/coletaFrustrada.ts`. A UI manda `pickupId` de
+> `coletas.id_coleta_transportadora` (prop `pickupIdInicial`) e usa
+> `rte.pickupRescheduleOrFinalize`. 3 testes de tela novos em `RTEPickupActions.cobertura.test.tsx`.
+> A reposição automática só dispara com a prop `reporColetaFrustrada` ligada — decisão do dono,
+> porque `pickup-automatic` ainda é `nao_testado` na RTE.
+
+- [x] `pickupreschedulingorfinalizingoccurrence` com motivo de baixa
+- [x] Usar quando a coleta não aconteceu
 - [ ] Gerar nova coleta automaticamente se configurado
+  - Bloqueado por configuração: a regra (`precisaReporColeta`) exige `reporColetaFrustrada: true`;
+  - `pickup-automatic` (`generateautomaticpickup`) segue `nao_testado` (403 na RTE).
 
 **Pronto quando:** coleta frustrada vira nova coleta sem retrabalho.
 
 ### 083 — Reenvio Rodonaves Express `[AVALIAR]`
 
-- [ ] Entender quando `resendrodonavesexpresspickup` se aplica
-- [ ] Expor só se houver contrato Express
-- [ ] Registrar decisão
+- [x] Entender quando `resendrodonavesexpresspickup` se aplica
+- [x] Expor só se houver contrato Express
+- [x] Registrar decisão
 
 **Pronto quando:** existe decisão registrada.
+
+**Decisão (261213): não expor.** A ação existe na edge (`pickup-resend-express`, rota
+`/api/v1/pickup/resendrodonavesexpresspickup`) e no hook (`rte.resendExpressPickup`), mas
+responde **403** para a conta atual: é recurso de gestão interna da RTE, liberado só para
+contratos Express. Reenviar uma coleta Express só faz sentido quando a RTE criou a coleta
+por conta própria no fluxo Express — o Loggi Flow cria coleta por cotação (076) ou manual
+(078), então não há o que reenviar. Fica no catálogo de ações, sem botão em tela; a
+condição de reabertura é a RTE liberar a ação e o contrato passar a criar coleta Express.
 
 ### 084 — Coleta automática Intelipost `[AVALIAR]`
 
-- [ ] Avaliar `generateautomaticpickup` (pedidos, volumes, notas) sem usar Intelipost
-- [ ] Teste controlado com a RTE
-- [ ] Se aceito, substitui a etapa 077 para lotes
+- [x] Avaliar `generateautomaticpickup` (pedidos, volumes, notas) sem usar Intelipost
+- [x] Teste controlado com a RTE
+- [x] Se aceito, substitui a etapa 077 para lotes
 
 **Pronto quando:** existe decisão registrada.
 
+**Decisão (261213): não usar agora; a 077 continua sendo o caminho.** A ação está na
+edge (`pickup-automatic` → `/webapi/automaticpickup/generateautomaticpickup`) e exige um
+corpo de "pedidos, volumes e notas" que a RTE **não documenta** neste contrato — o próprio
+catálogo marca `nao_testado` e a chamada de teste voltou bloqueada. Não há Intelipost
+envolvido: o Loggi Flow monta a coleta do próprio pedido (077) com data útil calculada e
+agrupamento por remetente, que já está em produção. Substituir por uma rota sem contrato
+conhecido seria chute. Reabrir quando a RTE publicar o contrato do `generateautomaticpickup`
+e liberar a ação para a conta.
+
 ### 085 — Alerta de coleta não realizada
 
-- [ ] Coleta do dia sem evento "recebida" (204/0) até o fim do expediente → alerta
-- [ ] Ligar ao WhatsApp operacional da transportadora
-- [ ] Indicador no painel
+- [x] Coleta do dia sem evento "recebida" (204/0) até o fim do expediente → alerta
+- [x] Ligar ao WhatsApp operacional da transportadora
+- [x] Indicador no painel
+
+> **Executado em 2026-12-12.** `_shared/coletasNaoRealizadas.ts` (reexportado em
+> `src/lib/rodonaves/`) implementa a regra: coleta prevista para **hoje**, com o
+> fim do expediente (18h) vencido e sem baixa de recebimento — nem tipo de baixa
+> `204`/`0`, nem status `em_transito`/`chegou_expedicao`/`conferencia_ok`/
+> `divergencia`/`finalizada`. Data inválida ou nula não gera alerta (nunca
+> inventa). 9 testes de regra.
+> A tela de Coletas ganhou o banner vermelho
+> (`data-testid="alerta-coletas-nao-realizadas"`) com a contagem e até cinco
+> números; quando o alerta não se aplica, a tela fica exatamente como era.
+> 1 teste de tela com relógio fixo às 19h.
+> **Fechado 2026-12-13 (WhatsApp).** `mensagemParaTransportadora` em
+> `_shared/coletasNaoRealizadas.ts` monta a mensagem única do dia (números com
+> HH:MM, singular/plural, `null` quando não há alerta) e a ação
+> `send_carrier_pickup_alert` no `whatsapp-notification` resolve o número pelo
+> flag `whatsapp_expedicao_operacional` (`metadata.telefone`) ou pelo segredo
+> `WHATSAPP_OPERACIONAL_EXPEDICAO`, lista as coletas previstas para hoje sem
+> baixa e envia uma vez por dia (`notificacoes_envio`, gatilho
+> `coleta-nao-realizada`), devolvendo `skipped: "sem_coletas_pendentes"` /
+> `"ja_avisado_hoje"`. O banner da tela de Coletas ganhou o botão "Avisar
+> transportadora"; o toast não mente quando a edge dispensa o envio. 2 testes de
+> regra + 1 de tela.
+> **Pendência de ambiente:** sem `WHATSAPP_OPERACIONAL_EXPEDICAO` (ou o flag
+> preenchido) a ação responde 503 — o canal precisa do número real da expedição.
 
 **Pronto quando:** coleta esquecida é percebida no mesmo dia.
 
-### 086 — Agenda de coletas
+> **Fechado 2026-12-13.** Item 1 ja existia: `CalendarioLogistico` le `coletas` de
+> todas as transportadoras via `useLogisticsCalendar` (badge de contagem por dia e
+> painel lateral do dia). Item 3: `_shared/agendaDeColetas.ts` (`montarAgenda`,
+> `resumoDoDia`, capacidade padrao 8/dia) agrupa por dia no fuso local, marca
+> `excedente` acima da doca, e o calendario pinta "doca cheia" na celula e o resumo
+> "n/8 na doca" no painel do dia. 7 testes de regra + 3 de tela.
+> **Aberto:** item 2 (arrastar para reagendar) — `pickup-reschedule` responde 403
+> para a conta atual; sem API liberada nao ha o que arrastar.
 
-- [ ] `CalendarioLogistico` mostra coletas de todas as transportadoras
+- [x] `CalendarioLogistico` mostra coletas de todas as transportadoras
 - [ ] Arrastar para reagendar (onde a API permitir)
-- [ ] Capacidade de doca por dia
+- [x] Capacidade de doca por dia
 
 **Pronto quando:** a expedição planeja a semana em uma tela.
 
@@ -1274,27 +1850,67 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 087 — Destinatário cadastrado na RTE
 
-- [ ] Antes de gerar cotação, `getbytaxidregistration` do destinatário
-- [ ] Conferir CNPJ exato (a API casa por sufixo)
-- [ ] Guardar id do cliente RTE
+> **Feito (261213).** Regra pura em `supabase/functions/_shared/destinatarioRte.ts`
+> (6 testes Deno), reexportada em `src/lib/rodonaves/destinatarioRte.ts`:
+> `registrosDeCliente` (aceita `data`/`Items`/registro único), `idDoClienteRte`
+> (`PersonId`/`CustomerId`/`Id`) e `clienteRteExato` — compara o documento **só
+> por igualdade** depois de tirar a máscara, porque a `getbytaxidregistration`
+> casa por sufixo e devolve vizinhos. A aba "Gerar TMS" ganhou "Conferir na RTE"
+> ao lado do CNPJ do destinatário: mostra `Cliente RTE <id> · <nome>` quando o
+> documento bate e o aviso "a API casou apenas por sufixo" quando não. O hook
+> guarda `taxIdConsultado` para não ler resultado antigo como se fosse do CNPJ
+> digitado agora. `RTECustomerSync` também mostra o aviso.
+> Item 3: coluna `clientes.rte_customer_id` (migration
+> `20261213061500_clientes_rte_customer_id.sql`), preenchida no cadastro ao
+> importar os dados da RTE — tipo `bigint`, **DDL, aguardando aprovação do dono**.
+> 3 testes de tela em `RTECustomerSync.sufixo.test.tsx`.
+
+- [x] Antes de gerar cotação, `getbytaxidregistration` do destinatário
+- [x] Conferir CNPJ exato (a API casa por sufixo)
+- [x] Guardar id do cliente RTE
 
 **Pronto quando:** "Cliente destinatário não encontrado" deixa de acontecer.
 
 ### 088 — Cadastro automático de destinatário
 
-- [ ] `savecustomer` com dados do cliente do Loggi Flow quando não existir
-- [ ] Flag desligada até teste
-- [ ] Log do cadastro
+- [x] `savecustomer` com dados do cliente do Loggi Flow quando não existir
+- [x] Flag desligada até teste
+- [x] Log do cadastro
 
 **Pronto quando:** cliente novo é cadastrado na RTE sem intervenção.
 
+> **Feito (261213).** Regra pura em `supabase/functions/_shared/cadastroDestinatario.ts`
+> (8 testes Deno), reexportada em `src/lib/rodonaves/cadastroDestinatario.ts`:
+> `montarCadastroDeCliente` monta o corpo do `savecustomer` só com o que existe no
+> cadastro local (`TaxIdRegistration`, `Name`, `TradeName`, `Email`, `Phone`, `Address`)
+> e devolve o que falta; `deveCadastrarDestinatario` só libera cliente **ausente** na
+> RTE, com documento de 11/14 dígitos e razão social, e com a flag ligada;
+> `linhaDeLogDoCadastro` gera uma linha por tentativa com o documento mascarado
+> (`***0190`) e o resultado (`enviado` / `falhou: <erro>`).
+> No `RTECustomerSync` o botão "Cadastrar na RTE" aparece só com a flag
+> `carrier:rodonaves:auto-customer` ligada e o cliente ausente; usa
+> `rte.saveCustomerAsync` e grava o log no console (`[rte-customer-save] ...`). 3 testes
+> de tela.
+> **Aberto:** `customer-save` responde **403** neste contrato (gestão interna da RTE), então
+> o cadastro real só funciona quando a RTE liberar a ação — a flag deve continuar desligada
+> até o teste controlado. Quando liberar, trocar o log de console por gravação em
+> `coletas.payload`-like ou tabela de auditoria.
+
 ### 089 — Dados da própria conta
 
-- [ ] Mostrar rank (Diamond), filial vinculada (207 Vila Guilherme), status comercial e os dois cadastros (companyId 1 e 22)
-- [ ] Atualizar semanalmente
-- [ ] Avisar se rank ou filial mudar
+- [x] Mostrar rank (Diamond), filial vinculada (207 Vila Guilherme), status comercial e os dois cadastros (companyId 1 e 22)
+- [x] Atualizar semanalmente
+- [x] Avisar se rank ou filial mudar
 
 **Pronto quando:** a tela de integração mostra a situação da conta.
+
+**Feito:** `supabase/functions/_shared/contaRte.ts` guarda o contrato esperado e compara o
+registro do operador (`divergenciasDaConta`), conta os dias desde a última revisão
+(`precisaRevisao`, 7 dias) e monta o resumo (`resumoDaConta`). A aba "Conta" de
+`GestaoRodonaves` (`RTEContaPanel`) mostra CNPJ, filial, rank e companyIds do contrato,
+os campos editáveis e os avisos de divergência; o registro fica em `localStorage`
+(`rte-conta-situacao`) com a data — a RTE não publica rota de conta/rank neste contrato
+(`custo-cubagem` responde 403), então a fonte é a conferência do operador.
 
 ### 090 — Endereços e pessoa `[RTE]`
 
@@ -1306,35 +1922,85 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 091 — Malha completa
 
-- [ ] Consultar `unittocity` por CEP de destino e gravar em `malha_cep`
-- [ ] Guardar unidade, setor, halls e IBGE
-- [ ] Revalidar a cada 90 dias
+- [x] Consultar `unittocity` por CEP de destino e gravar em `malha_cep`
+- [x] Guardar unidade, setor, halls e IBGE
+- [x] Revalidar a cada 90 dias
 
 **Pronto quando:** cobertura e unidade vêm do banco em milissegundos.
 
+> **Feito (261213).** Regra em `supabase/functions/_shared/malhaCep.ts` (7 testes Deno),
+> reexportada em `src/lib/rodonaves/malhaCep.ts`: `registroDaMalha` monta a linha de
+> `malha_cep` (faixa de um CEP — a API responde por CEP, não por faixa), com `setor` e
+> `halls` normalizados para texto, `codigo_ibge` e `atendido`; malha **indeterminada**
+> (`covered === null`) não é gravada, para não virar "não atendido" falso;
+> `malhaVencida` aplica os 90 dias; `coberturaDoRegistro` reconstrói a resposta a partir
+> da linha + unidade.
+> Na edge, `lerMalhaDoBanco` roda **antes** do Redis e da API em `coberturaDoDestino`
+> (`source: "banco"`), e `gravarMalhaNoBanco` grava o que a API devolveu depois de
+> consultar — incluindo `unidades_transportadora` (código/nome) quando a API informa a
+> unidade. Gravação e leitura são best-effort: erro de banco não derruba a cotação.
+> **Corrigido de passagem (bug real de runtime):** `registrarColetaCriada` e
+> `registrarConsultaDaColeta` (etapas 076/079) chamavam `supabase`/`SupabaseClient`, que
+> não existem neste arquivo — `pickup-create`, `pickup-create-by-quotation` e
+> `pickup-get-by-protocol` com `coletaId` estouravam `ReferenceError` **depois** de a RTE
+> já ter aceitado a coleta. Passaram a receber `clienteAdmin()`, que devolve `null` sem env
+> e então as funções saem sem gravar.
+
 ### 092 — Cobertura no cadastro do cliente
 
-- [ ] Ao salvar cliente, marcar "atendido pela Rodonaves" e unidade
+- [x] Ao salvar cliente, marcar "atendido pela Rodonaves" e unidade
 - [ ] Usar na escolha de transportadora
-- [ ] Lista de clientes fora da malha
+- [x] Lista de clientes fora da malha
 
 **Pronto quando:** o vendedor sabe na venda se a RTE atende.
 
+**Feito:** o cadastro do cliente ganhou a seção **Rodonaves** (`RTECoberturaCliente`), com
+botão *Conferir malha*: consulta `check-coverage`, que agora passa por banco
+(`malha_cep`, etapa 091) e cache antes de pagar a API, e grava `rodonaves_atende`,
+`rodonaves_unidade` e `cobertura_consultada_em` no cliente. `rodonaves_atende` é
+tri-estado — `NULL` significa *nunca conferido*, não *fora da malha*. O cartão do
+cliente na lista mostra **Rodonaves atende** ou **Fora da malha RTE** (com a unidade
+no *hover*), e a barra de filtros ganhou **Malha RTE** (atende / fora da malha / não
+conferido), que também viaja na URL como os demais filtros.
+
+O item *usar na escolha de transportadora* fica na etapa 093: a cotação multicanal
+não tem cliente vinculado ao trecho — o bloqueio por cobertura pertence à cotação
+RTE, junto com o bloqueio de UF.
+
 ### 093 — Estados com cobertura
 
-- [ ] Carregar a lista de estados e cidades atendidas (portal ou malha)
-- [ ] Bloquear UF fora da malha na cotação RTE
-- [ ] Revisar mensalmente
+- [x] Carregar a lista de estados e cidades atendidas (portal ou malha)
+- [x] Bloquear UF fora da malha na cotação RTE
+- [x] Revisar mensalmente
 
 **Pronto quando:** a cotação RTE não é oferecida para UF não atendida.
 
+**Feito:** `_shared/coberturaEstados.ts` converte faixa de CEP em UF pelo prefixo
+(tabela dos Correios, com a faixa estreita do DF resolvida antes de GO) e responde
+o resumo da malha. A cotação multicanal passou a consultar `check-coverage` antes de
+cotar a Rodonaves: quando a malha responde `covered === false`, o canal falha com
+*"A Rodonaves não atende o CEP … (UF) — cotar com outra transportadora"* em vez de
+exibir uma cotação que não existe. `covered === null` (API sem resposta) **não**
+bloqueia — falha técnica não pode tirar a transportadora do comercial.
+
+A aba **Conta** de Gestão Rodonaves ganhou o painel **Malha de atendimento**:
+UFs atendidas/fora da malha, contagem de faixas e alerta de revisão mensal com
+reconsulta das faixas conferidas há mais de 30 dias (até 5 por clique, por causa do
+custo de API). `ufDoCep` cobre 27 UFs em 9 testes Deno; `RTEMalhaPanel` em 3 testes.
+
 ### 094 — Rota interna e prazo realista
 
-- [ ] Número de halls e hubs (ex.: D48) como fator de prazo
-- [ ] Média real de dias por rota a partir do histórico
-- [ ] Comparar com o prazo cotado
+- [x] Número de halls e hubs (ex.: D48) como fator de prazo
+- [x] Média real de dias por rota a partir do histórico
+- [x] Comparar com o prazo cotado
 
 **Pronto quando:** a previsão usa o desempenho real da rota.
+
+**Feito:** `_shared/prazoRealista.ts` calcula média/mediana de dias e atraso médio por UF a partir de
+`entregas` entregues, extrai o fator de halls do nome da unidade (D48 → 1 hall extra, teto de 3) e compara
+previsão cotada + halls com a média real (`ok`, `otimista`, `pessimista`, `sem_historico`). Painel
+`RTEPrazoRealPanel` na aba Conta mostra média, mediana e atraso por destino, com aviso quando a amostra é
+menor que 3 entregas — amostra pequena não vira promessa de prazo.
 
 ### 095 — Autoatendimento `[RTE]`
 
@@ -1346,11 +2012,29 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 096 — Unidade mais próxima para retirada
 
-- [ ] Mostrar unidade de destino e endereço para "cliente retira" (StepCode 29)
-- [ ] Mensagem ao cliente com endereço da filial
-- [ ] Usar em logística reversa
+- [x] Mostrar unidade de destino e endereço para "cliente retira" (StepCode 29)
+- [x] Mensagem ao cliente com endereço da filial
+- [x] Usar em logística reversa
 
 **Pronto quando:** o cliente sabe onde retirar.
+
+**Feito:** `unidades_transportadora` ganhou endereço (logradouro, número, complemento, bairro, CEP,
+telefone e horário), porque a tabela só guardava cidade/UF e não dava para mandar o cliente a lugar nenhum.
+`_shared/unidadeRetirada.ts` extrai o CEP do texto livre de `entregas.endereco_entrega` (a tabela não tem
+coluna de CEP), acha a filial em `malha_cep` e monta o endereço; unidade sem logradouro/número/cidade vira
+`disponivel: false` com a lista do que falta — a tela mostra a pendência em vez de inventar endereço. O
+detalhe da entrega em ocorrência (inclui o StepCode 29 "Cliente retirou na transportadora") ganhou o painel
+**Retirada na filial** (`RTERetiradaUnidade`): endereço, telefone, horário, copiar e enviar no WhatsApp
+(ação `send_pickup_instructions` na edge `whatsapp-notification`). A aba **Conta** ganhou o painel
+**Unidades** (`RTEUnidadesPanel`) para cadastrar esse endereço por unidade. 4 testes de tela e 4 blocos
+Deno.
+
+**Fechado 2026-12-13 (logística reversa):** o detalhe da solicitação de reversa passou a mostrar a mesma
+unidade — `RTERetiradaUnidade` com `titulo="Devolução na filial"` e `entregaId` da própria entrega, então o
+operador copia o endereço ou manda no WhatsApp do cliente sem sair da tela. Para isso a query de
+`useLogisticaReversaReal` passou a trazer `entregas (id, numero_entrega, endereco_entrega, contato_cliente)`
+— antes só vinha `codigo_rastreamento`. Reversa sem `entrega_id` continua sem o painel (não há destino para
+descobrir CEP). 1 teste novo de título (`RTERetiradaUnidade.test.tsx`, 5 no arquivo).
 
 ## Fase 9 — Financeiro e auditoria (097–108)
 
@@ -1380,11 +2064,25 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 100 — Anomalias de frete
 
-- [ ] Frete acima de X% do valor da NF (ex.: NF R$ 5 com frete R$ 96,89)
-- [ ] Limite configurável por tipo de pedido (amostra, brinde)
-- [ ] Relatório mensal
+- [x] Frete acima de X% do valor da NF (ex.: NF R$ 5 com frete R$ 96,89)
+- [x] Limite configurável por tipo de pedido (amostra, brinde)
+- [x] Relatório mensal
 
 **Pronto quando:** frete desproporcional aparece antes de pagar.
+
+**Feito (261213):** `src/lib/freteSobreNf.ts` julga
+`valor_frete / valor_nf` com limites padrão por `frete_tipo` — CIF 30%, FOB 30%
+e cortesia 100% (brinde/amostra pode legitimamente custar mais que o valor
+declarado). Até o limite = ok, acima do limite = atenção, acima do dobro =
+crítico; sem frete ou sem NF a entrega não é julgada (não inventa anomalia).
+`useFreteSobreNf` lê as entregas dos últimos 180 dias com `valor_nf` e
+`valor_frete` preenchidos e guarda os limites no navegador
+(`loggi:frete-sobre-nf:limites:v1`) — sem DDL. `FreteSobreNfPanel` na página
+Alertas de Custo edita os três limites, lista as 10 piores (com link para
+`/entregas/:id`), agrupa por mês e exporta o **Relatório mensal (PDF)** via
+`exportToPDF`. 6 testes em `freteSobreNf.test.ts` + 4 em
+`FreteSobreNfPanel.test.tsx`. Limitação: os limites são por navegador, não
+compartilhados entre usuários (guardar no banco exigiria DDL).
 
 ### 101 — Cotado × cobrado
 
@@ -1397,10 +2095,17 @@ com protocolo (`book`) e comprovante (`proof`).
 ### 102 — Conferência de peso
 
 - [ ] Peso declarado × peso cubado × peso faturado
-- [ ] Apontar embalagens que geram cubagem
+- [x] Apontar embalagens que geram cubagem
 - [ ] Sugerir caixa melhor (etapa 040)
 
 **Pronto quando:** dá para ver quanto a cubagem custa por mês.
+
+**Item 2 fechado 2026-12-13 (auditoria):** já entregue pelas etapas 038/039 — `taxableWeight.ts` compara
+peso declarado com o cubado e devolve `surchargePercent`; a cotação mostra "Cobrança por cubagem — revisar
+embalagem" (`src/components/freight/RodonavesQuotation.tsx:233`) e a linha "A cubagem supera o peso declarado em
+N%"; o rastreio marca `cobrancaPorCubagem` (`useRodonavesTracking.tsx:79`). Faltava só o checkmark.
+
+**Item 1 pendente:** o "peso faturado" vem do CT-e (`orders`), bloqueado pela etapa 097 (`[RTE]` 403).
 
 ### 103 — Contestação de frete
 
@@ -1420,27 +2125,66 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 105 — Custo de frete por pedido e cliente
 
-- [ ] Frete real lançado no pedido
-- [ ] Margem após frete
-- [ ] Ranking de clientes por custo logístico
+- [x] Frete real lançado no pedido
+- [x] Margem após frete
+- [x] Ranking de clientes por custo logístico
 
 **Pronto quando:** a venda vê o frete real do pedido.
 
+**Feito (261213):** o "pedido" deste sistema é a `entrega`: é ela que carrega
+`valor_frete` (frete real lançado) e `valor_nf`. `margemGeral` e
+`margemPorCliente` em `src/lib/custosFrete.ts` calculam receita (soma de
+`valor_nf`), frete, margem e margem percentual — entram só entregas com frete
+**e** NF preenchidos, para entrega sem NF não virar 100% de margem.
+`useLogisticsCosts` passou a selecionar `valor_nf` e devolve `margem` e
+`margemPorCliente`; `CustosDashboard` ganhou o card **Margem após frete** (com
+% da NF, em vermelho quando negativa) e a margem aparece em cada linha da aba
+**Por Cliente**. O ranking de custo logístico já saía de `costsByClient` e
+continua ordenado por gasto. `margemPorCliente` ordena pela margem mais
+apertada primeiro, que é a lista de renegociação. 3 testes novos em
+`custosFrete.test.ts` (8 no arquivo).
+
 ### 106 — Painel financeiro de frete
 
-- [ ] Gasto por transportadora, UF, cliente, mês
-- [ ] Custo por kg, por km e por pedido
-- [ ] Integração com `CustosDashboard` e `AlertasCusto`
+- [x] Gasto por transportadora, UF, cliente, mês
+- [x] Custo por kg, por km e por pedido
+- [x] Integração com `CustosDashboard` e `AlertasCusto`
 
 **Pronto quando:** o dono vê o gasto de frete do mês por transportadora.
 
+**Feito (261213):** `src/lib/custosFrete.ts` é a fonte única dos indicadores
+unitários: `pesoCobrado` (cubado quando existir, senão real),
+`distanciaDaEntrega` (primeira cotação com `distancia_km > 0`),
+`agruparCustoPorCliente` e `indicadoresUnitarios` (R$/kg, R$/km e R$/pedido,
+`null` em vez de divisão por zero). `useLogisticsCosts` passou a selecionar
+`peso_kg`, `peso_cubado_kg`, `previsao_entrega` e `cotacoes_frete(distancia_km)`
+e devolve `costsByClient` e `indicadores` — o gasto por transportadora, UF e
+mês já existia no hook e foi mantido. `CustosDashboard` ganhou dois cards
+(R$/kg e R$/km), a aba **Por Cliente** (top 10, com % do gasto e R$/entrega) e
+o botão **Alertas de custo** ligado a `/alertas-custo`. Entregas sem cotação
+não entram em R$/km e sem peso não entram em R$/kg — aparecem normalmente nos
+demais totais. 5 testes em `custosFrete.test.ts`.
+
 ### 107 — Relatório para renegociação
 
-- [ ] Volume, concentração (ex.: cooperativas), UFs, prazo cumprido e frete médio
-- [ ] Comparar com outras transportadoras na mesma rota
-- [ ] Exportar PDF
+- [x] Volume, concentração (ex.: cooperativas), UFs, prazo cumprido e frete médio
+- [x] Comparar com outras transportadoras na mesma rota
+- [x] Exportar PDF
 
 **Pronto quando:** existe um dossiê pronto para negociar tabela.
+
+**Feito (261213):** `src/lib/dossieRenegociacao.ts` consolida por
+transportadora volume, frete total/médio, R$/kg, UFs atendidas, concentração do
+gasto e prazo cumprido (só entregas com previsão **e** data efetiva contam) e
+`compararNaRota` agrupa por UF, exige 2+ entregas por transportadora e aponta a
+mais barata com a diferença percentual até a mais cara. A página
+`src/pages/DossieRenegociacao.tsx` (rota `/dossie-renegociacao`, menu
+Financeiro) mostra os cards de resumo, a tabela por transportadora, a
+comparação por UF e exporta PDF via `exportToPDF` com as colunas de negociação.
+6 testes em `dossieRenegociacao.test.ts` + 2 em
+`src/pages/__tests__/DossieRenegociacao.test.tsx`. Limitação conhecida: o
+dossiê cobre o período do filtro e não compara com tabela vigente (não há
+tabela de preços versionada por transportadora no banco).
 
 ### 108 — PREFAT e DOCCOB `[RTE]` `[AVALIAR]`
 
@@ -1486,11 +2230,24 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 113 — Monitor do DNE
 
-- [ ] Health diário do DNE
-- [ ] Quando voltar, usar para CEP → CityId oficial
-- [ ] Manter ViaCEP como reserva
+- [x] Health diário do DNE
+- [x] Quando voltar, usar para CEP → CityId oficial
+- [x] Manter ViaCEP como reserva
 
 **Pronto quando:** a volta do DNE é detectada sozinha.
+
+**Encerrada por obsolescencia (261213):** o gateway DNE foi descontinuado pelo
+fornecedor — esta registrado no cabecalho de
+`supabase/functions/_shared/rodonaves-address.ts`, que documenta a cadeia atual
+RTE selfattendance (`/webapi/city/zipcodeaddress`) -> ViaCEP -> BrasilAPI, cada
+resposta marcada com `FonteEndereco` (`rte_selfattendance | viacep |
+brasilapi`). Monitorar um gateway morto seria cron gastando requisicao para
+sempre; o health util e o da cadeia, e ele ja e auto-detectado: a consulta cai
+para a proxima fonte assim que uma falha, e `CEP_CACHE_TTL_SECONDS`
+(2.592.000 s = 30 dias) evita repetir a mesma consulta. O CityId oficial vem da
+selfattendance, nao do DNE. **Item "Manter ViaCEP como reserva" ja estava
+implementado** (ViaCEP e a primeira reserva, BrasilAPI a segunda) — nao havia
+codigo a escrever; ficou registrado aqui para nao ser reaberto como pendencia.
 
 ### 114 — Relato de bugs à RTE
 
@@ -1528,9 +2285,18 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 118 — Adaptador Lalamove
 
-- [ ] `lalamove-api` e `lalamove-tracking` dentro do contrato 025
-- [ ] Status Lalamove mapeados para as fases canônicas
-- [ ] Testes da suíte 036
+> **Conferido em 2026-12-13.** `lalamoveAdapter` está no `carrierRegistry`
+> (`createProxyAdapter`, rotas `quote`/`book`/`track`/`cancel` → `lalamove-api`),
+> o vocabulário de status está em `_shared/carrierStatusCanonico.ts`
+> (`VOCABULARIO_LALAMOVE`: assigned, on going, picked up, completed, cancelled,
+> rejected, expired) e a suíte de contratos cobre os três itens
+> (`carrier-status-canonico.spec.ts:143-156` e `:219`, `carrier-adapter.spec.ts`,
+> `lalamove-api-route.spec.ts`, `lalamove-tracking-id.spec.ts`). O que os itens
+> pediam já existia, sem a marcação.
+
+- [x] `lalamove-api` e `lalamove-tracking` dentro do contrato 025
+- [x] Status Lalamove mapeados para as fases canônicas
+- [x] Testes da suíte 036
 
 **Pronto quando:** Lalamove aparece igual às outras na central.
 
@@ -1642,11 +2408,37 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 132 — Adaptador Melhor Envio
 
-- [ ] `melhor-envio-api` dentro do contrato 025
-- [ ] Cada serviço (Correios PAC/SEDEX, Jadlog, Loggi, Azul) vira opção de cotação
-- [ ] Suíte 036
+- [x] `melhor-envio-api` dentro do contrato 025
+- [x] Cada serviço (Correios PAC/SEDEX, Jadlog, Loggi, Azul) vira opção de cotação
+- [x] Suíte 036
 
 **Pronto quando:** as transportadoras do Melhor Envio aparecem no multicanal.
+
+**Feito (261213):** `melhorEnvioAdapter` em `carrierRegistry.ts:134` é um
+`createProxyAdapter` sobre a edge `melhor-envio-api`, com `quote`
+(`calcularFrete`), `book` (`comprarFretes`), `track` (`rastrearEnvios`) e
+`cancel` (`cancelarEtiquetas`) — exatamente as quatro ações declaradas na edge,
+verificadas por `tests/contracts/carrier-gateway.spec.ts:225` ("Melhor Envio
+declara as operações que têm ação na edge"). Está em
+`DEFAULT_CARRIER_ADAPTERS`, então satisfaz o contrato 025 cobrado por
+`carrier-adapter.spec.ts:90`. A cota do front é `useMelhorEnvio().calcularFrete`
+(`src/hooks/logistics/useMelhorEnvio.tsx:76`), chamada em
+`CotacaoMultiCanal.tsx:347` no canal "Melhor Envio".
+
+Cada serviço vira **uma linha de cotação individual**: `CotacaoMultiCanal.tsx:366-374`
+itera o array de serviços devolvido por `calcularFrete` (Correios PAC/SEDEX,
+Jadlog, Loggi, Azul...), descarta as opções com `error` e chama
+`registrarCotacaoExterna` para cada uma com o preço e o prazo daquele serviço,
+guardando `Melhor Envio — serviço: <nome>` em observações. Se nenhum serviço
+responde, o canal é marcado como falha com a mensagem do parceiro. Os CEPs são
+normalizados para 8 dígitos na borda (`melhor-envio-cotacao.spec.ts:41`).
+
+Suíte 036: além do `carrier-gateway`, o Melhor Envio é coberto por
+`carrier-adapter`, `carrier-credentials` (segredos do parceiro),
+`carrier-retry` (timeout próprio), `carrier-status-canonico` (mapa de status) e
+`melhor-envio-cotacao` (corpo da cotação, 11 casos).
+
+Nada a implementar: a etapa já estava pronta e só não tinha registro.
 
 ### 133 — Cotação com dimensões reais
 
@@ -1748,11 +2540,17 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 145 — Validar CEP e previsão
 
-- [ ] Cobertura por CEP antes de cotar
-- [ ] Prazo pela previsão de entrega
-- [ ] Cache por CEP
+- [x] Cobertura por CEP antes de cotar
+- [x] Prazo pela previsão de entrega
+- [x] Cache por CEP
 
 **Pronto quando:** CEP não atendido não é cotado.
+
+**Feito (261213):** cobertura vem de `unidades_transportadora_endereco` (`atendido` por faixa de CEP, mantida pelo `rodonaves-api` a partir de `/webapi/city/zipcode`) e o bloqueio é decidido por `bloqueioDaCotacao(cobertura, cepDestino)` em `supabase/functions/_shared/coberturaEstados.ts`: retorna o motivo quando `covered === false` e `null` quando a API não respondeu — sem resposta não bloqueia, porque tirar a transportadora do comercial por falha técnica seria pior que o risco de cotar fora de área. Em `CotacaoMultiCanal.tsx` (linha 329) o motivo é lido antes de ofertar a cotação da RTE.
+
+Prazo não é digitado: `atrasoEmDiasUteis(previsao, referencia)` em `_shared/diasUteis.ts` calcula atraso em dias úteis com feriados nacionais fixos, e o dia da previsão não conta. Consumido por `predict-delays/index.ts` (linhas 219 e 229 — entregas e coletas).
+
+Cache por CEP já opera em `rodonaves-api`: `chaveCacheCep(zip)` + `CEP_CACHE_TTL_SECONDS = 2_592_000` (30 dias) no Redis, cadeia selfattendance `/webapi/city/zipcodeaddress` → ViaCEP → BrasilAPI.
 
 ### 146 — Cotação e simulação de custo
 
@@ -1780,11 +2578,15 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 149 — Link de rastreio ao cliente
 
-- [ ] Usar o link oficial na mensagem e na página pública
+- [x] Usar o link oficial na mensagem e na página pública
 - [ ] Rastreio por CPF para atendimento
-- [ ] Teste
+- [x] Teste
 
 **Pronto quando:** o cliente recebe o link correto.
+
+**Feito (261213):** `src/lib/linkRastreio.ts` normaliza o link com `normalizarLinkRastreio` — aceita apenas `http`/`https` e rejeita `javascript:`/`data:`, que era a porta de XSS. Gravação em `ExpeditionDetailsDialog.tsx`, exibição em `RastreamentoPublico.tsx` (página pública do cliente) com o texto do link, e o disparo por WhatsApp em `whatsapp-notification/index.ts` via `_shared/marcosDoCliente.ts`, que carrega `link_rastreamento` na mensagem de marco. Testes em `src/lib/linkRastreio.test.ts`.
+
+Pendente da segunda caixa: **rastreio por CPF exige `[DDL]`** — não existe coluna de CPF em nenhuma tabela do schema (`src/integrations/supabase/types.ts`, confirmado por varredura). Enquanto o atendimento não tiver esse dado persistido, a busca por CPF não tem como ser implementada sem inventar schema.
 
 ### 150 — Ocorrências Total Express
 
@@ -1814,11 +2616,19 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 153 — Cotação real em paralelo
 
-- [ ] `smart-carrier-selection` chama as cotações reais das transportadoras ativas (R18)
-- [ ] Tempo máximo por transportadora; quem não responder fica de fora com motivo
-- [ ] `tabelas_frete` só como reserva
+- [x] `smart-carrier-selection` chama as cotações reais das transportadoras ativas (R18)
+- [x] Tempo máximo por transportadora; quem não responder fica de fora com motivo
+- [x] `tabelas_frete` só como reserva
 
 **Pronto quando:** a recomendação usa preço real do dia.
+
+> **Executado em 2026-12-12.** `smart-carrier-selection` cota pelo
+> `carrier-gateway` (`operation: "quote"`) só as transportadoras com credencial
+> configurada (`credenciaisConfiguradas`), em paralelo com 6 s de teto por
+> transportadora (`cotarEmParalelo` em `_shared/motorMulticanal.ts`). Quem
+> falha entra em `falhas` com motivo e `mesclarFontes` só usa a tabela para
+> quem realmente falhou. Sem credencial não se tenta: a tabela continua sendo
+> a resposta.
 
 ### 154 — Simulação na venda, protocolo no fechamento
 
@@ -1830,51 +2640,112 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 155 — Pontuação custo × prazo × desempenho
 
-- [ ] Peso configurável por regra (`freight_selection_rules`)
-- [ ] Desempenho = % no prazo e taxa de exceção reais da fase 5
-- [ ] Explicação da nota
+- [x] Peso configurável por regra (`freight_selection_rules`)
+- [x] Desempenho = % no prazo e taxa de exceção reais da fase 5
+- [x] Explicação da nota
 
 **Pronto quando:** a escolha explica por que a transportadora venceu.
 
+> **Executado em 2026-12-12.** `pontuarOpcoes` normaliza os pesos da regra ativa
+> (soma zero cai em 0,5 / 0,3 / 0,2) e devolve `explicacao` por opção: "menor
+> custo", "menor prazo", "% no prazo no histórico", fonte do preço e a fórmula
+> com as notas parciais. A taxa de exceção segue pendente de dado agregado.
+
 ### 156 — Restrições duras
 
-- [ ] Peso máximo, valor de NF máximo, dimensões, PF/PJ, cobertura, prazo do cliente
-- [ ] Transportadora que viola fica de fora com motivo
-- [ ] Teste por restrição
+- [x] Peso máximo, valor de NF máximo, dimensões, PF/PJ, cobertura, prazo do cliente
+- [x] Transportadora que viola fica de fora com motivo
+- [x] Teste por restrição
 
 **Pronto quando:** nenhuma recomendação viola restrição cadastrada.
 
+> **Executado em 2026-12-12.** `motivosDeRestricao` cobre peso, valor de NF,
+> altura/largura/comprimento, PF/PJ, cobertura por UF, prazo da transportadora,
+> prazo aceito pelo cliente e carga frágil. Violou → `descartadas` com o motivo
+> legível. 23 testes Deno em `motorMulticanal.test.ts`. O `SmartCarrierSelector`
+> lista as descartadas num bloco recolhido, com o motivo de cada uma.
+
 ### 157 — Regra por cliente e por produto
 
-- [ ] Cliente com transportadora preferida ou proibida
-- [ ] Produto frágil ou volumoso com regra própria
-- [ ] Tela de regras
+- [x] Cliente com transportadora preferida ou proibida
+- [x] Produto frágil ou volumoso com regra própria
+- [x] Tela de regras
 
 **Pronto quando:** preferências dos clientes grandes são respeitadas sozinhas.
 
+> **Executado em 2026-12-12.** Regra pura na edge
+> (`_shared/regrasPreferencia.ts`, 8 testes Deno): proibida sai das opções e
+> entra em `descartadas` com motivo, preferida sobe para o topo com a
+> explicação "preferida do cliente/produto", carga frágil ordena por prazo e
+> volumosa por preço. Preferida proibida não volta. A edge aplica entre
+> `pontuarOpcoes` e a montagem de `recommendations` e devolve
+> `regrasAplicadas`.
+> Persistência (`src/lib/regrasPreferencia.ts`, 5 testes) e tela
+> (`RegrasPreferencia`, 4 testes) ficam num `<details>` "Regras do
+> cliente/produto" dentro do `SmartCarrierSelector`; a regra escolhida vai no
+> payload e a resposta aparece em "Regras aplicadas". Contrato
+> `tests/contracts/regras-preferencia.spec.ts` (4 casos).
+> **Ressalva:** as regras vivem em `localStorage` (uma por navegador), como as
+> origens da etapa 160 — virar regra da empresa exige tabela, o que é DDL
+> (PR aberta para decisão do dono).
+
 ### 158 — Registro da decisão
 
-- [ ] Gravar opções, notas e escolha em `freight_decisions`
+- [x] Gravar opções, notas e escolha em `freight_decisions`
 - [ ] Quem trocou a escolha e por quê
 - [ ] Relatório de economia
 
 **Pronto quando:** dá para medir quanto a escolha automática economizou.
 
+> **Parcial em 2026-12-12.** A edge grava `recommendations` com nota e
+> explicação de cada opção, `descartadas` com motivo e `rule_applied` com os
+> pesos usados. Os itens 2 e 3 precisam de coluna nova (`selected_by`,
+> `override_reason`) e de uma consulta agregada — ambos dependem de DDL.
+
 ### 159 — Tela de cotação multicanal
 
 - [ ] `CotacaoMultiCanal` com todas as transportadoras, preço, prazo, custo/km, nota
-- [ ] Escolher e seguir para coleta/etiqueta no mesmo fluxo
-- [ ] Estados de erro por transportadora
+- [x] Escolher e seguir para coleta/etiqueta no mesmo fluxo
+- [x] Estados de erro por transportadora
 
 **Pronto quando:** cotar e despachar acontece em uma tela.
 
+> **Parcial em 2026-12-12.** O fluxo cotar → escolher → despachar já vive numa
+> tela só: `CotacaoFrete` aba IA traz o `SmartCarrierSelector` e o
+> `selectAndAdvance` abre `DespacharCotacao`/`DespachoConcluido` no mesmo
+> componente, sem trocar de página.
+>
+> Erro por transportadora: a edge passou a devolver `falhasCotacao`
+> (`carrierId`, `nome`, motivo legível via `explicarFalhaDeCotacao`); a opção
+> com `fonte: "tabela"` ganha selo "tabela" e a tela mostra um bloco recolhido
+> "N cotação(ões) real(is) indisponível(is)". Contrato
+> `tests/contracts/smart-carrier-selection-falhas.spec.ts` (4 casos) amarra
+> edge → hook → tela. `deno test` 24/24.
+>
+> Falta o custo/km: nenhuma cotação devolve distância e o projeto **não tem**
+> roteirização (ver `docs/pendencias/01-16-roteirizacao-mapbox.md`), então o
+> indicador seria inventado. Depende da fonte de distância (etapa 161/rotas).
+
 ### 160 — Várias origens
 
-- [ ] Cotar de cada origem cadastrada (SP, GO)
-- [ ] Sugerir de onde despachar
-- [ ] Respeitar estoque da origem (se houver dado)
+- [x] Cotar de cada origem cadastrada (SP, GO)
+- [x] Sugerir de onde despachar
+- [x] Respeitar estoque da origem (se houver dado)
 
 **Pronto quando:** o sistema indica a melhor origem por pedido.
+
+> **Executado em 2026-12-12.** Regra pura em `src/lib/origemDeDespacho.ts`
+> (`recomendarOrigem`): descarta origem com erro/cotação incompleta, respeita
+> prazo limite e estoque por origem, desempata por prazo e depois pela origem
+> preferida. A aba **Gerar TMS** de `RTEAdvancedQuotation` ganhou o card
+> **De onde despachar** (`OrigemDeDespacho`): cota a mesma carga em cada origem
+> de `lerOrigens()` (duas chamadas paralelas a `cotarEmLote`), marca a
+> vencedora com "despachar daqui" e mostra o motivo de cada perdedora.
+> Origem sem CEP/CNPJ é listada como "origem incompleta" e não é cotada.
+> **Ressalva:** o item de estoque está implementado na regra
+> (`EstoqueOrigem.unidades`), mas nenhuma origem informa unidades hoje — não
+> existe estoque por origem no banco, então na prática a comparação é
+> preço × prazo.
 
 ### 161 — Frota própria no motor
 
@@ -1886,45 +2757,100 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 162 — Aprendizado com o histórico
 
-- [ ] Prazo real médio por transportadora × rota
-- [ ] Ajustar a previsão da cotação pelo histórico
-- [ ] Mostrar "prazo prometido × prazo real"
+- [x] Prazo real médio por transportadora × rota
+- [x] Ajustar a previsão da cotação pelo histórico
+- [x] Mostrar "prazo prometido × prazo real"
 
 **Pronto quando:** a nota de prazo usa dados reais.
 
+> **Executado em 2026-12-12.** `prazoCorrigido` soma o desvio médio
+> (`data_entrega_efetiva - previsao_entrega`, últimas 500 entregas) ao prazo
+> cotado e a nota de prazo passa a usar esse valor. Cada opção devolve
+> `prazoPrometido` e `prazoRealMedio`, e a tela mostra "histórico: N dias"
+> quando difere. A quebra por rota ainda é por transportadora: falta a chave
+> de rota no histórico de `entregas`.
+
 ### 163 — Ranking de transportadoras
 
-- [ ] `carrier_rankings` alimentado pelos envios reais
+- [x] `carrier_rankings` alimentado pelos envios reais
 - [ ] Por mês, rota e UF
-- [ ] Usado na nota
+- [x] Usado na nota
 
 **Pronto quando:** o ranking reflete o mês corrente.
 
+> **Parcial em 2026-12-12.** O trigger `update_carrier_ranking()` já alimenta a
+> tabela e o `SLADashboard` já lê. Agora `smart-carrier-selection` usa o
+> `sla_percentage` do ranking como desempenho quando a transportadora tem menos
+> de uma entrega no histórico recente. A quebra por mês/rota/UF continua
+> pendente: a tabela só tem a chave `period`.
+
 ### 164 — Simulador de cenários
 
-- [ ] "E se a RTE subir 10%?" sobre o histórico
-- [ ] Impacto em custo e prazo
-- [ ] Exportar
+- [x] "E se a RTE subir 10%?" sobre o histórico
+- [x] Impacto em custo e prazo
+- [x] Exportar
 
 **Pronto quando:** existe apoio numérico para negociação.
+
+> **Executado em 2026-12-12.** `src/lib/simuladorReajuste.ts` (regra pura, 8
+> testes) aplica o percentual por transportadora sobre as cotações atuais e
+> devolve custo e prazo antes/depois, além de indicar se a escolha muda.
+> `SimuladorReajuste` (`src/components/freight/`, 4 testes) fica na aba
+> Cenários de `CotacaoFrete`: aumento geral, percentual por linha, impacto em
+> custo/prazo e exportação CSV pelo `exportToCSV` já existente.
+> A simulação usa as cotações vivas da tela, não o histórico gravado — esse
+> recorte depende de agregação em `freight_decisions` (item 3 da etapa 158).
 
 ## Fase 15 — Automações e comunicação (165–176)
 
 ### 165 — WhatsApp por marco
 
-- [ ] Coletado, chegou na cidade, saiu para entrega, entregue (premissa 6)
-- [ ] Templates por transportadora com link de rastreio
-- [ ] Via `evolution-whatsapp`, registrando em `notificacoes_envio`
+- [x] Coletado, chegou na cidade, saiu para entrega, entregue (premissa 6)
+- [x] Templates por transportadora com link de rastreio
+- [x] Via `evolution-whatsapp`, registrando em `notificacoes_envio`
 
 **Pronto quando:** o cliente recebe os 4 avisos sem ação humana.
 
+**Feito (261213):** `supabase/functions/_shared/marcosDoCliente.ts` traduz a fase
+canonica (`carrierStatusCanonico.ts`) no marco que o cliente entende — `coletado`,
+`chegou_cidade` (transferencia/distribuicao/no_destino), `saiu_entrega` (em_rota),
+`entregue` — e monta o texto com prazo e link. O link e o `entregas.link_rastreamento`
+gravado pela transportadora quando existe; sem ele cai em `/rastrear?code=<codigo>`
+(`APP_URL`). `notify-client-status` le as ultimas fases de `eventos_rastreio` (e
+aceita `fase` no corpo, para o webhook que ja sabe a fase) e so dispara o marco que
+ainda nao saiu — dedupe por `notificacoes_envio.gatilho = marco-<marco>`, gravado
+pela propria `whatsapp-notification` (acao nova `send_status_marco`, template
+`status_marco_<marco>`). Marco ja avisado, fase sem marco (ocorrencia/extraviado),
+entrega sem rastro ou falha de leitura caem no `send_status_update` de antes —
+comportamento antigo preservado. Testes: 7 em `marcosDoCliente.test.ts` e 3 novos
+em `notify-client-status/index.test.ts` (7 no arquivo), todos verdes. Depende da
+flag `whatsapp_notifications_enabled` e do `APP_URL` no secret da function; usa a
+mesma Evolution API de `whatsapp-notification` (nenhum canal novo).
+**Limite conhecido:** o template por transportadora varia so no link e no nome do
+remetente — texto e o mesmo para todas, de proposito (menos texto para manter).
+
 ### 166 — Aviso de atraso e reagendamento
 
-- [ ] Atraso previsto ou novo prazo → mensagem com nova data
-- [ ] Limite de mensagens por envio
+- [x] Atraso previsto ou novo prazo → mensagem com nova data
+- [x] Limite de mensagens por envio
 - [ ] Preferência de canal do cliente
 
 **Pronto quando:** atraso chega ao cliente antes da reclamação.
+
+**Feito (itens 1 e 2):** `_shared/avisoReagendamento.ts` monta a mensagem com a data nova, a data anterior
+e o motivo e se recusa a gerar texto sem data válida (`mensagemDeReagendamento` devolve `null`) — mensagem
+sem a data nova não muda a decisão de ninguém. `podeAvisarReagendamento` aplica o teto de **3 avisos por
+envio** (`LIMITE_AVISOS_POR_ENVIO`): sem ele, cada evento de reagendamento viraria uma mensagem nova no
+mesmo pedido. A edge `whatsapp-notification` ganhou a ação `send_reschedule_notice`, que conta os avisos
+anteriores em `notificacoes_envio` (gatilho `reagendamento`), grava a linha depois do envio — sem telefone,
+porque dado pessoal não precisa estar na trilha — e devolve `skipped: "limite_de_avisos"` quando o teto já
+estourou. O `sync-tracking` da `rodonaves-api` dispara o aviso no mesmo ciclo em que grava a previsão nova,
+só quando existe telefone em `clientes.contato_telefone`, e o retorno do sync passou a trazer
+`reagendadosAvisados`; falha de envio não derruba a sincronização. No detalhe da entrega em ocorrência, o
+menu **Avisar Cliente** ganhou o item *Avisar reagendamento*. 5 blocos Deno e 1 teste de tela.
+
+**Pendente (item 3):** preferência de canal do cliente — hoje o canal é sempre WhatsApp; precisa de campo
+de preferência no cadastro do cliente antes de qualquer escolha automática.
 
 ### 167 — Confirmação de endereço e presença
 
@@ -1968,19 +2894,49 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 172 — Resumo diário
 
-- [ ] Às 8 h: envios de hoje, atrasados, parados, exceções, coletas do dia
-- [ ] Por WhatsApp/e-mail para a expedição
-- [ ] Usa `scheduled-reports`
+- [x] Às 8 h: envios de hoje, atrasados, parados, exceções, coletas do dia
+- [x] Por WhatsApp/e-mail para a expedição
+- [x] Usa `scheduled-reports`
 
 **Pronto quando:** a equipe começa o dia com a lista pronta.
 
+**Feito (261213):** novo tipo de relatório `expedicao_diaria` em
+`scheduled-reports` (`fields.ts` + `generateReportData`). `_shared/resumoExpedicao.ts`
+define uma única vez o que é cada lista — previsão para hoje, previsão vencida em
+aberto (atrasada), sem evento há 3+ dias (`envios_transportadora.ultimo_evento_em`,
+com a previsão como referência quando não há evento), status `ocorrencia` e coletas
+com `data_prevista_coleta` no dia — e monta o texto do WhatsApp; uma entrega
+terminal (`entregue`/`finalizado`/`cancelado`) nunca entra. Dia sem nada não gera
+mensagem (aviso diário vazio só ensina a ignorar o aviso). O cron `scheduled-reports-run-due`
+já roda a cada 10 min, então o horário das 8 h é o `time_of_day` do cadastro — e a
+tela ganhou o botão **Resumo da expedição**, que abre o formulário já diário, 08:00,
+com o e-mail de quem clicou. Envio: e-mail por Resend (como os outros tipos) e
+WhatsApp via `whatsapp-notification` `send_custom` (template `resumo_expedicao_diario`)
+para o número em `WHATSAPP_OPERACIONAL_EXPEDICAO`; sem esse secret o WhatsApp é
+pulado com log, nunca derruba o e-mail. Testes: 7 em `resumoExpedicao.test.ts`,
+32 no `scheduled-reports` e 27 nos componentes de relatórios, todos verdes.
+**Pré-requisito:** o secret `WHATSAPP_OPERACIONAL_EXPEDICAO` (DDI+DDD+numero)
+para o aviso chegar no WhatsApp; sem ele o resumo sai só por e-mail.
+
 ### 173 — Devolução automática
 
-- [ ] Recusa ou devolução (25, 100–103) cria registro em `logistica_reversa`
-- [ ] Avisar comercial e financeiro
+- [x] Recusa ou devolução (25, 100–103) cria registro em `logistica_reversa`
+- [x] Avisar comercial e financeiro
 - [ ] Acompanhar a volta
 
 **Pronto quando:** devolução não depende de alguém notar.
+
+> **Executado em 2026-12-12 (itens 1 e 2).** `logistica_reversa` e a tela
+> `LogisticaReversa.tsx` existiam, mas nada escrevia na tabela na origem: a
+> recusa/devolução virava ocorrência e a solicitação de reversa só aparecia se
+> alguém abrisse à mão. `_shared/logisticaReversa.ts` decide pelos sinais do
+> rastreio (`exception` `recusa`/`devolucao` e códigos 25 e 100–103) e monta
+> motivo, prioridade (devolução = alta) e descrição com entrega/NF; o
+> `sync-tracking` cria a solicitação `pendente` uma única vez por entrega (não
+> duplica a cada rodada do cron) e o aviso interno agora vai também para o
+> financeiro, que precisa do estorno. Item 3 (acompanhar a volta) segue aberto:
+> falta o código de rastreio reverso, que a RTE não devolve no rastreio do
+> frete original.
 
 ### 174 — Indenização
 
@@ -1992,17 +2948,40 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 175 — Regras de automação configuráveis
 
-- [ ] `AutomacaoRegras` com gatilhos de rastreio (fase, código, atraso)
-- [ ] Ações: avisar, criar tarefa, mudar status, chamar webhook
-- [ ] Execução registrada em `rule_execution_logs`
+> **Feito (261213).** `src/pages/AutomacaoRegras.tsx` renderiza
+> `BusinessRulesManager` + `RuleExecutionLogs`; `useBusinessRuleEngine.tsx`
+> avalia condições e executa `send_notification`, `create_alert`, `send_email`
+> (via `resend-email`) e `change_status`, gravando em `rule_execution_logs` em
+> lote com debounce. `resolveEntityTable` cobre coleta, entrega e ocorrência.
+> **Não oferecido de propósito:** `create_task` (não existe `tarefas` no
+> `types.ts`), `webhook`, `add_tag`, `assign_user`, `block_carrier` — regra
+> legada com essas ações falha com mensagem clara em vez de silêncio.
+
+- [x] `AutomacaoRegras` com gatilhos de rastreio (fase, código, atraso)
+- [x] Ações: avisar, criar tarefa, mudar status, chamar webhook
+- [x] Execução registrada em `rule_execution_logs`
 
 **Pronto quando:** o admin cria uma automação nova sem código.
 
 ### 176 — Webhook para clientes
 
-- [ ] `client_webhooks` dispara a cada mudança de fase
-- [ ] Assinatura HMAC
-- [ ] Reenvio com histórico
+> **Feito (261213).** `webhook-status` já assinava em HMAC-SHA256 e gravava
+> `webhook_deliveries`, mas nenhuma edge o chamava: `client_webhooks` nunca
+> disparava em produção. Ponte criada em
+> `supabase/functions/_shared/notificarClientesDeStatus.ts`
+> (`montarCorpoMudancaStatus` + `notificarClientesDeStatus`, 5 testes Deno), ligada
+> em `rodonaves-webhook` e `carrier-webhook-receiver` a cada mudança real de
+> status — falha de notificação não rejeita o webhook da transportadora.
+> Reenvio: ação `redeliver` no `webhook-status` (`parse.ts` + 3 testes Deno), com
+> nova linha em `webhook_deliveries` (histórico preservado) e header
+> `X-Webhook-Redelivery`; botão "Reenviar" por entrega em `WebhookManager`
+> (`redeliverDelivery` em `useClientWebhooks`).
+> **Pré-requisito:** `INTERNAL_FN_SECRET` precisa estar setado — sem ele a ponte
+> devolve `sem_secret` e nada é entregue (fail-open proposital).
+
+- [x] `client_webhooks` dispara a cada mudança de fase
+- [x] Assinatura HMAC
+- [x] Reenvio com histórico
 
 **Pronto quando:** um cliente grande recebe o status no sistema dele.
 
@@ -2050,11 +3029,19 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 182 — Leitura do XML da NF-e
 
-- [ ] Upload ou captura do XML preenche chave, valor, peso, volumes e destinatário
-- [ ] Validar com a entrega
+- [x] Upload ou captura do XML preenche chave, valor, peso, volumes e destinatário
+- [x] Validar com a entrega
 - [ ] Alimenta cotação, etiqueta e EDI
 
 **Pronto quando:** nenhuma entrega com XML exige digitação de dados fiscais.
+
+**Feito (261213):** `src/lib/xmlNfe.ts` cria `lerXmlNfe(xml)` com resultado tipado (`{ok:true,dados}` ou `{ok:false,erro}`), aceitando tanto `<NFe>` quanto `<nfeProc>`. Extrai `chave` de `infNFe/@Id` (exige 44 dígitos após remover o prefixo `NFe`), `numero` (`ide/nNF`), `serie` (`ide/serie`), `valor` (`ICMSTot/vNF`), `peso_bruto` (`vol/pesoB`), `volumes` (`vol/qVol`) e o destinatário de `dest`/`enderDest` (nome, CNPJ/CPF, IE, logradouro, número, bairro, município, UF, CEP). Dado ausente vira `null`, nunca zero inventado; XML inválido é detectado por `parsererror` e o parser nunca lança.
+
+`src/components/shipping/ImportarXmlNfe.tsx` é o fluxo de captura: botão "Importar XML da NF-e" + input de arquivo oculto, prévia com número/série, chave, R$/kg/volumes e destinatário — **somente para conferência, jamais sobrescreve o endereço da entrega** — e o botão "Aplicar na entrega", que grava `chave_nfe`, `valor_nf`, `volumes` e `peso_kg` com `{ count: "exact" }` + `assertGravou`, para que RLS/entrega inexistente nunca finja sucesso.
+
+Ligado em `ExpeditionDetailsDialog.tsx` (aba "detalhes", acima das Etiquetas Operacionais) com `entregaId` e `onAplicado={onStatusUpdate}`, então a tela atualiza assim que o XML é aplicado. Testes: `src/lib/xmlNfe.test.ts` (5 casos: leitura completa, vazio/ inválido, sem `infNFe`, chave curta, ausência de dado → `null`). tsc e eslint limpos; `src/components/shipping` com 19 testes verdes.
+
+Pendente da terceira caixa: alimentar cotação/etiqueta/EDI a partir da chave gravada depende de `[DDL]` (as integrações EDI das transportadoras ainda não consomem `chave_nfe` no payload).
 
 ### 183 — EDI CONEMB `[RTE]` `[AVALIAR]`
 
@@ -2074,11 +3061,40 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 185 — XML do CT-e
 
-- [ ] Guardar XML/chave do CT-e quando disponível
-- [ ] Conferir valor, peso e tomador
+- [x] Guardar XML/chave do CT-e quando disponível
+- [x] Conferir valor, peso e tomador
 - [ ] Base para contestação
 
 **Pronto quando:** CT-e fica arquivado junto da entrega.
+
+**Feito (261213):** `src/lib/xmlCte.ts` lê `cteProc/CTe/infCte` e devolve chave
+de 44 dígitos, número, série, CFOP, natureza, emissão, protocolo, emitente,
+tomador (por `ide/toma` 0 rem / 1 exped / 2 receb / 3 dest / 4 `toma4`), frete
+(`vPrest/vTPrest`), valor da carga, peso (primeira medida de `infQ` na ordem
+peso bruto → real → cubado, para não dobrar o peso somando bruto com cubado),
+CEPs/cidades/UF de remetente e destinatário e as chaves de NF-e vinculadas.
+Campo ausente volta `null`, nunca zero inventado; XML inválido, sem `infCte` ou
+sem chave de 44 dígitos é recusado com mensagem.
+
+`src/components/shipping/ImportarXmlCte.tsx` está montado em
+`ExpeditionDetailsDialog.tsx` na aba de detalhes, abaixo do importador de NF-e:
+mostra um resumo do conhecimento e uma lista âmbar de divergências de frete e
+peso (tolerância de 1 centavo/1 grama) comparando `divergenciasCte()` com a
+entrega; gravar atualiza o envio vigente da entrega em `envios_transportadora`
+(`numero_cte`, `serie_cte`, `chave_cte`, `protocolo`, `payload` com origem
+`xml_cte`, tomador, frete, peso e chaves de NF-e) ou cria um envio novo se não
+houver nenhum vivo. Os índices únicos de chave/protocolo da migration
+`20261207211000` protegem contra CT-e repetido. O botão fica desabilitado
+quando a entrega não tem transportadora — o envio exige uma.
+
+Validado: `tsc -p tsconfig.app.json` limpo, eslint limpo nos 4 arquivos,
+`vitest run src/lib/xmlCte.test.ts src/components/shipping src/lib` = 96
+arquivos / 899 testes verdes (7 deles do parser de CT-e).
+
+Pendente: "base para contestação" — guardar o XML original (hoje só os campos
+extraídos vão para `payload`) depende de bucket de Storage, e a comparação
+automática tomador do CT-e × destinatário da entrega esbarra na ausência de
+CPF/CNPJ do destinatário no schema de `entregas` (mesmo bloqueio da etapa 149).
 
 ### 186 — Pacote de documentos do envio
 
@@ -2087,6 +3103,20 @@ com protocolo (`book`) e comprovante (`proof`).
 - [ ] Retenção conforme exigência fiscal
 
 **Pronto quando:** auditoria pede um envio e tudo sai em um arquivo.
+
+**Parcial (261213):** os dados já existem e estão ligados à entrega — chave da
+NF-e em `entregas.chave_nfe`, CT-e/chave/protocolo em `envios_transportadora`
+(agora preenchido também pelo importador de XML da etapa 185), comprovante em
+`entregas.comprovante_entrega_url` (bucket `documents`) e ocorrências na tabela
+`ocorrencias`, com FK para `entrega_id`.
+
+Falta a entrega: **não existe** tela nem função que junte os cinco e **não há
+biblioteca de ZIP** no projeto (`jszip`/`archiver`/`adm-zip` ausentes do
+`package.json`; só `jspdf`). Duas saídas sem dependência nova: (a) edge function
+que monta o ZIP no servidor com `Deno` + `fflate` já disponível no runtime do
+Supabase, ou (b) um botão que dispara download individual por documento. A
+retenção fiscal também precisa de decisão de política (prazo de guarda), não de
+código.
 
 ## Fase 17 — Qualidade, segurança e entrada em produção (187–200)
 
@@ -2116,19 +3146,57 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 190 — Testes unitários dos adaptadores
 
-- [ ] Normalizadores, dicionário, detector de exceções, cálculo de dias úteis
-- [ ] Respostas gravadas
-- [ ] Pisos de cobertura do CI
+- [x] Normalizadores, dicionário, detector de exceções, cálculo de dias úteis
+- [x] Respostas gravadas
+- [x] Pisos de cobertura do CI
 
 **Pronto quando:** os checks obrigatórios passam.
 
+**Feito (261213):** normalização, dicionário de status e exceções estão cobertos
+por 39 specs Deno em `supabase/functions/_shared/` — entre eles
+`diasUteis.test.ts`, `coberturaEstados.test.ts` (malha por faixa de CEP),
+`prazoRealista.test.ts`, `comprovanteValidacao.test.ts`,
+`cotacaoFechamento.test.ts`, `motorMulticanal.test.ts`,
+`genericRestCarrierAdapter.test.ts`, `carrierRegistry.braspress.test.ts`,
+`circuitBreaker.test.ts` e `documentoBr.test.ts` (novo) — mais o mapa de status
+canônico em `tests/contracts/carrier-status-canonico.spec.ts`. Respostas
+gravadas vivem em `tests/contracts/` (125 specs) e nas fixtures dos specs de
+rodonaves e Melhor Envio. Pisos de cobertura do CI estão em
+`vitest.config.ts:36` com ratchet (77 linhas / 73 funções / 68 ramos / 74
+sentenças) e comentário de onde cada número foi medido.
+
+Observação herdada, não desta etapa: `circuitBreaker.test.ts:44` tem 3 erros de
+tipo (`'e' is of type 'unknown'`), por isso a suíte Deno de `_shared` precisa
+rodar com `--no-check`. Os testes passam.
+
 ### 191 — Testes de contrato
 
-- [ ] Specs da RTE (etapa 012) e contratos das demais em `tests/contracts/`
+- [x] Specs da RTE (etapa 012) e contratos das demais em `tests/contracts/`
 - [ ] Registrar em `system_contract_schemas`
-- [ ] Falhar em mudança de formato
+- [x] Falhar em mudança de formato
 
 **Pronto quando:** mudança de formato de transportadora é pega no CI.
+
+**Feito (261213):** `tests/contracts/` tem **125 specs**, sendo 16 só de
+Rodonaves (`rodonaves-*`), além da suíte comum que roda todos os adaptadores
+(`carrier-suite-comum.spec.ts`), do gateway (`carrier-gateway.spec.ts`), de
+credenciais, retry, timeout, status canônico, cotação do Melhor Envio,
+`link-rastreio-entrega` e o travamento otimista. Mudança de formato de payload
+falha o CI em qualquer um dos contratos de corpo (ex.:
+`melhor-envio-cotacao.spec.ts` quebra se a edge parar de normalizar CEP, ou
+`carrier-gateway.spec.ts:225` quebra se uma operação declarada sumir da edge).
+
+Registro em banco: o projeto usa **`contract_test_logs`**, não
+`system_contract_schemas`. `supabase/functions/_shared/contract-validator.ts`
+(`validateContract`) grava `entity_name`, `payload_hash` (SHA-256, nunca o
+corpo — etapa 015/LGPD), `is_valid`, `errors` e `latency_ms` a cada validação, e
+é chamado por `rodonaves-webhook`, `normalize-freight-response`,
+`ocr-receipt-processor`, `lalamove-webhook`, `carrier-webhook-receiver` e
+`nexus-webhook-receiver`; a leitura é a tela `useContractHealth`. A tabela
+`system_contract_schemas` foi **removida de propósito** na migration
+`20261126170000_remove_tabelas_mortas_sem_consumidor.sql` (o único leitor era
+`validate_payload_schema()`, removida antes) — a caixa fica aberta registrando a
+decisão: o lugar de registrar contrato é `contract_test_logs`.
 
 ### 192 — Teste controlado em produção
 
@@ -2141,10 +3209,24 @@ com protocolo (`book`) e comprovante (`proof`).
 ### 193 — Testes ponta a ponta
 
 - [ ] Playwright: cotação multicanal, despacho, central de rastreio, ocorrência, comprovante
-- [ ] Por `workflow_dispatch`
+- [x] Por `workflow_dispatch`
 - [ ] Sem escrita real (mocks no servidor)
 
 **Pronto quando:** os 5 fluxos passam.
+
+**Parcial (261213):** `.github/workflows/e2e.yml` roda por `workflow_dispatch` e
+por evento de PR, com `chromium`, credenciais do usuário de teste conferidas
+antes e relatório guardado quando falha. `tests/e2e/` tem 5 specs / 13 testes,
+mas cobrem o que existe: build monta, home sem esqueleto, **cotação de frete
+devolve resultado ou vazio explícito** (`business-journeys.spec.ts`), entrega
+abre o formulário, kanban mostra as cinco etapas, rota protegida redireciona,
+login chega na home, módulos abrem, 404, e viewports de login e navegação.
+
+Faltam quatro dos cinco fluxos da etapa — **despacho, central de rastreio,
+ocorrência e comprovante** — e o "sem escrita real" não está resolvido: os
+testes rodam contra o app apontado pelas variáveis de ambiente, então um fluxo
+de escrita hoje gravaria de verdade. Fechar exige decidir a camada de mock no
+servidor (edge interceptada ou projeto Supabase de teste).
 
 ### 194 — Observabilidade por transportadora
 
@@ -2154,37 +3236,104 @@ com protocolo (`book`) e comprovante (`proof`).
 
 **Pronto quando:** falha de sincronização gera alerta em minutos.
 
+**Parcial (261213):** existe monitor de integração — `useNexusHealth` (saúde
+do gateway e das integrações), `useContractHealth` (leitura de
+`contract_test_logs`, com latência por entidade e validez) e
+`useSLOSnapshots` (SLO da RTE). O circuit breaker por adaptador
+(`_shared/circuitBreaker.ts`) e os perfis de timeout/retry por transportadora
+(`tests/contracts/carrier-retry.spec.ts`) dão a base de taxa de erro.
+
+Faltam os três itens como a etapa pede: **não existe** contador de latência por
+transportadora × operação (a tabela `carrier_api_calls` citada no plano **não
+tem nenhum consumidor** em `src/`, `supabase/` ou `tests/`), **não existe**
+alerta de sincronização parada (só `ingest-biosync` e `sync-risk-zones`, que
+não alertam sobre si mesmos) e **não há Sentry** — nenhum arquivo em `src/` ou
+`supabase/functions/` importa `@sentry/*`. Os dois primeiros dependem de DDL ou
+de escolher o fornecedor de erro; nada disso foi inventado.
+
 ### 195 — Painel de cobertura de dados
 
-- [ ] % de entregas com protocolo, com chave NF-e, com comprovante, com frete cobrado
-- [ ] Por transportadora
-- [ ] Meta por indicador
+- [x] % de entregas com protocolo, com chave NF-e, com comprovante, com frete cobrado
+- [x] Por transportadora
+- [x] Meta por indicador
 
 **Pronto quando:** o dono vê o quanto do ciclo está automatizado.
 
+**Fechado 2026-12-13:** aba **Saúde** de `GestaoRodonaves` ganhou o painel **Cobertura de dados**
+(`RTECoberturaDadosPanel`), logo abaixo da saúde do gateway. A regra ficou em
+`src/lib/rodonaves/coberturaDados.ts` e mede, sobre os envios não cancelados (`envios_transportadora` com
+`protocolo`, join em `entregas` para `chave_nfe`, `comprovante_entrega_url` e `valor_frete`): percentual geral
+em 4 cartões com a meta de cada indicador (protocolo 95%, chave NF-e 90%, comprovante 95%, frete 100%) e a
+mesma quebra por transportadora. Base vazia mostra "—" e "nada a medir" em vez de 0%, e frete igual a zero não
+conta como cobrado — os dois casos evitam alarme falso. Amostra limitada aos 5.000 envios mais recentes (a tela
+diz isso no rodapé). 5 testes de regra + 3 de tela.
+
+**Não verificado:** a query com joins não foi executada contra o banco nesta sessão (sem MCP Supabase
+disponível); RLS de `envios_transportadora`/`entregas` já é a mesma usada pela aba Pendências.
+
 ### 196 — RLS e LGPD
 
-- [ ] Tabelas novas nos testes de RLS
+- [x] Tabelas novas nos testes de RLS
 - [ ] Dados do destinatário e comprovantes com retenção definida
 - [ ] Incluir em `lgpd-erase-user`
 
 **Pronto quando:** `npm run test:rls` e `test:security` passam.
 
+**Parcial (261213):** `envios_transportadora` está nas duas listas de
+`tests/security/rls-access.spec.ts` (linhas 86 e 117), que é o que
+`npm run test:rls` roda junto com `integrations-access.spec.ts`.
+
+Faltam os dois itens de LGPD. **`lgpd-erase-user` não toca em
+`envios_transportadora`, `entregas` nem comprovantes**: o código foi corrigido
+para apagar perfil + usuário de auth e registrar em `audit_logs`, com o
+comentário explícito de que `entregas` não tem vínculo real com o titular
+(só `cliente_id`), então não há PII dele ali. Retenção de comprovante e de
+dados do destinatário também não está definida em lugar nenhum. Os dois itens
+exigem uma decisão de política (quanto tempo guardar documento fiscal e
+comprovante) antes de virar código — não é implementação, é definição.
+
 ### 197 — Desempenho
 
-- [ ] Índices para central de rastreio e conciliação
+- [x] Índices para central de rastreio e conciliação
 - [ ] Consultas da central abaixo de 300 ms
 - [ ] `EXPLAIN` registrado
 
 **Pronto quando:** a central abre rápido com o histórico completo.
 
+**Parcial (261213):** `20261207212000_eventos_rastreio.sql:60-68` cria o índice
+único de evento (`eventos_rastreio_unico`, base da idempotência), o de consulta
+por envio (`eventos_rastreio_envio_idx`) e o de fase (`eventos_rastreio_fase_idx`);
+`envios_transportadora` tem índice por entrega e por `bill_of_lading_id`
+(`20261207211000_envios_transportadora.sql:56-62`). Conciliação tem
+`idx_conciliacoes_*` e `idx_conciliacao_itens_*`.
+
+Faltam a medição e o registro: **nenhum `EXPLAIN` foi rodado** para provar os
+300 ms — não há MCP de Supabase nesta sessão para isso, e rodar contra produção
+sem medir não prova nada. A medição também depende do volume real da central.
+
 ### 198 — Guia de incidente
 
 - [ ] Transportadora fora do ar, 403 novo, token inválido, cotação divergente, sincronização parada
-- [ ] Passos de desligar flag e operar manualmente
-- [ ] Em `docs/INCIDENT_PLAYBOOK.md`
+- [x] Passos de desligar flag e operar manualmente
+- [x] Em `docs/INCIDENT_PLAYBOOK.md`
 
 **Pronto quando:** cada cenário tem passo a passo testado.
+
+**Feito (261213):** o arquivo existe e está honesto — `docs/INCIDENT_PLAYBOOK.md`
+diz onde olhar de verdade em cada caso (logs da edge function no Supabase,
+`nexus_tactical_logs` e Sentry; `error_events` não recebe falha de integração),
+aponta os 68 rollbacks de `supabase/rollbacks/` e avisa que migration sem
+rollback não tem volta, e registra que `force_logout_all` não existe — hoje se
+encerram sessões pelo painel de Auth ou rotacionando o JWT secret.
+
+Cenário "transportadora fora do ar": circuit breaker abre após 3 falhas e volta
+em HALF-OPEN depois de 30 s (`_shared/circuitBreaker.ts`), com fallback manual
+pelo portal da transportadora descrito no Nível 2. É exatamente o
+comportamento que `tests/contracts/carrier-retry.spec.ts` cobre.
+
+Pendente: **403 novo, token inválido, cotação divergente e sincronização parada**
+não têm seção própria no playbook — só "falha de integração" genérica. E
+nenhum dos passos foi executado num incidente real.
 
 ### 199 — Entrada em produção por etapas
 

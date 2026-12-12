@@ -59,6 +59,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TransportadoraComCanal } from "./cotacao-multicanal/types";
+import { bloqueioDaCotacao } from "@/lib/rodonaves/coberturaEstados";
 
 import { NexusCoverageMap } from "@/components/freight/NexusCoverageMap";
 
@@ -321,6 +322,13 @@ export default function CotacaoMultiCanal() {
       alvos.map(async (canal) => {
         try {
           if (canal === "Rodonaves") {
+            // Etapa 093: nao cotar destino que a RTE comprovadamente nao atende.
+            const cobertura = await rodonaves
+              .checkCoverageAsync({ cep: cepDestino })
+              .catch(() => null);
+            const bloqueio = bloqueioDaCotacao(cobertura, cepDestino);
+            if (bloqueio) throw new Error(bloqueio);
+
             const res = await rodonaves.getQuotationAsync({
               cepOrigem,
               cepDestino,

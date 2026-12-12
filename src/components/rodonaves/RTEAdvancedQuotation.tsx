@@ -1,16 +1,42 @@
 /* eslint-disable max-lines */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
-import { Calculator, FileText, Truck, RefreshCw, Key } from "lucide-react";
+import {
+  useFeatureFlag,
+  useModoAprovacaoColeta,
+} from "@/hooks/security/useFeatureFlags";
+import { proximaDataDeColeta } from "@/lib/rodonaves/coletaAutomatica";
+import {
+  clienteRteExato,
+  documentoSoDigitos,
+  mensagemSemDestinatario,
+} from "@/lib/rodonaves/destinatarioRte";
+import {
+  Calculator,
+  FileText,
+  Truck,
+  RefreshCw,
+  Key,
+  Upload,
+  Search,
+} from "lucide-react";
+import { toast } from "sonner";
+import { RTEOrigemSelector } from "./RTEOrigemSelector";
+import { OrigemDeDespacho } from "./OrigemDeDespacho";
+import { RTELoteCotacao } from "./RTELoteCotacao";
 import {
   canDispatch,
   capabilityWarning,
   dispatchBlockReason,
 } from "@/lib/rodonaves";
+import {
+  camposFaltando,
+  mensagemDeFechamentoIncompleto,
+} from "@/lib/rodonaves/cotacaoFechamento";
 
 export function RTEAdvancedQuotation() {
   const rte = useRodonavesTracking();
@@ -19,6 +45,17 @@ export function RTEAdvancedQuotation() {
   const warningOf = (action: string) => capabilityWarning(action) ?? undefined;
   const blocked = (action: string) => !canDispatch(action);
   const [tab, setTab] = useState("generate");
+  // Etapa 077: coleta sugerida depois da NF-e vinculada.
+  const coletaPosFaturamentoLigada = useFeatureFlag(
+    "carrier:rodonaves:pickup-after-invoice",
+  );
+  // Etapa 077 item 3: `automatica` cria a coleta da cotação vinculada sem clique;
+  // `confirmar` mantém o botão. Padrão seguro quando não há configuração salva.
+  const { modo: modoAprovacaoColeta } = useModoAprovacaoColeta();
+  const sugestaoDeColeta = proximaDataDeColeta(new Date());
+  // Guarda de idempotência do agendamento automático: uma tentativa por cotação,
+  // para re-render/reabrir a aba não criar coletas duplicadas na RTE.
+  const coletasAutomaticasRef = useRef<Set<string>>(new Set());
 
   // Generate quotation
   const [genForm, setGenForm] = useState({
@@ -29,7 +66,21 @@ export function RTEAdvancedQuotation() {
     weight: "",
     volumes: "1",
     merchandiseValue: "",
+    // Etapa 041: contato e telefone entram no body — sem eles a RTE devolve
+    // cotacao sem ProtocolNumber.
+    contactName: "",
+    contactPhone: "",
+    entregaId: "",
   });
+  // Etapa 087: conferir o destinatario na RTE antes de cotar.
+  const destinatario = clienteRteExato(
+    rte.customerSearchResult?.data,
+    genForm.recipientTaxId,
+  );
+  const destinoConferido =
+    destinatario !== null &&
+    documentoSoDigitos(rte.taxIdConsultado) ===
+      documentoSoDigitos(genForm.recipientTaxId);
 
   // First quotation
   const [firstForm, setFirstForm] = useState({
@@ -40,6 +91,9 @@ export function RTEAdvancedQuotation() {
     weight: "",
     volumes: "1",
     merchandiseValue: "",
+    contactName: "",
+    contactPhone: "",
+    entregaId: "",
   });
 
   // Update contact
@@ -59,6 +113,9 @@ export function RTEAdvancedQuotation() {
     weight: "",
     volumes: "1",
     merchandiseValue: "",
+    contactName: "",
+    contactPhone: "",
+    entregaId: "",
   });
 
   // Update invoice key
@@ -70,12 +127,72 @@ export function RTEAdvancedQuotation() {
   // Create by quotation
   const [pickupQuotationId, setPickupQuotationId] = useState("");
 
+  // Etapa 041: monta o body de geracao e barra na tela o que a Edge recusaria.
+  const bodyDoFechamento = (form: typeof genForm) => ({
+    SenderTaxIdRegistration: form.senderTaxId,
+    RecipientTaxIdRegistration: form.recipientTaxId,
+    OriginZipCode: form.originZip,
+    DestinationZipCode: form.destinationZip,
+    Weight: parseFloat(form.weight),
+    Volumes: parseInt(form.volumes),
+    MerchandiseValue: parseFloat(form.merchandiseValue) || 0,
+    ContactName: form.contactName,
+    ContactPhone: form.contactPhone,
+    ...(form.entregaId.trim() ? { EntregaId: form.entregaId.trim() } : {}),
+  });
+
+  const fechamentoCompleto = (form: typeof genForm) =>
+    camposFaltando(bodyDoFechamento(form)).length === 0;
+
+  const avisarFechamento = (form: typeof genForm) => {
+    const faltando = camposFaltando(bodyDoFechamento(form));
+    if (faltando.length > 0) {
+      toast.error(mensagemDeFechamentoIncompleto(faltando));
+      return false;
+    }
+    if (!form.weight || Number.isNaN(parseFloat(form.weight))) {
+      toast.error("Informe o peso em kg.");
+      return false;
+    }
+    return true;
+  };
+
+  const protocoloGerado =
+    rte.generateQuotationResult?.protocolo ??
+    rte.generateFirstQuotationResult?.protocolo ??
+    rte.digitalCarrierQuotationResult?.protocolo;
+
+  // Etapa 077 item 3: com `modo_coleta = automatica` a coleta da cotação vinculada
+  // é criada sem clique — uma tentativa por cotação (guard em ref).
+  const quotationIdParaColeta = invoiceForm.quotationId.trim();
+  useEffect(() => {
+    if (!coletaPosFaturamentoLigada || modoAprovacaoColeta !== "automatica") return;
+    if (!quotationIdParaColeta) return;
+    if (blocked("pickup-create-by-quotation")) return;
+    if (coletasAutomaticasRef.current.has(quotationIdParaColeta)) return;
+    coletasAutomaticasRef.current.add(quotationIdParaColeta);
+    rte.createPickupByQuotation({
+      body: { QuotationId: quotationIdParaColeta },
+    });
+    // `blocked`/`rte` são recriados a cada render; o guard por cotação acima já
+    // garante uma chamada só, então omiti-los é intencional.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coletaPosFaturamentoLigada, modoAprovacaoColeta, quotationIdParaColeta]);
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Calculator className="w-5 h-5 text-primary" />
         <h3 className="font-semibold">Cotações Avançadas RTE / TMS</h3>
       </div>
+
+      {protocoloGerado && (
+        <p className="text-sm text-muted-foreground">
+          Protocolo da última cotação:{" "}
+          <span className="font-mono text-foreground">{protocoloGerado}</span>
+          {" "}— gravado no envio quando o ID da entrega foi informado.
+        </p>
+      )}
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="flex flex-wrap gap-1">
@@ -103,12 +220,36 @@ export function RTEAdvancedQuotation() {
             <Truck className="w-3 h-3 mr-1" />
             Coleta via Cotação
           </TabsTrigger>
+          <TabsTrigger value="lote">
+            <Upload className="w-3 h-3 mr-1" />
+            Lote
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="generate" className="space-y-4">
           <p className="text-sm text-muted-foreground">
             Gera uma cotação completa no sistema TMS da Rodonaves.
           </p>
+          <RTEOrigemSelector
+            onOrigemSelecionada={(origem) =>
+              setGenForm((p) => ({
+                ...p,
+                originZip: origem.cep || p.originZip,
+                senderTaxId: origem.cnpj || p.senderTaxId,
+              }))
+            }
+          />
+          <OrigemDeDespacho
+            params={{
+              cepDestino: genForm.destinationZip,
+              peso: Number(genForm.weight.replace(",", ".")) || 0,
+              volumes: Number(genForm.volumes) || 1,
+              valorMercadoria:
+                Number(genForm.merchandiseValue.replace(",", ".")) || 0,
+              documentoDestinatario: genForm.recipientTaxId,
+            }}
+            cotar={(p) => rte.cotarEmLote(p)}
+          />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <Label>CNPJ Remetente *</Label>
@@ -127,6 +268,37 @@ export function RTEAdvancedQuotation() {
                   setGenForm((p) => ({ ...p, recipientTaxId: e.target.value }))
                 }
               />
+              <div className="flex items-center gap-2 mt-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    rte.getCustomerByTaxId({
+                      taxIdRegistration: documentoSoDigitos(
+                        genForm.recipientTaxId,
+                      ),
+                    })
+                  }
+                >
+                  <Search className="w-3 h-3 mr-1" />
+                  Conferir na RTE
+                </Button>
+                {destinoConferido && (
+                  <span className="text-xs text-primary">
+                    Cliente RTE {destinatario?.id ?? "-"}
+                    {destinatario?.nome ? ` · ${destinatario.nome}` : ""}
+                  </span>
+                )}
+              </div>
+              {destinatario === null &&
+                documentoSoDigitos(rte.taxIdConsultado) ===
+                  documentoSoDigitos(genForm.recipientTaxId) &&
+                documentoSoDigitos(genForm.recipientTaxId) !== "" && (
+                  <p className="text-xs text-destructive mt-1">
+                    {mensagemSemDestinatario(genForm.recipientTaxId)}
+                  </p>
+                )}
             </div>
             <div>
               <Label>CEP Origem *</Label>
@@ -166,6 +338,36 @@ export function RTEAdvancedQuotation() {
                 type="number"
               />
             </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <Label>Contato *</Label>
+              <Input
+                value={genForm.contactName}
+                onChange={(e) =>
+                  setGenForm((p) => ({ ...p, contactName: e.target.value }))
+                }
+              />
+            </div>
+            <div>
+              <Label>Telefone *</Label>
+              <Input
+                value={genForm.contactPhone}
+                onChange={(e) =>
+                  setGenForm((p) => ({ ...p, contactPhone: e.target.value }))
+                }
+              />
+            </div>
+            <div className="md:col-span-2">
+              <Label>Entrega (ID, opcional)</Label>
+              <Input
+                value={genForm.entregaId}
+                placeholder="grava o protocolo no envio"
+                onChange={(e) =>
+                  setGenForm((p) => ({ ...p, entregaId: e.target.value }))
+                }
+              />
+            </div>
+          </div>
             <div>
               <Label>Valor Merc. (R$)</Label>
               <Input
@@ -181,21 +383,14 @@ export function RTEAdvancedQuotation() {
             </div>
           </div>
           <Button
-            disabled={blocked("generate-quotation")}
-            title={reasonOf("generate-quotation")}
-            onClick={() =>
-              rte.generateQuotation({
-                body: {
-                  SenderTaxIdRegistration: genForm.senderTaxId,
-                  RecipientTaxIdRegistration: genForm.recipientTaxId,
-                  OriginZipCode: genForm.originZip,
-                  DestinationZipCode: genForm.destinationZip,
-                  Weight: parseFloat(genForm.weight),
-                  Volumes: parseInt(genForm.volumes),
-                  MerchandiseValue: parseFloat(genForm.merchandiseValue) || 0,
-                },
-              })
+            disabled={
+              blocked("generate-quotation") || !fechamentoCompleto(genForm)
             }
+            title={reasonOf("generate-quotation")}
+            onClick={() => {
+              if (!avisarFechamento(genForm)) return;
+              rte.generateQuotation({ body: bodyDoFechamento(genForm) });
+            }}
           >
             <Calculator className="w-4 h-4 mr-2" />
             Gerar Cotação TMS
@@ -206,6 +401,15 @@ export function RTEAdvancedQuotation() {
           <p className="text-sm text-muted-foreground">
             Gera a primeira cotação para novos clientes.
           </p>
+          <RTEOrigemSelector
+            onOrigemSelecionada={(origem) =>
+              setFirstForm((p) => ({
+                ...p,
+                originZip: origem.cep || p.originZip,
+                senderTaxId: origem.cnpj || p.senderTaxId,
+              }))
+            }
+          />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <Label>CNPJ Remetente *</Label>
@@ -269,6 +473,36 @@ export function RTEAdvancedQuotation() {
                 type="number"
               />
             </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <Label>Contato *</Label>
+              <Input
+                value={firstForm.contactName}
+                onChange={(e) =>
+                  setFirstForm((p) => ({ ...p, contactName: e.target.value }))
+                }
+              />
+            </div>
+            <div>
+              <Label>Telefone *</Label>
+              <Input
+                value={firstForm.contactPhone}
+                onChange={(e) =>
+                  setFirstForm((p) => ({ ...p, contactPhone: e.target.value }))
+                }
+              />
+            </div>
+            <div className="md:col-span-2">
+              <Label>Entrega (ID, opcional)</Label>
+              <Input
+                value={firstForm.entregaId}
+                placeholder="grava o protocolo no envio"
+                onChange={(e) =>
+                  setFirstForm((p) => ({ ...p, entregaId: e.target.value }))
+                }
+              />
+            </div>
+          </div>
             <div>
               <Label>Valor Merc.</Label>
               <Input
@@ -284,21 +518,17 @@ export function RTEAdvancedQuotation() {
             </div>
           </div>
           <Button
-            disabled={blocked("generate-first-quotation")}
-            title={reasonOf("generate-first-quotation")}
-            onClick={() =>
-              rte.generateFirstQuotation({
-                body: {
-                  SenderTaxIdRegistration: firstForm.senderTaxId,
-                  RecipientTaxIdRegistration: firstForm.recipientTaxId,
-                  OriginZipCode: firstForm.originZip,
-                  DestinationZipCode: firstForm.destinationZip,
-                  Weight: parseFloat(firstForm.weight),
-                  Volumes: parseInt(firstForm.volumes),
-                  MerchandiseValue: parseFloat(firstForm.merchandiseValue) || 0,
-                },
-              })
+            disabled={
+              blocked("generate-first-quotation") ||
+              !fechamentoCompleto(firstForm)
             }
+            title={reasonOf("generate-first-quotation")}
+            onClick={() => {
+              if (!avisarFechamento(firstForm)) return;
+              rte.generateFirstQuotation({
+                body: bodyDoFechamento(firstForm),
+              });
+            }}
           >
             <FileText className="w-4 h-4 mr-2" />
             Gerar Primeira Cotação
@@ -309,6 +539,15 @@ export function RTEAdvancedQuotation() {
           <p className="text-sm text-muted-foreground">
             Gera cotação para transportadora digital.
           </p>
+          <RTEOrigemSelector
+            onOrigemSelecionada={(origem) =>
+              setDigitalForm((p) => ({
+                ...p,
+                originZip: origem.cep || p.originZip,
+                senderTaxId: origem.cnpj || p.senderTaxId,
+              }))
+            }
+          />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <Label>CNPJ Remetente *</Label>
@@ -372,6 +611,36 @@ export function RTEAdvancedQuotation() {
                 type="number"
               />
             </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <Label>Contato *</Label>
+              <Input
+                value={digitalForm.contactName}
+                onChange={(e) =>
+                  setDigitalForm((p) => ({ ...p, contactName: e.target.value }))
+                }
+              />
+            </div>
+            <div>
+              <Label>Telefone *</Label>
+              <Input
+                value={digitalForm.contactPhone}
+                onChange={(e) =>
+                  setDigitalForm((p) => ({ ...p, contactPhone: e.target.value }))
+                }
+              />
+            </div>
+            <div className="md:col-span-2">
+              <Label>Entrega (ID, opcional)</Label>
+              <Input
+                value={digitalForm.entregaId}
+                placeholder="grava o protocolo no envio"
+                onChange={(e) =>
+                  setDigitalForm((p) => ({ ...p, entregaId: e.target.value }))
+                }
+              />
+            </div>
+          </div>
             <div>
               <Label>Valor Merc.</Label>
               <Input
@@ -387,29 +656,28 @@ export function RTEAdvancedQuotation() {
             </div>
           </div>
           <Button
-            disabled={blocked("digital-carrier-quotation")}
+            disabled={
+              blocked("digital-carrier-quotation") ||
+              !fechamentoCompleto(digitalForm)
+            }
             title={
               reasonOf("digital-carrier-quotation") ??
               warningOf("digital-carrier-quotation")
             }
-            onClick={() =>
+            onClick={() => {
+              if (!avisarFechamento(digitalForm)) return;
               rte.digitalCarrierQuotation({
-                body: {
-                  SenderTaxIdRegistration: digitalForm.senderTaxId,
-                  RecipientTaxIdRegistration: digitalForm.recipientTaxId,
-                  OriginZipCode: digitalForm.originZip,
-                  DestinationZipCode: digitalForm.destinationZip,
-                  Weight: parseFloat(digitalForm.weight),
-                  Volumes: parseInt(digitalForm.volumes),
-                  MerchandiseValue:
-                    parseFloat(digitalForm.merchandiseValue) || 0,
-                },
-              })
-            }
+                body: bodyDoFechamento(digitalForm),
+              });
+            }}
           >
             <Truck className="w-4 h-4 mr-2" />
             Cotação Digital
           </Button>
+        </TabsContent>
+
+        <TabsContent value="lote" className="space-y-4">
+          <RTELoteCotacao />
         </TabsContent>
 
         <TabsContent value="contact" className="space-y-4">
@@ -525,6 +793,45 @@ export function RTEAdvancedQuotation() {
             <Key className="w-4 h-4 mr-2" />
             Vincular NF-e
           </Button>
+
+          {coletaPosFaturamentoLigada && invoiceForm.quotationId.trim() !== "" && (
+            <div className="rounded-lg border bg-muted/30 p-3 space-y-2">
+              <p className="text-sm">
+                Coleta sugerida para{" "}
+                <strong>
+                  {sugestaoDeColeta.split("-").reverse().join("/")}
+                </strong>{" "}
+                (próximo dia útil após o corte das 15h).
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={blocked("pickup-create-by-quotation")}
+                title={
+                  reasonOf("pickup-create-by-quotation") ??
+                  warningOf("pickup-create-by-quotation")
+                }
+                onClick={() =>
+                  rte.createPickupByQuotation({
+                    body: { QuotationId: invoiceForm.quotationId },
+                  })
+                }
+              >
+                <Truck className="w-4 h-4 mr-2" />
+                Agendar coleta desta cotação
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                A RTE confirma a data na criação; a data acima é referência da
+                operação.
+              </p>
+              {modoAprovacaoColeta === "automatica" && (
+                <p className="text-xs text-success">
+                  Aprovação automática ativa: a coleta é criada assim que esta
+                  cotação é vinculada.
+                </p>
+              )}
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="pickup" className="space-y-4">

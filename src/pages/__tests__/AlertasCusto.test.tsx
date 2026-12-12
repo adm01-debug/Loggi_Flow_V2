@@ -34,6 +34,15 @@ vi.mock("@/hooks/logistics/useCostAlerts", () => ({
     markAllAsRead: mutation,
   }),
 }));
+vi.mock("@/hooks/logistics/useFreteSobreNf", () => ({
+  useFreteSobreNf: () => ({
+    alertas: [],
+    limites: { cif: 30, fob: 30, cortesia: 100 },
+    setLimites: vi.fn(),
+    isLoading: false,
+    isError: false,
+  }),
+}));
 vi.mock("@/hooks/logistics/useSmartAlerts", () => ({
   useSmartAlerts: () => undefined,
 }));

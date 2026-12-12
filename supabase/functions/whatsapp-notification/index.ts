@@ -5,18 +5,52 @@ import { log } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireUser } from "../_shared/auth.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
+import { linkDoComprovanteVencido } from "../_shared/linkComprovante.ts";
+import {
+  cepDoEndereco,
+  localDeRetirada,
+  mensagemDeRetirada,
+  unidadeDeRetirada,
+} from "../_shared/unidadeRetirada.ts";
+import {
+  mensagemDeReagendamento,
+  podeAvisarReagendamento,
+} from "../_shared/avisoReagendamento.ts";
+import {
+  coletasNaoRealizadas,
+  mensagemParaTransportadora,
+} from "../_shared/coletasNaoRealizadas.ts";
+import {
+  mensagemDoMarco,
+  type MarcoDoCliente,
+} from "../_shared/marcosDoCliente.ts";
+
+const MARCOS_VALIDOS: readonly MarcoDoCliente[] = [
+  "coletado",
+  "chegou_cidade",
+  "saiu_entrega",
+  "entregue",
+];
 
 interface WhatsAppRequest {
   action:
     | "send_status_update"
     | "send_delivery_notification"
+    | "send_delivery_receipt"
+    | "send_pickup_instructions"
+    | "send_reschedule_notice"
+    | "send_carrier_pickup_alert"
     | "send_collection_alert"
     | "send_delay_alert"
     | "send_normalization_alert"
+    | "send_status_marco"
     | "send_custom";
-  phone: string;
+  /** Obrigatorio, exceto em `send_carrier_pickup_alert` (numero vem da flag). */
+  phone?: string;
   entrega_id?: string;
   coleta_id?: string;
+  /** Etapa 165: marco do cliente (`send_status_marco`). */
+  marco?: MarcoDoCliente;
   template?: string;
   variables?: Record<string, string>;
 }
@@ -92,18 +126,10 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
     const body: WhatsAppRequest = await req.json();
 
-    if (!body.phone) {
-      return new Response(
-        JSON.stringify({ success: false, error: "Phone number is required" }),
-        {
-          status: 400,
-          headers: { ...headers, "Content-Type": "application/json" },
-        },
-      );
-    }
-
-    // Normalize phone number to Brazilian format
-    const normalizedPhone = normalizePhone(body.phone);
+    // Normalize phone number to Brazilian format. A acao de alerta a
+    // transportadora (etapa 085) resolve o numero operacional no servidor, por
+    // isso a exigencia de `phone` e feita depois do switch.
+    let normalizedPhone = body.phone ? normalizePhone(body.phone) : "";
 
     let message = "";
     let templateName = "";
@@ -170,6 +196,75 @@ serve(async (req) => {
         break;
       }
 
+      case "send_status_marco": {
+        if (!body.entrega_id) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "entrega_id required for status marca",
+            }),
+            {
+              status: 400,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+        const marco = body.marco;
+        if (!marco || !MARCOS_VALIDOS.includes(marco)) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "marco required (coletado|chegou_cidade|saiu_entrega|entregue)",
+            }),
+            {
+              status: 400,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        const { data: entregaMarco, error: erroMarco } = await supabase
+          .from("entregas")
+          .select(
+            "numero_entrega, previsao_entrega, codigo_rastreamento, link_rastreamento, nf_remessa, cliente:clientes(nome_fantasia, razao_social)",
+          )
+          .eq("id", body.entrega_id)
+          .single();
+
+        if (erroMarco || !entregaMarco) {
+          return new Response(
+            JSON.stringify({ success: false, error: "Delivery not found" }),
+            {
+              status: 404,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        const clienteRaw = (entregaMarco as { cliente?: unknown }).cliente;
+        const cliente = Array.isArray(clienteRaw) ? clienteRaw[0] : clienteRaw;
+        const mensagem = mensagemDoMarco(marco, {
+          numero_entrega: entregaMarco.numero_entrega,
+          fase: marco,
+          codigo_rastreamento: entregaMarco.codigo_rastreamento,
+          previsao_entrega: entregaMarco.previsao_entrega,
+          link_rastreamento: entregaMarco.link_rastreamento,
+          cliente_nome:
+            (
+              cliente as
+                | { nome_fantasia?: string | null; razao_social?: string | null }
+                | undefined
+            )?.nome_fantasia ??
+            (cliente as { razao_social?: string | null } | undefined)
+              ?.razao_social ??
+            null,
+          app_url: Deno.env.get("APP_URL") ?? Deno.env.get("SITE_URL") ?? null,
+        });
+        templateName = `status_marco_${mensagem.template}`;
+        message = mensagem.message;
+        break;
+      }
+
       case "send_delivery_notification": {
         if (!body.entrega_id) {
           return new Response(
@@ -206,6 +301,292 @@ serve(async (req) => {
           `Entregue em: *${formatDate(entrega.data_entrega_efetiva)}*\n` +
           (entrega.recebedor ? `Recebedor: ${entrega.recebedor}\n` : "") +
           `\nObrigado pela confiança!`;
+        break;
+      }
+
+      case "send_delivery_receipt": {
+        if (!body.entrega_id) {
+          return new Response(
+            JSON.stringify({ success: false, error: "entrega_id required" }),
+            { status: 400, headers: { ...headers, "Content-Type": "application/json" } },
+          );
+        }
+
+        const { data: entrega } = await supabase
+          .from("entregas")
+          .select(
+            "numero_entrega, recebedor, data_entrega_efetiva, comprovante_entrega_url",
+          )
+          .eq("id", body.entrega_id)
+          .single();
+
+        // Etapa 068: o comprovante so vai sob pedido e so existe se o webhook
+        // conseguiu baixar — sem ele a mensagem nao pode sair.
+        if (!entrega?.comprovante_entrega_url) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "Comprovante indisponivel para esta entrega",
+            }),
+            { status: 404, headers: { ...headers, "Content-Type": "application/json" } },
+          );
+        }
+
+        if (linkDoComprovanteVencido(entrega.comprovante_entrega_url)) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "Link do comprovante vencido — gere um novo antes de enviar",
+            }),
+            { status: 409, headers: { ...headers, "Content-Type": "application/json" } },
+          );
+        }
+
+        templateName = "delivery_receipt";
+        message =
+          `📄 *LogiFlow - Comprovante de Entrega*\n\n` +
+          `Pedido: *${entrega.numero_entrega}*\n` +
+          (entrega.recebedor ? `Recebedor: ${entrega.recebedor}\n` : "") +
+          (entrega.data_entrega_efetiva
+            ? `Entregue em: *${formatDate(entrega.data_entrega_efetiva)}*\n`
+            : "") +
+          `\nBaixe o comprovante: ${entrega.comprovante_entrega_url}`;
+        break;
+      }
+
+      case "send_pickup_instructions": {
+        if (!body.entrega_id) {
+          return new Response(
+            JSON.stringify({ success: false, error: "entrega_id required" }),
+            {
+              status: 400,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        const { data: entrega } = await supabase
+          .from("entregas")
+          .select("numero_entrega, endereco_entrega, previsao_entrega, transportadora_id")
+          .eq("id", body.entrega_id)
+          .single();
+
+        if (!entrega) {
+          return new Response(
+            JSON.stringify({ success: false, error: "Delivery not found" }),
+            {
+              status: 404,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        // Etapa 096: o endereco da filial vive em `unidades_transportadora`, e a
+        // unidade que atende o CEP vem de `malha_cep`. Sem essa ligacao a
+        // mensagem nao sai — cliente sem endereco vai para o lugar errado.
+        const cep = cepDoEndereco(entrega.endereco_entrega);
+        let unidade: ReturnType<typeof unidadeDeRetirada> | null = null;
+        if (cep) {
+          let consulta = supabase
+            .from("malha_cep")
+            .select(
+              "cep_inicial, unidades_transportadora(codigo, nome, cidade, uf, logradouro, numero, complemento, bairro, cep, telefone, horario_funcionamento)",
+            )
+            .eq("cep_inicial", cep)
+            .eq("atendido", true)
+            .order("consultado_em", { ascending: false })
+            .limit(1);
+          if (entrega.transportadora_id) {
+            consulta = consulta.eq("transportadora_id", entrega.transportadora_id);
+          }
+          const { data: malha } = await consulta;
+          const linha = malha?.[0]?.unidades_transportadora as unknown;
+          if (linha && typeof linha === "object") {
+            unidade = unidadeDeRetirada(linha as Record<string, unknown>);
+          }
+        }
+
+        const local = unidade ? localDeRetirada(unidade) : null;
+        const texto = mensagemDeRetirada({
+          numeroEntrega: entrega.numero_entrega,
+          local: local ?? localDeRetirada(unidadeDeRetirada({})),
+          previsaoEntrega: entrega.previsao_entrega,
+        });
+
+        if (!local?.disponivel || !texto) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: cep
+                ? "Endereco da unidade de retirada nao cadastrado — complete o cadastro da unidade"
+                : "CEP do destino nao encontrado no endereco da entrega",
+            }),
+            {
+              status: 409,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        templateName = "pickup_instructions";
+        message = texto;
+        break;
+      }
+
+      case "send_reschedule_notice": {
+        if (!body.entrega_id) {
+          return new Response(
+            JSON.stringify({ success: false, error: "entrega_id required" }),
+            {
+              status: 400,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        const { data: entrega } = await supabase
+          .from("entregas")
+          .select("numero_entrega, previsao_entrega")
+          .eq("id", body.entrega_id)
+          .maybeSingle();
+
+        if (!entrega) {
+          return new Response(
+            JSON.stringify({ success: false, error: "Delivery not found" }),
+            {
+              status: 404,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        // Etapa 166 (item 2): teto de avisos por envio. A contagem sai de
+        // `notificacoes_envio`, que e onde a operacao ja enxerga o que saiu —
+        // sem isso cada evento de reagendamento viraria uma mensagem nova.
+        const { count } = await supabase
+          .from("notificacoes_envio")
+          .select("id", { count: "exact", head: true })
+          .eq("entrega_id", body.entrega_id)
+          .eq("gatilho", "reagendamento");
+
+        if (!podeAvisarReagendamento({ jaEnviados: count ?? 0 })) {
+          return new Response(
+            JSON.stringify({ success: true, skipped: "limite_de_avisos" }),
+            { headers: { ...headers, "Content-Type": "application/json" } },
+          );
+        }
+
+        const texto = mensagemDeReagendamento({
+          numeroEntrega: entrega.numero_entrega,
+          // O sync manda a data que veio no evento; o pedido e so o fallback.
+          previsaoNova: body.variables?.previsao_nova ?? entrega.previsao_entrega,
+          previsaoAnterior: body.variables?.previsao_anterior ?? null,
+          motivo: body.variables?.motivo ?? null,
+        });
+
+        if (!texto) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "Sem data nova valida para avisar o cliente",
+            }),
+            {
+              status: 409,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        templateName = "reschedule_notice";
+        message = texto;
+        break;
+      }
+
+      case "send_carrier_pickup_alert": {
+        // Etapa 085 item 2: coleta do dia sem baixa de recebimento avisa o
+        // WhatsApp operacional da transportadora. O numero nao vai no bundle:
+        // sai da flag `whatsapp_expedicao_operacional` (metadata.telefone) ou,
+        // como fallback, do secret WHATSAPP_OPERACIONAL_EXPEDICAO. Sem numero
+        // configurado a acao responde 503 — nada de alerta para o vazio.
+        let numero = "";
+        if (body.phone) {
+          numero = body.phone;
+        } else {
+          const { data: flag } = await supabase
+            .from("feature_flags")
+            .select("metadata")
+            .eq("key", "whatsapp_expedicao_operacional")
+            .maybeSingle();
+          const metadata = flag?.metadata;
+          if (metadata && typeof metadata === "object") {
+            const doFlag = (metadata as Record<string, unknown>).telefone;
+            if (typeof doFlag === "string" && doFlag.trim() !== "") {
+              numero = doFlag.trim();
+            }
+          }
+          if (!numero) {
+            numero = (Deno.env.get("WHATSAPP_OPERACIONAL_EXPEDICAO") ?? "")
+              .trim();
+          }
+        }
+
+        if (!numero) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error:
+                "Numero operacional nao configurado (flag whatsapp_expedicao_operacional ou WHATSAPP_OPERACIONAL_EXPEDICAO)",
+            }),
+            {
+              status: 503,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+        normalizedPhone = normalizePhone(numero);
+
+        const agora = new Date();
+        const hoje = `${agora.getFullYear()}-${
+          String(agora.getMonth() + 1).padStart(2, "0")
+        }-${String(agora.getDate()).padStart(2, "0")}`;
+        const { data: coletasDoDia } = await supabase
+          .from("coletas")
+          .select("id, numero_coleta, status, data_prevista_coleta")
+          .eq("data_prevista_coleta", hoje)
+          .is("deleted_at", null);
+
+        const alertas = coletasNaoRealizadas(coletasDoDia ?? [], agora);
+        const texto = mensagemParaTransportadora(alertas);
+        if (!texto) {
+          return new Response(
+            JSON.stringify({ success: true, skipped: "sem_coletas_pendentes" }),
+            { headers: { ...headers, "Content-Type": "application/json" } },
+          );
+        }
+
+        // Um aviso por dia: o operador pode clicar de novo, mas a
+        // transportadora nao recebe a mesma lista varias vezes.
+        const inicioDoDia = new Date(
+          agora.getFullYear(),
+          agora.getMonth(),
+          agora.getDate(),
+        ).toISOString();
+        const { data: jaAvisado } = await supabase
+          .from("notificacoes_envio")
+          .select("id")
+          .eq("gatilho", "coleta-nao-realizada")
+          .gte("created_at", inicioDoDia)
+          .limit(1)
+          .maybeSingle();
+        if (jaAvisado) {
+          return new Response(
+            JSON.stringify({ success: true, skipped: "ja_avisado_hoje" }),
+            { headers: { ...headers, "Content-Type": "application/json" } },
+          );
+        }
+
+        templateName = "carrier_pickup_alert";
+        message = texto;
         break;
       }
 
@@ -299,6 +680,16 @@ serve(async (req) => {
         );
     }
 
+    if (!normalizedPhone) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Phone number is required" }),
+        {
+          status: 400,
+          headers: { ...headers, "Content-Type": "application/json" },
+        },
+      );
+    }
+
     // Send via Evolution API (EVO) — nosso próprio sistema WhatsApp
     const evolutionResponse = await safeFetch(
       `${evolutionApiUrl}/message/sendText/${evolutionInstance}`,
@@ -332,6 +723,73 @@ serve(async (req) => {
       );
     }
 
+    // Etapa 085: trilha do aviso enviado a transportadora (sem numero).
+    if (body.action === "send_carrier_pickup_alert") {
+      const { error: filaErro } = await supabase.from("notificacoes_envio").insert({
+        canal: "whatsapp",
+        gatilho: "coleta-nao-realizada",
+        destinatario: "transportadora",
+        destinatario_tipo: "transportadora",
+        status: "enviado",
+        enviado_em: new Date().toISOString(),
+        payload: { template: templateName },
+      });
+      if (filaErro) {
+        log.warn("whatsapp-notification: fila de coleta nao realizada nao gravada", {
+          error: filaErro.message,
+        });
+      }
+    }
+
+    // Etapa 166: o aviso de reagendamento entra na fila de auditoria para o
+    // teto por envio conseguir contar (destinatario sem telefone — dado pessoal
+    // nao precisa estar na trilha).
+    if (body.action === "send_reschedule_notice" && body.entrega_id) {
+      const { error: filaErro } = await supabase.from("notificacoes_envio").insert({
+        entrega_id: body.entrega_id,
+        canal: "whatsapp",
+        gatilho: "reagendamento",
+        destinatario: "cliente",
+        destinatario_tipo: "cliente",
+        status: "enviado",
+        enviado_em: new Date().toISOString(),
+        payload: {
+          previsao_nova: body.variables?.previsao_nova ?? null,
+          previsao_anterior: body.variables?.previsao_anterior ?? null,
+          motivo: body.variables?.motivo ?? null,
+        },
+      });
+      // A fila e consequencia do envio: falhar aqui nao desfaz a mensagem.
+      if (filaErro) {
+        log.warn("whatsapp-notification: fila de reagendamento nao gravada", {
+          entregaId: body.entrega_id,
+          error: filaErro.message,
+        });
+      }
+    }
+
+    // Etapa 165: o marco do cliente entra na fila de auditoria — e a marca de
+    // "ja avisado" que `notify-client-status` consulta antes do proximo marco.
+    if (body.action === "send_status_marco" && body.entrega_id && body.marco) {
+      const { error: filaErro } = await supabase.from("notificacoes_envio").insert({
+        entrega_id: body.entrega_id,
+        canal: "whatsapp",
+        gatilho: `marco-${body.marco}`,
+        destinatario: "cliente",
+        destinatario_tipo: "cliente",
+        status: "enviado",
+        enviado_em: new Date().toISOString(),
+        payload: { template: templateName },
+      });
+      if (filaErro) {
+        log.warn("whatsapp-notification: fila do marco nao gravada", {
+          entregaId: body.entrega_id,
+          marco: body.marco,
+          error: filaErro.message,
+        });
+      }
+    }
+
     // Log the notification
     await supabase.from("audit_logs").insert({
       table_name: "whatsapp_notification",
@@ -352,7 +810,9 @@ serve(async (req) => {
       { headers: { ...headers, "Content-Type": "application/json" } },
     );
   } catch (error) {
-    log.error("WhatsApp notification error:", error);
+    log.error("WhatsApp notification error:", {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return new Response(
       JSON.stringify({ success: false, error: "INTERNAL_ERROR" }),
       {

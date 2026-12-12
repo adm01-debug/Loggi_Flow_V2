@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  ClipboardList,
   Plus,
   Trash2,
   Clock,
@@ -9,6 +10,7 @@ import {
   Pencil,
   AlertTriangle,
 } from "lucide-react";
+import { useAuth } from "@/hooks/auth/useAuth";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { Button } from "@/components/ui/button";
@@ -56,6 +58,7 @@ const formDeReport = (report: ScheduledReport): ScheduledReportFormData => ({
 
 export function ScheduledReportsManager() {
   const { confirm, confirmDelete } = useConfirm();
+  const { user } = useAuth();
   const {
     reports,
     isLoading,
@@ -117,6 +120,26 @@ export function ScheduledReportsManager() {
     setIsDialogOpen(true);
   };
 
+  /**
+   * Etapa 172: o resumo da expedicao e o unico relatorio que a operacao quer
+   * todos os dias na mesma hora. Sem o preset, alguem precisaria saber que
+   * `expedicao_diaria` existe e digitar tipo, frequencia e horario na mao.
+   */
+  const openResumoExpedicao = () => {
+    const preset: ScheduledReportFormData = {
+      name: "Resumo diário da expedição",
+      report_type: "expedicao_diaria",
+      frequency: "daily",
+      time_of_day: "08:00",
+      recipients: [user?.email ?? ""],
+      is_active: true,
+    };
+    setEditingId(null);
+    setFormData(preset);
+    setInicial(preset);
+    setIsDialogOpen(true);
+  };
+
   const openEdit = (report: ScheduledReport) => {
     setEditingId(report.id);
     const dados = formDeReport(report);
@@ -167,12 +190,18 @@ export function ScheduledReportsManager() {
             if (!open) resetForm();
           }}
         >
-          <DialogTrigger asChild>
-            <Button className="gap-2" onClick={openCreate}>
-              <Plus className="h-4 w-4" />
-              Novo Agendamento
+          <div className="flex gap-2">
+            <Button variant="outline" className="gap-2" onClick={openResumoExpedicao}>
+              <ClipboardList className="h-4 w-4" />
+              Resumo da expedição
             </Button>
-          </DialogTrigger>
+            <DialogTrigger asChild>
+              <Button className="gap-2" onClick={openCreate}>
+                <Plus className="h-4 w-4" />
+                Novo Agendamento
+              </Button>
+            </DialogTrigger>
+          </div>
           <DialogContent {...guard} className="max-w-lg">
             <DialogHeader>
               <DialogTitle>

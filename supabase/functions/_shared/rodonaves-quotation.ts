@@ -36,7 +36,9 @@ export interface QuotationBody {
   TotalWeight: number;
   EletronicInvoiceValue: number;
   CustomerTaxIdRegistration?: string;
-  TotalPackages?: number;
+  /** Sempre enviado: sem ele a API recusa a simulacao (etapa 037). */
+  TotalPackages: number;
+  /** Sempre enviado, mesmo vazio: e o formato que a API aceita. */
   Packs: PackRequest[];
   NcmCode?: string;
 }
@@ -141,10 +143,10 @@ export function montaSimulacaoCotacao(
     TotalWeight: Number.isFinite(peso) && peso > 0 ? peso : 1,
     EletronicInvoiceValue: Number.isFinite(valor) && valor > 0 ? valor : 0,
     CustomerTaxIdRegistration: CNPJ_CPF.test(cnpj) ? cnpj : undefined,
+    // Etapa 037 item 2: a API recusa a simulacao sem `TotalPackages`. Ausente ou
+    // invalido no pedido, vai 1 — o mesmo criterio de `TotalWeight`.
     TotalPackages:
-      Number.isInteger(totalPackages) && totalPackages > 0
-        ? totalPackages
-        : undefined,
+      Number.isInteger(totalPackages) && totalPackages > 0 ? totalPackages : 1,
     Packs: normalizaPacks(entrada.packs),
     NcmCode: ncm || undefined,
   };
@@ -178,11 +180,31 @@ export function numeroBrasileiro(valor: unknown): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
+/**
+ * Etapa 039: a RTE avisa que a cotação foi calculada pela cubagem. Os nomes
+ * variam entre os gateways (`Cubed`, `CubedWeight`, `CubicWeight`,
+ * `FreightCubed`, `IsCubed`), então todos são lidos. Só `true` ou peso cubado
+ * maior que zero contam como cobrança por volume.
+ */
+export function indicadorDeCubagem(item: unknown): boolean {
+  const corpo = (item ?? {}) as Record<string, unknown>;
+  for (const chave of ["Cubed", "cubed", "FreightCubed", "IsCubed", "isCubed"]) {
+    const valor = corpo[chave];
+    if (valor === true || valor === "true" || valor === "True") return true;
+  }
+  for (const chave of ["CubedWeight", "cubedWeight", "CubicWeight", "cubicWeight"]) {
+    const peso = numeroBrasileiro(corpo[chave]);
+    if (peso !== undefined && peso > 0) return true;
+  }
+  return false;
+}
+
 /** Valor e prazo da resposta, aceitando `Data[]` ou o item único. */
 export function resumoCotacao(resposta: unknown): {
   protocolo?: number;
   frete?: number;
   prazoDias?: number;
+  cubado?: boolean;
 } {
   const corpo = (resposta ?? {}) as Record<string, unknown>;
   const primeiro = Array.isArray(corpo.Data)
@@ -194,6 +216,7 @@ export function resumoCotacao(resposta: unknown): {
     protocolo: numero(primeiro.ProtocolId),
     frete: numero(primeiro.FreightValue),
     prazoDias: numero(primeiro.DeliveryTime ?? primeiro.DeliveryTimeDays),
+    cubado: indicadorDeCubagem(primeiro) || undefined,
   };
 }
 /**
@@ -217,6 +240,10 @@ export interface EnvelopeLegado {
   ValidadeEm?: string;
   /** Dias corridos até a validade; negativo quando já venceu. */
   DiasAteVencer?: number;
+  /** Distância rodoviária da rota em km (etapa 047). */
+  DistanciaKm?: number;
+  /** Etapa 039: a RTE calculou o frete pela cubagem — revisar a embalagem. */
+  Cubado?: boolean;
   Protocolo?: number;
 }
 
@@ -349,6 +376,20 @@ export function validadeAVencer(
   return dias !== undefined && dias <= DIAS_AVISO_VENCIMENTO;
 }
 
+/**
+ * Etapa 047: distancia rodoviaria da rota devolvida pela cotacao. Sem o campo
+ * na resposta nao existe custo por km - a tela esconde a coluna em vez de
+ * estimar por CEP.
+ */
+export function distanciaDaCotacao(resposta: unknown): number | undefined {
+  const item = itemDaCotacao(resposta);
+  if (!item) return undefined;
+  const km = numeroBrasileiro(
+    item.Distance ?? item.DistanceKm ?? item.TotalDistance ?? item.Km,
+  );
+  return km !== undefined && km > 0 ? km : undefined;
+}
+
 export function envelopeLegado(
   resposta: unknown,
   documentoDestinatario?: unknown,
@@ -374,6 +415,8 @@ export function envelopeLegado(
     AcrescimoPrazoDias: prazo.acrescimoDias,
     ValidadeEm: validadeEm,
     DiasAteVencer: diasAte(validadeEm),
+    DistanciaKm: distanciaDaCotacao(resposta),
+    Cubado: resumo.cubado,
     Protocolo: resumo.protocolo,
   };
 }
@@ -397,4 +440,79 @@ export function dataPrevistaEntrega(
   const mes = String(data.getMonth() + 1).padStart(2, "0");
   const dia = String(data.getDate()).padStart(2, "0");
   return `${data.getFullYear()}-${mes}-${dia}`;
+}
+
+/** Cobertura mínima que a decisão da etapa 048 precisa enxergar. */
+export interface CoberturaConsultada {
+  zipCode?: string | null;
+  covered: boolean | null;
+  unitName?: string | null;
+  reason?: string | null;
+}
+
+/**
+ * Etapa 048: só bloqueia a cotação quando a malha respondeu "não atende".
+ * `covered === null` significa malha indisponível — cotar é melhor que negar
+ * por causa de uma consulta que falhou.
+ */
+export function coberturaBloqueiaCotacao(
+  cobertura: CoberturaConsultada | null | undefined,
+): boolean {
+  return cobertura?.covered === false;
+}
+
+/** Mensagem para o operador quando o CEP está fora da malha Rodonaves. */
+export function mensagemForaDeCobertura(cep: string): string {
+  const limpo = String(cep ?? "").replace(/\D/g, "");
+  return limpo.length === 8
+    ? `A Rodonaves não atende o CEP ${limpo} — cote com outra transportadora`
+    : "A Rodonaves não atende este destino — cote com outra transportadora";
+}
+/** Entrada mínima para a chave de cache da simulação (etapa 038). */
+export interface EntradaChaveSimulacao {
+  cepOrigem: string;
+  cepDestino: string;
+  originCityId?: number | string | null;
+  destinationCityId?: number | string | null;
+  peso: number;
+  volumes: number;
+  valorMercadoria: number;
+  documentoDestinatario?: string | null;
+  packs?: unknown;
+  ncm?: unknown;
+}
+
+/**
+ * Chave de cache da simulação. Inclui as dimensões dos volumes: sem elas,
+ * trocar a caixa do pedido devolvia a cotação da embalagem anterior por até
+ * 10 min. Ordenar os packs faz dois cadastros equivalentes caírem na mesma
+ * chave; ordem diferente só perderia cache, nunca daria valor errado.
+ */
+export function chaveDeSimulacao(entrada: EntradaChaveSimulacao): string {
+  const digitos = (valor: unknown) => String(valor ?? "").replace(/\D/g, "");
+  const packs = normalizaPacks(entrada.packs)
+    .map((pack) =>
+      [
+        pack.AmountPackages,
+        pack.Weight,
+        pack.Length ?? 0,
+        pack.Height ?? 0,
+        pack.Width ?? 0,
+      ].join("x"),
+    )
+    .sort()
+    .join("|");
+  return [
+    "rodonaves_quote",
+    digitos(entrada.cepOrigem),
+    digitos(entrada.cepDestino),
+    entrada.originCityId ?? "",
+    entrada.destinationCityId ?? "",
+    entrada.peso,
+    entrada.volumes,
+    entrada.valorMercadoria,
+    digitos(entrada.documentoDestinatario),
+    packs || "sem_packs",
+    digitos(entrada.ncm) || "sem_ncm",
+  ].join("_");
 }

@@ -133,6 +133,32 @@ describe("Coletas: os quatro estados (etapa 130)", () => {
     expect(await screen.findByText(/Nenhuma coleta encontrada/i)).toBeInTheDocument();
   });
 
+  it("alerta 085 aparece quando a coleta do dia ficou sem baixa", async () => {
+    // O prazo e o fim do expediente do dia previsto, entao o relogio precisa
+    // estar depois das 18h para o alerta existir.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date("2026-12-12T19:00:00"));
+    Object.assign(estado.respostas, {
+      coletas: {
+        data: [
+          { ...UMA_COLETA, data_prevista_coleta: "2026-12-12T10:00:00" },
+        ],
+        error: null,
+      },
+      ...AUXILIARES,
+    });
+    renderizar();
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", { value: 800, configurable: true });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", { value: 800, configurable: true });
+    const alerta = await screen.findByTestId("alerta-coletas-nao-realizadas");
+    expect(alerta).toHaveTextContent(/COL-2026-0001/);
+    // Etapa 085 item 2: o alerta oferece o aviso por WhatsApp a transportadora.
+    expect(
+      screen.getByRole("button", { name: /avisar transportadora/i }),
+    ).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
   it("cheio mostra a coleta vinda do banco", async () => {
     Object.assign(estado.respostas, {
       coletas: { data: [UMA_COLETA], error: null },

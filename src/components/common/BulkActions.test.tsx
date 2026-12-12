@@ -141,6 +141,34 @@ const abrirConfirmacao = () => {
   return within(screen.getByRole("dialog"));
 };
 
+describe("BulkActions - etapa 074 (quais registros)", () => {
+  it("mostra os nomes quando selectedLabels e informado", () => {
+    render(
+      <BulkActions
+        selectedIds={["1", "2", "3", "4", "5"]}
+        totalCount={10}
+        selectedLabels={["NF 1", "NF 2", "NF 3", "NF 4", "NF 5"]}
+        onClearSelection={() => {}}
+        actions={[{ id: "a", label: "Arquivar", onClick: () => {} }]}
+      />,
+    );
+    expect(screen.getByText(/NF 1, NF 2, NF 3 e mais 2/)).toBeInTheDocument();
+  });
+
+  it("sem selectedLabels a barra segue so com a contagem", () => {
+    render(
+      <BulkActions
+        selectedIds={["1"]}
+        totalCount={4}
+        onClearSelection={() => {}}
+        actions={[{ id: "a", label: "Arquivar", onClick: () => {} }]}
+      />,
+    );
+    expect(screen.getByText(/1 de 4 selecionado/)).toBeInTheDocument();
+    expect(screen.queryByText(/e mais/)).toBeNull();
+  });
+});
+
 describe("BulkActions - acao destrutiva", () => {
   it("nao executa a acao ao clicar no botao: apenas abre a confirmacao", () => {
     const { onClick } = renderBulk();

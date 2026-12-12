@@ -11,5 +11,10 @@ export const emptyForm = {
   contato_telefone: "",
   horario_entrega: "",
   restricoes_entrega: "",
+  rte_customer_id: "",
+  // Etapa 092: cobertura da Rodonaves conferida no cadastro.
+  rodonaves_atende: "",
+  rodonaves_unidade: "",
+  cobertura_consultada_em: "",
 };
 export type FormState = typeof emptyForm;

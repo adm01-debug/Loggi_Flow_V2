@@ -13,6 +13,7 @@ import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { UUID_V4 } from "../_shared/uuid.ts";
 import { paraEntregaStatus } from "../_shared/carrierStatusCanonico.ts";
+import { notificarClientesDeStatus } from "../_shared/notificarClientesDeStatus.ts";
 
 /**
  * Mapeia status/evento livre de um webhook genérico para o enum entrega_status.
@@ -398,7 +399,7 @@ serve(async (req) => {
     if (trackingCode || numeroEntrega) {
       const entregaQuery = supabaseClient
         .from("entregas")
-        .select("id, status")
+        .select("id, status, numero_entrega")
         .limit(1);
 
       if (trackingCode) {
@@ -430,6 +431,16 @@ serve(async (req) => {
             .update(updateData)
             .eq("id", entrega.id);
           if (updateError) throw updateError;
+
+          // Etapa 176: mudanca de fase avisa os `client_webhooks` do cliente.
+          await notificarClientesDeStatus(Deno.env.get("SUPABASE_URL") ?? "", {
+            entity: "entrega",
+            id: entrega.id,
+            oldStatus: entrega.status,
+            newStatus: String(updateData.status),
+            numeroEntrega: entrega.numero_entrega ?? numeroEntrega ?? null,
+            codigoRastreamento: trackingCode ?? null,
+          });
         }
 
         if (applyStatus === "ocorrencia") {

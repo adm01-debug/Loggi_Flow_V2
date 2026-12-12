@@ -24,6 +24,42 @@ export function useFeatureFlag(key: string) {
   return { isEnabled: !!data, isLoading };
 }
 
+/** Flag que guarda a decisão de aprovação da coleta pós-faturamento (etapa 077). */
+export const FLAG_COLETA_POS_FATURAMENTO = "carrier:rodonaves:pickup-after-invoice";
+
+export interface ModoAprovacaoColeta {
+  /** `automatica` = a coleta é criada sem clique; `confirmar` = o operador decide. */
+  modo: "automatica" | "confirmar";
+  /** `true` enquanto a configuração não chegou do banco. */
+  isLoading: boolean;
+}
+
+/**
+ * Lê `metadata.modo_coleta` da flag da coleta pós-faturamento. Padrão é
+ * `confirmar` — sem configuração salva, nenhum agendamento acontece sozinho.
+ */
+export function useModoAprovacaoColeta(): ModoAprovacaoColeta {
+  const { data, isLoading } = useQuery({
+    queryKey: ["feature-flags", FLAG_COLETA_POS_FATURAMENTO, "modo_coleta"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("feature_flags")
+        .select("is_enabled, metadata")
+        .eq("key", FLAG_COLETA_POS_FATURAMENTO)
+        .maybeSingle();
+      if (error) throw error;
+      const modo = (data?.metadata as { modo_coleta?: string } | null)
+        ?.modo_coleta;
+      return String(modo ?? "").trim().toLowerCase() === "automatica"
+        ? ("automatica" as const)
+        : ("confirmar" as const);
+    },
+    staleTime: 1000 * 60 * 5,
+  });
+
+  return { modo: data ?? "confirmar", isLoading };
+}
+
 export function useFeatureFlags() {
   const { data, isLoading } = useQuery({
     queryKey: ["feature-flags"],
@@ -137,6 +173,41 @@ export function useFeatureFlagsAdmin() {
       toast.error(textoDeFalha("salvar as alterações", err.message)),
   });
 
+  const setMetadataString = useMutation({
+    mutationFn: async ({
+      id,
+      metadata,
+      field,
+      value,
+    }: {
+      id: string;
+      metadata: Record<string, unknown> | null;
+      field: string;
+      value: string;
+    }) => {
+      const { error, count } = await supabase
+        .from("feature_flags")
+        .update(
+          {
+            metadata: { ...(metadata ?? {}), [field]: value } as Json,
+            updated_at: new Date().toISOString(),
+          },
+          { count: "exact" },
+        )
+        .eq("id", id);
+
+      if (error) throw error;
+      assertGravou(count, "Salvar o valor da flag");
+      return value;
+    },
+    onSuccess: (value) => {
+      invalidate();
+      toast.success(`Valor salvo: ${value}`);
+    },
+    onError: (err: Error) =>
+      toast.error(textoDeFalha("salvar as alterações", err.message)),
+  });
+
   return {
     flags: data ?? [],
     isLoading,
@@ -144,5 +215,6 @@ export function useFeatureFlagsAdmin() {
     refetch,
     toggleFlag,
     setMetadataNumber,
+    setMetadataString,
   };
 }

@@ -180,3 +180,139 @@ Deno.test("braspressAdapter sem credencial configurada devolve erro sem chamar a
     restaurar();
   }
 });
+
+Deno.test("braspressAdapter.quote recusa CNPJ com dígito verificador errado sem chamar a rede (etapa 024)", async () => {
+  await comCredenciais(async () => {
+    const { restaurar, ultimaRequisicao } = comFetchFixo(() => {
+      throw new Error("fetch não deveria ser chamado");
+    });
+    try {
+      const envelope = await braspressAdapter.execute("quote", {
+        cnpjRemetente: "36835552000166",
+        cnpjDestinatario: "11222333000181",
+        tipoFrete: 1,
+        cepOrigem: "01310100",
+        cepDestino: "20040020",
+        vlrMercadoria: 1500,
+        peso: 50,
+        volumes: 10,
+        cubagem: CUBAGEM,
+      }, { timeoutMs: 1000 });
+
+      assertEquals(envelope.ok, false);
+      assertEquals(envelope.error && envelope.error.code, "payload_invalido");
+      assertEquals(ultimaRequisicao(), null);
+    } finally {
+      restaurar();
+    }
+  });
+});
+
+Deno.test("braspressAdapter.quote recusa CEP zerado e CEP sem dígito suficiente (etapa 024)", async () => {
+  await comCredenciais(async () => {
+    const { restaurar, ultimaRequisicao } = comFetchFixo(() => {
+      throw new Error("fetch não deveria ser chamado");
+    });
+    try {
+      const envelope = await braspressAdapter.execute("quote", {
+        cnpjRemetente: "36835552000167",
+        cnpjDestinatario: "11222333000181",
+        tipoFrete: 1,
+        cepOrigem: "00000000",
+        cepDestino: "20040020",
+        vlrMercadoria: 1500,
+        peso: 50,
+        volumes: 10,
+        cubagem: CUBAGEM,
+      }, { timeoutMs: 1000 });
+
+      assertEquals(envelope.ok, false);
+      assertEquals(envelope.error && envelope.error.code, "payload_invalido");
+      assertEquals(ultimaRequisicao(), null);
+    } finally {
+      restaurar();
+    }
+  });
+});
+
+Deno.test("braspressAdapter.quote completa o zero à esquerda do CEP vindo como number (achado B4)", async () => {
+  await comCredenciais(async () => {
+    const { restaurar, ultimaRequisicao } = comFetchFixo(() =>
+      new Response(JSON.stringify({ prazo: 3, valor: 42.5 }), { status: 200 })
+    );
+    try {
+      const envelope = await braspressAdapter.execute("quote", {
+        cnpjRemetente: "36835552000167",
+        cnpjDestinatario: "11222333000181",
+        tipoFrete: 1,
+        cepOrigem: 1310100,
+        cepDestino: "20040020",
+        vlrMercadoria: 1500,
+        peso: 50,
+        volumes: 10,
+        cubagem: CUBAGEM,
+      }, { timeoutMs: 1000 });
+
+      assertEquals(envelope.ok, true);
+      const corpoEnviado = JSON.parse(await ultimaRequisicao()!.text());
+      assertEquals(corpoEnviado.cepOrigem, "01310100");
+    } finally {
+      restaurar();
+    }
+  });
+});
+
+Deno.test("braspressAdapter.quote recusa soma de volumes divergente da cubagem (achado B12)", async () => {
+  await comCredenciais(async () => {
+    const { restaurar, ultimaRequisicao } = comFetchFixo(() => {
+      throw new Error("fetch não deveria ser chamado");
+    });
+    try {
+      const envelope = await braspressAdapter.execute("quote", {
+        cnpjRemetente: "36835552000167",
+        cnpjDestinatario: "11222333000181",
+        tipoFrete: 1,
+        cepOrigem: "01310100",
+        cepDestino: "20040020",
+        vlrMercadoria: 1500,
+        peso: 50,
+        volumes: 12, // cubagem soma 10
+        cubagem: CUBAGEM,
+      }, { timeoutMs: 1000 });
+
+      assertEquals(envelope.ok, false);
+      assertEquals(ultimaRequisicao(), null);
+    } finally {
+      restaurar();
+    }
+  });
+});
+
+Deno.test("braspressAdapter.quote converte cubagem em centímetro para metro (etapa 023)", async () => {
+  await comCredenciais(async () => {
+    const { restaurar, ultimaRequisicao } = comFetchFixo(() =>
+      new Response(JSON.stringify({ prazo: 3, valor: 42.5 }), { status: 200 })
+    );
+    try {
+      const envelope = await braspressAdapter.execute("quote", {
+        cnpjRemetente: "36835552000167",
+        cnpjDestinatario: "11222333000181",
+        tipoFrete: 1,
+        cepOrigem: "01310100",
+        cepDestino: "20040020",
+        vlrMercadoria: 1500,
+        peso: 50,
+        volumes: 10,
+        cubagem: [{ comprimento: 67, largura: 67, altura: 46, volumes: 10, unidade: "cm" }],
+      }, { timeoutMs: 1000 });
+
+      assertEquals(envelope.ok, true);
+      const corpoEnviado = JSON.parse(await ultimaRequisicao()!.text());
+      assertEquals(corpoEnviado.cubagem, [
+        { comprimento: 0.67, largura: 0.67, altura: 0.46, volumes: 10 },
+      ]);
+    } finally {
+      restaurar();
+    }
+  });
+});

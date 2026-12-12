@@ -162,3 +162,130 @@ Deno.test({
     }
   },
 });
+
+/**
+ * Etapa 165: mock do caminho de marco. `fases` vem do rastreio gravado,
+ * `avisados` do que ja saiu em `notificacoes_envio`. O body que chega em
+ * `whatsapp-notification` e a prova de qual texto foi escolhido.
+ */
+function fingirMarco(
+  envios: Array<Record<string, unknown>>,
+  opcoes: { fases: string[]; avisados: string[]; faseNoCorpo?: string },
+) {
+  return stub(
+    globalThis,
+    "fetch",
+    async (entrada: string | URL | Request, init?: RequestInit) => {
+      const url = typeof entrada === "string" ? entrada : entrada.toString();
+
+      if (url.includes("/rest/v1/feature_flags")) {
+        return new Response(JSON.stringify({ is_enabled: true }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (url.includes("/rest/v1/entregas")) {
+        return new Response(
+          JSON.stringify({
+            id: "entrega-1",
+            cliente_id: "cliente-1",
+            cliente: { contato_telefone: "11988887777" },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/rest/v1/envios_transportadora")) {
+        return new Response(JSON.stringify([{ id: "envio-1" }]), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (url.includes("/rest/v1/eventos_rastreio")) {
+        return new Response(
+          JSON.stringify(opcoes.fases.map((fase) => ({ fase }))),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/rest/v1/notificacoes_envio")) {
+        return new Response(
+          JSON.stringify(opcoes.avisados.map((g) => ({ gatilho: `marco-${g}` }))),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.includes("/functions/v1/whatsapp-notification")) {
+        envios.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+        return new Response(JSON.stringify({ success: true }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(null, { status: 404 });
+    },
+  );
+}
+
+function pedidoComFase(fase?: string) {
+  return new Request("https://localhost/notify-client-status", {
+    method: "POST",
+    headers: CABECALHOS,
+    body: JSON.stringify(
+      fase ? { entrega_id: "entrega-1", fase } : { entrega_id: "entrega-1" },
+    ),
+  });
+}
+
+Deno.test({
+  name: "marco novo usa send_status_marco, nao o status generico",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    const envios: Array<Record<string, unknown>> = [];
+    const f = fingirMarco(envios, {
+      fases: ["em_rota", "transferencia"],
+      avisados: ["coletado", "chegou_cidade"],
+    });
+    try {
+      await handler(pedidoComFase());
+      assertEquals(envios.length, 1);
+      assertEquals(envios[0].action, "send_status_marco");
+      assertEquals(envios[0].marco, "saiu_entrega");
+    } finally {
+      f.restore();
+    }
+  },
+});
+
+Deno.test({
+  name: "marco ja avisado cai no status generico",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    const envios: Array<Record<string, unknown>> = [];
+    const f = fingirMarco(envios, {
+      fases: ["em_rota"],
+      avisados: ["saiu_entrega"],
+    });
+    try {
+      await handler(pedidoComFase());
+      assertEquals(envios[0].action, "send_status_update");
+    } finally {
+      f.restore();
+    }
+  },
+});
+
+Deno.test({
+  name: "fase sem marco nao inventa aviso de marco",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    const envios: Array<Record<string, unknown>> = [];
+    const f = fingirMarco(envios, { fases: ["ocorrencia"], avisados: [] });
+    try {
+      await handler(pedidoComFase("ocorrencia"));
+      assertEquals(envios[0].action, "send_status_update");
+    } finally {
+      f.restore();
+    }
+  },
+});

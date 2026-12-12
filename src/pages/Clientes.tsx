@@ -2,6 +2,7 @@
 import { UFS } from "@/lib/ufs";
 import { FormFields } from "./ClientesForm";
 import { emptyForm } from "./ClientesForm.schema";
+import { idDoClienteRte } from "@/lib/rodonaves/destinatarioRte";
 import { useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { ErrorState } from "@/components/common/ErrorState";
@@ -131,12 +132,32 @@ interface Cliente {
   contato_telefone: string | null;
   horario_entrega: string | null;
   restricoes_entrega: string | null;
+  // Etapa 087: vinculo com o cadastro do cliente na RTE.
+  rte_customer_id: number | null;
+  // Etapa 092: cobertura da malha Rodonaves conferida no cadastro.
+  rodonaves_atende: boolean | null;
+  rodonaves_unidade: string | null;
+  cobertura_consultada_em: string | null;
   created_at: string;
   // Etapa 181: a lista ja traz `updated_at` no select("*"); e a versao usada
   // para saber se outra aba salvou o mesmo registro.
   updated_at: string | null;
   total_entregas?: number;
   entregas_pendentes?: number;
+  // Etapa 092: derivado de `rodonaves_atende` para filtro e badge na lista.
+  malha_rte?: "atende" | "fora" | "nao_conferido";
+}
+
+/** Etapa 092: leitura da cobertura gravada no cliente. */
+function malhaDoCliente(atende: boolean | null | undefined) {
+  if (atende === null || atende === undefined) return "nao_conferido";
+  return atende ? "atende" : "fora";
+}
+
+/** Etapa 092: cobertura gravada de volta para o campo de formulario. */
+function coberturaDoFormulario(atende: boolean | null | undefined) {
+  if (atende === null || atende === undefined) return "";
+  return atende ? "sim" : "nao";
 }
 
 // Configuração de filtros - formato correto como objeto
@@ -150,6 +171,16 @@ const filterConfig: FilterConfig<Cliente> = {
       field: "estado",
       options: UFS.map((uf) => ({ value: uf, label: uf })),
       label: "Estado",
+    },
+    /** Etapa 092: isola os clientes fora da malha da Rodonaves. */
+    malha: {
+      field: "malha_rte",
+      options: [
+        { value: "atende", label: "Atende" },
+        { value: "fora", label: "Fora da malha" },
+        { value: "nao_conferido", label: "Nao conferido" },
+      ],
+      label: "Malha RTE",
     },
   },
 };
@@ -217,7 +248,13 @@ export default function Clientes() {
         const pend = ec.filter(
           (e) => !["entregue", "finalizado"].includes(e.status),
         ).length;
-        return { ...c, total_entregas: ec.length, entregas_pendentes: pend };
+        const malhaRte = malhaDoCliente(c.rodonaves_atende);
+        return {
+          ...c,
+          total_entregas: ec.length,
+          entregas_pendentes: pend,
+          malha_rte: malhaRte,
+        };
       }) as Cliente[];
     },
   });
@@ -277,6 +314,10 @@ export default function Clientes() {
         contato_telefone: d.contato_telefone || null,
         horario_entrega: d.horario_entrega || null,
         restricoes_entrega: d.restricoes_entrega || null,
+        rte_customer_id: d.rte_customer_id ? Number(d.rte_customer_id) : null,
+        rodonaves_atende: d.rodonaves_atende === "" ? null : d.rodonaves_atende === "sim",
+        rodonaves_unidade: d.rodonaves_unidade || null,
+        cobertura_consultada_em: d.cobertura_consultada_em || null,
       });
       if (error) throw error;
     },
@@ -330,6 +371,13 @@ export default function Clientes() {
             contato_telefone: d.contato_telefone || null,
             horario_entrega: d.horario_entrega || null,
             restricoes_entrega: d.restricoes_entrega || null,
+            rte_customer_id: d.rte_customer_id
+              ? Number(d.rte_customer_id)
+              : null,
+            rodonaves_atende:
+              d.rodonaves_atende === "" ? null : d.rodonaves_atende === "sim",
+            rodonaves_unidade: d.rodonaves_unidade || null,
+            cobertura_consultada_em: d.cobertura_consultada_em || null,
           },
           { count: "exact" },
         )
@@ -437,6 +485,10 @@ export default function Clientes() {
       contato_telefone: c.contato_telefone || "",
       horario_entrega: c.horario_entrega || "",
       restricoes_entrega: c.restricoes_entrega || "",
+      rte_customer_id: c.rte_customer_id ? String(c.rte_customer_id) : "",
+      rodonaves_atende: coberturaDoFormulario(c.rodonaves_atende),
+      rodonaves_unidade: c.rodonaves_unidade || "",
+      cobertura_consultada_em: c.cobertura_consultada_em || "",
     });
     setDlgEdit("editar");
   };
@@ -509,6 +561,7 @@ export default function Clientes() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <RTECustomerSync
+              cliente={form}
               onCustomerFound={(data) => {
                 setForm({
                   ...emptyForm,
@@ -516,6 +569,7 @@ export default function Clientes() {
                   nome_fantasia: (data.TradeName as string) || "",
                   cnpj: (data.TaxIdRegistration as string) || "",
                   endereco_completo: (data.Address as string) || "",
+                  rte_customer_id: String(idDoClienteRte(data) ?? ""),
                 });
                 setDlgCreate("novo");
               }}
@@ -596,6 +650,18 @@ export default function Clientes() {
                 options: UFS.map((uf) => ({ value: uf, label: uf })),
                 onChange: (value) =>
                   setFilter("estado", value === "all" ? undefined : value),
+              },
+              {
+                key: "malha",
+                label: "Malha RTE",
+                value: (filters.malha as string) || "all",
+                options: [
+                  { value: "atende", label: "Atende" },
+                  { value: "fora", label: "Fora da malha" },
+                  { value: "nao_conferido", label: "Nao conferido" },
+                ],
+                onChange: (value) =>
+                  setFilter("malha", value === "all" ? undefined : value),
               },
             ]}
             onClearFilters={clearFilters}
@@ -728,6 +794,25 @@ export default function Clientes() {
                     </DropdownMenu>
                   </div>
                   <div className="space-y-2 text-sm">
+                    {/* Etapa 092: cobertura da Rodonaves no cartao do cliente. */}
+                    {c.rodonaves_atende !== null &&
+                      c.rodonaves_atende !== undefined && (
+                        <div
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${
+                            c.rodonaves_atende
+                              ? "bg-emerald-500/15 text-emerald-600 border-emerald-500/30"
+                              : "bg-red-500/15 text-red-600 border-red-500/30"
+                          }`}
+                          title={
+                            c.rodonaves_unidade
+                              ? `Unidade: ${c.rodonaves_unidade}`
+                              : undefined
+                          }
+                        >
+                          <MapPin className="w-3 h-3" />
+                          {c.rodonaves_atende ? "Rodonaves atende" : "Fora da malha RTE"}
+                        </div>
+                      )}
                     {c.cnpj && (
                       <div
                         className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors group"

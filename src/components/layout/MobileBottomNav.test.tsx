@@ -12,6 +12,7 @@ vi.mock("@/hooks/common/useNavigationHistory", () => ({
 }));
 
 import { MobileBottomNav } from "./MobileBottomNav";
+import { adminItems, gamificationItems, menuSections } from "./menuSections";
 
 function abrirMenu() {
   render(
@@ -41,5 +42,44 @@ describe("MobileBottomNav — etapa 018 (item de admin)", () => {
     isAdminRef.current = true;
     abrirMenu();
     expect(screen.getByText("Segurança")).toBeInTheDocument();
+  });
+});
+
+/**
+ * Etapa 004 do plano de UX: a barra inferior tinha 21 rotas contra 58 da
+ * sidebar — 33 telas existiam so no desktop. Agora o painel "Mais" lista as
+ * mesmas secoes da sidebar, e este contrato impede a volta da divergencia.
+ */
+describe("MobileBottomNav — etapa 004 (cobertura da sidebar)", () => {
+  const rotasDaSidebar = [
+    ...menuSections.flatMap((secao) => secao.items.map((item) => item.url)),
+    ...gamificationItems.map((item) => item.url),
+    ...adminItems.map((item) => item.url),
+  ];
+
+  const hrefsRenderizados = () =>
+    new Set(
+      [...document.querySelectorAll("a[href]")].map((a) =>
+        a.getAttribute("href"),
+      ),
+    );
+
+  beforeEach(() => {
+    isAdminRef.current = true;
+    vi.clearAllMocks();
+  });
+
+  it("toda tela da sidebar tem entrada no celular", () => {
+    abrirMenu();
+    const hrefs = hrefsRenderizados();
+    // Inicio e a primeira aba da barra: e um botao (Inicio/Voltar), nao link.
+    const faltando = rotasDaSidebar.filter(
+      (url) => url !== "/" && !hrefs.has(url),
+    );
+    expect(faltando).toEqual([]);
+  });
+
+  it("a sidebar nao e maior que a barra: nada sobra de um lado", () => {
+    expect(rotasDaSidebar.length).toBeGreaterThan(50);
   });
 });

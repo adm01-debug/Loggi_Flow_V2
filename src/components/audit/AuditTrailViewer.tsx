@@ -139,6 +139,13 @@ export function AuditTrailViewer({
     estimateSize: 85,
   });
 
+  const rotulosDaSelecao = pagination.paginatedData
+    .filter((log) => selectedIds.includes(log.id))
+    .map(
+      (log) =>
+        `${tableNameLabels[log.table_name] || log.table_name} #${log.record_id.slice(0, 8)}`,
+    );
+
   const toggleExpanded = (id: string) => {
     setExpandedIds((prev) => {
       const next = new Set(prev);
@@ -292,6 +299,8 @@ export function AuditTrailViewer({
         <BulkActions
           selectedIds={selectedIds}
           totalCount={pagination.paginatedData.length}
+          selectedLabels={rotulosDaSelecao}
+
           onClearSelection={clearSelection}
           onSelectAll={selectAll}
           actions={[
