@@ -3,14 +3,7 @@ import { AlertTriangle, CheckCircle2, History, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import {
   useRuleExecutionLogs,
   type ExecucaoRegra,
@@ -36,51 +29,75 @@ const RESULTADO_LABEL: Record<
   falha: { texto: "Falhou", variante: "destructive" },
 };
 
-function LinhaExecucao({ execucao }: { execucao: ExecucaoRegra }) {
-  const rotulo = RESULTADO_LABEL[execucao.resultado];
-  const mensagens = [
-    ...execucao.falhas.map((falha) => `${falha.type}: ${falha.error}`),
-    ...(execucao.erro ? [execucao.erro] : []),
-  ];
-  return (
-    <TableRow>
-      <TableCell className="whitespace-nowrap text-sm">
-        {formatDateTime(execucao.criadoEm)}
-      </TableCell>
-      <TableCell className="text-sm font-medium">
-        {execucao.regraNome ?? (
-          <span className="text-muted-foreground italic">regra removida</span>
-        )}
-      </TableCell>
-      <TableCell className="text-sm">
+const COLUNAS: ResponsiveColumn<ExecucaoRegra>[] = [
+  {
+    key: "quando",
+    header: "Quando",
+    priority: 2,
+    render: (execucao) => (
+      <span className="whitespace-nowrap text-sm">{formatDateTime(execucao.criadoEm)}</span>
+    ),
+  },
+  {
+    key: "regra",
+    header: "Regra",
+    priority: 1,
+    render: (execucao) => (
+      <span className="text-sm font-medium">
+        {execucao.regraNome ?? <span className="text-muted-foreground italic">regra removida</span>}
+      </span>
+    ),
+  },
+  {
+    key: "entidade",
+    header: "Entidade",
+    priority: 1,
+    render: (execucao) => (
+      <span className="text-sm">
         {execucao.entityType}
-        <span className="block text-xs text-muted-foreground">
-          {execucao.entityId}
+        <span className="block text-xs text-muted-foreground">{execucao.entityId}</span>
+      </span>
+    ),
+  },
+  {
+    key: "gatilho",
+    header: "Gatilho",
+    priority: 3,
+    render: (execucao) => <span className="text-sm text-muted-foreground">{execucao.triggerEvent}</span>,
+  },
+  {
+    key: "resultado",
+    header: "Resultado",
+    priority: 1,
+    render: (execucao) => {
+      const rotulo = RESULTADO_LABEL[execucao.resultado];
+      return <Badge variant={rotulo.variante}>{rotulo.texto}</Badge>;
+    },
+  },
+  {
+    key: "acoes",
+    header: "Ações / erro",
+    priority: 2,
+    render: (execucao) => {
+      const mensagens = [
+        ...execucao.falhas.map((falha) => `${falha.type}: ${falha.error}`),
+        ...(execucao.erro ? [execucao.erro] : []),
+      ];
+      return (
+        <span className="text-sm">
+          {execucao.executadas.length > 0 ? (
+            <span className="text-muted-foreground">{execucao.executadas.join(", ")}</span>
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          )}
+          {mensagens.length > 0 && (
+            <span className="block text-destructive">{mensagens.join(" · ")}</span>
+          )}
         </span>
-      </TableCell>
-      <TableCell className="text-sm text-muted-foreground">
-        {execucao.triggerEvent}
-      </TableCell>
-      <TableCell>
-        <Badge variant={rotulo.variante}>{rotulo.texto}</Badge>
-      </TableCell>
-      <TableCell className="text-sm">
-        {execucao.executadas.length > 0 ? (
-          <span className="text-muted-foreground">
-            {execucao.executadas.join(", ")}
-          </span>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        )}
-        {mensagens.length > 0 && (
-          <span className="block text-destructive">
-            {mensagens.join(" · ")}
-          </span>
-        )}
-      </TableCell>
-    </TableRow>
-  );
-}
+      );
+    },
+  },
+];
 
 function Vazio({ filtro }: { filtro: FiltroResultado }) {
   const soFalhas = filtro === "falhas";
@@ -204,23 +221,13 @@ export function RuleExecutionLogs() {
         <>
           <Card>
             <CardContent className="p-0 overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Quando</TableHead>
-                    <TableHead>Regra</TableHead>
-                    <TableHead>Entidade</TableHead>
-                    <TableHead>Gatilho</TableHead>
-                    <TableHead>Resultado</TableHead>
-                    <TableHead>Ações / erro</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {execucoes.map((execucao) => (
-                    <LinhaExecucao key={execucao.id} execucao={execucao} />
-                  ))}
-                </TableBody>
-              </Table>
+              <ResponsiveTable
+                data={execucoes}
+                columns={COLUNAS}
+                ariaLabel="Histórico de execução das regras"
+                keyExtractor={(execucao) => execucao.id}
+                carregando={isFetching && !execucoes.length}
+              />
             </CardContent>
           </Card>
 

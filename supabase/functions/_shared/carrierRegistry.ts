@@ -19,6 +19,14 @@ import {
 } from "./carrierAdapter.ts";
 import { invokeFunction } from "./invokeFunction.ts";
 import { createRestCarrierAdapter } from "./genericRestCarrierAdapter.ts";
+import {
+  cubagemEmMetros,
+  documentoOuCep,
+  somenteDigitos,
+  validarCep,
+  validarCnpj,
+  validarCpf,
+} from "./documentoBr.ts";
 
 type CorpoBuilder = (input: unknown) => Record<string, unknown>;
 
@@ -211,20 +219,6 @@ const BRASPRESS_ENV: Record<string, string | undefined> = new Proxy(
   },
 ) as Record<string, string | undefined>;
 
-function somenteDigitos(valor: unknown): string {
-  return String(valor ?? "").replace(/\D/g, "");
-}
-
-/**
- * CNPJ/CPF/CEP sempre como string com zeros à esquerda preservados — corrige o
- * achado B4 do MCP Braspress enviado (ele converte para `number` e o CEP
- * `01310100` vira `1310100`). `tamanho` trunca à direita só por segurança;
- * documento maior que o esperado é erro de quem chamou, não deste adaptador.
- */
-function documentoOuCep(valor: unknown, tamanho: number): string {
-  return somenteDigitos(valor).padStart(tamanho, "0").slice(-tamanho);
-}
-
 function erroPayloadInvalido(mensagem: string): Error & { code: string } {
   const erro = new Error(mensagem) as Error & { code: string };
   erro.code = "payload_invalido";
@@ -236,6 +230,8 @@ interface BraspressCubagem {
   largura: number;
   altura: number;
   volumes: number;
+  /** `cm` quando a medida vem do cadastro de caixa do Loggi Flow (etapa 023). */
+  unidade?: "cm" | "m";
 }
 
 interface BraspressCotacaoInput {
@@ -257,32 +253,76 @@ interface BraspressCotacaoInput {
 
 /**
  * Corpo de `/v1/cotacao/calcular/json` — valida localmente o que a API
- * recusaria de qualquer forma (etapa 024/027), para não gastar uma chamada
- * de rede com um pedido já sabido inválido.
+ * recusaria de qualquer forma (etapas 024/026/027), para não gastar uma
+ * chamada de rede com um pedido já sabido inválido.
+ *
+ * Documento com dígito verificador errado, CEP de 7 dígitos, cubagem fora de
+ * unidade e soma de volumes divergente do total são os erros que a API devolve
+ * como "payload inválido" genérico — aqui cada um vira mensagem em português
+ * que o operador entende.
  */
 function corpoCotacaoBraspress(input: unknown): Record<string, unknown> {
   const dados = corpo(input) as BraspressCotacaoInput;
   if (!dados.cubagem || dados.cubagem.length === 0) {
     throw erroPayloadInvalido("cotação braspress exige ao menos um item de cubagem");
   }
+
+  const documento = (valor: unknown, campo: string): string => {
+    const digitos = documentoOuCep(valor, somenteDigitos(valor).length === 11 ? 11 : 14);
+    if (!validarCnpj(digitos) && !validarCpf(digitos)) {
+      throw erroPayloadInvalido(`${campo} inválido: confira o dígito verificador`);
+    }
+    return digitos;
+  };
+  const cep = (valor: unknown, campo: string): string => {
+    const digitos = documentoOuCep(valor, 8);
+    if (!validarCep(digitos)) {
+      throw erroPayloadInvalido(`${campo} inválido: informe os 8 dígitos do CEP`);
+    }
+    return digitos;
+  };
+
   const tipoFrete = Number(dados.tipoFrete);
+  if (!Number.isFinite(tipoFrete) || ![1, 2, 3].includes(tipoFrete)) {
+    throw erroPayloadInvalido("tipoFrete deve ser 1 (CIF), 2 (FOB) ou 3 (consignado)");
+  }
+
+  const cubagem = cubagemEmMetros(dados.cubagem);
+  if (cubagem.some((item) => item.comprimento === 0 || item.largura === 0 || item.altura === 0)) {
+    throw erroPayloadInvalido("cubagem exige comprimento, largura e altura maiores que zero");
+  }
+  const volumesDaCubagem = cubagem.reduce((total, item) => total + item.volumes, 0);
+  const volumesInformados = Number(dados.volumes);
+  if (Number.isFinite(volumesInformados) && volumesInformados > 0 && volumesInformados !== volumesDaCubagem) {
+    throw erroPayloadInvalido(
+      `soma dos volumes da cubagem (${volumesDaCubagem}) diverge do total informado (${volumesInformados})`,
+    );
+  }
+
   const corpoFinal: Record<string, unknown> = {
-    cnpjRemetente: documentoOuCep(dados.cnpjRemetente, 14),
-    cnpjDestinatario: documentoOuCep(dados.cnpjDestinatario, 14),
+    cnpjRemetente: documento(dados.cnpjRemetente, "CNPJ do remetente"),
+    // FOB (2) e consignado (3) só são aceitos com destinatário identificado:
+    // sem documento a Braspress recusa depois da chamada (etapa 026).
+    cnpjDestinatario: documento(
+      dados.cnpjDestinatario,
+      tipoFrete === 1 ? "documento do destinatário" : "documento do destinatário (exigido em FOB/consignado)",
+    ),
     modal: dados.modal ?? "R",
     tipoFrete: String(tipoFrete),
-    cepOrigem: documentoOuCep(dados.cepOrigem, 8),
-    cepDestino: documentoOuCep(dados.cepDestino, 8),
+    cepOrigem: cep(dados.cepOrigem, "CEP de origem"),
+    cepDestino: cep(dados.cepDestino, "CEP de destino"),
     vlrMercadoria: dados.vlrMercadoria,
     peso: dados.peso,
-    volumes: dados.volumes,
-    cubagem: dados.cubagem,
+    volumes: Number.isFinite(volumesInformados) && volumesInformados > 0
+      ? volumesInformados
+      : volumesDaCubagem,
+    cubagem,
   };
   if (tipoFrete === 3) {
     if (!dados.cnpjConsignado) {
       throw erroPayloadInvalido("frete consignado (tipoFrete 3) exige cnpjConsignado");
     }
-    corpoFinal.cnpjConsignado = documentoOuCep(dados.cnpjConsignado, 14);
+    corpoFinal.cnpjConsignado = documento(dados.cnpjConsignado, "CNPJ do consignado");
   }
   return corpoFinal;
 }
@@ -295,6 +335,9 @@ function corpoCotacaoBraspress(input: unknown): Record<string, unknown> {
 function caminhoTrackBraspress(input: unknown): string {
   const dados = corpo(input);
   const cnpj = documentoOuCep(dados.cnpj ?? dados.cnpjRemetente, 14);
+  if (!validarCnpj(cnpj)) {
+    throw erroPayloadInvalido("rastreio braspress exige CNPJ do tomador válido (14 dígitos)");
+  }
   const notaFiscal = dados.notaFiscal;
   if (typeof notaFiscal === "string" || typeof notaFiscal === "number") {
     return `/v3/tracking/byNf/${cnpj}/${encodeURIComponent(String(notaFiscal))}/json`;

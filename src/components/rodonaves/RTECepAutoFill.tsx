@@ -1,72 +1,51 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { Search, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import {
+  buscarEnderecoPorCep,
+  type EnderecoCep,
+} from "@/lib/rodonaves/cepLookup";
 
 interface RTECepAutoFillProps {
-  onAddressFound: (address: {
-    rua?: string;
-    bairro?: string;
-    cidade?: string;
-    uf?: string;
-    cep: string;
-  }) => void;
+  onAddressFound: (address: EnderecoCep) => void;
   label?: string;
+  valorInicial?: string;
 }
+
+const soDigitos = (valor: string) => valor.replace(/\D/g, "");
+
+const formatCep = (value: string) => {
+  const limpo = soDigitos(value).slice(0, 8);
+  if (limpo.length > 5) return `${limpo.slice(0, 5)}-${limpo.slice(5)}`;
+  return limpo;
+};
 
 export function RTECepAutoFill({
   onAddressFound,
   label = "CEP",
+  valorInicial,
 }: RTECepAutoFillProps) {
-  const rte = useRodonavesTracking();
-  const [cep, setCep] = useState("");
+  const [cep, setCep] = useState(() => formatCep(valorInicial ?? ""));
   const [loading, setLoading] = useState(false);
 
   const handleSearch = async () => {
-    const cleanCep = cep.replace(/\D/g, "");
-    if (cleanCep.length !== 8) return;
+    const limpo = soDigitos(cep);
+    if (limpo.length !== 8) return;
     setLoading(true);
     try {
-      // Use ViaCEP as primary (no async variant on RTE mutation)
-      const res = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
-      const data = await res.json();
-      if (!data.erro) {
-        onAddressFound({
-          rua: data.logradouro,
-          bairro: data.bairro,
-          cidade: data.localidade,
-          uf: data.uf,
-          cep: cleanCep,
+      const endereco = await buscarEnderecoPorCep(limpo);
+      if (endereco) {
+        onAddressFound(endereco);
+      } else {
+        toast.error("CEP não encontrado", {
+          description: "Confira o número e tente novamente.",
         });
-        // Also trigger RTE lookup in background for enrichment
-        rte.getAddressByZipCode({ zipCode: cleanCep });
       }
-    } catch {
-      // Fallback to ViaCEP
-      try {
-        const res = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
-        const data = await res.json();
-        if (!data.erro) {
-          onAddressFound({
-            rua: data.logradouro,
-            bairro: data.bairro,
-            cidade: data.localidade,
-            uf: data.uf,
-            cep: cleanCep,
-          });
-        }
-      } catch {
-        /* silent */
-      }
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  };
-
-  const formatCep = (value: string) => {
-    const clean = value.replace(/\D/g, "").slice(0, 8);
-    if (clean.length > 5) return `${clean.slice(0, 5)}-${clean.slice(5)}`;
-    return clean;
   };
 
   return (
@@ -84,8 +63,9 @@ export function RTECepAutoFill({
       <Button
         variant="outline"
         size="icon"
+        aria-label="Buscar endereço pelo CEP"
         onClick={handleSearch}
-        disabled={loading || cep.replace(/\D/g, "").length !== 8}
+        disabled={loading || soDigitos(cep).length !== 8}
       >
         {loading ? (
           <Loader2 className="w-4 h-4 animate-spin" />

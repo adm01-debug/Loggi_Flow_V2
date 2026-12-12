@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { NavigationContext } from "./navigationContext";
 import { recentPagesStorageKey } from "./recentPagesStorage";
 import { getDeclaredParent } from "./routeParents";
+import { rotuloDaRota } from "@/lib/routes";
 import { tentarSair } from "@/lib/guardaSaida";
 import type { VisitedPage, NavigationContextValue } from "./navigationContext";
 import {
@@ -20,53 +21,8 @@ import {
   type OrigemVoltar,
 } from "@/lib/telemetriaNavegacao";
 import { useTelemetriaAcoes } from "@/hooks/analytics/useTelemetriaAcoes";
-// Route labels for display
-// eslint-disable-next-line react-refresh/only-export-components
-export const routeLabels: Record<string, string> = {
-  "/": "Dashboard",
-  "/analytics": "Analytics",
-  "/sla-dashboard": "Dashboard SLA",
-  "/calendario": "Calendário",
-  "/custos": "Custos Logísticos",
-  "/conciliacao": "Conciliação",
-  "/alertas-custo": "Alertas de Custo",
-  "/coletas": "Coletas",
-  "/despachos": "Cotação e Despacho",
-  "/envios": "Envios",
-  "/fretes-internos": "Fretes Internos",
-  "/gestao-box": "Gestão de BOX",
-  "/ocorrencias": "Ocorrências",
-  "/transportadoras": "Transportadoras",
-  "/rotas-transportadoras": "Rotas",
-  "/cotacao-frete": "Cotação Frete",
-  "/mapa-rotas": "Mapa de Rotas",
-  "/rastreamento-motorista": "Rastreamento",
-  "/fornecedores": "Fornecedores",
-  "/clientes": "Clientes",
-  "/relatorios": "Relatórios",
-  "/ranking": "Ranking",
-  "/conquistas": "Conquistas",
-  "/loja": "Loja de Recompensas",
-  "/notificacoes": "Notificações",
-  "/gerenciamento-usuarios": "Usuários",
-  "/seguranca": "Segurança",
-  "/configuracoes": "Configurações",
-  "/perfil": "Perfil",
-  "/melhor-envio": "Melhor Envio",
-  "/gestao-rodonaves": "Rodonaves",
-  "/dashboard-executivo": "Dashboard Executivo",
-  "/inteligencia-frete": "Inteligência de Frete",
-  "/central-rastreamento": "Central de Rastreamento",
-  "/entregas": "Entregas",
-  "/rastreamento": "Entregas",
-  "/painel-otif": "Painel OTIF",
-  "/kanban-entregas": "Kanban Entregas",
-  "/importacao-massa": "Importação em Massa",
-  "/automacao-regras": "Automação de Regras",
-  "/auditoria": "Auditoria",
-  "/lixeira": "Lixeira",
-};
-
+// Etapa 001/005 do plano de UX: o mapa de rotulos que vivia aqui era uma das
+// tres copias que divergiam entre si. A fonte unica agora e `src/lib/routes.ts`.
 
 const MAX_RECENT = 12;
 
@@ -136,7 +92,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     if (currentPath === "/auth" || currentPath === "/reset-password") return;
 
     const label =
-      routeLabels[currentPath] || currentPath.split("/").pop() || "Página";
+      rotuloDaRota(currentPath);
 
     // Detect navigation direction by comparing with the stack. A comparacao
     // usa `prevPathRef` antes de qualquer setState: dentro do updater do
@@ -194,7 +150,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   }, [location.pathname, user?.id]);
 
   const getPageLabel = useCallback((path: string) => {
-    return routeLabels[path] || path.split("/").pop() || "Página";
+    return rotuloDaRota(path);
   }, []);
 
   // Etapas 022 e 026: a pilha interna do app decide o destino do Voltar.
@@ -304,7 +260,7 @@ export function useNavigationHistory(): NavigationContextValue {
   useEffect(() => {
     if (pathname === "/auth" || pathname === "/reset-password") return;
     const label =
-      routeLabels[pathname] || pathname.split("/").pop() || "Página";
+      rotuloDaRota(pathname);
     document.title = `${label} · LogiFlow`;
   }, [pathname]);
   if (ctx) return ctx;
@@ -345,7 +301,7 @@ function useStandaloneNavigation(): NavigationContextValue {
 
   const getPageLabel = useCallback(
     (path: string) =>
-      routeLabels[path] || path.split("/").pop() || "Página",
+      rotuloDaRota(path),
     [],
   );
 

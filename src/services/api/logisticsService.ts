@@ -28,6 +28,8 @@ export interface NovaCotacaoFrete {
   valor: number;
   prazo_dias: number | null;
   observacoes?: string | null;
+  /** Etapa 047: `Distance` da resposta da transportadora, em km. */
+  distancia_km?: number | null;
 }
 
 export const logisticsService = {

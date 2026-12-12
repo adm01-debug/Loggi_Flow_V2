@@ -78,6 +78,41 @@ describe("AvisarClienteWhatsApp", () => {
     });
   });
 
+  it("entrega concluida oferece o envio do comprovante sob pedido", async () => {
+    render(
+      <AvisarClienteWhatsApp
+        entregaId="e-3"
+        telefone="41999998888"
+        status="entregue"
+      />,
+    );
+    const botao = screen.getByRole("button", {
+      name: /enviar comprovante \(whatsapp\)/i,
+    });
+    fireEvent.click(botao);
+    await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
+    expect(invokeMock).toHaveBeenCalledWith("whatsapp-notification", {
+      body: {
+        action: "send_delivery_receipt",
+        phone: "41999998888",
+        entrega_id: "e-3",
+      },
+    });
+  });
+
+  it("entrega em transito nao oferece comprovante", () => {
+    render(
+      <AvisarClienteWhatsApp
+        entregaId="e-4"
+        telefone="41999998888"
+        status="em_transito"
+      />,
+    );
+    expect(
+      screen.queryByRole("button", { name: /enviar comprovante/i }),
+    ).toBeNull();
+  });
+
   it("entrega concluida manda a confirmacao de entrega", async () => {
     render(
       <AvisarClienteWhatsApp
@@ -93,6 +128,25 @@ describe("AvisarClienteWhatsApp", () => {
     expect(invokeMock.mock.calls[0][1].body.action).toBe(
       "send_delivery_notification",
     );
+  });
+
+  it("entrega em ocorrencia oferece avisar o reagendamento (etapa 166)", async () => {
+    render(
+      <AvisarClienteWhatsApp
+        entregaId="e-9"
+        telefone="41999998888"
+        status="ocorrencia"
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /avisar reagendamento/i }),
+    );
+    await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
+    expect(invokeMock.mock.calls[0][1].body).toMatchObject({
+      action: "send_reschedule_notice",
+      phone: "41999998888",
+      entrega_id: "e-9",
+    });
   });
 
   it("sem telefone o item fica desabilitado e nao invoca a edge function", () => {

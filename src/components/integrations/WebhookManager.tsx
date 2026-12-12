@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Plus, Trash2, Webhook, Activity, CheckCircle, XCircle, Copy, AlertTriangle } from 'lucide-react';
+import { Loader2, Plus, Trash2, Webhook, Activity, CheckCircle, XCircle, Copy, AlertTriangle, RefreshCw } from 'lucide-react';
 import { useConfirm } from '@/components/common/ConfirmProvider';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -23,7 +23,7 @@ export function WebhookManager() {
   const {
     webhooks, deliveries, isLoading,
     inboundFailures, isLoadingInboundFailures, isErrorInboundFailures,
-    createWebhook, toggleWebhook, deleteWebhook,
+    createWebhook, toggleWebhook, deleteWebhook, redeliverDelivery,
   } = useClientWebhooks();
 
   const [showCreate, setShowCreate] = useState(false);
@@ -176,6 +176,7 @@ export function WebhookManager() {
                       <TableHead>Status</TableHead>
                       <TableHead>Resposta</TableHead>
                       <TableHead>Data</TableHead>
+                      <TableHead>Ações</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -195,6 +196,18 @@ export function WebhookManager() {
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground">
                           {format(new Date(d.created_at), "dd/MM HH:mm:ss", { locale: ptBR })}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            aria-label={`Reenviar webhook ${d.event_type}`}
+                            disabled={redeliverDelivery.isPending}
+                            onClick={() => redeliverDelivery.mutate(d.id)}
+                          >
+                            <RefreshCw className="w-3 h-3 mr-1" />
+                            Reenviar
+                          </Button>
                         </TableCell>
                       </TableRow>
                     ))}

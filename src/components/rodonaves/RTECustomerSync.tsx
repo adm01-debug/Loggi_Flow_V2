@@ -15,19 +15,34 @@ import { RefreshCw, Search, Loader2, Building2, User } from "lucide-react";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
+import {
+  clienteRteExato,
+  idDoClienteRte,
+  mensagemSemDestinatario,
+} from "@/lib/rodonaves/destinatarioRte";
+import { useFeatureFlag } from "@/hooks/security/useFeatureFlags";
+import {
+  deveCadastrarDestinatario,
+  linhaDeLogDoCadastro,
+} from "@/lib/rodonaves/cadastroDestinatario";
+import type { ClienteParaRte } from "@/lib/rodonaves/cadastroDestinatario";
 
 interface RTECustomerSyncProps {
   cnpj?: string;
   razaoSocial?: string;
+  cliente?: ClienteParaRte;
   onCustomerFound?: (data: Record<string, unknown>) => void;
 }
 
 export function RTECustomerSync({
   cnpj,
   razaoSocial,
+  cliente,
   onCustomerFound,
 }: RTECustomerSyncProps) {
   const rte = useRodonavesTracking();
+  // Etapa 088: cadastro do destinatario ausente nasce desligado (savecustomer 403).
+  const autoCadastro = useFeatureFlag("carrier:rodonaves:auto-customer");
   const [open, setOpen] = useState(false);
   const [searchCnpj, setSearchCnpj] = useState(cnpj || "");
   const [searching, setSearching] = useState(false);
@@ -53,6 +68,36 @@ export function RTECustomerSync({
 
   const customerData =
     rte.customerSearchResult?.data || rte.customerResult?.data;
+
+  const montado = deveCadastrarDestinatario({
+    encontradoNaRte: customerData ? clienteRteExato(customerData, searchCnpj) !== null : false,
+    flagLigada: Boolean(autoCadastro),
+    cliente: cliente ?? { cnpj, razao_social: razaoSocial },
+  });
+
+  const handleCadastrar = async () => {
+    if (!montado.cadastrar || !montado.corpo) {
+      toast.error(
+        montado.motivo === "cadastro_incompleto"
+          ? "Complete CNPJ e razão social do cliente antes de cadastrar na RTE"
+          : "Cadastro automático indisponível para este cliente",
+      );
+      return;
+    }
+    const documento = montado.corpo.TaxIdRegistration;
+    try {
+      await rte.saveCustomerAsync({ body: montado.corpo as unknown as Record<string, unknown> });
+      console.info(linhaDeLogDoCadastro({ documento, enviado: true }));
+    } catch (err) {
+      console.info(
+        linhaDeLogDoCadastro({
+          documento,
+          enviado: false,
+          erro: err instanceof Error ? err.message : String(err),
+        }),
+      );
+    }
+  };
 
   return (
     <>
@@ -120,12 +165,24 @@ export function RTECustomerSync({
                       {customerData.TaxIdRegistration}
                     </div>
                   )}
-                  {customerData.PersonId && (
+                  {idDoClienteRte(customerData) !== null && (
                     <Badge variant="outline">
-                      ID RTE: {customerData.PersonId}
+                      ID RTE: {idDoClienteRte(customerData)}
                     </Badge>
                   )}
                 </div>
+                {/* Etapa 087: a API casa por sufixo, entao confere o exato. */}
+                {clienteRteExato(customerData, searchCnpj) === null && (
+                  <p className="text-xs text-destructive">
+                    {mensagemSemDestinatario(searchCnpj)}
+                  </p>
+                )}
+                {/* Etapa 088: so com a flag ligada e cliente ausente. */}
+                {autoCadastro && montado.cadastrar && (
+                  <Button size="sm" variant="outline" className="w-full" onClick={handleCadastrar}>
+                    Cadastrar na RTE
+                  </Button>
+                )}
                 {onCustomerFound && (
                   <Button
                     size="sm"

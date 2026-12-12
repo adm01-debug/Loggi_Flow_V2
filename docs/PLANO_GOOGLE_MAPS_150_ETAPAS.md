@@ -7,7 +7,9 @@ provedor alternável** e o mapa gratuito atual (OpenStreetMap) como reserva de e
 - **Base de código lida:** `main` em `a1d5fb3`
 - **Fontes:** `developers.google.com/maps/documentation`, `mapsplatform.google.com/maps-products`, termos de
   serviço específicos do Google Maps Platform e o código deste repositório
-- **Estado:** plano. Nenhuma etapa foi executada.
+- **Estado:** plano em execucao. Etapas 011 e 018 (contrato de provedor e guarda de
+  licenca) entregues em 2026-12-12; as demais seguem bloqueadas por `[CUSTO]`,
+  `[SEGREDO]` ou `[DDL]`.
 
 ## Como ler
 
@@ -183,9 +185,20 @@ errada muda as etapas indicadas.
 
 ### 011 — Definir o contrato único de provedor
 
-- [ ] Criar `src/lib/maps/` com tipos para geocodificar, validar endereço, rota, matriz, roteirização e mapa
-- [ ] Todo resultado carrega `provedor`, `obtido_em` e `expira_em`
+- [x] Criar `src/lib/maps/` com tipos para geocodificar, validar endereço, rota, matriz, roteirização e mapa
+- [x] Todo resultado carrega `provedor`, `obtido_em` e `expira_em`
 - [ ] Nenhuma tela chama Google ou Mapbox direto; só o contrato
+
+> **Executado em 2026-12-12.** `src/lib/maps/contrato.ts` define
+> `ContratoDeProvedorDeMapa` com as seis operações (geocodificar, validar
+> endereço, rota, matriz, roteirizar, mapa estático) e `ResultadoDoProvedor<T>`,
+> que carrega `provedor`, `obtido_em` e `expira_em` em todo retorno — via
+> `criarResultado`, que aceita `validadeDias` e não deixa resultado sem trilha.
+> `resultadoExpirado` e `resultadoTemTrilha` dão a checagem de runtime.
+> 9 testes; `tsc --noEmit` e `lint:budget` limpos.
+> **Aberto o item 3:** as telas ainda chamam o provedor atual direto
+> (`MapboxMap.tsx`, `useGeocoding.tsx`) — migrar exige os adaptadores da etapa
+> 019 e a configuração da etapa 012, que é `[DDL]`.
 
 **Pronto quando:** `tsc --noEmit` passa e o contrato tem teste de tipos.
 
@@ -240,9 +253,17 @@ errada muda as etapas indicadas.
 
 ### 018 — Guarda de licença
 
-- [ ] O contrato recusa desenhar dado de origem Google em mapa não-Google
-- [ ] Ao trocar de provedor, coordenadas de origem Google são marcadas para nova geocodificação
-- [ ] Teste automatizado cobrindo a recusa
+- [x] O contrato recusa desenhar dado de origem Google em mapa não-Google
+- [x] Ao trocar de provedor, coordenadas de origem Google são marcadas para nova geocodificação
+- [x] Teste automatizado cobrindo a recusa
+
+> **Executado em 2026-12-12.** `src/lib/maps/licenca.ts`: `podeDesenharNoMapa`
+> recusa dado `google` em mapa Mapbox/OSM com o motivo citando os termos do
+> Google Maps Platform, e `precisaRegeocodificar` marca a regeocodificação ao
+> entrar **ou** sair do Google (as coordenadas do Google não podem ser
+> reaproveitadas fora dele). 7 testes cobrindo as quatro combinações de
+> entrada/saída e o mapa nativo. Falta ligar a guarda no renderizador, que
+> depende do `MapCanvas` da etapa 019.
 
 **Pronto quando:** o teste falha se alguém misturar provedores.
 

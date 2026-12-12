@@ -25,6 +25,7 @@ import {
   QuotationHistory,
   CargoTemplates,
   ScenarioSimulator,
+  SimuladorReajuste,
   DespacharCotacao,
   DespachoConcluido,
 } from "@/components/freight";
@@ -296,6 +297,8 @@ export default function CotacaoFrete() {
               cargoData={flow.cargoData}
               simulateScenario={flow.simulateScenario}
             />
+
+            <SimuladorReajuste cotacoes={flow.quotationResults} />
           </TabsContent>
 
           <TabsContent value="cotacoes-salvas" className="space-y-4">

@@ -15,6 +15,12 @@ import {
   REPORT_TYPES,
 } from "./fields.ts";
 import { proximoEnvio } from "./agenda.ts";
+import {
+  mensagemDoResumo,
+  montarResumoExpedicao,
+  type ColetaDoResumo,
+  type EntregaDoResumo,
+} from "../_shared/resumoExpedicao.ts";
 
 // Lido por requisicao, nao no import: constante de modulo congela o valor no
 // momento em que o arquivo e carregado, o que (a) quebra qualquer teste que
@@ -236,10 +242,14 @@ export const handler = async (req: Request) => {
             });
           }
         }
+        const whatsappEnviado = await enviarResumoPorWhatsApp(report);
 
-        return new Response(JSON.stringify({ success: true, data: report }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({ success: true, data: report, whatsappEnviado }),
+          {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          },
+        );
       }
 
       case "run_due": {
@@ -404,6 +414,72 @@ async function generateReportData(
       };
     }
 
+    case "expedicao_diaria": {
+      // Etapa 172: recorte do dia para a expedicao. As entregas abertas dos
+      // ultimos 60 dias cobrem atraso e parada sem varrer o historico inteiro.
+      const desde = new Date(now.getTime() - 60 * 86_400_000).toISOString();
+      const { data: entregas } = await supabase
+        .from("entregas")
+        .select(
+          "id, numero_entrega, status, previsao_entrega, data_entrega_efetiva, cliente:clientes(nome_fantasia), transportadora:transportadoras(nome_fantasia)",
+        )
+        .gte("created_at", desde)
+        .order("previsao_entrega", { ascending: true });
+
+      const abertas = (entregas || []) as EntregaDoResumo[];
+      const ids = abertas.map((e) => e.id);
+
+      // Ultimo evento por entrega vem do envio da transportadora: e o unico
+      // sinal de vida quando ainda nao ha evento em `eventos_rastreio`.
+      const ultimoEventoPorEntrega: Record<string, string | null> = {};
+      if (ids.length > 0) {
+        const { data: envios } = await supabase
+          .from("envios_transportadora")
+          .select("entrega_id, ultimo_evento_em")
+          .in("entrega_id", ids)
+          .is("deleted_at", null);
+        for (const envio of (envios || []) as Array<{
+          entrega_id: string;
+          ultimo_evento_em: string | null;
+        }>) {
+          const atual = ultimoEventoPorEntrega[envio.entrega_id];
+          if (!atual || (envio.ultimo_evento_em && envio.ultimo_evento_em > atual)) {
+            ultimoEventoPorEntrega[envio.entrega_id] = envio.ultimo_evento_em;
+          }
+        }
+      }
+
+      const { data: coletas } = await supabase
+        .from("coletas")
+        .select(
+          "id, status, data_prevista_coleta, transportadora:transportadoras(nome_fantasia), fornecedor:fornecedores(nome_fantasia)",
+        )
+        .gte("data_prevista_coleta", new Date(now.getTime() - 2 * 86_400_000).toISOString())
+        .order("data_prevista_coleta", { ascending: true });
+
+      const resumo = montarResumoExpedicao(
+        abertas,
+        (coletas || []) as ColetaDoResumo[],
+        now,
+        ultimoEventoPorEntrega,
+      );
+
+      return {
+        type: "expedicao_diaria",
+        period: resumo.dia,
+        dia: resumo.dia,
+        summary: resumo.resumo,
+        items: {
+          hoje: resumo.hoje,
+          atrasadas: resumo.atrasadas,
+          paradas: resumo.paradas,
+          excecoes: resumo.excecoes,
+          coletasDoDia: resumo.coletasDoDia,
+        },
+        mensagem: mensagemDoResumo(resumo),
+      };
+    }
+
     default:
       return { type: reportType, error: "Tipo de relatório não suportado" };
   }
@@ -473,6 +549,55 @@ async function sendReportEmail(
   log.info("[Scheduled Reports] Email sent successfully to:", {
     recipients: recipients.join(", "),
   });
+}
+
+/**
+ * Etapa 172: o resumo da expedicao tambem vai por WhatsApp, para o numero
+ * operacional em `WHATSAPP_OPERACIONAL_EXPEDICAO` (DDI + DDD, so digitos).
+ *
+ * Sem secret, sem mensagem (dia vazio) ou com a Evolution fora, o envio e
+ * pulado: o resumo e conveniencia e nunca pode derrubar o e-mail que ja saiu.
+ * Devolve `true` so quando a Evolution aceitou.
+ */
+async function enviarResumoPorWhatsApp(report: any): Promise<boolean> {
+  if (report?.type !== "expedicao_diaria") return false;
+  const mensagem = typeof report?.mensagem === "string" ? report.mensagem : null;
+  const telefone = Deno.env.get("WHATSAPP_OPERACIONAL_EXPEDICAO");
+  if (!mensagem || !telefone) return false;
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) return false;
+
+  try {
+    const res = await safeFetch(`${supabaseUrl}/functions/v1/whatsapp-notification`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${serviceKey}`,
+      },
+      body: JSON.stringify({
+        action: "send_custom",
+        phone: telefone,
+        template: "resumo_expedicao_diario",
+        variables: { message: mensagem },
+      }),
+    });
+    if (!res.ok) {
+      const detalhe = await res.text().catch(() => "");
+      log.warn("[Scheduled Reports] WhatsApp do resumo recusado:", {
+        status: res.status,
+        detalhe: detalhe.slice(0, 200),
+      });
+      return false;
+    }
+    return true;
+  } catch (erro) {
+    log.warn("[Scheduled Reports] falha ao enviar resumo por WhatsApp:", {
+      erro: erro instanceof Error ? erro.message : String(erro),
+    });
+    return false;
+  }
 }
 
 serve(handler);
@@ -695,6 +820,7 @@ async function executarVencidos(
           envioTentado = true;
           await sendReportEmail(destinatarios, report, resendApiKey);
         });
+        await enviarResumoPorWhatsApp(report);
       } catch (erroEnvio) {
         let reservaDesfeita = false;
         if (!envioTentado) {

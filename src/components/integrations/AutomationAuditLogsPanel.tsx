@@ -3,14 +3,7 @@ import { AlertTriangle, Bot, CheckCircle2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import {
   useAutomationAuditLogs,
   type AcaoAutomatica,
@@ -30,24 +23,38 @@ import { formatDateTime } from "@/lib/formatters";
  * o que a operação precisa conseguir ver e explicar ao cliente.
  */
 
-function LinhaAcao({ acao }: { acao: AcaoAutomatica }) {
-  return (
-    <TableRow>
-      <TableCell className="whitespace-nowrap text-sm">
-        {formatDateTime(acao.criadoEm)}
-      </TableCell>
-      <TableCell className="text-sm font-medium">{acao.acao}</TableCell>
-      <TableCell className="text-sm">
-        {acao.transportadora ?? (
-          <span className="text-muted-foreground">—</span>
-        )}
-        {acao.evento && (
-          <span className="block text-xs text-muted-foreground">
-            {acao.evento}
-          </span>
-        )}
-      </TableCell>
-      <TableCell className="text-sm">
+const COLUNAS: ResponsiveColumn<AcaoAutomatica>[] = [
+  {
+    key: "quando",
+    header: "Quando",
+    priority: 2,
+    render: (acao) => (
+      <span className="whitespace-nowrap text-sm">{formatDateTime(acao.criadoEm)}</span>
+    ),
+  },
+  {
+    key: "acao",
+    header: "Ação",
+    priority: 1,
+    render: (acao) => <span className="text-sm font-medium">{acao.acao}</span>,
+  },
+  {
+    key: "transportadora",
+    header: "Transportadora / evento",
+    priority: 1,
+    render: (acao) => (
+      <span className="text-sm">
+        {acao.transportadora ?? <span className="text-muted-foreground">—</span>}
+        {acao.evento && <span className="block text-xs text-muted-foreground">{acao.evento}</span>}
+      </span>
+    ),
+  },
+  {
+    key: "rastreio",
+    header: "Rastreio / entidade",
+    priority: 2,
+    render: (acao) => (
+      <span className="text-sm">
         {acao.rastreio ?? <span className="text-muted-foreground">—</span>}
         {acao.entidade && (
           <span className="block text-xs text-muted-foreground">
@@ -55,25 +62,35 @@ function LinhaAcao({ acao }: { acao: AcaoAutomatica }) {
             {acao.entidadeId ? ` · ${acao.entidadeId}` : ""}
           </span>
         )}
-      </TableCell>
-      <TableCell>
-        <Badge variant={acao.ok ? "secondary" : "destructive"}>
-          {acao.ok ? "OK" : acao.status}
-        </Badge>
-      </TableCell>
-      <TableCell className="text-sm">
+      </span>
+    ),
+  },
+  {
+    key: "resultado",
+    header: "Resultado",
+    priority: 1,
+    render: (acao) => (
+      <Badge variant={acao.ok ? "secondary" : "destructive"}>
+        {acao.ok ? "OK" : acao.status}
+      </Badge>
+    ),
+  },
+  {
+    key: "duracao",
+    header: "Duração / erro",
+    priority: 2,
+    render: (acao) => (
+      <span className="text-sm">
         {acao.duracaoMs !== null ? (
           <span className="text-muted-foreground">{acao.duracaoMs} ms</span>
         ) : (
           <span className="text-muted-foreground">—</span>
         )}
-        {acao.erro && (
-          <span className="block text-destructive">{acao.erro}</span>
-        )}
-      </TableCell>
-    </TableRow>
-  );
-}
+        {acao.erro && <span className="block text-destructive">{acao.erro}</span>}
+      </span>
+    ),
+  },
+];
 
 function Vazio({ filtro }: { filtro: FiltroAcao }) {
   const soFalhas = filtro === "falhas";
@@ -197,23 +214,13 @@ export function AutomationAuditLogsPanel() {
         <>
           <Card>
             <CardContent className="p-0 overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Quando</TableHead>
-                    <TableHead>Ação</TableHead>
-                    <TableHead>Transportadora / evento</TableHead>
-                    <TableHead>Rastreio / entidade</TableHead>
-                    <TableHead>Resultado</TableHead>
-                    <TableHead>Duração / erro</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {acoes.map((acao) => (
-                    <LinhaAcao key={acao.id} acao={acao} />
-                  ))}
-                </TableBody>
-              </Table>
+              <ResponsiveTable
+                data={acoes}
+                columns={COLUNAS}
+                ariaLabel="Ações automáticas das transportadoras"
+                keyExtractor={(acao) => acao.id}
+                carregando={isFetching && !acoes.length}
+              />
             </CardContent>
           </Card>
 

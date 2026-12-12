@@ -1232,6 +1232,10 @@ export type Database = {
           nome_fantasia: string | null
           razao_social: string
           restricoes_entrega: string | null
+          rodonaves_atende: boolean | null
+          rodonaves_unidade: string | null
+          cobertura_consultada_em: string | null
+          rte_customer_id: number | null
           updated_at: string
         }
         Insert: {
@@ -1250,6 +1254,10 @@ export type Database = {
           nome_fantasia?: string | null
           razao_social: string
           restricoes_entrega?: string | null
+          rodonaves_atende?: boolean | null
+          rodonaves_unidade?: string | null
+          cobertura_consultada_em?: string | null
+          rte_customer_id?: number | null
           updated_at?: string
         }
         Update: {
@@ -1268,6 +1276,10 @@ export type Database = {
           nome_fantasia?: string | null
           razao_social?: string
           restricoes_entrega?: string | null
+          rodonaves_atende?: boolean | null
+          rodonaves_unidade?: string | null
+          cobertura_consultada_em?: string | null
+          rte_customer_id?: number | null
           updated_at?: string
         }
         Relationships: []
@@ -2230,6 +2242,103 @@ export type Database = {
           },
           {
             foreignKeyName: "entregas_transportadora_id_fkey"
+            columns: ["transportadora_id"]
+            isOneToOne: false
+            referencedRelation: "transportadoras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fretes_sem_pedido: {
+        Row: {
+          chave: string
+          cidade: string | null
+          created_at: string
+          destinatario_documento: string | null
+          destinatario_nome: string | null
+          entrega_id: string | null
+          id: string
+          nf: string | null
+          numero_cte: string | null
+          ocorrido_em: string | null
+          observacao: string | null
+          primeira_deteccao: string
+          protocolo: string | null
+          resolvido_em: string | null
+          resolvido_por: string | null
+          status: string
+          sugestao_entrega_id: string | null
+          sugestao_motivo: string | null
+          transportadora_id: string | null
+          uf: string | null
+          ultima_deteccao: string
+          updated_at: string
+        }
+        Insert: {
+          chave: string
+          cidade?: string | null
+          created_at?: string
+          destinatario_documento?: string | null
+          destinatario_nome?: string | null
+          entrega_id?: string | null
+          id?: string
+          nf?: string | null
+          numero_cte?: string | null
+          ocorrido_em?: string | null
+          observacao?: string | null
+          primeira_deteccao?: string
+          protocolo?: string | null
+          resolvido_em?: string | null
+          resolvido_por?: string | null
+          status?: string
+          sugestao_entrega_id?: string | null
+          sugestao_motivo?: string | null
+          transportadora_id?: string | null
+          uf?: string | null
+          ultima_deteccao?: string
+          updated_at?: string
+        }
+        Update: {
+          chave?: string
+          cidade?: string | null
+          created_at?: string
+          destinatario_documento?: string | null
+          destinatario_nome?: string | null
+          entrega_id?: string | null
+          id?: string
+          nf?: string | null
+          numero_cte?: string | null
+          ocorrido_em?: string | null
+          observacao?: string | null
+          primeira_deteccao?: string
+          protocolo?: string | null
+          resolvido_em?: string | null
+          resolvido_por?: string | null
+          status?: string
+          sugestao_entrega_id?: string | null
+          sugestao_motivo?: string | null
+          transportadora_id?: string | null
+          uf?: string | null
+          ultima_deteccao?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fretes_sem_pedido_entrega_id_fkey"
+            columns: ["entrega_id"]
+            isOneToOne: false
+            referencedRelation: "entregas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fretes_sem_pedido_sugestao_entrega_id_fkey"
+            columns: ["sugestao_entrega_id"]
+            isOneToOne: false
+            referencedRelation: "entregas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fretes_sem_pedido_transportadora_id_fkey"
             columns: ["transportadora_id"]
             isOneToOne: false
             referencedRelation: "transportadoras"
@@ -6392,14 +6501,21 @@ export type Database = {
       unidades_transportadora: {
         Row: {
           ativa: boolean
+          bairro: string | null
+          cep: string | null
           cidade: string | null
           codigo: string
           codigo_ibge: string | null
+          complemento: string | null
           created_at: string
+          horario_funcionamento: string | null
           id: string
+          logradouro: string | null
           nome: string | null
+          numero: string | null
           observacoes: string | null
           sigla: string | null
+          telefone: string | null
           tipo: string | null
           transportadora_id: string
           uf: string | null
@@ -6407,14 +6523,21 @@ export type Database = {
         }
         Insert: {
           ativa?: boolean
+          bairro?: string | null
+          cep?: string | null
           cidade?: string | null
           codigo: string
           codigo_ibge?: string | null
+          complemento?: string | null
           created_at?: string
+          horario_funcionamento?: string | null
           id?: string
+          logradouro?: string | null
           nome?: string | null
+          numero?: string | null
           observacoes?: string | null
           sigla?: string | null
+          telefone?: string | null
           tipo?: string | null
           transportadora_id: string
           uf?: string | null
@@ -6422,14 +6545,21 @@ export type Database = {
         }
         Update: {
           ativa?: boolean
+          bairro?: string | null
+          cep?: string | null
           cidade?: string | null
           codigo?: string
           codigo_ibge?: string | null
+          complemento?: string | null
           created_at?: string
+          horario_funcionamento?: string | null
           id?: string
+          logradouro?: string | null
           nome?: string | null
+          numero?: string | null
           observacoes?: string | null
           sigla?: string | null
+          telefone?: string | null
           tipo?: string | null
           transportadora_id?: string
           uf?: string | null

@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 
-interface RateLimitLog {
+export interface RateLimitLog {
   id: string;
   ip_address: string;
   endpoint: string;

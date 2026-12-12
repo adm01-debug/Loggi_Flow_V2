@@ -18,6 +18,7 @@ import {
   History,
   MapPin,
   Tag,
+  Send,
 } from "lucide-react";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { FilterBar } from "@/components/common/FilterBar";
@@ -31,6 +32,7 @@ import { toast } from "sonner";
 
 type EntregaStatus = Database["public"]["Enums"]["entrega_status"];
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { ExpeditionDetailsDialog } from "@/components/shipping/ExpeditionDetailsDialog";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useAuth } from "@/hooks/auth/useAuth";
@@ -445,6 +447,16 @@ export default function Despachos() {
             <p className="text-[10px] font-black text-primary uppercase tracking-[0.5em]">
               Carregando Malha Logística...
             </p>
+          </div>
+        ) : despachos.length === 0 ? (
+          // Etapa 130: tela sem nenhum despacho explica o caminho em vez de mostrar 4 colunas vazias.
+          <div className="px-2">
+            <EmptyStateGuide
+              icon={Send}
+              title="Nenhum despacho aguardando"
+              description="Toda entrega pronta para sair aparece aqui, separada por etapa. Comece registrando uma coleta para ter o que despachar."
+              link={{ label: "Ir para as coletas", to: "/coletas" }}
+            />
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-2">

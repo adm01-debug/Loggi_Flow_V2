@@ -51,6 +51,24 @@ import {
 } from "./conciliacao/ConciliacaoDialogs";
 import { exportToPDF, exportToExcel } from "./conciliacao/ConciliacaoExport";
 
+interface SeloRetomadaProps {
+  status: Conciliacao["status"];
+  stats: { total: number; conciliados: number; divergencias: number; pendentes: number };
+}
+
+/** Etapa 105: diz em que ponto a conciliacao retomada parou. */
+function SeloRetomada({ status, stats }: SeloRetomadaProps) {
+  if (status !== "rascunho" && status !== "em_andamento") return null;
+  return (
+    <p className="mt-2 inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs">
+      <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+      {stats.total === 0
+        ? "Rascunho sem itens: importe a planilha para continuar"
+        : `Retomada: ${stats.conciliados} conciliados, ${stats.divergencias} divergências e ${stats.pendentes} pendentes`}
+    </p>
+  );
+}
+
 export default function ConciliacaoFinanceira() {
   const {
     conciliacoes,
@@ -72,6 +90,18 @@ export default function ConciliacaoFinanceira() {
     deleteConciliacao,
     conciliacaoAtiva,
   } = useConciliacao();
+
+  // Etapa 105: retomar rascunho/andamento devolve a conciliacao selecionada com
+  // o que ja foi importado, para a sessao seguinte continuar e nao recomecar.
+  const retomarConciliacao = (c: Conciliacao) => {
+    setSelectedConciliacao(c);
+    setDlgMatch(false);
+    toast.success(
+      c.total_itens_importados > 0
+        ? `"${c.nome}" retomada com ${c.total_itens_importados} itens importados`
+        : `"${c.nome}" retomada: importe a planilha para continuar`,
+    );
+  };
 
   const [dlgNova, setDlgNova] = useState(false);
   const [dlgMatch, setDlgMatch] = useState(false);
@@ -201,6 +231,7 @@ export default function ConciliacaoFinanceira() {
               isLoading={isLoadingConciliacoes}
               selectedId={selectedConciliacao?.id}
               onSelect={setSelectedConciliacao}
+              onRetomar={retomarConciliacao}
             />
           </div>
 
@@ -223,6 +254,10 @@ export default function ConciliacaoFinanceira() {
                       <p className="text-sm text-muted-foreground">
                         {selectedConciliacao.descricao}
                       </p>
+                      <SeloRetomada
+                        status={selectedConciliacao.status}
+                        stats={stats}
+                      />
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>

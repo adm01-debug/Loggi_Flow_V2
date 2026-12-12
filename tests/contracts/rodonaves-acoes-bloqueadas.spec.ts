@@ -129,11 +129,13 @@ describe("botoes e guarda", () => {
   });
 
   it("cotacao TMS instavel nao e disparada pelo botao", () => {
-    expect(advanced).toContain('disabled={blocked("generate-quotation")}');
+    // Etapa 041: o botao tambem exige o fechamento completo (contato e entrega),
+    // por isso a condicao virou `blocked(...) || !fechamentoCompleto(...)`.
+    expect(advanced).toContain('blocked("generate-quotation")');
     expect(advanced).toContain('title={reasonOf("generate-quotation")}');
-    expect(advanced).toContain(
-      'disabled={blocked("generate-first-quotation")}',
-    );
+    expect(advanced).toContain('blocked("generate-first-quotation")');
+    expect(advanced).toContain("!fechamentoCompleto(genForm)");
+    expect(advanced).toContain("!fechamentoCompleto(firstForm)");
   });
 
   it("o hook central de mutations barra acao indisponivel", () => {

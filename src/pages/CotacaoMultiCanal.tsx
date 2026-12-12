@@ -1,5 +1,5 @@
-/* eslint-disable max-lines */
-import { useState, useMemo, useRef, useCallback } from "react";
+﻿/* eslint-disable max-lines */
+import { useState, useMemo, useRef, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,9 +20,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StepProgress } from "@/components/common/StepProgress";
-import { RetomadaRascunho } from "@/components/common/RetomadaRascunho";
-import { useRascunhoFluxo } from "@/hooks/common/useRascunhoFluxo";
-import { useConfirmExit } from "@/hooks/common/useConfirmExit";
 import {
   Zap,
   CheckCircle2,
@@ -34,6 +31,9 @@ import {
   Map,
   AlertTriangle,
   MessageCircle,
+  History,
+  PlayCircle,
+  Trash2,
 } from "lucide-react";
 import { useTransportadoraRotas } from "@/hooks/logistics/useTransportadoraRotas";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
@@ -50,7 +50,6 @@ import { paraWhatsappE164 } from "@/lib/telefoneWhatsapp";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { toast } from "sonner";
-import { buildZappConversaUrl } from "@/lib/zappWeb";
 import { motion, AnimatePresence } from "framer-motion";
 import { CotacaoSearchForm } from "./cotacao-multicanal/CotacaoSearchForm";
 import { CotacaoCarrierList } from "./cotacao-multicanal/CotacaoCarrierList";
@@ -61,8 +60,11 @@ import { SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useConfirmExit } from "@/hooks/common/useConfirmExit";
+import { useRascunhoFluxo } from "@/hooks/common/useRascunhoFluxo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TransportadoraComCanal } from "./cotacao-multicanal/types";
+import { bloqueioDaCotacao } from "@/lib/rodonaves/coberturaEstados";
 
 import { NexusCoverageMap } from "@/components/freight/NexusCoverageMap";
 
@@ -99,6 +101,27 @@ function notificarFimDoBlast(succeeded: number, total: number, falhas: number) {
       `Nexus Blast concluído com falhas: ${succeeded} de ${total} responderam, ${falhas} falharam.`,
     );
   }
+}
+
+/** Campos que sobrevivem ao fechamento da aba (etapa 090). */
+type DadosRascunhoCotacao = {
+  origemEstado: string;
+  destinoEstado: string;
+  origemCidade: string;
+  destinoCidade: string;
+  origemCep: string;
+  destinoCep: string;
+  pesoKg: string;
+  volumes: string;
+  valorMercadoria: string;
+};
+
+/** So ha o que retomar com destino ou peso informado (etapa 090). */
+function temConteudoDeCotacao(d: DadosRascunhoCotacao): boolean {
+  return (
+    Boolean(d.origemCidade || d.destinoCidade || d.origemCep || d.destinoCep) ||
+    Boolean(d.pesoKg || d.valorMercadoria)
+  );
 }
 
 export default function CotacaoMultiCanal() {
@@ -170,6 +193,71 @@ export default function CotacaoMultiCanal() {
     itens: { nome: string; cotacaoId?: string }[];
   } | null>(null);
   const [nexusStrategy, setNexusStrategy] = useState("Normal");
+  // Etapas 090/093: o formulario sobrevive ao fechamento da aba, por usuario, e
+  // a retomada e sempre explicita -- nada volta em silencio.
+  const dadosDoFormulario = useMemo<DadosRascunhoCotacao>(
+    () => ({
+      origemEstado,
+      destinoEstado,
+      origemCidade,
+      destinoCidade,
+      origemCep,
+      destinoCep,
+      pesoKg,
+      volumes,
+      valorMercadoria,
+    }),
+    [
+      origemEstado,
+      destinoEstado,
+      origemCidade,
+      destinoCidade,
+      origemCep,
+      destinoCep,
+      pesoKg,
+      volumes,
+      valorMercadoria,
+    ],
+  );
+  const formularioPreenchido =
+    Boolean(origemCidade || destinoCidade || origemCep || destinoCep) ||
+    Boolean(pesoKg || valorMercadoria);
+
+  const rascunho = useRascunhoFluxo<DadosRascunhoCotacao>({
+    fluxo: "cotacao-multicanal",
+    dados: dadosDoFormulario,
+    temConteudo: temConteudoDeCotacao,
+    aoRetomar: (dados) => {
+      setOrigemEstado(dados.origemEstado);
+      setDestinoEstado(dados.destinoEstado);
+      setOrigemCidade(dados.origemCidade);
+      setDestinoCidade(dados.destinoCidade);
+      setOrigemCep(dados.origemCep);
+      setDestinoCep(dados.destinoCep);
+      setPesoKg(dados.pesoKg);
+      setVolumes(dados.volumes);
+      setValorMercadoria(dados.valorMercadoria);
+      toast.success("Cotação retomada de onde você parou.");
+    },
+  });
+
+  // Cotacao concluida vira registro: nao faz sentido guardar rascunho dela.
+  const concluirRascunho = rascunho.concluir;
+  useEffect(() => {
+    if (blastConcluido) concluirRascunho();
+  }, [blastConcluido, concluirRascunho]);
+
+  const descartarRascunho = () => {
+    rascunho.comecarDeNovo();
+    toast.info("Rascunho descartado. A cotação começa do zero.");
+  };
+
+  // Etapa 094: sair no meio pede confirmacao; o rascunho continua guardado.
+  useConfirmExit(
+    formularioPreenchido && !isBlasting,
+    "O que você já digitou fica guardado como rascunho por 7 dias. Sair agora?",
+  );
+
   // Etapas 095-098: andamento real do Nexus Blast e das cotações automáticas.
   const [blastItemAtual, setBlastItemAtual] = useState("");
   const [blastConcluidos, setBlastConcluidos] = useState(0);
@@ -186,78 +274,6 @@ export default function CotacaoMultiCanal() {
   >({});
   // Fonte do cancelamento: o laço do Blast lê a ref (sem esperar render).
   const cancelarBlastRef = useRef(false);
-
-  // Etapas 090/093: o que foi digitado sobrevive ao fechamento da aba e só volta
-  // quando o operador escolhe retomar de onde parou.
-  const dadosDoRascunho = useMemo(
-    () => ({
-      instanciaWhatsapp,
-      origemEstado,
-      destinoEstado,
-      origemCidade,
-      destinoCidade,
-      origemCep,
-      destinoCep,
-      pesoKg,
-      volumes,
-      valorMercadoria,
-      nexusStrategy,
-    }),
-    [
-      instanciaWhatsapp,
-      origemEstado,
-      destinoEstado,
-      origemCidade,
-      destinoCidade,
-      origemCep,
-      destinoCep,
-      pesoKg,
-      volumes,
-      valorMercadoria,
-      nexusStrategy,
-    ],
-  );
-  // `volumes` e `nexusStrategy` têm valor inicial: sozinhos não são rascunho.
-  const temDadosPreenchidos = useCallback(
-    (d: typeof dadosDoRascunho) =>
-      Object.entries(d).some(
-        ([campo, valor]) =>
-          campo !== "volumes" &&
-          campo !== "nexusStrategy" &&
-          String(valor ?? "").trim() !== "",
-      ),
-    [],
-  );
-  const retomarRascunho = useCallback((d: typeof dadosDoRascunho) => {
-    setInstanciaWhatsapp(d.instanciaWhatsapp);
-    setOrigemEstado(d.origemEstado);
-    setDestinoEstado(d.destinoEstado);
-    setOrigemCidade(d.origemCidade);
-    setDestinoCidade(d.destinoCidade);
-    setOrigemCep(d.origemCep);
-    setDestinoCep(d.destinoCep);
-    setPesoKg(d.pesoKg);
-    setVolumes(d.volumes || "1");
-    setValorMercadoria(d.valorMercadoria);
-    setNexusStrategy(d.nexusStrategy || "Normal");
-  }, []);
-  const {
-    pendente: rascunhoPendente,
-    continuar: continuarRascunho,
-    comecarDeNovo: recomecarRascunho,
-    concluir: concluirRascunho,
-  } = useRascunhoFluxo({
-    fluxo: "cotacao-multicanal",
-    dados: dadosDoRascunho,
-    temConteudo: temDadosPreenchidos,
-    aoRetomar: retomarRascunho,
-  });
-
-  // Etapa 094: sair do fluxo com dados pede confirmação, sem perder o rascunho.
-  useConfirmExit(
-    temDadosPreenchidos(dadosDoRascunho) && blastConcluido === null,
-    "A cotação em andamento fica salva como rascunho para você continuar depois.",
-  );
 
   // 3.19 - pesos reais da tabela freight_selection_rules (evita UI divergente
   // e Select sem efeito). Valores espelham a migration 20260517131144.
@@ -397,6 +413,13 @@ export default function CotacaoMultiCanal() {
       alvos.map(async (canal) => {
         try {
           if (canal === "Rodonaves") {
+            // Etapa 093: nao cotar destino que a RTE comprovadamente nao atende.
+            const cobertura = await rodonaves
+              .checkCoverageAsync({ cep: cepDestino })
+              .catch(() => null);
+            const bloqueio = bloqueioDaCotacao(cobertura, cepDestino);
+            if (bloqueio) throw new Error(bloqueio);
+
             const res = await rodonaves.getQuotationAsync({
               cepOrigem,
               cepDestino,
@@ -694,7 +717,6 @@ export default function CotacaoMultiCanal() {
     setBlastItemAtual("");
     setBlastFalhas(falhas);
     setBlastConcluido({ sucesso: succeeded, falhas: falhas.length, itens });
-    concluirRascunho();
 
     if (cancelarBlastRef.current) {
       toast.info(
@@ -793,22 +815,14 @@ export default function CotacaoMultiCanal() {
   };
 
   const handleCotarWhatsApp = (carrier: TransportadoraComCanal) => {
-    const msg = `Olá! Gostaria de cotar um frete:\n📍 Origem: ${origemEstado}${origemCidade ? " - " + origemCidade : ""}\n📍 Destino: ${destinoEstado}${destinoCidade ? " - " + destinoCidade : ""}\n📦 Peso: ${pesoKg || "(não informado)"} kg\n📦 Volumes: ${volumes}\n💰 Valor: R$ ${valorMercadoria || "(não informado)"}\nAguardo retorno!`;
-    // A cotacao sai pelo numero da empresa (Zapp Web V2), nao pelo WhatsApp
-    // pessoal de quem clicou: a mensagem vai como rascunho e o envio continua
-    // sendo um clique humano. Numero incompleto nao abre nada e nao registra
-    // uma cotacao que ninguem pediu.
-    const url = buildZappConversaUrl(carrier.whatsapp, {
-      ref: carrier.transportadora_id,
-      texto: msg,
-    });
-    if (!url) {
-      toast.error(
-        "WhatsApp da transportadora incompleto — corrija o cadastro para cotar por aqui",
-      );
-      return;
-    }
-    window.open(url, "_blank", "noopener,noreferrer");
+    const msg = encodeURIComponent(
+      `Olá! Gostaria de cotar um frete:\n📍 Origem: ${origemEstado}${origemCidade ? " - " + origemCidade : ""}\n📍 Destino: ${destinoEstado}${destinoCidade ? " - " + destinoCidade : ""}\n📦 Peso: ${pesoKg || "(não informado)"} kg\n📦 Volumes: ${volumes}\n💰 Valor: R$ ${valorMercadoria || "(não informado)"}\nAguardo retorno!`,
+    );
+    window.open(
+      `https://wa.me/${carrier.whatsapp?.replace(/\D/g, "")}?text=${msg}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
     createCotacao.mutate({
       transportadora_id: carrier.transportadora_id,
       canal: "whatsapp",
@@ -931,13 +945,47 @@ export default function CotacaoMultiCanal() {
   return (
     <MainLayout>
       <div className="space-y-8 max-w-[1600px] mx-auto pb-12">
-        {rascunhoPendente && (
-          <RetomadaRascunho
-            fluxo="cotação"
-            salvoEm={rascunhoPendente.salvoEm}
-            onContinuar={continuarRascunho}
-            onComecarDeNovo={recomecarRascunho}
-          />
+        {rascunho.pendente && !formularioPreenchido && (
+          <Alert className="border-info/40 bg-info/5">
+            <AlertTitle className="text-info text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+              <History className="w-4 h-4" />
+              Cotação começada
+            </AlertTitle>
+            <AlertDescription className="text-xs text-white/70 space-y-3">
+              <p>
+                Você deixou uma cotação em andamento
+                {rascunho.pendente.dados.origemCidade ||
+                rascunho.pendente.dados.origemCep
+                  ? ` (${[
+                      rascunho.pendente.dados.origemCidade,
+                      rascunho.pendente.dados.destinoCidade,
+                    ]
+                      .filter(Boolean)
+                      .join(" → ")})`
+                  : ""}
+                . Quer continuar de onde parou?
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => rascunho.continuar()}
+                  className="gap-2"
+                >
+                  <PlayCircle className="w-4 h-4" />
+                  Continuar de onde parei
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={descartarRascunho}
+                  className="gap-2"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Começar do zero
+                </Button>
+              </div>
+            </AlertDescription>
+          </Alert>
         )}
         {!melhorEnvio.integracaoAtiva && (
           <Alert className="border-warning/40 bg-warning/5">

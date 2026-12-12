@@ -88,6 +88,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { camposBaixaEntrega } from "@/lib/entregaRecebedor";
 import { RecebedorBaixaDialog } from "@/components/shipping/RecebedorBaixaDialog";
+import { RTERetiradaUnidade } from "@/components/rodonaves/RTERetiradaUnidade";
 import { format, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -266,6 +267,14 @@ function RodonavesActions({ entrega }: { entrega: Entrega }) {
           </Button>
         )}
       </div>
+      {entrega.status === "ocorrencia" && (
+        <RTERetiradaUnidade
+          entregaId={entrega.id}
+          enderecoEntrega={entrega.endereco_entrega}
+          numeroEntrega={entrega.numero_entrega}
+          contatoCliente={entrega.contato_cliente}
+        />
+      )}
       {trackingResult?.data?.Tracking &&
         trackingResult.data.Tracking.length > 0 && (
           <div className="text-xs space-y-1 max-h-40 overflow-y-auto bg-muted/50 rounded-lg p-3">

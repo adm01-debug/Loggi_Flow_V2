@@ -2,18 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { 
-  Activity, 
-  Loader2,
+  Activity,
   CheckCircle,
   XCircle,
   Globe,
@@ -102,73 +94,82 @@ export function LoginAttemptsLog() {
           </div>
         </div>
 
-        {/* Table */}
-        {isLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        ) : (
-          <div className="rounded-md border max-h-96 overflow-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>IP</TableHead>
-                  <TableHead>Navegador</TableHead>
-                  <TableHead>Data/Hora</TableHead>
-                  <TableHead>Motivo</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {attempts?.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                      Nenhuma tentativa de login registrada
-                    </TableCell>
-                  </TableRow>
+        <ResponsiveTable
+          data={attempts ?? []}
+          ariaLabel="Tentativas de login"
+          carregando={isLoading}
+          keyExtractor={(attempt) => attempt.id}
+          columns={[
+            {
+              key: "status",
+              header: "Status",
+              priority: 1,
+              render: (attempt) =>
+                attempt.success ? (
+                  <Badge variant="outline" className="bg-success/10 text-success border-success/30">
+                    <CheckCircle className="w-3 h-3 mr-1" />
+                    Sucesso
+                  </Badge>
                 ) : (
-                  attempts?.map((attempt) => (
-                    <TableRow key={attempt.id}>
-                      <TableCell>
-                        {attempt.success ? (
-                          <Badge variant="outline" className="bg-success/10 text-success border-success/30">
-                            <CheckCircle className="w-3 h-3 mr-1" />
-                            Sucesso
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30">
-                            <XCircle className="w-3 h-3 mr-1" />
-                            Falha
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="font-medium">{attempt.email}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1 text-sm font-mono">
-                          <Globe className="h-3 w-3 text-muted-foreground" />
-                          {attempt.ip_address || "-"}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1 text-sm">
-                          <Monitor className="h-3 w-3 text-muted-foreground" />
-                          {parseUserAgent(attempt.user_agent)}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-sm">
-                        {format(new Date(attempt.created_at), "dd/MM/yyyy HH:mm:ss", { locale: ptBR })}
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {attempt.failure_reason || "-"}
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+                  <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30">
+                    <XCircle className="w-3 h-3 mr-1" />
+                    Falha
+                  </Badge>
+                ),
+            },
+            {
+              key: "email",
+              header: "Email",
+              priority: 1,
+              render: (attempt) => <span className="font-medium">{attempt.email}</span>,
+            },
+            {
+              key: "ip",
+              header: "IP",
+              priority: 2,
+              render: (attempt) => (
+                <div className="flex items-center gap-1 text-sm font-mono">
+                  <Globe className="h-3 w-3 text-muted-foreground" />
+                  {attempt.ip_address || "-"}
+                </div>
+              ),
+            },
+            {
+              key: "navegador",
+              header: "Navegador",
+              priority: 3,
+              render: (attempt) => (
+                <div className="flex items-center gap-1 text-sm">
+                  <Monitor className="h-3 w-3 text-muted-foreground" />
+                  {parseUserAgent(attempt.user_agent)}
+                </div>
+              ),
+            },
+            {
+              key: "data",
+              header: "Data/Hora",
+              priority: 2,
+              render: (attempt) => (
+                <span className="text-sm">
+                  {format(new Date(attempt.created_at), "dd/MM/yyyy HH:mm:ss", { locale: ptBR })}
+                </span>
+              ),
+            },
+            {
+              key: "motivo",
+              header: "Motivo",
+              priority: 2,
+              render: (attempt) => (
+                <span className="text-sm text-muted-foreground">{attempt.failure_reason || "-"}</span>
+              ),
+            },
+          ]}
+          emptyState={
+            <p className="py-8 text-center text-sm text-muted-foreground">
+              Nenhuma tentativa de login registrada
+            </p>
+          }
+        />
       </CardContent>
     </Card>
   );
