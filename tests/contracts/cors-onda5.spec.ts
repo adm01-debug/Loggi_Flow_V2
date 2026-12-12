@@ -16,7 +16,7 @@ const FUNCOES: Record<string, number> = {
   // +4: aviso de reagendamento (etapa 166): 400 sem entrega_id, 404 sem
   // entrega, 200 quando o teto de avisos por envio ja estourou e 409 sem data
   // nova valida.
-  "whatsapp-notification": 29, // +1: 401 do requireUser (07-06) / +1: 429 do rate limit (07-09) / +3: aviso de coleta a transportadora (etapa 085 item 2)
+  "whatsapp-notification": 32, // +3: redelivery do webhook e aviso de reagendamento (etapa 176) // +1: 401 do requireUser (07-06) / +1: 429 do rate limit (07-09) / +3: aviso de coleta a transportadora (etapa 085 item 2)
   "push-send": 12, // +2: as duas respostas da acao public-key (ficha 05-06)
   "new-device-alert": 5, // +1: o 429 do rate limit (07-09)
   "send-password-reset": 11, // +1: o 429 do rate limit (07-09)
@@ -34,7 +34,7 @@ const FUNCOES: Record<string, number> = {
   "execute-protocol": 4, // -1: os dois 401 viraram um, com requireRole (07-06)
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
   "ocr-receipt-processor": 5, // +1: 401 do requireUser (07-06)
-  "webhook-status": 5,
+  "webhook-status": 9, // +4: acoes de redelivery e diagnostico (etapa 176)
   "normalize-freight-response": 5, // +1: 401 do requireUser (07-06)
   "nexus-auto-healing": 5, // +1: 405 para metodo que nao e POST (funcao grava reparos) / +1: 401 do requireUser ou requireInternalSecret (07-06)
   "accuracy-weekly-digest": 8, // +1: 401 do disparo em massa (07-06)
