@@ -12,6 +12,9 @@
 -- valor dela virou frete contratado.
 -- =============================================================================
 
+-- SECURITY DEFINER justificado: roda no cron `rte-cotacoes-vencidas`, que
+-- executa como postgres; sem definer a funcao nao conseguiria atualizar
+-- `cotacoes_frete` (RLS de escrita e admin-only).
 CREATE OR REPLACE FUNCTION public.marca_cotacoes_vencidas()
 RETURNS integer
 LANGUAGE plpgsql

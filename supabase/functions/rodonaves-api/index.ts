@@ -1354,10 +1354,14 @@ async function prazoPorCotacao(p: Record<string, unknown>) {
     destinationCityId,
   });
 
+  // `resumoCotacao` continua sendo a fonte do prazo base (contrato da etapa 045);
+  // `prazosPorTipo` só acrescenta a separação PF/PJ quando a RTE devolve.
+  const { prazoDias } = resumoCotacao(resposta);
   const prazos = prazosPorTipo(resposta);
   const tipo = tipoPorDocumento(p.documentoDestinatario);
   const prazo = prazoDoDestinatario(prazos, tipo);
-  if (prazo.dias === undefined) {
+  const prazoFinal = prazo.dias ?? prazoDias;
+  if (prazoFinal === undefined) {
     throw new RTEError(
       "A cotação não devolveu prazo de entrega para esta rota",
       "RTE_UPSTREAM_ERROR",
@@ -1369,8 +1373,8 @@ async function prazoPorCotacao(p: Record<string, unknown>) {
   return {
     success: true,
     data: {
-      Prazo: prazo.dias,
-      DataPrevistaEntrega: dataPrevistaEntrega(prazo.dias) ?? null,
+      Prazo: prazoFinal,
+      DataPrevistaEntrega: dataPrevistaEntrega(prazoFinal) ?? null,
       PrazoBase: prazos.base ?? null,
       PrazoPF: prazos.pf ?? null,
       PrazoPJ: prazos.pj ?? null,
