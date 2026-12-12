@@ -218,6 +218,12 @@ import {
   ultimoEvento,
 } from "../_shared/rodonaves-tracking.ts";
 import {
+  descricaoDaReversa,
+  motivoDaReversa,
+  precisaLogisticaReversa,
+  prioridadeDaReversa,
+} from "../_shared/logisticaReversa.ts";
+import {
   passosParaLinhas,
   precisaDosPassos,
 } from "../_shared/rodonaves-steps.ts";
@@ -3912,35 +3918,97 @@ Deno.serve(async (req) => {
                     ? { acao_tomada: ACAO_OCORRENCIA_CRITICA }
                     : {}),
                 });
+                // Etapa 173 item 1: recusa ou devolução abre a solicitação
+                // de logística reversa. A tabela e a tela já existiam — o que
+                // faltava era a origem escrever nela, então a mercadoria
+                // voltando só entrava no sistema se alguém abrisse à mão.
+                const sinaisReversa = {
+                  exception: ultimo.evento.exception,
+                  codigo: ultimo.evento.rawCode,
+                  recusaNf: recusa?.nf ?? null,
+                  motivo: recusa?.motivo ?? null,
+                  descricao: descricaoEvento,
+                };
+                if (precisaLogisticaReversa(sinaisReversa)) {
+                  try {
+                    // Uma solicitação aberta por entrega basta: o cron roda a
+                    // cada poucos minutos e reinserir duplicaria a fila.
+                    const { data: reversaAberta } = await supabase
+                      .from("logistica_reversa")
+                      .select("id")
+                      .eq("entrega_id", entrega.id)
+                      .in("status", ["pendente", "aprovado", "em_transito"])
+                      .limit(1)
+                      .maybeSingle();
+                    if (!reversaAberta) {
+                      const { error: reversaErro } = await supabase
+                        .from("logistica_reversa")
+                        .insert({
+                          entrega_id: entrega.id,
+                          motivo: motivoDaReversa(sinaisReversa),
+                          prioridade: prioridadeDaReversa(sinaisReversa),
+                          status: "pendente",
+                          descricao_detalhada: descricaoDaReversa(
+                            sinaisReversa,
+                            {
+                              numeroEntrega: entrega.numero_entrega,
+                              nf: entrega.nf_remessa,
+                            },
+                          ),
+                        });
+                      if (reversaErro) throw reversaErro;
+                    }
+                  } catch (reversaErro) {
+                    log.warn(
+                      "[rodonaves-api] Falha ao abrir logística reversa",
+                      {
+                        entrega: entrega.id,
+                        erro:
+                          reversaErro instanceof Error
+                            ? reversaErro.message
+                            : String(reversaErro),
+                      },
+                    );
+                  }
+                }
                 // Etapa 059/062: o alerta entra como aviso interno (canal
-                // `interna`) — para a operação em extravio/avaria/devolução e
-                // para o vendedor quando a NF é recusada.
+                // `interna`) — para a operação em extravio/avaria/devolução,
+                // para o vendedor quando a NF é recusada e para o financeiro,
+                // que precisa do estorno (etapa 173 item 2).
                 const alertar = isCritico(ultimo.evento.exception) ||
                   recusa !== null;
                 if (alertar) {
                   try {
+                    const avisoBase = {
+                      entrega_id: entrega.id,
+                      canal: "interna" as const,
+                      gatilho: tipo,
+                      destinatario_tipo: "interno",
+                      status: "pendente",
+                      payload: {
+                        nf: recusa?.nf ?? entrega.nf_remessa,
+                        codigo: ultimo.evento.rawCode,
+                        fase: ultimo.evento.phase,
+                        descricao: descricaoEvento,
+                        ...(recusa
+                          ? {
+                            motivo: recusa.motivo,
+                            devolucaoPendente: true,
+                          }
+                          : {}),
+                      },
+                    };
                     const { error: alertaErro } = await supabase
                       .from("notificacoes_envio")
-                      .insert({
-                        entrega_id: entrega.id,
-                        canal: "interna",
-                        gatilho: tipo,
-                        destinatario: recusa ? "vendedor" : "operacao",
-                        destinatario_tipo: "interno",
-                        status: "pendente",
-                        payload: {
-                          nf: recusa?.nf ?? entrega.nf_remessa,
-                          codigo: ultimo.evento.rawCode,
-                          fase: ultimo.evento.phase,
-                          descricao: descricaoEvento,
-                          ...(recusa
-                            ? {
-                              motivo: recusa.motivo,
-                              devolucaoPendente: true,
-                            }
-                            : {}),
+                      .insert([
+                        {
+                          ...avisoBase,
+                          destinatario: recusa ? "vendedor" : "operacao",
                         },
-                      });
+                        ...(recusa
+                          ? [{ ...avisoBase, destinatario: "financeiro" }]
+                          : []),
+                      ]);
                     // 23505 = o mesmo marco já foi avisado; não é erro.
                     if (alertaErro && alertaErro.code !== "23505") {
                       throw alertaErro;

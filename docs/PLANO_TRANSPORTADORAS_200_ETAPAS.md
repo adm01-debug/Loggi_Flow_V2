@@ -1301,7 +1301,7 @@ com protocolo (`book`) e comprovante (`proof`).
 
 - [x] Prazo = emissão + `ExpectedDeliveryDays` úteis, com feriados nacionais e do destino `[DDL]`
 - [x] Marcar atrasado quando passar sem entrega
-- [ ] Alimentar `predict-delays`
+- [x] Alimentar `predict-delays`
 
 > **Conferido em 2026-12-12.** Já estava implementado por outro agente em
 > `src/lib/rodonaves/freightHealth.ts`: `businessDaysBetween()` conta dias úteis
@@ -1315,6 +1315,16 @@ com protocolo (`book`) e comprovante (`proof`).
 > (a função trabalha com clima/IA e não importa `freightHealth`).
 
 **Pronto quando:** o atraso bate com o critério da Rodonaves.
+
+> **Executado em 2026-12-12.** O `predict-delays` só recebia
+> `dias_em_transito` (dias corridos desde o despacho): frete parado no fim de
+> semana parecia mais atrasado do que o critério da RTE e a IA inflava o risco.
+> `_shared/diasUteis.ts` traz `diasUteisEntre` e `atrasoEmDiasUteis` (fim de
+> semana e feriados nacionais fixos, sem tabela no banco — mesma premissa do
+> item 1), e cada entrega/coleta enviada ao modelo agora leva
+> `dias_uteis_em_atraso` (0 = no prazo, dia da previsão não conta e hoje conta
+> quando útil). O prompt instrui a julgar atraso por esse campo, não por
+> `dias_em_transito`.
 
 ### 061 — Reagendamento de entrega
 
@@ -2685,11 +2695,23 @@ de preferência no cadastro do cliente antes de qualquer escolha automática.
 
 ### 173 — Devolução automática
 
-- [ ] Recusa ou devolução (25, 100–103) cria registro em `logistica_reversa`
-- [ ] Avisar comercial e financeiro
+- [x] Recusa ou devolução (25, 100–103) cria registro em `logistica_reversa`
+- [x] Avisar comercial e financeiro
 - [ ] Acompanhar a volta
 
 **Pronto quando:** devolução não depende de alguém notar.
+
+> **Executado em 2026-12-12 (itens 1 e 2).** `logistica_reversa` e a tela
+> `LogisticaReversa.tsx` existiam, mas nada escrevia na tabela na origem: a
+> recusa/devolução virava ocorrência e a solicitação de reversa só aparecia se
+> alguém abrisse à mão. `_shared/logisticaReversa.ts` decide pelos sinais do
+> rastreio (`exception` `recusa`/`devolucao` e códigos 25 e 100–103) e monta
+> motivo, prioridade (devolução = alta) e descrição com entrega/NF; o
+> `sync-tracking` cria a solicitação `pendente` uma única vez por entrega (não
+> duplica a cada rodada do cron) e o aviso interno agora vai também para o
+> financeiro, que precisa do estorno. Item 3 (acompanhar a volta) segue aberto:
+> falta o código de rastreio reverso, que a RTE não devolve no rastreio do
+> frete original.
 
 ### 174 — Indenização
 
