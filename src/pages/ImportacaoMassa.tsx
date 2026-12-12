@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Stepper } from "@/components/ui/stepper";
+import { StepProgress } from "@/components/common/StepProgress";
 import { Progress } from "@/components/ui/progress";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -400,8 +400,8 @@ export default function ImportacaoMassa() {
 
         <Card className="mb-6 overflow-hidden border-primary/20">
           <CardContent className="p-0">
-            <Stepper
-              steps={importSteps}
+            <StepProgress
+              steps={importSteps.map((step, indice) => ({ ...step, id: `etapa-${indice}` }))}
               currentStep={currentStep}
               className="px-6 py-8"
             />
