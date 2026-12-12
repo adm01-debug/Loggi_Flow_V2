@@ -19,3 +19,4 @@ export * from "./coletaCriada";
 export * from "./coletaFrustrada";
 export * from "./coletaAutomatica";
 export * from "./destinatarioRte";
+export * from "./contaRte";

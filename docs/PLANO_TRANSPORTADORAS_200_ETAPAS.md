@@ -1788,11 +1788,19 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 089 — Dados da própria conta
 
-- [ ] Mostrar rank (Diamond), filial vinculada (207 Vila Guilherme), status comercial e os dois cadastros (companyId 1 e 22)
-- [ ] Atualizar semanalmente
-- [ ] Avisar se rank ou filial mudar
+- [x] Mostrar rank (Diamond), filial vinculada (207 Vila Guilherme), status comercial e os dois cadastros (companyId 1 e 22)
+- [x] Atualizar semanalmente
+- [x] Avisar se rank ou filial mudar
 
 **Pronto quando:** a tela de integração mostra a situação da conta.
+
+**Feito:** `supabase/functions/_shared/contaRte.ts` guarda o contrato esperado e compara o
+registro do operador (`divergenciasDaConta`), conta os dias desde a última revisão
+(`precisaRevisao`, 7 dias) e monta o resumo (`resumoDaConta`). A aba "Conta" de
+`GestaoRodonaves` (`RTEContaPanel`) mostra CNPJ, filial, rank e companyIds do contrato,
+os campos editáveis e os avisos de divergência; o registro fica em `localStorage`
+(`rte-conta-situacao`) com a data — a RTE não publica rota de conta/rank neste contrato
+(`custo-cubagem` responde 403), então a fonte é a conferência do operador.
 
 ### 090 — Endereços e pessoa `[RTE]`
 
