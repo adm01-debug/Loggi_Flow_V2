@@ -2546,11 +2546,15 @@ codigo a escrever; ficou registrado aqui para nao ser reaberto como pendencia.
 
 ### 149 — Link de rastreio ao cliente
 
-- [ ] Usar o link oficial na mensagem e na página pública
+- [x] Usar o link oficial na mensagem e na página pública
 - [ ] Rastreio por CPF para atendimento
-- [ ] Teste
+- [x] Teste
 
 **Pronto quando:** o cliente recebe o link correto.
+
+**Feito (261213):** `src/lib/linkRastreio.ts` normaliza o link com `normalizarLinkRastreio` — aceita apenas `http`/`https` e rejeita `javascript:`/`data:`, que era a porta de XSS. Gravação em `ExpeditionDetailsDialog.tsx`, exibição em `RastreamentoPublico.tsx` (página pública do cliente) com o texto do link, e o disparo por WhatsApp em `whatsapp-notification/index.ts` via `_shared/marcosDoCliente.ts`, que carrega `link_rastreamento` na mensagem de marco. Testes em `src/lib/linkRastreio.test.ts`.
+
+Pendente da segunda caixa: **rastreio por CPF exige `[DDL]`** — não existe coluna de CPF em nenhuma tabela do schema (`src/integrations/supabase/types.ts`, confirmado por varredura). Enquanto o atendimento não tiver esse dado persistido, a busca por CPF não tem como ser implementada sem inventar schema.
 
 ### 150 — Ocorrências Total Express
 
@@ -2993,11 +2997,19 @@ para o aviso chegar no WhatsApp; sem ele o resumo sai só por e-mail.
 
 ### 182 — Leitura do XML da NF-e
 
-- [ ] Upload ou captura do XML preenche chave, valor, peso, volumes e destinatário
-- [ ] Validar com a entrega
+- [x] Upload ou captura do XML preenche chave, valor, peso, volumes e destinatário
+- [x] Validar com a entrega
 - [ ] Alimenta cotação, etiqueta e EDI
 
 **Pronto quando:** nenhuma entrega com XML exige digitação de dados fiscais.
+
+**Feito (261213):** `src/lib/xmlNfe.ts` cria `lerXmlNfe(xml)` com resultado tipado (`{ok:true,dados}` ou `{ok:false,erro}`), aceitando tanto `<NFe>` quanto `<nfeProc>`. Extrai `chave` de `infNFe/@Id` (exige 44 dígitos após remover o prefixo `NFe`), `numero` (`ide/nNF`), `serie` (`ide/serie`), `valor` (`ICMSTot/vNF`), `peso_bruto` (`vol/pesoB`), `volumes` (`vol/qVol`) e o destinatário de `dest`/`enderDest` (nome, CNPJ/CPF, IE, logradouro, número, bairro, município, UF, CEP). Dado ausente vira `null`, nunca zero inventado; XML inválido é detectado por `parsererror` e o parser nunca lança.
+
+`src/components/shipping/ImportarXmlNfe.tsx` é o fluxo de captura: botão "Importar XML da NF-e" + input de arquivo oculto, prévia com número/série, chave, R$/kg/volumes e destinatário — **somente para conferência, jamais sobrescreve o endereço da entrega** — e o botão "Aplicar na entrega", que grava `chave_nfe`, `valor_nf`, `volumes` e `peso_kg` com `{ count: "exact" }` + `assertGravou`, para que RLS/entrega inexistente nunca finja sucesso.
+
+Ligado em `ExpeditionDetailsDialog.tsx` (aba "detalhes", acima das Etiquetas Operacionais) com `entregaId` e `onAplicado={onStatusUpdate}`, então a tela atualiza assim que o XML é aplicado. Testes: `src/lib/xmlNfe.test.ts` (5 casos: leitura completa, vazio/ inválido, sem `infNFe`, chave curta, ausência de dado → `null`). tsc e eslint limpos; `src/components/shipping` com 19 testes verdes.
+
+Pendente da terceira caixa: alimentar cotação/etiqueta/EDI a partir da chave gravada depende de `[DDL]` (as integrações EDI das transportadoras ainda não consomem `chave_nfe` no payload).
 
 ### 183 — EDI CONEMB `[RTE]` `[AVALIAR]`
 

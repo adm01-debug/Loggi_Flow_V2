@@ -37,6 +37,7 @@ import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { Database } from "@/integrations/supabase/types";
 import { normalizarLinkRastreio } from "@/lib/linkRastreio";
+import { ImportarXmlNfe } from "@/components/shipping/ImportarXmlNfe";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { TAGS_ENTREGA, alternarTag, normalizarTags } from "@/lib/tagsEntrega";
 
@@ -436,6 +437,11 @@ export function ExpeditionDetailsDialog({
                   </p>
                 </div>
               </div>
+
+              <ImportarXmlNfe
+                entregaId={delivery.id}
+                onAplicado={onStatusUpdate}
+              />
 
               <div className="space-y-3 bg-sidebar-accent/30 p-5 rounded-3xl border border-white/5 backdrop-blur-sm">
                 <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.4em]">
