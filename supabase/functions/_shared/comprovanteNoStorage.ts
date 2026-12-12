@@ -28,7 +28,6 @@ export interface DepsComprovante {
     storage_path: string;
     upload_status: string;
     error_message: string | null;
-    origem: string;
   }) => Promise<{ error: unknown }>;
   atualizarEntrega: (url: string) => Promise<{ error: unknown }>;
   agora?: () => number;
@@ -74,7 +73,6 @@ export async function guardarComprovanteDaEntrega(
       storage_path: caminho,
       upload_status: "failed",
       error_message: motivoDe(uploadError, "upload falhou"),
-      origem: "rodonaves-webhook",
     });
     return { estado: "falhou", motivo: motivoDe(uploadError, "upload falhou") };
   }
@@ -101,7 +99,6 @@ export async function guardarComprovanteDaEntrega(
     storage_path: caminho,
     upload_status: "success",
     error_message: null,
-    origem: "rodonaves-webhook",
   });
 
   return { estado: "salvo", caminho, url };
