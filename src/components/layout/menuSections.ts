@@ -74,7 +74,7 @@ export const menuSections: MenuSection[] = [
     icon: LayoutDashboard,
     items: [
       { title: "Dashboard", url: "/", icon: LayoutDashboard },
-      { title: "Analytics", url: "/analytics", icon: BarChart3 },
+      { title: "Análises", url: "/analises", icon: BarChart3 },
       { title: "Dashboard Executivo", url: "/dashboard-executivo", icon: TrendingUp },
       { title: "Dashboard SLA", url: "/sla-dashboard", icon: Target },
       { title: "Painel OTIF", url: "/painel-otif", icon: Award },

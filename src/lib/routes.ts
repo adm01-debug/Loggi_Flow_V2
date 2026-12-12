@@ -41,7 +41,8 @@ export interface RotaDoApp {
 export const rotas: RotaDoApp[] = [
   // Visão Geral
   { path: "/", label: "Dashboard", section: "Visão Geral" },
-  { path: "/analytics", label: "Analytics", section: "Visão Geral" },
+  { path: "/analises", label: "Análises", section: "Visão Geral" },
+  { path: "/analytics", label: "Análises", redirecionaPara: "/analises" },
   { path: "/dashboard-executivo", label: "Dashboard Executivo", section: "Visão Geral" },
   { path: "/sla-dashboard", label: "Dashboard SLA", section: "Visão Geral" },
   { path: "/painel-otif", label: "Painel OTIF", section: "Visão Geral" },

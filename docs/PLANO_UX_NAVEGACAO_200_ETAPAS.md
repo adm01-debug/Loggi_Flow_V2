@@ -539,7 +539,7 @@ Quase nada do estado da tela está no endereço: 6 usos de parâmetros de URL em
 | ✅ 181 | Uma tarefa por aba sem conflito | Duas abas no mesmo registro: avisar quando o dado mudou por outra sessão antes de sobrescrever | Operador não sobrescreve o colega sem saber |
 | ✅ 182 | 404 que ajuda | A tela de 404 (`NotFound.tsx:112-128`) ganha busca e os destinos mais usados, além de início e Voltar com fallback | Endereço errado vira um caminho, não um beco |
 | ✅ 183 | Redirecionamentos antigos | Mapa de endereços descontinuados (a começar por `/dashboard`) para as rotas atuais | Link antigo não cai em 404 |
-| 184 | Endereços legíveis | Revisar nomes de rota misturando português e inglês (`/despachos`, `/kanban-entregas`, `/audit-trail`, `/db-health`), com redirecionamento do antigo | Endereço diz o que a tela faz |
+| ✅ 184 | Endereços legíveis | Revisar nomes de rota misturando português e inglês (`/despachos`, `/kanban-entregas`, `/audit-trail`, `/db-health`), com redirecionamento do antigo | Endereço diz o que a tela faz |
 | ✅ 185 | Compartilhar a tela atual | Ação "copiar link desta visão" nas listagens e painéis, incluindo filtros aplicados | Operação combina pelo link, não por descrição |
 | ✅ 186 | Testes de link direto | Para 10 telas: abrir com parâmetros, atualizar, voltar e avançar mantêm o mesmo estado | Dez casos verdes |
 ## Fase 10 — Inclusão e preferências que valem para a navegação (187–193)
@@ -554,7 +554,7 @@ Existe um painel de preferências completo (densidade, tema, alto contraste, mov
 | ✅ 190 | Densidade aplicada ao menu | As três densidades valem para menu, barra inferior e cabeçalho, não só para tabelas | Operador com tela pequena cabe mais itens |
 | ✅ 191 | Preferências alcançáveis | O painel só existe dentro de Configurações; levar as opções de acessibilidade também para o menu do usuário no cabeçalho | Ajuste de acessibilidade em dois cliques |
 | ✅ 192 | Preferências por usuário, não por navegador | Garantir que as escolhas acompanham a conta (e não só o aparelho), com padrão vindo do sistema operacional | Trocar de máquina mantém a configuração |
-| 193 | Idioma coerente | A preferência de idioma existe no tipo, mas a interface tem jargão em inglês misturado (nomes de tela, "Audit Trail", "Nexus", "Tactical"): decidir a língua da navegação e aplicar | Usuário não encontra duas línguas na mesma tela |
+| ✅ 193 | Idioma coerente | A preferência de idioma existe no tipo, mas a interface tem jargão em inglês misturado (nomes de tela, "Audit Trail", "Nexus", "Tactical"): decidir a língua da navegação e aplicar | Usuário não encontra duas línguas na mesma tela |
 
 ## Fase 11 — Métricas, validação e iteração (194–200)
 
@@ -1830,4 +1830,11 @@ Cabeçalhos já eram anunciados por `<th scope="col">` do `TableHeader`; a conta
 | 159 | `src/components/layout/MobileQuickActions.tsx:29-44` (`useBotaoSomeAoRolar`), `:184-196` (rota devolve ao formulário/busca), `MobileQuickActions.cobertura.test.tsx:117-133` | 7 testes verdes; rótulo do assistente traduzido (`Assistente IA`) e "Nova Coleta" agora abre o formulário via `/coletas?coleta=nova`, a mesma URL usada pela busca (etapa 138) |
 | 160 | `src/components/ui/dialog.tsx:219-236` (rodapé `sticky bottom-0` + `env(safe-area-inset-bottom)` + botões em largura total no celular), `:278-292` (`DialogBody` com `overflow-y-auto`), `src/hooks/common/useFocoPrimeiraFalha.ts` usado em `src/pages/Clientes.tsx:292` | Rodapé fixo (080) reforçado para o celular; corpo do diálogo rola separado das ações; primeiro campo com erro recebe o foco (testado em `useFocoPrimeiraFalha.test.tsx`) |
 | 166 | `src/components/scanner/QRScannerModal.tsx` (Radix `Dialog` sobre a rota atual), consumido em `CentralRastreamento.tsx:355`, `Coletas.tsx:937`, `Envios.tsx:728`, `Ocorrencias.tsx:564`, `GestaoBox.tsx:286` e no FAB (`MobileQuickActions.tsx:184`) | Leitura nunca troca de rota: o resultado volta para busca, conferência de coleta, formulário de envio, filtro de ocorrências e alocação de box |
+
+### Evidência das etapas 184 e 193 (auditoria desta sessão)
+
+| Etapa | O que foi feito / verificado | Onde |
+| --- | --- | --- |
+| 184 | `/analytics` virou `/analises` (rota, registro, menu) e `/analytics` passou a redirecionar; `/audit-trail` → `/auditoria`, `/admin/db-health` → `/admin/saude-banco`, `/admin/quality-gate` → `/admin/portao-qualidade`, `/api-docs` → `/documentacao-api`, `/rate-limit` → `/limite-requisicoes` já redirecionavam. Nenhum link antigo quebra | `src/App.tsx:213,269-273`, `src/lib/routes.ts:44-45,146-147`, `src/components/layout/menuSections.ts:77` |
+| 193 | Decisão: a navegação é 100% português. Rótulos técnicos consagrados do setor (Dashboard, Kanban, BOX, SLA, OTIF, Webhooks, ADR) e nomes próprios de produto ou parceiro (Nexus, Melhor Envio, Bitrix24, Rodonaves RTE) ficam. "Nexus"/"Tactical" são identidade visual do produto, não nome de tela | `src/components/layout/menuSections.ts:73-204` (todos os `title` em PT-BR), `AppSidebar.tsx:123-138` (marca), `src/lib/routes.ts` |
 

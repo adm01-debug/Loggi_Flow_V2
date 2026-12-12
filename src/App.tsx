@@ -210,7 +210,7 @@ function AppRoutes() {
         <Route path="/rastreamento-motorista" element={<ProtectedRoute><RastreamentoMotorista /></ProtectedRoute>} />
         <Route path="/notificacoes" element={<ProtectedRoute><Notificacoes /></ProtectedRoute>} />
         <Route path="/pendencias" element={<ProtectedRoute><Pendencias /></ProtectedRoute>} />
-        <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
+        <Route path="/analises" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
         <Route path="/loja" element={<ProtectedRoute><LojaRecompensas /></ProtectedRoute>} />
         <Route path="/conciliacao" element={<ProtectedRoute><ConciliacaoFinanceira /></ProtectedRoute>} />
         <Route path="/rotas-transportadoras" element={<ProtectedRoute><RotasTransportadoras /></ProtectedRoute>} />
@@ -266,6 +266,7 @@ function AppRoutes() {
         <Route path="/coleta/:id" element={<RedirecionarAntigo para="/coletas/:id" />} />
         <Route path="/ocorrencia/:id" element={<RedirecionarAntigo para="/ocorrencias/:id" />} />
         <Route path="/entrega/:id" element={<RedirecionarAntigo para="/entregas/:id" />} />
+        <Route path="/analytics" element={<Navigate to="/analises" replace />} />
         <Route path="/audit-trail" element={<Navigate to="/auditoria" replace />} />
         <Route path="/admin/db-health" element={<Navigate to="/admin/saude-banco" replace />} />
         <Route path="/admin/quality-gate" element={<Navigate to="/admin/portao-qualidade" replace />} />
