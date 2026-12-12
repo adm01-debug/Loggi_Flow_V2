@@ -71,6 +71,7 @@ import {
   parametrosDeRastreio,
   rastrearComCadeia,
   reagendamentosDosEventos,
+  recusasDeNf,
   statusDoEvento,
   ultimoEvento,
 } from "../_shared/rodonaves-tracking.ts";
@@ -2724,7 +2725,14 @@ Deno.serve(async (req) => {
               }
             }
             if (ultimo && newStatus === "ocorrencia") {
-              const tipo = `RTE-${ultimo.evento.rawCode}`;
+              const recusas = recusasDeNf(trackingData);
+              const recusa = recusas[0] ?? null;
+              // Etapa 062: quando a RTE manda `RefusedInvoice`, a ocorrência é
+              // da recusa daquela NF (e não uma exceção genérica) — é ela que
+              // dispara a devolução e o aviso ao vendedor.
+              const tipo = recusa
+                ? `RTE-RECUSA-NF-${recusa.nf}`
+                : `RTE-${ultimo.evento.rawCode}`;
               // O cron roda a cada poucos minutos: sem esta checagem a mesma
               // exceção do rastreio virava uma ocorrência nova a cada rodada.
               const { data: existente } = await supabase
@@ -2738,18 +2746,24 @@ Deno.serve(async (req) => {
                 await supabase.from("ocorrencias").insert({
                   entrega_id: entrega.id,
                   tipo_ocorrencia: tipo,
-                  descricao: descricaoEvento ?? ultimo.evento.label,
+                  descricao: recusa
+                    ? `NF ${recusa.nf} recusada · ${
+                      recusa.motivo ?? descricaoEvento ?? "sem motivo informado"
+                    }`
+                    : descricaoEvento ?? ultimo.evento.label,
                   // Etapa 059: extravio/avaria/devolução chegam marcados como
                   // urgente — a triagem de ocorrências ordena por isso, então
                   // o extravio não espera na fila como uma tentativa comum.
-                  ...(isCritico(ultimo.evento.exception)
+                  ...(isCritico(ultimo.evento.exception) || recusa
                     ? { acao_tomada: ACAO_OCORRENCIA_CRITICA }
                     : {}),
                 });
-                // Etapa 059: o alerta crítico entra como aviso interno (canal
-                // `interna`) para a operação, usando a unicidade de
-                // `notificacoes_envio` para nunca repetir o mesmo extravio.
-                if (isCritico(ultimo.evento.exception)) {
+                // Etapa 059/062: o alerta entra como aviso interno (canal
+                // `interna`) — para a operação em extravio/avaria/devolução e
+                // para o vendedor quando a NF é recusada.
+                const alertar = isCritico(ultimo.evento.exception) ||
+                  recusa !== null;
+                if (alertar) {
                   try {
                     const { error: alertaErro } = await supabase
                       .from("notificacoes_envio")
@@ -2757,14 +2771,20 @@ Deno.serve(async (req) => {
                         entrega_id: entrega.id,
                         canal: "interna",
                         gatilho: tipo,
-                        destinatario: "operacao",
+                        destinatario: recusa ? "vendedor" : "operacao",
                         destinatario_tipo: "interno",
                         status: "pendente",
                         payload: {
-                          nf: entrega.nf_remessa,
+                          nf: recusa?.nf ?? entrega.nf_remessa,
                           codigo: ultimo.evento.rawCode,
                           fase: ultimo.evento.phase,
                           descricao: descricaoEvento,
+                          ...(recusa
+                            ? {
+                              motivo: recusa.motivo,
+                              devolucaoPendente: true,
+                            }
+                            : {}),
                         },
                       });
                     // 23505 = o mesmo marco já foi avisado; não é erro.

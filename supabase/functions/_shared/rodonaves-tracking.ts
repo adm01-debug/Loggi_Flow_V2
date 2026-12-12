@@ -447,3 +447,39 @@ export function reagendamentosDosEventos(payload: unknown): Reagendamento[] {
   }
   return reagendamentos;
 }
+
+/**
+ * Etapa 062 — NF recusada.
+ *
+ * A RTE devolve `RefusedInvoice` no evento de recusa com o numero da NF que o
+ * destinatario recusou. Sem ler esse campo a recusa chegava como ocorrencia
+ * generica: nao se sabia qual nota voltaria e o vendedor so descobria depois.
+ */
+export interface RecusaDeNf {
+  /** Numero da NF recusada, como a RTE mandou. */
+  readonly nf: string;
+  /** Quando a recusa foi registrada. */
+  readonly ocorridoEm: string | null;
+  readonly motivo: string | null;
+}
+
+/** Recusas de NF do payload, da mais recente para a mais antiga. */
+export function recusasDeNf(payload: unknown): RecusaDeNf[] {
+  const recusas: RecusaDeNf[] = [];
+  const crus = eventosCrus(payload)
+    .map((evento, indice) => ({ evento, indice, epoch: epochDoEvento(evento) }))
+    .sort((a, b) => b.epoch - a.epoch || b.indice - a.indice);
+  for (const { evento } of crus) {
+    const nf = texto(campo(evento, "refusedInvoice"));
+    if (nf === null) continue;
+    recusas.push({
+      nf,
+      ocorridoEm: dataIsoDeEvento(
+        texto(campo(evento, "date")) ?? texto(campo(evento, "occurrenceDate")),
+      ),
+      motivo: texto(campo(evento, "reason")) ??
+        texto(campo(evento, "description")),
+    });
+  }
+  return recusas;
+}

@@ -1225,9 +1225,17 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 062 — NF recusada
 
-- [ ] Ler `RefusedInvoice` e abrir ocorrência de recusa por NF
+- [x] Ler `RefusedInvoice` e abrir ocorrência de recusa por NF
 - [ ] Iniciar o fluxo de devolução (etapa 173)
-- [ ] Avisar o vendedor
+- [x] Avisar o vendedor
+
+> **Executado em 2026-12-12.** O `RefusedInvoice` chegava na resposta e era
+> descartado; a recusa virava ocorrência genérica e ninguém sabia qual nota
+> voltaria. `recusasDeNf()` (`_shared/rodonaves-tracking.ts`) lê o campo (nos
+> dois formatos) e o `sync-tracking` abre a ocorrência como
+> `RTE-RECUSA-NF-<nf>` com o motivo na descrição, marcada como crítica, e cria
+> o aviso interno para o vendedor em `notificacoes_envio` (payload com
+> `devolucaoPendente: true`). O fluxo de devolução em si é a etapa 173.
 
 **Pronto quando:** recusa gera tarefa no mesmo ciclo da sincronização.
 
