@@ -487,11 +487,11 @@ Hoje existem dois diálogos de busca montados ao mesmo tempo, ambos escutando Ct
 | ✅ 141 | Foco visível no escuro | Contorno de foco com contraste suficiente nos dois temas, em menu, trilha, barra inferior e botões de ação | Foco nunca desaparece no fundo escuro |
 | ✅ 142 | Atalhos sem conflito com o navegador | Revisar Alt+←/→ (navegação nativa) e Ctrl+K (barra de busca em alguns navegadores): documentar a escolha e evitar sequestro silencioso | Nenhum atalho do navegador é quebrado sem aviso |
 | ✅ 143 | Atalho para o conteúdo | Atalho (e skip link) que leva direto ao conteúdo principal, com foco real no `main` | Teclado pula o menu em um comando |
-| 144 | Tabela navegável por teclado | Setas entre linhas, Enter abre o detalhe, Espaço seleciona nas listagens principais | Operador trabalha a fila sem mouse |
-| 145 | Atalho de ação na tabela | Em listagem: tecla para novo registro, para exportar e para filtrar, exibidos na ajuda de atalhos | Tarefas repetitivas ficam mais rápidas |
+| ✅ 144 | Tabela navegável por teclado | Setas entre linhas, Enter abre o detalhe, Espaço seleciona nas listagens principais | Operador trabalha a fila sem mouse |
+| ✅ 145 | Atalho de ação na tabela | Em listagem: tecla para novo registro, para exportar e para filtrar, exibidos na ajuda de atalhos | Tarefas repetitivas ficam mais rápidas |
 | ✅ 146 | Leitor de tela nas listagens | Cabeçalhos associados, contagem de resultados anunciada e mudança de página informada | Lista é compreensível sem ver a tela |
-| 147 | Diálogos sem armadilha | Foco preso ao diálogo enquanto aberto, Esc previsível e retorno ao gatilho (complementa a Fase 4) | Teclado nunca fica solto atrás do modal |
-| 148 | Testes de teclado | Ctrl+K abre uma busca; Alt+N em campo de texto não navega; Tab segue a ordem; Esc fecha | Quatro casos verdes |
+| ✅ 147 | Diálogos sem armadilha | Foco preso ao diálogo enquanto aberto, Esc previsível e retorno ao gatilho (complementa a Fase 4) | Teclado nunca fica solto atrás do modal |
+| ✅ 148 | Testes de teclado | Ctrl+K abre uma busca; Alt+N em campo de texto não navega; Tab segue a ordem; Esc fecha | Quatro casos verdes |
 ## Fase 8 — Celular, tablet e gestos (149–168)
 
 A barra inferior já trata a área segura do aparelho, mas `ResponsiveTable` (o componente que transforma tabela em cartão) tem **zero** importadores, 13 páginas usam tabela crua e há dois `useIsMobile` com limites diferentes.
@@ -1754,3 +1754,23 @@ A linha original da etapa 004 pedia filtro `mobile` no registro. A solução fin
 | `src/components/common/ResponsiveTable.test.tsx` | 9 testes verdes | listagem, vazio, carregando e erro preservados |
 
 Cabeçalhos já eram anunciados por `<th scope="col">` do `TableHeader`; a contagem e a mudança de página são o que faltava. **NÃO VERIFICADO**: leitura real por NVDA/VoiceOver — sem operador de leitor de tela nesta sessão.
+
+### Evidência — etapas 144, 145, 147 e 148 (teclado na operação)
+
+| Etapa | Arquivo | O que entrega |
+| --- | --- | --- |
+| 144 | `src/hooks/ui/useLinhasNavegaveis.ts:28-67` | setas, Home/End, Enter abre e Espaço marca; só age quando a linha tem o foco |
+| 144 | `src/pages/CentralRastreamento.tsx:409-414` | `onRowClick` abre o detalhe e `onSelecionar` marca a remessa na fila |
+| 144 | `src/pages/LogisticaReversa.tsx:333` | Enter abre o registro da reversa |
+| 144 | `src/hooks/ui/useLinhasNavegaveis.test.tsx:38-70` | 4 testes: setas, Home/End, Enter/Espaço e tecla dentro de botão |
+| 145 | `src/hooks/ui/useAcoesDeListagem.ts:27-53` | N novo, E exportar e F vai ao filtro; desligado ao digitar, com diálogo aberto ou com modificador |
+| 145 | `src/hooks/ui/useAcoesDeListagem.test.tsx:19-66` | 4 testes das teclas e das proteções |
+| 145 | `src/pages/Coletas.tsx:191`, `Envios.tsx:376`, `Ocorrencias.tsx:135`, `LogisticaReversa.tsx:158` | ligado nas 4 listagens de operação |
+| 145 | `src/hooks/common/useKeyboardShortcuts.ts:96-110` | as três teclas aparecem na ajuda, categoria Listagens |
+| 145 | `src/components/common/FilterBar.tsx:75` | campo de busca marcado para a tecla F achar |
+| 147 | `src/components/ui/dialog.tsx:163-178` | Radix prende o foco dentro do diálogo e Esc fecha; X com 44px |
+| 147 | `src/components/common/DetailDialog.test.tsx:31-50` | título como nome acessível, foco dentro e Esc devolve ao gatilho |
+| 148 | `src/components/search/GlobalSearch.cobertura.test.tsx:98` | Ctrl+K abre a busca |
+| 148 | `src/hooks/common/useKeyboardShortcuts.test.tsx:202-212` | Alt+N não navega com o foco em campo; Ctrl+K segue valendo |
+| 148 | `src/components/accessibility/SkipLinks.test.tsx:12` | primeiro Tab alcança os saltos, na ordem |
+| 148 | `src/components/common/DetailDialog.test.tsx:43` | Esc fecha |
