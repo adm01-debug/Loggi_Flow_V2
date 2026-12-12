@@ -47,6 +47,7 @@ import { paraWhatsappE164 } from "@/lib/telefoneWhatsapp";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
 import { toast } from "sonner";
+import { buildZappConversaUrl } from "@/lib/zappWeb";
 import { motion, AnimatePresence } from "framer-motion";
 import { CotacaoSearchForm } from "./cotacao-multicanal/CotacaoSearchForm";
 import { CotacaoCarrierList } from "./cotacao-multicanal/CotacaoCarrierList";
@@ -716,14 +717,22 @@ export default function CotacaoMultiCanal() {
   };
 
   const handleCotarWhatsApp = (carrier: TransportadoraComCanal) => {
-    const msg = encodeURIComponent(
-      `Olá! Gostaria de cotar um frete:\n📍 Origem: ${origemEstado}${origemCidade ? " - " + origemCidade : ""}\n📍 Destino: ${destinoEstado}${destinoCidade ? " - " + destinoCidade : ""}\n📦 Peso: ${pesoKg || "(não informado)"} kg\n📦 Volumes: ${volumes}\n💰 Valor: R$ ${valorMercadoria || "(não informado)"}\nAguardo retorno!`,
-    );
-    window.open(
-      `https://wa.me/${carrier.whatsapp?.replace(/\D/g, "")}?text=${msg}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
+    const msg = `Olá! Gostaria de cotar um frete:\n📍 Origem: ${origemEstado}${origemCidade ? " - " + origemCidade : ""}\n📍 Destino: ${destinoEstado}${destinoCidade ? " - " + destinoCidade : ""}\n📦 Peso: ${pesoKg || "(não informado)"} kg\n📦 Volumes: ${volumes}\n💰 Valor: R$ ${valorMercadoria || "(não informado)"}\nAguardo retorno!`;
+    // A cotacao sai pelo numero da empresa (Zapp Web V2), nao pelo WhatsApp
+    // pessoal de quem clicou: a mensagem vai como rascunho e o envio continua
+    // sendo um clique humano. Numero incompleto nao abre nada e nao registra
+    // uma cotacao que ninguem pediu.
+    const url = buildZappConversaUrl(carrier.whatsapp, {
+      ref: carrier.transportadora_id,
+      texto: msg,
+    });
+    if (!url) {
+      toast.error(
+        "WhatsApp da transportadora incompleto — corrija o cadastro para cotar por aqui",
+      );
+      return;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
     createCotacao.mutate({
       transportadora_id: carrier.transportadora_id,
       canal: "whatsapp",
