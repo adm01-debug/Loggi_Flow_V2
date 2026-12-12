@@ -96,7 +96,7 @@ de preço por kg, nunca cotação real.
 | `IsCustomerPortal=false` (mostra extravio total)                                 | ✅                                       | ❌                       | 059          |
 | Reagendamento de entrega (`NewDateSchedule`, `Reason`)                           | ✅ na resposta                           | ❌                       | 061          |
 | NF recusada (`RefusedInvoice`)                                                   | ✅ na resposta                           | ❌                       | 062          |
-| Comprovante de entrega (base64)                                                  | ✅                                       | 🟨 tela, sem guardar     | 065–068      |
+| Comprovante de entrega (base64)                                                  | ✅                                       | 🟩 webhook guarda (065)  | 065–068      |
 | Comprovante HQ, lote, por chave, de ocorrência                                   | 403 / não testado                        | 🟨 ações existem         | 069–072, 109 |
 | Pedidos com frete cobrado e vencimento (`orders`)                                | 403                                      | 🟨 ação existe           | 097, 109     |
 | Coleta por protocolo, datas, reagendar, cancelar, finalizar, Express, automática | não testado em escrita / parte 403       | 🟨 ações existem         | 075–086      |
@@ -1394,17 +1394,35 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 065 — Baixar comprovante na entrega
 
-- [ ] Ao detectar entrega (EventCode 6/1 ou StepCode 1), baixar `deliveryreceipt`
-- [ ] Converter base64 em JPG e salvar no Storage
-- [ ] Preencher `comprovante_entrega_url` e `recebedor`
+- [x] Ao detectar entrega (EventCode 6/1 ou StepCode 1), baixar `deliveryreceipt`
+- [x] Converter base64 em JPG e salvar no Storage
+- [x] Preencher `comprovante_entrega_url` e `recebedor`
+
+> **Executado em 2026-12-12.** `rodonaves-webhook` dispara o download depois
+> de gravar `status=entregue`: `_shared/comprovanteRodonaves.ts` decide se o
+> evento entregou (`eventCode` 6/1 ou `stepCode` 1), decodifica o base64
+> (`File`/`Image`/`ReceiptImage`, com ou sem prefixo `data:`) e monta
+> `entregas/<id>_<ts>.<ext>`; `_shared/comprovanteNoStorage.ts` faz upload no
+> bucket `documents`, gera URL assinada de 365 dias, grava
+> `comprovante_entrega_url` e registra em `delivery_receipt_audit` (com
+> `origem = rodonaves-webhook`). O `recebedor` já era gravado no mesmo update.
+> Falha em qualquer passo é logada e **não** derruba o webhook. 13 testes
+> Deno (`comprovanteNoStorage.test.ts`) cobrem decodificação, bloqueio, upload
+> com erro, URL ausente e caminho. `deno check` limpo. **Não verificado**
+> contra a API real: sem credencial de produção nesta sessão.
 
 **Pronto quando:** toda entrega Rodonaves tem comprovante em até 1 h.
 
 ### 066 — Comprovante bloqueado
 
-- [ ] Ler `IsDeliveryReceiptBlocked`
+- [x] Ler `IsDeliveryReceiptBlocked`
 - [ ] Tentar de novo diariamente por 7 dias
 - [ ] Pendência visível após o prazo
+
+> **Parcial em 2026-12-12.** O webhook já reconhece a flag e desiste do
+> download (`estado: "bloqueado"` na resposta). Falta o retry diário e a lista
+> de pendências: depende de cron/agendamento e de uma coluna de tentativas em
+> `entregas` (DDL), fora do escopo desta rodada — nenhuma migration foi criada.
 
 **Pronto quando:** comprovante ausente tem motivo e prazo.
 
