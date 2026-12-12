@@ -3,6 +3,10 @@ import { useState, useMemo, useCallback, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ErrorState } from "@/components/common/ErrorState";
+import {
+  coletasNaoRealizadas,
+  mensagemDoAlerta,
+} from "@/lib/rodonaves/coletasNaoRealizadas";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -324,6 +328,21 @@ export default function Coletas() {
   // Constante de modulo pela mesma razao do Index (contrato no hook).
   useRealtime({ table: "coletas", queryKey: COLETAS_QUERY_KEY });
 
+  // Etapa 085: coleta do dia sem baixa de recebimento e com o expediente
+  // vencido. O alerta nao bloqueia nada; e aviso para a expedicao.
+  const alertasDeColeta = useMemo(
+    () =>
+      coletasNaoRealizadas(
+        coletas.map((c) => ({
+          id: c.id,
+          numero_coleta: c.numero_coleta,
+          status: c.status,
+          data_prevista_coleta: c.data_prevista_coleta,
+        })),
+      ),
+    [coletas],
+  );
+
   const filterConfig: FilterConfig<Coleta> = {
     search: {
       fields: ["numero_coleta", "endereco_coleta", "observacoes"],
@@ -540,6 +559,25 @@ export default function Coletas() {
             </Button>
           </motion.div>
         </div>
+
+        {alertasDeColeta.length > 0 && (
+          <div
+            className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 space-y-1"
+            data-testid="alerta-coletas-nao-realizadas"
+          >
+            <div className="flex items-center gap-2 text-sm font-semibold text-destructive">
+              <AlertTriangle className="w-4 h-4" />
+              {alertasDeColeta.length === 1
+                ? "1 coleta de hoje não foi registrada como recebida"
+                : `${alertasDeColeta.length} coletas de hoje não foram registradas como recebidas`}
+            </div>
+            <ul className="text-xs text-muted-foreground space-y-0.5">
+              {alertasDeColeta.slice(0, 5).map((alerta) => (
+                <li key={alerta.id}>{mensagemDoAlerta(alerta)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <AnimatePresence mode="wait">
           {activeView === "insights" ? (

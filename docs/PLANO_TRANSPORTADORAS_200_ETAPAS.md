@@ -1674,9 +1674,22 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 085 — Alerta de coleta não realizada
 
-- [ ] Coleta do dia sem evento "recebida" (204/0) até o fim do expediente → alerta
+- [x] Coleta do dia sem evento "recebida" (204/0) até o fim do expediente → alerta
 - [ ] Ligar ao WhatsApp operacional da transportadora
-- [ ] Indicador no painel
+- [x] Indicador no painel
+
+> **Executado em 2026-12-12.** `_shared/coletasNaoRealizadas.ts` (reexportado em
+> `src/lib/rodonaves/`) implementa a regra: coleta prevista para **hoje**, com o
+> fim do expediente (18h) vencido e sem baixa de recebimento — nem tipo de baixa
+> `204`/`0`, nem status `em_transito`/`chegou_expedicao`/`conferencia_ok`/
+> `divergencia`/`finalizada`. Data inválida ou nula não gera alerta (nunca
+> inventa). 9 testes de regra.
+> A tela de Coletas ganhou o banner vermelho
+> (`data-testid="alerta-coletas-nao-realizadas"`) com a contagem e até cinco
+> números; quando o alerta não se aplica, a tela fica exatamente como era.
+> 1 teste de tela com relógio fixo às 19h.
+> **Aberto:** o envio ao WhatsApp operacional — depende de um número/grupo
+> configurado para a expedição, decisão do dono.
 
 **Pronto quando:** coleta esquecida é percebida no mesmo dia.
 
