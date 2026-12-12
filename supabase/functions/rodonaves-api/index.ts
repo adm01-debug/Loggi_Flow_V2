@@ -38,6 +38,7 @@ import {
   cidadeDoItem,
   dataPrevistaEntrega,
   diasAte,
+  distanciaDaCotacao,
   envelopeLegado,
   montaSimulacaoCotacao,
   normalizaCityId,
@@ -1382,6 +1383,7 @@ async function prazoPorCotacao(p: Record<string, unknown>) {
       AcrescimoPrazoDias: prazo.acrescimoDias,
       ValidadeEm: validadeEm ?? null,
       DiasAteVencer: diasAte(validadeEm) ?? null,
+      DistanciaKm: distanciaDaCotacao(resposta) ?? null,
     },
   };
 }

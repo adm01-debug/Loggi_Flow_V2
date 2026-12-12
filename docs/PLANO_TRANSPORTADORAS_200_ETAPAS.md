@@ -946,11 +946,21 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 047 — Distância e custo por km
 
-- [ ] Guardar `Distance` da resposta
-- [ ] Custo por km e por kg nas telas de cotação e relatório
+- [x] Guardar `Distance` da resposta
+- [x] Custo por km e por kg nas telas de cotação e relatório
 - [ ] Comparar com as outras transportadoras (fase 14)
 
 **Pronto quando:** dá para ordenar cotações por custo por km.
+
+> Executado em 2026-12-12 (etapa 047). `distanciaDaCotacao` em
+> `supabase/functions/_shared/rodonaves-quotation.ts` lê
+> `Distance`/`DistanceKm`/`TotalDistance`/`Km`; o envelope legado devolve
+> `DistanciaKm` e a ação `deadline` também. `src/lib/rodonaves/custoFrete.ts`
+> calcula custo por km e por kg (sem estimativa quando falta distância ou peso)
+> e `RodonavesQuotation.tsx` mostra `R$ …/km · R$ …/kg · N km` no card da
+> cotação. `NovaCotacaoFrete` ganhou `distancia_km`, então a cotação gravada em
+> `cotacoes_frete` passa a persistir a distância. Comparação entre
+> transportadoras fica para a fase 14.
 
 ### 048 — Cobertura antes de cotar
 

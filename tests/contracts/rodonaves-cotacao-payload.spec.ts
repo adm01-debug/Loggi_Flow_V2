@@ -5,6 +5,7 @@ import {
   cidadeDoItem,
   DIAS_AVISO_VENCIMENTO,
   diasAte,
+  distanciaDaCotacao,
   envelopeLegado,
   montaSimulacaoCotacao,
   normalizaCityId,
@@ -315,5 +316,36 @@ describe("cotacao Rodonaves - prazo PF/PJ e validade (etapa 045)", () => {
     expect(legado?.AcrescimoPrazoDias).toBe(3);
     expect(legado?.ValidadeEm).toBeDefined();
     expect(legado?.DiasAteVencer).toBe(4);
+  });
+});
+/**
+ * Etapa 047 do PLANO_TRANSPORTADORAS_200_ETAPAS: distancia da rota devolvida
+ * pela cotacao, base do custo por km.
+ */
+describe("cotacao Rodonaves - distancia da rota (etapa 047)", () => {
+  const resposta = (item: Record<string, unknown>) => ({ Success: true, Data: [item] });
+
+  it("le Distance da resposta", () => {
+    expect(distanciaDaCotacao(resposta({ Distance: 812 }))).toBe(812);
+  });
+
+  it("aceita DistanceKm, TotalDistance e Km", () => {
+    expect(distanciaDaCotacao(resposta({ DistanceKm: 120 }))).toBe(120);
+    expect(distanciaDaCotacao(resposta({ TotalDistance: "450,5" }))).toBe(450.5);
+    expect(distanciaDaCotacao(resposta({ Km: 90 }))).toBe(90);
+  });
+
+  it("nao devolve distancia quando o campo falta ou e invalido", () => {
+    expect(distanciaDaCotacao(resposta({ DeliveryTime: 3 }))).toBeUndefined();
+    expect(distanciaDaCotacao(resposta({ Distance: 0 }))).toBeUndefined();
+    expect(distanciaDaCotacao(resposta({ Distance: "abc" }))).toBeUndefined();
+    expect(distanciaDaCotacao(undefined)).toBeUndefined();
+  });
+
+  it("envelope legado leva DistanciaKm para a tela", () => {
+    const legado = envelopeLegado(
+      resposta({ FreightValue: "120,00", DeliveryTime: 4, Distance: 640 }),
+    );
+    expect(legado?.DistanciaKm).toBe(640);
   });
 });

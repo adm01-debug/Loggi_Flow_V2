@@ -65,6 +65,8 @@ interface QuotationResult {
     ValidadeEm?: string;
     /** Dias corridos até a validade; negativo quando já venceu. */
     DiasAteVencer?: number;
+    /** Distância rodoviária da rota em km (etapa 047). */
+    DistanciaKm?: number;
   };
   error?: string;
 }
@@ -81,6 +83,7 @@ interface DeadlineResult {
     AcrescimoPrazoDias?: number;
     ValidadeEm?: string | null;
     DiasAteVencer?: number | null;
+    DistanciaKm?: number | null;
   };
   error?: string;
 }

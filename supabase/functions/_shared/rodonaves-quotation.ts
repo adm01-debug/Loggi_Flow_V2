@@ -217,6 +217,8 @@ export interface EnvelopeLegado {
   ValidadeEm?: string;
   /** Dias corridos até a validade; negativo quando já venceu. */
   DiasAteVencer?: number;
+  /** Distância rodoviária da rota em km (etapa 047). */
+  DistanciaKm?: number;
   Protocolo?: number;
 }
 
@@ -349,6 +351,20 @@ export function validadeAVencer(
   return dias !== undefined && dias <= DIAS_AVISO_VENCIMENTO;
 }
 
+/**
+ * Etapa 047: distancia rodoviaria da rota devolvida pela cotacao. Sem o campo
+ * na resposta nao existe custo por km - a tela esconde a coluna em vez de
+ * estimar por CEP.
+ */
+export function distanciaDaCotacao(resposta: unknown): number | undefined {
+  const item = itemDaCotacao(resposta);
+  if (!item) return undefined;
+  const km = numeroBrasileiro(
+    item.Distance ?? item.DistanceKm ?? item.TotalDistance ?? item.Km,
+  );
+  return km !== undefined && km > 0 ? km : undefined;
+}
+
 export function envelopeLegado(
   resposta: unknown,
   documentoDestinatario?: unknown,
@@ -374,6 +390,7 @@ export function envelopeLegado(
     AcrescimoPrazoDias: prazo.acrescimoDias,
     ValidadeEm: validadeEm,
     DiasAteVencer: diasAte(validadeEm),
+    DistanciaKm: distanciaDaCotacao(resposta),
     Protocolo: resumo.protocolo,
   };
 }

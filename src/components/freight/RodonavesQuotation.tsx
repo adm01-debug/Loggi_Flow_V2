@@ -10,6 +10,11 @@ import {
   resolveCubageFactor,
   resolveTaxableWeight,
 } from '@/lib/rodonaves/taxableWeight';
+import {
+  custoPorDistancia,
+  custoPorPeso,
+  formatarIndicador,
+} from '@/lib/rodonaves/custoFrete';
 
 /** Etapa 045: data de calendário da validade em pt-BR, tolerante a ISO inválido. */
 function dataCurta(iso?: string): string | undefined {
@@ -61,6 +66,18 @@ export function RodonavesQuotation() {
       documentoDestinatario: form.documentoDestinatario.replace(/\D/g, ''),
     });
   }, [form, rodonaves]);
+
+  // Etapa 047: custo por km e por kg do valor cotado, para comparar rotas e
+  // transportadoras. Sem distancia na resposta ou sem peso, nao mostra nada.
+  const cotacao = rodonaves.quotationResult?.data;
+  const indicadorKm = formatarIndicador(
+    custoPorDistancia(cotacao?.Valor, cotacao?.DistanciaKm),
+    '/km',
+  );
+  const indicadorKg = formatarIndicador(
+    custoPorPeso(cotacao?.Valor, parseFloat(form.peso)),
+    '/kg',
+  );
 
   const handleDeadline = useCallback(() => {
     if (!form.cepOrigem || !form.cepDestino) {
@@ -196,6 +213,14 @@ export function RodonavesQuotation() {
                 <p className="text-xs text-muted-foreground">
                   Frete: R$ {rodonaves.quotationResult.data.ValorFrete?.toFixed(2)} | Pedágio: R$ {rodonaves.quotationResult.data.ValorPedagio?.toFixed(2)}
                 </p>
+                {(indicadorKm || indicadorKg) && (
+                  <p className="text-xs text-muted-foreground">
+                    {[indicadorKm, indicadorKg].filter(Boolean).join(' · ')}
+                    {rodonaves.quotationResult.data.DistanciaKm
+                      ? ` · ${rodonaves.quotationResult.data.DistanciaKm} km`
+                      : ''}
+                  </p>
+                )}
               </div>
             </div>
             {rodonaves.quotationResult.data.ValidadeEm && (
