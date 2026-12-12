@@ -349,6 +349,7 @@ export function MobileBottomNav() {
                         <NavLink
                           key={item.path}
                           to={item.path}
+                          aria-current={isActive(item.path) ? "page" : undefined}
                           onClick={() => { setIsMoreOpen(false); registrarMenu(item); }}
                           className={cn(
                             "flex flex-col items-center gap-1.5 p-3 rounded-xl transition-all",

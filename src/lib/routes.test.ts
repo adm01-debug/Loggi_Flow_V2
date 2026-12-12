@@ -142,3 +142,23 @@ describe("rota com parametro legivel (etapa 007)", () => {
     expect(routeParents["/envios/:id"]).toBe("/envios");
   });
 });
+
+/**
+ * Etapa 020 do plano de UX: a mesma tela tinha dois nomes. "Executivo" na
+ * sidebar e "Dashboard Executivo" no titulo da aba; "Coletas Compras" na
+ * sidebar e "Coletas" no breadcrumb. Agora o nome vem de um lugar so.
+ */
+describe("a sidebar chama cada tela pelo nome do registro (etapa 020)", () => {
+  const itensDoMenu = [
+    ...menuSections.flatMap((secao) => secao.items),
+    ...gamificationItems,
+    ...adminItems,
+  ];
+
+  it("todo item do menu tem o titulo igual ao rotulo da rota", () => {
+    const divergentes = itensDoMenu
+      .filter((item) => routeLabels[item.url] !== item.title)
+      .map((item) => `${item.url}: sidebar "${item.title}" x registro "${routeLabels[item.url]}"`);
+    expect(divergentes).toEqual([]);
+  });
+});

@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState, useCallback, lazy, Suspense, memo } from "react";
+import { useState, useCallback, useEffect, lazy, Suspense, memo } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   Truck,
@@ -72,10 +72,10 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
   const { prefetch } = usePrefetch();
   const { userLevel, levelProgress } = useGamification();
 
-  // Determine initially active section based on current route
-  const getActiveSection = () => {
+  // Secao dona da rota atual; "overview" quando a rota nao esta no menu.
+  const secaoDaRota = (pathname: string) => {
     for (const section of menuSections) {
-      if (section.items.some((item) => location.pathname === item.url)) {
+      if (section.items.some((item) => pathname === item.url)) {
         return section.id;
       }
     }
@@ -83,9 +83,17 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
   };
 
   // Exclusive accordion — only one section open at a time
-  const [openSection, setOpenSection] = useState<string | null>(
-    getActiveSection,
+  const [openSection, setOpenSection] = useState<string | null>(() =>
+    secaoDaRota(location.pathname),
   );
+
+  /* Etapa 017: chegar na tela por link direto, busca ou Voltar abre a secao
+     dela — antes isso so valia no primeiro render, e a secao dona da rota
+     ficava fechada depois de qualquer navegacao. */
+  useEffect(() => {
+    const secao = secaoDaRota(location.pathname);
+    setOpenSection((atual) => (atual === secao ? atual : secao));
+  }, [location.pathname]);
 
   const isActive = (path: string) => location.pathname === path;
   const isSectionActive = (section: MenuSection) =>
@@ -274,6 +282,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                   <NavLink
                     to={item.url}
                     aria-label={item.title}
+                    aria-current={isActive(item.url) ? "page" : undefined}
                     title={collapsed ? item.title : undefined}
                     onMouseEnter={() => prefetch(item.url)}
                     onClick={() =>

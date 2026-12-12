@@ -205,10 +205,10 @@ Sem esta fase, toda melhoria de navegação é aplicada em quatro lugares difere
 | 014 | Um `page_view` por navegação | O `insert` em `security_events` (`useNavigationHistory.tsx:109-121`, dentro do efeito que começa em `:70`) roda em cada instância montada, multiplicando registros por navegação; mover para o provider | Uma linha por navegação, conferida por query |
 | ✅ 015 | Estado da sidebar persistente | `AppSidebar.tsx:203` usa `useState(false)`; persistir (ou adotar o `SidebarProvider` de `ui/sidebar.tsx`, que já traz cookie `sidebar:state` e atalho Ctrl+B em `:21,:26` e hoje só é re-exportado pelo barril, sem nenhum consumidor) | Recarregar mantém a sidebar como o usuário deixou |
 | 016 | Título da aba por rota | Só 2 páginas setam `document.title`; o provider passa a definir `"<label> · Loggi Flow"` a partir do registro | Histórico e abas do navegador ficam legíveis |
-| 017 | Item ativo e seção aberta | Seção da sidebar abre conforme a rota atual (acordeão exclusivo hoje fecha o contexto); `aria-current="page"` no item ativo em desktop e mobile | Usuário vê onde está nas duas superfícies |
+| ✅ 017 | Item ativo e seção aberta | Seção da sidebar abre conforme a rota atual (acordeão exclusivo hoje fecha o contexto); `aria-current="page"` no item ativo em desktop e mobile | Usuário vê onde está nas duas superfícies |
 | ✅ 018 | Itens sem permissão não aparecem | Filtrar por `requiresAdmin` (hoje `/seguranca` na bottom nav e "Auditoria Nexus" na sidebar aparecem para todos e levam a redirect mudo) | Usuário comum não vê link que não pode abrir |
 | ✅ 019 | Redirect sem permissão explicado | `ProtectedRoute.tsx:29-31` troca o `<Navigate to="/" replace>` silencioso por página 403 com explicação e dois caminhos (voltar / ir ao início) | Admin ausente vê motivo, não um salto inexplicado |
-| 020 | Duplicatas e nomes divergentes | `/audit-trail` está em duas seções (`AppSidebar.tsx:163` e `:194`); "Coletas Compras" vs "Coletas", "Executivo" vs "Dashboard Executivo", "Dashboard SLA" vs "Painel SLA" | Um destino, um nome, em todas as superfícies |
+| ✅ 020 | Duplicatas e nomes divergentes | `/audit-trail` está em duas seções (`AppSidebar.tsx:163` e `:194`); "Coletas Compras" vs "Coletas", "Executivo" vs "Dashboard Executivo", "Dashboard SLA" vs "Painel SLA" | Um destino, um nome, em todas as superfícies |
 
 > **Etapa 011 fechada em 2026-12-11.** `PainelSLA.tsx` e `ExportacaoDados.tsx` renderizavam fora do
 > `MainLayout` (incluindo os retornos de erro) — as duas rotas protegidas ficavam sem sidebar, header,
@@ -1630,3 +1630,10 @@ Fica para as etapas 003/004, que são os consumidores: os campos `icon`, `mobile
 | 011 | `PainelSLA.tsx` e `ExportacaoDados.tsx` já tinham sido envolvidas em `<MainLayout>` — inclusive os dois retornos de carregamento. Nenhuma página do `src/pages` renderiza sem sidebar, header e Voltar | `src/pages/PainelSLA.tsx:266` (carregando) e `:282` (conteúdo); `src/pages/ExportacaoDados.tsx:271` e `:288` |
 
 A linha original da etapa 004 pedia filtro `mobile` no registro. A solução final usa a fonte da sidebar em vez de replicar ícones e uma flag: dá a mesma garantia de cobertura com menos duplicação, e o contrato automatizado é o que impede a divergência voltar.
+
+## Executado — nomes unicos e secao da rota aberta (2026-12-13)
+
+| Etapa | O que existe | Evidência |
+| --- | --- | --- |
+| 020 | A mesma tela tinha dois nomes: "Executivo" na sidebar e "Dashboard Executivo" no título da aba; "Coletas Compras" x "Coletas"; "Envios Clientes" x "Envios"; "Conciliação Auto" x "Conciliação Automática"; "Loja" x "Loja de Recompensas" e mais 12. Os títulos da sidebar foram alinhados ao registro, que é a fonte do breadcrumb, do título da aba e da busca — 21 divergências zeradas. `/audit-trail` não está mais em duas seções (a sidebar passou a usar `adminItems`) | `src/lib/routes.test.ts`: "todo item do menu tem o título igual ao rótulo da rota" compara item por item |
+| 017 | A seção dona da rota abre sozinha em qualquer navegação — link direto, busca, Voltar, menu. Antes era decidida só no primeiro render, então quem chegava em `/coletas` por link achava a seção fechada. Item ativo ganhou `aria-current="page"` no desktop e no painel "Mais" do celular | `AppSidebar.test.tsx`: "abre a seção da rota aberta por link direto", "acompanha a navegação e abre a seção de destino" e "marca o item ativo com aria-current e um só" |
