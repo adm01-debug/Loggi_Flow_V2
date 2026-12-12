@@ -264,6 +264,11 @@ export function useRodonavesTracking() {
     cnpjRemetente?: string; startDate: string; endDate: string; amountByPage?: number;
   }>('scan-tracking', 'Varredura de rastreio concluída!');
 
+  // Etapa 056: carga histórica mês a mês desde out/2022, com limite de chamadas.
+  const backfillTrackingMutation = useRodonavesMutation<{
+    mes?: string; cnpjRemetente?: string; limiteJanelas?: number;
+  }>('backfill-tracking', 'Mês importado!');
+
   const deliveryProofMutation = useRodonavesMutation<{
     nfNumero?: string; cnpjRemetente?: string; invoiceKey?: string; protocolNumber?: string;
   }>('delivery-proof', 'Comprovante obtido!');
@@ -464,6 +469,11 @@ export function useRodonavesTracking() {
     scanTracking: scanTrackingMutation.mutate,
     scanTrackingResult: scanTrackingMutation.data,
     isScanningTracking: scanTrackingMutation.isPending,
+
+    // Etapa 056: carga histórica.
+    backfillTracking: backfillTrackingMutation.mutate,
+    backfillTrackingResult: backfillTrackingMutation.data,
+    isBackfillingTracking: backfillTrackingMutation.isPending,
 
     // Etapa 054: fretes avulsos detectados na varredura.
     fretesSemPedido,

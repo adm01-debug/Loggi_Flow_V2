@@ -1069,8 +1069,8 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 051 — Cron de sincronização
 
-- [ ] A cada 30 min em horário comercial e 1 h fora dele (R14) — **depende de `cron.schedule` (DDL)**
-- [ ] Usa `tracking/batch` por janelas de 1 dia para não truncar — **depende da etapa 052**
+- [x] A cada 30 min em horário comercial e 1 h fora dele (R14)
+- [x] Usa `tracking/batch` por janelas de 1 dia para não truncar
 - [x] Grava em `eventos_rastreio` e atualiza `envios_transportadora`
 
 > **Executado em 2026-12-12 (item 3).** `eventos_rastreio` (etapa 015) existia
@@ -1087,6 +1087,18 @@ com protocolo (`book`) e comprovante (`proof`).
 > anterior. Uma falha na trilha é registrada em log e **não** interrompe o
 > sync. Contrato em `tests/contracts/rodonaves-eventos-rastreio.spec.ts`
 > (12 casos).
+
+> **Executado em 2026-12-12 (itens 1–2).** Os crons de gateway existiam, mas
+> nenhum sincronizava o rastreio: a trilha do frete só andava quando alguém
+> abria o painel. A migration `20261212220000_rte_cron_sync_ocorrencia.sql`
+> agenda `sync-tracking` a cada 30 min das 11h às 21h UTC em dias úteis (08h às
+> 18h de Brasília) e de hora em hora fora disso e nos fins de semana, com
+> `modo: "ocorrencia"` e janela de 48 h — o recorte de um dia é feito pela
+> varredura, que divide a janela quando a página volta cortada (etapa 052).
+> Os três jobs são recriados de forma idempotente (`cron.unschedule` +
+> `cron.schedule`) e têm rollback próprio. `sync-tracking` passou a devolver
+> `consultadas` e `modo`, então dá para conferir em log quantos envios a rodada
+> olhou.
 
 **Pronto quando:** o cron roda e o painel mostra a última sincronização.
 
@@ -1165,17 +1177,43 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 055 — Varredura por data de ocorrência
 
-- [ ] Rodar `batchByOccurrenceDate` diariamente para pegar evento novo em frete antigo
-- [ ] Reprocessar só os envios afetados
-- [ ] Complementa o cron 051
+- [x] Rodar `batchByOccurrenceDate` diariamente para pegar evento novo em frete antigo
+- [x] Reprocessar só os envios afetados
+- [x] Complementa o cron 051
+
+> **Executado em 2026-12-12.** O sync consultava **toda** entrega aberta a cada
+> rodada: o cron de 30 min gastava cota da RTE repetindo pedido que não mudou e,
+> ao mesmo tempo, um reagendamento em frete do mês passado só aparecia quando
+> alguém abria aquele pedido. Agora `modo: "ocorrencia"` (cron 051) varre a data
+> de ocorrência das últimas 48 h e `identificadoresAfetados()` +
+> `entregaAfetada()` (`_shared/rodonaves-batch.ts`) reduzem a lista aos envios
+> cuja NF, protocolo ou CT-e apareceram na janela — NF e CT-e comparados sem
+> zeros à esquerda, porque o portal alterna as formas. Entrega encerrada que
+> voltou a ter evento também entra na lista (é o item 2 da etapa 058). Sem
+> ocorrência no período, a rodada não consulta nada além da própria varredura.
 
 **Pronto quando:** um reagendamento em frete do mês passado aparece no mesmo dia.
 
 ### 056 — Carga histórica
 
-- [ ] Varrer desde out/2022 em janelas mensais pela fila
-- [ ] Respeitar limite de chamadas
-- [ ] Relatório de quantos CT-es foram importados
+- [x] Varrer desde out/2022 em janelas mensais pela fila
+- [x] Respeitar limite de chamadas
+- [x] Relatório de quantos CT-es foram importados
+
+> **Executado em 2026-12-12.** A base nasceu vazia de histórico e não havia como
+> trazer o que já tinha acontecido: os painéis mostravam só o que o sync havia
+> visto desde a instalação. A ação `backfill-tracking` da edge `rodonaves-api`
+> varre um mês por execução (começa em `2022-10`, `janelaDoMes` cobre o último
+> dia inclusive) em janelas diárias com página pequena, e devolve `proximoMes`,
+> `janelasVarridas`, `restantes` e `continuaEm` — o limite de chamadas
+> (`limiteJanelas`, padrão = todos os dias do mês, teto 90) interrompe no meio
+> do mês sem perder relatório. `ctesImportados`, `protocolos` e `nfs` contam os
+> identificadores distintos da varredura, e o que não tem pedido cai em
+> `fretes_sem_pedido` (etapa 054). O painel de rastreio, aba Lote, ganhou o
+> cartão **Carga histórica** com seletor de mês e o botão que emenda o mês
+> seguinte, então dá para carregar out/2022 até hoje em sequência, parando
+> quando quiser. A fila não é uma tabela nova: cada clique é uma execução com
+> limite, e o estado é o mês que o cartão mostra.
 
 **Pronto quando:** o histórico completo está no banco para os painéis.
 

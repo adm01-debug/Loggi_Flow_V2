@@ -195,6 +195,85 @@ export function janelasMensais(inicio: string, fim: string): Janela[] {
   return janelas;
 }
 
+/**
+ * Etapa 055 — identificadores que tiveram ocorrência na janela. É o que decide
+ * quais envios o sync diário reprocessa, em vez de consultar a base inteira.
+ */
+export interface IdentificadoresAfetados {
+  readonly protocolos: ReadonlySet<string>;
+  readonly ctes: ReadonlySet<string>;
+  readonly nfs: ReadonlySet<string>;
+}
+
+/** Sem zeros à esquerda: `000123` e `123` são o mesmo número. */
+function semZeros(valor: string): string {
+  return valor.replace(/^0+(?=\d)/, "");
+}
+
+export function identificadoresAfetados(
+  fretes: readonly Pick<FreteDoLote, "cte" | "protocolo" | "nf">[],
+): IdentificadoresAfetados {
+  const protocolos = new Set<string>();
+  const ctes = new Set<string>();
+  const nfs = new Set<string>();
+  for (const frete of fretes) {
+    if (frete.protocolo) protocolos.add(frete.protocolo.trim());
+    if (frete.cte) {
+      ctes.add(frete.cte.trim());
+      ctes.add(semZeros(frete.cte.trim()));
+    }
+    if (frete.nf) nfs.add(semZeros(frete.nf.replace(/\D/g, "")));
+  }
+  return { protocolos, ctes, nfs };
+}
+
+/**
+ * A entrega é afetada quando a NF (do pedido) ou o código de rastreamento
+ * (protocolo/CT-e guardado no pedido) apareceu na janela.
+ */
+export function entregaAfetada(
+  entrega: {
+    readonly nfRemessa?: string | null;
+    readonly codigoRastreamento?: string | null;
+  },
+  afetados: IdentificadoresAfetados,
+): boolean {
+  const nf = semZeros((entrega.nfRemessa ?? "").replace(/\D/g, ""));
+  if (nf !== "" && afetados.nfs.has(nf)) return true;
+  const codigo = (entrega.codigoRastreamento ?? "").trim();
+  if (codigo === "") return false;
+  if (afetados.protocolos.has(codigo)) return true;
+  return afetados.ctes.has(codigo) || afetados.ctes.has(semZeros(codigo));
+}
+
+/** Primeiro mês da carga histórica: a operação começou com a RTE em out/2022. */
+export const MES_INICIAL_HISTORICO = "2022-10";
+
+/** `AAAA-MM` válido — a carga histórica (etapa 056) trabalha mês a mês. */
+export function mesValido(mes: string | null | undefined): string | null {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec((mes ?? "").trim());
+  return match ? `${match[1]}-${match[2]}` : null;
+}
+
+/** Janela de um mês fechado (`AAAA-MM`). */
+export function janelaDoMes(mes: string): Janela | null {
+  const valido = mesValido(mes);
+  if (!valido) return null;
+  const [ano, mesNumero] = valido.split("-").map(Number);
+  const inicio = iso(Date.UTC(ano, mesNumero - 1, 1));
+  const fimDoMes = Date.UTC(ano, mesNumero, 0);
+  return { inicio, fim: iso(fimDoMes) };
+}
+
+/** Mês seguinte a `AAAA-MM`. */
+export function proximoMes(mes: string): string | null {
+  const valido = mesValido(mes);
+  if (!valido) return null;
+  const [ano, mesNumero] = valido.split("-").map(Number);
+  const seguinte = new Date(Date.UTC(ano, mesNumero, 1));
+  return `${seguinte.getUTCFullYear()}-${String(seguinte.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
 /** Resultado de uma janela, para o log e para o relatório. */
 export interface ResumoJanela {
   readonly inicio: string;

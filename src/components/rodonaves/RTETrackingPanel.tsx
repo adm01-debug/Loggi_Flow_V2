@@ -44,6 +44,8 @@ export function RTETrackingPanel() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [page, setPage] = useState(1);
+  // Etapa 056: a carga histórica começa em out/2022 e avança um mês por vez.
+  const [histMes, setHistMes] = useState("2022-10");
 
   // Batch by params
   const [paramCnpj, setParamCnpj] = useState("");
@@ -162,6 +164,81 @@ export function RTETrackingPanel() {
   // Etapa 054: frete que viajou sem pedido fica visível na aba Lote até alguém
   // vincular a uma entrega (o sistema já sugere pelo NF/destinatário) ou
   // assumir que é ignorado.
+  const handleBackfill = (mes: string = histMes) => {
+    setHistMes(mes);
+    rte.backfillTracking({ mes, cnpjRemetente: batchCnpj });
+  };
+
+  const renderBackfill = () => {
+    const resultado = rte.backfillTrackingResult as
+      | {
+        mes?: string;
+        proximoMes?: string;
+        ctesImportados?: number;
+        fretesSemPedido?: number;
+        fretes?: number;
+        janelasVarridas?: number;
+        restantes?: number;
+      }
+      | undefined;
+    return (
+      <div className="rounded-lg border p-3 space-y-2">
+        <div className="flex items-center gap-2">
+          <Label className="shrink-0">Carga histórica (desde out/2022)</Label>
+          <Input
+            type="month"
+            value={histMes}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              setHistMes(e.target.value)}
+            className="w-40"
+          />
+          <Button
+            variant="outline"
+            onClick={() => handleBackfill()}
+            disabled={rte.isBackfillingTracking || !histMes}
+          >
+            <ListOrdered className="w-4 h-4 mr-2" />
+            {rte.isBackfillingTracking ? "Importando..." : "Importar mês"}
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Um mês por execução, para não estourar o limite de chamadas da RTE.
+        </p>
+        {resultado && (
+          <div className="text-sm space-y-1">
+            <p>
+              Mês <strong>{resultado.mes}</strong>: {resultado.fretes ?? 0} frete(s)
+              em {resultado.janelasVarridas ?? 0} janela(s),{" "}
+              {resultado.ctesImportados ?? 0} CT-e(s) no total.
+            </p>
+            {(resultado.fretesSemPedido ?? 0) > 0 && (
+              <p className="text-amber-600">
+                {resultado.fretesSemPedido} frete(s) sem pedido entraram na fila
+                de pendências abaixo.
+              </p>
+            )}
+            {(resultado.restantes ?? 0) > 0 && (
+              <p className="text-muted-foreground">
+                Restam {resultado.restantes} janela(s) deste mês — importe de novo
+                para concluir.
+              </p>
+            )}
+            {resultado.proximoMes && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handleBackfill(resultado.proximoMes!)}
+                disabled={rte.isBackfillingTracking}
+              >
+                Importar {resultado.proximoMes}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const renderFretesSemPedido = () => {
     const pendencias = rte.fretesSemPedido ?? [];
     if (rte.isLoadingFretesSemPedido) {
@@ -573,6 +650,7 @@ export function RTETrackingPanel() {
             </Button>
           </div>
           {renderScanSummary()}
+          {renderBackfill()}
           {renderFretesSemPedido()}
           {renderBatchResults(rte.batchResult || rte.trackBatchPaginatedResult)}
         </TabsContent>

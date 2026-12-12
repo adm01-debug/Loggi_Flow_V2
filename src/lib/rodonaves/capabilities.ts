@@ -139,6 +139,8 @@ const CAPABILITIES: readonly RTECapability[] = [
     fallback: "track-batch",
   },
   { action: "sync-tracking", gateway: "tracking", status: "liberado", escopo: "escrita" },
+  // Etapa 056: carga histórica mês a mês desde out/2022.
+  { action: "backfill-tracking", gateway: "tracking", status: "liberado", escopo: "escrita" },
   { action: "resolve-address", gateway: "tracking", status: "liberado" },
 
   // ---------- quotation ----------

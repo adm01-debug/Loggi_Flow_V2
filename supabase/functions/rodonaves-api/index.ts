@@ -82,9 +82,15 @@ import {
 import {
   AMOUNT_BY_PAGE_PEQUENO,
   dividirJanela,
+  entregaAfetada,
   fretesDoLote,
+  identificadoresAfetados,
   janelasDiarias,
+  janelaDoMes,
+  mesValido,
+  MES_INICIAL_HISTORICO,
   paginaRepetida,
+  proximoMes,
   PROFUNDIDADE_MAXIMA,
   resumoDaVarredura,
   type FreteDoLote,
@@ -1277,6 +1283,80 @@ async function registrarFretesAvulsos(
     comSugestao,
   });
   return { semPedido: linhas.length, comSugestao };
+}
+
+/**
+ * Etapa 056 — carga histórica. Varre a operação desde out/2022 **um mês por
+ * execução**, para não estourar o tempo da edge function nem o limite de
+ * chamadas da RTE: o chamador pede `mes` e recebe `proximoMes` para continuar.
+ * Cada janela diária usa `AmountByPage` pequeno (etapa 052) e o que não tem
+ * pedido entra em `fretes_sem_pedido` (etapa 054) — o painel então mostra
+ * histórico completo e a fila de fretes sem dono.
+ */
+async function backfillDoHistorico(
+  supabase: SupabaseAdmin,
+  params: Record<string, unknown>,
+  cnpjDefault: string,
+): Promise<Record<string, unknown>> {
+  const mes = mesValido(
+    typeof params.mes === "string" ? params.mes : null,
+  ) ?? MES_INICIAL_HISTORICO;
+  const janela = janelaDoMes(mes);
+  if (!janela) throw new Error(`Mês inválido para a carga histórica: ${params.mes}`);
+
+  const todas = janelasDiarias(janela.inicio, janela.fim);
+  const limite =
+    typeof params.limiteJanelas === "number" && params.limiteJanelas > 0
+      ? Math.min(Math.round(params.limiteJanelas), 90)
+      : todas.length;
+  // Limite de chamadas: cada janela diária é uma chamada (mais subdivisões
+  // quando vem cortada). O excedente volta como `continuaEm` para a próxima
+  // execução, em vez de a carga morrer no meio sem relatório.
+  const janelas = todas.slice(0, limite);
+
+  const taxIdRegistration =
+    typeof params.cnpjRemetente === "string" && params.cnpjRemetente.trim()
+      ? params.cnpjRemetente.trim()
+      : cnpjDefault;
+  const resumos: ResumoJanela[] = [];
+  const fretes: FreteDoLote[] = [];
+  for (const dia of janelas) {
+    const parte = await varreduraDoRastreio({
+      taxIdRegistration,
+      startDate: dia.inicio,
+      endDate: dia.fim,
+      amountByPage: params.amountByPage,
+    });
+    resumos.push(...parte.janelas);
+    fretes.push(...parte.fretes);
+  }
+
+  const pendentes = await registrarFretesAvulsos(supabase, fretes);
+  const afetados = identificadoresAfetados(fretes);
+  const ultima = janelas[janelas.length - 1];
+  const restantes = todas.length - janelas.length;
+  const resumo = resumoDaVarredura(resumos);
+  log.info("[rodonaves-api] Carga histórica concluída", {
+    mes,
+    ...resumo,
+    ctes: afetados.ctes.size,
+    ...pendentes,
+  });
+  return {
+    success: true,
+    mes,
+    proximoMes: proximoMes(mes),
+    janelasVarridas: janelas.length,
+    restantes,
+    continuaEm: restantes > 0 ? ultima?.fim ?? null : null,
+    ctesImportados: afetados.ctes.size,
+    protocolos: afetados.protocolos.size,
+    nfs: afetados.nfs.size,
+    fretesSemPedido: pendentes.semPedido,
+    fretesComSugestao: pendentes.comSugestao,
+    ...resumo,
+    resumos,
+  };
 }
 
 // NEW: Batch by occurrence date
@@ -2915,23 +2995,67 @@ Deno.serve(async (req) => {
         // Etapa 020: a transportadora e resolvida pelo codigo estavel, nao por
         // nome. Antes `.or(nome_fantasia.ilike.%rodonaves%)`: renomear o
         // cadastro fazia o cron parar de sincronizar em silencio.
-        const { data: entregas, error: fetchError } = await supabase
+        // Etapa 055: `modo: "ocorrencia"` é o cron diário. Ele varre a data de
+        // ocorrência das últimas horas e só reprocessa os envios que apareceram
+        // — um reagendamento em frete do mês passado entra no mesmo dia sem
+        // varrer a base inteira.
+        const modoOcorrencia = params.modo === "ocorrencia";
+
+        const consultaEntregas = supabase
           .from("entregas")
           .select(
             "id, nf_remessa, codigo_rastreamento, status, previsao_entrega, transportadora_id, transportadoras!inner(nome_fantasia, codigo_integracao)",
           )
           .eq("transportadoras.codigo_integracao", "rodonaves")
-          // Etapa 058: frete encerrado não volta a ser consultado. Entregue,
-          // devolvido ou cancelado já têm desfecho: cada consulta a mais gasta
-          // cota da RTE sem chance de mudar nada na operação.
-          .not(
+          .not("nf_remessa", "is", null);
+
+        // Etapa 058: frete encerrado não volta a ser consultado. Entregue,
+        // devolvido ou cancelado já têm desfecho: cada consulta a mais gasta
+        // cota da RTE sem chance de mudar nada na operação. No modo ocorrência a
+        // varredura é quem filtra, então o encerrado que voltou a ter evento é
+        // reaberto (item 2 da 058).
+        const { data: entregas, error: fetchError } = modoOcorrencia
+          ? await consultaEntregas
+          : await consultaEntregas.not(
             "status",
             "in",
             '("entregue","finalizado","devolvido","cancelado")',
-          )
-          .not("nf_remessa", "is", null);
+          );
 
         if (fetchError) throw fetchError;
+
+        let entregasDoSync = entregas || [];
+        if (modoOcorrencia) {
+          const diasJanela =
+            typeof params.diasJanela === "number" && params.diasJanela > 0
+              ? Math.min(Math.round(params.diasJanela), 7)
+              : 2;
+          const agora = new Date();
+          const inicioDaJanela = new Date(
+            agora.getTime() - diasJanela * 86_400_000,
+          );
+          const isoDaData = (data: Date) => data.toISOString().slice(0, 10);
+          const varredura = await varreduraDoRastreio({
+            taxIdRegistration: params.cnpjRemetente || cnpjDefault,
+            startDate: isoDaData(inicioDaJanela),
+            endDate: isoDaData(agora),
+            amountByPage: params.amountByPage,
+          });
+          const afetados = identificadoresAfetados(varredura.fretes);
+          entregasDoSync = entregasDoSync.filter((entrega) =>
+            entregaAfetada(
+              {
+                nfRemessa: entrega.nf_remessa,
+                codigoRastreamento: entrega.codigo_rastreamento,
+              },
+              afetados,
+            ),
+          );
+          log.info("[rodonaves-api] Sync por ocorrência", {
+            fretesNaJanela: varredura.fretes,
+            enviosAfetados: entregasDoSync.length,
+          });
+        }
 
         const dicionarioCodigos = await carregarDicionarioRodonaves();
         const cnpjRemetente = params.cnpjRemetente || cnpjDefault;
@@ -2946,7 +3070,7 @@ Deno.serve(async (req) => {
           motivo: string | null;
         }> = [];
 
-        for (const entrega of entregas || []) {
+        for (const entrega of entregasDoSync) {
           try {
             const trackingData = await trackShipment({
               taxIdRegistration: cnpjRemetente,
@@ -3206,7 +3330,23 @@ Deno.serve(async (req) => {
             );
           }
         }
-        result = { synced: updates.length, updates, reagendados };
+        result = {
+          synced: updates.length,
+          consultadas: entregasDoSync.length,
+          modo: modoOcorrencia ? "ocorrencia" : "completo",
+          updates,
+          reagendados,
+        };
+        break;
+      }
+
+      // ===== CARGA HISTÓRICA (etapa 056) =====
+      case "backfill-tracking": {
+        const supabase = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+        );
+        result = await backfillDoHistorico(supabase, params, cnpjDefault);
         break;
       }
 
