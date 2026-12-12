@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 import { z } from "zod";
 import { toast } from "sonner";
+import { RetomadaRascunho } from "@/components/common/RetomadaRascunho";
+import { useRascunhoArquivo } from "@/hooks/common/useRascunhoArquivo";
 
 interface ExcelImporterProps<T> {
   schema: z.ZodSchema<T>;
@@ -35,25 +37,19 @@ export function ExcelImporter<T>({
   const [isImporting, setIsImporting] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-    if (!selectedFile) return;
-    setFile(selectedFile);
-    setResult(null);
-    try {
-      const sheetNames = await getSheetNames(selectedFile);
-      setSheets(sheetNames);
-      if (sheetNames.length === 1) {
-        setSelectedSheet(sheetNames[0]);
-        await processSheet(selectedFile, sheetNames[0]);
-      }
-    } catch (err) {
-      toast.error(
-        "Não foi possível ler o arquivo Excel. Verifique se o formato é .xlsx ou .xls.",
-      );
-      console.error("Excel read error:", err);
-    }
-  };
+  // Etapa 092: a planilha escolhida fica guardada e pode ser retomada depois.
+  const abrirArquivoRef = useRef<((arquivo: File) => Promise<void>) | null>(null);
+  const {
+    pendente: arquivoPendente,
+    continuar: continuarArquivo,
+    comecarDeNovo: recomecarArquivo,
+    salvar: salvarArquivo,
+    concluir: concluirArquivo,
+  } = useRascunhoArquivo({
+    fluxo: `importacao-excel-${templateName}`,
+    aoRetomar: (arquivo) => abrirArquivoRef.current?.(arquivo),
+    ativo: result === null,
+  });
 
   const processSheet = async (f: File, sheet: string) => {
     setIsImporting(true);
@@ -72,6 +68,35 @@ export function ExcelImporter<T>({
     }
   };
 
+  const abrirArquivo = async (selectedFile: File) => {
+    setFile(selectedFile);
+    setResult(null);
+    try {
+      const sheetNames = await getSheetNames(selectedFile);
+      setSheets(sheetNames);
+      if (sheetNames.length === 1) {
+        setSelectedSheet(sheetNames[0]);
+        await processSheet(selectedFile, sheetNames[0]);
+      }
+    } catch (err) {
+      toast.error(
+        "Não foi possível ler o arquivo Excel. Verifique se o formato é .xlsx ou .xls.",
+      );
+      console.error("Excel read error:", err);
+    }
+  };
+
+  useEffect(() => {
+    abrirArquivoRef.current = abrirArquivo;
+  });
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0];
+    if (!selectedFile) return;
+    await abrirArquivo(selectedFile);
+    await salvarArquivo(selectedFile);
+  };
+
   const handleSheetChange = async (sheet: string) => {
     setSelectedSheet(sheet);
     if (file) await processSheet(file, sheet);
@@ -83,6 +108,7 @@ export function ExcelImporter<T>({
     setProgress(60);
     try {
       await onImport(result.success, result.successRows);
+      concluirArquivo();
       setProgress(100);
       setTimeout(() => {
         setFile(null);
@@ -100,6 +126,15 @@ export function ExcelImporter<T>({
 
   return (
     <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
+      {arquivoPendente && (
+        <RetomadaRascunho
+          fluxo="importação"
+          detalhe={arquivoPendente.nome}
+          salvoEm={arquivoPendente.salvoEm}
+          onContinuar={() => void continuarArquivo()}
+          onComecarDeNovo={recomecarArquivo}
+        />
+      )}
       <div className="flex gap-2">
         <label className="flex-1 sr-only">Selecione o arquivo Excel</label>
         <div className="relative group w-full">

@@ -28,6 +28,8 @@ const mocks = vi.hoisted(() => ({
   onStatusChange: vi.fn(),
 }));
 
+// Etapa 091: duplo de auth (o rascunho da coleta le o usuario logado).
+vi.mock("@/hooks/auth/useAuth", () => ({ useAuth: () => ({ user: { id: "u-teste" } }) }));
 vi.mock("@/integrations/supabase/client", () => {
   const apoio = (tabela: string, dados: () => unknown[]) => ({
     select: (...sel: unknown[]) => ({

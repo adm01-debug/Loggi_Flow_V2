@@ -475,11 +475,11 @@ O app tem `Stepper` e `StepProgress`, usados por duas páginas (`CotacaoMultiCan
 | 087 | Progresso sempre visível | Cada fluxo mostra "etapa 2 de 4" e o que falta, inclusive no celular | Usuário sabe quanto falta antes de começar |
 | 088 | Validação por etapa | Avançar valida apenas a etapa atual e mostra o erro no campo, não um toast genérico ao final | Erro aparece onde o usuário pode corrigir |
 | 089 | Voltar sem perder dados | Voltar uma etapa preserva o que foi digitado; os 19 campos de `CotacaoMultiCanal` (`useState` individual) passam para um estado de fluxo único | Ir e voltar entre etapas não apaga nada |
-| 090 | Rascunho da cotação | Estado da cotação salvo em armazenamento que sobrevive ao fechamento da aba (local, por usuário, com validade e limpeza no logout; `sessionStorage` morre com a aba e não serve) e no banco para o que já foi enviado, com retomada ao reabrir | Fechar a aba e voltar depois recupera a cotação |
-| 091 | Rascunho da coleta | Mesmo tratamento para o agendamento de coleta, sem guardar documento nem telefone no navegador | Rascunho volta sem levar dado pessoal para o aparelho |
-| 092 | Rascunho da importação | Arquivo e mapeamento de colunas preservados entre etapas e entre sessões | Importação de 2.000 linhas não recomeça do zero |
-| 093 | Retomada explícita | Ao reabrir um fluxo com rascunho: "Continuar de onde parou" ou "Começar de novo", nunca restaurar em silêncio | Usuário escolhe, não é surpreendido |
-| 094 | Sair pede confirmação | Qualquer navegação para fora de um fluxo com dados pede confirmação, usando o mesmo `useConfirm` | Nenhum fluxo abandonado por clique no menu |
+| ✅ 090 | Rascunho da cotação | Estado da cotação salvo em armazenamento que sobrevive ao fechamento da aba (local, por usuário, com validade e limpeza no logout; `sessionStorage` morre com a aba e não serve) e no banco para o que já foi enviado, com retomada ao reabrir | Fechar a aba e voltar depois recupera a cotação |
+| ✅ 091 | Rascunho da coleta | Mesmo tratamento para o agendamento de coleta, sem guardar documento nem telefone no navegador | Rascunho volta sem levar dado pessoal para o aparelho |
+| ✅ 092 | Rascunho da importação | Arquivo e mapeamento de colunas preservados entre etapas e entre sessões | Importação de 2.000 linhas não recomeça do zero |
+| ✅ 093 | Retomada explícita | Ao reabrir um fluxo com rascunho: "Continuar de onde parou" ou "Começar de novo", nunca restaurar em silêncio | Usuário escolhe, não é surpreendido |
+| ✅ 094 | Sair pede confirmação | Qualquer navegação para fora de um fluxo com dados pede confirmação, usando o mesmo `useConfirm` | Nenhum fluxo abandonado por clique no menu |
 | 095 | Falha no meio do fluxo | Erro em uma etapa mantém as anteriores concluídas e oferece repetir só a que falhou (hoje `CotacaoMultiCanal` só mostra `toast.error`) | Falha de rede não zera o progresso |
 | 096 | Progresso de operação longa | Disparo multicanal e importação mostram progresso real por item, com contagem de sucesso e falha, e permitem acompanhar sem travar a tela | Operação de 50 itens é acompanhável |
 | 097 | Operação longa cancelável | Cancelar interrompe o que ainda não foi enviado e informa o que já saiu | Usuário interrompe sem medo |
@@ -492,6 +492,18 @@ O app tem `Stepper` e `StepProgress`, usados por duas páginas (`CotacaoMultiCan
 | 104 | Reset de senha coerente | `/aprovacao-reset-senha` e as telas de recuperação seguem o mesmo padrão de etapas e Voltar | Fluxo de senha igual ao resto do app |
 | 105 | Conciliação com rascunho real | O status "rascunho" de conciliação ganha retomada na interface (hoje só existe no dado) | Conciliação longa é feita em duas sessões |
 | 106 | Testes dos fluxos | Para cada fluxo: avançar, voltar sem perder dado, sair com confirmação, retomar rascunho | Quatro casos por fluxo, verdes |
+> **Lote fechado em 2026-12-12 — rascunho e retomada (090–094).** Evidência conferida arquivo a arquivo:
+
+| # | Onde está |
+| --- | --- |
+| 090 | `src/lib/rascunhoFluxo.ts` (guarda em `localStorage` por `fluxo:userId`, validade de 7 dias, descarta rascunho vencido/corrompido e tolera armazenamento indisponível); `src/hooks/common/useRascunhoFluxo.ts` (lê uma vez, não sobrescreve rascunho pendente, grava com atraso); ligado em `CotacaoMultiCanal.tsx` nos 11 campos da cotação; `useAuth.tsx:231` limpa todos os rascunhos no logout |
+| 091 | `PickupDialog.tsx` guarda a coleta nova em rascunho com `useRascunhoFluxo({ fluxo: "coleta-nova" })`; a lista `CAMPOS_FORA_DO_RASCUNHO` remove documento, telefone, e-mail e contato antes de gravar; edição de coleta existente não gera rascunho (`ativo` falso) |
+| 092 | `src/lib/rascunhoArquivo.ts` guarda o arquivo em IndexedDB (o `localStorage` não cabe 2.000 linhas); `src/hooks/common/useRascunhoArquivo.ts` e `CSVImporter.tsx`/`ExcelImporter.tsx` salvam o arquivo escolhido, oferecem retomar e apagam ao concluir a importação; `useAuth.tsx:236` limpa a loja no logout. Não existe tela de mapeamento de colunas: os dois importadores casam pelo cabeçalho, então não há mapeamento a guardar; se essa tela for criada, o mesmo hook guarda junto |
+| 093 | `src/components/common/RetomadaRascunho.tsx` — aviso "Rascunho de … salvo em …" com "Continuar de onde parei" e "Começar de novo", usado nos quatro fluxos; nada volta sozinho |
+| 094 | `useConfirmExit` (etapa 075) ligado em `CotacaoMultiCanal.tsx` com o texto "A cotação em andamento fica salva como rascunho para você continuar depois"; `PickupDialog` já sai pela guarda de formulário sujo (`useDirtyDialogGuard`, etapa 076) |
+
+Testes: `src/lib/rascunhoFluxo.test.ts` (6), `src/hooks/common/useRascunhoFluxo.test.tsx` (5), `src/components/common/RetomadaRascunho.test.tsx` (2), `src/lib/rascunhoArquivo.test.ts` (2) — 15 verdes; `PickupDialog.test.tsx` e `PickupDialog.cobertura.test.tsx` ganharam o duplo de `useAuth` e seguem verdes (24 casos).
+
 ## Fase 6 — Feedback visual, transições e estados (107–130)
 
 O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `EmptyState` (31 páginas). O que falta é coerência: dois sistemas de aviso (133 importações de um, 19 de outro), 268 avisos de erro — 83 começando com "Erro" sem dizer o quê —, `Skeleton` em 4 páginas e nenhuma atualização otimista.

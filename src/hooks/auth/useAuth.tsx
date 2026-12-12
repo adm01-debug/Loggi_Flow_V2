@@ -8,6 +8,8 @@ import {
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { authService, Profile } from "@/services/api/authService";
+import { limparTodosOsRascunhos } from "@/lib/rascunhoFluxo";
+import { limparTodosOsArquivosRascunho } from "@/lib/rascunhoArquivo";
 import { CHAVE_SESSAO } from "@/lib/chaveSessao";
 import { useSessaoEntreAbas } from "@/hooks/auth/useSessaoEntreAbas";
 
@@ -230,6 +232,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     await authService.signOut();
+    // Etapa 090: rascunho pertence ao usuario que saiu, nunca ao proximo.
+    limparTodosOsRascunhos();
+    void limparTodosOsArquivosRascunho();
     setUser(null);
     setSession(null);
     setProfile(null);
