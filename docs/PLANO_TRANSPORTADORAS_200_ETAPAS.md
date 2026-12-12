@@ -1914,11 +1914,17 @@ custo de API). `ufDoCep` cobre 27 UFs em 9 testes Deno; `RTEMalhaPanel` em 3 tes
 
 ### 094 — Rota interna e prazo realista
 
-- [ ] Número de halls e hubs (ex.: D48) como fator de prazo
-- [ ] Média real de dias por rota a partir do histórico
-- [ ] Comparar com o prazo cotado
+- [x] Número de halls e hubs (ex.: D48) como fator de prazo
+- [x] Média real de dias por rota a partir do histórico
+- [x] Comparar com o prazo cotado
 
 **Pronto quando:** a previsão usa o desempenho real da rota.
+
+**Feito:** `_shared/prazoRealista.ts` calcula média/mediana de dias e atraso médio por UF a partir de
+`entregas` entregues, extrai o fator de halls do nome da unidade (D48 → 1 hall extra, teto de 3) e compara
+previsão cotada + halls com a média real (`ok`, `otimista`, `pessimista`, `sem_historico`). Painel
+`RTEPrazoRealPanel` na aba Conta mostra média, mediana e atraso por destino, com aviso quando a amostra é
+menor que 3 entregas — amostra pequena não vira promessa de prazo.
 
 ### 095 — Autoatendimento `[RTE]`
 

@@ -14,6 +14,7 @@ import { RTEGatewayHealthPanel } from "@/components/rodonaves/RTEGatewayHealthPa
 import { RTEFreightAnomalies } from "@/components/rodonaves/RTEFreightAnomalies";
 import { RTEContaPanel } from "@/components/rodonaves/RTEContaPanel";
 import { RTEMalhaPanel } from "@/components/rodonaves/RTEMalhaPanel";
+import { RTEPrazoRealPanel } from "@/components/rodonaves/RTEPrazoRealPanel";
 import {
   Activity,
   Truck,
@@ -229,6 +230,8 @@ export default function GestaoRodonaves() {
               <RTEContaPanel />
               {/* Etapa 093: malha por UF e revisao mensal. */}
               <RTEMalhaPanel />
+              {/* Etapa 094: prazo real por UF a partir do historico. */}
+              <RTEPrazoRealPanel />
             </div>
             </TabsContent>
           </div>

@@ -23,3 +23,4 @@ export * from "./contaRte";
 export * from "./cadastroDestinatario";
 export * from "./malhaCep";
 export * from "./coberturaEstados";
+export * from "./prazoRealista";

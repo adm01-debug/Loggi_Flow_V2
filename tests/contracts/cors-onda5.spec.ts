@@ -9,7 +9,9 @@ import { join } from "node:path";
 // quando ela esta na allowlist.
 const FUNCOES: Record<string, number> = {
   "resend-email": 4, // +1: o 429 do rate limit (07-09)
-  "whatsapp-notification": 16, // +1: 401 do requireUser (07-06) / +1: o 429 do rate limit (07-09)
+  // +3: o comprovante sob pedido (etapa 068): 400 sem entrega_id, 404 sem
+  // comprovante e 409 com link vencido — todas com os headers resolvidos.
+  "whatsapp-notification": 19, // +1: 401 do requireUser (07-06) / +1: o 429 do rate limit (07-09)
   "push-send": 12, // +2: as duas respostas da acao public-key (ficha 05-06)
   "new-device-alert": 5, // +1: o 429 do rate limit (07-09)
   "send-password-reset": 11, // +1: o 429 do rate limit (07-09)
