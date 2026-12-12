@@ -22,6 +22,7 @@ import {
 } from "../_shared/carrierGateway.ts";
 import { DEFAULT_CARRIER_ADAPTERS } from "../_shared/carrierRegistry.ts";
 import { claimIdempotencyKey } from "../_shared/idempotency.ts";
+import { registrarChamadaDeTransportadora } from "../_shared/carrierApiCalls.ts";
 import type { CarrierSlug } from "../_shared/carrierAdapter.ts";
 import {
   PREFIXO_FLAGS_CARRIER,
@@ -193,6 +194,8 @@ export async function handler(req: Request): Promise<Response> {
     ? await ehAdmin(auth.claims.sub)
     : undefined;
 
+  const inicioDaChamada = Date.now();
+
   const resultado = await routeCarrierRequest({
     adapters: DEFAULT_CARRIER_ADAPTERS,
     body: { ...pedido, idempotencyKey: chaveInformada },
@@ -216,6 +219,52 @@ export async function handler(req: Request): Promise<Response> {
     carrier: pedido.carrier,
     operation: pedido.operation,
   });
+
+  // Etapa 032 do plano de transportadoras: uma linha por chamada em
+  // `carrier_api_calls`, para a tela conseguir responder "por que essa cotacao
+  // falhou ontem". Best-effort: sem tabela ou sem env, a resposta segue igual.
+  const latenciaMs = Date.now() - inicioDaChamada;
+  const corpoDaResposta = resultado.body as {
+    carrier?: unknown;
+    operation?: unknown;
+    ok?: unknown;
+    error?: { code?: unknown; message?: unknown } | null;
+    code?: unknown;
+    message?: unknown;
+  };
+  const transportadora = typeof corpoDaResposta.carrier === "string"
+    ? corpoDaResposta.carrier
+    : typeof pedido.carrier === "string"
+    ? pedido.carrier
+    : null;
+  const operacao = typeof corpoDaResposta.operation === "string"
+    ? corpoDaResposta.operation
+    : typeof pedido.operation === "string"
+    ? pedido.operation
+    : null;
+  if (transportadora && operacao) {
+    const codigoDoErro = typeof corpoDaResposta.error?.code === "string"
+      ? corpoDaResposta.error.code
+      : typeof corpoDaResposta.code === "string"
+      ? corpoDaResposta.code
+      : undefined;
+    const mensagemDoErro = typeof corpoDaResposta.error?.message === "string"
+      ? corpoDaResposta.error.message
+      : typeof corpoDaResposta.message === "string"
+      ? corpoDaResposta.message
+      : undefined;
+    await registrarChamadaDeTransportadora({
+      carrier: transportadora,
+      operation: operacao,
+      statusCode: resultado.status,
+      ok: corpoDaResposta.ok === true,
+      latencyMs,
+      errorCode: codigoDoErro,
+      errorMessage: mensagemDoErro,
+      userId: auth.claims.sub,
+      requestId,
+    });
+  }
 
   const resposta = jsonResponse(req, resultado);
   resposta.headers.set(REQUEST_ID_HEADER, requestId);
