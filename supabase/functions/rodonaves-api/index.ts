@@ -153,6 +153,8 @@ import {
   type EnderecoResolvido,
 } from "../_shared/rodonaves-address.ts";
 import { log } from "../_shared/logger.ts";
+import { invokeFunction } from "../_shared/invokeFunction.ts";
+import { telefoneValido } from "../_shared/telefone.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { mapWithLimit, withFallback } from "./fallback.ts";
@@ -2860,6 +2862,18 @@ async function validateCustomerForQuotation(p: Record<string, unknown>) {
 // MAIN HANDLER
 // ==========================================
 
+/**
+ * Etapa 061/166: telefone do cliente para avisar o reagendamento. O embed de
+ * `clientes` pode voltar como objeto ou array, dependendo da relacao.
+ */
+function telefoneDoCliente(entrega: unknown): string | null {
+  const bruto = (entrega as { cliente?: unknown } | null)?.cliente;
+  const cliente = Array.isArray(bruto) ? bruto[0] : bruto;
+  const telefone = (cliente as { contato_telefone?: string | null } | undefined)
+    ?.contato_telefone;
+  return telefone ?? null;
+}
+
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
 
@@ -3648,7 +3662,7 @@ Deno.serve(async (req) => {
         const consultaEntregas = supabase
           .from("entregas")
           .select(
-            "id, nf_remessa, codigo_rastreamento, status, previsao_entrega, transportadora_id, transportadoras!inner(nome_fantasia, codigo_integracao)",
+            "id, nf_remessa, codigo_rastreamento, numero_entrega, status, previsao_entrega, transportadora_id, cliente:clientes(contato_telefone), transportadoras!inner(nome_fantasia, codigo_integracao)",
           )
           .eq("transportadoras.codigo_integracao", "rodonaves")
           .not("nf_remessa", "is", null);
@@ -3708,6 +3722,7 @@ Deno.serve(async (req) => {
           status: string;
           lastEvent: string;
         }> = [];
+        let reagendadosAvisados = 0;
         const reagendados: Array<{
           id: string;
           previsao_entrega: string;
@@ -3965,6 +3980,33 @@ Deno.serve(async (req) => {
                   previsao_entrega: reagendamento.novaData,
                   motivo: reagendamento.motivo,
                 });
+
+                // Etapa 061 (item 3) / 166 (itens 1 e 2): a data nova so evita
+                // viagem perdida se o cliente souber. A flag, o teto de avisos
+                // por envio e a validacao da data ficam na edge; aqui so
+                // decidimos se existe telefone para chamar.
+                const telefoneDoAviso = telefoneDoCliente(entrega);
+                if (telefoneValido(telefoneDoAviso)) {
+                  const aviso = await invokeFunction("whatsapp-notification", {
+                    action: "send_reschedule_notice",
+                    phone: telefoneDoAviso,
+                    entrega_id: entrega.id,
+                    variables: {
+                      numero: String(entrega.numero_entrega ?? ""),
+                      previsao_nova: reagendamento.novaData,
+                      previsao_anterior: previsaoAtual ?? "",
+                      motivo: reagendamento.motivo ?? "",
+                    },
+                  });
+                  if (aviso.ok) {
+                    reagendadosAvisados += 1;
+                  } else {
+                    log.warn("[rodonaves-api] Aviso de reagendamento nao enviado", {
+                      entrega: entrega.id,
+                      motivo: aviso.reason ?? aviso.error ?? "desconhecido",
+                    });
+                  }
+                }
               }
             }
           } catch (trackErr) {
@@ -3980,6 +4022,7 @@ Deno.serve(async (req) => {
           modo: modoOcorrencia ? "ocorrencia" : "completo",
           updates,
           reagendados,
+          reagendadosAvisados,
         };
         break;
       }

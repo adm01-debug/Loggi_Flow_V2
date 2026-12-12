@@ -9,6 +9,7 @@ type WhatsAppAction =
   | "send_delivery_notification"
   | "send_delivery_receipt"
   | "send_pickup_instructions"
+  | "send_reschedule_notice"
   | "send_collection_alert"
   | "send_custom";
 
@@ -90,6 +91,20 @@ export function useWhatsAppNotification() {
   const sendDeliveryConfirmation = (phone: string, entregaId: string) =>
     sendNotification({ action: "send_delivery_notification", phone, entrega_id: entregaId });
 
+  // Etapa 166: a data nova do reagendamento precisa chegar ao cliente antes
+  // dele sair para o endereco na data antiga.
+  const sendRescheduleNotice = (
+    phone: string,
+    entregaId: string,
+    variables?: { previsao_nova?: string; previsao_anterior?: string; motivo?: string },
+  ) =>
+    sendNotification({
+      action: "send_reschedule_notice",
+      phone,
+      entrega_id: entregaId,
+      variables,
+    });
+
   const sendCollectionAlert = (phone: string, coletaId: string) =>
     sendNotification({ action: "send_collection_alert", phone, coleta_id: coletaId });
 
@@ -104,6 +119,7 @@ export function useWhatsAppNotification() {
     sendDeliveryConfirmation,
     sendDeliveryReceipt,
     sendPickupInstructions,
+    sendRescheduleNotice,
     sendCollectionAlert,
     sendCustomMessage,
   };

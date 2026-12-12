@@ -12,6 +12,10 @@ import {
   mensagemDeRetirada,
   unidadeDeRetirada,
 } from "../_shared/unidadeRetirada.ts";
+import {
+  mensagemDeReagendamento,
+  podeAvisarReagendamento,
+} from "../_shared/avisoReagendamento.ts";
 
 interface WhatsAppRequest {
   action:
@@ -19,6 +23,7 @@ interface WhatsAppRequest {
     | "send_delivery_notification"
     | "send_delivery_receipt"
     | "send_pickup_instructions"
+    | "send_reschedule_notice"
     | "send_collection_alert"
     | "send_delay_alert"
     | "send_normalization_alert"
@@ -347,6 +352,75 @@ serve(async (req) => {
         break;
       }
 
+      case "send_reschedule_notice": {
+        if (!body.entrega_id) {
+          return new Response(
+            JSON.stringify({ success: false, error: "entrega_id required" }),
+            {
+              status: 400,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        const { data: entrega } = await supabase
+          .from("entregas")
+          .select("numero_entrega, previsao_entrega")
+          .eq("id", body.entrega_id)
+          .maybeSingle();
+
+        if (!entrega) {
+          return new Response(
+            JSON.stringify({ success: false, error: "Delivery not found" }),
+            {
+              status: 404,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        // Etapa 166 (item 2): teto de avisos por envio. A contagem sai de
+        // `notificacoes_envio`, que e onde a operacao ja enxerga o que saiu —
+        // sem isso cada evento de reagendamento viraria uma mensagem nova.
+        const { count } = await supabase
+          .from("notificacoes_envio")
+          .select("id", { count: "exact", head: true })
+          .eq("entrega_id", body.entrega_id)
+          .eq("gatilho", "reagendamento");
+
+        if (!podeAvisarReagendamento({ jaEnviados: count ?? 0 })) {
+          return new Response(
+            JSON.stringify({ success: true, skipped: "limite_de_avisos" }),
+            { headers: { ...headers, "Content-Type": "application/json" } },
+          );
+        }
+
+        const texto = mensagemDeReagendamento({
+          numeroEntrega: entrega.numero_entrega,
+          // O sync manda a data que veio no evento; o pedido e so o fallback.
+          previsaoNova: body.variables?.previsao_nova ?? entrega.previsao_entrega,
+          previsaoAnterior: body.variables?.previsao_anterior ?? null,
+          motivo: body.variables?.motivo ?? null,
+        });
+
+        if (!texto) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "Sem data nova valida para avisar o cliente",
+            }),
+            {
+              status: 409,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        templateName = "reschedule_notice";
+        message = texto;
+        break;
+      }
+
       case "send_collection_alert": {
         if (!body.coleta_id) {
           return new Response(
@@ -468,6 +542,33 @@ serve(async (req) => {
           headers: { ...headers, "Content-Type": "application/json" },
         },
       );
+    }
+
+    // Etapa 166: o aviso de reagendamento entra na fila de auditoria para o
+    // teto por envio conseguir contar (destinatario sem telefone — dado pessoal
+    // nao precisa estar na trilha).
+    if (body.action === "send_reschedule_notice" && body.entrega_id) {
+      const { error: filaErro } = await supabase.from("notificacoes_envio").insert({
+        entrega_id: body.entrega_id,
+        canal: "whatsapp",
+        gatilho: "reagendamento",
+        destinatario: "cliente",
+        destinatario_tipo: "cliente",
+        status: "enviado",
+        enviado_em: new Date().toISOString(),
+        payload: {
+          previsao_nova: body.variables?.previsao_nova ?? null,
+          previsao_anterior: body.variables?.previsao_anterior ?? null,
+          motivo: body.variables?.motivo ?? null,
+        },
+      });
+      // A fila e consequencia do envio: falhar aqui nao desfaz a mensagem.
+      if (filaErro) {
+        log.warn("whatsapp-notification: fila de reagendamento nao gravada", {
+          entregaId: body.entrega_id,
+          error: filaErro.message,
+        });
+      }
     }
 
     // Log the notification

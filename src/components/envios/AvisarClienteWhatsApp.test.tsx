@@ -130,6 +130,25 @@ describe("AvisarClienteWhatsApp", () => {
     );
   });
 
+  it("entrega em ocorrencia oferece avisar o reagendamento (etapa 166)", async () => {
+    render(
+      <AvisarClienteWhatsApp
+        entregaId="e-9"
+        telefone="41999998888"
+        status="ocorrencia"
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /avisar reagendamento/i }),
+    );
+    await waitFor(() => expect(invokeMock).toHaveBeenCalledTimes(1));
+    expect(invokeMock.mock.calls[0][1].body).toMatchObject({
+      action: "send_reschedule_notice",
+      phone: "41999998888",
+      entrega_id: "e-9",
+    });
+  });
+
   it("sem telefone o item fica desabilitado e nao invoca a edge function", () => {
     render(
       <AvisarClienteWhatsApp

@@ -1320,7 +1320,7 @@ com protocolo (`book`) e comprovante (`proof`).
 
 - [x] Ler `NewDateSchedule` e `Reason` dos eventos
 - [x] Atualizar a previsão da entrega e registrar o motivo
-- [ ] Avisar o cliente (etapa 166)
+- [x] Avisar o cliente (etapa 166)
 
 > **Executado em 2026-12-12.** A RTE manda a nova data combinada no próprio
 > evento (`NewDateSchedule`, com `Reason`): o normalizador descartava os dois e
@@ -1329,7 +1329,7 @@ com protocolo (`book`) e comprovante (`proof`).
 > reagendamentos do mais recente ao mais antigo em ISO (data local da RTE,
 > `-03:00`), e o `sync-tracking` grava `entregas.previsao_entrega` só quando a
 > data realmente muda — o retorno do sync passou a trazer `reagendados` com o
-> motivo. O aviso ao cliente depende da etapa 166.
+> motivo. O aviso ao cliente foi feito na etapa 166 (`send_reschedule_notice`).
 
 **Pronto quando:** nova data aparece no pedido sem digitação.
 
@@ -2614,11 +2614,26 @@ Deno.
 
 ### 166 — Aviso de atraso e reagendamento
 
-- [ ] Atraso previsto ou novo prazo → mensagem com nova data
-- [ ] Limite de mensagens por envio
+- [x] Atraso previsto ou novo prazo → mensagem com nova data
+- [x] Limite de mensagens por envio
 - [ ] Preferência de canal do cliente
 
 **Pronto quando:** atraso chega ao cliente antes da reclamação.
+
+**Feito (itens 1 e 2):** `_shared/avisoReagendamento.ts` monta a mensagem com a data nova, a data anterior
+e o motivo e se recusa a gerar texto sem data válida (`mensagemDeReagendamento` devolve `null`) — mensagem
+sem a data nova não muda a decisão de ninguém. `podeAvisarReagendamento` aplica o teto de **3 avisos por
+envio** (`LIMITE_AVISOS_POR_ENVIO`): sem ele, cada evento de reagendamento viraria uma mensagem nova no
+mesmo pedido. A edge `whatsapp-notification` ganhou a ação `send_reschedule_notice`, que conta os avisos
+anteriores em `notificacoes_envio` (gatilho `reagendamento`), grava a linha depois do envio — sem telefone,
+porque dado pessoal não precisa estar na trilha — e devolve `skipped: "limite_de_avisos"` quando o teto já
+estourou. O `sync-tracking` da `rodonaves-api` dispara o aviso no mesmo ciclo em que grava a previsão nova,
+só quando existe telefone em `clientes.contato_telefone`, e o retorno do sync passou a trazer
+`reagendadosAvisados`; falha de envio não derruba a sincronização. No detalhe da entrega em ocorrência, o
+menu **Avisar Cliente** ganhou o item *Avisar reagendamento*. 5 blocos Deno e 1 teste de tela.
+
+**Pendente (item 3):** preferência de canal do cliente — hoje o canal é sempre WhatsApp; precisa de campo
+de preferência no cadastro do cliente antes de qualquer escolha automática.
 
 ### 167 — Confirmação de endereço e presença
 
