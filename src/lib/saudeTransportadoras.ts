@@ -112,12 +112,44 @@ export function operacaoDeTeste(
  * API recusa por dado faltando ela responde 4xx, o que já prova que o link e a
  * credencial chegaram lá.
  */
+/** Origem que a Braspress exige para cotar (CEP e CNPJ do remetente). */
+export interface OrigemParaTeste {
+  cep: string;
+  cnpj: string;
+}
+
 export function payloadDeTeste(
   slug: string,
   cep: string,
+  origem?: OrigemParaTeste | null,
 ): Record<string, unknown> {
   if (slug === "rodonaves") return { cep };
+  if (slug === "braspress") return payloadCotacaoBraspress(cep, origem);
   return {};
+}
+
+/**
+ * Corpo de cotação Braspress usado só para provar a conexão. Sem origem
+ * cadastrada devolve `{}`: a edge recusa antes de chamar a transportadora, e a
+ * tela mostra esse motivo em vez de um "conectado" falso.
+ */
+function payloadCotacaoBraspress(
+  cep: string,
+  origem?: OrigemParaTeste | null,
+): Record<string, unknown> {
+  if (!origem?.cep || !origem?.cnpj) return {};
+  return {
+    cepOrigem: origem.cep,
+    cepDestino: cep,
+    cnpjRemetente: origem.cnpj,
+    cnpjDestinatario: origem.cnpj,
+    peso: 1,
+    volumes: 1,
+    vlrMercadoria: 100,
+    tipoFrete: "1",
+    modal: "R",
+    cubagem: [{ comprimento: 40, largura: 30, altura: 20, volumes: 1 }],
+  };
 }
 
 export function situacaoDaIntegracao(
@@ -138,7 +170,8 @@ export function cruzarIntegracoes(
 ): LinhaIntegracao[] {
   const porSlug = new Map<string, CadastroTransportadora>();
   for (const cadastro of cadastros) {
-    if (cadastro.codigo_integracao) porSlug.set(cadastro.codigo_integracao, cadastro);
+    if (cadastro.codigo_integracao)
+      porSlug.set(cadastro.codigo_integracao, cadastro);
   }
 
   const linhas: LinhaIntegracao[] = catalogo.map((entrada) => {
@@ -219,7 +252,9 @@ export function classificarTeste(envelope: EnvelopeDeTeste): ResultadoDoTeste {
   const erro = envelope.error ?? undefined;
   const status = erro?.httpStatus;
   const latencia =
-    typeof envelope.latency_ms === "number" ? ` em ${envelope.latency_ms} ms` : "";
+    typeof envelope.latency_ms === "number"
+      ? ` em ${envelope.latency_ms} ms`
+      : "";
 
   if (envelope.ok) {
     return {
@@ -245,7 +280,12 @@ export function classificarTeste(envelope: EnvelopeDeTeste): ResultadoDoTeste {
     };
   }
 
-  if (status !== undefined && status >= 400 && status < 500 && !erro?.retryable) {
+  if (
+    status !== undefined &&
+    status >= 400 &&
+    status < 500 &&
+    !erro?.retryable
+  ) {
     return {
       estado: "respondeu_com_erro",
       titulo: TITULO.respondeu_com_erro,
@@ -259,7 +299,8 @@ export function classificarTeste(envelope: EnvelopeDeTeste): ResultadoDoTeste {
     return {
       estado: "instavel",
       titulo: TITULO.instavel,
-      detalhe: erro?.message || "Instabilidade da transportadora; vale repetir.",
+      detalhe:
+        erro?.message || "Instabilidade da transportadora; vale repetir.",
     };
   }
 
