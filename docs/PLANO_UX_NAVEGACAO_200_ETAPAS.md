@@ -466,7 +466,7 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 | ✅ 126 | Convite para instalar no momento certo | `InstallPrompt` só após uso recorrente, dispensável e lembrado | Nenhum convite no primeiro minuto |
 | ✅ 127 | Alvos e foco visíveis | Contorno de foco visível em todos os controles de navegação (menu, Voltar, trilha, bottom nav), inclusive em fundo escuro | Navegação por teclado é visível em qualquer tema |
 | ✅ 128 | Resposta ao toque | Retorno visual imediato em item de menu, linha de tabela e botão no celular (sem esperar a rota trocar) | Toque nunca parece ignorado |
-| 129 | Contraste nos elementos de navegação | Revisar os textos minúsculos e os cinzas de baixo contraste usados na trilha, no menu e nos rótulos da bottom nav | Elementos de navegação passam na verificação de contraste |
+| ✅ 129 | Contraste nos elementos de navegação | Revisar os textos minúsculos e os cinzas de baixo contraste usados na trilha, no menu e nos rótulos da bottom nav | Elementos de navegação passam na verificação de contraste |
 | ✅ 130 | Testes de estado | Para as 10 telas principais: carregando, vazio, erro e cheio renderizam o componente certo | Quatro estados verdes por tela |
 ## Fase 7 — Teclado, busca e atalhos (131–148)
 
@@ -1893,3 +1893,14 @@ Convertidos para `ResponsiveTable` (cartão no celular, tabela no desktop):
 `melhorenvio/`, `admin/TelemetryViewer`, `audit/`, `automation/`, `predictions/`, `labels/`), todos
 com 2 a 17 colunas. Próximo lote: `LoginAttemptsLog` (7), `AutomationAuditLogsPanel` (7),
 `RuleExecutionLogs` (7), `RateLimitDashboardPanel` (6), `TelemetryViewer` (6).
+
+## Evidência da etapa 129 (auditoria desta sessão)
+
+**Contraste nos elementos de navegação.** `src/index.css` define `--nav-foreground` por tema
+(dark `215 25% 72%` na linha 100, claro `215 25% 30%` na 142, alto contraste `0 0% 100%` na 154 e
+alto contraste claro `215 16% 10%` na 167) e o Tailwind expõe como `text-nav-foreground`
+(`tailwind.config.ts:46`). Contraste calculado pela fórmula WCAG sobre `--background` de cada tema:
+escuro 9,05:1 · claro 8,70:1 · alto contraste escuro 21,0:1 · alto contraste claro 17,67:1 — todos
+acima dos 4,5:1 exigidos para texto normal. Quem consome o tom: barra inferior, trilha e Voltar
+(`contrasteNavegacao.test.ts`, 27 testes verdes junto com os testes de foco e alto contraste), e o
+rótulo da barra inferior subiu de 10 para 11 px.
