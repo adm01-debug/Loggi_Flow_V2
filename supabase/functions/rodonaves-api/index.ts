@@ -47,6 +47,8 @@ import {
   resumoCotacao,
   tipoPorDocumento,
   validadeDaCotacao,
+  coberturaBloqueiaCotacao,
+  mensagemForaDeCobertura,
 } from "../_shared/rodonaves-quotation.ts";
 import {
   extraiMalha,
@@ -692,10 +694,32 @@ async function checkCoverage(rawZip: string, cnpjs: readonly string[] = []) {
   }
 }
 
+/** TTL da cobertura: a malha muda pouco, e cotar custa mais que ler o cache. */
+const COBERTURA_TTL_SEGUNDOS = 7 * 24 * 3600;
+
+/**
+ * Cobertura com cache (etapa 048). A consulta de malha exige resolver o CEP e
+ * chamar o unittocity; sem cache cada cotacao pagaria duas chamadas extras.
+ * `covered === null` (malha indisponivel) nao entra no cache.
+ */
+async function coberturaDoDestino(rawZip: string, cnpj: string) {
+  const zip = String(rawZip ?? "").replace(/\D/g, "");
+  const chave = `rte_cobertura_${zip}_${cnpj}`;
+  const redis = getRedisClient();
+  if (redis) {
+    const cache = await redis.get(chave);
+    if (cache) return cache as Awaited<ReturnType<typeof checkCoverage>>;
+  }
+  const cobertura = await checkCoverage(zip, cnpj ? [cnpj] : []);
+  if (redis && cobertura.covered !== null) {
+    await redis.set(chave, cobertura, { ex: COBERTURA_TTL_SEGUNDOS });
+  }
+  return cobertura;
+}
+
 // ==========================================
 // R7 — HEALTH CHECK DOS GATEWAYS
 // ==========================================
-
 const HEALTH_TARGETS: Array<{ name: string; base: string; path: string }> = [
   { name: "tracking", base: TRACKING_GATEWAY, path: "/api/healthcheck" },
   // QUOTATION_GATEWAY e CUSTOMER_GATEWAY só publicam o healthcheck em
@@ -2115,6 +2139,22 @@ Deno.serve(async (req) => {
           if (cached) {
             log.info(`[Cache] Cache hit for ${cacheKey}`);
             return corsResponse(cached, { "X-Cache": "HIT" });
+          }
+        }
+
+        // Etapa 048: CEP fora da malha nunca vira cotacao Rodonaves - a RTE
+        // recusaria depois e o operador perderia tempo. Consulta a cobertura
+        // (com cache de 7 dias) e devolve o motivo para ele escolher outra
+        // transportadora. `pularCobertura` existe para lote e testes.
+        if (params.pularCobertura !== true) {
+          const cobertura = await coberturaDoDestino(cepDestino, cnpjDefault);
+          if (coberturaBloqueiaCotacao(cobertura)) {
+            return corsResponse({
+              success: false,
+              code: "RTE_FORA_DE_COBERTURA",
+              error: mensagemForaDeCobertura(cepDestino),
+              cobertura,
+            });
           }
         }
 

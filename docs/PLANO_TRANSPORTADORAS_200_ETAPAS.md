@@ -964,9 +964,22 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 048 — Cobertura antes de cotar
 
-- [ ] Chamar a cobertura (etapa 092) antes da simulação
-- [ ] CEP não atendido (ex.: Rio de Janeiro, Campinas nos testes) sai direto para outra transportadora
-- [ ] Explicar ao operador
+- [x] Chamar a cobertura (etapa 092) antes da simulação
+- [x] CEP não atendido (ex.: Rio de Janeiro, Campinas nos testes) sai direto para outra transportadora
+- [x] Explicar ao operador
+
+> **Executado em 2026-12-12.** `coberturaDoDestino()` em `rodonaves-api` consulta
+> `checkCoverage` com cache Redis de 7 dias por CEP+CNPJ (a malha muda pouco e
+> cada consulta custa duas chamadas à RTE). No `case "quotation"`, antes de
+> `simulateQuotation`, a decisão é feita por `coberturaBloqueiaCotacao()`
+> (`_shared/rodonaves-quotation.ts`): `covered === false` devolve
+> `{ success: false, code: "RTE_FORA_DE_COBERTURA", error: mensagemForaDeCobertura(cep) }`
+> — a tela já transforma `error` em toast, então o operador lê
+> "A Rodonaves não atende o CEP X — cote com outra transportadora" e escolhe outra.
+> `covered === null` (malha indisponível) **não** bloqueia nem entra no cache:
+> negar cotação por falha de consulta seria pior que cotar. `params.pularCobertura`
+> desliga a checagem (lote e testes). 6 testes de contrato em
+> `tests/contracts/rodonaves-cotacao-payload.spec.ts`.
 
 **Pronto quando:** nenhuma cotação Rodonaves é tentada para CEP fora da malha.
 

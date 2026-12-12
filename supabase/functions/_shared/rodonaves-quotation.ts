@@ -415,3 +415,30 @@ export function dataPrevistaEntrega(
   const dia = String(data.getDate()).padStart(2, "0");
   return `${data.getFullYear()}-${mes}-${dia}`;
 }
+
+/** Cobertura mínima que a decisão da etapa 048 precisa enxergar. */
+export interface CoberturaConsultada {
+  zipCode?: string | null;
+  covered: boolean | null;
+  unitName?: string | null;
+  reason?: string | null;
+}
+
+/**
+ * Etapa 048: só bloqueia a cotação quando a malha respondeu "não atende".
+ * `covered === null` significa malha indisponível — cotar é melhor que negar
+ * por causa de uma consulta que falhou.
+ */
+export function coberturaBloqueiaCotacao(
+  cobertura: CoberturaConsultada | null | undefined,
+): boolean {
+  return cobertura?.covered === false;
+}
+
+/** Mensagem para o operador quando o CEP está fora da malha Rodonaves. */
+export function mensagemForaDeCobertura(cep: string): string {
+  const limpo = String(cep ?? "").replace(/\D/g, "");
+  return limpo.length === 8
+    ? `A Rodonaves não atende o CEP ${limpo} — cote com outra transportadora`
+    : "A Rodonaves não atende este destino — cote com outra transportadora";
+}
