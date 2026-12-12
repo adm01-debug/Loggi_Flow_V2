@@ -8,6 +8,10 @@ export interface CarrierRecommendation {
   nome: string;
   scorePerformance: number;
   prazoDias: number;
+  /** Etapa 162: prazo que a transportadora prometeu na cotacao. */
+  prazoPrometido?: number;
+  /** Etapa 162: prazo corrigido pelo desvio medio do historico. */
+  prazoRealMedio?: number | null;
   valorTotal: number;
   precoPorKg: number;
   taxaFixa: number;
@@ -19,9 +23,20 @@ export interface CarrierRecommendation {
   confidence: number;
 }
 
+/** Etapa 156: transportadora barrada por restricao, com o motivo legivel. */
+export interface CarrierDescartada {
+  carrierId: string;
+  nome: string;
+  custo: number;
+  prazoDias: number;
+  fonte: "real" | "tabela";
+  motivo: string;
+}
+
 export interface SmartSelectionResult {
   success: boolean;
   recommendations: CarrierRecommendation[];
+  descartadas?: CarrierDescartada[];
   generalAnalysis?: string;
   analysisType?: 'ai' | 'algorithmic';
   error?: string;

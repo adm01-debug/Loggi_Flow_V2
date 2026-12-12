@@ -9,6 +9,7 @@ import {
   motivosDeRestricao,
   normalizarPesos,
   pontuarOpcoes,
+  prazoCorrigido,
   type CandidatoDoFrete,
 } from "./motorMulticanal.ts";
 
@@ -194,11 +195,78 @@ Deno.test("cotarEmParalelo marca tempo_esgotado sem derrubar o resto", async () 
 Deno.test("cotarEmParalelo preserva a ordem dos pedidos", async () => {
   const saida = await cotarEmParalelo(
     [1, 2, 3],
-    async (pedido) => pedido * 10,
+    (pedido) => Promise.resolve(pedido * 10),
     { concorrencia: 3 },
   );
   assertEquals(
     saida.map((item) => item.resultado),
     [10, 20, 30],
   );
+});
+
+Deno.test("prazoCorrigido soma o desvio do historico", () => {
+  assertEquals(prazoCorrigido(candidato({ nome: "x", desvioPrazoDias: 2 })), 7);
+  assertEquals(
+    prazoCorrigido(candidato({ nome: "y", desvioPrazoDias: -1.4 })),
+    4,
+  );
+});
+
+Deno.test("prazoCorrigido sem historico devolve o prometido", () => {
+  assertEquals(prazoCorrigido(candidato({ nome: "x", prazoDias: 3 })), 3);
+  assertEquals(
+    prazoCorrigido(candidato({ nome: "y", prazoDias: 3, desvioPrazoDias: NaN })),
+    3,
+  );
+});
+
+Deno.test("prazoCorrigido nunca fica abaixo de 1 dia", () => {
+  assertEquals(
+    prazoCorrigido(candidato({ nome: "x", prazoDias: 2, desvioPrazoDias: -9 })),
+    1,
+  );
+});
+
+Deno.test("pontuarOpcoes usa o prazo corrigido e expoe prometido x real", () => {
+  const resultado = pontuarOpcoes(
+    [
+      // promete 3 dias mas atrasa 4 no historico -> 7 dias reais
+      candidato({
+        nome: "atrasada",
+        custo: 90,
+        prazoDias: 3,
+        desvioPrazoDias: 4,
+      }),
+      // promete 8 mas adianta 0 -> 8 dias reais
+      candidato({ nome: "pontual", custo: 90, prazoDias: 8 }),
+    ],
+    { pesoKg: 10 },
+    { custo: 0.5, prazo: 0.5, desempenho: 0 },
+  );
+  // a "atrasada" promete 3 e entrega em 7; a "pontual" promete 8. Com prazo
+  // corrigido a atrasada ainda vence, e o real fica exposto na opcao.
+  const [primeira] = resultado.opcoes;
+  assertEquals(primeira.nome, "atrasada");
+  assertEquals(primeira.prazoPrometido, 3);
+  assertEquals(primeira.prazoRealMedio, 7);
+  const pontual = resultado.opcoes.find((o) => o.nome === "pontual");
+  assertExists(pontual);
+  assertEquals(pontual.prazoPrometido, 8);
+  assertEquals(pontual.prazoRealMedio, undefined);
+  assertEquals(
+    primeira.explicacao.some((t) => t.includes("atrasa 4.0 dia")),
+    true,
+  );
+});
+
+Deno.test("pontuarOpcoes escolhe quem tem prazo real menor", () => {
+  const resultado = pontuarOpcoes(
+    [
+      candidato({ nome: "a", prazoDias: 5, desvioPrazoDias: 3 }),
+      candidato({ nome: "b", prazoDias: 6, desvioPrazoDias: -2 }),
+    ],
+    { pesoKg: 10 },
+    { custo: 0, prazo: 1, desempenho: 0 },
+  );
+  assertEquals(resultado.opcoes[0].nome, "b");
 });

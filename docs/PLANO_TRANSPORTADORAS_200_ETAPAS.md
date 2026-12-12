@@ -2172,7 +2172,8 @@ com protocolo (`book`) e comprovante (`proof`).
 > **Executado em 2026-12-12.** `motivosDeRestricao` cobre peso, valor de NF,
 > altura/largura/comprimento, PF/PJ, cobertura por UF, prazo da transportadora,
 > prazo aceito pelo cliente e carga frágil. Violou → `descartadas` com o motivo
-> legível. 18 testes Deno em `motorMulticanal.test.ts` (um por restrição).
+> legível. 23 testes Deno em `motorMulticanal.test.ts`. O `SmartCarrierSelector`
+> lista as descartadas num bloco recolhido, com o motivo de cada uma.
 
 ### 157 — Regra por cliente e por produto
 
@@ -2184,11 +2185,16 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 158 — Registro da decisão
 
-- [ ] Gravar opções, notas e escolha em `freight_decisions`
+- [x] Gravar opções, notas e escolha em `freight_decisions`
 - [ ] Quem trocou a escolha e por quê
 - [ ] Relatório de economia
 
 **Pronto quando:** dá para medir quanto a escolha automática economizou.
+
+> **Parcial em 2026-12-12.** A edge grava `recommendations` com nota e
+> explicação de cada opção, `descartadas` com motivo e `rule_applied` com os
+> pesos usados. Os itens 2 e 3 precisam de coluna nova (`selected_by`,
+> `override_reason`) e de uma consulta agregada — ambos dependem de DDL.
 
 ### 159 — Tela de cotação multicanal
 
@@ -2216,19 +2222,32 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 162 — Aprendizado com o histórico
 
-- [ ] Prazo real médio por transportadora × rota
-- [ ] Ajustar a previsão da cotação pelo histórico
-- [ ] Mostrar "prazo prometido × prazo real"
+- [x] Prazo real médio por transportadora × rota
+- [x] Ajustar a previsão da cotação pelo histórico
+- [x] Mostrar "prazo prometido × prazo real"
 
 **Pronto quando:** a nota de prazo usa dados reais.
 
+> **Executado em 2026-12-12.** `prazoCorrigido` soma o desvio médio
+> (`data_entrega_efetiva - previsao_entrega`, últimas 500 entregas) ao prazo
+> cotado e a nota de prazo passa a usar esse valor. Cada opção devolve
+> `prazoPrometido` e `prazoRealMedio`, e a tela mostra "histórico: N dias"
+> quando difere. A quebra por rota ainda é por transportadora: falta a chave
+> de rota no histórico de `entregas`.
+
 ### 163 — Ranking de transportadoras
 
-- [ ] `carrier_rankings` alimentado pelos envios reais
+- [x] `carrier_rankings` alimentado pelos envios reais
 - [ ] Por mês, rota e UF
-- [ ] Usado na nota
+- [x] Usado na nota
 
 **Pronto quando:** o ranking reflete o mês corrente.
+
+> **Parcial em 2026-12-12.** O trigger `update_carrier_ranking()` já alimenta a
+> tabela e o `SLADashboard` já lê. Agora `smart-carrier-selection` usa o
+> `sla_percentage` do ranking como desempenho quando a transportadora tem menos
+> de uma entrega no histórico recente. A quebra por mês/rota/UF continua
+> pendente: a tabela só tem a chave `period`.
 
 ### 164 — Simulador de cenários
 

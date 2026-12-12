@@ -157,7 +157,13 @@ serve(async (req) => {
 
     const carrierMetrics: Record<
       string,
-      { onTime: number; total: number; totalCost: number }
+      {
+        onTime: number;
+        total: number;
+        totalCost: number;
+        desvioSoma: number;
+        desvioAmostras: number;
+      }
     > = {};
     (historicoEntregas || []).forEach((entrega: any) => {
       if (!carrierMetrics[entrega.transportadora_id]) {
@@ -165,6 +171,8 @@ serve(async (req) => {
           onTime: 0,
           total: 0,
           totalCost: 0,
+          desvioSoma: 0,
+          desvioAmostras: 0,
         };
       }
       carrierMetrics[entrega.transportadora_id].total++;
@@ -179,6 +187,31 @@ serve(async (req) => {
       if (entrega.valor_frete)
         carrierMetrics[entrega.transportadora_id].totalCost +=
           entrega.valor_frete;
+      // Etapa 162: desvio medio em dias entre entrega real e previsao.
+      if (entrega.data_entrega_efetiva && entrega.previsao_entrega) {
+        const desvio =
+          (new Date(entrega.data_entrega_efetiva).getTime() -
+            new Date(entrega.previsao_entrega).getTime()) /
+          86400000;
+        if (Number.isFinite(desvio)) {
+          carrierMetrics[entrega.transportadora_id].desvioSoma += desvio;
+          carrierMetrics[entrega.transportadora_id].desvioAmostras++;
+        }
+      }
+    });
+
+    // Etapa 163: ranking mensal gravado por update_carrier_ranking() serve de
+    // fallback quando o historico recente ainda e pequeno.
+    const { data: rankings } = await supabase
+      .from("carrier_rankings")
+      .select("transportadora_id, sla_percentage, total_shipments")
+      .eq("period", "all_time");
+    const rankingPorCarrier: Record<string, { sla: number; total: number }> = {};
+    (rankings || []).forEach((linha: any) => {
+      rankingPorCarrier[linha.transportadora_id] = {
+        sla: Number(linha.sla_percentage) || 0,
+        total: Number(linha.total_shipments) || 0,
+      };
     });
 
     // Etapa 153: cada tabela vira um candidato de reserva. A cotacao real, se
@@ -186,11 +219,24 @@ serve(async (req) => {
     const candidatosDeTabela: CandidatoDoFrete[] = matchingTables.map(
       (table: any) => {
         const carrierId = table.transportadora_id;
-        const metrics = carrierMetrics[carrierId] || { onTime: 0, total: 0 };
+        const metrics = carrierMetrics[carrierId] || {
+          onTime: 0,
+          total: 0,
+          totalCost: 0,
+          desvioSoma: 0,
+          desvioAmostras: 0,
+        };
+        const ranking = rankingPorCarrier[carrierId];
         const onTimeRate =
           metrics.total > 0
             ? (metrics.onTime / metrics.total) * 100
-            : table.transportadora.score_performance || 80;
+            : ranking && ranking.total > 0
+              ? ranking.sla
+              : table.transportadora.score_performance || 80;
+        const desvioPrazoDias =
+          metrics.desvioAmostras > 0
+            ? metrics.desvioSoma / metrics.desvioAmostras
+            : undefined;
         return {
           carrierId,
           carrierSlug: table.transportadora.codigo_integracao ?? undefined,
@@ -201,6 +247,7 @@ serve(async (req) => {
             Number(table.prazo_dias) ||
             0,
           desempenhoPct: Math.round(onTimeRate),
+          desvioPrazoDias,
           fonte: "tabela",
           restricoes: {
             pesoMaxKg: Number(table.peso_max_kg) || undefined,
@@ -320,6 +367,8 @@ serve(async (req) => {
       confidence: opcao.nota,
       valorTotal: opcao.custo,
       prazoDias: opcao.prazoDias,
+      prazoPrometido: opcao.prazoPrometido,
+      prazoRealMedio: opcao.prazoRealMedio ?? null,
       onTimeRate: opcao.desempenhoPct ?? null,
       aiReason: opcao.explicacao.join("; "),
       scorePerformance: opcao.desempenhoPct ?? opcao.nota,

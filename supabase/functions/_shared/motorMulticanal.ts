@@ -47,6 +47,11 @@ export interface CandidatoDoFrete {
   prazoDias: number;
   /** % de entregas no prazo medida no historico (0-100). */
   desempenhoPct?: number;
+  /**
+   * Etapa 162: desvio medio em dias entre a entrega real e a previsao
+   * (`data_entrega_efetiva - previsao_entrega`). Positivo = atrasa.
+   */
+  desvioPrazoDias?: number;
   fonte: "real" | "tabela";
   restricoes?: RestricoesDaTransportadora;
 }
@@ -67,6 +72,10 @@ export const PESOS_PADRAO: PesosDaNota = {
 export interface OpcaoPontuada extends CandidatoDoFrete {
   nota: number;
   explicacao: string[];
+  /** Etapa 162: prazo que a transportadora prometeu na cotacao. */
+  prazoPrometido: number;
+  /** Etapa 162: prazo prometido corrigido pelo desvio do historico. */
+  prazoRealMedio?: number;
 }
 
 export interface ResultadoDoMotor {
@@ -202,19 +211,21 @@ export function pontuarOpcoes(
   if (aceitos.length === 0) return { opcoes: [], descartadas };
 
   const custos = aceitos.map((c) => c.custo);
-  const prazos = aceitos.map((c) => c.prazoDias);
+  // Etapa 162: a nota de prazo usa a previsao corrigida pelo historico.
+  const prazosParaNota = aceitos.map((c) => prazoCorrigido(c));
   const piorCusto = Math.max(...custos);
   const melhorCusto = Math.min(...custos);
-  const piorPrazo = Math.max(...prazos);
-  const melhorPrazo = Math.min(...prazos);
+  const piorPrazo = Math.max(...prazosParaNota);
+  const melhorPrazo = Math.min(...prazosParaNota);
   const melhorDesempenho = Math.max(...aceitos.map((c) => c.desempenhoPct ?? 0));
 
   const opcoes = aceitos.map((candidato) => {
     const notaCusto = notaProporcional(piorCusto, melhorCusto, candidato.custo);
+    const prazoDoCandidato = prazoCorrigido(candidato);
     const notaPrazo = notaProporcional(
       piorPrazo,
       melhorPrazo,
-      candidato.prazoDias,
+      prazoDoCandidato,
     );
     const desempenho = candidato.desempenhoPct ?? 0;
     const notaDesempenho =
@@ -226,7 +237,13 @@ export function pontuarOpcoes(
 
     const explicacao: string[] = [];
     if (candidato.custo === melhorCusto) explicacao.push("menor custo");
-    if (candidato.prazoDias === melhorPrazo) explicacao.push("menor prazo");
+    if (prazoDoCandidato === melhorPrazo) explicacao.push("menor prazo");
+    if (candidato.desvioPrazoDias !== undefined && candidato.desvioPrazoDias !== 0) {
+      const sinal = candidato.desvioPrazoDias > 0 ? "atrasa" : "adianta";
+      explicacao.push(
+        `${sinal} ${Math.abs(candidato.desvioPrazoDias).toFixed(1)} dia(s) vs. o prometido no historico`,
+      );
+    }
     if (candidato.desempenhoPct !== undefined && desempenho > 0) {
       explicacao.push(`${Math.round(desempenho)}% no prazo no historico`);
     }
@@ -239,11 +256,30 @@ export function pontuarOpcoes(
       `nota = custo ${Math.round(notaCusto)} x ${peso.custo.toFixed(2)} + prazo ${Math.round(notaPrazo)} x ${peso.prazo.toFixed(2)} + desempenho ${Math.round(notaDesempenho)} x ${peso.desempenho.toFixed(2)}`,
     );
 
-    return { ...candidato, nota: Math.round(nota), explicacao };
+    return {
+      ...candidato,
+      nota: Math.round(nota),
+      explicacao,
+      prazoPrometido: candidato.prazoDias,
+      prazoRealMedio:
+        candidato.desvioPrazoDias !== undefined ? prazoDoCandidato : undefined,
+    };
   });
 
   opcoes.sort((a, b) => b.nota - a.nota || a.custo - b.custo);
   return { opcoes, descartadas };
+}
+
+/**
+ * Etapa 162: prazo da cotacao corrigido pelo desvio medio do historico.
+ * Sem historico devolve o prazo prometido, e nunca abaixo de 1 dia.
+ */
+export function prazoCorrigido(candidato: CandidatoDoFrete): number {
+  const prometido = candidato.prazoDias;
+  if (candidato.desvioPrazoDias === undefined) return prometido;
+  if (!Number.isFinite(candidato.desvioPrazoDias)) return prometido;
+  if (!Number.isFinite(prometido)) return prometido;
+  return Math.max(1, Math.round(prometido + candidato.desvioPrazoDias));
 }
 
 /** Melhor opcao, ou `null` quando ninguem atende. */

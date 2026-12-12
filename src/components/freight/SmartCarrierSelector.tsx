@@ -347,6 +347,19 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                               <p className="font-semibold">
                                 {rec.prazoDias} dias
                               </p>
+                              {rec.prazoRealMedio != null &&
+                                rec.prazoRealMedio !== rec.prazoDias && (
+                                  <p
+                                    className={`text-[11px] ${
+                                      rec.prazoRealMedio > rec.prazoDias
+                                        ? "text-destructive"
+                                        : "text-success"
+                                    }`}
+                                    title="Prazo corrigido pelos desvios do historico de entregas"
+                                  >
+                                    historico: {rec.prazoRealMedio} dias
+                                  </p>
+                                )}
                             </div>
                           </div>
 
@@ -420,6 +433,32 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 );
               })}
             </div>
+          </motion.div>
+        )}
+
+        {result && (result.descartadas?.length ?? 0) > 0 && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <Card className="border-muted bg-muted/30">
+              <CardContent className="pt-4">
+                <details>
+                  <summary className="cursor-pointer text-sm font-medium text-muted-foreground">
+                    {result.descartadas!.length} transportadora(s) fora por
+                    restricao
+                  </summary>
+                  <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+                    {result.descartadas!.map((item) => (
+                      <li key={item.carrierId}>
+                        <span className="font-medium text-foreground">
+                          {item.nome}
+                        </span>
+                        {" \u2014 "}
+                        {item.motivo}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </CardContent>
+            </Card>
           </motion.div>
         )}
 
