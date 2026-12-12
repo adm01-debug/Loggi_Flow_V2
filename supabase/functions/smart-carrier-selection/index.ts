@@ -19,6 +19,7 @@ import {
   type FalhaDeCotacao,
 } from "../_shared/motorMulticanal.ts";
 import { credenciaisConfiguradas } from "../_shared/carrierCredentials.ts";
+import { aplicarRegrasDePreferencia } from "../_shared/regrasPreferencia.ts";
 
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -39,7 +40,7 @@ serve(async (req) => {
 
   try {
     const body = (await req.json()) as Record<string, unknown>;
-    const { estado_destino, peso_kg, urgencia, tipo_carga } =
+    const { estado_destino, peso_kg, urgencia, tipo_carga, regras } =
       parseSmartSelectionInput(body);
 
     const authHeader = req.headers.get("Authorization");
@@ -362,7 +363,13 @@ serve(async (req) => {
         tabelaDoCarrier.set(carrierId, table);
       }
     }
-    const recommendations = motor.opcoes.map((opcao, indice) => ({
+    // Etapa 157: proibida sai, preferida sobe, fragil/volumosa reordena.
+    const comRegras = aplicarRegrasDePreferencia(
+      motor.opcoes,
+      motor.descartadas,
+      regras,
+    );
+    const recommendations = comRegras.opcoes.map((opcao, indice) => ({
       id: opcao.carrierId,
       nome: opcao.nome,
       rank: indice + 1,
@@ -389,7 +396,7 @@ serve(async (req) => {
       fonte: opcao.fonte,
       explicacao: opcao.explicacao,
     }));
-    const descartadas = motor.descartadas.map((opcao) => ({
+    const descartadas = comRegras.descartadas.map((opcao) => ({
       id: opcao.carrierId,
       nome: opcao.nome,
       motivo: opcao.motivo,
@@ -426,6 +433,7 @@ serve(async (req) => {
           nome: falha.nome ?? falha.carrierId,
           motivo: explicarFalhaDeCotacao(falha.motivo),
         })),
+        regrasAplicadas: comRegras.aplicadas,
         analysisType: "algorithmic",
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },

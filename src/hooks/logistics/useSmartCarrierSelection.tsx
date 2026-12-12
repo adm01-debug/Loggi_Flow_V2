@@ -47,16 +47,22 @@ export interface SmartSelectionResult {
   recommendations: CarrierRecommendation[];
   descartadas?: CarrierDescartada[];
   falhasCotacao?: CarrierComFalha[];
+  /** Etapa 157: regras que a edge aplicou nesta analise. */
+  regrasAplicadas?: string[];
   generalAnalysis?: string;
   analysisType?: 'ai' | 'algorithmic';
   error?: string;
 }
+
+import type { RegrasPreferenciaPayload } from "@/lib/regrasPreferencia";
 
 export interface SmartSelectionRequest {
   estado_destino: string;
   peso_kg: number;
   urgencia?: 'baixa' | 'normal' | 'alta' | 'urgente';
   tipo_carga?: string;
+  /** Etapa 157: preferencias do cliente/produto aplicadas na edge. */
+  regras?: RegrasPreferenciaPayload;
 }
 
 export const useSmartCarrierSelection = () => {

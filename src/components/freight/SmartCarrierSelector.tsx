@@ -1,5 +1,7 @@
 /* eslint-disable max-lines */
 import { useState } from "react";
+import { RegrasPreferencia } from "./RegrasPreferencia";
+import type { RegrasPreferenciaPayload } from "@/lib/regrasPreferencia";
 import {
   Card,
   CardContent,
@@ -82,6 +84,9 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
   const { isLoading, result, analyzeCarriers, clearResult } =
     useSmartCarrierSelection();
 
+  // Etapa 157: regra escolhida na tela vai junto no payload.
+  const [regras, setRegras] = useState<RegrasPreferenciaPayload | undefined>();
+
   const [formData, setFormData] = useState({
     estado_destino: "",
     peso_kg: "",
@@ -99,6 +104,7 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
       peso_kg: parseFloat(formData.peso_kg),
       urgencia: formData.urgencia,
       tipo_carga: formData.tipo_carga || undefined,
+      regras,
     });
   };
 
@@ -244,6 +250,14 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
               </Button>
             </div>
           </div>
+          <details className="mt-4">
+            <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
+              Regras do cliente/produto
+            </summary>
+            <div className="mt-2">
+              <RegrasPreferencia onMudar={setRegras} />
+            </div>
+          </details>
         </CardContent>
       </Card>
 
@@ -442,6 +456,21 @@ export function SmartCarrierSelector({ onSelect }: SmartCarrierSelectorProps) {
                 );
               })}
             </div>
+          </motion.div>
+        )}
+
+        {result && (result.regrasAplicadas?.length ?? 0) > 0 && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <Card className="border-primary/20 bg-primary/5">
+              <CardContent className="pt-4">
+                <p className="text-xs font-medium">Regras aplicadas</p>
+                <ul className="mt-1 list-inside list-disc text-xs text-muted-foreground">
+                  {result.regrasAplicadas!.map((regra) => (
+                    <li key={regra}>{regra}</li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
           </motion.div>
         )}
 

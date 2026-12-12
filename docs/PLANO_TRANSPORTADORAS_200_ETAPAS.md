@@ -2177,11 +2177,27 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 157 — Regra por cliente e por produto
 
-- [ ] Cliente com transportadora preferida ou proibida
-- [ ] Produto frágil ou volumoso com regra própria
-- [ ] Tela de regras
+- [x] Cliente com transportadora preferida ou proibida
+- [x] Produto frágil ou volumoso com regra própria
+- [x] Tela de regras
 
 **Pronto quando:** preferências dos clientes grandes são respeitadas sozinhas.
+
+> **Executado em 2026-12-12.** Regra pura na edge
+> (`_shared/regrasPreferencia.ts`, 8 testes Deno): proibida sai das opções e
+> entra em `descartadas` com motivo, preferida sobe para o topo com a
+> explicação "preferida do cliente/produto", carga frágil ordena por prazo e
+> volumosa por preço. Preferida proibida não volta. A edge aplica entre
+> `pontuarOpcoes` e a montagem de `recommendations` e devolve
+> `regrasAplicadas`.
+> Persistência (`src/lib/regrasPreferencia.ts`, 5 testes) e tela
+> (`RegrasPreferencia`, 4 testes) ficam num `<details>` "Regras do
+> cliente/produto" dentro do `SmartCarrierSelector`; a regra escolhida vai no
+> payload e a resposta aparece em "Regras aplicadas". Contrato
+> `tests/contracts/regras-preferencia.spec.ts` (4 casos).
+> **Ressalva:** as regras vivem em `localStorage` (uma por navegador), como as
+> origens da etapa 160 — virar regra da empresa exige tabela, o que é DDL
+> (PR aberta para decisão do dono).
 
 ### 158 — Registro da decisão
 
