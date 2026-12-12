@@ -27,6 +27,11 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSaudeTransportadoras } from "@/hooks/logistics/useSaudeTransportadoras";
 import {
+  useCarrierApiCalls,
+  type ResumoDeChamadas,
+} from "@/hooks/logistics/useCarrierApiCalls";
+import { CarrierCallSummary } from "@/components/logistics/CarrierCallSummary";
+import {
   operacaoDeTeste,
   textoCredenciais,
   type EstadoDoTeste,
@@ -80,6 +85,7 @@ function CartaoIntegracao({
   cep,
   onCep,
   onTestar,
+  resumoChamadas,
 }: {
   linha: LinhaIntegracao;
   testando: boolean;
@@ -87,6 +93,7 @@ function CartaoIntegracao({
   cep: string;
   onCep: (valor: string) => void;
   onTestar: () => void;
+  resumoChamadas: ResumoDeChamadas | undefined;
 }) {
   const operacao = operacaoDeTeste(linha.operations);
   const tela = TELA_DA_TRANSPORTADORA[linha.slug];
@@ -253,6 +260,9 @@ function CartaoIntegracao({
               </div>
             </div>
           )}
+
+          <CarrierCallSummary resumo={resumoChamadas} />
+
         </div>
       </CardContent>
     </Card>
@@ -271,6 +281,7 @@ export default function IntegracoesTransportadoras() {
     resultados,
     erroTeste,
   } = useSaudeTransportadoras();
+  const { data: resumosDeChamadas } = useCarrierApiCalls();
   const [cep, setCep] = useState("01001000");
 
   const resumo = useMemo(() => {
@@ -365,6 +376,7 @@ export default function IntegracoesTransportadoras() {
                   cep={cep}
                   onCep={setCep}
                   onTestar={() => testarConexao(linha, cep)}
+                  resumoChamadas={resumosDeChamadas?.[linha.slug]}
                 />
               ))}
             </div>
@@ -372,8 +384,8 @@ export default function IntegracoesTransportadoras() {
             <p className="text-[11px] text-white/40">
               O teste usa a operação de leitura mais barata de cada integração:
               resposta 4xx prova que a API respondeu e só recusou o payload de
-              teste. Histórico de falhas por operação depende do registro de
-              chamadas (etapa 032) e ainda não existe.
+              teste. As últimas chamadas e falhas por transportadora vêm do
+              registro de chamadas do gateway (retenção de 30 dias).
             </p>
           </>
         )}
