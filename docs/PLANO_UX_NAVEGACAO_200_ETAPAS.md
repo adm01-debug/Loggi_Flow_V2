@@ -464,8 +464,8 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 | ✅ 124 | Fila de pendências visível | Tela ou painel que mostra operações aguardando conexão, com reenviar e descartar | Nada fica "salvo" sem o usuário saber |
 | 125 | Atualização de versão discreta | `UpdatePrompt` avisa que há versão nova sem interromper a tarefa, e aplica no próximo momento seguro | Atualização não derruba formulário aberto |
 | 126 | Convite para instalar no momento certo | `InstallPrompt` só após uso recorrente, dispensável e lembrado | Nenhum convite no primeiro minuto |
-| 127 | Alvos e foco visíveis | Contorno de foco visível em todos os controles de navegação (menu, Voltar, trilha, bottom nav), inclusive em fundo escuro | Navegação por teclado é visível em qualquer tema |
-| 128 | Resposta ao toque | Retorno visual imediato em item de menu, linha de tabela e botão no celular (sem esperar a rota trocar) | Toque nunca parece ignorado |
+| ✅ 127 | Alvos e foco visíveis | Contorno de foco visível em todos os controles de navegação (menu, Voltar, trilha, bottom nav), inclusive em fundo escuro | Navegação por teclado é visível em qualquer tema |
+| ✅ 128 | Resposta ao toque | Retorno visual imediato em item de menu, linha de tabela e botão no celular (sem esperar a rota trocar) | Toque nunca parece ignorado |
 | 129 | Contraste nos elementos de navegação | Revisar os textos minúsculos e os cinzas de baixo contraste usados na trilha, no menu e nos rótulos da bottom nav | Elementos de navegação passam na verificação de contraste |
 | 130 | Testes de estado | Para as 10 telas principais: carregando, vazio, erro e cheio renderizam o componente certo | Quatro estados verdes por tela |
 ## Fase 7 — Teclado, busca e atalhos (131–148)
@@ -484,7 +484,7 @@ Hoje existem dois diálogos de busca montados ao mesmo tempo, ambos escutando Ct
 | 138 | Ações rápidas na busca | Comandos como "nova coleta" e "novo despacho" aparecem na busca, aproveitando o que `GlobalSearch` já faz com tema e sair; e corrigir o filtro do `cmdk`, que refaz a busca pelo título (`SearchCommand.tsx:109`) e esconde o que foi achado por endereço ou código de rastreio | Um lugar para ir a qualquer tela ou ação, sem perder resultado |
 | 139 | Navegação por teclado no menu | Setas percorrem itens, Enter abre, Esc fecha seção; foco não escapa para o conteúdo no meio da lista | Menu operável sem mouse |
 | 140 | Ordem de tabulação do shell | Sequência: atalhos, menu, busca, cabeçalho, conteúdo; sem armadilha de foco na sidebar colapsada | Tab percorre a tela na ordem visual |
-| 141 | Foco visível no escuro | Contorno de foco com contraste suficiente nos dois temas, em menu, trilha, barra inferior e botões de ação | Foco nunca desaparece no fundo escuro |
+| ✅ 141 | Foco visível no escuro | Contorno de foco com contraste suficiente nos dois temas, em menu, trilha, barra inferior e botões de ação | Foco nunca desaparece no fundo escuro |
 | 142 | Atalhos sem conflito com o navegador | Revisar Alt+←/→ (navegação nativa) e Ctrl+K (barra de busca em alguns navegadores): documentar a escolha e evitar sequestro silencioso | Nenhum atalho do navegador é quebrado sem aviso |
 | ✅ 143 | Atalho para o conteúdo | Atalho (e skip link) que leva direto ao conteúdo principal, com foco real no `main` | Teclado pula o menu em um comando |
 | 144 | Tabela navegável por teclado | Setas entre linhas, Enter abre o detalhe, Espaço seleciona nas listagens principais | Operador trabalha a fila sem mouse |
@@ -1669,3 +1669,11 @@ A linha original da etapa 004 pedia filtro `mobile` no registro. A solução fin
 | 132 | Alt+N e demais atalhos de navegacao nao disparam com o foco em campo de texto, entao nao perdem o que foi digitado | `useKeyboardShortcuts.test.tsx:202` ("não navega com o foco num campo de texto") |
 | 134 | Avancar usa a pilha do provider: Alt+-> so dispara quando o Voltar deixou um destino, e uma navegacao nova descarta o ramo | `useNavigationHistory.tsx:184-191`; `useNavigationHistory.test.tsx:101-158` |
 | 143 | Skip link e atalho levam ao conteudo com foco real: o `main` tem `tabIndex={-1}` e `id="main-content"`, e `SkipLinks` fica no topo do layout | `src/components/accessibility/SkipLinks.tsx` + teste; `MainLayout.tsx:63,83-87` |
+
+## Executado — contorno de foco na navegacao e resposta imediata (2026-12-13)
+
+| Etapa | O que existe | Evidência |
+| --- | --- | --- |
+| 127 | Menu lateral (itens e cabecalho de secao), barra inferior (Voltar/Início, busca, abas) e painel "Mais" (atalhos e telas) passaram a ter anel de foco visivel com `focus-visible`, inclusive sobre o fundo escuro; a trilha ja tinha | `AppSidebar.tsx` (NavLink e botao de secao), `MobileBottomNav.tsx` (6 pontos), `Breadcrumbs.tsx:78` |
+| 141 | O anel usa tokens do tema (`ring-ring` + `ring-offset-background`), entao tem contraste nos dois temas e nao some sobre o gradiente | mesmos pontos da 127; nenhuma cor fixa no contorno |
+| 128 | Item de menu, linha de tabela e botao respondem ao toque na hora (`active:scale-90/95` + `active-press`) em vez de so quando a rota troca | `MobileBottomNav.tsx` (abas, painel, Voltar), `AppSidebar.tsx:295` (`active-press`) |

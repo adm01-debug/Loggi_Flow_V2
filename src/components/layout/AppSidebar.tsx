@@ -241,6 +241,7 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                 title={collapsed ? section.title : undefined}
                 className={cn(
                   "flex items-center gap-3 w-full px-[var(--density-shell-padding-x,1rem)] py-[calc(var(--density-nav-item-padding,0.5rem)*1.5)] rounded-xl transition-all duration-300 group active-press",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   isSectionActive(section)
                     ? "bg-primary/10 text-primary shadow-sm shadow-primary/5 border border-primary/10"
                     : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground border border-transparent",
@@ -293,6 +294,9 @@ export const AppSidebar = memo(function AppSidebar({ reabrirOnboarding }: AppSid
                     }
                     className={cn(
                       "flex items-center gap-3 px-[var(--density-shell-padding-x,1rem)] py-[calc(var(--density-nav-item-padding,0.5rem)*1.5)] rounded-xl transition-all duration-500 group/item relative overflow-hidden active-press",
+                      // Etapa 127/141: contorno de foco visivel tambem sobre o
+                      // fundo escuro da sidebar (teclado e leitor de tela).
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                       collapsed ? "justify-center" : "ml-4",
                       isActive(item.url)
                         ? "bg-gradient-to-br from-primary via-primary to-primary-glow text-white shadow-lg shadow-primary/25 scale-[1.02] border border-white/10"

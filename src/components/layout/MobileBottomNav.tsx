@@ -152,6 +152,9 @@ export function MobileBottomNav() {
             aria-current={!canGoBack && location.pathname === "/" ? "page" : undefined}
             className={cn(
               "flex flex-col items-center justify-center flex-1 py-[var(--density-nav-item-padding,0.5rem)] px-1 relative transition-all duration-300 active:scale-90",
+              // Etapa 127: a barra inferior do celular tambem tem contorno de
+              // foco, visivel sobre o vidro escuro.
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               !canGoBack && location.pathname === "/"
                 ? "text-primary"
                 : "text-nav-foreground",
@@ -199,6 +202,7 @@ export function MobileBottomNav() {
                   className={cn(
                     "flex flex-col items-center justify-center flex-1 py-[var(--density-nav-item-padding,0.5rem)] px-1",
                     "transition-all duration-200 rounded-lg active:scale-90",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                     "text-nav-foreground hover:text-primary",
                   )}
                   aria-label="Buscar em todo o sistema"
@@ -221,6 +225,7 @@ export function MobileBottomNav() {
                   "flex flex-col items-center justify-center flex-1 py-[var(--density-nav-item-padding,0.5rem)] px-1 relative",
                   "transition-all duration-300 rounded-lg",
                   "active:scale-90",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 )}
                 aria-current={active ? "page" : undefined}
               >
@@ -336,6 +341,8 @@ export function MobileBottomNav() {
                               className={cn(
                                 "flex flex-col items-center gap-1.5 p-3 rounded-xl transition-all",
                                 "hover:bg-accent active:scale-95",
+                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                               )}
                             >
                               <item.icon className="w-5 h-5" />
@@ -354,6 +361,7 @@ export function MobileBottomNav() {
                           className={cn(
                             "flex flex-col items-center gap-1.5 p-3 rounded-xl transition-all",
                             "hover:bg-accent active:scale-95",
+                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                             isActive(item.path) && "bg-primary/10 text-primary",
                           )}
                         >
