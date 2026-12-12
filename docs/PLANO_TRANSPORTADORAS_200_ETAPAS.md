@@ -1698,7 +1698,7 @@ com protocolo (`book`) e comprovante (`proof`).
 > painel lateral do dia). Item 3: `_shared/agendaDeColetas.ts` (`montarAgenda`,
 > `resumoDoDia`, capacidade padrao 8/dia) agrupa por dia no fuso local, marca
 > `excedente` acima da doca, e o calendario pinta "doca cheia" na celula e o resumo
-> "n/8 na doca" no painel do dia. 7 testes de regra.
+> "n/8 na doca" no painel do dia. 7 testes de regra + 3 de tela.
 > **Aberto:** item 2 (arrastar para reagendar) — `pickup-reschedule` responde 403
 > para a conta atual; sem API liberada nao ha o que arrastar.
 
