@@ -43,7 +43,7 @@ export default function CalendarioLogistico() {
     to: endOfMonth(currentMonth),
   });
 
-  const events = calendarResult.data || [];
+  const events = useMemo(() => calendarResult.data || [], [calendarResult.data]);
   const isLoading = calendarResult.isLoading;
   const isError = calendarResult.isError;
   const error = calendarResult.error;
