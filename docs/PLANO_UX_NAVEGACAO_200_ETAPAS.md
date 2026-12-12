@@ -371,9 +371,9 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 | 065 | Modais principais no endereço — lote 1 | Clientes, Fornecedores, Transportadoras (criar e editar) | Link de "editar cliente X" pode ser colado no chat |
 | 066 | Lote 2 | Envios, Coletas, Ocorrências | — |
 | 067 | Lote 3 | Fretes internos, Configurações de frete, Melhor Envio | — |
-| 068 | Detalhe de entrega com rota | Entrega passa a ter `/entregas/:id` (hoje só existe `/rastreamento/:id`): compartilhável, indexável no histórico, com Voltar para a listagem | Operador manda o link da entrega para o cliente |
-| 069 | Detalhe de coleta com rota | `/coletas/:id` nos mesmos termos | — |
-| 070 | Detalhe de ocorrência com rota | `/ocorrencias/:id` nos mesmos termos | — |
+| ✅ 068 | Detalhe de entrega com rota | Entrega passa a ter `/entregas/:id` (hoje só existe `/rastreamento/:id`): compartilhável, indexável no histórico, com Voltar para a listagem | Operador manda o link da entrega para o cliente |
+| ✅ 069 | Detalhe de coleta com rota | `/coletas/:id` nos mesmos termos | — |
+| ✅ 070 | Detalhe de ocorrência com rota | `/ocorrencias/:id` nos mesmos termos | — |
 | 071 ✅ | Confirmação única | `ConfirmProvider` existia completo (inclui exigir digitação e contagem regressiva) mas não estava montado — já corrigido: montado em `App.tsx` (PR #705) e adotado por `AlertasCusto`, `Notificacoes`, `ConfiguracoesFrete`, `WebhookManager`, `ScheduledReportsManager`, `AdminADR` | Primeiro uso de `useConfirm` funciona; `AlertDialog` solto sai dos 16 arquivos |
 | ✅ 072 | Toda exclusão confirma | Hoje excluem em um clique, sem nenhum diálogo: `AlertasCusto.tsx:549`, `Notificacoes.tsx:353`, `ConfiguracoesFrete.tsx:967`, `WebhookManager.tsx:92`, `ScheduledReportsManager.tsx:339`, `AdminADR.tsx:283` (exclusão física) e a ação em lote de `Notificacoes.tsx:282` (`.delete().in(...)`, `:170-178`). Todas passam pelo `useConfirm`, com o nome do registro no texto | Nenhuma exclusão em um clique |
 | ✅ 073 | Exclusão com desfazer `[AVALIAR]` | Onde a exclusão é lógica (`deleted_at`), o aviso de sucesso oferece "Desfazer" por 10 segundos. Levantar e decidir caso a caso as exclusões físicas: notificações (`Notificacoes.tsx:143-179`), decisões de arquitetura (`AdminADR.tsx:99-105`), alertas de custo (`useCostAlerts.tsx:273`), regras de frete (`ConfiguracoesFrete.tsx:139-145`), webhooks de cliente (`useClientWebhooks.tsx:92-95`) e relatórios agendados (`scheduled-reports/index.ts:55`) — cada uma vira exclusão lógica (pede coluna nova, decisão do dono) ou fica só com a confirmação da 072, registrado na tabela do plano | Cada exclusão tem destino escrito: desfazer ou confirmação, nada implícito |
@@ -449,7 +449,7 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 | 109 | Mensagem de erro — lote 2 | Demais telas e hooks | Nenhum aviso de uma palavra |
 | 110 | Erro de rede diferenciado | Sem conexão, tempo esgotado e erro do servidor têm mensagens e ações distintas (tentar de novo, aguardar, avisar suporte) | Queda de rede deixa de parecer bug do sistema |
 | 111 | Erro com identificador | Falha inesperada mostra um código curto que também vai para o monitoramento, para o suporte achar o caso | Suporte localiza o erro pelo código que o usuário leu |
-| 112 | Componente de erro de tela | Criar `ErrorState` (hoje não existe) com título, explicação, "tentar de novo" e caminho alternativo | Disponível para as 30 páginas sem estado de erro |
+| ✅ 112 | Componente de erro de tela | Criar `ErrorState` (hoje não existe) com título, explicação, "tentar de novo" e caminho alternativo | Disponível para as 30 páginas sem estado de erro |
 | ✅ 113 | Estado de erro nas listagens | Adotar nas 10 listagens principais | Tela com falha mostra o que houve e o botão de repetir |
 | 114 | Estado de carregamento igual | `Skeleton` com a forma do conteúdo real (tabela, cartão, gráfico) nas 20 telas mais lentas; nunca a tela saltar do vazio para o cheio | Sem "pisca" na entrada das telas |
 | 115 | Carregamento de ação | Botão que dispara requisição mostra pendência e bloqueia duplo clique em todos os formulários | Nenhum envio duplicado por clique ansioso |
@@ -459,7 +459,7 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 | 119 ✅ | Movimento respeita a preferência | `ReducedMotion.tsx` grava `data-reduce-motion`; `movimentoReduzido.css` já reage a essa marca e a `@media (prefers-reduced-motion)`, e `PageTransition.tsx:130-151` reduz a animação quando ativo | Transições e brilhos param com a preferência do sistema |
 | 120 ✅ | Uma barra de navegação, honesta | Havia duas (`NavigationProgressBar` e `GlobalLoadingBar`); `GlobalLoadingBar` foi removida de `MainLayout.tsx`, só `NavigationProgressBar` (`App.tsx`) permanece | Uma barra, aparecendo quando há espera de verdade |
 | 121 ✅ | Anúncio da troca de tela | `useRouteAnnouncer` (`LiveRegion.tsx:72`) agora é consumido em `App.tsx:152`, com nome da tela vindo de `nomeDaTela.ts` (fonte única do menu) | Leitor de tela anuncia a tela nova em todas as rotas |
-| 122 | Volta ao topo previsível | Entrar numa tela nova começa no topo; voltar retoma a posição anterior (regra única, sem salto duplo) | Nenhuma tela abre no meio sem motivo |
+| ✅ 122 | Volta ao topo previsível | Entrar numa tela nova começa no topo; voltar retoma a posição anterior (regra única, sem salto duplo) | Nenhuma tela abre no meio sem motivo |
 | ✅ 123 | Aviso de offline útil | `OfflineBanner` informa o que ainda funciona e o que está em fila (apoiado na fila de operações pendentes) | Usuário em área sem sinal sabe o que esperar |
 | ✅ 124 | Fila de pendências visível | Tela ou painel que mostra operações aguardando conexão, com reenviar e descartar | Nada fica "salvo" sem o usuário saber |
 | 125 | Atualização de versão discreta | `UpdatePrompt` avisa que há versão nova sem interromper a tarefa, e aplica no próximo momento seguro | Atualização não derruba formulário aberto |
@@ -475,9 +475,9 @@ Hoje existem dois diálogos de busca montados ao mesmo tempo, ambos escutando Ct
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
 | 131 ✅ | Uma busca só | `GlobalSearch` (`Header.tsx:172`) e `SearchCommand` (`MainLayout.tsx:125`) eram dois diálogos sobre o mesmo `useGlobalSearch`, ambos registrando Ctrl+K; `SearchCommand` também renderizava um botão de busca em fluxo, solto na tela. Uso de `SearchCommand` já tinha sido removido de `MainLayout` (acesso no celular migrou para `MobileBottomNav` via `abrirBusca`, etapa 137), mas o arquivo e o teste ficaram órfãos — removidos nesta etapa | Ctrl+K abre uma busca e não há botão órfão na página |
-| 132 | Atalho não dispara ao digitar | `useKeyboardShortcut` (`useKeyboardShortcuts.ts:30-60`) não checa o elemento em foco: Alt+N dentro de um campo de texto navega e perde o que foi escrito; ignorar quando o foco está em campo editável | Digitar nunca leva o usuário para outra tela |
+| ✅ 132 | Atalho não dispara ao digitar | `useKeyboardShortcut` (`useKeyboardShortcuts.ts:30-60`) não checa o elemento em foco: Alt+N dentro de um campo de texto navega e perde o que foi escrito; ignorar quando o foco está em campo editável | Digitar nunca leva o usuário para outra tela |
 | 133 | Atalhos documentados e visíveis | `KeyboardShortcutsHelp` abre por atalho descoberto (hoje a lista vive em `shortcutsList`, `useKeyboardShortcuts.ts:12-19`), com os atalhos reais, incluindo Voltar e busca | Usuário descobre os atalhos sem ler código |
-| 134 | Alt+→ coerente | Hoje `navigate(1)` avança no histórico sem checar se há para onde; usar a pilha do provider e desabilitar quando não houver | Avançar nunca é um atalho morto |
+| ✅ 134 | Alt+→ coerente | Hoje `navigate(1)` avança no histórico sem checar se há para onde; usar a pilha do provider e desabilitar quando não houver | Avançar nunca é um atalho morto |
 | 135 ✅ | Busca que abre o registro | `useGlobalSearch.tsx:169-184` já devolve `/envios/:id` e `/coletas/:id` (rotas das etapas 068–069) e `GlobalSearch.tsx` navega direto para lá; `Envios.tsx`/`Coletas.tsx` leem o `:id` via `useParams` e abrem o registro | Achar pelo número leva ao registro, não à lista |
 | 136 | Busca que encontra telas | Além de registros, a busca lista rotas do registro (Fase 1), com seção e permissão respeitadas | "Onde configuro frete?" resolve na busca |
 | 137 | Busca no celular e no tablet | O gatilho do cabeçalho é `hidden lg:block` (`Header.tsx:170`), então abaixo de 1024px o único acesso é o botão solto que `SearchCommand` monta no fim do shell (`MainLayout.tsx:120-126`, `SearchCommand.tsx:64-73`) — existe, mas fora de lugar. Ao consolidar a busca (131), substituir esse acesso por um gatilho na barra inferior ou no cabeçalho | Busca alcançável no celular, em lugar previsível |
@@ -486,7 +486,7 @@ Hoje existem dois diálogos de busca montados ao mesmo tempo, ambos escutando Ct
 | 140 | Ordem de tabulação do shell | Sequência: atalhos, menu, busca, cabeçalho, conteúdo; sem armadilha de foco na sidebar colapsada | Tab percorre a tela na ordem visual |
 | 141 | Foco visível no escuro | Contorno de foco com contraste suficiente nos dois temas, em menu, trilha, barra inferior e botões de ação | Foco nunca desaparece no fundo escuro |
 | 142 | Atalhos sem conflito com o navegador | Revisar Alt+←/→ (navegação nativa) e Ctrl+K (barra de busca em alguns navegadores): documentar a escolha e evitar sequestro silencioso | Nenhum atalho do navegador é quebrado sem aviso |
-| 143 | Atalho para o conteúdo | Atalho (e skip link) que leva direto ao conteúdo principal, com foco real no `main` | Teclado pula o menu em um comando |
+| ✅ 143 | Atalho para o conteúdo | Atalho (e skip link) que leva direto ao conteúdo principal, com foco real no `main` | Teclado pula o menu em um comando |
 | 144 | Tabela navegável por teclado | Setas entre linhas, Enter abre o detalhe, Espaço seleciona nas listagens principais | Operador trabalha a fila sem mouse |
 | 145 | Atalho de ação na tabela | Em listagem: tecla para novo registro, para exportar e para filtrar, exibidos na ajuda de atalhos | Tarefas repetitivas ficam mais rápidas |
 | 146 | Leitor de tela nas listagens | Cabeçalhos associados, contagem de resultados anunciada e mudança de página informada | Lista é compreensível sem ver a tela |
@@ -1656,3 +1656,16 @@ A linha original da etapa 004 pedia filtro `mobile` no registro. A solução fin
 | 040 | Todo link externo abre em nova aba com `noopener,noreferrer` — etiqueta, comprovante, WhatsApp do parceiro, Bitrix24 | 27 chamadas de `window.open` no `src`, todas com `noopener` (ex.: `DocumentoLinkRenovavel.tsx:48`, `MEEtiquetasPanel.tsx:80,89`) |
 | 041 | O rastreio publico tem retorno para quem nao esta logado: "Voltar ao sistema" com `ArrowLeft`, so quando a chegada veio de dentro do app | `src/pages/RastreamentoPublico.tsx:249-262` |
 | 043 | Os 4 cenarios do Voltar estao cobertos por teste: Alt+← uma vez, deep link vai ao pai, raiz desabilita, dialogo aberto nao troca de tela | `useKeyboardShortcuts.test.tsx:262,298,309`; `useNavigationHistory.test.tsx:51,56,77` |
+
+## Executado — rota propria do detalhe, atalhos e estados (2026-12-13)
+
+| Etapa | O que existe | Evidência |
+| --- | --- | --- |
+| 068 | Entrega tem rota propria `/entregas/:id`, compartilhavel e no historico: o dialog volta a ser o da listagem e a tela de detalhe vive em `RastreamentoRealTime` | `src/App.tsx:234-235`; `RastreamentoRealTime.tsx:64` (`useParams`); `CentralRastreamento.tsx:139` navega para ela |
+| 069 | `/coletas/:id` abre o detalhe da coleta pelo endereco, e a tela usa o parametro como estado do dialog | `src/App.tsx:194`; `Coletas.tsx:205` |
+| 070 | `/ocorrencias/:id` idem, com o detalhe no endereco | `src/App.tsx:190`; `Ocorrencias.tsx:148` |
+| 112 | `ErrorState` existe e e usado: titulo, explicacao, "tentar de novo" e caminho alternativo. 78 pontos de uso no `src` | `src/components/common/ErrorState.tsx` + `ErrorState.test.tsx` |
+| 122 | Entrar em tela nova comeca no topo e Voltar retoma a posicao: `ScrollRestoration` grava por caminho e restaura no Voltar | `src/components/common/ScrollRestoration.tsx:6-40` (`Etapa 053/122`), `registrarPosicao`/`posicaoSalva` |
+| 132 | Alt+N e demais atalhos de navegacao nao disparam com o foco em campo de texto, entao nao perdem o que foi digitado | `useKeyboardShortcuts.test.tsx:202` ("não navega com o foco num campo de texto") |
+| 134 | Avancar usa a pilha do provider: Alt+-> so dispara quando o Voltar deixou um destino, e uma navegacao nova descarta o ramo | `useNavigationHistory.tsx:184-191`; `useNavigationHistory.test.tsx:101-158` |
+| 143 | Skip link e atalho levam ao conteudo com foco real: o `main` tem `tabIndex={-1}` e `id="main-content"`, e `SkipLinks` fica no topo do layout | `src/components/accessibility/SkipLinks.tsx` + teste; `MainLayout.tsx:63,83-87` |
