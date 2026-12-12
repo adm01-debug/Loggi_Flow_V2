@@ -11,10 +11,35 @@ import {
   resolveTaxableWeight,
 } from '@/lib/rodonaves/taxableWeight';
 
+/** Etapa 045: data de calendário da validade em pt-BR, tolerante a ISO inválido. */
+function dataCurta(iso?: string): string | undefined {
+  if (!iso) return undefined;
+  const data = new Date(iso);
+  return Number.isNaN(data.getTime()) ? undefined : data.toLocaleDateString('pt-BR');
+}
+
+/**
+ * Etapa 045: aviso de validade a partir de 2 dias antes do vencimento.
+ * `null` = cotação sem risco ou sem validade informada pela RTE.
+ */
+function avisoVencimento(
+  dias?: number,
+): { texto: string; critico: boolean } | null {
+  if (dias === undefined) return null;
+  if (dias < 0) {
+    return { texto: 'Cotação vencida — recote antes de usar este valor', critico: true };
+  }
+  if (dias > 2) return null;
+  const quando = dias === 0 ? 'hoje' : `em ${dias} dia(s)`;
+  return { texto: `Vence ${quando} — recote para garantir o valor`, critico: false };
+}
+
 export function RodonavesQuotation() {
   const rodonaves = useRodonavesTracking();
+  const avisoCotacao = avisoVencimento(rodonaves.quotationResult?.data?.DiasAteVencer);
   const [form, setForm] = useState({
     cepOrigem: '', cepDestino: '', peso: '', volumes: '1', valorMercadoria: '',
+    documentoDestinatario: '',
   });
 
   const updateField = useCallback((field: string, value: string) => {
@@ -33,6 +58,7 @@ export function RodonavesQuotation() {
       volumes: parseInt(form.volumes) || 1,
       valorMercadoria: parseFloat(form.valorMercadoria) || 0,
       cnpjRemetente: '',
+      documentoDestinatario: form.documentoDestinatario.replace(/\D/g, ''),
     });
   }, [form, rodonaves]);
 
@@ -123,6 +149,14 @@ export function RodonavesQuotation() {
             <Label>Valor Mercadoria</Label>
             <Input type="number" value={form.valorMercadoria} onChange={e => updateField('valorMercadoria', e.target.value)} placeholder="1000" />
           </div>
+          <div>
+            <Label>CPF/CNPJ do destinatário</Label>
+            <Input
+              value={form.documentoDestinatario}
+              onChange={e => updateField('documentoDestinatario', e.target.value)}
+              placeholder="Opcional: define prazo PF ou PJ"
+            />
+          </div>
         </div>
         <Button className="mt-4" onClick={handleQuote} disabled={rodonaves.isQuoting}>
           {rodonaves.isQuoting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Search className="w-4 h-4 mr-2" />}
@@ -130,18 +164,58 @@ export function RodonavesQuotation() {
         </Button>
 
         {rodonaves.quotationResult?.data && (
-          <div className="card-interactive flex items-center gap-4 mt-4">
-            <div className="p-3 rounded-lg bg-warning/15"><Star className="w-5 h-5 text-warning" /></div>
-            <div className="flex-1">
-              <p className="font-semibold">Rodonaves RTE</p>
-              <p className="text-sm text-muted-foreground"><Clock className="w-3 h-3 inline mr-1" />{rodonaves.quotationResult.data.PrazoEntrega} dias</p>
+          <div className="mt-4 space-y-2">
+            <div className="card-interactive flex items-center gap-4">
+              <div className="p-3 rounded-lg bg-warning/15"><Star className="w-5 h-5 text-warning" /></div>
+              <div className="flex-1">
+                <p className="font-semibold">Rodonaves RTE</p>
+                <p className="text-sm text-muted-foreground">
+                  <Clock className="w-3 h-3 inline mr-1" />
+                  {rodonaves.quotationResult.data.PrazoEntrega} dias
+                  {rodonaves.quotationResult.data.PrazoDestinatario && (
+                    <span className="ml-2 px-1.5 py-0.5 rounded bg-muted text-xs font-medium">
+                      {rodonaves.quotationResult.data.PrazoDestinatario}
+                    </span>
+                  )}
+                  {(rodonaves.quotationResult.data.AcrescimoPrazoDias ?? 0) > 0 && (
+                    <span className="ml-2 text-warning">
+                      +{rodonaves.quotationResult.data.AcrescimoPrazoDias} dia(s) sobre o prazo base
+                    </span>
+                  )}
+                </p>
+                {rodonaves.quotationResult.data.PrazoPF !== undefined &&
+                  rodonaves.quotationResult.data.PrazoPJ !== undefined &&
+                  rodonaves.quotationResult.data.PrazoPF !== rodonaves.quotationResult.data.PrazoPJ && (
+                    <p className="text-xs text-muted-foreground">
+                      PF: {rodonaves.quotationResult.data.PrazoPF} dias · PJ: {rodonaves.quotationResult.data.PrazoPJ} dias
+                    </p>
+                  )}
+              </div>
+              <div className="text-right">
+                <p className="text-2xl font-bold text-primary">R$ {rodonaves.quotationResult.data.Valor?.toFixed(2)}</p>
+                <p className="text-xs text-muted-foreground">
+                  Frete: R$ {rodonaves.quotationResult.data.ValorFrete?.toFixed(2)} | Pedágio: R$ {rodonaves.quotationResult.data.ValorPedagio?.toFixed(2)}
+                </p>
+              </div>
             </div>
-            <div className="text-right">
-              <p className="text-2xl font-bold text-primary">R$ {rodonaves.quotationResult.data.Valor?.toFixed(2)}</p>
-              <p className="text-xs text-muted-foreground">
-                Frete: R$ {rodonaves.quotationResult.data.ValorFrete?.toFixed(2)} | Pedágio: R$ {rodonaves.quotationResult.data.ValorPedagio?.toFixed(2)}
-              </p>
-            </div>
+            {rodonaves.quotationResult.data.ValidadeEm && (
+              <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm">
+                <div>
+                  <p className="text-muted-foreground">
+                    Válida até {dataCurta(rodonaves.quotationResult.data.ValidadeEm)}
+                  </p>
+                  {avisoCotacao && (
+                    <p className={avisoCotacao.critico ? 'text-destructive font-medium' : 'text-warning font-medium'}>
+                      {avisoCotacao.texto}
+                    </p>
+                  )}
+                </div>
+                <Button size="sm" variant="outline" onClick={handleQuote} disabled={rodonaves.isQuoting}>
+                  {rodonaves.isQuoting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Search className="w-4 h-4 mr-2" />}
+                  Recotar
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </div>

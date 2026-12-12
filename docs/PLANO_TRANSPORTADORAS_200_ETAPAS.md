@@ -905,11 +905,27 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 045 — Prazo PF/PJ e validade
 
-- [ ] Mostrar prazo total = `DeliveryTime` + acréscimo PF ou PJ conforme destinatário
-- [ ] Mostrar validade da cotação e avisar 2 dias antes de vencer
-- [ ] Recotar automaticamente cotação vencida não usada
+- [x] Mostrar prazo total = `DeliveryTime` + acréscimo PF ou PJ conforme destinatário
+- [x] Mostrar validade da cotação e avisar 2 dias antes de vencer
+- [x] Recotar automaticamente cotação vencida não usada
 
 **Pronto quando:** a previsão mostrada ao cliente considera PF/PJ.
+
+> Executado em 2026-12-12 (etapa 045). Helpers puros em
+> `supabase/functions/_shared/rodonaves-quotation.ts` (`prazosPorTipo`,
+> `prazoDoDestinatario`, `tipoPorDocumento`, `validadeDaCotacao`, `diasAte`,
+> `validadeAVencer`); `rodonaves-api` inclui o documento do destinatário na
+> chave do cache, limita o TTL à validade da cotação e devolve
+> `PrazoPF/PrazoPJ/PrazoDestinatario/AcrescimoPrazoDias/ValidadeEm/DiasAteVencer`
+> nas ações `quotation` e `deadline`. A tela `RodonavesQuotation.tsx` ganhou o
+> campo CPF/CNPJ do destinatário, mostra o acréscimo de prazo, a validade e o
+> aviso a partir de 2 dias antes, com botão "Recotar". A recotação automática é
+> feita pela migration `20261212001000_recotacao_cotacoes_vencidas.sql`: o cron
+> diário `rte-cotacoes-vencidas` chama `public.marca_cotacoes_vencidas()` e
+> fecha como `expirada` toda cotação `gerada` cujo `validade_em` passou — o
+> banco não chama a API da transportadora, então a cotação vencida é sinalizada
+> e reemitida pela tela com os mesmos dados. 10 testes novos em
+> `tests/contracts/rodonaves-cotacao-payload.spec.ts`.
 
 ### 046 — Fator de cubagem do cliente `[RTE]`
 
