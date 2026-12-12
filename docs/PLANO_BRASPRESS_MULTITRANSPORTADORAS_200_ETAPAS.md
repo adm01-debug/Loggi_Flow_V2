@@ -203,6 +203,37 @@ precisar, executar a etapa RTE correspondente primeiro.
 | 039 | Teste de contrato | Falhar se campo enviado não existir na doc oficial | Campo inventado quebra o CI |
 | 040 | Suíte comum de adaptadores | Braspress passa nos mesmos casos das outras (→RTE 036) | Suíte verde |
 
+> **Estado da Fase 3 em 2026-12-13.** Não havia registro do que já estava implementado; estas etapas
+> foram conferidas no código, não presumidas:
+>
+> - **021 — feita.** `supabase/functions/_shared/documentoBr.ts` expõe `documentoOuCep`/`somenteDigitos`;
+>   CNPJ e CEP saem sempre string com zeros à esquerda (`01310100` vindo como `number` continua 8 dígitos).
+>   Teste `carrierRegistry.braspress.test.ts` cobre o achado B4.
+> - **023 — feita.** `cubagemEmMetros` converte medida em `cm` para metro (67 cm → 0,67 m) e a cubagem
+>   aceita `unidade: "cm"` no corpo da cotação; a borda do adaptador é o único ponto de conversão.
+> - **024 — feita.** Antes de qualquer `fetch`: CNPJ/CPF com dígito verificador (`validarCnpj`/`validarCpf`),
+>   CEP de 8 dígitos fora da faixa zerada (`validarCep`), `tipoFrete` em 1/2/3, cubagem com as três medidas
+>   maiores que zero e soma dos volumes igual ao total informado (achado B12). Cada recusa vira
+>   `payload_invalido` com mensagem em português; 4 testes novos provam que a rede não é chamada.
+> - **026 / 027 — feitas.** `tipoFrete` 2 (FOB) e 3 (consignado) exigem destinatário identificado e o
+>   consignado exige `cnpjConsignado`, tudo validado localmente com mensagem clara.
+> - **028 — feita** em `_shared/carrierRetry.ts`: perfil por transportadora com backoff exponencial e a
+>   decisão de não repetir 429 cego (a doc não define `Retry-After`).
+> - **034 — feita.** `createRestCarrierAdapter` devolve `{ data, raw }` e o envelope guarda a resposta
+>   original; erro traz `detail` com o corpo devolvido pela API.
+> - **035 / 040 — feitas.** `braspressAdapter` implementa `quote` e `track` do contrato comum e está em
+>   `DEFAULT_CARRIER_ADAPTERS`; `tests/contracts/carrier-suite-comum.spec.ts` roda a mesma suíte com
+>   `BRASPRESS_BASE_URL` e `carrier-gateway.spec.ts` lista `braspress`.
+> - **029 — parcial.** O gateway aplica `checkRateLimit` global (`carrier-gateway/index.ts:154`); ainda não
+>   há teto por transportadora.
+>
+> Continua aberto e sem código: **019** (edge `braspress-api` própria — hoje o caminho é o `carrier-gateway`
+> com adaptador), **025** (limite de peso por modal depende da etapa 015 no banco), **030** (tradução de
+> `errorList` para português), **031** (health que trata 401/403 como credencial com problema), **032**
+> (`BRASPRESS_ENV` explícito), **033** (`carrier_api_calls` — DDL), **036** (normalizador de timeline),
+> **037** (datas de Brasília), **038** (fixtures de homologação) e **039** (teste contra a doc oficial).
+> Todos dependem da senha nova da Braspress (etapa 001) ou de DDL; nenhum foi escrito sem consumidor.
+
 ## Fase 4 — Cotação Braspress (041–064)
 
 | # | Etapa | O que fazer | Pronto quando |

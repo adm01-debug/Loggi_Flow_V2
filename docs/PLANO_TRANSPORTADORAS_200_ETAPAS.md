@@ -2514,11 +2514,17 @@ codigo a escrever; ficou registrado aqui para nao ser reaberto como pendencia.
 
 ### 145 — Validar CEP e previsão
 
-- [ ] Cobertura por CEP antes de cotar
-- [ ] Prazo pela previsão de entrega
-- [ ] Cache por CEP
+- [x] Cobertura por CEP antes de cotar
+- [x] Prazo pela previsão de entrega
+- [x] Cache por CEP
 
 **Pronto quando:** CEP não atendido não é cotado.
+
+**Feito (261213):** cobertura vem de `unidades_transportadora_endereco` (`atendido` por faixa de CEP, mantida pelo `rodonaves-api` a partir de `/webapi/city/zipcode`) e o bloqueio é decidido por `bloqueioDaCotacao(cobertura, cepDestino)` em `supabase/functions/_shared/coberturaEstados.ts`: retorna o motivo quando `covered === false` e `null` quando a API não respondeu — sem resposta não bloqueia, porque tirar a transportadora do comercial por falha técnica seria pior que o risco de cotar fora de área. Em `CotacaoMultiCanal.tsx` (linha 329) o motivo é lido antes de ofertar a cotação da RTE.
+
+Prazo não é digitado: `atrasoEmDiasUteis(previsao, referencia)` em `_shared/diasUteis.ts` calcula atraso em dias úteis com feriados nacionais fixos, e o dia da previsão não conta. Consumido por `predict-delays/index.ts` (linhas 219 e 229 — entregas e coletas).
+
+Cache por CEP já opera em `rodonaves-api`: `chaveCacheCep(zip)` + `CEP_CACHE_TTL_SECONDS = 2_592_000` (30 dias) no Redis, cadeia selfattendance `/webapi/city/zipcodeaddress` → ViaCEP → BrasilAPI.
 
 ### 146 — Cotação e simulação de custo
 
