@@ -2064,11 +2064,25 @@ descobrir CEP). 1 teste novo de título (`RTERetiradaUnidade.test.tsx`, 5 no arq
 
 ### 100 — Anomalias de frete
 
-- [ ] Frete acima de X% do valor da NF (ex.: NF R$ 5 com frete R$ 96,89)
-- [ ] Limite configurável por tipo de pedido (amostra, brinde)
-- [ ] Relatório mensal
+- [x] Frete acima de X% do valor da NF (ex.: NF R$ 5 com frete R$ 96,89)
+- [x] Limite configurável por tipo de pedido (amostra, brinde)
+- [x] Relatório mensal
 
 **Pronto quando:** frete desproporcional aparece antes de pagar.
+
+**Feito (261213):** `src/lib/freteSobreNf.ts` julga
+`valor_frete / valor_nf` com limites padrão por `frete_tipo` — CIF 30%, FOB 30%
+e cortesia 100% (brinde/amostra pode legitimamente custar mais que o valor
+declarado). Até o limite = ok, acima do limite = atenção, acima do dobro =
+crítico; sem frete ou sem NF a entrega não é julgada (não inventa anomalia).
+`useFreteSobreNf` lê as entregas dos últimos 180 dias com `valor_nf` e
+`valor_frete` preenchidos e guarda os limites no navegador
+(`loggi:frete-sobre-nf:limites:v1`) — sem DDL. `FreteSobreNfPanel` na página
+Alertas de Custo edita os três limites, lista as 10 piores (com link para
+`/entregas/:id`), agrupa por mês e exporta o **Relatório mensal (PDF)** via
+`exportToPDF`. 6 testes em `freteSobreNf.test.ts` + 4 em
+`FreteSobreNfPanel.test.tsx`. Limitação: os limites são por navegador, não
+compartilhados entre usuários (guardar no banco exigiria DDL).
 
 ### 101 — Cotado × cobrado
 
