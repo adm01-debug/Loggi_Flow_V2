@@ -159,6 +159,10 @@ import {
 } from "../_shared/comprovantesPendentes.ts";
 import { guardarComprovanteDaEntrega } from "../_shared/comprovanteNoStorage.ts";
 import {
+  compararRecebedor,
+  descricaoDaValidacao,
+} from "../_shared/comprovanteValidacao.ts";
+import {
   camposObrigatoriosFaltando,
   cidadeDoItem,
   dataPrevistaEntrega,
@@ -1694,6 +1698,95 @@ async function listarComprovantesPendentes(supabase: SupabaseAdmin) {
  * Usa o mesmo caminho da etapa 065 (salvar, linkar e auditar); o limite existe
  * para uma execucao nao segurar o gateway da RTE.
  */
+/**
+ * Etapa 067: compara o recebedor que o OCR extraiu com o recebedor do evento.
+ * Sem extracao o resultado e `sem_extracao` — nao inventa nome nem marca a
+ * entrega como validada; a divergencia fica registrada para auditoria.
+ */
+async function validarComprovanteDaEntrega(
+  supabase: SupabaseAdmin,
+  entregaId: string,
+) {
+  const { data: entrega, error } = await supabase
+    .from("entregas")
+    .select("id, recebedor, comprovante_entrega_url, ocr_data_extraida")
+    .eq("id", entregaId)
+    .is("deleted_at", null)
+    .maybeSingle();
+
+  if (error) {
+    throw new RTEError(
+      "Falha ao carregar a entrega para validacao",
+      "RTE_UPSTREAM_ERROR",
+      502,
+      TRACKING_GATEWAY,
+    );
+  }
+  if (!entrega) {
+    throw new RTEError(
+      "Entrega nao encontrada",
+      "RTE_BAD_REQUEST",
+      404,
+      TRACKING_GATEWAY,
+    );
+  }
+  if (!entrega.comprovante_entrega_url) {
+    throw new RTEError(
+      "Entrega sem comprovante para validar",
+      "RTE_BAD_REQUEST",
+      409,
+      TRACKING_GATEWAY,
+    );
+  }
+
+  const extraido =
+    (entrega.ocr_data_extraida as Record<string, unknown> | null)
+      ?.receiver_name ?? null;
+  const resultado = compararRecebedor(
+    typeof extraido === "string" ? extraido : null,
+    entrega.recebedor,
+  );
+  const descricao = descricaoDaValidacao(resultado);
+  const agora = new Date().toISOString();
+
+  const { error: auditError } = await supabase
+    .from("delivery_receipt_audit")
+    .update({
+      ocr_status: resultado.situacao,
+      error_message:
+        resultado.situacao === "divergente" ? descricao : null,
+    })
+    .eq("delivery_id", entregaId);
+
+  if (auditError) {
+    log.error("[rodonaves-api] Falha ao gravar auditoria da validacao:", {
+      entregaId,
+      erro: auditError.message,
+    });
+  }
+
+  await supabase
+    .from("entregas")
+    .update({
+      comprovante_audit_info: {
+        situacao: resultado.situacao,
+        descricao,
+        motivos: resultado.motivos,
+        validado_em: agora,
+      },
+    })
+    .eq("id", entregaId);
+
+  return {
+    entregaId,
+    situacao: resultado.situacao,
+    descricao,
+    motivos: resultado.motivos,
+    validadoEm: agora,
+    alerta: resultado.situacao === "divergente",
+  };
+}
+
 async function repetirComprovantes(
   supabase: SupabaseAdmin,
   opcoes: { cnpjRemetente?: string; limite?: number; entregaIds?: string[] },
@@ -2840,6 +2933,17 @@ Deno.serve(async (req) => {
             ? (params.entregaIds as string[])
             : undefined,
         });
+        break;
+      }
+
+      // Etapa 067: valida o recebedor do comprovante contra o evento.
+      case "validar-comprovante": {
+        const entregaId = requireString(params, "entregaId");
+        const supabase = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+        );
+        result = await validarComprovanteDaEntrega(supabase, entregaId);
         break;
       }
 

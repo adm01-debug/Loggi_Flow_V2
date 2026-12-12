@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
-import { FileText, Download, Loader2, Image, Eye, ListOrdered, RefreshCw, AlertTriangle } from 'lucide-react';
+import { FileText, Download, Loader2, Image, Eye, ListOrdered, RefreshCw, AlertTriangle, ShieldCheck } from 'lucide-react';
 import {
   canDispatch,
   capabilityReason,
@@ -66,6 +66,9 @@ export function RTEDeliveryReceipts() {
 
   // Batch
   const [batchProtocols, setBatchProtocols] = useState('');
+
+  // Etapa 067: auditoria do recebedor do comprovante.
+  const [entregaAuditoria, setEntregaAuditoria] = useState('');
 
   const params = {
     nfNumero: nfNumero || undefined,
@@ -230,6 +233,32 @@ export function RTEDeliveryReceipts() {
             repetido automaticamente; depois disso vira pendência para o
             operador.
           </p>
+          <div className="space-y-2 rounded-lg border p-3">
+            <Label htmlFor="entrega-auditoria">Auditar recebedor do comprovante</Label>
+            <div className="flex flex-wrap gap-2">
+              <Input
+                id="entrega-auditoria"
+                placeholder="ID da entrega"
+                value={entregaAuditoria}
+                onChange={(e) => setEntregaAuditoria(e.target.value)}
+              />
+              <Button
+                variant="outline"
+                onClick={() => rte.validarComprovante({ entregaId: entregaAuditoria.trim() })}
+                disabled={!entregaAuditoria.trim() || rte.isLoadingValidarComprovante}
+                title="Compara o recebedor extraido do comprovante com o recebedor do evento"
+              >
+                {rte.isLoadingValidarComprovante ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <ShieldCheck className="w-4 h-4 mr-2" />
+                )}
+                Auditar
+              </Button>
+            </div>
+            {renderResult(rte.validacaoComprovante)}
+          </div>
+
           <div className="flex flex-wrap gap-2">
             <Button
               onClick={() => rte.listarComprovantesPendentes({})}

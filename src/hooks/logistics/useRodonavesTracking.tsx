@@ -282,6 +282,10 @@ export function useRodonavesTracking() {
     cnpjRemetente?: string;
   }>('comprovantes-pendentes');
 
+  const validarComprovanteMutation = useRodonavesMutation<{
+    entregaId: string;
+  }>('validar-comprovante');
+
   const retryComprovantesMutation = useRodonavesMutation<{
     cnpjRemetente?: string;
     limite?: number;
@@ -513,6 +517,9 @@ export function useRodonavesTracking() {
     getDeliveryProofHQ: deliveryProofHQMutation.mutate,
     deliveryProofHQ: deliveryProofHQMutation.data,
 
+    validarComprovante: validarComprovanteMutation.mutate,
+    validacaoComprovante: validarComprovanteMutation.data,
+    isLoadingValidarComprovante: validarComprovanteMutation.isPending,
     listarComprovantesPendentes: comprovantesPendentesMutation.mutate,
     comprovantesPendentes: comprovantesPendentesMutation.data,
     isLoadingComprovantesPendentes: comprovantesPendentesMutation.isPending,

@@ -1438,8 +1438,23 @@ com protocolo (`book`) e comprovante (`proof`).
 ### 067 — Validação do comprovante
 
 - [ ] Reaproveitar `ocr-receipt-processor` para ler nome, data e assinatura
-- [ ] Comparar com o recebedor do evento
-- [ ] Gravar em `delivery_receipt_audit`
+- [x] Comparar com o recebedor do evento
+- [x] Gravar em `delivery_receipt_audit`
+
+> **Parcial em 2026-12-12 (itens 2 e 3 executados).** `comprovanteValidacao.ts`
+> compara o nome extraido com `entregas.recebedor` tolerando acento/caixa e
+> abreviacao; sem extracao devolve `sem_extracao` — nunca `confere`, para nao
+> validar comprovante por falta de dado. A edge `rodonaves-api` ganhou
+> `validar-comprovante`: grava `ocr_status` (`confere`/`divergente`/
+> `sem_extracao`) em `delivery_receipt_audit`, registra
+> `comprovante_audit_info` na entrega e devolve `alerta: true` na divergencia.
+> Card "Auditar recebedor" na aba Pendências de `RTEDeliveryReceipts`
+> dispara a action. 5 testes Deno.
+>
+> **Item 1 bloqueado por desenho:** `ocr-receipt-processor` devolve
+> `implemented: false` de proposito (uma rodada anterior removeu a extracao
+> fabricada). Falta escolher provedor de OCR (custo/chave) — decisao do dono;
+> nao ha como ler nome/data/assinatura de verdade hoje.
 
 **Pronto quando:** divergência de recebedor gera alerta.
 
