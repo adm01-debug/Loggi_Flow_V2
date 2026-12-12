@@ -416,7 +416,14 @@ O app tem `Stepper` e `StepProgress`, usados por duas páginas (`CotacaoMultiCan
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
-| 085 | Inventário dos fluxos | Mapear os fluxos de mais de uma etapa (cotação multicanal, importação em massa, coleta, conferência de coleta, onboarding, MFA, reset de senha, conciliação) com etapas, campos e saídas | Documento com os 8 fluxos e seus passos |
+> **Etapas 085-087 (andamento), 2026-12-08.** O inventario dos fluxos esta em `docs/FLUXOS_MULTIETAPA.md`
+> (8 fluxos, etapas, onde o estado mora, saida e rascunho). O segundo componente de etapas
+> (`src/components/ui/stepper.tsx`) foi removido: `ImportacaoMassa` passou a usar `StepProgress`, que agora
+> mostra o resumo visivel **"Etapa X de Y - titulo"** (`StepProgress.tsx:133-141`) e mantem o clique so para
+> etapas ja vistas. Falta para fechar 086/087: `PickupConference`, `MFAEnroll` e `ConciliacaoDialogs` ainda nao
+> desenham etapas.
+
+| ✅ 085 | Inventário dos fluxos | Mapear os fluxos de mais de uma etapa (cotação multicanal, importação em massa, coleta, conferência de coleta, onboarding, MFA, reset de senha, conciliação) com etapas, campos e saídas | Documento com os 8 fluxos e seus passos |
 | 086 | Um componente de etapas | Padronizar em `Stepper`: numeração, etapa atual, etapas concluídas, clique para voltar a etapa anterior | Os 8 fluxos usam o mesmo componente |
 | 087 | Progresso sempre visível | Cada fluxo mostra "etapa 2 de 4" e o que falta, inclusive no celular | Usuário sabe quanto falta antes de começar |
 | 088 | Validação por etapa | Avançar valida apenas a etapa atual e mostra o erro no campo, não um toast genérico ao final | Erro aparece onde o usuário pode corrigir |
