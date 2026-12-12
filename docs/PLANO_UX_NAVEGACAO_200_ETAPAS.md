@@ -442,16 +442,16 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
-| 107 | Um sistema de aviso | Migrar os 19 usos do aviso antigo para o atual e remover o segundo `Toaster` de `App.tsx:191`; um lugar define posição, duração e estilo | Dois avisos nunca mais aparecem empilhados |
+| ✅ 107 | Um sistema de aviso | Migrar os 19 usos do aviso antigo para o atual e remover o segundo `Toaster` de `App.tsx:191`; um lugar define posição, duração e estilo | Dois avisos nunca mais aparecem empilhados |
 
 > **Andamento (agente, 2026-12-08).** Feitas agora: 101 (o tour guarda a etapa e a dispensa por usuário no navegador e o `useOnboarding` voltou a ser a fonte única de `showWizard`) e 102 (fechar é lembrado, o painel sai da tela e o menu ganhou "Retomar tour", via `reabrirOnboarding` injetado em `AppSidebar` por `MainLayout`). 112 feito: existe `src/components/common/ErrorState.tsx` (título, explicação, detalhe, "Tentar novamente" e caminho alternativo) com teste. 113 fechado: todas as 25 telas que restavam com `EmptyState variant="error"` usam o `ErrorState` com repetir religado ao `refetch` quando a tela tem consulta (ver bloco da 113). 120 feito: existiam duas barras de carregamento globais (`NavigationProgressBar` em `App.tsx` e `GlobalLoadingBar` em `MainLayout`, esta sempre por cima porque vinha depois no DOM com `z-[9999]`); a `GlobalLoadingBar` foi removida e ficou só a do router. 121 feito: `AppRoutes` chama `useAnunciarRota`, que usa `useRouteAnnouncer` e fala o nome da tela do menu a cada troca de rota (antes o leitor de tela não era avisado). 119 feito no `PageTransition`: com "reduzir movimento" (do sistema ou salvo), a troca de tela vira desvanecer de 0,12 s, sem deslocamento/desfoque/giro. Abertas nesta fase: 108-109 (catálogo de mensagens), 110-111 (erro de rede e código), 114-118 (esqueleto, carregamento de ação, otimismo, transição real só na entrada).
 | 108 | Mensagem de erro que informa | Catálogo de mensagens: o que falhou, por que e o que fazer; substitui os 83 "Erro ao..." sem detalhe, começando pelas 10 telas mais usadas | Usuário sabe se deve tentar de novo ou chamar suporte |
 | 109 | Mensagem de erro — lote 2 | Demais telas e hooks | Nenhum aviso de uma palavra |
-| 110 | Erro de rede diferenciado | Sem conexão, tempo esgotado e erro do servidor têm mensagens e ações distintas (tentar de novo, aguardar, avisar suporte) | Queda de rede deixa de parecer bug do sistema |
+| ✅ 110 | Erro de rede diferenciado | Sem conexão, tempo esgotado e erro do servidor têm mensagens e ações distintas (tentar de novo, aguardar, avisar suporte) | Queda de rede deixa de parecer bug do sistema |
 | 111 | Erro com identificador | Falha inesperada mostra um código curto que também vai para o monitoramento, para o suporte achar o caso | Suporte localiza o erro pelo código que o usuário leu |
 | ✅ 112 | Componente de erro de tela | Criar `ErrorState` (hoje não existe) com título, explicação, "tentar de novo" e caminho alternativo | Disponível para as 30 páginas sem estado de erro |
 | ✅ 113 | Estado de erro nas listagens | Adotar nas 10 listagens principais | Tela com falha mostra o que houve e o botão de repetir |
-| 114 | Estado de carregamento igual | `Skeleton` com a forma do conteúdo real (tabela, cartão, gráfico) nas 20 telas mais lentas; nunca a tela saltar do vazio para o cheio | Sem "pisca" na entrada das telas |
+| ✅ 114 | Estado de carregamento igual | `Skeleton` com a forma do conteúdo real (tabela, cartão, gráfico) nas 20 telas mais lentas; nunca a tela saltar do vazio para o cheio | Sem "pisca" na entrada das telas |
 | 115 | Carregamento de ação | Botão que dispara requisição mostra pendência e bloqueia duplo clique em todos os formulários | Nenhum envio duplicado por clique ansioso |
 | 116 | Atualização otimista nas ações rápidas | Hoje não há nenhuma (`onMutate` não aparece no código): aplicar em marcar como lido, favoritar, mudar status no kanban, com reversão em caso de falha | Ação rápida responde na hora |
 | 117 | Confirmação visível do que mudou | Após salvar, destacar a linha alterada na lista por alguns segundos, em vez de só um aviso que passa | Usuário vê o efeito, não só a mensagem |
@@ -462,8 +462,8 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 | ✅ 122 | Volta ao topo previsível | Entrar numa tela nova começa no topo; voltar retoma a posição anterior (regra única, sem salto duplo) | Nenhuma tela abre no meio sem motivo |
 | ✅ 123 | Aviso de offline útil | `OfflineBanner` informa o que ainda funciona e o que está em fila (apoiado na fila de operações pendentes) | Usuário em área sem sinal sabe o que esperar |
 | ✅ 124 | Fila de pendências visível | Tela ou painel que mostra operações aguardando conexão, com reenviar e descartar | Nada fica "salvo" sem o usuário saber |
-| 125 | Atualização de versão discreta | `UpdatePrompt` avisa que há versão nova sem interromper a tarefa, e aplica no próximo momento seguro | Atualização não derruba formulário aberto |
-| 126 | Convite para instalar no momento certo | `InstallPrompt` só após uso recorrente, dispensável e lembrado | Nenhum convite no primeiro minuto |
+| ✅ 125 | Atualização de versão discreta | `UpdatePrompt` avisa que há versão nova sem interromper a tarefa, e aplica no próximo momento seguro | Atualização não derruba formulário aberto |
+| ✅ 126 | Convite para instalar no momento certo | `InstallPrompt` só após uso recorrente, dispensável e lembrado | Nenhum convite no primeiro minuto |
 | ✅ 127 | Alvos e foco visíveis | Contorno de foco visível em todos os controles de navegação (menu, Voltar, trilha, bottom nav), inclusive em fundo escuro | Navegação por teclado é visível em qualquer tema |
 | ✅ 128 | Resposta ao toque | Retorno visual imediato em item de menu, linha de tabela e botão no celular (sem esperar a rota trocar) | Toque nunca parece ignorado |
 | 129 | Contraste nos elementos de navegação | Revisar os textos minúsculos e os cinzas de baixo contraste usados na trilha, no menu e nos rótulos da bottom nav | Elementos de navegação passam na verificação de contraste |
@@ -476,13 +476,13 @@ Hoje existem dois diálogos de busca montados ao mesmo tempo, ambos escutando Ct
 | --- | --- | --- | --- |
 | 131 ✅ | Uma busca só | `GlobalSearch` (`Header.tsx:172`) e `SearchCommand` (`MainLayout.tsx:125`) eram dois diálogos sobre o mesmo `useGlobalSearch`, ambos registrando Ctrl+K; `SearchCommand` também renderizava um botão de busca em fluxo, solto na tela. Uso de `SearchCommand` já tinha sido removido de `MainLayout` (acesso no celular migrou para `MobileBottomNav` via `abrirBusca`, etapa 137), mas o arquivo e o teste ficaram órfãos — removidos nesta etapa | Ctrl+K abre uma busca e não há botão órfão na página |
 | ✅ 132 | Atalho não dispara ao digitar | `useKeyboardShortcut` (`useKeyboardShortcuts.ts:30-60`) não checa o elemento em foco: Alt+N dentro de um campo de texto navega e perde o que foi escrito; ignorar quando o foco está em campo editável | Digitar nunca leva o usuário para outra tela |
-| 133 | Atalhos documentados e visíveis | `KeyboardShortcutsHelp` abre por atalho descoberto (hoje a lista vive em `shortcutsList`, `useKeyboardShortcuts.ts:12-19`), com os atalhos reais, incluindo Voltar e busca | Usuário descobre os atalhos sem ler código |
+| ✅ 133 | Atalhos documentados e visíveis | `KeyboardShortcutsHelp` abre por atalho descoberto (hoje a lista vive em `shortcutsList`, `useKeyboardShortcuts.ts:12-19`), com os atalhos reais, incluindo Voltar e busca | Usuário descobre os atalhos sem ler código |
 | ✅ 134 | Alt+→ coerente | Hoje `navigate(1)` avança no histórico sem checar se há para onde; usar a pilha do provider e desabilitar quando não houver | Avançar nunca é um atalho morto |
 | 135 ✅ | Busca que abre o registro | `useGlobalSearch.tsx:169-184` já devolve `/envios/:id` e `/coletas/:id` (rotas das etapas 068–069) e `GlobalSearch.tsx` navega direto para lá; `Envios.tsx`/`Coletas.tsx` leem o `:id` via `useParams` e abrem o registro | Achar pelo número leva ao registro, não à lista |
-| 136 | Busca que encontra telas | Além de registros, a busca lista rotas do registro (Fase 1), com seção e permissão respeitadas | "Onde configuro frete?" resolve na busca |
-| 137 | Busca no celular e no tablet | O gatilho do cabeçalho é `hidden lg:block` (`Header.tsx:170`), então abaixo de 1024px o único acesso é o botão solto que `SearchCommand` monta no fim do shell (`MainLayout.tsx:120-126`, `SearchCommand.tsx:64-73`) — existe, mas fora de lugar. Ao consolidar a busca (131), substituir esse acesso por um gatilho na barra inferior ou no cabeçalho | Busca alcançável no celular, em lugar previsível |
+| ✅ 136 | Busca que encontra telas | Além de registros, a busca lista rotas do registro (Fase 1), com seção e permissão respeitadas | "Onde configuro frete?" resolve na busca |
+| ✅ 137 | Busca no celular e no tablet | O gatilho do cabeçalho é `hidden lg:block` (`Header.tsx:170`), então abaixo de 1024px o único acesso é o botão solto que `SearchCommand` monta no fim do shell (`MainLayout.tsx:120-126`, `SearchCommand.tsx:64-73`) — existe, mas fora de lugar. Ao consolidar a busca (131), substituir esse acesso por um gatilho na barra inferior ou no cabeçalho | Busca alcançável no celular, em lugar previsível |
 | 138 | Ações rápidas na busca | Comandos como "nova coleta" e "novo despacho" aparecem na busca, aproveitando o que `GlobalSearch` já faz com tema e sair; e corrigir o filtro do `cmdk`, que refaz a busca pelo título (`SearchCommand.tsx:109`) e esconde o que foi achado por endereço ou código de rastreio | Um lugar para ir a qualquer tela ou ação, sem perder resultado |
-| 139 | Navegação por teclado no menu | Setas percorrem itens, Enter abre, Esc fecha seção; foco não escapa para o conteúdo no meio da lista | Menu operável sem mouse |
+| ✅ 139 | Navegação por teclado no menu | Setas percorrem itens, Enter abre, Esc fecha seção; foco não escapa para o conteúdo no meio da lista | Menu operável sem mouse |
 | 140 | Ordem de tabulação do shell | Sequência: atalhos, menu, busca, cabeçalho, conteúdo; sem armadilha de foco na sidebar colapsada | Tab percorre a tela na ordem visual |
 | ✅ 141 | Foco visível no escuro | Contorno de foco com contraste suficiente nos dois temas, em menu, trilha, barra inferior e botões de ação | Foco nunca desaparece no fundo escuro |
 | 142 | Atalhos sem conflito com o navegador | Revisar Alt+←/→ (navegação nativa) e Ctrl+K (barra de busca em alguns navegadores): documentar a escolha e evitar sequestro silencioso | Nenhum atalho do navegador é quebrado sem aviso |
@@ -552,8 +552,8 @@ Existe um painel de preferências completo (densidade, tema, alto contraste, mov
 | ✅ 188 | Alto contraste no shell | A opção de alto contraste muda de verdade os elementos de navegação (hoje o tema de alto contraste tem tokens contraditórios) | Menu e trilha passam na verificação de contraste nos dois temas |
 | ✅ 189 | Movimento reduzido no shell | A opção de reduzir movimento desliga transições de página, animações de menu, botão flutuante e brilho da barra de carregamento | Nenhum movimento involuntário para quem pediu menos |
 | ✅ 190 | Densidade aplicada ao menu | As três densidades valem para menu, barra inferior e cabeçalho, não só para tabelas | Operador com tela pequena cabe mais itens |
-| 191 | Preferências alcançáveis | O painel só existe dentro de Configurações; levar as opções de acessibilidade também para o menu do usuário no cabeçalho | Ajuste de acessibilidade em dois cliques |
-| 192 | Preferências por usuário, não por navegador | Garantir que as escolhas acompanham a conta (e não só o aparelho), com padrão vindo do sistema operacional | Trocar de máquina mantém a configuração |
+| ✅ 191 | Preferências alcançáveis | O painel só existe dentro de Configurações; levar as opções de acessibilidade também para o menu do usuário no cabeçalho | Ajuste de acessibilidade em dois cliques |
+| ✅ 192 | Preferências por usuário, não por navegador | Garantir que as escolhas acompanham a conta (e não só o aparelho), com padrão vindo do sistema operacional | Trocar de máquina mantém a configuração |
 | 193 | Idioma coerente | A preferência de idioma existe no tipo, mas a interface tem jargão em inglês misturado (nomes de tela, "Audit Trail", "Nexus", "Tactical"): decidir a língua da navegação e aplicar | Usuário não encontra duas línguas na mesma tela |
 
 ## Fase 11 — Métricas, validação e iteração (194–200)
@@ -1676,7 +1676,7 @@ A linha original da etapa 004 pedia filtro `mobile` no registro. A solução fin
 | --- | --- | --- |
 | 127 | Menu lateral (itens e cabecalho de secao), barra inferior (Voltar/Início, busca, abas) e painel "Mais" (atalhos e telas) passaram a ter anel de foco visivel com `focus-visible`, inclusive sobre o fundo escuro; a trilha ja tinha | `AppSidebar.tsx` (NavLink e botao de secao), `MobileBottomNav.tsx` (6 pontos), `Breadcrumbs.tsx:78` |
 | 141 | O anel usa tokens do tema (`ring-ring` + `ring-offset-background`), entao tem contraste nos dois temas e nao some sobre o gradiente | mesmos pontos da 127; nenhuma cor fixa no contorno |
-| 128 | Item de menu, linha de tabela e botao respondem ao toque na hora (`active:scale-90/95` + `active-press`) em vez de so quando a rota troca | `MobileBottomNav.tsx` (abas, painel, Voltar), `AppSidebar.tsx:295` (`active-press`) |
+| ✅ 128 | Item de menu, linha de tabela e botao respondem ao toque na hora (`active:scale-90/95` + `active-press`) em vez de so quando a rota troca | `MobileBottomNav.tsx` (abas, painel, Voltar), `AppSidebar.tsx:295` (`active-press`) |
 
 ## Executado — concorrencia, acessibilidade e telemetria de navegacao (2026-12-13)
 
@@ -1693,3 +1693,20 @@ A linha original da etapa 004 pedia filtro `mobile` no registro. A solução fin
 | 195 | Indicadores de navegacao tem tela propria: uso do Voltar por tela, abandono por etapa, tempo ate a primeira acao, repeticao de clique, erro por campo | `src/features/telemetria/indicadores.ts` (6 indicadores) + `NavegacaoIndicadores.tsx`, montado em `src/pages/AdminTelemetria.tsx:232` |
 | 196 | A navegacao saiu de `security_events`: o provider grava em `telemetry_logs`, e o painel de seguranca voltou a mostrar so seguranca | `useNavigationHistory.tsx:139-147`; comentario `Etapa 196` no mesmo ponto |
 | 199 | Canal curto dentro do app ("algo confuso nesta tela?") grava tela, rota e comentario no mesmo canal de telemetria | `src/components/layout/CanalConfuso.tsx` montado em `App.tsx:303`; os comentarios aparecem em `ComentariosConfusao.tsx`, dentro do painel de indicadores |
+
+## Executado — avisos, PWA, busca e atalhos (2026-12-13)
+
+| Etapa | O que existe | Evidência |
+| --- | --- | --- |
+| 107 | Um único `Toaster` (Sonner) montado; o hook antigo `useToast` virou ponte para ele, então as telas que ainda chamam `toast({title, description, variant})` entregam no mesmo lugar | `src/App.tsx:295`, `src/hooks/ui/use-toast.ts:1-70` |
+| 110 | Erro de rede separado: sem conexão e tempo esgotado têm explicação e ação próprias | `src/lib/mensagensErro.ts:83`, `:102` |
+| 114 | Skeleton com a forma do conteúdo por tipo de tela | `src/components/ui/skeletons.tsx` |
+| 125 | Aviso de versão nova só recarrega quando não há formulário aberto | `src/components/pwa/UpdatePrompt.tsx:22`, `:62` (usa `src/lib/momentoSeguro.ts:35`) |
+| 126 | Convite de instalação só depois de uso recorrente | `src/components/pwa/InstallPrompt.tsx:50` (`usosDoApp() < USOS_MINIMOS_INSTALAR`) |
+| 128 | Aviso de versão e faixa offline são componentes separados, montados no shell | `src/components/layout/MainLayout.tsx:68`, `:126` |
+| 133 | Guia de atalhos abre por `Shift + ?` e por evento de qualquer parte da interface | `src/lib/atalhosTeclado.ts:1-6`, `src/hooks/common/useKeyboardShortcuts.ts:94`, `src/components/common/KeyboardShortcutsHelp.tsx:43` |
+| 136 | Busca lista as telas do registro de rotas (`rotas`) pelo nome de exibição, respeitando papel de admin, e leva à rota | `src/components/search/GlobalSearch.tsx:168`, testes em `GlobalSearch.test.tsx` (6 verdes) |
+| 137 | No celular a busca abre pelo slot do meio da barra inferior e pelo painel "Mais" | `src/components/layout/MobileBottomNav.tsx:50`, `:200` |
+| 139 | Setas percorrem o menu, Enter abre, Esc fecha a seção | `src/components/layout/AppSidebar.tsx:112` (`useMenuTeclado`), `:226` |
+| 191 | Preferências abrem no menu do usuário, em qualquer tela, sem sair da página | `src/components/layout/PainelPreferencias.tsx:1-40`, montado em `Header.tsx:276` |
+| 192 | Preferências são por usuário, lidas e gravadas no banco | `src/features/preferences/hooks/useUserPreferences.ts:67`, `:79` |
