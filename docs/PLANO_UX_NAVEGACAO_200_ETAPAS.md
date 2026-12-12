@@ -452,7 +452,7 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 | ✅ 112 | Componente de erro de tela | Criar `ErrorState` (hoje não existe) com título, explicação, "tentar de novo" e caminho alternativo | Disponível para as 30 páginas sem estado de erro |
 | ✅ 113 | Estado de erro nas listagens | Adotar nas 10 listagens principais | Tela com falha mostra o que houve e o botão de repetir |
 | ✅ 114 | Estado de carregamento igual | `Skeleton` com a forma do conteúdo real (tabela, cartão, gráfico) nas 20 telas mais lentas; nunca a tela saltar do vazio para o cheio | Sem "pisca" na entrada das telas |
-| 115 | Carregamento de ação | Botão que dispara requisição mostra pendência e bloqueia duplo clique em todos os formulários | Nenhum envio duplicado por clique ansioso |
+| ✅ 115 | Carregamento de ação | Botão que dispara requisição mostra pendência e bloqueia duplo clique em todos os formulários | Nenhum envio duplicado por clique ansioso |
 | ✅ 116 | Atualização otimista nas ações rápidas | Marcar notificação como lida (`Notificacoes.tsx:99-111`) e mover cartão no kanban (`KanbanEntregas.tsx:305-334`) já aplicam `onMutate` com reversão no `onError`; favoritar métrica (`useFavoriteMetrics.tsx:127`) e favoritar cotação (`useQuotationFlow.tsx:204`) são estado local, resposta instantânea sem requisição | Ação rápida responde na hora |
 | ✅ 117 | Confirmação visível do que mudou | Após salvar, destacar a linha alterada na lista por alguns segundos, em vez de só um aviso que passa | Usuário vê o efeito, não só a mensagem |
 | 118 ✅ | Transição coerente | `PageTransition` passou a animar uma única vez, ao redor das rotas (`PageTransition.tsx:100`), em vez de 4 páginas com `AnimatePresence` que nunca via a saída | Navegação tem o mesmo ritmo, ou nenhuma animação fingida |
@@ -467,7 +467,7 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 | ✅ 127 | Alvos e foco visíveis | Contorno de foco visível em todos os controles de navegação (menu, Voltar, trilha, bottom nav), inclusive em fundo escuro | Navegação por teclado é visível em qualquer tema |
 | ✅ 128 | Resposta ao toque | Retorno visual imediato em item de menu, linha de tabela e botão no celular (sem esperar a rota trocar) | Toque nunca parece ignorado |
 | 129 | Contraste nos elementos de navegação | Revisar os textos minúsculos e os cinzas de baixo contraste usados na trilha, no menu e nos rótulos da bottom nav | Elementos de navegação passam na verificação de contraste |
-| 130 | Testes de estado | Para as 10 telas principais: carregando, vazio, erro e cheio renderizam o componente certo | Quatro estados verdes por tela |
+| ✅ 130 | Testes de estado | Para as 10 telas principais: carregando, vazio, erro e cheio renderizam o componente certo | Quatro estados verdes por tela |
 ## Fase 7 — Teclado, busca e atalhos (131–148)
 
 Hoje existem dois diálogos de busca montados ao mesmo tempo, ambos escutando Ctrl+K, e os atalhos globais disparam mesmo quando o usuário está digitando.
@@ -1848,3 +1848,21 @@ técnico só no fim. Arquivos: `GeoBlockingPanel.tsx:74,106-110`, `useRewardDeli
 `LojaRecompensas.tsx:224` e `IntegracaoBitrix.tsx:208`, onde o texto já é de negócio em português, escrito
 pela própria regra (`mensagemDeResgate`) ou já traduzido do código da função.
 
+## Evidência das etapas 115 e 130 (auditoria desta sessão)
+
+**Etapa 115 — carregamento de ação.** Varredura de todos os `<form>` do projeto (9 arquivos:
+`Clientes`, `Coletas`, `Envios`, `Fornecedores`, `Transportadoras`, `GerenciamentoUsuarios`,
+`ConfiguracaoFrete`, `LojaRecompensas`, `IntegracaoBitrix`): em todos o botão de enviar tem
+`disabled` ligado ao estado de pendência (`isPending`/`isLoading`/`loading`/`salvando`), então o
+duplo clique ansioso não gera segundo envio. Os 13 botões `onClick → mutate` amostrados (`Despachos`,
+`Ocorrencias`, `KanbanEntregas`, `Notificacoes`, `Pendencias`, `Lixeira`, `AlertasCusto`) também
+passam `disabled={...isPending}`.
+
+**Etapa 130 — testes de estado.** Dez telas principais com quatro estados cada
+(`carregando`, `vazio`, `erro`, `cheio`) em `src/pages/__tests__/*.estados.test.tsx`:
+CentralRastreamento, Clientes, Coletas, Envios, Fornecedores, KanbanEntregas, Transportadoras,
+Ocorrencias, Despachos e ConciliacaoFinanceira — 42 testes verdes via
+`npx vitest run src/pages/__tests__`. O dublê comum vive em `src/test/estadosDeTela.mock.tsx`
+(fila por tabela; `Promise` pendente = estado carregando). Efeito de produto: `Despachos` ganhou
+estado vazio real ("Nenhum despacho aguardando" + caminho para as coletas) no lugar de quatro
+colunas de kanban mudas.
