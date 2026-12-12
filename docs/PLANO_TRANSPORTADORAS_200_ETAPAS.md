@@ -1682,7 +1682,7 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 079 — Consultar coleta
 
-- [ ] `getpickupbyprotocol` e `pickup/{id}` no cron da coleta
+- [x] `getpickupbyprotocol` e `pickup/{id}` no cron da coleta
 - [x] Mostrar motorista, placa, setor, horário limite e tipo de baixa
 - [ ] Atualizar status da coleta
 
@@ -1696,10 +1696,20 @@ com protocolo (`book`) e comprovante (`proof`).
 > `coletas.payload.consulta_rte`, mais `motorista_nome` e `veiculo_placa`
 > (colunas que já existiam desde a migration `20261207215000`). Falha de
 > gravação não derruba a consulta.
-> **Aberto:** o item 1 no cron — `rte-sync-tracking` não visita `coletas`, só
-> entregas; e o item 3 (traduzir o status da RTE para `coleta_status`) fica
-> bloqueado porque a RTE não publica a tabela de status de coleta e o
-> mapeamento seria chute. `pickup/{id}` já é consultável pela aba "Gerenciar".
+> **Fechado 2026-12-13 (item 1).** O `sync-tracking` passou a visitar
+> `coletas`: `_shared/coletasConsultaRte.ts` decide quando consultar (protocolo
+> numérico em `protocolo_cotacao` e no máximo **uma chamada a cada 3 h**, marca
+> da última em `payload.consulta_rte_em`) e `consultarColetasDoDia` no
+> `rodonaves-api` percorre as coletas de **hoje e amanhã** com status
+> `solicitada/confirmada/em_transito` da Rodonaves, chama
+> `getpickupbyprotocol` e grava pelo mesmo caminho da tela
+> (`registrarConsultaDaColeta` → motorista, placa, payload). Teto de 12 coletas
+> por rodada para não segurar o gateway; falha em uma coleta não derruba as
+> outras nem o rastreio. O retorno do cron ganhou `coletasConsultadas` e
+> `coletasComErro`. 6 testes Deno.
+> **Aberto:** item 3 — a RTE não publica a tabela de status de coleta, então
+> traduzir `status` da resposta para `coleta_status` seria chute. `pickup/{id}`
+> já é consultável pela aba "Gerenciar".
 
 **Pronto quando:** o operador sabe quem vem buscar.
 

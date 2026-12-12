@@ -171,6 +171,12 @@ import {
   descricaoDaValidacao,
 } from "../_shared/comprovanteValidacao.ts";
 import { dadosDaColetaRte } from "../_shared/coletaRte.ts";
+import {
+  janelaDeColetas,
+  LIMITE_CONSULTAS_POR_RODADA,
+  precisaConsultarColeta,
+  protocoloDaColeta,
+} from "../_shared/coletasConsultaRte.ts";
 import { coletaCriadaUtil, dadosDaColetaCriada } from "../_shared/coletaCriada.ts";
 import {
   camposObrigatoriosFaltando,
@@ -1883,7 +1889,13 @@ async function registrarConsultaDaColeta(
       : {};
 
   const patch: Record<string, unknown> = {
-    payload: { ...payloadAnterior, consulta_rte: resultado },
+    payload: {
+      ...payloadAnterior,
+      consulta_rte: resultado,
+      // Marca da consulta: o cron usa para nao repetir a chamada paga antes do
+      // intervalo (etapa 079 item 1).
+      consulta_rte_em: new Date().toISOString(),
+    },
   };
   if (dados.motorista) patch.motorista_nome = dados.motorista;
   if (dados.placa) patch.veiculo_placa = dados.placa;
@@ -1898,6 +1910,68 @@ async function registrarConsultaDaColeta(
       message: error.message,
     });
   }
+}
+
+/**
+ * Etapa 079 item 1: o cron visita as coletas de hoje e de amanha que tem
+ * protocolo na RTE e consulta `getpickupbyprotocol` — e assim que motorista,
+ * placa e horario limite aparecem sem ninguem abrir a tela. A regra de quando
+ * consultar (protocolo valido + intervalo de 3 h) fica em
+ * `_shared/coletasConsultaRte.ts`; o teto por rodada protege a cota da RTE.
+ * Falha em uma coleta nao derruba as outras nem o rastreio das entregas.
+ */
+async function consultarColetasDoDia(
+  supabase: SupabaseAdmin | null,
+  agora: Date = new Date(),
+): Promise<{ consultadas: number; erros: number }> {
+  if (!supabase) return { consultadas: 0, erros: 0 };
+  const { inicio, fim } = janelaDeColetas(agora);
+  const { data: coletas, error } = await supabase
+    .from("coletas")
+    .select(
+      "id, protocolo_cotacao, status, data_prevista_coleta, payload, transportadoras!inner(codigo_integracao)",
+    )
+    .eq("transportadoras.codigo_integracao", "rodonaves")
+    .is("deleted_at", null)
+    .in("status", ["solicitada", "confirmada", "em_transito"])
+    .gte("data_prevista_coleta", inicio)
+    .lte("data_prevista_coleta", fim)
+    .limit(LIMITE_CONSULTAS_POR_RODADA * 3);
+
+  if (error) {
+    log.warn("[rodonaves-api] Falha ao listar coletas para consulta", {
+      message: error.message,
+    });
+    return { consultadas: 0, erros: 1 };
+  }
+
+  let consultadas = 0;
+  let erros = 0;
+  for (const coleta of coletas ?? []) {
+    if (consultadas >= LIMITE_CONSULTAS_POR_RODADA) break;
+    if (!precisaConsultarColeta(coleta, agora)) continue;
+    const protocolo = protocoloDaColeta(coleta);
+    if (protocolo === null) continue;
+    try {
+      const resposta = await getPickupByProtocol(protocolo);
+      await registrarConsultaDaColeta(supabase, coleta.id, resposta);
+      consultadas += 1;
+    } catch (erro) {
+      erros += 1;
+      log.warn("[rodonaves-api] Consulta da coleta falhou no cron", {
+        coleta: coleta.id,
+        protocolo,
+        message: erro instanceof Error ? erro.message : String(erro),
+      });
+    }
+  }
+  if (consultadas > 0) {
+    log.info("[rodonaves-api] Coletas consultadas no cron", {
+      consultadas,
+      erros,
+    });
+  }
+  return { consultadas, erros };
 }
 
 /**
@@ -4084,9 +4158,12 @@ Deno.serve(async (req) => {
             );
           }
         }
+        const coletasDoCron = await consultarColetasDoDia(supabase);
         result = {
           synced: updates.length,
           consultadas: entregasDoSync.length,
+          coletasConsultadas: coletasDoCron.consultadas,
+          coletasComErro: coletasDoCron.erros,
           modo: modoOcorrencia ? "ocorrencia" : "completo",
           updates,
           reagendados,
