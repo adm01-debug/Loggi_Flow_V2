@@ -550,6 +550,41 @@ traduzidos, distinção 401/403 no health, `BRASPRESS_ENV`, log em `carrier_api_
 `raw` jsonb), 036–039 (normalizador de tracking, fuso horário, fixtures de homologação,
 teste de contrato contra a doc oficial).
 
+**Atualização 2026-12-12** — 030, 031, 032, 036 e 037 fecharam (detalhe na seção
+"Execução registrada — 2026-12-12" no fim do documento); 026 e 034 também já estão na
+`main` (regra FOB/consignado recusada localmente sem destinatário identificado, e
+`raw`/`carrier_api_calls` da #972). Seguem pendentes: 023, 025, 028, 029, 033, 038, 039.
+
 **Nenhuma chamada real à API Braspress foi feita** — sem credencial de produção
 disponível (etapa 001 continua bloqueada, dependendo do dono solicitar nova senha).
 Validação feita só com `fetch` stubado (testes Deno e vitest).
+
+## Execução registrada — 2026-12-12 (etapas 030, 031, 032, 036, 037)
+
+Fecha o bloco de erros/tracking/ambiente que a rodada de 2026-12-11 deixou explicitamente
+de fora. Tudo dentro de `_shared` + `src/lib` + `tests`: sem DDL, sem segredo, sem edge nova.
+
+- **030 (erros traduzidos)** — `supabase/functions/_shared/braspressErros.ts` lê `statusCode`,
+  `message` e `errorList` (string ou lista de objetos) e traduz para português; 401/403 citam
+  `BRASPRESS_USER`/`BRASPRESS_PASS`. Devolve `null` em 2xx para não transformar sucesso em
+  falha. Ligado ao adaptador por `quote.parseError` e `track.parseError`
+  (`carrierRegistry.ts`). Evidência: `tests/contracts/braspress-erros.spec.ts` (15 testes).
+- **031 (health verdadeiro)** — `classificarTeste` já classificava 401/403 como
+  `credencial_recusada`; agora o detalhe ainda diz em qual ambiente a credencial falhou.
+  Evidência: casos novos em `src/lib/saudeTransportadoras.test.ts`.
+- **032 (ambiente explícito)** — `BRASPRESS_ENV=hml` seleciona credencial de homologação
+  (`BRASPRESS_USER_HML`/`BRASPRESS_PASS_HML`) e o envelope devolve `environment`; sem a
+  variável, `prd`. Em `hml` sem par de credencial a chamada falha em `credencial_ausente`
+  citando a chave certa, antes de tocar a rede. Evidência:
+  `tests/contracts/braspress-adapter.spec.ts` (8 testes).
+- **036 (normalizador de tracking)** — `braspressTracking.ts` converte v3
+  (`conhecimentos[]`) e v1/v2 (`dataOcorrencia`/`ultimaOcorrencia`) em evento canônico com
+  `faseAtual`; corpo que não é conhecimento Braspress passa cru, preservando a suíte comum.
+  Evidência: `tests/contracts/braspress-tracking.spec.ts`.
+- **037 (datas em America/Sao_Paulo)** — `DD/MM/YYYY HH:mm` é lido como horário de Brasília
+  (offset `-03:00`): 23h30 do dia 12 continua dia 12. `31/02` e `12/13` são recusados.
+  Mesma evidência da 036.
+
+Suíte completa: 557 arquivos / 4496 testes verdes; `lint:budget` com 0 warnings/0 erros;
+`tsc --noEmit` limpo. Continua **sem chamada real** à API (etapa 001 bloqueada pela senha
+de produção).
