@@ -11,6 +11,7 @@ import { RTEAdvancedPickup } from "@/components/rodonaves/RTEAdvancedPickup";
 import { RTESelfAttendance } from "@/components/rodonaves/RTESelfAttendance";
 import { RTEAdvancedQuotation } from "@/components/rodonaves/RTEAdvancedQuotation";
 import { RTEGatewayHealthPanel } from "@/components/rodonaves/RTEGatewayHealthPanel";
+import { RTECoberturaDadosPanel } from "@/components/rodonaves/RTECoberturaDadosPanel";
 import { RTEFreightAnomalies } from "@/components/rodonaves/RTEFreightAnomalies";
 import { RTEContaPanel } from "@/components/rodonaves/RTEContaPanel";
 import { RTEMalhaPanel } from "@/components/rodonaves/RTEMalhaPanel";
@@ -224,7 +225,11 @@ export default function GestaoRodonaves() {
               <RTEFreightAnomalies />
             </TabsContent>
             <TabsContent value="health">
-              <RTEGatewayHealthPanel />
+              <div className="space-y-4">
+                <RTEGatewayHealthPanel />
+                {/* Etapa 195: quanto do ciclo esta automatizado por transportadora. */}
+                <RTECoberturaDadosPanel />
+              </div>
             </TabsContent>
             <TabsContent value="conta">
               <div className="space-y-4">

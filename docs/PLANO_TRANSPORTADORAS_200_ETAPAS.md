@@ -2077,10 +2077,17 @@ descobrir CEP). 1 teste novo de título (`RTERetiradaUnidade.test.tsx`, 5 no arq
 ### 102 — Conferência de peso
 
 - [ ] Peso declarado × peso cubado × peso faturado
-- [ ] Apontar embalagens que geram cubagem
+- [x] Apontar embalagens que geram cubagem
 - [ ] Sugerir caixa melhor (etapa 040)
 
 **Pronto quando:** dá para ver quanto a cubagem custa por mês.
+
+**Item 2 fechado 2026-12-13 (auditoria):** já entregue pelas etapas 038/039 — `taxableWeight.ts` compara
+peso declarado com o cubado e devolve `surchargePercent`; a cotação mostra "Cobrança por cubagem — revisar
+embalagem" (`src/components/freight/RodonavesQuotation.tsx:233`) e a linha "A cubagem supera o peso declarado em
+N%"; o rastreio marca `cobrancaPorCubagem` (`useRodonavesTracking.tsx:79`). Faltava só o checkmark.
+
+**Item 1 pendente:** o "peso faturado" vem do CT-e (`orders`), bloqueado pela etapa 097 (`[RTE]` 403).
 
 ### 103 — Contestação de frete
 
@@ -2954,11 +2961,23 @@ de preferência no cadastro do cliente antes de qualquer escolha automática.
 
 ### 195 — Painel de cobertura de dados
 
-- [ ] % de entregas com protocolo, com chave NF-e, com comprovante, com frete cobrado
-- [ ] Por transportadora
-- [ ] Meta por indicador
+- [x] % de entregas com protocolo, com chave NF-e, com comprovante, com frete cobrado
+- [x] Por transportadora
+- [x] Meta por indicador
 
 **Pronto quando:** o dono vê o quanto do ciclo está automatizado.
+
+**Fechado 2026-12-13:** aba **Saúde** de `GestaoRodonaves` ganhou o painel **Cobertura de dados**
+(`RTECoberturaDadosPanel`), logo abaixo da saúde do gateway. A regra ficou em
+`src/lib/rodonaves/coberturaDados.ts` e mede, sobre os envios não cancelados (`envios_transportadora` com
+`protocolo`, join em `entregas` para `chave_nfe`, `comprovante_entrega_url` e `valor_frete`): percentual geral
+em 4 cartões com a meta de cada indicador (protocolo 95%, chave NF-e 90%, comprovante 95%, frete 100%) e a
+mesma quebra por transportadora. Base vazia mostra "—" e "nada a medir" em vez de 0%, e frete igual a zero não
+conta como cobrado — os dois casos evitam alarme falso. Amostra limitada aos 5.000 envios mais recentes (a tela
+diz isso no rodapé). 5 testes de regra + 3 de tela.
+
+**Não verificado:** a query com joins não foi executada contra o banco nesta sessão (sem MCP Supabase
+disponível); RLS de `envios_transportadora`/`entregas` já é a mesma usada pela aba Pendências.
 
 ### 196 — RLS e LGPD
 
