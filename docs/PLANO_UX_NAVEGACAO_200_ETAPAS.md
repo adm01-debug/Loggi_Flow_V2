@@ -192,14 +192,14 @@ Sem esta fase, toda melhoria de navegação é aplicada em quatro lugares difere
 | ✅ 001 | Registro único de rotas | `src/lib/routes.ts`: uma entrada por rota com `path`, `label`, `section`, `icon`, `requiresAdmin`, `mobile`, `parent`, `description`. Fonte de verdade para App, sidebar, bottom nav, breadcrumb, header, busca e título | O arquivo cobre as 61 rotas de `src/App.tsx:119-181` |
 | 002 | Rotas geradas do registro | `src/App.tsx` monta `<Route>` a partir do registro (mantendo o `lazy` por página) em vez de 61 blocos manuais | Rota nova exige mudar só `routes.ts` |
 | 003 | Sidebar gerada do registro | `AppSidebar.tsx:84-201` passa a renderizar as seções do registro; some a lista manual de 55 itens | Item só aparece se existir no registro |
-| 004 | Bottom nav gerada do registro | `MobileBottomNav.tsx:44-101` (4 na barra + 17 no painel "Mais" = 21 rotas) passa a usar o registro com filtro `mobile`/`requiresAdmin`; a sidebar expõe 54 rotas | Nenhuma rota fica inacessível no celular (hoje ~33 ficam) |
+| ✅ 004 | Bottom nav gerada do registro | `MobileBottomNav.tsx:44-101` (4 na barra + 17 no painel "Mais" = 21 rotas) passa a usar o registro com filtro `mobile`/`requiresAdmin`; a sidebar expõe 54 rotas | Nenhuma rota fica inacessível no celular (hoje ~33 ficam) |
 | ✅ 005 | Um label por rota | Apagar `routeLabels` de `useNavigationHistory.tsx:13-54` (39 entradas, o mapa vivo) e o de `Breadcrumbs.tsx:34-79` (44 entradas, nunca lido); todos leem `routes.ts` | `grep -rn "routeLabels" src` só acha `routes.ts` |
 | ✅ 006 | Labels das rotas faltantes | Cobrir as rotas sem label — `/painel-sla` (`App.tsx:156`), `/exportacao` (`:177`), `/config-frete` (`:176`), `/webhooks` (`:171`), `/logistica-reversa` (`:148`), `/cotacao-multicanal` (`:153`), `/api-docs` (`:165`), `/rate-limit` (`:169`), `/rastreamento/:id` (`:163`) e as demais fora das 39 do mapa — hoje `/painel-sla` vira o título "PAINEL-SLA" | Nenhum breadcrumb ou título mostra slug cru |
 | ✅ 007 | Rota com parâmetro legível | `/rastreamento/:id` → label "Rastreamento" + código curto, não o UUID | Breadcrumb da página de rastreio mostra o código da entrega |
 | 008 | Layout route única | `MainLayout` vira rota pai com `<Outlet/>`; as 55 páginas param de importar `MainLayout` (lote 1: 15 páginas) | Sidebar e header montam uma vez só |
 | 009 | Layout route — lote 2 | 20 páginas seguintes | — |
 | 010 | Layout route — lote 3 | 20 páginas restantes | `grep -rl "<MainLayout" src/pages` vazio |
-| 011 | Páginas órfãs no shell | `PainelSLA.tsx:297` e `ExportacaoDados.tsx:292` renderizam sem sidebar, header, breadcrumb ou Voltar (o mesmo nos retornos de carregamento, `:279` e `:274`): envolver em `<MainLayout>` agora, como as outras 55 — sem esperar a rota de layout das etapas 008–010, que as absorve depois | As duas ganham o shell e nenhum "beco sem saída" permanece |
+| ✅ 011 | Páginas órfãs no shell | `PainelSLA.tsx:297` e `ExportacaoDados.tsx:292` renderizam sem sidebar, header, breadcrumb ou Voltar (o mesmo nos retornos de carregamento, `:279` e `:274`): envolver em `<MainLayout>` agora, como as outras 55 — sem esperar a rota de layout das etapas 008–010, que as absorve depois | As duas ganham o shell e nenhum "beco sem saída" permanece |
 | ✅ 012 | Fim do remount por rota | Remover `key={location.pathname}` (`App.tsx:116`), que hoje remonta o shell inteiro e zera `collapsed` e `openSection` da sidebar (`AppSidebar.tsx:203,220`); se precisar de animação de troca, aplicá-la ao conteúdo | Estado do shell sobrevive à navegação |
 | 013 | Histórico em provider único | `useNavigationHistory` é chamado em 7 lugares (`App.tsx:111`, `Header.tsx:38`, `MobileBottomNav.tsx:109`, `PageBackButton.tsx:19`, `Breadcrumbs.tsx:137`, `RecentlyVisited.tsx:17`, `PageTransition.tsx:36`) e cada instância tem sua própria pilha e seu próprio `directionRef` (`:66,:68`); virar `NavigationProvider` montado uma vez, com os demais consumindo o contexto | Todas as superfícies leem o mesmo histórico |
 | 014 | Um `page_view` por navegação | O `insert` em `security_events` (`useNavigationHistory.tsx:109-121`, dentro do efeito que começa em `:70`) roda em cada instância montada, multiplicando registros por navegação; mover para o provider | Uma linha por navegação, conferida por query |
@@ -1621,3 +1621,12 @@ Efeitos colaterais bons que vieram junto:
 - **Página de detalhe ganhou seção no breadcrumb.** `/rastreamento/:id`, `/entregas/:id`, `/envios/:id`, `/coletas/:id` e `/ocorrencias/:id` têm seção própria, então a trilha da página aberta é a mesma da lista que a originou.
 
 Fica para as etapas 003/004, que são os consumidores: os campos `icon`, `mobile` e `description` do registro.
+
+## Executado — celular alcanca tudo e paginas orfas no shell (2026-12-13)
+
+| Etapa | O que existe | Evidência |
+| --- | --- | --- |
+| 004 | `MobileBottomNav.tsx` deixou de ter uma lista de 21 rotas escrita à mão: as categorias do painel "Mais" são montadas de `menuSections`, `gamificationItems` e `adminItems` — a mesma fonte da sidebar. Rotas que já têm aba na barra (`/`, `/envios`, `/coletas`, busca) não se repetem no painel | `MobileBottomNav.test.tsx`: "toda tela da sidebar tem entrada no celular" compara item por item; as 58 rotas da sidebar aparecem na barra + painel |
+| 011 | `PainelSLA.tsx` e `ExportacaoDados.tsx` já tinham sido envolvidas em `<MainLayout>` — inclusive os dois retornos de carregamento. Nenhuma página do `src/pages` renderiza sem sidebar, header e Voltar | `src/pages/PainelSLA.tsx:266` (carregando) e `:282` (conteúdo); `src/pages/ExportacaoDados.tsx:271` e `:288` |
+
+A linha original da etapa 004 pedia filtro `mobile` no registro. A solução final usa a fonte da sidebar em vez de replicar ícones e uma flag: dá a mesma garantia de cobertura com menos duplicação, e o contrato automatizado é o que impede a divergência voltar.
