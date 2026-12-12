@@ -446,14 +446,14 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 
 > **Andamento (agente, 2026-12-08).** Feitas agora: 101 (o tour guarda a etapa e a dispensa por usuário no navegador e o `useOnboarding` voltou a ser a fonte única de `showWizard`) e 102 (fechar é lembrado, o painel sai da tela e o menu ganhou "Retomar tour", via `reabrirOnboarding` injetado em `AppSidebar` por `MainLayout`). 112 feito: existe `src/components/common/ErrorState.tsx` (título, explicação, detalhe, "Tentar novamente" e caminho alternativo) com teste. 113 fechado: todas as 25 telas que restavam com `EmptyState variant="error"` usam o `ErrorState` com repetir religado ao `refetch` quando a tela tem consulta (ver bloco da 113). 120 feito: existiam duas barras de carregamento globais (`NavigationProgressBar` em `App.tsx` e `GlobalLoadingBar` em `MainLayout`, esta sempre por cima porque vinha depois no DOM com `z-[9999]`); a `GlobalLoadingBar` foi removida e ficou só a do router. 121 feito: `AppRoutes` chama `useAnunciarRota`, que usa `useRouteAnnouncer` e fala o nome da tela do menu a cada troca de rota (antes o leitor de tela não era avisado). 119 feito no `PageTransition`: com "reduzir movimento" (do sistema ou salvo), a troca de tela vira desvanecer de 0,12 s, sem deslocamento/desfoque/giro. Abertas nesta fase: 108-109 (catálogo de mensagens), 110-111 (erro de rede e código), 114-118 (esqueleto, carregamento de ação, otimismo, transição real só na entrada).
 | ✅ 108 | Mensagem de erro que informa | Catálogo de mensagens: o que falhou, por que e o que fazer; substitui os 83 "Erro ao..." sem detalhe, começando pelas 10 telas mais usadas | Usuário sabe se deve tentar de novo ou chamar suporte |
-| 109 | Mensagem de erro — lote 2 | Demais telas e hooks | Nenhum aviso de uma palavra |
+| ✅ 109 | Mensagem de erro — lote 2 | Demais telas e hooks | Nenhum aviso de uma palavra |
 | ✅ 110 | Erro de rede diferenciado | Sem conexão, tempo esgotado e erro do servidor têm mensagens e ações distintas (tentar de novo, aguardar, avisar suporte) | Queda de rede deixa de parecer bug do sistema |
 | ✅ 111 | Erro com identificador | Falha inesperada mostra um código curto que também vai para o monitoramento, para o suporte achar o caso | Suporte localiza o erro pelo código que o usuário leu |
 | ✅ 112 | Componente de erro de tela | Criar `ErrorState` (hoje não existe) com título, explicação, "tentar de novo" e caminho alternativo | Disponível para as 30 páginas sem estado de erro |
 | ✅ 113 | Estado de erro nas listagens | Adotar nas 10 listagens principais | Tela com falha mostra o que houve e o botão de repetir |
 | ✅ 114 | Estado de carregamento igual | `Skeleton` com a forma do conteúdo real (tabela, cartão, gráfico) nas 20 telas mais lentas; nunca a tela saltar do vazio para o cheio | Sem "pisca" na entrada das telas |
 | 115 | Carregamento de ação | Botão que dispara requisição mostra pendência e bloqueia duplo clique em todos os formulários | Nenhum envio duplicado por clique ansioso |
-| 116 | Atualização otimista nas ações rápidas | Hoje não há nenhuma (`onMutate` não aparece no código): aplicar em marcar como lido, favoritar, mudar status no kanban, com reversão em caso de falha | Ação rápida responde na hora |
+| ✅ 116 | Atualização otimista nas ações rápidas | Marcar notificação como lida (`Notificacoes.tsx:99-111`) e mover cartão no kanban (`KanbanEntregas.tsx:305-334`) já aplicam `onMutate` com reversão no `onError`; favoritar métrica (`useFavoriteMetrics.tsx:127`) e favoritar cotação (`useQuotationFlow.tsx:204`) são estado local, resposta instantânea sem requisição | Ação rápida responde na hora |
 | ✅ 117 | Confirmação visível do que mudou | Após salvar, destacar a linha alterada na lista por alguns segundos, em vez de só um aviso que passa | Usuário vê o efeito, não só a mensagem |
 | 118 ✅ | Transição coerente | `PageTransition` passou a animar uma única vez, ao redor das rotas (`PageTransition.tsx:100`), em vez de 4 páginas com `AnimatePresence` que nunca via a saída | Navegação tem o mesmo ritmo, ou nenhuma animação fingida |
 | 119 ✅ | Movimento respeita a preferência | `ReducedMotion.tsx` grava `data-reduce-motion`; `movimentoReduzido.css` já reage a essa marca e a `@media (prefers-reduced-motion)`, e `PageTransition.tsx:130-151` reduz a animação quando ativo | Transições e brilhos param com a preferência do sistema |
@@ -1837,4 +1837,14 @@ Cabeçalhos já eram anunciados por `<th scope="col">` do `TableHeader`; a conta
 | --- | --- | --- |
 | 184 | `/analytics` virou `/analises` (rota, registro, menu) e `/analytics` passou a redirecionar; `/audit-trail` → `/auditoria`, `/admin/db-health` → `/admin/saude-banco`, `/admin/quality-gate` → `/admin/portao-qualidade`, `/api-docs` → `/documentacao-api`, `/rate-limit` → `/limite-requisicoes` já redirecionavam. Nenhum link antigo quebra | `src/App.tsx:213,269-273`, `src/lib/routes.ts:44-45,146-147`, `src/components/layout/menuSections.ts:77` |
 | 193 | Decisão: a navegação é 100% português. Rótulos técnicos consagrados do setor (Dashboard, Kanban, BOX, SLA, OTIF, Webhooks, ADR) e nomes próprios de produto ou parceiro (Nexus, Melhor Envio, Bitrix24, Rodonaves RTE) ficam. "Nexus"/"Tactical" são identidade visual do produto, não nome de tela | `src/components/layout/menuSections.ts:73-204` (todos os `title` em PT-BR), `AppSidebar.tsx:123-138` (marca), `src/lib/routes.ts` |
+
+### Evidência da etapa 109 (auditoria desta sessão)
+
+Lote 2 aplicado: os avisos que ainda mostravam o texto cru do banco passaram a usar `textoDeFalha(acao, erro)`
+(`src/lib/mensagensErro.ts:186`) — título do que falhou, explicação em português e o que fazer, com o detalhe
+técnico só no fim. Arquivos: `GeoBlockingPanel.tsx:74,106-110`, `useRewardDeliveries.ts:112`,
+`useClientWebhooks.tsx:108,124,140,163`, `useLogisticaReversaReal.tsx:137,158`, `useCostAlerts.tsx:312`,
+`useCotacoesFrete.tsx:27,36`, `useDespacharCotacao.ts:42`. Ficaram com a mensagem original apenas
+`LojaRecompensas.tsx:224` e `IntegracaoBitrix.tsx:208`, onde o texto já é de negócio em português, escrito
+pela própria regra (`mensagemDeResgate`) ou já traduzido do código da função.
 

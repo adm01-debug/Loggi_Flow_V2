@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { assertGravou } from "@/lib/conflitoVersao";
 import type { PayloadReversa } from "./logisticaReversaForm";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 export interface LogisticaReversa {
   id: string;
@@ -133,7 +134,7 @@ export const useLogisticaReversaReal = () => {
       toast.success("Solicitação atualizada com sucesso!");
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Erro ao atualizar solicitação.");
+      toast.error(textoDeFalha("atualizar a solicitação", error));
     },
   });
 
@@ -154,7 +155,7 @@ export const useLogisticaReversaReal = () => {
       toast.success("Status atualizado com sucesso!");
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Erro ao atualizar status.");
+      toast.error(textoDeFalha("atualizar o status", error));
     },
   });
 

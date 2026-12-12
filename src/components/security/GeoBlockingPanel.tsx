@@ -21,6 +21,7 @@ import { GeoBlockingStats } from "./GeoBlockingStats";
 import { GeoBlockingAttemptsLog } from "./GeoBlockingAttemptsLog";
 import { GeoBlockingRulesList } from "./GeoBlockingRulesList";
 import { useGeoBlockingRules } from "@/hooks/security/useGeoBlockingRules";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 const COUNTRIES = [
   { code: "BR", name: "Brasil" }, { code: "US", name: "Estados Unidos" }, { code: "PT", name: "Portugal" },
@@ -70,7 +71,7 @@ export function GeoBlockingPanel() {
       }
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["geo-blocking-settings"] }); toast.success("Modo de bloqueio atualizado"); },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(textoDeFalha("salvar a lista de países", e)),
   });
 
   const { data: blockingRules = [] } = useGeoBlockingRules(isAdmin);
@@ -101,7 +102,11 @@ export function GeoBlockingPanel() {
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["geo-access-rules"] }); toast.success("País adicionado à whitelist"); resetForm(); setIsAddDialogOpen(false); },
-    onError: (error: Error) => { toast.error(error.message.includes("duplicate") ? "Este país já está na whitelist" : "Erro ao adicionar país: " + error.message); },
+    onError: (error: Error) => { toast.error(
+      error.message.includes("duplicate")
+        ? "Este país já está na whitelist"
+        : textoDeFalha("adicionar o país", error),
+    ); },
   });
 
   const toggleCountryMutation = useMutation({

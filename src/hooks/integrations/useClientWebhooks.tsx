@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 export interface ClientWebhook {
   id: string;
@@ -104,7 +105,7 @@ export function useClientWebhooks() {
       queryClient.invalidateQueries({ queryKey: ["client-webhooks"] });
       toast.success("Webhook criado!");
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(textoDeFalha("cadastrar o webhook", e)),
   });
 
   const toggleWebhook = useMutation({
@@ -120,7 +121,7 @@ export function useClientWebhooks() {
       queryClient.invalidateQueries({ queryKey: ["client-webhooks"] });
       toast.success("Webhook atualizado!");
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(textoDeFalha("ativar ou desativar o webhook", e)),
   });
 
   const deleteWebhook = useMutation({
@@ -136,7 +137,7 @@ export function useClientWebhooks() {
       queryClient.invalidateQueries({ queryKey: ["client-webhooks"] });
       toast.success("Webhook removido!");
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(textoDeFalha("excluir o webhook", e)),
   });
 
   const redeliverDelivery = useMutation({
@@ -159,7 +160,7 @@ export function useClientWebhooks() {
       queryClient.invalidateQueries({ queryKey: ["webhook-deliveries"] });
       toast.success("Webhook reenviado!");
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(textoDeFalha("reenviar a entrega", e)),
   });
 
   return {
