@@ -1232,6 +1232,9 @@ export type Database = {
           nome_fantasia: string | null
           razao_social: string
           restricoes_entrega: string | null
+          rodonaves_atende: boolean | null
+          rodonaves_unidade: string | null
+          cobertura_consultada_em: string | null
           rte_customer_id: number | null
           updated_at: string
         }
@@ -1251,6 +1254,9 @@ export type Database = {
           nome_fantasia?: string | null
           razao_social: string
           restricoes_entrega?: string | null
+          rodonaves_atende?: boolean | null
+          rodonaves_unidade?: string | null
+          cobertura_consultada_em?: string | null
           rte_customer_id?: number | null
           updated_at?: string
         }
@@ -1270,6 +1276,9 @@ export type Database = {
           nome_fantasia?: string | null
           razao_social?: string
           restricoes_entrega?: string | null
+          rodonaves_atende?: boolean | null
+          rodonaves_unidade?: string | null
+          cobertura_consultada_em?: string | null
           rte_customer_id?: number | null
           updated_at?: string
         }

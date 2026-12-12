@@ -4011,9 +4011,10 @@ Deno.serve(async (req) => {
         break;
       }
       case "check-coverage": {
-        result = await checkCoverage(
+        // Etapa 091/092: usa banco e cache antes de pagar a consulta na API.
+        result = await coberturaDoDestino(
           String(params.cep ?? params.zipCode ?? ""),
-          cnpjsDaRequisicao(params),
+          cnpjsDaRequisicao(params)[0] ?? "",
         );
         break;
       }

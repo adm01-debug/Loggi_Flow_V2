@@ -7,6 +7,7 @@ import {
   fallbackNoticeMessage,
   isBlockedResponse,
 } from '@/lib/rodonaves';
+import type { MalhaAtendida } from "../../../supabase/functions/_shared/rodonaves-coverage.ts";
 import {
   lembrarIdentificadorUsado,
   type IdentificadorRastreioUsado,
@@ -348,6 +349,8 @@ export function useRodonavesTracking() {
 
   const cubageMutation = useRodonavesMutation<{ cnpjRemetente: string; companyId?: string }>('cubage-factor');
   const deadlineMutation = useRodonavesMutation<{ cepOrigem: string; cepDestino: string }>('deadline', 'Prazo calculado!', 'Erro no prazo');
+  // Etapa 092: malha de atendimento do CEP do cliente (banco, cache ou API).
+  const coverageMutation = useRodonavesMutation<{ cep: string; cnpj?: string }>('check-coverage');
 
   // ===== CUSTOMER (ALL NEW) =====
   const saveCustomerMutation = useRodonavesMutation<{ body: Record<string, unknown> }>('customer-save', 'Cliente cadastrado na RTE!');
@@ -578,6 +581,10 @@ export function useRodonavesTracking() {
     cubageResult: cubageMutation.data,
 
     getDeadline: deadlineMutation.mutate,
+    // Etapa 092: cobertura do CEP para o cadastro do cliente.
+    checkCoverage: coverageMutation.mutate,
+    coverageResult: coverageMutation.data as MalhaAtendida | undefined,
+    isLoadingCoverage: coverageMutation.isPending,
     deadlineResult: deadlineMutation.data as DeadlineResult | undefined,
     isLoadingDeadline: deadlineMutation.isPending,
 

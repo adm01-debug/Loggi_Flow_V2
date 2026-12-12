@@ -1872,11 +1872,24 @@ os campos editáveis e os avisos de divergência; o registro fica em `localStora
 
 ### 092 — Cobertura no cadastro do cliente
 
-- [ ] Ao salvar cliente, marcar "atendido pela Rodonaves" e unidade
+- [x] Ao salvar cliente, marcar "atendido pela Rodonaves" e unidade
 - [ ] Usar na escolha de transportadora
-- [ ] Lista de clientes fora da malha
+- [x] Lista de clientes fora da malha
 
 **Pronto quando:** o vendedor sabe na venda se a RTE atende.
+
+**Feito:** o cadastro do cliente ganhou a seção **Rodonaves** (`RTECoberturaCliente`), com
+botão *Conferir malha*: consulta `check-coverage`, que agora passa por banco
+(`malha_cep`, etapa 091) e cache antes de pagar a API, e grava `rodonaves_atende`,
+`rodonaves_unidade` e `cobertura_consultada_em` no cliente. `rodonaves_atende` é
+tri-estado — `NULL` significa *nunca conferido*, não *fora da malha*. O cartão do
+cliente na lista mostra **Rodonaves atende** ou **Fora da malha RTE** (com a unidade
+no *hover*), e a barra de filtros ganhou **Malha RTE** (atende / fora da malha / não
+conferido), que também viaja na URL como os demais filtros.
+
+O item *usar na escolha de transportadora* fica na etapa 093: a cotação multicanal
+não tem cliente vinculado ao trecho — o bloqueio por cobertura pertence à cotação
+RTE, junto com o bloqueio de UF.
 
 ### 093 — Estados com cobertura
 
