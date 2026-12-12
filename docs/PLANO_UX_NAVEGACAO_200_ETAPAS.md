@@ -434,7 +434,7 @@ O app tem `Stepper` e `StepProgress`, usados por duas páginas (`CotacaoMultiCan
 | 102 | Onboarding dispensável | Fechar o onboarding é possível e lembrado; o checklist segue acessível no menu | Ninguém fica preso no tour |
 | ✅ 103 | MFA com saída segura | `MFAEnroll` avisa o que acontece se sair no meio e oferece reiniciar | Nenhuma conta meio configurada por engano |
 | ✅ 104 | Reset de senha coerente | `/aprovacao-reset-senha` e as telas de recuperação seguem o mesmo padrão de etapas e Voltar | Fluxo de senha igual ao resto do app |
-| 105 | Conciliação com rascunho real | O status "rascunho" de conciliação ganha retomada na interface (hoje só existe no dado) | Conciliação longa é feita em duas sessões |
+| ✅ 105 | Conciliação com rascunho real | O status "rascunho" de conciliação ganha retomada na interface (hoje só existe no dado) | Conciliação longa é feita em duas sessões |
 | 106 | Testes dos fluxos | Para cada fluxo: avançar, voltar sem perder dado, sair com confirmação, retomar rascunho | Quatro casos por fluxo, verdes |
 ## Fase 6 — Feedback visual, transições e estados (107–130)
 
@@ -1811,3 +1811,12 @@ Cabeçalhos já eram anunciados por `<th scope="col">` do `TableHeader`; a conta
 | 172 | `src/pages/Transportadoras.tsx:248-253` | idem para transportadoras |
 | 172 | `src/hooks/common/useFiltersNaUrl.test.tsx:40` | testes do hook (link direto preservado e Voltar do navegador) |
 | 172 | `src/test/linkDiretoTelas.test.tsx:139-155` | três telas verificadas abrindo pelo link direto |
+
+### Evidência — etapa 105 (retomada de rascunho)
+
+| Arquivo | Trecho | O que entrega |
+| --- | --- | --- |
+| `src/pages/conciliacao/ConciliacaoList.tsx:24-27`, `:78-92` | prop `onRetomar` + botão "Retomar rascunho"/"Retomar de onde parou" | rascunho e conciliação em andamento ganham ação explícita, com teclado |
+| `src/pages/ConciliacaoFinanceira.tsx:56-66` | `retomarConciliacao` | seleciona a conciliação e avisa quantos itens já estavam importados |
+| `src/pages/ConciliacaoFinanceira.tsx:120-140` | `SeloRetomada` | mostra em que ponto parou: conciliados, divergências e pendentes |
+| `src/pages/conciliacao/ConciliacaoList.test.tsx` | 3 testes | só rascunho/andamento oferecem retomada; clicar devolve a conciliação certa; rótulo muda com itens |
