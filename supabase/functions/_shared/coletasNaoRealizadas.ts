@@ -99,3 +99,32 @@ export function coletasNaoRealizadas(
 export function mensagemDoAlerta(alerta: AlertaDeColeta): string {
   return `${alerta.numero_coleta}: coleta prevista para hoje ainda não registrada como recebida.`;
 }
+
+/**
+ * Etapa 085 item 2 — texto enviado ao WhatsApp operacional da transportadora.
+ *
+ * O painel usa `mensagemDoAlerta` (frase por coleta). Para a transportadora a
+ * mensagem e uma so: a lista do dia, para ela mesma conferir a rota.
+ */
+export function mensagemParaTransportadora(
+  alertas: readonly AlertaDeColeta[],
+): string | null {
+  if (alertas.length === 0) return null;
+  const linhas = alertas.map((alerta) => {
+    const prevista = new Date(alerta.data_prevista_coleta);
+    const hora = Number.isNaN(prevista.getTime())
+      ? ""
+      : ` ${String(prevista.getHours()).padStart(2, "0")}:${
+        String(prevista.getMinutes()).padStart(2, "0")
+      }`;
+    return `• ${alerta.numero_coleta}${hora}`;
+  });
+  const total = alertas.length;
+  return (
+    `📦 *LogiFlow - Coleta não realizada*\n\n` +
+    (total === 1
+      ? "1 coleta prevista para hoje ainda não foi registrada como recebida:"
+      : `${total} coletas previstas para hoje ainda não foram registradas como recebidas:`) +
+    `\n\n${linhas.join("\n")}\n\nPodem confirmar a coleta?`
+  );
+}

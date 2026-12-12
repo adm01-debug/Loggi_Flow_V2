@@ -3,6 +3,7 @@ export {
   coletasNaoRealizadas,
   coletaRecebida,
   mensagemDoAlerta,
+  mensagemParaTransportadora,
   prazoDaColeta,
   HORA_FIM_DO_EXPEDIENTE,
   TIPOS_DE_BAIXA_RECEBIDA,

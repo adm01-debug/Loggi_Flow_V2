@@ -1747,7 +1747,7 @@ e liberar a ação para a conta.
 ### 085 — Alerta de coleta não realizada
 
 - [x] Coleta do dia sem evento "recebida" (204/0) até o fim do expediente → alerta
-- [ ] Ligar ao WhatsApp operacional da transportadora
+- [x] Ligar ao WhatsApp operacional da transportadora
 - [x] Indicador no painel
 
 > **Executado em 2026-12-12.** `_shared/coletasNaoRealizadas.ts` (reexportado em
@@ -1760,8 +1760,19 @@ e liberar a ação para a conta.
 > (`data-testid="alerta-coletas-nao-realizadas"`) com a contagem e até cinco
 > números; quando o alerta não se aplica, a tela fica exatamente como era.
 > 1 teste de tela com relógio fixo às 19h.
-> **Aberto:** o envio ao WhatsApp operacional — depende de um número/grupo
-> configurado para a expedição, decisão do dono.
+> **Fechado 2026-12-13 (WhatsApp).** `mensagemParaTransportadora` em
+> `_shared/coletasNaoRealizadas.ts` monta a mensagem única do dia (números com
+> HH:MM, singular/plural, `null` quando não há alerta) e a ação
+> `send_carrier_pickup_alert` no `whatsapp-notification` resolve o número pelo
+> flag `whatsapp_expedicao_operacional` (`metadata.telefone`) ou pelo segredo
+> `WHATSAPP_OPERACIONAL_EXPEDICAO`, lista as coletas previstas para hoje sem
+> baixa e envia uma vez por dia (`notificacoes_envio`, gatilho
+> `coleta-nao-realizada`), devolvendo `skipped: "sem_coletas_pendentes"` /
+> `"ja_avisado_hoje"`. O banner da tela de Coletas ganhou o botão "Avisar
+> transportadora"; o toast não mente quando a edge dispensa o envio. 2 testes de
+> regra + 1 de tela.
+> **Pendência de ambiente:** sem `WHATSAPP_OPERACIONAL_EXPEDICAO` (ou o flag
+> preenchido) a ação responde 503 — o canal precisa do número real da expedição.
 
 **Pronto quando:** coleta esquecida é percebida no mesmo dia.
 

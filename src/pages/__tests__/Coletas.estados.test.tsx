@@ -152,6 +152,10 @@ describe("Coletas: os quatro estados (etapa 130)", () => {
     Object.defineProperty(HTMLElement.prototype, "clientHeight", { value: 800, configurable: true });
     const alerta = await screen.findByTestId("alerta-coletas-nao-realizadas");
     expect(alerta).toHaveTextContent(/COL-2026-0001/);
+    // Etapa 085 item 2: o alerta oferece o aviso por WhatsApp a transportadora.
+    expect(
+      screen.getByRole("button", { name: /avisar transportadora/i }),
+    ).toBeInTheDocument();
     vi.useRealTimers();
   });
 

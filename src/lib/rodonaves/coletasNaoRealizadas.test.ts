@@ -3,6 +3,7 @@ import {
   coletasNaoRealizadas,
   coletaRecebida,
   mensagemDoAlerta,
+  mensagemParaTransportadora,
   prazoDaColeta,
   type ColetaParaAlerta,
 } from "./coletasNaoRealizadas";
@@ -81,5 +82,43 @@ describe("mensagemDoAlerta", () => {
   it("cita o numero da coleta", () => {
     const alerta = coletasNaoRealizadas([base], HOJE_19H)[0];
     expect(mensagemDoAlerta(alerta)).toContain("COL-001");
+  });
+});
+
+describe("mensagemParaTransportadora", () => {
+  it("lista as coletas do dia com a hora prevista", () => {
+    expect(
+      mensagemParaTransportadora([
+        {
+          id: "1",
+          numero_coleta: "COL-1",
+          data_prevista_coleta: "2026-12-12T08:30:00",
+          horas_de_atraso: 3,
+        },
+        {
+          id: "2",
+          numero_coleta: "COL-2",
+          data_prevista_coleta: "2026-12-12T14:00:00",
+          horas_de_atraso: 1,
+        },
+      ]),
+    ).toBe(
+      "📦 *LogiFlow - Coleta não realizada*\n\n" +
+        "2 coletas previstas para hoje ainda não foram registradas como recebidas:\n\n" +
+        "• COL-1 08:30\n• COL-2 14:00\n\nPodem confirmar a coleta?",
+    );
+  });
+
+  it("usa o singular e devolve null sem alerta", () => {
+    const texto = mensagemParaTransportadora([
+      {
+        id: "1",
+        numero_coleta: "COL-9",
+        data_prevista_coleta: "2026-12-12T09:00:00",
+        horas_de_atraso: 2,
+      },
+    ]);
+    expect(texto).toContain("1 coleta prevista");
+    expect(mensagemParaTransportadora([])).toBeNull();
   });
 });

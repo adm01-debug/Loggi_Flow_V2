@@ -16,6 +16,10 @@ import {
   mensagemDeReagendamento,
   podeAvisarReagendamento,
 } from "../_shared/avisoReagendamento.ts";
+import {
+  coletasNaoRealizadas,
+  mensagemParaTransportadora,
+} from "../_shared/coletasNaoRealizadas.ts";
 
 interface WhatsAppRequest {
   action:
@@ -24,11 +28,13 @@ interface WhatsAppRequest {
     | "send_delivery_receipt"
     | "send_pickup_instructions"
     | "send_reschedule_notice"
+    | "send_carrier_pickup_alert"
     | "send_collection_alert"
     | "send_delay_alert"
     | "send_normalization_alert"
     | "send_custom";
-  phone: string;
+  /** Obrigatorio, exceto em `send_carrier_pickup_alert` (numero vem da flag). */
+  phone?: string;
   entrega_id?: string;
   coleta_id?: string;
   template?: string;
@@ -106,18 +112,10 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
     const body: WhatsAppRequest = await req.json();
 
-    if (!body.phone) {
-      return new Response(
-        JSON.stringify({ success: false, error: "Phone number is required" }),
-        {
-          status: 400,
-          headers: { ...headers, "Content-Type": "application/json" },
-        },
-      );
-    }
-
-    // Normalize phone number to Brazilian format
-    const normalizedPhone = normalizePhone(body.phone);
+    // Normalize phone number to Brazilian format. A acao de alerta a
+    // transportadora (etapa 085) resolve o numero operacional no servidor, por
+    // isso a exigencia de `phone` e feita depois do switch.
+    let normalizedPhone = body.phone ? normalizePhone(body.phone) : "";
 
     let message = "";
     let templateName = "";
@@ -421,6 +419,94 @@ serve(async (req) => {
         break;
       }
 
+      case "send_carrier_pickup_alert": {
+        // Etapa 085 item 2: coleta do dia sem baixa de recebimento avisa o
+        // WhatsApp operacional da transportadora. O numero nao vai no bundle:
+        // sai da flag `whatsapp_expedicao_operacional` (metadata.telefone) ou,
+        // como fallback, do secret WHATSAPP_OPERACIONAL_EXPEDICAO. Sem numero
+        // configurado a acao responde 503 — nada de alerta para o vazio.
+        let numero = "";
+        if (body.phone) {
+          numero = body.phone;
+        } else {
+          const { data: flag } = await supabase
+            .from("feature_flags")
+            .select("metadata")
+            .eq("key", "whatsapp_expedicao_operacional")
+            .maybeSingle();
+          const metadata = flag?.metadata;
+          if (metadata && typeof metadata === "object") {
+            const doFlag = (metadata as Record<string, unknown>).telefone;
+            if (typeof doFlag === "string" && doFlag.trim() !== "") {
+              numero = doFlag.trim();
+            }
+          }
+          if (!numero) {
+            numero = (Deno.env.get("WHATSAPP_OPERACIONAL_EXPEDICAO") ?? "")
+              .trim();
+          }
+        }
+
+        if (!numero) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error:
+                "Numero operacional nao configurado (flag whatsapp_expedicao_operacional ou WHATSAPP_OPERACIONAL_EXPEDICAO)",
+            }),
+            {
+              status: 503,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+        normalizedPhone = normalizePhone(numero);
+
+        const agora = new Date();
+        const hoje = `${agora.getFullYear()}-${
+          String(agora.getMonth() + 1).padStart(2, "0")
+        }-${String(agora.getDate()).padStart(2, "0")}`;
+        const { data: coletasDoDia } = await supabase
+          .from("coletas")
+          .select("id, numero_coleta, status, data_prevista_coleta")
+          .eq("data_prevista_coleta", hoje)
+          .is("deleted_at", null);
+
+        const alertas = coletasNaoRealizadas(coletasDoDia ?? [], agora);
+        const texto = mensagemParaTransportadora(alertas);
+        if (!texto) {
+          return new Response(
+            JSON.stringify({ success: true, skipped: "sem_coletas_pendentes" }),
+            { headers: { ...headers, "Content-Type": "application/json" } },
+          );
+        }
+
+        // Um aviso por dia: o operador pode clicar de novo, mas a
+        // transportadora nao recebe a mesma lista varias vezes.
+        const inicioDoDia = new Date(
+          agora.getFullYear(),
+          agora.getMonth(),
+          agora.getDate(),
+        ).toISOString();
+        const { data: jaAvisado } = await supabase
+          .from("notificacoes_envio")
+          .select("id")
+          .eq("gatilho", "coleta-nao-realizada")
+          .gte("created_at", inicioDoDia)
+          .limit(1)
+          .maybeSingle();
+        if (jaAvisado) {
+          return new Response(
+            JSON.stringify({ success: true, skipped: "ja_avisado_hoje" }),
+            { headers: { ...headers, "Content-Type": "application/json" } },
+          );
+        }
+
+        templateName = "carrier_pickup_alert";
+        message = texto;
+        break;
+      }
+
       case "send_collection_alert": {
         if (!body.coleta_id) {
           return new Response(
@@ -511,6 +597,16 @@ serve(async (req) => {
         );
     }
 
+    if (!normalizedPhone) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Phone number is required" }),
+        {
+          status: 400,
+          headers: { ...headers, "Content-Type": "application/json" },
+        },
+      );
+    }
+
     // Send via Evolution API (EVO) — nosso próprio sistema WhatsApp
     const evolutionResponse = await safeFetch(
       `${evolutionApiUrl}/message/sendText/${evolutionInstance}`,
@@ -542,6 +638,24 @@ serve(async (req) => {
           headers: { ...headers, "Content-Type": "application/json" },
         },
       );
+    }
+
+    // Etapa 085: trilha do aviso enviado a transportadora (sem numero).
+    if (body.action === "send_carrier_pickup_alert") {
+      const { error: filaErro } = await supabase.from("notificacoes_envio").insert({
+        canal: "whatsapp",
+        gatilho: "coleta-nao-realizada",
+        destinatario: "transportadora",
+        destinatario_tipo: "transportadora",
+        status: "enviado",
+        enviado_em: new Date().toISOString(),
+        payload: { template: templateName },
+      });
+      if (filaErro) {
+        log.warn("whatsapp-notification: fila de coleta nao realizada nao gravada", {
+          error: filaErro.message,
+        });
+      }
     }
 
     // Etapa 166: o aviso de reagendamento entra na fila de auditoria para o

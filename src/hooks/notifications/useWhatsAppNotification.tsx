@@ -10,12 +10,14 @@ type WhatsAppAction =
   | "send_delivery_receipt"
   | "send_pickup_instructions"
   | "send_reschedule_notice"
+  | "send_carrier_pickup_alert"
   | "send_collection_alert"
   | "send_custom";
 
 interface SendOptions {
   action: WhatsAppAction;
-  phone: string;
+  /** Ausente em `send_carrier_pickup_alert` (numero vem da flag). */
+  phone?: string;
   entrega_id?: string;
   coleta_id?: string;
   template?: string;
@@ -26,6 +28,8 @@ interface SendResult {
   success: boolean;
   messageId?: string;
   error?: string;
+  /** Motivo de nada ter sido enviado mesmo com `success`. */
+  skipped?: string;
 }
 
 export function useWhatsAppNotification() {
@@ -63,6 +67,20 @@ export function useWhatsAppNotification() {
       }
 
       if (data?.success) {
+        // Etapa 085: envio que a propria edge dispensou (ja avisado hoje, sem
+        // coleta pendente) nao pode virar "enviada" no toast.
+        if (data.skipped === "ja_avisado_hoje") {
+          toast.info("A transportadora já foi avisada hoje.");
+          return { success: true, skipped: data.skipped };
+        }
+        if (data.skipped === "sem_coletas_pendentes") {
+          toast.info("Nenhuma coleta pendente neste momento.");
+          return { success: true, skipped: data.skipped };
+        }
+        if (data.skipped === "limite_de_avisos") {
+          toast.info("Limite de avisos de reagendamento atingido para este envio.");
+          return { success: true, skipped: data.skipped };
+        }
         toast.success("Notificação WhatsApp enviada!");
         return { success: true, messageId: data.messageId };
       }
@@ -105,6 +123,12 @@ export function useWhatsAppNotification() {
       variables,
     });
 
+  // Etapa 085 item 2: aviso de coleta do dia nao recebida para o WhatsApp
+  // operacional da transportadora. Sem telefone: a edge resolve o numero na
+  // feature flag `whatsapp_expedicao_operacional`.
+  const sendCarrierPickupAlert = (phone?: string) =>
+    sendNotification({ action: "send_carrier_pickup_alert", phone });
+
   const sendCollectionAlert = (phone: string, coletaId: string) =>
     sendNotification({ action: "send_collection_alert", phone, coleta_id: coletaId });
 
@@ -120,6 +144,7 @@ export function useWhatsAppNotification() {
     sendDeliveryReceipt,
     sendPickupInstructions,
     sendRescheduleNotice,
+    sendCarrierPickupAlert,
     sendCollectionAlert,
     sendCustomMessage,
   };

@@ -16,7 +16,7 @@ const FUNCOES: Record<string, number> = {
   // +4: aviso de reagendamento (etapa 166): 400 sem entrega_id, 404 sem
   // entrega, 200 quando o teto de avisos por envio ja estourou e 409 sem data
   // nova valida.
-  "whatsapp-notification": 26, // +1: 401 do requireUser (07-06) / +1: o 429 do rate limit (07-09)
+  "whatsapp-notification": 29, // +1: 401 do requireUser (07-06) / +1: 429 do rate limit (07-09) / +3: aviso de coleta a transportadora (etapa 085 item 2)
   "push-send": 12, // +2: as duas respostas da acao public-key (ficha 05-06)
   "new-device-alert": 5, // +1: o 429 do rate limit (07-09)
   "send-password-reset": 11, // +1: o 429 do rate limit (07-09)
