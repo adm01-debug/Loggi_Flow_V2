@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -7,6 +7,9 @@ import {
   CheckCircle2,
   Loader2,
   Download,
+  History as HistoryIcon,
+  PlayCircle,
+  Trash2,
 } from "lucide-react";
 import {
   importCSV,
@@ -21,6 +24,14 @@ import { toast } from "sonner";
 import * as XLSX from "xlsx";
 import { cn } from "@/lib/utils";
 import { assertSpreadsheetFile } from "@/lib/fileSignature";
+import { useAuthOpcional } from "@/hooks/auth/useAuth";
+import { useRascunhoFluxo } from "@/hooks/common/useRascunhoFluxo";
+
+/** O que a importacao guarda entre sessoes — etapa 092. */
+type RascunhoImportacao<T> = {
+  arquivo: string;
+  resultado: ImportResult<T>;
+};
 
 interface CSVImporterProps<T> {
   schema: z.ZodSchema<T>;
@@ -38,6 +49,38 @@ export function CSVImporter<T>({
   const [result, setResult] = useState<ImportResult<T> | null>(null);
   const [isImporting, setIsImporting] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [arquivoLido, setArquivoLido] = useState("");
+
+  // Etapa 092: o arquivo ja lido e validado nao volta do zero. As linhas
+  // validas ficam guardadas por usuario enquanto ele nao confirma a gravacao,
+  // entao fechar a aba ou trocar de tela nao obriga a subir o arquivo de novo.
+  const usuarioAtual = useAuthOpcional()?.user;
+  const rascunho = useRascunhoFluxo<RascunhoImportacao<T>>({
+    chave: `importacao-${templateName}`,
+    usuarioId: usuarioAtual?.id,
+  });
+  const salvarRascunhoImportacao = rascunho.salvar;
+  const descartarRascunhoImportacao = rascunho.descartar;
+  useEffect(() => {
+    if (!result) return;
+    salvarRascunhoImportacao({ arquivo: arquivoLido, resultado: result });
+  }, [arquivoLido, result, salvarRascunhoImportacao]);
+
+  const retomarImportacao = () => {
+    const dados = rascunho.pendente?.dados;
+    if (!dados) return;
+    setArquivoLido(dados.arquivo);
+    setResult(dados.resultado);
+    rascunho.continuar();
+    toast.success("Importação retomada", {
+      description: `${dados.resultado.success.length} linhas válidas voltaram para a tela.`,
+    });
+  };
+  const descartarImportacao = () => {
+    rascunho.comecarDeNovo();
+    setResult(null);
+    setArquivoLido("");
+  };
 
   const normalizeRow = (
     row: Record<string, unknown>,
@@ -82,6 +125,7 @@ export function CSVImporter<T>({
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     if (!selectedFile) return;
+    setArquivoLido(selectedFile.name);
     setIsImporting(true);
     setProgress(10);
     try {
@@ -137,6 +181,8 @@ export function CSVImporter<T>({
     setProgress(60);
     try {
       await onImport(result.success, result.successRows);
+      // Gravado: o rascunho cumpriu o papel e nao deve reaparecer.
+      descartarRascunhoImportacao();
       setProgress(100);
       setTimeout(() => {
         setResult(null);
@@ -233,6 +279,37 @@ export function CSVImporter<T>({
         </div>
       )}
 
+      {rascunho.pendente && !result && (
+        <Alert className="border-primary/40 bg-primary/5 rounded-[1.5rem] sm:rounded-[2rem] p-6">
+          <AlertDescription className="text-xs text-white/70 space-y-3">
+            <p className="flex items-center gap-2 font-black uppercase tracking-wider text-primary">
+              <HistoryIcon className="w-4 h-4" />
+              Importação começada
+            </p>
+            <p>
+              {rascunho.pendente.dados.arquivo || "Arquivo sem nome"} ·{" "}
+              {rascunho.pendente.dados.resultado.success.length} linhas válidas
+              de {rascunho.pendente.dados.resultado.total} lidas. Quer gravar
+              sem subir o arquivo outra vez?
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" onClick={retomarImportacao} className="gap-2">
+                <PlayCircle className="w-4 h-4" />
+                Continuar de onde parei
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={descartarImportacao}
+                className="gap-2"
+              >
+                <Trash2 className="w-4 h-4" />
+                Começar do zero
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
       {result && (
         <div className="animate-in zoom-in-95 duration-300 space-y-3">
           <Alert

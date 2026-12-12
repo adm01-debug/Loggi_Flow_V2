@@ -420,8 +420,8 @@ O app tem `Stepper` e `StepProgress`, usados por duas páginas (`CotacaoMultiCan
 | 088 | Validação por etapa | Avançar valida apenas a etapa atual e mostra o erro no campo, não um toast genérico ao final | Erro aparece onde o usuário pode corrigir |
 | 089 | Voltar sem perder dados | Voltar uma etapa preserva o que foi digitado; os 19 campos de `CotacaoMultiCanal` (`useState` individual) passam para um estado de fluxo único | Ir e voltar entre etapas não apaga nada |
 | ✅ 090 | Rascunho da cotação | Estado da cotação salvo em armazenamento que sobrevive ao fechamento da aba (local, por usuário, com validade e limpeza no logout; `sessionStorage` morre com a aba e não serve) e no banco para o que já foi enviado, com retomada ao reabrir | Fechar a aba e voltar depois recupera a cotação |
-| 091 | Rascunho da coleta | Mesmo tratamento para o agendamento de coleta, sem guardar documento nem telefone no navegador | Rascunho volta sem levar dado pessoal para o aparelho |
-| 092 | Rascunho da importação | Arquivo e mapeamento de colunas preservados entre etapas e entre sessões | Importação de 2.000 linhas não recomeça do zero |
+| ✅ 091 | Rascunho da coleta | Mesmo tratamento para o agendamento de coleta, sem guardar documento nem telefone no navegador | Rascunho volta sem levar dado pessoal para o aparelho |
+| ✅ 092 | Rascunho da importação | Arquivo e mapeamento de colunas preservados entre etapas e entre sessões | Importação de 2.000 linhas não recomeça do zero |
 | ✅ 093 | Retomada explícita | Ao reabrir um fluxo com rascunho: "Continuar de onde parou" ou "Começar de novo", nunca restaurar em silêncio | Usuário escolhe, não é surpreendido |
 | ✅ 094 | Sair pede confirmação | Qualquer navegação para fora de um fluxo com dados pede confirmação, usando o mesmo `useConfirm` | Nenhum fluxo abandonado por clique no menu |
 | 095 | Falha no meio do fluxo | Erro em uma etapa mantém as anteriores concluídas e oferece repetir só a que falhou (hoje `CotacaoMultiCanal` só mostra `toast.error`) | Falha de rede não zera o progresso |
@@ -436,6 +436,25 @@ O app tem `Stepper` e `StepProgress`, usados por duas páginas (`CotacaoMultiCan
 | ✅ 104 | Reset de senha coerente | `/aprovacao-reset-senha` e as telas de recuperação seguem o mesmo padrão de etapas e Voltar | Fluxo de senha igual ao resto do app |
 | ✅ 105 | Conciliação com rascunho real | O status "rascunho" de conciliação ganha retomada na interface (hoje só existe no dado) | Conciliação longa é feita em duas sessões |
 | 106 | Testes dos fluxos | Para cada fluxo: avançar, voltar sem perder dado, sair com confirmação, retomar rascunho | Quatro casos por fluxo, verdes |
+> **Andamento (agente, 2026-12-08): 091 e 092 fechadas.** Coleta: o `PickupDialog` guarda o rascunho
+> por usuário (`RascunhoColeta` em `src/components/coletas/PickupDialog.tsx:60-77`), alimentado pela
+> assinatura `watch(...)` do formulário (`:145-176`) e descartado quando a coleta é gravada (`:263-265`);
+> o cartão "Coleta começada" só aparece com o formulário limpo (`:392-427`) e traz **Continuar de onde parei**
+> (`retomarColetaRascunho`, `:178-191`) e **Começar do zero**. Nenhum campo do formulário é documento ou
+> telefone — o rascunho não leva dado pessoal para o navegador. Testes: 2 casos novos em
+> `PickupDialog.cobertura.test.tsx` (rascunho não preenche sozinho; escolher "continuar" restaura o endereço;
+> "começar do zero" apaga a chave) — 18 testes verdes nesse arquivo, 89 no diretório `coletas`. Para o
+> diálogo não exigir `AuthProvider` em teste isolado, `useAuth.tsx` ganhou `useAuthOpcional` (`:283-289`).
+> Importação: `CSVImporter` e `ExcelImporter` guardam o resultado já validado (arquivo, planilha, linhas
+> válidas, erros) por usuário e por template (`importacao-<template>` / `importacao-excel-<template>`) e
+> oferecem retomar antes de pedir o arquivo outra vez (`CSVImporter.tsx:44-90`, banner em `:230-260`;
+> `ExcelImporter.tsx:44-90`), descartando o rascunho assim que a gravação é confirmada. Testes:
+> `src/components/common/CSVImporter.rascunho.test.tsx` (2 verdes: retomar leva direto ao botão de gravar
+> com as 2 linhas validadas; começar do zero apaga a chave). `tsc` limpo, `eslint` limpo nos quatro arquivos,
+> `src/components/common` = 22 arquivos / 128 testes verdes. Limite conhecido e registrado: as linhas ficam
+> em `localStorage`, então valem para o mesmo aparelho e usuário; para outro computador o arquivo precisa ser
+> subido de novo (o mapeamento de colunas é automático pelo cabeçalho).
+
 > **Andamento (agente, 2026-12-08): 090, 093 e 094 fechadas.** O rascunho vive em
 > `src/hooks/common/useRascunhoFluxo.ts:88-125` — `localStorage` com prefixo `logiflow:rascunho:`, chave por
 > usuário (`chaveDe`, `:21-23`), validade de 7 dias conferida na leitura (`:29-39`) e `limparRascunhosDeFluxo`

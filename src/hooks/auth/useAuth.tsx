@@ -279,3 +279,12 @@ export function useAuth() {
   }
   return context;
 }
+
+/**
+ * Mesma sessao, sem exigir o `AuthProvider`: componentes que so precisam do id
+ * do usuario para dado local (rascunho de fluxo) continuam renderizando em
+ * teste isolado.
+ */
+export function useAuthOpcional() {
+  return useContext(AuthContext) ?? null;
+}

@@ -12,6 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useAuthOpcional } from "@/hooks/auth/useAuth";
+import { useRascunhoFluxo } from "@/hooks/common/useRascunhoFluxo";
 import {
   Select,
   SelectContent,
@@ -32,6 +35,8 @@ import {
   Search,
   Plus,
   History as HistoryIcon,
+  PlayCircle,
+  Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Coleta as Pickup, ColetaStatus, ColetaTipo } from "./types";
@@ -63,6 +68,21 @@ interface Transportadora {
   id: string;
   nome_fantasia: string;
 }
+
+/** Campos que o rascunho da coleta guarda (sem dado pessoal) — etapa 091. */
+type RascunhoColeta = {
+  fornecedor_id: string;
+  endereco_coleta: string;
+  tipo_coleta: ColetaTipo;
+  transportadora_id: string;
+  data_prevista_coleta: string;
+  qtd_volumes: number;
+  peso_estimado_kg: number;
+  observacoes: string;
+  custo_estimado: number;
+  is_reverse: boolean;
+  is_urgent: boolean;
+};
 
 interface PickupDialogProps {
   open: boolean;
@@ -116,6 +136,63 @@ export function PickupDialog({
     confirm,
     onConfirmClose: () => onOpenChange(false),
   });
+
+  // Etapa 091: a coleta em andamento sobrevive ao fechamento da aba, guardada
+  // por usuario. Nenhum campo deste formulario e documento ou telefone, entao
+  // o rascunho nao leva dado pessoal para o navegador.
+  const usuarioAtual = useAuthOpcional()?.user;
+  const rascunho = useRascunhoFluxo<RascunhoColeta>({
+    chave: "coleta-nova",
+    usuarioId: usuarioAtual?.id,
+  });
+  const salvarRascunhoColeta = rascunho.salvar;
+  const descartarRascunhoColeta = rascunho.descartar;
+
+  useEffect(() => {
+    if (!open || pickup) return;
+    // eslint-disable-next-line react-hooks/incompatible-library
+    const inscricao = watch((values) => {
+      if (!values.endereco_coleta && !values.fornecedor_id) return;
+      salvarRascunhoColeta({
+        fornecedor_id: values.fornecedor_id ?? "",
+        endereco_coleta: values.endereco_coleta ?? "",
+        tipo_coleta: values.tipo_coleta ?? "transportadora",
+        transportadora_id: values.transportadora_id ?? "",
+        data_prevista_coleta: values.data_prevista_coleta ?? "",
+        qtd_volumes: values.qtd_volumes ?? 0,
+        peso_estimado_kg: values.peso_estimado_kg ?? 0,
+        observacoes: values.observacoes ?? "",
+        custo_estimado: values.custo_estimado ?? 0,
+        is_reverse: isReverse,
+        is_urgent: isUrgent,
+      });
+    });
+    return () => inscricao.unsubscribe();
+  }, [
+    open,
+    pickup,
+    watch,
+    salvarRascunhoColeta,
+    isReverse,
+    isUrgent,
+  ]);
+
+  const retomarColetaRascunho = () => {
+    const dados = rascunho.pendente?.dados;
+    if (!dados) return;
+    reset(dados);
+    setIsReverse(Boolean(dados.is_reverse));
+    setIsUrgent(Boolean(dados.is_urgent));
+    rascunho.continuar();
+    toast({
+      title: "Coleta retomada",
+      description: "Os dados guardados voltaram para o formulário.",
+    });
+  };
+
+  const descartarColetaRascunho = () => {
+    rascunho.comecarDeNovo();
+  };
 
   useEffect(() => {
     if (open) {
@@ -233,6 +310,8 @@ export function PickupDialog({
         });
       }
 
+      // Coleta gravada: o rascunho cumpriu o papel.
+      descartarRascunhoColeta();
       toast({
         title: pickup ? "Injeção Atualizada" : "Protocolo Injetado",
         description: "O fluxo de coleta foi sincronizado na rede Nexus.",
@@ -254,7 +333,6 @@ export function PickupDialog({
   // `watch()` do react-hook-form nao pode ser memoizado pelo React Compiler
   // (retorna funcao fechada sobre o store interno do form). O valor e lido a
   // cada render normalmente; o componente apenas fica fora da otimizacao.
-  // eslint-disable-next-line react-hooks/incompatible-library
   const tipoColeta = watch("tipo_coleta");
 
   return (
@@ -312,6 +390,44 @@ export function PickupDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+          {rascunho.pendente && !isDirty && !pickup && (
+            <Alert className="border-primary/40 bg-primary/5">
+              <AlertDescription className="text-xs text-white/70 space-y-3">
+                <p className="flex items-center gap-2 font-bold uppercase tracking-wider text-primary">
+                  <HistoryIcon className="w-4 h-4" />
+                  Coleta começada
+                </p>
+                <p>
+                  {rascunho.pendente.dados.endereco_coleta ||
+                    "Endereço ainda não informado"}
+                  {rascunho.pendente.dados.data_prevista_coleta
+                    ? ` · ${rascunho.pendente.dados.data_prevista_coleta}`
+                    : ""}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={retomarColetaRascunho}
+                    className="gap-2"
+                  >
+                    <PlayCircle className="w-4 h-4" />
+                    Continuar de onde parei
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={descartarColetaRascunho}
+                    className="gap-2"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Começar do zero
+                  </Button>
+                </div>
+              </AlertDescription>
+            </Alert>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-3">
               <Label
