@@ -227,6 +227,8 @@ export interface EnvelopeDeTeste {
   ok: boolean;
   latency_ms?: number;
   fetched_at?: string;
+  /** Etapa 032: `hml`/`prd` quando o adaptador declara o ambiente da chamada. */
+  environment?: string;
   error?: {
     code?: string;
     message?: string;
@@ -249,6 +251,15 @@ const TITULO: Record<EstadoDoTeste, string> = {
  * 403 são o caso único em que o corpo prova problema de credencial.
  */
 export function classificarTeste(envelope: EnvelopeDeTeste): ResultadoDoTeste {
+  const resultado = classificarEstado(envelope);
+  if (!envelope.environment) return resultado;
+  return {
+    ...resultado,
+    detalhe: `${resultado.detalhe} · ambiente ${envelope.environment}`,
+  };
+}
+
+function classificarEstado(envelope: EnvelopeDeTeste): ResultadoDoTeste {
   const erro = envelope.error ?? undefined;
   const status = erro?.httpStatus;
   const latencia =

@@ -68,6 +68,12 @@ export interface CarrierEnvelope<T> {
    * (1 = sem retentativa). É a evidência de que o backoff agiu.
    */
   attempts?: number;
+  /**
+   * Etapa 032 do PLANO_BRASPRESS: ambiente que respondeu (`hml`/`prd`).
+   * Só o adaptador que declara ambiente preenche; para os demais o campo
+   * não aparece, então quem já lia o envelope não muda.
+   */
+  environment?: string;
 }
 
 export interface CarrierContext {
@@ -87,6 +93,8 @@ export interface CarrierHandlerResult<T> {
   raw?: unknown;
   /** Aviso não fatal (ex.: transportadora respondeu sem prazo). */
   warning?: string;
+  /** Ambiente que respondeu (`hml`/`prd`), quando o adaptador declara um. */
+  environment?: string;
 }
 
 export type CarrierHandler<T = unknown> = (
@@ -190,6 +198,7 @@ export interface CreateEnvelopeArgs<T> {
   latencyMs?: number;
   requestId?: string;
   fetchedAt?: string;
+  environment?: string;
 }
 
 /** Monta a resposta no formato do contrato (nunca devolve campo faltando). */
@@ -207,6 +216,7 @@ export function createCarrierEnvelope<T>(
     fetched_at: args.fetchedAt ?? new Date().toISOString(),
     latency_ms: Math.max(0, Math.round(args.latencyMs ?? 0)),
     ...(args.requestId ? { request_id: args.requestId } : {}),
+    ...(args.environment ? { environment: args.environment } : {}),
   };
 }
 
@@ -266,6 +276,7 @@ export function defineCarrierAdapter(def: CarrierDefinition): CarrierAdapter {
           raw: resultado.raw,
           latencyMs: Date.now() - inicio,
           requestId: context.requestId,
+          environment: resultado.environment,
         });
       } catch (causa) {
         return createCarrierEnvelope({
