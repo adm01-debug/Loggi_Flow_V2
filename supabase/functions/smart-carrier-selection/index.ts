@@ -10,6 +10,14 @@ import {
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { parseSmartSelectionInput } from "./parse.ts";
 import { requireUser } from "../_shared/auth.ts";
+import {
+  cotarEmParalelo,
+  mesclarFontes,
+  pontuarOpcoes,
+  type CandidatoDoFrete,
+  type FalhaDeCotacao,
+} from "../_shared/motorMulticanal.ts";
+import { credenciaisConfiguradas } from "../_shared/carrierCredentials.ts";
 
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -79,6 +87,7 @@ serve(async (req) => {
         transportadora:transportadoras(
           id, 
           nome_fantasia, 
+          codigo_integracao,
           score_performance, 
           prazo_medio_dias,
           regioes_atendidas,
@@ -172,63 +181,170 @@ serve(async (req) => {
           entrega.valor_frete;
     });
 
-    // Compute price bounds once to avoid O(n²) recomputation inside .map()
-    const maxPriceFound = Math.max(
-      ...matchingTables.map((t: any) => t.valor_total),
-    );
-    const minPriceFound = Math.min(
-      ...matchingTables.map((t: any) => t.valor_total),
-    );
-    const priceWeight = parseFloat(activeRule.price_weight);
-    const timeWeight = parseFloat(activeRule.time_weight);
-    const performanceWeight = parseFloat(activeRule.performance_weight);
-
-    const recommendations = matchingTables
-      .map((table: any) => {
+    // Etapa 153: cada tabela vira um candidato de reserva. A cotacao real, se
+    // a transportadora tiver credencial configurada, substitui esse candidato.
+    const candidatosDeTabela: CandidatoDoFrete[] = matchingTables.map(
+      (table: any) => {
         const carrierId = table.transportadora_id;
         const metrics = carrierMetrics[carrierId] || { onTime: 0, total: 0 };
         const onTimeRate =
           metrics.total > 0
             ? (metrics.onTime / metrics.total) * 100
             : table.transportadora.score_performance || 80;
-        const priceScore =
-          maxPriceFound === minPriceFound
-            ? 100
-            : ((maxPriceFound - table.valor_total) /
-                (maxPriceFound - minPriceFound)) *
-              100;
-        const timeScore = Math.max(
-          0,
-          100 - table.transportadora.prazo_medio_dias * 5,
-        );
-        const perfScore = onTimeRate;
-
-        const score =
-          priceScore * priceWeight +
-          timeScore * timeWeight +
-          perfScore * performanceWeight;
-        const meetsSLA = activeRule.max_sla_days
-          ? table.transportadora.prazo_medio_dias <= activeRule.max_sla_days
-          : true;
-
         return {
-          carrier_id: carrierId,
-          carrier_name: table.transportadora.nome_fantasia,
-          score: Math.round(score),
-          meets_sla: meetsSLA,
-          estimated_cost: table.valor_total,
-          estimated_days: table.transportadora.prazo_medio_dias,
-          reliability: Math.round(onTimeRate),
-          details: { priceScore, timeScore, perfScore },
-          reason:
-            score > 80
-              ? `Recomendação TOP para evento ${activeRule.event_type || "Geral"}.`
-              : `Opção secundária.`,
+          carrierId,
+          carrierSlug: table.transportadora.codigo_integracao ?? undefined,
+          nome: table.transportadora.nome_fantasia,
+          custo: Number(table.valor_total) || 0,
+          prazoDias:
+            Number(table.transportadora.prazo_medio_dias) ||
+            Number(table.prazo_dias) ||
+            0,
+          desempenhoPct: Math.round(onTimeRate),
+          fonte: "tabela",
+          restricoes: {
+            pesoMaxKg: Number(table.peso_max_kg) || undefined,
+            prazoMaxDias: activeRule.max_sla_days ?? undefined,
+          },
         };
-      })
-      .filter((r: any) => r.meets_sla)
-      .sort((a: any, b: any) => b.score - a.score);
+      },
+    );
 
+    // Cotacao real em paralelo pelas transportadoras que tem API configurada.
+    // Sem credencial nao se tenta: o resultado certo e a tabela, nao um erro.
+    const ambiente = Deno.env.toObject();
+    const comApi = candidatosDeTabela.filter((candidato) =>
+      candidato.carrierSlug
+        ? credenciaisConfiguradas(String(candidato.carrierSlug), ambiente)
+            .configurado
+        : false,
+    );
+    const reais: CandidatoDoFrete[] = [];
+    const falhas: FalhaDeCotacao[] = [];
+    if (comApi.length > 0) {
+      const corpoDaCotacao = {
+        cepDestino: body.cep_destino ?? undefined,
+        pesoKg: peso_kg,
+        valorNf: body.valor_nf ?? undefined,
+        tipoDestinatario: body.tipo_destinatario ?? undefined,
+      };
+      const respostas = await cotarEmParalelo(
+        comApi,
+        async (candidato, sinal) => {
+          const resposta = await fetch(
+            `${supabaseUrl}/functions/v1/carrier-gateway`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${supabaseKey}`,
+              },
+              body: JSON.stringify({
+                carrier: candidato.carrierSlug,
+                operation: "quote",
+                payload: corpoDaCotacao,
+              }),
+              signal: sinal,
+            },
+          );
+          if (!resposta.ok) throw new Error(`gateway ${resposta.status}`);
+          return (await resposta.json()) as {
+            ok?: boolean;
+            data?: {
+              preco?: number;
+              valor?: number;
+              custo?: number;
+              prazoDias?: number;
+              prazo?: number;
+              prazo_dias?: number;
+            } | null;
+          };
+        },
+        { tempoLimiteMs: 6000, concorrencia: 4 },
+      );
+      respostas.forEach((item, indice) => {
+        const candidato = comApi[indice];
+        const dados = item.resultado?.data;
+        const custo = dados?.preco ?? dados?.valor ?? dados?.custo;
+        const prazo = dados?.prazoDias ?? dados?.prazo ?? dados?.prazo_dias;
+        if (
+          item.erro ||
+          item.resultado?.ok === false ||
+          typeof custo !== "number" ||
+          typeof prazo !== "number"
+        ) {
+          falhas.push({
+            carrierId: candidato.carrierId,
+            motivo: item.erro ?? "cotacao_real_sem_valor",
+          });
+          return;
+        }
+        reais.push({ ...candidato, custo, prazoDias: prazo, fonte: "real" });
+      });
+    }
+
+    const candidatos = mesclarFontes(reais, candidatosDeTabela, falhas);
+    const motor = pontuarOpcoes(
+      candidatos,
+      {
+        pesoKg: peso_kg,
+        valorNf: typeof body.valor_nf === "number" ? body.valor_nf : undefined,
+        estadoDestino: estado_destino,
+        tipoDestinatario:
+          body.tipo_destinatario === "PF" || body.tipo_destinatario === "PJ"
+            ? body.tipo_destinatario
+            : undefined,
+        prazoMaxDias: activeRule.max_sla_days ?? undefined,
+      },
+      {
+        custo: parseFloat(activeRule.price_weight),
+        prazo: parseFloat(activeRule.time_weight),
+        desempenho: parseFloat(activeRule.performance_weight),
+      },
+    );
+
+    // Contrato que a tela ja consome (CarrierRecommendation em
+    // useSmartCarrierSelection) mais os campos da decisao auditavel. A tabela
+    // completa os campos que so ela tem (kg, taxa fixa, regiao, entregas).
+    const tabelaDoCarrier = new Map<string, Record<string, unknown>>();
+    for (const table of matchingTables as Array<Record<string, unknown>>) {
+      const carrierId = String(table["transportadora_id"] ?? "");
+      if (carrierId && !tabelaDoCarrier.has(carrierId)) {
+        tabelaDoCarrier.set(carrierId, table);
+      }
+    }
+    const recommendations = motor.opcoes.map((opcao, indice) => ({
+      id: opcao.carrierId,
+      nome: opcao.nome,
+      rank: indice + 1,
+      confidence: opcao.nota,
+      valorTotal: opcao.custo,
+      prazoDias: opcao.prazoDias,
+      onTimeRate: opcao.desempenhoPct ?? null,
+      aiReason: opcao.explicacao.join("; "),
+      scorePerformance: opcao.desempenhoPct ?? opcao.nota,
+      precoPorKg:
+        Number(tabelaDoCarrier.get(opcao.carrierId)?.["preco_por_kg"]) || 0,
+      taxaFixa: Number(tabelaDoCarrier.get(opcao.carrierId)?.["taxa_fixa"]) || 0,
+      regiao: tabelaDoCarrier.get(opcao.carrierId)?.["regiao_destino"] ?? "",
+      totalEntregas: carrierMetrics[opcao.carrierId]?.total ?? 0,
+      carrier_id: opcao.carrierId,
+      carrier_name: opcao.nome,
+      score: opcao.nota,
+      meets_sla: true,
+      estimated_cost: opcao.custo,
+      estimated_days: opcao.prazoDias,
+      reliability: opcao.desempenhoPct ?? null,
+      fonte: opcao.fonte,
+      explicacao: opcao.explicacao,
+    }));
+    const descartadas = motor.descartadas.map((opcao) => ({
+      id: opcao.carrierId,
+      nome: opcao.nome,
+      motivo: opcao.motivo,
+      estimated_cost: opcao.custo,
+      estimated_days: opcao.prazoDias,
+    }));
     // Log the decision
     if (recommendations.length > 0) {
       await supabase.from("freight_decisions").insert({
@@ -237,6 +353,7 @@ serve(async (req) => {
         selected_carrier_id: recommendations[0].carrier_id,
         selected_carrier_name: recommendations[0].carrier_name,
         recommendations: recommendations,
+        descartadas,
         rule_applied: activeRule,
         status: "success",
       });
@@ -248,9 +365,15 @@ serve(async (req) => {
       meta: { carrier_count: recommendations.length },
     });
 
-    return new Response(JSON.stringify({ success: true, recommendations }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        success: true,
+        recommendations,
+        descartadas,
+        analysisType: "algorithmic",
+      }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
   } catch (error) {
     if (error instanceof ValidationError) {
       return validationErrorResponse(error, corsHeaders);

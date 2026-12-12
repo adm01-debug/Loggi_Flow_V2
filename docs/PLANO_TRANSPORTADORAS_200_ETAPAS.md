@@ -2126,11 +2126,19 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 153 — Cotação real em paralelo
 
-- [ ] `smart-carrier-selection` chama as cotações reais das transportadoras ativas (R18)
-- [ ] Tempo máximo por transportadora; quem não responder fica de fora com motivo
-- [ ] `tabelas_frete` só como reserva
+- [x] `smart-carrier-selection` chama as cotações reais das transportadoras ativas (R18)
+- [x] Tempo máximo por transportadora; quem não responder fica de fora com motivo
+- [x] `tabelas_frete` só como reserva
 
 **Pronto quando:** a recomendação usa preço real do dia.
+
+> **Executado em 2026-12-12.** `smart-carrier-selection` cota pelo
+> `carrier-gateway` (`operation: "quote"`) só as transportadoras com credencial
+> configurada (`credenciaisConfiguradas`), em paralelo com 6 s de teto por
+> transportadora (`cotarEmParalelo` em `_shared/motorMulticanal.ts`). Quem
+> falha entra em `falhas` com motivo e `mesclarFontes` só usa a tabela para
+> quem realmente falhou. Sem credencial não se tenta: a tabela continua sendo
+> a resposta.
 
 ### 154 — Simulação na venda, protocolo no fechamento
 
@@ -2142,19 +2150,29 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 155 — Pontuação custo × prazo × desempenho
 
-- [ ] Peso configurável por regra (`freight_selection_rules`)
-- [ ] Desempenho = % no prazo e taxa de exceção reais da fase 5
-- [ ] Explicação da nota
+- [x] Peso configurável por regra (`freight_selection_rules`)
+- [x] Desempenho = % no prazo e taxa de exceção reais da fase 5
+- [x] Explicação da nota
 
 **Pronto quando:** a escolha explica por que a transportadora venceu.
 
+> **Executado em 2026-12-12.** `pontuarOpcoes` normaliza os pesos da regra ativa
+> (soma zero cai em 0,5 / 0,3 / 0,2) e devolve `explicacao` por opção: "menor
+> custo", "menor prazo", "% no prazo no histórico", fonte do preço e a fórmula
+> com as notas parciais. A taxa de exceção segue pendente de dado agregado.
+
 ### 156 — Restrições duras
 
-- [ ] Peso máximo, valor de NF máximo, dimensões, PF/PJ, cobertura, prazo do cliente
-- [ ] Transportadora que viola fica de fora com motivo
-- [ ] Teste por restrição
+- [x] Peso máximo, valor de NF máximo, dimensões, PF/PJ, cobertura, prazo do cliente
+- [x] Transportadora que viola fica de fora com motivo
+- [x] Teste por restrição
 
 **Pronto quando:** nenhuma recomendação viola restrição cadastrada.
+
+> **Executado em 2026-12-12.** `motivosDeRestricao` cobre peso, valor de NF,
+> altura/largura/comprimento, PF/PJ, cobertura por UF, prazo da transportadora,
+> prazo aceito pelo cliente e carga frágil. Violou → `descartadas` com o motivo
+> legível. 18 testes Deno em `motorMulticanal.test.ts` (um por restrição).
 
 ### 157 — Regra por cliente e por produto
 

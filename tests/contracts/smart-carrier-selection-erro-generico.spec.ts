@@ -59,8 +59,10 @@ describe("smart-carrier-selection: erro generico na resposta da cotacao", () => 
   });
 
   it("o caminho de sucesso continua devolvendo as recomendacoes", () => {
-    expect(src).toContain(
-      "return new Response(JSON.stringify({ success: true, recommendations }), {",
+    // etapas 153-156: a resposta ganhou descartadas/analysisType, success e
+    // recommendations continuam sendo o corpo da cotacao bem-sucedida
+    expect(src).toMatch(
+      /return new Response\(\s*JSON\.stringify\(\{\s*success: true,\s*recommendations,/,
     );
     expect(src).toContain('message: "Smart carrier selection completed"');
   });
