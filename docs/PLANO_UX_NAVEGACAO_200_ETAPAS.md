@@ -996,6 +996,7 @@ Link antigo (e-mail de notificacao, favorito, documento) caia no 404: as telas m
 - Novo `src/lib/redirecionamentos.ts`: 13 enderecos descontinuados mapeados (`/dashboard`, `/home`, `/visao-geral` -> `/`; `/tracking`, `/rastreio` -> `/central-rastreamento`; `/cotacoes` -> `/dashboard-cotacoes`; `/auditoria` -> `/audit-trail`; `/usuarios` -> `/gerenciamento-usuarios`; `/relatorios-pdf` -> `/relatorio-pdf`; e os detalhes no singular `/envio/:id`, `/coleta/:id`, `/ocorrencia/:id`, `/entrega/:id`).
 - Rotas registradas em `src/App.tsx` com `<Navigate replace>` — nao sujam o historico — e `RedirecionarAntigo` para as que carregam `:id`, repassando o parametro.
 - 5 testes: parametro repassado, destino fixo, enderecos internos, sem repeticao, `/dashboard` caindo no inicio.
+- Contrato `tests/contracts/redirecionamentos-rotas.spec.ts` (2026-12-12, 3 casos) le `src/App.tsx` e recusa o mapa se um endereco antigo nao tiver `<Route>`: rotas sem `:param` precisam de `to="..."` e as com parametro de `para="..."`. Sem isso, renomear uma tela apagava o redirecionamento em silencio.
 
 ### Executado — etapa 182 (404 que ajuda)
 
@@ -1321,6 +1322,15 @@ endereço em outra sessão reconstrói a mesma tela, o estado vai para a URL**.
 - `src/components/dashboard/LogisticsMapWidget.tsx`: mesmo wrapper e `min-h-[280px]`, para o mapa do painel nunca colapsar quando o cartao e estreito.
 - O gesto de voltar da etapa 028 ja respeitava `data-no-swipe`; nenhum elemento usava o atributo antes desta etapa.
 - `npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0; `npx vitest run src/lib src/components/dashboard src/pages` = 616 testes verdes.
+
+#### Correcao da etapa 161 (2026-12-12) — o desligamento do arrasto nunca funcionou
+
+O item anterior dizia "depois que o MapLibre sobe, desliga `dragPan`". Ao recuperar o codigo encontramos a causa de o celular continuar prendendo o dedo: o `MapaUtilizavel` procurava a instancia do mapa em `container.__map`, propriedade que o MapLibre **nao expoe** (grep em todo o `src/` so achava a propria leitura). A instrucao caia em `undefined` em silencio, entao `dragPan` de um dedo seguia ligado desde a etapa original.
+
+- `src/components/map/MapboxMap.tsx`: o unico componente que cria a instancia do mapa passou a decidir o gesto na criacao — `cooperativeGestures: !gestos.dragPan` (dois dedos movem, um dedo rola; Ctrl+arrastar no desktop), modo toque detectado por `matchMedia("(pointer: coarse)")` e sobreponivel pela prop `gestosCooperativos`; aviso fixo "Use dois dedos para mover o mapa" enquanto o modo estiver ativo.
+- `src/components/common/MapaUtilizavel.tsx`: virou wrapper puro (`data-no-swipe` + `ref`), sem `useState`/`useEffect` e sem tocar em handler do MapLibre.
+- Novo contrato `tests/contracts/mapa-gestos-toque.spec.ts` (4 casos): garante a opcao na criacao do mapa, a regra pura ligada, o aviso presente, o `data-no-swipe` e que o wrapper nao volta a mexer no mapa por conta propria.
+- `npx tsc --noEmit` limpo; `npx vitest run src/components/dashboard src/components/map tests/contracts/mapa-gestos-toque.spec.ts` = 87 + 4 testes verdes.
 
 ### Executado — etapa 160 (formulario longo no celular)
 
