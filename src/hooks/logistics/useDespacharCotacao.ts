@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { textoDeFalha } from "@/lib/mensagensErro";
 import {
   logisticsService,
   type EntregaParaCotacao,
@@ -38,7 +39,7 @@ export function useDespacharCotacao() {
         `Despacho registrado para a entrega ${nova.entrega_id.slice(0, 8)}`,
       );
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(textoDeFalha("despachar a cotação", e)),
   });
 
   return { entregas, isLoading, isError, refetch, confirmar };

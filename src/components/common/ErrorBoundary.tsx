@@ -1,5 +1,5 @@
 import { Component, ErrorInfo, ReactNode, useCallback, useState } from "react";
-import { RefreshCw, Home, ChevronLeft, ShieldAlert, LifeBuoy } from "lucide-react";
+import { RefreshCw, Home, ArrowLeft, ShieldAlert, LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import * as Sentry from "@sentry/react";
@@ -159,7 +159,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 variant="outline" 
                 className="h-14 gap-3 text-base"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ArrowLeft className="w-5 h-5" />
                 <span>Voltar ao Seguro</span>
               </Button>
             </div>

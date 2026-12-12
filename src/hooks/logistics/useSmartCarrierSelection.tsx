@@ -8,30 +8,61 @@ export interface CarrierRecommendation {
   nome: string;
   scorePerformance: number;
   prazoDias: number;
+  /** Etapa 162: prazo que a transportadora prometeu na cotacao. */
+  prazoPrometido?: number;
+  /** Etapa 162: prazo corrigido pelo desvio medio do historico. */
+  prazoRealMedio?: number | null;
   valorTotal: number;
   precoPorKg: number;
   taxaFixa: number;
   onTimeRate: number | null;
   totalEntregas: number;
   regiao: string;
+  /** Etapa 159: "real" veio da API agora, "tabela" e preco de tabela. */
+  fonte?: "real" | "tabela";
   rank: number;
   aiReason: string;
   confidence: number;
 }
 
+/** Etapa 156: transportadora barrada por restricao, com o motivo legivel. */
+export interface CarrierDescartada {
+  carrierId: string;
+  nome: string;
+  custo: number;
+  prazoDias: number;
+  fonte: "real" | "tabela";
+  motivo: string;
+}
+
+/** Etapa 159: cotacao real que falhou e caiu para a tabela, com motivo legivel. */
+export interface CarrierComFalha {
+  carrierId: string;
+  nome: string;
+  motivo: string;
+}
+
 export interface SmartSelectionResult {
   success: boolean;
   recommendations: CarrierRecommendation[];
+  descartadas?: CarrierDescartada[];
+  falhasCotacao?: CarrierComFalha[];
+  /** Etapa 157: regras que a edge aplicou nesta analise. */
+  regrasAplicadas?: string[];
   generalAnalysis?: string;
   analysisType?: 'ai' | 'algorithmic';
   error?: string;
 }
+
+import type { RegrasPreferenciaPayload } from "@/lib/regrasPreferencia";
 
 export interface SmartSelectionRequest {
   estado_destino: string;
   peso_kg: number;
   urgencia?: 'baixa' | 'normal' | 'alta' | 'urgente';
   tipo_carga?: string;
+  /** Etapa 157: preferencias do cliente/produto aplicadas na edge. */
+  regras?: RegrasPreferenciaPayload;
 }
 
 export const useSmartCarrierSelection = () => {

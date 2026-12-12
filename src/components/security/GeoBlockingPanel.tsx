@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -21,6 +21,7 @@ import { GeoBlockingStats } from "./GeoBlockingStats";
 import { GeoBlockingAttemptsLog } from "./GeoBlockingAttemptsLog";
 import { GeoBlockingRulesList } from "./GeoBlockingRulesList";
 import { useGeoBlockingRules } from "@/hooks/security/useGeoBlockingRules";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 const COUNTRIES = [
   { code: "BR", name: "Brasil" }, { code: "US", name: "Estados Unidos" }, { code: "PT", name: "Portugal" },
@@ -38,6 +39,70 @@ const COUNTRIES = [
   { code: "IE", name: "Irlanda" }, { code: "SG", name: "Singapura" }, { code: "AE", name: "Emirados Árabes" },
   { code: "IL", name: "Israel" },
 ].sort((a, b) => a.name.localeCompare(b.name));
+
+interface GeoAccessRule {
+  id: string;
+  country_code: string;
+  country_name: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+const COLUNAS = (
+  alternar: (rule: GeoAccessRule, ativo: boolean) => void,
+  excluir: (id: string) => void,
+): ResponsiveColumn<GeoAccessRule>[] => [
+  {
+    key: "pais",
+    header: "País",
+    priority: 1,
+    render: (rule) => (
+      <div className="flex items-center gap-2 font-medium">
+        <MapPin className="h-4 w-4 text-muted-foreground" />
+        {rule.country_name}
+      </div>
+    ),
+  },
+  {
+    key: "codigo",
+    header: "Código",
+    priority: 1,
+    render: (rule) => <Badge variant="outline">{rule.country_code}</Badge>,
+  },
+  {
+    key: "status",
+    header: "Status",
+    priority: 1,
+    render: (rule) => (
+      <Switch checked={rule.is_active} onCheckedChange={(checked) => alternar(rule, checked)} />
+    ),
+  },
+  {
+    key: "criado",
+    header: "Adicionado em",
+    priority: 2,
+    render: (rule) => (
+      <span className="text-muted-foreground">
+        {format(new Date(rule.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
+      </span>
+    ),
+  },
+  {
+    key: "acoes",
+    header: "Ações",
+    priority: 1,
+    render: (rule) => (
+      <Button
+        variant="ghost"
+        size="icon"
+        className="text-destructive hover:text-destructive"
+        onClick={() => excluir(rule.id)}
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
+    ),
+  },
+];
 
 export function GeoBlockingPanel() {
   const { isAdmin } = useAuth();
@@ -70,7 +135,7 @@ export function GeoBlockingPanel() {
       }
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["geo-blocking-settings"] }); toast.success("Modo de bloqueio atualizado"); },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(textoDeFalha("salvar a lista de países", e)),
   });
 
   const { data: blockingRules = [] } = useGeoBlockingRules(isAdmin);
@@ -101,7 +166,11 @@ export function GeoBlockingPanel() {
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["geo-access-rules"] }); toast.success("País adicionado à whitelist"); resetForm(); setIsAddDialogOpen(false); },
-    onError: (error: Error) => { toast.error(error.message.includes("duplicate") ? "Este país já está na whitelist" : "Erro ao adicionar país: " + error.message); },
+    onError: (error: Error) => { toast.error(
+      error.message.includes("duplicate")
+        ? "Este país já está na whitelist"
+        : textoDeFalha("adicionar o país", error),
+    ); },
   });
 
   const toggleCountryMutation = useMutation({
@@ -234,26 +303,15 @@ export function GeoBlockingPanel() {
               </div>
             );
             return (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>País</TableHead><TableHead>Código</TableHead><TableHead>Status</TableHead><TableHead>Adicionado em</TableHead><TableHead className="text-right">Ações</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rules.map((rule) => (
-                    <TableRow key={rule.id}>
-                      <TableCell className="font-medium"><div className="flex items-center gap-2"><MapPin className="h-4 w-4 text-muted-foreground" />{rule.country_name}</div></TableCell>
-                      <TableCell><Badge variant="outline">{rule.country_code}</Badge></TableCell>
-                      <TableCell><Switch checked={rule.is_active} onCheckedChange={(checked) => toggleCountryMutation.mutate({ id: rule.id, isActive: checked })} /></TableCell>
-                      <TableCell className="text-muted-foreground">{format(new Date(rule.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}</TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => setDeleteConfirmId(rule.id)}><Trash2 className="h-4 w-4" /></Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <ResponsiveTable
+                data={rules as GeoAccessRule[]}
+                columns={COLUNAS(
+                  (rule, ativo) => toggleCountryMutation.mutate({ id: rule.id, isActive: ativo }),
+                  (id) => setDeleteConfirmId(id),
+                )}
+                ariaLabel="Países da whitelist"
+                keyExtractor={(rule) => rule.id}
+              />
             );
           })()}
         </CardContent>

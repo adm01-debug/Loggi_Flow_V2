@@ -10,6 +10,12 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { UFS } from "@/lib/ufs";
+import { useCallback } from "react";
+
+import {
+  RTECoberturaCliente,
+  type ResultadoDaCobertura,
+} from "@/components/rodonaves/RTECoberturaCliente";
 import type { FormState } from "./ClientesForm.schema";
 
 type FormFieldsProps = {
@@ -17,7 +23,30 @@ type FormFieldsProps = {
   setForm: (valor: FormState | ((anterior: FormState) => FormState)) => void;
 };
 
+/** Etapa 092: resposta da malha de volta para o campo de formulario. */
+function coberturaParaFormulario(atende: boolean | null): "" | "sim" | "nao" {
+  if (atende === null) return "";
+  return atende ? "sim" : "nao";
+}
+
+/** Etapa 092: o campo e texto livre no formulario; a etiqueta so ve sim/nao. */
+function atendeDoFormulario(valor: string): "" | "sim" | "nao" {
+  return valor === "sim" || valor === "nao" ? valor : "";
+}
+
 export function FormFields({ form, setForm }: FormFieldsProps) {
+  // Etapa 092: guarda o que a consulta de malha respondeu.
+  const aplicarCobertura = useCallback(
+    (resultado: ResultadoDaCobertura) =>
+      setForm((anterior) => ({
+        ...anterior,
+        rodonaves_atende: coberturaParaFormulario(resultado.atende),
+        rodonaves_unidade: resultado.unidade ?? "",
+        cobertura_consultada_em: resultado.quando,
+      })),
+    [setForm],
+  );
+
   return (
     <div className="grid gap-4 py-4">
       <div className="grid gap-2">
@@ -97,6 +126,18 @@ export function FormFields({ form, setForm }: FormFieldsProps) {
             onChange={(e) => setForm({ ...form, cep: e.target.value })}
           />
         </div>
+      </div>
+      <div className="border-t pt-4">
+        <p className="text-sm font-medium mb-3">Rodonaves</p>
+        {/* Etapa 092: cobertura da malha conferida na venda. */}
+        <RTECoberturaCliente
+          cep={form.cep}
+          cnpj={form.cnpj || undefined}
+          atende={atendeDoFormulario(form.rodonaves_atende)}
+          unidade={form.rodonaves_unidade}
+          consultadoEm={form.cobertura_consultada_em}
+          onResultado={aplicarCobertura}
+        />
       </div>
       <div className="border-t pt-4">
         <p className="text-sm font-medium mb-3">Contato</p>

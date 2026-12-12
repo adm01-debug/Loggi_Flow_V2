@@ -19,12 +19,14 @@ import { BioSyncConfig } from "@/components/admin/telemetry/BioSyncConfig";
 import { NavegacaoIndicadores } from "@/features/telemetria/NavegacaoIndicadores";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 import { cn } from "@/lib/utils";
 
 type SeverityFilter = "all" | "slow" | "very_slow" | "error";
 type TimeFilter = "1h" | "6h" | "24h" | "7d" | "custom";
 
 export default function AdminTelemetriaPage() {
+  const { confirm } = useConfirm();
   
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>("all");
 
@@ -58,10 +60,21 @@ export default function AdminTelemetriaPage() {
     refetchInterval: 30000, staleTime: 10000,
   });
 
-  const handleCleanup = async () => {
-    const threshold = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-    const { error } = await supabase.from("query_telemetry").delete().lt("created_at", threshold);
-    if (error) toast.error("Erro ao limpar dados antigos"); else { toast.success("Dados com mais de 7 dias removidos"); refetch(); }
+  const handleCleanup = () => {
+    // Etapa 072: limpeza em massa nao pode sair com um clique.
+    confirm({
+      title: "Limpar telemetria antiga",
+      description: "Todos os registros de telemetria com mais de 7 dias serão excluídos. Esta ação não pode ser desfeita.",
+      confirmText: "Limpar",
+      cancelText: "Cancelar",
+      type: "danger",
+      verb: "Limpar",
+      onConfirm: async () => {
+        const threshold = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+        const { error } = await supabase.from("query_telemetry").delete().lt("created_at", threshold);
+        if (error) toast.error("Erro ao limpar dados antigos"); else { toast.success("Dados com mais de 7 dias removidos"); refetch(); }
+      },
+    });
   };
 
   const handleExportCSV = () => {

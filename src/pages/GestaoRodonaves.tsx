@@ -11,7 +11,12 @@ import { RTEAdvancedPickup } from "@/components/rodonaves/RTEAdvancedPickup";
 import { RTESelfAttendance } from "@/components/rodonaves/RTESelfAttendance";
 import { RTEAdvancedQuotation } from "@/components/rodonaves/RTEAdvancedQuotation";
 import { RTEGatewayHealthPanel } from "@/components/rodonaves/RTEGatewayHealthPanel";
+import { RTECoberturaDadosPanel } from "@/components/rodonaves/RTECoberturaDadosPanel";
 import { RTEFreightAnomalies } from "@/components/rodonaves/RTEFreightAnomalies";
+import { RTEContaPanel } from "@/components/rodonaves/RTEContaPanel";
+import { RTEMalhaPanel } from "@/components/rodonaves/RTEMalhaPanel";
+import { RTEPrazoRealPanel } from "@/components/rodonaves/RTEPrazoRealPanel";
+import { RTEUnidadesPanel } from "@/components/rodonaves/RTEUnidadesPanel";
 import {
   Activity,
   Truck,
@@ -23,6 +28,7 @@ import {
   Calculator,
   Building,
   AlertTriangle,
+  Landmark,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -39,6 +45,7 @@ export default function GestaoRodonaves() {
       "selfservice",
       "anomalies",
       "health",
+      "conta",
     ] as const,
     "tracking",
   );
@@ -186,6 +193,10 @@ export default function GestaoRodonaves() {
               <Activity className="w-3 h-3" />
               Saúde
             </TabsTrigger>
+            <TabsTrigger value="conta" className="gap-1">
+              <Landmark className="w-3 h-3" />
+              Conta
+            </TabsTrigger>
           </TabsList>
 
           <div className="mt-4 p-4 border rounded-lg bg-card/50">
@@ -214,7 +225,21 @@ export default function GestaoRodonaves() {
               <RTEFreightAnomalies />
             </TabsContent>
             <TabsContent value="health">
-              <RTEGatewayHealthPanel />
+              <div className="space-y-4">
+                <RTEGatewayHealthPanel />
+                {/* Etapa 195: quanto do ciclo esta automatizado por transportadora. */}
+                <RTECoberturaDadosPanel />
+              </div>
+            </TabsContent>
+            <TabsContent value="conta">
+              <div className="space-y-4">
+              <RTEContaPanel />
+              {/* Etapa 093: malha por UF e revisao mensal. */}
+              <RTEMalhaPanel />
+              {/* Etapa 094: prazo real por UF a partir do historico. */}
+              <RTEPrazoRealPanel />
+              <RTEUnidadesPanel />
+            </div>
             </TabsContent>
           </div>
         </Tabs>

@@ -5,14 +5,7 @@ import { ScrollText, CheckCircle2, Clock, AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import {
   Select,
   SelectContent,
@@ -20,9 +13,81 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useAccuracyMetaAudit } from "@/hooks/logistics/useAccuracyMetaAudit";
+import { useAccuracyMetaAudit, type AccuracyMetaAuditRow } from "@/hooks/logistics/useAccuracyMetaAudit";
 
 type StatusFilter = "all" | "read" | "unread";
+
+const COLUNAS: ResponsiveColumn<AccuracyMetaAuditRow>[] = [
+  {
+    key: "data",
+    header: "Data",
+    priority: 2,
+    render: (r) => (
+      <span className="tabular-nums text-xs">
+        {format(new Date(r.created_at), "dd/MM/yy HH:mm", { locale: ptBR })}
+      </span>
+    ),
+  },
+  {
+    key: "transportadora",
+    header: "Transportadora",
+    priority: 1,
+    render: (r) => <span className="font-semibold uppercase text-xs">{r.carrier ?? "Todas"}</span>,
+  },
+  {
+    key: "motivo",
+    header: "Motivo",
+    priority: 1,
+    render: (r) => (
+      <span className="text-xs text-muted-foreground max-w-md truncate">{r.message}</span>
+    ),
+  },
+  {
+    key: "meta",
+    header: "Meta",
+    priority: 2,
+    render: (r) => (
+      <span className="text-right tabular-nums block">
+        {r.target_pct != null ? `${r.target_pct}%` : "—"}
+      </span>
+    ),
+  },
+  {
+    key: "acuracia",
+    header: "Acurácia",
+    priority: 2,
+    render: (r) => (
+      <span className="text-right tabular-nums block">
+        {r.actual_pct != null ? `${r.actual_pct.toFixed(1)}%` : "—"}
+      </span>
+    ),
+  },
+  {
+    key: "dias",
+    header: "Dias",
+    priority: 2,
+    render: (r) => <span className="text-right tabular-nums block">{r.breach_days ?? "—"}</span>,
+  },
+  {
+    key: "status",
+    header: "Status",
+    priority: 1,
+    render: (r) =>
+      r.read ? (
+        <Badge variant="default" className="gap-1">
+          <CheckCircle2 className="w-3 h-3" />
+          Lido
+          {r.read_at && (
+            <span className="ml-1 opacity-70">{format(new Date(r.read_at), "dd/MM HH:mm")}</span>
+          )}
+        </Badge>
+      ) : (
+        <Badge variant="destructive" className="gap-1">
+          <AlertTriangle className="w-3 h-3" /> Pendente
+        </Badge>
+      ),
+  },
+];
 
 export function AccuracyMetaAuditPanel() {
   const { data, isLoading, refetch, isFetching } = useAccuracyMetaAudit(200);
@@ -99,76 +164,18 @@ export function AccuracyMetaAuditPanel() {
         </Button>
       </div>
 
-      <div className="rounded-xl border overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Data</TableHead>
-              <TableHead>Transportadora</TableHead>
-              <TableHead>Motivo</TableHead>
-              <TableHead className="text-right">Meta</TableHead>
-              <TableHead className="text-right">Acurácia</TableHead>
-              <TableHead className="text-right">Dias</TableHead>
-              <TableHead>Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading && (
-              <TableRow>
-                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
-                  Carregando histórico...
-                </TableCell>
-              </TableRow>
-            )}
-            {!isLoading && rows.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
-                  Nenhum alerta registrado no período.
-                </TableCell>
-              </TableRow>
-            )}
-            {rows.map((r) => (
-              <TableRow key={r.id}>
-                <TableCell className="tabular-nums text-xs">
-                  {format(new Date(r.created_at), "dd/MM/yy HH:mm", { locale: ptBR })}
-                </TableCell>
-                <TableCell className="font-semibold uppercase text-xs">
-                  {r.carrier ?? "Todas"}
-                </TableCell>
-                <TableCell className="text-xs text-muted-foreground max-w-md truncate">
-                  {r.message}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {r.target_pct != null ? `${r.target_pct}%` : "—"}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {r.actual_pct != null ? `${r.actual_pct.toFixed(1)}%` : "—"}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {r.breach_days ?? "—"}
-                </TableCell>
-                <TableCell>
-                  {r.read ? (
-                    <Badge variant="default" className="gap-1">
-                      <CheckCircle2 className="w-3 h-3" />
-                      Lido
-                      {r.read_at && (
-                        <span className="ml-1 opacity-70">
-                          {format(new Date(r.read_at), "dd/MM HH:mm")}
-                        </span>
-                      )}
-                    </Badge>
-                  ) : (
-                    <Badge variant="destructive" className="gap-1">
-                      <AlertTriangle className="w-3 h-3" /> Pendente
-                    </Badge>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      <ResponsiveTable
+        data={rows}
+        columns={COLUNAS}
+        ariaLabel="Histórico de alertas de meta de acurácia"
+        keyExtractor={(r) => r.id}
+        carregando={isLoading}
+        emptyState={
+          <p className="rounded-xl border py-8 text-center text-sm text-muted-foreground">
+            Nenhum alerta registrado no período.
+          </p>
+        }
+      />
     </div>
   );
 }

@@ -224,7 +224,7 @@ describe("useLogisticaReversaReal", () => {
         .catch(() => undefined);
     });
 
-    expect(mocks.toastErro).toHaveBeenCalledWith("linha travada");
+    expect(mocks.toastErro).toHaveBeenCalledWith(expect.stringContaining("linha travada"));
     expect(mocks.toastOk).not.toHaveBeenCalled();
   });
 

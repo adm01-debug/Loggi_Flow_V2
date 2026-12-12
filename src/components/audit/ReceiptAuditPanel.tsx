@@ -3,14 +3,7 @@ import { AlertTriangle, FileCheck2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import {
   useReceiptAudit,
   rotuloOcr,
@@ -29,35 +22,59 @@ function Traco() {
   return <span className="text-muted-foreground">—</span>;
 }
 
-function Linha({ r }: { r: RegistroComprovante }) {
-  return (
-    <TableRow>
-      <TableCell className="whitespace-nowrap text-sm">
-        {formatDateTime(r.criadoEm)}
-      </TableCell>
-      <TableCell className="text-sm">{r.numeroEntrega ?? <Traco />}</TableCell>
-      <TableCell className="text-sm">
+const COLUNAS: ResponsiveColumn<RegistroComprovante>[] = [
+  {
+    key: "quando",
+    header: "Quando",
+    priority: 2,
+    render: (r) => <span className="whitespace-nowrap text-sm">{formatDateTime(r.criadoEm)}</span>,
+  },
+  {
+    key: "entrega",
+    header: "Entrega",
+    priority: 1,
+    render: (r) => <span className="text-sm">{r.numeroEntrega ?? <Traco />}</span>,
+  },
+  {
+    key: "arquivo",
+    header: "Arquivo",
+    priority: 1,
+    render: (r) => (
+      <span className="text-sm">
         {r.arquivo}
         <span className="block text-xs text-muted-foreground">
           {r.tamanhoBytes !== null ? formatFileSize(r.tamanhoBytes) : ""}
           {r.tipoArquivo ? ` · ${r.tipoArquivo}` : ""}
         </span>
-      </TableCell>
-      <TableCell className="text-sm">{r.usuario ?? <Traco />}</TableCell>
-      <TableCell>
-        <Badge variant={r.falhou ? "destructive" : "secondary"}>
-          {rotuloUpload(r.statusUpload)}
-        </Badge>
+      </span>
+    ),
+  },
+  {
+    key: "usuario",
+    header: "Enviado por",
+    priority: 2,
+    render: (r) => <span className="text-sm">{r.usuario ?? <Traco />}</span>,
+  },
+  {
+    key: "upload",
+    header: "Upload",
+    priority: 1,
+    render: (r) => (
+      <span>
+        <Badge variant={r.falhou ? "destructive" : "secondary"}>{rotuloUpload(r.statusUpload)}</Badge>
         {r.erro && r.destacarErro && (
           <span className="block text-xs text-destructive mt-1">{r.erro}</span>
         )}
-      </TableCell>
-      <TableCell className="text-sm">
-        {r.falhou ? <Traco /> : rotuloOcr(r.statusOcr)}
-      </TableCell>
-    </TableRow>
-  );
-}
+      </span>
+    ),
+  },
+  {
+    key: "ocr",
+    header: "OCR",
+    priority: 2,
+    render: (r) => <span className="text-sm">{r.falhou ? <Traco /> : rotuloOcr(r.statusOcr)}</span>,
+  },
+];
 
 export function ReceiptAuditPanel() {
   const [filtro, setFiltro] = useState<FiltroComprovante>("todos");
@@ -144,23 +161,13 @@ export function ReceiptAuditPanel() {
       {!isLoading && !isError && registros.length > 0 && (
         <Card>
           <CardContent className="p-0 overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Quando</TableHead>
-                  <TableHead>Entrega</TableHead>
-                  <TableHead>Arquivo</TableHead>
-                  <TableHead>Enviado por</TableHead>
-                  <TableHead>Upload</TableHead>
-                  <TableHead>OCR</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {registros.map((r) => (
-                  <Linha key={r.id} r={r} />
-                ))}
-              </TableBody>
-            </Table>
+            <ResponsiveTable
+              data={registros}
+              columns={COLUNAS}
+              ariaLabel="Comprovantes de entrega"
+              keyExtractor={(r) => r.id}
+              carregando={isFetching && registros.length === 0}
+            />
           </CardContent>
         </Card>
       )}

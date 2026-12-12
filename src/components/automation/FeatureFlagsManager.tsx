@@ -5,11 +5,78 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useAuth } from "@/hooks/auth/useAuth";
 import {
   type FeatureFlag,
+  FLAG_COLETA_POS_FATURAMENTO,
   useFeatureFlagsAdmin,
 } from "@/hooks/security/useFeatureFlags";
+
+/**
+ * Modo de aprovação da coleta pós-faturamento (etapa 077): `confirmar` (padrão)
+ * mostra o botão e espera o operador; `automatica` cria a coleta da cotação
+ * vinculada sem clique.
+ */
+function AprovacaoColetaField({
+  flag,
+  onSave,
+  isSaving,
+}: {
+  flag: FeatureFlag;
+  onSave: (value: string) => void;
+  isSaving: boolean;
+}) {
+  const stored = String(
+    (flag.metadata as { modo_coleta?: string } | null)?.modo_coleta ?? "",
+  );
+  const atual = stored.trim().toLowerCase() === "automatica"
+    ? "automatica"
+    : "confirmar";
+  const [value, setValue] = useState(atual);
+  const isDirty = value !== atual;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 pt-3">
+      <span className="text-xs text-muted-foreground">
+        Aprovação da coleta pós-faturamento
+      </span>
+      <Select value={value} onValueChange={setValue}>
+        <SelectTrigger className="h-8 w-44" aria-label="Modo de aprovação da coleta">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="confirmar">Confirmar com o operador</SelectItem>
+          <SelectItem value="automatica">Agendar sem clique</SelectItem>
+        </SelectContent>
+      </Select>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={!isDirty || isSaving}
+        onClick={() => onSave(value)}
+      >
+        {isSaving ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <Save className="h-3.5 w-3.5" />
+        )}
+        <span className="ml-1">Salvar</span>
+      </Button>
+      {stored === "" && (
+        <span className="text-xs text-warning">
+          Sem valor salvo — o padrão é confirmar com o operador.
+        </span>
+      )}
+    </div>
+  );
+}
 
 /** Flags que são parâmetro numérico, não interruptor: campo do metadata que vale. */
 const NUMERIC_FIELD_BY_KEY: Record<
@@ -90,8 +157,15 @@ function NumericFlagField({
  */
 export function FeatureFlagsManager() {
   const { isAdmin } = useAuth();
-  const { flags, isLoading, error, refetch, toggleFlag, setMetadataNumber } =
-    useFeatureFlagsAdmin();
+  const {
+    flags,
+    isLoading,
+    error,
+    refetch,
+    toggleFlag,
+    setMetadataNumber,
+    setMetadataString,
+  } = useFeatureFlagsAdmin();
 
   if (!isAdmin) return null;
 
@@ -179,6 +253,28 @@ export function FeatureFlagsManager() {
                       aria-label={`Ativar ${flag.key}`}
                     />
                   </div>
+
+                  {flag.key === FLAG_COLETA_POS_FATURAMENTO && (
+                    <AprovacaoColetaField
+                      key={`${flag.id}:${String(
+                        (flag.metadata as { modo_coleta?: string } | null)
+                          ?.modo_coleta ?? "",
+                      )}`}
+                      flag={flag}
+                      isSaving={
+                        setMetadataString.isPending &&
+                        setMetadataString.variables?.id === flag.id
+                      }
+                      onSave={(value) =>
+                        setMetadataString.mutate({
+                          id: flag.id,
+                          metadata: flag.metadata,
+                          field: "modo_coleta",
+                          value,
+                        })
+                      }
+                    />
+                  )}
 
                   {numeric && (
                     <NumericFlagField

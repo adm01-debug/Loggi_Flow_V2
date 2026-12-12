@@ -43,6 +43,19 @@ const DUPLICADO =
 const SEM_PERMISSAO =
   /row-level security|permission denied|jwt|401|403|não autorizado|nao autorizado|insufficient/i;
 const SEM_SESSAO = /jwt expired|invalid jwt|401/i;
+/**
+ * Etapa 044: a RTE recusa atualizar contato/NF-e de cotação vencida. Sem texto
+ * proprio o operador lê "Não foi possível atualizar o contato" e não sabe que
+ * precisa recotar antes.
+ */
+const COTACAO_EXPIRADA = /expir|vencid|validade/i;
+/**
+ * Etapa 075 item 3: a RTE responde 403 quando a conta nao esta liberada para
+ * reagendar. "Peca a um administrador" nao serve aqui — o caminho e consultar as
+ * datas que a propria transportadora libera e reagendar por elas.
+ */
+const REAGENDAMENTO = /reagend|reschedul/i;
+const FALA_DE_COTACAO = /cota[cç][aã]?o|quotation/i;
 
 /**
  * Monta a mensagem a partir da acao que falhou (ex.: "salvar a transportadora")
@@ -72,6 +85,16 @@ export function mensagemDeFalha(
       acao: "conectar",
     };
   }
+  if (COTACAO_EXPIRADA.test(mensagem) && FALA_DE_COTACAO.test(mensagem)) {
+    return {
+      ...base,
+      explicacao: "A cotação na transportadora já venceu.",
+      oQueFazer:
+        "Cotar de novo (Recotar) e repetir a ação com a cotação nova.",
+      acao: "repetir",
+      detalhe: mensagem || undefined,
+    };
+  }
   if (
     nome === "aborterror" ||
     status === 408 ||
@@ -91,6 +114,16 @@ export function mensagemDeFalha(
       explicacao: "Sua sessão expirou.",
       oQueFazer: "Entre novamente para continuar de onde parou.",
       acao: "suporte",
+    };
+  }
+  if (status === 403 && REAGENDAMENTO.test(acao)) {
+    return {
+      ...base,
+      explicacao: "A transportadora não liberou o reagendamento para esta conta.",
+      oQueFazer:
+        "Consultar as \"Datas disponíveis\" desta coleta: a RTE mostra os dias que aceita e o reagendamento abre já preenchido.",
+      acao: "repetir",
+      detalhe: mensagem || undefined,
     };
   }
   if (SEM_PERMISSAO.test(mensagem) || status === 403) {

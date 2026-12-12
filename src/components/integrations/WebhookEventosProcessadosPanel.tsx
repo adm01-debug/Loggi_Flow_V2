@@ -8,16 +8,30 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { useWebhookEventsProcessed } from "@/hooks/integrations/useWebhookEventsProcessed";
+import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
+import { useWebhookEventsProcessed, type EventoProcessado } from "@/hooks/integrations/useWebhookEventsProcessed";
 import { formatDateTime } from "@/lib/formatters";
+
+const COLUNAS: ResponsiveColumn<EventoProcessado>[] = [
+  {
+    key: "quando",
+    header: "Quando",
+    priority: 1,
+    render: (e) => <span className="whitespace-nowrap text-sm">{formatDateTime(e.processadoEm)}</span>,
+  },
+  {
+    key: "provedor",
+    header: "Provedor",
+    priority: 1,
+    render: (e) => <Badge variant="secondary">{e.provedor}</Badge>,
+  },
+  {
+    key: "evento",
+    header: "Id do evento",
+    priority: 2,
+    render: (e) => <span className="font-mono text-xs">{e.eventId}</span>,
+  },
+];
 
 /** Eventos de webhook já tratados (chave de idempotência): o que impede o reenvio de mudar o pedido duas vezes. */
 export function WebhookEventosProcessadosPanel() {
@@ -67,30 +81,12 @@ export function WebhookEventosProcessadosPanel() {
           </p>
         )}
         {data && data.eventos.length > 0 && (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Quando</TableHead>
-                <TableHead>Provedor</TableHead>
-                <TableHead>Id do evento</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.eventos.map((e) => (
-                <TableRow key={e.id}>
-                  <TableCell className="whitespace-nowrap text-sm">
-                    {formatDateTime(e.processadoEm)}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{e.provedor}</Badge>
-                  </TableCell>
-                  <TableCell className="font-mono text-xs">
-                    {e.eventId}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <ResponsiveTable
+            data={data.eventos}
+            columns={COLUNAS}
+            ariaLabel="Eventos de webhook processados"
+            keyExtractor={(e) => e.id}
+          />
         )}
       </CardContent>
     </Card>

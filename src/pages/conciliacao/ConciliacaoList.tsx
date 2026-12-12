@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Loader2 } from "lucide-react";
+import { Loader2, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Conciliacao } from "@/hooks";
 
@@ -15,9 +15,11 @@ interface ConciliacaoListProps {
   isLoading: boolean;
   selectedId: string | undefined;
   onSelect: (c: Conciliacao) => void;
+  /** Etapa 105: retomar uma conciliacao em rascunho/andamento de onde parou. */
+  onRetomar?: (c: Conciliacao) => void;
 }
 
-export function ConciliacaoList({ conciliacoes, isLoading, selectedId, onSelect }: ConciliacaoListProps) {
+export function ConciliacaoList({ conciliacoes, isLoading, selectedId, onSelect, onRetomar }: ConciliacaoListProps) {
   return (
     <div className="card-base">
       <h3 className="font-semibold mb-4">Conciliações</h3>
@@ -72,6 +74,21 @@ export function ConciliacaoList({ conciliacoes, isLoading, selectedId, onSelect 
                     <span className="text-warning">{c.total_divergencias} diverg.</span>
                   )}
                 </div>
+                {(c.status === "rascunho" || c.status === "em_andamento") && (
+                  <button
+                    type="button"
+                    className="mt-2 inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={(evento) => {
+                      evento.stopPropagation();
+                      (onRetomar ?? onSelect)(c);
+                    }}
+                  >
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    {c.total_itens_importados > 0
+                      ? "Retomar de onde parou"
+                      : "Retomar rascunho"}
+                  </button>
+                )}
               </div>
             ))}
           </div>

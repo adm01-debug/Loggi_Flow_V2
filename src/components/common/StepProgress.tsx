@@ -135,15 +135,27 @@ export function StepProgress({
   const config = sizeConfig[size] || sizeConfig.md;
   const isHorizontal = variant === "horizontal";
 
+  const total = steps.length;
+  const atual = Math.min(Math.max(currentStep, 0), Math.max(total - 1, 0));
+  let resumo = "";
+  if (total > 0) {
+    resumo = `Etapa ${atual + 1} de ${total}`;
+    const tituloAtual = steps[atual]?.title;
+    if (tituloAtual) resumo += ` · ${tituloAtual}`;
+  }
+
   return (
+    <div className={cn("w-full", className)}>
+      {resumo && (
+        <p className="mb-2 text-xs font-medium text-muted-foreground">{resumo}</p>
+      )}
     <div
       className={cn(
         "flex",
-        isHorizontal ? "flex-row items-center" : "flex-col",
-        className
+        isHorizontal ? "flex-row items-center" : "flex-col"
       )}
       role="navigation"
-      aria-label="Progress"
+      aria-label="Progresso do fluxo"
     >
       {steps.map((step, index) => {
         const isCompleted = index < currentStep;
@@ -231,6 +243,7 @@ export function StepProgress({
           </div>
         );
       })}
+    </div>
     </div>
   );
 }

@@ -5,7 +5,9 @@ import {
   cidadeDoItem,
   DIAS_AVISO_VENCIMENTO,
   diasAte,
+  distanciaDaCotacao,
   envelopeLegado,
+  indicadorDeCubagem,
   montaSimulacaoCotacao,
   normalizaCityId,
   normalizaCep,
@@ -315,5 +317,62 @@ describe("cotacao Rodonaves - prazo PF/PJ e validade (etapa 045)", () => {
     expect(legado?.AcrescimoPrazoDias).toBe(3);
     expect(legado?.ValidadeEm).toBeDefined();
     expect(legado?.DiasAteVencer).toBe(4);
+  });
+});
+/**
+ * Etapa 047 do PLANO_TRANSPORTADORAS_200_ETAPAS: distancia da rota devolvida
+ * pela cotacao, base do custo por km.
+ */
+describe("cotacao Rodonaves - distancia da rota (etapa 047)", () => {
+  const resposta = (item: Record<string, unknown>) => ({ Success: true, Data: [item] });
+
+  it("le Distance da resposta", () => {
+    expect(distanciaDaCotacao(resposta({ Distance: 812 }))).toBe(812);
+  });
+
+  it("aceita DistanceKm, TotalDistance e Km", () => {
+    expect(distanciaDaCotacao(resposta({ DistanceKm: 120 }))).toBe(120);
+    expect(distanciaDaCotacao(resposta({ TotalDistance: "450,5" }))).toBe(450.5);
+    expect(distanciaDaCotacao(resposta({ Km: 90 }))).toBe(90);
+  });
+
+  it("nao devolve distancia quando o campo falta ou e invalido", () => {
+    expect(distanciaDaCotacao(resposta({ DeliveryTime: 3 }))).toBeUndefined();
+    expect(distanciaDaCotacao(resposta({ Distance: 0 }))).toBeUndefined();
+    expect(distanciaDaCotacao(resposta({ Distance: "abc" }))).toBeUndefined();
+    expect(distanciaDaCotacao(undefined)).toBeUndefined();
+  });
+
+  it("envelope legado leva DistanciaKm para a tela", () => {
+    const legado = envelopeLegado(
+      resposta({ FreightValue: "120,00", DeliveryTime: 4, Distance: 640 }),
+    );
+    expect(legado?.DistanciaKm).toBe(640);
+  });
+});
+
+describe("etapa 039: indicador de cubagem na resposta", () => {
+  it("reconhece Cubed verdadeiro", () => {
+    expect(indicadorDeCubagem({ Cubed: true })).toBe(true);
+    expect(indicadorDeCubagem({ Cubed: "true" })).toBe(true);
+  });
+
+  it("reconhece peso cubado maior que zero", () => {
+    expect(indicadorDeCubagem({ CubedWeight: 120 })).toBe(true);
+    expect(indicadorDeCubagem({ CubicWeight: "45,5" })).toBe(true);
+  });
+
+  it("nao acusa cubagem quando o campo falta ou zera", () => {
+    expect(indicadorDeCubagem({})).toBe(false);
+    expect(indicadorDeCubagem({ Cubed: false })).toBe(false);
+    expect(indicadorDeCubagem({ CubedWeight: 0 })).toBe(false);
+    expect(indicadorDeCubagem(undefined)).toBe(false);
+  });
+
+  it("envelope legado leva Cubado para a tela", () => {
+    const legado = envelopeLegado({
+      Data: [{ FreightValue: "120,00", DeliveryTime: 4, Cubed: true }],
+    });
+    expect(legado?.Cubado).toBe(true);
   });
 });

@@ -6,6 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type {
+  GastoPorCliente,
+  MargemGeral,
+  MargemPorCliente,
+} from "@/lib/custosFrete";
 import {
   DollarSign,
   TrendingUp,
@@ -17,7 +22,13 @@ import {
   PieChart,
   BarChart3,
   Calendar,
+  Scale,
+  Route,
+  Users,
+  AlertTriangle,
+  Wallet,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { usePeriodoNaUrl } from "@/hooks/common/usePeriodoNaUrl";
 import { useLogisticsCosts } from "@/hooks/logistics/useLogisticsCosts";
 import { DateRangePicker } from "@/components/common/DateRangePicker";
@@ -54,6 +65,86 @@ const COLORS = [
   "hsl(var(--chart-3, 30 80% 55%))",
 ];
 
+function CardMargemAposFrete({ margem }: { margem: MargemGeral }) {
+  const negativa = margem.margem_pct !== null && margem.margem_pct < 0;
+  return (
+    <Card>
+      <CardContent className="pt-6 text-center">
+        <Wallet className="w-5 h-5 text-primary mx-auto mb-2" />
+        <p
+          className={cn(
+            "text-2xl font-bold",
+            negativa ? "text-destructive" : "text-primary",
+          )}
+        >
+          {margem.total_deliveries === 0
+            ? "—"
+            : `R$ ${margem.margem.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}`}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Margem após frete
+          {margem.margem_pct === null
+            ? ""
+            : ` · ${margem.margem_pct.toFixed(0)}% da NF`}
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function CardClientePorCusto({
+  cliente,
+  margem,
+  cor,
+}: {
+  cliente: GastoPorCliente;
+  margem?: MargemPorCliente;
+  cor: string;
+}) {
+  return (
+    <Card>
+      <CardContent className="flex items-center justify-between py-4">
+        <div className="flex items-center gap-3">
+          <div className="w-3 h-3 rounded-full" style={{ background: cor }} />
+          <div>
+            <p className="font-semibold">{cliente.cliente_nome}</p>
+            <p className="text-sm text-muted-foreground">
+              {cliente.total_deliveries} entregas
+              {cliente.estado ? ` · ${cliente.estado}` : ""}
+            </p>
+          </div>
+        </div>
+        <div className="text-right">
+          <p className="text-xl font-bold text-primary">
+            R$ {cliente.total_value.toLocaleString()}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            R$ {cliente.avg_value.toFixed(2)}/ent
+          </p>
+          {margem && (
+            <p
+              className={cn(
+                "text-xs",
+                margem.margem < 0
+                  ? "text-destructive"
+                  : "text-muted-foreground",
+              )}
+            >
+              margem R${" "}
+              {margem.margem.toLocaleString("pt-BR", {
+                maximumFractionDigits: 0,
+              })}
+              {margem.margem_pct === null
+                ? ""
+                : ` · ${margem.margem_pct.toFixed(0)}%`}
+            </p>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function CustosDashboard() {
   const [dateRange, setDateRange] = usePeriodoNaUrl({
     from: subDays(new Date(), 90),
@@ -65,6 +156,10 @@ export default function CustosDashboard() {
   const {
     costsByCarrier,
     costsByRoute,
+    costsByClient,
+    indicadores,
+    margem,
+    margemPorCliente,
     summary,
     isLoading,
     isError,
@@ -86,6 +181,11 @@ export default function CustosDashboard() {
   };
 
   // Monthly evolution data
+  const margemPorClienteMap = useMemo(
+    () => new Map(margemPorCliente.map((c) => [c.cliente_id, c])),
+    [margemPorCliente],
+  );
+
   const monthlyData = useMemo(() => {
     if (!entregas?.length) return [];
     const months = eachMonthOfInterval({ start: startDate, end: endDate });
@@ -163,12 +263,18 @@ export default function CustosDashboard() {
                 <RefreshCw className="w-4 h-4 mr-2" />
                 Atualizar
               </Button>
+              <Button variant="outline" asChild>
+                <Link to="/alertas-custo">
+                  <AlertTriangle className="w-4 h-4 mr-2" />
+                  Alertas de custo
+                </Link>
+              </Button>
             </div>
           }
         />
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-4">
           <Card>
             <CardContent className="pt-6 text-center">
               <DollarSign className="w-5 h-5 text-primary mx-auto mb-2" />
@@ -215,6 +321,29 @@ export default function CustosDashboard() {
               <p className="text-xs text-muted-foreground">vs. Mês Anterior</p>
             </CardContent>
           </Card>
+          <Card>
+            <CardContent className="pt-6 text-center">
+              <Scale className="w-5 h-5 text-primary mx-auto mb-2" />
+              <p className="text-2xl font-bold">
+                {indicadores.cost_per_kg === null
+                  ? "—"
+                  : `R$ ${indicadores.cost_per_kg.toFixed(2)}`}
+              </p>
+              <p className="text-xs text-muted-foreground">Custo por kg</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-6 text-center">
+              <Route className="w-5 h-5 text-primary mx-auto mb-2" />
+              <p className="text-2xl font-bold">
+                {indicadores.cost_per_km === null
+                  ? "—"
+                  : `R$ ${indicadores.cost_per_km.toFixed(2)}`}
+              </p>
+              <p className="text-xs text-muted-foreground">Custo por km</p>
+            </CardContent>
+          </Card>
+          <CardMargemAposFrete margem={margem} />
         </div>
 
         {/* Charts */}
@@ -394,6 +523,10 @@ export default function CustosDashboard() {
               <PieChart className="w-4 h-4 mr-2" />
               Por Região
             </TabsTrigger>
+            <TabsTrigger value="clients">
+              <Users className="w-4 h-4 mr-2" />
+              Por Cliente
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="carriers" className="space-y-3">
             {isLoading ? (
@@ -456,6 +589,27 @@ export default function CustosDashboard() {
                 </Card>
               ))
             )}
+          </TabsContent>
+          <TabsContent value="clients" className="space-y-3">
+            {isLoading && (
+              <Loader2 className="w-6 h-6 animate-spin mx-auto" />
+            )}
+            {!isLoading && costsByClient.length === 0 && (
+              <Card>
+                <CardContent className="py-6 text-center text-sm text-muted-foreground">
+                  Nenhuma entrega com frete no período.
+                </CardContent>
+              </Card>
+            )}
+            {!isLoading &&
+              costsByClient.slice(0, 10).map((c, i) => (
+                <CardClientePorCusto
+                  key={c.cliente_id}
+                  cliente={c}
+                  margem={margemPorClienteMap.get(c.cliente_id)}
+                  cor={COLORS[i % COLORS.length]}
+                />
+              ))}
           </TabsContent>
         </Tabs>
       </div>

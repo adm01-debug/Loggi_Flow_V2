@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 /** purchase_reward grava 'purchased'; 'pending' é o default da coluna. */
 export const STATUS_PENDENTES_ENTREGA = ["purchased", "pending"] as const;
@@ -108,7 +109,7 @@ export function useRewardDeliveries(enabled: boolean) {
       qc.invalidateQueries({ queryKey: ["reward-purchases"] });
     },
     onError: (e: Error) =>
-      toast.error(e.message || "Erro ao marcar como entregue"),
+      toast.error(textoDeFalha("marcar a premiação como entregue", e)),
   });
 
   const compras = query.data ?? [];

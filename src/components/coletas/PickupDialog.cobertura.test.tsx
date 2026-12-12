@@ -396,3 +396,60 @@ describe("PickupDialog — descartar o que foi digitado", () => {
     expect(screen.queryByText("Descartar o que foi digitado?")).toBeNull();
   });
 });
+
+describe("PickupDialog — rascunho de coleta (etapa 091)", () => {
+  const chave = "logiflow:rascunho:coleta-nova:anonimo";
+
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  const guardarRascunho = () => {
+    localStorage.setItem(
+      chave,
+      JSON.stringify({
+        dados: {
+          fornecedor_id: "f1",
+          endereco_coleta: "Rua do Rascunho, 77",
+          tipo_coleta: "transportadora",
+          transportadora_id: "",
+          data_prevista_coleta: "2026-12-20",
+          qtd_volumes: 3,
+          peso_estimado_kg: 12,
+          observacoes: "",
+          custo_estimado: 0,
+          is_reverse: false,
+          is_urgent: false,
+        },
+        atualizadoEm: new Date().toISOString(),
+      }),
+    );
+  };
+
+  it("oferece a retomada e só preenche o formulário depois da escolha", async () => {
+    guardarRascunho();
+    render(<PickupDialog {...props()} />);
+
+    expect(await screen.findByText("Coleta começada")).toBeInTheDocument();
+    expect(screen.queryByDisplayValue("Rua do Rascunho, 77")).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Continuar de onde parei/i }),
+    );
+    await waitFor(() =>
+      expect(screen.getByDisplayValue("Rua do Rascunho, 77")).toBeInTheDocument(),
+    );
+  });
+
+  it("começar do zero apaga o rascunho e mantém o formulário limpo", async () => {
+    guardarRascunho();
+    render(<PickupDialog {...props()} />);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Começar do zero/i }),
+    );
+
+    await waitFor(() => expect(localStorage.getItem(chave)).toBeNull());
+    expect(screen.queryByDisplayValue("Rua do Rascunho, 77")).toBeNull();
+  });
+});

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,13 +9,30 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Upload, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import {
+  Upload,
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+  History as HistoryIcon,
+  PlayCircle,
+  Trash2,
+} from "lucide-react";
 import { importExcel, getSheetNames } from "@/lib/excelImporter";
 import { ImportResult } from "@/lib/csvImporter";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
 import { z } from "zod";
 import { toast } from "sonner";
+import { useAuthOpcional } from "@/hooks/auth/useAuth";
+import { useRascunhoFluxo } from "@/hooks/common/useRascunhoFluxo";
+
+/** O que a importacao guarda entre sessoes — etapa 092. */
+type RascunhoImportacaoExcel<T> = {
+  arquivo: string;
+  planilha: string;
+  resultado: ImportResult<T>;
+};
 
 interface ExcelImporterProps<T> {
   schema: z.ZodSchema<T>;
@@ -34,11 +51,46 @@ export function ExcelImporter<T>({
   const [result, setResult] = useState<ImportResult<T> | null>(null);
   const [isImporting, setIsImporting] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [arquivoLido, setArquivoLido] = useState("");
+
+  // Etapa 092: planilha lida e validada nao volta do zero — as linhas validas
+  // ficam guardadas por usuario ate a gravacao ser confirmada.
+  const usuarioAtual = useAuthOpcional()?.user;
+  const rascunho = useRascunhoFluxo<RascunhoImportacaoExcel<T>>({
+    chave: `importacao-excel-${templateName}`,
+    usuarioId: usuarioAtual?.id,
+  });
+  const salvarRascunhoImportacao = rascunho.salvar;
+  const descartarRascunhoImportacao = rascunho.descartar;
+  useEffect(() => {
+    if (!result) return;
+    salvarRascunhoImportacao({
+      arquivo: arquivoLido,
+      planilha: selectedSheet,
+      resultado: result,
+    });
+  }, [arquivoLido, selectedSheet, result, salvarRascunhoImportacao]);
+
+  const retomarImportacao = () => {
+    const dados = rascunho.pendente?.dados;
+    if (!dados) return;
+    setArquivoLido(dados.arquivo);
+    setSelectedSheet(dados.planilha);
+    setResult(dados.resultado);
+    rascunho.continuar();
+    toast.success(`${dados.resultado.success.length} linhas válidas retomadas`);
+  };
+  const descartarImportacao = () => {
+    rascunho.comecarDeNovo();
+    setResult(null);
+    setArquivoLido("");
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     if (!selectedFile) return;
     setFile(selectedFile);
+    setArquivoLido(selectedFile.name);
     setResult(null);
     try {
       const sheetNames = await getSheetNames(selectedFile);
@@ -83,6 +135,8 @@ export function ExcelImporter<T>({
     setProgress(60);
     try {
       await onImport(result.success, result.successRows);
+      // Gravado: o rascunho cumpriu o papel.
+      descartarRascunhoImportacao();
       setProgress(100);
       setTimeout(() => {
         setFile(null);
@@ -142,6 +196,34 @@ export function ExcelImporter<T>({
           </div>
           <Progress value={progress} className="h-1.5" />
         </div>
+      )}
+
+      {rascunho.pendente && !result && (
+        <Alert className="border-primary/40 bg-primary/5">
+          <HistoryIcon className="h-4 w-4 text-primary" />
+          <AlertDescription className="text-xs space-y-3">
+            <p>
+              Importação começada: {rascunho.pendente.dados.arquivo || "planilha"}{" "}
+              · {rascunho.pendente.dados.resultado.success.length} linhas válidas
+              de {rascunho.pendente.dados.resultado.total} lidas.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" onClick={retomarImportacao} className="gap-2">
+                <PlayCircle className="w-4 h-4" />
+                Continuar de onde parei
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={descartarImportacao}
+                className="gap-2"
+              >
+                <Trash2 className="w-4 h-4" />
+                Começar do zero
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
       )}
 
       {result && (

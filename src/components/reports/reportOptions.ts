@@ -1,10 +1,11 @@
-import { BarChart3, DollarSign, Package, Target, Truck } from "lucide-react";
+import { BarChart3, ClipboardList, DollarSign, Package, Target, Truck } from "lucide-react";
 
 export const REPORT_TYPES = [
   { value: "entregas", label: "Entregas", icon: Package },
   { value: "coletas", label: "Coletas", icon: Truck },
   { value: "custos", label: "Custos Logísticos", icon: DollarSign },
   { value: "sla", label: "SLA Performance", icon: Target },
+  { value: "expedicao_diaria", label: "Resumo da Expedição", icon: ClipboardList },
 ];
 
 export const FREQUENCIES = [

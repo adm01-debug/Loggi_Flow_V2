@@ -17,6 +17,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { RTECepAutoFill } from "./RTECepAutoFill";
 import {
   capabilityReason,
   isActionAvailable,
@@ -124,6 +125,23 @@ function NewAddressForm({
         </Button>
       </div>
       <div className="grid grid-cols-2 gap-3">
+        <div className="col-span-2">
+          <RTECepAutoFill
+            label="Buscar endereço por CEP"
+            valorInicial={zipCode}
+            onAddressFound={(endereco) => {
+              setZipCode(endereco.cep);
+              if (!street.trim() && endereco.rua) setStreet(endereco.rua);
+              if (!neighborhood.trim() && endereco.bairro) {
+                setNeighborhood(endereco.bairro);
+              }
+              if (!cityName.trim() && endereco.cidade) setCityName(endereco.cidade);
+              if (!stateAbbreviation.trim() && endereco.uf) {
+                setStateAbbreviation(endereco.uf.toUpperCase());
+              }
+            }}
+          />
+        </div>
         <div className="col-span-2">
           <Label>Logradouro *</Label>
           <Input

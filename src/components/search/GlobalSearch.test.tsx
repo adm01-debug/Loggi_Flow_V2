@@ -94,3 +94,29 @@ describe("GlobalSearch — etapa 138", () => {
     );
   });
 });
+
+describe("GlobalSearch — etapa 136", () => {
+  beforeEach(() => {
+    navigateMock.mockClear();
+    busca.query = "concilia";
+    busca.results = [];
+  });
+
+  it("lista a tela do sistema pelo nome de exibicao", () => {
+    abrir();
+    expect(screen.getByText("Conciliação")).toBeTruthy();
+    expect(screen.getByText("Financeiro")).toBeTruthy();
+  });
+
+  it("tela encontrada navega para a rota dela", () => {
+    abrir();
+    fireEvent.click(screen.getByText("Conciliação"));
+    expect(navigateMock).toHaveBeenCalledWith("/conciliacao", expect.anything());
+  });
+
+  it("nao oferece tela de administracao para quem nao e admin", () => {
+    busca.query = "alertas de custo";
+    abrir();
+    expect(screen.queryByText("Alertas de Custo")).toBeNull();
+  });
+});

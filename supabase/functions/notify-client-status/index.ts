@@ -6,13 +6,21 @@
 // Evolution API). Nada sai sem telefone cadastrado e sem a flag ligada.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { log } from "../_shared/logger.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { telefoneValido } from "../_shared/telefone.ts";
+import {
+  marcoDaFase,
+  marcoNaoAvisado,
+} from "../_shared/marcosDoCliente.ts";
 
 const FLAG = "whatsapp_notifications_enabled";
+
+/** O client real, para os helpers de leitura (etapa 165) terem tipo. */
+type ClienteSupabase = SupabaseClient<any, "public", any>;
 
 /** Só o que a trilha usa, para não depender dos genéricos do supabase-js. */
 interface ClienteTrilha {
@@ -58,6 +66,55 @@ async function registrarAvisoNaoEnviado(
       error: error.message,
     });
   }
+}
+
+/** Duas ultimas fases registradas nos envios da entrega (atual e anterior). */
+async function fasesDoEnvio(
+  supabase: ClienteSupabase,
+  entregaId: string,
+  faseInformada?: string | null,
+): Promise<{ atual: string | null; anterior: string | null }> {
+  if (faseInformada) {
+    return { atual: String(faseInformada), anterior: null };
+  }
+  const { data: envios, error: erroEnvios } = await supabase
+    .from("envios_transportadora")
+    .select("id")
+    .eq("entrega_id", entregaId)
+    .is("deleted_at", null);
+  if (erroEnvios) throw erroEnvios;
+  const ids = (envios ?? []).map((linha) => linha.id);
+  if (ids.length === 0) return { atual: null, anterior: null };
+
+  const { data: eventos, error: erroEventos } = await supabase
+    .from("eventos_rastreio")
+    .select("fase")
+    .in("envio_id", ids)
+    .order("ocorrido_em", { ascending: false })
+    .limit(5);
+  if (erroEventos) throw erroEventos;
+
+  const fases = (eventos ?? [])
+    .map((linha) => linha.fase)
+    .filter((fase): fase is string => Boolean(fase && String(fase).trim()));
+  if (fases.length === 0) return { atual: null, anterior: null };
+  return { atual: fases[0], anterior: fases[1] ?? null };
+}
+
+/** Marcos que ja sairam para esta entrega (`notificacoes_envio`). */
+async function marcosJaAvisados(
+  supabase: ClienteSupabase,
+  entregaId: string,
+): Promise<string[]> {
+  const { data, error } = await supabase
+    .from("notificacoes_envio")
+    .select("gatilho")
+    .eq("entrega_id", entregaId)
+    .like("gatilho", "marco-%");
+  if (error) throw error;
+  return (data ?? [])
+    .map((linha) => String(linha.gatilho ?? "").replace(/^marco-/, ""))
+    .filter((marco) => marco.length > 0);
 }
 
 // `handler` exportado para o teste poder chamar a função sem subir servidor
@@ -147,11 +204,35 @@ export const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const envio = await invokeFunction("whatsapp-notification", {
-      action: "send_status_update",
-      phone: telefone,
-      entrega_id: entregaId,
-    });
+    // Etapa 165: quando o envio chegou a um marco novo do cliente (coletado,
+    // chegou na cidade, saiu para entrega, entregue), o aviso sai pelo texto do
+    // marco em vez do status generico. A fase vem do corpo (webhook) ou do
+    // ultimo evento de rastreio gravado; sem fase, o caminho antigo continua.
+    let marco: string | null = null;
+    try {
+      const fases = await fasesDoEnvio(supabase, entregaId, body?.fase);
+      const avisados = await marcosJaAvisados(supabase, entregaId);
+      marco = marcoNaoAvisado(fases.anterior, fases.atual, avisados);
+    } catch (erroMarco) {
+      // Ler o rastreio e consequencia, nao causa: falhou, cai no status atual.
+      log.warn("notify-client-status: fase do envio indisponivel", {
+        entregaId,
+        error: erroMarco instanceof Error ? erroMarco.message : String(erroMarco),
+      });
+    }
+
+    const envio = marco
+      ? await invokeFunction("whatsapp-notification", {
+        action: "send_status_marco",
+        marco,
+        phone: telefone,
+        entrega_id: entregaId,
+      })
+      : await invokeFunction("whatsapp-notification", {
+        action: "send_status_update",
+        phone: telefone,
+        entrega_id: entregaId,
+      });
 
     if (!envio.ok) {
       log.warn("notify-client-status: envio falhou", {

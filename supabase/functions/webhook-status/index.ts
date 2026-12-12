@@ -10,6 +10,28 @@ import {
 import { parseWebhookStatusInput } from "./parse.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 
+/** Assinatura HMAC-SHA256 do corpo JSON, em hex — contrato do `X-Webhook-Signature`. */
+async function assinarPayload(
+  secret: string,
+  payload: unknown,
+): Promise<string> {
+  const hmacKey = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    hmacKey,
+    new TextEncoder().encode(JSON.stringify(payload)),
+  );
+  return Array.from(new Uint8Array(signature))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 /**
  * Webhook Status Edge Function
  * Handles notifying external clients about shipment status changes with HMAC signature validation.
@@ -115,23 +137,10 @@ serve(async (req) => {
         for (const webhook of relevantWebhooks) {
           try {
             // Generate HMAC-SHA256 signature for security
-            const hmacKey = await crypto.subtle.importKey(
-              "raw",
-              new TextEncoder().encode(webhook.secret),
-              { name: "HMAC", hash: "SHA-256" },
-              false,
-              ["sign"],
+            const signatureHex = await assinarPayload(
+              webhook.secret,
+              payload,
             );
-
-            const signature = await crypto.subtle.sign(
-              "HMAC",
-              hmacKey,
-              new TextEncoder().encode(JSON.stringify(payload)),
-            );
-
-            const signatureHex = Array.from(new Uint8Array(signature))
-              .map((b) => b.toString(16).padStart(2, "0"))
-              .join("");
 
             // Send notification to external endpoint
             const response = await safeFetch(webhook.url, {
@@ -209,6 +218,112 @@ serve(async (req) => {
             success: true,
             processed: relevantWebhooks.length,
             results,
+          }),
+          {
+            status: 200,
+            headers: { ...headers, "Content-Type": "application/json" },
+          },
+        );
+      }
+
+      case "redeliver": {
+        // Etapa 176 — reenvio: pega o payload ja gravado em `webhook_deliveries`,
+        // busca o webhook de destino e reenvia assinado, registrando a nova
+        // tentativa como uma entrega propria (historico completo preservado).
+        const { delivery_id } = parsed.data;
+        const { data: delivery, error: deliveryError } = await supabase
+          .from("webhook_deliveries")
+          .select("id, webhook_id, event_type, payload")
+          .eq("id", delivery_id)
+          .maybeSingle();
+        if (deliveryError) throw deliveryError;
+        if (!delivery) {
+          return new Response(
+            JSON.stringify({ success: false, error: "delivery_not_found" }),
+            {
+              status: 404,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+        const { data: webhook, error: webhookError } = await supabase
+          .from("client_webhooks")
+          .select("id, url, secret, active")
+          .eq("id", delivery.webhook_id)
+          .maybeSingle();
+        if (webhookError) throw webhookError;
+        if (!webhook) {
+          return new Response(
+            JSON.stringify({ success: false, error: "webhook_not_found" }),
+            {
+              status: 404,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+        if (!webhook.active) {
+          return new Response(
+            JSON.stringify({ success: false, error: "webhook_inactive" }),
+            {
+              status: 409,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        const payloadRedelivery = delivery.payload ?? {};
+        const signatureRedelivery = await assinarPayload(
+          webhook.secret,
+          payloadRedelivery,
+        );
+        let redeliveryStatus = 0;
+        let redeliveryError: string | null = null;
+        try {
+          const response = await safeFetch(webhook.url, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Webhook-Signature": signatureRedelivery,
+              "X-Webhook-Event": delivery.event_type,
+              "X-Webhook-Redelivery": delivery_id,
+              "User-Agent": "LogiFlow-Webhook-Dispatcher/1.0",
+            },
+            body: JSON.stringify(payloadRedelivery),
+            signal: AbortSignal.timeout(10000),
+          });
+          redeliveryStatus = response.status;
+          if (!response.ok) redeliveryError = `HTTP ${response.status}`;
+        } catch (err) {
+          redeliveryError =
+            err instanceof Error
+              ? err.message
+              : "Delivery Timeout or Connection Error";
+          log.error(`Redelivery of ${delivery_id} failed:`, {
+            erro: String(err),
+          });
+        }
+
+        const { data: novaEntrega, error: logError } = await supabase
+          .from("webhook_deliveries")
+          .insert({
+            webhook_id: webhook.id,
+            event_type: delivery.event_type,
+            payload: payloadRedelivery,
+            response_status: redeliveryStatus,
+            success: redeliveryError === null,
+            error_message: redeliveryError,
+          })
+          .select("id")
+          .maybeSingle();
+        if (logError) throw logError;
+
+        return new Response(
+          JSON.stringify({
+            success: redeliveryError === null,
+            redelivered_from: delivery_id,
+            delivery_id: novaEntrega?.id ?? null,
+            status: redeliveryStatus,
+            error: redeliveryError,
           }),
           {
             status: 200,

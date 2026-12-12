@@ -9,6 +9,9 @@ import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { Truck, Plus, Loader2, CalendarDays, RefreshCw, Zap, FileText } from 'lucide-react';
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
+import { RTECepAutoFill } from "./RTECepAutoFill";
+import { validarColetaManual } from "@/lib/rodonaves/coletaManual";
+import { toast } from "sonner";
 
 const PICKUP_VAZIO = {
     senderTaxId: '', recipientTaxId: '', pickupDate: '',
@@ -48,7 +51,16 @@ export function RTEAdvancedPickup() {
   // Reschedule or Finalize
   const [rofForm, setRofForm] = useState({ protocol: '', action: 'reschedule', newDate: '' });
 
+  // Etapa 078: a RTE recusa sem dizer qual campo faltou; valida aqui primeiro.
+  const [errosColeta, setErrosColeta] = useState<string[]>([]);
+
   const handleCreate = () => {
+    const validacao = validarColetaManual(pickupForm);
+    setErrosColeta(validacao.erros);
+    if (!validacao.valido) {
+      toast.error(validacao.erros[0]);
+      return;
+    }
     rte.createPickup({
       body: {
         SenderTaxIdRegistration: pickupForm.senderTaxId,
@@ -202,7 +214,18 @@ export function RTEAdvancedPickup() {
               <div><Label>Cidade *</Label><Input value={pickupForm.city} onChange={e => setPickupForm(p => ({ ...p, city: e.target.value }))} /></div>
               <div><Label>UF *</Label><Input value={pickupForm.state} onChange={e => setPickupForm(p => ({ ...p, state: e.target.value }))} maxLength={2} /></div>
             </div>
-            <div><Label>CEP *</Label><Input value={pickupForm.zipCode} onChange={e => setPickupForm(p => ({ ...p, zipCode: e.target.value }))} /></div>
+            <RTECepAutoFill
+              label="CEP *"
+              valorInicial={pickupForm.zipCode}
+              onAddressFound={(endereco) => setPickupForm((p) => ({
+                ...p,
+                zipCode: endereco.cep,
+                street: p.street || endereco.rua || '',
+                neighborhood: p.neighborhood || endereco.bairro || '',
+                city: p.city || endereco.cidade || '',
+                state: p.state || endereco.uf || '',
+              }))}
+            />
             <div className="grid grid-cols-3 gap-3">
               <div><Label>Volumes</Label><Input value={pickupForm.volumes} onChange={e => setPickupForm(p => ({ ...p, volumes: e.target.value }))} type="number" /></div>
               <div><Label>Peso (kg)</Label><Input value={pickupForm.weight} onChange={e => setPickupForm(p => ({ ...p, weight: e.target.value }))} type="number" /></div>
@@ -212,6 +235,16 @@ export function RTEAdvancedPickup() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowCreate(false)}>Cancelar</Button>
+            {errosColeta.length > 0 && (
+              <ul
+                className="text-xs text-destructive space-y-1"
+                data-testid="erros-coleta"
+              >
+                {errosColeta.map((erro) => (
+                  <li key={erro}>{erro}</li>
+                ))}
+              </ul>
+            )}
             <Button onClick={handleCreate} disabled={rte.isCreatingPickup}>
               {rte.isCreatingPickup ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />}Criar Coleta
             </Button>

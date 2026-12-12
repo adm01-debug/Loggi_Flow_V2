@@ -111,7 +111,7 @@ describe("MobileQuickActions", () => {
       "Novo Despacho",
       "Nova Coleta",
       "Escanear QR",
-      "AIAssistant",
+      "Assistente IA",
     ]) {
       expect(screen.getByText(rotulo)).toBeTruthy();
     }
@@ -131,7 +131,7 @@ describe("MobileQuickActions", () => {
     fireEvent.click(screen.getByText("Novo Despacho"));
     expect(mocks.navigate).toHaveBeenLastCalledWith("/despachos");
     fireEvent.click(screen.getByText("Nova Coleta"));
-    expect(mocks.navigate).toHaveBeenLastCalledWith("/coletas");
+    expect(mocks.navigate).toHaveBeenLastCalledWith("/coletas?coleta=nova");
     expect(mocks.navigate).toHaveBeenCalledTimes(2);
   });
 
@@ -152,9 +152,9 @@ describe("MobileQuickActions", () => {
     expect(mocks.toastSuccess.mock.calls[0][0]).toBe("Código lido: ABC-123");
   });
 
-  it("AIAssistant abre a gaveta com o assistente carregado", async () => {
+  it("Assistente IA abre a gaveta com o assistente carregado", async () => {
     abrirMenu();
-    fireEvent.click(screen.getByText("AIAssistant"));
+    fireEvent.click(screen.getByText("Assistente IA"));
     expect(screen.getByText("Assistente de Logística")).toBeTruthy();
     expect(screen.queryByText("Novo Despacho")).toBeNull();
     await act(async () => {

@@ -1,9 +1,10 @@
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useIsMobile, useIsTablet } from "@/hooks/common/useMediaQuery";
 import { useLinhasNavegaveis } from "@/hooks/ui/useLinhasNavegaveis";
 import { usePuxarParaAtualizar } from "@/hooks/ui/usePuxarParaAtualizar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLiveRegionOpcional } from "@/components/accessibility/LiveRegion";
 import { Loader2, ArrowDown } from "lucide-react";
 import {
   Table,
@@ -75,6 +76,17 @@ export function ResponsiveTable<T>({
   const isMobile = useIsMobile();
   const isTablet = useIsTablet();
   const { propsLinha } = useLinhasNavegaveis();
+  // Etapa 146: quem usa leitor de tela ouve quantos registros a lista tem
+  // quando o filtro ou a pagina mudam, em vez de descobrir rolando.
+  const { announce } = useLiveRegionOpcional();
+  const total = data.length;
+  useEffect(() => {
+    if (carregando) return;
+    announce(
+      total === 1 ? "1 resultado na lista" : `${total} resultados na lista`,
+      "polite",
+    );
+  }, [total, carregando, announce]);
   const { distancia, atualizando } = usePuxarParaAtualizar(
     async () => {
       await onRecarregar?.();

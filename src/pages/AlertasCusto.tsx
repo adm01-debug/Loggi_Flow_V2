@@ -43,6 +43,7 @@ import { useCostAlerts } from "@/hooks/logistics/useCostAlerts";
 import { NotificacoesCustoPanel } from "@/components/alertas/NotificacoesCustoPanel";
 import { EditarAlertaCustoDialog } from "@/components/alertas/EditarAlertaCustoDialog";
 import { AlertasCustoRestrito } from "@/components/alertas/AlertasCustoRestrito";
+import { FreteSobreNfPanel } from "@/components/alertas/FreteSobreNfPanel";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useSmartAlerts } from "@/hooks/logistics/useSmartAlerts";
 import { cn } from "@/lib/utils";
@@ -408,6 +409,8 @@ export default function AlertasCusto() {
           onMarcarTodas={() => markAllAsRead.mutate()}
           marcando={markAsRead.isPending || markAllAsRead.isPending}
         />
+
+        <FreteSobreNfPanel />
 
         <FilterBar
           search={filters.search}

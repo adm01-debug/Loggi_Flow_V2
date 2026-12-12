@@ -6,6 +6,7 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { useLogisticaReversaReal } from "@/hooks/logistics/useLogisticaReversaReal";
 import { type LogisticaReversa } from "@/hooks";
 import { LogisticaReversaFormDialog } from "@/components/logistics/LogisticaReversaFormDialog";
+import { RTERetiradaUnidade } from "@/components/rodonaves/RTERetiradaUnidade";
 import { useAcoesDeListagem } from "@/hooks/ui/useAcoesDeListagem";
 import type { PayloadReversa } from "@/hooks/logistics/logisticaReversaForm";
 import {
@@ -501,6 +502,15 @@ export default function LogisticaReversa() {
                       {selectedItem.entregas.codigo_rastreamento}
                     </p>
                   </div>
+                )}
+                {selectedItem.entregas && (
+                  <RTERetiradaUnidade
+                    entregaId={selectedItem.entregas.id}
+                    enderecoEntrega={selectedItem.entregas.endereco_entrega}
+                    numeroEntrega={selectedItem.entregas.numero_entrega}
+                    contatoCliente={selectedItem.entregas.contato_cliente}
+                    titulo="Devolução na filial"
+                  />
                 )}
                 <div className="grid grid-cols-2 gap-4">
                   <div>

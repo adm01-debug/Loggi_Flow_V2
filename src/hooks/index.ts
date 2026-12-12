@@ -25,6 +25,7 @@ export * from "./common/useImportData";
 export * from "./common/useKeyboardShortcuts";
 export * from "./common/useNavigationHistory";
 export * from "./common/useConfirmExit";
+export * from "./common/useRascunhoFluxo";
 export * from "./common/useTimezone";
 export * from "./common/useGlobalSearch";
 export * from "./common/useOnlineStatus";

@@ -32,7 +32,13 @@ const FREQUENCIES = ["daily", "weekly", "monthly"] as const;
  * undefined", sem resumo, marcado como enviado — e com o cron ligado isso ia
  * para o cliente todo dia. Gravar e enviar passam por esta lista.
  */
-export const REPORT_TYPES = ["entregas", "coletas", "custos", "sla"] as const;
+export const REPORT_TYPES = [
+  "entregas",
+  "coletas",
+  "custos",
+  "sla",
+  "expedicao_diaria",
+] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 
 export function isReportTypeSuportado(value: unknown): value is ReportType {

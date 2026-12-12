@@ -13,6 +13,7 @@ import {
   Activity,
   LogOut,
   Map,
+  LayoutGrid,
 } from "lucide-react";
 import {
   CommandDialog,
@@ -30,6 +31,16 @@ import { registrarEventoNavegacao } from "@/lib/telemetriaNavegacao";
 import { useTheme } from "next-themes";
 import { useToast } from "@/hooks/ui/use-toast";
 import { EVENTO_ABRIR_BUSCA } from "@/lib/buscaGlobal";
+import { rotas } from "@/lib/routes";
+
+/** Compara sem acento e sem caixa, como o usuario digita. */
+function normalizar(texto: string) {
+  return texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
 
 export function GlobalSearch() {
   const navigate = useNavigate();
@@ -41,6 +52,19 @@ export function GlobalSearch() {
 
   const { query, setQuery, results, isOpen, setIsOpen, clearSearch } =
     useGlobalSearch();
+
+  // Etapa 136: a busca so achava registros. Telas do sistema entram como
+  // destino direto, com o mesmo nome que o menu e o breadcrumb usam.
+  const telasEncontradas = React.useMemo(() => {
+    const termo = normalizar(query);
+    if (!termo) return [];
+    return rotas
+      .filter((rota) => !rota.publica && !rota.redirecionaPara)
+      .filter((rota) => !rota.path.includes(":"))
+      .filter((rota) => (rota.requiresAdmin ? isAdmin : true))
+      .filter((rota) => normalizar(rota.label).includes(termo))
+      .slice(0, 6);
+  }, [query, isAdmin]);
 
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -135,6 +159,26 @@ export function GlobalSearch() {
                   <span className="ml-2 text-xs text-muted-foreground">
                     {result.subtitle}
                   </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          )}
+
+          {telasEncontradas.length > 0 && (
+            <CommandGroup heading="Telas">
+              {telasEncontradas.map((rota) => (
+                <CommandItem
+                  key={rota.path}
+                  value={`tela ${rota.label} ${rota.path}`}
+                  onSelect={() => handleCommand(() => irPara(rota.path))}
+                >
+                  <LayoutGrid className="mr-2 h-4 w-4" />
+                  <span>{rota.label}</span>
+                  {rota.section && (
+                    <span className="ml-2 text-xs text-muted-foreground">
+                      {rota.section}
+                    </span>
+                  )}
                 </CommandItem>
               ))}
             </CommandGroup>

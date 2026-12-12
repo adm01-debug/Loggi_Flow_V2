@@ -31,6 +31,10 @@ export interface Coleta {
   nf_anexo_url?: string | null;
   /** URL assinada do comprovante da coleta. Gravada por PickupReceiptUpload. */
   comprovante_coleta_url?: string | null;
+  /** Etapa 076: protocolo da cotacao que originou a coleta na RTE. */
+  protocolo_cotacao?: string | null;
+  /** Etapa 076: id da coleta no sistema da transportadora. */
+  id_coleta_transportadora?: string | null;
   codigo_rastreamento: string | null;
   status: ColetaStatus;
   observacoes: string | null;

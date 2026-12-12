@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useEffect, useState, useCallback } from "react";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { assertGravou } from "@/lib/conflitoVersao";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 export interface AlertaCusto {
   id: string;
@@ -308,7 +309,7 @@ export const useCostAlerts = () => {
       queryClient.invalidateQueries({ queryKey: ["notificacoes-custo"] });
     },
     onError: (error: Error) => {
-      toast.error(error.message);
+      toast.error(textoDeFalha("registrar o alerta de custo", error));
     },
   });
 
