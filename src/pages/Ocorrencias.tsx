@@ -59,6 +59,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { ehCritica } from "@/lib/ocorrencias/criticidade";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { Pagination } from "@/components/common/Pagination";
@@ -644,6 +645,12 @@ export default function Ocorrencias() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <p className="font-semibold">{tipoInfo.label}</p>
+                        {ehCritica(o.acao_tomada) && !o.resolvida && (
+                          <Badge variant="destructive" className="gap-1">
+                            <AlertTriangle className="w-3 h-3" />
+                            Crítico
+                          </Badge>
+                        )}
                         <Badge
                           variant={o.resolvida ? "default" : "secondary"}
                           className={

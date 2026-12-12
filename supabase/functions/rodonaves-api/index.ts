@@ -60,10 +60,12 @@ import {
   type EnderecoMalha,
 } from "../_shared/rodonaves-coverage.ts";
 import {
+  ACAO_OCORRENCIA_CRITICA,
   codigosDesconhecidos,
   eventosCrus,
   eventosOrdenados,
   identificadoresDeRastreio,
+  isCritico,
   linhasDeEventos,
   mascararIdentificador,
   parametrosDeRastreio,
@@ -1987,9 +1989,9 @@ Deno.serve(async (req) => {
               parametrosDeRastreio(grupo, {
                 taxIdRegistration: (params.cnpjRemetente as string) ||
                   cnpjDefault,
-                isCustomerPortal: params.isCustomerPortal as
-                  | boolean
-                  | undefined,
+                // Etapa 059: extravio total só aparece fora do portal do
+                // cliente. Ignorar o pedido do chamador é de propósito.
+                isCustomerPortal: false,
               }),
             ),
           (payload) => eventosCrus(payload).length > 0,
@@ -2585,7 +2587,14 @@ Deno.serve(async (req) => {
             "id, nf_remessa, codigo_rastreamento, status, transportadora_id, transportadoras!inner(nome_fantasia, codigo_integracao)",
           )
           .eq("transportadoras.codigo_integracao", "rodonaves")
-          .not("status", "in", '("entregue","finalizado")')
+          // Etapa 058: frete encerrado não volta a ser consultado. Entregue,
+          // devolvido ou cancelado já têm desfecho: cada consulta a mais gasta
+          // cota da RTE sem chance de mudar nada na operação.
+          .not(
+            "status",
+            "in",
+            '("entregue","finalizado","devolvido","cancelado")',
+          )
           .not("nf_remessa", "is", null);
 
         if (fetchError) throw fetchError;
@@ -2603,6 +2612,9 @@ Deno.serve(async (req) => {
             const trackingData = await trackShipment({
               taxIdRegistration: cnpjRemetente,
               invoiceNumber: entrega.nf_remessa || "",
+              // Etapa 059: sem `isCustomerPortal`, a RTE esconde extravio
+              // total do histórico. O sync precisa ver tudo.
+              isCustomerPortal: false,
             });
 
             const ultimo = ultimoEvento(trackingData, dicionarioCodigos);
@@ -2721,7 +2733,51 @@ Deno.serve(async (req) => {
                   entrega_id: entrega.id,
                   tipo_ocorrencia: tipo,
                   descricao: descricaoEvento ?? ultimo.evento.label,
+                  // Etapa 059: extravio/avaria/devolução chegam marcados como
+                  // urgente — a triagem de ocorrências ordena por isso, então
+                  // o extravio não espera na fila como uma tentativa comum.
+                  ...(isCritico(ultimo.evento.exception)
+                    ? { acao_tomada: ACAO_OCORRENCIA_CRITICA }
+                    : {}),
                 });
+                // Etapa 059: o alerta crítico entra como aviso interno (canal
+                // `interna`) para a operação, usando a unicidade de
+                // `notificacoes_envio` para nunca repetir o mesmo extravio.
+                if (isCritico(ultimo.evento.exception)) {
+                  try {
+                    const { error: alertaErro } = await supabase
+                      .from("notificacoes_envio")
+                      .insert({
+                        entrega_id: entrega.id,
+                        canal: "interna",
+                        gatilho: tipo,
+                        destinatario: "operacao",
+                        destinatario_tipo: "interno",
+                        status: "pendente",
+                        payload: {
+                          nf: entrega.nf_remessa,
+                          codigo: ultimo.evento.rawCode,
+                          fase: ultimo.evento.phase,
+                          descricao: descricaoEvento,
+                        },
+                      });
+                    // 23505 = o mesmo marco já foi avisado; não é erro.
+                    if (alertaErro && alertaErro.code !== "23505") {
+                      throw alertaErro;
+                    }
+                  } catch (alertaErro) {
+                    log.warn(
+                      "[rodonaves-api] Falha ao registrar alerta crítico",
+                      {
+                        entrega: entrega.id,
+                        erro:
+                          alertaErro instanceof Error
+                            ? alertaErro.message
+                            : String(alertaErro),
+                      },
+                    );
+                  }
+                }
               }
             }
           } catch (trackErr) {

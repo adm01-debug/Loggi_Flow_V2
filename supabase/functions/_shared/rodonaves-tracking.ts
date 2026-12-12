@@ -375,3 +375,28 @@ export function linhasDeEventos(
     .map((evento) => eventoParaLinha(envioId, evento, fonte))
     .filter((linha): linha is LinhaEventoRastreio => linha !== null);
 }
+
+/**
+ * Etapa 059: excecoes que nao podem esperar a triagem normal. Extravio, avaria
+ * e devolucao sao perda ou risco de perda da mercadoria — viram alerta.
+ */
+const EXCECOES_CRITICAS: ReadonlySet<string> = new Set([
+  "extravio",
+  "avaria",
+  "devolucao",
+]);
+
+/**
+ * Marca de ocorrencia critica. `ocorrencias` nao tem coluna de severidade (a
+ * migration exigiria DDL); a marca vai em `acao_tomada`, campo que a triagem
+ * ja exibe, para a ocorrencia nao se perder entre tentativas comuns.
+ */
+export const ACAO_OCORRENCIA_CRITICA =
+  "ALERTA CRÍTICO · contatar transportadora no mesmo dia";
+
+export function isCritico(
+  excecao: string | null | undefined,
+): boolean {
+  if (!excecao) return false;
+  return EXCECOES_CRITICAS.has(excecao);
+}

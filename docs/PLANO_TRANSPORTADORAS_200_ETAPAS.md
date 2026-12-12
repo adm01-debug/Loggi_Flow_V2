@@ -1157,17 +1157,33 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 058 — Fim do rastreio
 
-- [ ] Parar de consultar envio entregue há 7 dias, devolvido ou cancelado
+- [x] Parar de consultar envio entregue há 7 dias, devolvido ou cancelado
 - [ ] Reabrir se surgir evento pela etapa 055
-- [ ] Reduz chamadas
+- [x] Reduz chamadas
+
+> **Executado em 2026-12-12 (item 1).** O `sync-tracking` só excluía `entregue`
+> e `finalizado`; `devolvido` e `cancelado` continuavam sendo consultados todo
+> dia na RTE sem nenhuma chance de mudar a operação. A lista de status
+> encerrados passou a incluir os quatro. O item 2 depende da etapa 055 (webhook
+> inbound), que é quem reabre o frete quando chega evento novo.
 
 **Pronto quando:** o volume de consultas por dia cai sem perder evento.
 
 ### 059 — Ver extravio total
 
-- [ ] Sempre consultar com `IsCustomerPortal=false`
-- [ ] Teste garantindo o parâmetro
-- [ ] Ocorrência 80 vira alerta crítico
+- [x] Sempre consultar com `IsCustomerPortal=false`
+- [x] Teste garantindo o parâmetro
+- [x] Ocorrência 80 vira alerta crítico
+
+> **Executado em 2026-12-12.** Consulta feita como portal do cliente esconde
+> extravio total do histórico. O `case "track"` e o `sync-tracking` passaram a
+> mandar `isCustomerPortal: false` fixo — o pedido do chamador é ignorado de
+> propósito — e `tests/contracts/rodonaves-fim-rastreio.spec.ts` garante que nem
+> `params.isCustomerPortal` volta. Exceção crítica (extravio, avaria e
+> devolução, via `isCritico()` em `_shared/rodonaves-tracking.ts`) grava a
+> ocorrência com `acao_tomada = ACAO_OCORRENCIA_CRITICA` e cria o aviso interno
+> em `notificacoes_envio` (canal `interna`, gatilho `RTE-<código>`), com
+> tolerância a `23505` para não repetir o mesmo marco a cada rodada do cron.
 
 **Pronto quando:** um extravio total nunca fica oculto.
 
