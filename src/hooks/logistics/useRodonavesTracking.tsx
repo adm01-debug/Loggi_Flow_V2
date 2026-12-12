@@ -69,6 +69,8 @@ interface QuotationResult {
     DistanciaKm?: number;
     /** Etapa 038: HIT quando a simulação veio do cache (máx. 10 min). */
     cache?: 'HIT' | 'MISS';
+    /** Etapa 039: a RTE cobrou pela cubagem — revisar a embalagem. */
+    Cubado?: boolean;
   };
   error?: string;
 }

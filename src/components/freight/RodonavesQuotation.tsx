@@ -227,6 +227,12 @@ export function RodonavesQuotation() {
                     Simulação em cache
                   </p>
                 )}
+                {rodonaves.quotationResult.data.Cubado && (
+                  <p className="text-xs text-warning" title="A Rodonaves calculou o frete pelo volume, não pelo peso declarado">
+                    <AlertTriangle className="w-3 h-3 inline mr-1" />
+                    Cobrança por cubagem — revisar embalagem
+                  </p>
+                )}
               </div>
             </div>
             {rodonaves.quotationResult.data.ValidadeEm && (

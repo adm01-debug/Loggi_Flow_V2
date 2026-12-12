@@ -178,11 +178,31 @@ export function numeroBrasileiro(valor: unknown): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
+/**
+ * Etapa 039: a RTE avisa que a cotação foi calculada pela cubagem. Os nomes
+ * variam entre os gateways (`Cubed`, `CubedWeight`, `CubicWeight`,
+ * `FreightCubed`, `IsCubed`), então todos são lidos. Só `true` ou peso cubado
+ * maior que zero contam como cobrança por volume.
+ */
+export function indicadorDeCubagem(item: unknown): boolean {
+  const corpo = (item ?? {}) as Record<string, unknown>;
+  for (const chave of ["Cubed", "cubed", "FreightCubed", "IsCubed", "isCubed"]) {
+    const valor = corpo[chave];
+    if (valor === true || valor === "true" || valor === "True") return true;
+  }
+  for (const chave of ["CubedWeight", "cubedWeight", "CubicWeight", "cubicWeight"]) {
+    const peso = numeroBrasileiro(corpo[chave]);
+    if (peso !== undefined && peso > 0) return true;
+  }
+  return false;
+}
+
 /** Valor e prazo da resposta, aceitando `Data[]` ou o item único. */
 export function resumoCotacao(resposta: unknown): {
   protocolo?: number;
   frete?: number;
   prazoDias?: number;
+  cubado?: boolean;
 } {
   const corpo = (resposta ?? {}) as Record<string, unknown>;
   const primeiro = Array.isArray(corpo.Data)
@@ -194,6 +214,7 @@ export function resumoCotacao(resposta: unknown): {
     protocolo: numero(primeiro.ProtocolId),
     frete: numero(primeiro.FreightValue),
     prazoDias: numero(primeiro.DeliveryTime ?? primeiro.DeliveryTimeDays),
+    cubado: indicadorDeCubagem(primeiro) || undefined,
   };
 }
 /**
@@ -219,6 +240,8 @@ export interface EnvelopeLegado {
   DiasAteVencer?: number;
   /** Distância rodoviária da rota em km (etapa 047). */
   DistanciaKm?: number;
+  /** Etapa 039: a RTE calculou o frete pela cubagem — revisar a embalagem. */
+  Cubado?: boolean;
   Protocolo?: number;
 }
 
@@ -391,6 +414,7 @@ export function envelopeLegado(
     ValidadeEm: validadeEm,
     DiasAteVencer: diasAte(validadeEm),
     DistanciaKm: distanciaDaCotacao(resposta),
+    Cubado: resumo.cubado,
     Protocolo: resumo.protocolo,
   };
 }

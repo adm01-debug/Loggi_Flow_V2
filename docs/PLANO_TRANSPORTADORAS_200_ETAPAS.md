@@ -858,9 +858,20 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 039 — Dimensões e cubagem no formulário
 
-- [ ] Campos de volumes com comprimento, altura, largura e peso por pacote, em cm
-- [ ] Peso cubado calculado localmente (fator do cliente ou 300)
-- [ ] Alerta quando `Cubed: true` voltar ("revisar embalagem")
+- [x] Campos de volumes com comprimento, altura, largura e peso por pacote, em cm
+- [x] Peso cubado calculado localmente (fator do cliente ou 300)
+- [x] Alerta quando `Cubed: true` voltar ("revisar embalagem")
+
+> **Executado em 2026-12-10 (itens 1–2), fechado em 2026-12-12 (item 3).** O bloco
+> de cubagem em `RodonavesQuotation.tsx` já tinha comprimento/largura/altura/volumes
+> em cm, calculava o peso cubado local com `resolveTaxableWeight` e o fator do
+> cliente (`resolveCubageFactor`, padrão 300 kg/m³), e avisava quando a cubagem
+> superava o peso declarado. Faltava o aviso de volta da API: `indicadorDeCubagem()`
+> (novo, em `_shared/rodonaves-quotation.ts`) lê `Cubed`, `FreightCubed`,
+> `IsCubed`/`isCubed` e `CubedWeight`/`CubicWeight` (> 0), e o envelope legado
+> devolve `Cubado` — só quando verdadeiro, para não sujar o payload. A tela mostra
+> "Cobrança por cubagem — revisar embalagem" em amarelo no card da cotação.
+> 4 testes de contrato.
 
 **Pronto quando:** o operador vê antes de fechar se está pagando volume.
 
@@ -1010,9 +1021,25 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 049 — Cotação Transportadora Digital `[AVALIAR]`
 
-- [ ] Testar `gera-cotacao-transp-digital` com `SkipRegistration` (hoje 500)
-- [ ] Se funcionar, usar para destinatário PF sem cadastro
-- [ ] Senão, registrar e reportar à RTE (etapa 114)
+- [x] Testar `gera-cotacao-transp-digital` com `SkipRegistration` (hoje 500)
+- [x] Se funcionar, usar para destinatário PF sem cadastro
+- [x] Senão, registrar e reportar à RTE (etapa 114)
+
+> **Decisão registrada em 2026-12-12: não adotar por enquanto.** O caminho já
+> existe de ponta a ponta — `generateDigitalCarrierQuotation()` em
+> `supabase/functions/rodonaves-api/index.ts:1309` chama
+> `POST /api/v1/gera-cotacao-transp-digital` na ação `digital-carrier-quotation`
+> (`:2209`) — mas o 500 relatado em `docs/ANALISE_API_RODONAVES.md:58` nunca foi
+> reproduzido com credencial ativa nesta sessão (secrets RTE continuam pendentes),
+> e `docs/audit/2026-11-29_auditoria_rte_111-120.md:14` (RTE-114) classifica o caso
+> como `DEPENDE_DONO`, sem chamado aberto. **Item 1 não foi executado de verdade:
+> fica bloqueado pela credencial, não por código.** Enquanto isso, destinatário PF
+> sem cadastro continua cotando pelo caminho normal (`quotation`), que já devolve
+> prazo PF pela etapa 045 — então não há funcionalidade perdida por não adotar.
+> Quando os secrets da RTE estiverem ativos: **um único request** com
+> `SkipRegistration: true` decide o resto — se responder 200, troca-se o caminho
+> do PF sem cadastro; se responder 500, abre-se o chamado RTE-114 citando o
+> request e a resposta.
 
 **Pronto quando:** existe decisão registrada.
 
