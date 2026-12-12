@@ -65,6 +65,18 @@ import { useRascunhoFluxo } from "@/hooks/common/useRascunhoFluxo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TransportadoraComCanal } from "./cotacao-multicanal/types";
 import { bloqueioDaCotacao } from "@/lib/rodonaves/coberturaEstados";
+import { lerOrigens, origemCompleta } from "@/lib/rodonaves/origens";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  FATOR_CUBAGEM_POR_MODAL,
+  montarPayloadCotacao,
+  normalizarRespostaCotacao,
+  origemDaCotacao,
+  pesoTaxavel,
+  type ModalBraspress,
+  type TipoFreteBraspress,
+  type MedidasVolumes,
+} from "@/lib/braspress/cotacaoBraspress";
 
 import { NexusCoverageMap } from "@/components/freight/NexusCoverageMap";
 
@@ -79,11 +91,15 @@ function nomeTransportadora(cotacao: CotacaoMulticanal) {
 // Etapas 095/096 do plano de UX: as cotações automáticas (Rodonaves, Melhor
 // Envio e Lalamove) são disparadas em paralelo ao Nexus Blast. Nomear os canais
 // permite mostrar o andamento real e repetir só o que falhou.
-type CanalAutomatico = "Rodonaves" | "Melhor Envio" | "Lalamove";
+type CanalAutomatico = "Rodonaves" | "Melhor Envio" | "Lalamove" | "Braspress";
 const CANAIS_AUTOMATICOS: CanalAutomatico[] = [
   "Rodonaves",
   "Melhor Envio",
   "Lalamove",
+  // Etapa 041 do plano Braspress: a cotação pela API oficial entra ao lado das
+  // outras. Enquanto o secret da edge não estiver cadastrado, o canal falha com
+  // "credencial ausente" na lista de falhas — sem travar os demais canais.
+  "Braspress",
 ];
 type StatusCanal = "aguardando" | "andamento" | "ok" | "falha";
 
@@ -114,6 +130,10 @@ type DadosRascunhoCotacao = {
   pesoKg: string;
   volumes: string;
   valorMercadoria: string;
+  destinatarioDoc: string;
+  tipoFrete: string;
+  modal: string;
+  medidasCm: { comprimento: string; largura: string; altura: string };
 };
 
 /** So ha o que retomar com destino ou peso informado (etapa 090). */
@@ -123,7 +143,6 @@ function temConteudoDeCotacao(d: DadosRascunhoCotacao): boolean {
     Boolean(d.pesoKg || d.valorMercadoria)
   );
 }
-
 export default function CotacaoMultiCanal() {
   const { searchRoutes } = useTransportadoraRotas();
   const {
@@ -170,6 +189,38 @@ export default function CotacaoMultiCanal() {
   const [pesoKg, setPesoKg] = useState("");
   const [volumes, setVolumes] = useState("1");
   const [valorMercadoria, setValorMercadoria] = useState("");
+  // Etapa 041/045/046/047/048: dados que só a cotação por API exige.
+  const [destinatarioDoc, setDestinatarioDoc] = useState("");
+  const [tipoFreteBraspress, setTipoFreteBraspress] = useState("1");
+  const [modalBraspress, setModalBraspress] = useState("R");
+  const [medidasCm, setMedidasCm] = useState({
+    comprimento: "",
+    largura: "",
+    altura: "",
+  });
+  const setMedidaCm = (
+    campo: "comprimento" | "largura" | "altura",
+    valor: string,
+  ) => setMedidasCm((atual) => ({ ...atual, [campo]: valor }));
+
+  // Etapa 041: a cotação Braspress exige origem cadastrada (CEP/CNPJ), documento
+  // do destinatário e medidas. Sem isso o canal é pulado em vez de virar card
+  // vermelho em toda busca — o bloco "Dados exigidos pelas cotações com API"
+  // no formulário explica o que falta.
+  const braspressPronta = useMemo(() => {
+    const origem = origemDaCotacao(origemEstado, lerOrigens());
+    const medidas = [
+      medidasCm.comprimento,
+      medidasCm.largura,
+      medidasCm.altura,
+    ];
+    return Boolean(
+      origem &&
+      origemCompleta(origem) &&
+      destinatarioDoc.replace(/\D/g, "").length >= 11 &&
+      medidas.every((valor) => Number(valor) > 0),
+    );
+  }, [origemEstado, destinatarioDoc, medidasCm]);
   const [carriers, setCarriers] = useState<TransportadoraComCanal[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isBlasting, setIsBlasting] = useState(false);
@@ -206,6 +257,10 @@ export default function CotacaoMultiCanal() {
       pesoKg,
       volumes,
       valorMercadoria,
+      destinatarioDoc,
+      tipoFrete: tipoFreteBraspress,
+      modal: modalBraspress,
+      medidasCm,
     }),
     [
       origemEstado,
@@ -217,8 +272,13 @@ export default function CotacaoMultiCanal() {
       pesoKg,
       volumes,
       valorMercadoria,
+      destinatarioDoc,
+      tipoFreteBraspress,
+      modalBraspress,
+      medidasCm,
     ],
   );
+
   const formularioPreenchido =
     Boolean(origemCidade || destinoCidade || origemCep || destinoCep) ||
     Boolean(pesoKg || valorMercadoria);
@@ -237,6 +297,10 @@ export default function CotacaoMultiCanal() {
       setPesoKg(dados.pesoKg);
       setVolumes(dados.volumes);
       setValorMercadoria(dados.valorMercadoria);
+      setDestinatarioDoc(dados.destinatarioDoc ?? "");
+      setTipoFreteBraspress(dados.tipoFrete ?? "1");
+      setModalBraspress(dados.modal ?? "R");
+      if (dados.medidasCm) setMedidasCm(dados.medidasCm);
       toast.success("Cotação retomada de onde você parou.");
     },
   });
@@ -268,6 +332,7 @@ export default function CotacaoMultiCanal() {
     Rodonaves: "aguardando",
     "Melhor Envio": "aguardando",
     Lalamove: "aguardando",
+    Braspress: "aguardando",
   });
   const [falhasCanais, setFalhasCanais] = useState<
     Partial<Record<CanalAutomatico, string>>
@@ -377,6 +442,91 @@ export default function CotacaoMultiCanal() {
     });
   };
 
+  // Etapa 041: cotação pela API oficial da Braspress. Passa pelo
+  // `carrier-gateway` (retry, circuito e flag `carrier:braspress`), então a tela
+  // não fala direto com a transportadora. A validação acontece antes da chamada
+  // para o operador ver todos os erros do formulário de uma vez.
+  const cotarBraspress = async (
+    cepOrigem: string,
+    cepDestino: string,
+    disponiveis: TransportadoraComCanal[],
+    peso: number,
+    valor: number,
+    vol: number,
+  ) => {
+    const modal: ModalBraspress = modalBraspress === "A" ? "A" : "R";
+    const origem = origemDaCotacao(origemEstado, lerOrigens());
+    if (!origem) {
+      throw new Error(
+        `Nenhuma origem declarada sai de ${origemEstado || "uma UF sem origem"}: configure a origem antes de cotar pela Braspress`,
+      );
+    }
+    if (!origemCompleta(origem)) {
+      throw new Error(
+        `Origem ${origem.nome} está sem CEP ou CNPJ: complete o cadastro de origem para cotar pela Braspress`,
+      );
+    }
+
+    const medidas: MedidasVolumes = {
+      comprimentoCm: Number(medidasCm.comprimento),
+      larguraCm: Number(medidasCm.largura),
+      alturaCm: Number(medidasCm.altura),
+    };
+    const fatorCubagem = FATOR_CUBAGEM_POR_MODAL[modal];
+    const montado = montarPayloadCotacao({
+      cepOrigem,
+      cepDestino,
+      cnpjRemetente: origem.cnpj,
+      documentoDestinatario: destinatarioDoc,
+      pesoKg: peso,
+      volumes: vol,
+      valorMercadoria: valor,
+      medidas,
+      tipoFrete: Number(tipoFreteBraspress) as TipoFreteBraspress,
+      modal,
+      fatorCubagem,
+    });
+    if (!montado.ok) {
+      throw new Error(`Braspress: ${montado.erros.join("; ")}`);
+    }
+
+    const { data, error } = await supabase.functions.invoke("carrier-gateway", {
+      body: {
+        carrier: "braspress",
+        operation: "quote",
+        payload: montado.payload,
+      },
+    });
+    if (error) {
+      throw new Error(
+        `Gateway de transportadoras recusou a cotação Braspress: ${error.message}`,
+      );
+    }
+    const envelope = data as { ok?: boolean; error?: { message?: string } };
+    if (!envelope?.ok) {
+      throw new Error(
+        `Braspress recusou a cotação: ${envelope?.error?.message ?? "sem detalhe"}`,
+      );
+    }
+
+    const cotacao = normalizarRespostaCotacao(envelope, modal);
+    const taxavel = pesoTaxavel({
+      pesoKg: peso,
+      volumes: vol,
+      medidas,
+      fatorCubagem,
+    });
+    const detalhePeso = taxavel.pagaVolume
+      ? `peso taxável ${taxavel.taxavel} kg (cubado ${taxavel.cubado} kg)`
+      : `peso taxável ${taxavel.taxavel} kg`;
+    registrarCotacaoExterna(disponiveis, {
+      nome: "Braspress",
+      valor_cotado: cotacao.valor,
+      prazo_dias: cotacao.prazoDias,
+      observacoes: `Cotação API Braspress — modal ${modal === "A" ? "aéreo" : "rodoviário"}, ${detalhePeso}`,
+    });
+  };
+
   // Etapas 095/096: dispara os canais automáticos um a um, guardando status e
   // mensagem de erro de cada um. `somente` repete só o que falhou.
   const consultarCanaisAutomaticos = async (
@@ -385,7 +535,11 @@ export default function CotacaoMultiCanal() {
   ) => {
     const alvos =
       somente ??
-      CANAIS_AUTOMATICOS.filter((c) => c !== "Lalamove" || lalamoveAtiva);
+      CANAIS_AUTOMATICOS.filter(
+        (c) =>
+          (c !== "Lalamove" || lalamoveAtiva) &&
+          (c !== "Braspress" || braspressPronta),
+      );
     if (alvos.length === 0) return;
 
     const peso = parseFloat(pesoKg);
@@ -463,8 +617,17 @@ export default function CotacaoMultiCanal() {
                 observacoes: `Melhor Envio — serviço: ${option.name}`,
               });
             });
-          } else {
+          } else if (canal === "Lalamove") {
             await cotarLalamove(cepOrigem, cepDestino, disponiveis);
+          } else {
+            await cotarBraspress(
+              cepOrigem,
+              cepDestino,
+              disponiveis,
+              peso,
+              valor,
+              vol,
+            );
           }
           setStatusCanais((atual) => ({ ...atual, [canal]: "ok" }));
         } catch (e) {
@@ -1322,6 +1485,14 @@ export default function CotacaoMultiCanal() {
               setVolumes={setVolumes}
               valorMercadoria={valorMercadoria}
               setValorMercadoria={setValorMercadoria}
+              destinatarioDoc={destinatarioDoc}
+              setDestinatarioDoc={setDestinatarioDoc}
+              tipoFrete={tipoFreteBraspress}
+              setTipoFrete={setTipoFreteBraspress}
+              modal={modalBraspress}
+              setModal={setModalBraspress}
+              medidasCm={medidasCm}
+              setMedidaCm={setMedidaCm}
               isSearching={isSearching}
               onSearch={handleSearch}
             />
