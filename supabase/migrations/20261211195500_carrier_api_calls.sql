@@ -53,6 +53,9 @@ CREATE POLICY "carrier_api_calls: admin le"
 
 REVOKE ALL ON SEQUENCE public.carrier_api_calls_id_seq FROM anon, authenticated;
 
+-- SECURITY DEFINER justificado: a limpeza apaga linhas de todas as empresas e
+-- roda por cron sem sessao de usuario; RLS de carrier_api_calls nao daria o
+-- DELETE necessario, entao a funcao roda como owner com search_path fixo.
 CREATE OR REPLACE FUNCTION public.cleanup_carrier_api_calls(days_to_keep integer DEFAULT 30)
 RETURNS integer
 LANGUAGE plpgsql
