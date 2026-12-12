@@ -65,17 +65,43 @@ export interface RestOperationConfig {
    * `null`/vazio quando a resposta é válida.
    */
   isBusinessError?: (json: unknown) => string | null | undefined;
+  /**
+   * Corpo devolvido quando o HTTP é de erro (4xx/5xx). Sem isso, o adaptador
+   * responde um texto genérico e guarda o JSON cru em `detail` — o operador vê
+   * "Braspress respondeu 400" e não o motivo que a transportadora escreveu.
+   * Etapa 030 do PLANO_BRASPRESS.
+   */
+  parseError?: (
+    json: unknown,
+    response: Response,
+  ) => { code?: string; message: string; carrierCode?: string } | null;
 }
 
 export interface RestCarrierConfig {
   slug: CarrierSlug;
   label: string;
-  /** Nome da variável de ambiente com a URL base (nunca a URL fixa no código). */
-  baseUrlEnv: string;
-  auth: RestAuthConfig;
+  /**
+   * Nome da variável de ambiente com a URL base (nunca a URL fixa no código).
+   * Aceita função quando o ambiente decide a URL (ex.: homologação/produção).
+   */
+  baseUrlEnv: string | ((env: Record<string, string | undefined>) => string);
+  /**
+   * Autenticação a montar. Aceita função quando o ambiente decide qual par de
+   * credenciais usar — assim a mensagem de `credencial_ausente` cita a secret
+   * que realmente falta (`BRASPRESS_USER_HML` e não `BRASPRESS_USER`).
+   */
+  auth:
+    | RestAuthConfig
+    | ((env: Record<string, string | undefined>) => RestAuthConfig);
   /** Ambiente injetado pelo chamador (`Deno.env.toObject()` na function real). */
   env: Record<string, string | undefined>;
   operations: Partial<Record<CarrierOperation, RestOperationConfig>>;
+  /**
+   * Ambiente desta chamada (`hml`/`prd`), quando a API tem dois. O valor vai no
+   * envelope como `environment`, para a tela provar com qual credencial falou.
+   * Etapa 032 do PLANO_BRASPRESS.
+   */
+  environment?: (env: Record<string, string | undefined>) => string;
   /** Cabeçalhos fixos além de `Content-Type`/`Accept` e autenticação. */
   headers?: Record<string, string>;
   /** Tempo padrão por chamada quando o `CarrierContext` não define um. */
@@ -151,10 +177,16 @@ export function createRestCarrierAdapter(
     if (!opConfig) continue;
 
     handlers[operation] = async (input, context) => {
-      const baseUrl = config.env[config.baseUrlEnv];
-      if (!baseUrl) throw credencialAusente(config.baseUrlEnv);
+      const chaveUrl = typeof config.baseUrlEnv === "function"
+        ? config.baseUrlEnv(config.env)
+        : config.baseUrlEnv;
+      const baseUrl = config.env[chaveUrl];
+      if (!baseUrl) throw credencialAusente(chaveUrl);
 
-      const authHeaders = montarAuthHeaders(config.auth, config.env);
+      const authConfig = typeof config.auth === "function"
+        ? config.auth(config.env)
+        : config.auth;
+      const authHeaders = montarAuthHeaders(authConfig, config.env);
       const url = new URL(opConfig.path(input), baseUrl);
       if (opConfig.query) {
         for (const [chave, valor] of Object.entries(opConfig.query(input))) {
@@ -197,13 +229,21 @@ export function createRestCarrierAdapter(
       const json = await lerCorpo(response);
 
       if (!response.ok) {
+        const traduzido = opConfig.parseError?.(json, response) ?? null;
         const erro = new Error(
-          `${config.label} respondeu ${response.status}`,
-        ) as Error & { code?: string; status?: number; detail?: unknown };
+          traduzido?.message ?? `${config.label} respondeu ${response.status}`,
+        ) as Error & {
+          code?: string;
+          status?: number;
+          detail?: unknown;
+          carrierCode?: string;
+        };
         erro.code =
-          response.status === 429 ? "limite_excedido" : "transportadora_indisponivel";
+          traduzido?.code ??
+          (response.status === 429 ? "limite_excedido" : "transportadora_indisponivel");
         erro.status = response.status;
         erro.detail = json;
+        if (traduzido?.carrierCode) erro.carrierCode = traduzido.carrierCode;
         throw erro;
       }
 
@@ -219,7 +259,12 @@ export function createRestCarrierAdapter(
       }
 
       const data = opConfig.parseData ? opConfig.parseData(json, response) : json;
-      return { data, raw: json };
+      const ambiente = config.environment?.(config.env);
+      return {
+        data,
+        raw: json,
+        ...(ambiente ? { environment: ambiente } : {}),
+      };
     };
   }
 

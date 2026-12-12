@@ -18,7 +18,10 @@ import {
   type CarrierSlug,
 } from "./carrierAdapter.ts";
 import { invokeFunction } from "./invokeFunction.ts";
-import { createRestCarrierAdapter } from "./genericRestCarrierAdapter.ts";
+import {
+  createRestCarrierAdapter,
+  type RestAuthConfig,
+} from "./genericRestCarrierAdapter.ts";
 import {
   cubagemEmMetros,
   documentoOuCep,
@@ -27,6 +30,8 @@ import {
   validarCnpj,
   validarCpf,
 } from "./documentoBr.ts";
+import { interpretarErroBraspress } from "./braspressErros.ts";
+import { normalizarTimelineBraspress } from "./braspressTracking.ts";
 
 type CorpoBuilder = (input: unknown) => Record<string, unknown>;
 
@@ -202,6 +207,42 @@ export const melhorEnvioAdapter = createProxyAdapter({
  */
 type DenoEnvGlobal = { env: { get(chave: string): string | undefined } };
 
+/** Uma chave do ambiente da edge, lida no momento da chamada (nunca cacheada). */
+function lerEnv(chave: string): string | undefined {
+  return (globalThis as { Deno?: DenoEnvGlobal }).Deno?.env.get(chave);
+}
+
+/**
+ * Ambiente da Braspress (etapa 032 do plano): `BRASPRESS_ENV=hml` usa o par de
+ * credenciais de homologação; ausente ou `prd` usa o de produção. A doc oficial
+ * (§1.1) diz que a URL é a mesma nos dois ambientes — o que muda é a credencial.
+ */
+function ambienteBraspress(): "hml" | "prd" {
+  return (lerEnv("BRASPRESS_ENV") ?? "").trim().toLowerCase() === "hml"
+    ? "hml"
+    : "prd";
+}
+
+/**
+ * Nome da secret da URL base (etapa 032). A doc oficial (§1.1) diz que a URL é
+ * a mesma nos dois ambientes, então ela só troca quando existe
+ * `BRASPRESS_BASE_URL_HML` — diferente da credencial, que nunca cai para
+ * produção: `hml` sem par de homologação falha com `credencial_ausente` em vez
+ * de transformar uma cotação de teste em chamada real.
+ */
+function baseUrlBraspress(): string {
+  return ambienteBraspress() === "hml" && lerEnv("BRASPRESS_BASE_URL_HML")
+    ? "BRASPRESS_BASE_URL_HML"
+    : "BRASPRESS_BASE_URL";
+}
+
+/** Par de credencial do ambiente atual, nomeado para o erro citar a certa. */
+function authBraspress(): RestAuthConfig {
+  return ambienteBraspress() === "hml"
+    ? { type: "basic", userEnv: "BRASPRESS_USER_HML", passEnv: "BRASPRESS_PASS_HML" }
+    : { type: "basic", userEnv: "BRASPRESS_USER", passEnv: "BRASPRESS_PASS" };
+}
+
 /**
  * Leitura preguiçosa do ambiente, mesmo padrão de `invokeFunction.ts:readEnv`.
  * `createRestCarrierAdapter` guarda o `env` recebido e só lê as chaves dentro
@@ -211,11 +252,10 @@ type DenoEnvGlobal = { env: { get(chave: string): string | undefined } };
  * (`tests/contracts/carrier-suite-comum.spec.ts` só o define lá, via
  * `vi.stubGlobal`, depois que este módulo já foi importado).
  */
-const BRASPRESS_ENV: Record<string, string | undefined> = new Proxy(
+const AMBIENTE_BRASPRESS: Record<string, string | undefined> = new Proxy(
   {},
   {
-    get: (_alvo, chave: string) =>
-      (globalThis as { Deno?: DenoEnvGlobal }).Deno?.env.get(chave),
+    get: (_alvo, chave: string) => lerEnv(chave),
   },
 ) as Record<string, string | undefined>;
 
@@ -349,21 +389,66 @@ function caminhoTrackBraspress(input: unknown): string {
   throw erroPayloadInvalido("rastreio braspress exige notaFiscal ou numeroPedido");
 }
 
+/**
+ * Conhecimento do rastreio: a v3 responde `{ conhecimentos: [...] }`; a v1/v2
+ * respondia o conhecimento direto. Aceita os dois e devolve `null` quando o
+ * corpo não é nenhum deles — nesse caso o adaptador devolve o JSON intacto,
+ * como fazia antes, para não inventar formato.
+ */
+function conhecimentoBraspress(json: unknown): Record<string, unknown> | null {
+  if (!json || typeof json !== "object" || Array.isArray(json)) return null;
+  const corpoDaResposta = json as Record<string, unknown>;
+  const lista = corpoDaResposta.conhecimentos;
+  if (Array.isArray(lista)) {
+    const primeiro = lista[0];
+    return primeiro && typeof primeiro === "object" && !Array.isArray(primeiro)
+      ? (primeiro as Record<string, unknown>)
+      : null;
+  }
+  return corpoDaResposta;
+}
+
+/**
+ * Rastreio normalizado (etapas 036/037): timeline canônica, fase atual e datas
+ * em America/Sao_Paulo. Corpo que não parece conhecimento Braspress segue
+ * cru — é o que mantém a suíte comum de contratos válida para todos.
+ */
+function parseDataTrackBraspress(json: unknown): unknown {
+  const conhecimento = conhecimentoBraspress(json);
+  if (!conhecimento) return json;
+  const ehConhecimento =
+    Array.isArray(conhecimento.timeline) ||
+    "statusEntrega" in conhecimento ||
+    "dataOcorrencia" in conhecimento ||
+    "ultimaOcorrencia" in conhecimento;
+  if (!ehConhecimento) return json;
+  return normalizarTimelineBraspress(conhecimento);
+}
+
+/** Erro HTTP da Braspress (`statusCode`/`message`/`errorList`) em português. */
+function parseErrorBraspress(json: unknown, response: Response) {
+  return interpretarErroBraspress(json, response.status);
+}
+
 export const braspressAdapter = createRestCarrierAdapter({
   slug: "braspress",
   label: "Braspress",
-  baseUrlEnv: "BRASPRESS_BASE_URL",
-  auth: { type: "basic", userEnv: "BRASPRESS_USER", passEnv: "BRASPRESS_PASS" },
-  env: BRASPRESS_ENV,
+  baseUrlEnv: baseUrlBraspress,
+  auth: authBraspress,
+  env: AMBIENTE_BRASPRESS,
+  environment: () => ambienteBraspress(),
   operations: {
     quote: {
       method: "POST",
       path: () => "/v1/cotacao/calcular/json",
       body: corpoCotacaoBraspress,
+      parseError: parseErrorBraspress,
     },
     track: {
       method: "GET",
       path: caminhoTrackBraspress,
+      parseData: parseDataTrackBraspress,
+      parseError: parseErrorBraspress,
     },
   },
 });

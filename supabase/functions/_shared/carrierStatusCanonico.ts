@@ -201,6 +201,27 @@ const VOCABULARIO_MELHOR_ENVIO: Readonly<Record<string, FaseCanonica>> = {
 };
 
 /**
+ * Vocabulário da Braspress (etapa 036 do PLANO_BRASPRESS): os textos da
+ * timeline e o enum `statusEntrega` documentados em
+ * `ANALISE_EXAUSTIVA_API_BRASPRESS.md` §6.3/§6.4/§7.1. `PENDENTE` fica de fora
+ * de propósito: a doc não diz em que fase ele está ("aguardando conferência"),
+ * e gravar a fase errada é pior do que não reconhecer.
+ */
+const VOCABULARIO_BRASPRESS: Readonly<Record<string, FaseCanonica>> = {
+  "grupo de ocorrencias genericas": "ocorrencia",
+  "encomenda na origem": "coletado",
+  "disponivel na filial": "distribuicao",
+  "saiu para entrega": "em_rota",
+  "em rota de entrega": "em_rota",
+  "entrega realizada": "entregue",
+  "em transito": "transferencia",
+  finalizado: "entregue",
+  entregue: "entregue",
+  coletado: "coletado",
+  cancelado: "cancelado",
+};
+
+/**
  * Vocabulário genérico (Total Express, webhook livre, frota própria). Ordem importa:
  * `faseDoGenerico` procura primeiro a chave mais longa, então "nao entregue" vence
  * "entregue" e "out for delivery" vence "delivery".
@@ -257,6 +278,7 @@ const VOCABULARIOS: Readonly<
   rodonaves: VOCABULARIO_GENERICO,
   lalamove: VOCABULARIO_LALAMOVE,
   "melhor-envio": VOCABULARIO_MELHOR_ENVIO,
+  braspress: VOCABULARIO_BRASPRESS,
   "total-express": VOCABULARIO_GENERICO,
   frota: VOCABULARIO_GENERICO,
 };

@@ -225,4 +225,19 @@ describe("classificarTeste", () => {
       }).estado,
     ).toBe("indisponivel");
   });
+
+  it("envelope com ambiente mostra hml/prd no detalhe", () => {
+    const resultado = classificarTeste({
+      ok: true,
+      latency_ms: 90,
+      environment: "hml",
+    });
+    expect(resultado.estado).toBe("conectado");
+    expect(resultado.detalhe).toContain("ambiente hml");
+  });
+
+  it("sem ambiente o detalhe continua sendo o de antes", () => {
+    const resultado = classificarTeste({ ok: true, latency_ms: 90 });
+    expect(resultado.detalhe).not.toContain("ambiente");
+  });
 });
