@@ -22,6 +22,14 @@ import {
 } from "@/components/ui/collapsible";
 import { TransportadoraRota } from "@/hooks/logistics/useTransportadoraRotas";
 import { formatCurrency } from "@/lib/formatters";
+import { buildZappConversaUrl } from "@/lib/zappWeb";
+
+/**
+ * Link da conversa com a transportadora no Zapp Web V2, ou `null` quando o
+ * whatsapp operacional cadastrado nao e um telefone brasileiro completo.
+ */
+const zappUrl = (t: TransportadoraRota["transportadora"]) =>
+  buildZappConversaUrl(t?.whatsapp_operacional, { ref: t?.id });
 
 interface RotaResultsListProps {
   rotas: TransportadoraRota[];
@@ -311,14 +319,17 @@ export function RotaResultsList({
                         {group.transportadora.contato_comercial}
                       </span>
                     )}
-                    {group.transportadora?.whatsapp_operacional && (
+                    {/* A conversa sai pelo numero da empresa (Zapp Web V2), nao
+                        pelo WhatsApp pessoal de quem clicou: `null` quando o
+                        whatsapp cadastrado esta incompleto, e ai o botao nem aparece. */}
+                    {zappUrl(group.transportadora) && (
                       <Button
                         variant="outline"
                         size="sm"
                         className="gap-2"
                         onClick={() =>
                           window.open(
-                            `https://wa.me/55${group.transportadora?.whatsapp_operacional?.replace(/\D/g, "")}`,
+                            zappUrl(group.transportadora) as string,
                             "_blank",
                             "noopener,noreferrer",
                           )
