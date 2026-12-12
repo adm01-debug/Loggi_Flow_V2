@@ -2,6 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { startOfMonth, endOfMonth, format, parseISO } from "date-fns";
+import {
+  agruparCustoPorCliente,
+  indicadoresUnitarios,
+  type GastoPorCliente,
+  type IndicadoresUnitarios,
+} from "@/lib/custosFrete";
 
 export interface CostByCarrier {
   transportadora_id: string;
@@ -58,8 +64,12 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
           created_at,
           data_despacho,
           data_entrega_efetiva,
+          previsao_entrega,
           endereco_entrega,
           status,
+          peso_kg,
+          peso_cubado_kg,
+          cotacoes_frete(distancia_km),
           transportadora:transportadoras(id, nome_fantasia),
           cliente:clientes(id, razao_social, estado)
         `,
@@ -174,6 +184,10 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
       .sort((a, b) => a.period.localeCompare(b.period));
   })();
 
+  // Etapa 106: gasto por cliente e indicadores unitarios (R$/kg, R$/km, R$/pedido)
+  const costsByClient: GastoPorCliente[] = agruparCustoPorCliente(entregas);
+  const indicadores: IndicadoresUnitarios = indicadoresUnitarios(entregas);
+
   // Calculate summary
   const summary: CostSummary = (() => {
     if (!entregas || entregas.length === 0) {
@@ -211,6 +225,8 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
     costsByCarrier,
     costsByRoute,
     costsByPeriod,
+    costsByClient,
+    indicadores,
     summary,
     isLoading,
     isError,

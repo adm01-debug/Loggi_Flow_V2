@@ -2119,19 +2119,45 @@ N%"; o rastreio marca `cobrancaPorCubagem` (`useRodonavesTracking.tsx:79`). Falt
 
 ### 106 — Painel financeiro de frete
 
-- [ ] Gasto por transportadora, UF, cliente, mês
-- [ ] Custo por kg, por km e por pedido
-- [ ] Integração com `CustosDashboard` e `AlertasCusto`
+- [x] Gasto por transportadora, UF, cliente, mês
+- [x] Custo por kg, por km e por pedido
+- [x] Integração com `CustosDashboard` e `AlertasCusto`
 
 **Pronto quando:** o dono vê o gasto de frete do mês por transportadora.
 
+**Feito (261213):** `src/lib/custosFrete.ts` é a fonte única dos indicadores
+unitários: `pesoCobrado` (cubado quando existir, senão real),
+`distanciaDaEntrega` (primeira cotação com `distancia_km > 0`),
+`agruparCustoPorCliente` e `indicadoresUnitarios` (R$/kg, R$/km e R$/pedido,
+`null` em vez de divisão por zero). `useLogisticsCosts` passou a selecionar
+`peso_kg`, `peso_cubado_kg`, `previsao_entrega` e `cotacoes_frete(distancia_km)`
+e devolve `costsByClient` e `indicadores` — o gasto por transportadora, UF e
+mês já existia no hook e foi mantido. `CustosDashboard` ganhou dois cards
+(R$/kg e R$/km), a aba **Por Cliente** (top 10, com % do gasto e R$/entrega) e
+o botão **Alertas de custo** ligado a `/alertas-custo`. Entregas sem cotação
+não entram em R$/km e sem peso não entram em R$/kg — aparecem normalmente nos
+demais totais. 5 testes em `custosFrete.test.ts`.
+
 ### 107 — Relatório para renegociação
 
-- [ ] Volume, concentração (ex.: cooperativas), UFs, prazo cumprido e frete médio
-- [ ] Comparar com outras transportadoras na mesma rota
-- [ ] Exportar PDF
+- [x] Volume, concentração (ex.: cooperativas), UFs, prazo cumprido e frete médio
+- [x] Comparar com outras transportadoras na mesma rota
+- [x] Exportar PDF
 
 **Pronto quando:** existe um dossiê pronto para negociar tabela.
+
+**Feito (261213):** `src/lib/dossieRenegociacao.ts` consolida por
+transportadora volume, frete total/médio, R$/kg, UFs atendidas, concentração do
+gasto e prazo cumprido (só entregas com previsão **e** data efetiva contam) e
+`compararNaRota` agrupa por UF, exige 2+ entregas por transportadora e aponta a
+mais barata com a diferença percentual até a mais cara. A página
+`src/pages/DossieRenegociacao.tsx` (rota `/dossie-renegociacao`, menu
+Financeiro) mostra os cards de resumo, a tabela por transportadora, a
+comparação por UF e exporta PDF via `exportToPDF` com as colunas de negociação.
+6 testes em `dossieRenegociacao.test.ts` + 2 em
+`src/pages/__tests__/DossieRenegociacao.test.tsx`. Limitação conhecida: o
+dossiê cobre o período do filtro e não compara com tabela vigente (não há
+tabela de preços versionada por transportadora no banco).
 
 ### 108 — PREFAT e DOCCOB `[RTE]` `[AVALIAR]`
 

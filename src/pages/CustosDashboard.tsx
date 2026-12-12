@@ -17,7 +17,12 @@ import {
   PieChart,
   BarChart3,
   Calendar,
+  Scale,
+  Route,
+  Users,
+  AlertTriangle,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { usePeriodoNaUrl } from "@/hooks/common/usePeriodoNaUrl";
 import { useLogisticsCosts } from "@/hooks/logistics/useLogisticsCosts";
 import { DateRangePicker } from "@/components/common/DateRangePicker";
@@ -65,6 +70,8 @@ export default function CustosDashboard() {
   const {
     costsByCarrier,
     costsByRoute,
+    costsByClient,
+    indicadores,
     summary,
     isLoading,
     isError,
@@ -163,12 +170,18 @@ export default function CustosDashboard() {
                 <RefreshCw className="w-4 h-4 mr-2" />
                 Atualizar
               </Button>
+              <Button variant="outline" asChild>
+                <Link to="/alertas-custo">
+                  <AlertTriangle className="w-4 h-4 mr-2" />
+                  Alertas de custo
+                </Link>
+              </Button>
             </div>
           }
         />
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
           <Card>
             <CardContent className="pt-6 text-center">
               <DollarSign className="w-5 h-5 text-primary mx-auto mb-2" />
@@ -213,6 +226,28 @@ export default function CustosDashboard() {
                 {variation.toFixed(1)}%
               </p>
               <p className="text-xs text-muted-foreground">vs. Mês Anterior</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-6 text-center">
+              <Scale className="w-5 h-5 text-primary mx-auto mb-2" />
+              <p className="text-2xl font-bold">
+                {indicadores.cost_per_kg === null
+                  ? "—"
+                  : `R$ ${indicadores.cost_per_kg.toFixed(2)}`}
+              </p>
+              <p className="text-xs text-muted-foreground">Custo por kg</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-6 text-center">
+              <Route className="w-5 h-5 text-primary mx-auto mb-2" />
+              <p className="text-2xl font-bold">
+                {indicadores.cost_per_km === null
+                  ? "—"
+                  : `R$ ${indicadores.cost_per_km.toFixed(2)}`}
+              </p>
+              <p className="text-xs text-muted-foreground">Custo por km</p>
             </CardContent>
           </Card>
         </div>
@@ -394,6 +429,10 @@ export default function CustosDashboard() {
               <PieChart className="w-4 h-4 mr-2" />
               Por Região
             </TabsTrigger>
+            <TabsTrigger value="clients">
+              <Users className="w-4 h-4 mr-2" />
+              Por Cliente
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="carriers" className="space-y-3">
             {isLoading ? (
@@ -456,6 +495,46 @@ export default function CustosDashboard() {
                 </Card>
               ))
             )}
+          </TabsContent>
+          <TabsContent value="clients" className="space-y-3">
+            {isLoading && (
+              <Loader2 className="w-6 h-6 animate-spin mx-auto" />
+            )}
+            {!isLoading && costsByClient.length === 0 && (
+              <Card>
+                <CardContent className="py-6 text-center text-sm text-muted-foreground">
+                  Nenhuma entrega com frete no período.
+                </CardContent>
+              </Card>
+            )}
+            {!isLoading &&
+              costsByClient.slice(0, 10).map((c, i) => (
+                <Card key={c.cliente_id}>
+                  <CardContent className="flex items-center justify-between py-4">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="w-3 h-3 rounded-full"
+                        style={{ background: COLORS[i % COLORS.length] }}
+                      />
+                      <div>
+                        <p className="font-semibold">{c.cliente_nome}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {c.total_deliveries} entregas
+                          {c.estado ? ` · ${c.estado}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xl font-bold text-primary">
+                        R$ {c.total_value.toLocaleString()}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        R$ {c.avg_value.toFixed(2)}/ent
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
           </TabsContent>
         </Tabs>
       </div>
