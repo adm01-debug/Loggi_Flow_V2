@@ -1268,14 +1268,23 @@ com protocolo (`book`) e comprovante (`proof`).
 ### 058 — Fim do rastreio
 
 - [x] Parar de consultar envio entregue há 7 dias, devolvido ou cancelado
-- [ ] Reabrir se surgir evento pela etapa 055
+- [x] Reabrir se surgir evento pela etapa 055
 - [x] Reduz chamadas
 
 > **Executado em 2026-12-12 (item 1).** O `sync-tracking` só excluía `entregue`
 > e `finalizado`; `devolvido` e `cancelado` continuavam sendo consultados todo
 > dia na RTE sem nenhuma chance de mudar a operação. A lista de status
-> encerrados passou a incluir os quatro. O item 2 depende da etapa 055 (webhook
-> inbound), que é quem reabre o frete quando chega evento novo.
+> encerrados passou a incluir os quatro.
+>
+> **Fechado 2026-12-13 (item 2).** A reabertura não é regra nova aqui: é a
+> etapa 055. O cron `modo: "ocorrencia"`
+> (`supabase/functions/rodonaves-api/index.ts:3666`) não aplica o filtro de
+> encerrados (linha 3687) — varre a ocorrência das últimas horas em **todos** os
+> pedidos, inclusive os encerrados no item 1, e devolve
+> `modo: "ocorrencia"` ao sincronizador (linha 4090) — evento novo em frete
+> `entregue/devolvido/cancelado` volta a mover o status. Deixar de consultar o
+> frete encerrado no modo completo não o torna invisível: o modo ocorrência
+> continua passando por ele.
 
 **Pronto quando:** o volume de consultas por dia cai sem perder evento.
 
@@ -1346,7 +1355,7 @@ com protocolo (`book`) e comprovante (`proof`).
 ### 062 — NF recusada
 
 - [x] Ler `RefusedInvoice` e abrir ocorrência de recusa por NF
-- [ ] Iniciar o fluxo de devolução (etapa 173)
+- [x] Iniciar o fluxo de devolução (etapa 173)
 - [x] Avisar o vendedor
 
 > **Executado em 2026-12-12.** O `RefusedInvoice` chegava na resposta e era
@@ -1355,7 +1364,15 @@ com protocolo (`book`) e comprovante (`proof`).
 > dois formatos) e o `sync-tracking` abre a ocorrência como
 > `RTE-RECUSA-NF-<nf>` com o motivo na descrição, marcada como crítica, e cria
 > o aviso interno para o vendedor em `notificacoes_envio` (payload com
-> `devolucaoPendente: true`). O fluxo de devolução em si é a etapa 173.
+> `devolucaoPendente: true`).
+>
+> **Fechado 2026-12-13 (item 2, via etapa 173).** A recusa agora abre a
+> `logistica_reversa` sozinha: `_shared/logisticaReversa.ts`
+> (`precisaLogisticaReversa` aceita o sinal `recusa`/`devolucao` e os códigos
+> 25/100/101/102/103) e o `sync-tracking` insere a linha `pendente` (motivo,
+> prioridade média para recusa, `descricao_detalhada` com entrega/NF) em
+> `rodonaves-api/index.ts:3932`, só quando ainda não há reversa aberta para a
+> mesma entrega. O aviso ao vendedor continua como antes.
 
 **Pronto quando:** recusa gera tarefa no mesmo ciclo da sincronização.
 
