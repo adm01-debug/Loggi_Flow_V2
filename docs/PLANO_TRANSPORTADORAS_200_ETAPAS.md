@@ -2792,11 +2792,29 @@ de preferência no cadastro do cliente antes de qualquer escolha automática.
 
 ### 172 — Resumo diário
 
-- [ ] Às 8 h: envios de hoje, atrasados, parados, exceções, coletas do dia
-- [ ] Por WhatsApp/e-mail para a expedição
-- [ ] Usa `scheduled-reports`
+- [x] Às 8 h: envios de hoje, atrasados, parados, exceções, coletas do dia
+- [x] Por WhatsApp/e-mail para a expedição
+- [x] Usa `scheduled-reports`
 
 **Pronto quando:** a equipe começa o dia com a lista pronta.
+
+**Feito (261213):** novo tipo de relatório `expedicao_diaria` em
+`scheduled-reports` (`fields.ts` + `generateReportData`). `_shared/resumoExpedicao.ts`
+define uma única vez o que é cada lista — previsão para hoje, previsão vencida em
+aberto (atrasada), sem evento há 3+ dias (`envios_transportadora.ultimo_evento_em`,
+com a previsão como referência quando não há evento), status `ocorrencia` e coletas
+com `data_prevista_coleta` no dia — e monta o texto do WhatsApp; uma entrega
+terminal (`entregue`/`finalizado`/`cancelado`) nunca entra. Dia sem nada não gera
+mensagem (aviso diário vazio só ensina a ignorar o aviso). O cron `scheduled-reports-run-due`
+já roda a cada 10 min, então o horário das 8 h é o `time_of_day` do cadastro — e a
+tela ganhou o botão **Resumo da expedição**, que abre o formulário já diário, 08:00,
+com o e-mail de quem clicou. Envio: e-mail por Resend (como os outros tipos) e
+WhatsApp via `whatsapp-notification` `send_custom` (template `resumo_expedicao_diario`)
+para o número em `WHATSAPP_OPERACIONAL_EXPEDICAO`; sem esse secret o WhatsApp é
+pulado com log, nunca derruba o e-mail. Testes: 7 em `resumoExpedicao.test.ts`,
+32 no `scheduled-reports` e 27 nos componentes de relatórios, todos verdes.
+**Pré-requisito:** o secret `WHATSAPP_OPERACIONAL_EXPEDICAO` (DDI+DDD+numero)
+para o aviso chegar no WhatsApp; sem ele o resumo sai só por e-mail.
 
 ### 173 — Devolução automática
 
