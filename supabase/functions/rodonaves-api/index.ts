@@ -70,6 +70,7 @@ import {
   mascararIdentificador,
   parametrosDeRastreio,
   rastrearComCadeia,
+  reagendamentosDosEventos,
   statusDoEvento,
   ultimoEvento,
 } from "../_shared/rodonaves-tracking.ts";
@@ -2584,7 +2585,7 @@ Deno.serve(async (req) => {
         const { data: entregas, error: fetchError } = await supabase
           .from("entregas")
           .select(
-            "id, nf_remessa, codigo_rastreamento, status, transportadora_id, transportadoras!inner(nome_fantasia, codigo_integracao)",
+            "id, nf_remessa, codigo_rastreamento, status, previsao_entrega, transportadora_id, transportadoras!inner(nome_fantasia, codigo_integracao)",
           )
           .eq("transportadoras.codigo_integracao", "rodonaves")
           // Etapa 058: frete encerrado não volta a ser consultado. Entregue,
@@ -2605,6 +2606,11 @@ Deno.serve(async (req) => {
           id: string;
           status: string;
           lastEvent: string;
+        }> = [];
+        const reagendados: Array<{
+          id: string;
+          previsao_entrega: string;
+          motivo: string | null;
         }> = [];
 
         for (const entrega of entregas || []) {
@@ -2780,6 +2786,28 @@ Deno.serve(async (req) => {
                 }
               }
             }
+
+            // Etapa 061: reagendamento da RTE atualiza a previsão do pedido.
+            // Antes a nova data chegava no evento e era descartada; alguém
+            // precisava digitar a previsão à mão no pedido.
+            const reagendamento = reagendamentosDosEventos(trackingData)[0];
+            if (reagendamento?.novaData) {
+              const previsaoAtual = entrega.previsao_entrega
+                ? new Date(entrega.previsao_entrega).toISOString()
+                : null;
+              if (reagendamento.novaData !== previsaoAtual) {
+                const { error: reagendamentoErro } = await supabase
+                  .from("entregas")
+                  .update({ previsao_entrega: reagendamento.novaData })
+                  .eq("id", entrega.id);
+                if (reagendamentoErro) throw reagendamentoErro;
+                reagendados.push({
+                  id: entrega.id,
+                  previsao_entrega: reagendamento.novaData,
+                  motivo: reagendamento.motivo,
+                });
+              }
+            }
           } catch (trackErr) {
             log.error(
               `[rodonaves-api] Error tracking entrega ${entrega.id}:`,
@@ -2787,7 +2815,7 @@ Deno.serve(async (req) => {
             );
           }
         }
-        result = { synced: updates.length, updates };
+        result = { synced: updates.length, updates, reagendados };
         break;
       }
 

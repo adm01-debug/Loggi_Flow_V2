@@ -66,6 +66,13 @@ function campo(evento: Record<string, unknown>, camel: string): unknown {
   return evento[camel] ?? evento[camel.charAt(0).toUpperCase() + camel.slice(1)];
 }
 
+/** Campo textual: `null` quando vazio, para o `??` do chamador funcionar. */
+function texto(bruto: unknown): string | null {
+  if (bruto === null || bruto === undefined) return null;
+  const valor = String(bruto).trim();
+  return valor === "" ? null : valor;
+}
+
 /** Converte `date`/`Date`/`occurrenceDate` em epoch; sem data vai para o fim. */
 function epochDoEvento(evento: Record<string, unknown>): number {
   const bruto = campo(evento, "date") ?? campo(evento, "occurrenceDate") ?? "";
@@ -399,4 +406,44 @@ export function isCritico(
 ): boolean {
   if (!excecao) return false;
   return EXCECOES_CRITICAS.has(excecao);
+}
+
+/**
+ * Etapa 061 — reagendamento de entrega.
+ *
+ * A RTE manda a nova data combinada e o motivo no proprio evento
+ * (`NewDateSchedule` / `Reason`). Antes isso era lido e descartado: a nova data
+ * so aparecia no pedido se alguem digitasse a mao.
+ */
+export interface Reagendamento {
+  /** Quando a RTE registrou o reagendamento. */
+  readonly ocorridoEm: string | null;
+  /** Nova data combinada, em ISO. */
+  readonly novaData: string | null;
+  readonly motivo: string | null;
+}
+
+/** Reagendamentos do payload, do mais recente para o mais antigo. */
+export function reagendamentosDosEventos(payload: unknown): Reagendamento[] {
+  const reagendamentos: Reagendamento[] = [];
+  const crus = eventosCrus(payload)
+    .map((evento, indice) => ({ evento, indice, epoch: epochDoEvento(evento) }))
+    .sort((a, b) => b.epoch - a.epoch || b.indice - a.indice);
+  for (const { evento } of crus) {
+    const novaData = dataIsoDeEvento(
+      texto(campo(evento, "newDateSchedule")) ??
+        texto(campo(evento, "newDate")) ??
+        texto(campo(evento, "rescheduledDate")),
+    );
+    if (novaData === null) continue;
+    reagendamentos.push({
+      ocorridoEm: dataIsoDeEvento(
+        texto(campo(evento, "date")) ?? texto(campo(evento, "occurrenceDate")),
+      ),
+      novaData,
+      motivo: texto(campo(evento, "reason")) ??
+        texto(campo(evento, "justification")),
+    });
+  }
+  return reagendamentos;
 }

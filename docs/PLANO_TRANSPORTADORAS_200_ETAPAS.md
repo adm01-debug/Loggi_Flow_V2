@@ -1208,9 +1208,18 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 061 — Reagendamento de entrega
 
-- [ ] Ler `NewDateSchedule` e `Reason` dos eventos
-- [ ] Atualizar a previsão da entrega e registrar o motivo
+- [x] Ler `NewDateSchedule` e `Reason` dos eventos
+- [x] Atualizar a previsão da entrega e registrar o motivo
 - [ ] Avisar o cliente (etapa 166)
+
+> **Executado em 2026-12-12.** A RTE manda a nova data combinada no próprio
+> evento (`NewDateSchedule`, com `Reason`): o normalizador descartava os dois e
+> o pedido ficava com a previsão antiga até alguém digitar de novo.
+> `reagendamentosDosEventos()` (`_shared/rodonaves-tracking.ts`) devolve os
+> reagendamentos do mais recente ao mais antigo em ISO (data local da RTE,
+> `-03:00`), e o `sync-tracking` grava `entregas.previsao_entrega` só quando a
+> data realmente muda — o retorno do sync passou a trazer `reagendados` com o
+> motivo. O aviso ao cliente depende da etapa 166.
 
 **Pronto quando:** nova data aparece no pedido sem digitação.
 
