@@ -7,7 +7,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { useFeatureFlag } from "@/hooks/security/useFeatureFlags";
 import { proximaDataDeColeta } from "@/lib/rodonaves/coletaAutomatica";
-import { Calculator, FileText, Truck, RefreshCw, Key, Upload } from "lucide-react";
+import {
+  clienteRteExato,
+  documentoSoDigitos,
+  mensagemSemDestinatario,
+} from "@/lib/rodonaves/destinatarioRte";
+import {
+  Calculator,
+  FileText,
+  Truck,
+  RefreshCw,
+  Key,
+  Upload,
+  Search,
+} from "lucide-react";
 import { toast } from "sonner";
 import { RTEOrigemSelector } from "./RTEOrigemSelector";
 import { OrigemDeDespacho } from "./OrigemDeDespacho";
@@ -50,6 +63,15 @@ export function RTEAdvancedQuotation() {
     contactPhone: "",
     entregaId: "",
   });
+  // Etapa 087: conferir o destinatario na RTE antes de cotar.
+  const destinatario = clienteRteExato(
+    rte.customerSearchResult?.data,
+    genForm.recipientTaxId,
+  );
+  const destinoConferido =
+    destinatario !== null &&
+    documentoSoDigitos(rte.taxIdConsultado) ===
+      documentoSoDigitos(genForm.recipientTaxId);
 
   // First quotation
   const [firstForm, setFirstForm] = useState({
@@ -220,6 +242,37 @@ export function RTEAdvancedQuotation() {
                   setGenForm((p) => ({ ...p, recipientTaxId: e.target.value }))
                 }
               />
+              <div className="flex items-center gap-2 mt-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    rte.getCustomerByTaxId({
+                      taxIdRegistration: documentoSoDigitos(
+                        genForm.recipientTaxId,
+                      ),
+                    })
+                  }
+                >
+                  <Search className="w-3 h-3 mr-1" />
+                  Conferir na RTE
+                </Button>
+                {destinoConferido && (
+                  <span className="text-xs text-primary">
+                    Cliente RTE {destinatario?.id ?? "-"}
+                    {destinatario?.nome ? ` · ${destinatario.nome}` : ""}
+                  </span>
+                )}
+              </div>
+              {destinatario === null &&
+                documentoSoDigitos(rte.taxIdConsultado) ===
+                  documentoSoDigitos(genForm.recipientTaxId) &&
+                documentoSoDigitos(genForm.recipientTaxId) !== "" && (
+                  <p className="text-xs text-destructive mt-1">
+                    {mensagemSemDestinatario(genForm.recipientTaxId)}
+                  </p>
+                )}
             </div>
             <div>
               <Label>CEP Origem *</Label>

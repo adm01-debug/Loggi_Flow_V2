@@ -15,6 +15,11 @@ import { RefreshCw, Search, Loader2, Building2, User } from "lucide-react";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
+import {
+  clienteRteExato,
+  idDoClienteRte,
+  mensagemSemDestinatario,
+} from "@/lib/rodonaves/destinatarioRte";
 
 interface RTECustomerSyncProps {
   cnpj?: string;
@@ -120,12 +125,18 @@ export function RTECustomerSync({
                       {customerData.TaxIdRegistration}
                     </div>
                   )}
-                  {customerData.PersonId && (
+                  {idDoClienteRte(customerData) !== null && (
                     <Badge variant="outline">
-                      ID RTE: {customerData.PersonId}
+                      ID RTE: {idDoClienteRte(customerData)}
                     </Badge>
                   )}
                 </div>
+                {/* Etapa 087: a API casa por sufixo, entao confere o exato. */}
+                {clienteRteExato(customerData, searchCnpj) === null && (
+                  <p className="text-xs text-destructive">
+                    {mensagemSemDestinatario(searchCnpj)}
+                  </p>
+                )}
                 {onCustomerFound && (
                   <Button
                     size="sm"

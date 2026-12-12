@@ -1232,6 +1232,7 @@ export type Database = {
           nome_fantasia: string | null
           razao_social: string
           restricoes_entrega: string | null
+          rte_customer_id: number | null
           updated_at: string
         }
         Insert: {
@@ -1250,6 +1251,7 @@ export type Database = {
           nome_fantasia?: string | null
           razao_social: string
           restricoes_entrega?: string | null
+          rte_customer_id?: number | null
           updated_at?: string
         }
         Update: {
@@ -1268,6 +1270,7 @@ export type Database = {
           nome_fantasia?: string | null
           razao_social?: string
           restricoes_entrega?: string | null
+          rte_customer_id?: number | null
           updated_at?: string
         }
         Relationships: []

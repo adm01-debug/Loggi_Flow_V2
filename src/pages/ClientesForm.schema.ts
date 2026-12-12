@@ -11,5 +11,6 @@ export const emptyForm = {
   contato_telefone: "",
   horario_entrega: "",
   restricoes_entrega: "",
+  rte_customer_id: "",
 };
 export type FormState = typeof emptyForm;

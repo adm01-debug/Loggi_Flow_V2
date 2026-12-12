@@ -18,3 +18,4 @@ export * from "./taxableWeight";
 export * from "./coletaCriada";
 export * from "./coletaFrustrada";
 export * from "./coletaAutomatica";
+export * from "./destinatarioRte";

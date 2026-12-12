@@ -1757,9 +1757,24 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 087 — Destinatário cadastrado na RTE
 
-- [ ] Antes de gerar cotação, `getbytaxidregistration` do destinatário
-- [ ] Conferir CNPJ exato (a API casa por sufixo)
-- [ ] Guardar id do cliente RTE
+> **Feito (261213).** Regra pura em `supabase/functions/_shared/destinatarioRte.ts`
+> (6 testes Deno), reexportada em `src/lib/rodonaves/destinatarioRte.ts`:
+> `registrosDeCliente` (aceita `data`/`Items`/registro único), `idDoClienteRte`
+> (`PersonId`/`CustomerId`/`Id`) e `clienteRteExato` — compara o documento **só
+> por igualdade** depois de tirar a máscara, porque a `getbytaxidregistration`
+> casa por sufixo e devolve vizinhos. A aba "Gerar TMS" ganhou "Conferir na RTE"
+> ao lado do CNPJ do destinatário: mostra `Cliente RTE <id> · <nome>` quando o
+> documento bate e o aviso "a API casou apenas por sufixo" quando não. O hook
+> guarda `taxIdConsultado` para não ler resultado antigo como se fosse do CNPJ
+> digitado agora. `RTECustomerSync` também mostra o aviso.
+> Item 3: coluna `clientes.rte_customer_id` (migration
+> `20261213061500_clientes_rte_customer_id.sql`), preenchida no cadastro ao
+> importar os dados da RTE — tipo `bigint`, **DDL, aguardando aprovação do dono**.
+> 3 testes de tela em `RTECustomerSync.sufixo.test.tsx`.
+
+- [x] Antes de gerar cotação, `getbytaxidregistration` do destinatário
+- [x] Conferir CNPJ exato (a API casa por sufixo)
+- [x] Guardar id do cliente RTE
 
 **Pronto quando:** "Cliente destinatário não encontrado" deixa de acontecer.
 

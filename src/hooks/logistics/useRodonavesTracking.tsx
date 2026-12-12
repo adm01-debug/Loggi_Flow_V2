@@ -214,6 +214,8 @@ function useRodonavesMutation<TParams>(
 
 export function useRodonavesTracking() {
   const [trackingResult, setTrackingResult] = useState<TrackingResult | null>(null);
+  // Etapa 087: CNPJ que originou a consulta de cliente em andamento.
+  const [lastTaxIdConsultado, setLastTaxIdConsultado] = useState<string | null>(null);
   const { ativa: integracaoAtiva, exigirAtiva } = useRodonavesAtiva();
 
   // ===== TRACKING =====
@@ -583,11 +585,21 @@ export function useRodonavesTracking() {
     saveCustomer: saveCustomerMutation.mutate,
     getCustomerById: getCustomerByIdMutation.mutate,
     listCustomers: listCustomersMutation.mutate,
-    getCustomerByTaxId: getCustomerByTaxIdMutation.mutate,
+    // Etapa 087: registra o documento consultado antes de buscar o cliente.
+    getCustomerByTaxId: (
+      params: { taxIdRegistration: string; page?: number },
+      opts?: Parameters<typeof getCustomerByTaxIdMutation.mutate>[1],
+    ) => {
+      setLastTaxIdConsultado(params.taxIdRegistration);
+      getCustomerByTaxIdMutation.mutate(params, opts);
+    },
     searchCustomer: searchCustomerMutation.mutate,
     searchCustomerFull: searchCustomerFullMutation.mutate,
     customerResult: getCustomerByIdMutation.data,
     customerSearchResult: searchCustomerMutation.data,
+    // Etapa 087: qual CNPJ gerou a resposta — sem isso um resultado antigo
+    // seria lido como se fosse do destinatario digitado agora.
+    taxIdConsultado: lastTaxIdConsultado,
 
     listAddresses: listAddressesMutation.mutate,
     createAddress: createAddressMutation.mutate,

@@ -2,6 +2,7 @@
 import { UFS } from "@/lib/ufs";
 import { FormFields } from "./ClientesForm";
 import { emptyForm } from "./ClientesForm.schema";
+import { idDoClienteRte } from "@/lib/rodonaves/destinatarioRte";
 import { useState } from "react";
 import { SortIcon } from "@/components/common/SortIcon";
 import { ErrorState } from "@/components/common/ErrorState";
@@ -131,6 +132,8 @@ interface Cliente {
   contato_telefone: string | null;
   horario_entrega: string | null;
   restricoes_entrega: string | null;
+  // Etapa 087: vinculo com o cadastro do cliente na RTE.
+  rte_customer_id: number | null;
   created_at: string;
   // Etapa 181: a lista ja traz `updated_at` no select("*"); e a versao usada
   // para saber se outra aba salvou o mesmo registro.
@@ -277,6 +280,7 @@ export default function Clientes() {
         contato_telefone: d.contato_telefone || null,
         horario_entrega: d.horario_entrega || null,
         restricoes_entrega: d.restricoes_entrega || null,
+        rte_customer_id: d.rte_customer_id ? Number(d.rte_customer_id) : null,
       });
       if (error) throw error;
     },
@@ -330,6 +334,9 @@ export default function Clientes() {
             contato_telefone: d.contato_telefone || null,
             horario_entrega: d.horario_entrega || null,
             restricoes_entrega: d.restricoes_entrega || null,
+            rte_customer_id: d.rte_customer_id
+              ? Number(d.rte_customer_id)
+              : null,
           },
           { count: "exact" },
         )
@@ -437,6 +444,7 @@ export default function Clientes() {
       contato_telefone: c.contato_telefone || "",
       horario_entrega: c.horario_entrega || "",
       restricoes_entrega: c.restricoes_entrega || "",
+      rte_customer_id: c.rte_customer_id ? String(c.rte_customer_id) : "",
     });
     setDlgEdit("editar");
   };
@@ -516,6 +524,7 @@ export default function Clientes() {
                   nome_fantasia: (data.TradeName as string) || "",
                   cnpj: (data.TaxIdRegistration as string) || "",
                   endereco_completo: (data.Address as string) || "",
+                  rte_customer_id: String(idDoClienteRte(data) ?? ""),
                 });
                 setDlgCreate("novo");
               }}
