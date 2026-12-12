@@ -3,13 +3,42 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
-import { FileText, Download, Loader2, Image, Eye, ListOrdered } from 'lucide-react';
+import { FileText, Download, Loader2, Image, Eye, ListOrdered, RefreshCw, AlertTriangle } from 'lucide-react';
 import {
   canDispatch,
   capabilityReason,
   dispatchBlockReason,
+  MOTIVOS_COMPROVANTE,
+  motivoDoBloqueioHq,
+  permiteComprovanteHq,
+  type MotivoComprovanteHq,
 } from "@/lib/rodonaves";
+
+interface ComprovantePendenteItem {
+  entregaId: string;
+  numeroEntrega: string | null;
+  nfRemessa: string | null;
+  recebedor: string | null;
+  cliente: string | null;
+  descricao: string;
+}
+
+interface ResumoComprovantesPendentes {
+  tentar: ComprovantePendenteItem[];
+  pendentes: ComprovantePendenteItem[];
+}
+
+/** A edge devolve o payload direto ou dentro de `data`. */
+function extrairResumo(payload: unknown): ResumoComprovantesPendentes | null {
+  if (!payload) return null;
+  const envelope = payload as Record<string, unknown>;
+  const interno = (envelope.data as Record<string, unknown>) ?? envelope;
+  return Array.isArray(interno?.tentar) && Array.isArray(interno?.pendentes)
+    ? (interno as unknown as ResumoComprovantesPendentes)
+    : null;
+}
 
 export function RTEDeliveryReceipts() {
   const rte = useRodonavesTracking();
@@ -19,6 +48,11 @@ export function RTEDeliveryReceipts() {
   const blocked = (action: string) => !canDispatch(action);
   const noteOf = (action: string) => capabilityReason(action) ?? undefined;
   const [tab, setTab] = useState('proof');
+  // Etapa 069: a rota sem compressao existe para disputa e auditoria. A rotina
+  // usa o comprovante normal.
+  const [motivo, setMotivo] = useState<MotivoComprovanteHq>('rotina');
+  const bloqueioHq = motivoDoBloqueioHq(motivo);
+  const resumoPendentes = extrairResumo(rte.comprovantesPendentes);
 
   // Single proof
   const [nfNumero, setNfNumero] = useState('');
@@ -74,11 +108,12 @@ export function RTEDeliveryReceipts() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid grid-cols-4 w-full">
+        <TabsList className="grid grid-cols-5 w-full">
           <TabsTrigger value="proof"><FileText className="w-3 h-3 mr-1" />Comprovante</TabsTrigger>
           <TabsTrigger value="info"><Eye className="w-3 h-3 mr-1" />Info Entrega</TabsTrigger>
           <TabsTrigger value="occurrence"><Image className="w-3 h-3 mr-1" />Ocorrência</TabsTrigger>
           <TabsTrigger value="batch"><ListOrdered className="w-3 h-3 mr-1" />Lote</TabsTrigger>
+          <TabsTrigger value="pendentes"><AlertTriangle className="w-3 h-3 mr-1" />Pendências</TabsTrigger>
         </TabsList>
 
         <TabsContent value="proof" className="space-y-4">
@@ -88,14 +123,30 @@ export function RTEDeliveryReceipts() {
             <div><Label>Chave NF-e</Label><Input value={invoiceKey} onChange={e => setInvoiceKey(e.target.value)} /></div>
             <div><Label>Protocolo</Label><Input value={protocolNumber} onChange={e => setProtocolNumber(e.target.value)} /></div>
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="motivo-comprovante">Motivo do pedido</Label>
+            <Select value={motivo} onValueChange={(v) => setMotivo(v as MotivoComprovanteHq)}>
+              <SelectTrigger id="motivo-comprovante" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MOTIVOS_COMPROVANTE.map((opcao) => (
+                  <SelectItem key={opcao.valor} value={opcao.valor}>
+                    {opcao.rotulo}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="flex gap-2">
             <Button onClick={() => rte.getDeliveryProof(params)} disabled={rte.isLoadingProof}>
               {rte.isLoadingProof ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}Comprovante Normal
             </Button>
             <Button
               variant="outline"
+              disabled={!permiteComprovanteHq(motivo)}
               onClick={() => rte.getDeliveryProofHQ(params)}
-              title={noteOf("delivery-proof-hq")}
+              title={bloqueioHq ?? noteOf("delivery-proof-hq")}
             >
               <Download className="w-4 h-4 mr-2" />Comprovante HD
             </Button>
@@ -171,6 +222,69 @@ export function RTEDeliveryReceipts() {
             </Button>
           </div>
           {renderResult(rte.deliveryReceiptBatchResult)}
+        </TabsContent>
+
+        <TabsContent value="pendentes" className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Comprovante que a RTE bloqueou na entrega. Até 7 dias o pedido é
+            repetido automaticamente; depois disso vira pendência para o
+            operador.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => rte.listarComprovantesPendentes({})}
+              disabled={rte.isLoadingComprovantesPendentes}
+            >
+              {rte.isLoadingComprovantesPendentes ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <RefreshCw className="w-4 h-4 mr-2" />
+              )}
+              Verificar pendências
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => rte.repetirComprovantes({ limite: 10 })}
+              disabled={rte.isLoadingRepetirComprovantes}
+            >
+              {rte.isLoadingRepetirComprovantes ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4 mr-2" />
+              )}
+              Tentar de novo (10)
+            </Button>
+          </div>
+          {resumoPendentes && (
+            <div className="space-y-3">
+              <p className="text-sm font-medium" data-testid="resumo-comprovantes-pendentes">
+                {resumoPendentes.tentar.length} na janela de retentativa ·{" "}
+                {resumoPendentes.pendentes.length} pendência(s)
+              </p>
+              {[...resumoPendentes.pendentes, ...resumoPendentes.tentar].map((item) => (
+                <div
+                  key={item.entregaId}
+                  className="flex items-center justify-between gap-3 rounded-lg border p-3"
+                >
+                  <div>
+                    <p className="text-sm font-medium">{item.descricao}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {[item.cliente, item.recebedor].filter(Boolean).join(" · ") || "—"}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => rte.repetirComprovantes({ entregaIds: [item.entregaId] })}
+                    disabled={rte.isLoadingRepetirComprovantes}
+                  >
+                    Buscar agora
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+          {renderResult(rte.comprovantesRepetidos)}
         </TabsContent>
       </Tabs>
     </div>

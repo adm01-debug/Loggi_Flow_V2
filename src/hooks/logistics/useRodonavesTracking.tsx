@@ -277,6 +277,17 @@ export function useRodonavesTracking() {
     nfNumero?: string; cnpjRemetente?: string; invoiceKey?: string; protocolNumber?: string;
   }>('delivery-proof-hq', 'Comprovante HD obtido!');
 
+  // Etapa 066: comprovante bloqueado na entrega.
+  const comprovantesPendentesMutation = useRodonavesMutation<{
+    cnpjRemetente?: string;
+  }>('comprovantes-pendentes');
+
+  const retryComprovantesMutation = useRodonavesMutation<{
+    cnpjRemetente?: string;
+    limite?: number;
+    entregaIds?: string[];
+  }>('retry-comprovantes', 'Retentativa de comprovantes concluída!');
+
   const deliveryInfoMutation = useRodonavesMutation<{
     nfNumero?: string; cnpjRemetente?: string; protocolNumber?: string;
   }>('delivery-info');
@@ -501,6 +512,13 @@ export function useRodonavesTracking() {
 
     getDeliveryProofHQ: deliveryProofHQMutation.mutate,
     deliveryProofHQ: deliveryProofHQMutation.data,
+
+    listarComprovantesPendentes: comprovantesPendentesMutation.mutate,
+    comprovantesPendentes: comprovantesPendentesMutation.data,
+    isLoadingComprovantesPendentes: comprovantesPendentesMutation.isPending,
+    repetirComprovantes: retryComprovantesMutation.mutate,
+    comprovantesRepetidos: retryComprovantesMutation.data,
+    isLoadingRepetirComprovantes: retryComprovantesMutation.isPending,
 
     getDeliveryInfo: deliveryInfoMutation.mutate,
     deliveryInfo: deliveryInfoMutation.data,

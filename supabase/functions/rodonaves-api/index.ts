@@ -151,6 +151,14 @@ import { internalErrorResponse } from "../_shared/httpError.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { mapWithLimit, withFallback } from "./fallback.ts";
 import {
+  type EntregaSemComprovante,
+  classificarSemComprovante,
+  descricaoDaPendencia,
+  nomeDoCliente,
+  JANELA_DE_BUSCA_DIAS,
+} from "../_shared/comprovantesPendentes.ts";
+import { guardarComprovanteDaEntrega } from "../_shared/comprovanteNoStorage.ts";
+import {
   camposObrigatoriosFaltando,
   cidadeDoItem,
   dataPrevistaEntrega,
@@ -1633,6 +1641,130 @@ async function getDeliveryReceiptByProtocols(p: Record<string, unknown>) {
   );
 }
 
+/**
+ * Etapa 066: comprovantes que a RTE bloqueou na entrega e ninguem voltou a
+ * pedir. Lista o que ainda esta na janela de retentativa e o que ja virou
+ * pendencia para o operador.
+ */
+async function listarComprovantesPendentes(supabase: SupabaseAdmin) {
+  const desde = new Date(Date.now() - JANELA_DE_BUSCA_DIAS * 86_400_000).toISOString();
+  const { data, error } = await supabase
+    .from("entregas")
+    .select(
+      "id, numero_entrega, nf_remessa, data_entrega_efetiva, recebedor, clientes(razao_social), transportadoras!inner(codigo_integracao)",
+    )
+    .eq("transportadoras.codigo_integracao", "rodonaves")
+    .eq("status", "entregue")
+    .is("comprovante_entrega_url", null)
+    .is("deleted_at", null)
+    .not("data_entrega_efetiva", "is", null)
+    .gte("data_entrega_efetiva", desde)
+    .order("data_entrega_efetiva", { ascending: false })
+    .limit(300);
+  if (error) {
+    throw new RTEError(
+      "Falha ao listar comprovantes pendentes",
+      "RTE_UPSTREAM_ERROR",
+      502,
+      TRACKING_GATEWAY,
+    );
+  }
+  const hoje = new Date();
+  const { tentar, pendentes } = classificarSemComprovante(
+    (data ?? []) as unknown as EntregaSemComprovante[],
+    hoje,
+  );
+  const resumir = (entrega: EntregaSemComprovante) => ({
+    entregaId: entrega.id,
+    numeroEntrega: entrega.numero_entrega,
+    nfRemessa: entrega.nf_remessa,
+    recebedor: entrega.recebedor ?? null,
+    cliente: nomeDoCliente(entrega),
+    descricao: descricaoDaPendencia(entrega, hoje),
+  });
+  return {
+    tentar: tentar.map(resumir),
+    pendentes: pendentes.map(resumir),
+    _janelaBuscaDias: JANELA_DE_BUSCA_DIAS,
+  };
+}
+
+/**
+ * Etapa 066: pede de novo o comprovante de entregas que ficaram sem prova.
+ * Usa o mesmo caminho da etapa 065 (salvar, linkar e auditar); o limite existe
+ * para uma execucao nao segurar o gateway da RTE.
+ */
+async function repetirComprovantes(
+  supabase: SupabaseAdmin,
+  opcoes: { cnpjRemetente?: string; limite?: number; entregaIds?: string[] },
+) {
+  const cnpj = opcoes.cnpjRemetente || Deno.env.get("RODONAVES_CNPJ_REMETENTE") || "";
+  const limite = Math.min(Math.max(opcoes.limite ?? 10, 1), 25);
+
+  let alvos: EntregaSemComprovante[];
+  if (opcoes.entregaIds?.length) {
+    const { data, error } = await supabase
+      .from("entregas")
+      .select("id, numero_entrega, nf_remessa, data_entrega_efetiva")
+      .in("id", opcoes.entregaIds.slice(0, limite));
+    if (error) {
+      throw new RTEError(
+        "Falha ao carregar as entregas informadas",
+        "RTE_UPSTREAM_ERROR",
+        502,
+        TRACKING_GATEWAY,
+      );
+    }
+    alvos = (data ?? []) as unknown as EntregaSemComprovante[];
+  } else {
+    const fila = await listarComprovantesPendentes(supabase);
+    alvos = fila.tentar
+      .slice(0, limite)
+      .map((item) => ({
+        id: item.entregaId,
+        numero_entrega: item.numeroEntrega,
+        nf_remessa: item.nfRemessa,
+        data_entrega_efetiva: null,
+      }));
+  }
+
+  const resultados: Array<Record<string, unknown>> = [];
+  for (const entrega of alvos) {
+    if (!entrega.nf_remessa) {
+      resultados.push({
+        entregaId: entrega.id,
+        estado: "sem_conteudo",
+        motivo: "entrega sem NF de remessa",
+      });
+      continue;
+    }
+    const resultado = await guardarComprovanteDaEntrega(entrega.id, {
+      buscarComprovante: async () =>
+        (await getDeliveryProof({
+          taxIdRegistration: cnpj,
+          invoiceNumber: entrega.nf_remessa,
+        })) as never,
+      upload: (caminho, bytes, contentType) =>
+        supabase.storage.from("documents").upload(caminho, bytes, { contentType, upsert: true }),
+      urlAssinada: async (caminho) => {
+        const { data } = await supabase.storage
+          .from("documents")
+          .createSignedUrl(caminho, 60 * 60 * 24 * 365);
+        return data?.signedUrl ?? null;
+      },
+      registrarAuditoria: async (linha) =>
+        await supabase.from("delivery_receipt_audit").insert(linha),
+      atualizarEntrega: async (url) =>
+        await supabase.from("entregas").update({ comprovante_entrega_url: url }).eq("id", entrega.id),
+    });
+    resultados.push({ entregaId: entrega.id, ...resultado });
+  }
+
+  const salvos = resultados.filter((r) => r.estado === "salvo").length;
+  const bloqueados = resultados.filter((r) => r.estado === "bloqueado").length;
+  return { resultados, salvos, bloqueados, tentados: resultados.length };
+}
+
 // NEW: OCCURRENCE RECEIPTS (3 endpoints)
 async function getOccurrenceReceipt(p: Record<string, unknown>) {
   return withFallback(
@@ -2681,6 +2813,32 @@ Deno.serve(async (req) => {
       case "delivery-receipt-by-protocols": {
         result = await getDeliveryReceiptByProtocols({
           protocols: params.protocols,
+        });
+        break;
+      }
+
+      // Etapa 066: comprovante bloqueado na entrega — o que ainda pode ser
+      // tentado e o que ja virou pendencia.
+      case "comprovantes-pendentes": {
+        const supabase = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+        );
+        result = await listarComprovantesPendentes(supabase);
+        break;
+      }
+
+      case "retry-comprovantes": {
+        const supabase = createClient(
+          Deno.env.get("SUPABASE_URL")!,
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+        );
+        result = await repetirComprovantes(supabase, {
+          cnpjRemetente: params.cnpjRemetente as string | undefined,
+          limite: typeof params.limite === "number" ? params.limite : undefined,
+          entregaIds: Array.isArray(params.entregaIds)
+            ? (params.entregaIds as string[])
+            : undefined,
         });
         break;
       }

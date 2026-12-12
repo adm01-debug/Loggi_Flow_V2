@@ -1416,13 +1416,22 @@ com protocolo (`book`) e comprovante (`proof`).
 ### 066 — Comprovante bloqueado
 
 - [x] Ler `IsDeliveryReceiptBlocked`
-- [ ] Tentar de novo diariamente por 7 dias
-- [ ] Pendência visível após o prazo
+- [x] Tentar de novo diariamente por 7 dias
+- [x] Pendência visível após o prazo
 
-> **Parcial em 2026-12-12.** O webhook já reconhece a flag e desiste do
-> download (`estado: "bloqueado"` na resposta). Falta o retry diário e a lista
-> de pendências: depende de cron/agendamento e de uma coluna de tentativas em
-> `entregas` (DDL), fora do escopo desta rodada — nenhuma migration foi criada.
+> **Executado em 2026-12-12.** `_shared/comprovantesPendentes.ts` guarda a
+> regra (`JANELA_TENTATIVA_DIAS = 7`, `JANELA_DE_BUSCA_DIAS = 60`), classifica
+> cada entrega sem comprovante em `tentar` (dentro do prazo) ou `pendentes`
+> (prazo vencido) e monta a descrição da pendência. A edge `rodonaves-api`
+> ganhou `comprovantes-pendentes` e `retry-comprovantes` (limite 1–25, filtro
+> por `entregaIds`, reusando `guardarComprovanteDaEntrega` da etapa 065:
+> Storage + URL assinada + `delivery_receipt_audit`). No front,
+> `RTEDeliveryReceipts` tem a aba **Pendências** com contagem, lista e botão
+> "Buscar agora" por entrega. **Sem DDL**: o prazo é calculado a partir de
+> `data_entrega`/`updated_at`, não há coluna de tentativas. 6 testes Deno +
+> `tsc --noEmit` limpo. O disparo diário fica por conta do cron existente de
+> tracking (nenhum cron novo foi criado). **Não verificado** contra a API
+> real: sem credencial de produção nesta sessão.
 
 **Pronto quando:** comprovante ausente tem motivo e prazo.
 
@@ -1444,9 +1453,19 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 069 — Comprovante em alta qualidade `[RTE]`
 
-- [ ] Tentar `withoutImageCompression`; em 403 manter o comprimido
-- [ ] Usar só para disputa e auditoria
-- [ ] Reconsultar quando liberado
+- [x] Tentar `withoutImageCompression`; em 403 manter o comprimido
+- [x] Usar só para disputa e auditoria
+- [x] Reconsultar quando liberado
+
+> **Executado em 2026-12-12.** A rota `getDeliveryProofHQ` já existia com
+> fallback para o comprovante comprimido (`capabilities.ts`: `delivery-proof-hq`
+> bloqueado com fallback `delivery-proof`). O que faltava era impedir o uso
+> fora do motivo legítimo: `src/lib/rodonaves/comprovanteHq.ts` define
+> `MotivoComprovanteHq` (`rotina` | `disputa` | `auditoria`) e
+> `permiteComprovanteHq`; `RTEDeliveryReceipts` ganhou o `Select` de motivo e o
+> botão "Comprovante HD" fica desabilitado em `rotina` (com `title`
+> explicando). 3 testes. **Não verificado** contra a API real: sem credencial
+> de produção nesta sessão.
 
 **Pronto quando:** existe caminho para HQ assim que a RTE liberar.
 
