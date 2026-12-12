@@ -37,10 +37,15 @@ import {
   camposObrigatoriosFaltando,
   cidadeDoItem,
   dataPrevistaEntrega,
+  diasAte,
   envelopeLegado,
   montaSimulacaoCotacao,
   normalizaCityId,
+  prazosPorTipo,
+  prazoDoDestinatario,
   resumoCotacao,
+  tipoPorDocumento,
+  validadeDaCotacao,
 } from "../_shared/rodonaves-quotation.ts";
 import {
   extraiMalha,
@@ -1349,8 +1354,10 @@ async function prazoPorCotacao(p: Record<string, unknown>) {
     destinationCityId,
   });
 
-  const { prazoDias } = resumoCotacao(resposta);
-  if (prazoDias === undefined) {
+  const prazos = prazosPorTipo(resposta);
+  const tipo = tipoPorDocumento(p.documentoDestinatario);
+  const prazo = prazoDoDestinatario(prazos, tipo);
+  if (prazo.dias === undefined) {
     throw new RTEError(
       "A cotação não devolveu prazo de entrega para esta rota",
       "RTE_UPSTREAM_ERROR",
@@ -1358,11 +1365,19 @@ async function prazoPorCotacao(p: Record<string, unknown>) {
       QUOTATION_GATEWAY,
     );
   }
+  const validadeEm = validadeDaCotacao(resposta);
   return {
     success: true,
     data: {
-      Prazo: prazoDias,
-      DataPrevistaEntrega: dataPrevistaEntrega(prazoDias) ?? null,
+      Prazo: prazo.dias,
+      DataPrevistaEntrega: dataPrevistaEntrega(prazo.dias) ?? null,
+      PrazoBase: prazos.base ?? null,
+      PrazoPF: prazos.pf ?? null,
+      PrazoPJ: prazos.pj ?? null,
+      PrazoDestinatario: tipo ?? null,
+      AcrescimoPrazoDias: prazo.acrescimoDias,
+      ValidadeEm: validadeEm ?? null,
+      DiasAteVencer: diasAte(validadeEm) ?? null,
     },
   };
 }
@@ -2076,9 +2091,19 @@ Deno.serve(async (req) => {
           normalizaCityId(params.destinationCityId) ??
           (await resolveCityIdByZip(cepDestino, "destinationCityId"));
 
+        // Documento do destinatário decide o prazo (etapa 045): CPF cota como PF
+        // e CNPJ como PJ. Precisa entrar na chave do cache, senão a cotação de
+        // um tipo seria devolvida para o outro.
+        const documentoDestinatario = String(
+          params.documentoDestinatario ??
+            params.cpfCnpjDestinatario ??
+            params.destinatarioDocumento ??
+            "",
+        ).replace(/\D/g, "");
+
         // Try cache first
         const redis = getRedisClient();
-        const cacheKey = `rodonaves_quote_${cepOrigem}_${cepDestino}_${originCityId}_${destinationCityId}_${peso}_${volumes}_${valorMercadoria}`;
+        const cacheKey = `rodonaves_quote_${cepOrigem}_${cepDestino}_${originCityId}_${destinationCityId}_${peso}_${volumes}_${valorMercadoria}_${documentoDestinatario}`;
         if (redis) {
           const cached = await redis.get(cacheKey);
           if (cached) {
@@ -2101,14 +2126,19 @@ Deno.serve(async (req) => {
         });
 
         // Envelope legado: a tela de cotação lê data.Valor/data.PrazoEntrega.
-        const legado = envelopeLegado(result);
+        const legado = envelopeLegado(result, documentoDestinatario);
         if (legado) {
           result = { ...(result as Record<string, unknown>), ...legado };
         }
 
-        // Store in cache
+        // Store in cache: nunca além da validade da própria cotação.
         if (redis) {
-          await redis.set(cacheKey, result, { ex: 600 }); // 10 minutes
+          const validadeEm = validadeDaCotacao(result);
+          const dias = diasAte(validadeEm);
+          const ttl = dias === undefined
+            ? 600
+            : Math.max(60, Math.min(600, dias * 86_400));
+          await redis.set(cacheKey, result, { ex: ttl });
         }
 
         // Return with cache miss header if we have result
