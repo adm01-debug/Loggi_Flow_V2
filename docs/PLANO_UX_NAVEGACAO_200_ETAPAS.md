@@ -505,7 +505,7 @@ A barra inferior já trata a área segura do aparelho, mas `ResponsiveTable` (o 
 | 153 | Coluna essencial primeiro | Em cartão, mostrar o que decide a ação (código, cliente, status, prazo) e esconder o resto atrás de "ver detalhes" | Operador decide sem abrir o registro |
 | ✅ 154 | Teclado numérico certo | `inputMode` aparece em 2 lugares no `src` inteiro; CNPJ, CEP e telefone são texto livre em `Clientes.tsx:439-441,482-484,513-516` e `Fornecedores.tsx:388-390,431-433,462-465`, abrindo teclado alfabético no celular | Cadastro no celular abre o teclado certo |
 | ✅ 155 | Alvos de toque adequados | Revisar botões de ícone e linhas clicáveis para o mínimo de 44px em telas de toque | Nenhum alvo pequeno nas telas de campo |
-| 156 | Rotação liberada | O manifesto fixa `portrait-primary`; um sistema com tabelas e mapas precisa de paisagem no tablet | Tablet em paisagem usa a tela inteira |
+| ✅ 156 | Rotação liberada | O manifesto fixa `portrait-primary`; um sistema com tabelas e mapas precisa de paisagem no tablet | Tablet em paisagem usa a tela inteira |
 | 157 | Barra inferior com destino coerente | Itens vindos do registro (Fase 1), com rótulo curto, ícone consistente e indicação da tela atual | Usuário sabe onde está na barra |
 | ✅ 158 | Barra inferior sem cobrir conteúdo | Conferir o espaçamento inferior nas 13 telas com tabela e nos formulários longos | Nenhum botão fica atrás da barra |
 | 159 | Ações rápidas revistas | O botão flutuante não cobre ação da tela nem a barra; some ao rolar para baixo e volta ao subir | Botão flutuante deixa de atrapalhar |
@@ -513,8 +513,8 @@ A barra inferior já trata a área segura do aparelho, mas `ResponsiveTable` (o 
 | ✅ 161 | Mapa utilizável no celular | Altura adequada, gesto de arrastar que não conflita com a rolagem da página, controles ao alcance do polegar | Mapa deixa de prender a rolagem |
 | ✅ 162 | Gesto nativo respeitado e mapa livre | Onde o sistema já tem gesto de voltar, não registrar o próprio (etapa 028); e aplicar o `data-no-swipe` que o hook já verifica (`useTouchGestures.ts:13`) e **nenhum elemento usa**, no mapa de `RastreamentoMotorista.tsx:190` e nos mapas de telas internas — na raiz o gesto não navega, por causa da guarda `pathname !== "/"` (`useTouchGestures.ts:34`), então o mapa do painel inicial não é afetado | Um gesto, um voltar; arrastar o mapa de uma tela interna não navega |
 | ✅ 163 | Gesto para abrir o menu | Deslizar da borda esquerda abre o menu no celular, com a mesma animação do botão | Menu alcançável com uma mão |
-| 164 | Rolagem com puxar para atualizar | Nas listagens em celular, puxar para baixo recarrega a consulta e mostra o estado de atualização | Operador atualiza a fila sem procurar botão |
-| 165 | Tablet com layout próprio | Entre 769px e 1024px, sidebar em modo ícone e tabela com menos colunas, em vez de herdar o desktop | Tablet deixa de ser um desktop apertado |
+| ✅ 164 | Rolagem com puxar para atualizar | Nas listagens em celular, puxar para baixo recarrega a consulta e mostra o estado de atualização | Operador atualiza a fila sem procurar botão |
+| ✅ 165 | Tablet com layout próprio | Entre 769px e 1024px, sidebar em modo ícone e tabela com menos colunas, em vez de herdar o desktop | Tablet deixa de ser um desktop apertado |
 | 166 | Leitura de QR sem sair do fluxo | A leitura abre sobre a tela atual e devolve o resultado ao formulário, sem trocar de rota | Conferência não perde o contexto |
 | 167 | Teste em aparelho real | Roteiro em celular e tablet (iOS e Android) para os cinco fluxos de campo: coleta, conferência, rastreio, ocorrência e cotação | Roteiro executado com achados registrados |
 | ✅ 168 | Testes automáticos de viewport | Playwright em 360px (barra inferior visível, menu lateral oculto), 768px e 1280px (menu lateral visível, barra inferior oculta — o corte é `md`, `MobileBottomNav.tsx:119`): em todas, nenhuma rolagem lateral e um Voltar alcançável | Três larguras verdes |
@@ -1784,3 +1784,14 @@ Cabeçalhos já eram anunciados por `<th scope="col">` do `TableHeader`; a conta
 | 138 | `src/components/search/index.ts` | `SearchCommand.tsx` (e o filtro do `cmdk` que refazia a busca pelo título) não existe mais — substituído pelo `GlobalSearch` |
 | 149 | `src/hooks/ui/use-mobile.tsx:6` | virou reexport do hook único (`useIsMobile` de `hooks/common/useMediaQuery`) |
 | 149 | `src/hooks/common/useMediaQuery.ts:36` | `CONSULTA_CELULAR = "(max-width: 767px)"`, alinhado ao `md` do Tailwind — sem mais 767 vs 768 |
+
+### Evidência — etapas 156, 164 e 165 (celular e tablet)
+
+| Etapa | Arquivo | O que entrega |
+| --- | --- | --- |
+| 156 | `public/manifest.json:8` | `"orientation": "any"` — o app não fica preso em retrato |
+| 164 | `src/hooks/ui/usePuxarParaAtualizar.ts` | arrastar para baixo mede a distância e dispara recarga ao passar do limite |
+| 164 | `src/components/common/ResponsiveTable.tsx:90`, `:157-180` | listagem mostra seta de "Atualizando…" e chama `onRecarregar` |
+| 165 | `src/components/layout/AppSidebar.tsx:68-69` | entre 768px e 1023px a sidebar abre recolhida (modo ícone) |
+| 165 | `src/components/common/ResponsiveTable.tsx:241` | no tablet coluna de prioridade 2 só aparece a partir de `lg`, então cabe menos coluna |
+| 165 | `src/hooks/common/useMediaQuery.test.ts:174`, `:204` | testes do `useIsTablet` e do intervalo 768–1023 |
