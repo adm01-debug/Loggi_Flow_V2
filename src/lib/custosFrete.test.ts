@@ -3,6 +3,8 @@ import {
   agruparCustoPorCliente,
   distanciaDaEntrega,
   indicadoresUnitarios,
+  margemGeral,
+  margemPorCliente,
   pesoCobrado,
 } from "./custosFrete";
 
@@ -71,5 +73,40 @@ describe("custosFrete", () => {
       cost_per_km: null,
       cost_per_order: 0,
     });
+  });
+
+  it("calcula margem apos o frete sobre o valor da NF", () => {
+    const r = margemGeral([
+      { valor_frete: 50, valor_nf: 250 },
+      { valor_frete: 100, valor_nf: 250 },
+    ]);
+    expect(r.receita).toBe(500);
+    expect(r.frete).toBe(150);
+    expect(r.margem).toBe(350);
+    expect(r.margem_pct).toBeCloseTo(70, 5);
+    expect(r.total_deliveries).toBe(2);
+  });
+
+  it("ignora entrega sem frete ou sem NF", () => {
+    const r = margemGeral([
+      { valor_frete: 0, valor_nf: 250 },
+      { valor_frete: 40, valor_nf: null },
+      { valor_frete: 10, valor_nf: 100 },
+    ]);
+    expect(r.receita).toBe(100);
+    expect(r.frete).toBe(10);
+    expect(r.total_deliveries).toBe(1);
+    expect(margemGeral([]).margem_pct).toBeNull();
+  });
+
+  it("ranqueia clientes pela margem mais apertada primeiro", () => {
+    const r = margemPorCliente([
+      { valor_frete: 90, valor_nf: 100, cliente: { id: "a", razao_social: "Apertado" } },
+      { valor_frete: 10, valor_nf: 200, cliente: { id: "b", razao_social: "Folgado" } },
+      { valor_frete: 5, valor_nf: 100, cliente: { id: "a", razao_social: "Apertado" } },
+    ]);
+    expect(r.map((c) => c.cliente_nome)).toEqual(["Apertado", "Folgado"]);
+    expect(r[0].margem).toBe(200 - 95);
+    expect(r[0].margem_pct).toBeCloseTo((105 / 200) * 100, 5);
   });
 });

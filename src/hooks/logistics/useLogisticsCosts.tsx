@@ -5,8 +5,12 @@ import { startOfMonth, endOfMonth, format, parseISO } from "date-fns";
 import {
   agruparCustoPorCliente,
   indicadoresUnitarios,
+  margemGeral,
+  margemPorCliente,
   type GastoPorCliente,
   type IndicadoresUnitarios,
+  type MargemGeral,
+  type MargemPorCliente,
 } from "@/lib/custosFrete";
 
 export interface CostByCarrier {
@@ -61,6 +65,7 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
           id,
           numero_entrega,
           valor_frete,
+          valor_nf,
           created_at,
           data_despacho,
           data_entrega_efetiva,
@@ -187,6 +192,9 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
   // Etapa 106: gasto por cliente e indicadores unitarios (R$/kg, R$/km, R$/pedido)
   const costsByClient: GastoPorCliente[] = agruparCustoPorCliente(entregas);
   const indicadores: IndicadoresUnitarios = indicadoresUnitarios(entregas);
+  // Etapa 105: margem apos o frete (valor da NF menos o frete real)
+  const margem: MargemGeral = margemGeral(entregas);
+  const margemPorClienteLista: MargemPorCliente[] = margemPorCliente(entregas);
 
   // Calculate summary
   const summary: CostSummary = (() => {
@@ -227,6 +235,8 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
     costsByPeriod,
     costsByClient,
     indicadores,
+    margem,
+    margemPorCliente: margemPorClienteLista,
     summary,
     isLoading,
     isError,

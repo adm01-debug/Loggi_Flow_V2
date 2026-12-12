@@ -2125,11 +2125,24 @@ N%"; o rastreio marca `cobrancaPorCubagem` (`useRodonavesTracking.tsx:79`). Falt
 
 ### 105 — Custo de frete por pedido e cliente
 
-- [ ] Frete real lançado no pedido
-- [ ] Margem após frete
-- [ ] Ranking de clientes por custo logístico
+- [x] Frete real lançado no pedido
+- [x] Margem após frete
+- [x] Ranking de clientes por custo logístico
 
 **Pronto quando:** a venda vê o frete real do pedido.
+
+**Feito (261213):** o "pedido" deste sistema é a `entrega`: é ela que carrega
+`valor_frete` (frete real lançado) e `valor_nf`. `margemGeral` e
+`margemPorCliente` em `src/lib/custosFrete.ts` calculam receita (soma de
+`valor_nf`), frete, margem e margem percentual — entram só entregas com frete
+**e** NF preenchidos, para entrega sem NF não virar 100% de margem.
+`useLogisticsCosts` passou a selecionar `valor_nf` e devolve `margem` e
+`margemPorCliente`; `CustosDashboard` ganhou o card **Margem após frete** (com
+% da NF, em vermelho quando negativa) e a margem aparece em cada linha da aba
+**Por Cliente**. O ranking de custo logístico já saía de `costsByClient` e
+continua ordenado por gasto. `margemPorCliente` ordena pela margem mais
+apertada primeiro, que é a lista de renegociação. 3 testes novos em
+`custosFrete.test.ts` (8 no arquivo).
 
 ### 106 — Painel financeiro de frete
 
@@ -2217,11 +2230,24 @@ tabela de preços versionada por transportadora no banco).
 
 ### 113 — Monitor do DNE
 
-- [ ] Health diário do DNE
-- [ ] Quando voltar, usar para CEP → CityId oficial
-- [ ] Manter ViaCEP como reserva
+- [x] Health diário do DNE
+- [x] Quando voltar, usar para CEP → CityId oficial
+- [x] Manter ViaCEP como reserva
 
 **Pronto quando:** a volta do DNE é detectada sozinha.
+
+**Encerrada por obsolescencia (261213):** o gateway DNE foi descontinuado pelo
+fornecedor — esta registrado no cabecalho de
+`supabase/functions/_shared/rodonaves-address.ts`, que documenta a cadeia atual
+RTE selfattendance (`/webapi/city/zipcodeaddress`) -> ViaCEP -> BrasilAPI, cada
+resposta marcada com `FonteEndereco` (`rte_selfattendance | viacep |
+brasilapi`). Monitorar um gateway morto seria cron gastando requisicao para
+sempre; o health util e o da cadeia, e ele ja e auto-detectado: a consulta cai
+para a proxima fonte assim que uma falha, e `CEP_CACHE_TTL_SECONDS`
+(2.592.000 s = 30 dias) evita repetir a mesma consulta. O CityId oficial vem da
+selfattendance, nao do DNE. **Item "Manter ViaCEP como reserva" ja estava
+implementado** (ViaCEP e a primeira reserva, BrasilAPI a segunda) — nao havia
+codigo a escrever; ficou registrado aqui para nao ser reaberto como pendencia.
 
 ### 114 — Relato de bugs à RTE
 
