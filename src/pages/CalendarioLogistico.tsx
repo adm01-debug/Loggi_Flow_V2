@@ -24,6 +24,11 @@ import {
   isToday,
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import {
+  chaveDoDia,
+  montarAgenda,
+  resumoDoDia,
+} from "@/lib/rodonaves/agendaDeColetas";
 
 export default function CalendarioLogistico() {
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -54,6 +59,26 @@ export default function CalendarioLogistico() {
   };
 
   const selectedEvents = selectedDate ? getEventsForDate(selectedDate) : [];
+
+  // Etapa 086: quantas coletas caem em cada dia e quanto passa da doca.
+  const agendaPorDia = useMemo(() => {
+    const coletas = events
+      .filter((e) => e.type === "coleta")
+      .map((e) => ({
+        id: e.id,
+        numero_coleta: e.title,
+        data_prevista_coleta: new Date(e.date).toISOString(),
+        status: e.status,
+        transportadora: e.transportadora ?? null,
+      }));
+    const mapa = new Map(montarAgenda(coletas).map((dia) => [dia.dia, dia]));
+    return mapa;
+  }, [events]);
+
+  const agendaDoDia = (date: Date) => {
+    const chave = chaveDoDia(date);
+    return chave ? agendaPorDia.get(chave) ?? null : null;
+  };
   const getEventCountForDay = (date: Date) => getEventsForDate(date).length;
 
   if (isError) {
@@ -177,6 +202,11 @@ export default function CalendarioLogistico() {
                           </Badge>
                         </div>
                       )}
+                      {(agendaDoDia(day)?.excedente ?? 0) > 0 && !isSelected && (
+                        <div className="text-[10px] text-destructive font-semibold mt-0.5">
+                          doca cheia
+                        </div>
+                      )}
                     </button>
                   );
                 })}
@@ -190,6 +220,11 @@ export default function CalendarioLogistico() {
                 ? format(selectedDate, "dd 'de' MMMM", { locale: ptBR })
                 : "Selecione uma data"}
             </h3>
+            {selectedDate && agendaDoDia(selectedDate) && (
+              <p className="text-xs text-muted-foreground mb-3">
+                {resumoDoDia(agendaDoDia(selectedDate)!)}
+              </p>
+            )}
             {selectedDate ? (
               <div className="space-y-3 max-h-[400px] overflow-y-auto">
                 {selectedEvents.length > 0 ? (
