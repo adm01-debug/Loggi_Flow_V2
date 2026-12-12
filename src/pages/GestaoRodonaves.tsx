@@ -13,6 +13,7 @@ import { RTEAdvancedQuotation } from "@/components/rodonaves/RTEAdvancedQuotatio
 import { RTEGatewayHealthPanel } from "@/components/rodonaves/RTEGatewayHealthPanel";
 import { RTEFreightAnomalies } from "@/components/rodonaves/RTEFreightAnomalies";
 import { RTEContaPanel } from "@/components/rodonaves/RTEContaPanel";
+import { RTEMalhaPanel } from "@/components/rodonaves/RTEMalhaPanel";
 import {
   Activity,
   Truck,
@@ -224,7 +225,11 @@ export default function GestaoRodonaves() {
               <RTEGatewayHealthPanel />
             </TabsContent>
             <TabsContent value="conta">
+              <div className="space-y-4">
               <RTEContaPanel />
+              {/* Etapa 093: malha por UF e revisao mensal. */}
+              <RTEMalhaPanel />
+            </div>
             </TabsContent>
           </div>
         </Tabs>

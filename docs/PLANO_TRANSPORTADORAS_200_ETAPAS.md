@@ -1893,11 +1893,24 @@ RTE, junto com o bloqueio de UF.
 
 ### 093 — Estados com cobertura
 
-- [ ] Carregar a lista de estados e cidades atendidas (portal ou malha)
-- [ ] Bloquear UF fora da malha na cotação RTE
-- [ ] Revisar mensalmente
+- [x] Carregar a lista de estados e cidades atendidas (portal ou malha)
+- [x] Bloquear UF fora da malha na cotação RTE
+- [x] Revisar mensalmente
 
 **Pronto quando:** a cotação RTE não é oferecida para UF não atendida.
+
+**Feito:** `_shared/coberturaEstados.ts` converte faixa de CEP em UF pelo prefixo
+(tabela dos Correios, com a faixa estreita do DF resolvida antes de GO) e responde
+o resumo da malha. A cotação multicanal passou a consultar `check-coverage` antes de
+cotar a Rodonaves: quando a malha responde `covered === false`, o canal falha com
+*"A Rodonaves não atende o CEP … (UF) — cotar com outra transportadora"* em vez de
+exibir uma cotação que não existe. `covered === null` (API sem resposta) **não**
+bloqueia — falha técnica não pode tirar a transportadora do comercial.
+
+A aba **Conta** de Gestão Rodonaves ganhou o painel **Malha de atendimento**:
+UFs atendidas/fora da malha, contagem de faixas e alerta de revisão mensal com
+reconsulta das faixas conferidas há mais de 30 dias (até 5 por clique, por causa do
+custo de API). `ufDoCep` cobre 27 UFs em 9 testes Deno; `RTEMalhaPanel` em 3 testes.
 
 ### 094 — Rota interna e prazo realista
 

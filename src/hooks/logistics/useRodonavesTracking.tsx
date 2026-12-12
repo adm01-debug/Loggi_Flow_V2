@@ -583,6 +583,7 @@ export function useRodonavesTracking() {
     getDeadline: deadlineMutation.mutate,
     // Etapa 092: cobertura do CEP para o cadastro do cliente.
     checkCoverage: coverageMutation.mutate,
+    checkCoverageAsync: coverageMutation.mutateAsync,
     coverageResult: coverageMutation.data as MalhaAtendida | undefined,
     isLoadingCoverage: coverageMutation.isPending,
     deadlineResult: deadlineMutation.data as DeadlineResult | undefined,
