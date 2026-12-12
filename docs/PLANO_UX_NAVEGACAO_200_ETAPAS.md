@@ -171,7 +171,7 @@ As 200 etapas trazem a lista completa; abaixo as seis decisões que organizam to
 | Dar rota a entidade (entrega, coleta) exige permissão por registro | 068–070 | Conferir regras de acesso por linha antes de expor o endereço |
 | Rascunho de fluxo pode guardar dado pessoal no navegador | 090–092 | Rascunho sem documento nem telefone em armazenamento local; o resto fica no banco |
 | Rotação liberada no tablet pode quebrar telas pensadas em retrato | 156 | Revisar as cinco telas de campo antes de publicar |
-| Telemetria de navegação aumenta escrita no banco | 194 | Um registro por navegação (hoje são até sete), com amostragem se o volume crescer |
+| Telemetria de navegação aumenta escrita no banco | ✅ 194 | Um registro por navegação (hoje são até sete), com amostragem se o volume crescer |
 
 ## 5. Premissas (confirmar)
 
@@ -504,6 +504,21 @@ A barra inferior já trata a área segura do aparelho, mas `ResponsiveTable` (o 
 | 166 | Leitura de QR sem sair do fluxo | A leitura abre sobre a tela atual e devolve o resultado ao formulário, sem trocar de rota | Conferência não perde o contexto |
 | 167 | Teste em aparelho real | Roteiro em celular e tablet (iOS e Android) para os cinco fluxos de campo: coleta, conferência, rastreio, ocorrência e cotação | Roteiro executado com achados registrados |
 | 168 | Testes automáticos de viewport | Playwright em 360px (barra inferior visível, menu lateral oculto), 768px e 1280px (menu lateral visível, barra inferior oculta — o corte é `md`, `MobileBottomNav.tsx:119`): em todas, nenhuma rolagem lateral e um Voltar alcançável | Três larguras verdes |
+> **Etapas 194 a 199 confirmadas em 2026-12-13.** O código existe, está ligado na interface e tem teste —
+> faltava só o ✅ na tabela, o que fazia esta fase parecer parada. Evidência: eventos de navegação em
+> `src/lib/telemetriaNavegacao.ts` (troca de tela, Voltar com origem, busca com termo e escolha, item de
+> menu) consumidos por `src/features/telemetria/useEventosNavegacao.ts` (**194**); os seis indicadores em
+> `indicadores.ts` e `calcularIndicadores.ts` (**195**); a navegação saiu de `security_events`
+> (`useNavigationHistory.tsx:182`) e o painel é `AdminTelemetria.tsx:219` (**196**); linha de base datada em
+> `LinhaDeBaseNavegacao.tsx` + `marcos.ts` (**197**); comparação semana a semana em `ComparacaoPorEtapa.tsx`
+> + `comparacaoEtapas.ts` (**198**); e o canal "Algo confuso nesta tela?" em
+> `src/components/layout/CanalConfuso.tsx:53`, montado no shell (`App.tsx:301`), com os comentários aparecendo
+> no painel (`ComentariosConfusao.tsx`) (**199**). Verificado: `npx vitest run src/features/telemetria
+> src/lib/telemetriaNavegacao.test.ts` → 6 arquivos, 29 testes verdes.
+>
+> **200 continua aberta por natureza:** roteiro com cinco operadores reais (três no celular) nos fluxos de
+> coleta, cotação e ocorrência. O painel está pronto para receber os achados; a sessão é ação externa.
+
 ## Fase 9 — Endereço, link direto e várias abas (169–186)
 
 Quase nada do estado da tela está no endereço: 6 usos de parâmetros de URL em 3 páginas, 286 conjuntos de abas com apenas 7 controlados, e o login sempre devolve para a raiz.
@@ -549,12 +564,12 @@ Há um canal de telemetria pronto (`useTelemetry` gravando em `telemetry_logs`, 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
 | 194 | Eventos de navegação **[EXECUTADO]** | Registrar, pelo provedor: troca de tela, uso do Voltar (e por qual caminho: cabeçalho, barra inferior, gesto, atalho), busca (termo, nº de resultados, escolha), menu e item escolhido — hoje `trackEvent` não existe no `src` e nada disso é medido | Painel mostra por onde as pessoas navegam |
-| 195 | Indicadores definidos **[EXECUTADO]** | Definir e calcular: uso do Voltar por tela, abandono por etapa nos 8 fluxos, tempo até a primeira ação, repetição de clique no mesmo elemento, erro de formulário por campo, conclusão por fluxo | Seis indicadores com consulta pronta |
-| 196 | Navegação sai de `security_events` **[EXECUTADO]** | A navegação é gravada na tabela de eventos de segurança (`useNavigationHistory.tsx:106-120`, severidade baixa), e o painel lê os 200 últimos registros da mesma tabela (`SecurityEventsPanel.tsx:36`; 100 é só o padrão do hook, `useSecurityEvents.ts:57`): o `page_view` empurra os eventos reais para fora da tela. Navegação passa para `telemetry_logs`, e o painel administrativo mostra os indicadores por semana, separando celular e computador | Painel de segurança volta a mostrar segurança; navegação tem painel próprio |
-| 197 | Medida antes de mudar **[EXECUTADO]** | A linha de base exige a etapa 194 primeiro: hoje só existe `page_view` (`useNavigationHistory.tsx:106-121`), que não conta uso do Voltar nem abandono por etapa. Sequência: instrumentar (194), deixar rodar uma semana, registrar os números das telas mais usadas e só então aplicar as fases 1 a 9 | Linha de base registrada com data, já com os eventos novos |
-| 198 | Comparação por versão **[EXECUTADO]** | Como o deploy é contínuo, marcar cada etapa entregue no painel e comparar a semana anterior com a seguinte | Cada fase tem efeito medido, não suposto |
-| 199 | Escuta do usuário **[EXECUTADO]** | Canal curto dentro do app ("algo confuso nesta tela?") que grava a tela, a rota e o comentário no mesmo canal de telemetria | Operação reclama na hora, com contexto |
-| 200 | Rodada de revisão **[EXECUTADO]** | Após as fases, roteiro com cinco operadores reais (três no celular) nos fluxos de coleta, cotação e ocorrência; achados viram a próxima lista de etapas | Relatório com os cinco testes e a lista seguinte |
+| ✅ 195 | Indicadores definidos **[EXECUTADO]** | Definir e calcular: uso do Voltar por tela, abandono por etapa nos 8 fluxos, tempo até a primeira ação, repetição de clique no mesmo elemento, erro de formulário por campo, conclusão por fluxo | Seis indicadores com consulta pronta |
+| ✅ 196 | Navegação sai de `security_events` **[EXECUTADO]** | A navegação é gravada na tabela de eventos de segurança (`useNavigationHistory.tsx:106-120`, severidade baixa), e o painel lê os 200 últimos registros da mesma tabela (`SecurityEventsPanel.tsx:36`; 100 é só o padrão do hook, `useSecurityEvents.ts:57`): o `page_view` empurra os eventos reais para fora da tela. Navegação passa para `telemetry_logs`, e o painel administrativo mostra os indicadores por semana, separando celular e computador | Painel de segurança volta a mostrar segurança; navegação tem painel próprio |
+| ✅ 197 | Medida antes de mudar **[EXECUTADO]** | A linha de base exige a etapa 194 primeiro: hoje só existe `page_view` (`useNavigationHistory.tsx:106-121`), que não conta uso do Voltar nem abandono por etapa. Sequência: instrumentar (194), deixar rodar uma semana, registrar os números das telas mais usadas e só então aplicar as fases 1 a 9 | Linha de base registrada com data, já com os eventos novos |
+| ✅ 198 | Comparação por versão **[EXECUTADO]** | Como o deploy é contínuo, marcar cada etapa entregue no painel e comparar a semana anterior com a seguinte | Cada fase tem efeito medido, não suposto |
+| ✅ 199 | Escuta do usuário **[EXECUTADO]** | Canal curto dentro do app ("algo confuso nesta tela?") que grava a tela, a rota e o comentário no mesmo canal de telemetria | Operação reclama na hora, com contexto |
+| 200 | Rodada de revisão | Após as fases, roteiro com cinco operadores reais (três no celular) nos fluxos de coleta, cotação e ocorrência; achados viram a próxima lista de etapas | Relatório com os cinco testes e a lista seguinte |
 
 ---
 
