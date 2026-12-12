@@ -227,14 +227,48 @@ precisar, executar a etapa RTE correspondente primeiro.
 > - **029 — parcial.** O gateway aplica `checkRateLimit` global (`carrier-gateway/index.ts:154`); ainda não
 >   há teto por transportadora.
 >
-> Continua aberto e sem código: **019** (edge `braspress-api` própria — hoje o caminho é o `carrier-gateway`
-> com adaptador), **025** (limite de peso por modal depende da etapa 015 no banco), **030** (tradução de
-> `errorList` para português), **031** (health que trata 401/403 como credencial com problema), **032**
-> (`BRASPRESS_ENV` explícito), **033** (`carrier_api_calls` — DDL), **036** (normalizador de timeline),
-> **037** (datas de Brasília), **038** (fixtures de homologação) e **039** (teste contra a doc oficial).
+> - **018 — feita (2026-12-12).** Decisão registrada em `docs/adr/0017-braspress-cotacao-e-rastreio.md`:
+>   a API oficial só cobre cotação e rastreio, então `book`/`pickup`/`proof`/`cancel`/`coverage`
+>   continuam por canal manual. O ADR também registra por que **não** existe edge `braspress-api`
+>   própria (etapa 019): o `carrier-gateway` com adaptador já expõe a transportadora, e uma function
+>   nova por transportadora é exatamente o que o adaptador genérico veio eliminar.
+>
+> Continua aberto e sem código: **019** (edge `braspress-api` própria — substituída conscientemente
+> pelo adaptador no `carrier-gateway`, ver ADR 0017), **025** (limite de peso por modal depende da
+> etapa 015 no banco), **030** (tradução de `errorList` para português), **031** (health que trata
+> 401/403 como credencial com problema), **032** (`BRASPRESS_ENV` explícito), **033**
+> (`carrier_api_calls` — DDL), **036** (normalizador de timeline), **037** (datas de Brasília),
+> **038** (fixtures de homologação) e **039** (teste contra a doc oficial).
 > Todos dependem da senha nova da Braspress (etapa 001) ou de DDL; nenhum foi escrito sem consumidor.
 
 ## Fase 4 — Cotação Braspress (041–064)
+
+> - **041 — feita (2026-12-13).** `Braspress` entrou em `CANAIS_AUTOMATICOS` e
+>   `statusCanais` (`src/pages/CotacaoMultiCanal.tsx:99`, `:338`); a cotação sai de
+>   `cotarBraspress` (`:452`) pelo `carrier-gateway` (`operation: "quote"`) e vira
+>   registro com valor e prazo em `registrarCotacaoExterna`. O canal só entra na
+>   varredura quando o formulário tem origem completa, documento do destinatário e
+>   as três medidas (`braspressPronta`, `:205`) — sem isso ele é pulado em vez de
+>   aparecer como falha em toda busca.
+> - **044 — feita.** `origemDaCotacao` resolve a origem pela UF de saída
+>   (`SP`→filial 207, `GO`→Goiás) e `cotarBraspress` manda o CEP e o CNPJ dessa
+>   origem; UF sem origem declarada recusa a cotação com mensagem clara em vez de
+>   cotar com o CNPJ errado.
+> - **045 — feita.** Campo "CPF/CNPJ do destinatário"
+>   (`src/pages/cotacao-multicanal/CotacaoSearchForm.tsx:147`); a validação de DV é
+>   a mesma de `_shared/documentoBr.ts`, rodando **antes** da chamada.
+> - **046 — feita.** Seletor CIF/FOB/consignado (`:156`) alimenta `tipoFrete` do
+>   payload; não há mais frete fixo.
+> - **049 — feita.** `pesoTaxavel` é calculado localmente e mostrado antes de
+>   cotar (`:193`): o operador vê se paga volume, e a observação gravada na cotação
+>   repete o peso cubado.
+> - **047 / 048 — parciais.** O modal (R/A) é escolhido pelo operador e o fator de
+>   cubagem vem de `FATOR_CUBAGEM_POR_MODAL`; falta escolher o aéreo automaticamente
+>   pelo prazo do pedido (047) e ler as medidas das caixas cadastradas em vez de
+>   digitar cm (048, que depende da etapa 040 do RTE).
+> - **043 — parcial.** A cotação entra em `cotacoes_frete` por
+>   `registrarCotacaoExterna` com valor, prazo e observação; o payload enviado e a
+>   resposta crua ainda não são persistidos.
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |

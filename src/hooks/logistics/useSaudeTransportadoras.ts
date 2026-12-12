@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { lerOrigens, origemCompleta } from "@/lib/rodonaves/origens";
 import {
   classificarTeste,
   cruzarIntegracoes,
@@ -128,7 +129,11 @@ export function useSaudeTransportadoras() {
             body: {
               carrier: linha.slug,
               operation: operacao,
-              payload: payloadDeTeste(linha.slug, cep),
+              payload: payloadDeTeste(
+                linha.slug,
+                cep,
+                lerOrigens().find(origemCompleta) ?? null,
+              ),
             },
             headers: {
               Authorization: `Bearer ${session?.access_token ?? ""}`,

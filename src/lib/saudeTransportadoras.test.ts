@@ -122,6 +122,33 @@ describe("payloadDeTeste", () => {
   it("demais recebem o corpo mínimo (a recusa 4xx já prova conexão)", () => {
     expect(payloadDeTeste("melhor-envio", "01001000")).toEqual({});
   });
+
+  it("Braspress cota de verdade quando há origem cadastrada", () => {
+    expect(
+      payloadDeTeste("braspress", "01001000", {
+        cep: "04571010",
+        cnpj: "12345678000199",
+      }),
+    ).toEqual({
+      cepOrigem: "04571010",
+      cepDestino: "01001000",
+      cnpjRemetente: "12345678000199",
+      cnpjDestinatario: "12345678000199",
+      peso: 1,
+      volumes: 1,
+      vlrMercadoria: 100,
+      tipoFrete: "1",
+      modal: "R",
+      cubagem: [{ comprimento: 40, largura: 30, altura: 20, volumes: 1 }],
+    });
+  });
+
+  it("Braspress sem origem manda corpo vazio (teste inconclusivo, não falso positivo)", () => {
+    expect(payloadDeTeste("braspress", "01001000")).toEqual({});
+    expect(
+      payloadDeTeste("braspress", "01001000", { cep: "", cnpj: "" }),
+    ).toEqual({});
+  });
 });
 
 describe("classificarTeste", () => {
