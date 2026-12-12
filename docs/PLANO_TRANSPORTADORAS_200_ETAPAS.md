@@ -2408,11 +2408,37 @@ codigo a escrever; ficou registrado aqui para nao ser reaberto como pendencia.
 
 ### 132 — Adaptador Melhor Envio
 
-- [ ] `melhor-envio-api` dentro do contrato 025
-- [ ] Cada serviço (Correios PAC/SEDEX, Jadlog, Loggi, Azul) vira opção de cotação
-- [ ] Suíte 036
+- [x] `melhor-envio-api` dentro do contrato 025
+- [x] Cada serviço (Correios PAC/SEDEX, Jadlog, Loggi, Azul) vira opção de cotação
+- [x] Suíte 036
 
 **Pronto quando:** as transportadoras do Melhor Envio aparecem no multicanal.
+
+**Feito (261213):** `melhorEnvioAdapter` em `carrierRegistry.ts:134` é um
+`createProxyAdapter` sobre a edge `melhor-envio-api`, com `quote`
+(`calcularFrete`), `book` (`comprarFretes`), `track` (`rastrearEnvios`) e
+`cancel` (`cancelarEtiquetas`) — exatamente as quatro ações declaradas na edge,
+verificadas por `tests/contracts/carrier-gateway.spec.ts:225` ("Melhor Envio
+declara as operações que têm ação na edge"). Está em
+`DEFAULT_CARRIER_ADAPTERS`, então satisfaz o contrato 025 cobrado por
+`carrier-adapter.spec.ts:90`. A cota do front é `useMelhorEnvio().calcularFrete`
+(`src/hooks/logistics/useMelhorEnvio.tsx:76`), chamada em
+`CotacaoMultiCanal.tsx:347` no canal "Melhor Envio".
+
+Cada serviço vira **uma linha de cotação individual**: `CotacaoMultiCanal.tsx:366-374`
+itera o array de serviços devolvido por `calcularFrete` (Correios PAC/SEDEX,
+Jadlog, Loggi, Azul...), descarta as opções com `error` e chama
+`registrarCotacaoExterna` para cada uma com o preço e o prazo daquele serviço,
+guardando `Melhor Envio — serviço: <nome>` em observações. Se nenhum serviço
+responde, o canal é marcado como falha com a mensagem do parceiro. Os CEPs são
+normalizados para 8 dígitos na borda (`melhor-envio-cotacao.spec.ts:41`).
+
+Suíte 036: além do `carrier-gateway`, o Melhor Envio é coberto por
+`carrier-adapter`, `carrier-credentials` (segredos do parceiro),
+`carrier-retry` (timeout próprio), `carrier-status-canonico` (mapa de status) e
+`melhor-envio-cotacao` (corpo da cotação, 11 casos).
+
+Nada a implementar: a etapa já estava pronta e só não tinha registro.
 
 ### 133 — Cotação com dimensões reais
 
@@ -3078,6 +3104,20 @@ CPF/CNPJ do destinatário no schema de `entregas` (mesmo bloqueio da etapa 149).
 
 **Pronto quando:** auditoria pede um envio e tudo sai em um arquivo.
 
+**Parcial (261213):** os dados já existem e estão ligados à entrega — chave da
+NF-e em `entregas.chave_nfe`, CT-e/chave/protocolo em `envios_transportadora`
+(agora preenchido também pelo importador de XML da etapa 185), comprovante em
+`entregas.comprovante_entrega_url` (bucket `documents`) e ocorrências na tabela
+`ocorrencias`, com FK para `entrega_id`.
+
+Falta a entrega: **não existe** tela nem função que junte os cinco e **não há
+biblioteca de ZIP** no projeto (`jszip`/`archiver`/`adm-zip` ausentes do
+`package.json`; só `jspdf`). Duas saídas sem dependência nova: (a) edge function
+que monta o ZIP no servidor com `Deno` + `fflate` já disponível no runtime do
+Supabase, ou (b) um botão que dispara download individual por documento. A
+retenção fiscal também precisa de decisão de política (prazo de guarda), não de
+código.
+
 ## Fase 17 — Qualidade, segurança e entrada em produção (187–200)
 
 ### 187 — Trocar credenciais expostas `[SEGREDO]`
@@ -3106,19 +3146,57 @@ CPF/CNPJ do destinatário no schema de `entregas` (mesmo bloqueio da etapa 149).
 
 ### 190 — Testes unitários dos adaptadores
 
-- [ ] Normalizadores, dicionário, detector de exceções, cálculo de dias úteis
-- [ ] Respostas gravadas
-- [ ] Pisos de cobertura do CI
+- [x] Normalizadores, dicionário, detector de exceções, cálculo de dias úteis
+- [x] Respostas gravadas
+- [x] Pisos de cobertura do CI
 
 **Pronto quando:** os checks obrigatórios passam.
 
+**Feito (261213):** normalização, dicionário de status e exceções estão cobertos
+por 39 specs Deno em `supabase/functions/_shared/` — entre eles
+`diasUteis.test.ts`, `coberturaEstados.test.ts` (malha por faixa de CEP),
+`prazoRealista.test.ts`, `comprovanteValidacao.test.ts`,
+`cotacaoFechamento.test.ts`, `motorMulticanal.test.ts`,
+`genericRestCarrierAdapter.test.ts`, `carrierRegistry.braspress.test.ts`,
+`circuitBreaker.test.ts` e `documentoBr.test.ts` (novo) — mais o mapa de status
+canônico em `tests/contracts/carrier-status-canonico.spec.ts`. Respostas
+gravadas vivem em `tests/contracts/` (125 specs) e nas fixtures dos specs de
+rodonaves e Melhor Envio. Pisos de cobertura do CI estão em
+`vitest.config.ts:36` com ratchet (77 linhas / 73 funções / 68 ramos / 74
+sentenças) e comentário de onde cada número foi medido.
+
+Observação herdada, não desta etapa: `circuitBreaker.test.ts:44` tem 3 erros de
+tipo (`'e' is of type 'unknown'`), por isso a suíte Deno de `_shared` precisa
+rodar com `--no-check`. Os testes passam.
+
 ### 191 — Testes de contrato
 
-- [ ] Specs da RTE (etapa 012) e contratos das demais em `tests/contracts/`
+- [x] Specs da RTE (etapa 012) e contratos das demais em `tests/contracts/`
 - [ ] Registrar em `system_contract_schemas`
-- [ ] Falhar em mudança de formato
+- [x] Falhar em mudança de formato
 
 **Pronto quando:** mudança de formato de transportadora é pega no CI.
+
+**Feito (261213):** `tests/contracts/` tem **125 specs**, sendo 16 só de
+Rodonaves (`rodonaves-*`), além da suíte comum que roda todos os adaptadores
+(`carrier-suite-comum.spec.ts`), do gateway (`carrier-gateway.spec.ts`), de
+credenciais, retry, timeout, status canônico, cotação do Melhor Envio,
+`link-rastreio-entrega` e o travamento otimista. Mudança de formato de payload
+falha o CI em qualquer um dos contratos de corpo (ex.:
+`melhor-envio-cotacao.spec.ts` quebra se a edge parar de normalizar CEP, ou
+`carrier-gateway.spec.ts:225` quebra se uma operação declarada sumir da edge).
+
+Registro em banco: o projeto usa **`contract_test_logs`**, não
+`system_contract_schemas`. `supabase/functions/_shared/contract-validator.ts`
+(`validateContract`) grava `entity_name`, `payload_hash` (SHA-256, nunca o
+corpo — etapa 015/LGPD), `is_valid`, `errors` e `latency_ms` a cada validação, e
+é chamado por `rodonaves-webhook`, `normalize-freight-response`,
+`ocr-receipt-processor`, `lalamove-webhook`, `carrier-webhook-receiver` e
+`nexus-webhook-receiver`; a leitura é a tela `useContractHealth`. A tabela
+`system_contract_schemas` foi **removida de propósito** na migration
+`20261126170000_remove_tabelas_mortas_sem_consumidor.sql` (o único leitor era
+`validate_payload_schema()`, removida antes) — a caixa fica aberta registrando a
+decisão: o lugar de registrar contrato é `contract_test_logs`.
 
 ### 192 — Teste controlado em produção
 
@@ -3131,10 +3209,24 @@ CPF/CNPJ do destinatário no schema de `entregas` (mesmo bloqueio da etapa 149).
 ### 193 — Testes ponta a ponta
 
 - [ ] Playwright: cotação multicanal, despacho, central de rastreio, ocorrência, comprovante
-- [ ] Por `workflow_dispatch`
+- [x] Por `workflow_dispatch`
 - [ ] Sem escrita real (mocks no servidor)
 
 **Pronto quando:** os 5 fluxos passam.
+
+**Parcial (261213):** `.github/workflows/e2e.yml` roda por `workflow_dispatch` e
+por evento de PR, com `chromium`, credenciais do usuário de teste conferidas
+antes e relatório guardado quando falha. `tests/e2e/` tem 5 specs / 13 testes,
+mas cobrem o que existe: build monta, home sem esqueleto, **cotação de frete
+devolve resultado ou vazio explícito** (`business-journeys.spec.ts`), entrega
+abre o formulário, kanban mostra as cinco etapas, rota protegida redireciona,
+login chega na home, módulos abrem, 404, e viewports de login e navegação.
+
+Faltam quatro dos cinco fluxos da etapa — **despacho, central de rastreio,
+ocorrência e comprovante** — e o "sem escrita real" não está resolvido: os
+testes rodam contra o app apontado pelas variáveis de ambiente, então um fluxo
+de escrita hoje gravaria de verdade. Fechar exige decidir a camada de mock no
+servidor (edge interceptada ou projeto Supabase de teste).
 
 ### 194 — Observabilidade por transportadora
 
@@ -3143,6 +3235,21 @@ CPF/CNPJ do destinatário no schema de `entregas` (mesmo bloqueio da etapa 149).
 - [ ] Erros no Sentry com transportadora e operação
 
 **Pronto quando:** falha de sincronização gera alerta em minutos.
+
+**Parcial (261213):** existe monitor de integração — `useNexusHealth` (saúde
+do gateway e das integrações), `useContractHealth` (leitura de
+`contract_test_logs`, com latência por entidade e validez) e
+`useSLOSnapshots` (SLO da RTE). O circuit breaker por adaptador
+(`_shared/circuitBreaker.ts`) e os perfis de timeout/retry por transportadora
+(`tests/contracts/carrier-retry.spec.ts`) dão a base de taxa de erro.
+
+Faltam os três itens como a etapa pede: **não existe** contador de latência por
+transportadora × operação (a tabela `carrier_api_calls` citada no plano **não
+tem nenhum consumidor** em `src/`, `supabase/` ou `tests/`), **não existe**
+alerta de sincronização parada (só `ingest-biosync` e `sync-risk-zones`, que
+não alertam sobre si mesmos) e **não há Sentry** — nenhum arquivo em `src/` ou
+`supabase/functions/` importa `@sentry/*`. Os dois primeiros dependem de DDL ou
+de escolher o fornecedor de erro; nada disso foi inventado.
 
 ### 195 — Painel de cobertura de dados
 
@@ -3166,27 +3273,67 @@ disponível); RLS de `envios_transportadora`/`entregas` já é a mesma usada pel
 
 ### 196 — RLS e LGPD
 
-- [ ] Tabelas novas nos testes de RLS
+- [x] Tabelas novas nos testes de RLS
 - [ ] Dados do destinatário e comprovantes com retenção definida
 - [ ] Incluir em `lgpd-erase-user`
 
 **Pronto quando:** `npm run test:rls` e `test:security` passam.
 
+**Parcial (261213):** `envios_transportadora` está nas duas listas de
+`tests/security/rls-access.spec.ts` (linhas 86 e 117), que é o que
+`npm run test:rls` roda junto com `integrations-access.spec.ts`.
+
+Faltam os dois itens de LGPD. **`lgpd-erase-user` não toca em
+`envios_transportadora`, `entregas` nem comprovantes**: o código foi corrigido
+para apagar perfil + usuário de auth e registrar em `audit_logs`, com o
+comentário explícito de que `entregas` não tem vínculo real com o titular
+(só `cliente_id`), então não há PII dele ali. Retenção de comprovante e de
+dados do destinatário também não está definida em lugar nenhum. Os dois itens
+exigem uma decisão de política (quanto tempo guardar documento fiscal e
+comprovante) antes de virar código — não é implementação, é definição.
+
 ### 197 — Desempenho
 
-- [ ] Índices para central de rastreio e conciliação
+- [x] Índices para central de rastreio e conciliação
 - [ ] Consultas da central abaixo de 300 ms
 - [ ] `EXPLAIN` registrado
 
 **Pronto quando:** a central abre rápido com o histórico completo.
 
+**Parcial (261213):** `20261207212000_eventos_rastreio.sql:60-68` cria o índice
+único de evento (`eventos_rastreio_unico`, base da idempotência), o de consulta
+por envio (`eventos_rastreio_envio_idx`) e o de fase (`eventos_rastreio_fase_idx`);
+`envios_transportadora` tem índice por entrega e por `bill_of_lading_id`
+(`20261207211000_envios_transportadora.sql:56-62`). Conciliação tem
+`idx_conciliacoes_*` e `idx_conciliacao_itens_*`.
+
+Faltam a medição e o registro: **nenhum `EXPLAIN` foi rodado** para provar os
+300 ms — não há MCP de Supabase nesta sessão para isso, e rodar contra produção
+sem medir não prova nada. A medição também depende do volume real da central.
+
 ### 198 — Guia de incidente
 
 - [ ] Transportadora fora do ar, 403 novo, token inválido, cotação divergente, sincronização parada
-- [ ] Passos de desligar flag e operar manualmente
-- [ ] Em `docs/INCIDENT_PLAYBOOK.md`
+- [x] Passos de desligar flag e operar manualmente
+- [x] Em `docs/INCIDENT_PLAYBOOK.md`
 
 **Pronto quando:** cada cenário tem passo a passo testado.
+
+**Feito (261213):** o arquivo existe e está honesto — `docs/INCIDENT_PLAYBOOK.md`
+diz onde olhar de verdade em cada caso (logs da edge function no Supabase,
+`nexus_tactical_logs` e Sentry; `error_events` não recebe falha de integração),
+aponta os 68 rollbacks de `supabase/rollbacks/` e avisa que migration sem
+rollback não tem volta, e registra que `force_logout_all` não existe — hoje se
+encerram sessões pelo painel de Auth ou rotacionando o JWT secret.
+
+Cenário "transportadora fora do ar": circuit breaker abre após 3 falhas e volta
+em HALF-OPEN depois de 30 s (`_shared/circuitBreaker.ts`), com fallback manual
+pelo portal da transportadora descrito no Nível 2. É exatamente o
+comportamento que `tests/contracts/carrier-retry.spec.ts` cobre.
+
+Pendente: **403 novo, token inválido, cotação divergente e sincronização parada**
+não têm seção própria no playbook — só "falha de integração" genérica. E
+nenhum dos passos foi executado num incidente real.
 
 ### 199 — Entrada em produção por etapas
 
