@@ -14,6 +14,10 @@ vi.mock("@/hooks/logistics/useRodonavesTracking", () => ({
   useRodonavesTracking: () => rteMock,
 }));
 
+vi.mock("@/hooks/security/useFeatureFlags", () => ({
+  useFeatureFlag: () => false,
+}));
+
 vi.mock("@/components/common/ConfirmProvider", () => ({
   useConfirm: () => ({ confirm: vi.fn() }),
 }));

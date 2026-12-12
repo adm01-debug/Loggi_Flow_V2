@@ -517,6 +517,7 @@ export default function Clientes() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <RTECustomerSync
+              cliente={form}
               onCustomerFound={(data) => {
                 setForm({
                   ...emptyForm,

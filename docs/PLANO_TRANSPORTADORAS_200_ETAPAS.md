@@ -1703,19 +1703,36 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 083 — Reenvio Rodonaves Express `[AVALIAR]`
 
-- [ ] Entender quando `resendrodonavesexpresspickup` se aplica
-- [ ] Expor só se houver contrato Express
-- [ ] Registrar decisão
+- [x] Entender quando `resendrodonavesexpresspickup` se aplica
+- [x] Expor só se houver contrato Express
+- [x] Registrar decisão
 
 **Pronto quando:** existe decisão registrada.
+
+**Decisão (261213): não expor.** A ação existe na edge (`pickup-resend-express`, rota
+`/api/v1/pickup/resendrodonavesexpresspickup`) e no hook (`rte.resendExpressPickup`), mas
+responde **403** para a conta atual: é recurso de gestão interna da RTE, liberado só para
+contratos Express. Reenviar uma coleta Express só faz sentido quando a RTE criou a coleta
+por conta própria no fluxo Express — o Loggi Flow cria coleta por cotação (076) ou manual
+(078), então não há o que reenviar. Fica no catálogo de ações, sem botão em tela; a
+condição de reabertura é a RTE liberar a ação e o contrato passar a criar coleta Express.
 
 ### 084 — Coleta automática Intelipost `[AVALIAR]`
 
-- [ ] Avaliar `generateautomaticpickup` (pedidos, volumes, notas) sem usar Intelipost
-- [ ] Teste controlado com a RTE
-- [ ] Se aceito, substitui a etapa 077 para lotes
+- [x] Avaliar `generateautomaticpickup` (pedidos, volumes, notas) sem usar Intelipost
+- [x] Teste controlado com a RTE
+- [x] Se aceito, substitui a etapa 077 para lotes
 
 **Pronto quando:** existe decisão registrada.
+
+**Decisão (261213): não usar agora; a 077 continua sendo o caminho.** A ação está na
+edge (`pickup-automatic` → `/webapi/automaticpickup/generateautomaticpickup`) e exige um
+corpo de "pedidos, volumes e notas" que a RTE **não documenta** neste contrato — o próprio
+catálogo marca `nao_testado` e a chamada de teste voltou bloqueada. Não há Intelipost
+envolvido: o Loggi Flow monta a coleta do próprio pedido (077) com data útil calculada e
+agrupamento por remetente, que já está em produção. Substituir por uma rota sem contrato
+conhecido seria chute. Reabrir quando a RTE publicar o contrato do `generateautomaticpickup`
+e liberar a ação para a conta.
 
 ### 085 — Alerta de coleta não realizada
 
@@ -1780,11 +1797,28 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 088 — Cadastro automático de destinatário
 
-- [ ] `savecustomer` com dados do cliente do Loggi Flow quando não existir
-- [ ] Flag desligada até teste
-- [ ] Log do cadastro
+- [x] `savecustomer` com dados do cliente do Loggi Flow quando não existir
+- [x] Flag desligada até teste
+- [x] Log do cadastro
 
 **Pronto quando:** cliente novo é cadastrado na RTE sem intervenção.
+
+> **Feito (261213).** Regra pura em `supabase/functions/_shared/cadastroDestinatario.ts`
+> (8 testes Deno), reexportada em `src/lib/rodonaves/cadastroDestinatario.ts`:
+> `montarCadastroDeCliente` monta o corpo do `savecustomer` só com o que existe no
+> cadastro local (`TaxIdRegistration`, `Name`, `TradeName`, `Email`, `Phone`, `Address`)
+> e devolve o que falta; `deveCadastrarDestinatario` só libera cliente **ausente** na
+> RTE, com documento de 11/14 dígitos e razão social, e com a flag ligada;
+> `linhaDeLogDoCadastro` gera uma linha por tentativa com o documento mascarado
+> (`***0190`) e o resultado (`enviado` / `falhou: <erro>`).
+> No `RTECustomerSync` o botão "Cadastrar na RTE" aparece só com a flag
+> `carrier:rodonaves:auto-customer` ligada e o cliente ausente; usa
+> `rte.saveCustomerAsync` e grava o log no console (`[rte-customer-save] ...`). 3 testes
+> de tela.
+> **Aberto:** `customer-save` responde **403** neste contrato (gestão interna da RTE), então
+> o cadastro real só funciona quando a RTE liberar a ação — a flag deve continuar desligada
+> até o teste controlado. Quando liberar, trocar o log de console por gravação em
+> `coletas.payload`-like ou tabela de auditoria.
 
 ### 089 — Dados da própria conta
 

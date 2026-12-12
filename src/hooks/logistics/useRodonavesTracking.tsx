@@ -583,6 +583,8 @@ export function useRodonavesTracking() {
 
     // ===== CUSTOMER =====
     saveCustomer: saveCustomerMutation.mutate,
+    // Etapa 088: o cadastro automatico precisa do resultado para deixar o log.
+    saveCustomerAsync: saveCustomerMutation.mutateAsync,
     getCustomerById: getCustomerByIdMutation.mutate,
     listCustomers: listCustomersMutation.mutate,
     // Etapa 087: registra o documento consultado antes de buscar o cliente.
