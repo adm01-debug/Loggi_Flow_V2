@@ -187,6 +187,20 @@ As 200 etapas trazem a lista completa; abaixo as seis decisões que organizam to
 
 ---
 
+> **Terceiro lote, 2026-12-13** (arquivo conferido antes do checkmark):
+>
+> | Etapa | O que foi conferido |
+> | --- | --- |
+> | 032 | `useNavigationHistory.tsx:285` + `routeParents.ts:2` — pai declarado vence a heurística de segmento |
+> | 038 | `Coletas.tsx:178` e `Envios.tsx:345` — formulário mora na URL (`?coleta=1`, `?envio=novo`), salvar troca a entrada |
+> | 123 | `OfflineBanner.tsx:9` — aviso diz o que continua funcionando e o que está em fila |
+> | 124 | `App.tsx:53` + `pages/Pendencias.tsx:15` — fila de operações sem conexão com tela própria |
+> | 133 | `MobileBottomNav.tsx:111` + `KeyboardShortcutsHelp.tsx:39` — guia de atalhos alcançável no celular |
+> | 170 | `useUrlState.ts:14` — valor da tela mora na URL, lido com padrão e gravado sem recarregar |
+> | 175 | `useTabNaUrl.ts:5` + `Configuracoes.tsx:54` — `?tab=` abre a aba certa |
+> | 176 | `usePeriodoNaUrl.ts:15` — período em `?de=&ate=` no formato do link |
+> | 189 | `MotionSeguro.tsx:6` — animação em JS respeita redução de movimento |
+
 > **Segundo lote, 2026-12-13** (mesmo critério do lote anterior: arquivo aberto e comportamento conferido):
 >
 > | Etapa | O que foi conferido |
@@ -273,13 +287,13 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | ✅ 029 | Voltar no 404 | `NotFound.tsx:119-127` usa `navigate(-1)` cru, que não faz nada em acesso direto: usar `goBack`, oferecer início e busca | 404 nunca fica sem saída |
 | ✅ 030 | Voltar no ErrorBoundary | `ErrorBoundary.tsx:40-45` faz `history.back()` + reset em 100ms e pode voltar ao próprio erro; checar histórico e cair em `/` | "Voltar ao Seguro" nunca repete a tela quebrada |
 | 031 | Ícone e texto padronizados | `ArrowLeft` para rota (`PageBackButton.tsx:40`, `Header.tsx:112`, `MobileBottomNav.tsx:151`, `NotFound.tsx:125`), `ChevronLeft` só para passo de wizard (hoje em `ErrorBoundary.tsx:93` e `OnboardingWizard.tsx:349`); texto "Voltar para <destino>" legível (hoje há "Voltar para Central_Node", `RastreamentoRealTime.tsx:251`) | Nenhuma variação fora do padrão |
-| 032 | Voltar em páginas de detalhe | Páginas com pai claro (`/rastreamento/:id`, `admin/*`, `conciliacao/*`, `cotacao-multicanal/*`, `dashboard-cotacoes/*`) declaram `parent` no registro e o Voltar usa esse destino | Voltar leva ao pai, não a uma tela aleatória |
+| ✅ 032 | Voltar em páginas de detalhe | Páginas com pai claro (`/rastreamento/:id`, `admin/*`, `conciliacao/*`, `cotacao-multicanal/*`, `dashboard-cotacoes/*`) declaram `parent` no registro e o Voltar usa esse destino | Voltar leva ao pai, não a uma tela aleatória |
 | 033 | Voltar com filtro preservado | Voltar para uma listagem restaura filtro, página e ordenação (depende da Fase 9) | Volta para a mesma linha que o usuário estava vendo |
 | 034 | Voltar de wizard | Dentro de fluxo multi-etapa, Voltar recua uma etapa, não sai do fluxo; sair pede confirmação (Fase 5) | Nenhum passo perdido por engano |
 | 035 | Voltar fecha modal | Com o estado do modal na URL (Fase 4), Voltar fecha o modal em vez de sair da página | Voltar com modal aberto nunca "pula" a tela |
 | 036 | Direção da animação | `PageTransition.tsx:36-39` lê `direction`, mas sua instância do hook tem `directionRef` próprio (`useNavigationHistory.tsx:68,144`) e recebe sempre `"none"`; com o provider (013), a animação passa a seguir ir/voltar | Transição comunica o sentido da navegação |
 | ✅ 037 | Estado desabilitado coerente | Hoje `PageBackButton.tsx:21` retorna `null` quando não pode voltar e `Header.tsx:105` renderiza o botão desabilitado com `opacity-30`; um só comportamento | Não há botão fantasma em nenhuma tela |
-| 038 | Voltar após salvar | Depois de salvar, ir para a listagem com `replace`, para o Voltar não reabrir o formulário enviado | Voltar após salvar não ressubmete nem confunde |
+| ✅ 038 | Voltar após salvar | Depois de salvar, ir para a listagem com `replace`, para o Voltar não reabrir o formulário enviado | Voltar após salvar não ressubmete nem confunde |
 | 039 | Voltar na busca | Resultado da busca abre o destino e o Voltar retorna à tela de origem, não à busca vazia | Fluxo de busca sem loop |
 | 040 | Voltar em links externos | `window.open` para etiqueta, comprovante e rastreio do parceiro em nova aba (com `noopener`), para o contexto não ser perdido | Nenhum link externo rouba a aba do app |
 | 041 | Voltar no rastreio público | `/rastrear` (rota pública) oferece retorno coerente para quem não está logado | Cliente final não fica preso na tela |
@@ -483,8 +497,8 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 | 120 ✅ | Uma barra de navegação, honesta | Havia duas (`NavigationProgressBar` e `GlobalLoadingBar`); `GlobalLoadingBar` foi removida de `MainLayout.tsx`, só `NavigationProgressBar` (`App.tsx`) permanece | Uma barra, aparecendo quando há espera de verdade |
 | 121 ✅ | Anúncio da troca de tela | `useRouteAnnouncer` (`LiveRegion.tsx:72`) agora é consumido em `App.tsx:152`, com nome da tela vindo de `nomeDaTela.ts` (fonte única do menu) | Leitor de tela anuncia a tela nova em todas as rotas |
 | ✅ 122 | Volta ao topo previsível | Entrar numa tela nova começa no topo; voltar retoma a posição anterior (regra única, sem salto duplo) | Nenhuma tela abre no meio sem motivo |
-| 123 | Aviso de offline útil | `OfflineBanner` informa o que ainda funciona e o que está em fila (apoiado na fila de operações pendentes) | Usuário em área sem sinal sabe o que esperar |
-| 124 | Fila de pendências visível | Tela ou painel que mostra operações aguardando conexão, com reenviar e descartar | Nada fica "salvo" sem o usuário saber |
+| ✅ 123 | Aviso de offline útil | `OfflineBanner` informa o que ainda funciona e o que está em fila (apoiado na fila de operações pendentes) | Usuário em área sem sinal sabe o que esperar |
+| ✅ 124 | Fila de pendências visível | Tela ou painel que mostra operações aguardando conexão, com reenviar e descartar | Nada fica "salvo" sem o usuário saber |
 | ✅ 125 | Atualização de versão discreta | `UpdatePrompt` avisa que há versão nova sem interromper a tarefa, e aplica no próximo momento seguro | Atualização não derruba formulário aberto |
 | ✅ 126 | Convite para instalar no momento certo | `InstallPrompt` só após uso recorrente, dispensável e lembrado | Nenhum convite no primeiro minuto |
 | 127 | Alvos e foco visíveis | Contorno de foco visível em todos os controles de navegação (menu, Voltar, trilha, bottom nav), inclusive em fundo escuro | Navegação por teclado é visível em qualquer tema |
@@ -499,7 +513,7 @@ Hoje existem dois diálogos de busca montados ao mesmo tempo, ambos escutando Ct
 | --- | --- | --- | --- |
 | 131 ✅ | Uma busca só | `GlobalSearch` (`Header.tsx:172`) e `SearchCommand` (`MainLayout.tsx:125`) eram dois diálogos sobre o mesmo `useGlobalSearch`, ambos registrando Ctrl+K; `SearchCommand` também renderizava um botão de busca em fluxo, solto na tela. Uso de `SearchCommand` já tinha sido removido de `MainLayout` (acesso no celular migrou para `MobileBottomNav` via `abrirBusca`, etapa 137), mas o arquivo e o teste ficaram órfãos — removidos nesta etapa | Ctrl+K abre uma busca e não há botão órfão na página |
 | 132 | Atalho não dispara ao digitar | `useKeyboardShortcut` (`useKeyboardShortcuts.ts:30-60`) não checa o elemento em foco: Alt+N dentro de um campo de texto navega e perde o que foi escrito; ignorar quando o foco está em campo editável | Digitar nunca leva o usuário para outra tela |
-| 133 | Atalhos documentados e visíveis | `KeyboardShortcutsHelp` abre por atalho descoberto (hoje a lista vive em `shortcutsList`, `useKeyboardShortcuts.ts:12-19`), com os atalhos reais, incluindo Voltar e busca | Usuário descobre os atalhos sem ler código |
+| ✅ 133 | Atalhos documentados e visíveis | `KeyboardShortcutsHelp` abre por atalho descoberto (hoje a lista vive em `shortcutsList`, `useKeyboardShortcuts.ts:12-19`), com os atalhos reais, incluindo Voltar e busca | Usuário descobre os atalhos sem ler código |
 | 134 | Alt+→ coerente | Hoje `navigate(1)` avança no histórico sem checar se há para onde; usar a pilha do provider e desabilitar quando não houver | Avançar nunca é um atalho morto |
 | 135 ✅ | Busca que abre o registro | `useGlobalSearch.tsx:169-184` já devolve `/envios/:id` e `/coletas/:id` (rotas das etapas 068–069) e `GlobalSearch.tsx` navega direto para lá; `Envios.tsx`/`Coletas.tsx` leem o `:id` via `useParams` e abrem o registro | Achar pelo número leva ao registro, não à lista |
 | 136 | Busca que encontra telas | Além de registros, a busca lista rotas do registro (Fase 1), com seção e permissão respeitadas | "Onde configuro frete?" resolve na busca |
@@ -563,13 +577,13 @@ Quase nada do estado da tela está no endereço: 6 usos de parâmetros de URL em
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
 | 169 | Regra do que vai para o endereço | Filtro, busca, página, ordenação, aba e modal vão para a URL; rascunho de formulário não | Critério escrito e seguido pelos lotes seguintes |
-| 170 | Ferramenta de estado na URL | `useUrlState(chave, padrão)` que lê e grava parâmetros sem recarregar nem sujar o histórico (um registro por mudança relevante) | Disponível para as listagens |
+| ✅ 170 | Ferramenta de estado na URL | `useUrlState(chave, padrão)` que lê e grava parâmetros sem recarregar nem sujar o histórico (um registro por mudança relevante) | Disponível para as listagens |
 | 171 | Filtros no endereço — lote 1 | Envios, Coletas, Ocorrências | Operador manda "a fila de hoje filtrada" por link |
 | 172 | Filtros no endereço — lote 2 | Clientes, Fornecedores, Transportadoras | — |
 | 173 | Filtros no endereço — lote 3 | Central de Rastreamento, Dashboard de Cotações, Conciliação, Painel OTIF | — |
 | 174 | Página e ordenação no endereço | Paginação e ordenação das listagens entram na URL, junto com a Fase 7 do plano anterior (paginação no servidor) | Voltar para uma lista mantém página e ordem |
-| 175 | Abas no endereço | Das 286 instâncias de abas, apenas 7 são controladas; migrar as abas das telas principais para `?tab=` | Link abre direto na aba certa |
-| 176 | Período no endereço | Seletor de datas dos painéis grava o período na URL | Relatório pode ser compartilhado com o mesmo período |
+| ✅ 175 | Abas no endereço | Das 286 instâncias de abas, apenas 7 são controladas; migrar as abas das telas principais para `?tab=` | Link abre direto na aba certa |
+| ✅ 176 | Período no endereço | Seletor de datas dos painéis grava o período na URL | Relatório pode ser compartilhado com o mesmo período |
 | 177 | Login devolve ao destino | `ProtectedRoute` não guarda a rota pretendida e `Auth` sempre manda para `/`: gravar o destino e voltar a ele após entrar | Link recebido por e-mail abre a tela certa depois do login |
 | 178 | Sessão expirada retoma | `useSessionTimeout.ts:74-76` chama `signOut()` direto quando expira, e o diálogo só existe para o aviso prévio (`SessionTimeoutWarning.tsx:17`): guardar rota e parâmetros, avisar e, ao reautenticar, voltar para onde estava | Expirar não custa o trabalho em andamento |
 | 179 | Sessão sincronizada entre abas | Sair em uma aba reflete nas outras (hoje não há `BroadcastChannel` nem escuta de armazenamento) | Sair em uma aba não deixa outra "logada" |
@@ -588,7 +602,7 @@ Existe um painel de preferências completo (densidade, tema, alto contraste, mov
 | --- | --- | --- | --- |
 | 187 | Tamanho de fonte vale no shell | As quatro opções de tamanho (`AccessibilitySettings.fontSize`) afetam menu, trilha, barra inferior e cabeçalho, sem cortar texto nem quebrar o layout | Com fonte grande, todo rótulo de navegação continua legível |
 | 188 | Alto contraste no shell | A opção de alto contraste muda de verdade os elementos de navegação (hoje o tema de alto contraste tem tokens contraditórios) | Menu e trilha passam na verificação de contraste nos dois temas |
-| 189 | Movimento reduzido no shell | A opção de reduzir movimento desliga transições de página, animações de menu, botão flutuante e brilho da barra de carregamento | Nenhum movimento involuntário para quem pediu menos |
+| ✅ 189 | Movimento reduzido no shell | A opção de reduzir movimento desliga transições de página, animações de menu, botão flutuante e brilho da barra de carregamento | Nenhum movimento involuntário para quem pediu menos |
 | 190 | Densidade aplicada ao menu | As três densidades valem para menu, barra inferior e cabeçalho, não só para tabelas | Operador com tela pequena cabe mais itens |
 | 191 | Preferências alcançáveis | O painel só existe dentro de Configurações; levar as opções de acessibilidade também para o menu do usuário no cabeçalho | Ajuste de acessibilidade em dois cliques |
 | 192 | Preferências por usuário, não por navegador | Garantir que as escolhas acompanham a conta (e não só o aparelho), com padrão vindo do sistema operacional | Trocar de máquina mantém a configuração |
