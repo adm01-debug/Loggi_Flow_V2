@@ -31,6 +31,10 @@ import {
   validarCpf,
 } from "./documentoBr.ts";
 import { interpretarErroBraspress } from "./braspressErros.ts";
+import {
+  lerLimitePesoAereoKg,
+  validarPesoPorModal,
+} from "./braspressLimites.ts";
 import { normalizarTimelineBraspress } from "./braspressTracking.ts";
 
 type CorpoBuilder = (input: unknown) => Record<string, unknown>;
@@ -326,6 +330,13 @@ function corpoCotacaoBraspress(input: unknown): Record<string, unknown> {
   if (!Number.isFinite(tipoFrete) || ![1, 2, 3].includes(tipoFrete)) {
     throw erroPayloadInvalido("tipoFrete deve ser 1 (CIF), 2 (FOB) ou 3 (consignado)");
   }
+
+  const excessoDePeso = validarPesoPorModal({
+    modal: dados.modal,
+    pesoKg: dados.peso,
+    limiteAereoKg: lerLimitePesoAereoKg(lerEnv("BRASPRESS_PESO_MAX_AEREO_KG")),
+  });
+  if (excessoDePeso) throw erroPayloadInvalido(excessoDePeso);
 
   const cubagem = cubagemEmMetros(dados.cubagem);
   if (cubagem.some((item) => item.comprimento === 0 || item.largura === 0 || item.altura === 0)) {
