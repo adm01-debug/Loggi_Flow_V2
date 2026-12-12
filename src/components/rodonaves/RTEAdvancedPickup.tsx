@@ -9,6 +9,7 @@ import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { Truck, Plus, Loader2, CalendarDays, RefreshCw, Zap, FileText } from 'lucide-react';
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
+import { RTECepAutoFill } from "./RTECepAutoFill";
 
 const PICKUP_VAZIO = {
     senderTaxId: '', recipientTaxId: '', pickupDate: '',
@@ -202,7 +203,18 @@ export function RTEAdvancedPickup() {
               <div><Label>Cidade *</Label><Input value={pickupForm.city} onChange={e => setPickupForm(p => ({ ...p, city: e.target.value }))} /></div>
               <div><Label>UF *</Label><Input value={pickupForm.state} onChange={e => setPickupForm(p => ({ ...p, state: e.target.value }))} maxLength={2} /></div>
             </div>
-            <div><Label>CEP *</Label><Input value={pickupForm.zipCode} onChange={e => setPickupForm(p => ({ ...p, zipCode: e.target.value }))} /></div>
+            <RTECepAutoFill
+              label="CEP *"
+              valorInicial={pickupForm.zipCode}
+              onAddressFound={(endereco) => setPickupForm((p) => ({
+                ...p,
+                zipCode: endereco.cep,
+                street: p.street || endereco.rua || '',
+                neighborhood: p.neighborhood || endereco.bairro || '',
+                city: p.city || endereco.cidade || '',
+                state: p.state || endereco.uf || '',
+              }))}
+            />
             <div className="grid grid-cols-3 gap-3">
               <div><Label>Volumes</Label><Input value={pickupForm.volumes} onChange={e => setPickupForm(p => ({ ...p, volumes: e.target.value }))} type="number" /></div>
               <div><Label>Peso (kg)</Label><Input value={pickupForm.weight} onChange={e => setPickupForm(p => ({ ...p, weight: e.target.value }))} type="number" /></div>
