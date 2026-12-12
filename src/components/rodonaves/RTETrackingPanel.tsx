@@ -13,6 +13,7 @@ import {
   useRodonavesTracking,
   RODONAVES_STATUS_MAP,
 } from "@/hooks/logistics/useRodonavesTracking";
+import { RTEHistoricoRastreio } from "./RTEHistoricoRastreio";
 import {
   Search,
   Loader2,
@@ -22,6 +23,7 @@ import {
   MapPin,
   Clock,
   FileText,
+  History,
 } from "lucide-react";
 
 export function RTETrackingPanel() {
@@ -180,7 +182,7 @@ export function RTETrackingPanel() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="grid grid-cols-5 w-full">
+        <TabsList className="grid grid-cols-6 w-full">
           <TabsTrigger value="single">
             <Search className="w-3 h-3 mr-1" />
             Individual
@@ -200,6 +202,10 @@ export function RTETrackingPanel() {
           <TabsTrigger value="occurrence">
             <FileText className="w-3 h-3 mr-1" />
             Ocorrências
+          </TabsTrigger>
+          <TabsTrigger value="history">
+            <History className="w-3 h-3 mr-1" />
+            Trilha
           </TabsTrigger>
         </TabsList>
 
@@ -440,6 +446,9 @@ export function RTETrackingPanel() {
             Buscar por Ocorrências
           </Button>
           {renderBatchResults(rte.batchByOccurrenceResult)}
+        </TabsContent>
+        <TabsContent value="history" className="space-y-4">
+          <RTEHistoricoRastreio />
         </TabsContent>
       </Tabs>
     </div>

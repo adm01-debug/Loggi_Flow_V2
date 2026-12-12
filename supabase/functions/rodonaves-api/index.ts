@@ -1,5 +1,8 @@
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+/** Cliente sem schema gerado: as tabelas novas (etapa 014/015) não estão em types.ts aqui. */
+type SupabaseAdmin = ReturnType<typeof createClient<any, "public", "public">>;
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
@@ -61,6 +64,7 @@ import {
   eventosCrus,
   eventosOrdenados,
   identificadoresDeRastreio,
+  linhasDeEventos,
   mascararIdentificador,
   parametrosDeRastreio,
   rastrearComCadeia,
@@ -98,6 +102,66 @@ async function carregarDicionarioRodonaves(): Promise<DicionarioCodigos> {
     });
     return DICIONARIO_VAZIO;
   }
+}
+
+/**
+ * Etapa 051 — garante o envio da entrega em `envios_transportadora`.
+ *
+ * A tabela da etapa 014 é a dona natural dos eventos de rastreio: um envio por
+ * despacho, protocolo como chave. Reentrega cria outro envio em vez de
+ * sobrescrever o histórico do anterior.
+ */
+async function garantirEnvioDaEntrega(
+  supabase: SupabaseAdmin,
+  entrega: {
+    id: string;
+    codigo_rastreamento?: string | null;
+    transportadora_id?: string | null;
+  },
+): Promise<string | null> {
+  const { data: vigente } = await supabase
+    .from("envios_transportadora")
+    .select("id")
+    .eq("entrega_id", entrega.id)
+    .is("deleted_at", null)
+    .is("cancelado_em", null)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (vigente?.id) return String(vigente.id);
+  if (!entrega.transportadora_id) return null;
+  const protocolo = entrega.codigo_rastreamento?.trim() || null;
+  const { data: criado, error } = await supabase
+    .from("envios_transportadora")
+    .insert({
+      entrega_id: entrega.id,
+      transportadora_id: entrega.transportadora_id,
+      protocolo,
+      status_normalizado: "em_transito",
+    })
+    .select("id")
+    .maybeSingle();
+  if (error) {
+    // 23505 = já existe envio vivo com este protocolo: reaproveita em vez de
+    // derrubar o sync inteiro.
+    if ((error as { code?: string }).code === "23505" && protocolo) {
+      const { data: porProtocolo } = await supabase
+        .from("envios_transportadora")
+        .select("id")
+        .eq("transportadora_id", entrega.transportadora_id)
+        .eq("protocolo", protocolo)
+        .is("deleted_at", null)
+        .limit(1)
+        .maybeSingle();
+      if (porProtocolo?.id) return String(porProtocolo.id);
+    }
+    log.warn("[rodonaves-api] Não foi possível criar o envio do rastreio", {
+      entrega: entrega.id,
+      erro: error.message,
+    });
+    return null;
+  }
+  return criado?.id ? String(criado.id) : null;
 }
 
 import {
@@ -2581,6 +2645,48 @@ Deno.serve(async (req) => {
             const newStatus = statusDoEvento(ultimo);
             const descricaoEvento =
               ultimo?.descricao ?? ultimo?.evento.label ?? null;
+
+            // Etapa 051: persiste a trilha (etapa 015) e o envio (etapa 014).
+            // Antes só `entregas.status` mudava: o histórico de fases não
+            // existia e não havia como comparar o mesmo frete entre canais.
+            try {
+              const envioId = await garantirEnvioDaEntrega(supabase, entrega);
+              if (envioId) {
+                const linhas = linhasDeEventos(
+                  trackingData,
+                  envioId,
+                  dicionarioCodigos,
+                );
+                if (linhas.length > 0) {
+                  await supabase.from("eventos_rastreio").upsert(linhas, {
+                    onConflict: "envio_id,ocorrido_em,codigo_original",
+                    ignoreDuplicates: true,
+                  });
+                }
+                if (linhas.length > 0 || newStatus) {
+                  await supabase
+                    .from("envios_transportadora")
+                    .update({
+                      ...(newStatus ? { status_normalizado: newStatus } : {}),
+                      ...(linhas.length > 0
+                        ? {
+                            ultimo_evento_em: linhas[0].ocorrido_em,
+                            ultimo_evento_descricao: linhas[0].descricao,
+                          }
+                        : {}),
+                    })
+                    .eq("id", envioId);
+                }
+              }
+            } catch (trilhaErro) {
+              log.warn("[rodonaves-api] Falha ao gravar a trilha de rastreio", {
+                entrega: entrega.id,
+                erro:
+                  trilhaErro instanceof Error
+                    ? trilhaErro.message
+                    : String(trilhaErro),
+              });
+            }
             if (ultimo && newStatus && newStatus !== "ocorrencia") {
               if (newStatus !== entrega.status) {
                 await supabase

@@ -1069,9 +1069,24 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 051 — Cron de sincronização
 
-- [ ] A cada 30 min em horário comercial e 1 h fora dele (R14)
-- [ ] Usa `tracking/batch` por janelas de 1 dia para não truncar
-- [ ] Grava em `eventos_rastreio` e atualiza `envios_transportadora`
+- [ ] A cada 30 min em horário comercial e 1 h fora dele (R14) — **depende de `cron.schedule` (DDL)**
+- [ ] Usa `tracking/batch` por janelas de 1 dia para não truncar — **depende da etapa 052**
+- [x] Grava em `eventos_rastreio` e atualiza `envios_transportadora`
+
+> **Executado em 2026-12-12 (item 3).** `eventos_rastreio` (etapa 015) existia
+> particionada e **sem nenhum escritor**: o `sync-tracking` só mudava
+> `entregas.status` e criava `ocorrencias`, então o histórico de fases não
+> existia e a comparação entre canais (R16) ficava sem dado. Agora
+> `garantirEnvioDaEntrega()` reaproveita o envio vigente em
+> `envios_transportadora` (ou cria um com o protocolo da entrega, tolerando o
+> `23505` de protocolo repetido) e `linhasDeEventos()`/`eventoParaLinha()`
+> (`_shared/rodonaves-tracking.ts`) gravam a trilha com upsert idempotente
+> (`onConflict: envio_id,ocorrido_em,codigo_original`). Data do portal em
+> `dd/mm/aaaa hh:mm` é lida como Brasília (-03:00): interpretar como UTC
+> deslocava a trilha em 3 h e podia jogar evento para a partição do mês
+> anterior. Uma falha na trilha é registrada em log e **não** interrompe o
+> sync. Contrato em `tests/contracts/rodonaves-eventos-rastreio.spec.ts`
+> (12 casos).
 
 **Pronto quando:** o cron roda e o painel mostra a última sincronização.
 

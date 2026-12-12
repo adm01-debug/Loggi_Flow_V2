@@ -33,6 +33,8 @@ export interface EventoRastreio {
   readonly evento: RTENormalizedEvent;
   readonly descricao: string | null;
   readonly data: string | null;
+  /** Código exatamente como a RTE enviou (o normalizado perde zeros à esquerda). */
+  readonly codigoOriginal?: string | null;
 }
 
 /** Primeiro registro com eventos de um payload unitário ou de lote. */
@@ -99,6 +101,12 @@ export function eventosOrdenados(
         }).evento,
         descricao: typeof descricao === "string" ? descricao : null,
         data: typeof data === "string" ? data : null,
+        codigoOriginal: (() => {
+          const bruto = campo(evento, "eventCode") ?? campo(evento, "procedaCode");
+          return typeof bruto === "string" || typeof bruto === "number"
+            ? String(bruto)
+            : null;
+        })(),
       };
     });
 }
@@ -282,4 +290,88 @@ export async function rastrearComCadeia<T>(
     }
   }
   return { resultado: ultimo, usado: null, tentativas };
+}
+/**
+ * Etapa 051 — trilha persistida do rastreio.
+ *
+ * `eventos_rastreio` (etapa 015) nasceu particionada e nunca recebeu escrita:
+ * ate aqui o sync so atualizava `entregas.status` e `ocorrencias`, entao o
+ * historico de fases nao existia e a comparacao entre transportadoras (R16)
+ * ficava sem dado. A conversao fica aqui, pura, para o contrato de escrita
+ * ser testavel sem banco.
+ */
+function dataIsoDeEvento(texto: string | null): string | null {
+  if (texto === null || texto === "") return null;
+  const limpo = texto.trim();
+  if (limpo === "") return null;
+  // A RTE é brasileira e manda data local sem fuso: interpretar como UTC
+  // deslocaria a trilha em 3 horas e jogaria evento de fim de madrugada para
+  // a partição do mês anterior.
+  const semFuso = /^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?$/;
+  const comFuso = /(?:Z|[+-]\d{2}:?\d{2})$/i;
+  if (semFuso.test(limpo)) {
+    const comHora = /\d{2}:\d{2}/.test(limpo) ? limpo.replace(" ", "T") : `${limpo}T00:00:00`;
+    const parseado = Date.parse(`${comHora}-03:00`);
+    return Number.isFinite(parseado) ? new Date(parseado).toISOString() : null;
+  }
+  if (comFuso.test(limpo)) {
+    const direto = Date.parse(limpo);
+    return Number.isFinite(direto) ? new Date(direto).toISOString() : null;
+  }
+  const br = /^(\d{2})\/(\d{2})\/(\d{4})(?:[ T](\d{2}):(\d{2}))?/.exec(limpo);
+  if (!br) return null;
+  const [, dia, mes, ano, hora = "00", minuto = "00"] = br;
+  const parseado = Date.parse(`${ano}-${mes}-${dia}T${hora}:${minuto}:00-03:00`);
+  return Number.isFinite(parseado) ? new Date(parseado).toISOString() : null;
+}
+
+/** Linha pronta para upsert em `eventos_rastreio`. */
+export interface LinhaEventoRastreio {
+  readonly envio_id: string;
+  readonly ocorrido_em: string;
+  readonly codigo_original: string;
+  readonly codigo_normalizado: string;
+  readonly fase: string;
+  readonly descricao: string | null;
+  readonly motivo: string | null;
+  readonly fonte: string;
+  readonly raw: Record<string, unknown>;
+}
+
+/**
+ * Evento do rastreio -> linha de `eventos_rastreio`.
+ * Sem data ou sem codigo a linha e descartada: a particao depende de
+ * `ocorrido_em` e a unicidade depende do codigo.
+ */
+export function eventoParaLinha(
+  envioId: string,
+  evento: EventoRastreio,
+  fonte = "rodonaves-tracking",
+): LinhaEventoRastreio | null {
+  const codigo = (evento.codigoOriginal ?? evento.evento.rawCode).trim();
+  const ocorridoEm = dataIsoDeEvento(evento.evento.date ?? evento.data);
+  if (codigo === "" || ocorridoEm === null) return null;
+  return {
+    envio_id: envioId,
+    ocorrido_em: ocorridoEm,
+    codigo_original: codigo,
+    codigo_normalizado: evento.evento.rawCode.trim(),
+    fase: evento.evento.phase,
+    descricao: evento.descricao ?? evento.evento.label,
+    motivo: evento.evento.exception,
+    fonte,
+    raw: { ...evento.evento },
+  };
+}
+
+/** Linhas do payload inteiro, descartando o que nao tem data/codigo. */
+export function linhasDeEventos(
+  envioId: string,
+  payload: unknown,
+  dicionario: DicionarioCodigos = DICIONARIO_VAZIO,
+  fonte = "rodonaves-tracking",
+): LinhaEventoRastreio[] {
+  return eventosOrdenados(payload, dicionario)
+    .map((evento) => eventoParaLinha(envioId, evento, fonte))
+    .filter((linha): linha is LinhaEventoRastreio => linha !== null);
 }
