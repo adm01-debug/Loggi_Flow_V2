@@ -524,10 +524,10 @@ Quase nada do estado da tela está no endereço: 6 usos de parâmetros de URL em
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
-| 169 | Regra do que vai para o endereço | Filtro, busca, página, ordenação, aba e modal vão para a URL; rascunho de formulário não | Critério escrito e seguido pelos lotes seguintes |
+| ✅ 169 | Regra do que vai para o endereço | Filtro, busca, página, ordenação, aba e modal vão para a URL; rascunho de formulário não | Critério escrito e seguido pelos lotes seguintes |
 | ✅ 170 | Ferramenta de estado na URL | `useUrlState(chave, padrão)` que lê e grava parâmetros sem recarregar nem sujar o histórico (um registro por mudança relevante) | Disponível para as listagens |
 | ✅ 171 | Filtros no endereço — lote 1 | Envios, Coletas, Ocorrências | Operador manda "a fila de hoje filtrada" por link |
-| 172 | Filtros no endereço — lote 2 | Clientes, Fornecedores, Transportadoras | — |
+| ✅ 172 | Filtros no endereço — lote 2 | Clientes, Fornecedores, Transportadoras | — |
 | ✅ 173 | Filtros no endereço — lote 3 | Central de Rastreamento, Dashboard de Cotações, Conciliação, Painel OTIF | — |
 | ✅ 174 | Página e ordenação no endereço | Paginação e ordenação das listagens entram na URL, junto com a Fase 7 do plano anterior (paginação no servidor) | Voltar para uma lista mantém página e ordem |
 | ✅ 175 | Abas no endereço | Das 286 instâncias de abas, apenas 7 são controladas; migrar as abas das telas principais para `?tab=` | Link abre direto na aba certa |
@@ -1795,3 +1795,19 @@ Cabeçalhos já eram anunciados por `<th scope="col">` do `TableHeader`; a conta
 | 165 | `src/components/layout/AppSidebar.tsx:68-69` | entre 768px e 1023px a sidebar abre recolhida (modo ícone) |
 | 165 | `src/components/common/ResponsiveTable.tsx:241` | no tablet coluna de prioridade 2 só aparece a partir de `lg`, então cabe menos coluna |
 | 165 | `src/hooks/common/useMediaQuery.test.ts:174`, `:204` | testes do `useIsTablet` e do intervalo 768–1023 |
+
+### Evidência — etapas 169 e 172 (estado da visão no endereço)
+
+| Etapa | Arquivo | O que entrega |
+| --- | --- | --- |
+| 169 | `src/hooks/common/useFiltersNaUrl.ts:8-27` | busca (`q`) e status (`status`) na URL; busca grava com `replace`, status com `push` |
+| 169 | `src/hooks/common/usePaginacaoNaUrl.ts:18` | página e tamanho na URL; valor igual ao padrão sai do endereço |
+| 169 | `src/hooks/common/useOrdenacaoNaUrl.ts` | coluna e direção da ordenação na URL |
+| 169 | `src/hooks/common/useTabNaUrl.ts:9` | aba na URL; caminho puro abre a primeira |
+| 169 | `src/hooks/common/useUrlState.ts:18` | regra escrita: valor desconhecido abre no padrão, sem erro |
+| 169 | `src/hooks/common/useDialogQueryParam.ts:13` | modal de criar/editar na URL |
+| 172 | `src/pages/Clientes.tsx:272-284` | filtro, ordenação e paginação da lista de clientes no endereço |
+| 172 | `src/pages/Fornecedores.tsx:235` | idem para fornecedores |
+| 172 | `src/pages/Transportadoras.tsx:248-253` | idem para transportadoras |
+| 172 | `src/hooks/common/useFiltersNaUrl.test.tsx:40` | testes do hook (link direto preservado e Voltar do navegador) |
+| 172 | `src/test/linkDiretoTelas.test.tsx:139-155` | três telas verificadas abrindo pelo link direto |
