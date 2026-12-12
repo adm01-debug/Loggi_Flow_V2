@@ -913,11 +913,25 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 043 — Origem configurável
 
-- [ ] Origem padrão filial 207 / CEP da Promo Brindes
-- [ ] Segunda origem (Goiás) selecionável (premissa 2)
-- [ ] CNPJ remetente por origem
+- [x] Origem padrão filial 207 / CEP da Promo Brindes
+- [x] Segunda origem (Goiás) selecionável (premissa 2)
+- [x] CNPJ remetente por origem
+- [ ] Cadastro de origens em tabela do banco (hoje a configuração fica no navegador)
 
 **Pronto quando:** dá para cotar saindo de cada origem cadastrada.
+
+> Executado em 2026-12-12 (etapa 043). `src/lib/rodonaves/origens.ts` declara as duas
+> origens (filial 207 São Paulo e Goiás), exige CEP de 8 dígitos e CNPJ de 14 para
+> considerar a origem completa, memoriza a última origem usada e guarda os dados no
+> navegador (`loggi:rodonaves:origens`). `RTEOrigemSelector` é renderizado nas três
+> abas de cotação de `RTEAdvancedQuotation.tsx` ("Gerar TMS", "Primeira", "Digital"):
+> escolher a origem preenche CEP de origem e CNPJ remetente, e o botão "Configurar
+> origem" grava CEP/CNPJ uma única vez. 6 testes em `src/lib/rodonaves/origens.test.ts`
+> (origens declaradas, regra de origem completa, normalização para dígitos, origem
+> padrão salva, queda para a primeira completa, armazenamento corrompido).
+> Os valores reais de CEP e CNPJ das filiais entram por essa tela — não foram
+> inventados no código. Guardar em tabela (`origens_frete`, com `[DDL]`) fica como
+> item aberto para a configuração valer para todos os navegadores.
 
 ### 044 — Atualizar contato e NF-e da cotação
 

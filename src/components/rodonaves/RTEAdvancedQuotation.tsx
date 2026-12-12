@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { Calculator, FileText, Truck, RefreshCw, Key } from "lucide-react";
+import { RTEOrigemSelector } from "./RTEOrigemSelector";
 import {
   canDispatch,
   capabilityWarning,
@@ -109,6 +110,15 @@ export function RTEAdvancedQuotation() {
           <p className="text-sm text-muted-foreground">
             Gera uma cotação completa no sistema TMS da Rodonaves.
           </p>
+          <RTEOrigemSelector
+            onOrigemSelecionada={(origem) =>
+              setGenForm((p) => ({
+                ...p,
+                originZip: origem.cep || p.originZip,
+                senderTaxId: origem.cnpj || p.senderTaxId,
+              }))
+            }
+          />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <Label>CNPJ Remetente *</Label>
@@ -206,6 +216,15 @@ export function RTEAdvancedQuotation() {
           <p className="text-sm text-muted-foreground">
             Gera a primeira cotação para novos clientes.
           </p>
+          <RTEOrigemSelector
+            onOrigemSelecionada={(origem) =>
+              setFirstForm((p) => ({
+                ...p,
+                originZip: origem.cep || p.originZip,
+                senderTaxId: origem.cnpj || p.senderTaxId,
+              }))
+            }
+          />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <Label>CNPJ Remetente *</Label>
@@ -309,6 +328,15 @@ export function RTEAdvancedQuotation() {
           <p className="text-sm text-muted-foreground">
             Gera cotação para transportadora digital.
           </p>
+          <RTEOrigemSelector
+            onOrigemSelecionada={(origem) =>
+              setDigitalForm((p) => ({
+                ...p,
+                originZip: origem.cep || p.originZip,
+                senderTaxId: origem.cnpj || p.senderTaxId,
+              }))
+            }
+          />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <Label>CNPJ Remetente *</Label>
