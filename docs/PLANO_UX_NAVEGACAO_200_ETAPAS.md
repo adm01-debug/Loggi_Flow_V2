@@ -508,14 +508,14 @@ A barra inferior já trata a área segura do aparelho, mas `ResponsiveTable` (o 
 | ✅ 156 | Rotação liberada | O manifesto fixa `portrait-primary`; um sistema com tabelas e mapas precisa de paisagem no tablet | Tablet em paisagem usa a tela inteira |
 | 157 | Barra inferior com destino coerente | Itens vindos do registro (Fase 1), com rótulo curto, ícone consistente e indicação da tela atual | Usuário sabe onde está na barra |
 | ✅ 158 | Barra inferior sem cobrir conteúdo | Conferir o espaçamento inferior nas 13 telas com tabela e nos formulários longos | Nenhum botão fica atrás da barra |
-| 159 | Ações rápidas revistas | O botão flutuante não cobre ação da tela nem a barra; some ao rolar para baixo e volta ao subir | Botão flutuante deixa de atrapalhar |
-| 160 | Formulário longo no celular | Rodapé de ação fixo, rolagem para o campo com erro e teclado que não cobre o campo ativo | Cadastro no celular é concluído sem zoom |
+| ✅ 159 | Ações rápidas revistas | O botão flutuante não cobre ação da tela nem a barra; some ao rolar para baixo e volta ao subir | Botão flutuante deixa de atrapalhar |
+| ✅ 160 | Formulário longo no celular | Rodapé de ação fixo, rolagem para o campo com erro e teclado que não cobre o campo ativo | Cadastro no celular é concluído sem zoom |
 | ✅ 161 | Mapa utilizável no celular | Altura adequada, gesto de arrastar que não conflita com a rolagem da página, controles ao alcance do polegar | Mapa deixa de prender a rolagem |
 | ✅ 162 | Gesto nativo respeitado e mapa livre | Onde o sistema já tem gesto de voltar, não registrar o próprio (etapa 028); e aplicar o `data-no-swipe` que o hook já verifica (`useTouchGestures.ts:13`) e **nenhum elemento usa**, no mapa de `RastreamentoMotorista.tsx:190` e nos mapas de telas internas — na raiz o gesto não navega, por causa da guarda `pathname !== "/"` (`useTouchGestures.ts:34`), então o mapa do painel inicial não é afetado | Um gesto, um voltar; arrastar o mapa de uma tela interna não navega |
 | ✅ 163 | Gesto para abrir o menu | Deslizar da borda esquerda abre o menu no celular, com a mesma animação do botão | Menu alcançável com uma mão |
 | ✅ 164 | Rolagem com puxar para atualizar | Nas listagens em celular, puxar para baixo recarrega a consulta e mostra o estado de atualização | Operador atualiza a fila sem procurar botão |
 | ✅ 165 | Tablet com layout próprio | Entre 769px e 1024px, sidebar em modo ícone e tabela com menos colunas, em vez de herdar o desktop | Tablet deixa de ser um desktop apertado |
-| 166 | Leitura de QR sem sair do fluxo | A leitura abre sobre a tela atual e devolve o resultado ao formulário, sem trocar de rota | Conferência não perde o contexto |
+| ✅ 166 | Leitura de QR sem sair do fluxo | A leitura abre sobre a tela atual e devolve o resultado ao formulário, sem trocar de rota | Conferência não perde o contexto |
 | 167 | Teste em aparelho real | Roteiro em celular e tablet (iOS e Android) para os cinco fluxos de campo: coleta, conferência, rastreio, ocorrência e cotação | Roteiro executado com achados registrados |
 | ✅ 168 | Testes automáticos de viewport | Playwright em 360px (barra inferior visível, menu lateral oculto), 768px e 1280px (menu lateral visível, barra inferior oculta — o corte é `md`, `MobileBottomNav.tsx:119`): em todas, nenhuma rolagem lateral e um Voltar alcançável | Três larguras verdes |
 ## Fase 9 — Endereço, link direto e várias abas (169–186)
@@ -1820,3 +1820,14 @@ Cabeçalhos já eram anunciados por `<th scope="col">` do `TableHeader`; a conta
 | `src/pages/ConciliacaoFinanceira.tsx:56-66` | `retomarConciliacao` | seleciona a conciliação e avisa quantos itens já estavam importados |
 | `src/pages/ConciliacaoFinanceira.tsx:120-140` | `SeloRetomada` | mostra em que ponto parou: conciliados, divergências e pendentes |
 | `src/pages/conciliacao/ConciliacaoList.test.tsx` | 3 testes | só rascunho/andamento oferecem retomada; clicar devolve a conciliação certa; rótulo muda com itens |
+
+---
+
+### Evidência das etapas 159, 160 e 166 (auditoria desta sessão)
+
+| Etapa | Onde está implementado | Verificação |
+| --- | --- | --- |
+| 159 | `src/components/layout/MobileQuickActions.tsx:29-44` (`useBotaoSomeAoRolar`), `:184-196` (rota devolve ao formulário/busca), `MobileQuickActions.cobertura.test.tsx:117-133` | 7 testes verdes; rótulo do assistente traduzido (`Assistente IA`) e "Nova Coleta" agora abre o formulário via `/coletas?coleta=nova`, a mesma URL usada pela busca (etapa 138) |
+| 160 | `src/components/ui/dialog.tsx:219-236` (rodapé `sticky bottom-0` + `env(safe-area-inset-bottom)` + botões em largura total no celular), `:278-292` (`DialogBody` com `overflow-y-auto`), `src/hooks/common/useFocoPrimeiraFalha.ts` usado em `src/pages/Clientes.tsx:292` | Rodapé fixo (080) reforçado para o celular; corpo do diálogo rola separado das ações; primeiro campo com erro recebe o foco (testado em `useFocoPrimeiraFalha.test.tsx`) |
+| 166 | `src/components/scanner/QRScannerModal.tsx` (Radix `Dialog` sobre a rota atual), consumido em `CentralRastreamento.tsx:355`, `Coletas.tsx:937`, `Envios.tsx:728`, `Ocorrencias.tsx:564`, `GestaoBox.tsx:286` e no FAB (`MobileQuickActions.tsx:184`) | Leitura nunca troca de rota: o resultado volta para busca, conferência de coleta, formulário de envio, filtro de ocorrências e alocação de box |
+
