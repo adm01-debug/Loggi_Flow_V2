@@ -1,3 +1,4 @@
+import { limparRascunhosDeFluxo } from "@/hooks/common/useRascunhoFluxo";
 import {
   createContext,
   useContext,
@@ -229,6 +230,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    // Etapa 090: rascunho de fluxo e por usuario e nao sobrevive ao logout.
+    limparRascunhosDeFluxo();
     await authService.signOut();
     setUser(null);
     setSession(null);

@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,9 @@ import {
   Map,
   AlertTriangle,
   MessageCircle,
+  History,
+  PlayCircle,
+  Trash2,
 } from "lucide-react";
 import { useTransportadoraRotas } from "@/hooks/logistics/useTransportadoraRotas";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
@@ -57,6 +60,9 @@ import { SkeletonTable } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useAuth } from "@/hooks/auth/useAuth";
+import { useConfirmExit } from "@/hooks/common/useConfirmExit";
+import { useRascunhoFluxo } from "@/hooks/common/useRascunhoFluxo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TransportadoraComCanal } from "./cotacao-multicanal/types";
 import { bloqueioDaCotacao } from "@/lib/rodonaves/coberturaEstados";
@@ -97,6 +103,19 @@ function notificarFimDoBlast(succeeded: number, total: number, falhas: number) {
     );
   }
 }
+
+/** Campos que sobrevivem ao fechamento da aba (etapa 090). */
+type DadosRascunhoCotacao = {
+  origemEstado: string;
+  destinoEstado: string;
+  origemCidade: string;
+  destinoCidade: string;
+  origemCep: string;
+  destinoCep: string;
+  pesoKg: string;
+  volumes: string;
+  valorMercadoria: string;
+};
 
 export default function CotacaoMultiCanal() {
   const { searchRoutes } = useTransportadoraRotas();
@@ -167,6 +186,80 @@ export default function CotacaoMultiCanal() {
     itens: { nome: string; cotacaoId?: string }[];
   } | null>(null);
   const [nexusStrategy, setNexusStrategy] = useState("Normal");
+  // Etapas 090/093: o formulario sobrevive ao fechamento da aba, por usuario, e
+  // a retomada e sempre explicita -- nada volta em silencio.
+  const { user: usuarioAtual } = useAuth();
+  const rascunho = useRascunhoFluxo<DadosRascunhoCotacao>({
+    chave: "cotacao-multicanal",
+    usuarioId: usuarioAtual?.id,
+  });
+  const salvarRascunho = rascunho.salvar;
+  const descartarRascunhoSalvo = rascunho.descartar;
+  const dadosDoFormulario = useMemo<DadosRascunhoCotacao>(
+    () => ({
+      origemEstado,
+      destinoEstado,
+      origemCidade,
+      destinoCidade,
+      origemCep,
+      destinoCep,
+      pesoKg,
+      volumes,
+      valorMercadoria,
+    }),
+    [
+      origemEstado,
+      destinoEstado,
+      origemCidade,
+      destinoCidade,
+      origemCep,
+      destinoCep,
+      pesoKg,
+      volumes,
+      valorMercadoria,
+    ],
+  );
+  const formularioPreenchido =
+    Boolean(origemCidade || destinoCidade || origemCep || destinoCep) ||
+    Boolean(pesoKg || valorMercadoria);
+
+  useEffect(() => {
+    if (!formularioPreenchido || isBlasting) return;
+    salvarRascunho(dadosDoFormulario);
+  }, [dadosDoFormulario, formularioPreenchido, isBlasting, salvarRascunho]);
+
+  // Cotacao concluida vira registro: nao faz sentido guardar rascunho dela.
+  useEffect(() => {
+    if (blastConcluido) descartarRascunhoSalvo();
+  }, [blastConcluido, descartarRascunhoSalvo]);
+
+  const retomarRascunho = () => {
+    const dados = rascunho.pendente?.dados;
+    if (!dados) return;
+    setOrigemEstado(dados.origemEstado);
+    setDestinoEstado(dados.destinoEstado);
+    setOrigemCidade(dados.origemCidade);
+    setDestinoCidade(dados.destinoCidade);
+    setOrigemCep(dados.origemCep);
+    setDestinoCep(dados.destinoCep);
+    setPesoKg(dados.pesoKg);
+    setVolumes(dados.volumes);
+    setValorMercadoria(dados.valorMercadoria);
+    rascunho.continuar();
+    toast.success("Cotação retomada de onde você parou.");
+  };
+
+  const descartarRascunho = () => {
+    rascunho.comecarDeNovo();
+    toast.info("Rascunho descartado. A cotação começa do zero.");
+  };
+
+  // Etapa 094: sair no meio pede confirmacao; o rascunho continua guardado.
+  useConfirmExit(
+    formularioPreenchido && !isBlasting,
+    "O que você já digitou fica guardado como rascunho por 7 dias. Sair agora?",
+  );
+
   // Etapas 095-098: andamento real do Nexus Blast e das cotações automáticas.
   const [blastItemAtual, setBlastItemAtual] = useState("");
   const [blastConcluidos, setBlastConcluidos] = useState(0);
@@ -854,6 +947,44 @@ export default function CotacaoMultiCanal() {
   return (
     <MainLayout>
       <div className="space-y-8 max-w-[1600px] mx-auto pb-12">
+        {rascunho.pendente && !formularioPreenchido && (
+          <Alert className="border-info/40 bg-info/5">
+            <AlertTitle className="text-info text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+              <History className="w-4 h-4" />
+              Cotação começada
+            </AlertTitle>
+            <AlertDescription className="text-xs text-white/70 space-y-3">
+              <p>
+                Você deixou uma cotação em andamento
+                {rascunho.pendente.dados.origemCidade ||
+                rascunho.pendente.dados.origemCep
+                  ? ` (${[
+                      rascunho.pendente.dados.origemCidade,
+                      rascunho.pendente.dados.destinoCidade,
+                    ]
+                      .filter(Boolean)
+                      .join(" → ")})`
+                  : ""}
+                . Quer continuar de onde parou?
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" onClick={retomarRascunho} className="gap-2">
+                  <PlayCircle className="w-4 h-4" />
+                  Continuar de onde parei
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={descartarRascunho}
+                  className="gap-2"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Começar do zero
+                </Button>
+              </div>
+            </AlertDescription>
+          </Alert>
+        )}
         {!melhorEnvio.integracaoAtiva && (
           <Alert className="border-warning/40 bg-warning/5">
             <AlertTitle className="text-warning text-sm font-bold uppercase tracking-wider flex items-center gap-2">

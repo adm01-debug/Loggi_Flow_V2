@@ -419,11 +419,11 @@ O app tem `Stepper` e `StepProgress`, usados por duas páginas (`CotacaoMultiCan
 | 087 | Progresso sempre visível | Cada fluxo mostra "etapa 2 de 4" e o que falta, inclusive no celular | Usuário sabe quanto falta antes de começar |
 | 088 | Validação por etapa | Avançar valida apenas a etapa atual e mostra o erro no campo, não um toast genérico ao final | Erro aparece onde o usuário pode corrigir |
 | 089 | Voltar sem perder dados | Voltar uma etapa preserva o que foi digitado; os 19 campos de `CotacaoMultiCanal` (`useState` individual) passam para um estado de fluxo único | Ir e voltar entre etapas não apaga nada |
-| 090 | Rascunho da cotação | Estado da cotação salvo em armazenamento que sobrevive ao fechamento da aba (local, por usuário, com validade e limpeza no logout; `sessionStorage` morre com a aba e não serve) e no banco para o que já foi enviado, com retomada ao reabrir | Fechar a aba e voltar depois recupera a cotação |
+| ✅ 090 | Rascunho da cotação | Estado da cotação salvo em armazenamento que sobrevive ao fechamento da aba (local, por usuário, com validade e limpeza no logout; `sessionStorage` morre com a aba e não serve) e no banco para o que já foi enviado, com retomada ao reabrir | Fechar a aba e voltar depois recupera a cotação |
 | 091 | Rascunho da coleta | Mesmo tratamento para o agendamento de coleta, sem guardar documento nem telefone no navegador | Rascunho volta sem levar dado pessoal para o aparelho |
 | 092 | Rascunho da importação | Arquivo e mapeamento de colunas preservados entre etapas e entre sessões | Importação de 2.000 linhas não recomeça do zero |
-| 093 | Retomada explícita | Ao reabrir um fluxo com rascunho: "Continuar de onde parou" ou "Começar de novo", nunca restaurar em silêncio | Usuário escolhe, não é surpreendido |
-| 094 | Sair pede confirmação | Qualquer navegação para fora de um fluxo com dados pede confirmação, usando o mesmo `useConfirm` | Nenhum fluxo abandonado por clique no menu |
+| ✅ 093 | Retomada explícita | Ao reabrir um fluxo com rascunho: "Continuar de onde parou" ou "Começar de novo", nunca restaurar em silêncio | Usuário escolhe, não é surpreendido |
+| ✅ 094 | Sair pede confirmação | Qualquer navegação para fora de um fluxo com dados pede confirmação, usando o mesmo `useConfirm` | Nenhum fluxo abandonado por clique no menu |
 | 095 | Falha no meio do fluxo | Erro em uma etapa mantém as anteriores concluídas e oferece repetir só a que falhou (hoje `CotacaoMultiCanal` só mostra `toast.error`) | Falha de rede não zera o progresso |
 | 096 | Progresso de operação longa | Disparo multicanal e importação mostram progresso real por item, com contagem de sucesso e falha, e permitem acompanhar sem travar a tela | Operação de 50 itens é acompanhável |
 | 097 | Operação longa cancelável | Cancelar interrompe o que ainda não foi enviado e informa o que já saiu | Usuário interrompe sem medo |
@@ -436,6 +436,25 @@ O app tem `Stepper` e `StepProgress`, usados por duas páginas (`CotacaoMultiCan
 | ✅ 104 | Reset de senha coerente | `/aprovacao-reset-senha` e as telas de recuperação seguem o mesmo padrão de etapas e Voltar | Fluxo de senha igual ao resto do app |
 | ✅ 105 | Conciliação com rascunho real | O status "rascunho" de conciliação ganha retomada na interface (hoje só existe no dado) | Conciliação longa é feita em duas sessões |
 | 106 | Testes dos fluxos | Para cada fluxo: avançar, voltar sem perder dado, sair com confirmação, retomar rascunho | Quatro casos por fluxo, verdes |
+> **Andamento (agente, 2026-12-08): 090, 093 e 094 fechadas.** O rascunho vive em
+> `src/hooks/common/useRascunhoFluxo.ts:88-125` — `localStorage` com prefixo `logiflow:rascunho:`, chave por
+> usuário (`chaveDe`, `:21-23`), validade de 7 dias conferida na leitura (`:29-39`) e `limparRascunhosDeFluxo`
+> (`:70-78`) chamado no `signOut` (`src/hooks/auth/useAuth.tsx:231-233`), então o rascunho de um operador não
+> sobrevive para o próximo no mesmo computador. Na tela, `CotacaoMultiCanal.tsx` monta o hook (`:176-180`),
+> salva os 9 campos do formulário a cada mudança (`dadosDoFormulario`, `:181-215`, gravado em `:217-220`) e
+> descarta o rascunho quando o disparo conclui (`:223-225`). A retomada é explícita: o cartão "Cotação
+> começada" só aparece com o formulário vazio (`:944`) e oferece **Continuar de onde parei**
+> (`retomarRascunho`, `:227-247`, que repõe campo por campo e chama `rascunho.continuar()`) ou **Começar do
+> zero** (`descartarRascunho`, `:249-253`) — nada é restaurado em silêncio. A saída pede confirmação com
+> `useConfirmExit(formularioPreenchido && !isBlasting, ...)` (`:255-259`), a mesma guarda de
+> `Configuracoes.tsx`/`Profile.tsx`, com mensagem que diz que o rascunho fica guardado. Testes:
+> `src/hooks/common/useRascunhoFluxo.test.ts` (6 verdes: avançar/voltar preservando, usuário isolado,
+> validade, limpeza no logout, retomada, começar de novo); `tsc` limpo, `eslint` limpo em
+> `CotacaoMultiCanal.tsx`, `useAuth.tsx` e no hook; `src/hooks/common`, `src/pages/__tests__` e
+> `src/hooks/auth` = 58 arquivos / 433 testes verdes. Abertas nesta fase: 085-089 (inventário, `Stepper`
+> único, "etapa X de Y", validação por etapa, estado único da cotação), 091-092 (rascunho da coleta e da
+> importação, reusando este hook), 095-100, 101-102 e 106.
+
 ## Fase 6 — Feedback visual, transições e estados (107–130)
 
 O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `EmptyState` (31 páginas). O que falta é coerência: dois sistemas de aviso (133 importações de um, 19 de outro), 268 avisos de erro — 83 começando com "Erro" sem dizer o quê —, `Skeleton` em 4 páginas e nenhuma atualização otimista.
