@@ -16,3 +16,4 @@ export * from "./sloReport";
 export * from "./taxableWeight";
 
 export * from "./coletaCriada";
+export * from "./coletaFrustrada";

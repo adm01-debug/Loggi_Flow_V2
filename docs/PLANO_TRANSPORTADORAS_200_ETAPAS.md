@@ -1667,9 +1667,21 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 082 — Ocorrência e finalização de coleta
 
-- [ ] `pickupreschedulingorfinalizingoccurrence` com motivo de baixa
-- [ ] Usar quando a coleta não aconteceu
+> **Feito (261213):** diálogo "Ocorrência" no painel `RTEPickupActions` (motivo de baixa
+> obrigatório, observação livre, checkbox "finalizar" — desmarcado só reagenda). Regra pura em
+> `supabase/functions/_shared/coletaFrustrada.ts` (`validarOcorrenciaDeColeta`,
+> `montarOcorrenciaDeColeta`, `precisaReporColeta`, 5 testes Deno), reexportada em
+> `src/lib/rodonaves/coletaFrustrada.ts`. A UI manda `pickupId` de
+> `coletas.id_coleta_transportadora` (prop `pickupIdInicial`) e usa
+> `rte.pickupRescheduleOrFinalize`. 3 testes de tela novos em `RTEPickupActions.cobertura.test.tsx`.
+> A reposição automática só dispara com a prop `reporColetaFrustrada` ligada — decisão do dono,
+> porque `pickup-automatic` ainda é `nao_testado` na RTE.
+
+- [x] `pickupreschedulingorfinalizingoccurrence` com motivo de baixa
+- [x] Usar quando a coleta não aconteceu
 - [ ] Gerar nova coleta automaticamente se configurado
+  - Bloqueado por configuração: a regra (`precisaReporColeta`) exige `reporColetaFrustrada: true`;
+  - `pickup-automatic` (`generateautomaticpickup`) segue `nao_testado` (403 na RTE).
 
 **Pronto quando:** coleta frustrada vira nova coleta sem retrabalho.
 

@@ -8,6 +8,7 @@ const { rteMock, confirmMock, toastError } = vi.hoisted(() => ({
     getAvailablePickupDates: vi.fn(),
     getPickupByProtocol: vi.fn(),
     createPickupByQuotation: vi.fn(),
+    pickupRescheduleOrFinalize: vi.fn(),
     isCanceling: false,
     isRescheduling: false,
     pickupResult: undefined as unknown,
@@ -43,6 +44,7 @@ function resetRte() {
   rteMock.getAvailablePickupDates.mockReset();
   rteMock.getPickupByProtocol.mockReset();
   rteMock.createPickupByQuotation.mockReset();
+  rteMock.pickupRescheduleOrFinalize.mockReset();
   rteMock.isCanceling = false;
   rteMock.isRescheduling = false;
   rteMock.pickupResult = undefined;
@@ -96,6 +98,68 @@ describe("RTEPickupActions", () => {
     flagMock.ligada = false;
     render(<RTEPickupActions protocoloInicial="55" />);
     expect(campoProtocolo()).toHaveValue(55);
+  });
+
+  it("ocorrência sem motivo não é enviada", () => {
+    render(<RTEPickupActions pickupIdInicial="900" />);
+    act(() => {
+      fireEvent.click(botao(/Ocorrência/));
+    });
+    act(() => {
+      fireEvent.click(botao(/Registrar ocorrência/));
+    });
+
+    expect(rteMock.pickupRescheduleOrFinalize).not.toHaveBeenCalled();
+    expect(toastError).toHaveBeenCalledWith("Escolha o motivo da baixa");
+  });
+
+  it("ocorrência com motivo manda id, motivo, observação e finalização", () => {
+    const onActionComplete = vi.fn();
+    render(
+      <RTEPickupActions pickupIdInicial="900" onActionComplete={onActionComplete} />,
+    );
+    act(() => {
+      fireEvent.click(botao(/Ocorrência/));
+    });
+    act(() => {
+      fireEvent.change(screen.getByPlaceholderText("Ex: 1"), {
+        target: { value: "7" },
+      });
+      fireEvent.change(screen.getByPlaceholderText("O que aconteceu no portão"), {
+        target: { value: "portão fechado" },
+      });
+    });
+    act(() => {
+      fireEvent.click(botao(/Registrar ocorrência/));
+    });
+
+    expect(rteMock.pickupRescheduleOrFinalize).toHaveBeenCalledWith({
+      pickupId: 900,
+      writeoffId: 7,
+      writeoffObservation: "portão fechado",
+      finalizingOccurrence: true,
+    });
+    expect(onActionComplete).toHaveBeenCalled();
+  });
+
+  it("desmarcar finalizar mantém a coleta aberta", () => {
+    render(<RTEPickupActions pickupIdInicial="900" />);
+    act(() => {
+      fireEvent.click(botao(/Ocorrência/));
+    });
+    act(() => {
+      fireEvent.change(screen.getByPlaceholderText("Ex: 1"), {
+        target: { value: "7" },
+      });
+      fireEvent.click(screen.getByRole("checkbox"));
+    });
+    act(() => {
+      fireEvent.click(botao(/Registrar ocorrência/));
+    });
+
+    expect(rteMock.pickupRescheduleOrFinalize).toHaveBeenCalledWith(
+      expect.objectContaining({ finalizingOccurrence: false }),
+    );
   });
 
   it("desabilita as ações enquanto não há protocolo", () => {

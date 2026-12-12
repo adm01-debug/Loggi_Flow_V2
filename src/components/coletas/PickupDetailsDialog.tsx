@@ -849,6 +849,7 @@ export function PickupDetailsDialog({
                   <RTEPickupActions
                     coletaId={pickup.id}
                     protocoloInicial={pickup.protocolo_cotacao ?? null}
+                    pickupIdInicial={pickup.id_coleta_transportadora ?? null}
                     onActionComplete={onStatusUpdate}
                   />
                 </div>

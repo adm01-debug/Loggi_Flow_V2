@@ -17,6 +17,7 @@ import { useFeatureFlag } from "@/hooks/security/useFeatureFlags";
 import {
   Truck,
   Package,
+  AlertTriangle,
   CalendarDays,
   XCircle,
   RefreshCw,
@@ -28,12 +29,17 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { dadosDaColetaRte } from "@/lib/rodonaves/coletaRte";
+import { RTEPickupOcorrenciaDialog } from "./RTEPickupOcorrenciaDialog";
 
 interface RTEPickupActionsProps {
   coletaId?: string;
   protocolNumber?: number;
   /** Etapa 076: protocolo salvo em `coletas.protocolo_cotacao` — vem preenchido. */
   protocoloInicial?: string | null;
+  /** Etapa 082: id da coleta na RTE (`coletas.id_coleta_transportadora`). */
+  pickupIdInicial?: string | null;
+  /** Etapa 082: coleta frustrada gera nova coleta sem clique, quando ligado. */
+  reporColetaFrustrada?: boolean;
   onActionComplete?: () => void;
 }
 
@@ -41,6 +47,8 @@ export function RTEPickupActions({
   coletaId,
   protocolNumber,
   protocoloInicial,
+  pickupIdInicial,
+  reporColetaFrustrada = false,
   onActionComplete,
 }: RTEPickupActionsProps) {
   const rte = useRodonavesTracking();
@@ -52,6 +60,7 @@ export function RTEPickupActions({
   const [showReschedule, setShowReschedule] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [quotationId, setQuotationId] = useState("");
+  const [showOcorrencia, setShowOcorrencia] = useState(false);
 
   const [showDates, setShowDates] = useState(false);
   const [newDate, setNewDate] = useState("");
@@ -226,7 +235,27 @@ export function RTEPickupActions({
           )}
           Cancelar Coleta
         </Button>
+        {/* Etapa 082: coleta que nao aconteceu. */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setShowOcorrencia(true)}
+        >
+          <AlertTriangle className="w-3 h-3 mr-1" />
+          Ocorrência
+        </Button>
       </div>
+
+      <RTEPickupOcorrenciaDialog
+        open={showOcorrencia}
+        onOpenChange={setShowOcorrencia}
+        pickupIdInicial={pickupIdInicial}
+        reporColetaFrustrada={reporColetaFrustrada}
+        onRegistrar={(corpo) => {
+          rte.pickupRescheduleOrFinalize(corpo);
+          onActionComplete?.();
+        }}
+      />
 
       {/* Pickup Result Display */}
       {rte.pickupResult?.data && (
