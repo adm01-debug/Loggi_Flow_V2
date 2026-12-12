@@ -20,6 +20,7 @@ import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useRuleTriggers } from "@/hooks/logistics/useRuleTriggers";
 import { Coleta as Pickup, ColetaStatus } from "./types";
 import { NfAnexoUpload } from "./NfAnexoUpload";
+import { QRScannerModal } from "@/components/scanner/QRScannerModal";
 import { assertAtualizou } from "@/lib/conflitoVersao";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -49,6 +50,21 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
   // `coletas.nf_anexo_url` tambem existia sem tela: o arquivo da nota ficava
   // fora do sistema.
   const [nfAnexoUrl, setNfAnexoUrl] = useState<string | null>(null);
+
+  // Etapa 100: ler as etiquetas com a câmera, sem sair da conferência. Cada QR
+  // lido conta como um volume recebido; a contagem cai no campo de volumes.
+  const [scannerAberto, setScannerAberto] = useState(false);
+  const [etiquetasLidas, setEtiquetasLidas] = useState<string[]>([]);
+
+  const registrarEtiqueta = (texto: string) => {
+    playAction();
+    setEtiquetasLidas((atuais) => {
+      if (atuais.includes(texto)) return atuais;
+      const novas = [...atuais, texto];
+      setQtdRecebida(novas.length);
+      return novas;
+    });
+  };
 
   const [divergencia, setDivergencia] = useState<{
     volumes: boolean;
@@ -170,12 +186,14 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
     }
   };
 
+  // Fallback: sem câmera (ou permissão negada), a conferência cega continua
+  // funcionando pela entrada manual — nada fica travado.
   const onScanUnavailable = () => {
     playAction();
     toast({
-      title: "Scanner de documento indisponível",
+      title: "Seguindo sem o scanner",
       description:
-        "A extração automática via OCR ainda não está implementada. Use a entrada manual blindada para conferir volumes e peso.",
+        "A conferência blindada não depende da câmera: informe volumes e peso na entrada manual.",
     });
     setStep("blind_entry");
   };
@@ -193,22 +211,35 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
           >
             <div
               className="bg-primary/5 p-8 rounded-[2rem] border-2 border-dashed border-primary/20 flex flex-col items-center justify-center text-center gap-4 group cursor-pointer hover:bg-primary/10 transition-all"
-              onClick={onScanUnavailable}
+              onClick={() => {
+                playAction();
+                setScannerAberto(true);
+              }}
             >
               <div className="p-4 rounded-full bg-primary/20 group-hover:scale-110 transition-transform">
                 <Camera className="w-10 h-10 text-primary" />
               </div>
               <div>
                 <p className="font-black text-xl italic tracking-tighter uppercase text-primary">
-                  Scan de Documento
+                  Ler etiquetas (QR)
                 </p>
                 <p className="text-xs text-white/40 font-medium max-w-[250px] mt-1 uppercase tracking-widest">
-                  Extração automática indisponível — prossegue para conferência
-                  manual blindada
+                  {etiquetasLidas.length > 0
+                    ? `${etiquetasLidas.length} etiqueta(s) lida(s) — toque para continuar lendo`
+                    : "Aponte a câmera para o QR de cada volume, sem sair da conferência"}
                 </p>
               </div>
             </div>
 
+            {etiquetasLidas.length > 0 && (
+              <Button
+                className="h-14 font-black uppercase tracking-widest text-[10px] gap-2"
+                onClick={() => { playAction(); setStep("blind_entry"); }}
+              >
+                <Package className="w-4 h-4" />
+                Conferir {etiquetasLidas.length} volume(s) lido(s)
+              </Button>
+            )}
             <Button
               variant="ghost"
               className="h-12 font-black uppercase tracking-widest text-[10px] text-white/30 hover:text-white"
@@ -216,6 +247,16 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
             >
               Pular para Entrada Manual Blindada
             </Button>
+            <Button
+              variant="ghost"
+              className="h-11 font-black uppercase tracking-widest text-[10px] text-white/20 hover:text-white/60"
+              onClick={onScanUnavailable}
+            >
+              Câmera indisponível? Seguir sem scanner
+            </Button>
+            <QRScannerModal open={scannerAberto} onOpenChange={setScannerAberto} continuous
+              title="Ler etiquetas da coleta" description="Cada QR lido conta como um volume recebido."
+              onScan={(resultado) => registrarEtiqueta(resultado.text)} />
           </motion.div>
         ) : (
           <motion.div

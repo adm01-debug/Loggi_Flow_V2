@@ -1184,13 +1184,15 @@ export default function Coletas() {
       <PickupDetailsDialog
         open={!!idColeta}
         onOpenChange={(aberto) => {
-          if (!aberto) navigate("/coletas");
+          // Etapa 099: fechar troca a entrada em vez de empilhar — sem isso o
+          // Voltar reabria a ficha que o operador acabou de fechar.
+          if (!aberto) navigate("/coletas", { replace: true });
         }}
         pickup={selectedPickup}
         statusConfig={statusConfig}
         onStatusUpdate={recarregarSelecionada}
         onEdit={(c) => {
-          navigate("/coletas");
+          navigate("/coletas", { replace: true });
           setSelectedPickup(c);
           abrirDialogo("editar");
         }}

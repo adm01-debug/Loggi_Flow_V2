@@ -17,6 +17,7 @@ vi.mock("@/components/layout/MainLayout", async () => {
 
 vi.mock("@/hooks/auth/useAuth", () => ({
   useAuth: () => ({ user: { id: "u1" }, profile: null, loading: false }),
+  useAuthOpcional: () => ({ user: { id: "u1" }, profile: null, loading: false }),
 }));
 
 vi.mock("@/integrations/supabase/client", async () => {
