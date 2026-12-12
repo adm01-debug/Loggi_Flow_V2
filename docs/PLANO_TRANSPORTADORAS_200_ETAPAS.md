@@ -2219,9 +2219,18 @@ N%"; o rastreio marca `cobrancaPorCubagem` (`useRodonavesTracking.tsx:79`). Falt
 
 ### 118 — Adaptador Lalamove
 
-- [ ] `lalamove-api` e `lalamove-tracking` dentro do contrato 025
-- [ ] Status Lalamove mapeados para as fases canônicas
-- [ ] Testes da suíte 036
+> **Conferido em 2026-12-13.** `lalamoveAdapter` está no `carrierRegistry`
+> (`createProxyAdapter`, rotas `quote`/`book`/`track`/`cancel` → `lalamove-api`),
+> o vocabulário de status está em `_shared/carrierStatusCanonico.ts`
+> (`VOCABULARIO_LALAMOVE`: assigned, on going, picked up, completed, cancelled,
+> rejected, expired) e a suíte de contratos cobre os três itens
+> (`carrier-status-canonico.spec.ts:143-156` e `:219`, `carrier-adapter.spec.ts`,
+> `lalamove-api-route.spec.ts`, `lalamove-tracking-id.spec.ts`). O que os itens
+> pediam já existia, sem a marcação.
+
+- [x] `lalamove-api` e `lalamove-tracking` dentro do contrato 025
+- [x] Status Lalamove mapeados para as fases canônicas
+- [x] Testes da suíte 036
 
 **Pronto quando:** Lalamove aparece igual às outras na central.
 
@@ -2694,11 +2703,29 @@ N%"; o rastreio marca `cobrancaPorCubagem` (`useRodonavesTracking.tsx:79`). Falt
 
 ### 165 — WhatsApp por marco
 
-- [ ] Coletado, chegou na cidade, saiu para entrega, entregue (premissa 6)
-- [ ] Templates por transportadora com link de rastreio
-- [ ] Via `evolution-whatsapp`, registrando em `notificacoes_envio`
+- [x] Coletado, chegou na cidade, saiu para entrega, entregue (premissa 6)
+- [x] Templates por transportadora com link de rastreio
+- [x] Via `evolution-whatsapp`, registrando em `notificacoes_envio`
 
 **Pronto quando:** o cliente recebe os 4 avisos sem ação humana.
+
+**Feito (261213):** `supabase/functions/_shared/marcosDoCliente.ts` traduz a fase
+canonica (`carrierStatusCanonico.ts`) no marco que o cliente entende — `coletado`,
+`chegou_cidade` (transferencia/distribuicao/no_destino), `saiu_entrega` (em_rota),
+`entregue` — e monta o texto com prazo e link. O link e o `entregas.link_rastreamento`
+gravado pela transportadora quando existe; sem ele cai em `/rastrear?code=<codigo>`
+(`APP_URL`). `notify-client-status` le as ultimas fases de `eventos_rastreio` (e
+aceita `fase` no corpo, para o webhook que ja sabe a fase) e so dispara o marco que
+ainda nao saiu — dedupe por `notificacoes_envio.gatilho = marco-<marco>`, gravado
+pela propria `whatsapp-notification` (acao nova `send_status_marco`, template
+`status_marco_<marco>`). Marco ja avisado, fase sem marco (ocorrencia/extraviado),
+entrega sem rastro ou falha de leitura caem no `send_status_update` de antes —
+comportamento antigo preservado. Testes: 7 em `marcosDoCliente.test.ts` e 3 novos
+em `notify-client-status/index.test.ts` (7 no arquivo), todos verdes. Depende da
+flag `whatsapp_notifications_enabled` e do `APP_URL` no secret da function; usa a
+mesma Evolution API de `whatsapp-notification` (nenhum canal novo).
+**Limite conhecido:** o template por transportadora varia so no link e no nome do
+remetente — texto e o mesmo para todas, de proposito (menos texto para manter).
 
 ### 166 — Aviso de atraso e reagendamento
 

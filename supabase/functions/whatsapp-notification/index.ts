@@ -20,6 +20,17 @@ import {
   coletasNaoRealizadas,
   mensagemParaTransportadora,
 } from "../_shared/coletasNaoRealizadas.ts";
+import {
+  mensagemDoMarco,
+  type MarcoDoCliente,
+} from "../_shared/marcosDoCliente.ts";
+
+const MARCOS_VALIDOS: readonly MarcoDoCliente[] = [
+  "coletado",
+  "chegou_cidade",
+  "saiu_entrega",
+  "entregue",
+];
 
 interface WhatsAppRequest {
   action:
@@ -32,11 +43,14 @@ interface WhatsAppRequest {
     | "send_collection_alert"
     | "send_delay_alert"
     | "send_normalization_alert"
+    | "send_status_marco"
     | "send_custom";
   /** Obrigatorio, exceto em `send_carrier_pickup_alert` (numero vem da flag). */
   phone?: string;
   entrega_id?: string;
   coleta_id?: string;
+  /** Etapa 165: marco do cliente (`send_status_marco`). */
+  marco?: MarcoDoCliente;
   template?: string;
   variables?: Record<string, string>;
 }
@@ -179,6 +193,75 @@ serve(async (req) => {
             ? `Previsão: ${formatDate(entrega.previsao_entrega)}\n`
             : "") +
           `\nAcompanhe em tempo real pelo nosso portal de rastreamento.`;
+        break;
+      }
+
+      case "send_status_marco": {
+        if (!body.entrega_id) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "entrega_id required for status marca",
+            }),
+            {
+              status: 400,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+        const marco = body.marco;
+        if (!marco || !MARCOS_VALIDOS.includes(marco)) {
+          return new Response(
+            JSON.stringify({
+              success: false,
+              error: "marco required (coletado|chegou_cidade|saiu_entrega|entregue)",
+            }),
+            {
+              status: 400,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        const { data: entregaMarco, error: erroMarco } = await supabase
+          .from("entregas")
+          .select(
+            "numero_entrega, previsao_entrega, codigo_rastreamento, link_rastreamento, nf_remessa, cliente:clientes(nome_fantasia, razao_social)",
+          )
+          .eq("id", body.entrega_id)
+          .single();
+
+        if (erroMarco || !entregaMarco) {
+          return new Response(
+            JSON.stringify({ success: false, error: "Delivery not found" }),
+            {
+              status: 404,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        const clienteRaw = (entregaMarco as { cliente?: unknown }).cliente;
+        const cliente = Array.isArray(clienteRaw) ? clienteRaw[0] : clienteRaw;
+        const mensagem = mensagemDoMarco(marco, {
+          numero_entrega: entregaMarco.numero_entrega,
+          fase: marco,
+          codigo_rastreamento: entregaMarco.codigo_rastreamento,
+          previsao_entrega: entregaMarco.previsao_entrega,
+          link_rastreamento: entregaMarco.link_rastreamento,
+          cliente_nome:
+            (
+              cliente as
+                | { nome_fantasia?: string | null; razao_social?: string | null }
+                | undefined
+            )?.nome_fantasia ??
+            (cliente as { razao_social?: string | null } | undefined)
+              ?.razao_social ??
+            null,
+          app_url: Deno.env.get("APP_URL") ?? Deno.env.get("SITE_URL") ?? null,
+        });
+        templateName = `status_marco_${mensagem.template}`;
+        message = mensagem.message;
         break;
       }
 
@@ -685,6 +768,28 @@ serve(async (req) => {
       }
     }
 
+    // Etapa 165: o marco do cliente entra na fila de auditoria — e a marca de
+    // "ja avisado" que `notify-client-status` consulta antes do proximo marco.
+    if (body.action === "send_status_marco" && body.entrega_id && body.marco) {
+      const { error: filaErro } = await supabase.from("notificacoes_envio").insert({
+        entrega_id: body.entrega_id,
+        canal: "whatsapp",
+        gatilho: `marco-${body.marco}`,
+        destinatario: "cliente",
+        destinatario_tipo: "cliente",
+        status: "enviado",
+        enviado_em: new Date().toISOString(),
+        payload: { template: templateName },
+      });
+      if (filaErro) {
+        log.warn("whatsapp-notification: fila do marco nao gravada", {
+          entregaId: body.entrega_id,
+          marco: body.marco,
+          error: filaErro.message,
+        });
+      }
+    }
+
     // Log the notification
     await supabase.from("audit_logs").insert({
       table_name: "whatsapp_notification",
@@ -705,7 +810,9 @@ serve(async (req) => {
       { headers: { ...headers, "Content-Type": "application/json" } },
     );
   } catch (error) {
-    log.error("WhatsApp notification error:", error);
+    log.error("WhatsApp notification error:", {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return new Response(
       JSON.stringify({ success: false, error: "INTERNAL_ERROR" }),
       {
