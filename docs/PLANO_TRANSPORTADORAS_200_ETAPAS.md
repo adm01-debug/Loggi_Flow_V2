@@ -2010,7 +2010,7 @@ menor que 3 entregas — amostra pequena não vira promessa de prazo.
 
 - [x] Mostrar unidade de destino e endereço para "cliente retira" (StepCode 29)
 - [x] Mensagem ao cliente com endereço da filial
-- [ ] Usar em logística reversa
+- [x] Usar em logística reversa
 
 **Pronto quando:** o cliente sabe onde retirar.
 
@@ -2025,7 +2025,12 @@ detalhe da entrega em ocorrência (inclui o StepCode 29 "Cliente retirou na tran
 **Unidades** (`RTEUnidadesPanel`) para cadastrar esse endereço por unidade. 4 testes de tela e 4 blocos
 Deno.
 
-**Logística reversa:** pendente — depende de existir coleta reversa na conta RTE (hoje só coleta comum).
+**Fechado 2026-12-13 (logística reversa):** o detalhe da solicitação de reversa passou a mostrar a mesma
+unidade — `RTERetiradaUnidade` com `titulo="Devolução na filial"` e `entregaId` da própria entrega, então o
+operador copia o endereço ou manda no WhatsApp do cliente sem sair da tela. Para isso a query de
+`useLogisticaReversaReal` passou a trazer `entregas (id, numero_entrega, endereco_entrega, contato_cliente)`
+— antes só vinha `codigo_rastreamento`. Reversa sem `entrega_id` continua sem o painel (não há destino para
+descobrir CEP). 1 teste novo de título (`RTERetiradaUnidade.test.tsx`, 5 no arquivo).
 
 ## Fase 9 — Financeiro e auditoria (097–108)
 

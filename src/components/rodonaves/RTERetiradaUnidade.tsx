@@ -22,6 +22,8 @@ interface RTERetiradaUnidadeProps {
   numeroEntrega: string;
   /** `entregas.contato_cliente`, ja preenchido pelo formulario de envio. */
   contatoCliente: string | null;
+  /** "Retirada na filial" no envio; "Devolucao na filial" na logistica reversa. */
+  titulo?: string;
 }
 
 /**
@@ -35,6 +37,7 @@ export function RTERetiradaUnidade({
   enderecoEntrega,
   numeroEntrega,
   contatoCliente,
+  titulo = "Retirada na filial",
 }: RTERetiradaUnidadeProps) {
   const cep = cepDoEndereco(enderecoEntrega);
   const [telefone, setTelefone] = useState(contatoCliente?.trim() ?? "");
@@ -121,7 +124,7 @@ export function RTERetiradaUnidade({
     <div className="rounded-xl border border-border/60 bg-muted/30 p-3 space-y-2">
       <div className="flex items-center gap-2">
         <MapPin className="w-4 h-4 text-primary" />
-        <span className="text-sm font-semibold">Retirada na filial</span>
+        <span className="text-sm font-semibold">{titulo}</span>
         <Badge variant="outline" className="text-[10px]">
           {local.unidade.nome ?? local.unidade.codigo}
         </Badge>

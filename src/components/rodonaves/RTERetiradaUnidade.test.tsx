@@ -107,4 +107,11 @@ describe("RTERetiradaUnidade", () => {
     await userEvent.click(screen.getByRole("button", { name: /Enviar no WhatsApp/ }));
     expect(estado.enviados).toEqual([{ telefone: "11999998888", entregaId: "e-1" }]);
   });
+
+  it("usa o titulo de devolucao quando vem da logistica reversa", async () => {
+    estado.unidade = unidadeCompleta();
+    montar({ titulo: "Devolução na filial" });
+    expect(await screen.findByText("Devolução na filial")).toBeInTheDocument();
+    expect(screen.queryByText("Retirada na filial")).not.toBeInTheDocument();
+  });
 });

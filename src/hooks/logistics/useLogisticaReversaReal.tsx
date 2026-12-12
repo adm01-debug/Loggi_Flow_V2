@@ -18,7 +18,13 @@ export interface LogisticaReversa {
   updated_at: string;
   created_by: string | null;
   clientes?: { razao_social: string };
-  entregas?: { codigo_rastreamento: string };
+  entregas?: {
+    id: string;
+    codigo_rastreamento: string | null;
+    numero_entrega: string;
+    endereco_entrega: string;
+    contato_cliente: string | null;
+  };
 }
 
 export interface OpcaoCliente {
@@ -80,7 +86,7 @@ export const useLogisticaReversaReal = () => {
         .select(`
           *,
           clientes (razao_social),
-          entregas (codigo_rastreamento)
+          entregas (id, codigo_rastreamento, numero_entrega, endereco_entrega, contato_cliente)
         `)
         .order("created_at", { ascending: false });
 
