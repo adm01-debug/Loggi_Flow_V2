@@ -5,9 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
-import { Calculator, FileText, Truck, RefreshCw, Key } from "lucide-react";
+import { Calculator, FileText, Truck, RefreshCw, Key, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { RTEOrigemSelector } from "./RTEOrigemSelector";
+import { RTELoteCotacao } from "./RTELoteCotacao";
 import {
   canDispatch,
   capabilityWarning,
@@ -162,6 +163,10 @@ export function RTEAdvancedQuotation() {
           <TabsTrigger value="pickup">
             <Truck className="w-3 h-3 mr-1" />
             Coleta via Cotação
+          </TabsTrigger>
+          <TabsTrigger value="lote">
+            <Upload className="w-3 h-3 mr-1" />
+            Lote
           </TabsTrigger>
         </TabsList>
 
@@ -571,6 +576,10 @@ export function RTEAdvancedQuotation() {
             <Truck className="w-4 h-4 mr-2" />
             Cotação Digital
           </Button>
+        </TabsContent>
+
+        <TabsContent value="lote" className="space-y-4">
+          <RTELoteCotacao />
         </TabsContent>
 
         <TabsContent value="contact" className="space-y-4">

@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import {
@@ -311,6 +311,18 @@ export function useRodonavesTracking() {
   // ===== QUOTATION =====
   const quotationMutation = useRodonavesMutation<QuotationParams>('quotation', 'Cotação Rodonaves recebida!', 'Erro na cotação');
 
+  /**
+   * Etapa 050 — cotacao de uma linha do lote: mesma acao da cotacao avulsa, mas
+   * sem toast por linha (50 toasts escondem a tela) e devolvendo o payload.
+   */
+  const cotarEmLote = useCallback(
+    async (params: QuotationParams): Promise<QuotationResult> => {
+      exigirAtiva();
+      return (await invokeRodonaves('quotation', params)) as QuotationResult;
+    },
+    [exigirAtiva],
+  );
+
   const generateQuotationMutation = useRodonavesMutation<{ body: Record<string, unknown> }>('generate-quotation', 'Cotação gerada no TMS!');
   const generateFirstQuotationMutation = useRodonavesMutation<{ body: Record<string, unknown> }>('generate-first-quotation', 'Primeira cotação gerada!');
   const updateQuotationContactMutation = useRodonavesMutation<{ body: Record<string, unknown> }>('update-quotation-contact', 'Contato atualizado!');
@@ -516,6 +528,7 @@ export function useRodonavesTracking() {
     isLoadingOrders: ordersMutation.isPending,
 
     // ===== QUOTATION =====
+    cotarEmLote,
     getQuotation: quotationMutation.mutate,
     getQuotationAsync: quotationMutation.mutateAsync,
     quotationResult: quotationMutation.data as QuotationResult | undefined,

@@ -1074,11 +1074,20 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 050 — Cotação em lote
 
-- [ ] Cotar vários pedidos de uma vez (CSV ou seleção no kanban)
+- [x] Cotar vários pedidos de uma vez (CSV ou seleção no kanban)
 - [ ] Execução pela fila 033
-- [ ] Exportar resultado
+- [x] Exportar resultado
 
 **Pronto quando:** 50 pedidos são cotados sem travar a tela.
+
+> **Executado em 2026-12-12 (itens 1 e 3).** Aba **Lote** em
+> `RTEAdvancedQuotation`: upload/paste de CSV (`cep_destino` e `peso`
+> obrigatórios), leitura com erros por linha sem derrubar o lote, cotação via
+> `cotarEmLote` do hook (sem 50 toasts), concorrência configurável (padrão 3) e
+> exportação CSV com `;` para Excel pt-BR. O item 2 **segue aberto**: a fila
+> pgmq da etapa 033 ainda não existe no banco; até lá o lote roda no navegador
+> com concorrência limitada, por isso a tela nunca travou nas rodadas de teste de
+> unidade.
 
 ## Fase 5 — Rastreio Rodonaves automatizado (051–064)
 
