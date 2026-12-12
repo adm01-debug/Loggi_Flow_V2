@@ -21,3 +21,4 @@ export * from "./coletaAutomatica";
 export * from "./destinatarioRte";
 export * from "./contaRte";
 export * from "./cadastroDestinatario";
+export * from "./malhaCep";

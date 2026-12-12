@@ -5,6 +5,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 type SupabaseAdmin = ReturnType<typeof createClient<any, "public", "public">>;
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
+import {
+  coberturaDoRegistro,
+  malhaVencida,
+  registroDaMalha,
+  unidadeDaMalha,
+} from "../_shared/malhaCep.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 /**
  * Etapa 041 — o TMS so gera cotacao com protocolo quando o pedido esta fechado.
@@ -191,6 +197,7 @@ import {
   extraiMalha,
   parametrosMalha,
   type EnderecoMalha,
+  type MalhaAtendida,
 } from "../_shared/rodonaves-coverage.ts";
 import {
   ACAO_OCORRENCIA_CRITICA,
@@ -930,6 +937,136 @@ async function checkCoverage(rawZip: string, cnpjs: readonly string[] = []) {
   }
 }
 
+/**
+ * Cliente admin sob demanda. Sem `SUPABASE_URL`/service role nao ha banco:
+ * quem chama trata o `null` e segue com o comportamento anterior.
+ */
+function clienteAdmin(): SupabaseAdmin | null {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) return null;
+  return createClient(supabaseUrl, serviceKey);
+}
+
+async function idDoRodonaves(
+  supabase: SupabaseAdmin,
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("transportadoras")
+    .select("id")
+    .eq("codigo_integracao", "rodonaves")
+    .maybeSingle();
+  if (error) return null;
+  return (data?.id as string | undefined) ?? null;
+}
+
+/**
+ * Etapa 091 — le a cobertura gravada em `malha_cep` (validade de 90 dias).
+ * Best-effort: qualquer erro devolve `null` e a consulta segue para a API.
+ */
+async function lerMalhaDoBanco(zip: string): Promise<MalhaAtendida | null> {
+  const supabase = clienteAdmin();
+  if (!supabase) return null;
+  try {
+    const transportadoraId = await idDoRodonaves(supabase);
+    if (!transportadoraId) return null;
+    const { data, error } = await supabase
+      .from("malha_cep")
+      .select(
+        "cep_inicial, setor, halls, codigo_ibge, atendido, consultado_em, unidades_transportadora(codigo, nome)",
+      )
+      .eq("transportadora_id", transportadoraId)
+      .eq("cep_inicial", zip)
+      .eq("cep_final", zip)
+      .maybeSingle();
+    if (error || !data) return null;
+    if (malhaVencida(data.consultado_em as string | null)) return null;
+    // O join volta como lista quando o embed nao e 1:1.
+    const relacao = data.unidades_transportadora as unknown as
+      | { codigo: string | null; nome: string | null }
+      | Array<{ codigo: string | null; nome: string | null }>
+      | null;
+    const unidade = Array.isArray(relacao) ? relacao[0] ?? null : relacao;
+    return coberturaDoRegistro(
+      {
+        cep_inicial: data.cep_inicial as string,
+        setor: (data.setor as string | null) ?? null,
+        halls: (data.halls as string[] | null) ?? null,
+        codigo_ibge: (data.codigo_ibge as string | null) ?? null,
+        atendido: Boolean(data.atendido),
+      },
+      unidade?.codigo ? { codigo: unidade.codigo, nome: unidade.nome } : null,
+    );
+  } catch (error) {
+    log.warn("[rodonaves-api] malha_cep indisponivel na leitura", {
+      zip,
+      motivo: error instanceof Error ? error.message : String(error),
+    });
+    return null;
+  }
+}
+
+/**
+ * Etapa 091 — grava a cobertura consultada em `malha_cep` (unidade + faixa do
+ * CEP). Best-effort: falha de gravacao nunca derruba a cotacao.
+ */
+async function gravarMalhaNoBanco(zip: string, cobertura: MalhaAtendida): Promise<void> {
+  const registro = registroDaMalha({ cep: zip, cobertura });
+  if (!registro) return;
+  const supabase = clienteAdmin();
+  if (!supabase) return;
+  try {
+    const transportadoraId = await idDoRodonaves(supabase);
+    if (!transportadoraId) return;
+    const unidade = unidadeDaMalha(cobertura);
+    let unidadeId: string | null = null;
+    if (unidade) {
+      const { data: existente } = await supabase
+        .from("unidades_transportadora")
+        .select("id")
+        .eq("transportadora_id", transportadoraId)
+        .eq("codigo", unidade.codigo)
+        .maybeSingle();
+      unidadeId = (existente?.id as string | undefined) ?? null;
+      if (!unidadeId) {
+        const { data: criada } = await supabase
+          .from("unidades_transportadora")
+          .insert({
+            transportadora_id: transportadoraId,
+            codigo: unidade.codigo,
+            nome: unidade.nome,
+          })
+          .select("id")
+          .maybeSingle();
+        unidadeId = (criada?.id as string | undefined) ?? null;
+      }
+    }
+    const { error } = await supabase.from("malha_cep").upsert(
+      {
+        transportadora_id: transportadoraId,
+        unidade_id: unidadeId,
+        cep_inicial: registro.cep_inicial,
+        cep_final: registro.cep_final,
+        setor: registro.setor,
+        halls: registro.halls,
+        codigo_ibge: registro.codigo_ibge,
+        atendido: registro.atendido,
+        origem: "api",
+        consultado_em: registro.consultado_em,
+      },
+      { onConflict: "transportadora_id,cep_inicial,cep_final" },
+    );
+    if (error) {
+      log.warn("[rodonaves-api] falha ao gravar malha_cep", { zip, erro: error.message });
+    }
+  } catch (error) {
+    log.warn("[rodonaves-api] malha_cep indisponivel na gravacao", {
+      zip,
+      motivo: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
 /** TTL da cobertura: a malha muda pouco, e cotar custa mais que ler o cache. */
 const COBERTURA_TTL_SEGUNDOS = 7 * 24 * 3600;
 
@@ -941,12 +1078,21 @@ const COBERTURA_TTL_SEGUNDOS = 7 * 24 * 3600;
 async function coberturaDoDestino(rawZip: string, cnpj: string) {
   const zip = String(rawZip ?? "").replace(/\D/g, "");
   const chave = `rte_cobertura_${zip}_${cnpj}`;
+  // Etapa 091: banco primeiro (milissegundos); Redis e API depois.
+  const doBanco = zip.length === 8 ? await lerMalhaDoBanco(zip) : null;
+  if (doBanco) {
+    return { zipCode: zip, ...doBanco, source: "banco" as const };
+  }
   const redis = getRedisClient();
   if (redis) {
     const cache = await redis.get(chave);
     if (cache) return cache as Awaited<ReturnType<typeof checkCoverage>>;
   }
   const cobertura = await checkCoverage(zip, cnpj ? [cnpj] : []);
+  if (cobertura.covered !== null) {
+    // Grava o que voltou da API; falha nao muda a resposta da cotacao.
+    await gravarMalhaNoBanco(zip, cobertura);
+  }
   if (redis && cobertura.covered !== null) {
     await redis.set(chave, cobertura, { ex: COBERTURA_TTL_SEGUNDOS });
   }
@@ -1711,10 +1857,11 @@ async function listarComprovantesPendentes(supabase: SupabaseAdmin) {
  * falha de gravacao nao derruba a consulta — o operador ainda ve os dados.
  */
 async function registrarConsultaDaColeta(
-  supabase: SupabaseClient,
+  supabase: SupabaseAdmin | null,
   coletaId: string,
   resultado: unknown,
 ): Promise<void> {
+  if (!supabase) return;
   const dados = dadosDaColetaRte(resultado);
   const { data: atual } = await supabase
     .from("coletas")
@@ -1751,10 +1898,11 @@ async function registrarConsultaDaColeta(
  * Falha de gravacao nao derruba a criacao (a RTE ja aceitou).
  */
 async function registrarColetaCriada(
-  supabase: SupabaseClient,
+  supabase: SupabaseAdmin | null,
   coletaId: string,
   resultado: unknown,
 ): Promise<void> {
+  if (!supabase) return;
   const dados = dadosDaColetaCriada(resultado);
   if (!coletaCriadaUtil(dados)) {
     log.warn("[rodonaves-api] Coleta criada sem id/protocolo na resposta", {
@@ -3349,7 +3497,7 @@ Deno.serve(async (req) => {
         result = await createPickup({ body: params.body });
         // Etapa 076: coleta criada a mao tambem guarda id/protocolo da RTE.
         if (typeof params.coletaId === "string" && params.coletaId.length > 0) {
-          await registrarColetaCriada(supabase, params.coletaId, result);
+          await registrarColetaCriada(clienteAdmin(), params.coletaId, result);
         }
         break;
       }
@@ -3358,7 +3506,7 @@ Deno.serve(async (req) => {
         result = await createPickupByQuotation({ body: params.body });
         // Etapa 076: id da coleta na RTE + protocolo da cotacao em `coletas`.
         if (typeof params.coletaId === "string" && params.coletaId.length > 0) {
-          await registrarColetaCriada(supabase, params.coletaId, result);
+          await registrarColetaCriada(clienteAdmin(), params.coletaId, result);
         }
         break;
       }
@@ -3380,7 +3528,7 @@ Deno.serve(async (req) => {
         // Etapa 079: quando a consulta parte de uma coleta nossa, guarda o que a
         // RTE devolveu (motorista, placa, setor, limite) sem perder o payload.
         if (typeof params.coletaId === "string" && params.coletaId.length > 0) {
-          await registrarConsultaDaColeta(supabase, params.coletaId, result);
+          await registrarConsultaDaColeta(clienteAdmin(), params.coletaId, result);
         }
         break;
       }

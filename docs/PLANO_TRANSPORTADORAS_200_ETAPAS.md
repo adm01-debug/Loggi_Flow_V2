@@ -1846,11 +1846,29 @@ os campos editáveis e os avisos de divergência; o registro fica em `localStora
 
 ### 091 — Malha completa
 
-- [ ] Consultar `unittocity` por CEP de destino e gravar em `malha_cep`
-- [ ] Guardar unidade, setor, halls e IBGE
-- [ ] Revalidar a cada 90 dias
+- [x] Consultar `unittocity` por CEP de destino e gravar em `malha_cep`
+- [x] Guardar unidade, setor, halls e IBGE
+- [x] Revalidar a cada 90 dias
 
 **Pronto quando:** cobertura e unidade vêm do banco em milissegundos.
+
+> **Feito (261213).** Regra em `supabase/functions/_shared/malhaCep.ts` (7 testes Deno),
+> reexportada em `src/lib/rodonaves/malhaCep.ts`: `registroDaMalha` monta a linha de
+> `malha_cep` (faixa de um CEP — a API responde por CEP, não por faixa), com `setor` e
+> `halls` normalizados para texto, `codigo_ibge` e `atendido`; malha **indeterminada**
+> (`covered === null`) não é gravada, para não virar "não atendido" falso;
+> `malhaVencida` aplica os 90 dias; `coberturaDoRegistro` reconstrói a resposta a partir
+> da linha + unidade.
+> Na edge, `lerMalhaDoBanco` roda **antes** do Redis e da API em `coberturaDoDestino`
+> (`source: "banco"`), e `gravarMalhaNoBanco` grava o que a API devolveu depois de
+> consultar — incluindo `unidades_transportadora` (código/nome) quando a API informa a
+> unidade. Gravação e leitura são best-effort: erro de banco não derruba a cotação.
+> **Corrigido de passagem (bug real de runtime):** `registrarColetaCriada` e
+> `registrarConsultaDaColeta` (etapas 076/079) chamavam `supabase`/`SupabaseClient`, que
+> não existem neste arquivo — `pickup-create`, `pickup-create-by-quotation` e
+> `pickup-get-by-protocol` com `coletaId` estouravam `ReferenceError` **depois** de a RTE
+> já ter aceitado a coleta. Passaram a receber `clienteAdmin()`, que devolve `null` sem env
+> e então as funções saem sem gravar.
 
 ### 092 — Cobertura no cadastro do cliente
 
