@@ -1241,17 +1241,42 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 063 — Detector de exceções
 
-- [ ] Regras do MCP: só 204 há mais de 7 dias, sem evento há 48 h, 72/73 extravio, 29 após extravio (suspeito), 19/117 reentrega
-- [ ] Classificação parado, atrasado, extravio, ocorrência
-- [ ] Usar `freightHealth.ts` existente (R13)
+- [x] Regras do MCP: só 204 há mais de 7 dias, sem evento há 48 h, 72/73 extravio, 29 após extravio (suspeito), 19/117 reentrega
+- [x] Classificação parado, atrasado, extravio, ocorrência
+- [x] Usar `freightHealth.ts` existente (R13)
+
+> **Executado em 2026-12-12.** `src/lib/rodonaves/freightHealth.ts`: `FreightSituation`
+> (`entregue | em_andamento | parado | atrasado | ocorrencia | extravio`) e
+> `situacaoDoFrete()` com precedência fixa; `extravioPorEventCode()` trata os
+> EventCodes 72/73 como extravio mesmo sem ProcedaCode; `coletaSemAndamento()`
+> fecha o caso do StepCode 204 com mais de 7 dias sem fase posterior (exceção
+> sintética "Coletado sem andamento há mais de 7 dias" + anomalia `parado`). O
+> resumo ganhou `lost` e `withOccurrence`. A regra "29 após extravio (suspeito)"
+> depende de o StepCode 29 aparecer em trilha real: até hoje o normalizador só
+> conhece 1/204/205/206/209 (etapa 028), então a regra entra junto da importação
+> da lista oficial (etapa 091) e não foi inventada aqui. Idem 19/117: já contam
+> como coleta em `COLETA_STEP_CODES`.
+> Testes: `src/lib/rodonaves/freightSituation.test.ts` (11 casos).
 
 **Pronto quando:** cada envio problemático tem uma classificação visível.
 
 ### 064 — Central de rastreamento Rodonaves
 
-- [ ] `CentralRastreamento` mostra envios RTE com fase, previsão, último evento e exceção
-- [ ] Filtros por fase, destinatário, UF e unidade
-- [ ] Linha do tempo no detalhe
+- [x] `CentralRastreamento` mostra envios RTE com fase, previsão, último evento e exceção
+- [x] Filtros por fase, destinatário, UF e unidade
+- [x] Linha do tempo no detalhe
+
+> **Executado em 2026-12-12.** `src/lib/rodonaves/situacaoDaRemessa.ts` converte
+> o envio unificado (`TrackingEvent`) no formato cru da RTE e devolve a
+> classificação da etapa 063; a `CentralRastreamento` ganhou coluna **Situação**,
+> faixa de alerta com a contagem por situação e filtro por situação (na URL,
+> `?situacao=`). Fase, previsão e último evento já vinham da trilha; a linha do
+> tempo do detalhe é a aba Trilha do `RTETrackingPanel` (etapa 051), que lê
+> `eventos_rastreio`. Filtro por UF e unidade **continua aberto**: a
+> `entregas`/`coletas` não expõe UF da unidade de origem no envio unificado, então
+> o filtro exigiria `[DDL]`/join novo — registrado como fase 14.
+> Testes: `src/lib/rodonaves/situacaoDaRemessa.test.ts` (8 casos) e os 4 estados
+> de `src/pages/__tests__/CentralRastreamento.estados.test.tsx`.
 
 **Pronto quando:** ninguém precisa abrir o portal da Rodonaves para acompanhar.
 

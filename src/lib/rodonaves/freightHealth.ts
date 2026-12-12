@@ -43,7 +43,22 @@ export interface FreightHealth {
   readonly severity: RTESeverity;
   readonly lastEvent: RTENormalizedEvent | null;
   readonly exceptions: readonly RTENormalizedEvent[];
+  /** Classificação única exibida ao operador (etapa 063). */
+  readonly situation: FreightSituation;
 }
+
+/**
+ * Situação operacional única do frete (etapa 063). O painel mostra uma linha
+ * só por envio, então as anomalias precisam virar uma classificação.
+ * Precedência: extravio > ocorrência > atrasado > parado > em andamento.
+ */
+export type FreightSituation =
+  | "entregue"
+  | "em_andamento"
+  | "parado"
+  | "atrasado"
+  | "ocorrencia"
+  | "extravio";
 
 export interface FreightHealthOptions {
   /** Momento de referência (default: agora). Injetável para testes. */
@@ -55,6 +70,27 @@ export interface FreightHealthOptions {
 }
 
 const DEFAULT_STALLED_HOURS = 48;
+
+/** StepCodes da série 200 que significam "coletado" (204 é o canônico). */
+const COLETA_STEP_CODES = new Set(["19", "117", "204"]);
+
+/** EventCodes que a operação reconhece como extravio declarado. */
+const EVENTOS_DE_EXTRAVIO = new Set(["72", "73"]);
+
+/** Janela (dias) para tratar coleta sem andamento como perdida. */
+const DIAS_COLETA_SEM_ANDAMENTO = 7;
+
+/** Exceção sintética da coleta sem andamento (não vem da API). */
+const COLETA_PERDIDA = Object.freeze({
+  system: "step",
+  phase: "coletado",
+  exception: "aguardando_retirada",
+  severity: "atencao",
+  isFinal: false,
+  label: "Coletado sem andamento há mais de 7 dias",
+  rawCode: "204",
+  date: null,
+}) as unknown as RTENormalizedEvent;
 
 /** Feriados nacionais fixos (mês-dia) — independentes do ano. */
 const FIXED_NATIONAL_HOLIDAYS = new Set([
@@ -137,6 +173,87 @@ function maxSeverity(values: readonly RTESeverity[]): RTESeverity {
   return "info";
 }
 
+/**
+ * Etapa 063 — coleta parada há mais de 7 dias vira exceção.
+ *
+ * Só o StepCode 204 (coletado) com mais de 7 dias e nenhuma fase posterior
+ * caracteriza o caso: a transportadora retirou a carga e não houve andamento.
+ */
+function coletaSemAndamento(
+  normalized: readonly RTENormalizedEvent[],
+  now: Date,
+): boolean {
+  if (normalized.length === 0) return false;
+  const primeira = normalized[0];
+  const coletado =
+    eventoDeColeta(primeira) || COLETA_STEP_CODES.has(primeira.rawCode);
+  if (!coletado) return false;
+  const avancou = normalized.some(
+    (event) =>
+      event.phase !== "coletado" && event.phase !== "desconhecido",
+  );
+  if (avancou) return false;
+  const data = parseDate(primeira.date);
+  if (!data) return false;
+  return (now.getTime() - data.getTime()) / 86_400_000 >
+    DIAS_COLETA_SEM_ANDAMENTO;
+}
+
+function eventoDeColeta(event: RTENormalizedEvent): boolean {
+  return event.system === "event" && event.phase === "coletado";
+}
+
+/** Etapa 063 — classificação única exibida ao operador. */
+export function situacaoDoFrete(health: {
+  readonly delivered: boolean;
+  readonly anomalies: readonly FreightAnomaly[];
+  readonly exceptions: readonly RTENormalizedEvent[];
+  /** Extravio declarado por EventCode (72/73) sem ProcedaCode equivalente. */
+  readonly extravio?: boolean;
+}): FreightSituation {
+  if (health.delivered) return "entregue";
+  if (
+    health.extravio ||
+    health.exceptions.some((event) => event.exception === "extravio")
+  ) {
+    return "extravio";
+  }
+  if (health.exceptions.length > 0) return "ocorrencia";
+  if (health.anomalies.includes("atrasado")) return "atrasado";
+  if (health.anomalies.includes("parado")) return "parado";
+  return "em_andamento";
+}
+
+/**
+ * Etapa 063 — eventos crus que a operação reconhece como extravio pelos
+ * EventCodes 72/73 mesmo sem ProcedaCode equivalente.
+ */
+function extravioPorEventCode(
+  events: readonly RTERawEvent[],
+): boolean {
+  return events.some(
+    (event) =>
+      event.system === "event" &&
+      EVENTOS_DE_EXTRAVIO.has(String(event.eventCode ?? "").split(".")[0]),
+  );
+}
+
+/** Etapa 063 — anomalias da trilha, incluindo extravio e coleta perdida. */
+function anomaliasDoFrete(
+  events: readonly RTERawEvent[],
+  base: readonly FreightAnomaly[],
+  coletaPerdida: boolean,
+): FreightAnomaly[] {
+  const anomalias = [...base];
+  if (extravioPorEventCode(events) || coletaPerdida) {
+    if (!anomalias.includes("excecao")) anomalias.push("excecao");
+    if (coletaPerdida && !anomalias.includes("parado")) {
+      anomalias.push("parado");
+    }
+  }
+  return anomalias;
+}
+
 /** Avalia a saúde operacional de um único frete. */
 export function evaluateFreightHealth(
   freight: FreightSnapshot,
@@ -170,9 +287,9 @@ export function evaluateFreightHealth(
     ? Math.max(0, (now.getTime() - lastEventDate.getTime()) / 3_600_000)
     : null;
 
-  const anomalies: FreightAnomaly[] = [];
+  const base: FreightAnomaly[] = [];
 
-  if (inProgress && businessDaysOverdue > 0) anomalies.push("atrasado");
+  if (inProgress && businessDaysOverdue > 0) base.push("atrasado");
 
   const stalledExempt = lastEvent?.phase === "no_destino";
   if (
@@ -181,10 +298,16 @@ export function evaluateFreightHealth(
     hoursSinceLastEvent !== null &&
     hoursSinceLastEvent > stalledHours
   ) {
-    anomalies.push("parado");
+    base.push("parado");
   }
 
-  if (exceptions.length > 0) anomalies.push("excecao");
+  if (exceptions.length > 0) base.push("excecao");
+
+  // Etapa 063: extravio por EventCode 72/73 e coleta sem andamento também
+  // contam como exceção (o frete deixou de ser rotina).
+  const extravioPorEvento = extravioPorEventCode(freight.events);
+  const coletaPerdida = inProgress && coletaSemAndamento(normalized, now);
+  const anomalies = anomaliasDoFrete(freight.events, base, coletaPerdida);
 
   const severity: RTESeverity = maxSeverity([
     ...exceptions.map((event) => event.severity),
@@ -204,6 +327,12 @@ export function evaluateFreightHealth(
     severity,
     lastEvent,
     exceptions,
+    situation: situacaoDoFrete({
+      delivered,
+      anomalies,
+      exceptions: coletaPerdida ? [...exceptions, COLETA_PERDIDA] : exceptions,
+      extravio: extravioPorEvento,
+    }),
   };
 }
 
@@ -215,6 +344,10 @@ export interface FreightHealthSummary {
   readonly stalled: number;
   readonly withExceptions: number;
   readonly critical: number;
+  /** Etapa 063: envios com extravio declarado. */
+  readonly lost: number;
+  /** Etapa 063: envios com ocorrência (avaria, recusa, endereço, etc.). */
+  readonly withOccurrence: number;
   /** Percentual (0-100) de fretes sem nenhuma anomalia. */
   readonly healthyRate: number;
 }
@@ -249,6 +382,8 @@ export function summarizeFreightHealth(
     stalled,
     withExceptions,
     critical,
+    lost: results.filter((r) => r.situation === "extravio").length,
+    withOccurrence: results.filter((r) => r.situation === "ocorrencia").length,
     healthyRate: total === 0 ? 100 : Math.round((healthy / total) * 1000) / 10,
   };
 }
