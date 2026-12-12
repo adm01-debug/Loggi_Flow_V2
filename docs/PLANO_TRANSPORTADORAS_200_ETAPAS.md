@@ -1144,9 +1144,20 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 060 — Atraso calculado em dias úteis
 
-- [ ] Prazo = emissão + `ExpectedDeliveryDays` úteis, com feriados nacionais e do destino `[DDL]`
-- [ ] Marcar atrasado quando passar sem entrega
+- [x] Prazo = emissão + `ExpectedDeliveryDays` úteis, com feriados nacionais e do destino `[DDL]`
+- [x] Marcar atrasado quando passar sem entrega
 - [ ] Alimentar `predict-delays`
+
+> **Conferido em 2026-12-12.** Já estava implementado por outro agente em
+> `src/lib/rodonaves/freightHealth.ts`: `businessDaysBetween()` conta dias úteis
+> pulando fins de semana e feriados nacionais fixos (+ lista extra por opção),
+> `businessDaysOverdue = max(0, diasÚteisDecorridos − ExpectedDeliveryDays)` e o
+> frete ganha a anomalia `atrasado` quando passa do prazo sem evento final. É
+> consumido por `RTEFreightAnomalies.tsx` (tela) e por `occurrencePhase.ts`.
+> Sem feriados municipais gravados no banco — a lista extra é parâmetro, não
+> fonte de dados, por isso o `[DDL]` da etapa segue sem tabela. Falta só o item
+> 3: o sinal de dias úteis em atraso ainda não entra no `predict-delays`
+> (a função trabalha com clima/IA e não importa `freightHealth`).
 
 **Pronto quando:** o atraso bate com o critério da Rodonaves.
 
@@ -1268,9 +1279,21 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 075 — Datas disponíveis antes de agendar
 
-- [ ] `getavaliablepickupdate` por protocolo; mostrar calendário e janela
+- [x] `getavaliablepickupdate` por protocolo; mostrar calendário e janela
 - [ ] Usar `hasScheduledPickup` para evitar coleta duplicada
 - [ ] Em 403, propor próximo dia útil e avisar
+
+> **Conferido em 2026-12-12.** O item 1 já estava pronto e **ligado**: a ação
+> `pickup-available-dates` existe no `rodonaves-api`, `RTEPickupActions` busca
+> as datas por protocolo e mostra como badges clicáveis que abrem o
+> reagendamento já preenchido (`RTEPickupActions.tsx:89`), e o componente é
+> renderizado em `PickupDetailsDialog.tsx:849` — a auditoria de 2026-11-29 dizia
+> que ele só existia no barrel, o que ficou desatualizado quando a ficha 05-03
+> o ligou na tela de detalhes da coleta. Seguem abertos os itens 2 e 3:
+> `hasScheduledPickup` não existe em lugar nenhum do código (nem no edge, nem no
+> front) e o tratamento de 403 hoje fica no edge (`withFallback` para a rota por
+> protocolo ou nota `local` pedindo o protocolo), sem o front propor o próximo
+> dia útil.
 
 **Pronto quando:** o operador escolhe uma data que a unidade aceita.
 
