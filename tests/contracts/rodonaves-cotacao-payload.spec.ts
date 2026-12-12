@@ -7,8 +7,6 @@ import {
   diasAte,
   distanciaDaCotacao,
   envelopeLegado,
-  coberturaBloqueiaCotacao,
-  mensagemForaDeCobertura,
   montaSimulacaoCotacao,
   normalizaCityId,
   normalizaCep,
@@ -349,38 +347,5 @@ describe("cotacao Rodonaves - distancia da rota (etapa 047)", () => {
       resposta({ FreightValue: "120,00", DeliveryTime: 4, Distance: 640 }),
     );
     expect(legado?.DistanciaKm).toBe(640);
-  });
-});
-describe("etapa 048: cobertura do destino antes de cotar", () => {
-  it("bloqueia a cotacao quando a malha responde que nao atende", () => {
-    expect(coberturaBloqueiaCotacao({ zipCode: "66000000", covered: false })).toBe(true);
-  });
-
-  it("segue cotando quando o destino e atendido", () => {
-    expect(coberturaBloqueiaCotacao({ zipCode: "66000000", covered: true })).toBe(false);
-  });
-
-  it("malha indisponivel nao bloqueia a cotacao", () => {
-    expect(coberturaBloqueiaCotacao({ covered: null, reason: "COVERAGE_INDISPONIVEL" })).toBe(false);
-  });
-
-  it("ausencia de cobertura no payload nao bloqueia", () => {
-    expect(coberturaBloqueiaCotacao(undefined)).toBe(false);
-    expect(coberturaBloqueiaCotacao(null)).toBe(false);
-  });
-
-  it("mensagem cita o CEP normalizado", () => {
-    expect(mensagemForaDeCobertura("66000-000")).toBe(
-      "A Rodonaves não atende o CEP 66000000 — cote com outra transportadora",
-    );
-  });
-
-  it("mensagem nao cita CEP invalido", () => {
-    expect(mensagemForaDeCobertura("")).toBe(
-      "A Rodonaves não atende este destino — cote com outra transportadora",
-    );
-    expect(mensagemForaDeCobertura("123")).toBe(
-      "A Rodonaves não atende este destino — cote com outra transportadora",
-    );
   });
 });

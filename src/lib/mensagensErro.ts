@@ -43,6 +43,13 @@ const DUPLICADO =
 const SEM_PERMISSAO =
   /row-level security|permission denied|jwt|401|403|não autorizado|nao autorizado|insufficient/i;
 const SEM_SESSAO = /jwt expired|invalid jwt|401/i;
+/**
+ * Etapa 044: a RTE recusa atualizar contato/NF-e de cotação vencida. Sem texto
+ * proprio o operador lê "Não foi possível atualizar o contato" e não sabe que
+ * precisa recotar antes.
+ */
+const COTACAO_EXPIRADA = /expir|vencid|validade/i;
+const FALA_DE_COTACAO = /cota[cç][aã]?o|quotation/i;
 
 /**
  * Monta a mensagem a partir da acao que falhou (ex.: "salvar a transportadora")
@@ -70,6 +77,16 @@ export function mensagemDeFalha(
       explicacao: "O navegador está sem conexão com a internet.",
       oQueFazer: "Verifique o Wi-Fi ou o cabo e tente de novo. Nada foi perdido.",
       acao: "conectar",
+    };
+  }
+  if (COTACAO_EXPIRADA.test(mensagem) && FALA_DE_COTACAO.test(mensagem)) {
+    return {
+      ...base,
+      explicacao: "A cotação na transportadora já venceu.",
+      oQueFazer:
+        "Cotar de novo (Recotar) e repetir a ação com a cotação nova.",
+      acao: "repetir",
+      detalhe: mensagem || undefined,
     };
   }
   if (

@@ -442,3 +442,51 @@ export function mensagemForaDeCobertura(cep: string): string {
     ? `A Rodonaves não atende o CEP ${limpo} — cote com outra transportadora`
     : "A Rodonaves não atende este destino — cote com outra transportadora";
 }
+/** Entrada mínima para a chave de cache da simulação (etapa 038). */
+export interface EntradaChaveSimulacao {
+  cepOrigem: string;
+  cepDestino: string;
+  originCityId?: number | string | null;
+  destinationCityId?: number | string | null;
+  peso: number;
+  volumes: number;
+  valorMercadoria: number;
+  documentoDestinatario?: string | null;
+  packs?: unknown;
+  ncm?: unknown;
+}
+
+/**
+ * Chave de cache da simulação. Inclui as dimensões dos volumes: sem elas,
+ * trocar a caixa do pedido devolvia a cotação da embalagem anterior por até
+ * 10 min. Ordenar os packs faz dois cadastros equivalentes caírem na mesma
+ * chave; ordem diferente só perderia cache, nunca daria valor errado.
+ */
+export function chaveDeSimulacao(entrada: EntradaChaveSimulacao): string {
+  const digitos = (valor: unknown) => String(valor ?? "").replace(/\D/g, "");
+  const packs = normalizaPacks(entrada.packs)
+    .map((pack) =>
+      [
+        pack.AmountPackages,
+        pack.Weight,
+        pack.Length ?? 0,
+        pack.Height ?? 0,
+        pack.Width ?? 0,
+      ].join("x"),
+    )
+    .sort()
+    .join("|");
+  return [
+    "rodonaves_quote",
+    digitos(entrada.cepOrigem),
+    digitos(entrada.cepDestino),
+    entrada.originCityId ?? "",
+    entrada.destinationCityId ?? "",
+    entrada.peso,
+    entrada.volumes,
+    entrada.valorMercadoria,
+    digitos(entrada.documentoDestinatario),
+    packs || "sem_packs",
+    digitos(entrada.ncm) || "sem_ncm",
+  ].join("_");
+}

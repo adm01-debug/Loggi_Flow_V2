@@ -67,6 +67,8 @@ interface QuotationResult {
     DiasAteVencer?: number;
     /** Distância rodoviária da rota em km (etapa 047). */
     DistanciaKm?: number;
+    /** Etapa 038: HIT quando a simulação veio do cache (máx. 10 min). */
+    cache?: 'HIT' | 'MISS';
   };
   error?: string;
 }

@@ -49,6 +49,7 @@ import {
   validadeDaCotacao,
   coberturaBloqueiaCotacao,
   mensagemForaDeCobertura,
+  chaveDeSimulacao,
 } from "../_shared/rodonaves-quotation.ts";
 import {
   extraiMalha,
@@ -2133,12 +2134,24 @@ Deno.serve(async (req) => {
 
         // Try cache first
         const redis = getRedisClient();
-        const cacheKey = `rodonaves_quote_${cepOrigem}_${cepDestino}_${originCityId}_${destinationCityId}_${peso}_${volumes}_${valorMercadoria}_${documentoDestinatario}`;
+        const cacheKey = chaveDeSimulacao({
+          cepOrigem,
+          cepDestino,
+          originCityId,
+          destinationCityId,
+          peso,
+          volumes,
+          valorMercadoria,
+          documentoDestinatario,
+          packs: params.packs,
+          ncm: params.ncm,
+        });
         if (redis) {
           const cached = await redis.get(cacheKey);
           if (cached) {
             log.info(`[Cache] Cache hit for ${cacheKey}`);
-            return corsResponse(cached, { "X-Cache": "HIT" });
+            const corpo = { ...(cached as Record<string, unknown>), cache: "HIT" };
+            return corsResponse(corpo, { "X-Cache": "HIT" });
           }
         }
 
@@ -2189,7 +2202,8 @@ Deno.serve(async (req) => {
 
         // Return with cache miss header if we have result
         if (result) {
-          return corsResponse(result, { "X-Cache": "MISS" });
+          const corpo = { ...(result as Record<string, unknown>), cache: "MISS" };
+          return corsResponse(corpo, { "X-Cache": "MISS" });
         }
         break;
       }

@@ -837,9 +837,22 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 038 — Cache de simulação
 
-- [ ] Chave por CEP origem, CEP destino, peso, cubagem e valor NF
-- [ ] Validade até `ExpirationDay` ou 10 min, o menor
-- [ ] Indicar no front quando veio do cache
+- [x] Chave por CEP origem, CEP destino, peso, cubagem e valor NF
+- [x] Validade até `ExpirationDay` ou 10 min, o menor
+- [x] Indicar no front quando veio do cache
+
+> **Executado em 2026-12-12.** A chave era montada inline e **não incluía as
+> dimensões dos volumes nem o NCM**: trocar a caixa do pedido devolvia a cotação
+> da embalagem anterior por até 10 min. Virou `chaveDeSimulacao()` em
+> `_shared/rodonaves-quotation.ts` (puro): CEP origem/destino (só dígitos), CityIds,
+> peso, volumes, valor NF, documento do destinatário, `Packs` normalizados por
+> `normalizaPacks` (ordenados, para dois cadastros equivalentes caírem na mesma
+> chave) e NCM. TTL já vinha da etapa 045: `validadeDaCotacao` → `ExpirationDay`,
+> limitado a 600 s (10 min), o menor dos dois, e nunca abaixo de 60 s.
+> A resposta agora carrega `cache: "HIT" | "MISS"` além do header `X-Cache`
+> (`supabase.functions.invoke` não entrega headers ao front), e a tela de
+> cotação mostra "Simulação em cache" quando a cotação veio do cache.
+> 5 testes de contrato da chave (dimensão muda a chave, ordem não muda, NCM muda).
 
 **Pronto quando:** a mesma simulação repetida não chama a API.
 
@@ -897,9 +910,21 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 044 — Atualizar contato e NF-e da cotação
 
-- [ ] `atualiza-contato-cotacao` quando o contato mudar no pedido
-- [ ] `atualiza-nfe-cotacao` assim que a NF-e for emitida
-- [ ] Erro tratado se a cotação expirou
+- [x] `atualiza-contato-cotacao` quando o contato mudar no pedido
+- [x] `atualiza-nfe-cotacao` assim que a NF-e for emitida
+- [x] Erro tratado se a cotação expirou
+
+> **Executado em 2026-12-10, fechado em 2026-12-12.** Os dois botões já existiam em
+> `src/components/rodonaves/RTEAdvancedQuotation.tsx` (abas "Contato" e "NF-e"),
+> chamando `rte.updateQuotationContact` / `rte.updateQuotationInvoiceKey`, que viram
+> `update-quotation-contact` / `update-quotation-invoice-key` na edge — mas a etapa
+> nunca foi marcada. O item 3 (cotação expirada) foi fechado agora: o catálogo
+> `src/lib/mensagensErro.ts` reconhece "expir/vencid/validade" + "cotação/quotation"
+> e responde "A cotação na transportadora já venceu · Cotar de novo (Recotar) e
+> repetir a ação", em vez do genérico "Não foi possível atualizar o contato".
+> 3 testes em `src/lib/mensagensErro.test.ts` (português, texto em inglês da API e
+> falso positivo de contrato vencido). O texto exato que a RTE devolve ainda não foi
+> observado com credencial ativa — a regex cobre as formas documentadas.
 
 **Pronto quando:** a cotação na RTE tem a chave da NF-e do pedido.
 

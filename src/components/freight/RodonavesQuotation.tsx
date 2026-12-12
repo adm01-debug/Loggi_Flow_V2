@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Clock, Star, Search, Loader2, Truck, Package, AlertTriangle } from 'lucide-react';
+import { Clock, Star, Search, Loader2, Truck, Package, AlertTriangle, Database } from 'lucide-react';
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { toast } from 'sonner';
 import { formatCEP } from '@/lib/validations';
@@ -219,6 +219,12 @@ export function RodonavesQuotation() {
                     {rodonaves.quotationResult.data.DistanciaKm
                       ? ` · ${rodonaves.quotationResult.data.DistanciaKm} km`
                       : ''}
+                  </p>
+                )}
+                {rodonaves.quotationResult.data.cache === 'HIT' && (
+                  <p className="text-xs text-muted-foreground" title="Mesma simulação feita há menos de 10 minutos">
+                    <Database className="w-3 h-3 inline mr-1" />
+                    Simulação em cache
                   </p>
                 )}
               </div>
