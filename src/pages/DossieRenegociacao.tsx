@@ -4,14 +4,7 @@ import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import { DateRangePicker } from "@/components/common/DateRangePicker";
 import { ErrorState } from "@/components/common/ErrorState";
 import { usePeriodoNaUrl } from "@/hooks/common/usePeriodoNaUrl";
@@ -97,6 +90,70 @@ export default function DossieRenegociacao() {
     );
   }
 
+  // Etapa 152/153: no celular cada transportadora vira cartao com o que decide
+  // a renegociacao (frete medio, prazo e concentracao); o resto fica no detalhe.
+  const colunasDossie: ResponsiveColumn<(typeof dossie)[number]>[] = [
+    {
+      key: "transportadora",
+      header: "Transportadora",
+      priority: 1,
+      mobileLabel: "Transportadora",
+      render: (d) => <span className="font-medium">{d.transportadora_nome}</span>,
+    },
+    {
+      key: "entregas",
+      header: "Entregas",
+      priority: 2,
+      headClassName: "text-right",
+      render: (d) => <span className="text-right tabular-nums">{d.entregas}</span>,
+    },
+    {
+      key: "frete-total",
+      header: "Frete total",
+      priority: 2,
+      headClassName: "text-right",
+      render: (d) => <span className="text-right tabular-nums">{brl(d.frete_total)}</span>,
+    },
+    {
+      key: "frete-medio",
+      header: "Frete médio",
+      priority: 1,
+      mobileLabel: "Frete médio",
+      headClassName: "text-right",
+      render: (d) => <span className="text-right tabular-nums">{brl(d.frete_medio)}</span>,
+    },
+    {
+      key: "custo-kg",
+      header: "R$/kg",
+      priority: 2,
+      headClassName: "text-right",
+      render: (d) => <span className="text-right tabular-nums">{brl(d.custo_por_kg)}</span>,
+    },
+    {
+      key: "prazo",
+      header: "Prazo",
+      priority: 1,
+      mobileLabel: "Prazo cumprido",
+      headClassName: "text-right",
+      render: (d) => <span className="text-right tabular-nums">{pct(d.prazo_cumprido_pct)}</span>,
+    },
+    {
+      key: "concentracao",
+      header: "Concentração",
+      priority: 1,
+      mobileLabel: "Concentração",
+      headClassName: "text-right",
+      render: (d) => <span className="text-right tabular-nums">{pct(d.concentracao_pct)}</span>,
+    },
+    {
+      key: "ufs",
+      header: "UFs",
+      priority: 2,
+      mobileLabel: "UFs",
+      render: (d) => <span className="text-xs text-muted-foreground">{d.ufs.join(", ") || "—"}</span>,
+    },
+  ];
+
   return (
     <MainLayout>
       <div className="space-y-6">
@@ -167,52 +224,12 @@ export default function DossieRenegociacao() {
               </p>
             )}
             {!isLoading && dossie.length > 0 && (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Transportadora</TableHead>
-                      <TableHead className="text-right">Entregas</TableHead>
-                      <TableHead className="text-right">Frete total</TableHead>
-                      <TableHead className="text-right">Frete médio</TableHead>
-                      <TableHead className="text-right">R$/kg</TableHead>
-                      <TableHead className="text-right">Prazo</TableHead>
-                      <TableHead className="text-right">Concentração</TableHead>
-                      <TableHead>UFs</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {dossie.map((d) => (
-                      <TableRow key={d.transportadora_id}>
-                        <TableCell className="font-medium">
-                          {d.transportadora_nome}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {d.entregas}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {brl(d.frete_total)}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {brl(d.frete_medio)}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {brl(d.custo_por_kg)}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {pct(d.prazo_cumprido_pct)}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {pct(d.concentracao_pct)}
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {d.ufs.join(", ") || "—"}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+              <ResponsiveTable
+                data={dossie}
+                columns={colunasDossie}
+                keyExtractor={(d) => d.transportadora_id}
+                ariaLabel="Dossiê por transportadora"
+              />
             )}
           </CardContent>
         </Card>

@@ -1876,3 +1876,20 @@ segunda lista digitada à mão), com rótulo curto nas quatro abas fixas (`Iníc
 (`MobileBottomNav.tsx:126-130`), então `/envios/123` continua marcando a aba "Envios", com
 `aria-current="page"` na aba (`:230`) e no painel (`:359`). Contrato em
 `MobileBottomNav.test.tsx` ("etapa 157"): rota filha marca a aba da área e não marca a de outra área.
+
+### Etapa 152 — lote 3 em andamento (auditoria desta sessão)
+
+Convertidos para `ResponsiveTable` (cartão no celular, tabela no desktop):
+
+- `src/pages/DossieRenegociacao.tsx` — 8 colunas; cartão mostra transportadora, frete médio,
+  prazo cumprido e concentração (o que decide renegociar), resto no detalhe.
+- `src/components/logistics/TrackingAlertsPanel.tsx` — 5 colunas; cartão mostra tipo, pedido,
+  mensagem e o botão "Dar baixa"; data vai para o detalhe.
+- `src/components/freight/CotacoesFreteManager.tsx` — 6 colunas; cartão mostra transportadora,
+  valor, status e as ações (selecionar/excluir); prazo e data no detalhe.
+
+`src/pages` está limpo de tabela crua (a tela citada na etapa, `GerenciamentoUsuarios.tsx`, já usava
+`ResponsiveTable`). Restam 18 componentes de painéis administrativos (`security/`, `integrations/`,
+`melhorenvio/`, `admin/TelemetryViewer`, `audit/`, `automation/`, `predictions/`, `labels/`), todos
+com 2 a 17 colunas. Próximo lote: `LoginAttemptsLog` (7), `AutomationAuditLogsPanel` (7),
+`RuleExecutionLogs` (7), `RateLimitDashboardPanel` (6), `TelemetryViewer` (6).
