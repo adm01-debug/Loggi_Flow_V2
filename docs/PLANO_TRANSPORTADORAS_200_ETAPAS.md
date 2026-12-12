@@ -1693,11 +1693,18 @@ com protocolo (`book`) e comprovante (`proof`).
 
 **Pronto quando:** coleta esquecida é percebida no mesmo dia.
 
-### 086 — Agenda de coletas
+> **Fechado 2026-12-13.** Item 1 ja existia: `CalendarioLogistico` le `coletas` de
+> todas as transportadoras via `useLogisticsCalendar` (badge de contagem por dia e
+> painel lateral do dia). Item 3: `_shared/agendaDeColetas.ts` (`montarAgenda`,
+> `resumoDoDia`, capacidade padrao 8/dia) agrupa por dia no fuso local, marca
+> `excedente` acima da doca, e o calendario pinta "doca cheia" na celula e o resumo
+> "n/8 na doca" no painel do dia. 7 testes de regra.
+> **Aberto:** item 2 (arrastar para reagendar) — `pickup-reschedule` responde 403
+> para a conta atual; sem API liberada nao ha o que arrastar.
 
-- [ ] `CalendarioLogistico` mostra coletas de todas as transportadoras
+- [x] `CalendarioLogistico` mostra coletas de todas as transportadoras
 - [ ] Arrastar para reagendar (onde a API permitir)
-- [ ] Capacidade de doca por dia
+- [x] Capacidade de doca por dia
 
 **Pronto quando:** a expedição planeja a semana em uma tela.
 
