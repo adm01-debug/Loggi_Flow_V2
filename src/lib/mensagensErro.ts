@@ -49,6 +49,12 @@ const SEM_SESSAO = /jwt expired|invalid jwt|401/i;
  * precisa recotar antes.
  */
 const COTACAO_EXPIRADA = /expir|vencid|validade/i;
+/**
+ * Etapa 075 item 3: a RTE responde 403 quando a conta nao esta liberada para
+ * reagendar. "Peca a um administrador" nao serve aqui — o caminho e consultar as
+ * datas que a propria transportadora libera e reagendar por elas.
+ */
+const REAGENDAMENTO = /reagend|reschedul/i;
 const FALA_DE_COTACAO = /cota[cç][aã]?o|quotation/i;
 
 /**
@@ -108,6 +114,16 @@ export function mensagemDeFalha(
       explicacao: "Sua sessão expirou.",
       oQueFazer: "Entre novamente para continuar de onde parou.",
       acao: "suporte",
+    };
+  }
+  if (status === 403 && REAGENDAMENTO.test(acao)) {
+    return {
+      ...base,
+      explicacao: "A transportadora não liberou o reagendamento para esta conta.",
+      oQueFazer:
+        "Consultar as \"Datas disponíveis\" desta coleta: a RTE mostra os dias que aceita e o reagendamento abre já preenchido.",
+      acao: "repetir",
+      detalhe: mensagem || undefined,
     };
   }
   if (SEM_PERMISSAO.test(mensagem) || status === 403) {

@@ -1585,7 +1585,7 @@ com protocolo (`book`) e comprovante (`proof`).
 
 - [x] `getavaliablepickupdate` por protocolo; mostrar calendário e janela
 - [ ] Usar `hasScheduledPickup` para evitar coleta duplicada
-- [ ] Em 403, propor próximo dia útil e avisar
+- [x] Em 403, propor próximo dia útil e avisar
 
 > **Conferido em 2026-12-12.** O item 1 já estava pronto e **ligado**: a ação
 > `pickup-available-dates` existe no `rodonaves-api`, `RTEPickupActions` busca
@@ -1600,6 +1600,17 @@ com protocolo (`book`) e comprovante (`proof`).
 > dia útil.
 
 **Pronto quando:** o operador escolhe uma data que a unidade aceita.
+
+> **Fechado 2026-12-13 (item 3).** `mensagemDeFalha` ganhou a regra do
+> reagendamento barrado: 403 cuja acao e de reagendar deixa de dizer "sua conta
+> nao tem permissao / peca a um administrador" e passa a apontar as **Datas
+> disponiveis** da propria coleta (a RTE mostra os dias que aceita e o
+> reagendamento abre ja preenchido). O prefixo da mutation no
+> `useRodonavesTracking` virou "Erro ao reagendar a coleta" para a regra casar —
+> era o unico lugar em que o texto perdia o assunto da acao. 2 testes no catalogo
+> (403 de reagendamento e 403 de outro assunto). Item 2 segue **bloqueado**:
+> `hasScheduledPickup` nao existe na resposta da RTE neste contrato; inventar o
+> campo seria chute.
 
 > **Fechado 2026-12-13.** Item 1 ja existia em tres camadas: a acao
 > `pickup-create-by-quotation` no `rodonaves-api` (l.3304), a mutacao no

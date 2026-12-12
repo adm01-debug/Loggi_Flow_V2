@@ -372,7 +372,9 @@ export function useRodonavesTracking() {
   const availableDatesMutation = useRodonavesMutation<{ protocol: number }>('pickup-available-dates');
   const availableDatesByParamsMutation = useRodonavesMutation<Record<string, unknown>>('pickup-available-dates-by-params');
   const getPickupByProtocolMutation = useRodonavesMutation<{ protocol: number; coletaId?: string }>('pickup-get-by-protocol');
-  const reschedulePickupMutation = useRodonavesMutation<{ protocol: number; pickupDate: string }>('pickup-reschedule', 'Coleta reagendada!');
+  // Etapa 075 item 3: o prefixo identifica o reagendamento no catalogo de
+  // mensagens — e la que o 403 da RTE ganha o caminho das datas disponiveis.
+  const reschedulePickupMutation = useRodonavesMutation<{ protocol: number; pickupDate: string }>('pickup-reschedule', 'Coleta reagendada!', 'Erro ao reagendar a coleta');
   const cancelPickupMutation = useRodonavesMutation<{ protocol: number }>('pickup-cancel', 'Coleta cancelada!');
   const resendExpressMutation = useRodonavesMutation<{ id: number }>('pickup-resend-express', 'Coleta Express reenviada!');
   const pickupRescheduleOrFinalizeMutation = useRodonavesMutation<Record<string, unknown>>('pickup-reschedule-or-finalize');
