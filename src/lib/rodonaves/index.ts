@@ -14,3 +14,5 @@ export * from "./sloAlerts";
 export * from "./latencyTrend";
 export * from "./sloReport";
 export * from "./taxableWeight";
+
+export * from "./coletaCriada";

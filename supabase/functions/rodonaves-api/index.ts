@@ -163,6 +163,7 @@ import {
   descricaoDaValidacao,
 } from "../_shared/comprovanteValidacao.ts";
 import { dadosDaColetaRte } from "../_shared/coletaRte.ts";
+import { coletaCriadaUtil, dadosDaColetaCriada } from "../_shared/coletaCriada.ts";
 import {
   camposObrigatoriosFaltando,
   cidadeDoItem,
@@ -1744,6 +1745,54 @@ async function registrarConsultaDaColeta(
   }
 }
 
+/**
+ * Etapa 076: a coleta nasceu na RTE — guarda o id de la e o protocolo que a
+ * originou, para consultar/reagendar/cancelar sem redigitar na tela.
+ * Falha de gravacao nao derruba a criacao (a RTE ja aceitou).
+ */
+async function registrarColetaCriada(
+  supabase: SupabaseClient,
+  coletaId: string,
+  resultado: unknown,
+): Promise<void> {
+  const dados = dadosDaColetaCriada(resultado);
+  if (!coletaCriadaUtil(dados)) {
+    log.warn("[rodonaves-api] Coleta criada sem id/protocolo na resposta", {
+      coletaId,
+    });
+    return;
+  }
+
+  const { data: atual } = await supabase
+    .from("coletas")
+    .select("payload")
+    .eq("id", coletaId)
+    .maybeSingle();
+
+  const payloadAnterior =
+    atual?.payload && typeof atual.payload === "object"
+      ? (atual.payload as Record<string, unknown>)
+      : {};
+
+  const patch: Record<string, unknown> = {
+    payload: { ...payloadAnterior, coleta_criada_rte: resultado },
+    status: "solicitada",
+  };
+  if (dados.idRte) patch.id_coleta_transportadora = dados.idRte;
+  if (dados.protocolo) patch.protocolo_cotacao = dados.protocolo;
+
+  const { error } = await supabase
+    .from("coletas")
+    .update(patch)
+    .eq("id", coletaId);
+  if (error) {
+    log.warn("[rodonaves-api] Falha ao registrar coleta criada", {
+      coletaId,
+      message: error.message,
+    });
+  }
+}
+
 async function validarComprovanteDaEntrega(
   supabase: SupabaseAdmin,
   entregaId: string,
@@ -3298,11 +3347,19 @@ Deno.serve(async (req) => {
 
       case "pickup-create": {
         result = await createPickup({ body: params.body });
+        // Etapa 076: coleta criada a mao tambem guarda id/protocolo da RTE.
+        if (typeof params.coletaId === "string" && params.coletaId.length > 0) {
+          await registrarColetaCriada(supabase, params.coletaId, result);
+        }
         break;
       }
 
       case "pickup-create-by-quotation": {
         result = await createPickupByQuotation({ body: params.body });
+        // Etapa 076: id da coleta na RTE + protocolo da cotacao em `coletas`.
+        if (typeof params.coletaId === "string" && params.coletaId.length > 0) {
+          await registrarColetaCriada(supabase, params.coletaId, result);
+        }
         break;
       }
 

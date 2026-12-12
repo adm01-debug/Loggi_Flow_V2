@@ -13,8 +13,10 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
+import { useFeatureFlag } from "@/hooks/security/useFeatureFlags";
 import {
   Truck,
+  Package,
   CalendarDays,
   XCircle,
   RefreshCw,
@@ -30,20 +32,32 @@ import { dadosDaColetaRte } from "@/lib/rodonaves/coletaRte";
 interface RTEPickupActionsProps {
   coletaId?: string;
   protocolNumber?: number;
+  /** Etapa 076: protocolo salvo em `coletas.protocolo_cotacao` — vem preenchido. */
+  protocoloInicial?: string | null;
   onActionComplete?: () => void;
 }
 
 export function RTEPickupActions({
   coletaId,
   protocolNumber,
+  protocoloInicial,
   onActionComplete,
 }: RTEPickupActionsProps) {
   const rte = useRodonavesTracking();
+  // Etapa 076: a criacao por cotacao nasce desligada; sem a flag criada em
+  // `feature_flags` o botao nao aparece (primeiro teste e controlado).
+  const { isEnabled: criacaoPorCotacaoLigada } = useFeatureFlag(
+    "carrier:rodonaves:pickup-create-by-quotation",
+  );
   const [showReschedule, setShowReschedule] = useState(false);
+  const [showCreate, setShowCreate] = useState(false);
+  const [quotationId, setQuotationId] = useState("");
 
   const [showDates, setShowDates] = useState(false);
   const [newDate, setNewDate] = useState("");
-  const [protocol, setProtocol] = useState(protocolNumber?.toString() || "");
+  const [protocol, setProtocol] = useState(
+    protocoloInicial?.toString() || protocolNumber?.toString() || "",
+  );
   // Etapa 076: Esc e clique fora só abandonam o reagendamento depois de confirmar.
   const { confirm } = useConfirm();
   const guardReagendar = useDirtyDialogGuard({
@@ -102,6 +116,23 @@ export function RTEPickupActions({
     rte.getPickupByProtocol({ protocol: parseInt(protocol), coletaId });
   };
 
+  // Etapa 076: coleta nascida de uma cotacao — a RTE devolve id e protocolo,
+  // e a edge grava os dois nesta coleta.
+  const handleCreateByQuotation = () => {
+    const cotacao = quotationId.trim();
+    if (!cotacao) {
+      toast.error("Informe o ID da cotação");
+      return;
+    }
+    rte.createPickupByQuotation({
+      body: { QuotationId: cotacao },
+      coletaId,
+    });
+    setShowCreate(false);
+    setQuotationId("");
+    onActionComplete?.();
+  };
+
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2 mb-2">
@@ -117,7 +148,42 @@ export function RTEPickupActions({
           className="w-40"
           type="number"
         />
+        {!protocol && criacaoPorCotacaoLigada && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowCreate(true)}
+          >
+            <Package className="w-4 h-4 mr-1" />
+            Criar pela cotação
+          </Button>
+        )}
       </div>
+
+      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <DialogContent className="sm:max-w-[420px]">
+          <DialogHeader>
+            <DialogTitle>Criar coleta na RTE pela cotação</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <Label>ID da cotação (protocolo)</Label>
+            <Input
+              value={quotationId}
+              onChange={(e) => setQuotationId(e.target.value)}
+              placeholder="Ex: QT-12345"
+            />
+            <p className="text-xs text-muted-foreground">
+              O protocolo devolvido pela RTE fica salvo nesta coleta.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowCreate(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={handleCreateByQuotation}>Criar coleta</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <div className="flex flex-wrap gap-2">
         <Button

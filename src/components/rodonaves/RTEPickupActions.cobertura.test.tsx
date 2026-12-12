@@ -7,6 +7,7 @@ const { rteMock, confirmMock, toastError } = vi.hoisted(() => ({
     reschedulePickup: vi.fn(),
     getAvailablePickupDates: vi.fn(),
     getPickupByProtocol: vi.fn(),
+    createPickupByQuotation: vi.fn(),
     isCanceling: false,
     isRescheduling: false,
     pickupResult: undefined as unknown,
@@ -18,6 +19,12 @@ const { rteMock, confirmMock, toastError } = vi.hoisted(() => ({
 
 vi.mock("@/hooks/logistics/useRodonavesTracking", () => ({
   useRodonavesTracking: () => rteMock,
+}));
+
+// Etapa 076: a criacao por cotacao so aparece com a flag ligada.
+const flagMock = vi.hoisted(() => ({ ligada: false }));
+vi.mock("@/hooks/security/useFeatureFlags", () => ({
+  useFeatureFlag: () => ({ isEnabled: flagMock.ligada, isLoading: false }),
 }));
 
 vi.mock("@/components/common/ConfirmProvider", () => ({
@@ -35,6 +42,7 @@ function resetRte() {
   rteMock.reschedulePickup.mockReset();
   rteMock.getAvailablePickupDates.mockReset();
   rteMock.getPickupByProtocol.mockReset();
+  rteMock.createPickupByQuotation.mockReset();
   rteMock.isCanceling = false;
   rteMock.isRescheduling = false;
   rteMock.pickupResult = undefined;
@@ -49,6 +57,45 @@ describe("RTEPickupActions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     resetRte();
+  });
+
+  it("sem a flag da etapa 076, a criação por cotação fica escondida", () => {
+    flagMock.ligada = false;
+    render(<RTEPickupActions coletaId="c1" />);
+    expect(screen.queryByRole("button", { name: /Criar pela cotação/ })).toBeNull();
+  });
+
+  it("com a flag ligada, cria a coleta pela cotação e manda o coletaId", () => {
+    flagMock.ligada = true;
+    const onActionComplete = vi.fn();
+    render(
+      <RTEPickupActions coletaId="c1" onActionComplete={onActionComplete} />,
+    );
+
+    act(() => {
+      fireEvent.click(botao(/Criar pela cotação/));
+    });
+    act(() => {
+      fireEvent.change(screen.getByPlaceholderText("Ex: QT-12345"), {
+        target: { value: "QT-777" },
+      });
+    });
+    act(() => {
+      fireEvent.click(botao(/^Criar coleta$/));
+    });
+
+    expect(rteMock.createPickupByQuotation).toHaveBeenCalledWith({
+      body: { QuotationId: "QT-777" },
+      coletaId: "c1",
+    });
+    expect(onActionComplete).toHaveBeenCalled();
+    flagMock.ligada = false;
+  });
+
+  it("protocolo salvo na coleta já vem preenchido no campo", () => {
+    flagMock.ligada = false;
+    render(<RTEPickupActions protocoloInicial="55" />);
+    expect(campoProtocolo()).toHaveValue(55);
   });
 
   it("desabilita as ações enquanto não há protocolo", () => {

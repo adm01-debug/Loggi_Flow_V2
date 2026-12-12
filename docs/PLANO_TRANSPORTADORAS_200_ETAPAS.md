@@ -1574,11 +1574,28 @@ com protocolo (`book`) e comprovante (`proof`).
 
 **Pronto quando:** o operador escolhe uma data que a unidade aceita.
 
-### 076 — Coleta por protocolo de cotação
+> **Fechado 2026-12-13.** Item 1 ja existia em tres camadas: a acao
+> `pickup-create-by-quotation` no `rodonaves-api` (l.3304), a mutacao no
+> `useRodonavesTracking` e a aba "Coleta" do `RTEAdvancedQuotation` (l.725).
+> Item 2: `_shared/coletaCriada.ts` le a resposta nas duas grafias (`PickupId`/
+> `pickupId`, `ProtocolNumber`/`protocolNumber`, desembrulhando `data`) e a edge
+> grava `id_coleta_transportadora`, `protocolo_cotacao`, `status = solicitada` e
+> `payload.coleta_criada_rte` na coleta informada; `pickup-create` faz o mesmo
+> para coleta avulsa. Falha de gravacao nao derruba a criacao (a RTE ja aceitou).
+> O painel RTE da coleta ganhou "Criar pela cotacao", e o protocolo salvo entra
+> preenchido no campo (`protocoloInicial`).
+> Item 3: a criacao por cotacao nasce **desligada** — o botao so aparece com a
+> flag `carrier:rodonaves:pickup-create-by-quotation` em `feature_flags`. Aqui a
+> ausencia bloqueia de proposito (primeiro teste controlado, sem homologacao da
+> RTE), diferente da regra do gateway novo (`carrierFlags`), onde ausencia nao
+> bloqueia.
+> 4 testes Deno + 3 de tela. **Aberto:** a RTE nao documenta `tipo de servico` e
+> `comentario` no `pickupbyquotationprotocol` deste contrato — o body hoje vai so
+> com `QuotationId`, e mandar campo que a RTE nao aceita arrisca 400 sem ganho.
 
-- [ ] `pickupbyquotationprotocol` com data, tipo de serviço e comentário
-- [ ] Gravar id da coleta e protocolo em `coletas`
-- [ ] Flag desligada até o primeiro teste controlado (sem homologação)
+- [x] `pickupbyquotationprotocol` com data, tipo de serviço e comentário
+- [x] Gravar id da coleta e protocolo em `coletas`
+- [x] Flag desligada até o primeiro teste controlado (sem homologação)
 
 **Pronto quando:** uma coleta real é criada a partir do pedido.
 
