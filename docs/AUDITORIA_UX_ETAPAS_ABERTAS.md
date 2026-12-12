@@ -137,7 +137,24 @@ de UX.
 
 ## Etapas sem nenhuma referência no código (49)
 
-001, 002, 003, 004, 005, 006, 009, 010, 011, 017, 020, 022, 027, 033, 034, 036, 041, 044, 066, 074, 077, 078, 079, 087, 088, 089, 090, 091, 092, 093, 094, 096, 099, 100, 101, 105, 106, 109, 114, 137, 151, 152, 156, 162, 167, 168, 172, 184, 200.
+Esta lista saiu de procurar o **número** da etapa no código. Etapa implementada sem citar o número ficava
+aqui como pendente. Em 2026-12-13 conferi uma a uma e **nove já estavam entregues** (marcadas ✅ no plano):
+
+011 (`PainelSLA.tsx:265-277` e `ExportacaoDados.tsx:271-283,288` passam pelo `MainLayout`) ·
+020 (`menuSections.ts:191`, `/auditoria` uma vez só) ·
+022 (`useNavigationHistory.tsx:202-225`, pilha interna em vez de `history.length`) ·
+027 (`MobileBottomNav.tsx:53`, "Início" fixo) ·
+077 (nenhum `DialogContent` sem título) ·
+137 (`Header.tsx:171`, busca no cabeçalho a partir do tablet) ·
+152 (`GerenciamentoUsuarios.tsx:18,354`, `ResponsiveTable`) ·
+156 (`public/manifest.json:9`, `"orientation": "any"`) ·
+162 (`MapaUtilizavel.tsx:58` + `useTouchGestures.ts:15`)
+
+**Regra para não repetir o erro:** antes de tratar uma etapa desta lista como pendente, abrir a tela citada
+no plano e conferir o comportamento; a ausência do número da etapa no código não prova ausência da função.
+
+**Seguem sem verificação de comportamento:** 001–006, 009, 010, 017, 033, 034, 036, 041, 044, 066, 074,
+078, 079, 087–094, 096, 099–101, 105, 106, 109, 114, 151, 167, 168, 172, 184, 200.
 
 ## Como usar
 
