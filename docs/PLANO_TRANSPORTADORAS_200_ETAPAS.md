@@ -1141,9 +1141,25 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 054 — Descoberta de fretes não cadastrados
 
-- [ ] Todo CT-e do lote sem entrega vinculada vira pendência "frete sem pedido"
-- [ ] Sugerir vínculo por NF e destinatário
-- [ ] Relatório diário
+- [x] Todo CT-e do lote sem entrega vinculada vira pendência "frete sem pedido"
+- [x] Sugerir vínculo por NF e destinatário
+- [x] Relatório diário
+
+> **Executado em 2026-12-12.** O lote do rastreio lia o frete e o descartava
+> quando não havia pedido: a mercadoria viajava sem dono e ninguém ficava
+> sabendo. Agora `registrarFretesAvulsos()` (edge `rodonaves-api`, dentro do
+> `scan-tracking`) cruza os fretes da varredura com `envios_transportadora`
+> (protocolo, número e chave do CT-e) e `entregas` (NF), e o que sobra é gravado
+> em `fretes_sem_pedido` — tabela única com chave `(transportadora_id, chave)`
+> e upsert, então reexecutar a varredura só atualiza
+> `ultima_deteccao` e nunca devolve à fila o que já foi vinculado ou ignorado.
+> A sugestão de vínculo é pura (`_shared/rodonaves-fretes-avulsos.ts`): NF
+> idêntica → NF sem zeros à esquerda → CNPJ/CPF do destinatário (compara só os
+> dígitos e também consulta o documento pontuado, que é como o cadastro guarda).
+> O painel RTE, aba Lote, mostra a contagem na varredura e a fila de pendências
+> com o vínculo sugerido, botão **Vincular** e **Ignorar** — a lista é o
+> relatório diário. Migration `20261212210000_fretes_sem_pedido.sql` com RLS de
+> admin e rollback. 9 testes do helper + 20 das janelas/passos já verdes.
 
 **Pronto quando:** nenhum frete Rodonaves passa despercebido.
 

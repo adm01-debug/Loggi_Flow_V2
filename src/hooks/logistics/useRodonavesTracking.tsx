@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import {
   extractFallbackNotice,
@@ -148,6 +148,24 @@ async function invokeRodonaves(action: string, params: object) {
   }
 
   return data;
+}
+
+/** Etapa 054 — frete que a transportadora moveu sem pedido cadastrado. */
+export interface PendenciaFreteSemPedido {
+  id: string;
+  chave: string;
+  numero_cte: string | null;
+  protocolo: string | null;
+  nf: string | null;
+  destinatario_documento: string | null;
+  destinatario_nome: string | null;
+  cidade: string | null;
+  uf: string | null;
+  ocorrido_em: string | null;
+  sugestao_entrega_id: string | null;
+  sugestao_motivo: string | null;
+  ultima_deteccao: string;
+  sugestao: { numero_entrega: string; nf_remessa: string | null } | null;
 }
 
 /**
@@ -338,6 +356,58 @@ export function useRodonavesTracking() {
   // ===== SYNC =====
   const queryClient = useQueryClient();
 
+  // Etapa 054: o frete avulso fica pendente até a operação vincular a uma
+  // entrega ou marcar como ignorado. Lê direto da tabela (RLS de admin).
+  const {
+    data: fretesSemPedido = [],
+    isLoading: isLoadingFretesSemPedido,
+    refetch: refetchFretesSemPedido,
+  } = useQuery({
+    queryKey: ['rodonaves', 'fretes-sem-pedido'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('fretes_sem_pedido')
+        .select(
+          'id, chave, numero_cte, protocolo, nf, destinatario_documento, destinatario_nome, cidade, uf, ocorrido_em, sugestao_entrega_id, sugestao_motivo, ultima_deteccao, sugestao:entregas!sugestao_entrega_id(numero_entrega, nf_remessa)',
+        )
+        .eq('status', 'pendente')
+        .order('ultima_deteccao', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return (data ?? []) as unknown as PendenciaFreteSemPedido[];
+    },
+    staleTime: 60_000,
+  });
+
+  const resolverFreteSemPedidoMutation = useMutation({
+    mutationFn: async (p: {
+      id: string;
+      entregaId?: string | null;
+      ignorar?: boolean;
+    }) => {
+      const ignorar = p.ignorar === true;
+      if (!ignorar && !p.entregaId) {
+        throw new Error('Informe a entrega ou marque como ignorado');
+      }
+      const { data: sessao } = await supabase.auth.getUser();
+      const { error } = await supabase
+        .from('fretes_sem_pedido')
+        .update({
+          status: ignorar ? 'ignorado' : 'vinculado',
+          entrega_id: ignorar ? null : p.entregaId ?? null,
+          resolvido_em: new Date().toISOString(),
+          resolvido_por: sessao.user?.id ?? null,
+        })
+        .eq('id', p.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Pendência de frete atualizada!');
+      queryClient.invalidateQueries({ queryKey: ['rodonaves', 'fretes-sem-pedido'] });
+    },
+    onError: (err: Error) => toast.error(textoDeFalha('atualizar a pendência de frete', err)),
+  });
+
   const syncMutation = useMutation({
     mutationFn: async (cnpjRemetente?: string) => {
       exigirAtiva();
@@ -394,6 +464,13 @@ export function useRodonavesTracking() {
     scanTracking: scanTrackingMutation.mutate,
     scanTrackingResult: scanTrackingMutation.data,
     isScanningTracking: scanTrackingMutation.isPending,
+
+    // Etapa 054: fretes avulsos detectados na varredura.
+    fretesSemPedido,
+    isLoadingFretesSemPedido,
+    refetchFretesSemPedido,
+    resolverFreteSemPedido: resolverFreteSemPedidoMutation.mutate,
+    isResolvingFreteSemPedido: resolverFreteSemPedidoMutation.isPending,
 
     // ===== DELIVERY RECEIPTS =====
     getDeliveryProof: deliveryProofMutation.mutate,

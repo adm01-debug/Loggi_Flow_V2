@@ -91,6 +91,13 @@ import {
   type Janela,
   type ResumoJanela,
 } from "../_shared/rodonaves-batch.ts";
+import {
+  documentoFormatado,
+  freteNaoVinculado,
+  linhasDeFretesAvulsos,
+  nfNormalizada,
+  type CandidataEntrega,
+} from "../_shared/rodonaves-fretes-avulsos.ts";
 
 /**
  * Etapa 027 — dicionário de códigos (etapa 016) lido do banco. Best-effort:
@@ -1128,6 +1135,148 @@ async function varreduraDoRastreio(p: Record<string, unknown>) {
     janelas: resumos,
     fretes,
   };
+}
+
+/**
+ * Etapa 054 — registra como pendência todo frete do lote que não tem entrega
+ * nem envio no sistema. Reexecutar a varredura só atualiza `ultima_deteccao`:
+ * o que a operação já vinculou ou ignorou não volta para a fila.
+ */
+async function registrarFretesAvulsos(
+  supabase: SupabaseAdmin,
+  fretes: readonly FreteDoLote[],
+): Promise<{ semPedido: number; comSugestao: number }> {
+  if (fretes.length === 0) return { semPedido: 0, comSugestao: 0 };
+
+  const { data: transportadora, error: erroTransportadora } = await supabase
+    .from("transportadoras")
+    .select("id")
+    .eq("codigo_integracao", "rodonaves")
+    .maybeSingle();
+  if (erroTransportadora) throw erroTransportadora;
+  if (!transportadora?.id) {
+    log.warn("[rodonaves-api] Rodonaves sem cadastro: fretes avulsos ignorados");
+    return { semPedido: 0, comSugestao: 0 };
+  }
+  const transportadoraId = transportadora.id as string;
+
+  const naoVazios = (valores: Array<string | null | undefined>) => [
+    ...new Set(
+      valores.filter((valor): valor is string => !!valor && valor.trim() !== ""),
+    ),
+  ];
+
+  const protocolos = naoVazios(fretes.map((f) => f.protocolo));
+  const ctes = naoVazios(fretes.map((f) => f.cte));
+  const nfs = naoVazios(fretes.map((f) => f.nf));
+  const documentos = naoVazios(fretes.map((f) => f.destinatarioDocumento));
+
+  const conhecidos = {
+    protocolos: new Set<string>(),
+    ctes: new Set<string>(),
+    nfs: new Set<string>(nfs.map(nfNormalizada)),
+  };
+
+  const lerEnvios = async (
+    campo: "protocolo" | "numero_cte" | "chave_cte",
+    valores: string[],
+  ) => {
+    if (valores.length === 0) return [];
+    const { data, error } = await supabase
+      .from("envios_transportadora")
+      .select("protocolo, numero_cte, chave_cte")
+      .eq("transportadora_id", transportadoraId)
+      .in(campo, valores);
+    if (error) throw error;
+    return (data ?? []) as Array<{
+      protocolo: string | null;
+      numero_cte: string | null;
+      chave_cte: string | null;
+    }>;
+  };
+
+  const envios = [
+    ...(await lerEnvios("protocolo", protocolos)),
+    ...(await lerEnvios("numero_cte", ctes)),
+    ...(await lerEnvios("chave_cte", ctes)),
+  ];
+  for (const envio of envios) {
+    if (envio.protocolo) conhecidos.protocolos.add(envio.protocolo);
+    if (envio.numero_cte) conhecidos.ctes.add(envio.numero_cte);
+    if (envio.chave_cte) conhecidos.ctes.add(envio.chave_cte);
+  }
+
+  const documentoDa = (entrega: Record<string, unknown>): string | null => {
+    const cliente = Array.isArray(entrega.clientes)
+      ? (entrega.clientes[0] as { cnpj?: string } | undefined)
+      : (entrega.clientes as { cnpj?: string } | undefined);
+    return cliente?.cnpj ?? null;
+  };
+
+  const entregas: Array<Record<string, unknown>> = [];
+  const nfsConsultadas = naoVazios([...nfs, ...nfs.map(nfNormalizada)]);
+  if (nfsConsultadas.length > 0) {
+    const { data, error } = await supabase
+      .from("entregas")
+      .select("id, nf_remessa, clientes(cnpj)")
+      .in("nf_remessa", nfsConsultadas);
+    if (error) throw error;
+    entregas.push(...((data ?? []) as Array<Record<string, unknown>>));
+  }
+
+  // A RTE manda o documento só com dígitos; o cadastro costuma guardar
+  // pontuado, então as duas formas são consultadas.
+  const variacoesDocumento = naoVazios(
+    documentos.flatMap((documento) => [
+      documento,
+      documentoFormatado(documento) ?? "",
+    ]),
+  );
+  if (variacoesDocumento.length > 0) {
+    const { data: clientes, error: erroClientes } = await supabase
+      .from("clientes")
+      .select("id")
+      .in("cnpj", variacoesDocumento);
+    if (erroClientes) throw erroClientes;
+    const ids = ((clientes ?? []) as Array<{ id: string }>).map((c) => c.id);
+    if (ids.length > 0) {
+      const { data, error } = await supabase
+        .from("entregas")
+        .select("id, nf_remessa, clientes(cnpj)")
+        .in("cliente_id", ids);
+      if (error) throw error;
+      entregas.push(...((data ?? []) as Array<Record<string, unknown>>));
+    }
+  }
+
+  const candidatas: CandidataEntrega[] = [];
+  const idsVistos = new Set<string>();
+  for (const entrega of entregas) {
+    const id = String(entrega.id);
+    if (idsVistos.has(id)) continue;
+    idsVistos.add(id);
+    const nfRemessa = (entrega.nf_remessa as string | null) ?? null;
+    candidatas.push({ id, nfRemessa, documento: documentoDa(entrega) });
+    if (nfRemessa) conhecidos.nfs.add(nfNormalizada(nfRemessa));
+  }
+
+  const avulsos = fretes.filter((frete) => freteNaoVinculado(frete, conhecidos));
+  const agora = new Date().toISOString();
+  const linhas = linhasDeFretesAvulsos(transportadoraId, avulsos, candidatas).map(
+    (linha) => ({ ...linha, ultima_deteccao: agora }),
+  );
+  if (linhas.length > 0) {
+    const { error } = await supabase
+      .from("fretes_sem_pedido")
+      .upsert(linhas, { onConflict: "transportadora_id,chave" });
+    if (error) throw error;
+  }
+  const comSugestao = linhas.filter((linha) => linha.sugestao_entrega_id).length;
+  log.info("[rodonaves-api] Fretes sem pedido registrados", {
+    semPedido: linhas.length,
+    comSugestao,
+  });
+  return { semPedido: linhas.length, comSugestao };
 }
 
 // NEW: Batch by occurrence date
@@ -2242,13 +2391,27 @@ Deno.serve(async (req) => {
 
       case "scan-tracking": {
         const taxId = resolveCnpj(params) || cnpjDefault;
-        result = await varreduraDoRastreio({
+        const varredura = await varreduraDoRastreio({
           taxIdRegistration: taxId,
           startDate: params.startDate,
           endDate: params.endDate,
           amountByPage: params.amountByPage,
           operationType: params.operationType,
         });
+        // Etapa 054: frete que viajou sem pedido não pode desaparecer. Se a
+        // pendência falhar, a varredura ainda é útil: reporta e segue.
+        let semPedido = { semPedido: 0, comSugestao: 0 };
+        try {
+          const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+          const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+          const supabase = createClient(supabaseUrl, supabaseKey);
+          semPedido = await registrarFretesAvulsos(supabase, varredura.fretes);
+        } catch (erro) {
+          log.warn("[rodonaves-api] Falha ao registrar fretes sem pedido", {
+            erro: erro instanceof Error ? erro.message : String(erro),
+          });
+        }
+        result = { ...varredura, ...semPedido };
         break;
       }
 

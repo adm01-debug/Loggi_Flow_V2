@@ -25,6 +25,8 @@ import {
   Clock,
   FileText,
   History,
+  RefreshCw,
+  AlertTriangle,
 } from "lucide-react";
 
 export function RTETrackingPanel() {
@@ -118,6 +120,8 @@ export function RTETrackingPanel() {
           cortadas: number;
           repetidas: number;
           porJanela: string[];
+          semPedido?: number;
+          comSugestao?: number;
         }
       | undefined;
     if (!resumo) return null;
@@ -135,10 +139,130 @@ export function RTETrackingPanel() {
               {resumo.repetidas} página(s) repetida(s)
             </Badge>
           )}
+          {(resumo.semPedido ?? 0) > 0 && (
+            <Badge variant="destructive">
+              {resumo.semPedido} frete(s) sem pedido
+            </Badge>
+          )}
+          {(resumo.comSugestao ?? 0) > 0 && (
+            <Badge variant="outline">
+              {resumo.comSugestao} com vínculo sugerido
+            </Badge>
+          )}
         </div>
         <ul className="text-xs text-muted-foreground space-y-1 max-h-40 overflow-y-auto">
           {resumo.porJanela.map((linha) => (
             <li key={linha}>{linha}</li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
+
+  // Etapa 054: frete que viajou sem pedido fica visível na aba Lote até alguém
+  // vincular a uma entrega (o sistema já sugere pelo NF/destinatário) ou
+  // assumir que é ignorado.
+  const renderFretesSemPedido = () => {
+    const pendencias = rte.fretesSemPedido ?? [];
+    if (rte.isLoadingFretesSemPedido) {
+      return (
+        <p className="text-xs text-muted-foreground">
+          Carregando fretes sem pedido...
+        </p>
+      );
+    }
+    if (pendencias.length === 0) return null;
+    return (
+      <div className="rounded-md border p-3 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-medium flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-destructive" />
+            Fretes sem pedido ({pendencias.length})
+          </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => rte.refetchFretesSemPedido()}
+          >
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Atualizar
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          A transportadora movimentou estes fretes e não existe pedido
+          correspondente no sistema.
+        </p>
+        <ul className="space-y-2 max-h-72 overflow-y-auto">
+          {pendencias.map((pendencia) => (
+            <li
+              key={pendencia.id}
+              className="rounded border p-2 space-y-1 text-xs"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                {pendencia.nf && (
+                  <Badge variant="secondary">NF {pendencia.nf}</Badge>
+                )}
+                {pendencia.numero_cte && (
+                  <Badge variant="outline">CT-e {pendencia.numero_cte}</Badge>
+                )}
+                {pendencia.protocolo && (
+                  <Badge variant="outline">
+                    Protocolo {pendencia.protocolo}
+                  </Badge>
+                )}
+                {pendencia.cidade && (
+                  <span className="text-muted-foreground">
+                    {pendencia.cidade}
+                    {pendencia.uf ? `/${pendencia.uf}` : ""}
+                  </span>
+                )}
+              </div>
+              {pendencia.destinatario_nome && (
+                <p className="text-muted-foreground">
+                  {pendencia.destinatario_nome}
+                  {pendencia.destinatario_documento
+                    ? ` · ${pendencia.destinatario_documento}`
+                    : ""}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {pendencia.sugestao_entrega_id ? (
+                  <Button
+                    size="sm"
+                    disabled={rte.isResolvingFreteSemPedido}
+                    onClick={() =>
+                      rte.resolverFreteSemPedido({
+                        id: pendencia.id,
+                        entregaId: pendencia.sugestao_entrega_id,
+                      })
+                    }
+                  >
+                    Vincular{" "}
+                    {pendencia.sugestao?.numero_entrega ?? "entrega sugerida"}
+                  </Button>
+                ) : (
+                  <span className="text-muted-foreground">
+                    Sem sugestão automática
+                  </span>
+                )}
+                {pendencia.sugestao_motivo && (
+                  <Badge variant="secondary">{pendencia.sugestao_motivo}</Badge>
+                )}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={rte.isResolvingFreteSemPedido}
+                  onClick={() =>
+                    rte.resolverFreteSemPedido({
+                      id: pendencia.id,
+                      ignorar: true,
+                    })
+                  }
+                >
+                  Ignorar
+                </Button>
+              </div>
+            </li>
           ))}
         </ul>
       </div>
@@ -449,6 +573,7 @@ export function RTETrackingPanel() {
             </Button>
           </div>
           {renderScanSummary()}
+          {renderFretesSemPedido()}
           {renderBatchResults(rte.batchResult || rte.trackBatchPaginatedResult)}
         </TabsContent>
 

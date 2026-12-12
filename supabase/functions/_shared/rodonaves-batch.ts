@@ -28,6 +28,13 @@ export interface FreteDoLote {
   readonly protocolo: string | null;
   readonly nf: string | null;
   readonly eventos: number;
+  /** Dados do destinatário que a RTE devolve no lote (etapa 054). */
+  readonly destinatarioDocumento?: string | null;
+  readonly destinatarioNome?: string | null;
+  readonly cidade?: string | null;
+  readonly uf?: string | null;
+  /** Data do evento mais recente do frete, quando o lote traz. */
+  readonly ocorridoEm?: string | null;
 }
 
 function texto(v: unknown): string | null {
@@ -76,7 +83,32 @@ export function freteDoRegistro(
       : 0;
   const chave = [cte, protocolo, nf].filter(Boolean).join("|");
   if (chave === "") return null;
-  return { chave, cte, protocolo, nf, eventos };
+  // Etapa 054: destinatário e local ajudam a sugerir o vínculo do frete avulso.
+  const destinatarioDocumento =
+    texto(campo(registro, "recipientDocument")) ??
+    texto(campo(registro, "destinatarioDocumento")) ??
+    texto(campo(registro, "documentoDestinatario"));
+  const destinatarioNome =
+    texto(campo(registro, "recipientName")) ??
+    texto(campo(registro, "destinatarioNome")) ??
+    texto(campo(registro, "destinatario"));
+  const cidade =
+    texto(campo(registro, "recipientCity")) ?? texto(campo(registro, "city"));
+  const uf =
+    texto(campo(registro, "recipientState")) ?? texto(campo(registro, "state"));
+  const ocorridoEm = texto(campo(registro, "date")) ?? texto(campo(registro, "occurrenceDate"));
+  return {
+    chave,
+    cte,
+    protocolo,
+    nf,
+    eventos,
+    destinatarioDocumento,
+    destinatarioNome,
+    cidade,
+    uf,
+    ocorridoEm,
+  };
 }
 
 /** Fretes do payload do lote, sem duplicar a mesma chave. */
