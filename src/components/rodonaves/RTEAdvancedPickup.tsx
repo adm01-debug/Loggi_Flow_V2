@@ -10,6 +10,8 @@ import { Truck, Plus, Loader2, CalendarDays, RefreshCw, Zap, FileText } from 'lu
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { RTECepAutoFill } from "./RTECepAutoFill";
+import { validarColetaManual } from "@/lib/rodonaves/coletaManual";
+import { toast } from "sonner";
 
 const PICKUP_VAZIO = {
     senderTaxId: '', recipientTaxId: '', pickupDate: '',
@@ -49,7 +51,16 @@ export function RTEAdvancedPickup() {
   // Reschedule or Finalize
   const [rofForm, setRofForm] = useState({ protocol: '', action: 'reschedule', newDate: '' });
 
+  // Etapa 078: a RTE recusa sem dizer qual campo faltou; valida aqui primeiro.
+  const [errosColeta, setErrosColeta] = useState<string[]>([]);
+
   const handleCreate = () => {
+    const validacao = validarColetaManual(pickupForm);
+    setErrosColeta(validacao.erros);
+    if (!validacao.valido) {
+      toast.error(validacao.erros[0]);
+      return;
+    }
     rte.createPickup({
       body: {
         SenderTaxIdRegistration: pickupForm.senderTaxId,
@@ -224,6 +235,16 @@ export function RTEAdvancedPickup() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowCreate(false)}>Cancelar</Button>
+            {errosColeta.length > 0 && (
+              <ul
+                className="text-xs text-destructive space-y-1"
+                data-testid="erros-coleta"
+              >
+                {errosColeta.map((erro) => (
+                  <li key={erro}>{erro}</li>
+                ))}
+              </ul>
+            )}
             <Button onClick={handleCreate} disabled={rte.isCreatingPickup}>
               {rte.isCreatingPickup ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plus className="w-4 h-4 mr-2" />}Criar Coleta
             </Button>

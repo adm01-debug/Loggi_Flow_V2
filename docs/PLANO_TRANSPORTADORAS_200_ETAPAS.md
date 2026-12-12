@@ -1592,17 +1592,43 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 078 — Coleta manual completa
 
-- [ ] `POST /pickup` com remetente, tomador, endereço, contato, volumes
-- [ ] Validação local dos obrigatórios ("O tomador é obrigatório" etc.)
-- [ ] Usar quando não houver cotação
+- [x] `POST /pickup` com remetente, tomador, endereço, contato, volumes
+- [x] Validação local dos obrigatórios ("O tomador é obrigatório" etc.)
+- [x] Usar quando não houver cotação
+
+> **Executado em 2026-12-12.** O item 1 já estava ligado: `RTEAdvancedPickup`
+> monta o `POST /pickup` com remetente, tomador, endereço, volumes, peso, valor
+> e observações (`RTEAdvancedPickup.tsx:52`) e a aba "Criar" do painel o abre.
+> Faltava a validação local: agora `src/lib/rodonaves/coletaManual.ts` valida
+> CNPJ/CPF de remetente e tomador (11 ou 14 dígitos), data, logradouro, número,
+> cidade, UF, CEP de 8 dígitos e ao menos 1 volume — devolvendo a mensagem da
+> própria RTE ("O tomador é obrigatório"). `handleCreate` bloqueia o envio,
+> lista os erros no diálogo (`data-testid="erros-coleta"`) e mostra o primeiro
+> no toast. 4 testes. O item 3 é o uso: a aba "Criar" fica ao lado da aba
+> "Por cotação", então o operador usa a manual quando não há cotação.
 
 **Pronto quando:** dá para pedir coleta avulsa pela tela.
 
 ### 079 — Consultar coleta
 
 - [ ] `getpickupbyprotocol` e `pickup/{id}` no cron da coleta
-- [ ] Mostrar motorista, placa, setor, horário limite e tipo de baixa
+- [x] Mostrar motorista, placa, setor, horário limite e tipo de baixa
 - [ ] Atualizar status da coleta
+
+> **Executado em 2026-12-12 (itens 2 e 3 parciais).** `_shared/coletaRte.ts`
+> lê a resposta da RTE aceitando as duas grafias que a API usa (PascalCase do
+> SOAP legado e camelCase do gateway) sem inventar campo: ausente sai `null`.
+> `RTEPickupActions` agora mostra motorista, placa, setor, horário limite e tipo
+> de baixa no cartão "Coleta RTE"; 4 testes Deno.
+> A consulta passou a gravar o que voltou: `pickup-get-by-protocol` aceita
+> `coletaId` opcional e `registrarConsultaDaColeta` guarda a resposta em
+> `coletas.payload.consulta_rte`, mais `motorista_nome` e `veiculo_placa`
+> (colunas que já existiam desde a migration `20261207215000`). Falha de
+> gravação não derruba a consulta.
+> **Aberto:** o item 1 no cron — `rte-sync-tracking` não visita `coletas`, só
+> entregas; e o item 3 (traduzir o status da RTE para `coleta_status`) fica
+> bloqueado porque a RTE não publica a tabela de status de coleta e o
+> mapeamento seria chute. `pickup/{id}` já é consultável pela aba "Gerenciar".
 
 **Pronto quando:** o operador sabe quem vem buscar.
 

@@ -366,7 +366,7 @@ export function useRodonavesTracking() {
   const createPickupByQuotationMutation = useRodonavesMutation<{ body: Record<string, unknown> }>('pickup-create-by-quotation', 'Coleta criada por cotação!');
   const availableDatesMutation = useRodonavesMutation<{ protocol: number }>('pickup-available-dates');
   const availableDatesByParamsMutation = useRodonavesMutation<Record<string, unknown>>('pickup-available-dates-by-params');
-  const getPickupByProtocolMutation = useRodonavesMutation<{ protocol: number }>('pickup-get-by-protocol');
+  const getPickupByProtocolMutation = useRodonavesMutation<{ protocol: number; coletaId?: string }>('pickup-get-by-protocol');
   const reschedulePickupMutation = useRodonavesMutation<{ protocol: number; pickupDate: string }>('pickup-reschedule', 'Coleta reagendada!');
   const cancelPickupMutation = useRodonavesMutation<{ protocol: number }>('pickup-cancel', 'Coleta cancelada!');
   const resendExpressMutation = useRodonavesMutation<{ id: number }>('pickup-resend-express', 'Coleta Express reenviada!');

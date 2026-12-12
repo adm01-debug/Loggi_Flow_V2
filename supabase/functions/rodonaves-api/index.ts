@@ -162,6 +162,7 @@ import {
   compararRecebedor,
   descricaoDaValidacao,
 } from "../_shared/comprovanteValidacao.ts";
+import { dadosDaColetaRte } from "../_shared/coletaRte.ts";
 import {
   camposObrigatoriosFaltando,
   cidadeDoItem,
@@ -1703,6 +1704,46 @@ async function listarComprovantesPendentes(supabase: SupabaseAdmin) {
  * Sem extracao o resultado e `sem_extracao` — nao inventa nome nem marca a
  * entrega como validada; a divergencia fica registrada para auditoria.
  */
+/**
+ * Etapa 079: persiste na nossa coleta o que a RTE devolveu na consulta.
+ * Usa so colunas existentes (`motorista_nome`, `veiculo_placa`, `payload`);
+ * falha de gravacao nao derruba a consulta — o operador ainda ve os dados.
+ */
+async function registrarConsultaDaColeta(
+  supabase: SupabaseClient,
+  coletaId: string,
+  resultado: unknown,
+): Promise<void> {
+  const dados = dadosDaColetaRte(resultado);
+  const { data: atual } = await supabase
+    .from("coletas")
+    .select("payload")
+    .eq("id", coletaId)
+    .maybeSingle();
+
+  const payloadAnterior =
+    atual?.payload && typeof atual.payload === "object"
+      ? (atual.payload as Record<string, unknown>)
+      : {};
+
+  const patch: Record<string, unknown> = {
+    payload: { ...payloadAnterior, consulta_rte: resultado },
+  };
+  if (dados.motorista) patch.motorista_nome = dados.motorista;
+  if (dados.placa) patch.veiculo_placa = dados.placa;
+
+  const { error } = await supabase
+    .from("coletas")
+    .update(patch)
+    .eq("id", coletaId);
+  if (error) {
+    log.warn("[rodonaves-api] Falha ao registrar consulta da coleta", {
+      coletaId,
+      message: error.message,
+    });
+  }
+}
+
 async function validarComprovanteDaEntrega(
   supabase: SupabaseAdmin,
   entregaId: string,
@@ -3279,6 +3320,11 @@ Deno.serve(async (req) => {
       case "pickup-get-by-protocol": {
         const protocol = requireNumber(params, "protocol", { min: 1 });
         result = await getPickupByProtocol(protocol);
+        // Etapa 079: quando a consulta parte de uma coleta nossa, guarda o que a
+        // RTE devolveu (motorista, placa, setor, limite) sem perder o payload.
+        if (typeof params.coletaId === "string" && params.coletaId.length > 0) {
+          await registrarConsultaDaColeta(supabase, params.coletaId, result);
+        }
         break;
       }
 

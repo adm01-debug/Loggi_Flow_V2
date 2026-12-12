@@ -25,6 +25,7 @@ import {
   Clock,
 } from "lucide-react";
 import { toast } from "sonner";
+import { dadosDaColetaRte } from "@/lib/rodonaves/coletaRte";
 
 interface RTEPickupActionsProps {
   coletaId?: string;
@@ -90,12 +91,15 @@ export function RTEPickupActions({
     setShowDates(true);
   };
 
+  // Etapa 079: motorista, placa, setor e horario limite vem na consulta da coleta.
+  const dadosOperacionais = dadosDaColetaRte(rte.pickupResult?.data);
+
   const handleTrack = () => {
     if (!protocol) {
       toast.error("Informe o protocolo");
       return;
     }
-    rte.getPickupByProtocol({ protocol: parseInt(protocol) });
+    rte.getPickupByProtocol({ protocol: parseInt(protocol), coletaId });
   };
 
   return (
@@ -188,6 +192,36 @@ export function RTEPickupActions({
             {rte.pickupResult.data.Address && (
               <div className="flex items-center gap-1">
                 <MapPin className="w-3 h-3" /> {rte.pickupResult.data.Address}
+              </div>
+            )}
+            {dadosOperacionais.motorista && (
+              <div>
+                <span className="text-muted-foreground">Motorista:</span>{" "}
+                {dadosOperacionais.motorista}
+              </div>
+            )}
+            {dadosOperacionais.placa && (
+              <div>
+                <span className="text-muted-foreground">Placa:</span>{" "}
+                {dadosOperacionais.placa}
+              </div>
+            )}
+            {dadosOperacionais.setor && (
+              <div>
+                <span className="text-muted-foreground">Setor:</span>{" "}
+                {dadosOperacionais.setor}
+              </div>
+            )}
+            {dadosOperacionais.horarioLimite && (
+              <div className="flex items-center gap-1">
+                <Clock className="w-3 h-3" /> Limite:{" "}
+                {dadosOperacionais.horarioLimite}
+              </div>
+            )}
+            {dadosOperacionais.tipoBaixa && (
+              <div>
+                <span className="text-muted-foreground">Baixa:</span>{" "}
+                {dadosOperacionais.tipoBaixa}
               </div>
             )}
           </div>
