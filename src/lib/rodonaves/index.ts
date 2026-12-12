@@ -1,6 +1,7 @@
 export * from "./eventCodes";
 export * from "./trackingTypes";
 export * from "./freightHealth";
+export * from "./passosDetalhados";
 export * from "./capabilities";
 export * from "./actionScope";
 export * from "./fallbackNotice";

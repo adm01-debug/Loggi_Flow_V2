@@ -1149,9 +1149,25 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 057 — Etapas detalhadas
 
-- [ ] Buscar `trackingSteps` só para envios com mudança ou em exceção
-- [ ] Guardar `StepCode`, `TypeUnity` (CTC, FRQ) e unidade
-- [ ] Não misturar com `EventCode` na mesma regra
+- [x] Buscar `trackingSteps` só para envios com mudança ou em exceção
+- [x] Guardar `StepCode`, `TypeUnity` (CTC, FRQ) e unidade
+- [x] Não misturar com `EventCode` na mesma regra
+
+> **Executado em 2026-12-12.** A aba "Passos" despejava o JSON cru da RTE: não
+> dava para ler a rota entre unidades e nada separava `StepCode` de `EventCode`
+> — a série 200 (malha) convivia com a série 1/2/3 (fase do frete) na mesma
+> regra. O parser passou para `supabase/functions/_shared/rodonaves-steps.ts`
+> (`passosDetalhados`, `precisaDosPassos`, `passosParaLinhas`), reexportado no
+> front por `src/lib/rodonaves/passosDetalhados.ts` — a fase sai de
+> `phaseFromStepCode` e o `TypeUnity` ganha rótulo de operação (`CTC` = centro
+> de triagem, `FRQ` = frequência entre hubs) via `TYPE_UNITY_LABELS`. O
+> `sync-tracking` só consulta `trackingSteps` quando o envio mudou de status ou
+> está em exceção/reagendamento crítico (`precisaDosPassos`), e grava as linhas
+> em `eventos_rastreio` com `fonte = "rodonaves-steps"` e o `StepCode` cru em
+> `codigo_original`: o histórico do envio fica com evento e passo separados por
+> origem, e reexecutar o sync não duplica (unicidade por envio + data + código).
+> O painel (`RTETrackingPanel`, aba Passos) passou a renderizar a linha do tempo
+> por passo, com código, fase, tipo de unidade e cidade/UF. 7 testes.
 
 **Pronto quando:** o detalhe do envio mostra a rota entre unidades.
 

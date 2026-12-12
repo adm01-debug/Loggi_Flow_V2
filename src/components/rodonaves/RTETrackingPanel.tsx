@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   eventosDoRastreio,
+  passosDetalhados,
   type EventoTimeline,
 } from "@/lib/rodonaves";
 import {
@@ -148,6 +149,47 @@ export function RTETrackingPanel() {
           );
         })}
       </div>
+    );
+  };
+
+  /** Etapa 057: rota entre unidades, com o StepCode tratado como sistema "step". */
+  const renderSteps = (data: unknown) => {
+    const passos = passosDetalhados(data);
+    if (passos.length === 0) return renderBatchResults(data);
+    return (
+      <ol className="relative border-l border-border ml-2 space-y-3 max-h-96 overflow-y-auto">
+        {passos.map((passo, i) => (
+          <li key={`${passo.codigo}-${passo.data}-${i}`} className="ml-4">
+            <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full bg-info" />
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="secondary" className="text-[10px]">
+                {passo.codigo} · {passo.fase}
+              </Badge>
+              {passo.tipoUnidade ? (
+                <Badge
+                  variant="outline"
+                  className="text-[10px]"
+                  title={passo.tipoUnidadeRotulo ?? undefined}
+                >
+                  {passo.tipoUnidade}
+                </Badge>
+              ) : null}
+              <span className="text-sm font-medium">{passo.descricao}</span>
+              <span className="text-xs text-muted-foreground">
+                {passo.data} {passo.hora}
+              </span>
+            </div>
+            {passo.unidade || passo.cidade ? (
+              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                <MapPin className="w-3 h-3" />
+                {[passo.unidade, passo.cidade && `${passo.cidade}/${passo.uf ?? ""}`]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ol>
     );
   };
 
@@ -295,7 +337,7 @@ export function RTETrackingPanel() {
             )}
             Passos Detalhados
           </Button>
-          {rte.trackingSteps && renderBatchResults(rte.trackingSteps)}
+          {rte.trackingSteps && renderSteps(rte.trackingSteps)}
         </TabsContent>
 
         <TabsContent value="batch" className="space-y-4">

@@ -75,6 +75,10 @@ import {
   statusDoEvento,
   ultimoEvento,
 } from "../_shared/rodonaves-tracking.ts";
+import {
+  passosParaLinhas,
+  precisaDosPassos,
+} from "../_shared/rodonaves-steps.ts";
 
 /**
  * Etapa 027 — dicionário de códigos (etapa 016) lido do banco. Best-effort:
@@ -2681,6 +2685,45 @@ Deno.serve(async (req) => {
                     onConflict: "envio_id,ocorrido_em,codigo_original",
                     ignoreDuplicates: true,
                   });
+                }
+                // Etapa 057: o detalhe da malha (StepCode + TypeUnity) só é
+                // buscado quando o envio mudou ou está em exceção — pedir
+                // sempre consumiria a cota da RTE sem mostrar nada novo.
+                if (
+                  precisaDosPassos({
+                    emExcecao:
+                      newStatus === "ocorrencia" ||
+                      isCritico(ultimo?.evento.exception),
+                    houveMudanca: newStatus !== null && newStatus !== entrega.status,
+                  })
+                ) {
+                  try {
+                    const detalhe = await trackingSteps({
+                      taxIdRegistration: cnpjRemetente,
+                      invoiceNumber: entrega.nf_remessa || "",
+                      isCustomerPortal: false,
+                    });
+                    const linhasPassos = passosParaLinhas(envioId, detalhe);
+                    if (linhasPassos.length > 0) {
+                      await supabase.from("eventos_rastreio").upsert(
+                        linhasPassos,
+                        {
+                          onConflict: "envio_id,ocorrido_em,codigo_original",
+                          ignoreDuplicates: true,
+                        },
+                      );
+                    }
+                  } catch (passoErro) {
+                    log.warn(
+                      "[rodonaves-api] Falha ao gravar as etapas detalhadas",
+                      {
+                        entrega: entrega.id,
+                        erro: passoErro instanceof Error
+                          ? passoErro.message
+                          : String(passoErro),
+                      },
+                    );
+                  }
                 }
                 if (linhas.length > 0 || newStatus) {
                   await supabase
