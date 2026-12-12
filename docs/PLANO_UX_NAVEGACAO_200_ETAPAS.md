@@ -189,13 +189,13 @@ Sem esta fase, toda melhoria de navegação é aplicada em quatro lugares difere
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
-| 001 | Registro único de rotas | `src/lib/routes.ts`: uma entrada por rota com `path`, `label`, `section`, `icon`, `requiresAdmin`, `mobile`, `parent`, `description`. Fonte de verdade para App, sidebar, bottom nav, breadcrumb, header, busca e título | O arquivo cobre as 61 rotas de `src/App.tsx:119-181` |
+| ✅ 001 | Registro único de rotas | `src/lib/routes.ts`: uma entrada por rota com `path`, `label`, `section`, `icon`, `requiresAdmin`, `mobile`, `parent`, `description`. Fonte de verdade para App, sidebar, bottom nav, breadcrumb, header, busca e título | O arquivo cobre as 61 rotas de `src/App.tsx:119-181` |
 | 002 | Rotas geradas do registro | `src/App.tsx` monta `<Route>` a partir do registro (mantendo o `lazy` por página) em vez de 61 blocos manuais | Rota nova exige mudar só `routes.ts` |
 | 003 | Sidebar gerada do registro | `AppSidebar.tsx:84-201` passa a renderizar as seções do registro; some a lista manual de 55 itens | Item só aparece se existir no registro |
 | 004 | Bottom nav gerada do registro | `MobileBottomNav.tsx:44-101` (4 na barra + 17 no painel "Mais" = 21 rotas) passa a usar o registro com filtro `mobile`/`requiresAdmin`; a sidebar expõe 54 rotas | Nenhuma rota fica inacessível no celular (hoje ~33 ficam) |
-| 005 | Um label por rota | Apagar `routeLabels` de `useNavigationHistory.tsx:13-54` (39 entradas, o mapa vivo) e o de `Breadcrumbs.tsx:34-79` (44 entradas, nunca lido); todos leem `routes.ts` | `grep -rn "routeLabels" src` só acha `routes.ts` |
-| 006 | Labels das rotas faltantes | Cobrir as rotas sem label — `/painel-sla` (`App.tsx:156`), `/exportacao` (`:177`), `/config-frete` (`:176`), `/webhooks` (`:171`), `/logistica-reversa` (`:148`), `/cotacao-multicanal` (`:153`), `/api-docs` (`:165`), `/rate-limit` (`:169`), `/rastreamento/:id` (`:163`) e as demais fora das 39 do mapa — hoje `/painel-sla` vira o título "PAINEL-SLA" | Nenhum breadcrumb ou título mostra slug cru |
-| 007 | Rota com parâmetro legível | `/rastreamento/:id` → label "Rastreamento" + código curto, não o UUID | Breadcrumb da página de rastreio mostra o código da entrega |
+| ✅ 005 | Um label por rota | Apagar `routeLabels` de `useNavigationHistory.tsx:13-54` (39 entradas, o mapa vivo) e o de `Breadcrumbs.tsx:34-79` (44 entradas, nunca lido); todos leem `routes.ts` | `grep -rn "routeLabels" src` só acha `routes.ts` |
+| ✅ 006 | Labels das rotas faltantes | Cobrir as rotas sem label — `/painel-sla` (`App.tsx:156`), `/exportacao` (`:177`), `/config-frete` (`:176`), `/webhooks` (`:171`), `/logistica-reversa` (`:148`), `/cotacao-multicanal` (`:153`), `/api-docs` (`:165`), `/rate-limit` (`:169`), `/rastreamento/:id` (`:163`) e as demais fora das 39 do mapa — hoje `/painel-sla` vira o título "PAINEL-SLA" | Nenhum breadcrumb ou título mostra slug cru |
+| ✅ 007 | Rota com parâmetro legível | `/rastreamento/:id` → label "Rastreamento" + código curto, não o UUID | Breadcrumb da página de rastreio mostra o código da entrega |
 | 008 | Layout route única | `MainLayout` vira rota pai com `<Outlet/>`; as 55 páginas param de importar `MainLayout` (lote 1: 15 páginas) | Sidebar e header montam uma vez só |
 | 009 | Layout route — lote 2 | 20 páginas seguintes | — |
 | 010 | Layout route — lote 3 | 20 páginas restantes | `grep -rl "<MainLayout" src/pages` vazio |
@@ -1601,3 +1601,23 @@ do código. Foram marcadas com a evidência de cada uma:
 | 180 | `src/hooks/data/useRevalidarAoVoltarParaAba.ts` montado em `App.tsx`; teste próprio. |
 | 185 | `src/components/common/BotaoCopiarLink.tsx` montado em `Header.tsx:213` e `PageHeader.tsx:98`; o hook `useCopiarLinkDaVisao` copia `pathname + search`. |
 | 186 | `src/test/linkDiretoTelas.test.tsx:215` — dez telas exercitadas em abrir, atualizar, voltar e avançar, mais a checagem de que cada arquivo continua lendo o endereço. |
+
+## Executado — registro único de rotas (2026-12-13)
+
+Etapas **001, 005, 006 e 007** fechadas de ponta a ponta: o registro nasceu, foi ligado aos
+consumidores reais e ganhou contrato automatizado.
+
+| Etapa | O que existe | Evidência |
+| --- | --- | --- |
+| 001 | `src/lib/routes.ts` com 89 entradas do `App.tsx`: 61 telas, 11 páginas de detalhe, 3 públicas, 17 endereços descontinuados. Campos `path`, `label`, `section`, `requiresAdmin`, `parent`, `publica`, `redirecionaPara` | `src/lib/routes.test.ts`: "toda rota do App tem entrada no registro" e "o registro não inventa rota que o App não monta" leem `App.tsx` como texto — rota nova sem registro reprova a suíte |
+| 005 | `routeLabels` saiu de `useNavigationHistory.tsx` e não existe mais em `Breadcrumbs.tsx`; sobrou uma cópia, a do registro. `routeSections.ts` e `routeParents.ts` viraram re-export de `@/lib/routes`, mantendo a API que breadcrumb e busca já consumiam | `grep -rn "routeLabels" src` → só `src/lib/routes.ts` |
+| 006 | Toda rota registrada tem rótulo humano: `/painel-sla` = "Painel SLA", `/exportacao` = "Exportação de Dados", `/config-frete` = "Configuração de Frete", `/limite-requisicoes` = "Limite de Requisições" e as demais que caíam no slug | `src/lib/routes.test.ts`: "nenhum rótulo repete o path ou o slug" |
+| 007 | `rotuloDaRota()` resolve `:param` com código curto de 8 caracteres: `/rastreamento/<uuid>` → "Rastreamento · 4F2A9C81" | `src/lib/routes.test.ts`: "não mostra o UUID inteiro" |
+
+Efeitos colaterais bons que vieram junto:
+
+- **Busca (etapa 136) passou a ver o app inteiro.** `registroDeTelas.ts` agora deriva do registro e usa `requiresAdmin` do próprio dado — antes era uma lista fixa de 14 páginas e as rotas de administrador que não começavam com `/admin/` apareciam para quem levava 403.
+- **Busca aceita slug.** Quem digita `sla-dashboard` acha a tela; antes só o rótulo era comparado.
+- **Página de detalhe ganhou seção no breadcrumb.** `/rastreamento/:id`, `/entregas/:id`, `/envios/:id`, `/coletas/:id` e `/ocorrencias/:id` têm seção própria, então a trilha da página aberta é a mesma da lista que a originou.
+
+Fica para as etapas 003/004, que são os consumidores: os campos `icon`, `mobile` e `description` do registro.

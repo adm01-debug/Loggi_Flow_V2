@@ -1,23 +1,14 @@
+import { routeParents } from "@/lib/routes";
+
 /**
  * Etapa 032 do PLANO_UX_NAVEGACAO_200_ETAPAS.
  *
  * Paginas de detalhe tinham "pai" implicito: o `goBack` sem pilha caia no
  * segmento anterior da URL (`/rastreamento/abc` -> `/rastreamento`), que nao e
- * uma rota registrada, e o usuario terminava no 404. Aqui o pai e declarado.
+ * uma rota registrada, e o usuario terminava no 404. Aqui o pai e declarado —
+ * o mapa vive em `src/lib/routes.ts` (etapa 001), no campo `parent`.
  */
-export const routeParents: Record<string, string> = {
-  "/rastreamento/:id": "/central-rastreamento",
-  "/entregas/:id": "/entregas",
-  "/coletas/:id": "/coletas",
-  "/envios/:id": "/envios",
-  "/ocorrencias/:id": "/ocorrencias",
-  "/cotacao-multicanal/:id": "/cotacao-multicanal",
-  "/dashboard-cotacoes/:id": "/dashboard-cotacoes",
-  "/conciliacao/:id": "/conciliacao",
-  "/admin/usuarios/:id": "/gerenciamento-usuarios",
-  "/admin/clientes/:id": "/clientes",
-  "/admin/transportadoras/:id": "/transportadoras",
-};
+export { routeParents };
 
 /** Padroes de prefixo: qualquer rota abaixo de `admin/` volta para a raiz do admin. */
 const prefixParents: Record<string, string> = {

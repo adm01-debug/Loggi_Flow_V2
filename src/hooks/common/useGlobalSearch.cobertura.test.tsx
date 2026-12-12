@@ -278,7 +278,10 @@ describe("useGlobalSearch - consultas ao banco", () => {
     act(() => result.current.setQuery("conciliacao"));
     await waitFor(() => expect(callsFor("coletas", "limit")).toHaveLength(1));
     await waitFor(() =>
+      // Etapa 136: as duas telas de conciliacao passaram a ter rotulo. Elas
+      // respondem pelo slug, e "conciliação" acentuado nao casa com a consulta.
       expect(result.current.results.map((r) => r.id)).toEqual([
+        "tela:/conciliacao",
         "tela:/conciliacao-automatica",
       ]),
     );
