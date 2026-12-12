@@ -22,6 +22,10 @@ fluxos de várias etapas, feedback, teclado, celular, endereço compartilhável,
 - **Não verificado:** comportamento em aparelho real (iOS, Android, tablet), medições de contraste com
   ferramenta, teste com usuário. Contagens vêm de `grep` no commit base.
 
+> **Estado real x tabela:** 114 das etapas ainda abertas abaixo já têm código no repositório
+> (levantamento em `docs/AUDITORIA_UX_ETAPAS_ABERTAS.md`, 2026-12-13). A tabela subestima o que está
+> entregue; antes de implementar uma etapa, confira a linha dela na auditoria.
+
 ## Marcas
 
 | Marca | Significado |
