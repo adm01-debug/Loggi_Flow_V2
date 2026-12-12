@@ -2222,11 +2222,24 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 160 — Várias origens
 
-- [ ] Cotar de cada origem cadastrada (SP, GO)
-- [ ] Sugerir de onde despachar
-- [ ] Respeitar estoque da origem (se houver dado)
+- [x] Cotar de cada origem cadastrada (SP, GO)
+- [x] Sugerir de onde despachar
+- [x] Respeitar estoque da origem (se houver dado)
 
 **Pronto quando:** o sistema indica a melhor origem por pedido.
+
+> **Executado em 2026-12-12.** Regra pura em `src/lib/origemDeDespacho.ts`
+> (`recomendarOrigem`): descarta origem com erro/cotação incompleta, respeita
+> prazo limite e estoque por origem, desempata por prazo e depois pela origem
+> preferida. A aba **Gerar TMS** de `RTEAdvancedQuotation` ganhou o card
+> **De onde despachar** (`OrigemDeDespacho`): cota a mesma carga em cada origem
+> de `lerOrigens()` (duas chamadas paralelas a `cotarEmLote`), marca a
+> vencedora com "despachar daqui" e mostra o motivo de cada perdedora.
+> Origem sem CEP/CNPJ é listada como "origem incompleta" e não é cotada.
+> **Ressalva:** o item de estoque está implementado na regra
+> (`EstoqueOrigem.unidades`), mas nenhuma origem informa unidades hoje — não
+> existe estoque por origem no banco, então na prática a comparação é
+> preço × prazo.
 
 ### 161 — Frota própria no motor
 

@@ -8,6 +8,7 @@ import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import { Calculator, FileText, Truck, RefreshCw, Key, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { RTEOrigemSelector } from "./RTEOrigemSelector";
+import { OrigemDeDespacho } from "./OrigemDeDespacho";
 import { RTELoteCotacao } from "./RTELoteCotacao";
 import {
   canDispatch,
@@ -182,6 +183,17 @@ export function RTEAdvancedQuotation() {
                 senderTaxId: origem.cnpj || p.senderTaxId,
               }))
             }
+          />
+          <OrigemDeDespacho
+            params={{
+              cepDestino: genForm.destinationZip,
+              peso: Number(genForm.weight.replace(",", ".")) || 0,
+              volumes: Number(genForm.volumes) || 1,
+              valorMercadoria:
+                Number(genForm.merchandiseValue.replace(",", ".")) || 0,
+              documentoDestinatario: genForm.recipientTaxId,
+            }}
+            cotar={(p) => rte.cotarEmLote(p)}
           />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
