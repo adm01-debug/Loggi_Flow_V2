@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { lerOrigens, origemCompleta } from "@/lib/rodonaves/origens";
 import {
   classificarTeste,
   cruzarIntegracoes,
@@ -55,7 +56,10 @@ async function carregarCatalogo(): Promise<CatalogoTransportadora[]> {
     method: "GET",
   });
   if (error) throw new Error(await mensagemDaEdge(error));
-  const corpo = data as { ok?: boolean; carriers?: CatalogoTransportadora[] } | null;
+  const corpo = data as {
+    ok?: boolean;
+    carriers?: CatalogoTransportadora[];
+  } | null;
   if (!corpo?.ok || !Array.isArray(corpo.carriers)) {
     throw new Error("O gateway devolveu um catálogo inválido");
   }
@@ -75,9 +79,9 @@ async function carregarCadastros(): Promise<CadastroTransportadora[]> {
 export function useSaudeTransportadoras() {
   const { session } = useAuth();
   const [testando, setTestando] = useState<string | null>(null);
-  const [resultados, setResultados] = useState<Record<string, ResultadoDoTeste>>(
-    {},
-  );
+  const [resultados, setResultados] = useState<
+    Record<string, ResultadoDoTeste>
+  >({});
   const [erroTeste, setErroTeste] = useState<string | null>(null);
 
   const consulta = useQuery({
@@ -128,7 +132,11 @@ export function useSaudeTransportadoras() {
             body: {
               carrier: linha.slug,
               operation: operacao,
-              payload: payloadDeTeste(linha.slug, cep),
+              payload: payloadDeTeste(
+                linha.slug,
+                cep,
+                lerOrigens().find(origemCompleta) ?? null,
+              ),
             },
             headers: {
               Authorization: `Bearer ${session?.access_token ?? ""}`,

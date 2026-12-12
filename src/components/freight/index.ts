@@ -11,6 +11,7 @@ export { RodonavesQuotation } from './RodonavesQuotation';
 export { QuotationHistory } from './QuotationHistory';
 export { CargoTemplates } from './CargoTemplates';
 export { ScenarioSimulator } from './ScenarioSimulator';
+export { SimuladorReajuste } from './SimuladorReajuste';
 export { QuickQuoteWidget } from './QuickQuoteWidget';
 export { StrategySimulator } from './StrategySimulator';
 export { AIFreightForecasting } from './AIFreightForecasting';

@@ -9,6 +9,9 @@ import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { isTestModeRequest } from "../_shared/testMode.ts";
 import { statusDoWebhook } from "../_shared/rodonaves-webhook-status.ts";
+import { eventoIndicaEntrega } from "../_shared/comprovanteRodonaves.ts";
+import { guardarComprovanteDaEntrega } from "../_shared/comprovanteNoStorage.ts";
+import { notificarClientesDeStatus } from "../_shared/notificarClientesDeStatus.ts";
 
 // A traducao do codigo para o status interno mora em
 // _shared/rodonaves-webhook-status.ts e passa pelo dicionario canonico:
@@ -110,7 +113,7 @@ serve(async (req: Request) => {
     // Find the entrega
     let query = supabaseAdmin
       .from("entregas")
-      .select("id, status, numero_entrega")
+      .select("id, status, numero_entrega, nf_remessa")
       .limit(1);
     if (codigo_rastreamento) {
       query = query.eq("codigo_rastreamento", codigo_rastreamento);
@@ -220,6 +223,102 @@ serve(async (req: Request) => {
       ]);
     }
 
+    // Etapa 065: entrega concluida (EventCode 6/1 ou StepCode 1) dispara o
+    // download do comprovante. Falha aqui nao derruba o webhook: a RTE
+    // reenvia eventos e o comprovante tambem pode ser buscado pela tela.
+    let comprovante: { estado: string; caminho?: string } | null = null;
+    if (
+      newStatus === "entregue" &&
+      eventoIndicaEntrega({
+        eventCode: payload.event_code,
+        stepCode: payload.step_code,
+      })
+    ) {
+      try {
+        const { data: credenciais } = await supabaseAdmin
+          .from("integracoes_config")
+          .select("configuracoes")
+          .eq("tipo_integracao", "rodonaves")
+          .eq("ativa", true)
+          .limit(1);
+        const configuracoes =
+          (credenciais?.[0]?.configuracoes as { remetentes?: unknown } | null) ??
+            {};
+        const remetentes = configuracoes.remetentes;
+        const primeiro = Array.isArray(remetentes) ? remetentes[0] : null;
+        const cnpj =
+          (primeiro as { cnpj?: string } | null)?.cnpj ||
+          Deno.env.get("RODONAVES_CNPJ_REMETENTE") ||
+          "";
+
+        if (cnpj && entrega.nf_remessa) {
+          const resultado = await guardarComprovanteDaEntrega(entrega.id, {
+            buscarComprovante: async () => {
+              const resposta = await fetch(
+                `${supabaseUrl}/functions/v1/rodonaves-api`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "x-internal-secret": Deno.env.get("INTERNAL_FN_SECRET") ?? "",
+                  },
+                  body: JSON.stringify({
+                    action: "delivery-proof",
+                    cnpjRemetente: cnpj,
+                    nfNumero: entrega.nf_remessa,
+                  }),
+                },
+              );
+              if (!resposta.ok) {
+                throw new Error(`deliveryreceipt ${resposta.status}`);
+              }
+              return await resposta.json();
+            },
+            upload: (caminho, bytes, contentType) =>
+              supabaseAdmin.storage
+                .from("documents")
+                .upload(caminho, bytes, { contentType, upsert: true }),
+            urlAssinada: async (caminho) => {
+              const { data } = await supabaseAdmin.storage
+                .from("documents")
+                .createSignedUrl(caminho, 60 * 60 * 24 * 365);
+              return data?.signedUrl ?? null;
+            },
+            registrarAuditoria: async (linha) =>
+              await supabaseAdmin.from("delivery_receipt_audit").insert(linha),
+            atualizarEntrega: async (url) =>
+              await supabaseAdmin
+                .from("entregas")
+                .update({ comprovante_entrega_url: url })
+                .eq("id", entrega.id),
+          });
+          comprovante = resultado;
+          log.info(`[rodonaves-webhook] comprovante ${resultado.estado}`, {
+            entrega_id: entrega.id,
+          });
+        }
+      } catch (erro) {
+        log.warn("[rodonaves-webhook] falha ao guardar comprovante", {
+          message: erro instanceof Error ? erro.message : String(erro),
+        });
+      }
+    }
+
+    // Etapa 176: cliente externo recebe a mudanca de fase pelo `webhook-status`
+    // (HMAC + historico em `webhook_deliveries`). Antes essa edge existia e nunca
+    // era chamada, entao nenhum `client_webhooks` disparava. Fail-open: o evento
+    // da RTE ja foi processado e nao pode ser recusado por causa disso.
+    if (entrega.status !== newStatus) {
+      await notificarClientesDeStatus(supabaseUrl, {
+        entity: "entrega",
+        id: entrega.id,
+        oldStatus: entrega.status,
+        newStatus,
+        numeroEntrega: entrega.numero_entrega,
+        codigoRastreamento: codigo_rastreamento ?? null,
+      });
+    }
+
     log.info(`Entrega ${entrega.numero_entrega} updated to ${newStatus}`);
 
     return new Response(
@@ -228,6 +327,7 @@ serve(async (req: Request) => {
         entrega_id: entrega.id,
         new_status: newStatus,
         event_id: finalEventId,
+        comprovante,
       }),
       { headers: { ...headers, "Content-Type": "application/json" } },
     );

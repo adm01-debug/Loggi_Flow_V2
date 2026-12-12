@@ -221,7 +221,13 @@ describe("LogisticaReversaFormDialog — edição com vínculos fora da lista", 
       cliente_id: "c-sumiu",
       entrega_id: "e-sumiu",
       clientes: { razao_social: "Cliente Antigo SA" },
-      entregas: { codigo_rastreamento: "BR-OLD" },
+      entregas: {
+        id: "e-sumiu",
+        codigo_rastreamento: "BR-OLD",
+        numero_entrega: "NF-OLD",
+        endereco_entrega: "Rua Antiga, 1 - Centro, Sao Paulo - SP - 01310-100",
+        contato_cliente: null,
+      },
     });
 
     expect(

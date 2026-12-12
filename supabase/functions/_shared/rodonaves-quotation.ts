@@ -36,7 +36,9 @@ export interface QuotationBody {
   TotalWeight: number;
   EletronicInvoiceValue: number;
   CustomerTaxIdRegistration?: string;
-  TotalPackages?: number;
+  /** Sempre enviado: sem ele a API recusa a simulacao (etapa 037). */
+  TotalPackages: number;
+  /** Sempre enviado, mesmo vazio: e o formato que a API aceita. */
   Packs: PackRequest[];
   NcmCode?: string;
 }
@@ -141,10 +143,10 @@ export function montaSimulacaoCotacao(
     TotalWeight: Number.isFinite(peso) && peso > 0 ? peso : 1,
     EletronicInvoiceValue: Number.isFinite(valor) && valor > 0 ? valor : 0,
     CustomerTaxIdRegistration: CNPJ_CPF.test(cnpj) ? cnpj : undefined,
+    // Etapa 037 item 2: a API recusa a simulacao sem `TotalPackages`. Ausente ou
+    // invalido no pedido, vai 1 — o mesmo criterio de `TotalWeight`.
     TotalPackages:
-      Number.isInteger(totalPackages) && totalPackages > 0
-        ? totalPackages
-        : undefined,
+      Number.isInteger(totalPackages) && totalPackages > 0 ? totalPackages : 1,
     Packs: normalizaPacks(entrada.packs),
     NcmCode: ncm || undefined,
   };
@@ -178,11 +180,31 @@ export function numeroBrasileiro(valor: unknown): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
+/**
+ * Etapa 039: a RTE avisa que a cotação foi calculada pela cubagem. Os nomes
+ * variam entre os gateways (`Cubed`, `CubedWeight`, `CubicWeight`,
+ * `FreightCubed`, `IsCubed`), então todos são lidos. Só `true` ou peso cubado
+ * maior que zero contam como cobrança por volume.
+ */
+export function indicadorDeCubagem(item: unknown): boolean {
+  const corpo = (item ?? {}) as Record<string, unknown>;
+  for (const chave of ["Cubed", "cubed", "FreightCubed", "IsCubed", "isCubed"]) {
+    const valor = corpo[chave];
+    if (valor === true || valor === "true" || valor === "True") return true;
+  }
+  for (const chave of ["CubedWeight", "cubedWeight", "CubicWeight", "cubicWeight"]) {
+    const peso = numeroBrasileiro(corpo[chave]);
+    if (peso !== undefined && peso > 0) return true;
+  }
+  return false;
+}
+
 /** Valor e prazo da resposta, aceitando `Data[]` ou o item único. */
 export function resumoCotacao(resposta: unknown): {
   protocolo?: number;
   frete?: number;
   prazoDias?: number;
+  cubado?: boolean;
 } {
   const corpo = (resposta ?? {}) as Record<string, unknown>;
   const primeiro = Array.isArray(corpo.Data)
@@ -194,6 +216,7 @@ export function resumoCotacao(resposta: unknown): {
     protocolo: numero(primeiro.ProtocolId),
     frete: numero(primeiro.FreightValue),
     prazoDias: numero(primeiro.DeliveryTime ?? primeiro.DeliveryTimeDays),
+    cubado: indicadorDeCubagem(primeiro) || undefined,
   };
 }
 /**
@@ -205,24 +228,195 @@ export interface EnvelopeLegado {
   Valor: number;
   ValorFrete: number;
   PrazoEntrega?: number;
+  /** Prazo da resposta para destinatário pessoa física, quando a RTE separa. */
+  PrazoPF?: number;
+  /** Prazo da resposta para destinatário pessoa jurídica, quando a RTE separa. */
+  PrazoPJ?: number;
+  /** Tipo do destinatário reconhecido pelo documento enviado. */
+  PrazoDestinatario?: TipoDestinatario;
+  /** Dias que a RTE soma ao prazo base por causa do tipo de destinatário. */
+  AcrescimoPrazoDias?: number;
+  /** Validade da cotação em ISO (`ExpirationDay` da resposta). */
+  ValidadeEm?: string;
+  /** Dias corridos até a validade; negativo quando já venceu. */
+  DiasAteVencer?: number;
+  /** Distância rodoviária da rota em km (etapa 047). */
+  DistanciaKm?: number;
+  /** Etapa 039: a RTE calculou o frete pela cubagem — revisar a embalagem. */
+  Cubado?: boolean;
   Protocolo?: number;
 }
 
-export function envelopeLegado(resposta: unknown): EnvelopeLegado | undefined {
+/**
+ * Item da resposta de cotação: `Data[]` no gateway v3, objeto único na
+ * simulação antiga. Sem item não há prazo, validade nem desconto a ler.
+ */
+function itemDaCotacao(
+  resposta: unknown,
+): Record<string, unknown> | undefined {
+  const corpo = (resposta ?? {}) as Record<string, unknown>;
+  if (Array.isArray(corpo.Data)) {
+    return corpo.Data[0] as Record<string, unknown> | undefined;
+  }
+  return corpo.Data !== null && typeof corpo.Data === "object"
+    ? (corpo.Data as Record<string, unknown>)
+    : undefined;
+}
+
+export type TipoDestinatario = "PF" | "PJ";
+
+/** CPF (11 dígitos) cota como PF, CNPJ (14) como PJ; outro documento é neutro. */
+export function tipoPorDocumento(
+  documento: unknown,
+): TipoDestinatario | undefined {
+  const digitos = String(documento ?? "").replace(ONLY_DIGITS, "");
+  if (digitos.length === 11) return "PF";
+  if (digitos.length === 14) return "PJ";
+  return undefined;
+}
+
+export interface PrazosCotacao {
+  base?: number;
+  pf?: number;
+  pj?: number;
+}
+
+/**
+ * Prazos por tipo de destinatário (etapa 045). A RTE devolve o prazo base em
+ * `DeliveryTime` e, quando a praça diferencia PF de PJ, campos próprios. Sem
+ * eles o prazo de PF e PJ é o base — nunca inventamos acréscimo.
+ */
+export function prazosPorTipo(resposta: unknown): PrazosCotacao {
+  const item = itemDaCotacao(resposta);
+  if (!item) return {};
+  const base = numeroBrasileiro(item.DeliveryTime ?? item.DeliveryTimeDays);
+  const pf = numeroBrasileiro(
+    item.DeliveryTimePF ??
+      item.DeliveryTimePessoaFisica ??
+      item.DeliveryTimePf,
+  );
+  const pj = numeroBrasileiro(
+    item.DeliveryTimePJ ??
+      item.DeliveryTimePessoaJuridica ??
+      item.DeliveryTimePj,
+  );
+  return { base, pf: pf ?? base, pj: pj ?? base };
+}
+
+export interface PrazoDestinatario {
+  tipo?: TipoDestinatario;
+  dias?: number;
+  acrescimoDias: number;
+}
+
+/** Prazo que vale para o destinatário e quanto ele acrescenta ao prazo base. */
+export function prazoDoDestinatario(
+  prazos: PrazosCotacao,
+  tipo?: TipoDestinatario,
+): PrazoDestinatario {
+  const base = prazos.base;
+  const escolhido = tipo === "PF" ? prazos.pf : tipo === "PJ" ? prazos.pj : base;
+  const dias = escolhido ?? base;
+  const acrescimoDias =
+    dias !== undefined && base !== undefined ? Math.max(0, dias - base) : 0;
+  return { tipo, dias, acrescimoDias };
+}
+
+/**
+ * Validade da cotação. `ExpirationDay` vem em dias a partir de hoje; datas em
+ * texto (ISO ou `dd/mm/aaaa`) também são aceitas. Sem validade devolvida pela
+ * RTE não há como avisar o vencimento — a tela simplesmente não mostra prazo.
+ */
+export function validadeDaCotacao(
+  resposta: unknown,
+  base: Date = new Date(),
+): string | undefined {
+  const item = itemDaCotacao(resposta);
+  if (!item) return undefined;
+  const bruto = item.ExpirationDay ?? item.ExpirationDate ?? item.ValidityDate;
+  if (bruto === undefined || bruto === null || bruto === "") return undefined;
+  const dias = numeroBrasileiro(bruto);
+  if (dias !== undefined) {
+    if (dias < 0 || dias > 365) return undefined;
+    const data = new Date(base.getTime());
+    data.setDate(data.getDate() + Math.floor(dias));
+    return data.toISOString();
+  }
+  const texto = String(bruto).trim();
+  const brasileira = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
+  const data = brasileira
+    ? new Date(
+      Number(brasileira[3]),
+      Number(brasileira[2]) - 1,
+      Number(brasileira[1]),
+    )
+    : new Date(texto);
+  return Number.isNaN(data.getTime()) ? undefined : data.toISOString();
+}
+
+/** Dias corridos até a validade; negativo quando já venceu. */
+export function diasAte(
+  validadeEm: string | undefined,
+  base: Date = new Date(),
+): number | undefined {
+  if (!validadeEm) return undefined;
+  const alvo = new Date(validadeEm);
+  if (Number.isNaN(alvo.getTime())) return undefined;
+  return Math.ceil((alvo.getTime() - base.getTime()) / 86_400_000);
+}
+
+/** Etapa 045: avisa o operador a partir de 2 dias antes do vencimento. */
+export const DIAS_AVISO_VENCIMENTO = 2;
+
+export function validadeAVencer(
+  validadeEm: string | undefined,
+  base: Date = new Date(),
+): boolean {
+  const dias = diasAte(validadeEm, base);
+  return dias !== undefined && dias <= DIAS_AVISO_VENCIMENTO;
+}
+
+/**
+ * Etapa 047: distancia rodoviaria da rota devolvida pela cotacao. Sem o campo
+ * na resposta nao existe custo por km - a tela esconde a coluna em vez de
+ * estimar por CEP.
+ */
+export function distanciaDaCotacao(resposta: unknown): number | undefined {
+  const item = itemDaCotacao(resposta);
+  if (!item) return undefined;
+  const km = numeroBrasileiro(
+    item.Distance ?? item.DistanceKm ?? item.TotalDistance ?? item.Km,
+  );
+  return km !== undefined && km > 0 ? km : undefined;
+}
+
+export function envelopeLegado(
+  resposta: unknown,
+  documentoDestinatario?: unknown,
+): EnvelopeLegado | undefined {
   const resumo = resumoCotacao(resposta);
   if (resumo.frete === undefined) return undefined;
-  const corpo = (resposta ?? {}) as Record<string, unknown>;
-  const primeiro = Array.isArray(corpo.Data)
-    ? (corpo.Data[0] as Record<string, unknown> | undefined)
-    : undefined;
+  const primeiro = itemDaCotacao(resposta);
   const desconto = numeroBrasileiro(primeiro?.Discount);
   const valor = desconto !== undefined && desconto > 0
     ? Math.max(0, resumo.frete - desconto)
     : resumo.frete;
+  const prazos = prazosPorTipo(resposta);
+  const tipo = tipoPorDocumento(documentoDestinatario);
+  const prazo = prazoDoDestinatario(prazos, tipo);
+  const validadeEm = validadeDaCotacao(resposta);
   return {
     Valor: valor,
     ValorFrete: resumo.frete,
-    PrazoEntrega: resumo.prazoDias,
+    PrazoEntrega: prazo.dias ?? resumo.prazoDias,
+    PrazoPF: prazos.pf,
+    PrazoPJ: prazos.pj,
+    PrazoDestinatario: tipo,
+    AcrescimoPrazoDias: prazo.acrescimoDias,
+    ValidadeEm: validadeEm,
+    DiasAteVencer: diasAte(validadeEm),
+    DistanciaKm: distanciaDaCotacao(resposta),
+    Cubado: resumo.cubado,
     Protocolo: resumo.protocolo,
   };
 }
@@ -246,4 +440,79 @@ export function dataPrevistaEntrega(
   const mes = String(data.getMonth() + 1).padStart(2, "0");
   const dia = String(data.getDate()).padStart(2, "0");
   return `${data.getFullYear()}-${mes}-${dia}`;
+}
+
+/** Cobertura mínima que a decisão da etapa 048 precisa enxergar. */
+export interface CoberturaConsultada {
+  zipCode?: string | null;
+  covered: boolean | null;
+  unitName?: string | null;
+  reason?: string | null;
+}
+
+/**
+ * Etapa 048: só bloqueia a cotação quando a malha respondeu "não atende".
+ * `covered === null` significa malha indisponível — cotar é melhor que negar
+ * por causa de uma consulta que falhou.
+ */
+export function coberturaBloqueiaCotacao(
+  cobertura: CoberturaConsultada | null | undefined,
+): boolean {
+  return cobertura?.covered === false;
+}
+
+/** Mensagem para o operador quando o CEP está fora da malha Rodonaves. */
+export function mensagemForaDeCobertura(cep: string): string {
+  const limpo = String(cep ?? "").replace(/\D/g, "");
+  return limpo.length === 8
+    ? `A Rodonaves não atende o CEP ${limpo} — cote com outra transportadora`
+    : "A Rodonaves não atende este destino — cote com outra transportadora";
+}
+/** Entrada mínima para a chave de cache da simulação (etapa 038). */
+export interface EntradaChaveSimulacao {
+  cepOrigem: string;
+  cepDestino: string;
+  originCityId?: number | string | null;
+  destinationCityId?: number | string | null;
+  peso: number;
+  volumes: number;
+  valorMercadoria: number;
+  documentoDestinatario?: string | null;
+  packs?: unknown;
+  ncm?: unknown;
+}
+
+/**
+ * Chave de cache da simulação. Inclui as dimensões dos volumes: sem elas,
+ * trocar a caixa do pedido devolvia a cotação da embalagem anterior por até
+ * 10 min. Ordenar os packs faz dois cadastros equivalentes caírem na mesma
+ * chave; ordem diferente só perderia cache, nunca daria valor errado.
+ */
+export function chaveDeSimulacao(entrada: EntradaChaveSimulacao): string {
+  const digitos = (valor: unknown) => String(valor ?? "").replace(/\D/g, "");
+  const packs = normalizaPacks(entrada.packs)
+    .map((pack) =>
+      [
+        pack.AmountPackages,
+        pack.Weight,
+        pack.Length ?? 0,
+        pack.Height ?? 0,
+        pack.Width ?? 0,
+      ].join("x"),
+    )
+    .sort()
+    .join("|");
+  return [
+    "rodonaves_quote",
+    digitos(entrada.cepOrigem),
+    digitos(entrada.cepDestino),
+    entrada.originCityId ?? "",
+    entrada.destinationCityId ?? "",
+    entrada.peso,
+    entrada.volumes,
+    entrada.valorMercadoria,
+    digitos(entrada.documentoDestinatario),
+    packs || "sem_packs",
+    digitos(entrada.ncm) || "sem_ncm",
+  ].join("_");
 }

@@ -60,7 +60,8 @@ export const MobileQuickActions = () => {
     {
       icon: <Truck className="w-5 h-5 text-info" />,
       label: "Nova Coleta",
-      path: "/coletas",
+      // Etapa 138/159: abre o formulario, nao a lista — mesma URL da busca.
+      path: "/coletas?coleta=nova",
       color: "bg-info/10",
     },
     {
@@ -74,7 +75,7 @@ export const MobileQuickActions = () => {
     },
     {
       icon: <Sparkles className="w-5 h-5 text-xp" />,
-      label: "AIAssistant",
+      label: "Assistente IA",
       onClick: () => {
         setIsOpen(false);
         setIsAiOpen(true);

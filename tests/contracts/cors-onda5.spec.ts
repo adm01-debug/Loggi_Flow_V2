@@ -9,7 +9,14 @@ import { join } from "node:path";
 // quando ela esta na allowlist.
 const FUNCOES: Record<string, number> = {
   "resend-email": 4, // +1: o 429 do rate limit (07-09)
-  "whatsapp-notification": 16, // +1: 401 do requireUser (07-06) / +1: o 429 do rate limit (07-09)
+  // +3: o comprovante sob pedido (etapa 068): 400 sem entrega_id, 404 sem
+  // comprovante e 409 com link vencido — todas com os headers resolvidos.
+  // +3: endereco de retirada (etapa 096): 400 sem entrega_id, 404 sem entrega
+  // e 409 sem endereco da filial.
+  // +4: aviso de reagendamento (etapa 166): 400 sem entrega_id, 404 sem
+  // entrega, 200 quando o teto de avisos por envio ja estourou e 409 sem data
+  // nova valida.
+  "whatsapp-notification": 32, // +1: 401 do requireUser (07-06) / +1: 429 do rate limit (07-09) / +3: aviso de coleta a transportadora (etapa 085 item 2) / +3: acoes send_reschedule_notice e send_status_marco (etapa 166)
   "push-send": 12, // +2: as duas respostas da acao public-key (ficha 05-06)
   "new-device-alert": 5, // +1: o 429 do rate limit (07-09)
   "send-password-reset": 11, // +1: o 429 do rate limit (07-09)
@@ -27,7 +34,7 @@ const FUNCOES: Record<string, number> = {
   "execute-protocol": 4, // -1: os dois 401 viraram um, com requireRole (07-06)
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
   "ocr-receipt-processor": 5, // +1: 401 do requireUser (07-06)
-  "webhook-status": 5,
+  "webhook-status": 9, // +4: a acao redeliver (reenvio de entrega de webhook)
   "normalize-freight-response": 5, // +1: 401 do requireUser (07-06)
   "nexus-auto-healing": 5, // +1: 405 para metodo que nao e POST (funcao grava reparos) / +1: 401 do requireUser ou requireInternalSecret (07-06)
   "accuracy-weekly-digest": 8, // +1: 401 do disparo em massa (07-06)

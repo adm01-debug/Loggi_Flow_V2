@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import { AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -19,6 +19,46 @@ interface GeoBlockingAttemptsLogProps {
   attempts: GeoBlockedAttempt[];
 }
 
+const COLUNAS: ResponsiveColumn<GeoBlockedAttempt>[] = [
+  {
+    key: "data",
+    header: "Data/Hora",
+    priority: 1,
+    render: (attempt) => (
+      <span className="text-muted-foreground">
+        {format(new Date(attempt.created_at), "dd/MM/yyyy HH:mm:ss", { locale: ptBR })}
+      </span>
+    ),
+  },
+  {
+    key: "ip",
+    header: "IP",
+    priority: 1,
+    render: (attempt) => (
+      <code className="text-xs bg-muted px-1 py-0.5 rounded">{attempt.ip_address}</code>
+    ),
+  },
+  {
+    key: "pais",
+    header: "País",
+    priority: 1,
+    render: (attempt) =>
+      attempt.country_name ? (
+        <Badge variant="destructive">
+          {attempt.country_name} ({attempt.country_code})
+        </Badge>
+      ) : (
+        <span className="text-muted-foreground">Desconhecido</span>
+      ),
+  },
+  {
+    key: "email",
+    header: "Email",
+    priority: 2,
+    render: (attempt) => attempt.email || "-",
+  },
+];
+
 export function GeoBlockingAttemptsLog({ attempts }: GeoBlockingAttemptsLogProps) {
   if (attempts.length === 0) return null;
 
@@ -34,40 +74,12 @@ export function GeoBlockingAttemptsLog({ attempts }: GeoBlockingAttemptsLogProps
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Data/Hora</TableHead>
-              <TableHead>IP</TableHead>
-              <TableHead>País</TableHead>
-              <TableHead>Email</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {attempts.map((attempt) => (
-              <TableRow key={attempt.id}>
-                <TableCell className="text-muted-foreground">
-                  {format(new Date(attempt.created_at), "dd/MM/yyyy HH:mm:ss", { locale: ptBR })}
-                </TableCell>
-                <TableCell>
-                  <code className="text-xs bg-muted px-1 py-0.5 rounded">
-                    {attempt.ip_address}
-                  </code>
-                </TableCell>
-                <TableCell>
-                  {attempt.country_name ? (
-                    <Badge variant="destructive">
-                      {attempt.country_name} ({attempt.country_code})
-                    </Badge>
-                  ) : (
-                    <span className="text-muted-foreground">Desconhecido</span>
-                  )}
-                </TableCell>
-                <TableCell>{attempt.email || "-"}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <ResponsiveTable
+          data={attempts}
+          columns={COLUNAS}
+          ariaLabel="Tentativas de login bloqueadas por país"
+          keyExtractor={(attempt) => attempt.id}
+        />
       </CardContent>
     </Card>
   );

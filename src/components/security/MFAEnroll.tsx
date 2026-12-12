@@ -12,11 +12,30 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, Smartphone, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
+import { StepProgress, type Step } from "@/components/common/StepProgress";
 
 interface MFAEnrollProps {
   onComplete?: () => void;
   onCancel?: () => void;
 }
+
+/**
+ * Etapas 086/087 do plano de UX: as duas telas da ativacao passam a usar o
+ * `StepProgress` comum, que mostra "Etapa X de 2" desde o inicio — ate aqui o
+ * usuario via duas telas soltas e nao sabia quantas faltavam.
+ */
+const ETAPAS_MFA: Step[] = [
+  {
+    id: "preparar",
+    title: "Preparar o aplicativo",
+    description: "Baixar o autenticador e continuar",
+  },
+  {
+    id: "confirmar",
+    title: "Confirmar o codigo",
+    description: "Escanear o QR e digitar os 6 digitos",
+  },
+];
 
 export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
   const { startEnrollment, verifyEnrollment, enrollmentData, isLoading } =
@@ -43,7 +62,6 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
     }
     onCancel?.();
   };
-
 
   const handleStartEnrollment = async () => {
     try {
@@ -90,6 +108,7 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <StepProgress steps={ETAPAS_MFA} currentStep={0} size="sm" />
           <div className="space-y-2 text-sm text-muted-foreground">
             <p>1. Baixe um aplicativo autenticador:</p>
             <ul className="list-disc list-inside ml-2 space-y-1">
@@ -129,6 +148,7 @@ export function MFAEnroll({ onComplete, onCancel }: MFAEnrollProps) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
+        <StepProgress steps={ETAPAS_MFA} currentStep={1} size="sm" />
         {enrollmentData?.totp.qr_code && (
           <div className="flex justify-center">
             <div className="p-4 bg-white rounded-lg">

@@ -10,13 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  ResponsiveTable,
+  type ResponsiveColumn,
+} from "@/components/common/ResponsiveTable";
 import { toast } from "sonner";
 import {
   useTrackingAlerts,
@@ -52,71 +48,6 @@ function resumoAbertos(abertos: number, altos: number): string {
   if (abertos === 0) return "Nenhum alerta aberto";
   if (altos === 0) return `${abertos} alertas abertos`;
   return `${abertos} alertas abertos · ${altos} de severidade alta`;
-}
-
-function LinhaAlerta({
-  alerta,
-  onBaixar,
-  baixando,
-}: {
-  alerta: AlertaRastreamento;
-  onBaixar: (id: string) => void;
-  baixando: boolean;
-}) {
-  const alta = alerta.severidade === SEVERIDADE_ALTA;
-  const temCoordenada = alerta.latitude !== null && alerta.longitude !== null;
-  return (
-    <TableRow>
-      <TableCell className="whitespace-nowrap text-sm">
-        {formatDateTime(alerta.criadoEm)}
-      </TableCell>
-      <TableCell className="text-sm font-medium">
-        {rotuloTipo(alerta.tipo)}
-        <Badge
-          variant={alta ? "destructive" : "secondary"}
-          className="ml-2 text-xs"
-        >
-          {alerta.severidade}
-        </Badge>
-      </TableCell>
-      <TableCell className="text-sm">
-        {alerta.pedidoLalamove}
-        {alerta.coletaId && (
-          <span className="block text-xs text-muted-foreground">
-            coleta {alerta.coletaId}
-          </span>
-        )}
-      </TableCell>
-      <TableCell className="text-sm">
-        {alerta.mensagem}
-        {temCoordenada && (
-          <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-            <MapPin className="h-3 w-3" />
-            {alerta.latitude}, {alerta.longitude}
-          </span>
-        )}
-      </TableCell>
-      <TableCell className="text-right">
-        {alerta.resolvido ? (
-          <span className="text-xs text-muted-foreground">
-            baixado
-            {alerta.resolvidoEm
-              ? ` em ${formatDateTime(alerta.resolvidoEm)}`
-              : ""}
-          </span>
-        ) : (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onBaixar(alerta.id)}
-            disabled={baixando}
-          >
-            {baixando ? "Baixando..." : "Dar baixa"}
-          </Button>
-        )}
-      </TableCell>
-    </TableRow>
-  );
 }
 
 function Vazio({ filtro }: { filtro: FiltroAlerta }) {
@@ -174,6 +105,92 @@ export function TrackingAlertsPanel() {
       );
     }
   };
+
+  // Etapa 152/153: no celular o alerta vira cartao com o que decide a acao
+  // (tipo, pedido e mensagem) e o botao de baixa; a data fica no detalhe.
+  const colunas: ResponsiveColumn<AlertaRastreamento>[] = [
+    {
+      key: "tipo",
+      header: "Tipo",
+      priority: 1,
+      mobileLabel: "Tipo",
+      render: (alerta) => {
+        const alta = alerta.severidade === SEVERIDADE_ALTA;
+        return (
+          <span className="text-sm font-medium">
+            {rotuloTipo(alerta.tipo)}
+            <Badge variant={alta ? "destructive" : "secondary"} className="ml-2 text-xs">
+              {alerta.severidade}
+            </Badge>
+          </span>
+        );
+      },
+    },
+    {
+      key: "pedido",
+      header: "Pedido / coleta",
+      priority: 1,
+      mobileLabel: "Pedido / coleta",
+      render: (alerta) => (
+        <span className="text-sm">
+          {alerta.pedidoLalamove}
+          {alerta.coletaId && (
+            <span className="block text-xs text-muted-foreground">
+              coleta {alerta.coletaId}
+            </span>
+          )}
+        </span>
+      ),
+    },
+    {
+      key: "mensagem",
+      header: "Mensagem",
+      priority: 1,
+      mobileLabel: "Mensagem",
+      render: (alerta) => (
+        <span className="text-sm">
+          {alerta.mensagem}
+          {alerta.latitude !== null && alerta.longitude !== null && (
+            <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+              <MapPin className="h-3 w-3" />
+              {alerta.latitude}, {alerta.longitude}
+            </span>
+          )}
+        </span>
+      ),
+    },
+    {
+      key: "quando",
+      header: "Quando",
+      priority: 2,
+      mobileLabel: "Quando",
+      render: (alerta) => (
+        <span className="whitespace-nowrap text-sm">{formatDateTime(alerta.criadoEm)}</span>
+      ),
+    },
+    {
+      key: "baixa",
+      header: "Baixa",
+      priority: 1,
+      headClassName: "text-right",
+      render: (alerta) =>
+        alerta.resolvido ? (
+          <span className="text-xs text-muted-foreground">
+            baixado
+            {alerta.resolvidoEm ? ` em ${formatDateTime(alerta.resolvidoEm)}` : ""}
+          </span>
+        ) : (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => baixar(alerta.id)}
+            disabled={idEmBaixa === alerta.id}
+          >
+            {idEmBaixa === alerta.id ? "Baixando..." : "Dar baixa"}
+          </Button>
+        ),
+    },
+  ];
 
   return (
     <div className="space-y-4">
@@ -251,31 +268,12 @@ export function TrackingAlertsPanel() {
 
       {!isLoading && !isError && alertas.length > 0 && (
         <>
-          <Card>
-            <CardContent className="p-0 overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Quando</TableHead>
-                    <TableHead>Tipo</TableHead>
-                    <TableHead>Pedido / coleta</TableHead>
-                    <TableHead>Mensagem</TableHead>
-                    <TableHead className="text-right">Baixa</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {alertas.map((alerta) => (
-                    <LinhaAlerta
-                      key={alerta.id}
-                      alerta={alerta}
-                      onBaixar={baixar}
-                      baixando={idEmBaixa === alerta.id}
-                    />
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+          <ResponsiveTable
+            data={alertas}
+            columns={colunas}
+            keyExtractor={(alerta) => alerta.id}
+            ariaLabel="Alertas de rastreamento"
+          />
 
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span>

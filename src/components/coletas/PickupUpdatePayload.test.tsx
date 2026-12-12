@@ -62,6 +62,10 @@ vi.mock("@/hooks/auth/useAuth", () => ({
     profile: { full_name: "Operador de Teste" },
     user: { email: "operador@exemplo.com" },
   }),
+  useAuthOpcional: () => ({
+    profile: { full_name: "Operador de Teste" },
+    user: { id: "operador-teste", email: "operador@exemplo.com" },
+  }),
 }));
 
 vi.mock("@/hooks/notifications/useAudioFeedback", () => ({

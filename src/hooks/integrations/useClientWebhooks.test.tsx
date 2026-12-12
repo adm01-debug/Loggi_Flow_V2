@@ -113,6 +113,7 @@ describe("useClientWebhooks — escrita sem efeito", () => {
     });
 
     expect(toastSuccess).not.toHaveBeenCalled();
-    expect(toastError).toHaveBeenCalledWith("boom");
+    // Etapa 109: o aviso agora diz o que falhou e o que fazer, com o detalhe tecnico no fim.
+    expect(toastError).toHaveBeenCalledWith(expect.stringContaining("boom"));
   });
 });

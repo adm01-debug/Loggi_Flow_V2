@@ -28,6 +28,10 @@ import {
   Eye,
 } from "lucide-react";
 import { Timeline } from "@/components/common/Timeline";
+import {
+  linkDoComprovanteVencido,
+  mensagemDeValidadeDoLink,
+} from "@/lib/rodonaves/comprovantePublico";
 import { cn } from "@/lib/utils";
 import { avisoRastreioPublico } from "@/lib/rastreioPublico";
 import { useQuery } from "@tanstack/react-query";
@@ -464,22 +468,39 @@ export default function RastreamentoPublico() {
                         Comprovante de Entrega
                       </p>
                       <p className="text-xs text-emerald-700">
-                        Disponível para visualização
+                        {mensagemDeValidadeDoLink(
+                          tracking.comprovante_entrega_url,
+                        )}
                       </p>
                     </div>
                   </div>
                   <Button
-                    asChild
+                    asChild={
+                      !linkDoComprovanteVencido(
+                        tracking.comprovante_entrega_url,
+                      )
+                    }
+                    disabled={linkDoComprovanteVencido(
+                      tracking.comprovante_entrega_url,
+                    )}
                     variant="outline"
                     className="rounded-xl border-emerald-200 text-emerald-700 bg-white hover:bg-emerald-50"
                   >
-                    <a
-                      href={tracking.comprovante_entrega_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Eye className="w-4 h-4 mr-2" /> VER
-                    </a>
+                    {linkDoComprovanteVencido(
+                      tracking.comprovante_entrega_url,
+                    ) ? (
+                      <span>
+                        <Eye className="w-4 h-4 mr-2" /> VENCIDO
+                      </span>
+                    ) : (
+                      <a
+                        href={tracking.comprovante_entrega_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Eye className="w-4 h-4 mr-2" /> VER
+                      </a>
+                    )}
                   </Button>
                 </CardContent>
               </Card>

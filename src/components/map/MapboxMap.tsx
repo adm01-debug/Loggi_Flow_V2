@@ -6,6 +6,10 @@ import { resolveMapStyle } from "@/lib/mapStyles";
 import { Loader2 } from "lucide-react";
 import { CENTRO_DISTRIBUICAO } from "@/lib/centroDistribuicao";
 import { criarMarcadorEntrega, criarMarcadorOrigem } from "./mapboxMarkers";
+import {
+  avisoDoisDedos,
+  gestosDoMapaParaToque,
+} from "@/lib/gestosDoMapa";
 
 /** Escapa caracteres especiais HTML para evitar XSS em conteúdo interpolado. */
 
@@ -43,6 +47,8 @@ interface MapboxMapProps {
     radius: number;
     severity: "low" | "medium" | "high";
   }[];
+  /** Forca o modo de gesto; sem isso decide pelo tipo de ponteiro da tela. */
+  gestosCooperativos?: boolean;
 }
 
 export function MapboxMap({
@@ -61,12 +67,21 @@ export function MapboxMap({
   mapStyle = "dark",
   pitch = 0,
   riskZones = [],
+  gestosCooperativos,
 }: MapboxMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  // Etapa 161 do plano de UX: no celular arrastar com um dedo rolava o mapa em
+  // vez da pagina. Em ponteiro grosso o mapa exige dois dedos.
+  const [cooperativo] = useState(() => {
+    if (gestosCooperativos !== undefined) return gestosCooperativos;
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(pointer: coarse)").matches;
+  });
+  const gestos = gestosDoMapaParaToque(!cooperativo);
 
   // Initialize map
   useEffect(() => {
@@ -81,6 +96,7 @@ export function MapboxMap({
         pitch,
         attributionControl: false,
         canvasContextAttributes: { antialias: true },
+        cooperativeGestures: !gestos.dragPan,
       });
     } catch {
       queueMicrotask(() => {
@@ -646,6 +662,11 @@ export function MapboxMap({
         </div>
       )}
       <div ref={mapContainer} className="w-full h-full min-h-[400px]" />
+      {!gestos.dragPan && (
+        <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded bg-background/70 px-2 py-1 text-[10px] text-muted-foreground">
+          {avisoDoisDedos}
+        </div>
+      )}
     </div>
   );
 }

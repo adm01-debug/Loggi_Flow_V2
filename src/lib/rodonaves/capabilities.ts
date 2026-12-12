@@ -91,6 +91,8 @@ const CAPABILITIES: readonly RTECapability[] = [
   },
   { action: "track-batch-by-params", gateway: "tracking", status: "liberado" },
   { action: "track-batch-by-occurrence", gateway: "tracking", status: "liberado" },
+  // Etapa 052: varredura por janelas seguras; usa a rota liberada acima.
+  { action: "scan-tracking", gateway: "tracking", status: "liberado" },
   { action: "tracking-steps", gateway: "tracking", status: "liberado" },
   { action: "delivery-proof", gateway: "tracking", status: "liberado" },
   {
@@ -137,6 +139,13 @@ const CAPABILITIES: readonly RTECapability[] = [
     fallback: "track-batch",
   },
   { action: "sync-tracking", gateway: "tracking", status: "liberado", escopo: "escrita" },
+  // Etapa 066: comprovante bloqueado — retentativa e pendencia.
+  { action: "comprovantes-pendentes", gateway: "tracking", status: "liberado" },
+  { action: "retry-comprovantes", gateway: "tracking", status: "liberado", escopo: "escrita" },
+  // Etapa 067: comparacao do recebedor extraido com o do evento.
+  { action: "validar-comprovante", gateway: "tracking", status: "liberado", escopo: "escrita" },
+  // Etapa 056: carga histórica mês a mês desde out/2022.
+  { action: "backfill-tracking", gateway: "tracking", status: "liberado", escopo: "escrita" },
   { action: "resolve-address", gateway: "tracking", status: "liberado" },
 
   // ---------- quotation ----------

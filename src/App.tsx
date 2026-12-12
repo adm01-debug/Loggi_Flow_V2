@@ -45,6 +45,7 @@ const CalendarioLogistico = lazy(() => import("./pages/CalendarioLogistico"));
 const CotacaoFrete = lazy(() => import("./pages/CotacaoFrete"));
 const CustosDashboard = lazy(() => import("./pages/CustosDashboard"));
 const AlertasCusto = lazy(() => import("./pages/AlertasCusto"));
+const DossieRenegociacao = lazy(() => import("./pages/DossieRenegociacao"));
 const MapaRotas = lazy(() => import("./pages/MapaRotas"));
 const RastreamentoMotorista = lazy(
   () => import("./pages/RastreamentoMotorista"),
@@ -204,11 +205,12 @@ function AppRoutes() {
         <Route path="/cotacao-frete" element={<ProtectedRoute><CotacaoFrete /></ProtectedRoute>} />
         <Route path="/custos" element={<ProtectedRoute><CustosDashboard /></ProtectedRoute>} />
         <Route path="/alertas-custo" element={<ProtectedRoute><AlertasCusto /></ProtectedRoute>} />
+        <Route path="/dossie-renegociacao" element={<ProtectedRoute><DossieRenegociacao /></ProtectedRoute>} />
         <Route path="/mapa-rotas" element={<ProtectedRoute><MapaRotas /></ProtectedRoute>} />
         <Route path="/rastreamento-motorista" element={<ProtectedRoute><RastreamentoMotorista /></ProtectedRoute>} />
         <Route path="/notificacoes" element={<ProtectedRoute><Notificacoes /></ProtectedRoute>} />
         <Route path="/pendencias" element={<ProtectedRoute><Pendencias /></ProtectedRoute>} />
-        <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
+        <Route path="/analises" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
         <Route path="/loja" element={<ProtectedRoute><LojaRecompensas /></ProtectedRoute>} />
         <Route path="/conciliacao" element={<ProtectedRoute><ConciliacaoFinanceira /></ProtectedRoute>} />
         <Route path="/rotas-transportadoras" element={<ProtectedRoute><RotasTransportadoras /></ProtectedRoute>} />
@@ -264,6 +266,7 @@ function AppRoutes() {
         <Route path="/coleta/:id" element={<RedirecionarAntigo para="/coletas/:id" />} />
         <Route path="/ocorrencia/:id" element={<RedirecionarAntigo para="/ocorrencias/:id" />} />
         <Route path="/entrega/:id" element={<RedirecionarAntigo para="/entregas/:id" />} />
+        <Route path="/analytics" element={<Navigate to="/analises" replace />} />
         <Route path="/audit-trail" element={<Navigate to="/auditoria" replace />} />
         <Route path="/admin/db-health" element={<Navigate to="/admin/saude-banco" replace />} />
         <Route path="/admin/quality-gate" element={<Navigate to="/admin/portao-qualidade" replace />} />

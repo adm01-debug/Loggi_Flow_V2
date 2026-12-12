@@ -34,15 +34,36 @@ interface BulkAction {
 interface BulkActionsProps {
   selectedIds: string[];
   totalCount: number;
+  /**
+   * Etapa 074: nomes legiveis dos selecionados, na mesma ordem de `selectedIds`.
+   * Com eles a barra diz *quais* registros entram na acao, nao so quantos.
+   */
+  selectedLabels?: string[];
   onClearSelection: () => void;
   onSelectAll?: () => void;
   actions: BulkAction[];
   className?: string;
 }
 
+function resumoDaSelecao(rotulos?: string[]): JSX.Element | null {
+  if (!rotulos || rotulos.length === 0) return null;
+  const mostrados = rotulos.slice(0, 3);
+  const restantes = rotulos.length - mostrados.length;
+  return (
+    <span
+      className="text-xs text-muted-foreground truncate max-w-[18rem]"
+      title={rotulos.join(", ")}
+    >
+      {mostrados.join(", ")}
+      {restantes > 0 ? ` e mais ${restantes}` : ""}
+    </span>
+  );
+}
+
 export function BulkActions({
   selectedIds,
   totalCount,
+  selectedLabels,
   onClearSelection,
   onSelectAll,
   actions,
@@ -102,6 +123,7 @@ export function BulkActions({
         <span className="font-medium text-sm">
           {selectedIds.length} de {totalCount} selecionado(s)
         </span>
+        {resumoDaSelecao(selectedLabels)}
       </div>
 
       <div className="flex items-center gap-2 ml-auto">

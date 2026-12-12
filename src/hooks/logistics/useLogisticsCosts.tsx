@@ -2,6 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { startOfMonth, endOfMonth, format, parseISO } from "date-fns";
+import {
+  agruparCustoPorCliente,
+  indicadoresUnitarios,
+  margemGeral,
+  margemPorCliente,
+  type GastoPorCliente,
+  type IndicadoresUnitarios,
+  type MargemGeral,
+  type MargemPorCliente,
+} from "@/lib/custosFrete";
 
 export interface CostByCarrier {
   transportadora_id: string;
@@ -55,11 +65,16 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
           id,
           numero_entrega,
           valor_frete,
+          valor_nf,
           created_at,
           data_despacho,
           data_entrega_efetiva,
+          previsao_entrega,
           endereco_entrega,
           status,
+          peso_kg,
+          peso_cubado_kg,
+          cotacoes_frete(distancia_km),
           transportadora:transportadoras(id, nome_fantasia),
           cliente:clientes(id, razao_social, estado)
         `,
@@ -174,6 +189,13 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
       .sort((a, b) => a.period.localeCompare(b.period));
   })();
 
+  // Etapa 106: gasto por cliente e indicadores unitarios (R$/kg, R$/km, R$/pedido)
+  const costsByClient: GastoPorCliente[] = agruparCustoPorCliente(entregas);
+  const indicadores: IndicadoresUnitarios = indicadoresUnitarios(entregas);
+  // Etapa 105: margem apos o frete (valor da NF menos o frete real)
+  const margem: MargemGeral = margemGeral(entregas);
+  const margemPorClienteLista: MargemPorCliente[] = margemPorCliente(entregas);
+
   // Calculate summary
   const summary: CostSummary = (() => {
     if (!entregas || entregas.length === 0) {
@@ -211,6 +233,10 @@ export const useLogisticsCosts = (startDate: Date, endDate: Date) => {
     costsByCarrier,
     costsByRoute,
     costsByPeriod,
+    costsByClient,
+    indicadores,
+    margem,
+    margemPorCliente: margemPorClienteLista,
     summary,
     isLoading,
     isError,

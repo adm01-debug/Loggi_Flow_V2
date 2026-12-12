@@ -3,12 +3,21 @@ import {
   CAMPOS_OBRIGATORIOS,
   camposObrigatoriosFaltando,
   cidadeDoItem,
+  DIAS_AVISO_VENCIMENTO,
+  diasAte,
+  distanciaDaCotacao,
   envelopeLegado,
+  indicadorDeCubagem,
   montaSimulacaoCotacao,
   normalizaCityId,
   normalizaCep,
   normalizaPacks,
+  prazoDoDestinatario,
+  prazosPorTipo,
   resumoCotacao,
+  tipoPorDocumento,
+  validadeAVencer,
+  validadeDaCotacao,
 } from "../../supabase/functions/_shared/rodonaves-quotation";
 
 /**
@@ -145,11 +154,17 @@ describe("cotacao Rodonaves — envelope legado da resposta", () => {
   it("devolve Valor/ValorFrete/PrazoEntrega para a tela de cotacao", () => {
     const env = envelopeLegado({
       Data: [{ ProtocolId: 55, FreightValue: "250,00", DeliveryTime: 4 }],
-    });
+    }, undefined);
     expect(env).toEqual({
       Valor: 250,
       ValorFrete: 250,
       PrazoEntrega: 4,
+      PrazoPF: 4,
+      PrazoPJ: 4,
+      PrazoDestinatario: undefined,
+      AcrescimoPrazoDias: 0,
+      ValidadeEm: undefined,
+      DiasAteVencer: undefined,
       Protocolo: 55,
     });
   });
@@ -196,5 +211,168 @@ describe("cotacao Rodonaves — leitura da resposta gravada", () => {
 
   it("resposta 204 (sem corpo) devolve vazio", () => {
     expect(resumoCotacao(undefined)).toEqual({});
+  });
+});
+/**
+ * Etapa 045 do PLANO_TRANSPORTADORAS_200_ETAPAS: prazo total por tipo de
+ * destinatario (PF/PJ) e validade da cotacao com aviso de vencimento.
+ */
+describe("cotacao Rodonaves - prazo PF/PJ e validade (etapa 045)", () => {
+  const resposta = (item: Record<string, unknown>) => ({ Success: true, Data: [item] });
+
+  it("usa DeliveryTime quando a RTE nao separa PF de PJ", () => {
+    expect(prazosPorTipo(resposta({ DeliveryTime: 5 }))).toEqual({
+      base: 5,
+      pf: 5,
+      pj: 5,
+    });
+  });
+
+  it("le o prazo proprio de PF e de PJ", () => {
+    const prazos = prazosPorTipo(
+      resposta({ DeliveryTime: 3, DeliveryTimePF: 6, DeliveryTimePJ: 4 }),
+    );
+    expect(prazos).toEqual({ base: 3, pf: 6, pj: 4 });
+  });
+
+  it("acrescenta ao prazo base somente o tipo do destinatario", () => {
+    const prazos = { base: 3, pf: 6, pj: 4 };
+    expect(prazoDoDestinatario(prazos, "PF")).toEqual({
+      tipo: "PF",
+      dias: 6,
+      acrescimoDias: 3,
+    });
+    expect(prazoDoDestinatario(prazos, "PJ")).toEqual({
+      tipo: "PJ",
+      dias: 4,
+      acrescimoDias: 1,
+    });
+    expect(prazoDoDestinatario(prazos)).toEqual({
+      tipo: undefined,
+      dias: 3,
+      acrescimoDias: 0,
+    });
+  });
+
+  it("nao inventa acrescimo quando a resposta nao separa os prazos", () => {
+    const prazo = prazoDoDestinatario(
+      prazosPorTipo(resposta({ DeliveryTime: 7 })),
+      "PF",
+    );
+    expect(prazo.dias).toBe(7);
+    expect(prazo.acrescimoDias).toBe(0);
+  });
+
+  it("classifica CPF como PF, CNPJ como PJ e documento invalido como neutro", () => {
+    expect(tipoPorDocumento("529.982.247-25")).toBe("PF");
+    expect(tipoPorDocumento("11.222.333/0001-81")).toBe("PJ");
+    expect(tipoPorDocumento("123")).toBeUndefined();
+    expect(tipoPorDocumento(undefined)).toBeUndefined();
+  });
+
+  it("converte ExpirationDay (dias) em data ISO", () => {
+    const base = new Date("2026-03-10T12:00:00.000Z");
+    expect(validadeDaCotacao(resposta({ ExpirationDay: 10 }), base)).toBe(
+      new Date("2026-03-20T12:00:00.000Z").toISOString(),
+    );
+  });
+
+  it("aceita validade em dd/mm/aaaa e descarta texto invalido", () => {
+    expect(
+      validadeDaCotacao(resposta({ ExpirationDate: "25/12/2026" }))?.slice(0, 10),
+    ).toBe("2026-12-25");
+    expect(
+      validadeDaCotacao(resposta({ ExpirationDate: "sem data" })),
+    ).toBeUndefined();
+  });
+
+  it("nao devolve validade quando a resposta nao traz o campo", () => {
+    expect(validadeDaCotacao(resposta({ DeliveryTime: 4 }))).toBeUndefined();
+  });
+
+  it("conta dias ate a validade e avisa a partir de dois dias antes", () => {
+    const base = new Date("2026-03-10T00:00:00.000Z");
+    expect(diasAte("2026-03-12T00:00:00.000Z", base)).toBe(2);
+    expect(validadeAVencer("2026-03-12T00:00:00.000Z", base)).toBe(true);
+    expect(validadeAVencer("2026-03-20T00:00:00.000Z", base)).toBe(false);
+    expect(validadeAVencer("2026-03-09T00:00:00.000Z", base)).toBe(true);
+    expect(diasAte(undefined, base)).toBeUndefined();
+    expect(DIAS_AVISO_VENCIMENTO).toBe(2);
+  });
+
+  it("envelope legado devolve prazo do destinatario e validade", () => {
+    const legado = envelopeLegado(
+      resposta({
+        FreightValue: "120,00",
+        DeliveryTime: 3,
+        DeliveryTimePF: 6,
+        ExpirationDay: 4,
+      }),
+      "529.982.247-25",
+    );
+    expect(legado?.PrazoEntrega).toBe(6);
+    expect(legado?.PrazoPF).toBe(6);
+    expect(legado?.PrazoPJ).toBe(3);
+    expect(legado?.PrazoDestinatario).toBe("PF");
+    expect(legado?.AcrescimoPrazoDias).toBe(3);
+    expect(legado?.ValidadeEm).toBeDefined();
+    expect(legado?.DiasAteVencer).toBe(4);
+  });
+});
+/**
+ * Etapa 047 do PLANO_TRANSPORTADORAS_200_ETAPAS: distancia da rota devolvida
+ * pela cotacao, base do custo por km.
+ */
+describe("cotacao Rodonaves - distancia da rota (etapa 047)", () => {
+  const resposta = (item: Record<string, unknown>) => ({ Success: true, Data: [item] });
+
+  it("le Distance da resposta", () => {
+    expect(distanciaDaCotacao(resposta({ Distance: 812 }))).toBe(812);
+  });
+
+  it("aceita DistanceKm, TotalDistance e Km", () => {
+    expect(distanciaDaCotacao(resposta({ DistanceKm: 120 }))).toBe(120);
+    expect(distanciaDaCotacao(resposta({ TotalDistance: "450,5" }))).toBe(450.5);
+    expect(distanciaDaCotacao(resposta({ Km: 90 }))).toBe(90);
+  });
+
+  it("nao devolve distancia quando o campo falta ou e invalido", () => {
+    expect(distanciaDaCotacao(resposta({ DeliveryTime: 3 }))).toBeUndefined();
+    expect(distanciaDaCotacao(resposta({ Distance: 0 }))).toBeUndefined();
+    expect(distanciaDaCotacao(resposta({ Distance: "abc" }))).toBeUndefined();
+    expect(distanciaDaCotacao(undefined)).toBeUndefined();
+  });
+
+  it("envelope legado leva DistanciaKm para a tela", () => {
+    const legado = envelopeLegado(
+      resposta({ FreightValue: "120,00", DeliveryTime: 4, Distance: 640 }),
+    );
+    expect(legado?.DistanciaKm).toBe(640);
+  });
+});
+
+describe("etapa 039: indicador de cubagem na resposta", () => {
+  it("reconhece Cubed verdadeiro", () => {
+    expect(indicadorDeCubagem({ Cubed: true })).toBe(true);
+    expect(indicadorDeCubagem({ Cubed: "true" })).toBe(true);
+  });
+
+  it("reconhece peso cubado maior que zero", () => {
+    expect(indicadorDeCubagem({ CubedWeight: 120 })).toBe(true);
+    expect(indicadorDeCubagem({ CubicWeight: "45,5" })).toBe(true);
+  });
+
+  it("nao acusa cubagem quando o campo falta ou zera", () => {
+    expect(indicadorDeCubagem({})).toBe(false);
+    expect(indicadorDeCubagem({ Cubed: false })).toBe(false);
+    expect(indicadorDeCubagem({ CubedWeight: 0 })).toBe(false);
+    expect(indicadorDeCubagem(undefined)).toBe(false);
+  });
+
+  it("envelope legado leva Cubado para a tela", () => {
+    const legado = envelopeLegado({
+      Data: [{ FreightValue: "120,00", DeliveryTime: 4, Cubed: true }],
+    });
+    expect(legado?.Cubado).toBe(true);
   });
 });

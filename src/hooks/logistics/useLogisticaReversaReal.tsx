@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { assertGravou } from "@/lib/conflitoVersao";
 import type { PayloadReversa } from "./logisticaReversaForm";
+import { textoDeFalha } from "@/lib/mensagensErro";
 
 export interface LogisticaReversa {
   id: string;
@@ -18,7 +19,13 @@ export interface LogisticaReversa {
   updated_at: string;
   created_by: string | null;
   clientes?: { razao_social: string };
-  entregas?: { codigo_rastreamento: string };
+  entregas?: {
+    id: string;
+    codigo_rastreamento: string | null;
+    numero_entrega: string;
+    endereco_entrega: string;
+    contato_cliente: string | null;
+  };
 }
 
 export interface OpcaoCliente {
@@ -80,7 +87,7 @@ export const useLogisticaReversaReal = () => {
         .select(`
           *,
           clientes (razao_social),
-          entregas (codigo_rastreamento)
+          entregas (id, codigo_rastreamento, numero_entrega, endereco_entrega, contato_cliente)
         `)
         .order("created_at", { ascending: false });
 
@@ -127,7 +134,7 @@ export const useLogisticaReversaReal = () => {
       toast.success("Solicitação atualizada com sucesso!");
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Erro ao atualizar solicitação.");
+      toast.error(textoDeFalha("atualizar a solicitação", error));
     },
   });
 
@@ -148,7 +155,7 @@ export const useLogisticaReversaReal = () => {
       toast.success("Status atualizado com sucesso!");
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Erro ao atualizar status.");
+      toast.error(textoDeFalha("atualizar o status", error));
     },
   });
 

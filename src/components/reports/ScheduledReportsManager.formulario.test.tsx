@@ -32,6 +32,9 @@ vi.mock("@/hooks/analytics/useScheduledReports", () => ({
     generateReport: { mutateAsync: vi.fn(), isPending: false },
   }),
 }));
+vi.mock("@/hooks/auth/useAuth", () => ({
+  useAuth: () => ({ user: { email: "operacao@exemplo.com" } }),
+}));
 vi.mock("sonner", () => ({
   toast: {
     success: vi.fn(),

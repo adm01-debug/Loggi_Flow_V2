@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/ui/use-toast";
@@ -26,6 +26,63 @@ const ipSchema = z.object({
   description: z.string().max(200, "Descrição muito longa").optional(),
   rule_type: z.enum(["whitelist", "blacklist"]),
 });
+
+const COLUNAS = (
+  toggleRule: (rule: IPAccessRule, ativo: boolean) => void,
+  excluir: (id: string) => void,
+): ResponsiveColumn<IPAccessRule>[] => [
+  {
+    key: "ip",
+    header: "IP / Padrão",
+    priority: 1,
+    render: (rule) => <span className="font-mono">{rule.ip_pattern}</span>,
+  },
+  {
+    key: "tipo",
+    header: "Tipo",
+    priority: 1,
+    render: (rule) =>
+      rule.rule_type === "whitelist" ? (
+        <Badge variant="outline" className="bg-success/10 text-success border-success/30">
+          <CheckCircle className="w-3 h-3 mr-1" />Permitido
+        </Badge>
+      ) : (
+        <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30">
+          <XCircle className="w-3 h-3 mr-1" />Bloqueado
+        </Badge>
+      ),
+  },
+  {
+    key: "descricao",
+    header: "Descrição",
+    priority: 2,
+    render: (rule) => rule.description || "-",
+  },
+  {
+    key: "status",
+    header: "Status",
+    priority: 1,
+    render: (rule) => (
+      <Switch checked={rule.is_active} onCheckedChange={(checked) => toggleRule(rule, checked)} />
+    ),
+  },
+  {
+    key: "criado",
+    header: "Criado em",
+    priority: 3,
+    render: (rule) => format(new Date(rule.created_at), "dd/MM/yyyy", { locale: ptBR }),
+  },
+  {
+    key: "acoes",
+    header: "Ações",
+    priority: 1,
+    render: (rule) => (
+      <Button variant="ghost" size="icon" onClick={() => excluir(rule.id)} className="text-destructive hover:text-destructive">
+        <Trash2 className="h-4 w-4" />
+      </Button>
+    ),
+  },
+];
 
 export function IPAccessControl() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -127,39 +184,20 @@ export function IPAccessControl() {
           {isLoading ? (
             <div className="flex items-center justify-center py-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
           ) : (
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>IP / Padrão</TableHead><TableHead>Tipo</TableHead><TableHead>Descrição</TableHead><TableHead>Status</TableHead><TableHead>Criado em</TableHead><TableHead className="text-right">Ações</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rules?.length === 0 ? (
-                    <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Nenhuma regra de IP configurada</TableCell></TableRow>
-                  ) : (
-                    rules?.map((rule) => (
-                      <TableRow key={rule.id}>
-                        <TableCell className="font-mono">{rule.ip_pattern}</TableCell>
-                        <TableCell>
-                          {rule.rule_type === "whitelist" ? (
-                            <Badge variant="outline" className="bg-success/10 text-success border-success/30"><CheckCircle className="w-3 h-3 mr-1" />Permitido</Badge>
-                          ) : (
-                            <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30"><XCircle className="w-3 h-3 mr-1" />Bloqueado</Badge>
-                          )}
-                        </TableCell>
-                        <TableCell>{rule.description || "-"}</TableCell>
-                        <TableCell><Switch checked={rule.is_active} onCheckedChange={(checked) => toggleRuleMutation.mutate({ id: rule.id, is_active: checked })} /></TableCell>
-                        <TableCell>{format(new Date(rule.created_at), "dd/MM/yyyy", { locale: ptBR })}</TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="ghost" size="icon" onClick={() => setDeleteRuleId(rule.id)} className="text-destructive hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+            <ResponsiveTable
+              data={rules ?? []}
+              columns={COLUNAS(
+                (rule, ativo) => toggleRuleMutation.mutate({ id: rule.id, is_active: ativo }),
+                (id) => setDeleteRuleId(id),
+              )}
+              ariaLabel="Regras de acesso por IP"
+              keyExtractor={(rule) => rule.id}
+              emptyState={
+                <p className="rounded-md border py-8 text-center text-sm text-muted-foreground">
+                  Nenhuma regra de IP configurada
+                </p>
+              }
+            />
           )}
         </CardContent>
       </Card>

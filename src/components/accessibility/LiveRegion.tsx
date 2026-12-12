@@ -67,6 +67,16 @@ export function useLiveRegion() {
   return context;
 }
 
+/**
+ * Etapa 146: versao que nao lanca excecao fora do provider — listagens
+ * aparecem tambem em testes e em telas montadas sem o shell.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useLiveRegionOpcional() {
+  const context = useContext(LiveRegionContext);
+  return context ?? { announce: () => {} };
+}
+
 // Hook for announcing route changes
 // eslint-disable-next-line react-refresh/only-export-components
 export function useRouteAnnouncer() {

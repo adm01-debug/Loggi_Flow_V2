@@ -1,4 +1,4 @@
-import { useRateLimitLogs } from "@/hooks/security/useRateLimitLogs";
+import { useRateLimitLogs, type RateLimitLog } from "@/hooks/security/useRateLimitLogs";
 import {
   Card,
   CardContent,
@@ -31,14 +31,51 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
+
+const COLUNAS: ResponsiveColumn<RateLimitLog>[] = [
+  {
+    key: "status",
+    header: "Status",
+    priority: 1,
+    render: (log) =>
+      log.blocked ? (
+        <Badge variant="destructive">Bloqueado</Badge>
+      ) : (
+        <Badge variant="secondary">OK</Badge>
+      ),
+  },
+  {
+    key: "ip",
+    header: "IP",
+    priority: 1,
+    render: (log) => <code className="text-xs">{log.ip_address}</code>,
+  },
+  {
+    key: "endpoint",
+    header: "Endpoint",
+    priority: 2,
+    render: (log) => (
+      <code className="text-xs truncate max-w-[200px] block">{log.endpoint}</code>
+    ),
+  },
+  {
+    key: "requisicoes",
+    header: "Requisições",
+    priority: 1,
+    render: (log) => log.request_count,
+  },
+  {
+    key: "data",
+    header: "Data/Hora",
+    priority: 2,
+    render: (log) => (
+      <span className="text-xs text-muted-foreground">
+        {format(new Date(log.created_at), "dd/MM HH:mm:ss", { locale: ptBR })}
+      </span>
+    ),
+  },
+];
 
 export function RateLimitDashboardPanel() {
   const {
@@ -263,44 +300,12 @@ export function RateLimitDashboardPanel() {
             </div>
           ) : (
             <ScrollArea className="h-[300px]">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Status</TableHead>
-                    <TableHead>IP</TableHead>
-                    <TableHead>Endpoint</TableHead>
-                    <TableHead>Requisições</TableHead>
-                    <TableHead>Data/Hora</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {logs.slice(0, 50).map((log) => (
-                    <TableRow key={log.id}>
-                      <TableCell>
-                        {log.blocked ? (
-                          <Badge variant="destructive">Bloqueado</Badge>
-                        ) : (
-                          <Badge variant="secondary">OK</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <code className="text-xs">{log.ip_address}</code>
-                      </TableCell>
-                      <TableCell>
-                        <code className="text-xs truncate max-w-[200px] block">
-                          {log.endpoint}
-                        </code>
-                      </TableCell>
-                      <TableCell>{log.request_count}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {format(new Date(log.created_at), "dd/MM HH:mm:ss", {
-                          locale: ptBR,
-                        })}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <ResponsiveTable
+                data={logs.slice(0, 50)}
+                columns={COLUNAS}
+                ariaLabel="Logs de limite de requisições"
+                keyExtractor={(log) => log.id}
+              />
             </ScrollArea>
           )}
         </CardContent>

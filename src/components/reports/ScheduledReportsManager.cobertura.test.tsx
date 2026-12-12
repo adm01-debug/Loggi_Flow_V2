@@ -53,6 +53,9 @@ vi.mock("@/hooks/analytics/useScheduledReports", () => ({
     },
   }),
 }));
+vi.mock("@/hooks/auth/useAuth", () => ({
+  useAuth: () => ({ user: { email: "operacao@exemplo.com" } }),
+}));
 vi.mock("sonner", () => ({ toast: h.toast }));
 
 import { ScheduledReportsManager } from "./ScheduledReportsManager";
@@ -205,5 +208,26 @@ describe("ScheduledReportsManager — gerar agora", () => {
     );
     expect(h.toast.dismiss).toHaveBeenCalledTimes(1);
     expect(h.toast.success).not.toHaveBeenCalled();
+  });
+});
+
+describe("ScheduledReportsManager — preset do resumo da expedição (etapa 172)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    Object.assign(h.estado, { reports: [], isLoading: false });
+  });
+
+  it("abre o formulario ja diario, as 08:00, com o email de quem clicou", async () => {
+    render(<ScheduledReportsManager />);
+    fireEvent.click(
+      screen.getByRole("button", { name: /resumo da expedi..o/i }),
+    );
+
+    expect(await screen.findByText("Agendar Relatório")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(NOME)).toHaveValue(
+      "Resumo diário da expedição",
+    );
+    expect(screen.getByDisplayValue("08:00")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("operacao@exemplo.com")).toBeInTheDocument();
   });
 });

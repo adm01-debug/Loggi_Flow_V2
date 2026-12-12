@@ -8,21 +8,7 @@ import {
   Truck,
   Menu,
   X,
-  BarChart3,
   Settings,
-  Bell,
-  DollarSign,
-  Calculator,
-  Users,
-  Shield,
-  Map,
-  Send,
-  Box,
-  AlertTriangle,
-  PackageSearch,
-  Target,
-  Building2,
-  FileCheck,
   Search,
   Keyboard,
 } from "lucide-react";
@@ -30,6 +16,12 @@ import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
 import { useAuth } from "@/hooks/auth/useAuth";
+import {
+  adminItems,
+  gamificationItems,
+  menuSections,
+  type MenuItem,
+} from "./menuSections";
 import { registrarEventoNavegacao } from "@/lib/telemetriaNavegacao";
 import { hapticFeedback } from "@/utils/haptics";
 import { abrirBusca } from "@/lib/buscaGlobal";
@@ -58,61 +50,52 @@ const mainNavItems: NavItem[] = [
   { icon: Search, label: "Buscar", path: "__busca__" },
 ];
 
-const moreCategories: NavCategory[] = [
+/**
+ * Etapa 004 do PLANO_UX_NAVEGACAO_200_ETAPAS: o painel "Mais" deixou de ser
+ * digitado a mao. Ele lista as mesmas secoes e itens da sidebar, entao nenhuma
+ * tela acessivel no desktop fica sem entrada no celular — antes eram 21 rotas
+ * na barra contra 58 na sidebar, e 33 telas so existiam no desktop.
+ */
+const paraNavItem = (item: MenuItem, requiresAdmin = false): NavItem => ({
+  icon: item.icon,
+  label: item.title,
+  path: item.url,
+  requiresAdmin: requiresAdmin || Boolean(item.adminOnly),
+});
+
+const secoesDoMenu: NavCategory[] = [
+  ...menuSections.map((secao) => ({
+    title: secao.title,
+    items: secao.items.map((item) => paraNavItem(item)),
+  })),
   {
-    title: "Visão Geral",
-    items: [
-      { icon: BarChart3, label: "Analytics", path: "/analytics" },
-      { icon: Target, label: "SLA", path: "/sla-dashboard" },
-      { icon: Target, label: "OTIF", path: "/painel-otif" },
-    ],
+    title: "Gamificação",
+    items: gamificationItems.map((item) => paraNavItem(item)),
   },
   {
-    title: "Operações",
-    items: [
-      { icon: Send, label: "Despachos", path: "/despachos" },
-      { icon: Box, label: "BOX", path: "/gestao-box" },
-      { icon: AlertTriangle, label: "Ocorrências", path: "/ocorrencias" },
-      {
-        icon: PackageSearch,
-        label: "Rastreamento",
-        path: "/central-rastreamento",
-      },
-    ],
-  },
-  {
-    title: "Rede Logística",
-    items: [
-      { icon: Truck, label: "Transportadoras", path: "/transportadoras" },
-      { icon: Calculator, label: "Cotação", path: "/cotacao-frete" },
-      { icon: Map, label: "Mapa", path: "/mapa-rotas" },
-    ],
-  },
-  {
-    title: "Financeiro",
-    items: [
-      { icon: DollarSign, label: "Custos", path: "/custos" },
-      { icon: FileCheck, label: "Conciliação", path: "/conciliacao" },
-    ],
-  },
-  {
-    title: "Cadastros",
-    items: [
-      { icon: Building2, label: "Fornecedores", path: "/fornecedores" },
-      { icon: Users, label: "Clientes", path: "/clientes" },
-    ],
+    // Lista de administracao: some inteira para quem nao e admin.
+    title: "Administração",
+    items: adminItems.map((item) => paraNavItem(item, true)),
   },
   {
     title: "Sistema",
     items: [
-      { icon: Bell, label: "Notificações", path: "/notificacoes" },
-      { icon: Shield, label: "Segurança", path: "/seguranca", requiresAdmin: true },
       { icon: Settings, label: "Configurações", path: "/configuracoes" },
       // Etapa 133: guia de atalhos alcancavel tambem no celular.
       { icon: Keyboard, label: "Atalhos", path: "__atalhos__" },
     ],
   },
 ];
+
+/** Rotas que ja tem aba propria na barra nao se repetem no painel. */
+const rotasNaBarra = new Set(mainNavItems.map((item) => item.path));
+
+const moreCategories: NavCategory[] = secoesDoMenu
+  .map((categoria) => ({
+    ...categoria,
+    items: categoria.items.filter((item) => !rotasNaBarra.has(item.path)),
+  }))
+  .filter((categoria) => categoria.items.length > 0);
 
 export function MobileBottomNav() {
   const location = useLocation();
@@ -169,6 +152,9 @@ export function MobileBottomNav() {
             aria-current={!canGoBack && location.pathname === "/" ? "page" : undefined}
             className={cn(
               "flex flex-col items-center justify-center flex-1 py-[var(--density-nav-item-padding,0.5rem)] px-1 relative transition-all duration-300 active:scale-90",
+              // Etapa 127: a barra inferior do celular tambem tem contorno de
+              // foco, visivel sobre o vidro escuro.
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               !canGoBack && location.pathname === "/"
                 ? "text-primary"
                 : "text-nav-foreground",
@@ -216,6 +202,7 @@ export function MobileBottomNav() {
                   className={cn(
                     "flex flex-col items-center justify-center flex-1 py-[var(--density-nav-item-padding,0.5rem)] px-1",
                     "transition-all duration-200 rounded-lg active:scale-90",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                     "text-nav-foreground hover:text-primary",
                   )}
                   aria-label="Buscar em todo o sistema"
@@ -238,6 +225,7 @@ export function MobileBottomNav() {
                   "flex flex-col items-center justify-center flex-1 py-[var(--density-nav-item-padding,0.5rem)] px-1 relative",
                   "transition-all duration-300 rounded-lg",
                   "active:scale-90",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 )}
                 aria-current={active ? "page" : undefined}
               >
@@ -353,6 +341,8 @@ export function MobileBottomNav() {
                               className={cn(
                                 "flex flex-col items-center gap-1.5 p-3 rounded-xl transition-all",
                                 "hover:bg-accent active:scale-95",
+                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                               )}
                             >
                               <item.icon className="w-5 h-5" />
@@ -366,10 +356,12 @@ export function MobileBottomNav() {
                         <NavLink
                           key={item.path}
                           to={item.path}
+                          aria-current={isActive(item.path) ? "page" : undefined}
                           onClick={() => { setIsMoreOpen(false); registrarMenu(item); }}
                           className={cn(
                             "flex flex-col items-center gap-1.5 p-3 rounded-xl transition-all",
                             "hover:bg-accent active:scale-95",
+                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                             isActive(item.path) && "bg-primary/10 text-primary",
                           )}
                         >
