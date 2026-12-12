@@ -1071,9 +1071,26 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 053 — Busca pela chave da NF-e
 
-- [ ] Rastreio unitário por `InvoiceKey`, depois protocolo, depois CT-e, depois NF (R3)
-- [ ] Guardar o identificador que funcionou
-- [ ] Entregas sem nenhum identificador vão para pendência
+- [x] Rastreio unitário por `InvoiceKey`, depois protocolo, depois CT-e, depois NF (R3)
+- [x] Guardar o identificador que funcionou
+- [x] Entregas sem nenhum identificador vão para pendência
+
+> **Executado em 2026-12-12.** O rastreio unitário mandava os quatro
+> identificadores numa única chamada: quando voltava vazio ninguém sabia qual
+> deles a transportadora não reconheceu, e o usuário repetia a consulta no
+> escuro. `identificadoresDeRastreio()` (puro, `_shared/rodonaves-tracking.ts`)
+> monta os identificadores presentes **na ordem da especificação** (chave da
+> NF-e → protocolo → CT-e → número da NF) e `rastrearComCadeia()` consulta o
+> grupo inteiro primeiro (uma chamada no caso feliz); só quando não vem evento
+> ele cai na tentativa individual, parando no primeiro que responde. O `case
+> "track"` devolve `IdentificadorRastreio { tipo, rotulo, final, tentativas }`
+> e o front guarda por pedido em `src/lib/rodonaves/identificadorRastreio.ts`
+> (navegador, 50 pedidos, chave da NF-e inteira nunca é gravada nem exibida —
+> só os 4 últimos caracteres); o painel mostra "Identificado pela chave da NF-e
+> terminada em …2345". Pedido sem chave/protocolo/CT-e/NF é recusado antes da
+> chamada com mensagem própria (`RTE_BAD_REQUEST` 422), em vez de consulta
+> vazia que parecia "sem movimento" — é a pendência da etapa.
+> 13 testes (9 da cadeia no contrato, 4 da memória no front).
 
 **Pronto quando:** o rastreio não depende do número da NF sozinho.
 

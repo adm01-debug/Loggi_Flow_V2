@@ -258,6 +258,18 @@ export function RTETrackingPanel() {
             </Button>
           </div>
           {renderEvents(rte.trackingResult)}
+          {rte.trackingResult?.IdentificadorRastreio ? (
+            <p className="text-xs text-muted-foreground">
+              Identificado pela{" "}
+              <span className="font-medium text-foreground">
+                {rte.trackingResult.IdentificadorRastreio.rotulo}
+              </span>
+              {rte.trackingResult.IdentificadorRastreio.final
+                ? ` terminada em ${rte.trackingResult.IdentificadorRastreio.final}`
+                : ""}{" "}
+              — a próxima consulta deste pedido começa por ela.
+            </p>
+          ) : null}
         </TabsContent>
 
         <TabsContent value="steps" className="space-y-4">

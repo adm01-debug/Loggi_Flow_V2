@@ -172,3 +172,114 @@ export function statusDoEvento(
       return null;
   }
 }
+/**
+ * Etapa 053 — busca pela chave da NF-e.
+ *
+ * O rastreio unitario nao pode depender do numero da NF sozinho: a RTE aceita
+ * quatro identificadores e a ordem abaixo e a da especificacao. Pedido sem
+ * nenhum deles e recusado antes da chamada — consulta vazia parece "sem
+ * movimento", o que esconde pedido errado.
+ */
+export type TipoIdentificadorRastreio =
+  | "invoiceKey"
+  | "protocolNumber"
+  | "cTeNumber"
+  | "nfNumero";
+
+export interface IdentificadorRastreio {
+  readonly tipo: TipoIdentificadorRastreio;
+  readonly valor: string;
+  readonly rotulo: string;
+}
+
+const ORDEM_IDENTIFICADORES: readonly {
+  tipo: TipoIdentificadorRastreio;
+  rotulo: string;
+}[] = [
+  { tipo: "invoiceKey", rotulo: "chave da NF-e" },
+  { tipo: "protocolNumber", rotulo: "protocolo da cotacao" },
+  { tipo: "cTeNumber", rotulo: "CT-e" },
+  { tipo: "nfNumero", rotulo: "numero da NF" },
+];
+
+/** Identificadores que o pedido realmente tem, na ordem de tentativa da RTE. */
+export function identificadoresDeRastreio(
+  params: Record<string, unknown>,
+): IdentificadorRastreio[] {
+  const encontrados: IdentificadorRastreio[] = [];
+  for (const { tipo, rotulo } of ORDEM_IDENTIFICADORES) {
+    const bruto = params[tipo];
+    if (bruto === null || bruto === undefined) continue;
+    const valor = String(bruto).trim();
+    if (valor === "") continue;
+    encontrados.push({ tipo, valor, rotulo });
+  }
+  return encontrados;
+}
+
+/** Ultimos 4 caracteres — a chave da NF-e inteira nunca vai para log ou tela. */
+export function mascararIdentificador(identificador: IdentificadorRastreio): string {
+  return identificador.valor.length <= 4
+    ? identificador.valor
+    : `…${identificador.valor.slice(-4)}`;
+}
+
+export interface BaseDeRastreio {
+  readonly taxIdRegistration?: string;
+  readonly isCustomerPortal?: boolean;
+}
+
+/** Traduz os identificadores para os parametros da API de rastreio. */
+export function parametrosDeRastreio(
+  identificadores: readonly IdentificadorRastreio[],
+  base: BaseDeRastreio = {},
+): Record<string, unknown> {
+  const params: Record<string, unknown> = {
+    taxIdRegistration: base.taxIdRegistration,
+    isCustomerPortal: base.isCustomerPortal,
+  };
+  for (const { tipo, valor } of identificadores) {
+    if (tipo === "nfNumero") {
+      params.invoiceNumber = valor;
+    } else if (tipo === "cTeNumber") {
+      const numero = Number(valor);
+      params.cTeNumber = Number.isFinite(numero) ? numero : undefined;
+    } else {
+      params[tipo] = valor;
+    }
+  }
+  return params;
+}
+
+export interface ResultadoDaCadeia<T> {
+  readonly resultado: T;
+  /** Identificador que trouxe eventos; `null` quando o grupo inteiro trouxe. */
+  readonly usado: IdentificadorRastreio | null;
+  readonly tentativas: number;
+}
+
+/**
+ * Consulta o grupo inteiro primeiro (uma chamada no caso feliz) e so cai na
+ * tentativa individual — na ordem da especificacao — quando o grupo volta sem
+ * eventos. Cada tentativa extra e uma chamada real a transportadora.
+ */
+export async function rastrearComCadeia<T>(
+  identificadores: readonly IdentificadorRastreio[],
+  consultar: (grupo: readonly IdentificadorRastreio[]) => Promise<T>,
+  temEventos: (resultado: T) => boolean,
+): Promise<ResultadoDaCadeia<T>> {
+  const grupo = await consultar(identificadores);
+  let tentativas = 1;
+  if (temEventos(grupo) || identificadores.length < 2) {
+    return { resultado: grupo, usado: null, tentativas };
+  }
+  let ultimo = grupo;
+  for (const individual of identificadores) {
+    ultimo = await consultar([individual]);
+    tentativas++;
+    if (temEventos(ultimo)) {
+      return { resultado: ultimo, usado: individual, tentativas };
+    }
+  }
+  return { resultado: ultimo, usado: null, tentativas };
+}

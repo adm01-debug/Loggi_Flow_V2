@@ -58,7 +58,12 @@ import {
 } from "../_shared/rodonaves-coverage.ts";
 import {
   codigosDesconhecidos,
+  eventosCrus,
   eventosOrdenados,
+  identificadoresDeRastreio,
+  mascararIdentificador,
+  parametrosDeRastreio,
+  rastrearComCadeia,
   statusDoEvento,
   ultimoEvento,
 } from "../_shared/rodonaves-tracking.ts";
@@ -1897,13 +1902,50 @@ Deno.serve(async (req) => {
     switch (action) {
       // ===== TRACKING =====
       case "track": {
-        result = await trackShipment({
-          taxIdRegistration: params.cnpjRemetente || cnpjDefault,
-          invoiceNumber: params.nfNumero,
-          invoiceKey: params.invoiceKey,
-          protocolNumber: params.protocolNumber,
-          isCustomerPortal: params.isCustomerPortal,
-        });
+        const identificadores = identificadoresDeRastreio(params);
+        if (identificadores.length === 0) {
+          throw new RTEError(
+            "Rastreio sem identificador: nem chave da NF-e, nem protocolo, nem CT-e, nem numero da NF",
+            "RTE_BAD_REQUEST",
+            422,
+            TRACKING_GATEWAY,
+            {
+              publica:
+                "Pedido sem identificador de rastreio · informe a chave da NF-e, o protocolo da cotação, o CT-e ou o número da NF",
+              campos: [],
+            },
+          );
+        }
+        const cadeia = await rastrearComCadeia(
+          identificadores,
+          (grupo) =>
+            trackShipment(
+              parametrosDeRastreio(grupo, {
+                taxIdRegistration: (params.cnpjRemetente as string) ||
+                  cnpjDefault,
+                isCustomerPortal: params.isCustomerPortal as
+                  | boolean
+                  | undefined,
+              }),
+            ),
+          (payload) => eventosCrus(payload).length > 0,
+        );
+        result = cadeia.resultado;
+        // Etapa 053: o front guarda qual identificador funcionou e repete a
+        // consulta com ele, sem repetir a cadeia inteira.
+        if (
+          cadeia.usado !== null &&
+          result != null &&
+          typeof result === "object"
+        ) {
+          (result as Record<string, unknown>).IdentificadorRastreio = {
+            tipo: cadeia.usado.tipo,
+            rotulo: cadeia.usado.rotulo,
+            final: mascararIdentificador(cadeia.usado),
+            tentativas: cadeia.tentativas,
+          };
+        }
+
         // O spec v3 devolve `events[]` (minúsculo, camelCase); chamadas antigas
         // viam `Events[]`. O RTETrackingPanel e a página Envios leem o shape
         // legado `Tracking[]`, então normaliza para os dois nomes.

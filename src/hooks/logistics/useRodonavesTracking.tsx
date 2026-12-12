@@ -7,6 +7,10 @@ import {
   fallbackNoticeMessage,
   isBlockedResponse,
 } from '@/lib/rodonaves';
+import {
+  lembrarIdentificadorUsado,
+  type IdentificadorRastreioUsado,
+} from '@/lib/rodonaves/identificadorRastreio';
 import { toast } from 'sonner';
 import { useFeatureFlags } from '@/hooks/security/useFeatureFlags';
 import { isFlagDisabled, type FeatureFlagRow } from '@/lib/featureFlagValue';
@@ -34,6 +38,8 @@ interface TrackingResult {
     NfNumero: string;
     NfSerie: string;
   };
+  /** Etapa 053 — qual identificador trouxe os eventos quando o grupo falhou. */
+  IdentificadorRastreio?: IdentificadorRastreioUsado;
   error?: string;
 }
 
@@ -203,8 +209,9 @@ export function useRodonavesTracking() {
       exigirAtiva();
       return invokeRodonaves('track', params);
     },
-    onSuccess: (data) => {
+    onSuccess: (data, params) => {
       setTrackingResult(data);
+      lembrarIdentificadorUsado(params, data?.IdentificadorRastreio);
       toast.success('Rastreamento atualizado!');
     },
     onError: (err: Error) => toast.error(textoDeFalha("consultar o rastreamento", err)),
