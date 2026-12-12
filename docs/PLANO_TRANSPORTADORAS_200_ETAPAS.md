@@ -1476,17 +1476,33 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 073 — Ocorrência automática
 
-- [ ] Todo evento classificado como exceção abre registro em `ocorrencias` com tipo, responsável e prazo
-- [ ] Fechar automaticamente quando o envio voltar ao fluxo normal
-- [ ] Sem duplicidade por evento
+- [ ] Todo evento classificado como exceção abre registro em `ocorrencias` com tipo, responsável e prazo — **parcial**: a classificação existe e cobre toda exceção da RTE (`acoesDaOcorrencia.ts`), mas abrir/fechar a linha em `ocorrencias` exige coluna de responsável e prazo `[DDL]`
+- [ ] Fechar automaticamente quando o envio voltar ao fluxo normal — depende do registro acima
+- [x] Sem duplicidade por evento — `resumoAcoesDosEventos` devolve no máximo uma ação por categoria e para no primeiro extravio
 
 **Pronto quando:** a fila de ocorrências reflete exatamente as exceções da RTE.
 
+> **Executado em 2026-12-12 (074 fechada; 073 parcial).** `src/lib/rodonaves/acoesDaOcorrencia.ts` traduz
+> exceção em próximo passo: `categoriaDoEvento` mapeia o `CodigoOcorrencia` do portal
+> (3 recusa, 6 endereço não localizado, 14 avaria, 19 reagendado, 20 tentativa,
+> 21 estabelecimento fechado, 23/27 extravio, 25 devolução, 28 pessoa não localizada) —
+> mapa próprio, porque o código do portal **não** é ProcedaCode (6 é endereço no portal e
+> pessoa no Proceda). `avaliarEvento` prefere o ProcedaCode quando vem, ignora `system: "step"`
+> e devolve `extravio` como resultado separado, nunca como ação. `resumoAcoesDosEventos`
+> colhe uma ação por categoria e para no primeiro extravio — é o alerta crítico 059
+> ligado ao 073 na mesma leitura.
+> `RTETrackingPanel` ganhou o cartão **Próximo passo** acima da linha do tempo: botões
+> *Pedir confirmação do endereço*, *Ligar para o destinatário*, *Reagendar entrega*,
+> *Iniciar devolução* (vermelho) e *Abrir indenização* (vermelho), e o aviso de
+> extravio/roubo. 10 testes de regra + 2 de tela.
+> Avisar o cliente (etapa 166) e abrir a ocorrência no banco continuam dependendo do
+> canal de WhatsApp e de DDL — o botão entrega o passo ao operador, não dispara mensagem.
+
 ### 074 — Ações sugeridas por ocorrência
 
-- [ ] Endereço não localizado → pedir confirmação ao cliente
-- [ ] Destinatário ausente → reagendar; recusa → devolução; extravio → indenização
-- [ ] Botão de ação dentro da ocorrência
+- [x] Endereço não localizado → pedir confirmação ao cliente
+- [x] Destinatário ausente → reagendar; recusa → devolução; extravio → indenização
+- [x] Botão de ação dentro da ocorrência
 
 **Pronto quando:** cada tipo de ocorrência tem o próximo passo em um clique.
 

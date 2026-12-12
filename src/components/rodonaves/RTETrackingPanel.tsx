@@ -8,6 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   eventosDoRastreio,
   passosDetalhados,
+  resumoAcoesDoRastreio,
+  type AcaoSugerida,
   type EventoTimeline,
 } from "@/lib/rodonaves";
 import {
@@ -346,6 +348,43 @@ export function RTETrackingPanel() {
     );
   };
 
+  const renderAcoes = (data: unknown) => {
+    if (data === undefined) return null;
+    const resumo = resumoAcoesDoRastreio(eventosDoRastreio(data));
+    if (!resumo.extravio && resumo.acoes.length === 0) return null;
+    return (
+      <div className="rounded-lg border bg-card p-3 space-y-2">
+        <p className="text-sm font-medium">Próximo passo</p>
+        {resumo.extravio && (
+          <div className="flex items-center gap-2 text-sm text-destructive">
+            <AlertTriangle className="w-4 h-4" />
+            Extravio ou roubo registrado — abrir indenização e avisar o cliente.
+          </div>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {resumo.acoes.map((acao: AcaoSugerida) => (
+            <Button
+              key={acao.categoria}
+              size="sm"
+              variant={acao.critico ? "destructive" : "outline"}
+              onClick={() =>
+                rte.track({
+                  nfNumero: nfNumero || undefined,
+                  cnpjRemetente: cnpj || undefined,
+                  invoiceKey: invoiceKey || undefined,
+                  protocolNumber: protocolNumber || undefined,
+                })
+              }
+              title={`${acao.rotulo} → ${acao.destino}`}
+            >
+              {acao.texto}
+            </Button>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   const renderEvents = (data: unknown) => {
     if (data === undefined) return null;
     // O spec v3 devolve `events[]`; a resposta antiga, `Events[]`/`Tracking[]`.
@@ -547,6 +586,7 @@ export function RTETrackingPanel() {
               Rastrear
             </Button>
           </div>
+          {renderAcoes(rte.trackingResult)}
           {renderEvents(rte.trackingResult)}
           {rte.trackingResult?.IdentificadorRastreio ? (
             <p className="text-xs text-muted-foreground">

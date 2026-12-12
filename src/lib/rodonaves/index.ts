@@ -6,6 +6,7 @@ export * from "./capabilities";
 export * from "./actionScope";
 export * from "./fallbackNotice";
 export * from "./occurrencePhase";
+export * from "./acoesDaOcorrencia";
 export * from "./gatewaySLO";
 export * from "./sloAlerts";
 export * from "./latencyTrend";
