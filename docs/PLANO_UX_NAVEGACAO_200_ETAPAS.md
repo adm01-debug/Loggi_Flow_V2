@@ -481,7 +481,7 @@ Hoje existem dois diálogos de busca montados ao mesmo tempo, ambos escutando Ct
 | 135 ✅ | Busca que abre o registro | `useGlobalSearch.tsx:169-184` já devolve `/envios/:id` e `/coletas/:id` (rotas das etapas 068–069) e `GlobalSearch.tsx` navega direto para lá; `Envios.tsx`/`Coletas.tsx` leem o `:id` via `useParams` e abrem o registro | Achar pelo número leva ao registro, não à lista |
 | ✅ 136 | Busca que encontra telas | Além de registros, a busca lista rotas do registro (Fase 1), com seção e permissão respeitadas | "Onde configuro frete?" resolve na busca |
 | ✅ 137 | Busca no celular e no tablet | O gatilho do cabeçalho é `hidden lg:block` (`Header.tsx:170`), então abaixo de 1024px o único acesso é o botão solto que `SearchCommand` monta no fim do shell (`MainLayout.tsx:120-126`, `SearchCommand.tsx:64-73`) — existe, mas fora de lugar. Ao consolidar a busca (131), substituir esse acesso por um gatilho na barra inferior ou no cabeçalho | Busca alcançável no celular, em lugar previsível |
-| 138 | Ações rápidas na busca | Comandos como "nova coleta" e "novo despacho" aparecem na busca, aproveitando o que `GlobalSearch` já faz com tema e sair; e corrigir o filtro do `cmdk`, que refaz a busca pelo título (`SearchCommand.tsx:109`) e esconde o que foi achado por endereço ou código de rastreio | Um lugar para ir a qualquer tela ou ação, sem perder resultado |
+| ✅ 138 | Ações rápidas na busca | Comandos como "nova coleta" e "novo despacho" aparecem na busca, aproveitando o que `GlobalSearch` já faz com tema e sair; e corrigir o filtro do `cmdk`, que refaz a busca pelo título (`SearchCommand.tsx:109`) e esconde o que foi achado por endereço ou código de rastreio | Um lugar para ir a qualquer tela ou ação, sem perder resultado |
 | ✅ 139 | Navegação por teclado no menu | Setas percorrem itens, Enter abre, Esc fecha seção; foco não escapa para o conteúdo no meio da lista | Menu operável sem mouse |
 | ✅ 140 | Ordem de tabulação do shell | Sequência: atalhos, menu, busca, cabeçalho, conteúdo; sem armadilha de foco na sidebar colapsada | Tab percorre a tela na ordem visual |
 | ✅ 141 | Foco visível no escuro | Contorno de foco com contraste suficiente nos dois temas, em menu, trilha, barra inferior e botões de ação | Foco nunca desaparece no fundo escuro |
@@ -498,7 +498,7 @@ A barra inferior já trata a área segura do aparelho, mas `ResponsiveTable` (o 
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
-| 149 | Um só `useIsMobile` | Existem dois: `hooks/ui/use-mobile.tsx` (limite 767px) e `hooks/common/useMediaQuery.ts` (limite 768px), usados por arquivos diferentes; manter um e ajustar o limite ao Tailwind | Nenhuma tela se comporta como celular e desktop ao mesmo tempo |
+| ✅ 149 | Um só `useIsMobile` | Existem dois: `hooks/ui/use-mobile.tsx` (limite 767px) e `hooks/common/useMediaQuery.ts` (limite 768px), usados por arquivos diferentes; manter um e ajustar o limite ao Tailwind | Nenhuma tela se comporta como celular e desktop ao mesmo tempo |
 | ✅ 150 | Tabela vira cartão no celular | `ResponsiveTable` existe, já trata o celular (`:47`) e só é citado pelo próprio barril; 38 arquivos montam tabela crua. Adotar nas listagens principais (lote 1: Central de Rastreamento, Dashboard de Cotações, Painel OTIF) | Tabela deixa de exigir rolagem lateral no celular |
 | ✅ 151 | Tabela vira cartão — lote 2 | Conciliação, Logística Reversa, Exportação, Gerenciamento de Usuários | — |
 | 152 | Tabela vira cartão — lote 3 | Demais telas com tabela crua (38 arquivos no total, 13 deles em `src/pages`), a começar por `GerenciamentoUsuarios.tsx:338-346`, com 6 colunas | Nenhuma tabela crua em tela pequena |
@@ -1774,3 +1774,13 @@ Cabeçalhos já eram anunciados por `<th scope="col">` do `TableHeader`; a conta
 | 148 | `src/hooks/common/useKeyboardShortcuts.test.tsx:202-212` | Alt+N não navega com o foco em campo; Ctrl+K segue valendo |
 | 148 | `src/components/accessibility/SkipLinks.test.tsx:12` | primeiro Tab alcança os saltos, na ordem |
 | 148 | `src/components/common/DetailDialog.test.tsx:43` | Esc fecha |
+
+### Evidência — etapas 138 e 149
+
+| Etapa | Arquivo | O que entrega |
+| --- | --- | --- |
+| 138 | `src/components/search/GlobalSearch.tsx:189-233` | Ações Rápidas: Nova Coleta, Nova Entrega, Novo Cliente, Novo Fornecedor e Cotar Frete, cada uma abrindo o formulário pela URL |
+| 138 | `src/pages/Coletas.tsx:190`, `Envios.tsx:360`, `Clientes.tsx:196`, `Fornecedores.tsx:153` | `?coleta=nova`, `?envio=novo`, `?novo-cliente`, `?novo-fornecedor` abrem o diálogo de criação |
+| 138 | `src/components/search/index.ts` | `SearchCommand.tsx` (e o filtro do `cmdk` que refazia a busca pelo título) não existe mais — substituído pelo `GlobalSearch` |
+| 149 | `src/hooks/ui/use-mobile.tsx:6` | virou reexport do hook único (`useIsMobile` de `hooks/common/useMediaQuery`) |
+| 149 | `src/hooks/common/useMediaQuery.ts:36` | `CONSULTA_CELULAR = "(max-width: 767px)"`, alinhado ao `md` do Tailwind — sem mais 767 vs 768 |
