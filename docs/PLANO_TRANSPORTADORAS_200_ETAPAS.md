@@ -1601,9 +1601,25 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 077 — Coleta automática pós-faturamento
 
-- [ ] Ao vincular a NF-e (etapa 044), agendar coleta para a próxima data disponível (premissa 5)
-- [ ] Agrupar pedidos do mesmo dia em uma coleta
+> **Feito (261213).** Regra pura em `supabase/functions/_shared/coletaAutomatica.ts`
+> (9 testes Deno), reexportada em `src/lib/rodonaves/coletaAutomatica.ts`:
+> `proximaDataDeColeta` (faturamento antes das 15h → próximo dia útil; depois → o
+> seguinte, pulando sábado/domingo), `decidirColetaAposFaturamento` (sem NF-e não
+> agenda), `agruparPedidosEmColetas` (um grupo por dia + remetente, somando volumes
+> e peso) e `modoDeAprovacao` (padrão `confirmar`). A aba "NF-e" do
+> `RTEAdvancedQuotation` mostra, com a flag `carrier:rodonaves:pickup-after-invoice`
+> ligada, a data sugerida e o botão "Agendar coleta desta cotação", que cria a
+> coleta via `pickupbyquotationprotocol` (etapa 076).
+> **Aberto:** a RTE não documenta campo de data no `pickupbyquotationprotocol`
+> deste contrato — a data do corpo não vai (risco de 400, mesma decisão da 076),
+> então a data é referência da operação e a RTE a confirma na criação. A criação
+> 100% sem clique depende de `modoDeAprovacao` receber `automatica`, o que exige a
+> configuração exposta ao dono (ainda não há tela de config de coleta).
+
+- [x] Ao vincular a NF-e (etapa 044), agendar coleta para a próxima data disponível (premissa 5)
+- [x] Agrupar pedidos do mesmo dia em uma coleta
 - [ ] Aprovação do operador opcional por configuração
+  - Regra pronta (`modoDeAprovacao`); falta a tela de configuração que grava o valor.
 
 **Pronto quando:** pedidos faturados até X h saem com coleta marcada sem clique.
 

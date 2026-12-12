@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
+import { useFeatureFlag } from "@/hooks/security/useFeatureFlags";
+import { proximaDataDeColeta } from "@/lib/rodonaves/coletaAutomatica";
 import { Calculator, FileText, Truck, RefreshCw, Key, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { RTEOrigemSelector } from "./RTEOrigemSelector";
@@ -27,6 +29,11 @@ export function RTEAdvancedQuotation() {
   const warningOf = (action: string) => capabilityWarning(action) ?? undefined;
   const blocked = (action: string) => !canDispatch(action);
   const [tab, setTab] = useState("generate");
+  // Etapa 077: coleta sugerida depois da NF-e vinculada.
+  const coletaPosFaturamentoLigada = useFeatureFlag(
+    "carrier:rodonaves:pickup-after-invoice",
+  );
+  const sugestaoDeColeta = proximaDataDeColeta(new Date());
 
   // Generate quotation
   const [genForm, setGenForm] = useState({
@@ -707,6 +714,39 @@ export function RTEAdvancedQuotation() {
             <Key className="w-4 h-4 mr-2" />
             Vincular NF-e
           </Button>
+
+          {coletaPosFaturamentoLigada && invoiceForm.quotationId.trim() !== "" && (
+            <div className="rounded-lg border bg-muted/30 p-3 space-y-2">
+              <p className="text-sm">
+                Coleta sugerida para{" "}
+                <strong>
+                  {sugestaoDeColeta.split("-").reverse().join("/")}
+                </strong>{" "}
+                (próximo dia útil após o corte das 15h).
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={blocked("pickup-create-by-quotation")}
+                title={
+                  reasonOf("pickup-create-by-quotation") ??
+                  warningOf("pickup-create-by-quotation")
+                }
+                onClick={() =>
+                  rte.createPickupByQuotation({
+                    body: { QuotationId: invoiceForm.quotationId },
+                  })
+                }
+              >
+                <Truck className="w-4 h-4 mr-2" />
+                Agendar coleta desta cotação
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                A RTE confirma a data na criação; a data acima é referência da
+                operação.
+              </p>
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="pickup" className="space-y-4">
