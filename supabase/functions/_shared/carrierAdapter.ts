@@ -45,6 +45,12 @@ export interface CarrierError {
   httpStatus?: number;
   /** Código cru da transportadora, para quem for ler o log dela. */
   carrierCode?: string;
+  /**
+   * Espera pedida pela transportadora no header `Retry-After`, em milissegundos.
+   * Quando presente, é ela que manda no intervalo antes da nova tentativa
+   * (`carrierRetry.ts`), em vez do backoff exponencial calculado aqui.
+   */
+  retryAfterMs?: number;
   detail?: unknown;
 }
 
@@ -151,6 +157,7 @@ export function normalizeCarrierError(
       message?: unknown;
       name?: unknown;
       carrierCode?: unknown;
+      retryAfterMs?: unknown;
       detail?: unknown;
     };
     const message =
@@ -173,6 +180,11 @@ export function normalizeCarrierError(
       ...(status !== undefined ? { httpStatus: status } : {}),
       ...(typeof objeto.carrierCode === "string"
         ? { carrierCode: objeto.carrierCode }
+        : {}),
+      ...(typeof objeto.retryAfterMs === "number" &&
+      Number.isFinite(objeto.retryAfterMs) &&
+      objeto.retryAfterMs >= 0
+        ? { retryAfterMs: objeto.retryAfterMs }
         : {}),
       ...(objeto.detail !== undefined ? { detail: objeto.detail } : {}),
     };
