@@ -17,6 +17,7 @@ export const routeSections: Record<string, string> = {
   "/custos": "Financeiro",
   "/inteligencia-frete": "Financeiro",
   "/conciliacao": "Financeiro",
+  "/dossie-renegociacao": "Financeiro",
   "/alertas-custo": "Financeiro",
   "/coletas": "Operações",
   "/despachos": "Operações",
