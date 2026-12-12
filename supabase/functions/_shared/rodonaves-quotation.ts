@@ -205,24 +205,175 @@ export interface EnvelopeLegado {
   Valor: number;
   ValorFrete: number;
   PrazoEntrega?: number;
+  /** Prazo da resposta para destinatário pessoa física, quando a RTE separa. */
+  PrazoPF?: number;
+  /** Prazo da resposta para destinatário pessoa jurídica, quando a RTE separa. */
+  PrazoPJ?: number;
+  /** Tipo do destinatário reconhecido pelo documento enviado. */
+  PrazoDestinatario?: TipoDestinatario;
+  /** Dias que a RTE soma ao prazo base por causa do tipo de destinatário. */
+  AcrescimoPrazoDias?: number;
+  /** Validade da cotação em ISO (`ExpirationDay` da resposta). */
+  ValidadeEm?: string;
+  /** Dias corridos até a validade; negativo quando já venceu. */
+  DiasAteVencer?: number;
   Protocolo?: number;
 }
 
-export function envelopeLegado(resposta: unknown): EnvelopeLegado | undefined {
+/**
+ * Item da resposta de cotação: `Data[]` no gateway v3, objeto único na
+ * simulação antiga. Sem item não há prazo, validade nem desconto a ler.
+ */
+function itemDaCotacao(
+  resposta: unknown,
+): Record<string, unknown> | undefined {
+  const corpo = (resposta ?? {}) as Record<string, unknown>;
+  if (Array.isArray(corpo.Data)) {
+    return corpo.Data[0] as Record<string, unknown> | undefined;
+  }
+  return corpo.Data !== null && typeof corpo.Data === "object"
+    ? (corpo.Data as Record<string, unknown>)
+    : undefined;
+}
+
+export type TipoDestinatario = "PF" | "PJ";
+
+/** CPF (11 dígitos) cota como PF, CNPJ (14) como PJ; outro documento é neutro. */
+export function tipoPorDocumento(
+  documento: unknown,
+): TipoDestinatario | undefined {
+  const digitos = String(documento ?? "").replace(ONLY_DIGITS, "");
+  if (digitos.length === 11) return "PF";
+  if (digitos.length === 14) return "PJ";
+  return undefined;
+}
+
+export interface PrazosCotacao {
+  base?: number;
+  pf?: number;
+  pj?: number;
+}
+
+/**
+ * Prazos por tipo de destinatário (etapa 045). A RTE devolve o prazo base em
+ * `DeliveryTime` e, quando a praça diferencia PF de PJ, campos próprios. Sem
+ * eles o prazo de PF e PJ é o base — nunca inventamos acréscimo.
+ */
+export function prazosPorTipo(resposta: unknown): PrazosCotacao {
+  const item = itemDaCotacao(resposta);
+  if (!item) return {};
+  const base = numeroBrasileiro(item.DeliveryTime ?? item.DeliveryTimeDays);
+  const pf = numeroBrasileiro(
+    item.DeliveryTimePF ??
+      item.DeliveryTimePessoaFisica ??
+      item.DeliveryTimePf,
+  );
+  const pj = numeroBrasileiro(
+    item.DeliveryTimePJ ??
+      item.DeliveryTimePessoaJuridica ??
+      item.DeliveryTimePj,
+  );
+  return { base, pf: pf ?? base, pj: pj ?? base };
+}
+
+export interface PrazoDestinatario {
+  tipo?: TipoDestinatario;
+  dias?: number;
+  acrescimoDias: number;
+}
+
+/** Prazo que vale para o destinatário e quanto ele acrescenta ao prazo base. */
+export function prazoDoDestinatario(
+  prazos: PrazosCotacao,
+  tipo?: TipoDestinatario,
+): PrazoDestinatario {
+  const base = prazos.base;
+  const escolhido = tipo === "PF" ? prazos.pf : tipo === "PJ" ? prazos.pj : base;
+  const dias = escolhido ?? base;
+  const acrescimoDias =
+    dias !== undefined && base !== undefined ? Math.max(0, dias - base) : 0;
+  return { tipo, dias, acrescimoDias };
+}
+
+/**
+ * Validade da cotação. `ExpirationDay` vem em dias a partir de hoje; datas em
+ * texto (ISO ou `dd/mm/aaaa`) também são aceitas. Sem validade devolvida pela
+ * RTE não há como avisar o vencimento — a tela simplesmente não mostra prazo.
+ */
+export function validadeDaCotacao(
+  resposta: unknown,
+  base: Date = new Date(),
+): string | undefined {
+  const item = itemDaCotacao(resposta);
+  if (!item) return undefined;
+  const bruto = item.ExpirationDay ?? item.ExpirationDate ?? item.ValidityDate;
+  if (bruto === undefined || bruto === null || bruto === "") return undefined;
+  const dias = numeroBrasileiro(bruto);
+  if (dias !== undefined) {
+    if (dias < 0 || dias > 365) return undefined;
+    const data = new Date(base.getTime());
+    data.setDate(data.getDate() + Math.floor(dias));
+    return data.toISOString();
+  }
+  const texto = String(bruto).trim();
+  const brasileira = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
+  const data = brasileira
+    ? new Date(
+      Number(brasileira[3]),
+      Number(brasileira[2]) - 1,
+      Number(brasileira[1]),
+    )
+    : new Date(texto);
+  return Number.isNaN(data.getTime()) ? undefined : data.toISOString();
+}
+
+/** Dias corridos até a validade; negativo quando já venceu. */
+export function diasAte(
+  validadeEm: string | undefined,
+  base: Date = new Date(),
+): number | undefined {
+  if (!validadeEm) return undefined;
+  const alvo = new Date(validadeEm);
+  if (Number.isNaN(alvo.getTime())) return undefined;
+  return Math.ceil((alvo.getTime() - base.getTime()) / 86_400_000);
+}
+
+/** Etapa 045: avisa o operador a partir de 2 dias antes do vencimento. */
+export const DIAS_AVISO_VENCIMENTO = 2;
+
+export function validadeAVencer(
+  validadeEm: string | undefined,
+  base: Date = new Date(),
+): boolean {
+  const dias = diasAte(validadeEm, base);
+  return dias !== undefined && dias <= DIAS_AVISO_VENCIMENTO;
+}
+
+export function envelopeLegado(
+  resposta: unknown,
+  documentoDestinatario?: unknown,
+): EnvelopeLegado | undefined {
   const resumo = resumoCotacao(resposta);
   if (resumo.frete === undefined) return undefined;
-  const corpo = (resposta ?? {}) as Record<string, unknown>;
-  const primeiro = Array.isArray(corpo.Data)
-    ? (corpo.Data[0] as Record<string, unknown> | undefined)
-    : undefined;
+  const primeiro = itemDaCotacao(resposta);
   const desconto = numeroBrasileiro(primeiro?.Discount);
   const valor = desconto !== undefined && desconto > 0
     ? Math.max(0, resumo.frete - desconto)
     : resumo.frete;
+  const prazos = prazosPorTipo(resposta);
+  const tipo = tipoPorDocumento(documentoDestinatario);
+  const prazo = prazoDoDestinatario(prazos, tipo);
+  const validadeEm = validadeDaCotacao(resposta);
   return {
     Valor: valor,
     ValorFrete: resumo.frete,
-    PrazoEntrega: resumo.prazoDias,
+    PrazoEntrega: prazo.dias ?? resumo.prazoDias,
+    PrazoPF: prazos.pf,
+    PrazoPJ: prazos.pj,
+    PrazoDestinatario: tipo,
+    AcrescimoPrazoDias: prazo.acrescimoDias,
+    ValidadeEm: validadeEm,
+    DiasAteVencer: diasAte(validadeEm),
     Protocolo: resumo.protocolo,
   };
 }

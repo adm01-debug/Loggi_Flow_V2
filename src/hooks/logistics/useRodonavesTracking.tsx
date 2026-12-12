@@ -44,6 +44,8 @@ interface QuotationParams {
   volumes: number;
   valorMercadoria: number;
   cnpjRemetente?: string;
+  /** Documento do destinatário: CPF cota prazo PF, CNPJ cota prazo PJ. */
+  documentoDestinatario?: string;
 }
 
 interface QuotationResult {
@@ -55,6 +57,14 @@ interface QuotationResult {
     ValorPedagio: number;
     ValorSeguro: number;
     ValorTaxas: number;
+    /** Etapa 045: prazos e validade devolvidos pela RTE. */
+    PrazoPF?: number;
+    PrazoPJ?: number;
+    PrazoDestinatario?: 'PF' | 'PJ';
+    AcrescimoPrazoDias?: number;
+    ValidadeEm?: string;
+    /** Dias corridos até a validade; negativo quando já venceu. */
+    DiasAteVencer?: number;
   };
   error?: string;
 }
@@ -64,6 +74,13 @@ interface DeadlineResult {
   data?: {
     Prazo: number;
     DataPrevistaEntrega: string;
+    PrazoBase?: number | null;
+    PrazoPF?: number | null;
+    PrazoPJ?: number | null;
+    PrazoDestinatario?: 'PF' | 'PJ' | null;
+    AcrescimoPrazoDias?: number;
+    ValidadeEm?: string | null;
+    DiasAteVencer?: number | null;
   };
   error?: string;
 }
