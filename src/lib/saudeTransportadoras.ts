@@ -170,7 +170,8 @@ export function cruzarIntegracoes(
 ): LinhaIntegracao[] {
   const porSlug = new Map<string, CadastroTransportadora>();
   for (const cadastro of cadastros) {
-    if (cadastro.codigo_integracao) porSlug.set(cadastro.codigo_integracao, cadastro);
+    if (cadastro.codigo_integracao)
+      porSlug.set(cadastro.codigo_integracao, cadastro);
   }
 
   const linhas: LinhaIntegracao[] = catalogo.map((entrada) => {
@@ -251,7 +252,9 @@ export function classificarTeste(envelope: EnvelopeDeTeste): ResultadoDoTeste {
   const erro = envelope.error ?? undefined;
   const status = erro?.httpStatus;
   const latencia =
-    typeof envelope.latency_ms === "number" ? ` em ${envelope.latency_ms} ms` : "";
+    typeof envelope.latency_ms === "number"
+      ? ` em ${envelope.latency_ms} ms`
+      : "";
 
   if (envelope.ok) {
     return {
@@ -277,7 +280,12 @@ export function classificarTeste(envelope: EnvelopeDeTeste): ResultadoDoTeste {
     };
   }
 
-  if (status !== undefined && status >= 400 && status < 500 && !erro?.retryable) {
+  if (
+    status !== undefined &&
+    status >= 400 &&
+    status < 500 &&
+    !erro?.retryable
+  ) {
     return {
       estado: "respondeu_com_erro",
       titulo: TITULO.respondeu_com_erro,
@@ -291,7 +299,8 @@ export function classificarTeste(envelope: EnvelopeDeTeste): ResultadoDoTeste {
     return {
       estado: "instavel",
       titulo: TITULO.instavel,
-      detalhe: erro?.message || "Instabilidade da transportadora; vale repetir.",
+      detalhe:
+        erro?.message || "Instabilidade da transportadora; vale repetir.",
     };
   }
 

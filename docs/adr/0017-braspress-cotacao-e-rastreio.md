@@ -1,9 +1,11 @@
 # ADR 0017: Braspress — só cotação e rastreio pela API
 
 ## Status
+
 Accepted (2026-12-12)
 
 ## Context
+
 A Braspress é a transportadora de maior uso na Promo e a próxima a ser integrada por API
 (`docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md`, Fase 1–3). O adaptador genérico
 `_shared/genericRestCarrierAdapter.ts` (PR #962) permite registrar uma transportadora REST com
@@ -20,6 +22,7 @@ Coleta, comprovante de entrega, fatura e EDI não têm endpoint público; depend
 comercial da filial (marcas `[BRP]` no plano).
 
 ## Decision
+
 A integração Braspress entra no `carrier-gateway` **apenas** com as operações `quote` e `track`,
 implementadas por `braspressAdapter` (`_shared/carrierRegistry.ts`) sobre
 `createRestCarrierAdapter`. As demais operações (`book`, `pickup`, `proof`, `cancel`, `coverage`)
@@ -34,6 +37,7 @@ Consequências diretas dessa escolha:
 4. `total-express` e `frota` seguem registradas sem operação, mesmo padrão de transparência.
 
 ## Consequences
+
 - Menos superfície de falha: só o que a API garante é automatizado.
 - Se a Braspress liberar EDI/homologação (`[BRP]`), a operação nova vira mais uma entrada em
   `operations` do `braspressAdapter`, sem mudar o contrato do gateway.

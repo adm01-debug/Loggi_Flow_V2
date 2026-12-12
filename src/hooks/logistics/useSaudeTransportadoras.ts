@@ -56,7 +56,10 @@ async function carregarCatalogo(): Promise<CatalogoTransportadora[]> {
     method: "GET",
   });
   if (error) throw new Error(await mensagemDaEdge(error));
-  const corpo = data as { ok?: boolean; carriers?: CatalogoTransportadora[] } | null;
+  const corpo = data as {
+    ok?: boolean;
+    carriers?: CatalogoTransportadora[];
+  } | null;
   if (!corpo?.ok || !Array.isArray(corpo.carriers)) {
     throw new Error("O gateway devolveu um catálogo inválido");
   }
@@ -76,9 +79,9 @@ async function carregarCadastros(): Promise<CadastroTransportadora[]> {
 export function useSaudeTransportadoras() {
   const { session } = useAuth();
   const [testando, setTestando] = useState<string | null>(null);
-  const [resultados, setResultados] = useState<Record<string, ResultadoDoTeste>>(
-    {},
-  );
+  const [resultados, setResultados] = useState<
+    Record<string, ResultadoDoTeste>
+  >({});
   const [erroTeste, setErroTeste] = useState<string | null>(null);
 
   const consulta = useQuery({

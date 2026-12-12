@@ -82,8 +82,7 @@ export interface PayloadBraspress {
 }
 
 export type ResultadoPayload =
-  | { ok: true; payload: PayloadBraspress }
-  | { ok: false; erros: string[] };
+  { ok: true; payload: PayloadBraspress } | { ok: false; erros: string[] };
 
 /** Peso cubado em kg (m³ × fator). Arredondado a duas casas, como o frete real. */
 export function pesoCubado(

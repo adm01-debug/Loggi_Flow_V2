@@ -122,7 +122,11 @@ describe("normalizarRespostaCotacao", () => {
     const cotacao = normalizarRespostaCotacao(
       {
         ok: true,
-        data: { totalFrete: "123,45", prazo: 3, validade: "2026-12-13T23:59:59" },
+        data: {
+          totalFrete: "123,45",
+          prazo: 3,
+          validade: "2026-12-13T23:59:59",
+        },
       },
       "R",
     );
@@ -145,7 +149,10 @@ describe("normalizarRespostaCotacao", () => {
   });
 
   it("não inventa valor quando a resposta veio sem cotação", () => {
-    const cotacao = normalizarRespostaCotacao({ ok: false, data: null, error: {} }, "R");
+    const cotacao = normalizarRespostaCotacao(
+      { ok: false, data: null, error: {} },
+      "R",
+    );
     expect(cotacao.valor).toBeNull();
     expect(cotacao.prazoDias).toBeNull();
     expect(cotacao.validade).toBeNull();

@@ -211,9 +211,9 @@ export default function CotacaoMultiCanal() {
     ];
     return Boolean(
       origem &&
-        origemCompleta(origem) &&
-        destinatarioDoc.replace(/\D/g, "").length >= 11 &&
-        medidas.every((valor) => Number(valor) > 0),
+      origemCompleta(origem) &&
+      destinatarioDoc.replace(/\D/g, "").length >= 11 &&
+      medidas.every((valor) => Number(valor) > 0),
     );
   }, [origemEstado, destinatarioDoc, medidasCm]);
   const [carriers, setCarriers] = useState<TransportadoraComCanal[]>([]);
@@ -493,16 +493,13 @@ export default function CotacaoMultiCanal() {
       throw new Error(`Braspress: ${montado.erros.join("; ")}`);
     }
 
-    const { data, error } = await supabase.functions.invoke(
-      "carrier-gateway",
-      {
-        body: {
-          carrier: "braspress",
-          operation: "quote",
-          payload: montado.payload,
-        },
+    const { data, error } = await supabase.functions.invoke("carrier-gateway", {
+      body: {
+        carrier: "braspress",
+        operation: "quote",
+        payload: montado.payload,
       },
-    );
+    });
     if (error) {
       throw new Error(
         `Gateway de transportadoras recusou a cotação Braspress: ${error.message}`,
@@ -516,7 +513,12 @@ export default function CotacaoMultiCanal() {
     }
 
     const cotacao = normalizarRespostaCotacao(envelope, modal);
-    const taxavel = pesoTaxavel({ pesoKg: peso, volumes: vol, medidas, fatorCubagem });
+    const taxavel = pesoTaxavel({
+      pesoKg: peso,
+      volumes: vol,
+      medidas,
+      fatorCubagem,
+    });
     const detalhePeso = taxavel.pagaVolume
       ? `peso taxável ${taxavel.taxavel} kg (cubado ${taxavel.cubado} kg)`
       : `peso taxável ${taxavel.taxavel} kg`;

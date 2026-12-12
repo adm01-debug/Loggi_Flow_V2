@@ -73,17 +73,30 @@ describe("cruzarIntegracoes", () => {
 
   it("transportadora sem adapter aparece como sem integração", () => {
     const linhas = cruzarIntegracoes(
-      [entrada({ slug: "total-express", label: "Total Express", operations: [] })],
+      [
+        entrada({
+          slug: "total-express",
+          label: "Total Express",
+          operations: [],
+        }),
+      ],
       [],
     );
     expect(linhas[0].situacao).toBe("sem_integracao");
   });
 
   it("cadastro com código que nenhum adapter atende não some da tela", () => {
-    const linhas = cruzarIntegracoes([entrada()], [
-      cadastro(),
-      cadastro({ id: "t-2", codigo_integracao: "jadlog", nome_fantasia: "Jadlog" }),
-    ]);
+    const linhas = cruzarIntegracoes(
+      [entrada()],
+      [
+        cadastro(),
+        cadastro({
+          id: "t-2",
+          codigo_integracao: "jadlog",
+          nome_fantasia: "Jadlog",
+        }),
+      ],
+    );
     const jadlog = linhas.find((linha) => linha.slug === "jadlog");
     expect(jadlog).toBeDefined();
     expect(jadlog?.situacao).toBe("sem_integracao");
@@ -91,9 +104,10 @@ describe("cruzarIntegracoes", () => {
   });
 
   it("ignora cadastro sem código de integração", () => {
-    const linhas = cruzarIntegracoes([entrada()], [
-      cadastro({ codigo_integracao: null }),
-    ]);
+    const linhas = cruzarIntegracoes(
+      [entrada()],
+      [cadastro({ codigo_integracao: null })],
+    );
     expect(linhas).toHaveLength(1);
     expect(linhas[0].cadastro).toBeNull();
   });
@@ -116,7 +130,9 @@ describe("operacaoDeTeste", () => {
 
 describe("payloadDeTeste", () => {
   it("Rodonaves testa por CEP", () => {
-    expect(payloadDeTeste("rodonaves", "01001000")).toEqual({ cep: "01001000" });
+    expect(payloadDeTeste("rodonaves", "01001000")).toEqual({
+      cep: "01001000",
+    });
   });
 
   it("demais recebem o corpo mínimo (a recusa 4xx já prova conexão)", () => {
@@ -161,7 +177,12 @@ describe("classificarTeste", () => {
   it("4xx que não é credencial prova que a API respondeu", () => {
     const resultado = classificarTeste({
       ok: false,
-      error: { code: "payload_invalido", message: "cep ausente", httpStatus: 422, retryable: false },
+      error: {
+        code: "payload_invalido",
+        message: "cep ausente",
+        httpStatus: 422,
+        retryable: false,
+      },
     });
     expect(resultado.estado).toBe("respondeu_com_erro");
     expect(resultado.detalhe).toContain("422");
@@ -180,22 +201,28 @@ describe("classificarTeste", () => {
       classificarTeste({ ok: false, error: { code: "tempo_esgotado" } }).estado,
     ).toBe("tempo_esgotado");
     expect(
-      classificarTeste({ ok: false, error: { httpStatus: 504, retryable: true } })
-        .estado,
+      classificarTeste({
+        ok: false,
+        error: { httpStatus: 504, retryable: true },
+      }).estado,
     ).toBe("tempo_esgotado");
   });
 
   it("5xx é instabilidade, vale repetir", () => {
     expect(
-      classificarTeste({ ok: false, error: { httpStatus: 503, retryable: true } })
-        .estado,
+      classificarTeste({
+        ok: false,
+        error: { httpStatus: 503, retryable: true },
+      }).estado,
     ).toBe("instavel");
   });
 
   it("erro sem status nem código conhecido é indisponível", () => {
     expect(
-      classificarTeste({ ok: false, error: { code: "transportadora_indisponivel" } })
-        .estado,
+      classificarTeste({
+        ok: false,
+        error: { code: "transportadora_indisponivel" },
+      }).estado,
     ).toBe("indisponivel");
   });
 });

@@ -2,7 +2,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Search, MapPin, Loader2, Truck } from "lucide-react";
 import {
   FATOR_CUBAGEM_POR_MODAL,
@@ -10,7 +16,35 @@ import {
   type ModalBraspress,
 } from "@/lib/braspress/cotacaoBraspress";
 
-const ESTADOS_BRASIL = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+const ESTADOS_BRASIL = [
+  "AC",
+  "AL",
+  "AP",
+  "AM",
+  "BA",
+  "CE",
+  "DF",
+  "ES",
+  "GO",
+  "MA",
+  "MT",
+  "MS",
+  "MG",
+  "PA",
+  "PB",
+  "PR",
+  "PE",
+  "PI",
+  "RJ",
+  "RN",
+  "RS",
+  "RO",
+  "RR",
+  "SC",
+  "SP",
+  "SE",
+  "TO",
+];
 
 interface CotacaoSearchFormProps {
   origemEstado: string;
@@ -48,7 +82,36 @@ interface CotacaoSearchFormProps {
 }
 
 export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
-  const { origemEstado, setOrigemEstado, destinoEstado, setDestinoEstado, origemCidade, setOrigemCidade, destinoCidade, setDestinoCidade, origemCep, setOrigemCep, destinoCep, setDestinoCep, pesoKg, setPesoKg, volumes, setVolumes, valorMercadoria, setValorMercadoria, destinatarioDoc, setDestinatarioDoc, tipoFrete, setTipoFrete, modal, setModal, medidasCm, setMedidaCm, isSearching, onSearch } = props;
+  const {
+    origemEstado,
+    setOrigemEstado,
+    destinoEstado,
+    setDestinoEstado,
+    origemCidade,
+    setOrigemCidade,
+    destinoCidade,
+    setDestinoCidade,
+    origemCep,
+    setOrigemCep,
+    destinoCep,
+    setDestinoCep,
+    pesoKg,
+    setPesoKg,
+    volumes,
+    setVolumes,
+    valorMercadoria,
+    setValorMercadoria,
+    destinatarioDoc,
+    setDestinatarioDoc,
+    tipoFrete,
+    setTipoFrete,
+    modal,
+    setModal,
+    medidasCm,
+    setMedidaCm,
+    isSearching,
+    onSearch,
+  } = props;
 
   // Etapa 049: mostrar o peso taxável antes de cotar — sem isto o operador só
   // descobria que pagava volume depois de ver o frete mais caro.
@@ -81,19 +144,35 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
             <div className="grid grid-cols-1 gap-3">
               <div>
                 <Label>CEP</Label>
-                <Input value={origemCep} onChange={e => setOrigemCep(e.target.value)} placeholder="00000-000" />
+                <Input
+                  value={origemCep}
+                  onChange={(e) => setOrigemCep(e.target.value)}
+                  placeholder="00000-000"
+                />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label>Estado</Label>
                   <Select value={origemEstado} onValueChange={setOrigemEstado}>
-                    <SelectTrigger><SelectValue placeholder="UF" /></SelectTrigger>
-                    <SelectContent>{ESTADOS_BRASIL.map(uf => <SelectItem key={uf} value={uf}>{uf}</SelectItem>)}</SelectContent>
+                    <SelectTrigger>
+                      <SelectValue placeholder="UF" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ESTADOS_BRASIL.map((uf) => (
+                        <SelectItem key={uf} value={uf}>
+                          {uf}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
                   </Select>
                 </div>
                 <div>
                   <Label>Cidade (opcional)</Label>
-                  <Input value={origemCidade} onChange={e => setOrigemCidade(e.target.value)} placeholder="Ex: São Paulo" />
+                  <Input
+                    value={origemCidade}
+                    onChange={(e) => setOrigemCidade(e.target.value)}
+                    placeholder="Ex: São Paulo"
+                  />
                 </div>
               </div>
             </div>
@@ -105,19 +184,38 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
             <div className="grid grid-cols-1 gap-3">
               <div>
                 <Label>CEP</Label>
-                <Input value={destinoCep} onChange={e => setDestinoCep(e.target.value)} placeholder="00000-000" />
+                <Input
+                  value={destinoCep}
+                  onChange={(e) => setDestinoCep(e.target.value)}
+                  placeholder="00000-000"
+                />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label>Estado</Label>
-                  <Select value={destinoEstado} onValueChange={setDestinoEstado}>
-                    <SelectTrigger><SelectValue placeholder="UF" /></SelectTrigger>
-                    <SelectContent>{ESTADOS_BRASIL.map(uf => <SelectItem key={uf} value={uf}>{uf}</SelectItem>)}</SelectContent>
+                  <Select
+                    value={destinoEstado}
+                    onValueChange={setDestinoEstado}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="UF" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ESTADOS_BRASIL.map((uf) => (
+                        <SelectItem key={uf} value={uf}>
+                          {uf}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
                   </Select>
                 </div>
                 <div>
                   <Label>Cidade (opcional)</Label>
-                  <Input value={destinoCidade} onChange={e => setDestinoCidade(e.target.value)} placeholder="Ex: Recife" />
+                  <Input
+                    value={destinoCidade}
+                    onChange={(e) => setDestinoCidade(e.target.value)}
+                    placeholder="Ex: Recife"
+                  />
                 </div>
               </div>
             </div>
@@ -126,15 +224,30 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <Label>Peso (kg)</Label>
-            <Input type="number" value={pesoKg} onChange={e => setPesoKg(e.target.value)} placeholder="Ex: 15" />
+            <Input
+              type="number"
+              value={pesoKg}
+              onChange={(e) => setPesoKg(e.target.value)}
+              placeholder="Ex: 15"
+            />
           </div>
           <div>
             <Label>Volumes</Label>
-            <Input type="number" value={volumes} onChange={e => setVolumes(e.target.value)} placeholder="1" />
+            <Input
+              type="number"
+              value={volumes}
+              onChange={(e) => setVolumes(e.target.value)}
+              placeholder="1"
+            />
           </div>
           <div>
             <Label>Valor Mercadoria (R$)</Label>
-            <Input type="number" value={valorMercadoria} onChange={e => setValorMercadoria(e.target.value)} placeholder="1000" />
+            <Input
+              type="number"
+              value={valorMercadoria}
+              onChange={(e) => setValorMercadoria(e.target.value)}
+              placeholder="1000"
+            />
           </div>
         </div>
         <div className="space-y-3 rounded-lg border border-dashed p-4">
@@ -148,17 +261,23 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
               <Input
                 inputMode="numeric"
                 value={destinatarioDoc}
-                onChange={e => setDestinatarioDoc(e.target.value)}
+                onChange={(e) => setDestinatarioDoc(e.target.value)}
                 placeholder="000.000.000-00 ou 00.000.000/0000-00"
               />
             </div>
             <div>
               <Label>Tipo de frete</Label>
               <Select value={tipoFrete} onValueChange={setTipoFrete}>
-                <SelectTrigger><SelectValue placeholder="CIF" /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue placeholder="CIF" />
+                </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="1">CIF — por conta do remetente</SelectItem>
-                  <SelectItem value="2">FOB — por conta do destinatário</SelectItem>
+                  <SelectItem value="1">
+                    CIF — por conta do remetente
+                  </SelectItem>
+                  <SelectItem value="2">
+                    FOB — por conta do destinatário
+                  </SelectItem>
                   <SelectItem value="3">Consignado</SelectItem>
                 </SelectContent>
               </Select>
@@ -166,7 +285,9 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
             <div>
               <Label>Modal</Label>
               <Select value={modal} onValueChange={setModal}>
-                <SelectTrigger><SelectValue placeholder="Rodoviário" /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue placeholder="Rodoviário" />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="R">Rodoviário</SelectItem>
                   <SelectItem value="A">Aéreo</SelectItem>
@@ -177,15 +298,30 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
           <div className="grid grid-cols-3 gap-4">
             <div>
               <Label>Comprimento (cm)</Label>
-              <Input type="number" value={medidasCm.comprimento} onChange={e => setMedidaCm("comprimento", e.target.value)} placeholder="40" />
+              <Input
+                type="number"
+                value={medidasCm.comprimento}
+                onChange={(e) => setMedidaCm("comprimento", e.target.value)}
+                placeholder="40"
+              />
             </div>
             <div>
               <Label>Largura (cm)</Label>
-              <Input type="number" value={medidasCm.largura} onChange={e => setMedidaCm("largura", e.target.value)} placeholder="30" />
+              <Input
+                type="number"
+                value={medidasCm.largura}
+                onChange={(e) => setMedidaCm("largura", e.target.value)}
+                placeholder="30"
+              />
             </div>
             <div>
               <Label>Altura (cm)</Label>
-              <Input type="number" value={medidasCm.altura} onChange={e => setMedidaCm("altura", e.target.value)} placeholder="20" />
+              <Input
+                type="number"
+                value={medidasCm.altura}
+                onChange={(e) => setMedidaCm("altura", e.target.value)}
+                placeholder="20"
+              />
             </div>
           </div>
           {taxavel.taxavel > 0 && (
@@ -193,18 +329,28 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
               Peso taxável: <strong>{taxavel.taxavel} kg</strong>
               {taxavel.pagaVolume
                 ? ` — cubado ${taxavel.cubado} kg acima do peso real ${taxavel.real} kg, então paga volume`
-                : " — o peso real é maior que o cubado"}
-              {" "}(fator {FATOR_CUBAGEM_POR_MODAL[modalCotacao]} kg/m³).
+                : " — o peso real é maior que o cubado"}{" "}
+              (fator {FATOR_CUBAGEM_POR_MODAL[modalCotacao]} kg/m³).
             </p>
           )}
           <p className="text-xs text-muted-foreground">
-            Só a cotação por API usa estes campos. As transportadoras que respondem por e-mail ou
-            WhatsApp continuam funcionando sem eles — sem CPF/CNPJ do destinatário e as três
-            medidas, porém, a Braspress não é cotada.
+            Só a cotação por API usa estes campos. As transportadoras que
+            respondem por e-mail ou WhatsApp continuam funcionando sem eles —
+            sem CPF/CNPJ do destinatário e as três medidas, porém, a Braspress
+            não é cotada.
           </p>
         </div>
-        <Button onClick={onSearch} disabled={isSearching} size="lg" className="w-full md:w-auto">
-          {isSearching ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Search className="w-4 h-4 mr-2" />}
+        <Button
+          onClick={onSearch}
+          disabled={isSearching}
+          size="lg"
+          className="w-full md:w-auto"
+        >
+          {isSearching ? (
+            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+          ) : (
+            <Search className="w-4 h-4 mr-2" />
+          )}
           Buscar Transportadoras
         </Button>
       </CardContent>
