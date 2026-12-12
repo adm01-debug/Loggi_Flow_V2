@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -21,6 +21,8 @@ import { toast } from "sonner";
 import * as XLSX from "xlsx";
 import { cn } from "@/lib/utils";
 import { assertSpreadsheetFile } from "@/lib/fileSignature";
+import { RetomadaRascunho } from "@/components/common/RetomadaRascunho";
+import { useRascunhoArquivo } from "@/hooks/common/useRascunhoArquivo";
 
 interface CSVImporterProps<T> {
   schema: z.ZodSchema<T>;
@@ -79,32 +81,19 @@ export function CSVImporter<T>({
     return { success, successRows, errors, total: jsonData.length };
   };
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-    if (!selectedFile) return;
-    setIsImporting(true);
-    setProgress(10);
-    try {
-      const isExcel =
-        selectedFile.name.endsWith(".xlsx") ||
-        selectedFile.name.endsWith(".xls");
-      let importResult: ImportResult<T>;
-
-      if (isExcel) {
-        importResult = await processExcel(selectedFile);
-      } else {
-        importResult = await importCSV(selectedFile, schema);
-      }
-
-      setResult(importResult);
-      setProgress(50);
-    } catch (err: unknown) {
-      const error = err as Error;
-      toast.error(`Erro ao ler arquivo: ${error.message}`);
-    } finally {
-      setIsImporting(false);
-    }
-  };
+  // Etapa 092: o arquivo escolhido fica guardado e pode ser retomado depois.
+  const lerArquivoRef = useRef<((arquivo: File) => Promise<void>) | null>(null);
+  const {
+    pendente: arquivoPendente,
+    continuar: continuarArquivo,
+    comecarDeNovo: recomecarArquivo,
+    salvar: salvarArquivo,
+    concluir: concluirArquivo,
+  } = useRascunhoArquivo({
+    fluxo: `importacao-${templateName}`,
+    aoRetomar: (arquivo) => lerArquivoRef.current?.(arquivo),
+    ativo: result === null,
+  });
 
   const processExcel = async (file: File): Promise<ImportResult<T>> => {
     await assertSpreadsheetFile(file);
@@ -131,12 +120,49 @@ export function CSVImporter<T>({
     });
   };
 
+  const lerArquivo = async (selectedFile: File) => {
+    setIsImporting(true);
+    setProgress(10);
+    try {
+      const isExcel =
+        selectedFile.name.endsWith(".xlsx") ||
+        selectedFile.name.endsWith(".xls");
+      let importResult: ImportResult<T>;
+
+      if (isExcel) {
+        importResult = await processExcel(selectedFile);
+      } else {
+        importResult = await importCSV(selectedFile, schema);
+      }
+
+      setResult(importResult);
+      setProgress(50);
+    } catch (err: unknown) {
+      const error = err as Error;
+      toast.error(`Erro ao ler arquivo: ${error.message}`);
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
+  useEffect(() => {
+    lerArquivoRef.current = lerArquivo;
+  });
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0];
+    if (!selectedFile) return;
+    await lerArquivo(selectedFile);
+    await salvarArquivo(selectedFile);
+  };
+
   const handleConfirmImport = async () => {
     if (!result || result.success.length === 0) return;
     setIsImporting(true);
     setProgress(60);
     try {
       await onImport(result.success, result.successRows);
+      concluirArquivo();
       setProgress(100);
       setTimeout(() => {
         setResult(null);
@@ -162,6 +188,15 @@ export function CSVImporter<T>({
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-500">
+      {arquivoPendente && (
+        <RetomadaRascunho
+          fluxo="importação"
+          detalhe={arquivoPendente.nome}
+          salvoEm={arquivoPendente.salvoEm}
+          onContinuar={() => void continuarArquivo()}
+          onComecarDeNovo={recomecarArquivo}
+        />
+      )}
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="flex-1">
           <label htmlFor="csv-upload" className="sr-only">

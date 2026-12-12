@@ -28,6 +28,12 @@ const dropdowns = {
   update: () => ({ eq: () => Promise.resolve({ error: null }) }),
 };
 
+// Etapa 091: o rascunho da coleta le o usuario logado. Sem AuthProvider no
+// teste, o duplo devolve um usuario fixo.
+vi.mock("@/hooks/auth/useAuth", () => ({
+  useAuth: () => ({ user: { id: "u-teste" } }),
+}));
+
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: fromMock },
 }));

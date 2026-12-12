@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
-import { useState, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import {
   Dialog,
   DialogContent,
@@ -39,6 +39,8 @@ import { Database } from "@/integrations/supabase/types";
 import { assertAtualizou } from "@/lib/conflitoVersao";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
+import { useRascunhoFluxo } from "@/hooks/common/useRascunhoFluxo";
+import { RetomadaRascunho } from "@/components/common/RetomadaRascunho";
 
 type ColetaInsert = Database["public"]["Tables"]["coletas"]["Insert"];
 type ColetaUpdate = Database["public"]["Tables"]["coletas"]["Update"];
@@ -71,6 +73,9 @@ interface PickupDialogProps {
   pickup?: Pickup | null;
 }
 
+// Etapa 091: campos que nunca entram no rascunho da coleta.
+const CAMPOS_FORA_DO_RASCUNHO = ["documento", "telefone", "email", "contato"];
+
 export function PickupDialog({
   open,
   onOpenChange,
@@ -91,6 +96,7 @@ export function PickupDialog({
     reset,
     setValue,
     watch,
+    control,
     formState: { isDirty },
   } = useForm({
     defaultValues: pickup || {
@@ -107,6 +113,46 @@ export function PickupDialog({
       is_urgent: false,
       custo_estimado: 0,
     },
+  });
+
+  // Etapa 091: só a coleta nova vira rascunho, e nunca com dado pessoal.
+  const valoresDoFormulario = useWatch({ control }) ?? {};
+  const chaveDosValores = JSON.stringify(valoresDoFormulario);
+  const dadosDoRascunho = useMemo(() => {
+    const lidos = JSON.parse(chaveDosValores) as Record<string, unknown>;
+    const limpos: Record<string, unknown> = {};
+    for (const [campo, valor] of Object.entries(lidos)) {
+      if (CAMPOS_FORA_DO_RASCUNHO.includes(campo)) continue;
+      limpos[campo] = valor;
+    }
+    return { ...limpos, isReverse, isUrgent };
+  }, [chaveDosValores, isReverse, isUrgent]);
+  const temDadosDeColeta = useCallback(
+    (d: Record<string, unknown>) =>
+      String(d.endereco_coleta ?? "").trim() !== "" ||
+      Number(d.qtd_volumes ?? 0) > 0 ||
+      Number(d.peso_estimado_kg ?? 0) > 0,
+    [],
+  );
+  const retomarRascunho = useCallback(
+    (d: Record<string, unknown>) => {
+      reset(d as Partial<Pickup>);
+      setIsReverse(Boolean(d.isReverse));
+      setIsUrgent(Boolean(d.isUrgent));
+    },
+    [reset],
+  );
+  const {
+    pendente: rascunhoPendente,
+    continuar: continuarRascunho,
+    comecarDeNovo: recomecarRascunho,
+    concluir: concluirRascunho,
+  } = useRascunhoFluxo({
+    fluxo: "coleta-nova",
+    dados: dadosDoRascunho,
+    temConteudo: temDadosDeColeta,
+    aoRetomar: retomarRascunho,
+    ativo: open && !pickup?.id,
   });
 
   // Etapa 076: Esc e clique fora só abandonam a coleta depois de confirmar.
@@ -237,6 +283,9 @@ export function PickupDialog({
         title: pickup ? "Injeção Atualizada" : "Protocolo Injetado",
         description: "O fluxo de coleta foi sincronizado na rede Nexus.",
       });
+      concluirRascunho();
+      setIsReverse(false);
+      setIsUrgent(false);
       onSuccess();
       onOpenChange(false);
     } catch (err: unknown) {
@@ -310,6 +359,15 @@ export function PickupDialog({
             </div>
           </div>
         </DialogHeader>
+
+        {!pickup?.id && rascunhoPendente && (
+          <RetomadaRascunho
+            fluxo="coleta"
+            salvoEm={rascunhoPendente.salvoEm}
+            onContinuar={continuarRascunho}
+            onComecarDeNovo={recomecarRascunho}
+          />
+        )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
