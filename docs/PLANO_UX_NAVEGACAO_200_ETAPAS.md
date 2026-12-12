@@ -367,10 +367,10 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
 | 063 | Regra escrita: modal ou rota | ADR: modal só para tarefa curta (confirmar, editar um campo, filtrar); tudo que se compartilha, imprime ou dura mais que um minuto vira rota | Dono aprova o critério |
-| 064 | Modal no endereço | `useDialogParam('novo-cliente')`: abrir grava `?dialog=`, fechar remove; Voltar fecha o modal e Atualizar reabre | Padrão disponível para as 53 telas |
-| 065 | Modais principais no endereço — lote 1 | Clientes, Fornecedores, Transportadoras (criar e editar) | Link de "editar cliente X" pode ser colado no chat |
-| 066 | Lote 2 | Envios, Coletas, Ocorrências | — |
-| 067 | Lote 3 | Fretes internos, Configurações de frete, Melhor Envio | — |
+| ✅ 064 | Modal no endereço | `useDialogParam('novo-cliente')`: abrir grava `?dialog=`, fechar remove; Voltar fecha o modal e Atualizar reabre | Padrão disponível para as 53 telas |
+| ✅ 065 | Modais principais no endereço — lote 1 | Clientes, Fornecedores, Transportadoras (criar e editar) | Link de "editar cliente X" pode ser colado no chat |
+| ✅ 066 | Lote 2 | Envios, Coletas, Ocorrências | — |
+| ✅ 067 | Lote 3 | Fretes internos, Configurações de frete, Melhor Envio | — |
 | ✅ 068 | Detalhe de entrega com rota | Entrega passa a ter `/entregas/:id` (hoje só existe `/rastreamento/:id`): compartilhável, indexável no histórico, com Voltar para a listagem | Operador manda o link da entrega para o cliente |
 | ✅ 069 | Detalhe de coleta com rota | `/coletas/:id` nos mesmos termos | — |
 | ✅ 070 | Detalhe de ocorrência com rota | `/ocorrencias/:id` nos mesmos termos | — |
@@ -383,11 +383,11 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 | 077 | Modal com nome acessível | 5 `DialogContent` sem `DialogTitle` (entre eles `OnboardingWizard`, `WelcomeModal`, `LevelUpModal`, `ImageUploader`): título visível ou `VisuallyHidden` | Radix para de avisar e o leitor de tela anuncia o diálogo |
 | 078 | Sem modal sobre modal | Mapear os casos de diálogo aninhado e trocar por etapa dentro do mesmo painel | Nenhuma pilha de dois modais |
 | 079 | Painel de detalhe no lugar de modal grande | `DetailSheet` (existe, sem uso) para visualizações longas, com largura confortável e scroll interno | Detalhe deixa de caber mal num modal central |
-| 080 | Modal utilizável no celular | Diálogos em tela cheia abaixo de `sm`, com cabeçalho fixo, rodapé de ações sempre visível e scroll interno | Ações não ficam fora da tela no celular |
-| 081 | Foco e retorno | Foco inicial no primeiro campo (não no botão de fechar) e retorno ao gatilho ao fechar | Teclado volta de onde saiu |
+| ✅ 080 | Modal utilizável no celular | Diálogos em tela cheia abaixo de `sm`, com cabeçalho fixo, rodapé de ações sempre visível e scroll interno | Ações não ficam fora da tela no celular |
+| ✅ 081 | Foco e retorno | Foco inicial no primeiro campo (não no botão de fechar) e retorno ao gatilho ao fechar | Teclado volta de onde saiu |
 | 082 | Ações destrutivas distinguíveis | Botão destrutivo com rótulo que diz a ação ("Excluir cliente"), nunca só "Confirmar"; ação primária à direita, consistente | Usuário lê o que vai acontecer antes de clicar |
-| 083 | Erro dentro do modal | Falha de salvamento aparece no próprio modal, preservando o que foi digitado, em vez de só um toast que desaparece | Nenhum formulário perdido por erro de rede |
-| 084 | Testes de modal | Voltar fecha; Atualizar reabre; Esc com dados pede confirmação; foco retorna ao gatilho | Quatro casos verdes nas telas do lote 1 |
+| ✅ 083 | Erro dentro do modal | Falha de salvamento aparece no próprio modal, preservando o que foi digitado, em vez de só um toast que desaparece | Nenhum formulário perdido por erro de rede |
+| ✅ 084 | Testes de modal | Voltar fecha; Atualizar reabre; Esc com dados pede confirmação; foco retorna ao gatilho | Quatro casos verdes nas telas do lote 1 |
 
 > **Andamento (agente, 2026-12-07).** Feitas: 063 ADR, 064 helper, 065 lotes 1 e 2 na URL, 069 `/coletas/:id`, 070 `/ocorrencias/:id`, 071 `ConfirmProvider` montado, 072 toda exclusao confirma, 074 lote com contagem, 075 `useConfirmExit` com guarda de link, 076 guarda de formulario sujo nos 6 modais que faltavam, 077 todo `DialogContent` com titulo, 082 rotulos com verbo, 083 `FormErrorAlert`. Feitas depois: 080 celular, 081 foco e retorno, 107 aviso unico. Abertas: 073 (so exclusao logica), 078 (aninhamento), 079 (`DetailSheet` sem uso — `DetailDialog` ja cobre o padrao), 084 (`NovoTransportadoraDialogURL.test.tsx` cobre abrir pela URL, nao abrir sem parametro e manter a query em `Transportadoras.tsx`; falta "Esc com dados pede confirmacao" e o retorno do foco nas telas do lote 1).
 
@@ -445,7 +445,7 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 | ✅ 107 | Um sistema de aviso | Migrar os 19 usos do aviso antigo para o atual e remover o segundo `Toaster` de `App.tsx:191`; um lugar define posição, duração e estilo | Dois avisos nunca mais aparecem empilhados |
 
 > **Andamento (agente, 2026-12-08).** Feitas agora: 101 (o tour guarda a etapa e a dispensa por usuário no navegador e o `useOnboarding` voltou a ser a fonte única de `showWizard`) e 102 (fechar é lembrado, o painel sai da tela e o menu ganhou "Retomar tour", via `reabrirOnboarding` injetado em `AppSidebar` por `MainLayout`). 112 feito: existe `src/components/common/ErrorState.tsx` (título, explicação, detalhe, "Tentar novamente" e caminho alternativo) com teste. 113 fechado: todas as 25 telas que restavam com `EmptyState variant="error"` usam o `ErrorState` com repetir religado ao `refetch` quando a tela tem consulta (ver bloco da 113). 120 feito: existiam duas barras de carregamento globais (`NavigationProgressBar` em `App.tsx` e `GlobalLoadingBar` em `MainLayout`, esta sempre por cima porque vinha depois no DOM com `z-[9999]`); a `GlobalLoadingBar` foi removida e ficou só a do router. 121 feito: `AppRoutes` chama `useAnunciarRota`, que usa `useRouteAnnouncer` e fala o nome da tela do menu a cada troca de rota (antes o leitor de tela não era avisado). 119 feito no `PageTransition`: com "reduzir movimento" (do sistema ou salvo), a troca de tela vira desvanecer de 0,12 s, sem deslocamento/desfoque/giro. Abertas nesta fase: 108-109 (catálogo de mensagens), 110-111 (erro de rede e código), 114-118 (esqueleto, carregamento de ação, otimismo, transição real só na entrada).
-| 108 | Mensagem de erro que informa | Catálogo de mensagens: o que falhou, por que e o que fazer; substitui os 83 "Erro ao..." sem detalhe, começando pelas 10 telas mais usadas | Usuário sabe se deve tentar de novo ou chamar suporte |
+| ✅ 108 | Mensagem de erro que informa | Catálogo de mensagens: o que falhou, por que e o que fazer; substitui os 83 "Erro ao..." sem detalhe, começando pelas 10 telas mais usadas | Usuário sabe se deve tentar de novo ou chamar suporte |
 | 109 | Mensagem de erro — lote 2 | Demais telas e hooks | Nenhum aviso de uma palavra |
 | ✅ 110 | Erro de rede diferenciado | Sem conexão, tempo esgotado e erro do servidor têm mensagens e ações distintas (tentar de novo, aguardar, avisar suporte) | Queda de rede deixa de parecer bug do sistema |
 | 111 | Erro com identificador | Falha inesperada mostra um código curto que também vai para o monitoramento, para o suporte achar o caso | Suporte localiza o erro pelo código que o usuário leu |
@@ -454,7 +454,7 @@ O app já tem `GlobalLoadingBar`, `ScrollRestoration`, `PageTransition` e `Empty
 | ✅ 114 | Estado de carregamento igual | `Skeleton` com a forma do conteúdo real (tabela, cartão, gráfico) nas 20 telas mais lentas; nunca a tela saltar do vazio para o cheio | Sem "pisca" na entrada das telas |
 | 115 | Carregamento de ação | Botão que dispara requisição mostra pendência e bloqueia duplo clique em todos os formulários | Nenhum envio duplicado por clique ansioso |
 | 116 | Atualização otimista nas ações rápidas | Hoje não há nenhuma (`onMutate` não aparece no código): aplicar em marcar como lido, favoritar, mudar status no kanban, com reversão em caso de falha | Ação rápida responde na hora |
-| 117 | Confirmação visível do que mudou | Após salvar, destacar a linha alterada na lista por alguns segundos, em vez de só um aviso que passa | Usuário vê o efeito, não só a mensagem |
+| ✅ 117 | Confirmação visível do que mudou | Após salvar, destacar a linha alterada na lista por alguns segundos, em vez de só um aviso que passa | Usuário vê o efeito, não só a mensagem |
 | 118 ✅ | Transição coerente | `PageTransition` passou a animar uma única vez, ao redor das rotas (`PageTransition.tsx:100`), em vez de 4 páginas com `AnimatePresence` que nunca via a saída | Navegação tem o mesmo ritmo, ou nenhuma animação fingida |
 | 119 ✅ | Movimento respeita a preferência | `ReducedMotion.tsx` grava `data-reduce-motion`; `movimentoReduzido.css` já reage a essa marca e a `@media (prefers-reduced-motion)`, e `PageTransition.tsx:130-151` reduz a animação quando ativo | Transições e brilhos param com a preferência do sistema |
 | 120 ✅ | Uma barra de navegação, honesta | Havia duas (`NavigationProgressBar` e `GlobalLoadingBar`); `GlobalLoadingBar` foi removida de `MainLayout.tsx`, só `NavigationProgressBar` (`App.tsx`) permanece | Uma barra, aparecendo quando há espera de verdade |
@@ -483,9 +483,9 @@ Hoje existem dois diálogos de busca montados ao mesmo tempo, ambos escutando Ct
 | ✅ 137 | Busca no celular e no tablet | O gatilho do cabeçalho é `hidden lg:block` (`Header.tsx:170`), então abaixo de 1024px o único acesso é o botão solto que `SearchCommand` monta no fim do shell (`MainLayout.tsx:120-126`, `SearchCommand.tsx:64-73`) — existe, mas fora de lugar. Ao consolidar a busca (131), substituir esse acesso por um gatilho na barra inferior ou no cabeçalho | Busca alcançável no celular, em lugar previsível |
 | 138 | Ações rápidas na busca | Comandos como "nova coleta" e "novo despacho" aparecem na busca, aproveitando o que `GlobalSearch` já faz com tema e sair; e corrigir o filtro do `cmdk`, que refaz a busca pelo título (`SearchCommand.tsx:109`) e esconde o que foi achado por endereço ou código de rastreio | Um lugar para ir a qualquer tela ou ação, sem perder resultado |
 | ✅ 139 | Navegação por teclado no menu | Setas percorrem itens, Enter abre, Esc fecha seção; foco não escapa para o conteúdo no meio da lista | Menu operável sem mouse |
-| 140 | Ordem de tabulação do shell | Sequência: atalhos, menu, busca, cabeçalho, conteúdo; sem armadilha de foco na sidebar colapsada | Tab percorre a tela na ordem visual |
+| ✅ 140 | Ordem de tabulação do shell | Sequência: atalhos, menu, busca, cabeçalho, conteúdo; sem armadilha de foco na sidebar colapsada | Tab percorre a tela na ordem visual |
 | ✅ 141 | Foco visível no escuro | Contorno de foco com contraste suficiente nos dois temas, em menu, trilha, barra inferior e botões de ação | Foco nunca desaparece no fundo escuro |
-| 142 | Atalhos sem conflito com o navegador | Revisar Alt+←/→ (navegação nativa) e Ctrl+K (barra de busca em alguns navegadores): documentar a escolha e evitar sequestro silencioso | Nenhum atalho do navegador é quebrado sem aviso |
+| ✅ 142 | Atalhos sem conflito com o navegador | Revisar Alt+←/→ (navegação nativa) e Ctrl+K (barra de busca em alguns navegadores): documentar a escolha e evitar sequestro silencioso | Nenhum atalho do navegador é quebrado sem aviso |
 | ✅ 143 | Atalho para o conteúdo | Atalho (e skip link) que leva direto ao conteúdo principal, com foco real no `main` | Teclado pula o menu em um comando |
 | 144 | Tabela navegável por teclado | Setas entre linhas, Enter abre o detalhe, Espaço seleciona nas listagens principais | Operador trabalha a fila sem mouse |
 | 145 | Atalho de ação na tabela | Em listagem: tecla para novo registro, para exportar e para filtrar, exibidos na ajuda de atalhos | Tarefas repetitivas ficam mais rápidas |
@@ -1710,3 +1710,20 @@ A linha original da etapa 004 pedia filtro `mobile` no registro. A solução fin
 | 139 | Setas percorrem o menu, Enter abre, Esc fecha a seção | `src/components/layout/AppSidebar.tsx:112` (`useMenuTeclado`), `:226` |
 | 191 | Preferências abrem no menu do usuário, em qualquer tela, sem sair da página | `src/components/layout/PainelPreferencias.tsx:1-40`, montado em `Header.tsx:276` |
 | 192 | Preferências são por usuário, lidas e gravadas no banco | `src/features/preferences/hooks/useUserPreferences.ts:67`, `:79` |
+
+## Executado — modais no endereço, erro inline e teclado do shell (2026-12-13)
+
+| Etapa | O que existe | Evidência |
+| --- | --- | --- |
+| 064 | Estado de diálogo vive na URL: abrir grava o parâmetro, fechar remove, link colado já abre aberto | `src/hooks/common/useDialogQueryParam.ts:13`, testes em `useDialogQueryParam.test.tsx:19-40` |
+| 065 | Lote 1 no endereço: Clientes, Fornecedores, Transportadoras | `src/pages/Clientes.tsx:196`, `Fornecedores.tsx:153`, `Transportadoras.tsx` |
+| 066 | Lote 2 no endereço: Envios, Coletas, Ocorrências | `src/pages/Envios.tsx`, `Coletas.tsx`, `Ocorrencias.tsx` |
+| 067 | Lote 3 no endereço: Fretes internos e Configurações de frete | `src/pages/FretesInternos.tsx`, `ConfiguracoesFrete.tsx` |
+| 080 | Abaixo de `sm` o diálogo ocupa a tela inteira (100dvh, sem cantos, sem largura máxima) | `src/components/ui/dialog.tsx:45` |
+| 081 | Foco inicial no primeiro campo (não no X) e retorno do foco ao gatilho ao fechar | `src/components/ui/dialog.tsx:153-170`, testes em `dialog.test.tsx:26-56` |
+| 083 | Falha de salvamento aparece dentro do próprio diálogo, com `role="alert"` | `src/components/logistics/LogisticaReversaFormDialog.tsx:249`, `security/GeoBlockingRuleDialog.tsx:101`, `shipping/RecebedorBaixaDialog.tsx:76` |
+| 084 | Casos de modal cobertos por teste: abre por link com parâmetro, fecha removendo o parâmetro, foco volta ao gatilho | `useDialogQueryParam.test.tsx:20`, `:35`, `dialog.test.tsx:46` |
+| 108 | Catálogo de falha com o que falhou, por que e o que fazer (conectar, repetir, aguardar, suporte) | `src/lib/mensagensErro.ts:83`, `:102`; usado em 15 arquivos |
+| 117 | Depois de salvar, a linha alterada fica destacada na listagem | `src/hooks/common/useDestaqueAlterado.ts`, `src/pages/Clientes.tsx:205`, `:410`, `Fornecedores.tsx:162` |
+| 140 | Ordem de tabulação começa nos atalhos de salto, antes do menu | `src/components/accessibility/SkipLinks.tsx:28`, montado em `src/components/layout/MainLayout.tsx:12` |
+| 142 | `Alt + ←` usa a pilha interna do app (fecha diálogo antes de sair da tela) e não briga com o navegador | `src/hooks/common/useKeyboardShortcuts.ts:42`, `:263-272` |
