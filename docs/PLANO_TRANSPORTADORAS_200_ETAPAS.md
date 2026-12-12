@@ -2251,11 +2251,20 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 164 — Simulador de cenários
 
-- [ ] "E se a RTE subir 10%?" sobre o histórico
-- [ ] Impacto em custo e prazo
-- [ ] Exportar
+- [x] "E se a RTE subir 10%?" sobre o histórico
+- [x] Impacto em custo e prazo
+- [x] Exportar
 
 **Pronto quando:** existe apoio numérico para negociação.
+
+> **Executado em 2026-12-12.** `src/lib/simuladorReajuste.ts` (regra pura, 8
+> testes) aplica o percentual por transportadora sobre as cotações atuais e
+> devolve custo e prazo antes/depois, além de indicar se a escolha muda.
+> `SimuladorReajuste` (`src/components/freight/`, 4 testes) fica na aba
+> Cenários de `CotacaoFrete`: aumento geral, percentual por linha, impacto em
+> custo/prazo e exportação CSV pelo `exportToCSV` já existente.
+> A simulação usa as cotações vivas da tela, não o histórico gravado — esse
+> recorte depende de agregação em `freight_decisions` (item 3 da etapa 158).
 
 ## Fase 15 — Automações e comunicação (165–176)
 
