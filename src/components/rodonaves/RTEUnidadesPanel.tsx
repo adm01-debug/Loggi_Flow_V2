@@ -80,7 +80,8 @@ export function RTEUnidadesPanel() {
         )
         .eq("transportadora_id", transportadora.id)
         .eq("ativa", true)
-        .order("codigo");
+        .order("codigo")
+        .limit(500);
       if (error) throw error;
       return (data ?? []) as Unidade[];
     },
