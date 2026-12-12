@@ -1,0 +1,7582 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "descricao": "menu → módulo (pasta de domínio) → telas/rotas → hooks → edge functions → tabelas → dependências entre módulos. edges/tabelas/rpcs são TRANSITIVOS (tudo que os arquivos do módulo puxam); `diretos` tem só o que está escrito nos arquivos do próprio módulo.",
+ "modulos": [
+  {
+   "modulo": "components",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 39,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useAchievementNotifications",
+    "useActiveSessions",
+    "useApplyIndexProposal",
+    "useApplyRemediation",
+    "useAuth",
+    "useAutovacuumHealth",
+    "useBloatHotspots",
+    "useCacheHitRatios",
+    "useCancelQuery",
+    "useCapacityForecast",
+    "useCronJobs",
+    "useDateFormatter",
+    "useDbRegressionAlerts",
+    "useDbRegressions",
+    "useDuplicateIndexes",
+    "useExtensionsAudit",
+    "useGlobalHealthScore",
+    "useHealthAnomalies",
+    "useHealthScoreHistory",
+    "useHealthScoreRegression",
+    "useHealthSnapshots",
+    "useIndexProposals",
+    "useIndexRoi",
+    "useLiveRegion",
+    "useLoadHeatmap",
+    "useLockConflicts",
+    "useLongRunningQueries",
+    "useMaintenanceWindows",
+    "useMeasureIndexImpact",
+    "useNewDeviceDetection",
+    "useProposeIndex",
+    "useQueryDetail",
+    "useQueryIndexSuggestion",
+    "useRecalcularSlo",
+    "useReducedMotion",
+    "useRejectIndexProposal",
+    "useRemediationActions",
+    "useRemediationMttr",
+    "useRemediationSuggestions",
+    "useReplicationStatus",
+    "useRlsAudit",
+    "useRouteAnnouncer",
+    "useSecurityPushNotifications",
+    "useSeqScanHotspots",
+    "useServicesHealth",
+    "useSessaoEntreAbas",
+    "useSessionTimeout",
+    "useSloDaily",
+    "useSystemIntegrityLogs",
+    "useTableCoaccess",
+    "useTempFileStats",
+    "useTimezone",
+    "useTopQueries",
+    "useTopTablesBySize",
+    "useTransactionHealth",
+    "useUnindexedForeignKeys",
+    "useUnusedIndexes",
+    "useUpdateRemediationStatus",
+    "useWalHealth",
+    "useWraparoundStatus"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "health",
+    "new-device-alert"
+   ],
+   "tabelas": [
+    "db_health_snapshots",
+    "db_slo_daily",
+    "feature_flags",
+    "known_devices",
+    "profiles",
+    "remediation_actions",
+    "security_events",
+    "system_integrity_logs",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "cancel_long_running_query",
+    "compute_db_slo_for",
+    "get_bloat_hotspots",
+    "get_cache_hit_ratios",
+    "get_duplicate_indexes",
+    "get_health_anomalies_fast",
+    "get_lock_conflicts",
+    "get_long_running_queries",
+    "get_query_regressions_fast",
+    "get_replication_status",
+    "get_seq_scan_hotspots",
+    "get_table_coaccess_graph",
+    "get_temp_file_stats",
+    "get_transaction_health",
+    "get_unindexed_foreign_keys",
+    "get_unused_indexes",
+    "get_wal_health",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "db-regression-alerts-${user.id}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [
+    "components/accessibility",
+    "components/achievements",
+    "components/security",
+    "features/db-observability",
+    "hooks/common",
+    "hooks/gamification"
+   ],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "components/accessibility",
+   "arquivos": 5,
+   "testes": 2,
+   "linhas": 264,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 4,
+   "hooks_locais": [
+    "useLiveRegion",
+    "useReducedMotion",
+    "useRouteAnnouncer"
+   ],
+   "hooks_definidos": [
+    "useLiveRegion",
+    "useMotionVariants",
+    "useReducedMotion",
+    "useRouteAnnouncer",
+    "useLiveRegion",
+    "useRouteAnnouncer",
+    "useMotionVariants",
+    "useReducedMotion"
+   ],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components",
+    "components/common",
+    "components/layout"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "framer-motion"
+   ]
+  },
+  {
+   "modulo": "components/achievements",
+   "arquivos": 2,
+   "testes": 0,
+   "linhas": 203,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useAchievementNotifications"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components"
+   ],
+   "depende_de_modulos": [
+    "hooks/gamification"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react",
+    "react-confetti",
+    "react-use"
+   ]
+  },
+  {
+   "modulo": "components/admin",
+   "arquivos": 4,
+   "testes": 0,
+   "linhas": 1180,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 4,
+   "hooks_locais": [
+    "useGlobalHealthScore",
+    "useRemediationMttr",
+    "useRemediationSuggestions"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "bio_sync_alert_rules",
+    "telemetry_logs"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "bio_sync_alert_rules",
+     "telemetry_logs"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "features/db-observability",
+    "integrations/supabase"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "date-fns",
+    "framer-motion",
+    "lucide-react",
+    "recharts",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/ai",
+   "arquivos": 2,
+   "testes": 2,
+   "linhas": 429,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useAuth",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useHistoricoChat",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "ai-logistics-assistant"
+   ],
+   "tabelas": [
+    "ai_chat_messages",
+    "feature_flags",
+    "profiles",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin",
+    "assistant",
+    "user"
+   ],
+   "diretos": {
+    "edges": [
+     "ai-logistics-assistant"
+    ],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/layout",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/ai",
+    "hooks/auth",
+    "hooks/security",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "react-markdown",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/alertas",
+   "arquivos": 3,
+   "testes": 3,
+   "linhas": 415,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 3,
+   "hooks_locais": [
+    "useAuth",
+    "useConfirm",
+    "useDirtyDialogGuard",
+    "useEditarAlertaCusto",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "alertas_custo",
+    "entregas",
+    "feature_flags",
+    "notificacoes_custo",
+    "profiles",
+    "transportadoras",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks/common",
+    "hooks/logistics",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "components/analytics",
+   "arquivos": 4,
+   "testes": 0,
+   "linhas": 583,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 3,
+   "hooks_locais": [
+    "useAnalytics",
+    "useAuth",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useMediaQuery",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "entregas",
+    "feature_flags",
+    "ocorrencias",
+    "profiles",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_monthly_analytics",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "entregas",
+     "ocorrencias"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/analytics",
+    "hooks/common",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "date-fns",
+    "lucide-react",
+    "recharts"
+   ]
+  },
+  {
+   "modulo": "components/audit",
+   "arquivos": 3,
+   "testes": 1,
+   "linhas": 701,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAuditLogs",
+    "useAuth",
+    "useConfirm",
+    "useExport",
+    "useFilters",
+    "usePagination",
+    "useRealtime",
+    "useReceiptAudit",
+    "useRecordHistory",
+    "useSelection",
+    "useSessaoEntreAbas",
+    "useSorting",
+    "useVirtualTable"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "audit_logs",
+    "delivery_receipt_audit",
+    "feature_flags",
+    "profiles",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "fn_registrar_leitura_pii",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "realtime:${config.table}:${multiTopicId}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": [
+     "fn_registrar_leitura_pii"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks/common",
+    "hooks/data",
+    "hooks/security",
+    "hooks/ui",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "lucide-react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/auth",
+   "arquivos": 3,
+   "testes": 2,
+   "linhas": 432,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAuth",
+    "useDebounce",
+    "useMFA",
+    "useMfaGate",
+    "useNavigationHistory",
+    "useSessaoEntreAbas",
+    "useTelemetriaAcoes"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "check-password-breach"
+   ],
+   "tabelas": [
+    "error_events",
+    "feature_flags",
+    "profiles",
+    "security_events",
+    "telemetry_logs",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "check-password-breach"
+    ],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages/auth"
+   ],
+   "depende_de_modulos": [
+    "components/security",
+    "components/ui",
+    "hooks/auth",
+    "hooks/common",
+    "integrations/supabase",
+    "lib",
+    "services/api"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "react-router-dom"
+   ]
+  },
+  {
+   "modulo": "components/automation",
+   "arquivos": 5,
+   "testes": 1,
+   "linhas": 1071,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 4,
+   "hooks_locais": [
+    "useAuth",
+    "useBusinessRules",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useRuleExecutionLogs",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "business_rules",
+    "feature_flags",
+    "profiles",
+    "rule_execution_logs",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/auth",
+    "hooks/logistics",
+    "hooks/security",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "components/box",
+   "arquivos": 3,
+   "testes": 0,
+   "linhas": 364,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAudioFeedback",
+    "useAuditLogs",
+    "useAuth",
+    "useBoxManagement",
+    "useRecordHistory",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "audit_logs",
+    "entregas",
+    "feature_flags",
+    "kanban_history",
+    "profiles",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks/logistics",
+    "hooks/notifications",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "framer-motion",
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "components/coletas",
+   "arquivos": 6,
+   "testes": 10,
+   "linhas": 2181,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 5,
+   "hooks_locais": [
+    "useAudioFeedback",
+    "useAuth",
+    "useBusinessRuleEngine",
+    "useBusinessRules",
+    "useConfirm",
+    "useDirtyDialogGuard",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useRodonavesTracking",
+    "useRuleTriggers",
+    "useSessaoEntreAbas",
+    "useTelemetry",
+    "useToast"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "resend-email",
+    "rodonaves-api"
+   ],
+   "tabelas": [
+    "audit_logs",
+    "business_rules",
+    "coletas",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "fornecedores",
+    "notifications",
+    "ocorrencias",
+    "profiles",
+    "rule_execution_logs",
+    "telemetry_logs",
+    "transportadoras",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [
+    "avatars",
+    "documents"
+   ],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "audit_logs",
+     "coletas",
+     "fornecedores",
+     "transportadoras"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/rodonaves",
+    "components/ui",
+    "hooks/auth",
+    "hooks/common",
+    "hooks/logistics",
+    "hooks/notifications",
+    "hooks/ui",
+    "integrations/supabase",
+    "lib",
+    "services/api"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "framer-motion",
+    "jspdf",
+    "jspdf-autotable",
+    "lucide-react",
+    "react-hook-form",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/common",
+   "arquivos": 50,
+   "testes": 22,
+   "linhas": 5970,
+   "itens_menu": [],
+   "telas": [
+    "/coleta/:id",
+    "/entrega/:id",
+    "/envio/:id",
+    "/ocorrencia/:id"
+   ],
+   "rotas_http": [],
+   "componentes": 46,
+   "hooks_locais": [
+    "useAuditLogs",
+    "useAuth",
+    "useConfirm",
+    "useCopiarLinkDaVisao",
+    "useDocumentUpload",
+    "useErrorHandler",
+    "useExport",
+    "useGlobalShortcuts",
+    "useImageUpload",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useKeySequence",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useLinhasNavegaveis",
+    "useMediaQuery",
+    "useNavigationHistory",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "usePuxarParaAtualizar",
+    "useRecordHistory",
+    "useReducedMotion",
+    "useRenovarLinkDocumento",
+    "useSessaoEntreAbas",
+    "useShortcutsDialog",
+    "useTelemetriaAcoes"
+   ],
+   "hooks_definidos": [
+    "useConfirm",
+    "useConfirm",
+    "useErrorHandler",
+    "useConfirm"
+   ],
+   "edges": [
+    "health-check",
+    "nexus-auto-healing"
+   ],
+   "tabelas": [
+    "audit_logs",
+    "error_events",
+    "feature_flags",
+    "profiles",
+    "telemetry_logs",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "registrar_crash_ui",
+    "update_user_streak"
+   ],
+   "buckets": [
+    "avatars",
+    "documents"
+   ],
+   "canais_realtime": [
+    "health-ping",
+    "presence-health",
+    "system-health-check"
+   ],
+   "env": [
+    "NODE_ENV",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "nexus-auto-healing"
+    ],
+    "tabelas": [
+     "error_events"
+    ],
+    "rpcs": [
+     "registrar_crash_ui"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "components/alertas",
+    "components/audit",
+    "components/box",
+    "components/coletas",
+    "components/dashboard",
+    "components/freight",
+    "components/integrations",
+    "components/labels",
+    "components/layout",
+    "components/logistics",
+    "components/melhorenvio",
+    "components/predictions",
+    "components/reports",
+    "components/rodonaves",
+    "components/security",
+    "components/shipping",
+    "components/transportadoras",
+    "hooks/common",
+    "pages",
+    "pages/admin",
+    "pages/aprovacao-reset",
+    "pages/conciliacao",
+    "pages/cotacao-multicanal"
+   ],
+   "depende_de_modulos": [
+    "components/accessibility",
+    "components/ui",
+    "hooks/auth",
+    "hooks/common",
+    "hooks/data",
+    "hooks/security",
+    "hooks/ui",
+    "integrations/supabase",
+    "lib",
+    "utils"
+   ],
+   "pacotes_externos": [
+    "@sentry/react",
+    "@tanstack/react-query",
+    "@tanstack/react-virtual",
+    "date-fns",
+    "framer-motion",
+    "lucide-react",
+    "nprogress",
+    "react-day-picker",
+    "react-router-dom",
+    "sonner",
+    "xlsx",
+    "zod"
+   ]
+  },
+  {
+   "modulo": "components/dashboard",
+   "arquivos": 17,
+   "testes": 8,
+   "linhas": 5428,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 14,
+   "hooks_locais": [
+    "useApiStatus",
+    "useAuth",
+    "useBiometricAnomalies",
+    "useDashboardMetrics",
+    "useDashboardWidgets",
+    "useDelayPrediction",
+    "useExecutiveMetrics",
+    "useFavoriteMetrics",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useGamification",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useLocalStorage",
+    "useLogisticsCosts",
+    "useLogisticsIntelligence",
+    "useMapIntelligence",
+    "useMediaQuery",
+    "useNexusHealth",
+    "useOfflineSync",
+    "useOnlineStatus",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "useRealtime",
+    "useRecentAlerts",
+    "useSLAMetrics",
+    "useSessaoEntreAbas",
+    "useTelemetry",
+    "useTransportadoraPerformance",
+    "useUnifiedTracking"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "execute-protocol",
+    "predict-delays"
+   ],
+   "tabelas": [
+    "achievements",
+    "ai_delay_predictions",
+    "bio_sync_telemetry",
+    "coletas",
+    "cotacoes_multicanal",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "nexus_tactical_logs",
+    "ocorrencias",
+    "performance_metrics",
+    "profiles",
+    "reward_items",
+    "sla_alerts",
+    "system_heartbeat",
+    "telemetry_logs",
+    "transportadoras",
+    "user_achievements",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "add_user_xp",
+    "get_dashboard_metrics",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "realtime:${config.table}:${multiTopicId}",
+    "tactical-logs"
+   ],
+   "env": [
+    "VITE_CD_ORIGEM_LAT",
+    "VITE_CD_ORIGEM_LNG",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "execute-protocol"
+    ],
+    "tabelas": [
+     "system_heartbeat"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/map",
+    "components/ui",
+    "hooks/analytics",
+    "hooks/common",
+    "hooks/gamification",
+    "hooks/logistics",
+    "hooks/system",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@dnd-kit/core",
+    "@dnd-kit/sortable",
+    "@dnd-kit/utilities",
+    "@tanstack/react-query",
+    "date-fns",
+    "framer-motion",
+    "lucide-react",
+    "maplibre-gl",
+    "react-map-gl",
+    "react-router-dom",
+    "recharts",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/envios",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 56,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useWhatsAppNotification"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "whatsapp-notification"
+   ],
+   "tabelas": [
+    "feature_flags"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/notifications"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "components/freight",
+   "arquivos": 20,
+   "testes": 7,
+   "linhas": 4009,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 19,
+   "hooks_locais": [
+    "useAchievementNotifications",
+    "useAnalytics",
+    "useApiStatus",
+    "useAudioFeedback",
+    "useAuditLogs",
+    "useAuth",
+    "useBiometricAnomalies",
+    "useBoxManagement",
+    "useBusinessRuleEngine",
+    "useBusinessRules",
+    "useClientWebhooks",
+    "useComments",
+    "useConciliacao",
+    "useConfirm",
+    "useConfirmExit",
+    "useCotacoesFrete",
+    "useDashboardData",
+    "useDashboardMetrics",
+    "useDashboardWidgets",
+    "useDateFormatter",
+    "useDelayPrediction",
+    "useDespacharCotacao",
+    "useDestinoPosLogin",
+    "useDeviceSessions",
+    "useDocumentUpload",
+    "useDrillDown",
+    "useEntityHistory",
+    "useExecutiveMetrics",
+    "useExport",
+    "useExternalDbBridge",
+    "useFavoriteMetrics",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useFilters",
+    "useFreightIntelligence",
+    "useFreightQuotation",
+    "useGamification",
+    "useGlobalSearch",
+    "useGlobalShortcuts",
+    "useImageUpload",
+    "useIntegrationValidation",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useKeySequence",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useLalamoveOrders",
+    "useLogisticsIntelligence",
+    "useMFA",
+    "useMapWeatherSync",
+    "useMediaQuery",
+    "useMelhorEnvio",
+    "useNavigationHistory",
+    "useNewDeviceDetection",
+    "useNotificationBadge",
+    "useNotificationPreferences",
+    "useNotifications",
+    "useOfflineSync",
+    "useOnboarding",
+    "useOnlineStatus",
+    "usePagination",
+    "usePerformanceMonitor",
+    "usePeriodoNaUrl",
+    "usePermissions",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "usePrefetch",
+    "useQRScanner",
+    "useQuotationFlow",
+    "useRateLimitLogs",
+    "useRealtime",
+    "useRecentAlerts",
+    "useRecordHistory",
+    "useRevalidarAoVoltarParaAba",
+    "useRewardPurchases",
+    "useRodonavesTracking",
+    "useRole",
+    "useRuleTriggers",
+    "useSLAMetas",
+    "useSLAMetrics",
+    "useSLANotifications",
+    "useSecurityEvents",
+    "useSecurityPushNotifications",
+    "useSelection",
+    "useSessaoEntreAbas",
+    "useSessionTimeout",
+    "useShortcutsDialog",
+    "useSmartAlerts",
+    "useSmartCarrierSelection",
+    "useSoftDelete",
+    "useSorting",
+    "useTelemetriaAcoes",
+    "useTelemetry",
+    "useTimezone",
+    "useToast",
+    "useTouchGestures",
+    "useTransportadoraPerformance",
+    "useUnifiedTracking",
+    "useUrlState",
+    "useVirtualTable",
+    "useWebAuthn",
+    "useWhatsAppNotification"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "bitrix24-integration",
+    "check-rate-limit",
+    "evolution-whatsapp",
+    "external-db-bridge",
+    "geocode-address",
+    "lalamove-api",
+    "lalamove-tracking",
+    "log-security-event",
+    "melhor-envio-api",
+    "new-device-alert",
+    "normalize-freight-response",
+    "predict-delays",
+    "push-send",
+    "resend-email",
+    "rodonaves-api",
+    "scheduled-reports",
+    "smart-carrier-selection",
+    "whatsapp-notification"
+   ],
+   "tabelas": [
+    "achievements",
+    "ai_delay_predictions",
+    "alertas_custo",
+    "audit_logs",
+    "bio_sync_telemetry",
+    "business_rules",
+    "client_webhooks",
+    "clientes",
+    "coletas",
+    "comments",
+    "conciliacao_itens_importados",
+    "conciliacoes",
+    "cotacoes_frete",
+    "cotacoes_multicanal",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "fornecedores",
+    "freight_decisions",
+    "freight_selection_rules",
+    "fretes_internos",
+    "ip_access_rules",
+    "kanban_history",
+    "known_devices",
+    "logistica_reversa",
+    "notificacoes_custo",
+    "notifications",
+    "ocorrencias",
+    "performance_metrics",
+    "profiles",
+    "push_subscriptions",
+    "rastreamento_alertas",
+    "rastreamento_historico",
+    "rate_limit_logs",
+    "reward_items",
+    "reward_purchases",
+    "risk_zones",
+    "rule_execution_logs",
+    "security_events",
+    "sla_alerts",
+    "tabelas_frete",
+    "telemetry_logs",
+    "transportadora_rotas",
+    "transportadoras",
+    "user_achievements",
+    "user_levels",
+    "user_notification_preferences",
+    "user_onboarding",
+    "user_panel_preferences",
+    "user_roles",
+    "user_sessions",
+    "webauthn_challenges",
+    "webauthn_credentials",
+    "webhook_deliveries",
+    "webhook_inbound_failures"
+   ],
+   "rpcs": [
+    "add_user_xp",
+    "get_dashboard_metrics",
+    "get_monthly_analytics",
+    "get_user_permissions",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "raw_responses",
+    "realtime:${config.table}:${multiTopicId}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "normalize-freight-response"
+    ],
+    "tabelas": [
+     "audit_logs",
+     "cotacoes_multicanal",
+     "freight_decisions",
+     "transportadora_rotas"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks",
+    "hooks/common",
+    "hooks/logistics",
+    "integrations/supabase",
+    "lib",
+    "lib/rodonaves"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "date-fns",
+    "decimal.js",
+    "framer-motion",
+    "lucide-react",
+    "react-router-dom",
+    "recharts",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/gamification",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 144,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useAuth",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useGamification",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "achievements",
+    "feature_flags",
+    "profiles",
+    "reward_items",
+    "user_achievements",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "add_user_xp",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/layout"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/gamification"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react",
+    "react-confetti",
+    "react-use"
+   ]
+  },
+  {
+   "modulo": "components/integrations",
+   "arquivos": 6,
+   "testes": 2,
+   "linhas": 1071,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 5,
+   "hooks_locais": [
+    "useAuth",
+    "useAutomationAuditLogs",
+    "useBitrixConfig",
+    "useClientWebhooks",
+    "useConfirm",
+    "useContractHealth",
+    "useSessaoEntreAbas",
+    "useWebhookEventsProcessed"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "automation_audit_logs",
+    "bitrix_sync_config",
+    "client_webhooks",
+    "feature_flags",
+    "profiles",
+    "user_levels",
+    "user_roles",
+    "webhook_deliveries",
+    "webhook_events_processed",
+    "webhook_inbound_failures"
+   ],
+   "rpcs": [
+    "contract_health_summary",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks/integrations",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "lucide-react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/labels",
+   "arquivos": 3,
+   "testes": 0,
+   "linhas": 573,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "entregas"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "entregas"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "integrations/supabase"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "date-fns",
+    "jspdf",
+    "lucide-react",
+    "qrcode.react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/layout",
+   "arquivos": 11,
+   "testes": 8,
+   "linhas": 2051,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 9,
+   "hooks_locais": [
+    "useAchievementNotifications",
+    "useApiStatus",
+    "useAuth",
+    "useComentariosConfusao",
+    "useCopiarLinkDaVisao",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useFilaPendencias",
+    "useGamification",
+    "useGestoBordaEsquerda",
+    "useGlobalSearch",
+    "useGlobalShortcuts",
+    "useHistoricoChat",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useKeySequence",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useMediaQuery",
+    "useMenuTeclado",
+    "useNavigationHistory",
+    "useNexusHealth",
+    "useNotificationBadge",
+    "useNotificationPreferences",
+    "useNotifications",
+    "useOfflineSync",
+    "useOnboarding",
+    "useOnlineStatus",
+    "usePWAInstall",
+    "usePerformanceMonitor",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "usePrefetch",
+    "useQRScanner",
+    "useSLANotifications",
+    "useSessaoEntreAbas",
+    "useShortcutsDialog",
+    "useSmartAlerts",
+    "useTelemetriaAcoes",
+    "useTelemetry",
+    "useToast",
+    "useTouchGestures",
+    "useUserPreferences"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "ai-logistics-assistant",
+    "health-check",
+    "log-security-event",
+    "nexus-auto-healing"
+   ],
+   "tabelas": [
+    "achievements",
+    "ai_chat_messages",
+    "audit_logs",
+    "clientes",
+    "coletas",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "fornecedores",
+    "notifications",
+    "profiles",
+    "reward_items",
+    "telemetry_logs",
+    "transportadoras",
+    "user_achievements",
+    "user_levels",
+    "user_notification_preferences",
+    "user_onboarding",
+    "user_panel_preferences",
+    "user_roles"
+   ],
+   "rpcs": [
+    "add_user_xp",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "health-ping",
+    "system-health-check"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin",
+    "assistant",
+    "user"
+   ],
+   "diretos": {
+    "edges": [
+     "log-security-event"
+    ],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "lib",
+    "pages",
+    "pages/admin"
+   ],
+   "depende_de_modulos": [
+    "components/accessibility",
+    "components/ai",
+    "components/common",
+    "components/gamification",
+    "components/notifications",
+    "components/onboarding",
+    "components/pwa",
+    "components/scanner",
+    "components/search",
+    "components/ui",
+    "features/preferences",
+    "features/telemetria",
+    "hooks/analytics",
+    "hooks/auth",
+    "hooks/common",
+    "hooks/data",
+    "hooks/gamification",
+    "hooks/system",
+    "hooks/ui",
+    "integrations/supabase",
+    "lib",
+    "utils"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react",
+    "react-router-dom",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/logistics",
+   "arquivos": 4,
+   "testes": 3,
+   "linhas": 875,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 4,
+   "hooks_locais": [
+    "useAuth",
+    "useClimaAtual",
+    "useConfirm",
+    "useDelayPrediction",
+    "useDirtyDialogGuard",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useSessaoEntreAbas",
+    "useTelemetry",
+    "useTrackingAlerts",
+    "useVinculosReversa"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "predict-delays"
+   ],
+   "tabelas": [
+    "clientes",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "logistica_reversa",
+    "profiles",
+    "rastreamento_alertas",
+    "telemetry_logs",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks/common",
+    "hooks/logistics",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/map",
+   "arquivos": 8,
+   "testes": 1,
+   "linhas": 1476,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 5,
+   "hooks_locais": [
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useMapIntelligence",
+    "useMediaQuery",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "entregas",
+    "nexus_tactical_logs"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [
+    "tactical-logs"
+   ],
+   "env": [
+    "VITE_CD_ORIGEM_LAT",
+    "VITE_CD_ORIGEM_LNG",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "nexus_tactical_logs"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/dashboard",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/common",
+    "hooks/logistics",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react",
+    "maplibre-gl",
+    "recharts"
+   ]
+  },
+  {
+   "modulo": "components/melhorenvio",
+   "arquivos": 18,
+   "testes": 0,
+   "linhas": 3361,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 15,
+   "hooks_locais": [
+    "useAuth",
+    "useConfirm",
+    "useDirtyDialogGuard",
+    "useExport",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useLocalStorage",
+    "useMelhorEnvio",
+    "usePagination",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "melhor-envio-api"
+   ],
+   "tabelas": [
+    "feature_flags",
+    "profiles",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks/common",
+    "hooks/logistics",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/notifications",
+   "arquivos": 6,
+   "testes": 3,
+   "linhas": 1179,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 5,
+   "hooks_locais": [
+    "useAuth",
+    "useNotificationBadge",
+    "useNotificationPreferences",
+    "useNotifications",
+    "usePushNotifications",
+    "useSLANotifications",
+    "useSessaoEntreAbas",
+    "useSmartAlerts",
+    "useToast"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "push-send"
+   ],
+   "tabelas": [
+    "coletas",
+    "entregas",
+    "feature_flags",
+    "notifications",
+    "profiles",
+    "push_subscriptions",
+    "user_levels",
+    "user_notification_preferences",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/layout",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/logistics",
+    "hooks/notifications",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "framer-motion",
+    "lucide-react",
+    "react-router-dom"
+   ]
+  },
+  {
+   "modulo": "components/onboarding",
+   "arquivos": 6,
+   "testes": 1,
+   "linhas": 1322,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 5,
+   "hooks_locais": [
+    "useAchievementNotifications",
+    "useAuth",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useGamification",
+    "useOnboarding",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "achievements",
+    "feature_flags",
+    "profiles",
+    "reward_items",
+    "user_achievements",
+    "user_levels",
+    "user_onboarding",
+    "user_roles"
+   ],
+   "rpcs": [
+    "add_user_xp",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/layout",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/ui",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react",
+    "react-router-dom"
+   ]
+  },
+  {
+   "modulo": "components/predictions",
+   "arquivos": 16,
+   "testes": 0,
+   "linhas": 2749,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 14,
+   "hooks_locais": [
+    "useAccuracyMetaAudit",
+    "useAccuracyMetaCycle",
+    "useAuth",
+    "useBreachDays",
+    "useCarrierAccuracy",
+    "useChannelHealth",
+    "useDebouncedEffect",
+    "useDelayPrediction",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useMitigationActions",
+    "usePredictionAccuracy",
+    "usePredictionAccuracyDaily",
+    "usePredictionAccuracySettings",
+    "useRootCauseAnalysis",
+    "useSessaoEntreAbas",
+    "useTelemetry"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "accuracy-weekly-digest",
+    "predict-delays"
+   ],
+   "tabelas": [
+    "delay_predictions_history",
+    "error_events",
+    "feature_flags",
+    "mitigation_actions",
+    "notifications",
+    "prediction_accuracy_settings",
+    "profiles",
+    "telemetry_logs",
+    "user_levels",
+    "user_roles",
+    "v_prediction_accuracy",
+    "v_prediction_accuracy_by_carrier",
+    "v_prediction_accuracy_daily",
+    "v_prediction_accuracy_daily_carrier"
+   ],
+   "rpcs": [
+    "count_prediction_breach_days",
+    "count_prediction_breach_days_bulk",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "accuracy-weekly-digest"
+    ],
+    "tabelas": [
+     "v_prediction_accuracy_daily_carrier"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks/logistics",
+    "hooks/predictions",
+    "integrations/supabase",
+    "lib",
+    "lib/predictions"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "date-fns",
+    "lucide-react",
+    "recharts",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/pwa",
+   "arquivos": 4,
+   "testes": 4,
+   "linhas": 411,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 3,
+   "hooks_locais": [
+    "useApiStatus",
+    "useFilaPendencias",
+    "useOfflineSync",
+    "useOnlineStatus",
+    "usePWAInstall"
+   ],
+   "hooks_definidos": [
+    "usePWAInstall",
+    "usePWAInstall"
+   ],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/layout"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/common",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react",
+    "react-router-dom"
+   ]
+  },
+  {
+   "modulo": "components/reports",
+   "arquivos": 4,
+   "testes": 5,
+   "linhas": 614,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAuth",
+    "useConfirm",
+    "useDirtyDialogGuard",
+    "useScheduledReports",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "scheduled-reports"
+   ],
+   "tabelas": [
+    "feature_flags",
+    "profiles",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks/analytics",
+    "hooks/common",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/rewards",
+   "arquivos": 2,
+   "testes": 1,
+   "linhas": 293,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAuth",
+    "useRewardDeliveries",
+    "useRewardPurchases",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "feature_flags",
+    "profiles",
+    "reward_purchases",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/auth",
+    "hooks/gamification"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "components/rodonaves",
+   "arquivos": 18,
+   "testes": 1,
+   "linhas": 4421,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 17,
+   "hooks_locais": [
+    "useAuth",
+    "useConfirm",
+    "useDirtyDialogGuard",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useGatewayHealth",
+    "useRodonavesTracking",
+    "useRole",
+    "useSLOSnapshots",
+    "useSLOTargets",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "rodonaves-api"
+   ],
+   "tabelas": [
+    "feature_flags",
+    "profiles",
+    "rte_gateway_health",
+    "rte_slo_daily_snapshots",
+    "rte_slo_targets",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "rte_gateway_sustained_downtime",
+    "rte_rollup_slo_daily",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "rodonaves-api"
+    ],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/coletas",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks/common",
+    "hooks/logistics",
+    "hooks/rodonaves",
+    "integrations/supabase",
+    "lib",
+    "lib/rodonaves"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "recharts",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/scanner",
+   "arquivos": 3,
+   "testes": 0,
+   "linhas": 354,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useQRScanner"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/layout",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/ui"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/search",
+   "arquivos": 2,
+   "testes": 2,
+   "linhas": 250,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useAuth",
+    "useGlobalSearch",
+    "useNavigationHistory",
+    "useSessaoEntreAbas",
+    "useTelemetriaAcoes",
+    "useToast"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "clientes",
+    "coletas",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "fornecedores",
+    "profiles",
+    "telemetry_logs",
+    "transportadoras",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/layout"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/auth",
+    "hooks/common",
+    "hooks/ui",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "next-themes",
+    "react-router-dom"
+   ]
+  },
+  {
+   "modulo": "components/security",
+   "arquivos": 26,
+   "testes": 5,
+   "linhas": 4293,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 23,
+   "hooks_locais": [
+    "useAuth",
+    "useCanAccess",
+    "useConfirm",
+    "useDeviceSessions",
+    "useDirtyDialogGuard",
+    "useGeoBlockingRuleMutations",
+    "useGeoBlockingRules",
+    "useMFA",
+    "useNewDeviceDetection",
+    "usePermissions",
+    "useRateLimitLogs",
+    "useSecurityEvents",
+    "useSecurityPushNotifications",
+    "useSessaoEntreAbas",
+    "useSessionTimeout",
+    "useToast",
+    "useWebAuthn"
+   ],
+   "hooks_definidos": [
+    "useCanAccess"
+   ],
+   "edges": [
+    "check-rate-limit",
+    "log-security-event",
+    "new-device-alert"
+   ],
+   "tabelas": [
+    "feature_flags",
+    "geo_access_rules",
+    "geo_blocked_attempts",
+    "geo_blocking_rules",
+    "geo_blocking_settings",
+    "ip_access_rules",
+    "known_devices",
+    "login_attempts",
+    "permissions",
+    "profiles",
+    "rate_limit_logs",
+    "role_permissions",
+    "security_events",
+    "user_levels",
+    "user_roles",
+    "user_sessions",
+    "webauthn_challenges",
+    "webauthn_credentials"
+   ],
+   "rpcs": [
+    "get_user_permissions",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "geo_access_rules",
+     "geo_blocked_attempts",
+     "geo_blocking_settings",
+     "ip_access_rules",
+     "known_devices",
+     "login_attempts",
+     "permissions",
+     "rate_limit_logs",
+     "role_permissions",
+     "security_events",
+     "user_sessions"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components",
+    "components/auth",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks/auth",
+    "hooks/common",
+    "hooks/notifications",
+    "hooks/security",
+    "hooks/ui",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "date-fns",
+    "lucide-react",
+    "sonner",
+    "zod"
+   ]
+  },
+  {
+   "modulo": "components/shipping",
+   "arquivos": 4,
+   "testes": 3,
+   "linhas": 1129,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 3,
+   "hooks_locais": [
+    "useAudioFeedback",
+    "useAuth",
+    "useConfirm",
+    "useDirtyDialogGuard",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useReceiptAudit",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "ocr-receipt-processor"
+   ],
+   "tabelas": [
+    "delivery_receipt_audit",
+    "entregas",
+    "feature_flags",
+    "kanban_history",
+    "profiles",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [
+    "avatars",
+    "documents"
+   ],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "ocr-receipt-processor"
+    ],
+    "tabelas": [
+     "delivery_receipt_audit",
+     "entregas",
+     "kanban_history",
+     "profiles"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks/auth",
+    "hooks/common",
+    "hooks/notifications",
+    "hooks/security",
+    "integrations/supabase",
+    "lib",
+    "services/api"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "lucide-react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/transportadoras",
+   "arquivos": 7,
+   "testes": 3,
+   "linhas": 1702,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 6,
+   "hooks_locais": [
+    "useAuth",
+    "useConfirm",
+    "useDirtyDialogGuard",
+    "useSessaoEntreAbas",
+    "useToast"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "normalize-freight-response"
+   ],
+   "tabelas": [
+    "feature_flags",
+    "freight_webhooks",
+    "profiles",
+    "transportadora_rotas",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "normalize-freight-response"
+    ],
+    "tabelas": [
+     "freight_webhooks",
+     "transportadora_rotas"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks/common",
+    "hooks/logistics",
+    "hooks/ui",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "lucide-react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/ui",
+   "arquivos": 54,
+   "testes": 9,
+   "linhas": 7353,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 50,
+   "hooks_locais": [
+    "useFormField",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useMediaQuery",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "useSidebar",
+    "useToast"
+   ],
+   "hooks_definidos": [
+    "useFormField",
+    "useFormField",
+    "useSidebar",
+    "useToast",
+    "useSidebar",
+    "useToast"
+   ],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/accessibility",
+    "components/admin",
+    "components/ai",
+    "components/alertas",
+    "components/analytics",
+    "components/audit",
+    "components/auth",
+    "components/automation",
+    "components/box",
+    "components/coletas",
+    "components/common",
+    "components/dashboard",
+    "components/envios",
+    "components/freight",
+    "components/gamification",
+    "components/integrations",
+    "components/labels",
+    "components/layout",
+    "components/logistics",
+    "components/map",
+    "components/melhorenvio",
+    "components/notifications",
+    "components/onboarding",
+    "components/predictions",
+    "components/pwa",
+    "components/reports",
+    "components/rewards",
+    "components/rodonaves",
+    "components/scanner",
+    "components/search",
+    "components/security",
+    "components/shipping",
+    "components/transportadoras",
+    "features/db-observability",
+    "features/incidents",
+    "features/preferences",
+    "features/telemetria",
+    "pages",
+    "pages/admin",
+    "pages/admin-telemetria",
+    "pages/aprovacao-reset",
+    "pages/auth",
+    "pages/conciliacao",
+    "pages/cotacao-multicanal",
+    "pages/dashboard-cotacoes",
+    "pages/ranking"
+   ],
+   "depende_de_modulos": [
+    "hooks/ui",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@radix-ui/react-accordion",
+    "@radix-ui/react-alert-dialog",
+    "@radix-ui/react-aspect-ratio",
+    "@radix-ui/react-avatar",
+    "@radix-ui/react-checkbox",
+    "@radix-ui/react-collapsible",
+    "@radix-ui/react-context-menu",
+    "@radix-ui/react-dialog",
+    "@radix-ui/react-dropdown-menu",
+    "@radix-ui/react-hover-card",
+    "@radix-ui/react-label",
+    "@radix-ui/react-menubar",
+    "@radix-ui/react-navigation-menu",
+    "@radix-ui/react-popover",
+    "@radix-ui/react-progress",
+    "@radix-ui/react-radio-group",
+    "@radix-ui/react-scroll-area",
+    "@radix-ui/react-select",
+    "@radix-ui/react-separator",
+    "@radix-ui/react-slider",
+    "@radix-ui/react-slot",
+    "@radix-ui/react-switch",
+    "@radix-ui/react-tabs",
+    "@radix-ui/react-toast",
+    "@radix-ui/react-toggle",
+    "@radix-ui/react-toggle-group",
+    "@radix-ui/react-tooltip",
+    "class-variance-authority",
+    "cmdk",
+    "embla-carousel-react",
+    "framer-motion",
+    "input-otp",
+    "lucide-react",
+    "next-themes",
+    "react-day-picker",
+    "react-hook-form",
+    "react-resizable-panels",
+    "recharts",
+    "sonner",
+    "vaul"
+   ]
+  },
+  {
+   "modulo": "features/analytics",
+   "arquivos": 3,
+   "testes": 0,
+   "linhas": 59,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAnalyticsFeature"
+   ],
+   "hooks_definidos": [
+    "useAnalyticsFeature"
+   ],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [
+    "get_monthly_analytics"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": [
+     "get_monthly_analytics"
+    ]
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [
+    "integrations/supabase"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query"
+   ]
+  },
+  {
+   "modulo": "features/db-observability",
+   "arquivos": 88,
+   "testes": 4,
+   "linhas": 6514,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 41,
+   "hooks_locais": [
+    "useActiveSessions",
+    "useApplyIndexProposal",
+    "useApplyRemediation",
+    "useAuth",
+    "useAutovacuumHealth",
+    "useBloatHotspots",
+    "useCacheHitRatios",
+    "useCancelQuery",
+    "useCapacityForecast",
+    "useCronJobs",
+    "useDbRegressionAlerts",
+    "useDbRegressions",
+    "useDuplicateIndexes",
+    "useExtensionsAudit",
+    "useGlobalHealthScore",
+    "useHealthAnomalies",
+    "useHealthScoreHistory",
+    "useHealthScoreRegression",
+    "useHealthSnapshots",
+    "useIndexProposals",
+    "useIndexRoi",
+    "useLoadHeatmap",
+    "useLockConflicts",
+    "useLongRunningQueries",
+    "useMaintenanceWindows",
+    "useMeasureIndexImpact",
+    "useProposeIndex",
+    "useQueryDetail",
+    "useQueryIndexSuggestion",
+    "useRecalcularSlo",
+    "useRejectIndexProposal",
+    "useRemediationActions",
+    "useRemediationMttr",
+    "useRemediationSuggestions",
+    "useReplicationStatus",
+    "useRlsAudit",
+    "useSeqScanHotspots",
+    "useServicesHealth",
+    "useSessaoEntreAbas",
+    "useSloDaily",
+    "useSystemIntegrityLogs",
+    "useTableCoaccess",
+    "useTempFileStats",
+    "useTopQueries",
+    "useTopTablesBySize",
+    "useTransactionHealth",
+    "useUnindexedForeignKeys",
+    "useUnusedIndexes",
+    "useUpdateRemediationStatus",
+    "useWalHealth",
+    "useWraparoundStatus"
+   ],
+   "hooks_definidos": [
+    "useActiveSessions",
+    "useAutovacuumHealth",
+    "useBloatHotspots",
+    "useCacheHitRatios",
+    "useCapacityForecast",
+    "useCronJobs",
+    "useDbRegressionAlerts",
+    "useDbRegressions",
+    "useDuplicateIndexes",
+    "useExtensionsAudit",
+    "useGlobalHealthScore",
+    "useHealthAnomalies",
+    "useHealthScoreHistory",
+    "useHealthScoreRegression",
+    "useHealthSnapshots",
+    "useApplyIndexProposal",
+    "useIndexProposals",
+    "useMeasureIndexImpact",
+    "useProposeIndex",
+    "useRejectIndexProposal",
+    "useIndexRoi",
+    "useLoadHeatmap",
+    "useLockConflicts",
+    "useCancelQuery",
+    "useLongRunningQueries",
+    "useMaintenanceWindows",
+    "useQueryDetail",
+    "useQueryIndexSuggestion",
+    "useRecalcularSlo",
+    "useApplyRemediation",
+    "useRemediationActions",
+    "useUpdateRemediationStatus",
+    "useRemediationMttr",
+    "useRemediationSuggestions",
+    "useReplicationStatus",
+    "useRlsAudit",
+    "useSeqScanHotspots",
+    "useServicesHealth",
+    "useSloDaily",
+    "useSystemIntegrityLogs",
+    "useTableCoaccess",
+    "useTempFileStats",
+    "useTopQueries",
+    "useTopTablesBySize",
+    "useTransactionHealth",
+    "useUnindexedForeignKeys",
+    "useUnusedIndexes",
+    "useWalHealth",
+    "useWraparoundStatus",
+    "useActiveSessions",
+    "useApplyIndexProposal",
+    "useApplyRemediation",
+    "useAutovacuumHealth",
+    "useBloatHotspots",
+    "useCacheHitRatios",
+    "useCancelQuery",
+    "useCapacityForecast",
+    "useCronJobs",
+    "useDbRegressionAlerts",
+    "useDbRegressions",
+    "useDuplicateIndexes",
+    "useExtensionsAudit",
+    "useGlobalHealthScore",
+    "useHealthAnomalies",
+    "useHealthScoreHistory",
+    "useHealthScoreRegression",
+    "useHealthSnapshots",
+    "useIndexProposals",
+    "useIndexRoi",
+    "useLoadHeatmap",
+    "useLockConflicts",
+    "useLongRunningQueries",
+    "useMaintenanceWindows",
+    "useMeasureIndexImpact",
+    "useProposeIndex",
+    "useQueryDetail",
+    "useQueryIndexSuggestion",
+    "useRejectIndexProposal",
+    "useRemediationActions",
+    "useRemediationMttr",
+    "useRemediationSuggestions",
+    "useReplicationStatus",
+    "useRlsAudit",
+    "useSeqScanHotspots",
+    "useServicesHealth",
+    "useSloDaily",
+    "useSystemIntegrityLogs",
+    "useTableCoaccess",
+    "useTempFileStats",
+    "useTopQueries",
+    "useTopTablesBySize",
+    "useTransactionHealth",
+    "useUnindexedForeignKeys",
+    "useUnusedIndexes",
+    "useUpdateRemediationStatus",
+    "useWalHealth",
+    "useWraparoundStatus"
+   ],
+   "edges": [
+    "health"
+   ],
+   "tabelas": [
+    "db_health_snapshots",
+    "db_slo_daily",
+    "feature_flags",
+    "profiles",
+    "remediation_actions",
+    "system_integrity_logs",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "cancel_long_running_query",
+    "compute_db_slo_for",
+    "get_bloat_hotspots",
+    "get_cache_hit_ratios",
+    "get_duplicate_indexes",
+    "get_health_anomalies_fast",
+    "get_lock_conflicts",
+    "get_long_running_queries",
+    "get_query_regressions_fast",
+    "get_replication_status",
+    "get_seq_scan_hotspots",
+    "get_table_coaccess_graph",
+    "get_temp_file_stats",
+    "get_transaction_health",
+    "get_unindexed_foreign_keys",
+    "get_unused_indexes",
+    "get_wal_health",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "db-regression-alerts-${user.id}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "health"
+    ],
+    "tabelas": [
+     "db_health_snapshots",
+     "db_slo_daily",
+     "remediation_actions",
+     "system_integrity_logs"
+    ],
+    "rpcs": [
+     "cancel_long_running_query",
+     "compute_db_slo_for",
+     "get_bloat_hotspots",
+     "get_cache_hit_ratios",
+     "get_duplicate_indexes",
+     "get_health_anomalies_fast",
+     "get_lock_conflicts",
+     "get_long_running_queries",
+     "get_query_regressions_fast",
+     "get_replication_status",
+     "get_seq_scan_hotspots",
+     "get_table_coaccess_graph",
+     "get_temp_file_stats",
+     "get_transaction_health",
+     "get_unindexed_foreign_keys",
+     "get_unused_indexes",
+     "get_wal_health"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "components",
+    "components/admin",
+    "features/incidents",
+    "pages/admin"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/auth",
+    "hooks/common",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "date-fns",
+    "lucide-react",
+    "recharts",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "features/incidents",
+   "arquivos": 2,
+   "testes": 0,
+   "linhas": 199,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useApplyRemediation",
+    "useRemediationActions",
+    "useUpdateRemediationStatus"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "remediation_actions"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages",
+    "services/resilience"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "features/db-observability"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "framer-motion",
+    "lucide-react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "features/preferences",
+   "arquivos": 5,
+   "testes": 4,
+   "linhas": 694,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useAuth",
+    "useSessaoEntreAbas",
+    "useUserPreferences"
+   ],
+   "hooks_definidos": [
+    "useUserPreferences"
+   ],
+   "edges": [],
+   "tabelas": [
+    "feature_flags",
+    "profiles",
+    "user_levels",
+    "user_panel_preferences",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "user_panel_preferences"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/layout",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/auth",
+    "hooks/common",
+    "integrations/supabase",
+    "lib",
+    "utils"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "features/telemetria",
+   "arquivos": 11,
+   "testes": 5,
+   "linhas": 1642,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 4,
+   "hooks_locais": [
+    "useAuth",
+    "useComentariosConfusao",
+    "useEventosNavegacao",
+    "useMarcosNavegacao",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [
+    "useComentariosConfusao",
+    "useEventosNavegacao",
+    "useMarcosNavegacao"
+   ],
+   "edges": [],
+   "tabelas": [
+    "error_events",
+    "feature_flags",
+    "profiles",
+    "telemetry_logs",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "telemetry_logs"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/layout",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/auth",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "lucide-react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 159,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAchievementNotifications",
+    "useAnalytics",
+    "useApiStatus",
+    "useAudioFeedback",
+    "useAuditLogs",
+    "useAuth",
+    "useBiometricAnomalies",
+    "useBoxManagement",
+    "useBusinessRuleEngine",
+    "useBusinessRules",
+    "useClientWebhooks",
+    "useComments",
+    "useConciliacao",
+    "useConfirm",
+    "useConfirmExit",
+    "useCotacoesFrete",
+    "useDashboardData",
+    "useDashboardMetrics",
+    "useDashboardWidgets",
+    "useDateFormatter",
+    "useDelayPrediction",
+    "useDestinoPosLogin",
+    "useDeviceSessions",
+    "useDocumentUpload",
+    "useDrillDown",
+    "useEntityHistory",
+    "useExecutiveMetrics",
+    "useExport",
+    "useExternalDbBridge",
+    "useFavoriteMetrics",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useFilters",
+    "useFreightIntelligence",
+    "useFreightQuotation",
+    "useGamification",
+    "useGlobalSearch",
+    "useGlobalShortcuts",
+    "useImageUpload",
+    "useIntegrationValidation",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useKeySequence",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useLalamoveOrders",
+    "useLogisticsIntelligence",
+    "useMFA",
+    "useMapWeatherSync",
+    "useMediaQuery",
+    "useMelhorEnvio",
+    "useNavigationHistory",
+    "useNewDeviceDetection",
+    "useNotificationBadge",
+    "useNotificationPreferences",
+    "useNotifications",
+    "useOfflineSync",
+    "useOnboarding",
+    "useOnlineStatus",
+    "usePagination",
+    "usePerformanceMonitor",
+    "usePeriodoNaUrl",
+    "usePermissions",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "usePrefetch",
+    "useQRScanner",
+    "useQuotationFlow",
+    "useRateLimitLogs",
+    "useRealtime",
+    "useRecentAlerts",
+    "useRecordHistory",
+    "useRevalidarAoVoltarParaAba",
+    "useRewardPurchases",
+    "useRodonavesTracking",
+    "useRole",
+    "useRuleTriggers",
+    "useSLAMetas",
+    "useSLAMetrics",
+    "useSLANotifications",
+    "useSecurityEvents",
+    "useSecurityPushNotifications",
+    "useSessaoEntreAbas",
+    "useSessionTimeout",
+    "useShortcutsDialog",
+    "useSmartAlerts",
+    "useSmartCarrierSelection",
+    "useSoftDelete",
+    "useSorting",
+    "useTelemetriaAcoes",
+    "useTelemetry",
+    "useTimezone",
+    "useToast",
+    "useTouchGestures",
+    "useTransportadoraPerformance",
+    "useUnifiedTracking",
+    "useUrlState",
+    "useVirtualTable",
+    "useWebAuthn",
+    "useWhatsAppNotification"
+   ],
+   "hooks_definidos": [
+    "useAchievementNotifications",
+    "useIntegrationValidation",
+    "useIsMobile",
+    "useToast"
+   ],
+   "edges": [
+    "bitrix24-integration",
+    "check-rate-limit",
+    "evolution-whatsapp",
+    "external-db-bridge",
+    "geocode-address",
+    "lalamove-api",
+    "lalamove-tracking",
+    "log-security-event",
+    "melhor-envio-api",
+    "new-device-alert",
+    "predict-delays",
+    "push-send",
+    "resend-email",
+    "rodonaves-api",
+    "scheduled-reports",
+    "smart-carrier-selection",
+    "whatsapp-notification"
+   ],
+   "tabelas": [
+    "achievements",
+    "ai_delay_predictions",
+    "alertas_custo",
+    "audit_logs",
+    "bio_sync_telemetry",
+    "business_rules",
+    "client_webhooks",
+    "clientes",
+    "coletas",
+    "comments",
+    "conciliacao_itens_importados",
+    "conciliacoes",
+    "cotacoes_frete",
+    "cotacoes_multicanal",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "fornecedores",
+    "freight_selection_rules",
+    "fretes_internos",
+    "ip_access_rules",
+    "kanban_history",
+    "known_devices",
+    "logistica_reversa",
+    "notificacoes_custo",
+    "notifications",
+    "ocorrencias",
+    "performance_metrics",
+    "profiles",
+    "push_subscriptions",
+    "rastreamento_alertas",
+    "rastreamento_historico",
+    "rate_limit_logs",
+    "reward_items",
+    "reward_purchases",
+    "risk_zones",
+    "rule_execution_logs",
+    "security_events",
+    "sla_alerts",
+    "tabelas_frete",
+    "telemetry_logs",
+    "transportadora_rotas",
+    "transportadoras",
+    "user_achievements",
+    "user_levels",
+    "user_notification_preferences",
+    "user_onboarding",
+    "user_panel_preferences",
+    "user_roles",
+    "user_sessions",
+    "webauthn_challenges",
+    "webauthn_credentials",
+    "webhook_deliveries",
+    "webhook_inbound_failures"
+   ],
+   "rpcs": [
+    "add_user_xp",
+    "get_dashboard_metrics",
+    "get_monthly_analytics",
+    "get_user_permissions",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "realtime:${config.table}:${multiTopicId}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/freight",
+    "pages",
+    "pages/conciliacao",
+    "pages/cotacao-multicanal",
+    "pages/dashboard-cotacoes"
+   ],
+   "depende_de_modulos": [
+    "hooks/analytics",
+    "hooks/auth",
+    "hooks/common",
+    "hooks/data",
+    "hooks/gamification",
+    "hooks/integrations",
+    "hooks/logistics",
+    "hooks/notifications",
+    "hooks/security",
+    "hooks/ui"
+   ],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "hooks/ai",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 77,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useHistoricoChat"
+   ],
+   "hooks_definidos": [
+    "useHistoricoChat"
+   ],
+   "edges": [],
+   "tabelas": [
+    "ai_chat_messages"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "assistant",
+    "user"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "ai_chat_messages"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/ai"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase"
+   ],
+   "pacotes_externos": [
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks/analytics",
+   "arquivos": 12,
+   "testes": 3,
+   "linhas": 2096,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAnalytics",
+    "useAuth",
+    "useDashboardData",
+    "useDashboardMetrics",
+    "useDashboardWidgets",
+    "useDrillDown",
+    "useExecutiveMetrics",
+    "useFavoriteMetrics",
+    "usePerformanceMonitor",
+    "useRecentAlerts",
+    "useSessaoEntreAbas",
+    "useTelemetriaAcoes",
+    "useTelemetry",
+    "useTransportadoraPerformance"
+   ],
+   "hooks_definidos": [
+    "useAnalytics",
+    "useDashboardData",
+    "useDashboardMetrics",
+    "useRecentAlerts",
+    "useTransportadoraPerformance",
+    "useDashboardWidgets",
+    "useDrillDown",
+    "useExecutiveMetrics",
+    "useFavoriteMetrics",
+    "useKPIBenchmark",
+    "usePerformanceMonitor",
+    "useScheduledReports",
+    "useTelemetriaAcoes",
+    "useTelemetry"
+   ],
+   "edges": [
+    "scheduled-reports"
+   ],
+   "tabelas": [
+    "ai_delay_predictions",
+    "coletas",
+    "cotacoes_multicanal",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "fretes_internos",
+    "ocorrencias",
+    "profiles",
+    "sla_alerts",
+    "telemetry_logs",
+    "transportadoras",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_dashboard_metrics",
+    "get_monthly_analytics",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "scheduled-reports"
+    ],
+    "tabelas": [
+     "ai_delay_predictions",
+     "coletas",
+     "cotacoes_multicanal",
+     "entregas",
+     "fretes_internos",
+     "ocorrencias",
+     "sla_alerts",
+     "transportadoras"
+    ],
+    "rpcs": [
+     "get_dashboard_metrics",
+     "get_monthly_analytics"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "components/analytics",
+    "components/dashboard",
+    "components/layout",
+    "components/reports",
+    "hooks",
+    "hooks/common",
+    "hooks/data",
+    "hooks/logistics",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "hooks/auth",
+    "hooks/common",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "date-fns",
+    "react-day-picker",
+    "react-router-dom",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks/auth",
+   "arquivos": 12,
+   "testes": 7,
+   "linhas": 2061,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAuth",
+    "useDestinoPosLogin",
+    "useDeviceSessions",
+    "useLgpdErase",
+    "useMFA",
+    "useMfaGate",
+    "useNewDeviceDetection",
+    "usePermissions",
+    "useRole",
+    "useSessaoEntreAbas",
+    "useSessionTimeout",
+    "useWebAuthn"
+   ],
+   "hooks_definidos": [
+    "useAuth",
+    "useDestinoPosLogin",
+    "useDeviceSessions",
+    "useLgpdErase",
+    "useMFA",
+    "useMfaGate",
+    "useNewDeviceDetection",
+    "usePermissions",
+    "useRole",
+    "useSessaoEntreAbas",
+    "useSessionTimeout",
+    "useWebAuthn"
+   ],
+   "edges": [
+    "lgpd-erase-user",
+    "new-device-alert"
+   ],
+   "tabelas": [
+    "feature_flags",
+    "known_devices",
+    "profiles",
+    "security_events",
+    "user_levels",
+    "user_roles",
+    "user_sessions",
+    "webauthn_challenges",
+    "webauthn_credentials"
+   ],
+   "rpcs": [
+    "get_user_permissions",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "lgpd-erase-user",
+     "new-device-alert"
+    ],
+    "tabelas": [
+     "known_devices",
+     "security_events",
+     "user_roles",
+     "user_sessions",
+     "webauthn_challenges",
+     "webauthn_credentials"
+    ],
+    "rpcs": [
+     "get_user_permissions"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "components/ai",
+    "components/auth",
+    "components/automation",
+    "components/coletas",
+    "components/common",
+    "components/layout",
+    "components/rewards",
+    "components/search",
+    "components/security",
+    "components/shipping",
+    "features/db-observability",
+    "features/preferences",
+    "features/telemetria",
+    "hooks",
+    "hooks/analytics",
+    "hooks/common",
+    "hooks/gamification",
+    "hooks/integrations",
+    "hooks/logistics",
+    "hooks/notifications",
+    "hooks/predictions",
+    "hooks/rodonaves",
+    "hooks/security",
+    "hooks/sla",
+    "hooks/ui",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase",
+    "lib",
+    "services/api"
+   ],
+   "pacotes_externos": [
+    "@supabase/supabase-js",
+    "@tanstack/react-query",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks/common",
+   "arquivos": 35,
+   "testes": 36,
+   "linhas": 3953,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 3,
+   "hooks_locais": [
+    "useApiStatus",
+    "useAuth",
+    "useComments",
+    "useConfirm",
+    "useConfirmExit",
+    "useCopiarLinkDaVisao",
+    "useDateFormatter",
+    "useDestaqueAlterado",
+    "useDialogQueryParam",
+    "useDirtyDialogGuard",
+    "useExport",
+    "useFilaPendencias",
+    "useFilters",
+    "useFocoPrimeiraFalha",
+    "useGlobalSearch",
+    "useGlobalShortcuts",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useKeySequence",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useMediaQuery",
+    "useNavigationHistory",
+    "useOfflineSync",
+    "useOnlineStatus",
+    "usePagination",
+    "usePeriodoNaUrl",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "useSessaoEntreAbas",
+    "useShortcutsDialog",
+    "useSorting",
+    "useTelemetriaAcoes",
+    "useTimezone",
+    "useUrlState"
+   ],
+   "hooks_definidos": [
+    "useBulkActions",
+    "useComments",
+    "useConfirmExit",
+    "useCopiarLinkDaVisao",
+    "useDebounce",
+    "useDebouncedCallback",
+    "useDestaqueAlterado",
+    "useDialogQueryParam",
+    "useDirtyDialogGuard",
+    "useExport",
+    "useFilaPendencias",
+    "useFilters",
+    "useFiltersNaUrl",
+    "useFocoPrimeiraFalha",
+    "useGlobalSearch",
+    "useImportData",
+    "useGlobalShortcuts",
+    "useKeySequence",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useShortcutsDialog",
+    "useLocalStorage",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useMediaQuery",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "useNavigationHistory",
+    "useApiStatus",
+    "useOfflineSync",
+    "useOnlineStatus",
+    "useOrdenacaoNaUrl",
+    "usePaginacaoNaUrl",
+    "usePagination",
+    "usePeriodoNaUrl",
+    "useLocalSearch",
+    "useSearch",
+    "useSelection",
+    "useServerPagination",
+    "useSorting",
+    "useTabNaUrl",
+    "useDateFormatter",
+    "useTimezone",
+    "useUrlState"
+   ],
+   "edges": [],
+   "tabelas": [
+    "clientes",
+    "coletas",
+    "comments",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "fornecedores",
+    "profiles",
+    "telemetry_logs",
+    "transportadoras",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "clientes",
+     "coletas",
+     "comments",
+     "entregas",
+     "fornecedores",
+     "profiles",
+     "transportadoras"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components",
+    "components/alertas",
+    "components/analytics",
+    "components/audit",
+    "components/auth",
+    "components/coletas",
+    "components/common",
+    "components/dashboard",
+    "components/freight",
+    "components/layout",
+    "components/logistics",
+    "components/map",
+    "components/melhorenvio",
+    "components/pwa",
+    "components/reports",
+    "components/rodonaves",
+    "components/search",
+    "components/security",
+    "components/shipping",
+    "components/transportadoras",
+    "features/db-observability",
+    "features/preferences",
+    "hooks",
+    "hooks/analytics",
+    "hooks/data",
+    "hooks/integrations",
+    "hooks/logistics",
+    "hooks/ui",
+    "lib",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "hooks/analytics",
+    "hooks/auth",
+    "integrations/supabase",
+    "lib",
+    "utils"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "date-fns",
+    "date-fns-tz",
+    "jspdf",
+    "jspdf-autotable",
+    "lucide-react",
+    "papaparse",
+    "react-day-picker",
+    "react-router-dom",
+    "sonner",
+    "xlsx",
+    "zod"
+   ]
+  },
+  {
+   "modulo": "hooks/data",
+   "arquivos": 13,
+   "testes": 10,
+   "linhas": 1468,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAuth",
+    "useDeletedRecords",
+    "useDocumentUpload",
+    "useImageUpload",
+    "useNotificacoesPage",
+    "useNotificacoesRealtime",
+    "usePrefetch",
+    "useRenovarLinkDocumento",
+    "useRevalidarAoVoltarParaAba",
+    "useSessaoEntreAbas",
+    "useSoftDelete",
+    "useTelemetry"
+   ],
+   "hooks_definidos": [
+    "useDeletedRecords",
+    "useDocumentUpload",
+    "useImageUpload",
+    "useMemoizedQuery",
+    "useNotificacoesPage",
+    "useNotificacoesRealtime",
+    "usePrefetch",
+    "useMultiTableRealtime",
+    "useRealtime",
+    "useRenovarLinkDocumento",
+    "useResilientMutation",
+    "useRevalidarAoVoltarParaAba",
+    "useSoftDelete"
+   ],
+   "edges": [],
+   "tabelas": [
+    "clientes",
+    "coletas",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "notifications",
+    "profiles",
+    "security_events",
+    "telemetry_logs",
+    "transportadoras",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [
+    "avatars",
+    "documents"
+   ],
+   "canais_realtime": [
+    "realtime:${config.table}:${multiTopicId}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "clientes",
+     "coletas",
+     "entregas",
+     "notifications",
+     "transportadoras"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/audit",
+    "components/common",
+    "components/layout",
+    "hooks",
+    "hooks/logistics",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "hooks/analytics",
+    "hooks/common",
+    "integrations/supabase",
+    "lib",
+    "services/api",
+    "services/resilience"
+   ],
+   "pacotes_externos": [
+    "@supabase/supabase-js",
+    "@tanstack/react-query",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks/gamification",
+   "arquivos": 4,
+   "testes": 2,
+   "linhas": 546,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useAchievementNotifications",
+    "useAuth",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useRewardDeliveries",
+    "useRewardPurchases",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [
+    "useAchievementNotifications",
+    "useGamification",
+    "useRewardDeliveries",
+    "useRewardPurchases"
+   ],
+   "edges": [],
+   "tabelas": [
+    "achievements",
+    "feature_flags",
+    "profiles",
+    "reward_items",
+    "reward_purchases",
+    "user_achievements",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "add_user_xp",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "achievements",
+     "profiles",
+     "reward_items",
+     "reward_purchases",
+     "user_achievements",
+     "user_levels"
+    ],
+    "rpcs": [
+     "add_user_xp"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "components",
+    "components/achievements",
+    "components/dashboard",
+    "components/gamification",
+    "components/layout",
+    "components/rewards",
+    "hooks",
+    "hooks/ui",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "hooks/auth",
+    "hooks/security",
+    "integrations/supabase",
+    "lib",
+    "utils"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks/integrations",
+   "arquivos": 10,
+   "testes": 5,
+   "linhas": 979,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAuth",
+    "useAutomationAuditLogs",
+    "useBitrixConfig",
+    "useClientWebhooks",
+    "useContractHealth",
+    "useExternalDbBridge",
+    "useSessaoEntreAbas",
+    "useWebhookEventsProcessed"
+   ],
+   "hooks_definidos": [
+    "useAutomationAuditLogs",
+    "useBitrixConfig",
+    "useBitrixEntregaSync",
+    "useClientWebhooks",
+    "useContractHealth",
+    "useCotacaoEmail",
+    "useEvolutionWhatsApp",
+    "useExternalDbBridge",
+    "useGeocoding",
+    "useWebhookEventsProcessed"
+   ],
+   "edges": [
+    "bitrix24-integration",
+    "evolution-whatsapp",
+    "external-db-bridge",
+    "geocode-address",
+    "send-cotacao-email"
+   ],
+   "tabelas": [
+    "automation_audit_logs",
+    "bitrix_sync_config",
+    "client_webhooks",
+    "feature_flags",
+    "profiles",
+    "user_levels",
+    "user_roles",
+    "webhook_deliveries",
+    "webhook_events_processed",
+    "webhook_inbound_failures"
+   ],
+   "rpcs": [
+    "contract_health_summary",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "bitrix24-integration",
+     "evolution-whatsapp",
+     "external-db-bridge",
+     "geocode-address",
+     "send-cotacao-email"
+    ],
+    "tabelas": [
+     "automation_audit_logs",
+     "bitrix_sync_config",
+     "client_webhooks",
+     "webhook_deliveries",
+     "webhook_events_processed",
+     "webhook_inbound_failures"
+    ],
+    "rpcs": [
+     "contract_health_summary"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "components/integrations",
+    "hooks",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "hooks/auth",
+    "hooks/common",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks/logistics",
+   "arquivos": 51,
+   "testes": 43,
+   "linhas": 10009,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAccuracyMetaAudit",
+    "useAccuracyMetaCycle",
+    "useAuth",
+    "useBiometricAnomalies",
+    "useBoxManagement",
+    "useBreachDays",
+    "useBusinessRuleEngine",
+    "useBusinessRules",
+    "useCarrierAccuracy",
+    "useCarrierRankings",
+    "useChannelHealth",
+    "useClimaAtual",
+    "useConciliacao",
+    "useCotacoesFrete",
+    "useDashboardMetrics",
+    "useDebouncedEffect",
+    "useDelayPrediction",
+    "useDespacharCotacao",
+    "useEditarAlertaCusto",
+    "useExcluirOcorrencia",
+    "useExecutiveMetrics",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useFreightIntelligence",
+    "useFreightQuotation",
+    "useLalamoveOrders",
+    "useLogisticsIntelligence",
+    "useMapIntelligence",
+    "useMapWeatherSync",
+    "useMelhorEnvio",
+    "usePredictionAccuracy",
+    "usePredictionAccuracyDaily",
+    "usePredictionAccuracySettings",
+    "useQuotationFlow",
+    "useRealtime",
+    "useRecentAlerts",
+    "useRodonavesTracking",
+    "useRootCauseAnalysis",
+    "useRuleExecutionLogs",
+    "useRuleTriggers",
+    "useSLAMetas",
+    "useSLAMetrics",
+    "useSLANotifications",
+    "useSaudeTransportadoras",
+    "useSessaoEntreAbas",
+    "useSmartAlerts",
+    "useSmartCarrierSelection",
+    "useTelemetry",
+    "useToast",
+    "useTrackingAlerts",
+    "useTransportadoraPerformance",
+    "useUnifiedTracking"
+   ],
+   "hooks_definidos": [
+    "useAccuracyMetaAudit",
+    "useAccuracyMetaCycle",
+    "useBiometricAnomalies",
+    "useBoxManagement",
+    "useBusinessRuleEngine",
+    "useBusinessRules",
+    "useCarrierAccuracy",
+    "useCarrierRankings",
+    "useChannelHealth",
+    "useClimaAtual",
+    "useConciliacao",
+    "useCostAlerts",
+    "useCotacoesFrete",
+    "useCotacoesMulticanal",
+    "useDelayPrediction",
+    "useDeliveryRoutes",
+    "useDespacharCotacao",
+    "useEditarAlertaCusto",
+    "useExcluirOcorrencia",
+    "useFreightIntelligence",
+    "useFreightQuotation",
+    "useLalamoveOrders",
+    "useLalamoveTracking",
+    "useLogisticaReversaReal",
+    "useVinculosReversa",
+    "useLogisticsCalendar",
+    "useTransportadoras",
+    "useLogisticsCosts",
+    "useLogisticsIntelligence",
+    "useMapIntelligence",
+    "useMapWeatherSync",
+    "useMelhorEnvio",
+    "usePredictionAccuracy",
+    "usePredictionAccuracyDaily",
+    "useBreachDays",
+    "useDebouncedEffect",
+    "usePredictionAccuracySettings",
+    "useQuotationFlow",
+    "useRodonavesTracking",
+    "useRootCauseAnalysis",
+    "useRuleExecutionLogs",
+    "useRuleTriggers",
+    "useSaudeTransportadoras",
+    "useSLAAlerts",
+    "useSLAMetrics",
+    "useSLANotifications",
+    "useSmartAlerts",
+    "useSmartCarrierSelection",
+    "useTrackingAlerts",
+    "useTrackingAnalytics",
+    "useTransportadoraRotas",
+    "useUnifiedTracking"
+   ],
+   "edges": [
+    "carrier-gateway",
+    "geocode-address",
+    "lalamove-api",
+    "lalamove-tracking",
+    "melhor-envio-api",
+    "predict-delays",
+    "resend-email",
+    "rodonaves-api",
+    "smart-carrier-selection"
+   ],
+   "tabelas": [
+    "ai_delay_predictions",
+    "alertas_custo",
+    "bio_sync_telemetry",
+    "business_rules",
+    "carrier_rankings",
+    "clientes",
+    "coletas",
+    "conciliacao_itens_importados",
+    "conciliacoes",
+    "cotacoes_frete",
+    "cotacoes_multicanal",
+    "delay_predictions_history",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "freight_selection_rules",
+    "kanban_history",
+    "logistica_reversa",
+    "notificacoes_custo",
+    "notifications",
+    "ocorrencias",
+    "performance_metrics",
+    "prediction_accuracy_settings",
+    "profiles",
+    "rastreamento_alertas",
+    "rastreamento_historico",
+    "risk_zones",
+    "rule_execution_logs",
+    "security_events",
+    "sla_alerts",
+    "tabelas_frete",
+    "telemetry_logs",
+    "transportadora_rotas",
+    "transportadoras",
+    "user_levels",
+    "user_panel_preferences",
+    "user_roles",
+    "v_prediction_accuracy",
+    "v_prediction_accuracy_by_carrier",
+    "v_prediction_accuracy_daily"
+   ],
+   "rpcs": [
+    "count_prediction_breach_days",
+    "count_prediction_breach_days_bulk",
+    "get_dashboard_metrics",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "realtime:${config.table}:${multiTopicId}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "carrier-gateway",
+     "geocode-address",
+     "lalamove-api",
+     "lalamove-tracking",
+     "melhor-envio-api",
+     "predict-delays",
+     "resend-email",
+     "rodonaves-api",
+     "smart-carrier-selection"
+    ],
+    "tabelas": [
+     "alertas_custo",
+     "bio_sync_telemetry",
+     "business_rules",
+     "carrier_rankings",
+     "clientes",
+     "coletas",
+     "conciliacao_itens_importados",
+     "conciliacoes",
+     "cotacoes_multicanal",
+     "delay_predictions_history",
+     "entregas",
+     "freight_selection_rules",
+     "kanban_history",
+     "logistica_reversa",
+     "notificacoes_custo",
+     "notifications",
+     "ocorrencias",
+     "performance_metrics",
+     "prediction_accuracy_settings",
+     "rastreamento_alertas",
+     "rastreamento_historico",
+     "risk_zones",
+     "rule_execution_logs",
+     "sla_alerts",
+     "tabelas_frete",
+     "transportadora_rotas",
+     "transportadoras",
+     "v_prediction_accuracy",
+     "v_prediction_accuracy_by_carrier",
+     "v_prediction_accuracy_daily"
+    ],
+    "rpcs": [
+     "count_prediction_breach_days",
+     "count_prediction_breach_days_bulk"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "components/alertas",
+    "components/automation",
+    "components/box",
+    "components/coletas",
+    "components/dashboard",
+    "components/freight",
+    "components/logistics",
+    "components/map",
+    "components/melhorenvio",
+    "components/notifications",
+    "components/predictions",
+    "components/rodonaves",
+    "components/transportadoras",
+    "hooks",
+    "lib",
+    "pages",
+    "pages/cotacao-multicanal"
+   ],
+   "depende_de_modulos": [
+    "hooks/analytics",
+    "hooks/auth",
+    "hooks/common",
+    "hooks/data",
+    "hooks/security",
+    "hooks/sla",
+    "hooks/ui",
+    "integrations/supabase",
+    "lib",
+    "lib/predictions",
+    "lib/rodonaves",
+    "services/api"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "date-fns",
+    "decimal.js",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks/notifications",
+   "arquivos": 7,
+   "testes": 3,
+   "linhas": 1025,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useAudioFeedback",
+    "useAuth",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useNotificationBadge",
+    "useNotificationPreferences",
+    "useNotifications",
+    "useSecurityPushNotifications",
+    "useSessaoEntreAbas",
+    "useWhatsAppNotification"
+   ],
+   "hooks_definidos": [
+    "useAudioFeedback",
+    "useNotificationPreferences",
+    "useNotificationBadge",
+    "useNotifications",
+    "usePushNotifications",
+    "useSecurityPushNotifications",
+    "useWhatsAppNotification"
+   ],
+   "edges": [
+    "push-send",
+    "whatsapp-notification"
+   ],
+   "tabelas": [
+    "feature_flags",
+    "notifications",
+    "profiles",
+    "push_subscriptions",
+    "security_events",
+    "user_levels",
+    "user_notification_preferences",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "push-send",
+     "whatsapp-notification"
+    ],
+    "tabelas": [
+     "notifications",
+     "push_subscriptions",
+     "security_events",
+     "user_notification_preferences"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/box",
+    "components/coletas",
+    "components/envios",
+    "components/notifications",
+    "components/security",
+    "components/shipping",
+    "hooks",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "hooks/auth",
+    "hooks/security",
+    "integrations/supabase",
+    "lib",
+    "utils"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks/predictions",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 148,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAuth",
+    "useMitigationActions",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [
+    "useMitigationActions"
+   ],
+   "edges": [],
+   "tabelas": [
+    "feature_flags",
+    "mitigation_actions",
+    "profiles",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "mitigation_actions"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/predictions"
+   ],
+   "depende_de_modulos": [
+    "hooks/auth",
+    "integrations/supabase",
+    "lib",
+    "lib/predictions"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks/rodonaves",
+   "arquivos": 4,
+   "testes": 2,
+   "linhas": 456,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAuth",
+    "useGatewayHealth",
+    "useRole",
+    "useSLOSnapshots",
+    "useSLOTargets",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [
+    "useGatewayHealth",
+    "useSLOSnapshots",
+    "useSLOTargets",
+    "useGatewayHealth",
+    "useSLOSnapshots",
+    "useSLOTargets"
+   ],
+   "edges": [
+    "rodonaves-api"
+   ],
+   "tabelas": [
+    "feature_flags",
+    "profiles",
+    "rte_gateway_health",
+    "rte_slo_daily_snapshots",
+    "rte_slo_targets",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "rte_gateway_sustained_downtime",
+    "rte_rollup_slo_daily",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "rodonaves-api"
+    ],
+    "tabelas": [
+     "rte_gateway_health",
+     "rte_slo_daily_snapshots",
+     "rte_slo_targets"
+    ],
+    "rpcs": [
+     "rte_gateway_sustained_downtime",
+     "rte_rollup_slo_daily"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "components/rodonaves"
+   ],
+   "depende_de_modulos": [
+    "hooks/auth",
+    "integrations/supabase",
+    "lib/rodonaves"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query"
+   ]
+  },
+  {
+   "modulo": "hooks/security",
+   "arquivos": 8,
+   "testes": 5,
+   "linhas": 1277,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAuditLogs",
+    "useAuth",
+    "useEntityHistory",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useGeoBlockingRuleMutations",
+    "useGeoBlockingRules",
+    "useIntegrationValidation",
+    "useRateLimitLogs",
+    "useReceiptAudit",
+    "useRecordHistory",
+    "useSecurityEvents",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [
+    "useAuditLogs",
+    "useRecordHistory",
+    "useEntityHistory",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useGeoBlockingRuleMutations",
+    "useGeoBlockingRules",
+    "useIntegrationValidation",
+    "useRateLimitLogs",
+    "useReceiptAudit",
+    "useSecurityEvents"
+   ],
+   "edges": [
+    "bitrix24-integration",
+    "check-rate-limit",
+    "geocode-address",
+    "lalamove-tracking",
+    "log-security-event",
+    "melhor-envio-api",
+    "rodonaves-api"
+   ],
+   "tabelas": [
+    "audit_logs",
+    "delivery_receipt_audit",
+    "feature_flags",
+    "geo_blocking_rules",
+    "ip_access_rules",
+    "profiles",
+    "rate_limit_logs",
+    "security_events",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [
+     "bitrix24-integration",
+     "check-rate-limit",
+     "geocode-address",
+     "lalamove-tracking",
+     "log-security-event",
+     "melhor-envio-api",
+     "rodonaves-api"
+    ],
+    "tabelas": [
+     "audit_logs",
+     "delivery_receipt_audit",
+     "feature_flags",
+     "geo_blocking_rules",
+     "ip_access_rules",
+     "profiles",
+     "rate_limit_logs",
+     "security_events"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/ai",
+    "components/audit",
+    "components/automation",
+    "components/common",
+    "components/security",
+    "components/shipping",
+    "hooks",
+    "hooks/gamification",
+    "hooks/logistics",
+    "hooks/notifications",
+    "lib",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "hooks/auth",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks/sla",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 122,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAuth",
+    "useSLAMetas",
+    "useSessaoEntreAbas"
+   ],
+   "hooks_definidos": [
+    "useSLAMetas"
+   ],
+   "edges": [],
+   "tabelas": [
+    "feature_flags",
+    "profiles",
+    "user_levels",
+    "user_panel_preferences",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "user_panel_preferences"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "hooks/logistics",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "hooks/auth",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query"
+   ]
+  },
+  {
+   "modulo": "hooks/system",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 105,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useNexusHealth"
+   ],
+   "hooks_definidos": [
+    "useNexusHealth"
+   ],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/dashboard",
+    "components/layout"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "hooks/ui",
+   "arquivos": 11,
+   "testes": 9,
+   "linhas": 1095,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAchievementNotifications",
+    "useAcoesDeListagem",
+    "useAuth",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useGamification",
+    "useGestoBordaEsquerda",
+    "useGlobalShortcuts",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useKeySequence",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useLinhasNavegaveis",
+    "useMediaQuery",
+    "useMenuTeclado",
+    "useNavigationHistory",
+    "useOnboarding",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "usePuxarParaAtualizar",
+    "useQRScanner",
+    "useSessaoEntreAbas",
+    "useShortcutsDialog",
+    "useTelemetriaAcoes",
+    "useToast",
+    "useTouchGestures",
+    "useVirtualTable"
+   ],
+   "hooks_definidos": [
+    "useIsMobile",
+    "useToast",
+    "useAcoesDeListagem",
+    "useGestoBordaEsquerda",
+    "useLinhasNavegaveis",
+    "useMenuTeclado",
+    "useOnboarding",
+    "usePuxarParaAtualizar",
+    "useQRScanner",
+    "useTouchGestures",
+    "useVirtualTable"
+   ],
+   "edges": [],
+   "tabelas": [
+    "achievements",
+    "error_events",
+    "feature_flags",
+    "profiles",
+    "reward_items",
+    "telemetry_logs",
+    "user_achievements",
+    "user_levels",
+    "user_onboarding",
+    "user_roles"
+   ],
+   "rpcs": [
+    "add_user_xp",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "user_onboarding"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/audit",
+    "components/coletas",
+    "components/common",
+    "components/layout",
+    "components/onboarding",
+    "components/scanner",
+    "components/search",
+    "components/security",
+    "components/transportadoras",
+    "components/ui",
+    "hooks",
+    "hooks/logistics",
+    "pages",
+    "pages/auth"
+   ],
+   "depende_de_modulos": [
+    "hooks/auth",
+    "hooks/common",
+    "hooks/gamification",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "@tanstack/react-virtual",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "integrations/lovable",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 33,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages/auth"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase"
+   ],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "integrations/supabase",
+   "arquivos": 2,
+   "testes": 0,
+   "linhas": 8020,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/admin",
+    "components/analytics",
+    "components/audit",
+    "components/auth",
+    "components/coletas",
+    "components/common",
+    "components/dashboard",
+    "components/freight",
+    "components/labels",
+    "components/layout",
+    "components/map",
+    "components/predictions",
+    "components/rodonaves",
+    "components/security",
+    "components/shipping",
+    "components/transportadoras",
+    "features/analytics",
+    "features/db-observability",
+    "features/preferences",
+    "features/telemetria",
+    "hooks/ai",
+    "hooks/analytics",
+    "hooks/auth",
+    "hooks/common",
+    "hooks/data",
+    "hooks/gamification",
+    "hooks/integrations",
+    "hooks/logistics",
+    "hooks/notifications",
+    "hooks/predictions",
+    "hooks/rodonaves",
+    "hooks/security",
+    "hooks/sla",
+    "hooks/system",
+    "hooks/ui",
+    "integrations/lovable",
+    "lib",
+    "pages",
+    "pages/auth",
+    "services/api",
+    "services/resilience",
+    "utils"
+   ],
+   "depende_de_modulos": [
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@supabase/supabase-js"
+   ]
+  },
+  {
+   "modulo": "lib",
+   "arquivos": 57,
+   "testes": 47,
+   "linhas": 4290,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAuth",
+    "useNavigationHistory",
+    "useReceiptAudit",
+    "useSessaoEntreAbas",
+    "useTelemetriaAcoes"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "alertas_custo",
+    "delivery_receipt_audit",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "notificacoes_custo",
+    "profiles",
+    "telemetry_logs",
+    "transportadoras",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_CD_ORIGEM_LAT",
+    "VITE_CD_ORIGEM_LNG",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "error_events",
+     "telemetry_logs"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/accessibility",
+    "components/ai",
+    "components/alertas",
+    "components/analytics",
+    "components/audit",
+    "components/auth",
+    "components/automation",
+    "components/box",
+    "components/coletas",
+    "components/common",
+    "components/dashboard",
+    "components/freight",
+    "components/integrations",
+    "components/layout",
+    "components/logistics",
+    "components/map",
+    "components/melhorenvio",
+    "components/notifications",
+    "components/onboarding",
+    "components/predictions",
+    "components/pwa",
+    "components/reports",
+    "components/rodonaves",
+    "components/search",
+    "components/security",
+    "components/shipping",
+    "components/transportadoras",
+    "components/ui",
+    "features/db-observability",
+    "features/preferences",
+    "features/telemetria",
+    "hooks/analytics",
+    "hooks/auth",
+    "hooks/common",
+    "hooks/data",
+    "hooks/gamification",
+    "hooks/integrations",
+    "hooks/logistics",
+    "hooks/notifications",
+    "hooks/predictions",
+    "hooks/security",
+    "hooks/sla",
+    "hooks/system",
+    "hooks/ui",
+    "integrations/supabase",
+    "pages",
+    "pages/conciliacao",
+    "pages/ranking",
+    "services/api"
+   ],
+   "depende_de_modulos": [
+    "components/layout",
+    "hooks/common",
+    "hooks/logistics",
+    "hooks/security",
+    "integrations/supabase"
+   ],
+   "pacotes_externos": [
+    "clsx",
+    "date-fns",
+    "jspdf",
+    "jspdf-autotable",
+    "maplibre-gl",
+    "papaparse",
+    "tailwind-merge",
+    "xlsx",
+    "zod"
+   ]
+  },
+  {
+   "modulo": "lib/predictions",
+   "arquivos": 7,
+   "testes": 7,
+   "linhas": 786,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/predictions",
+    "hooks/logistics",
+    "hooks/predictions"
+   ],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "lib/rodonaves",
+   "arquivos": 13,
+   "testes": 12,
+   "linhas": 2035,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/freight",
+    "components/rodonaves",
+    "hooks/logistics",
+    "hooks/rodonaves"
+   ],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "lib/schemas",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 25,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [],
+   "pacotes_externos": [
+    "zod"
+   ]
+  },
+  {
+   "modulo": "pages",
+   "arquivos": 73,
+   "testes": 32,
+   "linhas": 34940,
+   "itens_menu": [
+    "ADR",
+    "Alertas Custo",
+    "Analytics",
+    "Auditoria",
+    "Automação Regras",
+    "Bitrix24 CRM",
+    "Calendário",
+    "Central de rastreamento",
+    "Central Rastreamento",
+    "Clientes",
+    "Coletas",
+    "Coletas Compras",
+    "Conciliação",
+    "Conciliação Auto",
+    "Configuração de Frete",
+    "Conquistas",
+    "Cotação e Despacho",
+    "Cotação Frete",
+    "Cotação Multi-Canal",
+    "Custos Logísticos",
+    "Dashboard",
+    "Dashboard Cotações",
+    "Dashboard SLA",
+    "Documentação API",
+    "Envios",
+    "Envios Clientes",
+    "Executivo",
+    "Exportação",
+    "Fornecedores",
+    "Fretes Internos",
+    "Gestão de BOX",
+    "Importação Massa",
+    "Importar em massa",
+    "Início",
+    "Integrações de Transportadoras",
+    "Inteligência Frete",
+    "Ir para coletas",
+    "Kanban Entregas",
+    "Limite de Requisições",
+    "Lixeira",
+    "Logística Reversa",
+    "Loja",
+    "Mapa de Rotas",
+    "Melhor Envio",
+    "Notificações",
+    "Ocorrências",
+    "Painel OTIF",
+    "Painel SLA",
+    "Pendências",
+    "Ranking",
+    "Rastreamento Motorista",
+    "Relatório PDF",
+    "Relatórios",
+    "Reset Senha",
+    "Rodonaves RTE",
+    "Rotas",
+    "Rotas por transportadora",
+    "Segurança",
+    "Telemetria",
+    "Transportadoras",
+    "Usuários",
+    "Webhooks de Integração",
+    "Custos",
+    "BOX",
+    "Despachos",
+    "Rastreamento",
+    "Cotação",
+    "Mapa",
+    "Configurações",
+    "OTIF",
+    "SLA"
+   ],
+   "telas": [
+    "/",
+    "/*",
+    "/admin/adr",
+    "/admin/telemetria",
+    "/alertas-custo",
+    "/analytics",
+    "/aprovacao-reset-senha",
+    "/auditoria",
+    "/auth",
+    "/automacao-regras",
+    "/bitrix24",
+    "/calendario",
+    "/central-rastreamento",
+    "/clientes",
+    "/coletas",
+    "/coletas/:id",
+    "/conciliacao",
+    "/conciliacao-automatica",
+    "/config-frete",
+    "/configuracoes",
+    "/conquistas",
+    "/cotacao-frete",
+    "/cotacao-multicanal",
+    "/custos",
+    "/dashboard-cotacoes",
+    "/dashboard-executivo",
+    "/despachos",
+    "/documentacao-api",
+    "/entregas",
+    "/entregas/:id",
+    "/envios",
+    "/envios/:id",
+    "/exportacao",
+    "/fornecedores",
+    "/fretes-internos",
+    "/gerenciamento-usuarios",
+    "/gestao-box",
+    "/gestao-rodonaves",
+    "/importacao-massa",
+    "/integracoes-transportadoras",
+    "/inteligencia-frete",
+    "/kanban-entregas",
+    "/limite-requisicoes",
+    "/lixeira",
+    "/logistica-reversa",
+    "/loja",
+    "/mapa",
+    "/mapa-rotas",
+    "/melhor-envio",
+    "/notificacoes",
+    "/ocorrencias",
+    "/ocorrencias/:id",
+    "/painel-otif",
+    "/painel-sla",
+    "/pendencias",
+    "/perfil",
+    "/ranking",
+    "/rastreamento",
+    "/rastreamento-motorista",
+    "/rastreamento/:id",
+    "/rastrear",
+    "/relatorio-pdf",
+    "/relatorios",
+    "/reset-password",
+    "/rotas-transportadoras",
+    "/seguranca",
+    "/sla-dashboard",
+    "/transportadoras",
+    "/webhooks"
+   ],
+   "rotas_http": [],
+   "componentes": 68,
+   "hooks_locais": [
+    "useAccuracyMetaAudit",
+    "useAccuracyMetaCycle",
+    "useAchievementNotifications",
+    "useAcoesDeListagem",
+    "useAnalytics",
+    "useApiStatus",
+    "useApplyRemediation",
+    "useAudioFeedback",
+    "useAuditLogs",
+    "useAuth",
+    "useAutomationAuditLogs",
+    "useBiometricAnomalies",
+    "useBitrixConfig",
+    "useBoxManagement",
+    "useBreachDays",
+    "useBusinessRuleEngine",
+    "useBusinessRules",
+    "useCarrierAccuracy",
+    "useCarrierRankings",
+    "useChannelHealth",
+    "useClientWebhooks",
+    "useClimaAtual",
+    "useComentariosConfusao",
+    "useComments",
+    "useConciliacao",
+    "useConfirm",
+    "useConfirmExit",
+    "useContractHealth",
+    "useCopiarLinkDaVisao",
+    "useCostAlerts",
+    "useCotacaoEmail",
+    "useCotacoesFrete",
+    "useCotacoesMulticanal",
+    "useDashboardData",
+    "useDashboardMetrics",
+    "useDashboardWidgets",
+    "useDateFormatter",
+    "useDebounce",
+    "useDebouncedEffect",
+    "useDelayPrediction",
+    "useDeletedRecords",
+    "useDeliveryRoutes",
+    "useDespacharCotacao",
+    "useDestaqueAlterado",
+    "useDestinoPosLogin",
+    "useDeviceSessions",
+    "useDialogQueryParam",
+    "useDirtyDialogGuard",
+    "useDocumentUpload",
+    "useDrillDown",
+    "useEditarAlertaCusto",
+    "useEntityHistory",
+    "useEventosNavegacao",
+    "useEvolutionWhatsApp",
+    "useExcluirOcorrencia",
+    "useExecutiveMetrics",
+    "useExport",
+    "useExternalDbBridge",
+    "useFavoriteMetrics",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useFilaPendencias",
+    "useFilters",
+    "useFiltersNaUrl",
+    "useFocoPrimeiraFalha",
+    "useFreightIntelligence",
+    "useFreightQuotation",
+    "useGamification",
+    "useGatewayHealth",
+    "useGeoBlockingRuleMutations",
+    "useGeoBlockingRules",
+    "useGeocoding",
+    "useGestoBordaEsquerda",
+    "useGlobalHealthScore",
+    "useGlobalSearch",
+    "useGlobalShortcuts",
+    "useHistoricoChat",
+    "useImageUpload",
+    "useIntegrationValidation",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useKPIBenchmark",
+    "useKeySequence",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useLalamoveOrders",
+    "useLalamoveTracking",
+    "useLgpdErase",
+    "useLinhasNavegaveis",
+    "useLocalStorage",
+    "useLogisticaReversaReal",
+    "useLogisticsCalendar",
+    "useLogisticsCosts",
+    "useLogisticsIntelligence",
+    "useMFA",
+    "useMapIntelligence",
+    "useMapWeatherSync",
+    "useMarcosNavegacao",
+    "useMediaQuery",
+    "useMelhorEnvio",
+    "useMenuTeclado",
+    "useMitigationActions",
+    "useNavigationHistory",
+    "useNewDeviceDetection",
+    "useNexusHealth",
+    "useNotificacoesPage",
+    "useNotificacoesRealtime",
+    "useNotificationBadge",
+    "useNotificationPreferences",
+    "useNotifications",
+    "useOfflineSync",
+    "useOnboarding",
+    "useOnlineStatus",
+    "useOrdenacaoNaUrl",
+    "usePWAInstall",
+    "usePaginacaoNaUrl",
+    "usePagination",
+    "usePerformanceMonitor",
+    "usePeriodoNaUrl",
+    "usePermissions",
+    "usePredictionAccuracy",
+    "usePredictionAccuracyDaily",
+    "usePredictionAccuracySettings",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "usePrefetch",
+    "usePushNotifications",
+    "usePuxarParaAtualizar",
+    "useQRScanner",
+    "useQuotationFlow",
+    "useRateLimitLogs",
+    "useRealtime",
+    "useReceiptAudit",
+    "useRecentAlerts",
+    "useRecordHistory",
+    "useReducedMotion",
+    "useRemediationActions",
+    "useRemediationMttr",
+    "useRemediationSuggestions",
+    "useRenovarLinkDocumento",
+    "useRevalidarAoVoltarParaAba",
+    "useRewardDeliveries",
+    "useRewardPurchases",
+    "useRodonavesTracking",
+    "useRole",
+    "useRootCauseAnalysis",
+    "useRuleExecutionLogs",
+    "useRuleTriggers",
+    "useSLAAlerts",
+    "useSLAMetas",
+    "useSLAMetrics",
+    "useSLANotifications",
+    "useSLOSnapshots",
+    "useSLOTargets",
+    "useSaudeTransportadoras",
+    "useScheduledReports",
+    "useSecurityEvents",
+    "useSecurityPushNotifications",
+    "useSelection",
+    "useSessaoEntreAbas",
+    "useSessionTimeout",
+    "useShortcutsDialog",
+    "useSmartAlerts",
+    "useSmartCarrierSelection",
+    "useSoftDelete",
+    "useSorting",
+    "useTabNaUrl",
+    "useTelemetriaAcoes",
+    "useTelemetry",
+    "useTimezone",
+    "useToast",
+    "useTouchGestures",
+    "useTrackingAlerts",
+    "useTrackingAnalytics",
+    "useTransportadoraPerformance",
+    "useTransportadoraRotas",
+    "useUnifiedTracking",
+    "useUpdateRemediationStatus",
+    "useUrlState",
+    "useUserPreferences",
+    "useVinculosReversa",
+    "useVirtualTable",
+    "useWebAuthn",
+    "useWebhookEventsProcessed",
+    "useWhatsAppNotification"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "accuracy-weekly-digest",
+    "ai-logistics-assistant",
+    "bitrix24-integration",
+    "carrier-gateway",
+    "carrier-webhook-receiver",
+    "check-password-breach",
+    "check-rate-limit",
+    "evolution-whatsapp",
+    "execute-protocol",
+    "external-db-bridge",
+    "geocode-address",
+    "get-weather-data",
+    "health-check",
+    "lalamove-api",
+    "lalamove-tracking",
+    "lgpd-erase-user",
+    "log-login-attempt",
+    "log-security-event",
+    "melhor-envio-api",
+    "new-device-alert",
+    "nexus-auto-healing",
+    "nexus-webhook-receiver",
+    "normalize-freight-response",
+    "ocr-receipt-processor",
+    "predict-delays",
+    "push-send",
+    "resend-email",
+    "rodonaves-api",
+    "scheduled-reports",
+    "secure-store",
+    "send-cotacao-email",
+    "send-password-reset",
+    "smart-carrier-selection",
+    "validate-login",
+    "webhook-status",
+    "whatsapp-notification"
+   ],
+   "tabelas": [
+    "achievements",
+    "ai_chat_messages",
+    "ai_delay_predictions",
+    "alertas_custo",
+    "architecture_decisions",
+    "audit_logs",
+    "automation_audit_logs",
+    "bio_sync_alert_rules",
+    "bio_sync_telemetry",
+    "bitrix_sync_config",
+    "bitrix_sync_logs",
+    "business_rules",
+    "business_rules_config",
+    "carrier_rankings",
+    "client_webhooks",
+    "clientes",
+    "coletas",
+    "comments",
+    "conciliacao_itens_importados",
+    "conciliacoes",
+    "cotacoes_frete",
+    "cotacoes_multicanal",
+    "delay_predictions_history",
+    "delivery_receipt_audit",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "fornecedores",
+    "freight_decisions",
+    "freight_integration_mappings",
+    "freight_selection_rules",
+    "freight_webhooks",
+    "fretes_internos",
+    "geo_access_rules",
+    "geo_blocked_attempts",
+    "geo_blocking_rules",
+    "geo_blocking_settings",
+    "ip_access_rules",
+    "kanban_history",
+    "known_devices",
+    "login_attempts",
+    "logistica_reversa",
+    "mitigation_actions",
+    "nexus_tactical_logs",
+    "notificacoes_custo",
+    "notifications",
+    "ocorrencias",
+    "password_reset_requests",
+    "performance_metrics",
+    "permissions",
+    "prediction_accuracy_settings",
+    "profiles",
+    "push_subscriptions",
+    "query_telemetry",
+    "rastreamento_alertas",
+    "rastreamento_historico",
+    "rate_limit_logs",
+    "remediation_actions",
+    "reward_items",
+    "reward_purchases",
+    "risk_zones",
+    "role_permissions",
+    "rte_gateway_health",
+    "rte_slo_daily_snapshots",
+    "rte_slo_targets",
+    "rule_execution_logs",
+    "security_events",
+    "sla_alerts",
+    "system_heartbeat",
+    "tabelas_frete",
+    "telemetry_logs",
+    "transportadora_rotas",
+    "transportadoras",
+    "user_achievements",
+    "user_levels",
+    "user_notification_preferences",
+    "user_onboarding",
+    "user_panel_preferences",
+    "user_roles",
+    "user_sessions",
+    "v_prediction_accuracy",
+    "v_prediction_accuracy_by_carrier",
+    "v_prediction_accuracy_daily",
+    "v_prediction_accuracy_daily_carrier",
+    "webauthn_challenges",
+    "webauthn_credentials",
+    "webhook_deliveries",
+    "webhook_events_processed",
+    "webhook_inbound_failures"
+   ],
+   "rpcs": [
+    "add_user_xp",
+    "contract_health_summary",
+    "count_prediction_breach_days",
+    "count_prediction_breach_days_bulk",
+    "fn_registrar_leitura_pii",
+    "get_carrier_performance_stats",
+    "get_dashboard_metrics",
+    "get_leaderboard",
+    "get_monthly_analytics",
+    "get_public_tracking",
+    "get_user_permissions",
+    "is_public_tracking_enabled",
+    "purchase_reward",
+    "rte_gateway_sustained_downtime",
+    "rte_rollup_slo_daily",
+    "update_user_streak"
+   ],
+   "buckets": [
+    "avatars",
+    "documents"
+   ],
+   "canais_realtime": [
+    "health-ping",
+    "presence-health",
+    "raw_responses",
+    "realtime:${config.table}:${multiTopicId}",
+    "system-health-check",
+    "tactical-logs"
+   ],
+   "env": [
+    "VITE_CD_ORIGEM_LAT",
+    "VITE_CD_ORIGEM_LNG",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin",
+    "assistant",
+    "user"
+   ],
+   "diretos": {
+    "edges": [
+     "ai-logistics-assistant",
+     "bitrix24-integration",
+     "carrier-webhook-receiver",
+     "check-password-breach",
+     "geocode-address",
+     "get-weather-data",
+     "lalamove-api",
+     "lgpd-erase-user",
+     "melhor-envio-api",
+     "nexus-webhook-receiver",
+     "normalize-freight-response",
+     "predict-delays",
+     "resend-email",
+     "rodonaves-api",
+     "secure-store",
+     "send-password-reset",
+     "smart-carrier-selection",
+     "webhook-status"
+    ],
+    "tabelas": [
+     "architecture_decisions",
+     "audit_logs",
+     "bio_sync_alert_rules",
+     "bio_sync_telemetry",
+     "bitrix_sync_logs",
+     "business_rules_config",
+     "clientes",
+     "coletas",
+     "conciliacao_itens_importados",
+     "cotacoes_frete",
+     "entregas",
+     "fornecedores",
+     "freight_integration_mappings",
+     "freight_selection_rules",
+     "fretes_internos",
+     "kanban_history",
+     "nexus_tactical_logs",
+     "notifications",
+     "ocorrencias",
+     "password_reset_requests",
+     "performance_metrics",
+     "profiles",
+     "query_telemetry",
+     "reward_items",
+     "transportadoras",
+     "user_levels",
+     "user_roles"
+    ],
+    "rpcs": [
+     "get_carrier_performance_stats",
+     "get_leaderboard",
+     "get_public_tracking",
+     "is_public_tracking_enabled",
+     "purchase_reward"
+    ]
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [
+    "components/admin",
+    "components/ai",
+    "components/alertas",
+    "components/analytics",
+    "components/audit",
+    "components/automation",
+    "components/box",
+    "components/coletas",
+    "components/common",
+    "components/dashboard",
+    "components/envios",
+    "components/freight",
+    "components/integrations",
+    "components/labels",
+    "components/layout",
+    "components/logistics",
+    "components/map",
+    "components/melhorenvio",
+    "components/notifications",
+    "components/onboarding",
+    "components/predictions",
+    "components/reports",
+    "components/rewards",
+    "components/rodonaves",
+    "components/scanner",
+    "components/security",
+    "components/shipping",
+    "components/transportadoras",
+    "components/ui",
+    "features/incidents",
+    "features/preferences",
+    "features/telemetria",
+    "hooks",
+    "hooks/analytics",
+    "hooks/auth",
+    "hooks/common",
+    "hooks/data",
+    "hooks/gamification",
+    "hooks/integrations",
+    "hooks/logistics",
+    "hooks/notifications",
+    "hooks/security",
+    "hooks/sla",
+    "hooks/ui",
+    "integrations/supabase",
+    "lib",
+    "pages/admin-telemetria",
+    "pages/aprovacao-reset",
+    "pages/auth",
+    "pages/conciliacao",
+    "pages/cotacao-multicanal",
+    "pages/dashboard-cotacoes",
+    "pages/ranking",
+    "services/api"
+   ],
+   "pacotes_externos": [
+    "@hello-pangea/dnd",
+    "@tanstack/react-query",
+    "date-fns",
+    "framer-motion",
+    "jspdf",
+    "jspdf-autotable",
+    "lucide-react",
+    "maplibre-gl",
+    "qrcode.react",
+    "react-confetti",
+    "react-day-picker",
+    "react-map-gl",
+    "react-router-dom",
+    "react-use",
+    "recharts",
+    "sonner",
+    "zod"
+   ]
+  },
+  {
+   "modulo": "pages/__tests__",
+   "arquivos": 0,
+   "testes": 8,
+   "linhas": 0,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "pages/admin",
+   "arquivos": 2,
+   "testes": 1,
+   "linhas": 456,
+   "itens_menu": [
+    "Portão de Qualidade",
+    "Saúde do Banco"
+   ],
+   "telas": [
+    "/admin/portao-qualidade",
+    "/admin/saude-banco"
+   ],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAchievementNotifications",
+    "useActiveSessions",
+    "useApiStatus",
+    "useApplyIndexProposal",
+    "useApplyRemediation",
+    "useAuth",
+    "useAutovacuumHealth",
+    "useBloatHotspots",
+    "useCacheHitRatios",
+    "useCancelQuery",
+    "useCapacityForecast",
+    "useCopiarLinkDaVisao",
+    "useCronJobs",
+    "useDbRegressionAlerts",
+    "useDbRegressions",
+    "useDuplicateIndexes",
+    "useExtensionsAudit",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useFilaPendencias",
+    "useGamification",
+    "useGestoBordaEsquerda",
+    "useGlobalHealthScore",
+    "useGlobalSearch",
+    "useGlobalShortcuts",
+    "useHealthAnomalies",
+    "useHealthScoreHistory",
+    "useHealthScoreRegression",
+    "useHealthSnapshots",
+    "useHistoricoChat",
+    "useIndexProposals",
+    "useIndexRoi",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useKeySequence",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useLinhasNavegaveis",
+    "useLoadHeatmap",
+    "useLockConflicts",
+    "useLongRunningQueries",
+    "useMaintenanceWindows",
+    "useMeasureIndexImpact",
+    "useMediaQuery",
+    "useMenuTeclado",
+    "useNavigationHistory",
+    "useNexusHealth",
+    "useNotificationBadge",
+    "useNotificationPreferences",
+    "useNotifications",
+    "useOfflineSync",
+    "useOnboarding",
+    "useOnlineStatus",
+    "usePWAInstall",
+    "usePerformanceMonitor",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "usePrefetch",
+    "useProposeIndex",
+    "usePuxarParaAtualizar",
+    "useQRScanner",
+    "useQueryDetail",
+    "useQueryIndexSuggestion",
+    "useRecalcularSlo",
+    "useRejectIndexProposal",
+    "useRemediationActions",
+    "useRemediationMttr",
+    "useRemediationSuggestions",
+    "useReplicationStatus",
+    "useRlsAudit",
+    "useSLANotifications",
+    "useSeqScanHotspots",
+    "useServicesHealth",
+    "useSessaoEntreAbas",
+    "useShortcutsDialog",
+    "useSloDaily",
+    "useSmartAlerts",
+    "useSystemIntegrityLogs",
+    "useTableCoaccess",
+    "useTelemetriaAcoes",
+    "useTelemetry",
+    "useTempFileStats",
+    "useToast",
+    "useTopQueries",
+    "useTopTablesBySize",
+    "useTouchGestures",
+    "useTransactionHealth",
+    "useUnindexedForeignKeys",
+    "useUnusedIndexes",
+    "useUpdateRemediationStatus",
+    "useUserPreferences",
+    "useWalHealth",
+    "useWraparoundStatus"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "ai-logistics-assistant",
+    "health",
+    "health-check",
+    "log-security-event",
+    "nexus-auto-healing"
+   ],
+   "tabelas": [
+    "achievements",
+    "ai_chat_messages",
+    "audit_logs",
+    "clientes",
+    "coletas",
+    "db_health_snapshots",
+    "db_slo_daily",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "fornecedores",
+    "notifications",
+    "profiles",
+    "remediation_actions",
+    "reward_items",
+    "system_integrity_logs",
+    "telemetry_logs",
+    "transportadoras",
+    "user_achievements",
+    "user_levels",
+    "user_notification_preferences",
+    "user_onboarding",
+    "user_panel_preferences",
+    "user_roles"
+   ],
+   "rpcs": [
+    "add_user_xp",
+    "cancel_long_running_query",
+    "compute_db_slo_for",
+    "get_bloat_hotspots",
+    "get_cache_hit_ratios",
+    "get_duplicate_indexes",
+    "get_health_anomalies_fast",
+    "get_lock_conflicts",
+    "get_long_running_queries",
+    "get_query_regressions_fast",
+    "get_replication_status",
+    "get_seq_scan_hotspots",
+    "get_table_coaccess_graph",
+    "get_temp_file_stats",
+    "get_transaction_health",
+    "get_unindexed_foreign_keys",
+    "get_unused_indexes",
+    "get_wal_health",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "db-regression-alerts-${user.id}",
+    "health-ping",
+    "system-health-check"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin",
+    "assistant",
+    "user"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [
+    "components/common",
+    "components/layout",
+    "components/ui",
+    "features/db-observability"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "pages/admin-telemetria",
+   "arquivos": 3,
+   "testes": 0,
+   "linhas": 267,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 3,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "pages/aprovacao-reset",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 158,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useLinhasNavegaveis",
+    "useMediaQuery",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "usePuxarParaAtualizar"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "pages/auth",
+   "arquivos": 5,
+   "testes": 0,
+   "linhas": 1104,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 4,
+   "hooks_locais": [
+    "useDebounce",
+    "useToast"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "check-password-breach",
+    "log-login-attempt",
+    "validate-login"
+   ],
+   "tabelas": [
+    "password_reset_requests"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [
+     "log-login-attempt",
+     "validate-login"
+    ],
+    "tabelas": [
+     "password_reset_requests"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/auth",
+    "components/ui",
+    "hooks/ui",
+    "integrations/lovable",
+    "integrations/supabase"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react",
+    "zod"
+   ]
+  },
+  {
+   "modulo": "pages/conciliacao",
+   "arquivos": 4,
+   "testes": 0,
+   "linhas": 655,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 3,
+   "hooks_locais": [
+    "useAchievementNotifications",
+    "useAnalytics",
+    "useApiStatus",
+    "useAudioFeedback",
+    "useAuditLogs",
+    "useAuth",
+    "useBiometricAnomalies",
+    "useBoxManagement",
+    "useBusinessRuleEngine",
+    "useBusinessRules",
+    "useClientWebhooks",
+    "useComments",
+    "useConciliacao",
+    "useConfirm",
+    "useConfirmExit",
+    "useCotacoesFrete",
+    "useDashboardData",
+    "useDashboardMetrics",
+    "useDashboardWidgets",
+    "useDateFormatter",
+    "useDelayPrediction",
+    "useDestinoPosLogin",
+    "useDeviceSessions",
+    "useDocumentUpload",
+    "useDrillDown",
+    "useEntityHistory",
+    "useExecutiveMetrics",
+    "useExport",
+    "useExternalDbBridge",
+    "useFavoriteMetrics",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useFilters",
+    "useFreightIntelligence",
+    "useFreightQuotation",
+    "useGamification",
+    "useGlobalSearch",
+    "useGlobalShortcuts",
+    "useImageUpload",
+    "useIntegrationValidation",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useKeySequence",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useLalamoveOrders",
+    "useLinhasNavegaveis",
+    "useLogisticsIntelligence",
+    "useMFA",
+    "useMapWeatherSync",
+    "useMediaQuery",
+    "useMelhorEnvio",
+    "useNavigationHistory",
+    "useNewDeviceDetection",
+    "useNotificationBadge",
+    "useNotificationPreferences",
+    "useNotifications",
+    "useOfflineSync",
+    "useOnboarding",
+    "useOnlineStatus",
+    "usePagination",
+    "usePerformanceMonitor",
+    "usePeriodoNaUrl",
+    "usePermissions",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "usePrefetch",
+    "usePuxarParaAtualizar",
+    "useQRScanner",
+    "useQuotationFlow",
+    "useRateLimitLogs",
+    "useRealtime",
+    "useRecentAlerts",
+    "useRecordHistory",
+    "useRevalidarAoVoltarParaAba",
+    "useRewardPurchases",
+    "useRodonavesTracking",
+    "useRole",
+    "useRuleTriggers",
+    "useSLAMetas",
+    "useSLAMetrics",
+    "useSLANotifications",
+    "useSecurityEvents",
+    "useSecurityPushNotifications",
+    "useSessaoEntreAbas",
+    "useSessionTimeout",
+    "useShortcutsDialog",
+    "useSmartAlerts",
+    "useSmartCarrierSelection",
+    "useSoftDelete",
+    "useSorting",
+    "useTelemetriaAcoes",
+    "useTelemetry",
+    "useTimezone",
+    "useToast",
+    "useTouchGestures",
+    "useTransportadoraPerformance",
+    "useUnifiedTracking",
+    "useUrlState",
+    "useVirtualTable",
+    "useWebAuthn",
+    "useWhatsAppNotification"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "bitrix24-integration",
+    "check-rate-limit",
+    "evolution-whatsapp",
+    "external-db-bridge",
+    "geocode-address",
+    "lalamove-api",
+    "lalamove-tracking",
+    "log-security-event",
+    "melhor-envio-api",
+    "new-device-alert",
+    "predict-delays",
+    "push-send",
+    "resend-email",
+    "rodonaves-api",
+    "scheduled-reports",
+    "smart-carrier-selection",
+    "whatsapp-notification"
+   ],
+   "tabelas": [
+    "achievements",
+    "ai_delay_predictions",
+    "alertas_custo",
+    "audit_logs",
+    "bio_sync_telemetry",
+    "business_rules",
+    "client_webhooks",
+    "clientes",
+    "coletas",
+    "comments",
+    "conciliacao_itens_importados",
+    "conciliacoes",
+    "cotacoes_frete",
+    "cotacoes_multicanal",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "fornecedores",
+    "freight_selection_rules",
+    "fretes_internos",
+    "ip_access_rules",
+    "kanban_history",
+    "known_devices",
+    "logistica_reversa",
+    "notificacoes_custo",
+    "notifications",
+    "ocorrencias",
+    "performance_metrics",
+    "profiles",
+    "push_subscriptions",
+    "rastreamento_alertas",
+    "rastreamento_historico",
+    "rate_limit_logs",
+    "reward_items",
+    "reward_purchases",
+    "risk_zones",
+    "rule_execution_logs",
+    "security_events",
+    "sla_alerts",
+    "tabelas_frete",
+    "telemetry_logs",
+    "transportadora_rotas",
+    "transportadoras",
+    "user_achievements",
+    "user_levels",
+    "user_notification_preferences",
+    "user_onboarding",
+    "user_panel_preferences",
+    "user_roles",
+    "user_sessions",
+    "webauthn_challenges",
+    "webauthn_credentials",
+    "webhook_deliveries",
+    "webhook_inbound_failures"
+   ],
+   "rpcs": [
+    "add_user_xp",
+    "get_dashboard_metrics",
+    "get_monthly_analytics",
+    "get_user_permissions",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "realtime:${config.table}:${multiTopicId}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "jspdf",
+    "jspdf-autotable",
+    "lucide-react",
+    "sonner",
+    "xlsx"
+   ]
+  },
+  {
+   "modulo": "pages/cotacao-multicanal",
+   "arquivos": 4,
+   "testes": 1,
+   "linhas": 391,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 3,
+   "hooks_locais": [
+    "useAchievementNotifications",
+    "useAnalytics",
+    "useApiStatus",
+    "useAudioFeedback",
+    "useAuditLogs",
+    "useAuth",
+    "useBiometricAnomalies",
+    "useBoxManagement",
+    "useBusinessRuleEngine",
+    "useBusinessRules",
+    "useClientWebhooks",
+    "useComments",
+    "useConciliacao",
+    "useConfirm",
+    "useConfirmExit",
+    "useCotacoesFrete",
+    "useDashboardData",
+    "useDashboardMetrics",
+    "useDashboardWidgets",
+    "useDateFormatter",
+    "useDelayPrediction",
+    "useDestinoPosLogin",
+    "useDeviceSessions",
+    "useDocumentUpload",
+    "useDrillDown",
+    "useEntityHistory",
+    "useExecutiveMetrics",
+    "useExport",
+    "useExternalDbBridge",
+    "useFavoriteMetrics",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useFilters",
+    "useFreightIntelligence",
+    "useFreightQuotation",
+    "useGamification",
+    "useGlobalSearch",
+    "useGlobalShortcuts",
+    "useImageUpload",
+    "useIntegrationValidation",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useKeySequence",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useLalamoveOrders",
+    "useLinhasNavegaveis",
+    "useLogisticsIntelligence",
+    "useMFA",
+    "useMapWeatherSync",
+    "useMediaQuery",
+    "useMelhorEnvio",
+    "useNavigationHistory",
+    "useNewDeviceDetection",
+    "useNotificationBadge",
+    "useNotificationPreferences",
+    "useNotifications",
+    "useOfflineSync",
+    "useOnboarding",
+    "useOnlineStatus",
+    "usePagination",
+    "usePerformanceMonitor",
+    "usePeriodoNaUrl",
+    "usePermissions",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "usePrefetch",
+    "usePuxarParaAtualizar",
+    "useQRScanner",
+    "useQuotationFlow",
+    "useRateLimitLogs",
+    "useRealtime",
+    "useRecentAlerts",
+    "useRecordHistory",
+    "useRevalidarAoVoltarParaAba",
+    "useRewardPurchases",
+    "useRodonavesTracking",
+    "useRole",
+    "useRuleTriggers",
+    "useSLAMetas",
+    "useSLAMetrics",
+    "useSLANotifications",
+    "useSecurityEvents",
+    "useSecurityPushNotifications",
+    "useSessaoEntreAbas",
+    "useSessionTimeout",
+    "useShortcutsDialog",
+    "useSmartAlerts",
+    "useSmartCarrierSelection",
+    "useSoftDelete",
+    "useSorting",
+    "useTelemetriaAcoes",
+    "useTelemetry",
+    "useTimezone",
+    "useToast",
+    "useTouchGestures",
+    "useTransportadoraPerformance",
+    "useUnifiedTracking",
+    "useUrlState",
+    "useVirtualTable",
+    "useWebAuthn",
+    "useWhatsAppNotification"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "bitrix24-integration",
+    "check-rate-limit",
+    "evolution-whatsapp",
+    "external-db-bridge",
+    "geocode-address",
+    "lalamove-api",
+    "lalamove-tracking",
+    "log-security-event",
+    "melhor-envio-api",
+    "new-device-alert",
+    "predict-delays",
+    "push-send",
+    "resend-email",
+    "rodonaves-api",
+    "scheduled-reports",
+    "smart-carrier-selection",
+    "whatsapp-notification"
+   ],
+   "tabelas": [
+    "achievements",
+    "ai_delay_predictions",
+    "alertas_custo",
+    "audit_logs",
+    "bio_sync_telemetry",
+    "business_rules",
+    "client_webhooks",
+    "clientes",
+    "coletas",
+    "comments",
+    "conciliacao_itens_importados",
+    "conciliacoes",
+    "cotacoes_frete",
+    "cotacoes_multicanal",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "fornecedores",
+    "freight_selection_rules",
+    "fretes_internos",
+    "ip_access_rules",
+    "kanban_history",
+    "known_devices",
+    "logistica_reversa",
+    "notificacoes_custo",
+    "notifications",
+    "ocorrencias",
+    "performance_metrics",
+    "profiles",
+    "push_subscriptions",
+    "rastreamento_alertas",
+    "rastreamento_historico",
+    "rate_limit_logs",
+    "reward_items",
+    "reward_purchases",
+    "risk_zones",
+    "rule_execution_logs",
+    "security_events",
+    "sla_alerts",
+    "tabelas_frete",
+    "telemetry_logs",
+    "transportadora_rotas",
+    "transportadoras",
+    "user_achievements",
+    "user_levels",
+    "user_notification_preferences",
+    "user_onboarding",
+    "user_panel_preferences",
+    "user_roles",
+    "user_sessions",
+    "webauthn_challenges",
+    "webauthn_credentials",
+    "webhook_deliveries",
+    "webhook_inbound_failures"
+   ],
+   "rpcs": [
+    "add_user_xp",
+    "get_dashboard_metrics",
+    "get_monthly_analytics",
+    "get_user_permissions",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "realtime:${config.table}:${multiTopicId}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/common",
+    "components/ui",
+    "hooks",
+    "hooks/logistics"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "pages/dashboard-cotacoes",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 83,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useAchievementNotifications",
+    "useAnalytics",
+    "useApiStatus",
+    "useAudioFeedback",
+    "useAuditLogs",
+    "useAuth",
+    "useBiometricAnomalies",
+    "useBoxManagement",
+    "useBusinessRuleEngine",
+    "useBusinessRules",
+    "useClientWebhooks",
+    "useComments",
+    "useConciliacao",
+    "useConfirm",
+    "useConfirmExit",
+    "useCotacoesFrete",
+    "useDashboardData",
+    "useDashboardMetrics",
+    "useDashboardWidgets",
+    "useDateFormatter",
+    "useDelayPrediction",
+    "useDestinoPosLogin",
+    "useDeviceSessions",
+    "useDocumentUpload",
+    "useDrillDown",
+    "useEntityHistory",
+    "useExecutiveMetrics",
+    "useExport",
+    "useExternalDbBridge",
+    "useFavoriteMetrics",
+    "useFeatureFlag",
+    "useFeatureFlags",
+    "useFeatureFlagsAdmin",
+    "useFilters",
+    "useFreightIntelligence",
+    "useFreightQuotation",
+    "useGamification",
+    "useGlobalSearch",
+    "useGlobalShortcuts",
+    "useImageUpload",
+    "useIntegrationValidation",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useKeySequence",
+    "useKeyboardShortcut",
+    "useKeyboardShortcuts",
+    "useLalamoveOrders",
+    "useLogisticsIntelligence",
+    "useMFA",
+    "useMapWeatherSync",
+    "useMediaQuery",
+    "useMelhorEnvio",
+    "useNavigationHistory",
+    "useNewDeviceDetection",
+    "useNotificationBadge",
+    "useNotificationPreferences",
+    "useNotifications",
+    "useOfflineSync",
+    "useOnboarding",
+    "useOnlineStatus",
+    "usePagination",
+    "usePerformanceMonitor",
+    "usePeriodoNaUrl",
+    "usePermissions",
+    "usePrefersDarkMode",
+    "usePrefersReducedMotion",
+    "usePrefetch",
+    "useQRScanner",
+    "useQuotationFlow",
+    "useRateLimitLogs",
+    "useRealtime",
+    "useRecentAlerts",
+    "useRecordHistory",
+    "useRevalidarAoVoltarParaAba",
+    "useRewardPurchases",
+    "useRodonavesTracking",
+    "useRole",
+    "useRuleTriggers",
+    "useSLAMetas",
+    "useSLAMetrics",
+    "useSLANotifications",
+    "useSecurityEvents",
+    "useSecurityPushNotifications",
+    "useSessaoEntreAbas",
+    "useSessionTimeout",
+    "useShortcutsDialog",
+    "useSmartAlerts",
+    "useSmartCarrierSelection",
+    "useSoftDelete",
+    "useSorting",
+    "useTelemetriaAcoes",
+    "useTelemetry",
+    "useTimezone",
+    "useToast",
+    "useTouchGestures",
+    "useTransportadoraPerformance",
+    "useUnifiedTracking",
+    "useUrlState",
+    "useVirtualTable",
+    "useWebAuthn",
+    "useWhatsAppNotification"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "bitrix24-integration",
+    "check-rate-limit",
+    "evolution-whatsapp",
+    "external-db-bridge",
+    "geocode-address",
+    "lalamove-api",
+    "lalamove-tracking",
+    "log-security-event",
+    "melhor-envio-api",
+    "new-device-alert",
+    "predict-delays",
+    "push-send",
+    "resend-email",
+    "rodonaves-api",
+    "scheduled-reports",
+    "smart-carrier-selection",
+    "whatsapp-notification"
+   ],
+   "tabelas": [
+    "achievements",
+    "ai_delay_predictions",
+    "alertas_custo",
+    "audit_logs",
+    "bio_sync_telemetry",
+    "business_rules",
+    "client_webhooks",
+    "clientes",
+    "coletas",
+    "comments",
+    "conciliacao_itens_importados",
+    "conciliacoes",
+    "cotacoes_frete",
+    "cotacoes_multicanal",
+    "entregas",
+    "error_events",
+    "feature_flags",
+    "fornecedores",
+    "freight_selection_rules",
+    "fretes_internos",
+    "ip_access_rules",
+    "kanban_history",
+    "known_devices",
+    "logistica_reversa",
+    "notificacoes_custo",
+    "notifications",
+    "ocorrencias",
+    "performance_metrics",
+    "profiles",
+    "push_subscriptions",
+    "rastreamento_alertas",
+    "rastreamento_historico",
+    "rate_limit_logs",
+    "reward_items",
+    "reward_purchases",
+    "risk_zones",
+    "rule_execution_logs",
+    "security_events",
+    "sla_alerts",
+    "tabelas_frete",
+    "telemetry_logs",
+    "transportadora_rotas",
+    "transportadoras",
+    "user_achievements",
+    "user_levels",
+    "user_notification_preferences",
+    "user_onboarding",
+    "user_panel_preferences",
+    "user_roles",
+    "user_sessions",
+    "webauthn_challenges",
+    "webauthn_credentials",
+    "webhook_deliveries",
+    "webhook_inbound_failures"
+   ],
+   "rpcs": [
+    "add_user_xp",
+    "get_dashboard_metrics",
+    "get_monthly_analytics",
+    "get_user_permissions",
+    "update_user_streak"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "realtime:${config.table}:${multiTopicId}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [
+    "FEATURE_FLAGS_QUERY_KEY"
+   ],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "pages/ranking",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 77,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "services/api",
+   "arquivos": 3,
+   "testes": 1,
+   "linhas": 331,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "cotacoes_frete",
+    "entregas",
+    "feature_flags",
+    "profiles",
+    "security_events",
+    "user_levels",
+    "user_roles"
+   ],
+   "rpcs": [
+    "update_user_streak"
+   ],
+   "buckets": [
+    "avatars",
+    "documents"
+   ],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "cotacoes_frete",
+     "entregas",
+     "feature_flags",
+     "profiles",
+     "user_levels",
+     "user_roles"
+    ],
+    "rpcs": [
+     "update_user_streak"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "components/auth",
+    "components/coletas",
+    "components/shipping",
+    "hooks/auth",
+    "hooks/data",
+    "hooks/logistics",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase",
+    "lib",
+    "services/base"
+   ],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "services/base",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 26,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "security_events"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "services/api"
+   ],
+   "depende_de_modulos": [
+    "services/resilience"
+   ],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "services/resilience",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 99,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "security_events"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "security_events"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "hooks/data",
+    "services/base"
+   ],
+   "depende_de_modulos": [
+    "features/incidents",
+    "integrations/supabase"
+   ],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "test",
+   "arquivos": 0,
+   "testes": 7,
+   "linhas": 0,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "utils",
+   "arquivos": 4,
+   "testes": 1,
+   "linhas": 538,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [
+    "health-check"
+   ],
+   "tabelas": [
+    "audit_logs",
+    "profiles"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [
+    "health-ping"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [
+     "health-check"
+    ],
+    "tabelas": [
+     "audit_logs",
+     "profiles"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/common",
+    "components/layout",
+    "features/preferences",
+    "hooks/common",
+    "hooks/gamification",
+    "hooks/notifications"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase"
+   ],
+   "pacotes_externos": [
+    "sonner"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (65)",
+   "src/components (1)"
+  ],
+  "componentes": [
+   "src/components (286)",
+   "src/pages (86)",
+   "src/features (47)"
+  ],
+  "hooks": [
+   "src/hooks (163)",
+   "src/features (47)",
+   "src/components (14)"
+  ],
+  "servicos_logica": [
+   "src/lib (78)",
+   "src/services (5)",
+   "src/utils (4)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (424)",
+   "tests/ (132)",
+   "outro (58)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (19)",
+   "scripts/db-audit (15)",
+   "scripts/audit (5)"
+  ],
+  "docs": [
+   "docs (43)",
+   "(raiz) (9)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (86%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (98%)",
+  "edge_functions": "kebab-case (98%)",
+  "tabelas": "snake_case (90%)"
+ },
+ "barrels_index": 26,
+ "extensao_componentes": [
+  ".tsx (429)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "fix(rodonaves): bloqueia CityId 99999 e usa o cache rte_city_ids na cotacao (etapa 042) (#973)",
+   "fix(contratos): fecha etapas 017 e 146 do plano frontend/contratos (#971)",
+   "chore(db): sincronizar artefatos com o banco [auto] (#944)",
+   "fix(seguranca): remove placeholders de segredo do .env.example e reconcilia etapas 001-010 do plano frontend/contratos (#970)",
+   "fix(navegacao): fecha etapas 045-047 do plano UX (breadcrumb x sidebar) (#969)"
+  ]
+ },
+ "pr_template": ".github/pull_request_template.md",
+ "codeowners": ".github/CODEOWNERS",
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}

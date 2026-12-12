@@ -1,0 +1,757 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "git": {
+  "commit": "a70ae08cfc22a51e2538008531e5d093948e718a",
+  "branch": "main",
+  "data_commit": "2026-12-11T20:57:16-03:00",
+  "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
+  "ultimos_commits": [
+   {
+    "sha": "a70ae08",
+    "data": "2026-12-11",
+    "assunto": "fix(rodonaves): bloqueia CityId 99999 e usa o cache rte_city_ids na cotacao (etapa 042) (#973)"
+   },
+   {
+    "sha": "9bcee80",
+    "data": "2026-12-11",
+    "assunto": "fix(contratos): fecha etapas 017 e 146 do plano frontend/contratos (#971)"
+   },
+   {
+    "sha": "ef12f57",
+    "data": "2026-12-11",
+    "assunto": "chore(db): sincronizar artefatos com o banco [auto] (#944)"
+   },
+   {
+    "sha": "0140d2f",
+    "data": "2026-12-11",
+    "assunto": "fix(seguranca): remove placeholders de segredo do .env.example e reconcilia etapas 001-010 do plano frontend/contratos ("
+   },
+   {
+    "sha": "ebf3b8a",
+    "data": "2026-12-11",
+    "assunto": "fix(navegacao): fecha etapas 045-047 do plano UX (breadcrumb x sidebar) (#969)"
+   },
+   {
+    "sha": "339d70e",
+    "data": "2026-12-11",
+    "assunto": "docs(ux-plano): marca etapas 055-057 (PageHeader lotes 2-3) como concluidas (#968)"
+   },
+   {
+    "sha": "4d6d5d7",
+    "data": "2026-12-11",
+    "assunto": "feat(carriers): adaptador Braspress via genericRestCarrierAdapter (#967)"
+   },
+   {
+    "sha": "b019851",
+    "data": "2026-12-11",
+    "assunto": "fix(infra): aplicar-migration grava version sem extensao .sql (#966)"
+   },
+   {
+    "sha": "a8b8025",
+    "data": "2026-12-11",
+    "assunto": "chore(navegacao): remover SearchCommand orfao (etapa 131) (#964)"
+   },
+   {
+    "sha": "c9f6453",
+    "data": "2026-12-11",
+    "assunto": "docs(melhorias2026): marcar 3.5 relatorios agendados como resolvido (#965)"
+   },
+   {
+    "sha": "3db4a58",
+    "data": "2026-12-11",
+    "assunto": "docs(transportadoras): registrar decisao de prioridade Braspress no plano (#963)"
+   },
+   {
+    "sha": "27e5a55",
+    "data": "2026-12-11",
+    "assunto": "feat(transportadoras): adaptador generico para transportadora REST simples (#962)"
+   },
+   {
+    "sha": "34d5874",
+    "data": "2026-12-11",
+    "assunto": "fix(cron): predict-delays-every-30min autentica com service_role_key nos dois headers (#961)"
+   },
+   {
+    "sha": "f028b98",
+    "data": "2026-12-11",
+    "assunto": "fix(i18n): corrige mojibake (acentos/travessoes perdidos) em comentarios, UI e docs (#960)"
+   },
+   {
+    "sha": "4366444",
+    "data": "2026-12-11",
+    "assunto": "feat(ux): PageHeader lote 2 e fim das paginas fora do shell (etapas 011/056/057) (#959)"
+   },
+   {
+    "sha": "15fd1d0",
+    "data": "2026-12-11",
+    "assunto": "fix(ui): restaura acentos nos textos de transporte e menu (#958)"
+   },
+   {
+    "sha": "c1e651c",
+    "data": "2026-12-11",
+    "assunto": "feat(cotacao): tela de conclusao com o registro criado (etapa 098) (#957)"
+   },
+   {
+    "sha": "92f70cb",
+    "data": "2026-12-11",
+    "assunto": "feat(cotacao): liga o passo de despacho que nunca era desenhado (#956)"
+   },
+   {
+    "sha": "e2757fb",
+    "data": "2026-12-10",
+    "assunto": "feat(ux): fecha a etapa 076 nos 5 modais que faltavam (#953)"
+   },
+   {
+    "sha": "edfa0bd",
+    "data": "2026-12-10",
+    "assunto": "fix(ux): ultimas 25 telas trocam EmptyState de erro pelo ErrorState (#955)"
+   },
+   {
+    "sha": "5c7d13a",
+    "data": "2026-12-10",
+    "assunto": "feat(ux): PageHeader passa a desenhar o Voltar quando a tela pede (etapas 026 e 037) (#954)"
+   },
+   {
+    "sha": "2e155ee",
+    "data": "2026-12-10",
+    "assunto": "fix(a11y): painel \"Mais\" da barra inferior ganha titulo e contrato trava a etapa 077 (#952)"
+   },
+   {
+    "sha": "5463193",
+    "data": "2026-12-10",
+    "assunto": "fix(saida): formulario sujo deixa de quebrar a tela e retem a navegacao (etapa 075) (#951)"
+   },
+   {
+    "sha": "113ef6a",
+    "data": "2026-12-10",
+    "assunto": "fix(navegacao): breadcrumb deixa de ter nav aninhado (etapa 058) (#950)"
+   },
+   {
+    "sha": "201cf78",
+    "data": "2026-12-10",
+    "assunto": "feat(navegacao): Voltar na tela de autenticacao (etapas 026 e 037) (#949)"
+   }
+  ],
+  "arquivos_mudados_7d": 2503,
+  "pastas_mais_mudadas_30d": [
+   {
+    "pasta": "src/components/common",
+    "mudancas": 135
+   },
+   {
+    "pasta": "src/hooks/logistics",
+    "mudancas": 133
+   },
+   {
+    "pasta": "src/hooks/common",
+    "mudancas": 129
+   },
+   {
+    "pasta": "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md",
+    "mudancas": 104
+   },
+   {
+    "pasta": "src/features/db-observability",
+    "mudancas": 98
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 82
+   },
+   {
+    "pasta": "src/components/ui",
+    "mudancas": 74
+   },
+   {
+    "pasta": "src/components/layout",
+    "mudancas": 71
+   },
+   {
+    "pasta": "src/components/security",
+    "mudancas": 41
+   },
+   {
+    "pasta": "src/components/coletas",
+    "mudancas": 40
+   },
+   {
+    "pasta": "docs/audit/2026-12-05_auditoria_exaustiva",
+    "mudancas": 37
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 34
+   },
+   {
+    "pasta": "src/components/freight",
+    "mudancas": 33
+   },
+   {
+    "pasta": "src/components/rodonaves",
+    "mudancas": 33
+   },
+   {
+    "pasta": "src/lib/rodonaves",
+    "mudancas": 30
+   }
+  ],
+  "arquivos_mais_mudados_90d": [
+   {
+    "arquivo": "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md",
+    "mudancas": 104
+   },
+   {
+    "arquivo": "docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md",
+    "mudancas": 28
+   },
+   {
+    "arquivo": "docs/audit/2026-12-05_auditoria_exaustiva/B_fichas_pendencias.md",
+    "mudancas": 28
+   },
+   {
+    "arquivo": "AGENTS.md",
+    "mudancas": 18
+   },
+   {
+    "arquivo": "supabase/functions/rodonaves-api/index.ts",
+    "mudancas": 16
+   },
+   {
+    "arquivo": "src/App.tsx",
+    "mudancas": 15
+   },
+   {
+    "arquivo": "src/components/layout/AppSidebar.tsx",
+    "mudancas": 14
+   },
+   {
+    "arquivo": "src/hooks/common/useNavigationHistory.tsx",
+    "mudancas": 14
+   },
+   {
+    "arquivo": "src/pages/Transportadoras.tsx",
+    "mudancas": 14
+   },
+   {
+    "arquivo": "src/pages/Coletas.tsx",
+    "mudancas": 13
+   },
+   {
+    "arquivo": "src/pages/CentralRastreamento.tsx",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "src/pages/Clientes.tsx",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "src/pages/Envios.tsx",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "src/pages/Ocorrencias.tsx",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "src/components/layout/MobileBottomNav.tsx",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "src/components/layout/Header.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/index.css",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/pages/Fornecedores.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/components/coletas/PickupDetailsDialog.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/components/layout/MainLayout.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/hooks/common/useKeyboardShortcuts.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/hooks/index.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/pages/AlertasCusto.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/pages/DashboardCotacoes.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/pages/RastreamentoRealTime.tsx",
+    "mudancas": 9
+   }
+  ],
+  "autores_30d": [
+   {
+    "autor": "adm01-debug",
+    "commits": 287
+   },
+   {
+    "autor": "github-actions[bot]",
+    "commits": 7
+   },
+   {
+    "autor": "dependabot[bot]",
+    "commits": 6
+   }
+  ]
+ },
+ "contagens": {
+  "arquivos_total": 2478,
+  "arquivos_codigo": 1602,
+  "linhas_codigo": 283465,
+  "rotas": 88,
+  "rotas_http_backend": 0,
+  "vistas_por_id": 0,
+  "itens_menu": 83,
+  "modulos": 78,
+  "componentes": 429,
+  "hooks": 224,
+  "edge_functions": 48,
+  "tabelas": 162,
+  "migrations": 333,
+  "cron_jobs": 35,
+  "testes": 623,
+  "workflows": 18,
+  "scripts": 77,
+  "docs_md": 367
+ },
+ "por_pasta": {
+  "eslint.config.js": {
+   "arquivos": 1,
+   "linhas": 147
+  },
+  "playwright.config.ts": {
+   "arquivos": 1,
+   "linhas": 56
+  },
+  "postcss.config.js": {
+   "arquivos": 1,
+   "linhas": 7
+  },
+  "public/push-sw.js": {
+   "arquivos": 1,
+   "linhas": 41
+  },
+  "scripts/ai-context": {
+   "arquivos": 3,
+   "linhas": 1931
+  },
+  "scripts/audit": {
+   "arquivos": 2,
+   "linhas": 887
+  },
+  "scripts/audit-gate.mjs": {
+   "arquivos": 1,
+   "linhas": 126
+  },
+  "scripts/automation.mjs": {
+   "arquivos": 1,
+   "linhas": 1170
+  },
+  "scripts/automation.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 689
+  },
+  "scripts/check-quality-report-fresh.mjs": {
+   "arquivos": 1,
+   "linhas": 124
+  },
+  "scripts/check-warning-budget.mjs": {
+   "arquivos": 1,
+   "linhas": 154
+  },
+  "scripts/ci": {
+   "arquivos": 33,
+   "linhas": 9067
+  },
+  "scripts/db-audit": {
+   "arquivos": 19,
+   "linhas": 3755
+  },
+  "scripts/e2e": {
+   "arquivos": 1,
+   "linhas": 31
+  },
+  "scripts/gates": {
+   "arquivos": 8,
+   "linhas": 950
+  },
+  "scripts/generate-quality-report.mjs": {
+   "arquivos": 1,
+   "linhas": 143
+  },
+  "scripts/graphify": {
+   "arquivos": 1,
+   "linhas": 234
+  },
+  "scripts/graphify-local.mjs": {
+   "arquivos": 1,
+   "linhas": 1247
+  },
+  "scripts/graphify-local.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 577
+  },
+  "scripts/inventario": {
+   "arquivos": 8,
+   "linhas": 2991
+  },
+  "scripts/lib": {
+   "arquivos": 2,
+   "linhas": 411
+  },
+  "scripts/maintenance": {
+   "arquivos": 4,
+   "linhas": 3044
+  },
+  "scripts/ops": {
+   "arquivos": 3,
+   "linhas": 749
+  },
+  "scripts/ratchet-warning-budget.mjs": {
+   "arquivos": 1,
+   "linhas": 110
+  },
+  "scripts/regras_negocio": {
+   "arquivos": 5,
+   "linhas": 3702
+  },
+  "scripts/seed": {
+   "arquivos": 1,
+   "linhas": 669
+  },
+  "scripts/seed-catalogo.ts": {
+   "arquivos": 1,
+   "linhas": 266
+  },
+  "scripts/seed-database.ts": {
+   "arquivos": 1,
+   "linhas": 263
+  },
+  "scripts/seed-fixtures.ts": {
+   "arquivos": 1,
+   "linhas": 112
+  },
+  "scripts/seed-gameificacao.ts": {
+   "arquivos": 1,
+   "linhas": 177
+  },
+  "scripts/seed-infra.ts": {
+   "arquivos": 1,
+   "linhas": 155
+  },
+  "scripts/seed-operacional.ts": {
+   "arquivos": 1,
+   "linhas": 137
+  },
+  "scripts/supabase_snapshot": {
+   "arquivos": 3,
+   "linhas": 3525
+  },
+  "scripts/validate-csp.mjs": {
+   "arquivos": 1,
+   "linhas": 150
+  },
+  "scripts/validate-no-console.mjs": {
+   "arquivos": 1,
+   "linhas": 72
+  },
+  "src/App.tsx": {
+   "arquivos": 1,
+   "linhas": 321
+  },
+  "src/components": {
+   "arquivos": 442,
+   "linhas": 76121
+  },
+  "src/features": {
+   "arquivos": 122,
+   "linhas": 10473
+  },
+  "src/hooks": {
+   "arquivos": 299,
+   "linhas": 45475
+  },
+  "src/integrations": {
+   "arquivos": 3,
+   "linhas": 8053
+  },
+  "src/lib": {
+   "arquivos": 144,
+   "linhas": 14294
+  },
+  "src/main.tsx": {
+   "arquivos": 1,
+   "linhas": 73
+  },
+  "src/pages": {
+   "arquivos": 136,
+   "linhas": 46242
+  },
+  "src/services": {
+   "arquivos": 7,
+   "linhas": 804
+  },
+  "src/test": {
+   "arquivos": 7,
+   "linhas": 651
+  },
+  "src/utils": {
+   "arquivos": 5,
+   "linhas": 618
+  },
+  "supabase/functions": {
+   "arquivos": 186,
+   "linhas": 28012
+  },
+  "tailwind.config.ts": {
+   "arquivos": 1,
+   "linhas": 300
+  },
+  "tests/contracts": {
+   "arquivos": 119,
+   "linhas": 12668
+  },
+  "tests/e2e": {
+   "arquivos": 6,
+   "linhas": 553
+  },
+  "tests/fuzzing": {
+   "arquivos": 1,
+   "linhas": 151
+  },
+  "tests/integration": {
+   "arquivos": 3,
+   "linhas": 219
+  },
+  "tests/load": {
+   "arquivos": 1,
+   "linhas": 76
+  },
+  "tests/security": {
+   "arquivos": 2,
+   "linhas": 306
+  },
+  "vite.config.ts": {
+   "arquivos": 1,
+   "linhas": 136
+  },
+  "vitest.config.ts": {
+   "arquivos": 1,
+   "linhas": 50
+  }
+ },
+ "maiores_arquivos": [
+  {
+   "arquivo": "src/integrations/supabase/types.ts",
+   "linhas": 7980
+  },
+  {
+   "arquivo": "supabase/functions/rodonaves-api/index.ts",
+   "linhas": 2578
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linhas": 2253
+  },
+  {
+   "arquivo": "scripts/supabase_snapshot/snapshot.py",
+   "linhas": 1909
+  },
+  {
+   "arquivo": "src/pages/CotacaoMultiCanal.tsx",
+   "linhas": 1625
+  },
+  {
+   "arquivo": "src/pages/ConfiguracoesFrete.tsx",
+   "linhas": 1505
+  },
+  {
+   "arquivo": "src/pages/Envios.tsx",
+   "linhas": 1378
+  },
+  {
+   "arquivo": "scripts/graphify-local.mjs",
+   "linhas": 1247
+  },
+  {
+   "arquivo": "src/pages/Ocorrencias.tsx",
+   "linhas": 1174
+  },
+  {
+   "arquivo": "scripts/automation.mjs",
+   "linhas": 1170
+  },
+  {
+   "arquivo": "src/components/dashboard/LogisticsMapWidget.tsx",
+   "linhas": 1146
+  },
+  {
+   "arquivo": "src/pages/Coletas.tsx",
+   "linhas": 1141
+  },
+  {
+   "arquivo": "src/pages/DashboardExecutivo.tsx",
+   "linhas": 1073
+  },
+  {
+   "arquivo": "src/pages/Clientes.tsx",
+   "linhas": 1045
+  },
+  {
+   "arquivo": "src/pages/Transportadoras.tsx",
+   "linhas": 1035
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linhas": 1024
+  },
+  {
+   "arquivo": "supabase/functions/bitrix24-integration/index.ts",
+   "linhas": 1003
+  },
+  {
+   "arquivo": "src/components/coletas/PickupDetailsDialog.tsx",
+   "linhas": 941
+  },
+  {
+   "arquivo": "scripts/maintenance/lib.mjs",
+   "linhas": 937
+  },
+  {
+   "arquivo": "scripts/maintenance/run.mjs",
+   "linhas": 899
+  },
+  {
+   "arquivo": "src/pages/Fornecedores.tsx",
+   "linhas": 888
+  },
+  {
+   "arquivo": "src/pages/Relatorios.tsx",
+   "linhas": 877
+  },
+  {
+   "arquivo": "src/components/melhorenvio/MECarrinhoPanel.tsx",
+   "linhas": 860
+  },
+  {
+   "arquivo": "src/pages/RastreamentoRealTime.tsx",
+   "linhas": 833
+  },
+  {
+   "arquivo": "scripts/ci/github-settings-guard.mjs",
+   "linhas": 829
+  }
+ ],
+ "qualidade": {
+  "any": 85,
+  "console_log": 165,
+  "ts_ignore": 0,
+  "eslint_disable": 3,
+  "todos": 3,
+  "arquivos_acima_500_linhas": 58
+ },
+ "todos": [
+  {
+   "arquivo": "scripts/ai-context/cenarios.mjs",
+   "linha": 154,
+   "tipo": "FIXME",
+   "texto": "rever\\nexport const A = () => <div role=\\\"alert\\\">{supabase.rpc('get_seq_scan_x')}</div>;\"); }, (J)"
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.unit.mjs",
+   "linha": 617,
+   "tipo": "TODO",
+   "texto": "trocar a API\\nconst re = /\\\\b(TODO|FIXME)\\\\b/;\\nconst s = 'TODO';\\nexport const A = () => <p>\\n  {/*"
+  },
+  {
+   "arquivo": "supabase/functions/scheduled-reports/index.ts",
+   "linha": 38,
+   "tipo": "TODO",
+   "texto": "mundo. Por isso aceita `x-internal-secret`"
+  }
+ ],
+ "alertas": {
+  "rotas_sem_arquivo": [],
+  "componentes_ambiguos": [],
+  "menu_sem_destino": [
+   "Atrasados -> atrasado",
+   "Buscar -> __busca__",
+   "Com exceção -> excecao",
+   "Entregues -> entregue",
+   "Marcar Entregue -> entregue",
+   "Parados -> parado",
+   "Resolver -> resolve",
+   "Só com anomalia -> risco",
+   "Todos -> todos",
+   "Atalhos -> __atalhos__"
+  ],
+  "edges_orfas": [
+   "ingest-biosync"
+  ],
+  "edges_chamadas_sem_pasta": [],
+  "tabelas_sem_rls": [],
+  "tabelas_rls_indeterminado": [
+   "audit_logs_y2026m01",
+   "audit_logs_y2026m02",
+   "audit_logs_y2026m03",
+   "audit_logs_y2026m04",
+   "audit_logs_y2026m05",
+   "audit_logs_y2026m06",
+   "audit_logs_y2026m07",
+   "audit_logs_y2026m08",
+   "audit_logs_y2026m09",
+   "audit_logs_y2026m10",
+   "audit_logs_y2026m11",
+   "audit_logs_y2026m12"
+  ],
+  "tabelas_usadas_sem_definicao": [],
+  "tabelas_com_drift_migration_vs_types": [
+   "business_rules_config",
+   "feature_flags",
+   "freight_integration_mappings"
+  ],
+  "rpcs_sem_definicao": [],
+  "componentes_orfaos": [
+   "src/components/ui/toast.tsx"
+  ],
+  "componentes_com_nome_duplicado": [
+   "ConfirmProvider",
+   "FormFields",
+   "InlineConfirm",
+   "Pagination",
+   "PerformanceChart",
+   "SearchInput",
+   "Skeleton"
+  ],
+  "scripts_orfaos": [],
+  "env_usadas_nao_declaradas": [
+   "MODE",
+   "NODE_ENV"
+  ],
+  "ciclos_de_import": 2,
+  "possiveis_segredos_no_codigo": [
+   "tests/security/integrations-access.spec.ts:12",
+   "tests/security/rls-access.spec.ts:13"
+  ]
+ },
+ "erros_do_gerador": []
+}
