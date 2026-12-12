@@ -429,7 +429,7 @@ O app tem `Stepper` e `StepProgress`, usados por duas páginas (`CotacaoMultiCan
 | ✅ 095 | Falha no meio do fluxo | Erro em uma etapa mantém as anteriores concluídas e oferece repetir só a que falhou (hoje `CotacaoMultiCanal` só mostra `toast.error`) | Falha de rede não zera o progresso |
 | ✅ 096 | Progresso de operação longa | Disparo multicanal e importação mostram progresso real por item, com contagem de sucesso e falha, e permitem acompanhar sem travar a tela | Operação de 50 itens é acompanhável |
 | ✅ 097 | Operação longa cancelável | Cancelar interrompe o que ainda não foi enviado e informa o que já saiu | Usuário interrompe sem medo |
-| 098 | Resultado ao concluir | Tela de conclusão com o que foi criado, link para o registro e próxima ação sugerida, em vez de só voltar para a lista | Fim do fluxo tem destino claro |
+| ✅ 098 | Resultado ao concluir | Tela de conclusão com o que foi criado, link para o registro e próxima ação sugerida, em vez de só voltar para a lista | Fim do fluxo tem destino claro |
 | ✅ 099 | Conclusão sem reenvio | Após concluir, navegar com `replace` e invalidar as queries afetadas | Voltar não reenvia o formulário |
 | ✅ 100 | Conferência de coleta no celular | `PickupConference` revisada para uso em pé, com alvos grandes e leitura de QR sem sair do fluxo | Conferência feita no pátio sem travar |
 | ✅ 101 | Onboarding retomável | `OnboardingWizard`/`OnboardingChecklist` guardam a etapa por usuário e podem ser retomados do checklist | Usuário novo volta para onde parou |
@@ -543,6 +543,8 @@ A barra inferior já trata a área segura do aparelho, mas `ResponsiveTable` (o 
 | ✅ 149 | Um só `useIsMobile` | Existem dois: `hooks/ui/use-mobile.tsx` (limite 767px) e `hooks/common/useMediaQuery.ts` (limite 768px), usados por arquivos diferentes; manter um e ajustar o limite ao Tailwind | Nenhuma tela se comporta como celular e desktop ao mesmo tempo |
 | ✅ 150 | Tabela vira cartão no celular | `ResponsiveTable` existe, já trata o celular (`:47`) e só é citado pelo próprio barril; 38 arquivos montam tabela crua. Adotar nas listagens principais (lote 1: Central de Rastreamento, Dashboard de Cotações, Painel OTIF) | Tabela deixa de exigir rolagem lateral no celular |
 | ✅ 151 | Tabela vira cartão — lote 2 | Conciliação, Logística Reversa, Exportação, Gerenciamento de Usuários | — |
+> **Lote 5 da 152 (parcial), 2026-12-08.** `integrations/WebhookEventosProcessadosPanel.tsx`, `predictions/AccuracyMetaAuditPanel.tsx`, `security/IPAccessControl.tsx` e `security/GeoBlockingPanel.tsx` tambem passaram a usar `ResponsiveTable` com colunas priorizadas (153). Faltam `admin/TelemetryViewer.tsx` (expansao de linha) e os paineis de `features/telemetria` e `features/db-observability`.
+
 > **Lote 4 da 152 (parcial), 2026-12-08.** Seis paineis de administracao deixaram a tabela crua e usam `ResponsiveTable` (cartao no celular, tabela no desktop): `security/LoginAttemptsLog.tsx`, `integrations/AutomationAuditLogsPanel.tsx`, `automation/RuleExecutionLogs.tsx`, `security/RateLimitDashboardPanel.tsx`, `security/GeoBlockingAttemptsLog.tsx` e `audit/ReceiptAuditPanel.tsx`. Restam 21 arquivos com `@/components/ui/table` fora de `components/ui` — incluindo `admin/TelemetryViewer.tsx`, que tem expansao de linha (`expandedId`) e por isso precisa de uma coluna de detalhe antes de virar cartao.
 
 | 152 | Tabela vira cartão — lote 3 | Demais telas com tabela crua (38 arquivos no total, 13 deles em `src/pages`), a começar por `GerenciamentoUsuarios.tsx:338-346`, com 6 colunas | Nenhuma tabela crua em tela pequena |
