@@ -79,6 +79,18 @@ import {
   passosParaLinhas,
   precisaDosPassos,
 } from "../_shared/rodonaves-steps.ts";
+import {
+  AMOUNT_BY_PAGE_PEQUENO,
+  dividirJanela,
+  fretesDoLote,
+  janelasDiarias,
+  paginaRepetida,
+  PROFUNDIDADE_MAXIMA,
+  resumoDaVarredura,
+  type FreteDoLote,
+  type Janela,
+  type ResumoJanela,
+} from "../_shared/rodonaves-batch.ts";
 
 /**
  * Etapa 027 — dicionário de códigos (etapa 016) lido do banco. Best-effort:
@@ -975,6 +987,147 @@ async function trackingSteps(p: Record<string, unknown>) {
     CTeNumber: p.cTeNumber as number,
     IsCustomerPortal: p.isCustomerPortal as boolean,
   });
+}
+
+/** Teto de páginas por janela: 20 × 50 = 1.000 fretes. */
+const MAX_PAGINAS_POR_JANELA = 50;
+
+interface VarreduraDeJanela {
+  readonly resumo: ResumoJanela;
+  readonly fretes: FreteDoLote[];
+}
+
+/**
+ * Etapa 052 — uma janela do rastreio em lote, com paginação segura.
+ *
+ * Página cheia significa corte (o portal trunca), então a janela é dividida ao
+ * meio e refeita; página que repete frete já visto significa que o portal
+ * ignorou o `Page` e a varredura para ali, em vez de girar em falso.
+ */
+async function varrerJanelaDeRastreio(
+  base: {
+    taxIdRegistration: string;
+    operationType?: number;
+    amountByPage: number;
+  },
+  janela: Janela,
+  chavesVistas: Set<string>,
+  profundidade = 0,
+): Promise<VarreduraDeJanela> {
+  let fretesLidos: FreteDoLote[] = [];
+  let paginas = 0;
+  let cortada = false;
+  let repetida = false;
+
+  for (let page = 1; page <= MAX_PAGINAS_POR_JANELA; page++) {
+    // `batchPagination` responde 403 neste escopo; `batchByOccurrenceDate` é a
+    // rota liberada com os mesmos parâmetros (e é a que a etapa 055 usa).
+    const resposta = await trackBatchByOccurrenceDate({
+      taxIdRegistration: base.taxIdRegistration,
+      startDate: janela.inicio,
+      endDate: janela.fim,
+      page,
+      amountByPage: base.amountByPage,
+      operationType: base.operationType,
+    });
+    const fretes = fretesDoLote(resposta);
+    paginas += 1;
+    if (paginaRepetida(chavesVistas, fretes)) {
+      repetida = true;
+      break;
+    }
+    for (const frete of fretes) chavesVistas.add(frete.chave);
+    fretesLidos = fretesLidos.concat(fretes);
+    if (fretes.length < base.amountByPage) break;
+    cortada = true;
+  }
+
+  if (cortada && profundidade < PROFUNDIDADE_MAXIMA) {
+    const metades = dividirJanela(janela);
+    if (metades) {
+      // Refaz a janela em duas: os fretes da página cheia seriam contados duas
+      // vezes e a janela menor é quem diz o total confiável.
+      const resultados: VarreduraDeJanela[] = [];
+      for (const metade of metades) {
+        resultados.push(
+          await varrerJanelaDeRastreio(base, metade, chavesVistas, profundidade + 1),
+        );
+      }
+      const fretesDasMetades = resultados.flatMap((r) => r.fretes);
+      return {
+        resumo: {
+          inicio: janela.inicio,
+          fim: janela.fim,
+          paginas: resultados.reduce((t, r) => t + r.resumo.paginas, 0),
+          fretes: fretesDasMetades.length,
+          cortada: true,
+          repetida: resultados.some((r) => r.resumo.repetida),
+        },
+        fretes: fretesDasMetades,
+      };
+    }
+  }
+
+  if (cortada) {
+    log.warn("[rodonaves-api] Janela cortada sem poder dividir mais", {
+      inicio: janela.inicio,
+      fim: janela.fim,
+      paginas,
+    });
+  }
+  return {
+    resumo: {
+      inicio: janela.inicio,
+      fim: janela.fim,
+      paginas,
+      fretes: fretesLidos.length,
+      cortada,
+      repetida,
+    },
+    fretes: fretesLidos,
+  };
+}
+
+/**
+ * Etapa 052/055/056 — varredura do rastreio em lote por janelas de um dia.
+ *
+ * `mesAMes` existe para a carga histórica (etapa 056): parte de janelas
+ * mensais e deixa a divisão automática chegar ao dia quando a resposta vier
+ * cortada.
+ */
+async function varreduraDoRastreio(p: Record<string, unknown>) {
+  const janelaUnica =
+    typeof p.startDate === "string" && typeof p.endDate === "string"
+      ? [{ inicio: p.startDate, fim: p.endDate }]
+      : janelasDiarias(String(p.startDate ?? ""), String(p.endDate ?? ""));
+  const janelas = janelaUnica;
+  const base = {
+    taxIdRegistration: p.taxIdRegistration as string,
+    operationType: typeof p.operationType === "number" ? p.operationType : undefined,
+    amountByPage:
+      typeof p.amountByPage === "number"
+        ? p.amountByPage
+        : AMOUNT_BY_PAGE_PEQUENO,
+  };
+  const chavesVistas = new Set<string>();
+  const resumos: ResumoJanela[] = [];
+  const fretes: FreteDoLote[] = [];
+  for (const janela of janelas) {
+    const resultado = await varrerJanelaDeRastreio(base, janela, chavesVistas);
+    resumos.push(resultado.resumo);
+    fretes.push(...resultado.fretes);
+    log.info("[rodonaves-api] Janela de rastreio lida", {
+      ...resultado.resumo,
+    });
+  }
+  const resumo = resumoDaVarredura(resumos);
+  log.info("[rodonaves-api] Varredura de rastreio concluída", resumo);
+  return {
+    success: true,
+    ...resumo,
+    janelas: resumos,
+    fretes,
+  };
 }
 
 // NEW: Batch by occurrence date
@@ -2083,6 +2236,18 @@ Deno.serve(async (req) => {
           invoiceNumber: params.nfNumero,
           protocolNumber: params.protocolNumber,
           page: params.page,
+        });
+        break;
+      }
+
+      case "scan-tracking": {
+        const taxId = resolveCnpj(params) || cnpjDefault;
+        result = await varreduraDoRastreio({
+          taxIdRegistration: taxId,
+          startDate: params.startDate,
+          endDate: params.endDate,
+          amountByPage: params.amountByPage,
+          operationType: params.operationType,
         });
         break;
       }

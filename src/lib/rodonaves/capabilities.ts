@@ -91,6 +91,8 @@ const CAPABILITIES: readonly RTECapability[] = [
   },
   { action: "track-batch-by-params", gateway: "tracking", status: "liberado" },
   { action: "track-batch-by-occurrence", gateway: "tracking", status: "liberado" },
+  // Etapa 052: varredura por janelas seguras; usa a rota liberada acima.
+  { action: "scan-tracking", gateway: "tracking", status: "liberado" },
   { action: "tracking-steps", gateway: "tracking", status: "liberado" },
   { action: "delivery-proof", gateway: "tracking", status: "liberado" },
   {

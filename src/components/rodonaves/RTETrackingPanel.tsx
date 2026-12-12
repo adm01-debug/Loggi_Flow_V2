@@ -83,6 +83,12 @@ export function RTETrackingPanel() {
     });
   };
 
+  /** Etapa 052: varredura por janelas seguras, com resumo por janela. */
+  const handleScanTracking = () => {
+    if (!batchCnpj || !startDate || !endDate) return;
+    rte.scanTracking({ cnpjRemetente: batchCnpj, startDate, endDate });
+  };
+
   const handleBatchByOccurrence = () => {
     if (!batchCnpj || !startDate || !endDate) return;
     rte.trackBatchByOccurrence({
@@ -102,6 +108,41 @@ export function RTETrackingPanel() {
       protocolNumber: protocolParam || undefined,
       page,
     });
+  };
+
+  const renderScanSummary = () => {
+    const resumo = rte.scanTrackingResult as
+      | {
+          janelas: number;
+          fretes: number;
+          cortadas: number;
+          repetidas: number;
+          porJanela: string[];
+        }
+      | undefined;
+    if (!resumo) return null;
+    return (
+      <div className="rounded-md border p-3 space-y-2">
+        <p className="text-sm font-medium">Varredura do período</p>
+        <div className="flex flex-wrap gap-2">
+          <Badge variant="secondary">{resumo.janelas} janela(s)</Badge>
+          <Badge variant="secondary">{resumo.fretes} frete(s)</Badge>
+          {resumo.cortadas > 0 && (
+            <Badge variant="outline">{resumo.cortadas} janela(s) dividida(s)</Badge>
+          )}
+          {resumo.repetidas > 0 && (
+            <Badge variant="destructive">
+              {resumo.repetidas} página(s) repetida(s)
+            </Badge>
+          )}
+        </div>
+        <ul className="text-xs text-muted-foreground space-y-1 max-h-40 overflow-y-auto">
+          {resumo.porJanela.map((linha) => (
+            <li key={linha}>{linha}</li>
+          ))}
+        </ul>
+      </div>
+    );
   };
 
   const renderEvents = (data: unknown) => {
@@ -398,7 +439,16 @@ export function RTETrackingPanel() {
               <ListOrdered className="w-4 h-4 mr-2" />
               Lote Paginado
             </Button>
+            <Button
+              variant="outline"
+              onClick={handleScanTracking}
+              disabled={rte.isScanningTracking}
+            >
+              <ListOrdered className="w-4 h-4 mr-2" />
+              {rte.isScanningTracking ? "Varrendo..." : "Varrer Período"}
+            </Button>
           </div>
+          {renderScanSummary()}
           {renderBatchResults(rte.batchResult || rte.trackBatchPaginatedResult)}
         </TabsContent>
 

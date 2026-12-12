@@ -241,6 +241,11 @@ export function useRodonavesTracking() {
   }>('track-batch-by-occurrence');
 
   // ===== DELIVERY RECEIPTS =====
+  // Etapa 052: varredura por janelas com paginação segura.
+  const scanTrackingMutation = useRodonavesMutation<{
+    cnpjRemetente?: string; startDate: string; endDate: string; amountByPage?: number;
+  }>('scan-tracking', 'Varredura de rastreio concluída!');
+
   const deliveryProofMutation = useRodonavesMutation<{
     nfNumero?: string; cnpjRemetente?: string; invoiceKey?: string; protocolNumber?: string;
   }>('delivery-proof', 'Comprovante obtido!');
@@ -385,6 +390,10 @@ export function useRodonavesTracking() {
 
     trackBatchByOccurrence: trackBatchByOccurrenceMutation.mutate,
     batchByOccurrenceResult: trackBatchByOccurrenceMutation.data,
+
+    scanTracking: scanTrackingMutation.mutate,
+    scanTrackingResult: scanTrackingMutation.data,
+    isScanningTracking: scanTrackingMutation.isPending,
 
     // ===== DELIVERY RECEIPTS =====
     getDeliveryProof: deliveryProofMutation.mutate,

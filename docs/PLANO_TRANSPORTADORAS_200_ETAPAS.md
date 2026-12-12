@@ -1092,9 +1092,25 @@ com protocolo (`book`) e comprovante (`proof`).
 
 ### 052 — Janelas e paginação seguras
 
-- [ ] Janela diária com `AmountByPage` pequeno; dividir quando a resposta vier cortada
-- [ ] Detectar paginação que repete registros (bug relatado) e parar
-- [ ] Log de quantos fretes por janela
+- [x] Janela diária com `AmountByPage` pequeno; dividir quando a resposta vier cortada
+- [x] Detectar paginação que repete registros (bug relatado) e parar
+- [x] Log de quantos fretes por janela
+
+> **Executado em 2026-12-12.** As ações de lote repassavam `AmountByPage` do
+> chamador e paravam na primeira página: quando a RTE truncava, a varredura
+> parecia completa. `supabase/functions/_shared/rodonaves-batch.ts` passou a
+> concentrar as decisões puras — `AMOUNT_BY_PAGE_PEQUENO = 20`, `fretesDoLote`
+> (frete identificado por CT-e, protocolo ou NF), `paginaRepetida` (o portal
+> ignorou `Page` e devolveu a mesma página: a varredura para em vez de girar em
+> falso), `dividirJanela` (janela cortada vira duas metades, até o dia),
+> `janelasDiarias`/`janelasMensais` (etapas 055/056) e `resumoDaVarredura`.
+> A nova ação `scan-tracking` varre o período dia a dia com página pequena,
+> divide a janela quando a página volta cheia e registra em log quantos fretes
+> caíram em cada janela (`Janela de rastreio lida` + `Varredura concluída`).
+> Usa `batchByOccurrenceDate`, que é a rota liberada — `batchPagination`
+> responde 403 neste escopo e o fallback descartava a paginação. O painel de
+> rastreio (`RTETrackingPanel`, aba Lote) ganhou o botão **Varrer Período** e o
+> resumo por janela, sinalizando janela dividida e página repetida. 13 testes.
 
 **Pronto quando:** a soma por janela bate com o total do período.
 

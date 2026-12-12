@@ -1,0 +1,199 @@
+/**
+ * Etapa 052 — janelas e paginação seguras do rastreio em lote.
+ *
+ * O portal da RTE trunca a resposta quando a janela é larga demais e, em algumas
+ * contas, repete a mesma página ao avançar (`Page` ignorado). Sem detectar os
+ * dois casos a varredura parece completa e perde frete em silêncio. Aqui ficam
+ * só as decisões puras: quanto pedir por página, como fatiar a janela, como
+ * reconhecer página repetida e como resumir o que foi lido.
+ */
+
+/** Página pequena: a RTE trunca menos e o erro aparece antes de perder frete. */
+export const AMOUNT_BY_PAGE_PEQUENO = 20;
+
+/** Profundidade máxima do fatiamento (1 mês → dia = 5 níveis). */
+export const PROFUNDIDADE_MAXIMA = 6;
+
+export interface Janela {
+  /** `AAAA-MM-DD` inclusivo. */
+  readonly inicio: string;
+  /** `AAAA-MM-DD` inclusivo. */
+  readonly fim: string;
+}
+
+export interface FreteDoLote {
+  /** Identidade usada para reconhecer página repetida. */
+  readonly chave: string;
+  readonly cte: string | null;
+  readonly protocolo: string | null;
+  readonly nf: string | null;
+  readonly eventos: number;
+}
+
+function texto(v: unknown): string | null {
+  if (v === null || v === undefined) return null;
+  const valor = String(v).trim();
+  return valor === "" ? null : valor;
+}
+
+function campo(registro: Record<string, unknown>, camel: string): unknown {
+  return registro[camel] ?? registro[camel.charAt(0).toUpperCase() + camel.slice(1)];
+}
+
+/** Registros do lote: o portal devolve `Data[]`/`data[]` ou a lista solta. */
+export function registrosDoLote(payload: unknown): Record<string, unknown>[] {
+  if (Array.isArray(payload)) {
+    return payload.filter(
+      (item): item is Record<string, unknown> =>
+        !!item && typeof item === "object" && !Array.isArray(item),
+    );
+  }
+  if (!payload || typeof payload !== "object") return [];
+  const corpo = payload as Record<string, unknown>;
+  for (const chave of ["Data", "data", "Events", "events"]) {
+    const lista = corpo[chave];
+    if (Array.isArray(lista)) return registrosDoLote(lista);
+  }
+  return [corpo];
+}
+
+/** Um registro do lote -> frete identificável. */
+export function freteDoRegistro(
+  registro: Record<string, unknown>,
+): FreteDoLote | null {
+  const cte = texto(campo(registro, "cTeNumber") ?? campo(registro, "cteNumber"));
+  const protocolo = texto(
+    campo(registro, "protocolNumber") ?? campo(registro, "protocolo"),
+  );
+  const nf =
+    texto(campo(registro, "invoiceNumber")) ??
+    texto(campo(registro, "nfNumero")) ??
+    texto(campo(registro, "nf"));
+  const eventos = Array.isArray(registro.events)
+    ? registro.events.length
+    : Array.isArray(registro.Events)
+      ? registro.Events.length
+      : 0;
+  const chave = [cte, protocolo, nf].filter(Boolean).join("|");
+  if (chave === "") return null;
+  return { chave, cte, protocolo, nf, eventos };
+}
+
+/** Fretes do payload do lote, sem duplicar a mesma chave. */
+export function fretesDoLote(payload: unknown): FreteDoLote[] {
+  const vistos = new Set<string>();
+  const fretes: FreteDoLote[] = [];
+  for (const registro of registrosDoLote(payload)) {
+    const frete = freteDoRegistro(registro);
+    if (!frete || vistos.has(frete.chave)) continue;
+    vistos.add(frete.chave);
+    fretes.push(frete);
+  }
+  return fretes;
+}
+
+/**
+ * `true` quando a página atual só traz frete que já apareceu antes — o portal
+ * ignorou o `Page` e devolveu a mesma página (bug relatado). Continuar paginando
+ * aí só consome cota.
+ */
+export function paginaRepetida(
+  chavesVistas: ReadonlySet<string>,
+  fretes: readonly FreteDoLote[],
+): boolean {
+  if (fretes.length === 0) return false;
+  return fretes.every((frete) => chavesVistas.has(frete.chave));
+}
+
+/** `AAAA-MM-DD` -> epoch em UTC (só para aritmética de dias). */
+function epoch(dia: string): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dia);
+  if (!m) return null;
+  const valor = Date.parse(`${dia}T00:00:00Z`);
+  return Number.isFinite(valor) ? valor : null;
+}
+
+function iso(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+const UM_DIA = 86_400_000;
+
+/** Divide a janela em duas metades; `null` quando já é de um único dia. */
+export function dividirJanela(janela: Janela): [Janela, Janela] | null {
+  const inicio = epoch(janela.inicio);
+  const fim = epoch(janela.fim);
+  if (inicio === null || fim === null || fim <= inicio) return null;
+  const meio = inicio + Math.floor((fim - inicio) / 2 / UM_DIA) * UM_DIA;
+  return [
+    { inicio: janela.inicio, fim: iso(meio) },
+    { inicio: iso(meio + UM_DIA), fim: janela.fim },
+  ];
+}
+
+/** Janelas diárias que cobrem o período (etapa 055/056). */
+export function janelasDiarias(inicio: string, fim: string): Janela[] {
+  const de = epoch(inicio);
+  const ate = epoch(fim);
+  if (de === null || ate === null || ate < de) return [];
+  const janelas: Janela[] = [];
+  for (let cursor = de; cursor <= ate; cursor += UM_DIA) {
+    janelas.push({ inicio: iso(cursor), fim: iso(cursor) });
+  }
+  return janelas;
+}
+
+/** Janelas mensais que cobrem o período (carga histórica, etapa 056). */
+export function janelasMensais(inicio: string, fim: string): Janela[] {
+  const de = epoch(inicio);
+  const ate = epoch(fim);
+  if (de === null || ate === null || ate < de) return [];
+  const janelas: Janela[] = [];
+  let cursor = de;
+  while (cursor <= ate) {
+    const data = new Date(cursor);
+    const primeiroDoProximo = Date.UTC(
+      data.getUTCFullYear(),
+      data.getUTCMonth() + 1,
+      1,
+    );
+    janelas.push({ inicio: iso(cursor), fim: iso(Math.min(primeiroDoProximo - UM_DIA, ate)) });
+    cursor = primeiroDoProximo;
+  }
+  return janelas;
+}
+
+/** Resultado de uma janela, para o log e para o relatório. */
+export interface ResumoJanela {
+  readonly inicio: string;
+  readonly fim: string;
+  readonly paginas: number;
+  readonly fretes: number;
+  readonly cortada: boolean;
+  readonly repetida: boolean;
+}
+
+/**
+ * Resumo legível da varredura: quantos fretes por janela e por que a janela
+ * parou (cortada, repetida ou fim natural). É o log que a etapa 052 pede.
+ */
+export function resumoDaVarredura(janelas: readonly ResumoJanela[]): {
+  janelas: number;
+  fretes: number;
+  cortadas: number;
+  repetidas: number;
+  porJanela: string[];
+} {
+  return {
+    janelas: janelas.length,
+    fretes: janelas.reduce((total, janela) => total + janela.fretes, 0),
+    cortadas: janelas.filter((janela) => janela.cortada).length,
+    repetidas: janelas.filter((janela) => janela.repetida).length,
+    porJanela: janelas.map(
+      (janela) =>
+        `${janela.inicio}..${janela.fim}: ${janela.fretes} frete(s) em ${janela.paginas} página(s)` +
+        (janela.cortada ? " [cortada]" : "") +
+        (janela.repetida ? " [página repetida]" : ""),
+    ),
+  };
+}
