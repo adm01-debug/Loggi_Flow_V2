@@ -506,7 +506,7 @@ A barra inferior já trata a área segura do aparelho, mas `ResponsiveTable` (o 
 | ✅ 154 | Teclado numérico certo | `inputMode` aparece em 2 lugares no `src` inteiro; CNPJ, CEP e telefone são texto livre em `Clientes.tsx:439-441,482-484,513-516` e `Fornecedores.tsx:388-390,431-433,462-465`, abrindo teclado alfabético no celular | Cadastro no celular abre o teclado certo |
 | ✅ 155 | Alvos de toque adequados | Revisar botões de ícone e linhas clicáveis para o mínimo de 44px em telas de toque | Nenhum alvo pequeno nas telas de campo |
 | ✅ 156 | Rotação liberada | O manifesto fixa `portrait-primary`; um sistema com tabelas e mapas precisa de paisagem no tablet | Tablet em paisagem usa a tela inteira |
-| 157 | Barra inferior com destino coerente | Itens vindos do registro (Fase 1), com rótulo curto, ícone consistente e indicação da tela atual | Usuário sabe onde está na barra |
+| ✅ 157 | Barra inferior com destino coerente | Itens vindos do registro (Fase 1), com rótulo curto, ícone consistente e indicação da tela atual | Usuário sabe onde está na barra |
 | ✅ 158 | Barra inferior sem cobrir conteúdo | Conferir o espaçamento inferior nas 13 telas com tabela e nos formulários longos | Nenhum botão fica atrás da barra |
 | ✅ 159 | Ações rápidas revistas | O botão flutuante não cobre ação da tela nem a barra; some ao rolar para baixo e volta ao subir | Botão flutuante deixa de atrapalhar |
 | ✅ 160 | Formulário longo no celular | Rodapé de ação fixo, rolagem para o campo com erro e teclado que não cobre o campo ativo | Cadastro no celular é concluído sem zoom |
@@ -1866,3 +1866,13 @@ Ocorrencias, Despachos e ConciliacaoFinanceira — 42 testes verdes via
 (fila por tabela; `Promise` pendente = estado carregando). Efeito de produto: `Despachos` ganhou
 estado vazio real ("Nenhum despacho aguardando" + caminho para as coletas) no lugar de quatro
 colunas de kanban mudas.
+
+## Evidência da etapa 157 (auditoria desta sessão)
+
+**Barra inferior com destino coerente.** `MobileBottomNav.tsx:64-82` monta as abas e o painel
+"Mais" a partir de `menuSections`/`gamificationItems`/`adminItems` (mesmo registro da sidebar, sem
+segunda lista digitada à mão), com rótulo curto nas quatro abas fixas (`Início`, `Envios`, `Coletas`,
+`Buscar`) e o ícone vindo do próprio registro. A indicação da tela atual usa comparação por prefixo
+(`MobileBottomNav.tsx:126-130`), então `/envios/123` continua marcando a aba "Envios", com
+`aria-current="page"` na aba (`:230`) e no painel (`:359`). Contrato em
+`MobileBottomNav.test.tsx` ("etapa 157"): rota filha marca a aba da área e não marca a de outra área.

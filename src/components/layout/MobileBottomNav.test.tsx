@@ -83,3 +83,37 @@ describe("MobileBottomNav — etapa 004 (cobertura da sidebar)", () => {
     expect(rotasDaSidebar.length).toBeGreaterThan(50);
   });
 });
+
+/**
+ * Etapa 157 do plano de UX: dentro de uma tela filha (/envios/123) a barra
+ * inferior precisa continuar marcando a aba da area, senao o usuario perde a
+ * referencia de onde esta.
+ */
+describe("MobileBottomNav — etapa 157 (aba da tela atual)", () => {
+  beforeEach(() => {
+    isAdminRef.current = false;
+    vi.clearAllMocks();
+  });
+
+  const renderEm = (rota: string) =>
+    render(
+      <MemoryRouter initialEntries={[rota]}>
+        <MobileBottomNav />
+      </MemoryRouter>,
+    );
+
+  it("marca a aba da area quando a rota e filha", () => {
+    renderEm("/envios/123");
+    expect(screen.getByRole("link", { name: /envios/i })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("nao marca aba de outra area", () => {
+    renderEm("/envios/123");
+    expect(screen.getByRole("link", { name: /coletas/i })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+});
