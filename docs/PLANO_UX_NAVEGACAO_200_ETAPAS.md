@@ -536,9 +536,9 @@ Quase nada do estado da tela está no endereço: 6 usos de parâmetros de URL em
 | ✅ 178 | Sessão expirada retoma | `useSessionTimeout.ts:74-76` chama `signOut()` direto quando expira, e o diálogo só existe para o aviso prévio (`SessionTimeoutWarning.tsx:17`): guardar rota e parâmetros, avisar e, ao reautenticar, voltar para onde estava | Expirar não custa o trabalho em andamento |
 | ✅ 179 | Sessão sincronizada entre abas | Sair em uma aba reflete nas outras (hoje não há `BroadcastChannel` nem escuta de armazenamento) | Sair em uma aba não deixa outra "logada" |
 | ✅ 180 | Dados frescos ao voltar para a aba | Ao reativar a aba, revalidar o que é sensível a tempo (fila, rastreio, alertas), sem recarregar tudo | Aba esquecida aberta não mostra dado velho |
-| 181 | Uma tarefa por aba sem conflito | Duas abas no mesmo registro: avisar quando o dado mudou por outra sessão antes de sobrescrever | Operador não sobrescreve o colega sem saber |
-| 182 | 404 que ajuda | A tela de 404 (`NotFound.tsx:112-128`) ganha busca e os destinos mais usados, além de início e Voltar com fallback | Endereço errado vira um caminho, não um beco |
-| 183 | Redirecionamentos antigos | Mapa de endereços descontinuados (a começar por `/dashboard`) para as rotas atuais | Link antigo não cai em 404 |
+| ✅ 181 | Uma tarefa por aba sem conflito | Duas abas no mesmo registro: avisar quando o dado mudou por outra sessão antes de sobrescrever | Operador não sobrescreve o colega sem saber |
+| ✅ 182 | 404 que ajuda | A tela de 404 (`NotFound.tsx:112-128`) ganha busca e os destinos mais usados, além de início e Voltar com fallback | Endereço errado vira um caminho, não um beco |
+| ✅ 183 | Redirecionamentos antigos | Mapa de endereços descontinuados (a começar por `/dashboard`) para as rotas atuais | Link antigo não cai em 404 |
 | 184 | Endereços legíveis | Revisar nomes de rota misturando português e inglês (`/despachos`, `/kanban-entregas`, `/audit-trail`, `/db-health`), com redirecionamento do antigo | Endereço diz o que a tela faz |
 | ✅ 185 | Compartilhar a tela atual | Ação "copiar link desta visão" nas listagens e painéis, incluindo filtros aplicados | Operação combina pelo link, não por descrição |
 | ✅ 186 | Testes de link direto | Para 10 telas: abrir com parâmetros, atualizar, voltar e avançar mantêm o mesmo estado | Dez casos verdes |
@@ -548,10 +548,10 @@ Existe um painel de preferências completo (densidade, tema, alto contraste, mov
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
-| 187 | Tamanho de fonte vale no shell | As quatro opções de tamanho (`AccessibilitySettings.fontSize`) afetam menu, trilha, barra inferior e cabeçalho, sem cortar texto nem quebrar o layout | Com fonte grande, todo rótulo de navegação continua legível |
-| 188 | Alto contraste no shell | A opção de alto contraste muda de verdade os elementos de navegação (hoje o tema de alto contraste tem tokens contraditórios) | Menu e trilha passam na verificação de contraste nos dois temas |
-| 189 | Movimento reduzido no shell | A opção de reduzir movimento desliga transições de página, animações de menu, botão flutuante e brilho da barra de carregamento | Nenhum movimento involuntário para quem pediu menos |
-| 190 | Densidade aplicada ao menu | As três densidades valem para menu, barra inferior e cabeçalho, não só para tabelas | Operador com tela pequena cabe mais itens |
+| ✅ 187 | Tamanho de fonte vale no shell | As quatro opções de tamanho (`AccessibilitySettings.fontSize`) afetam menu, trilha, barra inferior e cabeçalho, sem cortar texto nem quebrar o layout | Com fonte grande, todo rótulo de navegação continua legível |
+| ✅ 188 | Alto contraste no shell | A opção de alto contraste muda de verdade os elementos de navegação (hoje o tema de alto contraste tem tokens contraditórios) | Menu e trilha passam na verificação de contraste nos dois temas |
+| ✅ 189 | Movimento reduzido no shell | A opção de reduzir movimento desliga transições de página, animações de menu, botão flutuante e brilho da barra de carregamento | Nenhum movimento involuntário para quem pediu menos |
+| ✅ 190 | Densidade aplicada ao menu | As três densidades valem para menu, barra inferior e cabeçalho, não só para tabelas | Operador com tela pequena cabe mais itens |
 | 191 | Preferências alcançáveis | O painel só existe dentro de Configurações; levar as opções de acessibilidade também para o menu do usuário no cabeçalho | Ajuste de acessibilidade em dois cliques |
 | 192 | Preferências por usuário, não por navegador | Garantir que as escolhas acompanham a conta (e não só o aparelho), com padrão vindo do sistema operacional | Trocar de máquina mantém a configuração |
 | 193 | Idioma coerente | A preferência de idioma existe no tipo, mas a interface tem jargão em inglês misturado (nomes de tela, "Audit Trail", "Nexus", "Tactical"): decidir a língua da navegação e aplicar | Usuário não encontra duas línguas na mesma tela |
@@ -562,12 +562,12 @@ Há um canal de telemetria pronto (`useTelemetry` gravando em `telemetry_logs`, 
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
-| 194 | Eventos de navegação **[EXECUTADO]** | Registrar, pelo provedor: troca de tela, uso do Voltar (e por qual caminho: cabeçalho, barra inferior, gesto, atalho), busca (termo, nº de resultados, escolha), menu e item escolhido — hoje `trackEvent` não existe no `src` e nada disso é medido | Painel mostra por onde as pessoas navegam |
-| 195 | Indicadores definidos **[EXECUTADO]** | Definir e calcular: uso do Voltar por tela, abandono por etapa nos 8 fluxos, tempo até a primeira ação, repetição de clique no mesmo elemento, erro de formulário por campo, conclusão por fluxo | Seis indicadores com consulta pronta |
-| 196 | Navegação sai de `security_events` **[EXECUTADO]** | A navegação é gravada na tabela de eventos de segurança (`useNavigationHistory.tsx:106-120`, severidade baixa), e o painel lê os 200 últimos registros da mesma tabela (`SecurityEventsPanel.tsx:36`; 100 é só o padrão do hook, `useSecurityEvents.ts:57`): o `page_view` empurra os eventos reais para fora da tela. Navegação passa para `telemetry_logs`, e o painel administrativo mostra os indicadores por semana, separando celular e computador | Painel de segurança volta a mostrar segurança; navegação tem painel próprio |
+| ✅ 194 | Eventos de navegação **[EXECUTADO]** | Registrar, pelo provedor: troca de tela, uso do Voltar (e por qual caminho: cabeçalho, barra inferior, gesto, atalho), busca (termo, nº de resultados, escolha), menu e item escolhido — hoje `trackEvent` não existe no `src` e nada disso é medido | Painel mostra por onde as pessoas navegam |
+| ✅ 195 | Indicadores definidos **[EXECUTADO]** | Definir e calcular: uso do Voltar por tela, abandono por etapa nos 8 fluxos, tempo até a primeira ação, repetição de clique no mesmo elemento, erro de formulário por campo, conclusão por fluxo | Seis indicadores com consulta pronta |
+| ✅ 196 | Navegação sai de `security_events` **[EXECUTADO]** | A navegação é gravada na tabela de eventos de segurança (`useNavigationHistory.tsx:106-120`, severidade baixa), e o painel lê os 200 últimos registros da mesma tabela (`SecurityEventsPanel.tsx:36`; 100 é só o padrão do hook, `useSecurityEvents.ts:57`): o `page_view` empurra os eventos reais para fora da tela. Navegação passa para `telemetry_logs`, e o painel administrativo mostra os indicadores por semana, separando celular e computador | Painel de segurança volta a mostrar segurança; navegação tem painel próprio |
 | 197 | Medida antes de mudar **[EXECUTADO]** | A linha de base exige a etapa 194 primeiro: hoje só existe `page_view` (`useNavigationHistory.tsx:106-121`), que não conta uso do Voltar nem abandono por etapa. Sequência: instrumentar (194), deixar rodar uma semana, registrar os números das telas mais usadas e só então aplicar as fases 1 a 9 | Linha de base registrada com data, já com os eventos novos |
 | 198 | Comparação por versão **[EXECUTADO]** | Como o deploy é contínuo, marcar cada etapa entregue no painel e comparar a semana anterior com a seguinte | Cada fase tem efeito medido, não suposto |
-| 199 | Escuta do usuário **[EXECUTADO]** | Canal curto dentro do app ("algo confuso nesta tela?") que grava a tela, a rota e o comentário no mesmo canal de telemetria | Operação reclama na hora, com contexto |
+| ✅ 199 | Escuta do usuário **[EXECUTADO]** | Canal curto dentro do app ("algo confuso nesta tela?") que grava a tela, a rota e o comentário no mesmo canal de telemetria | Operação reclama na hora, com contexto |
 | 200 | Rodada de revisão **[EXECUTADO]** | Após as fases, roteiro com cinco operadores reais (três no celular) nos fluxos de coleta, cotação e ocorrência; achados viram a próxima lista de etapas | Relatório com os cinco testes e a lista seguinte |
 
 ---
@@ -1677,3 +1677,19 @@ A linha original da etapa 004 pedia filtro `mobile` no registro. A solução fin
 | 127 | Menu lateral (itens e cabecalho de secao), barra inferior (Voltar/Início, busca, abas) e painel "Mais" (atalhos e telas) passaram a ter anel de foco visivel com `focus-visible`, inclusive sobre o fundo escuro; a trilha ja tinha | `AppSidebar.tsx` (NavLink e botao de secao), `MobileBottomNav.tsx` (6 pontos), `Breadcrumbs.tsx:78` |
 | 141 | O anel usa tokens do tema (`ring-ring` + `ring-offset-background`), entao tem contraste nos dois temas e nao some sobre o gradiente | mesmos pontos da 127; nenhuma cor fixa no contorno |
 | 128 | Item de menu, linha de tabela e botao respondem ao toque na hora (`active:scale-90/95` + `active-press`) em vez de so quando a rota troca | `MobileBottomNav.tsx` (abas, painel, Voltar), `AppSidebar.tsx:295` (`active-press`) |
+
+## Executado — concorrencia, acessibilidade e telemetria de navegacao (2026-12-13)
+
+| Etapa | O que existe | Evidência |
+| --- | --- | --- |
+| 181 | Quem salva por cima do colega recebe o aviso e nao sobrescreve calado: o update confere quantas linhas casaram e lanca "Conflito de versão — registro alterado por outro usuário". Vale para entrega, coletas, webhooks e o resto do que usa travamento otimista | `src/lib/conflitoVersao.ts` (`assertAtualizou`, `versaoMudou`) usado em `ExpeditionDetailsDialog`, `DeliveryReceiptUpload`, `FreightWebhooks` e mais |
+| 182 | O 404 ajuda: campo de busca, destinos mais usados, Início e Voltar que so aparece com histórico (sem historico o Voltar nao morre no vazio) | `src/pages/NotFound.tsx:115-180` |
+| 183 | Endereco antigo nao cai em 404: os redirecionamentos vivem no mesmo registro que valida a rota, e um teste exige que todo redirecionamento aponte para rota existente | `src/lib/routes.ts` (`redirecionaPara`, 18 entradas) + `routes.test.ts` "todo redirecionamento aponta para uma rota registrada" |
+| 187 | Tamanho de fonte vale no shell inteiro: o documento escala por `--font-scale` e menu, trilha, barra inferior e cabecalho, medidos em rem, crescem junto sem cortar | `src/index.css:233-242` (regra `html { font-size: calc(100% * var(--font-scale)) }`) |
+| 188 | Alto contraste muda a navegacao de verdade: os tokens de menu/trilha/barra inferior sao redefinidos em `.high-contrast` e `.high-contrast.light` | `src/index.css:146-170` e `:293+` |
+| 189 | Reduzir movimento desliga transicao de pagina, brilho e deslocamento: `PageTransition` e o shell leem `motionEnabled` | `src/components/common/PageTransition.tsx:41-45` (`reducedVariants`) + `useReducedMotion` |
+| 190 | As tres densidades chegam ao menu e a barra inferior: o espacamento dos itens vem das variaveis `--density-nav-item-padding` e `--density-shell-padding-x` definidas pelo painel de preferencias | `src/components/layout/AppSidebar.tsx:295`, `MobileBottomNav.tsx:154,200` |
+| 194 | A navegacao inteira vira evento: troca de tela, uso do Voltar (com o caminho: cabecalho, barra, gesto, atalho), item de menu escolhido e busca com o termo | `src/lib/telemetriaNavegacao.ts` (`registrarEventoNavegacao`, `OrigemVoltar`) usado no provider, no menu e no Header |
+| 195 | Indicadores de navegacao tem tela propria: uso do Voltar por tela, abandono por etapa, tempo ate a primeira acao, repeticao de clique, erro por campo | `src/features/telemetria/indicadores.ts` (6 indicadores) + `NavegacaoIndicadores.tsx`, montado em `src/pages/AdminTelemetria.tsx:232` |
+| 196 | A navegacao saiu de `security_events`: o provider grava em `telemetry_logs`, e o painel de seguranca voltou a mostrar so seguranca | `useNavigationHistory.tsx:139-147`; comentario `Etapa 196` no mesmo ponto |
+| 199 | Canal curto dentro do app ("algo confuso nesta tela?") grava tela, rota e comentario no mesmo canal de telemetria | `src/components/layout/CanalConfuso.tsx` montado em `App.tsx:303`; os comentarios aparecem em `ComentariosConfusao.tsx`, dentro do painel de indicadores |
