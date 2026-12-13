@@ -343,7 +343,7 @@ export function useConciliacao() {
       // Update conciliacao totals
       const { data: updatedItems } = await supabase
         .from("conciliacao_itens_importados")
-        .select("status, diferenca_valor")
+        .select("status, valor, diferenca_valor")
         .eq("conciliacao_id", conciliacaoId);
 
       const totalConciliados =
@@ -353,6 +353,16 @@ export function useConciliacao() {
       const diferencaTotal =
         updatedItems?.reduce((sum, i) => sum + (i.diferenca_valor || 0), 0) ||
         0;
+      // valor do sistema = valor importado - diferenca, só dos itens casados
+      // (pendente/ignorado não tem diferenca_valor e entraria como se o
+      // sistema valesse o mesmo que o importado — por isso o filtro).
+      const valorTotalSistema =
+        updatedItems
+          ?.filter(
+            (i) => i.status === "conciliado" || i.status === "divergencia",
+          )
+          .reduce((sum, i) => sum + (i.valor - (i.diferenca_valor || 0)), 0) ||
+        0;
 
       const { error: totaisError, count: totaisCount } = await supabase
         .from("conciliacoes")
@@ -361,6 +371,7 @@ export function useConciliacao() {
             total_itens_conciliados: totalConciliados,
             total_divergencias: totalDivergencias,
             diferenca_total: diferencaTotal,
+            valor_total_sistema: valorTotalSistema,
           },
           { count: "exact" },
         )
@@ -426,7 +437,7 @@ export function useConciliacao() {
       if (selectedConciliacao) {
         const { data: updatedItems } = await supabase
           .from("conciliacao_itens_importados")
-          .select("status, diferenca_valor")
+          .select("status, valor, diferenca_valor")
           .eq("conciliacao_id", selectedConciliacao.id);
 
         const totalConciliados =
@@ -436,6 +447,15 @@ export function useConciliacao() {
         const diferencaTotal =
           updatedItems?.reduce((sum, i) => sum + (i.diferenca_valor || 0), 0) ||
           0;
+        const valorTotalSistema =
+          updatedItems
+            ?.filter(
+              (i) => i.status === "conciliado" || i.status === "divergencia",
+            )
+            .reduce(
+              (sum, i) => sum + (i.valor - (i.diferenca_valor || 0)),
+              0,
+            ) || 0;
 
         const { error: totaisError, count: totaisCount } = await supabase
           .from("conciliacoes")
@@ -444,6 +464,7 @@ export function useConciliacao() {
               total_itens_conciliados: totalConciliados,
               total_divergencias: totalDivergencias,
               diferenca_total: diferencaTotal,
+              valor_total_sistema: valorTotalSistema,
             },
             { count: "exact" },
           )

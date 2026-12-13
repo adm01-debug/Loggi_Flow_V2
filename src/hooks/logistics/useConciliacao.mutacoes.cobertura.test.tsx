@@ -109,7 +109,7 @@ beforeEach(() => {
       if (ops.some((o) => o.m === "eq" && o.args[0] === "status")) {
         return { data: dados.pendentes };
       }
-      if (ops[0].args[0] === "status, diferenca_valor") {
+      if (ops[0].args[0] === "status, valor, diferenca_valor") {
         return { data: dados.resumo };
       }
       return { data: dados.itens };
@@ -158,9 +158,9 @@ describe("useConciliacao.autoMatch", () => {
       { id: "i3", valor: 999, referencia_externa: "zzz" },
     ];
     dados.resumo = [
-      { status: "conciliado", diferenca_valor: 0 },
-      { status: "divergencia", diferenca_valor: -10 },
-      { status: "pendente", diferenca_valor: null },
+      { status: "conciliado", valor: 100, diferenca_valor: 0 },
+      { status: "divergencia", valor: 240, diferenca_valor: -10 },
+      { status: "pendente", valor: 999, diferenca_valor: null },
     ];
     const { result } = await montarSelecionado();
 
@@ -192,6 +192,7 @@ describe("useConciliacao.autoMatch", () => {
       total_itens_conciliados: 1,
       total_divergencias: 1,
       diferenca_total: -10,
+      valor_total_sistema: 350,
     });
     expect(totaisOps).toContainEqual({ m: "eq", args: ["id", "c1"] });
     expect(mocks.toastSuccess).toHaveBeenCalledWith(
@@ -213,6 +214,7 @@ describe("useConciliacao.autoMatch", () => {
       total_itens_conciliados: 0,
       total_divergencias: 0,
       diferenca_total: 0,
+      valor_total_sistema: 0,
     });
     expect(mocks.toastSuccess).toHaveBeenCalledWith(
       "Matching: 0 conciliados, 0 divergências",
@@ -254,8 +256,8 @@ describe("useConciliacao.autoMatch", () => {
 describe("useConciliacao.manualMatch", () => {
   it("vincula a entrega do sistema, calcula a diferenca e recalcula o resumo", async () => {
     dados.resumo = [
-      { status: "divergencia", diferenca_valor: -10 },
-      { status: "conciliado", diferenca_valor: 0 },
+      { status: "divergencia", valor: 240, diferenca_valor: -10 },
+      { status: "conciliado", valor: 100, diferenca_valor: 0 },
     ];
     const { result } = await montarSelecionado();
 
@@ -287,6 +289,7 @@ describe("useConciliacao.manualMatch", () => {
       total_itens_conciliados: 1,
       total_divergencias: 1,
       diferenca_total: -10,
+      valor_total_sistema: 350,
     });
     expect(mocks.toastSuccess).toHaveBeenCalledWith("Item atualizado!");
   });
