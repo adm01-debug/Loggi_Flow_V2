@@ -9,6 +9,7 @@ import {
 } from "../_shared/validate.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { parseSmartSelectionInput } from "./parse.ts";
+import { custoDaTabela, tabelaCobrePeso } from "./custoTabela.ts";
 import { requireUser } from "../_shared/auth.ts";
 import {
   cotarEmParalelo,
@@ -110,12 +111,26 @@ serve(async (req) => {
     }
 
     // Filter by weight range and homologated carriers
-    const matchingTables = (tabelasFrete || []).filter(
-      (t: any) =>
-        peso_kg >= t.peso_min_kg &&
-        peso_kg < t.peso_max_kg &&
-        t.transportadora?.homologada,
+    const naFaixa = (tabelasFrete || []).filter(
+      (t: any) => tabelaCobrePeso(t, peso_kg) && t.transportadora?.homologada,
     );
+    // Linha sem preco valido fica fora: nunca vira frete a R$ 0.
+    const matchingTables = naFaixa.filter(
+      (t: any) => custoDaTabela(t, peso_kg) !== null,
+    );
+    if (matchingTables.length < naFaixa.length) {
+      log({
+        level: LogLevel.WARN,
+        message: "Freight table rows without valid price ignored",
+        meta: {
+          estado_destino,
+          peso_kg,
+          ignoradas: naFaixa
+            .filter((t: any) => custoDaTabela(t, peso_kg) === null)
+            .map((t: any) => t.id),
+        },
+      });
+    }
 
     if (matchingTables.length === 0) {
       const errorMsg =
@@ -243,7 +258,7 @@ serve(async (req) => {
           carrierId,
           carrierSlug: table.transportadora.codigo_integracao ?? undefined,
           nome: table.transportadora.nome_fantasia,
-          custo: Number(table.valor_total) || 0,
+          custo: custoDaTabela(table, peso_kg) as number,
           prazoDias:
             Number(table.transportadora.prazo_medio_dias) ||
             Number(table.prazo_dias) ||
