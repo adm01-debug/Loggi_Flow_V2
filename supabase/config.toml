@@ -75,3 +75,12 @@ verify_jwt = false
 # x-internal-secret (INTERNAL_FN_SECRET) ou Bearer service_role
 [functions.health-probe]
 verify_jwt = false
+
+[functions.eventos-inbox]
+verify_jwt = false
+
+# Despachante da outbox: chamado pelo pg_cron (pg_net) a cada minuto, sem usuario.
+# Auth in-code por x-cron-secret (PROMO_EVENTOS_CRON_SECRET) — com verify_jwt = true
+# o POST do cron leva 401 e a fila nunca anda.
+[functions.eventos-despachante]
+verify_jwt = false
