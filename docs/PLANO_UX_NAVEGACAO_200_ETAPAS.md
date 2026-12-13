@@ -366,7 +366,7 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
-| 063 | Regra escrita: modal ou rota | ADR: modal só para tarefa curta (confirmar, editar um campo, filtrar); tudo que se compartilha, imprime ou dura mais que um minuto vira rota | Dono aprova o critério |
+| ✅ 063 | Regra escrita: modal ou rota | ADR: modal só para tarefa curta (confirmar, editar um campo, filtrar); tudo que se compartilha, imprime ou dura mais que um minuto vira rota | Dono aprova o critério |
 | ✅ 064 | Modal no endereço | `useDialogParam('novo-cliente')`: abrir grava `?dialog=`, fechar remove; Voltar fecha o modal e Atualizar reabre | Padrão disponível para as 53 telas |
 | ✅ 065 | Modais principais no endereço — lote 1 | Clientes, Fornecedores, Transportadoras (criar e editar) | Link de "editar cliente X" pode ser colado no chat |
 | ✅ 066 | Lote 2 | Envios, Coletas, Ocorrências | — |
@@ -1966,3 +1966,33 @@ escuro 9,05:1 · claro 8,70:1 · alto contraste escuro 21,0:1 · alto contraste 
 acima dos 4,5:1 exigidos para texto normal. Quem consome o tom: barra inferior, trilha e Voltar
 (`contrasteNavegacao.test.ts`, 27 testes verdes junto com os testes de foco e alto contraste), e o
 rótulo da barra inferior subiu de 10 para 11 px.
+
+## Executado — etapa 063 · a regra do modal e da rota
+
+`docs/adr/0018-modal-ou-rota.md` registra o critério: **diálogo** só para tarefa curta (confirmar, escolher,
+editar um campo, filtrar) e **rota com o identificador no endereço** para o que dura mais de um minuto,
+precisa ser compartilhado por link, é impresso ou tem mais de uma etapa. Diálogo nunca sobre diálogo, e o
+estado do diálogo continua vivendo na URL (`useDialogQueryParam`).
+
+A evidência que motivou a regra está no próprio ADR: `/entregas/:id`, `/coletas/:id` e `/ocorrencias/:id`
+já existem como rota (`src/lib/routes.ts:123,126,127`) enquanto o diálogo da mesma listagem também abre; e
+`MEEtiquetasPanel.tsx:301` e `CotacaoMultiCanal.tsx:1926` mantêm `DialogContent` de `max-w-4xl`, onde o
+operador passa minutos sem poder mandar o link para um colega.
+
+O índice `docs/adr/README.md` estava desatualizado (parava na 0007): passou a listar as 22 decisões do
+diretório, incluindo as duas ADRs 0017 de frentes diferentes.
+
+## Executado parcialmente — etapa 106 · testes dos fluxos
+
+A etapa pede quatro casos por fluxo (avançar, voltar sem perder dado, sair com confirmação,
+retomar rascunho). O que já está coberto, verde, e o que resta:
+
+| Fluxo | Teste | Casos cobertos |
+| --- | --- | --- |
+| Agendar coleta | `src/components/coletas/PickupDialog.rascunho.test.tsx` (novo, 5) + `PickupDialog.test.tsx` + `PickupDialog.cobertura.test.tsx` | avançar (insert), sair com confirmação, retomar rascunho, "Começar de novo", digitação posterior volta a gravar, edição não anuncia rascunho |
+| Cotação multicanal | `src/pages/CotacaoMultiCanal.rascunho.test.tsx` (novo, 4) | digitar grava rascunho por usuário, reabrir avisa sem preencher sozinho, "Continuar de onde parei" repõe origem/destino, "Começar do zero" apaga |
+| Reset de senha | `src/pages/AprovacaoResetSenha.test.tsx` (novo, 3) | etapa atual visível, Rejeitar grava motivo e fecha, Cancelar não grava |
+| Conciliação | `src/pages/conciliacao/ConciliacaoList.test.tsx` | retomada só para rascunho/em andamento |
+
+Falta: conferência de coleta (`PickupConference`) e importação em massa não têm teste de página;
+os fluxos sem rascunho (MFA, onboarding) não precisam dos quatro casos.
