@@ -1,10 +1,10 @@
-import { useState, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { useState, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import {
   criarResultado,
   resultadoExpirado,
   type ResultadoDoProvedor,
-} from '@/lib/maps/contrato';
+} from "@/lib/maps/contrato";
 
 interface GeocodingResult {
   coordinates: { lat: number; lng: number } | null;
@@ -16,85 +16,127 @@ interface GeocodingCache {
   [address: string]: ResultadoDoProvedor<GeocodingResult>;
 }
 
-// Cache em memoria com a trilha do contrato de provedor de mapa
-// (src/lib/maps/contrato.ts): a edge `geocode-address` responde por
-// OpenStreetMap (Nominatim/ViaCEP/Photon) e o resultado deixa de valer
-// como verdade depois de VALIDADE_DIAS.
-const geocodingCache: GeocodingCache = {};
+// Cache com a trilha do contrato de provedor de mapa (src/lib/maps/contrato.ts):
+// a edge `geocode-address` responde por OpenStreetMap (Nominatim/ViaCEP/Photon)
+// e o resultado deixa de valer como verdade depois de VALIDADE_DIAS. Persiste em
+// localStorage para a validade de 180 dias sobreviver ao reload da página —
+// sem isso o cache em memória some a cada recarga e a app reconsulta o geocoder.
+const CHAVE_STORAGE = "loggi-flow:geocoding-cache-v1";
 const VALIDADE_DIAS = 180;
+
+function lerCacheDoStorage(): GeocodingCache {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return {};
+    const bruto = window.localStorage.getItem(CHAVE_STORAGE);
+    if (!bruto) return {};
+    const dados = JSON.parse(bruto);
+    return dados && typeof dados === "object" ? dados : {};
+  } catch {
+    return {};
+  }
+}
+
+function salvarCacheNoStorage(cache: GeocodingCache): void {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    window.localStorage.setItem(CHAVE_STORAGE, JSON.stringify(cache));
+  } catch {
+    // Storage cheio ou indisponível (modo privado etc.): cache em memória
+    // continua valendo pelo resto da sessão, só não sobrevive ao reload.
+  }
+}
+
+const geocodingCache: GeocodingCache = lerCacheDoStorage();
 
 export const useGeocoding = () => {
   const [isGeocoding, setIsGeocoding] = useState(false);
 
-  const geocodeAddress = useCallback(async (address: string): Promise<GeocodingResult> => {
-    // Check cache first
-    const cacheKey = address.toLowerCase().trim();
-    const emCache = geocodingCache[cacheKey];
-    if (emCache && !resultadoExpirado(emCache)) {
-      return emCache.dados;
-    }
+  const geocodeAddress = useCallback(
+    async (address: string): Promise<GeocodingResult> => {
+      // Check cache first
+      const cacheKey = address.toLowerCase().trim();
+      const emCache = geocodingCache[cacheKey];
+      if (emCache && !resultadoExpirado(emCache)) {
+        return emCache.dados;
+      }
 
-    try {
-      const { data, error } = await supabase.functions.invoke('geocode-address', {
-        body: { address },
-      });
+      try {
+        const { data, error } = await supabase.functions.invoke(
+          "geocode-address",
+          {
+            body: { address },
+          },
+        );
 
-      if (error) {
+        if (error) {
+          return { coordinates: null };
+        }
+
+        const result: GeocodingResult = {
+          coordinates: data.coordinates,
+          placeName: data.placeName,
+          confidence: data.confidence,
+        };
+
+        // Cache the result
+        geocodingCache[cacheKey] = criarResultado(result, {
+          provedor: "openstreetmap",
+          validadeDias: VALIDADE_DIAS,
+        });
+        salvarCacheNoStorage(geocodingCache);
+
+        return result;
+      } catch {
         return { coordinates: null };
       }
+    },
+    [],
+  );
 
-      const result: GeocodingResult = {
-        coordinates: data.coordinates,
-        placeName: data.placeName,
-        confidence: data.confidence,
-      };
+  const geocodeMultipleAddresses = useCallback(
+    async (
+      addresses: { id: string; address: string }[],
+    ): Promise<Map<string, GeocodingResult>> => {
+      setIsGeocoding(true);
+      const results = new Map<string, GeocodingResult>();
 
-      // Cache the result
-      geocodingCache[cacheKey] = criarResultado(result, {
-        provedor: 'openstreetmap',
-        validadeDias: VALIDADE_DIAS,
-      });
+      // Process in batches of 5 to avoid rate limiting
+      const batchSize = 5;
+      for (let i = 0; i < addresses.length; i += batchSize) {
+        const batch = addresses.slice(i, i + batchSize);
 
-      return result;
-    } catch {
-      return { coordinates: null };
-    }
-  }, []);
+        const batchPromises = batch.map(async ({ id, address }) => {
+          const result = await geocodeAddress(address);
+          return { id, result };
+        });
 
-  const geocodeMultipleAddresses = useCallback(async (
-    addresses: { id: string; address: string }[]
-  ): Promise<Map<string, GeocodingResult>> => {
-    setIsGeocoding(true);
-    const results = new Map<string, GeocodingResult>();
+        const batchResults = await Promise.all(batchPromises);
 
-    // Process in batches of 5 to avoid rate limiting
-    const batchSize = 5;
-    for (let i = 0; i < addresses.length; i += batchSize) {
-      const batch = addresses.slice(i, i + batchSize);
-      
-      const batchPromises = batch.map(async ({ id, address }) => {
-        const result = await geocodeAddress(address);
-        return { id, result };
-      });
+        batchResults.forEach(({ id, result }) => {
+          results.set(id, result);
+        });
 
-      const batchResults = await Promise.all(batchPromises);
-      
-      batchResults.forEach(({ id, result }) => {
-        results.set(id, result);
-      });
-
-      // Small delay between batches to respect rate limits
-      if (i + batchSize < addresses.length) {
-        await new Promise(resolve => setTimeout(resolve, 200));
+        // Small delay between batches to respect rate limits
+        if (i + batchSize < addresses.length) {
+          await new Promise((resolve) => setTimeout(resolve, 200));
+        }
       }
-    }
 
-    setIsGeocoding(false);
-    return results;
-  }, [geocodeAddress]);
+      setIsGeocoding(false);
+      return results;
+    },
+    [geocodeAddress],
+  );
 
   const clearCache = useCallback(() => {
-    Object.keys(geocodingCache).forEach(key => delete geocodingCache[key]);
+    Object.keys(geocodingCache).forEach((key) => delete geocodingCache[key]);
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        window.localStorage.removeItem(CHAVE_STORAGE);
+      }
+    } catch {
+      // ignora falha de storage ao limpar
+    }
   }, []);
 
   return {
