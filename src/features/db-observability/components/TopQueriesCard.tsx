@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Activity, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTopQueries } from "../hooks/useTopQueries";
@@ -36,46 +36,36 @@ export function TopQueriesCard() {
           </p>
         )}
         {data && data.length > 0 && (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Query</TableHead>
-                <TableHead className="text-right">Chamadas</TableHead>
-                <TableHead className="text-right">Média (ms)</TableHead>
-                <TableHead className="text-right">Total (ms)</TableHead>
-                <TableHead className="text-right">Máx (ms)</TableHead>
-                <TableHead className="w-10"></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.map((q) => (
-                <TableRow
-                  key={q.queryid}
-                  className="cursor-pointer hover:bg-muted/50"
-                  onClick={() => openDetail(Number(q.queryid))}
-                >
-                  <TableCell className="max-w-md truncate font-mono text-xs">
-                    {q.query_text}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{q.calls}</TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {Number(q.mean_exec_ms).toFixed(2)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {Number(q.total_exec_ms).toFixed(0)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {Number(q.max_exec_ms).toFixed(2)}
-                  </TableCell>
-                  <TableCell>
-                    <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); openDetail(Number(q.queryid)); }}>
-                      <Search className="h-3 w-3" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <ResponsiveTable
+            data={data}
+            keyExtractor={(q) => String(q.queryid)}
+            ariaLabel="Consultas mais pesadas"
+            onRowClick={(q) => openDetail(Number(q.queryid))}
+            rowClassName={() => "cursor-pointer hover:bg-muted/50"}
+            columns={[
+              { key: "query", header: "Query", priority: 1, className: "max-w-md truncate font-mono text-xs", render: (q) => <>{q.query_text}</> },
+              { key: "chamadas", header: "Chamadas", priority: 2, mobileLabel: "Chamadas", headClassName: "text-right", className: "text-right tabular-nums", render: (q) => <>{q.calls}</> },
+              { key: "media", header: "Média (ms)", priority: 1, headClassName: "text-right", className: "text-right tabular-nums", render: (q) => <>{Number(q.mean_exec_ms).toFixed(2)}</> },
+              { key: "total", header: "Total (ms)", priority: 3, mobileLabel: "Total (ms)", headClassName: "text-right", className: "text-right tabular-nums", render: (q) => <>{Number(q.total_exec_ms).toFixed(0)}</> },
+              { key: "max", header: "Máx (ms)", priority: 3, mobileLabel: "Máx (ms)", headClassName: "text-right", className: "text-right tabular-nums", render: (q) => <>{Number(q.max_exec_ms).toFixed(2)}</> },
+              {
+                key: "detalhe", header: "", priority: 1, headClassName: "w-10", className: "w-10",
+                render: (q) => (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label={`Ver detalhes da consulta ${q.queryid}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openDetail(Number(q.queryid));
+                    }}
+                  >
+                    <Search className="h-3 w-3" />
+                  </Button>
+                ),
+              },
+            ]}
+          />
         )}
       </CardContent>
       <QueryDetailDialog queryid={selectedId} open={dialogOpen} onOpenChange={setDialogOpen} />
