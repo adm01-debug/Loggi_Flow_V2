@@ -1966,3 +1966,19 @@ escuro 9,05:1 · claro 8,70:1 · alto contraste escuro 21,0:1 · alto contraste 
 acima dos 4,5:1 exigidos para texto normal. Quem consome o tom: barra inferior, trilha e Voltar
 (`contrasteNavegacao.test.ts`, 27 testes verdes junto com os testes de foco e alto contraste), e o
 rótulo da barra inferior subiu de 10 para 11 px.
+
+## Executado parcialmente — etapa 106 · os quatro casos da coleta
+
+`src/components/coletas/PickupDialog.rascunho.test.tsx` (novo) traz os dois casos que faltavam.
+Com o que já existia, o fluxo de agendar coleta tem os quatro casos da etapa:
+
+| Caso da etapa 106 | Onde está |
+| --- | --- |
+| avançar (concluir a coleta) | `PickupDialog.test.tsx` — entrada válida, um insert, tela avisada |
+| voltar sem perder o que foi digitado | `PickupDialog.rascunho.test.tsx` — "Continuar de onde parei" devolve o endereço guardado; editar não anuncia rascunho de coleta nova |
+| sair com confirmação | `PickupDialog.cobertura.test.tsx` — Esc com formulário alterado pede confirmação |
+| retomar rascunho | `PickupDialog.rascunho.test.tsx` — aviso com data, "Começar de novo" apaga, retomada não volta sozinha, digitação posterior volta a gravar |
+
+Falta para fechar a etapa: teste de fluxo de página na **cotação** (`CotacaoMultiCanal`, hoje só os
+hooks `useRascunhoFluxo`/`useConfirmExit` são testados), no **reset de senha**
+(`AprovacaoResetSenha`, sem teste de página) e na **conciliação** (etapa 105, sem teste).
