@@ -71,6 +71,7 @@ import { cn } from "@/lib/utils";
 import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
 import { ProximoPasso } from "@/components/ocorrencias/ProximoPasso";
+import { AcoesDeContato } from "@/components/ocorrencias/AcoesDeContato";
 import { ScannerButton } from "@/components/scanner/ScannerButton";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
@@ -90,6 +91,9 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useExcluirOcorrencia } from "@/hooks/logistics/useExcluirOcorrencia";
 import { assertGravou } from "@/lib/conflitoVersao";
 
+const SELECT_OCORRENCIA =
+  "*, coleta:coletas(numero_coleta), entrega:entregas(numero_entrega, nf_remessa, chave_nfe, codigo_rastreamento, endereco_entrega, volumes, peso_kg, valor_nf)";
+
 interface Ocorrencia {
   id: string;
   tipo_ocorrencia: string;
@@ -103,7 +107,16 @@ interface Ocorrencia {
   entrega_id: string | null;
   fotos_urls: string[] | null;
   coleta?: { numero_coleta: string } | null;
-  entrega?: { numero_entrega: string } | null;
+  entrega?: {
+    numero_entrega: string;
+    nf_remessa?: string | null;
+    chave_nfe?: string | null;
+    codigo_rastreamento?: string | null;
+    endereco_entrega?: string | null;
+    volumes?: number | null;
+    peso_kg?: number | null;
+    valor_nf?: number | null;
+  } | null;
 }
 
 const TIPOS = [
@@ -181,7 +194,7 @@ export default function Ocorrencias() {
     if (!idOcorrencia || sel?.id === idOcorrencia) return;
     supabase
       .from("ocorrencias")
-      .select("*")
+      .select(SELECT_OCORRENCIA)
       .eq("id", idOcorrencia)
       .maybeSingle()
       .then(({ data }) => {
@@ -199,9 +212,7 @@ export default function Ocorrencias() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("ocorrencias")
-        .select(
-          "*, coleta:coletas(numero_coleta), entrega:entregas(numero_entrega)",
-        )
+        .select(SELECT_OCORRENCIA)
         .order("created_at", { ascending: false })
         .limit(500);
       if (error) throw error;
@@ -1159,6 +1170,7 @@ export default function Ocorrencias() {
                     </div>
                   )}
                   {!sel.resolvida && <ProximoPasso ocorrencia={sel} />}
+                  {sel.entrega && <AcoesDeContato ocorrencia={sel} />}
                   <div className="flex gap-4">
                     {sel.coleta && (
                       <Badge variant="outline" className="gap-1">

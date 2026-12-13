@@ -352,15 +352,15 @@ Ainda aberto nesta fase:
 | 093 | ✅ Ocorrência automática            | Evento de exceção abre registro em `ocorrencias` com tipo e prazo                            | Fila espelha as exceções              |
 | 094 | ✅ Fechar sozinho                   | Ocorrência fecha quando o envio volta ao normal                                              | Sem ocorrência órfã                   |
 | 095 | ✅ Ações por tipo                   | Ausente → reagendar; endereço → confirmar; recusa → devolução; avaria/extravio → indenização | Próximo passo em 1 clique             |
-| 096 | E-mail ao SAC                       | Gerar e-mail para `sac@` ou `ws.ocorrencias@` com NF, CT-e e pedido                          | Abertura de chamado sem digitar       |
-| 097 | Pedido de comprovante               | Na entrega, enviar pedido de comprovante ao SAC (API não tem)                                | Pedido sai sozinho                    |
+| 096 | ✅ E-mail ao SAC                       | Gerar e-mail para `sac@` ou `ws.ocorrencias@` com NF, CT-e e pedido                          | Abertura de chamado sem digitar       |
+| 097 | ✅ Pedido de comprovante               | Na entrega, enviar pedido de comprovante ao SAC (API não tem)                                | Pedido sai sozinho                    |
 | 098 | Caixa de entrada do SAC `[AVALIAR]` | Ler respostas do SAC (Gmail/IMAP) e anexar comprovante à entrega                             | Comprovante chega sem download manual |
 | 099 | Comprovante no Storage              | Guardar arquivo e recebedor; link assinado                                                   | Entrega mostra comprovante            |
 | 100 | Comprovante via portal `[AVALIAR]`  | Avaliar baixar do portal do cliente Braspress (login)                                        | Decisão registrada                    |
 | 101 | Validação do comprovante            | Reaproveitar `ocr-receipt-processor`                                                         | Divergência de recebedor alerta       |
 | 102 | ✅ Devolução                        | Recusa/devolução cria `logistica_reversa`                                                    | Devolução não depende de alguém notar |
 | 103 | ✅ Indenização                      | Extravio/avaria abre processo com valor da NF e prazo                                        | Nenhum extravio sem pedido            |
-| 104 | WhatsApp operacional                | Mensagem pronta para o WhatsApp da Braspress com os dados do frete                           | Contato em 1 clique                   |
+| 104 | ✅ WhatsApp operacional                | Mensagem pronta para o WhatsApp da Braspress com os dados do frete                           | Contato em 1 clique                   |
 | 105 | ✅ Prazo de resposta                | Cronometrar resposta do SAC por ocorrência                                                   | Indicador de atendimento Braspress    |
 | 106 | Comprovante por API `[BRP]`         | Perguntar se existe API/EDI de comprovante não documentada                                   | Resposta registrada                   |
 
@@ -375,6 +375,15 @@ dias. UI em `src/components/ocorrencias/ProximoPasso.tsx` (próximo passo + praz
 do SAC por tipo) usado por `src/pages/Ocorrencias.tsx`. Cobertura: 25 testes deno
 (`ocorrenciasAutomaticas.test.ts`, `carrierOcorrenciasSync.test.ts`) + 4 testes do
 componente (`ProximoPasso.test.tsx`).
+
+**Entregue (096, 097, 104).** `supabase/functions/_shared/contatoSac.ts` monta o
+e-mail de chamado (pedido, NF, chave NF-e, CT-e, volumes, peso, valor) e o pedido
+de comprovante de entrega, com prazo por tipo, e a mensagem de WhatsApp
+operacional. A ficha da ocorrência expõe `src/components/ocorrencias/AcoesDeContato.tsx`
+(e-mail, pedido de comprovante, WhatsApp e copiar) — o destinatário é escolhido no
+cliente de e-mail/WhatsApp porque a etapa 012 (contatos em `transportadoras`)
+ainda depende de coluna nova. Cobertura: 9 testes deno (`contatoSac.test.ts`) +
+3 testes do componente (`AcoesDeContato.test.tsx`).
 
 ## Fase 7 — Coleta Braspress sem API (107–116)
 

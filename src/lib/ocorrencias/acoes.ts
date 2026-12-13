@@ -22,3 +22,16 @@ export type {
   SituacaoDoSac,
   TipoDeOcorrencia,
 } from "../../../supabase/functions/_shared/ocorrenciasAutomaticas.ts";
+
+export {
+  EMPRESA_PADRAO,
+  linkMailto,
+  linkWhatsapp,
+  montarEmailSac,
+  montarMensagemWhatsapp,
+  montarPedidoDeComprovante,
+} from "../../../supabase/functions/_shared/contatoSac.ts";
+export type {
+  DadosDeContato,
+  TextoParaEnvio,
+} from "../../../supabase/functions/_shared/contatoSac.ts";
