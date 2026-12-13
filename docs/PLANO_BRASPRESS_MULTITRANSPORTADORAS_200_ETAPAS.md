@@ -487,7 +487,7 @@ decisão da 107 (canal da filial) e continua pendente.
 | 171 | Sem API: leitura da resposta                | Regex primeiro; IA só como reserva, provedor configurável                     | Cotação manual vira número          |
 | 172 | Sem API: rastreio por link                  | `url_rastreamento` com NF/CT-e na página pública                              | Cliente acompanha                   |
 | 173 | Sem API: EDI `[AVALIAR]`                    | Receber OCOREN por e-mail/SFTP                                                | Decisão registrada                  |
-| 174 | Matriz viva                                 | Tela com capacidade × transportadora (cota, coleta, rastreia, POD, fatura)    | Admin vê o que cada uma faz         |
+| ✅ 174 | Matriz viva                                | Tela com capacidade × transportadora (cota, coleta, rastreia, POD, fatura)    | Admin vê o que cada uma faz         |
 
 ## Fase 11 — Motor multicanal e automações (175–188)
 
@@ -660,3 +660,17 @@ sobreposição de emergência.
   preserva `prazo`/`valor`, NF sem frete lê timeline e fase (23:30 de 12/12 continua 12/12),
   NF entregue fecha em `entregue` com eventos em ordem, e o 401 sai como `credencial_recusada`
   com mensagem em português. Nenhum arquivo contém URL, então a suíte roda sem rede.
+## Execução registrada — 2026-12-16 (etapa 174)
+
+- **174 (matriz viva de capacidades)** — `src/lib/matrizCapacidades.ts` cruza o catálogo do
+  `carrier-gateway` (o que cada adaptador declara saber fazer) com o cadastro de
+  `transportadoras` (o que está homologado em produção) e devolve uma linha por transportadora
+  nas oito capacidades — cotação, emissão, coleta, rastreio, comprovante, cancelamento,
+  cobertura e fatura. A tela `/matriz-capacidades` (menu Rede Logística, só admin) mostra
+  ● para ligado e — para desligado, com `aria-label` em cada célula, contagem no topo
+  ("N de M capacidades cobertas") e a lista do que nenhuma transportadora faz hoje. Nada é
+  digitado à mão: desligar uma operação no registro do adaptador apaga a célula na próxima
+  carga. Evidência: `src/lib/matrizCapacidades.test.ts` (6 testes), um deles lendo
+  `supabase/functions/_shared/carrierRegistry.ts` para provar que o que o registro declara
+  aparece ligado — Braspress com cotação e rastreio, Rodonaves com sete operações e fatura
+  desligada.
