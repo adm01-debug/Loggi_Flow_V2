@@ -27,6 +27,11 @@ vi.mock("@/components/ui/select", () => ({
   SelectValue: () => null,
 }));
 
+// O rascunho (etapas 090/093) le o usuario logado; o teste nao precisa do provider.
+vi.mock("@/hooks/auth/useAuth", () => ({
+  useAuth: () => ({ user: { id: "u-1" } }),
+}));
+
 import { QuotationForm } from "@/components/freight/QuotationForm";
 
 describe("QuotationForm", () => {
