@@ -1887,6 +1887,25 @@ Cabeçalhos já eram anunciados por `<th scope="col">` do `TableHeader`; a conta
 | `src/pages/ConciliacaoFinanceira.tsx:120-140` | `SeloRetomada` | mostra em que ponto parou: conciliados, divergências e pendentes |
 | `src/pages/conciliacao/ConciliacaoList.test.tsx` | 3 testes | só rascunho/andamento oferecem retomada; clicar devolve a conciliação certa; rótulo muda com itens |
 
+### Evidência — etapas 090 e 093 na cotação de frete (auditoria desta sessão)
+
+O `QuotationForm` guardava o preenchimento num `localStorage` próprio
+(`freight-quotation-form`) e o devolvia **em silêncio** no primeiro render: sem
+validade, sem limpeza no logout e sem escolha do usuário — o oposto das etapas
+090 e 093, que o restante do sistema já cumpria (`useRascunhoFluxo` +
+`RetomadaRascunho`).
+
+| O que mudou | Onde |
+| --- | --- |
+| O formulário inicia vazio e usa o rascunho padrão (`fluxo: "cotacao-frete"`), com validade de 7 dias, por usuário e limpeza no logout | `src/components/freight/QuotationForm.tsx:30-93` |
+| Retomada explícita com "Continuar de onde parei" / "Começar de novo", mostrando quando o rascunho foi salvo | `src/components/freight/QuotationForm.tsx:161-173` |
+| Modo compacto (dashboard) não anuncia rascunho: são dois campos | `ativo: !compact` em `QuotationForm.tsx:93` |
+| O armazenamento ad-hoc `freight-quotation-form` foi removido | idem |
+| 4 testes: não restaura em silêncio, continuar devolve o preenchido, começar de novo descarta, digitar fica guardado | `src/components/freight/QuotationForm.rascunho.test.tsx` |
+
+`npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0; 25 arquivos / 141 testes
+verdes (`src/components/freight` + rascunho + coletas).
+
 ---
 
 ### Evidência das etapas 159, 160 e 166 (auditoria desta sessão)
