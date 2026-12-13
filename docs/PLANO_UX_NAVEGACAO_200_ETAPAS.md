@@ -237,7 +237,7 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | ✅ 030 | Voltar no ErrorBoundary | `ErrorBoundary.tsx:40-45` faz `history.back()` + reset em 100ms e pode voltar ao próprio erro; checar histórico e cair em `/` | "Voltar ao Seguro" nunca repete a tela quebrada |
 | ✅ 031 | Ícone e texto padronizados | `ArrowLeft` para rota (`PageBackButton.tsx:40`, `Header.tsx:112`, `MobileBottomNav.tsx:151`, `NotFound.tsx:125`), `ChevronLeft` só para passo de wizard (hoje em `ErrorBoundary.tsx:93` e `OnboardingWizard.tsx:349`); texto "Voltar para <destino>" legível (hoje há "Voltar para Central_Node", `RastreamentoRealTime.tsx:251`) | Nenhuma variação fora do padrão |
 | ✅ 032 | Voltar em páginas de detalhe | Páginas com pai claro (`/rastreamento/:id`, `admin/*`, `conciliacao/*`, `cotacao-multicanal/*`, `dashboard-cotacoes/*`) declaram `parent` no registro e o Voltar usa esse destino | Voltar leva ao pai, não a uma tela aleatória |
-| 033 | Voltar com filtro preservado | Voltar para uma listagem restaura filtro, página e ordenação (depende da Fase 9) | Volta para a mesma linha que o usuário estava vendo |
+| ✅ 033 | Voltar com filtro preservado | Voltar para uma listagem restaura filtro, página e ordenação (depende da Fase 9) | Volta para a mesma linha que o usuário estava vendo |
 | 034 | Voltar de wizard | Dentro de fluxo multi-etapa, Voltar recua uma etapa, não sai do fluxo; sair pede confirmação (Fase 5) | Nenhum passo perdido por engano |
 | 035 | Voltar fecha modal | Com o estado do modal na URL (Fase 4), Voltar fecha o modal em vez de sair da página | Voltar com modal aberto nunca "pula" a tela |
 | ✅ 036 | Direção da animação | `PageTransition.tsx:36-39` lê `direction`, mas sua instância do hook tem `directionRef` próprio (`useNavigationHistory.tsx:68,144`) e recebe sempre `"none"`; com o provider (013), a animação passa a seguir ir/voltar | Transição comunica o sentido da navegação |
@@ -1970,6 +1970,20 @@ escuro 9,05:1 · claro 8,70:1 · alto contraste escuro 21,0:1 · alto contraste 
 acima dos 4,5:1 exigidos para texto normal. Quem consome o tom: barra inferior, trilha e Voltar
 (`contrasteNavegacao.test.ts`, 27 testes verdes junto com os testes de foco e alto contraste), e o
 rótulo da barra inferior subiu de 10 para 11 px.
+
+## Executado — etapa 033 · Voltar preserva filtro
+
+`useUrlState`/`useFiltersNaUrl` (etapas 170/171) já colocam filtro, aba e página no `search` da URL, e o
+`goBack` do provider usa `navigate(-1)`: a listagem volta com o filtro aplicado. O que faltava era o
+**Avançar** — a pilha de avanço guardava só `location.pathname` (`useNavigationHistory.tsx:74`), então
+Alt+→ devolvia a tela sem `?q=…&pagina=…`. Agora a pilha guarda `pathname + search` (`:78`, `:94`, `:123`,
+`:154`).
+
+Evidência: `src/hooks/common/useNavigationHistory.filtroAoVoltar.test.tsx` — três casos (detalhe → Voltar
+volta para `/envios?q=alfa&pagina=2`; Avançar devolve a URL filtrada que o Voltar deixou para trás; trocar
+só o filtro não cria entrada na pilha de telas, e o Voltar sai para o início). O segundo caso falha sem
+a correção. `useNavigationHistory.test.tsx`
+segue verde: 13/13 testes.
 
 ## Executado — etapa 063 · a regra do modal e da rota
 

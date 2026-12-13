@@ -72,6 +72,10 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   const forwardStackRef = useRef<string[]>([]);
   const avancandoRef = useRef(false);
   const prevPathRef = useRef(location.pathname);
+  // Etapa 033: a pilha de avanco precisa do endereco inteiro. Guardar so o
+  // pathname fazia o Avancar devolver a tela sem o filtro que o Voltar tinha
+  // deixado para tras.
+  const prevFullPathRef = useRef(location.pathname + location.search);
   const historyStackRef = useRef<string[]>(historyStack);
   // A direcao e publicada em estado: ler ref durante o render e proibido pelo
   // React Compiler. A ref continua decidindo o back antes do setState.
@@ -87,6 +91,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const currentPath = location.pathname;
+    const currentFullPath = location.pathname + location.search;
 
     // Skip auth pages
     if (currentPath === "/auth" || currentPath === "/reset-password") return;
@@ -115,7 +120,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     // O caminho que esta sendo deixado entra na pilha de avanco; qualquer
     // navegacao nova (link, menu, atalho) descarta o ramo que ficou para tras.
     if (isGoingBack) {
-      const saindo = prevPathRef.current;
+      const saindo = prevFullPathRef.current;
       setForwardStack((prev) => [...prev, saindo]);
     } else if (avancandoRef.current) {
       avancandoRef.current = false;
@@ -146,6 +151,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     }
 
     prevPathRef.current = currentPath;
+    prevFullPathRef.current = currentFullPath;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname, user?.id]);
 
