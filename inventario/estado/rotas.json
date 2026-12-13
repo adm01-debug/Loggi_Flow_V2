@@ -2,11 +2,11 @@
   "format_version": 1,
   "fonte": "scripts/inventario/gerar-rotas.mjs (le src/App.tsx, src/components/layout/menuSections.ts e os imports de cada pagina)",
   "resumo": {
-    "urls": 87,
-    "telas": 74,
-    "itens_de_menu": 57,
-    "hooks_distintos": 208,
-    "arquivos_em_pages": 86,
+    "urls": 90,
+    "telas": 76,
+    "itens_de_menu": 59,
+    "hooks_distintos": 219,
+    "arquivos_em_pages": 89,
     "problemas": 4
   },
   "urls": [
@@ -31,9 +31,7 @@
       "componente": "AdminADR",
       "arquivo": "src/pages/AdminADR.tsx",
       "protegida": true,
-      "papeis": [
-        "admin"
-      ],
+      "papeis": ["admin"],
       "redireciona": null
     },
     {
@@ -49,9 +47,7 @@
       "componente": "AdminQualityGate",
       "arquivo": "src/pages/admin/QualityGate.tsx",
       "protegida": true,
-      "papeis": [
-        "admin"
-      ],
+      "papeis": ["admin"],
       "redireciona": null
     },
     {
@@ -67,9 +63,7 @@
       "componente": "AdminDbHealth",
       "arquivo": "src/pages/admin/DbHealth.tsx",
       "protegida": true,
-      "papeis": [
-        "admin"
-      ],
+      "papeis": ["admin"],
       "redireciona": null
     },
     {
@@ -77,9 +71,7 @@
       "componente": "AdminTelemetria",
       "arquivo": "src/pages/AdminTelemetria.tsx",
       "protegida": true,
-      "papeis": [
-        "admin"
-      ],
+      "papeis": ["admin"],
       "redireciona": null
     },
     {
@@ -91,12 +83,20 @@
       "redireciona": null
     },
     {
-      "caminho": "/analytics",
+      "caminho": "/analises",
       "componente": "Analytics",
       "arquivo": "src/pages/Analytics.tsx",
       "protegida": true,
       "papeis": [],
       "redireciona": null
+    },
+    {
+      "caminho": "/analytics",
+      "componente": null,
+      "arquivo": null,
+      "protegida": false,
+      "papeis": [],
+      "redireciona": "/analises"
     },
     {
       "caminho": "/api-docs",
@@ -111,9 +111,7 @@
       "componente": "AprovacaoResetSenha",
       "arquivo": "src/pages/AprovacaoResetSenha.tsx",
       "protegida": true,
-      "papeis": [
-        "admin"
-      ],
+      "papeis": ["admin"],
       "redireciona": null
     },
     {
@@ -129,9 +127,7 @@
       "componente": "AuditTrail",
       "arquivo": "src/pages/AuditTrail.tsx",
       "protegida": true,
-      "papeis": [
-        "admin"
-      ],
+      "papeis": ["admin"],
       "redireciona": null
     },
     {
@@ -155,9 +151,7 @@
       "componente": "IntegracaoBitrix",
       "arquivo": "src/pages/IntegracaoBitrix.tsx",
       "protegida": true,
-      "papeis": [
-        "admin"
-      ],
+      "papeis": ["admin"],
       "redireciona": null
     },
     {
@@ -190,7 +184,7 @@
       "arquivo": "src/components/common/RedirecionarAntigo.tsx",
       "protegida": false,
       "papeis": [],
-      "redireciona": null
+      "redireciona": "/coletas/:id"
     },
     {
       "caminho": "/coletas",
@@ -317,9 +311,15 @@
       "componente": "APIDocumentation",
       "arquivo": "src/pages/APIDocumentation.tsx",
       "protegida": true,
-      "papeis": [
-        "admin"
-      ],
+      "papeis": ["admin"],
+      "redireciona": null
+    },
+    {
+      "caminho": "/dossie-renegociacao",
+      "componente": "DossieRenegociacao",
+      "arquivo": "src/pages/DossieRenegociacao.tsx",
+      "protegida": true,
+      "papeis": [],
       "redireciona": null
     },
     {
@@ -328,7 +328,7 @@
       "arquivo": "src/components/common/RedirecionarAntigo.tsx",
       "protegida": false,
       "papeis": [],
-      "redireciona": null
+      "redireciona": "/entregas/:id"
     },
     {
       "caminho": "/entregas",
@@ -352,7 +352,7 @@
       "arquivo": "src/components/common/RedirecionarAntigo.tsx",
       "protegida": false,
       "papeis": [],
-      "redireciona": null
+      "redireciona": "/envios/:id"
     },
     {
       "caminho": "/envios",
@@ -399,9 +399,7 @@
       "componente": "GerenciamentoUsuarios",
       "arquivo": "src/pages/GerenciamentoUsuarios.tsx",
       "protegida": true,
-      "papeis": [
-        "admin"
-      ],
+      "papeis": ["admin"],
       "redireciona": null
     },
     {
@@ -437,6 +435,14 @@
       "redireciona": null
     },
     {
+      "caminho": "/integracoes-transportadoras",
+      "componente": "IntegracoesTransportadoras",
+      "arquivo": "src/pages/IntegracoesTransportadoras.tsx",
+      "protegida": true,
+      "papeis": ["admin"],
+      "redireciona": null
+    },
+    {
       "caminho": "/inteligencia-frete",
       "componente": "InteligenciaFrete",
       "arquivo": "src/pages/InteligenciaFrete.tsx",
@@ -457,9 +463,7 @@
       "componente": "RateLimitDashboard",
       "arquivo": "src/pages/RateLimitDashboard.tsx",
       "protegida": true,
-      "papeis": [
-        "admin"
-      ],
+      "papeis": ["admin"],
       "redireciona": null
     },
     {
@@ -467,9 +471,7 @@
       "componente": "Lixeira",
       "arquivo": "src/pages/Lixeira.tsx",
       "protegida": true,
-      "papeis": [
-        "admin"
-      ],
+      "papeis": ["admin"],
       "redireciona": null
     },
     {
@@ -526,7 +528,7 @@
       "arquivo": "src/components/common/RedirecionarAntigo.tsx",
       "protegida": false,
       "papeis": [],
-      "redireciona": null
+      "redireciona": "/ocorrencias/:id"
     },
     {
       "caminho": "/ocorrencias",
@@ -677,9 +679,7 @@
       "componente": "Seguranca",
       "arquivo": "src/pages/Seguranca.tsx",
       "protegida": true,
-      "papeis": [
-        "admin"
-      ],
+      "papeis": ["admin"],
       "redireciona": null
     },
     {
@@ -727,9 +727,7 @@
       "componente": "GestaoWebhooks",
       "arquivo": "src/pages/GestaoWebhooks.tsx",
       "protegida": true,
-      "papeis": [
-        "admin"
-      ],
+      "papeis": ["admin"],
       "redireciona": null
     }
   ],
@@ -739,7 +737,7 @@
       "componente": "NotFound",
       "arquivo": "src/pages/NotFound.tsx",
       "menu": [],
-      "arquivos_lidos": 16,
+      "arquivos_lidos": 20,
       "hooks": [
         {
           "nome": "useAuth",
@@ -764,9 +762,7 @@
       ],
       "buckets": [],
       "edges": [],
-      "rpcs": [
-        "update_user_streak"
-      ],
+      "rpcs": ["update_user_streak"],
       "tabelas": [
         "error_events",
         "feature_flags",
@@ -788,7 +784,7 @@
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 139,
+      "arquivos_lidos": 145,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -837,6 +833,10 @@
         {
           "nome": "useFilaPendencias",
           "arquivo": "src/hooks/common/useFilaPendencias.ts"
+        },
+        {
+          "nome": "useFreightQuotation",
+          "arquivo": "src/hooks/logistics/useFreightQuotation.tsx"
         },
         {
           "nome": "useGamification",
@@ -981,10 +981,6 @@
         {
           "nome": "useUserPreferences",
           "arquivo": "src/features/preferences/index.ts"
-        },
-        {
-          "nome": "useWebAuthn",
-          "arquivo": "src/hooks/auth/useWebAuthn.tsx"
         }
       ],
       "buckets": [],
@@ -992,14 +988,11 @@
         "ai-logistics-assistant",
         "execute-protocol",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "predict-delays"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "get_dashboard_metrics",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "get_dashboard_metrics", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -1014,15 +1007,16 @@
         "error_events",
         "feature_flags",
         "fornecedores",
+        "freight_selection_rules",
         "nexus_tactical_logs",
         "notifications",
         "ocorrencias",
         "performance_metrics",
         "profiles",
         "reward_items",
-        "security_events",
         "sla_alerts",
         "system_heartbeat",
+        "tabelas_frete",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -1031,9 +1025,7 @@
         "user_onboarding",
         "user_panel_preferences",
         "user_roles",
-        "v_prediction_accuracy",
-        "webauthn_challenges",
-        "webauthn_credentials"
+        "v_prediction_accuracy"
       ],
       "imports_quebrados": []
     },
@@ -1048,7 +1040,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 94,
+      "arquivos_lidos": 99,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -1175,12 +1167,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -1196,7 +1186,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -1219,7 +1208,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 94,
+      "arquivos_lidos": 99,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -1268,6 +1257,10 @@
         {
           "nome": "useLinhasNavegaveis",
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -1354,12 +1347,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -1374,7 +1365,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -1397,7 +1387,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 181,
+      "arquivos_lidos": 190,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -1516,8 +1506,20 @@
           "arquivo": "src/features/db-observability/hooks/useIndexRoi.ts"
         },
         {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
           "nome": "useIsTablet",
           "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLoadHeatmap",
@@ -1582,6 +1584,10 @@
         {
           "nome": "useProposeIndex",
           "arquivo": "src/features/db-observability/hooks/useIndexProposals.ts"
+        },
+        {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
         },
         {
           "nome": "useQRScanner",
@@ -1721,6 +1727,7 @@
         "ai-logistics-assistant",
         "health",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
       "rpcs": [
@@ -1776,7 +1783,6 @@
         "profiles",
         "remediation_actions",
         "reward_items",
-        "security_events",
         "system_integrity_logs",
         "telemetry_logs",
         "transportadoras",
@@ -1800,7 +1806,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 114,
+      "arquivos_lidos": 123,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -1813,6 +1819,10 @@
         {
           "nome": "useComentariosConfusao",
           "arquivo": "src/features/telemetria/canalConfuso.ts"
+        },
+        {
+          "nome": "useConfirm",
+          "arquivo": "src/components/common/ConfirmProvider.tsx"
         },
         {
           "nome": "useCopiarLinkDaVisao",
@@ -1851,8 +1861,20 @@
           "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
           "nome": "useIsTablet",
           "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -1897,6 +1919,10 @@
         {
           "nome": "usePrefetch",
           "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
         },
         {
           "nome": "useQRScanner",
@@ -1951,6 +1977,7 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
       "rpcs": [
@@ -1976,7 +2003,6 @@
         "query_telemetry",
         "remediation_actions",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -1994,12 +2020,12 @@
       "arquivo": "src/pages/AlertasCusto.tsx",
       "menu": [
         {
-          "rotulo": "Alertas Custo",
+          "rotulo": "Alertas de Custo",
           "secao": "menuSections",
           "grupo": "Financeiro"
         }
       ],
-      "arquivos_lidos": 115,
+      "arquivos_lidos": 126,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -2022,6 +2048,10 @@
           "arquivo": "src/hooks/logistics/useCostAlerts.tsx"
         },
         {
+          "nome": "useDirtyDialogGuard",
+          "arquivo": "src/hooks/common/useDirtyDialogGuard.ts"
+        },
+        {
           "nome": "useEditarAlertaCusto",
           "arquivo": "src/hooks/logistics/useEditarAlertaCusto.ts"
         },
@@ -2036,6 +2066,10 @@
         {
           "nome": "useFilters",
           "arquivo": "src/hooks/common/useFilters.ts"
+        },
+        {
+          "nome": "useFreteSobreNf",
+          "arquivo": "src/hooks/logistics/useFreteSobreNf.ts"
         },
         {
           "nome": "useGamification",
@@ -2162,12 +2196,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -2183,7 +2215,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -2196,17 +2227,17 @@
       "imports_quebrados": []
     },
     {
-      "id": "/analytics",
+      "id": "/analises",
       "componente": "Analytics",
       "arquivo": "src/pages/Analytics.tsx",
       "menu": [
         {
-          "rotulo": "Analytics",
+          "rotulo": "Análises",
           "secao": "menuSections",
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 97,
+      "arquivos_lidos": 103,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -2341,13 +2372,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "get_monthly_analytics",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "get_monthly_analytics", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -2364,7 +2392,6 @@
         "profiles",
         "rastreamento_historico",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -2382,12 +2409,12 @@
       "arquivo": "src/pages/AprovacaoResetSenha.tsx",
       "menu": [
         {
-          "rotulo": "Reset Senha",
+          "rotulo": "Reset de Senha",
           "secao": "adminItems",
           "grupo": null
         }
       ],
-      "arquivos_lidos": 97,
+      "arquivos_lidos": 103,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -2436,6 +2463,10 @@
         {
           "nome": "useLinhasNavegaveis",
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -2522,13 +2553,11 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "send-password-reset"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -2544,7 +2573,6 @@
         "password_reset_requests",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -2567,7 +2595,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 111,
+      "arquivos_lidos": 119,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -2618,8 +2646,20 @@
           "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
           "nome": "useIsTablet",
           "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -2664,6 +2704,10 @@
         {
           "nome": "usePrefetch",
           "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
         },
         {
           "nome": "useQRScanner",
@@ -2726,13 +2770,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "fn_registrar_leitura_pii",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "fn_registrar_leitura_pii", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -2749,7 +2790,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -2766,7 +2806,7 @@
       "componente": "Auth",
       "arquivo": "src/pages/Auth.tsx",
       "menu": [],
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 30,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2781,8 +2821,20 @@
           "arquivo": "src/hooks/auth/useDestinoPosLogin.ts"
         },
         {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/common/useLocalStorage.ts"
+        },
+        {
+          "nome": "useNavigationHistory",
+          "arquivo": "src/hooks/common/useNavigationHistory.tsx"
+        },
+        {
           "nome": "useSessaoEntreAbas",
           "arquivo": "src/hooks/auth/useSessaoEntreAbas.ts"
+        },
+        {
+          "nome": "useTelemetriaAcoes",
+          "arquivo": "src/hooks/analytics/useTelemetriaAcoes.ts"
         },
         {
           "nome": "useToast",
@@ -2790,18 +2842,14 @@
         }
       ],
       "buckets": [],
-      "edges": [
-        "check-password-breach",
-        "log-login-attempt",
-        "validate-login"
-      ],
-      "rpcs": [
-        "update_user_streak"
-      ],
+      "edges": ["check-password-breach", "log-login-attempt", "validate-login"],
+      "rpcs": ["update_user_streak"],
       "tabelas": [
+        "error_events",
         "feature_flags",
         "password_reset_requests",
         "profiles",
+        "telemetry_logs",
         "user_levels",
         "user_roles"
       ],
@@ -2813,12 +2861,12 @@
       "arquivo": "src/pages/AutomacaoRegras.tsx",
       "menu": [
         {
-          "rotulo": "Automação Regras",
+          "rotulo": "Automação de Regras",
           "secao": "menuSections",
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 99,
+      "arquivos_lidos": 108,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -2861,8 +2909,20 @@
           "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
           "nome": "useIsTablet",
           "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -2903,6 +2963,10 @@
         {
           "nome": "usePrefetch",
           "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
         },
         {
           "nome": "useQRScanner",
@@ -2953,12 +3017,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -2975,7 +3037,6 @@
         "profiles",
         "reward_items",
         "rule_execution_logs",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -2998,7 +3059,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 94,
+      "arquivos_lidos": 98,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -3126,12 +3187,10 @@
         "ai-logistics-assistant",
         "bitrix24-integration",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -3149,7 +3208,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -3172,7 +3230,7 @@
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 93,
+      "arquivos_lidos": 98,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -3299,12 +3357,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -3319,7 +3375,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -3337,12 +3392,12 @@
       "arquivo": "src/pages/CentralRastreamento.tsx",
       "menu": [
         {
-          "rotulo": "Central Rastreamento",
+          "rotulo": "Central de Rastreamento",
           "secao": "menuSections",
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 110,
+      "arquivos_lidos": 119,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -3395,6 +3450,10 @@
         {
           "nome": "useLinhasNavegaveis",
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -3509,13 +3568,11 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "predict-delays"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -3531,7 +3588,6 @@
         "profiles",
         "rastreamento_alertas",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -3554,7 +3610,7 @@
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 138,
+      "arquivos_lidos": 161,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -3583,6 +3639,10 @@
         {
           "nome": "useDirtyDialogGuard",
           "arquivo": "src/hooks/common/useDirtyDialogGuard.ts"
+        },
+        {
+          "nome": "useFeatureFlag",
+          "arquivo": "src/hooks/security/useFeatureFlags.tsx"
         },
         {
           "nome": "useFeatureFlags",
@@ -3681,6 +3741,10 @@
           "arquivo": "src/hooks/ui/useQRScanner.tsx"
         },
         {
+          "nome": "useRascunhoArquivo",
+          "arquivo": "src/hooks/common/useRascunhoArquivo.ts"
+        },
+        {
           "nome": "useReducedMotion",
           "arquivo": "src/components/accessibility/ReducedMotion.tsx"
         },
@@ -3737,13 +3801,11 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "rodonaves-api"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -3755,10 +3817,10 @@
         "error_events",
         "feature_flags",
         "fornecedores",
+        "fretes_sem_pedido",
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -3789,12 +3851,12 @@
       "arquivo": "src/pages/Coletas.tsx",
       "menu": [
         {
-          "rotulo": "Coletas Compras",
+          "rotulo": "Coletas",
           "secao": "menuSections",
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 139,
+      "arquivos_lidos": 167,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -3839,6 +3901,10 @@
         {
           "nome": "useExport",
           "arquivo": "src/hooks/common/useExport.tsx"
+        },
+        {
+          "nome": "useFeatureFlag",
+          "arquivo": "src/hooks/security/useFeatureFlags.tsx"
         },
         {
           "nome": "useFeatureFlags",
@@ -3933,6 +3999,10 @@
           "arquivo": "src/hooks/ui/useQRScanner.tsx"
         },
         {
+          "nome": "useRascunhoFluxo",
+          "arquivo": "src/hooks/common/useRascunhoFluxo.ts"
+        },
+        {
           "nome": "useRealtime",
           "arquivo": "src/hooks/data/useRealtime.tsx"
         },
@@ -3983,23 +4053,23 @@
         {
           "nome": "useUserPreferences",
           "arquivo": "src/features/preferences/index.ts"
+        },
+        {
+          "nome": "useWhatsAppNotification",
+          "arquivo": "src/hooks/notifications/useWhatsAppNotification.tsx"
         }
       ],
-      "buckets": [
-        "avatars",
-        "documents"
-      ],
+      "buckets": ["avatars", "documents"],
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "resend-email",
-        "rodonaves-api"
+        "rodonaves-api",
+        "whatsapp-notification"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -4012,12 +4082,12 @@
         "error_events",
         "feature_flags",
         "fornecedores",
+        "fretes_sem_pedido",
         "notifications",
         "ocorrencias",
         "profiles",
         "reward_items",
         "rule_execution_logs",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -4034,7 +4104,7 @@
       "componente": "Coletas",
       "arquivo": "src/pages/Coletas.tsx",
       "menu": [],
-      "arquivos_lidos": 139,
+      "arquivos_lidos": 167,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -4079,6 +4149,10 @@
         {
           "nome": "useExport",
           "arquivo": "src/hooks/common/useExport.tsx"
+        },
+        {
+          "nome": "useFeatureFlag",
+          "arquivo": "src/hooks/security/useFeatureFlags.tsx"
         },
         {
           "nome": "useFeatureFlags",
@@ -4173,6 +4247,10 @@
           "arquivo": "src/hooks/ui/useQRScanner.tsx"
         },
         {
+          "nome": "useRascunhoFluxo",
+          "arquivo": "src/hooks/common/useRascunhoFluxo.ts"
+        },
+        {
           "nome": "useRealtime",
           "arquivo": "src/hooks/data/useRealtime.tsx"
         },
@@ -4223,23 +4301,23 @@
         {
           "nome": "useUserPreferences",
           "arquivo": "src/features/preferences/index.ts"
+        },
+        {
+          "nome": "useWhatsAppNotification",
+          "arquivo": "src/hooks/notifications/useWhatsAppNotification.tsx"
         }
       ],
-      "buckets": [
-        "avatars",
-        "documents"
-      ],
+      "buckets": ["avatars", "documents"],
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "resend-email",
-        "rodonaves-api"
+        "rodonaves-api",
+        "whatsapp-notification"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -4252,12 +4330,12 @@
         "error_events",
         "feature_flags",
         "fornecedores",
+        "fretes_sem_pedido",
         "notifications",
         "ocorrencias",
         "profiles",
         "reward_items",
         "rule_execution_logs",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -4280,7 +4358,7 @@
           "grupo": "Financeiro"
         }
       ],
-      "arquivos_lidos": 217,
+      "arquivos_lidos": 242,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -4365,6 +4443,10 @@
         {
           "nome": "useLinhasNavegaveis",
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -4488,6 +4570,7 @@
         "rodonaves-api",
         "scheduled-reports",
         "smart-carrier-selection",
+        "webhook-status",
         "whatsapp-notification"
       ],
       "rpcs": [
@@ -4519,6 +4602,7 @@
         "fornecedores",
         "freight_selection_rules",
         "fretes_internos",
+        "fretes_sem_pedido",
         "ip_access_rules",
         "kanban_history",
         "known_devices",
@@ -4562,12 +4646,12 @@
       "arquivo": "src/pages/ConciliacaoAutomatica.tsx",
       "menu": [
         {
-          "rotulo": "Conciliação Auto",
+          "rotulo": "Conciliação Automática",
           "secao": "menuSections",
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 97,
+      "arquivos_lidos": 104,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -4616,6 +4700,10 @@
         {
           "nome": "useLinhasNavegaveis",
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -4702,12 +4790,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -4723,7 +4809,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -4746,7 +4831,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 96,
+      "arquivos_lidos": 100,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -4881,14 +4966,12 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "nexus-webhook-receiver",
         "normalize-freight-response"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -4905,7 +4988,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -4928,7 +5010,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 213,
+      "arquivos_lidos": 237,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -5055,6 +5137,10 @@
           "arquivo": "src/hooks/analytics/usePerformanceMonitor.ts"
         },
         {
+          "nome": "usePermissions",
+          "arquivo": "src/hooks/auth/usePermissions.ts"
+        },
+        {
           "nome": "usePrefetch",
           "arquivo": "src/hooks/data/usePrefetch.ts"
         },
@@ -5140,6 +5226,7 @@
         "rodonaves-api",
         "scheduled-reports",
         "smart-carrier-selection",
+        "webhook-status",
         "whatsapp-notification"
       ],
       "rpcs": [
@@ -5171,6 +5258,7 @@
         "fornecedores",
         "freight_selection_rules",
         "fretes_internos",
+        "fretes_sem_pedido",
         "ip_access_rules",
         "kanban_history",
         "known_devices",
@@ -5219,7 +5307,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 102,
+      "arquivos_lidos": 109,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -5370,12 +5458,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -5390,7 +5476,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -5413,7 +5498,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 235,
+      "arquivos_lidos": 276,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -5450,6 +5535,10 @@
         {
           "nome": "useDelayPrediction",
           "arquivo": "src/hooks/logistics/useDelayPrediction.tsx"
+        },
+        {
+          "nome": "useDespacharCotacao",
+          "arquivo": "src/hooks/logistics/useDespacharCotacao.ts"
         },
         {
           "nome": "useExecutiveMetrics",
@@ -5492,8 +5581,20 @@
           "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
           "nome": "useIsTablet",
           "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -5540,12 +5641,20 @@
           "arquivo": "src/hooks/data/usePrefetch.ts"
         },
         {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
+        },
+        {
           "nome": "useQRScanner",
           "arquivo": "src/hooks/ui/useQRScanner.tsx"
         },
         {
           "nome": "useQuotationFlow",
           "arquivo": "src/hooks/logistics/useQuotationFlow.tsx"
+        },
+        {
+          "nome": "useRascunhoFluxo",
+          "arquivo": "src/hooks/common/useRascunhoFluxo.ts"
         },
         {
           "nome": "useRealtime",
@@ -5625,6 +5734,7 @@
         "rodonaves-api",
         "scheduled-reports",
         "smart-carrier-selection",
+        "webhook-status",
         "whatsapp-notification"
       ],
       "rpcs": [
@@ -5656,6 +5766,7 @@
         "fornecedores",
         "freight_selection_rules",
         "fretes_internos",
+        "fretes_sem_pedido",
         "ip_access_rules",
         "kanban_history",
         "known_devices",
@@ -5699,12 +5810,12 @@
       "arquivo": "src/pages/CotacaoMultiCanal.tsx",
       "menu": [
         {
-          "rotulo": "Cotação Multi-Canal",
+          "rotulo": "Cotação Multicanal",
           "secao": "menuSections",
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 239,
+      "arquivos_lidos": 280,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -5727,8 +5838,16 @@
           "arquivo": "src/components/common/ConfirmProvider.tsx"
         },
         {
+          "nome": "useConfirmExit",
+          "arquivo": "src/hooks/common/useConfirmExit.ts"
+        },
+        {
           "nome": "useCopiarLinkDaVisao",
           "arquivo": "src/hooks/common/useCopiarLinkDaVisao.ts"
+        },
+        {
+          "nome": "useCotacaoEmail",
+          "arquivo": "src/hooks/integrations/useCotacaoEmail.tsx"
         },
         {
           "nome": "useCotacoesMulticanal",
@@ -5741,6 +5860,10 @@
         {
           "nome": "useDelayPrediction",
           "arquivo": "src/hooks/logistics/useDelayPrediction.tsx"
+        },
+        {
+          "nome": "useDespacharCotacao",
+          "arquivo": "src/hooks/logistics/useDespacharCotacao.ts"
         },
         {
           "nome": "useEvolutionWhatsApp",
@@ -5771,6 +5894,10 @@
           "arquivo": "src/hooks/gamification/useGamification.ts"
         },
         {
+          "nome": "useGeocoding",
+          "arquivo": "src/hooks/integrations/useGeocoding.tsx"
+        },
+        {
           "nome": "useGestoBordaEsquerda",
           "arquivo": "src/hooks/ui/useGestoBordaEsquerda.ts"
         },
@@ -5797,6 +5924,10 @@
         {
           "nome": "useLinhasNavegaveis",
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -5853,6 +5984,10 @@
         {
           "nome": "useQRScanner",
           "arquivo": "src/hooks/ui/useQRScanner.tsx"
+        },
+        {
+          "nome": "useRascunhoFluxo",
+          "arquivo": "src/hooks/common/useRascunhoFluxo.ts"
         },
         {
           "nome": "useRealtime",
@@ -5919,6 +6054,7 @@
       "edges": [
         "ai-logistics-assistant",
         "bitrix24-integration",
+        "carrier-gateway",
         "check-rate-limit",
         "evolution-whatsapp",
         "external-db-bridge",
@@ -5935,7 +6071,9 @@
         "resend-email",
         "rodonaves-api",
         "scheduled-reports",
+        "send-cotacao-email",
         "smart-carrier-selection",
+        "webhook-status",
         "whatsapp-notification"
       ],
       "rpcs": [
@@ -5967,6 +6105,7 @@
         "fornecedores",
         "freight_selection_rules",
         "fretes_internos",
+        "fretes_sem_pedido",
         "ip_access_rules",
         "kanban_history",
         "known_devices",
@@ -6015,7 +6154,7 @@
           "grupo": "Financeiro"
         }
       ],
-      "arquivos_lidos": 98,
+      "arquivos_lidos": 104,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -6154,12 +6293,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -6174,7 +6311,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -6192,12 +6328,12 @@
       "arquivo": "src/pages/DashboardCotacoes.tsx",
       "menu": [
         {
-          "rotulo": "Dashboard Cotações",
+          "rotulo": "Dashboard de Cotações",
           "secao": "menuSections",
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 217,
+      "arquivos_lidos": 242,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -6282,6 +6418,10 @@
         {
           "nome": "useLinhasNavegaveis",
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -6410,6 +6550,7 @@
         "rodonaves-api",
         "scheduled-reports",
         "smart-carrier-selection",
+        "webhook-status",
         "whatsapp-notification"
       ],
       "rpcs": [
@@ -6441,6 +6582,7 @@
         "fornecedores",
         "freight_selection_rules",
         "fretes_internos",
+        "fretes_sem_pedido",
         "ip_access_rules",
         "kanban_history",
         "known_devices",
@@ -6484,12 +6626,12 @@
       "arquivo": "src/pages/DashboardExecutivo.tsx",
       "menu": [
         {
-          "rotulo": "Executivo",
+          "rotulo": "Dashboard Executivo",
           "secao": "menuSections",
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 99,
+      "arquivos_lidos": 105,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -6624,6 +6766,7 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
       "rpcs": [
@@ -6649,7 +6792,6 @@
         "ocorrencias",
         "profiles",
         "reward_items",
-        "security_events",
         "sla_alerts",
         "telemetry_logs",
         "transportadoras",
@@ -6673,7 +6815,7 @@
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 111,
+      "arquivos_lidos": 120,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -6816,21 +6958,16 @@
           "arquivo": "src/features/preferences/index.ts"
         }
       ],
-      "buckets": [
-        "avatars",
-        "documents"
-      ],
+      "buckets": ["avatars", "documents"],
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "ocr-receipt-processor",
         "resend-email"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -6841,6 +6978,7 @@
         "coletas",
         "delivery_receipt_audit",
         "entregas",
+        "envios_transportadora",
         "error_events",
         "feature_flags",
         "fornecedores",
@@ -6850,7 +6988,6 @@
         "profiles",
         "reward_items",
         "rule_execution_logs",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -6868,12 +7005,12 @@
       "arquivo": "src/pages/APIDocumentation.tsx",
       "menu": [
         {
-          "rotulo": "Documentação API",
+          "rotulo": "Documentação da API",
           "secao": "adminItems",
           "grupo": null
         }
       ],
-      "arquivos_lidos": 95,
+      "arquivos_lidos": 100,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -7006,6 +7143,7 @@
         "health-check",
         "lalamove-api",
         "lgpd-erase-user",
+        "log-security-event",
         "melhor-envio-api",
         "nexus-auto-healing",
         "normalize-freight-response",
@@ -7017,10 +7155,7 @@
         "smart-carrier-selection",
         "webhook-status"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -7035,7 +7170,197 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
+        "telemetry_logs",
+        "transportadoras",
+        "user_achievements",
+        "user_levels",
+        "user_notification_preferences",
+        "user_onboarding",
+        "user_panel_preferences",
+        "user_roles"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/dossie-renegociacao",
+      "componente": "DossieRenegociacao",
+      "arquivo": "src/pages/DossieRenegociacao.tsx",
+      "menu": [
+        {
+          "rotulo": "Dossiê de Renegociação",
+          "secao": "menuSections",
+          "grupo": "Financeiro"
+        }
+      ],
+      "arquivos_lidos": 109,
+      "hooks": [
+        {
+          "nome": "useAchievementNotifications",
+          "arquivo": "src/hooks/gamification/useAchievementNotifications.tsx"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/hooks/auth/useAuth.tsx"
+        },
+        {
+          "nome": "useCopiarLinkDaVisao",
+          "arquivo": "src/hooks/common/useCopiarLinkDaVisao.ts"
+        },
+        {
+          "nome": "useFeatureFlags",
+          "arquivo": "src/hooks/security/useFeatureFlags.tsx"
+        },
+        {
+          "nome": "useFilaPendencias",
+          "arquivo": "src/hooks/common/useFilaPendencias.ts"
+        },
+        {
+          "nome": "useGamification",
+          "arquivo": "src/hooks/gamification/useGamification.ts"
+        },
+        {
+          "nome": "useGestoBordaEsquerda",
+          "arquivo": "src/hooks/ui/useGestoBordaEsquerda.ts"
+        },
+        {
+          "nome": "useGlobalSearch",
+          "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
+        },
+        {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useIsTablet",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/common/useLocalStorage.ts"
+        },
+        {
+          "nome": "useLogisticsCosts",
+          "arquivo": "src/hooks/logistics/useLogisticsCosts.tsx"
+        },
+        {
+          "nome": "useMenuTeclado",
+          "arquivo": "src/hooks/ui/useMenuTeclado.ts"
+        },
+        {
+          "nome": "useNavigationHistory",
+          "arquivo": "src/hooks/common/useNavigationHistory.tsx"
+        },
+        {
+          "nome": "useNexusHealth",
+          "arquivo": "src/hooks/system/useNexusHealth.ts"
+        },
+        {
+          "nome": "useNotificationPreferences",
+          "arquivo": "src/hooks/notifications/useNotificationPreferences.tsx"
+        },
+        {
+          "nome": "useNotifications",
+          "arquivo": "src/hooks/notifications/useNotifications.tsx"
+        },
+        {
+          "nome": "useOnboarding",
+          "arquivo": "src/hooks/ui/useOnboarding.tsx"
+        },
+        {
+          "nome": "useOnlineStatus",
+          "arquivo": "src/hooks/common/useOnlineStatus.tsx"
+        },
+        {
+          "nome": "usePerformanceMonitor",
+          "arquivo": "src/hooks/analytics/usePerformanceMonitor.ts"
+        },
+        {
+          "nome": "usePeriodoNaUrl",
+          "arquivo": "src/hooks/common/usePeriodoNaUrl.ts"
+        },
+        {
+          "nome": "usePrefetch",
+          "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
+        },
+        {
+          "nome": "useQRScanner",
+          "arquivo": "src/hooks/ui/useQRScanner.tsx"
+        },
+        {
+          "nome": "useSLANotifications",
+          "arquivo": "src/hooks/logistics/useSLANotifications.tsx"
+        },
+        {
+          "nome": "useSessaoEntreAbas",
+          "arquivo": "src/hooks/auth/useSessaoEntreAbas.ts"
+        },
+        {
+          "nome": "useSmartAlerts",
+          "arquivo": "src/hooks/logistics/useSmartAlerts.tsx"
+        },
+        {
+          "nome": "useTelemetriaAcoes",
+          "arquivo": "src/hooks/analytics/useTelemetriaAcoes.ts"
+        },
+        {
+          "nome": "useTelemetry",
+          "arquivo": "src/hooks/analytics/useTelemetry.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/ui/use-toast.ts"
+        },
+        {
+          "nome": "useTouchGestures",
+          "arquivo": "src/hooks/ui/useTouchGestures.ts"
+        },
+        {
+          "nome": "useUrlState",
+          "arquivo": "src/hooks/common/useUrlState.ts"
+        },
+        {
+          "nome": "useUserPreferences",
+          "arquivo": "src/features/preferences/index.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "ai-logistics-assistant",
+        "health-check",
+        "log-security-event",
+        "nexus-auto-healing"
+      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
+      "tabelas": [
+        "achievements",
+        "ai_chat_messages",
+        "alertas_custo",
+        "audit_logs",
+        "clientes",
+        "coletas",
+        "entregas",
+        "error_events",
+        "feature_flags",
+        "fornecedores",
+        "notifications",
+        "profiles",
+        "reward_items",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -7065,7 +7390,7 @@
       "componente": "CentralRastreamento",
       "arquivo": "src/pages/CentralRastreamento.tsx",
       "menu": [],
-      "arquivos_lidos": 110,
+      "arquivos_lidos": 119,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -7118,6 +7443,10 @@
         {
           "nome": "useLinhasNavegaveis",
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -7232,13 +7561,11 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "predict-delays"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -7254,7 +7581,6 @@
         "profiles",
         "rastreamento_alertas",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -7271,7 +7597,7 @@
       "componente": "RastreamentoRealTime",
       "arquivo": "src/pages/RastreamentoRealTime.tsx",
       "menu": [],
-      "arquivos_lidos": 105,
+      "arquivos_lidos": 111,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -7423,13 +7749,11 @@
         "ai-logistics-assistant",
         "geocode-address",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "predict-delays"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -7444,7 +7768,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -7475,12 +7798,12 @@
       "arquivo": "src/pages/Envios.tsx",
       "menu": [
         {
-          "rotulo": "Envios Clientes",
+          "rotulo": "Envios",
           "secao": "menuSections",
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 149,
+      "arquivos_lidos": 174,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -7559,8 +7882,20 @@
           "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
           "nome": "useIsTablet",
           "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -7613,6 +7948,10 @@
         {
           "nome": "usePrefetch",
           "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
         },
         {
           "nome": "useQRScanner",
@@ -7683,22 +8022,17 @@
           "arquivo": "src/hooks/notifications/useWhatsAppNotification.tsx"
         }
       ],
-      "buckets": [
-        "avatars",
-        "documents"
-      ],
+      "buckets": ["avatars", "documents"],
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "resend-email",
         "rodonaves-api",
         "whatsapp-notification"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -7711,12 +8045,13 @@
         "error_events",
         "feature_flags",
         "fornecedores",
+        "fretes_sem_pedido",
+        "malha_cep",
         "notifications",
         "ocorrencias",
         "profiles",
         "reward_items",
         "rule_execution_logs",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -7733,7 +8068,7 @@
       "componente": "Envios",
       "arquivo": "src/pages/Envios.tsx",
       "menu": [],
-      "arquivos_lidos": 149,
+      "arquivos_lidos": 174,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -7812,8 +8147,20 @@
           "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
           "nome": "useIsTablet",
           "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -7866,6 +8213,10 @@
         {
           "nome": "usePrefetch",
           "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
         },
         {
           "nome": "useQRScanner",
@@ -7936,22 +8287,17 @@
           "arquivo": "src/hooks/notifications/useWhatsAppNotification.tsx"
         }
       ],
-      "buckets": [
-        "avatars",
-        "documents"
-      ],
+      "buckets": ["avatars", "documents"],
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "resend-email",
         "rodonaves-api",
         "whatsapp-notification"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -7964,12 +8310,13 @@
         "error_events",
         "feature_flags",
         "fornecedores",
+        "fretes_sem_pedido",
+        "malha_cep",
         "notifications",
         "ocorrencias",
         "profiles",
         "reward_items",
         "rule_execution_logs",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -7987,16 +8334,48 @@
       "arquivo": "src/pages/ExportacaoDados.tsx",
       "menu": [
         {
-          "rotulo": "Exportação",
+          "rotulo": "Exportação de Dados",
           "secao": "menuSections",
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 14,
+      "arquivos_lidos": 103,
       "hooks": [
+        {
+          "nome": "useAchievementNotifications",
+          "arquivo": "src/hooks/gamification/useAchievementNotifications.tsx"
+        },
         {
           "nome": "useAuth",
           "arquivo": "src/hooks/auth/useAuth.tsx"
+        },
+        {
+          "nome": "useCopiarLinkDaVisao",
+          "arquivo": "src/hooks/common/useCopiarLinkDaVisao.ts"
+        },
+        {
+          "nome": "useFeatureFlags",
+          "arquivo": "src/hooks/security/useFeatureFlags.tsx"
+        },
+        {
+          "nome": "useFilaPendencias",
+          "arquivo": "src/hooks/common/useFilaPendencias.ts"
+        },
+        {
+          "nome": "useGamification",
+          "arquivo": "src/hooks/gamification/useGamification.ts"
+        },
+        {
+          "nome": "useGestoBordaEsquerda",
+          "arquivo": "src/hooks/ui/useGestoBordaEsquerda.ts"
+        },
+        {
+          "nome": "useGlobalSearch",
+          "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
           "nome": "useIsMobile",
@@ -8011,27 +8390,121 @@
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
         },
         {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/common/useLocalStorage.ts"
+        },
+        {
+          "nome": "useMenuTeclado",
+          "arquivo": "src/hooks/ui/useMenuTeclado.ts"
+        },
+        {
+          "nome": "useNavigationHistory",
+          "arquivo": "src/hooks/common/useNavigationHistory.tsx"
+        },
+        {
+          "nome": "useNexusHealth",
+          "arquivo": "src/hooks/system/useNexusHealth.ts"
+        },
+        {
+          "nome": "useNotificationPreferences",
+          "arquivo": "src/hooks/notifications/useNotificationPreferences.tsx"
+        },
+        {
+          "nome": "useNotifications",
+          "arquivo": "src/hooks/notifications/useNotifications.tsx"
+        },
+        {
+          "nome": "useOnboarding",
+          "arquivo": "src/hooks/ui/useOnboarding.tsx"
+        },
+        {
+          "nome": "useOnlineStatus",
+          "arquivo": "src/hooks/common/useOnlineStatus.tsx"
+        },
+        {
+          "nome": "usePerformanceMonitor",
+          "arquivo": "src/hooks/analytics/usePerformanceMonitor.ts"
+        },
+        {
+          "nome": "usePrefetch",
+          "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
           "nome": "usePuxarParaAtualizar",
           "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
         },
         {
+          "nome": "useQRScanner",
+          "arquivo": "src/hooks/ui/useQRScanner.tsx"
+        },
+        {
+          "nome": "useSLANotifications",
+          "arquivo": "src/hooks/logistics/useSLANotifications.tsx"
+        },
+        {
           "nome": "useSessaoEntreAbas",
           "arquivo": "src/hooks/auth/useSessaoEntreAbas.ts"
+        },
+        {
+          "nome": "useSmartAlerts",
+          "arquivo": "src/hooks/logistics/useSmartAlerts.tsx"
+        },
+        {
+          "nome": "useTelemetriaAcoes",
+          "arquivo": "src/hooks/analytics/useTelemetriaAcoes.ts"
+        },
+        {
+          "nome": "useTelemetry",
+          "arquivo": "src/hooks/analytics/useTelemetry.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/ui/use-toast.ts"
+        },
+        {
+          "nome": "useTouchGestures",
+          "arquivo": "src/hooks/ui/useTouchGestures.ts"
+        },
+        {
+          "nome": "useUserPreferences",
+          "arquivo": "src/features/preferences/index.ts"
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [
-        "update_user_streak"
+      "edges": [
+        "ai-logistics-assistant",
+        "health-check",
+        "log-security-event",
+        "nexus-auto-healing"
       ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
+        "achievements",
+        "ai_chat_messages",
+        "alertas_custo",
+        "audit_logs",
+        "clientes",
+        "coletas",
         "cotacoes_frete",
         "entregas",
+        "error_events",
         "feature_flags",
+        "fornecedores",
         "fretes_internos",
+        "notifications",
         "profiles",
+        "reward_items",
+        "telemetry_logs",
         "transportadoras",
+        "user_achievements",
         "user_levels",
+        "user_notification_preferences",
+        "user_onboarding",
+        "user_panel_preferences",
         "user_roles"
       ],
       "imports_quebrados": []
@@ -8047,7 +8520,7 @@
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 118,
+      "arquivos_lidos": 122,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -8222,12 +8695,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -8242,7 +8713,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -8265,7 +8735,7 @@
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 118,
+      "arquivos_lidos": 123,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -8436,12 +8906,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -8457,7 +8925,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -8480,7 +8947,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 99,
+      "arquivos_lidos": 104,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -8533,6 +9000,10 @@
         {
           "nome": "useLinhasNavegaveis",
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -8620,12 +9091,10 @@
         "ai-logistics-assistant",
         "health-check",
         "lgpd-erase-user",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -8640,7 +9109,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -8663,7 +9131,7 @@
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 109,
+      "arquivos_lidos": 113,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -8818,12 +9286,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -8839,7 +9305,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -8862,7 +9327,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 127,
+      "arquivos_lidos": 171,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -8883,6 +9348,10 @@
         {
           "nome": "useDirtyDialogGuard",
           "arquivo": "src/hooks/common/useDirtyDialogGuard.ts"
+        },
+        {
+          "nome": "useFeatureFlag",
+          "arquivo": "src/hooks/security/useFeatureFlags.tsx"
         },
         {
           "nome": "useFeatureFlags",
@@ -8913,8 +9382,20 @@
           "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
           "nome": "useIsTablet",
           "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -8923,6 +9404,10 @@
         {
           "nome": "useMenuTeclado",
           "arquivo": "src/hooks/ui/useMenuTeclado.ts"
+        },
+        {
+          "nome": "useModoAprovacaoColeta",
+          "arquivo": "src/hooks/security/useFeatureFlags.tsx"
         },
         {
           "nome": "useNavigationHistory",
@@ -8955,6 +9440,10 @@
         {
           "nome": "usePrefetch",
           "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
         },
         {
           "nome": "useQRScanner",
@@ -9021,6 +9510,7 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "rodonaves-api"
       ],
@@ -9038,9 +9528,13 @@
         "clientes",
         "coletas",
         "entregas",
+        "envios_transportadora",
         "error_events",
+        "eventos_rastreio",
         "feature_flags",
         "fornecedores",
+        "fretes_sem_pedido",
+        "malha_cep",
         "notifications",
         "profiles",
         "reward_items",
@@ -9050,6 +9544,7 @@
         "security_events",
         "telemetry_logs",
         "transportadoras",
+        "unidades_transportadora",
         "user_achievements",
         "user_levels",
         "user_notification_preferences",
@@ -9065,12 +9560,12 @@
       "arquivo": "src/pages/ImportacaoMassa.tsx",
       "menu": [
         {
-          "rotulo": "Importação Massa",
+          "rotulo": "Importação em Massa",
           "secao": "menuSections",
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 99,
+      "arquivos_lidos": 107,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -9087,6 +9582,177 @@
         {
           "nome": "useExport",
           "arquivo": "src/hooks/common/useExport.tsx"
+        },
+        {
+          "nome": "useFeatureFlags",
+          "arquivo": "src/hooks/security/useFeatureFlags.tsx"
+        },
+        {
+          "nome": "useFilaPendencias",
+          "arquivo": "src/hooks/common/useFilaPendencias.ts"
+        },
+        {
+          "nome": "useGamification",
+          "arquivo": "src/hooks/gamification/useGamification.ts"
+        },
+        {
+          "nome": "useGestoBordaEsquerda",
+          "arquivo": "src/hooks/ui/useGestoBordaEsquerda.ts"
+        },
+        {
+          "nome": "useGlobalSearch",
+          "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
+        },
+        {
+          "nome": "useIsTablet",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/common/useLocalStorage.ts"
+        },
+        {
+          "nome": "useMenuTeclado",
+          "arquivo": "src/hooks/ui/useMenuTeclado.ts"
+        },
+        {
+          "nome": "useNavigationHistory",
+          "arquivo": "src/hooks/common/useNavigationHistory.tsx"
+        },
+        {
+          "nome": "useNexusHealth",
+          "arquivo": "src/hooks/system/useNexusHealth.ts"
+        },
+        {
+          "nome": "useNotificationPreferences",
+          "arquivo": "src/hooks/notifications/useNotificationPreferences.tsx"
+        },
+        {
+          "nome": "useNotifications",
+          "arquivo": "src/hooks/notifications/useNotifications.tsx"
+        },
+        {
+          "nome": "useOnboarding",
+          "arquivo": "src/hooks/ui/useOnboarding.tsx"
+        },
+        {
+          "nome": "useOnlineStatus",
+          "arquivo": "src/hooks/common/useOnlineStatus.tsx"
+        },
+        {
+          "nome": "usePerformanceMonitor",
+          "arquivo": "src/hooks/analytics/usePerformanceMonitor.ts"
+        },
+        {
+          "nome": "usePrefetch",
+          "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
+          "nome": "useQRScanner",
+          "arquivo": "src/hooks/ui/useQRScanner.tsx"
+        },
+        {
+          "nome": "useRascunhoArquivo",
+          "arquivo": "src/hooks/common/useRascunhoArquivo.ts"
+        },
+        {
+          "nome": "useSLANotifications",
+          "arquivo": "src/hooks/logistics/useSLANotifications.tsx"
+        },
+        {
+          "nome": "useSessaoEntreAbas",
+          "arquivo": "src/hooks/auth/useSessaoEntreAbas.ts"
+        },
+        {
+          "nome": "useSmartAlerts",
+          "arquivo": "src/hooks/logistics/useSmartAlerts.tsx"
+        },
+        {
+          "nome": "useTelemetriaAcoes",
+          "arquivo": "src/hooks/analytics/useTelemetriaAcoes.ts"
+        },
+        {
+          "nome": "useTelemetry",
+          "arquivo": "src/hooks/analytics/useTelemetry.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/ui/use-toast.ts"
+        },
+        {
+          "nome": "useTouchGestures",
+          "arquivo": "src/hooks/ui/useTouchGestures.ts"
+        },
+        {
+          "nome": "useUserPreferences",
+          "arquivo": "src/features/preferences/index.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "ai-logistics-assistant",
+        "health-check",
+        "log-security-event",
+        "nexus-auto-healing"
+      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
+      "tabelas": [
+        "achievements",
+        "ai_chat_messages",
+        "alertas_custo",
+        "audit_logs",
+        "clientes",
+        "coletas",
+        "entregas",
+        "error_events",
+        "feature_flags",
+        "fornecedores",
+        "notifications",
+        "profiles",
+        "reward_items",
+        "telemetry_logs",
+        "transportadoras",
+        "user_achievements",
+        "user_levels",
+        "user_notification_preferences",
+        "user_onboarding",
+        "user_panel_preferences",
+        "user_roles"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "id": "/integracoes-transportadoras",
+      "componente": "IntegracoesTransportadoras",
+      "arquivo": "src/pages/IntegracoesTransportadoras.tsx",
+      "menu": [
+        {
+          "rotulo": "Integrações de Transportadoras",
+          "secao": "menuSections",
+          "grupo": "Rede Logística"
+        }
+      ],
+      "arquivos_lidos": 103,
+      "hooks": [
+        {
+          "nome": "useAchievementNotifications",
+          "arquivo": "src/hooks/gamification/useAchievementNotifications.tsx"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/hooks/auth/useAuth.tsx"
+        },
+        {
+          "nome": "useCarrierApiCalls",
+          "arquivo": "src/hooks/logistics/useCarrierApiCalls.ts"
+        },
+        {
+          "nome": "useCopiarLinkDaVisao",
+          "arquivo": "src/hooks/common/useCopiarLinkDaVisao.ts"
         },
         {
           "nome": "useFeatureFlags",
@@ -9165,6 +9831,10 @@
           "arquivo": "src/hooks/logistics/useSLANotifications.tsx"
         },
         {
+          "nome": "useSaudeTransportadoras",
+          "arquivo": "src/hooks/logistics/useSaudeTransportadoras.ts"
+        },
+        {
           "nome": "useSessaoEntreAbas",
           "arquivo": "src/hooks/auth/useSessaoEntreAbas.ts"
         },
@@ -9196,18 +9866,18 @@
       "buckets": [],
       "edges": [
         "ai-logistics-assistant",
+        "carrier-gateway",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
         "alertas_custo",
         "audit_logs",
+        "carrier_api_calls",
         "clientes",
         "coletas",
         "entregas",
@@ -9217,7 +9887,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -9235,12 +9904,12 @@
       "arquivo": "src/pages/InteligenciaFrete.tsx",
       "menu": [
         {
-          "rotulo": "Inteligência Frete",
+          "rotulo": "Inteligência de Frete",
           "secao": "menuSections",
           "grupo": "Financeiro"
         }
       ],
-      "arquivos_lidos": 230,
+      "arquivos_lidos": 268,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -9273,6 +9942,10 @@
         {
           "nome": "useDelayPrediction",
           "arquivo": "src/hooks/logistics/useDelayPrediction.tsx"
+        },
+        {
+          "nome": "useDespacharCotacao",
+          "arquivo": "src/hooks/logistics/useDespacharCotacao.ts"
         },
         {
           "nome": "useExecutiveMetrics",
@@ -9319,8 +9992,20 @@
           "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
           "nome": "useIsTablet",
           "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -9367,8 +10052,16 @@
           "arquivo": "src/hooks/data/usePrefetch.ts"
         },
         {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
+        },
+        {
           "nome": "useQRScanner",
           "arquivo": "src/hooks/ui/useQRScanner.tsx"
+        },
+        {
+          "nome": "useRascunhoFluxo",
+          "arquivo": "src/hooks/common/useRascunhoFluxo.ts"
         },
         {
           "nome": "useRealtime",
@@ -9452,6 +10145,7 @@
         "rodonaves-api",
         "scheduled-reports",
         "smart-carrier-selection",
+        "webhook-status",
         "whatsapp-notification"
       ],
       "rpcs": [
@@ -9483,6 +10177,7 @@
         "fornecedores",
         "freight_selection_rules",
         "fretes_internos",
+        "fretes_sem_pedido",
         "ip_access_rules",
         "kanban_history",
         "known_devices",
@@ -9526,12 +10221,12 @@
       "arquivo": "src/pages/KanbanEntregas.tsx",
       "menu": [
         {
-          "rotulo": "Kanban Entregas",
+          "rotulo": "Kanban de Entregas",
           "secao": "menuSections",
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 104,
+      "arquivos_lidos": 111,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -9554,8 +10249,16 @@
           "arquivo": "src/hooks/logistics/useBusinessRules.tsx"
         },
         {
+          "nome": "useConfirm",
+          "arquivo": "src/components/common/ConfirmProvider.tsx"
+        },
+        {
           "nome": "useCopiarLinkDaVisao",
           "arquivo": "src/hooks/common/useCopiarLinkDaVisao.ts"
+        },
+        {
+          "nome": "useDirtyDialogGuard",
+          "arquivo": "src/hooks/common/useDirtyDialogGuard.ts"
         },
         {
           "nome": "useFeatureFlags",
@@ -9670,21 +10373,16 @@
           "arquivo": "src/features/preferences/index.ts"
         }
       ],
-      "buckets": [
-        "avatars",
-        "documents"
-      ],
+      "buckets": ["avatars", "documents"],
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "ocr-receipt-processor",
         "resend-email"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -9703,7 +10401,6 @@
         "profiles",
         "reward_items",
         "rule_execution_logs",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -9726,7 +10423,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 94,
+      "arquivos_lidos": 103,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -9765,8 +10462,20 @@
           "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
           "nome": "useIsTablet",
           "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -9807,6 +10516,10 @@
         {
           "nome": "usePrefetch",
           "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
         },
         {
           "nome": "useQRScanner",
@@ -9853,12 +10566,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -9875,7 +10586,6 @@
         "profiles",
         "rate_limit_logs",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -9898,7 +10608,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 98,
+      "arquivos_lidos": 105,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -9951,6 +10661,10 @@
         {
           "nome": "useLinhasNavegaveis",
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -10041,12 +10755,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -10061,7 +10773,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -10084,7 +10795,7 @@
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 217,
+      "arquivos_lidos": 243,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -10121,6 +10832,10 @@
         {
           "nome": "useDelayPrediction",
           "arquivo": "src/hooks/logistics/useDelayPrediction.tsx"
+        },
+        {
+          "nome": "useDirtyDialogGuard",
+          "arquivo": "src/hooks/common/useDirtyDialogGuard.ts"
         },
         {
           "nome": "useExecutiveMetrics",
@@ -10173,6 +10888,10 @@
         {
           "nome": "useLinhasNavegaveis",
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -10281,6 +11000,10 @@
         {
           "nome": "useVinculosReversa",
           "arquivo": "src/hooks/logistics/useLogisticaReversaReal.tsx"
+        },
+        {
+          "nome": "useWhatsAppNotification",
+          "arquivo": "src/hooks/notifications/useWhatsAppNotification.tsx"
         }
       ],
       "buckets": [],
@@ -10304,6 +11027,7 @@
         "rodonaves-api",
         "scheduled-reports",
         "smart-carrier-selection",
+        "webhook-status",
         "whatsapp-notification"
       ],
       "rpcs": [
@@ -10335,10 +11059,12 @@
         "fornecedores",
         "freight_selection_rules",
         "fretes_internos",
+        "fretes_sem_pedido",
         "ip_access_rules",
         "kanban_history",
         "known_devices",
         "logistica_reversa",
+        "malha_cep",
         "notificacoes_custo",
         "notifications",
         "ocorrencias",
@@ -10378,12 +11104,12 @@
       "arquivo": "src/pages/LojaRecompensas.tsx",
       "menu": [
         {
-          "rotulo": "Loja",
+          "rotulo": "Loja de Recompensas",
           "secao": "gamificationItems",
           "grupo": null
         }
       ],
-      "arquivos_lidos": 108,
+      "arquivos_lidos": 114,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -10542,13 +11268,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "purchase_reward",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "purchase_reward", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -10564,7 +11287,6 @@
         "profiles",
         "reward_items",
         "reward_purchases",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -10581,7 +11303,7 @@
       "componente": "MapaSite",
       "arquivo": "src/pages/MapaSite.tsx",
       "menu": [],
-      "arquivos_lidos": 93,
+      "arquivos_lidos": 98,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -10704,12 +11426,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -10724,7 +11444,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -10747,7 +11466,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 106,
+      "arquivos_lidos": 111,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -10892,12 +11611,10 @@
         "geocode-address",
         "get-weather-data",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -10916,7 +11633,6 @@
         "profiles",
         "reward_items",
         "risk_zones",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -10939,7 +11655,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 125,
+      "arquivos_lidos": 133,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -10990,12 +11706,24 @@
           "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
           "nome": "useIsTablet",
           "arquivo": "src/hooks/common/useMediaQuery.ts"
         },
         {
           "nome": "useKeyboardShortcut",
           "arquivo": "src/hooks/common/useKeyboardShortcuts.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -11046,6 +11774,10 @@
           "arquivo": "src/hooks/data/usePrefetch.ts"
         },
         {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
+        },
+        {
           "nome": "useQRScanner",
           "arquivo": "src/hooks/ui/useQRScanner.tsx"
         },
@@ -11094,13 +11826,11 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "melhor-envio-api",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -11115,7 +11845,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -11138,7 +11867,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 110,
+      "arquivos_lidos": 115,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -11293,13 +12022,11 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "push-send"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -11315,7 +12042,6 @@
         "profiles",
         "push_subscriptions",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -11351,7 +12077,7 @@
           "grupo": "Operações"
         }
       ],
-      "arquivos_lidos": 123,
+      "arquivos_lidos": 129,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -11538,12 +12264,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -11560,7 +12284,6 @@
         "ocorrencias",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -11577,7 +12300,7 @@
       "componente": "Ocorrencias",
       "arquivo": "src/pages/Ocorrencias.tsx",
       "menu": [],
-      "arquivos_lidos": 123,
+      "arquivos_lidos": 129,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -11764,12 +12487,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -11786,7 +12507,6 @@
         "ocorrencias",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -11809,7 +12529,7 @@
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 96,
+      "arquivos_lidos": 101,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -11858,6 +12578,10 @@
         {
           "nome": "useLinhasNavegaveis",
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -11944,12 +12668,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -11964,7 +12686,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -11987,7 +12708,7 @@
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 41,
+      "arquivos_lidos": 132,
       "hooks": [
         {
           "nome": "useAccuracyMetaAudit",
@@ -11996,6 +12717,10 @@
         {
           "nome": "useAccuracyMetaCycle",
           "arquivo": "src/hooks/logistics/useAccuracyMetaCycle.ts"
+        },
+        {
+          "nome": "useAchievementNotifications",
+          "arquivo": "src/hooks/gamification/useAchievementNotifications.tsx"
         },
         {
           "nome": "useAuth",
@@ -12014,12 +12739,92 @@
           "arquivo": "src/hooks/logistics/useChannelHealth.ts"
         },
         {
+          "nome": "useCopiarLinkDaVisao",
+          "arquivo": "src/hooks/common/useCopiarLinkDaVisao.ts"
+        },
+        {
           "nome": "useDebouncedEffect",
           "arquivo": "src/hooks/logistics/usePredictionAccuracySettings.ts"
         },
         {
+          "nome": "useFeatureFlags",
+          "arquivo": "src/hooks/security/useFeatureFlags.tsx"
+        },
+        {
+          "nome": "useFilaPendencias",
+          "arquivo": "src/hooks/common/useFilaPendencias.ts"
+        },
+        {
+          "nome": "useGamification",
+          "arquivo": "src/hooks/gamification/useGamification.ts"
+        },
+        {
+          "nome": "useGestoBordaEsquerda",
+          "arquivo": "src/hooks/ui/useGestoBordaEsquerda.ts"
+        },
+        {
+          "nome": "useGlobalSearch",
+          "arquivo": "src/hooks/common/useGlobalSearch.tsx"
+        },
+        {
+          "nome": "useHistoricoChat",
+          "arquivo": "src/hooks/ai/useHistoricoChat.ts"
+        },
+        {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useIsTablet",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
+        },
+        {
+          "nome": "useLocalStorage",
+          "arquivo": "src/hooks/common/useLocalStorage.ts"
+        },
+        {
+          "nome": "useMenuTeclado",
+          "arquivo": "src/hooks/ui/useMenuTeclado.ts"
+        },
+        {
           "nome": "useMitigationActions",
           "arquivo": "src/hooks/predictions/useMitigationActions.ts"
+        },
+        {
+          "nome": "useNavigationHistory",
+          "arquivo": "src/hooks/common/useNavigationHistory.tsx"
+        },
+        {
+          "nome": "useNexusHealth",
+          "arquivo": "src/hooks/system/useNexusHealth.ts"
+        },
+        {
+          "nome": "useNotificationPreferences",
+          "arquivo": "src/hooks/notifications/useNotificationPreferences.tsx"
+        },
+        {
+          "nome": "useNotifications",
+          "arquivo": "src/hooks/notifications/useNotifications.tsx"
+        },
+        {
+          "nome": "useOnboarding",
+          "arquivo": "src/hooks/ui/useOnboarding.tsx"
+        },
+        {
+          "nome": "useOnlineStatus",
+          "arquivo": "src/hooks/common/useOnlineStatus.tsx"
+        },
+        {
+          "nome": "usePerformanceMonitor",
+          "arquivo": "src/hooks/analytics/usePerformanceMonitor.ts"
         },
         {
           "nome": "usePredictionAccuracyDaily",
@@ -12028,6 +12833,18 @@
         {
           "nome": "usePredictionAccuracySettings",
           "arquivo": "src/hooks/logistics/usePredictionAccuracySettings.ts"
+        },
+        {
+          "nome": "usePrefetch",
+          "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
+        },
+        {
+          "nome": "useQRScanner",
+          "arquivo": "src/hooks/ui/useQRScanner.tsx"
         },
         {
           "nome": "useRootCauseAnalysis",
@@ -12042,30 +12859,75 @@
           "arquivo": "src/hooks/sla/useSLAMetas.ts"
         },
         {
+          "nome": "useSLANotifications",
+          "arquivo": "src/hooks/logistics/useSLANotifications.tsx"
+        },
+        {
           "nome": "useSessaoEntreAbas",
           "arquivo": "src/hooks/auth/useSessaoEntreAbas.ts"
+        },
+        {
+          "nome": "useSmartAlerts",
+          "arquivo": "src/hooks/logistics/useSmartAlerts.tsx"
+        },
+        {
+          "nome": "useTelemetriaAcoes",
+          "arquivo": "src/hooks/analytics/useTelemetriaAcoes.ts"
+        },
+        {
+          "nome": "useTelemetry",
+          "arquivo": "src/hooks/analytics/useTelemetry.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/ui/use-toast.ts"
+        },
+        {
+          "nome": "useTouchGestures",
+          "arquivo": "src/hooks/ui/useTouchGestures.ts"
+        },
+        {
+          "nome": "useUserPreferences",
+          "arquivo": "src/features/preferences/index.ts"
         }
       ],
       "buckets": [],
       "edges": [
-        "accuracy-weekly-digest"
+        "accuracy-weekly-digest",
+        "ai-logistics-assistant",
+        "health-check",
+        "log-security-event",
+        "nexus-auto-healing"
       ],
       "rpcs": [
+        "add_user_xp",
         "count_prediction_breach_days",
         "count_prediction_breach_days_bulk",
         "update_user_streak"
       ],
       "tabelas": [
+        "achievements",
+        "ai_chat_messages",
         "alertas_custo",
+        "audit_logs",
+        "clientes",
         "coletas",
         "delay_predictions_history",
         "entregas",
+        "error_events",
         "feature_flags",
+        "fornecedores",
         "mitigation_actions",
         "notifications",
         "prediction_accuracy_settings",
         "profiles",
+        "reward_items",
+        "telemetry_logs",
+        "transportadoras",
+        "user_achievements",
         "user_levels",
+        "user_notification_preferences",
+        "user_onboarding",
         "user_panel_preferences",
         "user_roles",
         "v_prediction_accuracy_by_carrier",
@@ -12085,7 +12947,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 94,
+      "arquivos_lidos": 99,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -12208,12 +13070,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -12228,7 +13088,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -12245,7 +13104,7 @@
       "componente": "Profile",
       "arquivo": "src/pages/Profile.tsx",
       "menu": [],
-      "arquivos_lidos": 96,
+      "arquivos_lidos": 101,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -12380,12 +13239,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -12400,7 +13257,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -12423,7 +13279,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 103,
+      "arquivos_lidos": 110,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -12574,13 +13430,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "get_leaderboard",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "get_leaderboard", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -12595,7 +13448,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -12612,7 +13464,7 @@
       "componente": "CentralRastreamento",
       "arquivo": "src/pages/CentralRastreamento.tsx",
       "menu": [],
-      "arquivos_lidos": 110,
+      "arquivos_lidos": 119,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -12665,6 +13517,10 @@
         {
           "nome": "useLinhasNavegaveis",
           "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -12779,13 +13635,11 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "predict-delays"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -12801,7 +13655,6 @@
         "profiles",
         "rastreamento_alertas",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -12819,12 +13672,12 @@
       "arquivo": "src/pages/RastreamentoMotorista.tsx",
       "menu": [
         {
-          "rotulo": "Rastreamento Motorista",
+          "rotulo": "Rastreamento de Motorista",
           "secao": "menuSections",
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 96,
+      "arquivos_lidos": 100,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -12956,12 +13809,10 @@
         "ai-logistics-assistant",
         "health-check",
         "lalamove-tracking",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -12978,7 +13829,6 @@
         "rastreamento_alertas",
         "rastreamento_historico",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -12995,7 +13845,7 @@
       "componente": "RastreamentoRealTime",
       "arquivo": "src/pages/RastreamentoRealTime.tsx",
       "menu": [],
-      "arquivos_lidos": 105,
+      "arquivos_lidos": 111,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -13147,13 +13997,11 @@
         "ai-logistics-assistant",
         "geocode-address",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "predict-delays"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -13168,7 +14016,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -13185,14 +14032,11 @@
       "componente": "RastreamentoPublico",
       "arquivo": "src/pages/RastreamentoPublico.tsx",
       "menu": [],
-      "arquivos_lidos": 4,
+      "arquivos_lidos": 5,
       "hooks": [],
       "buckets": [],
       "edges": [],
-      "rpcs": [
-        "get_public_tracking",
-        "is_public_tracking_enabled"
-      ],
+      "rpcs": ["get_public_tracking", "is_public_tracking_enabled"],
       "tabelas": [],
       "imports_quebrados": []
     },
@@ -13207,7 +14051,7 @@
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 94,
+      "arquivos_lidos": 100,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -13330,12 +14174,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -13350,7 +14192,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -13373,7 +14214,7 @@
           "grupo": "Cadastros"
         }
       ],
-      "arquivos_lidos": 101,
+      "arquivos_lidos": 110,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -13390,6 +14231,10 @@
         {
           "nome": "useCopiarLinkDaVisao",
           "arquivo": "src/hooks/common/useCopiarLinkDaVisao.ts"
+        },
+        {
+          "nome": "useDirtyDialogGuard",
+          "arquivo": "src/hooks/common/useDirtyDialogGuard.ts"
         },
         {
           "nome": "useDrillDown",
@@ -13432,6 +14277,14 @@
           "arquivo": "src/hooks/common/useMediaQuery.ts"
         },
         {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
+        },
+        {
           "nome": "useLocalStorage",
           "arquivo": "src/hooks/common/useLocalStorage.ts"
         },
@@ -13470,6 +14323,10 @@
         {
           "nome": "usePrefetch",
           "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
         },
         {
           "nome": "useQRScanner",
@@ -13516,14 +14373,11 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "scheduled-reports"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "get_leaderboard",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "get_leaderboard", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -13540,7 +14394,6 @@
         "performance_metrics",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -13581,7 +14434,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 102,
+      "arquivos_lidos": 110,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -13592,8 +14445,16 @@
           "arquivo": "src/hooks/auth/useAuth.tsx"
         },
         {
+          "nome": "useConfirm",
+          "arquivo": "src/components/common/ConfirmProvider.tsx"
+        },
+        {
           "nome": "useCopiarLinkDaVisao",
           "arquivo": "src/hooks/common/useCopiarLinkDaVisao.ts"
+        },
+        {
+          "nome": "useDirtyDialogGuard",
+          "arquivo": "src/hooks/common/useDirtyDialogGuard.ts"
         },
         {
           "nome": "useFeatureFlags",
@@ -13708,12 +14569,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -13728,7 +14587,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadora_rotas",
         "transportadoras",
@@ -13752,7 +14610,7 @@
           "grupo": null
         }
       ],
-      "arquivos_lidos": 116,
+      "arquivos_lidos": 125,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -13763,12 +14621,20 @@
           "arquivo": "src/hooks/auth/useAuth.tsx"
         },
         {
+          "nome": "useConfirm",
+          "arquivo": "src/components/common/ConfirmProvider.tsx"
+        },
+        {
           "nome": "useCopiarLinkDaVisao",
           "arquivo": "src/hooks/common/useCopiarLinkDaVisao.ts"
         },
         {
           "nome": "useDeviceSessions",
           "arquivo": "src/hooks/auth/useDeviceSessions.ts"
+        },
+        {
+          "nome": "useDirtyDialogGuard",
+          "arquivo": "src/hooks/common/useDirtyDialogGuard.ts"
         },
         {
           "nome": "useFeatureFlags",
@@ -13803,8 +14669,20 @@
           "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
           "nome": "useIsTablet",
           "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -13845,6 +14723,10 @@
         {
           "nome": "usePrefetch",
           "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
         },
         {
           "nome": "useQRScanner",
@@ -13907,10 +14789,7 @@
         "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -13961,7 +14840,7 @@
           "grupo": "Visão Geral"
         }
       ],
-      "arquivos_lidos": 99,
+      "arquivos_lidos": 103,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -14104,12 +14983,10 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -14126,7 +15003,6 @@
         "performance_metrics",
         "profiles",
         "reward_items",
-        "security_events",
         "sla_alerts",
         "telemetry_logs",
         "transportadoras",
@@ -14150,7 +15026,7 @@
           "grupo": "Rede Logística"
         }
       ],
-      "arquivos_lidos": 121,
+      "arquivos_lidos": 125,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -14321,6 +15197,7 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
+        "log-security-event",
         "nexus-auto-healing",
         "normalize-freight-response"
       ],
@@ -14344,7 +15221,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -14362,12 +15238,12 @@
       "arquivo": "src/pages/GestaoWebhooks.tsx",
       "menu": [
         {
-          "rotulo": "Webhooks de Integração",
+          "rotulo": "Webhooks",
           "secao": "adminItems",
           "grupo": null
         }
       ],
-      "arquivos_lidos": 103,
+      "arquivos_lidos": 111,
       "hooks": [
         {
           "nome": "useAchievementNotifications",
@@ -14422,8 +15298,20 @@
           "arquivo": "src/hooks/ai/useHistoricoChat.ts"
         },
         {
+          "nome": "useIsMobile",
+          "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
           "nome": "useIsTablet",
           "arquivo": "src/hooks/common/useMediaQuery.ts"
+        },
+        {
+          "nome": "useLinhasNavegaveis",
+          "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts"
+        },
+        {
+          "nome": "useLiveRegionOpcional",
+          "arquivo": "src/components/accessibility/LiveRegion.tsx"
         },
         {
           "nome": "useLocalStorage",
@@ -14464,6 +15352,10 @@
         {
           "nome": "usePrefetch",
           "arquivo": "src/hooks/data/usePrefetch.ts"
+        },
+        {
+          "nome": "usePuxarParaAtualizar",
+          "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts"
         },
         {
           "nome": "useQRScanner",
@@ -14514,13 +15406,11 @@
       "edges": [
         "ai-logistics-assistant",
         "health-check",
-        "nexus-auto-healing"
+        "log-security-event",
+        "nexus-auto-healing",
+        "webhook-status"
       ],
-      "rpcs": [
-        "add_user_xp",
-        "contract_health_summary",
-        "update_user_streak"
-      ],
+      "rpcs": ["add_user_xp", "contract_health_summary", "update_user_streak"],
       "tabelas": [
         "achievements",
         "ai_chat_messages",
@@ -14537,7 +15427,6 @@
         "notifications",
         "profiles",
         "reward_items",
-        "security_events",
         "telemetry_logs",
         "transportadoras",
         "user_achievements",
@@ -14556,15 +15445,11 @@
   "hooks": {
     "useAccuracyMetaAudit": {
       "arquivo": "src/hooks/logistics/useAccuracyMetaAudit.ts",
-      "telas": [
-        "/painel-sla"
-      ]
+      "telas": ["/painel-sla"]
     },
     "useAccuracyMetaCycle": {
       "arquivo": "src/hooks/logistics/useAccuracyMetaCycle.ts",
-      "telas": [
-        "/painel-sla"
-      ]
+      "telas": ["/painel-sla"]
     },
     "useAchievementNotifications": {
       "arquivo": "src/hooks/gamification/useAchievementNotifications.tsx",
@@ -14575,7 +15460,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -14597,16 +15482,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -14620,6 +15508,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -14649,28 +15538,19 @@
     },
     "useActiveSessions": {
       "arquivo": "src/features/db-observability/hooks/useActiveSessions.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useAnalytics": {
       "arquivo": "src/hooks/analytics/useAnalytics.tsx",
-      "telas": [
-        "/analytics",
-        "/dashboard-executivo"
-      ]
+      "telas": ["/analises", "/dashboard-executivo"]
     },
     "useApplyIndexProposal": {
       "arquivo": "src/features/db-observability/hooks/useIndexProposals.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useApplyRemediation": {
       "arquivo": "src/features/db-observability/hooks/useRemediationActions.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useAudioFeedback": {
       "arquivo": "src/hooks/notifications/useAudioFeedback.tsx",
@@ -14686,10 +15566,7 @@
     },
     "useAuditLogs": {
       "arquivo": "src/hooks/security/useAuditLogs.tsx",
-      "telas": [
-        "/auditoria",
-        "/gestao-box"
-      ]
+      "telas": ["/auditoria", "/gestao-box"]
     },
     "useAuth": {
       "arquivo": "src/hooks/auth/useAuth.tsx",
@@ -14701,7 +15578,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/auth",
@@ -14724,6 +15601,7 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
@@ -14735,6 +15613,7 @@
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -14766,45 +15645,31 @@
     },
     "useAutomationAuditLogs": {
       "arquivo": "src/hooks/integrations/useAutomationAuditLogs.ts",
-      "telas": [
-        "/webhooks"
-      ]
+      "telas": ["/webhooks"]
     },
     "useAutovacuumHealth": {
       "arquivo": "src/features/db-observability/hooks/useAutovacuumHealth.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useBiometricAnomalies": {
       "arquivo": "src/hooks/logistics/useBiometricAnomalies.ts",
-      "telas": [
-        "/"
-      ]
+      "telas": ["/"]
     },
     "useBitrixConfig": {
       "arquivo": "src/hooks/integrations/useBitrixConfig.ts",
-      "telas": [
-        "/bitrix24"
-      ]
+      "telas": ["/bitrix24"]
     },
     "useBloatHotspots": {
       "arquivo": "src/features/db-observability/hooks/useBloatHotspots.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useBoxManagement": {
       "arquivo": "src/hooks/logistics/useBoxManagement.tsx",
-      "telas": [
-        "/gestao-box"
-      ]
+      "telas": ["/gestao-box"]
     },
     "useBreachDays": {
       "arquivo": "src/hooks/logistics/usePredictionAccuracySettings.ts",
-      "telas": [
-        "/painel-sla"
-      ]
+      "telas": ["/painel-sla"]
     },
     "useBusinessRuleEngine": {
       "arquivo": "src/hooks/logistics/useBusinessRuleEngine.tsx",
@@ -14845,75 +15710,57 @@
     },
     "useCacheHitRatios": {
       "arquivo": "src/features/db-observability/hooks/useCacheHitRatios.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useCancelQuery": {
       "arquivo": "src/features/db-observability/hooks/useLongRunningQueries.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useCapacityForecast": {
       "arquivo": "src/features/db-observability/hooks/useCapacityForecast.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useCarrierAccuracy": {
       "arquivo": "src/hooks/logistics/useCarrierAccuracy.ts",
-      "telas": [
-        "/painel-sla"
-      ]
+      "telas": ["/painel-sla"]
+    },
+    "useCarrierApiCalls": {
+      "arquivo": "src/hooks/logistics/useCarrierApiCalls.ts",
+      "telas": ["/integracoes-transportadoras"]
     },
     "useCarrierRankings": {
       "arquivo": "src/hooks/logistics/useCarrierRankings.ts",
-      "telas": [
-        "/sla-dashboard"
-      ]
+      "telas": ["/sla-dashboard"]
     },
     "useChannelHealth": {
       "arquivo": "src/hooks/logistics/useChannelHealth.ts",
-      "telas": [
-        "/painel-sla"
-      ]
+      "telas": ["/painel-sla"]
     },
     "useClientWebhooks": {
       "arquivo": "src/hooks/integrations/useClientWebhooks.tsx",
-      "telas": [
-        "/webhooks"
-      ]
+      "telas": ["/webhooks"]
     },
     "useClimaAtual": {
       "arquivo": "src/hooks/logistics/useClimaAtual.ts",
-      "telas": [
-        "/mapa-rotas"
-      ]
+      "telas": ["/mapa-rotas"]
     },
     "useComentariosConfusao": {
       "arquivo": "src/features/telemetria/canalConfuso.ts",
-      "telas": [
-        "/admin/telemetria"
-      ]
+      "telas": ["/admin/telemetria"]
     },
     "useComments": {
       "arquivo": "src/hooks/common/useComments.tsx",
-      "telas": [
-        "/ocorrencias",
-        "/ocorrencias/:id"
-      ]
+      "telas": ["/ocorrencias", "/ocorrencias/:id"]
     },
     "useConciliacao": {
       "arquivo": "src/hooks/logistics/useConciliacao.tsx",
-      "telas": [
-        "/conciliacao"
-      ]
+      "telas": ["/conciliacao"]
     },
     "useConfirm": {
       "arquivo": "src/components/common/ConfirmProvider.tsx",
       "telas": [
         "/admin/adr",
+        "/admin/telemetria",
         "/alertas-custo",
         "/clientes",
         "/coletas",
@@ -14930,6 +15777,7 @@
         "/fretes-internos",
         "/gestao-rodonaves",
         "/inteligencia-frete",
+        "/kanban-entregas",
         "/logistica-reversa",
         "/melhor-envio",
         "/notificacoes",
@@ -14937,22 +15785,19 @@
         "/ocorrencias/:id",
         "/perfil",
         "/relatorios",
+        "/rotas-transportadoras",
+        "/seguranca",
         "/transportadoras",
         "/webhooks"
       ]
     },
     "useConfirmExit": {
       "arquivo": "src/hooks/common/useConfirmExit.ts",
-      "telas": [
-        "/configuracoes",
-        "/perfil"
-      ]
+      "telas": ["/configuracoes", "/cotacao-multicanal", "/perfil"]
     },
     "useContractHealth": {
       "arquivo": "src/hooks/integrations/useContractHealth.ts",
-      "telas": [
-        "/webhooks"
-      ]
+      "telas": ["/webhooks"]
     },
     "useCopiarLinkDaVisao": {
       "arquivo": "src/hooks/common/useCopiarLinkDaVisao.ts",
@@ -14963,7 +15808,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -14985,16 +15830,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -15008,6 +15856,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -15025,34 +15874,27 @@
     },
     "useCostAlerts": {
       "arquivo": "src/hooks/logistics/useCostAlerts.tsx",
-      "telas": [
-        "/alertas-custo"
-      ]
+      "telas": ["/alertas-custo"]
+    },
+    "useCotacaoEmail": {
+      "arquivo": "src/hooks/integrations/useCotacaoEmail.tsx",
+      "telas": ["/cotacao-multicanal"]
     },
     "useCotacoesFrete": {
       "arquivo": "src/hooks/logistics/useCotacoesFrete.tsx",
-      "telas": [
-        "/cotacao-frete"
-      ]
+      "telas": ["/cotacao-frete"]
     },
     "useCotacoesMulticanal": {
       "arquivo": "src/hooks/logistics/useCotacoesMulticanal.tsx",
-      "telas": [
-        "/cotacao-multicanal",
-        "/dashboard-cotacoes"
-      ]
+      "telas": ["/cotacao-multicanal", "/dashboard-cotacoes"]
     },
     "useCronJobs": {
       "arquivo": "src/features/db-observability/hooks/useCronJobs.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useDashboardData": {
       "arquivo": "src/hooks/analytics/useDashboardData.tsx",
-      "telas": [
-        "/"
-      ]
+      "telas": ["/"]
     },
     "useDashboardMetrics": {
       "arquivo": "src/hooks/analytics/useDashboardMetrics.tsx",
@@ -15069,34 +15911,23 @@
     },
     "useDashboardWidgets": {
       "arquivo": "src/hooks/analytics/useDashboardWidgets.tsx",
-      "telas": [
-        "/"
-      ]
+      "telas": ["/"]
     },
     "useDbRegressionAlerts": {
       "arquivo": "src/features/db-observability/hooks/useDbRegressionAlerts.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useDbRegressions": {
       "arquivo": "src/features/db-observability/hooks/useDbRegressions.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useDebounce": {
       "arquivo": "src/hooks/common/useDebounce.ts",
-      "telas": [
-        "/auth",
-        "/notificacoes"
-      ]
+      "telas": ["/auth", "/notificacoes"]
     },
     "useDebouncedEffect": {
       "arquivo": "src/hooks/logistics/usePredictionAccuracySettings.ts",
-      "telas": [
-        "/painel-sla"
-      ]
+      "telas": ["/painel-sla"]
     },
     "useDelayPrediction": {
       "arquivo": "src/hooks/logistics/useDelayPrediction.tsx",
@@ -15118,34 +15949,27 @@
     },
     "useDeletedRecords": {
       "arquivo": "src/hooks/data/useDeletedRecords.ts",
-      "telas": [
-        "/lixeira"
-      ]
+      "telas": ["/lixeira"]
     },
     "useDeliveryRoutes": {
       "arquivo": "src/hooks/logistics/useDeliveryRoutes.tsx",
-      "telas": [
-        "/mapa-rotas"
-      ]
+      "telas": ["/mapa-rotas"]
+    },
+    "useDespacharCotacao": {
+      "arquivo": "src/hooks/logistics/useDespacharCotacao.ts",
+      "telas": ["/cotacao-frete", "/cotacao-multicanal", "/inteligencia-frete"]
     },
     "useDestaqueAlterado": {
       "arquivo": "src/hooks/common/useDestaqueAlterado.ts",
-      "telas": [
-        "/clientes",
-        "/fornecedores"
-      ]
+      "telas": ["/clientes", "/fornecedores"]
     },
     "useDestinoPosLogin": {
       "arquivo": "src/hooks/auth/useDestinoPosLogin.ts",
-      "telas": [
-        "/auth"
-      ]
+      "telas": ["/auth"]
     },
     "useDeviceSessions": {
       "arquivo": "src/hooks/auth/useDeviceSessions.ts",
-      "telas": [
-        "/seguranca"
-      ]
+      "telas": ["/seguranca"]
     },
     "useDialogQueryParam": {
       "arquivo": "src/hooks/common/useDialogQueryParam.ts",
@@ -15166,6 +15990,7 @@
     "useDirtyDialogGuard": {
       "arquivo": "src/hooks/common/useDirtyDialogGuard.ts",
       "telas": [
+        "/alertas-custo",
         "/clientes",
         "/coletas",
         "/coletas/:id",
@@ -15175,63 +16000,48 @@
         "/fornecedores",
         "/fretes-internos",
         "/gestao-rodonaves",
+        "/kanban-entregas",
+        "/logistica-reversa",
         "/melhor-envio",
         "/ocorrencias",
         "/ocorrencias/:id",
+        "/relatorios",
+        "/rotas-transportadoras",
+        "/seguranca",
         "/transportadoras"
       ]
     },
     "useDocumentUpload": {
       "arquivo": "src/hooks/data/useDocumentUpload.ts",
-      "telas": [
-        "/envios",
-        "/envios/:id"
-      ]
+      "telas": ["/envios", "/envios/:id"]
     },
     "useDrillDown": {
       "arquivo": "src/hooks/analytics/useDrillDown.tsx",
-      "telas": [
-        "/relatorios"
-      ]
+      "telas": ["/relatorios"]
     },
     "useDuplicateIndexes": {
       "arquivo": "src/features/db-observability/hooks/useDuplicateIndexes.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useEditarAlertaCusto": {
       "arquivo": "src/hooks/logistics/useEditarAlertaCusto.ts",
-      "telas": [
-        "/alertas-custo"
-      ]
+      "telas": ["/alertas-custo"]
     },
     "useEntityHistory": {
       "arquivo": "src/hooks/security/useEntityHistory.tsx",
-      "telas": [
-        "/fretes-internos",
-        "/ocorrencias",
-        "/ocorrencias/:id"
-      ]
+      "telas": ["/fretes-internos", "/ocorrencias", "/ocorrencias/:id"]
     },
     "useEventosNavegacao": {
       "arquivo": "src/features/telemetria/useEventosNavegacao.ts",
-      "telas": [
-        "/admin/telemetria"
-      ]
+      "telas": ["/admin/telemetria"]
     },
     "useEvolutionWhatsApp": {
       "arquivo": "src/hooks/integrations/useEvolutionWhatsApp.tsx",
-      "telas": [
-        "/cotacao-multicanal"
-      ]
+      "telas": ["/cotacao-multicanal"]
     },
     "useExcluirOcorrencia": {
       "arquivo": "src/hooks/logistics/useExcluirOcorrencia.ts",
-      "telas": [
-        "/ocorrencias",
-        "/ocorrencias/:id"
-      ]
+      "telas": ["/ocorrencias", "/ocorrencias/:id"]
     },
     "useExecutiveMetrics": {
       "arquivo": "src/hooks/analytics/useExecutiveMetrics.tsx",
@@ -15264,15 +16074,15 @@
     },
     "useExtensionsAudit": {
       "arquivo": "src/features/db-observability/hooks/useExtensionsAudit.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useFavoriteMetrics": {
       "arquivo": "src/hooks/analytics/useFavoriteMetrics.tsx",
-      "telas": [
-        "/"
-      ]
+      "telas": ["/"]
+    },
+    "useFeatureFlag": {
+      "arquivo": "src/hooks/security/useFeatureFlags.tsx",
+      "telas": ["/clientes", "/coletas", "/coletas/:id", "/gestao-rodonaves"]
     },
     "useFeatureFlags": {
       "arquivo": "src/hooks/security/useFeatureFlags.tsx",
@@ -15283,7 +16093,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -15305,16 +16115,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -15328,6 +16141,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -15345,9 +16159,7 @@
     },
     "useFeatureFlagsAdmin": {
       "arquivo": "src/hooks/security/useFeatureFlags.tsx",
-      "telas": [
-        "/configuracoes"
-      ]
+      "telas": ["/configuracoes"]
     },
     "useFilaPendencias": {
       "arquivo": "src/hooks/common/useFilaPendencias.ts",
@@ -15358,7 +16170,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -15380,16 +16192,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -15403,6 +16218,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -15465,19 +16281,16 @@
     },
     "useFocoPrimeiraFalha": {
       "arquivo": "src/hooks/common/useFocoPrimeiraFalha.ts",
-      "telas": [
-        "/clientes"
-      ]
+      "telas": ["/clientes"]
     },
     "useFreightIntelligence": {
       "arquivo": "src/hooks/logistics/useFreightIntelligence.tsx",
-      "telas": [
-        "/inteligencia-frete"
-      ]
+      "telas": ["/inteligencia-frete"]
     },
     "useFreightQuotation": {
       "arquivo": "src/hooks/logistics/useFreightQuotation.tsx",
       "telas": [
+        "/",
         "/conciliacao",
         "/configuracoes",
         "/cotacao-frete",
@@ -15486,6 +16299,10 @@
         "/inteligencia-frete",
         "/logistica-reversa"
       ]
+    },
+    "useFreteSobreNf": {
+      "arquivo": "src/hooks/logistics/useFreteSobreNf.ts",
+      "telas": ["/alertas-custo"]
     },
     "useGamification": {
       "arquivo": "src/hooks/gamification/useGamification.ts",
@@ -15496,7 +16313,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -15518,16 +16335,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -15541,6 +16361,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -15558,28 +16379,19 @@
     },
     "useGatewayHealth": {
       "arquivo": "src/hooks/rodonaves/useGatewayHealth.ts",
-      "telas": [
-        "/gestao-rodonaves"
-      ]
+      "telas": ["/gestao-rodonaves"]
     },
     "useGeoBlockingRuleMutations": {
       "arquivo": "src/hooks/security/useGeoBlockingRules.ts",
-      "telas": [
-        "/seguranca"
-      ]
+      "telas": ["/seguranca"]
     },
     "useGeoBlockingRules": {
       "arquivo": "src/hooks/security/useGeoBlockingRules.ts",
-      "telas": [
-        "/seguranca"
-      ]
+      "telas": ["/seguranca"]
     },
     "useGeocoding": {
       "arquivo": "src/hooks/integrations/useGeocoding.tsx",
-      "telas": [
-        "/entregas/:id",
-        "/rastreamento/:id"
-      ]
+      "telas": ["/cotacao-multicanal", "/entregas/:id", "/rastreamento/:id"]
     },
     "useGestoBordaEsquerda": {
       "arquivo": "src/hooks/ui/useGestoBordaEsquerda.ts",
@@ -15590,7 +16402,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -15612,16 +16424,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -15635,6 +16450,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -15652,10 +16468,7 @@
     },
     "useGlobalHealthScore": {
       "arquivo": "src/features/db-observability/hooks/useGlobalHealthScore.ts",
-      "telas": [
-        "/admin/saude-banco",
-        "/admin/telemetria"
-      ]
+      "telas": ["/admin/saude-banco", "/admin/telemetria"]
     },
     "useGlobalSearch": {
       "arquivo": "src/hooks/common/useGlobalSearch.tsx",
@@ -15666,7 +16479,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -15688,16 +16501,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -15711,6 +16527,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -15728,27 +16545,19 @@
     },
     "useHealthAnomalies": {
       "arquivo": "src/features/db-observability/hooks/useHealthAnomalies.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useHealthScoreHistory": {
       "arquivo": "src/features/db-observability/hooks/useHealthScoreHistory.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useHealthScoreRegression": {
       "arquivo": "src/features/db-observability/hooks/useHealthScoreRegression.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useHealthSnapshots": {
       "arquivo": "src/features/db-observability/hooks/useHealthSnapshots.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useHistoricoChat": {
       "arquivo": "src/hooks/ai/useHistoricoChat.ts",
@@ -15759,7 +16568,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -15781,16 +16590,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -15804,6 +16616,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -15821,50 +16634,55 @@
     },
     "useImageUpload": {
       "arquivo": "src/hooks/data/useImageUpload.tsx",
-      "telas": [
-        "/ocorrencias",
-        "/ocorrencias/:id",
-        "/perfil"
-      ]
+      "telas": ["/ocorrencias", "/ocorrencias/:id", "/perfil"]
     },
     "useIndexProposals": {
       "arquivo": "src/features/db-observability/hooks/useIndexProposals.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useIndexRoi": {
       "arquivo": "src/features/db-observability/hooks/useIndexRoi.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useIntegrationValidation": {
       "arquivo": "src/hooks/security/useIntegrationValidation.tsx",
-      "telas": [
-        "/configuracoes"
-      ]
+      "telas": ["/configuracoes"]
     },
     "useIsMobile": {
       "arquivo": "src/hooks/common/useMediaQuery.ts",
       "telas": [
         "/",
         "/admin/portao-qualidade",
+        "/admin/saude-banco",
+        "/admin/telemetria",
         "/aprovacao-reset-senha",
+        "/auditoria",
+        "/automacao-regras",
         "/central-rastreamento",
         "/conciliacao",
         "/conciliacao-automatica",
+        "/cotacao-frete",
         "/cotacao-multicanal",
         "/dashboard-cotacoes",
+        "/dossie-renegociacao",
         "/entregas",
+        "/envios",
+        "/envios/:id",
         "/exportacao",
         "/gerenciamento-usuarios",
+        "/gestao-rodonaves",
+        "/inteligencia-frete",
+        "/limite-requisicoes",
         "/lixeira",
         "/logistica-reversa",
         "/mapa-rotas",
+        "/melhor-envio",
         "/painel-otif",
+        "/painel-sla",
         "/rastreamento",
-        "/relatorios"
+        "/relatorios",
+        "/seguranca",
+        "/webhooks"
       ]
     },
     "useIsTablet": {
@@ -15876,7 +16694,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -15898,6 +16716,7 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
@@ -15909,6 +16728,7 @@
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -15922,6 +16742,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -15939,58 +16760,97 @@
     },
     "useKPIBenchmark": {
       "arquivo": "src/hooks/analytics/useKPIBenchmark.tsx",
-      "telas": [
-        "/analytics"
-      ]
+      "telas": ["/analises"]
     },
     "useKeyboardShortcut": {
       "arquivo": "src/hooks/common/useKeyboardShortcuts.ts",
-      "telas": [
-        "/melhor-envio"
-      ]
+      "telas": ["/melhor-envio"]
     },
     "useLalamoveOrders": {
       "arquivo": "src/hooks/logistics/useLalamoveOrders.tsx",
-      "telas": [
-        "/cotacao-multicanal"
-      ]
+      "telas": ["/cotacao-multicanal"]
     },
     "useLalamoveTracking": {
       "arquivo": "src/hooks/logistics/useLalamoveTracking.tsx",
-      "telas": [
-        "/rastreamento-motorista"
-      ]
+      "telas": ["/rastreamento-motorista"]
     },
     "useLgpdErase": {
       "arquivo": "src/hooks/auth/useLgpdErase.ts",
-      "telas": [
-        "/gerenciamento-usuarios"
-      ]
+      "telas": ["/gerenciamento-usuarios"]
     },
     "useLinhasNavegaveis": {
       "arquivo": "src/hooks/ui/useLinhasNavegaveis.ts",
       "telas": [
         "/admin/portao-qualidade",
+        "/admin/saude-banco",
+        "/admin/telemetria",
         "/aprovacao-reset-senha",
+        "/auditoria",
+        "/automacao-regras",
         "/central-rastreamento",
         "/conciliacao",
         "/conciliacao-automatica",
+        "/cotacao-frete",
         "/cotacao-multicanal",
         "/dashboard-cotacoes",
+        "/dossie-renegociacao",
         "/entregas",
+        "/envios",
+        "/envios/:id",
         "/exportacao",
         "/gerenciamento-usuarios",
+        "/gestao-rodonaves",
+        "/inteligencia-frete",
+        "/limite-requisicoes",
         "/lixeira",
         "/logistica-reversa",
+        "/melhor-envio",
         "/painel-otif",
-        "/rastreamento"
+        "/painel-sla",
+        "/rastreamento",
+        "/relatorios",
+        "/seguranca",
+        "/webhooks"
+      ]
+    },
+    "useLiveRegionOpcional": {
+      "arquivo": "src/components/accessibility/LiveRegion.tsx",
+      "telas": [
+        "/admin/portao-qualidade",
+        "/admin/saude-banco",
+        "/admin/telemetria",
+        "/aprovacao-reset-senha",
+        "/auditoria",
+        "/automacao-regras",
+        "/central-rastreamento",
+        "/conciliacao",
+        "/conciliacao-automatica",
+        "/cotacao-frete",
+        "/cotacao-multicanal",
+        "/dashboard-cotacoes",
+        "/dossie-renegociacao",
+        "/entregas",
+        "/envios",
+        "/envios/:id",
+        "/exportacao",
+        "/gerenciamento-usuarios",
+        "/gestao-rodonaves",
+        "/inteligencia-frete",
+        "/limite-requisicoes",
+        "/lixeira",
+        "/logistica-reversa",
+        "/melhor-envio",
+        "/painel-otif",
+        "/painel-sla",
+        "/rastreamento",
+        "/relatorios",
+        "/seguranca",
+        "/webhooks"
       ]
     },
     "useLoadHeatmap": {
       "arquivo": "src/features/db-observability/hooks/useLoadHeatmap.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useLocalStorage": {
       "arquivo": "src/hooks/common/useLocalStorage.ts",
@@ -16002,9 +16862,10 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
+        "/auth",
         "/automacao-regras",
         "/bitrix24",
         "/calendario",
@@ -16024,16 +16885,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -16047,6 +16911,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -16064,77 +16929,51 @@
     },
     "useLockConflicts": {
       "arquivo": "src/features/db-observability/hooks/useLockConflicts.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useLogisticaReversaReal": {
       "arquivo": "src/hooks/logistics/useLogisticaReversaReal.tsx",
-      "telas": [
-        "/logistica-reversa"
-      ]
+      "telas": ["/logistica-reversa"]
     },
     "useLogisticsCalendar": {
       "arquivo": "src/hooks/logistics/useLogisticsCalendar.tsx",
-      "telas": [
-        "/calendario"
-      ]
+      "telas": ["/calendario"]
     },
     "useLogisticsCosts": {
       "arquivo": "src/hooks/logistics/useLogisticsCosts.tsx",
-      "telas": [
-        "/",
-        "/custos"
-      ]
+      "telas": ["/", "/custos", "/dossie-renegociacao"]
     },
     "useLogisticsIntelligence": {
       "arquivo": "src/hooks/logistics/useLogisticsIntelligence.tsx",
-      "telas": [
-        "/"
-      ]
+      "telas": ["/"]
     },
     "useLongRunningQueries": {
       "arquivo": "src/features/db-observability/hooks/useLongRunningQueries.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useMaintenanceWindows": {
       "arquivo": "src/features/db-observability/hooks/useMaintenanceWindows.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useMapIntelligence": {
       "arquivo": "src/hooks/logistics/useMapIntelligence.ts",
-      "telas": [
-        "/"
-      ]
+      "telas": ["/"]
     },
     "useMapWeatherSync": {
       "arquivo": "src/hooks/logistics/useMapWeatherSync.ts",
-      "telas": [
-        "/mapa-rotas"
-      ]
+      "telas": ["/mapa-rotas"]
     },
     "useMarcosNavegacao": {
       "arquivo": "src/features/telemetria/useMarcosNavegacao.ts",
-      "telas": [
-        "/admin/telemetria"
-      ]
+      "telas": ["/admin/telemetria"]
     },
     "useMeasureIndexImpact": {
       "arquivo": "src/features/db-observability/hooks/useIndexProposals.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useMelhorEnvio": {
       "arquivo": "src/hooks/logistics/useMelhorEnvio.tsx",
-      "telas": [
-        "/cotacao-multicanal",
-        "/melhor-envio"
-      ]
+      "telas": ["/cotacao-multicanal", "/melhor-envio"]
     },
     "useMenuTeclado": {
       "arquivo": "src/hooks/ui/useMenuTeclado.ts",
@@ -16145,7 +16984,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -16167,16 +17006,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -16190,6 +17032,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -16207,9 +17050,11 @@
     },
     "useMitigationActions": {
       "arquivo": "src/hooks/predictions/useMitigationActions.ts",
-      "telas": [
-        "/painel-sla"
-      ]
+      "telas": ["/painel-sla"]
+    },
+    "useModoAprovacaoColeta": {
+      "arquivo": "src/hooks/security/useFeatureFlags.tsx",
+      "telas": ["/gestao-rodonaves"]
     },
     "useNavigationHistory": {
       "arquivo": "src/hooks/common/useNavigationHistory.tsx",
@@ -16221,9 +17066,10 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
+        "/auth",
         "/automacao-regras",
         "/bitrix24",
         "/calendario",
@@ -16243,16 +17089,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -16266,6 +17115,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -16290,7 +17140,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -16312,16 +17162,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -16335,6 +17188,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -16352,15 +17206,11 @@
     },
     "useNotificacoesPage": {
       "arquivo": "src/hooks/data/useNotificacoesPage.ts",
-      "telas": [
-        "/notificacoes"
-      ]
+      "telas": ["/notificacoes"]
     },
     "useNotificacoesRealtime": {
       "arquivo": "src/hooks/data/useNotificacoesRealtime.ts",
-      "telas": [
-        "/notificacoes"
-      ]
+      "telas": ["/notificacoes"]
     },
     "useNotificationPreferences": {
       "arquivo": "src/hooks/notifications/useNotificationPreferences.tsx",
@@ -16371,7 +17221,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -16393,16 +17243,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -16416,6 +17269,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -16440,7 +17294,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -16462,16 +17316,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -16485,6 +17342,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -16509,7 +17367,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -16531,16 +17389,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -16554,6 +17415,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -16578,7 +17440,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -16600,16 +17462,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -16623,6 +17488,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -16721,7 +17587,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -16743,16 +17609,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -16766,6 +17635,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -16783,29 +17653,23 @@
     },
     "usePeriodoNaUrl": {
       "arquivo": "src/hooks/common/usePeriodoNaUrl.ts",
-      "telas": [
-        "/",
-        "/custos",
-        "/sla-dashboard"
-      ]
+      "telas": ["/", "/custos", "/dossie-renegociacao", "/sla-dashboard"]
+    },
+    "usePermissions": {
+      "arquivo": "src/hooks/auth/usePermissions.ts",
+      "telas": ["/configuracoes"]
     },
     "usePredictionAccuracy": {
       "arquivo": "src/hooks/logistics/usePredictionAccuracy.ts",
-      "telas": [
-        "/"
-      ]
+      "telas": ["/"]
     },
     "usePredictionAccuracyDaily": {
       "arquivo": "src/hooks/logistics/usePredictionAccuracyDaily.ts",
-      "telas": [
-        "/painel-sla"
-      ]
+      "telas": ["/painel-sla"]
     },
     "usePredictionAccuracySettings": {
       "arquivo": "src/hooks/logistics/usePredictionAccuracySettings.ts",
-      "telas": [
-        "/painel-sla"
-      ]
+      "telas": ["/painel-sla"]
     },
     "usePrefetch": {
       "arquivo": "src/hooks/data/usePrefetch.ts",
@@ -16816,7 +17680,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -16838,16 +17702,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -16861,6 +17728,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -16878,33 +17746,45 @@
     },
     "useProposeIndex": {
       "arquivo": "src/features/db-observability/hooks/useIndexProposals.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "usePushNotifications": {
       "arquivo": "src/hooks/notifications/usePushNotifications.tsx",
-      "telas": [
-        "/notificacoes"
-      ]
+      "telas": ["/notificacoes"]
     },
     "usePuxarParaAtualizar": {
       "arquivo": "src/hooks/ui/usePuxarParaAtualizar.ts",
       "telas": [
         "/admin/portao-qualidade",
+        "/admin/saude-banco",
+        "/admin/telemetria",
         "/aprovacao-reset-senha",
+        "/auditoria",
+        "/automacao-regras",
         "/central-rastreamento",
         "/conciliacao",
         "/conciliacao-automatica",
+        "/cotacao-frete",
         "/cotacao-multicanal",
         "/dashboard-cotacoes",
+        "/dossie-renegociacao",
         "/entregas",
+        "/envios",
+        "/envios/:id",
         "/exportacao",
         "/gerenciamento-usuarios",
+        "/gestao-rodonaves",
+        "/inteligencia-frete",
+        "/limite-requisicoes",
         "/lixeira",
         "/logistica-reversa",
+        "/melhor-envio",
         "/painel-otif",
-        "/rastreamento"
+        "/painel-sla",
+        "/rastreamento",
+        "/relatorios",
+        "/seguranca",
+        "/webhooks"
       ]
     },
     "useQRScanner": {
@@ -16916,7 +17796,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -16938,16 +17818,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -16961,6 +17844,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -16978,28 +17862,33 @@
     },
     "useQueryDetail": {
       "arquivo": "src/features/db-observability/hooks/useQueryDetail.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useQueryIndexSuggestion": {
       "arquivo": "src/features/db-observability/hooks/useQueryDetail.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useQuotationFlow": {
       "arquivo": "src/hooks/logistics/useQuotationFlow.tsx",
+      "telas": ["/cotacao-frete"]
+    },
+    "useRascunhoArquivo": {
+      "arquivo": "src/hooks/common/useRascunhoArquivo.ts",
+      "telas": ["/clientes", "/importacao-massa"]
+    },
+    "useRascunhoFluxo": {
+      "arquivo": "src/hooks/common/useRascunhoFluxo.ts",
       "telas": [
-        "/cotacao-frete"
+        "/coletas",
+        "/coletas/:id",
+        "/cotacao-frete",
+        "/cotacao-multicanal",
+        "/inteligencia-frete"
       ]
     },
     "useRateLimitLogs": {
       "arquivo": "src/hooks/security/useRateLimitLogs.ts",
-      "telas": [
-        "/limite-requisicoes",
-        "/seguranca"
-      ]
+      "telas": ["/limite-requisicoes", "/seguranca"]
     },
     "useRealtime": {
       "arquivo": "src/hooks/data/useRealtime.tsx",
@@ -17033,95 +17922,59 @@
     },
     "useRecalcularSlo": {
       "arquivo": "src/features/db-observability/hooks/useRecalcularSlo.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useReceiptAudit": {
       "arquivo": "src/hooks/security/useReceiptAudit.ts",
-      "telas": [
-        "/auditoria"
-      ]
+      "telas": ["/auditoria"]
     },
     "useRecentAlerts": {
       "arquivo": "src/hooks/analytics/useDashboardMetrics.tsx",
-      "telas": [
-        "/",
-        "/dashboard-executivo"
-      ]
+      "telas": ["/", "/dashboard-executivo"]
     },
     "useRecordHistory": {
       "arquivo": "src/hooks/security/useAuditLogs.tsx",
-      "telas": [
-        "/entregas/:id",
-        "/rastreamento/:id"
-      ]
+      "telas": ["/entregas/:id", "/rastreamento/:id"]
     },
     "useReducedMotion": {
       "arquivo": "src/components/accessibility/ReducedMotion.tsx",
-      "telas": [
-        "/clientes",
-        "/fornecedores",
-        "/fretes-internos"
-      ]
+      "telas": ["/clientes", "/fornecedores", "/fretes-internos"]
     },
     "useRejectIndexProposal": {
       "arquivo": "src/features/db-observability/hooks/useIndexProposals.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useRemediationActions": {
       "arquivo": "src/features/db-observability/hooks/useRemediationActions.ts",
-      "telas": [
-        "/admin/saude-banco",
-        "/admin/telemetria"
-      ]
+      "telas": ["/admin/saude-banco", "/admin/telemetria"]
     },
     "useRemediationMttr": {
       "arquivo": "src/features/db-observability/hooks/useRemediationMttr.ts",
-      "telas": [
-        "/admin/saude-banco",
-        "/admin/telemetria"
-      ]
+      "telas": ["/admin/saude-banco", "/admin/telemetria"]
     },
     "useRemediationSuggestions": {
       "arquivo": "src/features/db-observability/hooks/useRemediationSuggestions.ts",
-      "telas": [
-        "/admin/saude-banco",
-        "/admin/telemetria"
-      ]
+      "telas": ["/admin/saude-banco", "/admin/telemetria"]
     },
     "useRenovarLinkDocumento": {
       "arquivo": "src/hooks/data/useRenovarLinkDocumento.ts",
-      "telas": [
-        "/envios",
-        "/envios/:id"
-      ]
+      "telas": ["/envios", "/envios/:id"]
     },
     "useReplicationStatus": {
       "arquivo": "src/features/db-observability/hooks/useReplicationStatus.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useRewardDeliveries": {
       "arquivo": "src/hooks/gamification/useRewardDeliveries.ts",
-      "telas": [
-        "/loja"
-      ]
+      "telas": ["/loja"]
     },
     "useRewardPurchases": {
       "arquivo": "src/hooks/gamification/useRewardPurchases.tsx",
-      "telas": [
-        "/loja"
-      ]
+      "telas": ["/loja"]
     },
     "useRlsAudit": {
       "arquivo": "src/features/db-observability/hooks/useRlsAudit.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useRodonavesTracking": {
       "arquivo": "src/hooks/logistics/useRodonavesTracking.tsx",
@@ -17139,21 +17992,15 @@
     },
     "useRole": {
       "arquivo": "src/hooks/auth/useRole.ts",
-      "telas": [
-        "/gestao-rodonaves"
-      ]
+      "telas": ["/gestao-rodonaves"]
     },
     "useRootCauseAnalysis": {
       "arquivo": "src/hooks/logistics/useRootCauseAnalysis.ts",
-      "telas": [
-        "/painel-sla"
-      ]
+      "telas": ["/painel-sla"]
     },
     "useRuleExecutionLogs": {
       "arquivo": "src/hooks/logistics/useRuleExecutionLogs.ts",
-      "telas": [
-        "/automacao-regras"
-      ]
+      "telas": ["/automacao-regras"]
     },
     "useRuleTriggers": {
       "arquivo": "src/hooks/logistics/useRuleTriggers.ts",
@@ -17168,22 +18015,15 @@
     },
     "useSLAAlerts": {
       "arquivo": "src/hooks/logistics/useSLAAlerts.tsx",
-      "telas": [
-        "/painel-sla"
-      ]
+      "telas": ["/painel-sla"]
     },
     "useSLAMetas": {
       "arquivo": "src/hooks/sla/useSLAMetas.ts",
-      "telas": [
-        "/painel-sla"
-      ]
+      "telas": ["/painel-sla"]
     },
     "useSLAMetrics": {
       "arquivo": "src/hooks/logistics/useSLAMetrics.tsx",
-      "telas": [
-        "/",
-        "/sla-dashboard"
-      ]
+      "telas": ["/", "/sla-dashboard"]
     },
     "useSLANotifications": {
       "arquivo": "src/hooks/logistics/useSLANotifications.tsx",
@@ -17194,7 +18034,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -17216,16 +18056,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -17239,6 +18082,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -17256,33 +18100,27 @@
     },
     "useSLOSnapshots": {
       "arquivo": "src/hooks/rodonaves/useSLOSnapshots.ts",
-      "telas": [
-        "/gestao-rodonaves"
-      ]
+      "telas": ["/gestao-rodonaves"]
     },
     "useSLOTargets": {
       "arquivo": "src/hooks/rodonaves/useSLOTargets.ts",
-      "telas": [
-        "/gestao-rodonaves"
-      ]
+      "telas": ["/gestao-rodonaves"]
+    },
+    "useSaudeTransportadoras": {
+      "arquivo": "src/hooks/logistics/useSaudeTransportadoras.ts",
+      "telas": ["/integracoes-transportadoras"]
     },
     "useScheduledReports": {
       "arquivo": "src/hooks/analytics/useScheduledReports.tsx",
-      "telas": [
-        "/relatorios"
-      ]
+      "telas": ["/relatorios"]
     },
     "useSecurityEvents": {
       "arquivo": "src/hooks/security/useSecurityEvents.ts",
-      "telas": [
-        "/seguranca"
-      ]
+      "telas": ["/seguranca"]
     },
     "useSecurityPushNotifications": {
       "arquivo": "src/hooks/notifications/useSecurityPushNotifications.tsx",
-      "telas": [
-        "/seguranca"
-      ]
+      "telas": ["/seguranca"]
     },
     "useSelection": {
       "arquivo": "src/hooks/common/useSelection.ts",
@@ -17306,9 +18144,7 @@
     },
     "useSeqScanHotspots": {
       "arquivo": "src/features/db-observability/hooks/useSeqScanHotspots.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useServerPagination": {
       "arquivo": "src/hooks/common/useServerPagination.ts",
@@ -17324,9 +18160,7 @@
     },
     "useServicesHealth": {
       "arquivo": "src/features/db-observability/hooks/useServicesHealth.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useSessaoEntreAbas": {
       "arquivo": "src/hooks/auth/useSessaoEntreAbas.ts",
@@ -17338,7 +18172,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/auth",
@@ -17361,6 +18195,7 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
@@ -17372,6 +18207,7 @@
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -17403,15 +18239,11 @@
     },
     "useSessionTimeout": {
       "arquivo": "src/hooks/auth/useSessionTimeout.ts",
-      "telas": [
-        "/configuracoes"
-      ]
+      "telas": ["/configuracoes"]
     },
     "useSloDaily": {
       "arquivo": "src/features/db-observability/hooks/useSloDaily.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useSmartAlerts": {
       "arquivo": "src/hooks/logistics/useSmartAlerts.tsx",
@@ -17422,7 +18254,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -17444,16 +18276,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -17467,6 +18302,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -17496,9 +18332,7 @@
     },
     "useSoftDelete": {
       "arquivo": "src/hooks/data/useSoftDelete.ts",
-      "telas": [
-        "/lixeira"
-      ]
+      "telas": ["/lixeira"]
     },
     "useSorting": {
       "arquivo": "src/hooks/common/useSorting.ts",
@@ -17529,9 +18363,7 @@
     },
     "useSystemIntegrityLogs": {
       "arquivo": "src/features/db-observability/hooks/useSystemIntegrityLogs.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useTabNaUrl": {
       "arquivo": "src/hooks/common/useTabNaUrl.ts",
@@ -17549,9 +18381,7 @@
     },
     "useTableCoaccess": {
       "arquivo": "src/features/db-observability/hooks/useTableCoaccess.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useTelemetriaAcoes": {
       "arquivo": "src/hooks/analytics/useTelemetriaAcoes.ts",
@@ -17563,9 +18393,10 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
+        "/auth",
         "/automacao-regras",
         "/bitrix24",
         "/calendario",
@@ -17585,16 +18416,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -17608,6 +18442,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -17632,7 +18467,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -17654,16 +18489,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -17677,6 +18515,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -17694,9 +18533,7 @@
     },
     "useTempFileStats": {
       "arquivo": "src/features/db-observability/hooks/useTempFileStats.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useToast": {
       "arquivo": "src/hooks/ui/use-toast.ts",
@@ -17707,7 +18544,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/auth",
@@ -17730,16 +18567,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -17753,6 +18593,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -17771,15 +18612,11 @@
     },
     "useTopQueries": {
       "arquivo": "src/features/db-observability/hooks/useTopQueries.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useTopTablesBySize": {
       "arquivo": "src/features/db-observability/hooks/useTopTablesBySize.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useTouchGestures": {
       "arquivo": "src/hooks/ui/useTouchGestures.ts",
@@ -17790,7 +18627,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -17812,16 +18649,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -17835,6 +18675,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -17852,36 +18693,23 @@
     },
     "useTrackingAlerts": {
       "arquivo": "src/hooks/logistics/useTrackingAlerts.ts",
-      "telas": [
-        "/central-rastreamento",
-        "/entregas",
-        "/rastreamento"
-      ]
+      "telas": ["/central-rastreamento", "/entregas", "/rastreamento"]
     },
     "useTrackingAnalytics": {
       "arquivo": "src/hooks/logistics/useTrackingAnalytics.tsx",
-      "telas": [
-        "/analytics"
-      ]
+      "telas": ["/analises"]
     },
     "useTransactionHealth": {
       "arquivo": "src/features/db-observability/hooks/useTransactionHealth.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useTransportadoraPerformance": {
       "arquivo": "src/hooks/analytics/useDashboardMetrics.tsx",
-      "telas": [
-        "/"
-      ]
+      "telas": ["/"]
     },
     "useTransportadoraRotas": {
       "arquivo": "src/hooks/logistics/useTransportadoraRotas.tsx",
-      "telas": [
-        "/cotacao-multicanal",
-        "/rotas-transportadoras"
-      ]
+      "telas": ["/cotacao-multicanal", "/rotas-transportadoras"]
     },
     "useUnifiedTracking": {
       "arquivo": "src/hooks/logistics/useUnifiedTracking.tsx",
@@ -17896,21 +18724,15 @@
     },
     "useUnindexedForeignKeys": {
       "arquivo": "src/features/db-observability/hooks/useUnindexedForeignKeys.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useUnusedIndexes": {
       "arquivo": "src/features/db-observability/hooks/useUnusedIndexes.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useUpdateRemediationStatus": {
       "arquivo": "src/features/db-observability/hooks/useRemediationActions.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useUrlState": {
       "arquivo": "src/hooks/common/useUrlState.ts",
@@ -17928,6 +18750,7 @@
         "/cotacao-multicanal",
         "/custos",
         "/dashboard-cotacoes",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
@@ -17958,7 +18781,7 @@
         "/admin/saude-banco",
         "/admin/telemetria",
         "/alertas-custo",
-        "/analytics",
+        "/analises",
         "/aprovacao-reset-senha",
         "/auditoria",
         "/automacao-regras",
@@ -17980,16 +18803,19 @@
         "/dashboard-executivo",
         "/despachos",
         "/documentacao-api",
+        "/dossie-renegociacao",
         "/entregas",
         "/entregas/:id",
         "/envios",
         "/envios/:id",
+        "/exportacao",
         "/fornecedores",
         "/fretes-internos",
         "/gerenciamento-usuarios",
         "/gestao-box",
         "/gestao-rodonaves",
         "/importacao-massa",
+        "/integracoes-transportadoras",
         "/inteligencia-frete",
         "/kanban-entregas",
         "/limite-requisicoes",
@@ -18003,6 +18829,7 @@
         "/ocorrencias",
         "/ocorrencias/:id",
         "/painel-otif",
+        "/painel-sla",
         "/pendencias",
         "/perfil",
         "/ranking",
@@ -18020,47 +18847,37 @@
     },
     "useVinculosReversa": {
       "arquivo": "src/hooks/logistics/useLogisticaReversaReal.tsx",
-      "telas": [
-        "/logistica-reversa"
-      ]
+      "telas": ["/logistica-reversa"]
     },
     "useVirtualTable": {
       "arquivo": "src/hooks/ui/useVirtualTable.ts",
-      "telas": [
-        "/auditoria"
-      ]
+      "telas": ["/auditoria"]
     },
     "useWalHealth": {
       "arquivo": "src/features/db-observability/hooks/useWalHealth.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     },
     "useWebAuthn": {
       "arquivo": "src/hooks/auth/useWebAuthn.tsx",
-      "telas": [
-        "/",
-        "/seguranca"
-      ]
+      "telas": ["/seguranca"]
     },
     "useWebhookEventsProcessed": {
       "arquivo": "src/hooks/integrations/useWebhookEventsProcessed.ts",
-      "telas": [
-        "/webhooks"
-      ]
+      "telas": ["/webhooks"]
     },
     "useWhatsAppNotification": {
       "arquivo": "src/hooks/notifications/useWhatsAppNotification.tsx",
       "telas": [
+        "/coletas",
+        "/coletas/:id",
         "/envios",
-        "/envios/:id"
+        "/envios/:id",
+        "/logistica-reversa"
       ]
     },
     "useWraparoundStatus": {
       "arquivo": "src/features/db-observability/hooks/useWraparoundStatus.ts",
-      "telas": [
-        "/admin/saude-banco"
-      ]
+      "telas": ["/admin/saude-banco"]
     }
   },
   "problemas": [

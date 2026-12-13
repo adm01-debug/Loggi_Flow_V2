@@ -190,7 +190,7 @@ Sem esta fase, toda melhoria de navegação é aplicada em quatro lugares difere
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
 | ✅ 001 | Registro único de rotas | `src/lib/routes.ts`: uma entrada por rota com `path`, `label`, `section`, `icon`, `requiresAdmin`, `mobile`, `parent`, `description`. Fonte de verdade para App, sidebar, bottom nav, breadcrumb, header, busca e título | O arquivo cobre as 61 rotas de `src/App.tsx:119-181` |
-| 002 | Rotas geradas do registro | `src/App.tsx` monta `<Route>` a partir do registro (mantendo o `lazy` por página) em vez de 61 blocos manuais | Rota nova exige mudar só `routes.ts` |
+| ✅ 002 | Rotas geradas do registro | `src/App.tsx` monta `<Route>` a partir do registro (mantendo o `lazy` por página) em vez de 61 blocos manuais | Rota nova exige mudar só `routes.ts` |
 | ✅ 003 | Sidebar gerada do registro | `AppSidebar.tsx:84-201` passa a renderizar as seções do registro; some a lista manual de 55 itens | Item só aparece se existir no registro |
 | ✅ 004 | Bottom nav gerada do registro | `MobileBottomNav.tsx:44-101` (4 na barra + 17 no painel "Mais" = 21 rotas) passa a usar o registro com filtro `mobile`/`requiresAdmin`; a sidebar expõe 54 rotas | Nenhuma rota fica inacessível no celular (hoje ~33 ficam) |
 | ✅ 005 | Um label por rota | Apagar `routeLabels` de `useNavigationHistory.tsx:13-54` (39 entradas, o mapa vivo) e o de `Breadcrumbs.tsx:34-79` (44 entradas, nunca lido); todos leem `routes.ts` | `grep -rn "routeLabels" src` só acha `routes.ts` |

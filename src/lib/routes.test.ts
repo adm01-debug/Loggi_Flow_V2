@@ -9,6 +9,7 @@ import {
   routeParents,
   routeSections,
 } from "./routes";
+import { rotasComElemento } from "./rotasComElemento";
 import {
   adminItems,
   gamificationItems,
@@ -17,7 +18,19 @@ import {
 
 const app = readFileSync(join(process.cwd(), "src", "App.tsx"), "utf-8");
 
-const pathsDoApp = [...app.matchAll(/<Route path="([^"]+)"/g)].map((m) => m[1]);
+/**
+ * Etapa 002: as `<Route>` deixaram de ser escritas no `App.tsx` e passaram a ser
+ * montadas do registro de elementos. O contrato continua valendo — so muda de
+ * onde se le a lista: antes era o texto do `App.tsx`, agora o array que ele
+ * entrega ao `RotasDoRegistro`. O `*` (fallback) continua fora do registro.
+ */
+/**
+ * O que o roteador monta de fato: o array que o `RotasDoRegistro` percorre,
+ * mais o `*` que ele mesmo acrescenta. Ler o array importado (e nao o texto do
+ * arquivo) e o que garante o contrato — se alguem voltar a escrever `<Route>`
+ * a mao no `App.tsx`, o teste do `App` abaixo continua pegando.
+ */
+const pathsMontados = [...rotasComElemento.map((rota) => rota.path), "*"];
 
 /**
  * Etapa 001 do PLANO_UX_NAVEGACAO_200_ETAPAS: o registro so vale se cobrir de
@@ -27,12 +40,14 @@ const pathsDoApp = [...app.matchAll(/<Route path="([^"]+)"/g)].map((m) => m[1]);
 describe("registro unico de rotas (etapa 001)", () => {
   it("toda rota do App tem entrada no registro", () => {
     const noRegistro = new Set(rotas.map((rota) => rota.path));
-    const faltando = pathsDoApp.filter((path) => path !== "*" && !noRegistro.has(path));
+    const faltando = pathsMontados.filter(
+      (path) => path !== "*" && !noRegistro.has(path),
+    );
     expect(faltando).toEqual([]);
   });
 
   it("o registro nao inventa rota que o App nao monta", () => {
-    const noApp = new Set(pathsDoApp);
+    const noApp = new Set(pathsMontados);
     const sobrando = rotas
       .filter((rota) => !rota.redirecionaPara)
       .map((rota) => rota.path)
@@ -62,14 +77,20 @@ describe("secao do registro alinhada a sidebar (etapa 047)", () => {
     ...menuSections.flatMap((secao) =>
       secao.items.map((item) => ({ url: item.url, secao: secao.title })),
     ),
-    ...gamificationItems.map((item) => ({ url: item.url, secao: "Gamificação" })),
+    ...gamificationItems.map((item) => ({
+      url: item.url,
+      secao: "Gamificação",
+    })),
     ...adminItems.map((item) => ({ url: item.url, secao: "Administração" })),
   ];
 
   it("todo item do menu tem a mesma secao no registro", () => {
     const divergentes = itensDoMenu
       .filter((item) => routeSections[item.url] !== item.secao)
-      .map((item) => `${item.url}: registro "${routeSections[item.url]}" x sidebar "${item.secao}"`);
+      .map(
+        (item) =>
+          `${item.url}: registro "${routeSections[item.url]}" x sidebar "${item.secao}"`,
+      );
     expect(divergentes).toEqual([]);
   });
 
@@ -81,10 +102,9 @@ describe("secao do registro alinhada a sidebar (etapa 047)", () => {
     expect(adminOnly.length).toBeGreaterThan(0);
     for (const url of adminOnly) {
       expect(routeLabels[url], url).toBeDefined();
-      expect(
-        rotas.find((rota) => rota.path === url)?.requiresAdmin,
-        url,
-      ).toBe(true);
+      expect(rotas.find((rota) => rota.path === url)?.requiresAdmin, url).toBe(
+        true,
+      );
     }
   });
 });
@@ -158,7 +178,10 @@ describe("a sidebar chama cada tela pelo nome do registro (etapa 020)", () => {
   it("todo item do menu tem o titulo igual ao rotulo da rota", () => {
     const divergentes = itensDoMenu
       .filter((item) => routeLabels[item.url] !== item.title)
-      .map((item) => `${item.url}: sidebar "${item.title}" x registro "${routeLabels[item.url]}"`);
+      .map(
+        (item) =>
+          `${item.url}: sidebar "${item.title}" x registro "${routeLabels[item.url]}"`,
+      );
     expect(divergentes).toEqual([]);
   });
 });

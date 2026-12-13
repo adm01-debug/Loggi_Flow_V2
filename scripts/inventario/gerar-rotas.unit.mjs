@@ -458,8 +458,11 @@ test('CLI: --help e argumento desconhecido nao geram nada', (t) => {
 
 // ---------- o repo de verdade (so leitura) ----------
 
-test('repo real: o parser enxerga todas as <Route> de src/App.tsx e todos os itens do menu', () => {
-  const app = fs.readFileSync(path.join(REPO, 'src/App.tsx'), 'utf8');
+test('repo real: o parser enxerga todas as rotas do registro e todos os itens do menu', () => {
+  // Etapa 002: as `<Route>` sairam de src/App.tsx para o registro `src/lib/rotasComElemento.ts`.
+  // A contagem independente le o TEXTO do registro: `path: "..."` so aparece nas entradas
+  // do array (a declaracao de tipo usa `path: string;`, sem aspas, e por isso nao casa).
+  const registro = fs.readFileSync(path.join(REPO, 'src/lib/rotasComElemento.ts'), 'utf8');
   // Contagem independente do parser, sobre o TEXTO INTEIRO e nao linha a linha.
   //
   // Por que nao por linha: o prettier quebra a tag quando ela nao cabe em 80 colunas, e
@@ -471,7 +474,7 @@ test('repo real: o parser enxerga todas as <Route> de src/App.tsx e todos os ite
   //
   // `[^>]*` atravessa as quebras de linha de proposito: atributo de JSX nao contem `>`
   // fora de string, logo o trecho entre `<Route` e `path=` nunca pula para a tag seguinte.
-  const esperadas = (app.match(/<Route\b[^>]*\bpath=/g) ?? []).length;
+  const esperadas = (registro.match(/path:\s*["'`]/g) ?? []).length;
   const inv = gerarRotas(REPO);
   assert.ok(esperadas > 0);
   assert.equal(inv.resumo.urls, esperadas);
