@@ -412,7 +412,7 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 
 > **Fase 5 — Cotação multicanal (095-098), 2026-12-08.** `CotacaoMultiCanal.tsx`: as três cotações automáticas saíram de um bloco de promessas com `catch` vazio e viraram `consultarCanaisAutomaticos`, que roda cada canal isolado, guarda status (aguardando/andamento/ok/falha) e a mensagem de erro, e oferece **"Repetir Rodonaves/Melhor Envio/Lalamove"** sem refazer os outros (095). O Nexus Blast agora mostra item atual, quantos de N processados e botão **Cancelar envio** que interrompe antes do próximo e informa quantos saíram (096, 097). Ao terminar, aparece um cartão de **conclusão** com enviadas/falhas, atalho "ver" que rola até a cotação criada, "Repetir só as N com falha" e "Ver cotações registradas" (098); `registrarCotacaoPendente` e `handleCotarAPI` passaram a devolver o id criado e `CotacaoResultsTable` marca cada linha com `id=cotacao-<id>`.
 
-O app tem `Stepper` e `StepProgress`, usados por duas páginas (`CotacaoMultiCanal`, `ImportacaoMassa`), enquanto 11 arquivos controlam etapas com `useState` solto e nenhum fluxo salva rascunho.
+O app tem um unico componente de etapas (`StepProgress`, em `src/components/common/`), usado por `CotacaoMultiCanal`, `ImportacaoMassa`, `MFAEnroll`, `AprovacaoResetSenha` e `PickupConference`; 11 arquivos controlam etapas com `useState` solto e nenhum fluxo salva rascunho.
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
@@ -422,6 +422,15 @@ O app tem `Stepper` e `StepProgress`, usados por duas páginas (`CotacaoMultiCan
 > mostra o resumo visivel **"Etapa X de Y - titulo"** (`StepProgress.tsx:133-141`) e mantem o clique so para
 > etapas ja vistas. Falta para fechar 086/087: `PickupConference`, `MFAEnroll` e `ConciliacaoDialogs` ainda nao
 > desenham etapas.
+
+> **Etapa 086 — duplicata removida, 2026-12-13.** `src/components/ui/stepper.tsx` era um segundo componente
+> de etapas sem nenhum import no repositorio (conferido por busca em `src/` e em `supabase/functions/`) e foi
+> removido: o `StepProgress` faz tudo o que ele fazia e mais — vertical, tres tamanhos, `onStepClick` limitado
+> as etapas ja vistas e o resumo "Etapa X de Y". `PickupConference` passou a desenhar as duas etapas
+> (`ConferenciaEtapas.tsx`, 2 testes em `PickupConference.etapas.test.tsx`): o operador ve
+> "Etapa 1 de 2 - Ler etiquetas" antes de escanear e "Etapa 2 de 2 - Volumes e peso" na entrada manual, e o
+> clique na etapa ja vista volta para a leitura. `MFAEnroll` ja usava `StepProgress`; resta
+> `ConciliacaoDialogs`, um dialogo unico que nao tem etapas a mostrar.
 
 | ✅ 085 | Inventário dos fluxos | Mapear os fluxos de mais de uma etapa (cotação multicanal, importação em massa, coleta, conferência de coleta, onboarding, MFA, reset de senha, conciliação) com etapas, campos e saídas | Documento com os 8 fluxos e seus passos |
 | 086 | Um componente de etapas | Padronizar em `Stepper`: numeração, etapa atual, etapas concluídas, clique para voltar a etapa anterior | Os 8 fluxos usam o mesmo componente |

@@ -25,8 +25,9 @@ Levantado lendo o codigo, nao o plano: cada linha aponta arquivo e linha.
 
 ## O que falta (etapas 086-089)
 
-1. `PickupConference`, `MFAEnroll` e `ConciliacaoDialogs` nao desenham etapas: o operador nao sabe
-   quantas faltam. Trocar por `StepProgress` quando o fluxo passar de duas telas.
+1. `ConciliacaoDialogs` nao desenha etapas, mas e um dialogo unico (nao tem passo a numerar).
+   `PickupConference` foi resolvido em 2026-12-13 (`ConferenciaEtapas.tsx` + `StepProgress`), `MFAEnroll` e
+   `AprovacaoResetSenha` ja usavam. Resta padronizar os fluxos com `useState` solto (etapa 089).
 2. `CotacaoMultiCanal` tem 9 `useState` soltos; voltar uma etapa preserva o que foi digitado porque
    nada e desmontado, mas o estado nao e unico (etapa 089).
 3. Validacao por etapa (088) so existe onde o `react-hook-form` valida o bloco atual
