@@ -34,6 +34,7 @@ import { PreferencePanel } from "@/features/preferences";
 import { OnboardingTooltip } from "@/components/onboarding/OnboardingTooltip";
 import { BusinessRulesManager } from "@/components/automation/BusinessRulesManager";
 import { FeatureFlagsManager } from "@/components/automation/FeatureFlagsManager";
+import { PermissionGate } from "@/components/security/PermissionGate";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -373,7 +374,9 @@ export default function Configuracoes() {
                 </TabsContent>
                 <TabsContent value="automation" className="space-y-8">
                   <BusinessRulesManager />
-                  <FeatureFlagsManager />
+                  <PermissionGate permission="settings.edit">
+                    <FeatureFlagsManager />
+                  </PermissionGate>
                 </TabsContent>
                 <TabsContent value="notifications" className="space-y-4">
                   <div className="card-base p-4 space-y-4">
