@@ -34,6 +34,14 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 /** Cotação/tracking são interativos: 120/min por IP cobre a tela e o lote. */
 const RATE_LIMIT = { maxRequests: 120, windowMs: 60_000 };
 
+/**
+ * Etapa 029 do plano Braspress: teto próprio por transportadora. O limite acima
+ * conta todas as transportadoras num único balde por IP, então uma tela que
+ * varre a frota inteira consome a cota das outras. Aqui cada transportadora tem
+ * o seu balde — a chave é um slug sem `:`, como o `checkRateLimit` exige.
+ */
+const RATE_LIMIT_TRANSPORTADORA = { maxRequests: 60, windowMs: 60_000 };
+
 /** Header padrão de idempotência; o corpo (`idempotencyKey`) serve de alternativa. */
 const IDEMPOTENCY_HEADER = "Idempotency-Key";
 
@@ -188,6 +196,36 @@ export async function handler(req: Request): Promise<Response> {
   // Etapa 029: `Idempotency-Key` no header tem precedência sobre o campo do
   // corpo — o front pode usar o header sem poluir o payload da transportadora.
   const chaveInformada = req.headers.get(IDEMPOTENCY_HEADER) ?? pedido.idempotencyKey;
+
+  // Etapa 029 do plano Braspress: teto por transportadora, além do global por
+  // IP. Só transportadora conhecida entra no balde — slug arbitrário do corpo
+  // não pode criar linha nova em `rate_limit_logs`.
+  const transportadoraPedida = typeof pedido.carrier === "string" ? pedido.carrier : "";
+  if (DEFAULT_CARRIER_ADAPTERS.some((adapter) => adapter.slug === transportadoraPedida)) {
+    const tetoT = await checkRateLimit(
+      req,
+      `carrier-gateway-${transportadoraPedida}`,
+      RATE_LIMIT_TRANSPORTADORA,
+    );
+    if (!tetoT.allowed) {
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          code: "limite_de_requisicoes",
+          message: `Muitas chamadas para ${transportadoraPedida} em pouco tempo. ` +
+            (tetoT.message || "Tente em um minuto."),
+        }),
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json",
+            "Retry-After": "60",
+          },
+        },
+      );
+    }
+  }
 
   const flags = await carregarFlagsCarrier();
   const isAdmin = precisaSaberAdmin(flags)
