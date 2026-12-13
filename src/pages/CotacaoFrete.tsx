@@ -13,8 +13,10 @@ import {
   TrendingDown,
 } from "lucide-react";
 import { DataExporter } from "@/components/common/DataExporter";
+import { StepProgress } from "@/components/common/StepProgress";
+import { PASSOS_COTACAO } from "@/components/freight/passosCotacao";
 import { ErrorState } from "@/components/common/ErrorState";
-import { useQuotationFlow } from "@/hooks/logistics/useQuotationFlow";
+import { useQuotationFlow, type FlowStep } from "@/hooks/logistics/useQuotationFlow";
 import { type TabelaFrete } from "@/hooks";
 import {
   QuotationForm,
@@ -42,6 +44,15 @@ export default function CotacaoFrete() {
   // de cotacao e onde esse passo e desenhado, inclusive quando a escolha veio
   // da aba de recomendacao (IA).
   const abaAtiva = flow.step === "despachar" ? "cotacao" : tab;
+  // Etapa 087: o fluxo é um caminho só (dados, resultados, comparar, despachar),
+  // mas o operador só via a aba atual; o indicador diz onde ele está e o que falta.
+  const indiceDoPasso = PASSOS_COTACAO.findIndex((p) => p.id === flow.step);
+  const voltarParaPasso = (indice: number) => {
+    const passo = PASSOS_COTACAO[indice];
+    if (!passo) return;
+    flow.setStep(passo.id as FlowStep);
+    setTab("cotacao");
+  };
   // Etapa 098: a cotacao registrada no passo de despacho ganha uma tela de
   // conclusao com o que foi criado, o registro e a proxima acao.
   const [concluido, setConcluido] = useState<DespachoConcluidoDados | null>(
@@ -222,6 +233,13 @@ export default function CotacaoFrete() {
             <p className="text-xs text-muted-foreground">Estados</p>
           </div>
         </div>
+
+        <StepProgress
+          steps={PASSOS_COTACAO}
+          currentStep={indiceDoPasso < 0 ? 0 : indiceDoPasso}
+          size="sm"
+          onStepClick={voltarParaPasso}
+        />
 
         <Tabs value={abaAtiva} onValueChange={setTab}>
           <TabsList className="flex-wrap">
