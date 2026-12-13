@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
 import {
   evaluateFreightBatch,
@@ -232,83 +233,105 @@ export function RTEFreightAnomalies() {
                 : "Nenhum frete no filtro selecionado."}
             </p>
           ) : (
-            <div className="max-h-96 overflow-y-auto border rounded-lg">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="text-left p-2">Frete</th>
-                    <th className="text-left p-2">Situação</th>
-                    <th className="text-left p-2">Último evento</th>
-                    <th className="text-right p-2">Dias úteis</th>
-                    <th className="text-right p-2">Atraso</th>
-                    <th className="text-right p-2">Sem evento</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visible.map((item) => (
-                    <tr key={item.id} className="border-t">
-                      <td className="p-2 font-medium">{item.id}</td>
-                      <td className="p-2">
-                        <div className="flex flex-wrap gap-1">
-                          {item.anomalies.length === 0 && !item.delivered && (
-                            <Badge variant="outline" className="bg-primary/10 text-primary">
-                              Em dia
-                            </Badge>
+            <div className="md:max-h-96 md:overflow-y-auto md:rounded-lg md:border">
+              <ResponsiveTable
+                ariaLabel="Fretes do lote com anomalia, atraso e último evento"
+                data={visible}
+                keyExtractor={(item) => item.id}
+                rowClassName={(item) => SEVERITY_TONE[item.severity]}
+                columns={[
+                  {
+                    key: "frete",
+                    header: "Frete",
+                    priority: 1,
+                    render: (item) => <span className="font-medium">{item.id}</span>,
+                  },
+                  {
+                    key: "situacao",
+                    header: "Situação",
+                    priority: 1,
+                    render: (item) => (
+                      <div className="flex flex-wrap gap-1">
+                        {item.anomalies.length === 0 && !item.delivered && (
+                          <Badge variant="outline" className="bg-primary/10 text-primary">
+                            Em dia
+                          </Badge>
+                        )}
+                        {item.delivered && (
+                          <Badge variant="outline" className="bg-success/10 text-success">
+                            Entregue
+                          </Badge>
+                        )}
+                        {item.anomalies.map((anomaly) => (
+                          <Badge
+                            key={anomaly}
+                            variant="outline"
+                            className={SEVERITY_TONE[item.severity]}
+                          >
+                            {ANOMALY_LABELS[anomaly]}
+                          </Badge>
+                        ))}
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "ultimo-evento",
+                    header: "Último evento",
+                    priority: 2,
+                    render: (item) =>
+                      item.lastEvent ? (
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-muted-foreground" />
+                          {item.lastEvent.label}
+                          {item.lastEvent.exception && (
+                            <span className="text-muted-foreground">
+                              ({EXCEPTION_LABELS[item.lastEvent.exception]})
+                            </span>
                           )}
-                          {item.delivered && (
-                            <Badge variant="outline" className="bg-success/10 text-success">
-                              Entregue
-                            </Badge>
-                          )}
-                          {item.anomalies.map((anomaly) => (
-                            <Badge
-                              key={anomaly}
-                              variant="outline"
-                              className={SEVERITY_TONE[item.severity]}
-                            >
-                              {ANOMALY_LABELS[anomaly]}
-                            </Badge>
-                          ))}
-                        </div>
-                      </td>
-                      <td className="p-2">
-                        {item.lastEvent ? (
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-muted-foreground" />
-                            {item.lastEvent.label}
-                            {item.lastEvent.exception && (
+                          {!item.lastEvent.exception &&
+                            item.lastEvent.phase !== "desconhecido" && (
                               <span className="text-muted-foreground">
-                                ({EXCEPTION_LABELS[item.lastEvent.exception]})
+                                · {PHASE_LABELS[item.lastEvent.phase]}
                               </span>
                             )}
-                            {!item.lastEvent.exception &&
-                              item.lastEvent.phase !== "desconhecido" && (
-                                <span className="text-muted-foreground">
-                                  · {PHASE_LABELS[item.lastEvent.phase]}
-                                </span>
-                              )}
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground">Sem evento</span>
-                        )}
-                      </td>
-                      <td className="p-2 text-right">{item.businessDaysElapsed}</td>
-                      <td className="p-2 text-right">
-                        {item.businessDaysOverdue > 0 ? (
-                          <span className="text-destructive font-semibold">
-                            +{item.businessDaysOverdue}
-                          </span>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                      <td className="p-2 text-right">
-                        {formatHours(item.hoursSinceLastEvent)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">Sem evento</span>
+                      ),
+                  },
+                  {
+                    key: "dias-uteis",
+                    header: "Dias úteis",
+                    priority: 2,
+                    className: "text-right",
+                    headClassName: "text-right",
+                    render: (item) => item.businessDaysElapsed,
+                  },
+                  {
+                    key: "atraso",
+                    header: "Atraso",
+                    priority: 1,
+                    className: "text-right",
+                    headClassName: "text-right",
+                    render: (item) =>
+                      item.businessDaysOverdue > 0 ? (
+                        <span className="font-semibold text-destructive">
+                          +{item.businessDaysOverdue}
+                        </span>
+                      ) : (
+                        "—"
+                      ),
+                  },
+                  {
+                    key: "sem-evento",
+                    header: "Sem evento",
+                    priority: 2,
+                    className: "text-right",
+                    headClassName: "text-right",
+                    render: (item) => formatHours(item.hoursSinceLastEvent),
+                  },
+                ]}
+              />
             </div>
           )}
 

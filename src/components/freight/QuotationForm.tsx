@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +11,8 @@ import {
 } from "@/components/ui/select";
 import { Search, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { useLocalStorage } from "@/hooks/common/useLocalStorage";
+import { useRascunhoFluxo } from "@/hooks/common/useRascunhoFluxo";
+import { RetomadaRascunho } from "@/components/common/RetomadaRascunho";
 
 const ESTADOS_BRASIL = [
   "AC",
@@ -61,28 +62,36 @@ export function QuotationForm({
   isLoading,
   compact,
 }: QuotationFormProps) {
-  const [savedForm] = useLocalStorage<Partial<QuotationFormData>>(
-    "freight-quotation-form",
-    {},
+  const [estadoDestino, setEstadoDestino] = useState("");
+  const [pesoKg, setPesoKg] = useState("");
+  const [volumes, setVolumes] = useState("1");
+  const [valorMercadoria, setValorMercadoria] = useState("");
+
+  // Etapas 090 e 093: o preenchimento sobrevive ao fechamento da aba e volta
+  // so por escolha explicita — o componente inicia vazio de proposito.
+  const dadosDoRascunho = useMemo(
+    () => ({ estadoDestino, pesoKg, volumes, valorMercadoria }),
+    [estadoDestino, pesoKg, volumes, valorMercadoria],
   );
-  const gravarFormulario = useCallback((data: QuotationFormData) => {
-    try {
-      window.localStorage.setItem(
-        "freight-quotation-form",
-        JSON.stringify(data),
-      );
-    } catch {
-      // localStorage indisponivel (modo privado): o calculo segue sem cache.
-    }
+  const temConteudo = useCallback(
+    (d: typeof dadosDoRascunho) =>
+      d.estadoDestino.trim() !== "" || d.pesoKg.trim() !== "",
+    [],
+  );
+  const retomarRascunho = useCallback((d: typeof dadosDoRascunho) => {
+    setEstadoDestino(d.estadoDestino);
+    setPesoKg(d.pesoKg);
+    setVolumes(d.volumes);
+    setValorMercadoria(d.valorMercadoria);
   }, []);
-  const [estadoDestino, setEstadoDestino] = useState(
-    savedForm.estado_destino || "",
-  );
-  const [pesoKg, setPesoKg] = useState(savedForm.peso_kg?.toString() || "");
-  const [volumes, setVolumes] = useState(savedForm.volumes?.toString() || "1");
-  const [valorMercadoria, setValorMercadoria] = useState(
-    savedForm.valor_mercadoria?.toString() || "",
-  );
+  const rascunho = useRascunhoFluxo<typeof dadosDoRascunho>({
+    fluxo: "cotacao-frete",
+    dados: dadosDoRascunho,
+    temConteudo,
+    aoRetomar: retomarRascunho,
+    // No modo compacto o formulario tem dois campos: retomar nao compensa.
+    ativo: !compact,
+  });
 
   const handleSubmit = useCallback(() => {
     if (!estadoDestino || !pesoKg) {
@@ -95,11 +104,6 @@ export function QuotationForm({
       volumes: parseInt(volumes) || 1,
       valor_mercadoria: parseFloat(valorMercadoria) || 0,
     };
-    // Grava no localStorage sem mudar o estado do hook: atualizar `storedValue`
-    // recriava `onSubmit` (que depende do fluxo da pagina) e o `QuotationForm`
-    // remontava no meio do preenchimento — a UF voltava para "Selecione" e o
-    // peso perdia o foco a cada tecla.
-    gravarFormulario(data);
     onSubmit(data);
   }, [
     estadoDestino,
@@ -107,7 +111,6 @@ export function QuotationForm({
     volumes,
     valorMercadoria,
     onSubmit,
-    gravarFormulario,
   ]);
 
   if (compact) {
@@ -154,6 +157,17 @@ export function QuotationForm({
 
   return (
     <div className="card-base p-4">
+      {rascunho.pendente && (
+        <div className="mb-4">
+          <RetomadaRascunho
+            fluxo="cotação"
+            detalhe={rascunho.pendente.dados.estadoDestino || undefined}
+            salvoEm={rascunho.pendente.salvoEm}
+            onContinuar={rascunho.continuar}
+            onComecarDeNovo={rascunho.comecarDeNovo}
+          />
+        </div>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <div>
           <Label>Estado Destino</Label>

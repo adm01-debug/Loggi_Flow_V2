@@ -37,6 +37,11 @@ verify_jwt = false
 [functions.resend-email]
 verify_jwt = false
 
+# Só chamadas internas — auth in-code: Bearer service_role ou x-internal-secret
+# (INTERNAL_FN_SECRET). Sync de rastreio Braspress (Fase 5 do plano Braspress).
+[functions.braspress-sync]
+verify_jwt = false
+
 # Auth in-code via _shared/auth.ts requireUser + rate limit; user_id forçado ao sub do token
 [functions.log-security-event]
 verify_jwt = false

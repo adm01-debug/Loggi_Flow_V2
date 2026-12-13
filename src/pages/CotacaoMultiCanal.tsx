@@ -1,6 +1,7 @@
 ﻿/* eslint-disable max-lines */
 import { useState, useMemo, useRef, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { ErrorState } from "@/components/common/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -180,29 +181,64 @@ export default function CotacaoMultiCanal() {
     instanciaWhatsapp ||
     (conexoesWhatsapp.length === 1 ? conexoesWhatsapp[0] : "");
 
-  const [origemEstado, setOrigemEstado] = useState("");
-  const [destinoEstado, setDestinoEstado] = useState("");
-  const [origemCidade, setOrigemCidade] = useState("");
-  const [destinoCidade, setDestinoCidade] = useState("");
-  const [origemCep, setOrigemCep] = useState("");
-  const [destinoCep, setDestinoCep] = useState("");
-  const [pesoKg, setPesoKg] = useState("");
-  const [volumes, setVolumes] = useState("1");
-  const [valorMercadoria, setValorMercadoria] = useState("");
-  // Etapa 041/045/046/047/048: dados que só a cotação por API exige.
-  const [destinatarioDoc, setDestinatarioDoc] = useState("");
-  const [tipoFreteBraspress, setTipoFreteBraspress] = useState("1");
-  const [modalBraspress, setModalBraspress] = useState("R");
-  const [medidasCm, setMedidasCm] = useState({
-    comprimento: "",
-    largura: "",
-    altura: "",
+  // Etapa 089: os campos do trecho vivem num estado de fluxo unico em vez de
+  // 12 useState soltos — voltar uma etapa nao desmonta nem perde nada, e o
+  // rascunho (etapa 090) le exatamente este objeto.
+  const [trecho, setTrecho] = useState<DadosRascunhoCotacao>({
+    origemEstado: "",
+    destinoEstado: "",
+    origemCidade: "",
+    destinoCidade: "",
+    origemCep: "",
+    destinoCep: "",
+    pesoKg: "",
+    volumes: "1",
+    valorMercadoria: "",
+    destinatarioDoc: "",
+    tipoFrete: "1",
+    modal: "R",
+    medidasCm: { comprimento: "", largura: "", altura: "" },
   });
+  const {
+    origemEstado,
+    destinoEstado,
+    origemCidade,
+    destinoCidade,
+    origemCep,
+    destinoCep,
+    pesoKg,
+    volumes,
+    valorMercadoria,
+    destinatarioDoc,
+    medidasCm,
+  } = trecho;
+  // Etapa 041/045/046/047/048: nome que o resto da tela ja usa.
+  const tipoFreteBraspress = trecho.tipoFrete;
+  const modalBraspress = trecho.modal;
+
+  const setCampoTrecho = <K extends keyof DadosRascunhoCotacao>(
+    campo: K,
+    valor: DadosRascunhoCotacao[K],
+  ) => setTrecho((atual) => ({ ...atual, [campo]: valor }));
+
+  const setOrigemEstado = (v: string) => setCampoTrecho("origemEstado", v);
+  const setDestinoEstado = (v: string) => setCampoTrecho("destinoEstado", v);
+  const setOrigemCidade = (v: string) => setCampoTrecho("origemCidade", v);
+  const setDestinoCidade = (v: string) => setCampoTrecho("destinoCidade", v);
+  const setOrigemCep = (v: string) => setCampoTrecho("origemCep", v);
+  const setDestinoCep = (v: string) => setCampoTrecho("destinoCep", v);
+  const setPesoKg = (v: string) => setCampoTrecho("pesoKg", v);
+  const setVolumes = (v: string) => setCampoTrecho("volumes", v);
+  const setValorMercadoria = (v: string) => setCampoTrecho("valorMercadoria", v);
+  const setDestinatarioDoc = (v: string) => setCampoTrecho("destinatarioDoc", v);
+  const setTipoFreteBraspress = (v: string) => setCampoTrecho("tipoFrete", v);
+  const setModalBraspress = (v: string) => setCampoTrecho("modal", v);
+  const setMedidasCm = (v: DadosRascunhoCotacao["medidasCm"]) =>
+    setCampoTrecho("medidasCm", v);
   const setMedidaCm = (
     campo: "comprimento" | "largura" | "altura",
     valor: string,
-  ) => setMedidasCm((atual) => ({ ...atual, [campo]: valor }));
-
+  ) => setMedidasCm({ ...medidasCm, [campo]: valor });
   // Etapa 041: a cotação Braspress exige origem cadastrada (CEP/CNPJ), documento
   // do destinatário e medidas. Sem isso o canal é pulado em vez de virar card
   // vermelho em toda busca — o bloco "Dados exigidos pelas cotações com API"
@@ -226,6 +262,9 @@ export default function CotacaoMultiCanal() {
   const [isBlasting, setIsBlasting] = useState(false);
   const [blastProgress, setBlastProgress] = useState(0);
   const [hasSearched, setHasSearched] = useState(false);
+  // Etapa 128 do plano de contratos: falha na busca de transportadoras virava
+  // so um toast. Agora a area do resultado mostra o que falhou e como tentar de novo.
+  const [erroBusca, setErroBusca] = useState<unknown>(null);
   const [manualDialog, setManualDialog] = useState(false);
   const [coverageDialog, setCoverageDialog] = useState(false);
   const [selectedCarrier, setSelectedCarrier] =
@@ -246,38 +285,8 @@ export default function CotacaoMultiCanal() {
   const [nexusStrategy, setNexusStrategy] = useState("Normal");
   // Etapas 090/093: o formulario sobrevive ao fechamento da aba, por usuario, e
   // a retomada e sempre explicita -- nada volta em silencio.
-  const dadosDoFormulario = useMemo<DadosRascunhoCotacao>(
-    () => ({
-      origemEstado,
-      destinoEstado,
-      origemCidade,
-      destinoCidade,
-      origemCep,
-      destinoCep,
-      pesoKg,
-      volumes,
-      valorMercadoria,
-      destinatarioDoc,
-      tipoFrete: tipoFreteBraspress,
-      modal: modalBraspress,
-      medidasCm,
-    }),
-    [
-      origemEstado,
-      destinoEstado,
-      origemCidade,
-      destinoCidade,
-      origemCep,
-      destinoCep,
-      pesoKg,
-      volumes,
-      valorMercadoria,
-      destinatarioDoc,
-      tipoFreteBraspress,
-      modalBraspress,
-      medidasCm,
-    ],
-  );
+  // Etapa 089: o objeto do trecho ja e o estado do fluxo — nada de remontar.
+  const dadosDoFormulario = trecho;
 
   const formularioPreenchido =
     Boolean(origemCidade || destinoCidade || origemCep || destinoCep) ||
@@ -288,19 +297,17 @@ export default function CotacaoMultiCanal() {
     dados: dadosDoFormulario,
     temConteudo: temConteudoDeCotacao,
     aoRetomar: (dados) => {
-      setOrigemEstado(dados.origemEstado);
-      setDestinoEstado(dados.destinoEstado);
-      setOrigemCidade(dados.origemCidade);
-      setDestinoCidade(dados.destinoCidade);
-      setOrigemCep(dados.origemCep);
-      setDestinoCep(dados.destinoCep);
-      setPesoKg(dados.pesoKg);
-      setVolumes(dados.volumes);
-      setValorMercadoria(dados.valorMercadoria);
-      setDestinatarioDoc(dados.destinatarioDoc ?? "");
-      setTipoFreteBraspress(dados.tipoFrete ?? "1");
-      setModalBraspress(dados.modal ?? "R");
-      if (dados.medidasCm) setMedidasCm(dados.medidasCm);
+      setTrecho({
+        ...dados,
+        destinatarioDoc: dados.destinatarioDoc ?? "",
+        tipoFrete: dados.tipoFrete ?? "1",
+        modal: dados.modal ?? "R",
+        medidasCm: dados.medidasCm ?? {
+          comprimento: "",
+          largura: "",
+          altura: "",
+        },
+      });
       toast.success("Cotação retomada de onde você parou.");
     },
   });
@@ -650,6 +657,7 @@ export default function CotacaoMultiCanal() {
 
     setIsSearching(true);
     setHasSearched(true);
+    setErroBusca(null);
     void refetchCotacoes();
     setCarriers([]);
 
@@ -696,8 +704,8 @@ export default function CotacaoMultiCanal() {
         toast.success(
           `${enriched.length} transportadora(s) local(is) encontrada(s)`,
         );
-    } catch {
-      // Silent error handler
+    } catch (erro) {
+      setErroBusca(erro);
       toast.error("Erro ao buscar transportadoras");
     } finally {
       setIsSearching(false);
@@ -1766,7 +1774,16 @@ export default function CotacaoMultiCanal() {
             )}
 
             <AnimatePresence>
-              {hasSearched && (
+              {hasSearched && erroBusca !== null && (
+                <ErrorState
+                  title="Erro ao buscar transportadoras"
+                  description="Nenhuma transportadora foi carregada para este trecho. Tente de novo; se continuar, avise o suporte com o horário."
+                  error={erroBusca}
+                  onRetry={() => void handleSearch()}
+                />
+              )}
+
+              {hasSearched && erroBusca === null && (
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
