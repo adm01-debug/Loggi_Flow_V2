@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Activity } from "lucide-react";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { formatDuration } from "./TelemetryStatsCards";
 
 interface TelemetryRow {
@@ -69,45 +70,30 @@ export function TelemetryTable({ rows, isLoading }: TelemetryTableProps) {
             );
           }
           return (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b bg-muted/30">
-                  <th className="text-left p-3 font-medium text-muted-foreground">Quando</th>
-                  <th className="text-left p-3 font-medium text-muted-foreground">Operação</th>
-                  <th className="text-left p-3 font-medium text-muted-foreground">Tabela/RPC</th>
-                  <th className="text-right p-3 font-medium text-muted-foreground">Duração</th>
-                  <th className="text-right p-3 font-medium text-muted-foreground">Records</th>
-                  <th className="text-right p-3 font-medium text-muted-foreground">Limit</th>
-                  <th className="text-right p-3 font-medium text-muted-foreground">Offset</th>
-                  <th className="text-left p-3 font-medium text-muted-foreground">Count</th>
-                  <th className="text-left p-3 font-medium text-muted-foreground">Severidade</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id} className="border-b border-border/30 hover:bg-muted/20 transition-colors">
-                    <td className="p-3 text-xs text-muted-foreground whitespace-nowrap font-mono">{formatTime(row.created_at)}</td>
-                    <td className="p-3"><Badge variant="outline" className="text-[10px] font-mono">{row.operation}</Badge></td>
-                    <td className="p-3 font-mono text-xs font-medium">{row.rpc_name || row.table_name || "-"}</td>
-                    <td className="p-3 text-right font-mono font-bold tabular-nums">
-                      {(() => {
-                        let cls = "";
-                        if (row.duration_ms >= 8000) cls = "text-destructive";
-                        else if (row.duration_ms >= 3000) cls = "text-warning";
-                        return <span className={cls}>{formatDuration(row.duration_ms)}</span>;
-                      })()}
-                    </td>
-                    <td className="p-3 text-right font-mono text-xs tabular-nums">{row.record_count ?? "-"}</td>
-                    <td className="p-3 text-right font-mono text-xs tabular-nums text-muted-foreground">{row.query_limit ?? "-"}</td>
-                    <td className="p-3 text-right font-mono text-xs tabular-nums text-muted-foreground">{row.query_offset ?? "-"}</td>
-                    <td className="p-3 text-xs text-muted-foreground">{row.count_mode || "-"}</td>
-                    <td className="p-3">{getSeverityBadge(row.severity)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveTable
+            data={rows}
+            keyExtractor={(row) => row.id}
+            ariaLabel="Queries lentas registradas"
+            columns={[
+              { key: "quando", header: "Quando", priority: 2, mobileLabel: "Quando", className: "text-xs text-muted-foreground whitespace-nowrap font-mono", render: (row) => <>{formatTime(row.created_at)}</> },
+              { key: "operacao", header: "Operação", priority: 2, mobileLabel: "Operação", render: (row) => <Badge variant="outline" className="text-[10px] font-mono">{row.operation}</Badge> },
+              { key: "tabela", header: "Tabela/RPC", priority: 1, className: "font-mono text-xs font-medium", render: (row) => <>{row.rpc_name || row.table_name || "-"}</> },
+              {
+                key: "duracao", header: "Duração", priority: 1, headClassName: "text-right", className: "text-right font-mono font-bold tabular-nums",
+                render: (row) => {
+                  let cls = "";
+                  if (row.duration_ms >= 8000) cls = "text-destructive";
+                  else if (row.duration_ms >= 3000) cls = "text-warning";
+                  return <span className={cls}>{formatDuration(row.duration_ms)}</span>;
+                },
+              },
+              { key: "records", header: "Records", priority: 3, mobileLabel: "Records", headClassName: "text-right", className: "text-right font-mono text-xs tabular-nums", render: (row) => <>{row.record_count ?? "-"}</> },
+              { key: "limit", header: "Limit", priority: 3, mobileLabel: "Limit", headClassName: "text-right", className: "text-right font-mono text-xs tabular-nums text-muted-foreground", render: (row) => <>{row.query_limit ?? "-"}</> },
+              { key: "offset", header: "Offset", priority: 3, mobileLabel: "Offset", headClassName: "text-right", className: "text-right font-mono text-xs tabular-nums text-muted-foreground", render: (row) => <>{row.query_offset ?? "-"}</> },
+              { key: "count", header: "Count", priority: 3, mobileLabel: "Count", className: "text-xs text-muted-foreground", render: (row) => <>{row.count_mode || "-"}</> },
+              { key: "severidade", header: "Severidade", priority: 1, render: (row) => getSeverityBadge(row.severity) },
+            ]}
+          />
           );
         })()}
       </CardContent>

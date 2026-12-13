@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -88,62 +89,50 @@ export function RlsAuditCard() {
           }
           return (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-xs text-muted-foreground">
-                    <th className="p-2">Tabela</th>
-                    <th className="p-2">RLS</th>
-                    <th className="p-2">Políticas</th>
-                    <th className="p-2">S/I/U/D</th>
-                    <th className="p-2">Severidade</th>
-                    <th className="p-2">Ação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((row) => (
-                    <tr
-                      key={`${row.schema_name}.${row.table_name}`}
-                      className="border-b"
-                    >
-                      <td className="p-2 font-mono text-xs">{row.table_name}</td>
-                      <td className="p-2">
-                        {row.rls_enabled ? (
-                          <Badge variant="secondary">on</Badge>
-                        ) : (
-                          <Badge variant="destructive">off</Badge>
-                        )}
-                      </td>
-                      <td className="p-2 tabular-nums">{row.policy_count}</td>
-                      <td className="p-2 font-mono text-xs">
+              <ResponsiveTable
+                data={filtered}
+                keyExtractor={(row) => `${row.schema_name}.${row.table_name}`}
+                ariaLabel="Auditoria de RLS das tabelas"
+                columns={[
+                  { key: "tabela", header: "Tabela", priority: 1, className: "font-mono text-xs", render: (row) => <>{row.table_name}</> },
+                  {
+                    key: "rls", header: "RLS", priority: 1,
+                    render: (row) => (row.rls_enabled ? <Badge variant="secondary">on</Badge> : <Badge variant="destructive">off</Badge>),
+                  },
+                  { key: "politicas", header: "Políticas", priority: 2, mobileLabel: "Políticas", className: "tabular-nums", render: (row) => <>{row.policy_count}</> },
+                  {
+                    key: "operacoes", header: "S/I/U/D", priority: 2, mobileLabel: "Operações", className: "font-mono text-xs",
+                    render: (row) => (
+                      <>
                         {row.has_select_policy ? "S" : "-"}
                         {row.has_insert_policy ? "I" : "-"}
                         {row.has_update_policy ? "U" : "-"}
                         {row.has_delete_policy ? "D" : "-"}
-                      </td>
-                      <td className="p-2">
-                        <Badge variant={severityVariant(row.severity)}>
-                          {row.severity}
-                        </Badge>
-                      </td>
-                      <td className="p-2 text-xs text-muted-foreground max-w-md">
-                        <div className="flex items-start gap-2">
-                          <span className="flex-1">{row.recommendation}</span>
-                          {row.severity === "critical" && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-6 gap-1"
-                              onClick={() => copy(row.recommendation)}
-                            >
-                              <Copy className="h-3 w-3" />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </>
+                    ),
+                  },
+                  { key: "sev", header: "Severidade", priority: 1, render: (row) => <Badge variant={severityVariant(row.severity)}>{row.severity}</Badge> },
+                  {
+                    key: "acao", header: "Ação", priority: 1, className: "text-xs text-muted-foreground",
+                    render: (row) => (
+                      <div className="flex items-start gap-2">
+                        <span className="flex-1">{row.recommendation}</span>
+                        {row.severity === "critical" && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 gap-1"
+                            aria-label={`Copiar correção de RLS de ${row.table_name}`}
+                            onClick={() => copy(row.recommendation)}
+                          >
+                            <Copy className="h-3 w-3" />
+                          </Button>
+                        )}
+                      </div>
+                    ),
+                  },
+                ]}
+              />
             </div>
           );
         })()}
