@@ -180,29 +180,64 @@ export default function CotacaoMultiCanal() {
     instanciaWhatsapp ||
     (conexoesWhatsapp.length === 1 ? conexoesWhatsapp[0] : "");
 
-  const [origemEstado, setOrigemEstado] = useState("");
-  const [destinoEstado, setDestinoEstado] = useState("");
-  const [origemCidade, setOrigemCidade] = useState("");
-  const [destinoCidade, setDestinoCidade] = useState("");
-  const [origemCep, setOrigemCep] = useState("");
-  const [destinoCep, setDestinoCep] = useState("");
-  const [pesoKg, setPesoKg] = useState("");
-  const [volumes, setVolumes] = useState("1");
-  const [valorMercadoria, setValorMercadoria] = useState("");
-  // Etapa 041/045/046/047/048: dados que só a cotação por API exige.
-  const [destinatarioDoc, setDestinatarioDoc] = useState("");
-  const [tipoFreteBraspress, setTipoFreteBraspress] = useState("1");
-  const [modalBraspress, setModalBraspress] = useState("R");
-  const [medidasCm, setMedidasCm] = useState({
-    comprimento: "",
-    largura: "",
-    altura: "",
+  // Etapa 089: os campos do trecho vivem num estado de fluxo unico em vez de
+  // 12 useState soltos — voltar uma etapa nao desmonta nem perde nada, e o
+  // rascunho (etapa 090) le exatamente este objeto.
+  const [trecho, setTrecho] = useState<DadosRascunhoCotacao>({
+    origemEstado: "",
+    destinoEstado: "",
+    origemCidade: "",
+    destinoCidade: "",
+    origemCep: "",
+    destinoCep: "",
+    pesoKg: "",
+    volumes: "1",
+    valorMercadoria: "",
+    destinatarioDoc: "",
+    tipoFrete: "1",
+    modal: "R",
+    medidasCm: { comprimento: "", largura: "", altura: "" },
   });
+  const {
+    origemEstado,
+    destinoEstado,
+    origemCidade,
+    destinoCidade,
+    origemCep,
+    destinoCep,
+    pesoKg,
+    volumes,
+    valorMercadoria,
+    destinatarioDoc,
+    medidasCm,
+  } = trecho;
+  // Etapa 041/045/046/047/048: nome que o resto da tela ja usa.
+  const tipoFreteBraspress = trecho.tipoFrete;
+  const modalBraspress = trecho.modal;
+
+  const setCampoTrecho = <K extends keyof DadosRascunhoCotacao>(
+    campo: K,
+    valor: DadosRascunhoCotacao[K],
+  ) => setTrecho((atual) => ({ ...atual, [campo]: valor }));
+
+  const setOrigemEstado = (v: string) => setCampoTrecho("origemEstado", v);
+  const setDestinoEstado = (v: string) => setCampoTrecho("destinoEstado", v);
+  const setOrigemCidade = (v: string) => setCampoTrecho("origemCidade", v);
+  const setDestinoCidade = (v: string) => setCampoTrecho("destinoCidade", v);
+  const setOrigemCep = (v: string) => setCampoTrecho("origemCep", v);
+  const setDestinoCep = (v: string) => setCampoTrecho("destinoCep", v);
+  const setPesoKg = (v: string) => setCampoTrecho("pesoKg", v);
+  const setVolumes = (v: string) => setCampoTrecho("volumes", v);
+  const setValorMercadoria = (v: string) => setCampoTrecho("valorMercadoria", v);
+  const setDestinatarioDoc = (v: string) => setCampoTrecho("destinatarioDoc", v);
+  const setTipoFreteBraspress = (v: string) => setCampoTrecho("tipoFrete", v);
+  const setModalBraspress = (v: string) => setCampoTrecho("modal", v);
+  const setMedidasCm = (v: DadosRascunhoCotacao["medidasCm"]) =>
+    setCampoTrecho("medidasCm", v);
   const setMedidaCm = (
     campo: "comprimento" | "largura" | "altura",
     valor: string,
-  ) => setMedidasCm((atual) => ({ ...atual, [campo]: valor }));
-
+  ) => setMedidasCm({ ...medidasCm, [campo]: valor });
   // Etapa 041: a cotação Braspress exige origem cadastrada (CEP/CNPJ), documento
   // do destinatário e medidas. Sem isso o canal é pulado em vez de virar card
   // vermelho em toda busca — o bloco "Dados exigidos pelas cotações com API"
@@ -246,38 +281,8 @@ export default function CotacaoMultiCanal() {
   const [nexusStrategy, setNexusStrategy] = useState("Normal");
   // Etapas 090/093: o formulario sobrevive ao fechamento da aba, por usuario, e
   // a retomada e sempre explicita -- nada volta em silencio.
-  const dadosDoFormulario = useMemo<DadosRascunhoCotacao>(
-    () => ({
-      origemEstado,
-      destinoEstado,
-      origemCidade,
-      destinoCidade,
-      origemCep,
-      destinoCep,
-      pesoKg,
-      volumes,
-      valorMercadoria,
-      destinatarioDoc,
-      tipoFrete: tipoFreteBraspress,
-      modal: modalBraspress,
-      medidasCm,
-    }),
-    [
-      origemEstado,
-      destinoEstado,
-      origemCidade,
-      destinoCidade,
-      origemCep,
-      destinoCep,
-      pesoKg,
-      volumes,
-      valorMercadoria,
-      destinatarioDoc,
-      tipoFreteBraspress,
-      modalBraspress,
-      medidasCm,
-    ],
-  );
+  // Etapa 089: o objeto do trecho ja e o estado do fluxo — nada de remontar.
+  const dadosDoFormulario = trecho;
 
   const formularioPreenchido =
     Boolean(origemCidade || destinoCidade || origemCep || destinoCep) ||
@@ -288,19 +293,17 @@ export default function CotacaoMultiCanal() {
     dados: dadosDoFormulario,
     temConteudo: temConteudoDeCotacao,
     aoRetomar: (dados) => {
-      setOrigemEstado(dados.origemEstado);
-      setDestinoEstado(dados.destinoEstado);
-      setOrigemCidade(dados.origemCidade);
-      setDestinoCidade(dados.destinoCidade);
-      setOrigemCep(dados.origemCep);
-      setDestinoCep(dados.destinoCep);
-      setPesoKg(dados.pesoKg);
-      setVolumes(dados.volumes);
-      setValorMercadoria(dados.valorMercadoria);
-      setDestinatarioDoc(dados.destinatarioDoc ?? "");
-      setTipoFreteBraspress(dados.tipoFrete ?? "1");
-      setModalBraspress(dados.modal ?? "R");
-      if (dados.medidasCm) setMedidasCm(dados.medidasCm);
+      setTrecho({
+        ...dados,
+        destinatarioDoc: dados.destinatarioDoc ?? "",
+        tipoFrete: dados.tipoFrete ?? "1",
+        modal: dados.modal ?? "R",
+        medidasCm: dados.medidasCm ?? {
+          comprimento: "",
+          largura: "",
+          altura: "",
+        },
+      });
       toast.success("Cotação retomada de onde você parou.");
     },
   });
