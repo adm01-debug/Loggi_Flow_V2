@@ -4,7 +4,6 @@ import { useParams, useNavigate } from "react-router-dom";
 import { ErrorState } from "@/components/common/ErrorState";
 import { escapeHtml } from "@/components/map/MapboxMap.helpers";
 import { useNavigationHistory } from "@/hooks/common/useNavigationHistory";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -204,58 +203,51 @@ export default function RastreamentoRealTime() {
 
   if (isErrorTracking) {
     return (
-      <MainLayout>
-        <div className="flex flex-col items-center justify-center min-h-[60vh]">
-          <ErrorState
-            title="Erro ao carregar rastreamento em tempo real"
-            detail="Não foi possível carregar os envios. Tente novamente em instantes."
-            onRetry={() => window.location.reload()}
-          />
-        </div>
-      </MainLayout>
+      <div className="flex flex-col items-center justify-center min-h-[60vh]">
+        <ErrorState
+          title="Erro ao carregar rastreamento em tempo real"
+          detail="Não foi possível carregar os envios. Tente novamente em instantes."
+          onRetry={() => window.location.reload()}
+        />
+      </div>
     );
   }
 
   if (isLoadingTracking) {
     return (
-      <MainLayout>
-        <div className="flex flex-col items-center justify-center min-h-[60vh]">
-          <div className="relative">
-            <div className="w-20 h-20 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-            <Zap className="absolute top-1/2 left-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 text-primary animate-pulse" />
-          </div>
-          <p className="text-primary font-black uppercase tracking-[0.3em] mt-6 animate-pulse">
-            Sincronizando Rede Nexus...
-          </p>
+      <div className="flex flex-col items-center justify-center min-h-[60vh]">
+        <div className="relative">
+          <div className="w-20 h-20 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+          <Zap className="absolute top-1/2 left-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 text-primary animate-pulse" />
         </div>
-      </MainLayout>
+        <p className="text-primary font-black uppercase tracking-[0.3em] mt-6 animate-pulse">
+          Sincronizando Rede Nexus...
+        </p>
+      </div>
     );
   }
 
   if (!shipment) {
     return (
-      <MainLayout>
-        <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6">
-          <div className="p-8 rounded-[3rem] bg-destructive/10 border-2 border-dashed border-destructive/30">
-            <AlertTriangle className="w-20 h-20 text-destructive mx-auto mb-4 animate-bounce" />
-            <h2 className="text-3xl font-black italic tracking-tighter uppercase text-destructive">
-              Protocolo Não Encontrado
-            </h2>
-            <p className="text-muted-foreground max-w-sm mx-auto mt-2 font-medium">
-              O hash ou código informado não corresponde a nenhum frete ativo na
-              malha unificada.
-            </p>
-          </div>
-          <Button
-            size="lg"
-            onClick={() => navigate("/central-rastreamento")}
-            className="h-14 px-10 rounded-2xl font-black uppercase tracking-widest text-xs gap-3"
-          >
-            <ArrowLeft className="w-5 h-5" /> Voltar para Central de
-            Rastreamento
-          </Button>
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6">
+        <div className="p-8 rounded-[3rem] bg-destructive/10 border-2 border-dashed border-destructive/30">
+          <AlertTriangle className="w-20 h-20 text-destructive mx-auto mb-4 animate-bounce" />
+          <h2 className="text-3xl font-black italic tracking-tighter uppercase text-destructive">
+            Protocolo Não Encontrado
+          </h2>
+          <p className="text-muted-foreground max-w-sm mx-auto mt-2 font-medium">
+            O hash ou código informado não corresponde a nenhum frete ativo na
+            malha unificada.
+          </p>
         </div>
-      </MainLayout>
+        <Button
+          size="lg"
+          onClick={() => navigate("/central-rastreamento")}
+          className="h-14 px-10 rounded-2xl font-black uppercase tracking-widest text-xs gap-3"
+        >
+          <ArrowLeft className="w-5 h-5" /> Voltar para Central de Rastreamento
+        </Button>
+      </div>
     );
   }
 
@@ -267,525 +259,523 @@ export default function RastreamentoRealTime() {
   const progressPercent = statusProgressMap[shipment.status ?? ""] ?? 15;
 
   return (
-    <MainLayout>
-      <div className="space-y-8 pb-10">
-        {!rastreamentoAoVivoAtivo && (
-          <div className="rounded-lg border border-warning/40 bg-warning/5 px-4 py-3 text-sm">
-            Rastreamento ao vivo desativado em Configurações: os dados abaixo
-            não se atualizam sozinhos — use o botão de atualizar.
-          </div>
-        )}
-        {/* Header Elite */}
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-5">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => goBack("pagina")}
-              className="h-12 w-12 rounded-2xl border-2 hover:bg-primary/5"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-            <div>
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tighter uppercase italic text-foreground">
-                  {shipment.numero}
-                </h1>
-                <Badge
-                  style={{
-                    backgroundColor: shipment.statusColor + "20",
-                    color: shipment.statusColor,
-                    borderColor: shipment.statusColor + "40",
-                  }}
-                  className="px-4 py-1.5 rounded-full font-black uppercase tracking-widest text-[10px] border-2 shadow-lg"
-                >
-                  <Zap className="w-3 h-3 mr-2 animate-pulse" />
-                  {shipment.statusLabel}
-                </Badge>
-              </div>
-              <p className="text-muted-foreground text-xs font-bold uppercase tracking-[0.2em] flex items-center gap-2 mt-1">
-                {shipment.tipo === "entrega" ? (
-                  <Package className="w-4 h-4 text-primary" />
-                ) : (
-                  <Truck className="w-4 h-4 text-primary" />
-                )}
-                {shipment.tipo === "entrega"
-                  ? "Protocolo de Entrega"
-                  : "Protocolo de Coleta"}{" "}
-                • {shipment.transportadora}
-              </p>
+    <div className="space-y-8 pb-10">
+      {!rastreamentoAoVivoAtivo && (
+        <div className="rounded-lg border border-warning/40 bg-warning/5 px-4 py-3 text-sm">
+          Rastreamento ao vivo desativado em Configurações: os dados abaixo não
+          se atualizam sozinhos — use o botão de atualizar.
+        </div>
+      )}
+      {/* Header Elite */}
+      <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center gap-5">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => goBack("pagina")}
+            className="h-12 w-12 rounded-2xl border-2 hover:bg-primary/5"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl sm:text-4xl font-black tracking-tighter uppercase italic text-foreground">
+                {shipment.numero}
+              </h1>
+              <Badge
+                style={{
+                  backgroundColor: shipment.statusColor + "20",
+                  color: shipment.statusColor,
+                  borderColor: shipment.statusColor + "40",
+                }}
+                className="px-4 py-1.5 rounded-full font-black uppercase tracking-widest text-[10px] border-2 shadow-lg"
+              >
+                <Zap className="w-3 h-3 mr-2 animate-pulse" />
+                {shipment.statusLabel}
+              </Badge>
             </div>
-          </div>
-
-          <div className="flex flex-wrap gap-3">
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="h-12 px-6 rounded-xl border-2 font-black uppercase tracking-widest text-[10px] gap-2 hover:bg-primary/5 transition-all"
-                >
-                  <Share2 className="w-4 h-4" />{" "}
-                  <span className="hidden sm:inline">Partilha Segura</span>
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px] bg-black/95 border-white/10 backdrop-blur-2xl rounded-[2.5rem] p-8">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl font-black italic tracking-tighter uppercase text-white flex items-center gap-3">
-                    <Share2 className="w-6 h-6 text-primary" />
-                    Compartilhar_Grid
-                  </DialogTitle>
-                  <DialogDescription className="text-white/40 font-medium uppercase text-[10px] tracking-widest">
-                    Injetar acesso ao tracking para terceiros.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="flex flex-col items-center gap-8 py-6">
-                  <div className="p-6 bg-white rounded-[2rem] shadow-2xl border-4 border-primary/20 group relative overflow-hidden">
-                    <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    <QRCodeSVG
-                      value={`${window.location.origin}/rastrear?id=${shipment.numero}`}
-                      size={200}
-                      level="H"
-                      includeMargin={false}
-                    />
-                  </div>
-                  <div className="w-full space-y-4">
-                    <div className="relative group">
-                      <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
-                      <div className="relative flex items-center gap-2 bg-muted/30 p-4 rounded-2xl border border-white/5">
-                        <Globe className="w-4 h-4 text-primary shrink-0" />
-                        <span className="flex-1 font-mono text-[10px] text-white/50 truncate">
-                          {window.location.origin}/rastrear?id={shipment.numero}
-                        </span>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-8 w-8 hover:bg-primary/20"
-                          onClick={() => {
-                            navigator.clipboard.writeText(
-                              `${window.location.origin}/rastrear?id=${shipment.numero}`,
-                            );
-                            toast.success("Link Nexus copiado!");
-                          }}
-                        >
-                          <Copy className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
-
-            <Button
-              variant="default"
-              size="lg"
-              onClick={refetch}
-              className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2 bg-primary shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
-            >
-              <RefreshCw
-                className={cn("w-4 h-4", isLoadingTracking && "animate-spin")}
-              />{" "}
-              Re-Sync
-            </Button>
+            <p className="text-muted-foreground text-xs font-bold uppercase tracking-[0.2em] flex items-center gap-2 mt-1">
+              {shipment.tipo === "entrega" ? (
+                <Package className="w-4 h-4 text-primary" />
+              ) : (
+                <Truck className="w-4 h-4 text-primary" />
+              )}
+              {shipment.tipo === "entrega"
+                ? "Protocolo de Entrega"
+                : "Protocolo de Coleta"}{" "}
+              • {shipment.transportadora}
+            </p>
           </div>
         </div>
 
-        {/* Status Visual Dinâmico */}
-        <Card className="bg-black/40 border-white/5 backdrop-blur-xl rounded-[2rem] overflow-hidden p-8">
-          <div className="space-y-6">
-            <div className="flex justify-between items-end">
-              <div className="space-y-1">
-                <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">
-                  Fluxo de Movimentação
-                </p>
-                <p className="text-2xl font-black italic tracking-tighter text-white uppercase">
-                  {progressPercent}% COMPLETO
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">
-                  Previsão_SLA
-                </p>
-                <p className="text-lg font-black text-white italic">
-                  {formatDate(shipment.previsao)}
-                </p>
-              </div>
-            </div>
-            <div className="relative h-4 bg-white/5 rounded-full overflow-hidden border border-white/5 p-[2px]">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${progressPercent}%` }}
-                transition={{ duration: 1.5, ease: "easeOut" }}
-                className="relative h-full rounded-full bg-gradient-to-r from-primary/40 via-primary to-primary-foreground shadow-[0_0_20px_rgba(var(--primary),0.5)] flex items-center justify-end pr-2 overflow-hidden"
+        <div className="flex flex-wrap gap-3">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                size="lg"
+                className="h-12 px-6 rounded-xl border-2 font-black uppercase tracking-widest text-[10px] gap-2 hover:bg-primary/5 transition-all"
               >
-                <div className="absolute inset-0 bg-[linear-gradient(45deg,rgba(255,255,255,0.1)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.1)_50%,rgba(255,255,255,0.1)_75%,transparent_75%,transparent)] bg-[length:20px_20px] animate-[pulse_2s_linear_infinite]" />
-                {progressPercent > 5 && (
-                  <Zap className="w-2.5 h-2.5 text-white animate-pulse relative z-10" />
-                )}
-              </motion.div>
-            </div>
-            <div className="grid grid-cols-4 gap-4">
-              {[
-                "Coletado",
-                "Em Transferência",
-                "Saiu para Entrega",
-                "Entregue",
-              ].map((step, i) => (
-                <div key={step} className="text-center space-y-2">
-                  <div
-                    className={cn(
-                      "w-3 h-3 rounded-full mx-auto border-2 transition-all duration-700",
-                      (i + 1) * 25 <= progressPercent
-                        ? "bg-primary border-primary shadow-[0_0_10px_rgba(var(--primary),0.8)]"
-                        : "bg-white/5 border-white/10",
-                    )}
+                <Share2 className="w-4 h-4" />{" "}
+                <span className="hidden sm:inline">Partilha Segura</span>
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px] bg-black/95 border-white/10 backdrop-blur-2xl rounded-[2.5rem] p-8">
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-black italic tracking-tighter uppercase text-white flex items-center gap-3">
+                  <Share2 className="w-6 h-6 text-primary" />
+                  Compartilhar_Grid
+                </DialogTitle>
+                <DialogDescription className="text-white/40 font-medium uppercase text-[10px] tracking-widest">
+                  Injetar acesso ao tracking para terceiros.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="flex flex-col items-center gap-8 py-6">
+                <div className="p-6 bg-white rounded-[2rem] shadow-2xl border-4 border-primary/20 group relative overflow-hidden">
+                  <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <QRCodeSVG
+                    value={`${window.location.origin}/rastrear?id=${shipment.numero}`}
+                    size={200}
+                    level="H"
+                    includeMargin={false}
                   />
-                  <p
-                    className={cn(
-                      "text-[8px] font-black uppercase tracking-widest",
-                      (i + 1) * 25 <= progressPercent
-                        ? "text-primary"
-                        : "text-white/20",
-                    )}
-                  >
-                    {step}
-                  </p>
                 </div>
-              ))}
+                <div className="w-full space-y-4">
+                  <div className="relative group">
+                    <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <div className="relative flex items-center gap-2 bg-muted/30 p-4 rounded-2xl border border-white/5">
+                      <Globe className="w-4 h-4 text-primary shrink-0" />
+                      <span className="flex-1 font-mono text-[10px] text-white/50 truncate">
+                        {window.location.origin}/rastrear?id={shipment.numero}
+                      </span>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-8 w-8 hover:bg-primary/20"
+                        onClick={() => {
+                          navigator.clipboard.writeText(
+                            `${window.location.origin}/rastrear?id=${shipment.numero}`,
+                          );
+                          toast.success("Link Nexus copiado!");
+                        }}
+                      >
+                        <Copy className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          <Button
+            variant="default"
+            size="lg"
+            onClick={refetch}
+            className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[10px] gap-2 bg-primary shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
+          >
+            <RefreshCw
+              className={cn("w-4 h-4", isLoadingTracking && "animate-spin")}
+            />{" "}
+            Re-Sync
+          </Button>
+        </div>
+      </div>
+
+      {/* Status Visual Dinâmico */}
+      <Card className="bg-black/40 border-white/5 backdrop-blur-xl rounded-[2rem] overflow-hidden p-8">
+        <div className="space-y-6">
+          <div className="flex justify-between items-end">
+            <div className="space-y-1">
+              <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">
+                Fluxo de Movimentação
+              </p>
+              <p className="text-2xl font-black italic tracking-tighter text-white uppercase">
+                {progressPercent}% COMPLETO
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-[10px] font-black text-white/30 uppercase tracking-widest">
+                Previsão_SLA
+              </p>
+              <p className="text-lg font-black text-white italic">
+                {formatDate(shipment.previsao)}
+              </p>
             </div>
           </div>
-        </Card>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Coluna Principal: Mapa e Timeline */}
-          <div className="lg:col-span-2 space-y-8">
-            <Tabs
-              value={activeTab}
-              onValueChange={setActiveTab}
-              className="w-full"
+          <div className="relative h-4 bg-white/5 rounded-full overflow-hidden border border-white/5 p-[2px]">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${progressPercent}%` }}
+              transition={{ duration: 1.5, ease: "easeOut" }}
+              className="relative h-full rounded-full bg-gradient-to-r from-primary/40 via-primary to-primary-foreground shadow-[0_0_20px_rgba(var(--primary),0.5)] flex items-center justify-end pr-2 overflow-hidden"
             >
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xs font-black uppercase tracking-[0.4em] text-primary flex items-center gap-3">
-                  <Globe className="w-5 h-5 animate-pulse" /> Monitoramento
-                  Geográfico
-                </h3>
-                <TabsList className="bg-sidebar-accent/50 p-1 rounded-xl border border-white/5">
-                  <TabsTrigger
-                    value="mapa"
-                    className="rounded-lg px-4 font-black uppercase tracking-widest text-[9px] gap-2"
-                  >
-                    <MapIcon className="w-3.5 h-3.5" /> Mapa_Live
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="historico"
-                    className="rounded-lg px-4 font-black uppercase tracking-widest text-[9px] gap-2"
-                  >
-                    <History className="w-3.5 h-3.5" /> Logs Detalhados
-                  </TabsTrigger>
-                </TabsList>
+              <div className="absolute inset-0 bg-[linear-gradient(45deg,rgba(255,255,255,0.1)_25%,transparent_25%,transparent_50%,rgba(255,255,255,0.1)_50%,rgba(255,255,255,0.1)_75%,transparent_75%,transparent)] bg-[length:20px_20px] animate-[pulse_2s_linear_infinite]" />
+              {progressPercent > 5 && (
+                <Zap className="w-2.5 h-2.5 text-white animate-pulse relative z-10" />
+              )}
+            </motion.div>
+          </div>
+          <div className="grid grid-cols-4 gap-4">
+            {[
+              "Coletado",
+              "Em Transferência",
+              "Saiu para Entrega",
+              "Entregue",
+            ].map((step, i) => (
+              <div key={step} className="text-center space-y-2">
+                <div
+                  className={cn(
+                    "w-3 h-3 rounded-full mx-auto border-2 transition-all duration-700",
+                    (i + 1) * 25 <= progressPercent
+                      ? "bg-primary border-primary shadow-[0_0_10px_rgba(var(--primary),0.8)]"
+                      : "bg-white/5 border-white/10",
+                  )}
+                />
+                <p
+                  className={cn(
+                    "text-[8px] font-black uppercase tracking-widest",
+                    (i + 1) * 25 <= progressPercent
+                      ? "text-primary"
+                      : "text-white/20",
+                  )}
+                >
+                  {step}
+                </p>
               </div>
+            ))}
+          </div>
+        </div>
+      </Card>
 
-              <TabsContent value="mapa" className="mt-0">
-                <Card className="overflow-hidden rounded-[2.5rem] border-white/10 bg-black/40 shadow-2xl relative group">
-                  <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
-                    <Badge className="bg-black/60 backdrop-blur-md text-white border-white/10 px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-success animate-ping" />
-                      GPS_SIGNAL_HIGH
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Coluna Principal: Mapa e Timeline */}
+        <div className="lg:col-span-2 space-y-8">
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="w-full"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xs font-black uppercase tracking-[0.4em] text-primary flex items-center gap-3">
+                <Globe className="w-5 h-5 animate-pulse" /> Monitoramento
+                Geográfico
+              </h3>
+              <TabsList className="bg-sidebar-accent/50 p-1 rounded-xl border border-white/5">
+                <TabsTrigger
+                  value="mapa"
+                  className="rounded-lg px-4 font-black uppercase tracking-widest text-[9px] gap-2"
+                >
+                  <MapIcon className="w-3.5 h-3.5" /> Mapa_Live
+                </TabsTrigger>
+                <TabsTrigger
+                  value="historico"
+                  className="rounded-lg px-4 font-black uppercase tracking-widest text-[9px] gap-2"
+                >
+                  <History className="w-3.5 h-3.5" /> Logs Detalhados
+                </TabsTrigger>
+              </TabsList>
+            </div>
+
+            <TabsContent value="mapa" className="mt-0">
+              <Card className="overflow-hidden rounded-[2.5rem] border-white/10 bg-black/40 shadow-2xl relative group">
+                <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
+                  <Badge className="bg-black/60 backdrop-blur-md text-white border-white/10 px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-success animate-ping" />
+                    GPS_SIGNAL_HIGH
+                  </Badge>
+                </div>
+                <MapboxMap
+                  className="h-[500px] w-full"
+                  markers={mapMarkers}
+                  originMarker={
+                    originCoords
+                      ? {
+                          lat: originCoords.lat,
+                          lng: originCoords.lng,
+                          label: "Centro de Distribuição_CD",
+                        }
+                      : undefined
+                  }
+                  showRoute={true}
+                  zoom={12}
+                  onMarkerClick={(id) => setFocusedMarker(id)}
+                />
+                {focusedMarker && (
+                  <div className="absolute top-4 right-4 z-20">
+                    <Badge className="bg-black/80 backdrop-blur-md border-cyan-500/30 text-cyan-300 px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-2xl border">
+                      <Target className="w-3 h-3 mr-2 animate-pulse" />
+                      {focusedMarker === "truck"
+                        ? "Veículo GPS Selecionado"
+                        : "Destino Selecionado"}
                     </Badge>
                   </div>
-                  <MapboxMap
-                    className="h-[500px] w-full"
-                    markers={mapMarkers}
-                    originMarker={
-                      originCoords
-                        ? {
-                            lat: originCoords.lat,
-                            lng: originCoords.lng,
-                            label: "Centro de Distribuição_CD",
-                          }
-                        : undefined
-                    }
-                    showRoute={true}
-                    zoom={12}
-                    onMarkerClick={(id) => setFocusedMarker(id)}
-                  />
-                  {focusedMarker && (
-                    <div className="absolute top-4 right-4 z-20">
-                      <Badge className="bg-black/80 backdrop-blur-md border-cyan-500/30 text-cyan-300 px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-2xl border">
-                        <Target className="w-3 h-3 mr-2 animate-pulse" />
-                        {focusedMarker === "truck"
-                          ? "Veículo GPS Selecionado"
-                          : "Destino Selecionado"}
-                      </Badge>
+                )}
+                <div className="absolute bottom-6 left-6 right-6 z-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="bg-black/80 backdrop-blur-xl p-5 rounded-[1.5rem] border border-white/10 flex items-center gap-4 group/item hover:bg-black transition-all">
+                    <div className="p-3 rounded-2xl bg-primary/10 text-primary group-hover/item:rotate-12 transition-transform">
+                      <MapPin className="w-5 h-5" />
                     </div>
-                  )}
-                  <div className="absolute bottom-6 left-6 right-6 z-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="bg-black/80 backdrop-blur-xl p-5 rounded-[1.5rem] border border-white/10 flex items-center gap-4 group/item hover:bg-black transition-all">
-                      <div className="p-3 rounded-2xl bg-primary/10 text-primary group-hover/item:rotate-12 transition-transform">
-                        <MapPin className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
-                          Origem Protocolada
-                        </p>
-                        <p className="text-xs font-bold text-white truncate uppercase italic">
-                          {shipment.origem}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="bg-black/80 backdrop-blur-xl p-5 rounded-[1.5rem] border border-white/10 flex items-center gap-4 group/item hover:bg-black transition-all">
-                      <div className="p-3 rounded-2xl bg-success/10 text-success group-hover/item:rotate-12 transition-transform">
-                        <Navigation className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
-                          Destino do Protocolo
-                        </p>
-                        <p className="text-xs font-bold text-white truncate uppercase italic">
-                          {shipment.destino}
-                        </p>
-                      </div>
+                    <div className="min-w-0">
+                      <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                        Origem Protocolada
+                      </p>
+                      <p className="text-xs font-bold text-white truncate uppercase italic">
+                        {shipment.origem}
+                      </p>
                     </div>
                   </div>
-                </Card>
-              </TabsContent>
+                  <div className="bg-black/80 backdrop-blur-xl p-5 rounded-[1.5rem] border border-white/10 flex items-center gap-4 group/item hover:bg-black transition-all">
+                    <div className="p-3 rounded-2xl bg-success/10 text-success group-hover/item:rotate-12 transition-transform">
+                      <Navigation className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                        Destino do Protocolo
+                      </p>
+                      <p className="text-xs font-bold text-white truncate uppercase italic">
+                        {shipment.destino}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            </TabsContent>
 
-              <TabsContent value="historico" className="mt-0">
-                <Card className="bg-black/40 border-white/5 backdrop-blur-xl rounded-[2rem] p-8">
-                  <AnimatePresence mode="wait">
-                    {(() => {
-                      if (loadingHistory) {
-                        return (
-                          <div className="flex justify-center py-20">
-                            <RefreshCw className="w-10 h-10 animate-spin text-primary" />
-                          </div>
-                        );
-                      }
-                      if (!history || history.length === 0) {
-                        return (
-                          <div className="text-center py-20 opacity-30">
-                            <History className="w-16 h-16 mx-auto mb-4" />
-                            <p className="font-black uppercase tracking-widest text-[10px]">
-                              Nenhum log de micro-evento encontrado_NODE
-                            </p>
-                          </div>
-                        );
-                      }
+            <TabsContent value="historico" className="mt-0">
+              <Card className="bg-black/40 border-white/5 backdrop-blur-xl rounded-[2rem] p-8">
+                <AnimatePresence mode="wait">
+                  {(() => {
+                    if (loadingHistory) {
                       return (
-                        <div className="space-y-8 relative pl-8 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-1 before:bg-gradient-to-b before:from-primary/40 before:to-transparent">
-                          {history.map((log, idx) => (
-                            <motion.div
-                              key={log.id}
-                              initial={{ opacity: 0, x: -10 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: idx * 0.1 }}
-                              className="relative"
-                            >
-                              <div className="absolute -left-8 top-1.5 w-6 h-6 rounded-full bg-black border-2 border-primary flex items-center justify-center shadow-lg shadow-primary/20">
-                                <div
-                                  className={cn(
-                                    "w-2 h-2 rounded-full",
-                                    idx === 0
-                                      ? "bg-primary animate-pulse"
-                                      : "bg-primary/40",
-                                  )}
-                                />
-                              </div>
-                              <div className="bg-white/5 p-5 rounded-2xl border border-white/5 hover:bg-white/10 transition-all group">
-                                <div className="flex items-center justify-between mb-3">
-                                  <span className="text-[11px] font-black uppercase tracking-widest text-primary italic">
-                                    {log.action === "INSERT"
-                                      ? "Protocolo Gerado"
-                                      : "Transação de Sistema"}
-                                  </span>
-                                  <span className="text-[9px] text-white/30 font-bold uppercase">
-                                    {formatDate(log.created_at)}
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                  <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-black/40 text-[9px] font-black uppercase tracking-widest border border-white/5 text-white/60">
-                                    <User className="w-3 h-3 text-primary" />
-                                    {log.user_name ||
-                                      log.user_email ||
-                                      "Nexus Core"}
-                                  </div>
-                                  {log.ip_address && (
-                                    <span className="text-[8px] font-mono opacity-20 group-hover:opacity-40 transition-opacity">
-                                      NODE_IP: {log.ip_address}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </motion.div>
-                          ))}
+                        <div className="flex justify-center py-20">
+                          <RefreshCw className="w-10 h-10 animate-spin text-primary" />
                         </div>
                       );
-                    })()}
-                  </AnimatePresence>
-                </Card>
-              </TabsContent>
-            </Tabs>
+                    }
+                    if (!history || history.length === 0) {
+                      return (
+                        <div className="text-center py-20 opacity-30">
+                          <History className="w-16 h-16 mx-auto mb-4" />
+                          <p className="font-black uppercase tracking-widest text-[10px]">
+                            Nenhum log de micro-evento encontrado_NODE
+                          </p>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div className="space-y-8 relative pl-8 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-1 before:bg-gradient-to-b before:from-primary/40 before:to-transparent">
+                        {history.map((log, idx) => (
+                          <motion.div
+                            key={log.id}
+                            initial={{ opacity: 0, x: -10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: idx * 0.1 }}
+                            className="relative"
+                          >
+                            <div className="absolute -left-8 top-1.5 w-6 h-6 rounded-full bg-black border-2 border-primary flex items-center justify-center shadow-lg shadow-primary/20">
+                              <div
+                                className={cn(
+                                  "w-2 h-2 rounded-full",
+                                  idx === 0
+                                    ? "bg-primary animate-pulse"
+                                    : "bg-primary/40",
+                                )}
+                              />
+                            </div>
+                            <div className="bg-white/5 p-5 rounded-2xl border border-white/5 hover:bg-white/10 transition-all group">
+                              <div className="flex items-center justify-between mb-3">
+                                <span className="text-[11px] font-black uppercase tracking-widest text-primary italic">
+                                  {log.action === "INSERT"
+                                    ? "Protocolo Gerado"
+                                    : "Transação de Sistema"}
+                                </span>
+                                <span className="text-[9px] text-white/30 font-bold uppercase">
+                                  {formatDate(log.created_at)}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-black/40 text-[9px] font-black uppercase tracking-widest border border-white/5 text-white/60">
+                                  <User className="w-3 h-3 text-primary" />
+                                  {log.user_name ||
+                                    log.user_email ||
+                                    "Nexus Core"}
+                                </div>
+                                {log.ip_address && (
+                                  <span className="text-[8px] font-mono opacity-20 group-hover:opacity-40 transition-opacity">
+                                    NODE_IP: {log.ip_address}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                </AnimatePresence>
+              </Card>
+            </TabsContent>
+          </Tabs>
 
-            <Card className="bg-black/40 border-white/5 backdrop-blur-xl rounded-[2rem] p-8">
-              <CardHeader className="px-0 pt-0">
-                <CardTitle className="text-sm font-black uppercase tracking-[0.3em] text-primary flex items-center gap-3">
-                  <Info className="w-5 h-5" /> Informações do Protocolo
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-0 pb-0 grid grid-cols-1 sm:grid-cols-3 gap-8">
-                <div className="space-y-3">
-                  <p className="text-[9px] font-black text-white/30 uppercase tracking-widest">
-                    NF Remessa_Grid
-                  </p>
-                  <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
-                      <FileText className="w-4 h-4" />
-                    </div>
-                    <p className="font-black text-lg italic tracking-tighter text-white uppercase">
-                      {shipment.nfRemessa || "—"}
-                    </p>
+          <Card className="bg-black/40 border-white/5 backdrop-blur-xl rounded-[2rem] p-8">
+            <CardHeader className="px-0 pt-0">
+              <CardTitle className="text-sm font-black uppercase tracking-[0.3em] text-primary flex items-center gap-3">
+                <Info className="w-5 h-5" /> Informações do Protocolo
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-0 pb-0 grid grid-cols-1 sm:grid-cols-3 gap-8">
+              <div className="space-y-3">
+                <p className="text-[9px] font-black text-white/30 uppercase tracking-widest">
+                  NF Remessa_Grid
+                </p>
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
+                    <FileText className="w-4 h-4" />
                   </div>
-                </div>
-                <div className="space-y-3">
-                  <p className="text-[9px] font-black text-white/30 uppercase tracking-widest">
-                    Valor do Frete_Finance
+                  <p className="font-black text-lg italic tracking-tighter text-white uppercase">
+                    {shipment.nfRemessa || "—"}
                   </p>
-                  <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-success/10 text-success">
-                      <DollarSign className="w-4 h-4" />
-                    </div>
-                    <p className="font-black text-lg italic tracking-tighter text-success uppercase">
-                      {shipment.valorFrete
-                        ? `R$ ${shipment.valorFrete.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
-                        : "—"}
-                    </p>
-                  </div>
                 </div>
-                <div className="space-y-3">
-                  <p className="text-[9px] font-black text-white/30 uppercase tracking-widest">
-                    Código de Tracking Ext
-                  </p>
-                  <div
-                    className="flex items-center gap-3 group cursor-pointer"
-                    onClick={() => {
-                      if (shipment.codigoRastreamento) {
-                        navigator.clipboard.writeText(
-                          shipment.codigoRastreamento,
-                        );
-                        toast.success("Código copiado!");
-                      }
-                    }}
-                  >
-                    <div className="p-2.5 rounded-xl bg-warning/10 text-warning group-hover:scale-110 transition-transform">
-                      <Zap className="w-4 h-4" />
-                    </div>
-                    <p className="font-mono text-[11px] text-white/60 truncate bg-white/5 px-3 py-1 rounded-lg border border-white/5 group-hover:text-warning transition-colors">
-                      {shipment.codigoRastreamento || "AGUARDANDO_API"}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Sidebar Elite: IA & Equipe */}
-          <div className="space-y-8">
-            <TrackingPredictiveInsights
-              prediction={prediction || null}
-              isLoading={isLoadingPredictions}
-            />
-
-            <Card className="bg-black/40 border-white/5 backdrop-blur-xl rounded-[2.5rem] overflow-hidden p-8 relative">
-              <div className="absolute top-0 right-0 p-4 opacity-5">
-                <ShieldCheck className="w-20 h-20 text-primary" />
               </div>
+              <div className="space-y-3">
+                <p className="text-[9px] font-black text-white/30 uppercase tracking-widest">
+                  Valor do Frete_Finance
+                </p>
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 rounded-xl bg-success/10 text-success">
+                    <DollarSign className="w-4 h-4" />
+                  </div>
+                  <p className="font-black text-lg italic tracking-tighter text-success uppercase">
+                    {shipment.valorFrete
+                      ? `R$ ${shipment.valorFrete.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
+                      : "—"}
+                  </p>
+                </div>
+              </div>
+              <div className="space-y-3">
+                <p className="text-[9px] font-black text-white/30 uppercase tracking-widest">
+                  Código de Tracking Ext
+                </p>
+                <div
+                  className="flex items-center gap-3 group cursor-pointer"
+                  onClick={() => {
+                    if (shipment.codigoRastreamento) {
+                      navigator.clipboard.writeText(
+                        shipment.codigoRastreamento,
+                      );
+                      toast.success("Código copiado!");
+                    }
+                  }}
+                >
+                  <div className="p-2.5 rounded-xl bg-warning/10 text-warning group-hover:scale-110 transition-transform">
+                    <Zap className="w-4 h-4" />
+                  </div>
+                  <p className="font-mono text-[11px] text-white/60 truncate bg-white/5 px-3 py-1 rounded-lg border border-white/5 group-hover:text-warning transition-colors">
+                    {shipment.codigoRastreamento || "AGUARDANDO_API"}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
-              <CardHeader className="px-0 pt-0">
-                <CardTitle className="text-xs font-black uppercase tracking-[0.3em] text-primary flex items-center gap-3">
-                  <User className="w-5 h-5" /> Equipe Responsável
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-0 space-y-6">
-                {/* Linhas informativas, sem ação ao clicar (ficha 03-21): nenhum telefone ou
+        {/* Sidebar Elite: IA & Equipe */}
+        <div className="space-y-8">
+          <TrackingPredictiveInsights
+            prediction={prediction || null}
+            isLoading={isLoadingPredictions}
+          />
+
+          <Card className="bg-black/40 border-white/5 backdrop-blur-xl rounded-[2.5rem] overflow-hidden p-8 relative">
+            <div className="absolute top-0 right-0 p-4 opacity-5">
+              <ShieldCheck className="w-20 h-20 text-primary" />
+            </div>
+
+            <CardHeader className="px-0 pt-0">
+              <CardTitle className="text-xs font-black uppercase tracking-[0.3em] text-primary flex items-center gap-3">
+                <User className="w-5 h-5" /> Equipe Responsável
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-0 space-y-6">
+              {/* Linhas informativas, sem ação ao clicar (ficha 03-21): nenhum telefone ou
                     contato real existe para "Gestor Logístico"/transportadora aqui, então
                     cursor-pointer, hover e seta de navegação saíram — fingir que é clicável
                     engana quem tenta interagir. */}
-                <div className="flex items-center gap-4">
-                  <div className="relative">
-                    <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
-                      <User className="w-6 h-6 text-primary" />
-                    </div>
-                    <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-success border-2 border-black animate-pulse" />
+              <div className="flex items-center gap-4">
+                <div className="relative">
+                  <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
+                    <User className="w-6 h-6 text-primary" />
                   </div>
-                  <div className="flex-1">
-                    <p className="text-xs font-black text-white uppercase tracking-wider">
-                      Gestor Logístico
-                    </p>
-                    <p className="text-[10px] text-white/40 font-bold uppercase italic">
-                      Promobrindes SP - Matriz
-                    </p>
-                  </div>
+                  <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-success border-2 border-black animate-pulse" />
                 </div>
-
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-warning/10 flex items-center justify-center border border-warning/20">
-                    <Truck className="w-6 h-6 text-warning" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-xs font-black text-white uppercase tracking-wider">
-                      {shipment.transportadora}
-                    </p>
-                    <p className="text-[10px] text-white/40 font-bold uppercase italic">
-                      Transportador Homologado Nexus
-                    </p>
-                  </div>
-                </div>
-
-                <Separator className="bg-white/5" />
-
-                <div className="bg-primary/5 p-5 rounded-2xl border border-primary/10 text-center space-y-3">
-                  <p className="text-[9px] font-black text-primary/60 uppercase tracking-[0.2em]">
-                    Protocolo de Suporte
+                <div className="flex-1">
+                  <p className="text-xs font-black text-white uppercase tracking-wider">
+                    Gestor Logístico
                   </p>
-                  <Button
-                    variant="outline"
-                    className="w-full h-12 rounded-xl font-black uppercase tracking-widest text-[9px] border-2 border-primary/30 text-primary hover:bg-primary/10 shadow-lg shadow-primary/5"
-                    onClick={() => {
-                      const protocolo = `NXS-${String(shipment.numero).replace(/\W/g, "")}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
-                      navigator.clipboard
-                        .writeText(protocolo)
-                        .then(() =>
-                          toast.success(`Protocolo ${protocolo} copiado`),
-                        )
-                        .catch(() =>
-                          toast.info(`Protocolo de suporte: ${protocolo}`),
-                        );
-                    }}
-                  >
-                    Acionar Nexus Support_API
-                  </Button>
+                  <p className="text-[10px] text-white/40 font-bold uppercase italic">
+                    Promobrindes SP - Matriz
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
 
-            <div className="bg-gradient-to-br from-primary/10 to-transparent p-6 rounded-[2rem] border border-primary/10 flex items-center gap-4 group">
-              <div className="p-3 rounded-2xl bg-primary/20 text-primary animate-pulse">
-                <ShieldCheck className="w-6 h-6" />
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-warning/10 flex items-center justify-center border border-warning/20">
+                  <Truck className="w-6 h-6 text-warning" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs font-black text-white uppercase tracking-wider">
+                    {shipment.transportadora}
+                  </p>
+                  <p className="text-[10px] text-white/40 font-bold uppercase italic">
+                    Transportador Homologado Nexus
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-[10px] font-black text-primary uppercase tracking-widest">
-                  Carga Protegida
+
+              <Separator className="bg-white/5" />
+
+              <div className="bg-primary/5 p-5 rounded-2xl border border-primary/10 text-center space-y-3">
+                <p className="text-[9px] font-black text-primary/60 uppercase tracking-[0.2em]">
+                  Protocolo de Suporte
                 </p>
-                <p className="text-[11px] text-white/60 font-medium italic">
-                  Monitoramento 24/7 via satélite Nexus Protocol.
-                </p>
+                <Button
+                  variant="outline"
+                  className="w-full h-12 rounded-xl font-black uppercase tracking-widest text-[9px] border-2 border-primary/30 text-primary hover:bg-primary/10 shadow-lg shadow-primary/5"
+                  onClick={() => {
+                    const protocolo = `NXS-${String(shipment.numero).replace(/\W/g, "")}-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+                    navigator.clipboard
+                      .writeText(protocolo)
+                      .then(() =>
+                        toast.success(`Protocolo ${protocolo} copiado`),
+                      )
+                      .catch(() =>
+                        toast.info(`Protocolo de suporte: ${protocolo}`),
+                      );
+                  }}
+                >
+                  Acionar Nexus Support_API
+                </Button>
               </div>
+            </CardContent>
+          </Card>
+
+          <div className="bg-gradient-to-br from-primary/10 to-transparent p-6 rounded-[2rem] border border-primary/10 flex items-center gap-4 group">
+            <div className="p-3 rounded-2xl bg-primary/20 text-primary animate-pulse">
+              <ShieldCheck className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-[10px] font-black text-primary uppercase tracking-widest">
+                Carga Protegida
+              </p>
+              <p className="text-[11px] text-white/60 font-medium italic">
+                Monitoramento 24/7 via satélite Nexus Protocol.
+              </p>
             </div>
           </div>
         </div>
       </div>
-    </MainLayout>
+    </div>
   );
 }
 

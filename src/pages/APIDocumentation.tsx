@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -108,7 +107,8 @@ const endpoints: Endpoint[] = [
     method: "POST",
     path: "/functions/v1/secure-store",
     auth: true,
-    description: "Cifrar/decifrar campos sensíveis (AES-GCM); exige papel admin",
+    description:
+      "Cifrar/decifrar campos sensíveis (AES-GCM); exige papel admin",
     category: "seguranca",
   },
   {
@@ -206,180 +206,175 @@ export default function APIDocumentation() {
   };
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="API Documentation"
-          description="Edge functions do Supabase (Supabase Functions)"
-          icon={Code}
-        />
+    <div className="space-y-6">
+      <PageHeader
+        title="API Documentation"
+        description="Edge functions do Supabase (Supabase Functions)"
+        icon={Code}
+      />
 
-        <div className="grid grid-cols-4 gap-4">
-          <div className="stat-card text-center">
-            <Code className="w-5 h-5 text-info mx-auto mb-2" />
-            <p className="text-2xl font-bold">{endpoints.length}</p>
-            <p className="text-xs text-muted-foreground">Endpoints</p>
-          </div>
-          <div className="stat-card text-center">
-            <Server className="w-5 h-5 text-warning mx-auto mb-2" />
-            <p className="text-2xl font-bold">Functions</p>
-            <p className="text-xs text-muted-foreground">Runtime</p>
-          </div>
-          <div className="stat-card text-center">
-            <Shield className="w-5 h-5 text-success mx-auto mb-2" />
-            <p className="text-2xl font-bold">
-              {endpoints.filter((e) => e.auth).length}
-            </p>
-            <p className="text-xs text-muted-foreground">Com auth JWT</p>
-          </div>
-          <div className="stat-card text-center">
-            <Book className="w-5 h-5 text-accent-foreground mx-auto mb-2" />
-            <p className="text-2xl font-bold">v1</p>
-            <p className="text-xs text-muted-foreground">Versão</p>
-          </div>
+      <div className="grid grid-cols-4 gap-4">
+        <div className="stat-card text-center">
+          <Code className="w-5 h-5 text-info mx-auto mb-2" />
+          <p className="text-2xl font-bold">{endpoints.length}</p>
+          <p className="text-xs text-muted-foreground">Endpoints</p>
         </div>
+        <div className="stat-card text-center">
+          <Server className="w-5 h-5 text-warning mx-auto mb-2" />
+          <p className="text-2xl font-bold">Functions</p>
+          <p className="text-xs text-muted-foreground">Runtime</p>
+        </div>
+        <div className="stat-card text-center">
+          <Shield className="w-5 h-5 text-success mx-auto mb-2" />
+          <p className="text-2xl font-bold">
+            {endpoints.filter((e) => e.auth).length}
+          </p>
+          <p className="text-xs text-muted-foreground">Com auth JWT</p>
+        </div>
+        <div className="stat-card text-center">
+          <Book className="w-5 h-5 text-accent-foreground mx-auto mb-2" />
+          <p className="text-2xl font-bold">v1</p>
+          <p className="text-xs text-muted-foreground">Versão</p>
+        </div>
+      </div>
 
-        {fullBase === null && (
-          <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
-            <Info className="w-4 h-4 mt-0.5 text-warning" />
-            <span>
-              Base URL do Supabase não configurada no ambiente. Os endpoints
-              abaixo usam o caminho relativo{" "}
-              <code className="font-mono">/functions/v1/…</code>.
-            </span>
-          </div>
-        )}
-        {fullBase !== null && (
-          <div className="rounded-lg border border-border bg-muted/40 p-3 text-sm">
-            <span className="font-mono text-xs text-muted-foreground">
-              Base URL real
-            </span>
-            <div className="font-mono text-xs break-all mt-1">{fullBase}</div>
-          </div>
-        )}
+      {fullBase === null && (
+        <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
+          <Info className="w-4 h-4 mt-0.5 text-warning" />
+          <span>
+            Base URL do Supabase não configurada no ambiente. Os endpoints
+            abaixo usam o caminho relativo{" "}
+            <code className="font-mono">/functions/v1/…</code>.
+          </span>
+        </div>
+      )}
+      {fullBase !== null && (
+        <div className="rounded-lg border border-border bg-muted/40 p-3 text-sm">
+          <span className="font-mono text-xs text-muted-foreground">
+            Base URL real
+          </span>
+          <div className="font-mono text-xs break-all mt-1">{fullBase}</div>
+        </div>
+      )}
 
-        <Tabs defaultValue="endpoints">
-          <TabsList>
-            <TabsTrigger value="endpoints">Endpoints</TabsTrigger>
-            <TabsTrigger value="auth">Autenticação</TabsTrigger>
-            <TabsTrigger value="examples">Exemplos</TabsTrigger>
-          </TabsList>
+      <Tabs defaultValue="endpoints">
+        <TabsList>
+          <TabsTrigger value="endpoints">Endpoints</TabsTrigger>
+          <TabsTrigger value="auth">Autenticação</TabsTrigger>
+          <TabsTrigger value="examples">Exemplos</TabsTrigger>
+        </TabsList>
 
-          <TabsContent value="endpoints" className="space-y-4">
-            <FilterBar
-              search={filters.search}
-              onSearchChange={setSearch}
-              searchPlaceholder="Buscar endpoint..."
-              status={methodFilter}
-              onStatusChange={setMethodFilter}
-              statusOptions={[{ value: "POST", label: "POST" }]}
-              statusLabel="Método"
-              extraFilters={[
-                {
-                  key: "category",
-                  value: categoryFilter,
-                  onChange: setCategoryFilter,
-                  options: Object.keys(categoryLabels).map((k) => ({
-                    value: k,
-                    label: categoryLabels[k],
-                  })),
-                  label: "Categoria",
-                },
-              ]}
-              hasActiveFilters={
-                hasActiveFilters ||
-                methodFilter !== "all" ||
-                categoryFilter !== "all"
-              }
-              onClearFilters={() => {
-                clearFilters();
-                setMethodFilter("all");
-                setCategoryFilter("all");
-              }}
-              totalFiltered={fullyFilteredData.length}
-              totalOriginal={endpoints.length}
-            />
+        <TabsContent value="endpoints" className="space-y-4">
+          <FilterBar
+            search={filters.search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Buscar endpoint..."
+            status={methodFilter}
+            onStatusChange={setMethodFilter}
+            statusOptions={[{ value: "POST", label: "POST" }]}
+            statusLabel="Método"
+            extraFilters={[
+              {
+                key: "category",
+                value: categoryFilter,
+                onChange: setCategoryFilter,
+                options: Object.keys(categoryLabels).map((k) => ({
+                  value: k,
+                  label: categoryLabels[k],
+                })),
+                label: "Categoria",
+              },
+            ]}
+            hasActiveFilters={
+              hasActiveFilters ||
+              methodFilter !== "all" ||
+              categoryFilter !== "all"
+            }
+            onClearFilters={() => {
+              clearFilters();
+              setMethodFilter("all");
+              setCategoryFilter("all");
+            }}
+            totalFiltered={fullyFilteredData.length}
+            totalOriginal={endpoints.length}
+          />
 
-            <div className="space-y-2">
-              {fullyFilteredData.map((e) => (
-                <div
-                  key={e.id}
-                  className="card-interactive flex items-center gap-4"
+          <div className="space-y-2">
+            {fullyFilteredData.map((e) => (
+              <div
+                key={e.id}
+                className="card-interactive flex items-center gap-4"
+              >
+                <Badge
+                  className={cn(
+                    "font-mono w-16 justify-center",
+                    methodColors[e.method],
+                  )}
                 >
-                  <Badge
-                    className={cn(
-                      "font-mono w-16 justify-center",
-                      methodColors[e.method],
-                    )}
-                  >
-                    {e.method}
-                  </Badge>
-                  <code className="flex-1 font-mono text-sm break-all">
-                    {e.path}
-                  </code>
-                  <span className="text-sm text-muted-foreground">
-                    {e.description}
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <Badge variant="outline">
-                      {categoryLabels[e.category]}
-                    </Badge>
-                    {e.auth ? (
-                      <Badge className="bg-success/15 text-success">JWT</Badge>
-                    ) : (
-                      <Badge variant="secondary">Público</Badge>
-                    )}
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() =>
-                      copyToClipboard(
-                        e.auth && fullBase
-                          ? `${fullBase}/${e.path.split("/functions/v1/")[1]}`
-                          : e.path,
-                        e.id,
-                      )
-                    }
-                  >
-                    {copied === e.id ? (
-                      <CheckCircle2 className="w-4 h-4 text-success" />
-                    ) : (
-                      <Copy className="w-4 h-4" />
-                    )}
-                  </Button>
+                  {e.method}
+                </Badge>
+                <code className="flex-1 font-mono text-sm break-all">
+                  {e.path}
+                </code>
+                <span className="text-sm text-muted-foreground">
+                  {e.description}
+                </span>
+                <div className="flex items-center gap-1">
+                  <Badge variant="outline">{categoryLabels[e.category]}</Badge>
+                  {e.auth ? (
+                    <Badge className="bg-success/15 text-success">JWT</Badge>
+                  ) : (
+                    <Badge variant="secondary">Público</Badge>
+                  )}
                 </div>
-              ))}
-            </div>
-          </TabsContent>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() =>
+                    copyToClipboard(
+                      e.auth && fullBase
+                        ? `${fullBase}/${e.path.split("/functions/v1/")[1]}`
+                        : e.path,
+                      e.id,
+                    )
+                  }
+                >
+                  {copied === e.id ? (
+                    <CheckCircle2 className="w-4 h-4 text-success" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
+                </Button>
+              </div>
+            ))}
+          </div>
+        </TabsContent>
 
-          <TabsContent value="auth" className="card-base p-6">
-            <h3 className="font-semibold mb-4">Autenticação</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Funções marcadas como{" "}
-              <Badge className="bg-success/15 text-success">JWT</Badge> exigem o
-              header Authorization com o token da sessão do usuário logado.
-              Funções <Badge variant="secondary">Público</Badge> não exigem, mas
-              só devem ser chamadas pelo front-of-front (nunca exponha
-              segredos).
-            </p>
-            <div className="bg-muted p-4 rounded-lg font-mono text-sm">
-              <p>Authorization: Bearer {"<seu_token>"}</p>
-            </div>
-            <p className="text-xs text-muted-foreground mt-3">
-              Componentes reutilizáveis no front:{" "}
-              <code className="font-mono">callFunction</code> (padrão)
-            </p>
-          </TabsContent>
+        <TabsContent value="auth" className="card-base p-6">
+          <h3 className="font-semibold mb-4">Autenticação</h3>
+          <p className="text-sm text-muted-foreground mb-4">
+            Funções marcadas como{" "}
+            <Badge className="bg-success/15 text-success">JWT</Badge> exigem o
+            header Authorization com o token da sessão do usuário logado.
+            Funções <Badge variant="secondary">Público</Badge> não exigem, mas
+            só devem ser chamadas pelo front-of-front (nunca exponha segredos).
+          </p>
+          <div className="bg-muted p-4 rounded-lg font-mono text-sm">
+            <p>Authorization: Bearer {"<seu_token>"}</p>
+          </div>
+          <p className="text-xs text-muted-foreground mt-3">
+            Componentes reutilizáveis no front:{" "}
+            <code className="font-mono">callFunction</code> (padrão)
+          </p>
+        </TabsContent>
 
-          <TabsContent value="examples" className="card-base p-6">
-            <h3 className="font-semibold mb-4">Exemplo de Requisição</h3>
-            <pre className="bg-muted p-4 rounded-lg overflow-x-auto text-sm">{`curl -X POST ${fullBase ?? "https://<ref>.supabase.co"}/predict-delays \\
+        <TabsContent value="examples" className="card-base p-6">
+          <h3 className="font-semibold mb-4">Exemplo de Requisição</h3>
+          <pre className="bg-muted p-4 rounded-lg overflow-x-auto text-sm">{`curl -X POST ${fullBase ?? "https://<ref>.supabase.co"}/predict-delays \\
   -H "Authorization: Bearer <token>" -H "apikey: <anon_key>" \\
   -H "Content-Type: application/json"`}</pre>
-          </TabsContent>
-        </Tabs>
-      </div>
-    </MainLayout>
+        </TabsContent>
+      </Tabs>
+    </div>
   );
 }

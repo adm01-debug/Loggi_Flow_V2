@@ -1,5 +1,6 @@
 // Etapa 130 — os quatro estados da tela de Coletas.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Provedores } from "@/test/estadosDeTela.mock";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
@@ -9,22 +10,21 @@ const estado = vi.hoisted(() => ({
   respostas: {} as Record<string, Resposta | Resposta[]>,
 }));
 
-vi.mock("@/components/layout/MainLayout", async () => {
-  const { Provedores } = await import("@/test/estadosDeTela.mock");
-  // O MainLayout real traz os provedores do app; o duble traz so os que a tela usa.
-  return { MainLayout: Provedores };
-});
-
 vi.mock("@/hooks/auth/useAuth", () => ({
   useAuth: () => ({ user: { id: "u1" }, profile: null, loading: false }),
-  useAuthOpcional: () => ({ user: { id: "u1" }, profile: null, loading: false }),
+  useAuthOpcional: () => ({
+    user: { id: "u1" },
+    profile: null,
+    loading: false,
+  }),
 }));
 
 vi.mock("@/integrations/supabase/client", async () => {
   const { dubleDoSupabase } = await import("@/test/estadosDeTela.mock");
   return {
     supabase: dubleDoSupabase(
-      (estado as { respostas: Record<string, Resposta | Resposta[]> }).respostas,
+      (estado as { respostas: Record<string, Resposta | Resposta[]> })
+        .respostas,
     ),
   };
 });
@@ -52,7 +52,9 @@ function renderizar() {
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter>
-        <Coletas />
+        <Provedores>
+          <Coletas />
+        </Provedores>
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -96,13 +98,18 @@ const AUXILIARES = {
 
 describe("Coletas: os quatro estados (etapa 130)", () => {
   const antes = () => {
-    for (const chave of Object.keys(estado.respostas)) delete estado.respostas[chave];
-    (globalThis as unknown as { __limparFilaDuble?: () => void }).__limparFilaDuble?.();
+    for (const chave of Object.keys(estado.respostas))
+      delete estado.respostas[chave];
+    (
+      globalThis as unknown as { __limparFilaDuble?: () => void }
+    ).__limparFilaDuble?.();
   };
   beforeEach(antes);
   afterEach(() => {
-    delete (HTMLElement.prototype as unknown as Record<string, unknown>).offsetHeight;
-    delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientHeight;
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>)
+      .offsetHeight;
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>)
+      .clientHeight;
   });
 
   it("carregando mostra o indicador de espera em vez da lista", () => {
@@ -121,8 +128,12 @@ describe("Coletas: os quatro estados (etapa 130)", () => {
       ...AUXILIARES,
     });
     renderizar();
-    expect(await screen.findByText("Erro ao carregar coletas")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /tentar novamente/i })).toBeInTheDocument();
+    expect(
+      await screen.findByText("Erro ao carregar coletas"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /tentar novamente/i }),
+    ).toBeInTheDocument();
   });
 
   it("vazio mostra o caminho para a primeira coleta", async () => {
@@ -131,7 +142,9 @@ describe("Coletas: os quatro estados (etapa 130)", () => {
       ...AUXILIARES,
     });
     renderizar();
-    expect(await screen.findByText(/Nenhuma coleta encontrada/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Nenhuma coleta encontrada/i),
+    ).toBeInTheDocument();
   });
 
   it("alerta 085 aparece quando a coleta do dia ficou sem baixa", async () => {
@@ -141,16 +154,20 @@ describe("Coletas: os quatro estados (etapa 130)", () => {
     vi.setSystemTime(new Date("2026-12-12T19:00:00"));
     Object.assign(estado.respostas, {
       coletas: {
-        data: [
-          { ...UMA_COLETA, data_prevista_coleta: "2026-12-12T10:00:00" },
-        ],
+        data: [{ ...UMA_COLETA, data_prevista_coleta: "2026-12-12T10:00:00" }],
         error: null,
       },
       ...AUXILIARES,
     });
     renderizar();
-    Object.defineProperty(HTMLElement.prototype, "offsetHeight", { value: 800, configurable: true });
-    Object.defineProperty(HTMLElement.prototype, "clientHeight", { value: 800, configurable: true });
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
+      value: 800,
+      configurable: true,
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      value: 800,
+      configurable: true,
+    });
     const alerta = await screen.findByTestId("alerta-coletas-nao-realizadas");
     expect(alerta).toHaveTextContent(/COL-2026-0001/);
     // Etapa 085 item 2: o alerta oferece o aviso por WhatsApp a transportadora.
@@ -171,8 +188,14 @@ describe("Coletas: os quatro estados (etapa 130)", () => {
      * monta. A altura e fixada antes da lista existir, entao o virtualizador ja
      * nasce com uma area de rolagem de 800 px.
      */
-    Object.defineProperty(HTMLElement.prototype, "offsetHeight", { value: 800, configurable: true });
-    Object.defineProperty(HTMLElement.prototype, "clientHeight", { value: 800, configurable: true });
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
+      value: 800,
+      configurable: true,
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      value: 800,
+      configurable: true,
+    });
     expect(await screen.findByText("COL-2026-0001")).toBeInTheDocument();
   });
 });

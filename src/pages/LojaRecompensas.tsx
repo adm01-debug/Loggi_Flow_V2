@@ -5,7 +5,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -236,283 +235,275 @@ export default function LojaRecompensas() {
 
   if (isLoading) {
     return (
-      <MainLayout>
-        <div className="flex min-h-[50vh] items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      </MainLayout>
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
     );
   }
 
   if (isError) {
     return (
-      <MainLayout>
-        <div className="flex min-h-[50vh] items-center justify-center">
-          <ErrorState
-            title="Erro ao carregar loja de recompensas"
-            description={
-              error?.message ||
-              "Não foi possível carregar as recompensas. Tente novamente."
-            }
-            onRetry={() => window.location.reload()}
-            error={error}
-          />
-        </div>
-      </MainLayout>
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <ErrorState
+          title="Erro ao carregar loja de recompensas"
+          description={
+            error?.message ||
+            "Não foi possível carregar as recompensas. Tente novamente."
+          }
+          onRetry={() => window.location.reload()}
+          error={error}
+        />
+      </div>
     );
   }
 
   if (rewardItems.length === 0) {
     return (
-      <MainLayout>
-        <div className="flex min-h-[50vh] items-center justify-center">
-          <EmptyState
-            variant="data"
-            title="Nenhuma recompensa disponível"
-            description="Ainda não há recompensas cadastradas na loja."
-          />
-        </div>
-      </MainLayout>
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <EmptyState
+          variant="data"
+          title="Nenhuma recompensa disponível"
+          description="Ainda não há recompensas cadastradas na loja."
+        />
+      </div>
     );
   }
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="Loja de Recompensas"
-          description="Troque suas moedas por prêmios"
-          icon={ShoppingCart}
-          actions={
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-coins/15 text-coins">
-              <Coins className="w-5 h-5" />
-              <span className="font-bold text-lg">{coins}</span>
-              <span className="text-sm">moedas</span>
-            </div>
-          }
-        />
-
-        {!gamificacaoAtiva && (
-          <div className="rounded-lg border border-warning/40 bg-warning/5 px-4 py-3 text-sm">
-            Gamificação desativada em Configurações: o saldo e o histórico
-            continuam visíveis, mas novos resgates estão suspensos.
+    <div className="space-y-6">
+      <PageHeader
+        title="Loja de Recompensas"
+        description="Troque suas moedas por prêmios"
+        icon={ShoppingCart}
+        actions={
+          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-coins/15 text-coins">
+            <Coins className="w-5 h-5" />
+            <span className="font-bold text-lg">{coins}</span>
+            <span className="text-sm">moedas</span>
           </div>
-        )}
+        }
+      />
 
-        <Tabs value={tab} onValueChange={setTab}>
-          <TabsList>
-            <TabsTrigger value="all">Todos</TabsTrigger>
-            <TabsTrigger value="alimentacao">Alimentação</TabsTrigger>
-            <TabsTrigger value="vestuario">Vestuário</TabsTrigger>
-            <TabsTrigger value="tecnologia">Tecnologia</TabsTrigger>
-            <TabsTrigger value="experiencia">Experiências</TabsTrigger>
-            <TabsTrigger value="historico">
-              <History className="w-4 h-4 mr-1" />
-              Meus Resgates
-            </TabsTrigger>
-            {isAdmin && (
-              <TabsTrigger value="entregas">
-                <PackageCheck className="w-4 h-4 mr-1" />
-                Entregas
-              </TabsTrigger>
-            )}
-          </TabsList>
-        </Tabs>
-
-        <FilterBar
-          search={filters.search}
-          onSearchChange={setSearch}
-          searchPlaceholder="Buscar recompensas..."
-          extraFilters={[
-            {
-              key: "rarity",
-              label: "Raridade",
-              value: (filters.rarity as string) || "all",
-              options: [
-                { value: "common", label: "Comum" },
-                { value: "rare", label: "Raro" },
-                { value: "epic", label: "Épico" },
-                { value: "legendary", label: "Lendário" },
-              ],
-              onChange: (v) => setFilter("rarity", v === "all" ? undefined : v),
-            },
-            {
-              key: "available",
-              label: "Disponível",
-              value: availabilityFilter,
-              options: [
-                { value: "yes", label: "Disponível" },
-                { value: "no", label: "Indisponível" },
-              ],
-              onChange: setAvailabilityFilter,
-            },
-          ]}
-          onClearFilters={handleClearFilters}
-          hasActiveFilters={hasActiveFilters || availabilityFilter !== "all"}
-          totalFiltered={sortedData.length}
-          totalOriginal={tabFiltered.length}
-        />
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => toggleSort("coins_cost")}
-            className="gap-1"
-          >
-            Preço <SortIcon dir={getSortDirection("coins_cost")} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => toggleSort("rarity")}
-            className="gap-1"
-          >
-            Raridade <SortIcon dir={getSortDirection("rarity")} />
-          </Button>
+      {!gamificacaoAtiva && (
+        <div className="rounded-lg border border-warning/40 bg-warning/5 px-4 py-3 text-sm">
+          Gamificação desativada em Configurações: o saldo e o histórico
+          continuam visíveis, mas novos resgates estão suspensos.
         </div>
+      )}
 
-        {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {pagination.paginatedData.map((r, i) => {
-              const Icon = iconMap[r.icon] || Gift;
-              const canAfford = coins >= r.coins_cost;
-              const semEstoque = r.stock !== null && r.stock <= 0;
-              return (
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="all">Todos</TabsTrigger>
+          <TabsTrigger value="alimentacao">Alimentação</TabsTrigger>
+          <TabsTrigger value="vestuario">Vestuário</TabsTrigger>
+          <TabsTrigger value="tecnologia">Tecnologia</TabsTrigger>
+          <TabsTrigger value="experiencia">Experiências</TabsTrigger>
+          <TabsTrigger value="historico">
+            <History className="w-4 h-4 mr-1" />
+            Meus Resgates
+          </TabsTrigger>
+          {isAdmin && (
+            <TabsTrigger value="entregas">
+              <PackageCheck className="w-4 h-4 mr-1" />
+              Entregas
+            </TabsTrigger>
+          )}
+        </TabsList>
+      </Tabs>
+
+      <FilterBar
+        search={filters.search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Buscar recompensas..."
+        extraFilters={[
+          {
+            key: "rarity",
+            label: "Raridade",
+            value: (filters.rarity as string) || "all",
+            options: [
+              { value: "common", label: "Comum" },
+              { value: "rare", label: "Raro" },
+              { value: "epic", label: "Épico" },
+              { value: "legendary", label: "Lendário" },
+            ],
+            onChange: (v) => setFilter("rarity", v === "all" ? undefined : v),
+          },
+          {
+            key: "available",
+            label: "Disponível",
+            value: availabilityFilter,
+            options: [
+              { value: "yes", label: "Disponível" },
+              { value: "no", label: "Indisponível" },
+            ],
+            onChange: setAvailabilityFilter,
+          },
+        ]}
+        onClearFilters={handleClearFilters}
+        hasActiveFilters={hasActiveFilters || availabilityFilter !== "all"}
+        totalFiltered={sortedData.length}
+        totalOriginal={tabFiltered.length}
+      />
+
+      <div className="flex items-center gap-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => toggleSort("coins_cost")}
+          className="gap-1"
+        >
+          Preço <SortIcon dir={getSortDirection("coins_cost")} />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => toggleSort("rarity")}
+          className="gap-1"
+        >
+          Raridade <SortIcon dir={getSortDirection("rarity")} />
+        </Button>
+      </div>
+
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {pagination.paginatedData.map((r, i) => {
+            const Icon = iconMap[r.icon] || Gift;
+            const canAfford = coins >= r.coins_cost;
+            const semEstoque = r.stock !== null && r.stock <= 0;
+            return (
+              <div
+                key={r.id}
+                className={cn(
+                  "card-interactive relative overflow-hidden",
+                  !r.available && "opacity-50",
+                )}
+                style={{ animationDelay: `${i * 50}ms` }}
+              >
                 <div
-                  key={r.id}
                   className={cn(
-                    "card-interactive relative overflow-hidden",
-                    !r.available && "opacity-50",
+                    "absolute inset-0 bg-gradient-to-br opacity-10",
+                    rarityColors[r.rarity],
                   )}
-                  style={{ animationDelay: `${i * 50}ms` }}
-                >
-                  <div
-                    className={cn(
-                      "absolute inset-0 bg-gradient-to-br opacity-10",
-                      rarityColors[r.rarity],
-                    )}
-                  />
-                  <div className="relative p-4">
-                    <div className="flex items-start gap-3">
-                      <div
-                        className={cn(
-                          "p-3 rounded-xl bg-gradient-to-br text-white",
-                          rarityColors[r.rarity],
-                        )}
-                      >
-                        <Icon className="w-6 h-6" />
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold">{r.name}</h3>
-                        <p className="text-sm text-muted-foreground">
-                          {r.description}
-                        </p>
-                        {r.stock !== null && (
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Estoque: {r.stock}
-                          </p>
-                        )}
-                      </div>
+                />
+                <div className="relative p-4">
+                  <div className="flex items-start gap-3">
+                    <div
+                      className={cn(
+                        "p-3 rounded-xl bg-gradient-to-br text-white",
+                        rarityColors[r.rarity],
+                      )}
+                    >
+                      <Icon className="w-6 h-6" />
                     </div>
-                    <div className="flex items-center justify-between mt-4">
-                      <div className="flex items-center gap-1 text-coins">
-                        <Coins className="w-4 h-4" />
-                        <span className="font-bold">{r.coins_cost}</span>
-                      </div>
-                      <Button
-                        size="sm"
-                        disabled={
-                          !gamificacaoAtiva ||
-                          !r.available ||
-                          semEstoque ||
-                          !canAfford ||
-                          redeemMutation.isPending
-                        }
-                        onClick={() => handleRedeem(r)}
-                      >
-                        {(() => {
-                          if (!gamificacaoAtiva) return "Resgates pausados";
-                          if (!r.available) return "Indisponível";
-                          if (semEstoque) return "Sem estoque";
-                          if (!canAfford) return "Sem moedas";
-                          return "Resgatar";
-                        })()}
-                      </Button>
+                    <div className="flex-1">
+                      <h3 className="font-semibold">{r.name}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {r.description}
+                      </p>
+                      {r.stock !== null && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Estoque: {r.stock}
+                        </p>
+                      )}
                     </div>
                   </div>
+                  <div className="flex items-center justify-between mt-4">
+                    <div className="flex items-center gap-1 text-coins">
+                      <Coins className="w-4 h-4" />
+                      <span className="font-bold">{r.coins_cost}</span>
+                    </div>
+                    <Button
+                      size="sm"
+                      disabled={
+                        !gamificacaoAtiva ||
+                        !r.available ||
+                        semEstoque ||
+                        !canAfford ||
+                        redeemMutation.isPending
+                      }
+                      onClick={() => handleRedeem(r)}
+                    >
+                      {(() => {
+                        if (!gamificacaoAtiva) return "Resgates pausados";
+                        if (!r.available) return "Indisponível";
+                        if (semEstoque) return "Sem estoque";
+                        if (!canAfford) return "Sem moedas";
+                        return "Resgatar";
+                      })()}
+                    </Button>
+                  </div>
                 </div>
-              );
-            })}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {!isLoading &&
+        sortedData.length === 0 &&
+        tab !== "historico" &&
+        tab !== "entregas" && (
+          <div className="flex flex-col items-center py-12">
+            <ShoppingCart className="w-12 h-12 text-muted-foreground/30 mb-4" />
+            <p className="text-muted-foreground">
+              Nenhuma recompensa encontrada
+            </p>
           </div>
         )}
 
-        {!isLoading &&
-          sortedData.length === 0 &&
-          tab !== "historico" &&
-          tab !== "entregas" && (
-            <div className="flex flex-col items-center py-12">
-              <ShoppingCart className="w-12 h-12 text-muted-foreground/30 mb-4" />
-              <p className="text-muted-foreground">
-                Nenhuma recompensa encontrada
-              </p>
-            </div>
-          )}
+      {tab === "historico" && <RewardPurchaseHistory />}
+      {tab === "entregas" && <RewardDeliveryManager />}
+      {sortedData.length > 0 && (
+        <Pagination
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          pageSize={pagination.pageSize}
+          totalItems={pagination.totalItems}
+          startIndex={pagination.startIndex}
+          endIndex={pagination.endIndex}
+          hasNextPage={pagination.hasNextPage}
+          hasPrevPage={pagination.hasPrevPage}
+          pageSizeOptions={pagination.pageSizeOptions}
+          onPageChange={pagination.setPage}
+          onPageSizeChange={pagination.setPageSize}
+          onNextPage={pagination.nextPage}
+          onPrevPage={pagination.prevPage}
+          onFirstPage={pagination.firstPage}
+          onLastPage={pagination.lastPage}
+        />
+      )}
 
-        {tab === "historico" && <RewardPurchaseHistory />}
-        {tab === "entregas" && <RewardDeliveryManager />}
-        {sortedData.length > 0 && (
-          <Pagination
-            currentPage={pagination.currentPage}
-            totalPages={pagination.totalPages}
-            pageSize={pagination.pageSize}
-            totalItems={pagination.totalItems}
-            startIndex={pagination.startIndex}
-            endIndex={pagination.endIndex}
-            hasNextPage={pagination.hasNextPage}
-            hasPrevPage={pagination.hasPrevPage}
-            pageSizeOptions={pagination.pageSizeOptions}
-            onPageChange={pagination.setPage}
-            onPageSizeChange={pagination.setPageSize}
-            onNextPage={pagination.nextPage}
-            onPrevPage={pagination.prevPage}
-            onFirstPage={pagination.firstPage}
-            onLastPage={pagination.lastPage}
-          />
-        )}
-
-        <Dialog open={confirmDialog} onOpenChange={setConfirmDialog}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Confirmar Resgate</DialogTitle>
-              <DialogDescription>
-                Deseja resgatar {selectedReward?.name} por{" "}
-                {selectedReward?.coins_cost} moedas?
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setConfirmDialog(false)}>
-                Cancelar
-              </Button>
-              <Button
-                onClick={() =>
-                  selectedReward && redeemMutation.mutate(selectedReward)
-                }
-                disabled={redeemMutation.isPending}
-              >
-                {redeemMutation.isPending && (
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                )}
-                Confirmar
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
-    </MainLayout>
+      <Dialog open={confirmDialog} onOpenChange={setConfirmDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirmar Resgate</DialogTitle>
+            <DialogDescription>
+              Deseja resgatar {selectedReward?.name} por{" "}
+              {selectedReward?.coins_cost} moedas?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmDialog(false)}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={() =>
+                selectedReward && redeemMutation.mutate(selectedReward)
+              }
+              disabled={redeemMutation.isPending}
+            >
+              {redeemMutation.isPending && (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              )}
+              Confirmar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

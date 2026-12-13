@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Map, Search } from "lucide-react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Input } from "@/components/ui/input";
@@ -56,7 +55,7 @@ export default function MapaSite() {
   const total = grupos.reduce((acc, g) => acc + g.itens.length, 0);
 
   return (
-    <MainLayout>
+    <>
       <PageHeader
         as="h1"
         title="Mapa do sistema"
@@ -134,7 +133,6 @@ export default function MapaSite() {
           ))}
         </div>
       )}
-
-    </MainLayout>
+    </>
   );
 }

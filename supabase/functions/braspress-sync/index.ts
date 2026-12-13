@@ -28,6 +28,7 @@ import {
   PREFIXO_FLAGS_CARRIER,
 } from "../_shared/carrierFlags.ts";
 import type { FeatureFlagRow } from "../_shared/featureFlags.ts";
+import { planejarOcorrencias } from "../_shared/carrierOcorrenciasSync.ts";
 import {
   chaveDoEvento,
   conhecimentosCrusDaResposta,
@@ -51,22 +52,19 @@ interface LinhaDaFila {
   ultimo_evento_em: string | null;
   cancelado_em: string | null;
   created_at: string | null;
-  entrega:
-    | {
-      nf_remessa: string | null;
-      numero_entrega: string | null;
-      previsao_entrega: string | null;
-      data_entrega_efetiva: string | null;
-      cliente: { cnpj: string | null } | { cnpj: string | null }[] | null;
-    }
-    | {
-      nf_remessa: string | null;
-      numero_entrega: string | null;
-      previsao_entrega: string | null;
-      data_entrega_efetiva: string | null;
-      cliente: { cnpj: string | null } | { cnpj: string | null }[] | null;
-    }[]
-    | null;
+  entrega: EntregaDaLinha | EntregaDaLinha[] | null;
+}
+
+/** Entrega embutida na fila. `valor_nf` alimenta a indenizacao (etapa 103). */
+interface EntregaDaLinha {
+  id: string;
+  cliente_id: string | null;
+  valor_nf: number | null;
+  nf_remessa: string | null;
+  numero_entrega: string | null;
+  previsao_entrega: string | null;
+  data_entrega_efetiva: string | null;
+  cliente: { cnpj: string | null } | { cnpj: string | null }[] | null;
 }
 
 function primeiro<T>(valor: T | T[] | null | undefined): T | null {
@@ -147,6 +145,115 @@ async function carregarFlags(
   }
 }
 
+interface PlanoAplicado {
+  abertas: number;
+  fechadas: number;
+  reversa: boolean;
+}
+
+/**
+ * Fase 6 do plano Braspress (etapas 093, 094 e 102): depois de sincronizar, a
+ * excecao que veio no evento vira ocorrencia na fila e, quando o frete volta a
+ * andar, a ocorrencia antiga fecha sozinha.
+ */
+async function aplicarPlanoDeOcorrencias(
+  // deno-lint-ignore no-explicit-any
+  supabase: any,
+  entrada: {
+    entregaId: string;
+    clienteId: string | null;
+    valorNf: number | null;
+    fase: FaseCanonica | null;
+    faseAnterior: FaseCanonica | null;
+    descricaoDoEvento: string | null;
+  },
+): Promise<PlanoAplicado> {
+  const vazio: PlanoAplicado = { abertas: 0, fechadas: 0, reversa: false };
+
+  const { data: abertas, error: erroAbertas } = await supabase
+    .from("ocorrencias")
+    .select("id, tipo_ocorrencia, acao_tomada")
+    .eq("entrega_id", entrada.entregaId)
+    .eq("resolvida", false);
+  if (erroAbertas) {
+    log.warn("[braspress-sync] Falha ao ler ocorrencias abertas", {
+      entregaId: entrada.entregaId,
+      erro: erroAbertas.message,
+    });
+    return vazio;
+  }
+
+  const plano = planejarOcorrencias({
+    entregaId: entrada.entregaId,
+    clienteId: entrada.clienteId,
+    fase: entrada.fase,
+    faseAnterior: entrada.faseAnterior,
+    descricaoDoEvento: entrada.descricaoDoEvento,
+    transportadora: "Braspress",
+    valorNf: entrada.valorNf,
+    abertas: (abertas ?? []) as Array<{
+      id: string;
+      tipo_ocorrencia: string;
+      acao_tomada: string | null;
+    }>,
+  });
+
+  const aplicado: PlanoAplicado = { ...vazio };
+
+  if (plano.abrir) {
+    const { error: erroAbrir } = await supabase.from("ocorrencias").insert(plano.abrir);
+    if (erroAbrir) {
+      log.warn("[braspress-sync] Falha ao abrir ocorrencia automatica", {
+        entregaId: entrada.entregaId,
+        erro: erroAbrir.message,
+      });
+    } else {
+      aplicado.abertas += 1;
+    }
+  }
+
+  for (const fechamento of plano.fechar) {
+    const { error: erroFechar } = await supabase
+      .from("ocorrencias")
+      .update({
+        resolvida: true,
+        data_resolucao: new Date().toISOString(),
+        acao_tomada: fechamento.acao_tomada,
+      })
+      .eq("id", fechamento.id);
+    if (erroFechar) {
+      log.warn("[braspress-sync] Falha ao fechar ocorrencia", {
+        ocorrenciaId: fechamento.id,
+        erro: erroFechar.message,
+      });
+    } else {
+      aplicado.fechadas += 1;
+    }
+  }
+
+  if (plano.reversa) {
+    const { error: erroReversa } = await supabase
+      .from("logistica_reversa")
+      .insert(plano.reversa);
+    if (erroReversa) {
+      log.warn("[braspress-sync] Falha ao abrir logistica reversa", {
+        entregaId: entrada.entregaId,
+        erro: erroReversa.message,
+      });
+    } else {
+      aplicado.reversa = true;
+    }
+  }
+
+  log.info("[braspress-sync] Ocorrencias", {
+    entregaId: entrada.entregaId,
+    motivo: plano.motivo,
+    ...aplicado,
+  });
+
+  return aplicado;
+}
+
 export const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -222,7 +329,7 @@ export const handler = async (req: Request): Promise<Response> => {
     const { data: fila, error: erroFila } = await supabase
       .from("envios_transportadora")
       .select(
-        "id, prazo_previsto, status_normalizado, ultimo_evento_em, cancelado_em, created_at, entrega:entregas!inner(nf_remessa, numero_entrega, previsao_entrega, data_entrega_efetiva, cliente:clientes(cnpj))",
+        "id, prazo_previsto, status_normalizado, ultimo_evento_em, cancelado_em, created_at, entrega:entregas!inner(id, cliente_id, valor_nf, nf_remessa, numero_entrega, previsao_entrega, data_entrega_efetiva, cliente:clientes(cnpj))",
       )
       .in("transportadora_id", ids)
       .is("deleted_at", null)
@@ -230,7 +337,11 @@ export const handler = async (req: Request): Promise<Response> => {
       .limit(limite * 4);
     if (erroFila) throw erroFila;
 
-    const envios = ((fila ?? []) as unknown as LinhaDaFila[]).map(paraEnvio);
+    const linhasDaFila = (fila ?? []) as unknown as LinhaDaFila[];
+    const envios = linhasDaFila.map(paraEnvio);
+    const linhaPorEnvio = new Map<string, LinhaDaFila>(
+      linhasDaFila.map((linha) => [linha.id, linha]),
+    );
     const lote = selecionarLote(envios, new Date(), limite);
 
     const resultado = {
@@ -239,6 +350,9 @@ export const handler = async (req: Request): Promise<Response> => {
       consultados: 0,
       atualizados: 0,
       eventosNovos: 0,
+      ocorrenciasAbertas: 0,
+      ocorrenciasFechadas: 0,
+      reversasAbertas: 0,
       erros: 0,
       parados: lote.parados.map((decisao) => ({
         envioId: decisao.envioId,
@@ -383,6 +497,21 @@ export const handler = async (req: Request): Promise<Response> => {
         });
       } else {
         resultado.atualizados += 1;
+      }
+
+      const entregaDaLinha = primeiro(linhaPorEnvio.get(envio.id)?.entrega ?? null);
+      if (entregaDaLinha) {
+        const ocorrencias = await aplicarPlanoDeOcorrencias(supabase, {
+          entregaId: entregaDaLinha.id,
+          clienteId: entregaDaLinha.cliente_id,
+          valorNf: entregaDaLinha.valor_nf,
+          fase: atualizacao.statusNormalizado,
+          faseAnterior: envio.statusNormalizado ?? null,
+          descricaoDoEvento: atualizacao.ultimoEventoDescricao,
+        });
+        resultado.ocorrenciasAbertas += ocorrencias.abertas;
+        resultado.ocorrenciasFechadas += ocorrencias.fechadas;
+        if (ocorrencias.reversa) resultado.reversasAbertas += 1;
       }
 
       log.info("[braspress-sync] Envio sincronizado", {

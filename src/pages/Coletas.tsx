@@ -9,7 +9,6 @@ import {
 } from "@/lib/rodonaves/coletasNaoRealizadas";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
 import { useWhatsAppNotification } from "@/hooks/notifications/useWhatsAppNotification";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -222,7 +221,10 @@ export default function Coletas() {
       setPickupToDelete(null);
       // Etapa 073: a exclusao e logica (deleted_at), entao o aviso oferece desfazer.
       toast.success("Coleta movida para lixeira!", {
-        action: { label: "Desfazer", onClick: () => restoreColetaMut.mutate(id) },
+        action: {
+          label: "Desfazer",
+          onClick: () => restoreColetaMut.mutate(id),
+        },
         duration: 10_000,
       });
     },
@@ -467,17 +469,17 @@ export default function Coletas() {
 
   if (loading) {
     return (
-      <MainLayout>
+      <>
         <div className="flex min-h-[60vh] items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
-      </MainLayout>
+      </>
     );
   }
 
   if (isError) {
     return (
-      <MainLayout>
+      <>
         <div className="flex min-h-[60vh] items-center justify-center">
           <ErrorState
             title="Erro ao carregar coletas"
@@ -489,12 +491,12 @@ export default function Coletas() {
             error={error}
           />
         </div>
-      </MainLayout>
+      </>
     );
   }
 
   return (
-    <MainLayout>
+    <>
       <div className="space-y-8 pb-20">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <motion.div
@@ -1131,10 +1133,7 @@ export default function Coletas() {
                 <p className="text-muted-foreground font-medium">
                   Nenhuma coleta encontrada
                 </p>
-                <Button
-                  variant="link"
-                  onClick={clearFilters}
-                >
+                <Button variant="link" onClick={clearFilters}>
                   Limpar filtros
                 </Button>
               </div>
@@ -1197,6 +1196,6 @@ export default function Coletas() {
           abrirDialogo("editar");
         }}
       />
-    </MainLayout>
+    </>
   );
 }

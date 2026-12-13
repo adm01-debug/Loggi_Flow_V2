@@ -349,35 +349,72 @@ Ainda aberto nesta fase:
 
 | #   | Etapa                               | O que fazer                                                                                  | Pronto quando                         |
 | --- | ----------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------- |
-| 093 | Ocorrência automática               | Evento de exceção abre registro em `ocorrencias` com tipo e prazo                            | Fila espelha as exceções              |
-| 094 | Fechar sozinho                      | Ocorrência fecha quando o envio volta ao normal                                              | Sem ocorrência órfã                   |
-| 095 | Ações por tipo                      | Ausente → reagendar; endereço → confirmar; recusa → devolução; avaria/extravio → indenização | Próximo passo em 1 clique             |
-| 096 | E-mail ao SAC                       | Gerar e-mail para `sac@` ou `ws.ocorrencias@` com NF, CT-e e pedido                          | Abertura de chamado sem digitar       |
-| 097 | Pedido de comprovante               | Na entrega, enviar pedido de comprovante ao SAC (API não tem)                                | Pedido sai sozinho                    |
+| 093 | ✅ Ocorrência automática            | Evento de exceção abre registro em `ocorrencias` com tipo e prazo                            | Fila espelha as exceções              |
+| 094 | ✅ Fechar sozinho                   | Ocorrência fecha quando o envio volta ao normal                                              | Sem ocorrência órfã                   |
+| 095 | ✅ Ações por tipo                   | Ausente → reagendar; endereço → confirmar; recusa → devolução; avaria/extravio → indenização | Próximo passo em 1 clique             |
+| 096 | ✅ E-mail ao SAC                       | Gerar e-mail para `sac@` ou `ws.ocorrencias@` com NF, CT-e e pedido                          | Abertura de chamado sem digitar       |
+| 097 | ✅ Pedido de comprovante               | Na entrega, enviar pedido de comprovante ao SAC (API não tem)                                | Pedido sai sozinho                    |
 | 098 | Caixa de entrada do SAC `[AVALIAR]` | Ler respostas do SAC (Gmail/IMAP) e anexar comprovante à entrega                             | Comprovante chega sem download manual |
-| 099 | Comprovante no Storage              | Guardar arquivo e recebedor; link assinado                                                   | Entrega mostra comprovante            |
+| 099 | ✅ Comprovante no Storage              | Guardar arquivo e recebedor; link assinado                                                   | Entrega mostra comprovante            |
 | 100 | Comprovante via portal `[AVALIAR]`  | Avaliar baixar do portal do cliente Braspress (login)                                        | Decisão registrada                    |
-| 101 | Validação do comprovante            | Reaproveitar `ocr-receipt-processor`                                                         | Divergência de recebedor alerta       |
-| 102 | Devolução                           | Recusa/devolução cria `logistica_reversa`                                                    | Devolução não depende de alguém notar |
-| 103 | Indenização                         | Extravio/avaria abre processo com valor da NF e prazo                                        | Nenhum extravio sem pedido            |
-| 104 | WhatsApp operacional                | Mensagem pronta para o WhatsApp da Braspress com os dados do frete                           | Contato em 1 clique                   |
-| 105 | Prazo de resposta                   | Cronometrar resposta do SAC por ocorrência                                                   | Indicador de atendimento Braspress    |
+| 101 | ✅ Validação do comprovante            | Reaproveitar `ocr-receipt-processor`                                                         | Divergência de recebedor alerta       |
+| 102 | ✅ Devolução                        | Recusa/devolução cria `logistica_reversa`                                                    | Devolução não depende de alguém notar |
+| 103 | ✅ Indenização                      | Extravio/avaria abre processo com valor da NF e prazo                                        | Nenhum extravio sem pedido            |
+| 104 | ✅ WhatsApp operacional                | Mensagem pronta para o WhatsApp da Braspress com os dados do frete                           | Contato em 1 clique                   |
+| 105 | ✅ Prazo de resposta                | Cronometrar resposta do SAC por ocorrência                                                   | Indicador de atendimento Braspress    |
 | 106 | Comprovante por API `[BRP]`         | Perguntar se existe API/EDI de comprovante não documentada                                   | Resposta registrada                   |
+
+**Entregue (093, 094, 095, 102, 103, 105).** Regra implementada em
+`supabase/functions/_shared/ocorrenciasAutomaticas.ts` e aplicada pelo plano de
+`supabase/functions/_shared/carrierOcorrenciasSync.ts`, chamado pela
+`supabase/functions/braspress-sync/index.ts` (`aplicarPlanoDeOcorrencias`): a
+fase de exceção abre a ocorrência uma vez só, a volta do frete ao normal fecha as
+abertas preservando o texto anterior, recusa/devolução cria `logistica_reversa` e
+avaria/extravio registram pedido de indenização com valor da NF e prazo de 30
+dias. UI em `src/components/ocorrencias/ProximoPasso.tsx` (próximo passo + prazo
+do SAC por tipo) usado por `src/pages/Ocorrencias.tsx`. Cobertura: 25 testes deno
+(`ocorrenciasAutomaticas.test.ts`, `carrierOcorrenciasSync.test.ts`) + 4 testes do
+componente (`ProximoPasso.test.tsx`).
+
+**Entregue (096, 097, 104).** `supabase/functions/_shared/contatoSac.ts` monta o
+e-mail de chamado (pedido, NF, chave NF-e, CT-e, volumes, peso, valor) e o pedido
+de comprovante de entrega, com prazo por tipo, e a mensagem de WhatsApp
+operacional. A ficha da ocorrência expõe `src/components/ocorrencias/AcoesDeContato.tsx`
+(e-mail, pedido de comprovante, WhatsApp e copiar) — o destinatário é escolhido no
+cliente de e-mail/WhatsApp porque a etapa 012 (contatos em `transportadoras`)
+ainda depende de coluna nova. Cobertura: 9 testes deno (`contatoSac.test.ts`) +
+3 testes do componente (`AcoesDeContato.test.tsx`).
+
+**Entregue (099, 101).** `src/components/shipping/DeliveryReceiptUpload.tsx`
+grava o arquivo no Storage, vincula em `entregas.comprovante_entrega_url` + recebedor
+e chama a `ocr-receipt-processor` (`supabase/functions/ocr-receipt-processor`) atrás
+da flag `ocr_comprovante_enabled`; usado em `src/pages/KanbanEntregas.tsx` e em
+`ExpeditionDetailsDialog`. Cobertura: `DeliveryReceiptUploadOcrFlag.test.tsx`.
 
 ## Fase 7 — Coleta Braspress sem API (107–116)
 
 | #   | Etapa                               | O que fazer                                                     | Pronto quando                       |
 | --- | ----------------------------------- | --------------------------------------------------------------- | ----------------------------------- |
 | 107 | Como a filial recebe coleta `[BRP]` | Confirmar canal (portal, e-mail, WhatsApp, janela de corte)     | Regra registrada                    |
-| 108 | Pedido de coleta gerado             | Montar pedido com remetente, volumes, peso, cubagem, NF, janela | Dados completos sem digitar         |
+| 108 | ✅ Pedido de coleta gerado             | Montar pedido com remetente, volumes, peso, cubagem, NF, janela | Dados completos sem digitar         |
 | 109 | Envio automático                    | Mandar por e-mail/WhatsApp ao canal da etapa 107, atrás de flag | Pedido sai sozinho após faturamento |
-| 110 | Agrupar o dia                       | Juntar pedidos do mesmo dia numa coleta                         | Uma solicitação por dia             |
+| 110 | ✅ Agrupar o dia                       | Juntar pedidos do mesmo dia numa coleta                         | Uma solicitação por dia             |
 | 111 | Confirmação                         | Ler resposta (e-mail/WhatsApp) e marcar coleta confirmada       | Status de coleta real               |
-| 112 | Coleta não feita                    | Sem evento "coletado" até o fim do dia → alerta                 | Esquecimento percebido no mesmo dia |
+| 112 | ✅ Coleta não feita                    | Sem evento "coletado" até o fim do dia → alerta                 | Esquecimento percebido no mesmo dia |
 | 113 | Calendário                          | Coletas Braspress no `CalendarioLogistico`                      | Expedição vê a semana               |
 | 114 | Coleta via portal `[AVALIAR]`       | Avaliar automação do portal web (login)                         | Decisão registrada                  |
 | 115 | API de coleta `[BRP]`               | Pedir API de coleta (não documentada)                           | Resposta registrada                 |
 | 116 | Etiqueta Braspress `[BRP]`          | Confirmar padrão de etiqueta/código de barras exigido           | Etiqueta aceita pela filial         |
+
+**Entregue (108, 110, 112).** `supabase/functions/_shared/pedidoColeta.ts` monta o
+pedido de coleta (remetente, endereço, contato, volumes, peso, cubagem, NFs, data e
+janela), agrupa os pedidos do mesmo dia na mesma transportadora num só
+(`agruparPedidosDoDia`) e detecta coleta que não aconteceu até o fim do dia
+previsto (`coletaNaoFeita`, fuso de São Paulo). A ficha da coleta exibe
+`src/components/coletas/PedidoDeColeta.tsx` (e-mail, WhatsApp, copiar e o aviso de
+coleta não realizada). Cobertura: 7 testes deno (`pedidoColeta.test.ts`) + 4 testes
+do componente (`PedidoDeColeta.test.tsx`). Etapa 109 (envio automático) depende da
+decisão da 107 (canal da filial) e continua pendente.
 
 ## Fase 8 — Financeiro e conciliação Braspress (117–128)
 

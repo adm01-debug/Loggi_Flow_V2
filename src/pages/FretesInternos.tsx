@@ -26,7 +26,6 @@ import {
   Loader2,
   Star,
 } from "lucide-react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -352,442 +351,422 @@ export default function FretesInternos() {
 
   if (error)
     return (
-      <MainLayout>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <ErrorState
-            title="Erro ao carregar fretes internos"
-            description={
-              error?.message ||
-              "Não foi possível carregar fretes internos. Tente novamente."
-            }
-            error={error}
-            onRetry={() => refetch()}
-          />
-        </div>
-      </MainLayout>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <ErrorState
+          title="Erro ao carregar fretes internos"
+          description={
+            error?.message ||
+            "Não foi possível carregar fretes internos. Tente novamente."
+          }
+          error={error}
+          onRetry={() => refetch()}
+        />
+      </div>
     );
 
   return (
-    <MainLayout>
-        <div className="space-y-6">
-          <PageHeader
-            as="h1"
-            title="Fretes Internos"
-            description="Gerencie as movimentações e transportes internos entre suas unidades."
+    <div className="space-y-6">
+      <PageHeader
+        as="h1"
+        title="Fretes Internos"
+        description="Gerencie as movimentações e transportes internos entre suas unidades."
+        icon={Truck}
+        actions={
+          <Button
+            onClick={() => {
+              setForm(emptyForm);
+              setIsCreateOpen();
+            }}
+            size="sm"
+            className="gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            Novo
+          </Button>
+        }
+      />
+
+      <StaggeredContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <StaggeredItem>
+          <StatsCard
+            title="Total"
+            value={stats.total}
             icon={Truck}
-            actions={
-              <Button
-                onClick={() => {
-                  setForm(emptyForm);
-                  setIsCreateOpen();
-                }}
-                size="sm"
-                className="gap-2"
-              >
-                <Plus className="w-4 h-4" />
-                Novo
-              </Button>
-            }
+            color="primary"
           />
-
-          <StaggeredContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <StaggeredItem>
-              <StatsCard
-                title="Total"
-                value={stats.total}
-                icon={Truck}
-                color="primary"
-              />
-            </StaggeredItem>
-            <StaggeredItem>
-              <StatsCard
-                title="Pendentes"
-                value={stats.pendentes}
-                icon={Clock}
-                color="warning"
-              />
-            </StaggeredItem>
-            <StaggeredItem>
-              <StatsCard
-                title="Em Trânsito"
-                value={stats.transito}
-                icon={Truck}
-                color="info"
-              />
-            </StaggeredItem>
-            <StaggeredItem>
-              <StatsCard
-                title="Entregues"
-                value={stats.entregues}
-                icon={CheckCircle2}
-                color="success"
-              />
-            </StaggeredItem>
-          </StaggeredContent>
-
-          <FilterBar
-            search={filters.search}
-            onSearchChange={setSearch}
-            searchPlaceholder="Buscar fretes..."
-            status={filters.status}
-            onStatusChange={setStatus}
-            statusOptions={filterConfig.status?.options}
-            hasActiveFilters={hasActiveFilters}
-            onClearFilters={clearFilters}
-            totalFiltered={totalFiltered}
-            totalOriginal={totalOriginal}
+        </StaggeredItem>
+        <StaggeredItem>
+          <StatsCard
+            title="Pendentes"
+            value={stats.pendentes}
+            icon={Clock}
+            color="warning"
           />
+        </StaggeredItem>
+        <StaggeredItem>
+          <StatsCard
+            title="Em Trânsito"
+            value={stats.transito}
+            icon={Truck}
+            color="info"
+          />
+        </StaggeredItem>
+        <StaggeredItem>
+          <StatsCard
+            title="Entregues"
+            value={stats.entregues}
+            icon={CheckCircle2}
+            color="success"
+          />
+        </StaggeredItem>
+      </StaggeredContent>
 
-          <div className="flex items-center gap-2 text-sm">
-            <span className="text-muted-foreground">Ordenar:</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => toggleSort("created_at")}
-              className="gap-1"
-            >
-              Data <SortIcon dir={getSortDirection("created_at")} />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => toggleSort("origem")}
-              className="gap-1"
-            >
-              Origem <SortIcon dir={getSortDirection("origem")} />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => toggleSort("status")}
-              className="gap-1"
-            >
-              Status <SortIcon dir={getSortDirection("status")} />
-            </Button>
-          </div>
+      <FilterBar
+        search={filters.search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Buscar fretes..."
+        status={filters.status}
+        onStatusChange={setStatus}
+        statusOptions={filterConfig.status?.options}
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={clearFilters}
+        totalFiltered={totalFiltered}
+        totalOriginal={totalOriginal}
+      />
 
-          {selectedIds.length > 0 && (
-            <BulkActions
-              selectedIds={selectedIds}
-              totalCount={pagination.paginatedData.length}
-              onClearSelection={clearSelection}
-              onSelectAll={selectAll}
-              actions={[
-                {
-                  id: "entregue",
-                  label: "Marcar Entregue",
-                  icon: CheckCircle2,
-                  onClick: (ids) => bulkUpdateStatus(ids, "entregue"),
-                },
-                {
-                  id: "cancelar",
-                  label: "Cancelar",
-                  icon: XCircle,
-                  variant: "destructive",
-                  onClick: (ids) => bulkUpdateStatus(ids, "cancelado"),
-                  confirmTitle: "Cancelar fretes selecionados?",
-                  confirmDescription: (count) =>
-                    `Você está prestes a cancelar ${count} frete(s). Os fretes cancelados não podem ser retomados.`,
-                },
-              ]}
-            />
-          )}
+      <div className="flex items-center gap-2 text-sm">
+        <span className="text-muted-foreground">Ordenar:</span>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => toggleSort("created_at")}
+          className="gap-1"
+        >
+          Data <SortIcon dir={getSortDirection("created_at")} />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => toggleSort("origem")}
+          className="gap-1"
+        >
+          Origem <SortIcon dir={getSortDirection("origem")} />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => toggleSort("status")}
+          className="gap-1"
+        >
+          Status <SortIcon dir={getSortDirection("status")} />
+        </Button>
+      </div>
 
-          {isLoading && (
-            <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-primary" />
-            </div>
-          )}
+      {selectedIds.length > 0 && (
+        <BulkActions
+          selectedIds={selectedIds}
+          totalCount={pagination.paginatedData.length}
+          onClearSelection={clearSelection}
+          onSelectAll={selectAll}
+          actions={[
+            {
+              id: "entregue",
+              label: "Marcar Entregue",
+              icon: CheckCircle2,
+              onClick: (ids) => bulkUpdateStatus(ids, "entregue"),
+            },
+            {
+              id: "cancelar",
+              label: "Cancelar",
+              icon: XCircle,
+              variant: "destructive",
+              onClick: (ids) => bulkUpdateStatus(ids, "cancelado"),
+              confirmTitle: "Cancelar fretes selecionados?",
+              confirmDescription: (count) =>
+                `Você está prestes a cancelar ${count} frete(s). Os fretes cancelados não podem ser retomados.`,
+            },
+          ]}
+        />
+      )}
 
-          {!isLoading && (
-            <StaggeredContent className="space-y-3">
-              {pagination.paginatedData.map((f, i) => {
-                const config = statusConfig[f.status];
-                const StatusIcon = config.icon;
-                return (
-                  <StaggeredItem key={f.id}>
-                    <div
-                      className={`card-interactive animate-fade-in ${isSelected(f.id) ? "ring-2 ring-primary" : ""}`}
-                      style={{ animationDelay: `${i * 50}ms` }}
-                    >
-                      <div className="flex items-start gap-3">
-                        <Checkbox
-                          checked={isSelected(f.id)}
-                          onCheckedChange={() => toggle(f.id)}
-                          className="mt-1"
-                        />
-                        <div className={cn("p-2 rounded-lg", config.color)}>
-                          <StatusIcon className="w-5 h-5" />
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="font-semibold">
-                              {f.origem} → {f.destino}
-                            </span>
-                            <Badge className={config.color}>
-                              {config.label}
-                            </Badge>
-                            {f.xp_reward > 0 && (
-                              <Badge variant="outline" className="gap-1">
-                                <Star className="w-3 h-3 text-yellow-500" />
-                                {f.xp_reward} XP
-                              </Badge>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                            {f.motorista && <span>🚗 {f.motorista}</span>}
-                            <span>📦 {f.quantidade_itens} itens</span>
-                            {f.previsao_entrega && (
-                              <span>
-                                📅{" "}
-                                {format(
-                                  new Date(f.previsao_entrega),
-                                  "dd/MM HH:mm",
-                                  { locale: ptBR },
-                                )}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreVertical className="w-4 h-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setSelected(f);
-                                setIsViewOpen(true);
-                              }}
-                            >
-                              <Eye className="w-4 h-4 mr-2" />
-                              Ver
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => openEdit(f)}>
-                              <Edit className="w-4 h-4 mr-2" />
-                              Editar
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            {f.status === "pendente" && (
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  updateStatusMut.mutate({
-                                    id: f.id,
-                                    status: "em_transito",
-                                  })
-                                }
-                              >
-                                Iniciar Trânsito
-                              </DropdownMenuItem>
-                            )}
-                            {f.status === "em_transito" && (
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  updateStatusMut.mutate({
-                                    id: f.id,
-                                    status: "entregue",
-                                  })
-                                }
-                              >
-                                Marcar Entregue
-                              </DropdownMenuItem>
-                            )}
-                            <DropdownMenuItem
-                              className="text-destructive"
-                              onClick={() => {
-                                setSelected(f);
-                                setIsDeleteOpen(true);
-                              }}
-                            >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Excluir
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </div>
-                  </StaggeredItem>
-                );
-              })}
-            </StaggeredContent>
-          )}
-
-          {!isLoading && sortedData.length === 0 && (
-            <EmptyStateGuide
-              icon={Truck}
-              title="Nenhum frete"
-              description="Os fretes internos são criados ao agendar uma coleta entre unidades."
-              link={{ label: "Ir para coletas", to: "/coletas" }}
-            />
-          )}
-          {!isLoading && sortedData.length > 0 && (
-            <Pagination
-              currentPage={pagination.currentPage}
-              totalPages={pagination.totalPages}
-              totalItems={pagination.totalItems}
-              pageSize={pagination.pageSize}
-              startIndex={pagination.startIndex}
-              endIndex={pagination.endIndex}
-              hasNextPage={pagination.hasNextPage}
-              hasPrevPage={pagination.hasPrevPage}
-              pageSizeOptions={pagination.pageSizeOptions}
-              onPageChange={pagination.setPage}
-              onPageSizeChange={pagination.setPageSize}
-              onNextPage={pagination.nextPage}
-              onPrevPage={pagination.prevPage}
-              onFirstPage={pagination.firstPage}
-              onLastPage={pagination.lastPage}
-            />
-          )}
-
-          <Dialog
-            open={isCreateOpen}
-            onOpenChange={(open) =>
-              open ? setIsCreateOpen() : setIsCreateOpenFalse()
-            }
-          >
-            <DialogContent className="max-w-lg" {...guardNovo}>
-              <DialogHeader>
-                <DialogTitle>Novo Frete</DialogTitle>
-              </DialogHeader>
-              <FormFields form={form} setForm={setForm} />
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onClick={() => setIsCreateOpenFalse()}
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  onClick={() => createMut.mutate(form)}
-                  disabled={
-                    !form.origem || !form.destino || createMut.isPending
-                  }
-                >
-                  {createMut.isPending && (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  )}
-                  Criar
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-          <Dialog
-            open={isEditOpen}
-            onOpenChange={(open) =>
-              open ? setIsEditOpen() : setIsEditOpenFalse()
-            }
-          >
-            <DialogContent className="max-w-lg" {...guardEditar}>
-              <DialogHeader>
-                <DialogTitle>Editar Frete</DialogTitle>
-              </DialogHeader>
-              <FormFields form={form} setForm={setForm} />
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setIsEditOpenFalse()}>
-                  Cancelar
-                </Button>
-                <Button
-                  onClick={() =>
-                    selected &&
-                    updateMut.mutate({ id: selected.id, data: form })
-                  }
-                  disabled={
-                    !form.origem || !form.destino || updateMut.isPending
-                  }
-                >
-                  {updateMut.isPending && (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  )}
-                  Salvar
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-          <Dialog open={isViewOpen} onOpenChange={setIsViewOpen}>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Detalhes do Frete</DialogTitle>
-              </DialogHeader>
-              {selected && (
-                <Tabs defaultValue="detalhes">
-                  <TabsList className="w-full">
-                    <TabsTrigger value="detalhes" className="flex-1">
-                      Detalhes
-                    </TabsTrigger>
-                    <TabsTrigger value="historico" className="flex-1">
-                      Histórico
-                    </TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="detalhes" className="space-y-4 pt-4">
-                    <div className="flex items-center gap-3">
-                      <Badge className={statusConfig[selected.status].color}>
-                        {statusConfig[selected.status].label}
-                      </Badge>
-                      {selected.xp_reward > 0 && (
-                        <Badge variant="outline" className="gap-1">
-                          <Star className="w-3 h-3 text-yellow-500" />
-                          {selected.xp_reward} XP
-                        </Badge>
-                      )}
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-sm text-muted-foreground">Origem</p>
-                        <p className="font-medium">{selected.origem}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Destino</p>
-                        <p className="font-medium">{selected.destino}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">
-                          Motorista
-                        </p>
-                        <p>{selected.motorista || "-"}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Itens</p>
-                        <p>{selected.quantidade_itens}</p>
-                      </div>
-                    </div>
-                    {selected.observacoes && (
-                      <div>
-                        <p className="text-sm text-muted-foreground">
-                          Observações
-                        </p>
-                        <p>{selected.observacoes}</p>
-                      </div>
-                    )}
-                  </TabsContent>
-                  <TabsContent value="historico" className="pt-4">
-                    <Timeline events={history} />
-                  </TabsContent>
-                </Tabs>
-              )}
-            </DialogContent>
-          </Dialog>
-          <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Excluir frete?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Esta ação não pode ser desfeita.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() => selected && deleteMut.mutate(selected.id)}
-                >
-                  Excluir
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+      {isLoading && (
+        <div className="flex justify-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
-    </MainLayout>
+      )}
+
+      {!isLoading && (
+        <StaggeredContent className="space-y-3">
+          {pagination.paginatedData.map((f, i) => {
+            const config = statusConfig[f.status];
+            const StatusIcon = config.icon;
+            return (
+              <StaggeredItem key={f.id}>
+                <div
+                  className={`card-interactive animate-fade-in ${isSelected(f.id) ? "ring-2 ring-primary" : ""}`}
+                  style={{ animationDelay: `${i * 50}ms` }}
+                >
+                  <div className="flex items-start gap-3">
+                    <Checkbox
+                      checked={isSelected(f.id)}
+                      onCheckedChange={() => toggle(f.id)}
+                      className="mt-1"
+                    />
+                    <div className={cn("p-2 rounded-lg", config.color)}>
+                      <StatusIcon className="w-5 h-5" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-semibold">
+                          {f.origem} → {f.destino}
+                        </span>
+                        <Badge className={config.color}>{config.label}</Badge>
+                        {f.xp_reward > 0 && (
+                          <Badge variant="outline" className="gap-1">
+                            <Star className="w-3 h-3 text-yellow-500" />
+                            {f.xp_reward} XP
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                        {f.motorista && <span>🚗 {f.motorista}</span>}
+                        <span>📦 {f.quantidade_itens} itens</span>
+                        {f.previsao_entrega && (
+                          <span>
+                            📅{" "}
+                            {format(
+                              new Date(f.previsao_entrega),
+                              "dd/MM HH:mm",
+                              { locale: ptBR },
+                            )}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                          <MoreVertical className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setSelected(f);
+                            setIsViewOpen(true);
+                          }}
+                        >
+                          <Eye className="w-4 h-4 mr-2" />
+                          Ver
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => openEdit(f)}>
+                          <Edit className="w-4 h-4 mr-2" />
+                          Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        {f.status === "pendente" && (
+                          <DropdownMenuItem
+                            onClick={() =>
+                              updateStatusMut.mutate({
+                                id: f.id,
+                                status: "em_transito",
+                              })
+                            }
+                          >
+                            Iniciar Trânsito
+                          </DropdownMenuItem>
+                        )}
+                        {f.status === "em_transito" && (
+                          <DropdownMenuItem
+                            onClick={() =>
+                              updateStatusMut.mutate({
+                                id: f.id,
+                                status: "entregue",
+                              })
+                            }
+                          >
+                            Marcar Entregue
+                          </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem
+                          className="text-destructive"
+                          onClick={() => {
+                            setSelected(f);
+                            setIsDeleteOpen(true);
+                          }}
+                        >
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+              </StaggeredItem>
+            );
+          })}
+        </StaggeredContent>
+      )}
+
+      {!isLoading && sortedData.length === 0 && (
+        <EmptyStateGuide
+          icon={Truck}
+          title="Nenhum frete"
+          description="Os fretes internos são criados ao agendar uma coleta entre unidades."
+          link={{ label: "Ir para coletas", to: "/coletas" }}
+        />
+      )}
+      {!isLoading && sortedData.length > 0 && (
+        <Pagination
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          pageSize={pagination.pageSize}
+          startIndex={pagination.startIndex}
+          endIndex={pagination.endIndex}
+          hasNextPage={pagination.hasNextPage}
+          hasPrevPage={pagination.hasPrevPage}
+          pageSizeOptions={pagination.pageSizeOptions}
+          onPageChange={pagination.setPage}
+          onPageSizeChange={pagination.setPageSize}
+          onNextPage={pagination.nextPage}
+          onPrevPage={pagination.prevPage}
+          onFirstPage={pagination.firstPage}
+          onLastPage={pagination.lastPage}
+        />
+      )}
+
+      <Dialog
+        open={isCreateOpen}
+        onOpenChange={(open) =>
+          open ? setIsCreateOpen() : setIsCreateOpenFalse()
+        }
+      >
+        <DialogContent className="max-w-lg" {...guardNovo}>
+          <DialogHeader>
+            <DialogTitle>Novo Frete</DialogTitle>
+          </DialogHeader>
+          <FormFields form={form} setForm={setForm} />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsCreateOpenFalse()}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => createMut.mutate(form)}
+              disabled={!form.origem || !form.destino || createMut.isPending}
+            >
+              {createMut.isPending && (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              )}
+              Criar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={isEditOpen}
+        onOpenChange={(open) => (open ? setIsEditOpen() : setIsEditOpenFalse())}
+      >
+        <DialogContent className="max-w-lg" {...guardEditar}>
+          <DialogHeader>
+            <DialogTitle>Editar Frete</DialogTitle>
+          </DialogHeader>
+          <FormFields form={form} setForm={setForm} />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsEditOpenFalse()}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={() =>
+                selected && updateMut.mutate({ id: selected.id, data: form })
+              }
+              disabled={!form.origem || !form.destino || updateMut.isPending}
+            >
+              {updateMut.isPending && (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              )}
+              Salvar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isViewOpen} onOpenChange={setIsViewOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Detalhes do Frete</DialogTitle>
+          </DialogHeader>
+          {selected && (
+            <Tabs defaultValue="detalhes">
+              <TabsList className="w-full">
+                <TabsTrigger value="detalhes" className="flex-1">
+                  Detalhes
+                </TabsTrigger>
+                <TabsTrigger value="historico" className="flex-1">
+                  Histórico
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="detalhes" className="space-y-4 pt-4">
+                <div className="flex items-center gap-3">
+                  <Badge className={statusConfig[selected.status].color}>
+                    {statusConfig[selected.status].label}
+                  </Badge>
+                  {selected.xp_reward > 0 && (
+                    <Badge variant="outline" className="gap-1">
+                      <Star className="w-3 h-3 text-yellow-500" />
+                      {selected.xp_reward} XP
+                    </Badge>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Origem</p>
+                    <p className="font-medium">{selected.origem}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Destino</p>
+                    <p className="font-medium">{selected.destino}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Motorista</p>
+                    <p>{selected.motorista || "-"}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Itens</p>
+                    <p>{selected.quantidade_itens}</p>
+                  </div>
+                </div>
+                {selected.observacoes && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">Observações</p>
+                    <p>{selected.observacoes}</p>
+                  </div>
+                )}
+              </TabsContent>
+              <TabsContent value="historico" className="pt-4">
+                <Timeline events={history} />
+              </TabsContent>
+            </Tabs>
+          )}
+        </DialogContent>
+      </Dialog>
+      <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir frete?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => selected && deleteMut.mutate(selected.id)}
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }

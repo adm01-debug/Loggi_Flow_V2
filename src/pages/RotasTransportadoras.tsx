@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Route, Truck, Upload, Loader2 } from "lucide-react";
 import { ErrorState } from "@/components/common/ErrorState";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RotaSearchFilter } from "@/components/transportadoras/RotaSearchFilter";
@@ -77,17 +76,17 @@ export default function RotasTransportadoras() {
 
   if (isLoading) {
     return (
-      <MainLayout>
+      <>
         <div className="flex min-h-[50vh] items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
-      </MainLayout>
+      </>
     );
   }
 
   if (error) {
     return (
-      <MainLayout>
+      <>
         <div className="flex min-h-[50vh] items-center justify-center">
           <ErrorState
             title="Erro ao carregar rotas de transportadoras"
@@ -95,12 +94,12 @@ export default function RotasTransportadoras() {
             onRetry={() => window.location.reload()}
           />
         </div>
-      </MainLayout>
+      </>
     );
   }
 
   return (
-    <MainLayout>
+    <>
       <PageHeader
         as="h1"
         title="Rotas de Transportadoras"
@@ -208,6 +207,6 @@ export default function RotasTransportadoras() {
           setRotaParaExcluir(null);
         }}
       />
-    </MainLayout>
+    </>
   );
 }

@@ -7,7 +7,6 @@ import { SortIcon } from "@/components/common/SortIcon";
 import { FormErrorAlert } from "@/components/common/FormErrorAlert";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ErrorState } from "@/components/common/ErrorState";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -342,7 +341,7 @@ export default function Transportadoras() {
             score_performance: notaParaBanco(),
             prazo_medio_dias: prazoParaBanco(),
             api_disponivel: form.api_disponivel,
-                non_api_config: form.non_api_config,
+            non_api_config: form.non_api_config,
             coverage_details: form.coverage_details,
           },
           { count: "exact" },
@@ -489,479 +488,469 @@ export default function Transportadoras() {
 
   if (loading) {
     return (
-      <MainLayout>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      </MainLayout>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
     );
   }
 
   if (isError) {
     return (
-      <MainLayout>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <ErrorState
-            title="Erro ao carregar transportadoras"
-            detail={error?.message ||
-              "Não foi possível carregar as transportadoras. Tente novamente."}
-            onRetry={() => window.location.reload()}
-            error={error}
-          />
-        </div>
-      </MainLayout>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <ErrorState
+          title="Erro ao carregar transportadoras"
+          detail={
+            error?.message ||
+            "Não foi possível carregar as transportadoras. Tente novamente."
+          }
+          onRetry={() => window.location.reload()}
+          error={error}
+        />
+      </div>
     );
   }
 
   return (
     <>
-      <MainLayout>
-        <div className="space-y-8 max-w-[1600px] mx-auto pb-12 p-6">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
-            <div className="space-y-2">
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white flex items-center gap-4 tracking-tighter uppercase italic">
-                <div className="relative group">
-                  <div className="absolute -inset-1 bg-gradient-to-r from-primary to-primary/50 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-                  <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-white/10 shadow-2xl transition-transform hover:scale-110">
-                    <Truck className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
-                  </div>
+      <div className="space-y-8 max-w-[1600px] mx-auto pb-12 p-6">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
+          <div className="space-y-2">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white flex items-center gap-4 tracking-tighter uppercase italic">
+              <div className="relative group">
+                <div className="absolute -inset-1 bg-gradient-to-r from-primary to-primary/50 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+                <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-white/10 shadow-2xl transition-transform hover:scale-110">
+                  <Truck className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
                 </div>
-                <div className="flex flex-col">
-                  <span className="drop-shadow-2xl">Gestão Malha</span>
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
-                      <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                      <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
-                        Fleet_Matrix_Active
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
-                      SMART CARRIERS • MULTI-API SYNC
+              </div>
+              <div className="flex flex-col">
+                <span className="drop-shadow-2xl">Gestão Malha</span>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+                    <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
+                    <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                      Fleet_Matrix_Active
                     </span>
                   </div>
+                  <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                    SMART CARRIERS • MULTI-API SYNC
+                  </span>
                 </div>
-              </h1>
-            </div>
+              </div>
+            </h1>
           </div>
-          <div className="flex gap-3 animate-in slide-in-from-right-6 duration-700 ease-out-expo">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="h-12 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-[11px] gap-2 hover:bg-primary/5 transition-all"
-                >
-                  <Download className="w-4 h-4" />{" "}
-                  <span className="hidden sm:inline">Exportar</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-black/95 border-white/10 backdrop-blur-xl">
-                <DropdownMenuItem
-                  onClick={() =>
-                    exportToCSV(list as unknown as Record<string, unknown>[], {
-                      filename: "transportadoras",
-                    })
-                  }
-                  className="font-black uppercase tracking-widest text-[10px]"
-                >
-                  CSV
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() =>
-                    exportToJSON(list as unknown as Record<string, unknown>[], {
-                      filename: "transportadoras",
-                    })
-                  }
-                  className="font-black uppercase tracking-widest text-[10px]"
-                >
-                  JSON
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <OnboardingTooltip
-              id="transportadoras-nova-btn"
-              title="Cadastre uma transportadora"
-              description="Adicione transportadoras parceiras para gerenciar seus fretes. Compare performance e custos entre elas."
-              position="left"
-            >
-              <Dialog
-                open={dialogOpen}
-                onOpenChange={(open) =>
-                  open ? setDialogOpen() : setDialogOpenFechar()
-                }
+        </div>
+        <div className="flex gap-3 animate-in slide-in-from-right-6 duration-700 ease-out-expo">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="lg"
+                className="h-12 px-6 rounded-xl border-2 font-bold uppercase tracking-widest text-[11px] gap-2 hover:bg-primary/5 transition-all"
               >
-                <DialogTrigger asChild>
-                  <Button
-                    ref={gatilhoNovaRef}
-                    size="lg"
-                    className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[11px] gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
-                  >
-                    <Plus className="w-5 h-5" /> Nova
-                  </Button>
-                </DialogTrigger>
-                <DialogContent
-                  {...guardNova}
-                  onCloseAutoFocus={(event) => {
-                    event.preventDefault();
-                    devolverFoco();
-                  }}
-                  className="max-w-2xl max-h-[90vh] overflow-y-auto bg-black/95 border-white/10 backdrop-blur-xl rounded-[2.5rem]"
+                <Download className="w-4 h-4" />{" "}
+                <span className="hidden sm:inline">Exportar</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="bg-black/95 border-white/10 backdrop-blur-xl">
+              <DropdownMenuItem
+                onClick={() =>
+                  exportToCSV(list as unknown as Record<string, unknown>[], {
+                    filename: "transportadoras",
+                  })
+                }
+                className="font-black uppercase tracking-widest text-[10px]"
+              >
+                CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  exportToJSON(list as unknown as Record<string, unknown>[], {
+                    filename: "transportadoras",
+                  })
+                }
+                className="font-black uppercase tracking-widest text-[10px]"
+              >
+                JSON
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <OnboardingTooltip
+            id="transportadoras-nova-btn"
+            title="Cadastre uma transportadora"
+            description="Adicione transportadoras parceiras para gerenciar seus fretes. Compare performance e custos entre elas."
+            position="left"
+          >
+            <Dialog
+              open={dialogOpen}
+              onOpenChange={(open) =>
+                open ? setDialogOpen() : setDialogOpenFechar()
+              }
+            >
+              <DialogTrigger asChild>
+                <Button
+                  ref={gatilhoNovaRef}
+                  size="lg"
+                  className="h-12 px-8 rounded-xl font-black uppercase tracking-widest text-[11px] gap-2 bg-gradient-to-r from-primary via-primary/90 to-primary/80 shadow-xl shadow-primary/20 hover:scale-[1.03] transition-all"
                 >
-                  <DialogHeader>
-                    <DialogTitle className="font-black text-2xl tracking-tighter uppercase italic text-white">
-                      Nova Transportadora
-                    </DialogTitle>
-                  </DialogHeader>
-                  <FormFields
-                    form={form}
-                    setForm={setForm}
-                    selected={selected}
-                  />
-                  <DialogFooter>
-                    <Button
-                      variant="outline"
-                      onClick={() => setDialogOpenFechar()}
-                      className="rounded-xl border-2 font-black uppercase tracking-widest text-[10px]"
-                    >
-                      Cancelar
-                    </Button>
-                    <Button
-                      onClick={() => insertMutation.mutate()}
-                      disabled={
-                        !form.razao_social ||
-                        !form.nome_fantasia ||
-                        insertMutation.isPending
-                      }
-                      className="rounded-xl font-black uppercase tracking-widest text-[10px] bg-primary text-white"
-                    >
-                      {insertMutation.isPending ? (
-                        <Loader2 className="w-3 h-3 animate-spin mr-1" />
-                      ) : null}
-                      Cadastrar
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            </OnboardingTooltip>
-          </div>
+                  <Plus className="w-5 h-5" /> Nova
+                </Button>
+              </DialogTrigger>
+              <DialogContent
+                {...guardNova}
+                onCloseAutoFocus={(event) => {
+                  event.preventDefault();
+                  devolverFoco();
+                }}
+                className="max-w-2xl max-h-[90vh] overflow-y-auto bg-black/95 border-white/10 backdrop-blur-xl rounded-[2.5rem]"
+              >
+                <DialogHeader>
+                  <DialogTitle className="font-black text-2xl tracking-tighter uppercase italic text-white">
+                    Nova Transportadora
+                  </DialogTitle>
+                </DialogHeader>
+                <FormFields form={form} setForm={setForm} selected={selected} />
+                <DialogFooter>
+                  <Button
+                    variant="outline"
+                    onClick={() => setDialogOpenFechar()}
+                    className="rounded-xl border-2 font-black uppercase tracking-widest text-[10px]"
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    onClick={() => insertMutation.mutate()}
+                    disabled={
+                      !form.razao_social ||
+                      !form.nome_fantasia ||
+                      insertMutation.isPending
+                    }
+                    className="rounded-xl font-black uppercase tracking-widest text-[10px] bg-primary text-white"
+                  >
+                    {insertMutation.isPending ? (
+                      <Loader2 className="w-3 h-3 animate-spin mr-1" />
+                    ) : null}
+                    Cadastrar
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </OnboardingTooltip>
+        </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 animate-in fade-in duration-1000 delay-200">
-            <div className="group relative overflow-hidden p-6 rounded-3xl bg-gradient-to-br from-card to-card/90 shadow-xl border-none transition-all hover:-translate-y-1">
-              <div className="flex items-center justify-between mb-2">
-                <div className="p-3 rounded-2xl bg-primary/10 text-primary group-hover:rotate-12 transition-transform duration-500 shadow-inner">
-                  <Truck className="w-6 h-6" />
-                </div>
-                <p className="text-3xl font-black tracking-tighter tabular-nums">
-                  {stats.total}
-                </p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 animate-in fade-in duration-1000 delay-200">
+          <div className="group relative overflow-hidden p-6 rounded-3xl bg-gradient-to-br from-card to-card/90 shadow-xl border-none transition-all hover:-translate-y-1">
+            <div className="flex items-center justify-between mb-2">
+              <div className="p-3 rounded-2xl bg-primary/10 text-primary group-hover:rotate-12 transition-transform duration-500 shadow-inner">
+                <Truck className="w-6 h-6" />
               </div>
-              <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
-                Total Parceiros
+              <p className="text-3xl font-black tracking-tighter tabular-nums">
+                {stats.total}
               </p>
             </div>
-            <div className="group relative overflow-hidden p-6 rounded-3xl bg-gradient-to-br from-card to-card/90 shadow-xl border-none transition-all hover:-translate-y-1">
-              <div className="flex items-center justify-between mb-2">
-                <div className="p-3 rounded-2xl bg-success/10 text-success group-hover:rotate-12 transition-transform duration-500 shadow-inner">
-                  <CheckCircle2 className="w-6 h-6" />
-                </div>
-                <p className="text-3xl font-black tracking-tighter tabular-nums text-success">
-                  {stats.ativas}
-                </p>
-              </div>
-              <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
-                Ativas_Grid
-              </p>
-            </div>
-            <div className="group relative overflow-hidden p-6 rounded-3xl bg-gradient-to-br from-card to-card/90 shadow-xl border-none transition-all hover:-translate-y-1 col-span-2">
-              <div className="flex items-center justify-between mb-2">
-                <div className="p-3 rounded-2xl bg-info/10 text-info group-hover:rotate-12 transition-transform duration-500 shadow-inner">
-                  <TrendingUp className="w-6 h-6" />
-                </div>
-                <p className="text-3xl font-black tracking-tighter tabular-nums text-info">
-                  {stats.entregas}
-                </p>
-              </div>
-              <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
-                Movimentação Total_Node
-              </p>
-            </div>
+            <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+              Total Parceiros
+            </p>
           </div>
+          <div className="group relative overflow-hidden p-6 rounded-3xl bg-gradient-to-br from-card to-card/90 shadow-xl border-none transition-all hover:-translate-y-1">
+            <div className="flex items-center justify-between mb-2">
+              <div className="p-3 rounded-2xl bg-success/10 text-success group-hover:rotate-12 transition-transform duration-500 shadow-inner">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <p className="text-3xl font-black tracking-tighter tabular-nums text-success">
+                {stats.ativas}
+              </p>
+            </div>
+            <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+              Ativas_Grid
+            </p>
+          </div>
+          <div className="group relative overflow-hidden p-6 rounded-3xl bg-gradient-to-br from-card to-card/90 shadow-xl border-none transition-all hover:-translate-y-1 col-span-2">
+            <div className="flex items-center justify-between mb-2">
+              <div className="p-3 rounded-2xl bg-info/10 text-info group-hover:rotate-12 transition-transform duration-500 shadow-inner">
+                <TrendingUp className="w-6 h-6" />
+              </div>
+              <p className="text-3xl font-black tracking-tighter tabular-nums text-info">
+                {stats.entregas}
+              </p>
+            </div>
+            <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
+              Movimentação Total_Node
+            </p>
+          </div>
+        </div>
 
-          <FilterBar
-            search={filters.search}
-            onSearchChange={setSearch}
-            searchPlaceholder="Buscar..."
-            extraFilters={[
+        <FilterBar
+          search={filters.search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Buscar..."
+          extraFilters={[
+            {
+              key: "estado",
+              label: "Estado",
+              value: estadoFilter,
+              options: UFS.map((uf) => ({ value: uf, label: uf })),
+              onChange: (v) => setEstadoFilter(v),
+            },
+            {
+              key: "ativa",
+              label: "Status",
+              value: ativaFilter,
+              options: [
+                { value: "sim", label: "Ativas" },
+                { value: "nao", label: "Inativas" },
+              ],
+              onChange: (v) => setAtivaFilter(v),
+            },
+          ]}
+          onClearFilters={handleClearFilters}
+          hasActiveFilters={hasActiveFilters || !!estadoFilter || !!ativaFilter}
+          totalFiltered={sortedData.length}
+          totalOriginal={list.length}
+        />
+
+        <div className="flex items-center gap-2 text-sm overflow-x-auto pb-1 scrollbar-none">
+          <span className="text-muted-foreground shrink-0">Ordenar:</span>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => toggleSort("nome_fantasia")}
+            className="gap-1 shrink-0"
+          >
+            Nome <SortIcon dir={getSortDirection("nome_fantasia")} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => toggleSort("score_performance")}
+            className="gap-1 shrink-0"
+          >
+            Score <SortIcon dir={getSortDirection("score_performance")} />
+          </Button>
+        </div>
+
+        {selectedIds.length > 0 && (
+          <BulkActions
+            selectedIds={selectedIds}
+            totalCount={pagination.paginatedData.length}
+            onClearSelection={clearSelection}
+            onSelectAll={selectAll}
+            actions={[
               {
-                key: "estado",
-                label: "Estado",
-                value: estadoFilter,
-                options: UFS.map((uf) => ({ value: uf, label: uf })),
-                onChange: (v) => setEstadoFilter(v),
+                id: "ativar",
+                label: "Ativar",
+                icon: CheckCircle2,
+                onClick: (ids) =>
+                  bulkToggleMutation.mutate({ ids, homologada: true }),
               },
               {
-                key: "ativa",
-                label: "Status",
-                value: ativaFilter,
-                options: [
-                  { value: "sim", label: "Ativas" },
-                  { value: "nao", label: "Inativas" },
-                ],
-                onChange: (v) => setAtivaFilter(v),
+                id: "desativar",
+                label: "Desativar",
+                icon: XCircle,
+                variant: "destructive",
+                onClick: (ids) =>
+                  bulkToggleMutation.mutate({ ids, homologada: false }),
               },
             ]}
-            onClearFilters={handleClearFilters}
-            hasActiveFilters={
-              hasActiveFilters || !!estadoFilter || !!ativaFilter
-            }
-            totalFiltered={sortedData.length}
-            totalOriginal={list.length}
           />
+        )}
 
-          <div className="flex items-center gap-2 text-sm overflow-x-auto pb-1 scrollbar-none">
-            <span className="text-muted-foreground shrink-0">Ordenar:</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => toggleSort("nome_fantasia")}
-              className="gap-1 shrink-0"
-            >
-              Nome <SortIcon dir={getSortDirection("nome_fantasia")} />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => toggleSort("score_performance")}
-              className="gap-1 shrink-0"
-            >
-              Score <SortIcon dir={getSortDirection("score_performance")} />
-            </Button>
+        {loading && (
+          <div className="flex justify-center py-12">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
           </div>
+        )}
 
-          {selectedIds.length > 0 && (
-            <BulkActions
-              selectedIds={selectedIds}
-              totalCount={pagination.paginatedData.length}
-              onClearSelection={clearSelection}
-              onSelectAll={selectAll}
-              actions={[
-                {
-                  id: "ativar",
-                  label: "Ativar",
-                  icon: CheckCircle2,
-                  onClick: (ids) =>
-                    bulkToggleMutation.mutate({ ids, homologada: true }),
-                },
-                {
-                  id: "desativar",
-                  label: "Desativar",
-                  icon: XCircle,
-                  variant: "destructive",
-                  onClick: (ids) =>
-                    bulkToggleMutation.mutate({ ids, homologada: false }),
-                },
-              ]}
-            />
-          )}
-
-          {loading && (
-            <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-primary" />
-            </div>
-          )}
-
-          {!loading && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {pagination.paginatedData.map((t, i) => (
-                <div key={t.id} className="pb-4">
-                  <div
-                    className={cn(
-                      "group relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-card to-card/95 border-none shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer p-8",
-                      isSelected(t.id) ? "ring-2 ring-primary" : "",
-                    )}
-                  >
-                    <div className="flex items-start justify-between mb-6">
-                      <div className="flex items-center gap-5">
-                        <div className="relative group/check">
-                          <Checkbox
-                            checked={isSelected(t.id)}
-                            onCheckedChange={() => toggle(t.id)}
-                            className="w-6 h-6 rounded-lg border-2 border-white/20"
-                          />
-                        </div>
-                        <div
-                          className={cn(
-                            "p-4 rounded-2xl transition-all shadow-inner group-hover:scale-110 duration-500",
-                            t.homologada
-                              ? "bg-success/15 text-success"
-                              : "bg-muted/20 text-muted-foreground",
-                          )}
-                        >
-                          <Truck className="w-6 h-6" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-black text-xl tracking-tighter uppercase italic truncate text-white">
-                            {t.nome_fantasia}
-                          </p>
-                          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em] mt-0.5 truncate">
-                            {t.razao_social}
-                          </p>
-                        </div>
+        {!loading && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {pagination.paginatedData.map((t, i) => (
+              <div key={t.id} className="pb-4">
+                <div
+                  className={cn(
+                    "group relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-card to-card/95 border-none shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer p-8",
+                    isSelected(t.id) ? "ring-2 ring-primary" : "",
+                  )}
+                >
+                  <div className="flex items-start justify-between mb-6">
+                    <div className="flex items-center gap-5">
+                      <div className="relative group/check">
+                        <Checkbox
+                          checked={isSelected(t.id)}
+                          onCheckedChange={() => toggle(t.id)}
+                          className="w-6 h-6 rounded-lg border-2 border-white/20"
+                        />
                       </div>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-10 w-10 rounded-xl hover:bg-white/5"
-                          >
-                            <MoreVertical className="w-5 h-5 text-white/40" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                          align="end"
-                          className="bg-black/95 border-white/10 backdrop-blur-xl"
-                        >
-                          <DropdownMenuItem
-                            onClick={() => openEdit(t)}
-                            className="font-black uppercase tracking-widest text-[10px] gap-2"
-                          >
-                            <Edit className="w-4 h-4" />
-                            Editar
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            className="text-destructive font-black uppercase tracking-widest text-[10px] gap-2"
-                            onClick={() => setDeleteTarget(t.id)}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                            Excluir
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-3 mb-8">
-                      {t.contato_comercial && (
-                        <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
-                          <div className="p-2 rounded-lg bg-background shadow-sm">
-                            <Phone className="w-3.5 h-3.5 text-primary" />
-                          </div>
-                          <span className="uppercase text-[11px] tracking-tight">
-                            {t.contato_comercial}
-                          </span>
-                        </div>
-                      )}
-                      {t.email_comercial && (
-                        <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
-                          <div className="p-2 rounded-lg bg-background shadow-sm">
-                            <Mail className="w-3.5 h-3.5 text-primary" />
-                          </div>
-                          <span className="uppercase text-[11px] tracking-tight lowercase">
-                            {t.email_comercial}
-                          </span>
-                        </div>
-                      )}
-                      {t.homologada && t.data_homologacao && (
-                        <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
-                          <div className="p-2 rounded-lg bg-background shadow-sm">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-success" />
-                          </div>
-                          <span className="uppercase text-[11px] tracking-tight">
-                            Homologada desde{" "}
-                            {new Date(t.data_homologacao).toLocaleDateString(
-                              "pt-BR",
-                            )}
-                          </span>
-                        </div>
-                      )}
-                      {(t.regioes_atendidas || t.coverage_details?.states) && (
-                        <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
-                          <div className="p-2 rounded-lg bg-background shadow-sm">
-                            <MapPin className="w-3.5 h-3.5 text-primary" />
-                          </div>
-                          <span className="uppercase text-[11px] tracking-tight">
-                            {(
-                              t.coverage_details?.states ||
-                              t.regioes_atendidas ||
-                              []
-                            )
-                              .slice(0, 3)
-                              .join(", ")}
-                            {(t.coverage_details?.states?.length ||
-                              t.regioes_atendidas?.length ||
-                              0) > 3 &&
-                              ` +${(t.coverage_details?.states?.length || t.regioes_atendidas?.length || 0) - 3}`}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex items-center justify-between pt-6 border-t border-white/5">
-                      <div className="flex items-center gap-1.5">
-                        {[1, 2, 3, 4, 5].map((s) => (
-                          <Star
-                            key={s}
-                            className={cn(
-                              "w-4 h-4 transition-all duration-700",
-                              s <= (t.score_performance || 0) / 20
-                                ? "text-yellow-400 fill-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.4)]"
-                                : "text-white/10",
-                            )}
-                          />
-                        ))}
-                      </div>
-                      <Badge
-                        variant="outline"
+                      <div
                         className={cn(
-                          "px-4 py-1.5 font-black uppercase tracking-widest text-[9px] rounded-xl shadow-sm",
+                          "p-4 rounded-2xl transition-all shadow-inner group-hover:scale-110 duration-500",
                           t.homologada
-                            ? "bg-success/15 text-success border-success/30"
-                            : "bg-muted/20 text-muted-foreground border-white/10",
+                            ? "bg-success/15 text-success"
+                            : "bg-muted/20 text-muted-foreground",
                         )}
                       >
-                        {t.homologada ? "ACTIVE_NODE" : "OFFLINE"}
-                      </Badge>
+                        <Truck className="w-6 h-6" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-black text-xl tracking-tighter uppercase italic truncate text-white">
+                          {t.nome_fantasia}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em] mt-0.5 truncate">
+                          {t.razao_social}
+                        </p>
+                      </div>
                     </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-10 w-10 rounded-xl hover:bg-white/5"
+                        >
+                          <MoreVertical className="w-5 h-5 text-white/40" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className="bg-black/95 border-white/10 backdrop-blur-xl"
+                      >
+                        <DropdownMenuItem
+                          onClick={() => openEdit(t)}
+                          className="font-black uppercase tracking-widest text-[10px] gap-2"
+                        >
+                          <Edit className="w-4 h-4" />
+                          Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="text-destructive font-black uppercase tracking-widest text-[10px] gap-2"
+                          onClick={() => setDeleteTarget(t.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 mb-8">
+                    {t.contato_comercial && (
+                      <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
+                        <div className="p-2 rounded-lg bg-background shadow-sm">
+                          <Phone className="w-3.5 h-3.5 text-primary" />
+                        </div>
+                        <span className="uppercase text-[11px] tracking-tight">
+                          {t.contato_comercial}
+                        </span>
+                      </div>
+                    )}
+                    {t.email_comercial && (
+                      <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
+                        <div className="p-2 rounded-lg bg-background shadow-sm">
+                          <Mail className="w-3.5 h-3.5 text-primary" />
+                        </div>
+                        <span className="uppercase text-[11px] tracking-tight lowercase">
+                          {t.email_comercial}
+                        </span>
+                      </div>
+                    )}
+                    {t.homologada && t.data_homologacao && (
+                      <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
+                        <div className="p-2 rounded-lg bg-background shadow-sm">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-success" />
+                        </div>
+                        <span className="uppercase text-[11px] tracking-tight">
+                          Homologada desde{" "}
+                          {new Date(t.data_homologacao).toLocaleDateString(
+                            "pt-BR",
+                          )}
+                        </span>
+                      </div>
+                    )}
+                    {(t.regioes_atendidas || t.coverage_details?.states) && (
+                      <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground/80">
+                        <div className="p-2 rounded-lg bg-background shadow-sm">
+                          <MapPin className="w-3.5 h-3.5 text-primary" />
+                        </div>
+                        <span className="uppercase text-[11px] tracking-tight">
+                          {(
+                            t.coverage_details?.states ||
+                            t.regioes_atendidas ||
+                            []
+                          )
+                            .slice(0, 3)
+                            .join(", ")}
+                          {(t.coverage_details?.states?.length ||
+                            t.regioes_atendidas?.length ||
+                            0) > 3 &&
+                            ` +${(t.coverage_details?.states?.length || t.regioes_atendidas?.length || 0) - 3}`}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between pt-6 border-t border-white/5">
+                    <div className="flex items-center gap-1.5">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star
+                          key={s}
+                          className={cn(
+                            "w-4 h-4 transition-all duration-700",
+                            s <= (t.score_performance || 0) / 20
+                              ? "text-yellow-400 fill-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.4)]"
+                              : "text-white/10",
+                          )}
+                        />
+                      ))}
+                    </div>
+                    <Badge
+                      variant="outline"
+                      className={cn(
+                        "px-4 py-1.5 font-black uppercase tracking-widest text-[9px] rounded-xl shadow-sm",
+                        t.homologada
+                          ? "bg-success/15 text-success border-success/30"
+                          : "bg-muted/20 text-muted-foreground border-white/10",
+                      )}
+                    >
+                      {t.homologada ? "ACTIVE_NODE" : "OFFLINE"}
+                    </Badge>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
+              </div>
+            ))}
+          </div>
+        )}
 
-          {!loading && sortedData.length === 0 && (
-            <EmptyStateGuide
-              icon={Truck}
-              title="Nenhuma transportadora"
-              description="Sem transportadora não há cotação nem despacho. A base vem sincronizada do Singu."
-              link={{
-                label: "Rotas por transportadora",
-                to: "/rotas-transportadoras",
-              }}
-            />
-          )}
+        {!loading && sortedData.length === 0 && (
+          <EmptyStateGuide
+            icon={Truck}
+            title="Nenhuma transportadora"
+            description="Sem transportadora não há cotação nem despacho. A base vem sincronizada do Singu."
+            link={{
+              label: "Rotas por transportadora",
+              to: "/rotas-transportadoras",
+            }}
+          />
+        )}
 
-          {!loading && sortedData.length > 0 && (
-            <Pagination
-              currentPage={pagination.currentPage}
-              totalPages={pagination.totalPages}
-              pageSize={pagination.pageSize}
-              totalItems={sortedData.length}
-              startIndex={pagination.startIndex}
-              endIndex={pagination.endIndex}
-              pageSizeOptions={[12, 24, 48]}
-              onPageChange={pagination.setPage}
-              onPageSizeChange={pagination.setPageSize}
-              onNextPage={pagination.nextPage}
-              onPrevPage={pagination.prevPage}
-              onFirstPage={pagination.firstPage}
-              onLastPage={pagination.lastPage}
-              hasNextPage={pagination.hasNextPage}
-              hasPrevPage={pagination.hasPrevPage}
-            />
-          )}
-        </div>
-      </MainLayout>
+        {!loading && sortedData.length > 0 && (
+          <Pagination
+            currentPage={pagination.currentPage}
+            totalPages={pagination.totalPages}
+            pageSize={pagination.pageSize}
+            totalItems={sortedData.length}
+            startIndex={pagination.startIndex}
+            endIndex={pagination.endIndex}
+            pageSizeOptions={[12, 24, 48]}
+            onPageChange={pagination.setPage}
+            onPageSizeChange={pagination.setPageSize}
+            onNextPage={pagination.nextPage}
+            onPrevPage={pagination.prevPage}
+            onFirstPage={pagination.firstPage}
+            onLastPage={pagination.lastPage}
+            hasNextPage={pagination.hasNextPage}
+            hasPrevPage={pagination.hasPrevPage}
+          />
+        )}
+      </div>
 
       <AlertDialog
         open={!!deleteTarget}
