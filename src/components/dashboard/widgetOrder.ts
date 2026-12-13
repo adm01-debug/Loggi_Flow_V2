@@ -18,6 +18,7 @@ export const ORDEM_PADRAO_WIDGETS: string[] = [
   "alerts-panel",
   "chart-performance",
   "quick-actions",
+  "quick-quote",
 ];
 
 /**
