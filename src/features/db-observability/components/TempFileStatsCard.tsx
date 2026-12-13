@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { HardDrive } from "lucide-react";
 import { useTempFileStats } from "../hooks/useTempFileStats";
 import { severityVariantExtended as sevVariant } from "./_severityHelpers";
@@ -57,36 +57,19 @@ export function TempFileStatsCard() {
                 <p className="text-sm text-muted-foreground">Nenhuma query com spill significativo detectada.</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Query ID</TableHead>
-                        <TableHead>Spill</TableHead>
-                        <TableHead>Chamadas</TableHead>
-                        <TableHead>Média</TableHead>
-                        <TableHead>Query</TableHead>
-                        <TableHead>Severidade</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {queries.map((q) => (
-                        <TableRow key={q.identifier}>
-                          <TableCell className="font-mono text-xs">{q.identifier}</TableCell>
-                          <TableCell className="text-xs font-mono">{fmtBytes(q.temp_bytes)}</TableCell>
-                          <TableCell className="text-xs">{q.calls?.toLocaleString() ?? "—"}</TableCell>
-                          <TableCell className="text-xs">
-                            {q.mean_exec_ms != null ? `${q.mean_exec_ms.toFixed(1)}ms` : "—"}
-                          </TableCell>
-                          <TableCell className="max-w-md truncate font-mono text-xs" title={q.query_text ?? ""}>
-                            {q.query_text}
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant={sevVariant(q.severity)}>{q.severity}</Badge>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                  <ResponsiveTable
+                    data={queries}
+                    keyExtractor={(q) => q.identifier}
+                    ariaLabel="Queries com spill em arquivos temporários"
+                    columns={[
+                      { key: "id", header: "Query ID", priority: 2, mobileLabel: "Query ID", className: "font-mono text-xs", render: (q) => q.identifier },
+                      { key: "spill", header: "Spill", priority: 1, className: "text-xs font-mono", render: (q) => fmtBytes(q.temp_bytes) },
+                      { key: "chamadas", header: "Chamadas", priority: 3, mobileLabel: "Chamadas", className: "text-xs", render: (q) => q.calls?.toLocaleString() ?? "—" },
+                      { key: "media", header: "Média", priority: 3, mobileLabel: "Média", className: "text-xs", render: (q) => (q.mean_exec_ms != null ? `${q.mean_exec_ms.toFixed(1)}ms` : "—") },
+                      { key: "query", header: "Query", priority: 1, className: "max-w-md truncate font-mono text-xs", render: (q) => q.query_text },
+                      { key: "sev", header: "Severidade", priority: 1, render: (q) => <Badge variant={sevVariant(q.severity)}>{q.severity}</Badge> },
+                    ]}
+                  />
                 </div>
               )}
             </>

@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -51,43 +52,21 @@ export function SeqScanHotspotsCard() {
         )}
         {!isLoading && data && data.length > 0 && (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b text-left text-xs text-muted-foreground">
-                  <th className="py-2 pr-4">Tabela</th>
-                  <th className="py-2 pr-4">Linhas</th>
-                  <th className="py-2 pr-4">Tamanho</th>
-                  <th className="py-2 pr-4">Seq Scans</th>
-                  <th className="py-2 pr-4">Idx Scans</th>
-                  <th className="py-2 pr-4">% Seq</th>
-                  <th className="py-2 pr-4">Média/scan</th>
-                  <th className="py-2">Severidade</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.map((row) => (
-                  <tr
-                    key={`${row.schema_name}.${row.table_name}`}
-                    className="border-b border-border/50 last:border-0"
-                  >
-                    <td className="py-2 pr-4 font-mono text-xs">{row.table_name}</td>
-                    <td className="py-2 pr-4">{row.live_tuples.toLocaleString("pt-BR")}</td>
-                    <td className="py-2 pr-4">{formatBytes(row.table_size_bytes)}</td>
-                    <td className="py-2 pr-4">{row.seq_scan.toLocaleString("pt-BR")}</td>
-                    <td className="py-2 pr-4">{row.idx_scan.toLocaleString("pt-BR")}</td>
-                    <td className="py-2 pr-4 font-semibold">{row.seq_ratio}%</td>
-                    <td className="py-2 pr-4 text-muted-foreground">
-                      {row.avg_tuples_per_scan.toLocaleString("pt-BR")}
-                    </td>
-                    <td className="py-2">
-                      <Badge variant={severityVariant[row.severity]} className="uppercase text-[10px]">
-                        {row.severity}
-                      </Badge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ResponsiveTable
+              data={data}
+              keyExtractor={(row) => `${row.schema_name}.${row.table_name}`}
+              ariaLabel="Tabelas com mais leitura sequencial"
+              columns={[
+                { key: "tabela", header: "Tabela", priority: 1, className: "font-mono text-xs", render: (row) => <>{row.table_name}</> },
+                { key: "linhas", header: "Linhas", priority: 2, mobileLabel: "Linhas", render: (row) => <>{row.live_tuples.toLocaleString("pt-BR")}</> },
+                { key: "tamanho", header: "Tamanho", priority: 3, mobileLabel: "Tamanho", render: (row) => <>{formatBytes(row.table_size_bytes)}</> },
+                { key: "seq", header: "Seq Scans", priority: 2, mobileLabel: "Seq Scans", render: (row) => <>{row.seq_scan.toLocaleString("pt-BR")}</> },
+                { key: "idx", header: "Idx Scans", priority: 3, mobileLabel: "Idx Scans", render: (row) => <>{row.idx_scan.toLocaleString("pt-BR")}</> },
+                { key: "pct", header: "% Seq", priority: 1, mobileLabel: "% Seq", className: "font-semibold", render: (row) => <>{row.seq_ratio}%</> },
+                { key: "media", header: "Média/scan", priority: 3, mobileLabel: "Média/scan", className: "text-muted-foreground", render: (row) => <>{row.avg_tuples_per_scan.toLocaleString("pt-BR")}</> },
+                { key: "sev", header: "Severidade", priority: 1, render: (row) => <Badge variant={severityVariant[row.severity]} className="uppercase text-[10px]">{row.severity}</Badge> },
+              ]}
+            />
           </div>
         )}
       </CardContent>

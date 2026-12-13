@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { useMelhorEnvio } from "@/hooks/logistics/useMelhorEnvio";
 import { Store, Loader2, Plus, MapPin, Phone, Eye } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ResponsiveTable, type ResponsiveColumn } from '@/components/common/ResponsiveTable';
 import { TableSkeleton } from '@/components/ui/skeletons';
 import { EmptyState } from '@/components/common/EmptyState';
 import { MEErrorState } from './MEErrorState';
@@ -120,30 +120,24 @@ export function MELojasPanel() {
               );
             }
             return (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Nome</TableHead>
-                    <TableHead>Documento</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead className="w-10" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {stores.map((s) => (
-                    <TableRow key={s.id}>
-                      <TableCell className="font-medium">{s.name}</TableCell>
-                      <TableCell className="font-mono text-xs">{s.document || s.company_document || '-'}</TableCell>
-                      <TableCell>{s.email || '-'}</TableCell>
-                      <TableCell>
-                        <Button variant="ghost" size="icon" onClick={() => viewStore(s.id)}>
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <ResponsiveTable
+                data={stores}
+                columns={[
+                  { key: 'nome', header: 'Nome', priority: 1, className: 'font-medium', render: (s) => s.name },
+                  { key: 'documento', header: 'Documento', priority: 2, mobileLabel: 'Documento', className: 'font-mono text-xs', render: (s) => s.document || s.company_document || '-' },
+                  { key: 'email', header: 'Email', priority: 3, mobileLabel: 'Email', render: (s) => s.email || '-' },
+                  {
+                    key: 'acoes', header: '', className: 'w-10', headClassName: 'w-10',
+                    render: (s) => (
+                      <Button variant="ghost" size="icon" aria-label={`Ver loja ${s.name}`} onClick={() => viewStore(s.id)}>
+                        <Eye className="w-4 h-4" />
+                      </Button>
+                    ),
+                  },
+                ] as ResponsiveColumn<typeof stores[number]>[]}
+                keyExtractor={(s) => s.id}
+                ariaLabel="Lojas do Melhor Envio"
+              />
             );
           })()}
         </CardContent>

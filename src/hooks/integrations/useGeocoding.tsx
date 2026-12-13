@@ -1,5 +1,10 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import {
+  criarResultado,
+  resultadoExpirado,
+  type ResultadoDoProvedor,
+} from '@/lib/maps/contrato';
 
 interface GeocodingResult {
   coordinates: { lat: number; lng: number } | null;
@@ -8,11 +13,15 @@ interface GeocodingResult {
 }
 
 interface GeocodingCache {
-  [address: string]: GeocodingResult;
+  [address: string]: ResultadoDoProvedor<GeocodingResult>;
 }
 
-// In-memory cache to avoid repeated API calls
+// Cache em memoria com a trilha do contrato de provedor de mapa
+// (src/lib/maps/contrato.ts): a edge `geocode-address` responde por
+// OpenStreetMap (Nominatim/ViaCEP/Photon) e o resultado deixa de valer
+// como verdade depois de VALIDADE_DIAS.
 const geocodingCache: GeocodingCache = {};
+const VALIDADE_DIAS = 180;
 
 export const useGeocoding = () => {
   const [isGeocoding, setIsGeocoding] = useState(false);
@@ -20,8 +29,9 @@ export const useGeocoding = () => {
   const geocodeAddress = useCallback(async (address: string): Promise<GeocodingResult> => {
     // Check cache first
     const cacheKey = address.toLowerCase().trim();
-    if (geocodingCache[cacheKey]) {
-      return geocodingCache[cacheKey];
+    const emCache = geocodingCache[cacheKey];
+    if (emCache && !resultadoExpirado(emCache)) {
+      return emCache.dados;
     }
 
     try {
@@ -40,7 +50,10 @@ export const useGeocoding = () => {
       };
 
       // Cache the result
-      geocodingCache[cacheKey] = result;
+      geocodingCache[cacheKey] = criarResultado(result, {
+        provedor: 'openstreetmap',
+        validadeDias: VALIDADE_DIAS,
+      });
 
       return result;
     } catch {
