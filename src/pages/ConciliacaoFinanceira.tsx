@@ -184,8 +184,18 @@ export default function ConciliacaoFinanceira() {
           selectedConciliacao.total_itens_conciliados -
           selectedConciliacao.total_divergencias,
         diferenca: selectedConciliacao.diferenca_total,
+        valorImportado: selectedConciliacao.valor_total_importado,
+        valorSistema: selectedConciliacao.valor_total_sistema,
       }
-    : { total: 0, conciliados: 0, divergencias: 0, pendentes: 0, diferenca: 0 };
+    : {
+        total: 0,
+        conciliados: 0,
+        divergencias: 0,
+        pendentes: 0,
+        diferenca: 0,
+        valorImportado: 0,
+        valorSistema: 0,
+      };
 
   const hasError = isErrorConciliacoes || isErrorItens;
   const errorMessage = errorConciliacoes?.message || errorItens?.message;
@@ -369,6 +379,21 @@ export default function ConciliacaoFinanceira() {
                       </p>
                     </div>
                   </div>
+
+                  <p className="text-xs text-muted-foreground mt-3 flex flex-wrap gap-x-4 gap-y-1">
+                    <span>
+                      Importado:{" "}
+                      <strong className="text-foreground">
+                        {formatCurrency(stats.valorImportado)}
+                      </strong>
+                    </span>
+                    <span>
+                      Sistema:{" "}
+                      <strong className="text-foreground">
+                        {formatCurrency(stats.valorSistema)}
+                      </strong>
+                    </span>
+                  </p>
 
                   <div className="flex flex-wrap gap-2 mt-4">
                     <input
