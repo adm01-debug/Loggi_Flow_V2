@@ -296,7 +296,7 @@ export async function handler(req: Request): Promise<Response> {
       operation: operacao,
       statusCode: resultado.status,
       ok: corpoDaResposta.ok === true,
-      latencyMs,
+      latencyMs: latenciaMs,
       errorCode: codigoDoErro,
       errorMessage: mensagemDoErro,
       userId: auth.claims.sub,
