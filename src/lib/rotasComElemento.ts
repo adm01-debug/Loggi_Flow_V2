@@ -60,6 +60,7 @@ export const telas = {
   Envios: lazy(() => import("../pages/Envios")),
   ExportacaoDados: lazy(() => import("../pages/ExportacaoDados")),
   Fornecedores: lazy(() => import("../pages/Fornecedores")),
+  FaturasTransportadora: lazy(() => import("../pages/FaturasTransportadora")),
   FretesInternos: lazy(() => import("../pages/FretesInternos")),
   GerenciamentoUsuarios: lazy(() => import("../pages/GerenciamentoUsuarios")),
   GestaoBox: lazy(() => import("../pages/GestaoBox")),
@@ -140,6 +141,11 @@ export const rotasComElemento: ElementoDaRota[] = [
   { path: "/analises", tipo: "privada", alvo: "Analytics" },
   { path: "/loja", tipo: "privada", alvo: "LojaRecompensas" },
   { path: "/conciliacao", tipo: "privada", alvo: "ConciliacaoFinanceira" },
+  {
+    path: "/faturas-transportadora",
+    tipo: "privada",
+    alvo: "FaturasTransportadora",
+  },
   {
     path: "/rotas-transportadoras",
     tipo: "privada",
