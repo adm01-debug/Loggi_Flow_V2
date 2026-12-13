@@ -111,7 +111,10 @@ export function FilterBar({
 
           {statusOptions && onStatusChange && (
             <Select value={status} onValueChange={onStatusChange}>
-              <SelectTrigger className="min-w-[160px] h-12 rounded-xl bg-sidebar-accent/50 border-white/5 font-black uppercase tracking-widest text-[10px] gap-2">
+              <SelectTrigger
+                data-filtro-status=""
+                className="min-w-[160px] h-12 rounded-xl bg-sidebar-accent/50 border-white/5 font-black uppercase tracking-widest text-[10px] gap-2"
+              >
                 <SelectValue placeholder={statusLabel} />
               </SelectTrigger>
               <SelectContent className="bg-black/95 border-white/10 backdrop-blur-xl">
