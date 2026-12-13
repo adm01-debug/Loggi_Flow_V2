@@ -1,19 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  Bell,
-  Check,
-  Trash2,
-  CheckCheck,
-  Loader2,
-  AlertCircle,
-  Package,
-  Truck,
-  AlertTriangle,
-  Info,
-  LucideIcon,
-} from "lucide-react";
+import { Bell, Check, CheckCheck, Loader2, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -39,18 +27,9 @@ import { useNotificacoesRealtime } from "@/hooks/data/useNotificacoesRealtime";
 import { useDebounce } from "@/hooks/common/useDebounce";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { PushNotificationCard } from "@/components/notifications/PushNotificationCard";
+import { typeConfig, PAGE_SIZE_OPTIONS } from "@/components/notifications/typeConfig";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 
-const typeConfig: Record<string, { icon: LucideIcon; color: string }> = {
-  info: { icon: Info, color: "text-info" },
-  success: { icon: Check, color: "text-success" },
-  warning: { icon: AlertTriangle, color: "text-warning" },
-  error: { icon: AlertCircle, color: "text-destructive" },
-  coleta: { icon: Package, color: "text-primary" },
-  entrega: { icon: Truck, color: "text-info" },
-};
-
-const PAGE_SIZE_OPTIONS = [10, 15, 25, 50];
 
 export default function Notificacoes() {
   const qc = useQueryClient();
