@@ -233,13 +233,15 @@ precisar, executar a etapa RTE correspondente primeiro.
 >   própria (etapa 019): o `carrier-gateway` com adaptador já expõe a transportadora, e uma function
 >   nova por transportadora é exatamente o que o adaptador genérico veio eliminar.
 >
-> Continua aberto e sem código: **019** (edge `braspress-api` própria — substituída conscientemente
-> pelo adaptador no `carrier-gateway`, ver ADR 0017), **025** (limite de peso por modal depende da
-> etapa 015 no banco), **030** (tradução de `errorList` para português), **031** (health que trata
-> 401/403 como credencial com problema), **032** (`BRASPRESS_ENV` explícito), **033**
-> (`carrier_api_calls` — DDL), **036** (normalizador de timeline), **037** (datas de Brasília),
-> **038** (fixtures de homologação) e **039** (teste contra a doc oficial).
-> Todos dependem da senha nova da Braspress (etapa 001) ou de DDL; nenhum foi escrito sem consumidor.
+> Continua aberto e sem código: **019** (edge `braspress-api` própria — decisão de arquitetura do
+> ADR 0017: o adaptador no `carrier-gateway` é o caminho, então a etapa não vira código), **015**
+> (modal e tipo de frete padrão, fator de cubagem e limite de peso por transportadora no banco —
+> `[DDL]`, aguarda o dono), **038** (fixtures de homologação) e **039** (teste contra a doc oficial,
+> que precisa do swagger versionado em `docs/integracoes/braspress/`).
+> Os dois últimos dependem da senha nova da Braspress (etapa 001) e do material oficial; nenhum foi
+> escrito sem consumidor. As etapas **023, 025, 029, 030, 031, 032, 033, 036 e 037** já estão no
+> código (`cubagemEmMetros`, `braspressLimites`, teto por transportadora no gateway, `braspressErros`,
+> health, `BRASPRESS_ENV`, `carrier_api_calls`, `braspressTracking` e datas de Brasília).
 
 > **Estado da Fase 3 em 2026-12-13.** Não havia registro do que já estava implementado; estas etapas
 > foram conferidas no código, não presumidas:
@@ -265,12 +267,10 @@ precisar, executar a etapa RTE correspondente primeiro.
 > - **029 — parcial.** O gateway aplica `checkRateLimit` global (`carrier-gateway/index.ts:154`); ainda não
 >   há teto por transportadora.
 >
-> Continua aberto e sem código: **019** (edge `braspress-api` própria — hoje o caminho é o `carrier-gateway`
-> com adaptador), **025** (limite de peso por modal depende da etapa 015 no banco), **030** (tradução de
-> `errorList` para português), **031** (health que trata 401/403 como credencial com problema), **032**
-> (`BRASPRESS_ENV` explícito), **033** (`carrier_api_calls` — DDL), **036** (normalizador de timeline),
-> **037** (datas de Brasília), **038** (fixtures de homologação) e **039** (teste contra a doc oficial).
-> Todos dependem da senha nova da Braspress (etapa 001) ou de DDL; nenhum foi escrito sem consumidor.
+> Continua aberto e sem código: **019** (edge `braspress-api` própria — substituída conscientemente
+> pelo adaptador no `carrier-gateway`, ver ADR 0017), **015** (modal/tipo de frete padrão, fator de
+> cubagem e limite de peso por transportadora no banco — `[DDL]`), **038** (fixtures de homologação)
+> e **039** (teste contra a doc oficial). Nenhum foi escrito sem consumidor.
 
 ## Fase 4 — Cotação Braspress (041–064)
 
@@ -615,3 +615,14 @@ sobreposição de emergência.
   do gateway (`TETO_RETRY_AFTER_MS`, 5 s): acima disso o envelope volta com `limite_excedido`
   e quem chamou decide quando tentar de novo, em vez de segurar a resposta. Evidência:
   `tests/contracts/retry-after-429.spec.ts` (8 testes).
+
+## Execução registrada — 2026-12-13 (etapa 029)
+
+- **029 (teto próprio por transportadora)** — o `carrier-gateway` já limitava 120/min por IP,
+  mas num balde único: uma tela que cotava cinco transportadoras consumia a cota de todas. O
+  gateway passa a abrir um balde por transportadora (`carrier-gateway-<slug>`, 60/min, mesmo
+  IP), só quando o slug existe em `DEFAULT_CARRIER_ADAPTERS` — corpo com transportadora
+  inventada não cria linha em `rate_limit_logs`. A recusa sai antes de rotear para o adaptador
+  e devolve 429 com `Retry-After: 60` e mensagem que nomeia a transportadora. Evidência:
+  `tests/contracts/carrier-gateway-teto-transportadora.spec.ts` (5 testes) e grep de 429 em
+  `supabase/functions/carrier-gateway/index.ts`.
