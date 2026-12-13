@@ -22,6 +22,7 @@ import { Coleta as Pickup, ColetaStatus } from "./types";
 import { NfAnexoUpload } from "./NfAnexoUpload";
 import { QRScannerModal } from "@/components/scanner/QRScannerModal";
 import { assertAtualizou } from "@/lib/conflitoVersao";
+import { ConferenciaEtapas } from "./ConferenciaEtapas";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface PickupConferenceProps {
@@ -200,6 +201,10 @@ export function PickupConference({ pickup, onSuccess }: PickupConferenceProps) {
 
   return (
     <div className="space-y-6 pb-4">
+      <ConferenciaEtapas
+        passo={step}
+        onVoltarParaLeitura={() => setStep("scan")}
+      />
       <AnimatePresence mode="wait">
         {step === "scan" ? (
           <motion.div
