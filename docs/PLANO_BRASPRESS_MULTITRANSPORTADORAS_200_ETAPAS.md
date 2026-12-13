@@ -234,10 +234,10 @@ precisar, executar a etapa RTE correspondente primeiro.
 >   nova por transportadora é exatamente o que o adaptador genérico veio eliminar.
 >
 > Continua aberto e sem código: **019** (edge `braspress-api` própria — decisão de arquitetura do
-> ADR 0017: o adaptador no `carrier-gateway` é o caminho, então a etapa não vira código), **015**
-> (modal e tipo de frete padrão, fator de cubagem e limite de peso por transportadora no banco —
-> `[DDL]`, aguarda o dono) e **039** (teste contra a doc oficial, que precisa do swagger versionado
-> em `docs/integracoes/braspress/`).
+> ADR 0017: o adaptador no `carrier-gateway` é o caminho, então a etapa não vira código).
+> **015** saiu do papel em 2026-12-13: colunas e leitura no gateway estão na PR `[DDL]` que
+> aguarda o dono (ver "Execução registrada — 2026-12-13 (etapa 015)"). Continua aberta só **039**
+> (teste contra a doc oficial, que precisa do swagger versionado em `docs/integracoes/braspress/`).
 > A 039 depende do material oficial; a 038 fechou em 2026-12-13 (ver "Execução registrada — 2026-12-13
 > (etapa 038)"). As etapas **023, 025, 029, 030, 031, 032, 033, 036, 037 e 038** já estão no
 > código (`cubagemEmMetros`, `braspressLimites`, teto por transportadora no gateway, `braspressErros`,
@@ -268,9 +268,9 @@ precisar, executar a etapa RTE correspondente primeiro.
 >   há teto por transportadora.
 >
 > Continua aberto e sem código: **019** (edge `braspress-api` própria — substituída conscientemente
-> pelo adaptador no `carrier-gateway`, ver ADR 0017), **015** (modal/tipo de frete padrão, fator de
-> cubagem e limite de peso por transportadora no banco — `[DDL]`) e **039** (teste contra a doc
-> oficial). A 038 fechou em 2026-12-13; a 039 depende do material oficial.
+> pelo adaptador no `carrier-gateway`, ver ADR 0017) e **039** (teste contra a doc oficial). A 015
+> tem código e migration em 2026-12-13 (`[DDL]`, PR aguardando o dono); a 038 fechou em 2026-12-13;
+> a 039 depende do material oficial.
 
 ## Fase 4 — Cotação Braspress (041–064)
 
@@ -602,9 +602,10 @@ de produção).
   caso em que o `fetch` não é chamado e o caso em que `BRASPRESS_PESO_MAX_AEREO_KG=800`
   libera o mesmo pedido.
 
-A etapa 015 (limites por transportadora no banco, `[DDL]`) continua pendente: quando ela
-existir, o teto passa a vir de `transportadoras.limite_peso_modal` e o ambiente fica só como
-sobreposição de emergência.
+A etapa 015 (limites por transportadora no banco) tem código e migration prontos desde
+2026-12-13: o teto passa a vir de `transportadoras.limite_peso_modal` e o ambiente fica só como
+sobreposição de emergência (ver "Execução registrada — 2026-12-13 (etapa 015)"). Falta apenas o
+dono autorizar a `[DDL]` para a coluna existir em produção.
 
 ## Execução registrada — 2026-12-13 (etapa 028)
 
@@ -639,3 +640,23 @@ sobreposição de emergência.
   preserva `prazo`/`valor`, NF sem frete lê timeline e fase (23:30 de 12/12 continua 12/12),
   NF entregue fecha em `entregue` com eventos em ordem, e o 401 sai como `credencial_recusada`
   com mensagem em português. Nenhum arquivo contém URL, então a suíte roda sem rede.
+
+## Execução registrada — 2026-12-13 (etapa 015)
+
+- **015 (configuração por transportadora no banco, `[DDL]`)** — modal padrão, tipo de frete
+  padrão, fator de cubagem e limite de peso por modal deixam de existir só em ambiente.
+  Migration `supabase/migrations/20261213140000_transportadoras_config_cotacao.sql` acrescenta
+  `codigo_integracao` (vínculo com o slug do gateway), `modal_padrao`, `tipo_frete_padrao`,
+  `fator_cubagem` e `limite_peso_modal` (jsonb por modal), com CHECKs e índice único de
+  `codigo_integracao` entre linhas vivas; o rollback está em
+  `supabase/rollbacks/20261213140000_rollback_transportadoras_config_cotacao.sql`.
+  No código, `_shared/carrierConfigTransportadora.ts` normaliza a linha (valor inválido vira
+  `null`, nunca derruba a cotação), o `carrier-gateway` lê a linha de forma best-effort por
+  `codigo_integracao` e entrega em `CarrierContext.carrierConfig`, e o adaptador da Braspress
+  usa o banco para modal padrão, tipo de frete e teto de peso — o ambiente só entra quando a
+  linha não tem o valor ou a leitura falhou, então o comportamento atual não regride sem a
+  migration. **`fator_cubagem` fica na tabela sem consumidor no código hoje**: nenhuma conta do
+  fluxo cuba peso (a cubagem vai em metros para a API), e coluna lida em lugar nenhum seria
+  trabalho morto; fica registrada para quando a regra existir.
+  Evidência: `tests/contracts/carrier-config-transportadora.spec.ts` (5 testes) e a suíte de
+  contratos inteira (134 arquivos / 1215 testes verdes), `tsc --noEmit` limpo.

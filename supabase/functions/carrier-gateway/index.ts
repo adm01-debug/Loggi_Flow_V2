@@ -23,6 +23,10 @@ import {
 import { DEFAULT_CARRIER_ADAPTERS } from "../_shared/carrierRegistry.ts";
 import { claimIdempotencyKey } from "../_shared/idempotency.ts";
 import { registrarChamadaDeTransportadora } from "../_shared/carrierApiCalls.ts";
+import {
+  type ConfigTransportadoraCotacao,
+  normalizarConfigTransportadora,
+} from "../_shared/carrierConfigTransportadora.ts";
 import type { CarrierSlug } from "../_shared/carrierAdapter.ts";
 import {
   PREFIXO_FLAGS_CARRIER,
@@ -78,8 +82,43 @@ async function carregarFlagsCarrier(): Promise<FeatureFlagRow[]> {
   }
 }
 
-/** Papel do usuário só é consultado quando alguma flag exige `admin`. */
-async function ehAdmin(sub: string | undefined): Promise<boolean> {
+/**
+ * Etapa 015 — configuração de cotação da transportadora em `transportadoras`
+ * (modal e tipo de frete padrão, limite de peso por modal). Best-effort: sem
+ * banco, sem coluna ou com erro de leitura a cotação segue com o ambiente.
+ */
+async function carregarConfigTransportadora(
+  slug: string,
+): Promise<ConfigTransportadoraCotacao | null> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) return null;
+  try {
+    const supabase = createClient(supabaseUrl, serviceKey);
+    const { data, error } = await supabase
+      .from("transportadoras")
+      .select("codigo_integracao, modal_padrao, tipo_frete_padrao, limite_peso_modal")
+      .eq("codigo_integracao", slug)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (error) {
+      log.warn("[carrier-gateway] Falha ao ler a configuração da transportadora", {
+        slug,
+        erro: error.message,
+      });
+      return null;
+    }
+    return normalizarConfigTransportadora(data);
+  } catch (erro) {
+    log.warn("[carrier-gateway] Configuração da transportadora indisponível", {
+      slug,
+      erro: erro instanceof Error ? erro.message : String(erro),
+    });
+    return null;
+  }
+}
+
+/** Papel do usuário só é consultado quando alguma flag exige `admin`. */async function ehAdmin(sub: string | undefined): Promise<boolean> {
   if (!sub) return false;
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -228,6 +267,11 @@ export async function handler(req: Request): Promise<Response> {
   }
 
   const flags = await carregarFlagsCarrier();
+  const configDaTransportadora = DEFAULT_CARRIER_ADAPTERS.some(
+    (adapter) => adapter.slug === transportadoraPedida,
+  )
+    ? await carregarConfigTransportadora(transportadoraPedida)
+    : null;
   const isAdmin = precisaSaberAdmin(flags)
     ? await ehAdmin(auth.claims.sub)
     : undefined;
@@ -237,7 +281,11 @@ export async function handler(req: Request): Promise<Response> {
   const resultado = await routeCarrierRequest({
     adapters: DEFAULT_CARRIER_ADAPTERS,
     body: { ...pedido, idempotencyKey: chaveInformada },
-    context: { requestId, userId: auth.claims.sub },
+    context: {
+      requestId,
+      userId: auth.claims.sub,
+      carrierConfig: configDaTransportadora,
+    },
     flags,
     ...(isAdmin !== undefined ? { isAdmin } : {}),
     breaker: (slug: CarrierSlug, call) =>

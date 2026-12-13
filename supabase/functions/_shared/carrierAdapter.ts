@@ -12,6 +12,7 @@
  *
  * Sem `Deno.*` de propósito: o teste do vitest importa este arquivo direto.
  */
+import type { ConfigTransportadoraCotacao } from "./carrierConfigTransportadora.ts";
 
 /** Operações que qualquer transportadora pode oferecer. */
 export const CARRIER_OPERATIONS = [
@@ -92,6 +93,12 @@ export interface CarrierContext {
   userId?: string;
   /** Etapa 029: chave que identifica esta escrita (repetição devolve o mesmo). */
   idempotencyKey?: string;
+  /**
+   * Etapa 015: configuração da transportadora lida de `transportadoras`
+   * (modal e tipo de frete padrão, limite de peso por modal). `null`/ausente
+   * significa "sem configuração no banco" — o adaptador cai no ambiente.
+   */
+  carrierConfig?: ConfigTransportadoraCotacao | null;
 }
 
 export interface CarrierHandlerResult<T> {
