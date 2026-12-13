@@ -1,6 +1,7 @@
 ﻿/* eslint-disable max-lines */
 import { useState, useMemo, useRef, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { ErrorState } from "@/components/common/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -226,6 +227,9 @@ export default function CotacaoMultiCanal() {
   const [isBlasting, setIsBlasting] = useState(false);
   const [blastProgress, setBlastProgress] = useState(0);
   const [hasSearched, setHasSearched] = useState(false);
+  // Etapa 128 do plano de contratos: falha na busca de transportadoras virava
+  // so um toast. Agora a area do resultado mostra o que falhou e como tentar de novo.
+  const [erroBusca, setErroBusca] = useState<unknown>(null);
   const [manualDialog, setManualDialog] = useState(false);
   const [coverageDialog, setCoverageDialog] = useState(false);
   const [selectedCarrier, setSelectedCarrier] =
@@ -650,6 +654,7 @@ export default function CotacaoMultiCanal() {
 
     setIsSearching(true);
     setHasSearched(true);
+    setErroBusca(null);
     void refetchCotacoes();
     setCarriers([]);
 
@@ -696,8 +701,8 @@ export default function CotacaoMultiCanal() {
         toast.success(
           `${enriched.length} transportadora(s) local(is) encontrada(s)`,
         );
-    } catch {
-      // Silent error handler
+    } catch (erro) {
+      setErroBusca(erro);
       toast.error("Erro ao buscar transportadoras");
     } finally {
       setIsSearching(false);
@@ -1766,7 +1771,16 @@ export default function CotacaoMultiCanal() {
             )}
 
             <AnimatePresence>
-              {hasSearched && (
+              {hasSearched && erroBusca !== null && (
+                <ErrorState
+                  title="Erro ao buscar transportadoras"
+                  description="Nenhuma transportadora foi carregada para este trecho. Tente de novo; se continuar, avise o suporte com o horário."
+                  error={erroBusca}
+                  onRetry={() => void handleSearch()}
+                />
+              )}
+
+              {hasSearched && erroBusca === null && (
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
