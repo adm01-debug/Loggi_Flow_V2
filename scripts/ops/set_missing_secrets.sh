@@ -51,7 +51,9 @@ EVOLUTION_API_URL|WhatsApp Evolution
 EVOLUTION_API_KEY|WhatsApp Evolution
 EVOLUTION_INSTANCE_NAME|conexao usada por whatsapp-notification (padrao PRINCIPAL)
 EVOLUTION_ALLOWED_INSTANCES|opcional; conexoes extras aceitas por evolution-whatsapp (virgula)
+WHATSAPP_OPERACIONAL_EXPEDICAO|numero operacional de expedicao, DDI+DDD so digitos (scheduled-reports e whatsapp-notification)
 APP_URL|URL publica do app, usada nos links dos e-mails de SLA
+SITE_URL|opcional; fallback de APP_URL em whatsapp-notification
 # ── CRM / integracao ──
 BITRIX24_WEBHOOK_URL|https://promobrindes.bitrix24.com.br/rest/1/...
 NEXUS_WEBHOOK_SECRET|HMAC do nexus-webhook-receiver (obrigatorio quando definido)
