@@ -48,7 +48,11 @@ import { useCotacaoEmail } from "@/hooks/integrations/useCotacaoEmail";
 import { useGeocoding } from "@/hooks/integrations/useGeocoding";
 import { paraWhatsappE164 } from "@/lib/telefoneWhatsapp";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
-import { isFlagDisabled, type FeatureFlagRow } from "@/lib/featureFlagValue";
+import {
+  isFlagDisabled,
+  isFlagEnabled,
+  type FeatureFlagRow,
+} from "@/lib/featureFlagValue";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { CotacaoSearchForm } from "./cotacao-multicanal/CotacaoSearchForm";
@@ -164,6 +168,12 @@ export default function CotacaoMultiCanal() {
   const lalamoveAtiva = !isFlagDisabled(
     flags as FeatureFlagRow[],
     "lalamove_enabled",
+  );
+  // `NegotiationAssistant` anuncia "IA Ativa" mas renderizava sempre, mesmo com
+  // `carrier-negotiation-ai` desligada no banco — a flag existia e nada a lia.
+  const negociacaoIaAtiva = isFlagEnabled(
+    flags as FeatureFlagRow[],
+    "carrier-negotiation-ai",
   );
 
   // `evolution-whatsapp` envia a cotacao pela conexao WhatsApp da empresa, e
@@ -1609,7 +1619,7 @@ export default function CotacaoMultiCanal() {
                 </div>
               </motion.div>
             )}
-            {melhorCotacao && (
+            {melhorCotacao && negociacaoIaAtiva && (
               <motion.div
                 initial={{ opacity: 0, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
