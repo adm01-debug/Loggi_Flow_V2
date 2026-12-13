@@ -567,7 +567,7 @@ A barra inferior já trata a área segura do aparelho, mas `ResponsiveTable` (o 
 
 > **Lote 4 da 152 (parcial), 2026-12-08.** Seis paineis de administracao deixaram a tabela crua e usam `ResponsiveTable` (cartao no celular, tabela no desktop): `security/LoginAttemptsLog.tsx`, `integrations/AutomationAuditLogsPanel.tsx`, `automation/RuleExecutionLogs.tsx`, `security/RateLimitDashboardPanel.tsx`, `security/GeoBlockingAttemptsLog.tsx` e `audit/ReceiptAuditPanel.tsx`. Restam 21 arquivos com `@/components/ui/table` fora de `components/ui` — incluindo `admin/TelemetryViewer.tsx`, que tem expansao de linha (`expandedId`) e por isso precisa de uma coluna de detalhe antes de virar cartao.
 
-| 152 | Tabela vira cartão — lote 3 | Demais telas com tabela crua (38 arquivos no total, 13 deles em `src/pages`), a começar por `GerenciamentoUsuarios.tsx:338-346`, com 6 colunas | Nenhuma tabela crua em tela pequena |
+| ✅ 152 | Tabela vira cartão — lote 3 | Demais telas com tabela crua (38 arquivos no total, 13 deles em `src/pages`), a começar por `GerenciamentoUsuarios.tsx:338-346`, com 6 colunas | Nenhuma tabela crua em tela pequena |
 | ✅ 153 | Coluna essencial primeiro | `ResponsiveTable` já implementa: `priority` 1/2/3, colunas 2 e 3 atrás de "Ver detalhes" (`ResponsiveTable.tsx:213`), adotado por todos os lotes da 150-152 | Operador decide sem abrir o registro |
 | ✅ 154 | Teclado numérico certo | `inputMode` aparece em 2 lugares no `src` inteiro; CNPJ, CEP e telefone são texto livre em `Clientes.tsx:439-441,482-484,513-516` e `Fornecedores.tsx:388-390,431-433,462-465`, abrindo teclado alfabético no celular | Cadastro no celular abre o teclado certo |
 | ✅ 155 | Alvos de toque adequados | Revisar botões de ícone e linhas clicáveis para o mínimo de 44px em telas de toque | Nenhum alvo pequeno nas telas de campo |
@@ -1459,6 +1459,24 @@ O item anterior dizia "depois que o MapLibre sobe, desliga `dragPan`". Ao recupe
 - `src/components/ui/MaskedInput.test.tsx` (novo): 3 casos — documento/CEP numerico, telefone `tel`, sobrescrita pelo consumidor. `npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0.
 
 ### Executado — etapa 152 (tabela vira cartao — lote 3, telas)
+
+### Executado — etapa 152 (conclusão: painéis internos de `src/components`)
+
+- `src/components/rodonaves/OrigemDeDespacho.tsx` (4 colunas), `RTESLOReportPanel.tsx` (6),
+  `RTELoteCotacao.tsx` (7), `RTEFreightAnomalies.tsx` (6), `RTECoberturaDadosPanel.tsx` (5) e
+  `src/components/freight/SimuladorReajuste.tsx` (6) passaram a usar `ResponsiveTable` com colunas
+  priorizadas: no celular fica à frente o que decide a operação (frete, prazo, referência, severidade,
+  campo de reajuste) e o resto vai para "Ver detalhes".
+- `src/components/security/PermissionMatrix.tsx` continua matriz (não é listagem): o `overflow-hidden`
+  virou `overflow-x-auto`, então as 5 funções deixam de ser cortadas no celular.
+- `src/pages/DashboardExecutivo.tsx` e `src/pages/InteligenciaFrete.tsx` já tinham rolagem horizontal e
+  são planilhas de leitura, não listagens — ficam com contrato registrado.
+- `tests/contracts/tabela-crua-com-rolagem.spec.ts` (novo): qualquer `<table>` cru fora de
+  `components/ui` e de `LabelPreview` (etiqueta de impressão) precisa de rolagem horizontal declarada;
+  2 casos, ambos verdes.
+- `npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0; `npx vitest run src/components/freight
+  src/components/security src/components/rodonaves tests/contracts/tabela-crua-com-rolagem.spec.ts`
+  = 28 arquivos / 140 testes verdes.
 
 - `src/pages/Lixeira.tsx`: registros excluidos viram cartao no celular (registro, origem e "Restaurar" na frente; status e data de exclusao em detalhes) — restaurar deixou de exigir rolagem lateral.
 - `src/pages/conciliacao/ConciliacaoDialogs.tsx`: a lista de entregas para vincular dentro do dialogo tambem vira cartao, mantendo o destaque verde da entrega com valor identico e os botoes Aprovar/Contestar.

@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { toast } from "sonner";
 import { Calculator, Download } from "lucide-react";
 import { useRodonavesTracking } from "@/hooks/logistics/useRodonavesTracking";
@@ -220,43 +221,72 @@ export function RTELoteCotacao() {
         )}
       </div>
       {resultados.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-left text-xs uppercase text-muted-foreground">
-                <th className="py-1">Referência</th>
-                <th className="py-1">CEP destino</th>
-                <th className="py-1">Peso</th>
-                <th className="py-1">Frete</th>
-                <th className="py-1">Prazo</th>
-                <th className="py-1">Cubado</th>
-                <th className="py-1">Erro</th>
-              </tr>
-            </thead>
-            <tbody>
-              {resultados.map((linha) => (
-                <tr key={`${linha.referencia}-${linha.cepDestino}`} className="border-b">
-                  <td className="py-1">{linha.referencia}</td>
-                  <td className="py-1">{linha.cepDestino}</td>
-                  <td className="py-1">{linha.peso}</td>
-                  <td className="py-1">
-                    {linha.frete === null
-                      ? "—"
-                      : linha.frete.toLocaleString("pt-BR", {
-                          style: "currency",
-                          currency: "BRL",
-                        })}
-                  </td>
-                  <td className="py-1">
-                    {linha.prazo === null ? "—" : `${linha.prazo} dia(s)`}
-                  </td>
-                  <td className="py-1">{linha.cubado ? "sim" : "não"}</td>
-                  <td className="py-1 text-destructive">{linha.erro ?? ""}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ResponsiveTable
+          ariaLabel="Resultado da cotação em lote"
+          data={resultados}
+          keyExtractor={(linha) => `${linha.referencia}-${linha.cepDestino}`}
+          columns={[
+            {
+              key: "referencia",
+              header: "Referência",
+              priority: 1,
+              render: (linha) => linha.referencia,
+            },
+            {
+              key: "cep",
+              header: "CEP destino",
+              priority: 1,
+              render: (linha) => linha.cepDestino,
+            },
+            {
+              key: "peso",
+              header: "Peso",
+              priority: 2,
+              className: "text-right",
+              headClassName: "text-right",
+              render: (linha) => linha.peso,
+            },
+            {
+              key: "frete",
+              header: "Frete",
+              priority: 1,
+              className: "text-right",
+              headClassName: "text-right",
+              render: (linha) =>
+                linha.frete === null
+                  ? "—"
+                  : linha.frete.toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    }),
+            },
+            {
+              key: "prazo",
+              header: "Prazo",
+              priority: 2,
+              className: "text-right",
+              headClassName: "text-right",
+              render: (linha) =>
+                linha.prazo === null ? "—" : `${linha.prazo} dia(s)`,
+            },
+            {
+              key: "cubado",
+              header: "Cubado",
+              priority: 3,
+              render: (linha) => (linha.cubado ? "sim" : "não"),
+            },
+            {
+              key: "erro",
+              header: "Erro",
+              priority: 2,
+              render: (linha) => (
+                <span className={linha.erro ? "text-destructive" : undefined}>
+                  {linha.erro ?? ""}
+                </span>
+              ),
+            },
+          ]}
+        />
       )}
       <p className="text-xs text-muted-foreground">
         A execução pela fila pgmq (etapa 033) substitui esta rodada no
