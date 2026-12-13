@@ -98,6 +98,13 @@ jobs:
       # std 0.208 (rodonaves-api/index_test.ts, que por isso nunca carregava o
       # .env de verdade). Os tres foram corrigidos; medido com deno 1.46.3, a
       # mesma major do `deno-version: v1.x`: 107 passed | 0 failed, 0 erro de tipo.
+      # `deno test` tipa apenas o que os testes importam: a entrada `serve(handler)`
+      # de cada function fica de fora. O P0 de 12/12 (latencyMs inexistente em
+      # carrier-gateway) subiu por esse buraco, porque `supabase functions deploy`
+      # usa esbuild e nao tipa nada. Medido em 2026-12-13: 0 erros.
+      - name: Deno Type Check (entradas das edge functions)
+        run: deno check supabase/functions/
+
       - name: Deno Edge Function Tests
         run: deno test --allow-net --allow-env --allow-read supabase/functions/
 
