@@ -24,16 +24,24 @@ import {
   type AvisoOcr,
 } from "@/lib/ocrComprovante";
 
+interface ComprovanteAuditInfo {
+  uploaded_at?: string | null;
+  original_name?: string | null;
+}
+
 interface DeliveryReceiptUploadProps {
   entregaId: string;
   onUploadSuccess?: (url: string) => void;
   currentUrl?: string | null;
+  /** `entregas.comprovante_audit_info`: quem e quando subiu o comprovante atual. */
+  auditInfo?: ComprovanteAuditInfo | null;
 }
 
 export function DeliveryReceiptUpload({
   entregaId,
   onUploadSuccess,
   currentUrl,
+  auditInfo,
 }: DeliveryReceiptUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [isProcessingOCR, setIsProcessingOCR] = useState(false);
@@ -105,7 +113,10 @@ export function DeliveryReceiptUpload({
 
       // `documents` e bucket privado (migration 20260314181509): getPublicUrl
       // gravava no banco uma URL que responde 400 e o comprovante nunca abria.
-      const publicUrl = await getSignedDocumentUrl(filePath, 60 * 60 * 24 * 365);
+      const publicUrl = await getSignedDocumentUrl(
+        filePath,
+        60 * 60 * 24 * 365,
+      );
       if (!publicUrl) throw new Error("Falha ao gerar URL do comprovante");
 
       // Audit log for success
@@ -123,14 +134,17 @@ export function DeliveryReceiptUpload({
       // Update basic info first
       const { error: updateError, count } = await supabase
         .from("entregas")
-        .update({
-          comprovante_entrega_url: publicUrl,
-          comprovante_audit_info: {
-            uploaded_by: user?.id,
-            uploaded_at: new Date().toISOString(),
-            original_name: file.name,
+        .update(
+          {
+            comprovante_entrega_url: publicUrl,
+            comprovante_audit_info: {
+              uploaded_by: user?.id,
+              uploaded_at: new Date().toISOString(),
+              original_name: file.name,
+            },
           },
-        }, { count: "exact" })
+          { count: "exact" },
+        )
         .eq("id", entregaId);
 
       if (updateError) throw updateError;
@@ -152,7 +166,10 @@ export function DeliveryReceiptUpload({
       onUploadSuccess?.(publicUrl);
       toast.success("Comprovante recebido e vinculado à entrega.");
     } catch (error: unknown) {
-      toast.error("Falha no protocolo de upload: " + (error instanceof Error ? error.message : String(error)));
+      toast.error(
+        "Falha no protocolo de upload: " +
+          (error instanceof Error ? error.message : String(error)),
+      );
     } finally {
       setIsUploading(false);
       setIsProcessingOCR(false);
@@ -242,6 +259,15 @@ export function DeliveryReceiptUpload({
               </div>
             </div>
           </div>
+
+          {auditInfo && (auditInfo.uploaded_at || auditInfo.original_name) && (
+            <p className="text-[10px] font-bold text-white/40 uppercase tracking-widest px-1">
+              Enviado
+              {auditInfo.uploaded_at &&
+                ` em ${new Date(auditInfo.uploaded_at).toLocaleString("pt-BR")}`}
+              {auditInfo.original_name && ` · ${auditInfo.original_name}`}
+            </p>
+          )}
 
           {(isProcessingOCR || avisoOcr) && (
             <div className="grid grid-cols-1 gap-3">
