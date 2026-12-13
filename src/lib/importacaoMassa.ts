@@ -37,3 +37,19 @@ export function estadoImportacaoMassa(
   }
   return { bloqueada: false, banner: "", motivo: "" };
 }
+
+/** Etapas do fluxo: só as duas primeiras são configuração. */
+export const ULTIMA_ETAPA_DE_CONFIGURACAO = 1;
+
+/**
+ * Etapa 086 do plano de UX: o StepProgress permite voltar por clique, mas o
+ * processamento e o resultado não retrocedem — e nada navega durante a
+ * importação, que perderia o lote em andamento.
+ */
+export function podeVoltarParaEtapa(
+  indice: number,
+  etapaAtual: number,
+  importando: boolean,
+): boolean {
+  return !importando && indice < etapaAtual && indice <= ULTIMA_ETAPA_DE_CONFIGURACAO;
+}

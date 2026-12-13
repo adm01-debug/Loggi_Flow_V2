@@ -27,7 +27,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useExport } from "@/hooks/common/useExport";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import { type FeatureFlagRow } from "@/lib/featureFlagValue";
-import { estadoImportacaoMassa } from "@/lib/importacaoMassa";
+import {
+  estadoImportacaoMassa,
+  podeVoltarParaEtapa,
+} from "@/lib/importacaoMassa";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -404,6 +407,11 @@ export default function ImportacaoMassa() {
               steps={importSteps.map((step, indice) => ({ ...step, id: `etapa-${indice}` }))}
               currentStep={currentStep}
               className="px-6 py-8"
+              onStepClick={(indice) => {
+                if (podeVoltarParaEtapa(indice, currentStep, isImporting)) {
+                  setCurrentStep(indice);
+                }
+              }}
             />
 
             {isImporting && (
