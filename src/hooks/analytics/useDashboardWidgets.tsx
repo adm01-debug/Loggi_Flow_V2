@@ -122,6 +122,14 @@ export const AVAILABLE_WIDGETS: WidgetDefinition[] = [
     category: "chart",
   },
   {
+    id: "quick-quote",
+    title: "Cotação Rápida",
+    description: "Cota frete por UF e peso sem sair do dashboard",
+    defaultSize: { w: 4, h: 3 },
+    minSize: { w: 3, h: 3 },
+    category: "action",
+  },
+  {
     // Esta no dashboard por padrao (ORDEM_PADRAO_WIDGETS); sem entrada no
     // catalogo, quem removia o widget nao conseguia traze-lo de volta.
     id: "system-health",

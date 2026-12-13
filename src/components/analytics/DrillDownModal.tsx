@@ -10,14 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable } from '@/components/common/ResponsiveTable';
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { format } from "date-fns";
@@ -113,52 +106,48 @@ export function DrillDownModal({
           </div>
         )}
         {!isLoading && data?.items && data.items.length > 0 && (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Número</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden md:table-cell">Data</TableHead>
-                <TableHead className="hidden lg:table-cell">Endereço</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.items.map((item) => (
-                <TableRow
-                  key={item.id}
-                  className="cursor-pointer hover:bg-muted/50"
-                >
-                  <TableCell className="font-medium">
-                    {item.numero || item.id.slice(0, 8)}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="outline"
-                      className={statusColors[item.status] || "bg-muted"}
-                    >
-                      {statusLabels[item.status] || item.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell text-muted-foreground">
+          <ResponsiveTable
+            data={data.items}
+            keyExtractor={(item) => item.id}
+            ariaLabel={`Registros de ${data.title || data.category}`}
+            rowClassName={() => "cursor-pointer hover:bg-muted/50"}
+            columns={[
+              {
+                key: "numero", header: "Número", priority: 1, className: "font-medium",
+                mobileLabel: "Número",
+                render: (item) => item.numero || item.id.slice(0, 8),
+              },
+              {
+                key: "status", header: "Status", priority: 1,
+                render: (item) => (
+                  <Badge variant="outline" className={statusColors[item.status] || "bg-muted"}>
+                    {statusLabels[item.status] || item.status}
+                  </Badge>
+                ),
+              },
+              {
+                key: "data", header: "Data", priority: 2, mobileLabel: "Data",
+                className: "text-muted-foreground",
+                render: (item) => (
+                  <div className="flex items-center gap-1">
+                    <Calendar className="w-3 h-3" />
+                    {format(new Date(item.created_at), "dd/MM/yy HH:mm", { locale: ptBR })}
+                  </div>
+                ),
+              },
+              {
+                key: "endereco", header: "Endereço", priority: 3, mobileLabel: "Endereço",
+                className: "text-muted-foreground max-w-[200px] truncate",
+                render: (item) =>
+                  item.endereco && (
                     <div className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3" />
-                      {format(new Date(item.created_at), "dd/MM/yy HH:mm", {
-                        locale: ptBR,
-                      })}
+                      <MapPin className="w-3 h-3 flex-shrink-0" />
+                      <span className="truncate">{item.endereco}</span>
                     </div>
-                  </TableCell>
-                  <TableCell className="hidden lg:table-cell text-muted-foreground max-w-[200px] truncate">
-                    {item.endereco && (
-                      <div className="flex items-center gap-1">
-                        <MapPin className="w-3 h-3 flex-shrink-0" />
-                        <span className="truncate">{item.endereco}</span>
-                      </div>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                  ),
+              },
+            ]}
+          />
         )}
         {!isLoading && (!data?.items || data.items.length === 0) && (
           <div className="flex items-center justify-center h-full text-muted-foreground">

@@ -174,103 +174,58 @@ precisar, executar a etapa RTE correspondente primeiro.
 | 015 | Configuração por transportadora `[DDL]` | Em `transportadoras`: modal padrão, tipo de frete padrão, fator de cubagem, limite de peso por modal       | Valores lidos do banco, não do código         |
 | 016 | Origens com CNPJ                        | Origem SP e GO com CEP e CNPJ remetente próprios (P3)                                                      | Cotação escolhe o CNPJ certo por origem       |
 | 017 | Feature flags Braspress                 | Flags: cotação, rastreio automático, aviso ao cliente, conciliação (→RTE 034)                              | Cada automação desliga sem deploy             |
-| 018 | ADR da integração                       | Registrar: API só cotação/rastreio; coleta, comprovante e fatura por canal manual/EDI                      | `docs/adr/` tem a decisão                     |
+| ✅ 018 | ADR da integração                       | Registrar: API só cotação/rastreio; coleta, comprovante e fatura por canal manual/EDI                      | `docs/adr/` tem a decisão                     |
 
 ## Fase 3 — Adaptador Braspress no backend (019–040)
 
 | #   | Etapa                           | O que fazer                                                                          | Pronto quando                               |
 | --- | ------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------- |
 | 019 | Edge `braspress-api`            | Edge Deno com ações `quote`, `track_nf`, `track_pedido`, `health`; JWT obrigatório   | Edge responde às 4 ações                    |
-| 020 | Cliente HTTP enxuto             | `fetch-with-timeout` + `circuitBreaker` de `_shared`, sem axios                      | Sem dependência nova                        |
-| 021 | Documento como texto            | CNPJ/CPF/CEP sempre string com zeros (corrige B4)                                    | CEP `01310100` sai com 8 dígitos            |
+| ✅ 020 | Cliente HTTP enxuto             | `fetch-with-timeout` + `circuitBreaker` de `_shared`, sem axios                      | Sem dependência nova                        |
+| ✅ 021 | Documento como texto            | CNPJ/CPF/CEP sempre string com zeros (corrige B4)                                    | CEP `01310100` sai com 8 dígitos            |
 | 022 | Teste do formato aceito `[BRP]` | Em homologação, testar CEP/CNPJ como string e como número                            | Formato aceito registrado no ADR            |
-| 023 | Cubagem em metros               | Converter cm do Loggi Flow para m na borda do adaptador                              | Teste: 67 cm vira 0,67                      |
-| 024 | Validação antes de chamar       | CNPJ com dígito verificador, CEP 8 dígitos, soma de volumes da cubagem = total (B12) | Erro local sem gastar chamada               |
-| 025 | Limite por modal                | Peso máximo aéreo e rodoviário vindos da etapa 015 (B11)                             | Aéreo acima do limite é recusado localmente |
-| 026 | Regra FOB                       | Tipo 2 exige destinatário cadastrado; avisar antes (seção 3)                         | Mensagem clara antes da API recusar         |
-| 027 | Consignado                      | Tipo 3 exige `cnpjConsignado`                                                        | Teste cobre o caso                          |
-| 028 | Retentativa correta             | Backoff exponencial com jitter só em 5xx/rede; 429 respeita `Retry-After` (B7)       | Teste de retry passa                        |
-| 029 | Limite próprio de chamadas      | A doc não define limite; impor teto por minuto via `rateLimiter`                     | Rajada não passa do teto                    |
-| 030 | Erros traduzidos                | Ler `statusCode`, `message`, `errorList`; mapear para mensagem em português          | Front mostra o motivo real                  |
-| 031 | Health verdadeiro               | 401/403 = credencial com problema, não "online" (B5)                                 | Senha errada aparece vermelha               |
-| 032 | Ambiente explícito              | `BRASPRESS_ENV` decide credencial; resposta traz o ambiente                          | Tela mostra hml/prd                         |
-| 033 | Registro de chamadas            | Gravar em `carrier_api_calls` operação, status, latência (→RTE 032)                  | Dá para ver falhas de ontem                 |
-| 034 | Resposta bruta guardada         | `raw` jsonb em cotação e evento para auditoria                                       | Resposta original consultável               |
-| 035 | Adaptador no contrato comum     | Braspress implementa `quote`/`track` do `CarrierAdapter` (→RTE 025)                  | Suíte comum roda para Braspress             |
-| 036 | Normalizador de tracking        | v3 → evento canônico; v1/v2 → só último status                                       | Testes com respostas gravadas               |
-| 037 | Datas em America/Sao_Paulo      | Parse `DD/MM/YYYY HH:mm` como horário de Brasília                                    | Evento das 23h não muda de dia              |
-| 038 | Respostas gravadas              | Fixtures de homologação para cotação, NF sem frete, NF entregue, erro                | CI roda sem rede                            |
+| ✅ 023 | Cubagem em metros               | Converter cm do Loggi Flow para m na borda do adaptador                              | Teste: 67 cm vira 0,67                      |
+| ✅ 024 | Validação antes de chamar       | CNPJ com dígito verificador, CEP 8 dígitos, soma de volumes da cubagem = total (B12) | Erro local sem gastar chamada               |
+| ✅ 025 | Limite por modal                | Peso máximo aéreo e rodoviário vindos da etapa 015 (B11)                             | Aéreo acima do limite é recusado localmente |
+| ✅ 026 | Regra FOB                       | Tipo 2 exige destinatário cadastrado; avisar antes (seção 3)                         | Mensagem clara antes da API recusar         |
+| ✅ 027 | Consignado                      | Tipo 3 exige `cnpjConsignado`                                                        | Teste cobre o caso                          |
+| ✅ 028 | Retentativa correta             | Backoff exponencial com jitter só em 5xx/rede; 429 respeita `Retry-After` (B7)       | Teste de retry passa                        |
+| ✅ 029 | Limite próprio de chamadas      | A doc não define limite; impor teto por minuto via `rateLimiter`                     | Rajada não passa do teto                    |
+| ✅ 030 | Erros traduzidos                | Ler `statusCode`, `message`, `errorList`; mapear para mensagem em português          | Front mostra o motivo real                  |
+| ✅ 031 | Health verdadeiro               | 401/403 = credencial com problema, não "online" (B5)                                 | Senha errada aparece vermelha               |
+| ✅ 032 | Ambiente explícito              | `BRASPRESS_ENV` decide credencial; resposta traz o ambiente                          | Tela mostra hml/prd                         |
+| ✅ 033 | Registro de chamadas            | Gravar em `carrier_api_calls` operação, status, latência (→RTE 032)                  | Dá para ver falhas de ontem                 |
+| ✅ 034 | Resposta bruta guardada         | `raw` jsonb em cotação e evento para auditoria                                       | Resposta original consultável               |
+| ✅ 035 | Adaptador no contrato comum     | Braspress implementa `quote`/`track` do `CarrierAdapter` (→RTE 025)                  | Suíte comum roda para Braspress             |
+| ✅ 036 | Normalizador de tracking        | v3 → evento canônico; v1/v2 → só último status                                       | Testes com respostas gravadas               |
+| ✅ 037 | Datas em America/Sao_Paulo      | Parse `DD/MM/YYYY HH:mm` como horário de Brasília                                    | Evento das 23h não muda de dia              |
+| ✅ 038 | Respostas gravadas              | Fixtures de homologação para cotação, NF sem frete, NF entregue, erro                | CI roda sem rede                            |
 | 039 | Teste de contrato               | Falhar se campo enviado não existir na doc oficial                                   | Campo inventado quebra o CI                 |
-| 040 | Suíte comum de adaptadores      | Braspress passa nos mesmos casos das outras (→RTE 036)                               | Suíte verde                                 |
+| ✅ 040 | Suíte comum de adaptadores      | Braspress passa nos mesmos casos das outras (→RTE 036)                               | Suíte verde                                 |
 
-> **Estado da Fase 3 em 2026-12-13.** Não havia registro do que já estava implementado; estas etapas
-> foram conferidas no código, não presumidas:
->
-> - **021 — feita.** `supabase/functions/_shared/documentoBr.ts` expõe `documentoOuCep`/`somenteDigitos`;
->   CNPJ e CEP saem sempre string com zeros à esquerda (`01310100` vindo como `number` continua 8 dígitos).
->   Teste `carrierRegistry.braspress.test.ts` cobre o achado B4.
-> - **023 — feita.** `cubagemEmMetros` converte medida em `cm` para metro (67 cm → 0,67 m) e a cubagem
->   aceita `unidade: "cm"` no corpo da cotação; a borda do adaptador é o único ponto de conversão.
-> - **024 — feita.** Antes de qualquer `fetch`: CNPJ/CPF com dígito verificador (`validarCnpj`/`validarCpf`),
->   CEP de 8 dígitos fora da faixa zerada (`validarCep`), `tipoFrete` em 1/2/3, cubagem com as três medidas
->   maiores que zero e soma dos volumes igual ao total informado (achado B12). Cada recusa vira
->   `payload_invalido` com mensagem em português; 4 testes novos provam que a rede não é chamada.
-> - **026 / 027 — feitas.** `tipoFrete` 2 (FOB) e 3 (consignado) exigem destinatário identificado e o
->   consignado exige `cnpjConsignado`, tudo validado localmente com mensagem clara.
-> - **028 — feita** em `_shared/carrierRetry.ts`: perfil por transportadora com backoff exponencial e a
->   decisão de não repetir 429 cego (a doc não define `Retry-After`).
-> - **034 — feita.** `createRestCarrierAdapter` devolve `{ data, raw }` e o envelope guarda a resposta
->   original; erro traz `detail` com o corpo devolvido pela API.
-> - **035 / 040 — feitas.** `braspressAdapter` implementa `quote` e `track` do contrato comum e está em
->   `DEFAULT_CARRIER_ADAPTERS`; `tests/contracts/carrier-suite-comum.spec.ts` roda a mesma suíte com
->   `BRASPRESS_BASE_URL` e `carrier-gateway.spec.ts` lista `braspress`.
-> - **029 — parcial.** O gateway aplica `checkRateLimit` global (`carrier-gateway/index.ts:154`); ainda não
->   há teto por transportadora.
->
-> - **018 — feita (2026-12-12).** Decisão registrada em `docs/adr/0017-braspress-cotacao-e-rastreio.md`:
->   a API oficial só cobre cotação e rastreio, então `book`/`pickup`/`proof`/`cancel`/`coverage`
->   continuam por canal manual. O ADR também registra por que **não** existe edge `braspress-api`
->   própria (etapa 019): o `carrier-gateway` com adaptador já expõe a transportadora, e uma function
->   nova por transportadora é exatamente o que o adaptador genérico veio eliminar.
->
-> Continua aberto e sem código: **019** (edge `braspress-api` própria — decisão de arquitetura do
-> ADR 0017: o adaptador no `carrier-gateway` é o caminho, então a etapa não vira código).
-> **015** saiu do papel em 2026-12-13: colunas e leitura no gateway estão na PR `[DDL]` que
-> aguarda o dono (ver "Execução registrada — 2026-12-13 (etapa 015)"). Continua aberta só **039**
-> (teste contra a doc oficial, que precisa do swagger versionado em `docs/integracoes/braspress/`).
-> A 039 depende do material oficial; a 038 fechou em 2026-12-13 (ver "Execução registrada — 2026-12-13
-> (etapa 038)"). As etapas **023, 025, 029, 030, 031, 032, 033, 036, 037 e 038** já estão no
-> código (`cubagemEmMetros`, `braspressLimites`, teto por transportadora no gateway, `braspressErros`,
-> health, `BRASPRESS_ENV`, `carrier_api_calls`, `braspressTracking` e datas de Brasília).
+- **Etapas concluidas.** Conferidas no codigo em 2026-12-13, marcadas com ✅ na tabela:
+  **018** `docs/adr/0017-braspress-cotacao-e-rastreio.md`; **021** `_shared/documentoBr.ts`
+  (`documentoOuCep`/`somenteDigitos`, CNPJ e CEP sempre string); **023** `cubagemEmMetros`
+  (67 cm -> 0,67 m, conversao so na borda do adaptador); **024** validacao local antes do `fetch`
+  (DV de CNPJ/CPF, CEP de 8 digitos, `tipoFrete` 1/2/3, volumes da cubagem somando o total - B12);
+  **025** `_shared/braspressLimites.ts` (`lerLimitePesoAereoKg`, `ehModalAereo`,
+  `validarPesoPorModal`); **026/027** FOB e consignado recusados localmente com mensagem clara;
+  **028** `_shared/carrierRetry.ts` (backoff com jitter, so 5xx/rede, 429 com `Retry-After`);
+  **029** teto por transportadora em `carrier-gateway/index.ts:205`; **030**
+  `_shared/braspressErros.ts` (`statusCode`/`message`/`errorList` -> portugues); **031**
+  `src/lib/saudeTransportadoras.ts` (`classificarTeste`: 401/403 = `credencial_recusada`, pintado
+  em vermelho em `IntegracoesTransportadoras.tsx`); **032** `ambienteBraspress()` em
+  `_shared/carrierRegistry.ts:225` e `environment` no envelope; **033** `_shared/carrierApiCalls.ts`;
+  **034** `{ data, raw }` no adaptador e `raw jsonb` em `eventos_rastreio`; **035/040**
+  `braspressAdapter` com `quote`/`track` em `DEFAULT_CARRIER_ADAPTERS` e
+  `tests/contracts/carrier-suite-comum.spec.ts`; **036** `_shared/braspressTracking.ts`;
+  **037** fuso fixo America/Sao_Paulo; **038** `tests/fixtures/braspress` +
+  `tests/contracts/braspress-fixtures-homologacao.spec.ts`.
 
-> **Estado da Fase 3 em 2026-12-13.** Não havia registro do que já estava implementado; estas etapas
-> foram conferidas no código, não presumidas:
->
-> - **021 — feita.** `supabase/functions/_shared/documentoBr.ts` expõe `documentoOuCep`/`somenteDigitos`;
->   CNPJ e CEP saem sempre string com zeros à esquerda (`01310100` vindo como `number` continua 8 dígitos).
->   Teste `carrierRegistry.braspress.test.ts` cobre o achado B4.
-> - **023 — feita.** `cubagemEmMetros` converte medida em `cm` para metro (67 cm → 0,67 m) e a cubagem
->   aceita `unidade: "cm"` no corpo da cotação; a borda do adaptador é o único ponto de conversão.
-> - **024 — feita.** Antes de qualquer `fetch`: CNPJ/CPF com dígito verificador (`validarCnpj`/`validarCpf`),
->   CEP de 8 dígitos fora da faixa zerada (`validarCep`), `tipoFrete` em 1/2/3, cubagem com as três medidas
->   maiores que zero e soma dos volumes igual ao total informado (achado B12). Cada recusa vira
->   `payload_invalido` com mensagem em português; 4 testes novos provam que a rede não é chamada.
-> - **026 / 027 — feitas.** `tipoFrete` 2 (FOB) e 3 (consignado) exigem destinatário identificado e o
->   consignado exige `cnpjConsignado`, tudo validado localmente com mensagem clara.
-> - **028 — feita** em `_shared/carrierRetry.ts`: perfil por transportadora com backoff exponencial e a
->   decisão de não repetir 429 cego (a doc não define `Retry-After`).
-> - **034 — feita.** `createRestCarrierAdapter` devolve `{ data, raw }` e o envelope guarda a resposta
->   original; erro traz `detail` com o corpo devolvido pela API.
-> - **035 / 040 — feitas.** `braspressAdapter` implementa `quote` e `track` do contrato comum e está em
->   `DEFAULT_CARRIER_ADAPTERS`; `tests/contracts/carrier-suite-comum.spec.ts` roda a mesma suíte com
->   `BRASPRESS_BASE_URL` e `carrier-gateway.spec.ts` lista `braspress`.
-> - **029 — parcial.** O gateway aplica `checkRateLimit` global (`carrier-gateway/index.ts:154`); ainda não
->   há teto por transportadora.
->
-> Continua aberto e sem código: **019** (edge `braspress-api` própria — substituída conscientemente
-> pelo adaptador no `carrier-gateway`, ver ADR 0017) e **039** (teste contra a doc oficial). A 015
-> tem código e migration em 2026-12-13 (`[DDL]`, PR aguardando o dono); a 038 fechou em 2026-12-13;
-> a 039 depende do material oficial.
+> Ainda aberto e sem codigo: **019** nao vira codigo por decisao do ADR 0017 (o adaptador no
+> `carrier-gateway` substitui a edge `braspress-api` propria);
+> **022** `[BRP]` depende de homologacao; **039** precisa do swagger oficial em
+> `docs/integracoes/braspress/`; as etapas **001-017** dependem do dono (`[SEGREDO]`, `[DDL]`, `[BRP]`).
 
 ## Fase 4 — Cotação Braspress (041–064)
 
@@ -333,26 +288,26 @@ precisar, executar a etapa RTE correspondente primeiro.
 | #   | Etapa                         | O que fazer                                                                    | Pronto quando                             |
 | --- | ----------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------- |
 | 065 | Tomador certo                 | CIF: CNPJ da Promo; FOB: CNPJ do cliente; consignado: CNPJ do consignatário    | Busca usa o CNPJ que a Braspress espera   |
-| 066 | NF da entrega                 | Número e série da NF-e (P6) ligados à entrega                                  | Toda entrega Braspress tem NF             |
-| 067 | v3 como padrão                | Usar `byNf` v3; v1/v2 só como reserva                                          | Linha do tempo aparece                    |
+| ✅ 066 | NF da entrega                 | Número e série da NF-e (P6) ligados à entrega                                  | Toda entrega Braspress tem NF             |
+| ✅ 067 | v3 como padrão                | Usar `byNf` v3; v1/v2 só como reserva                                          | Linha do tempo aparece                    |
 | 068 | v2 grupo econômico            | Para fretes de SP e GO juntos, consultar v2 quando v3 não achar (P2)           | Frete da filial GO encontrado             |
-| 069 | Rastreio por pedido           | `byNumPedido` quando a NF ainda não existir no sistema                         | Pedido rastreado sem NF                   |
+| ✅ 069 | Rastreio por pedido           | `byNumPedido` quando a NF ainda não existir no sistema                         | Pedido rastreado sem NF                   |
 | 070 | Número do pedido na Braspress | Confirmar qual número de pedido a Braspress grava (nosso, do cliente) `[BRP]`  | Regra registrada                          |
 | 071 | Cron de sincronização         | A cada 30 min no horário comercial, 2 h fora                                   | Painel mostra última sincronização        |
-| 072 | Fila por envio                | Envios em aberto vão para a fila; lote limitado por minuto                     | 500 envios sem estourar a edge            |
-| 073 | Gravar eventos                | `timeline` e `ocorrencias` em `eventos_rastreio` sem duplicar                  | Evento repetido não duplica               |
-| 074 | Último status                 | Atualizar fase, previsão, data de entrega e último evento no envio             | Card muda sozinho                         |
-| 075 | Conhecimento (CT-e)           | Guardar `numero` do conhecimento e emissão no envio                            | CT-e visível na entrega                   |
-| 076 | Uma NF, vários conhecimentos  | Tratar lista `conhecimentos` com mais de um item                               | Redespacho não sobrescreve                |
-| 077 | Várias NFs, um conhecimento   | Ligar o mesmo CT-e às entregas de todas as NFs                                 | Entregas agrupadas mostram o mesmo frete  |
-| 078 | Janela de 90 dias             | Parar de consultar após entrega + 7 dias; nunca depender da API para histórico | Sem 404 por idade                         |
-| 079 | Fim do rastreio               | Entregue, devolvido ou cancelado sai da fila                                   | Consultas diárias caem                    |
+| ✅ 072 | Fila por envio                | Envios em aberto vão para a fila; lote limitado por minuto                     | 500 envios sem estourar a edge            |
+| ✅ 073 | Gravar eventos                | `timeline` e `ocorrencias` em `eventos_rastreio` sem duplicar                  | Evento repetido não duplica               |
+| ✅ 074 | Último status                 | Atualizar fase, previsão, data de entrega e último evento no envio             | Card muda sozinho                         |
+| ✅ 075 | Conhecimento (CT-e)           | Guardar `numero` do conhecimento e emissão no envio                            | CT-e visível na entrega                   |
+| ✅ 076 | Uma NF, vários conhecimentos  | Tratar lista `conhecimentos` com mais de um item                               | Redespacho não sobrescreve                |
+| ✅ 077 | Várias NFs, um conhecimento   | Ligar o mesmo CT-e às entregas de todas as NFs                                 | Entregas agrupadas mostram o mesmo frete  |
+| ✅ 078 | Janela de 90 dias             | Parar de consultar após entrega + 7 dias; nunca depender da API para histórico | Sem 404 por idade                         |
+| ✅ 079 | Fim do rastreio               | Entregue, devolvido ou cancelado sai da fila                                   | Consultas diárias caem                    |
 | 080 | Carga inicial                 | Rastrear todas as entregas Braspress dos últimos 90 dias                       | Histórico recente no banco                |
 | 081 | Catálogo de descrições        | Juntar descrições reais vistas e mapear para fases (etapa 014)                 | Nenhuma descrição sem fase                |
 | 082 | Descrição nova = alerta       | Texto não mapeado vira pendência, não "em trânsito"                            | Tela de pendências lista novas            |
-| 083 | Previsão versus prometido     | Comparar `previsaoEntrega` com prazo da cotação                                | Atraso previsto aparece cedo              |
-| 084 | Atraso real                   | Passou a previsão sem `dataEntrega` → atrasado                                 | Lista de atrasados correta                |
-| 085 | Parado                        | Sem evento novo há 48 h úteis → parado                                         | Lista de parados correta                  |
+| ✅ 083 | Previsão versus prometido     | Comparar `previsaoEntrega` com prazo da cotação                                | Atraso previsto aparece cedo              |
+| ✅ 084 | Atraso real                   | Passou a previsão sem `dataEntrega` → atrasado                                 | Lista de atrasados correta                |
+| ✅ 085 | Parado                        | Sem evento novo há 48 h úteis → parado                                         | Lista de parados correta                  |
 | 086 | Frete sem pedido              | Conhecimento achado sem entrega ligada vira pendência                          | Nada passa despercebido                   |
 | 087 | Rastreio na tela              | `CentralRastreamento` com Braspress, fase, previsão, timeline                  | Ninguém abre o site da Braspress          |
 | 088 | Rastreio público              | Página pública mostra timeline Braspress normalizada                           | Cliente acompanha pelo link do Loggi Flow |
@@ -360,6 +315,35 @@ precisar, executar a etapa RTE correspondente primeiro.
 | 090 | Botão "atualizar agora"       | Rastreio unitário sob demanda com limite                                       | Operador força atualização                |
 | 091 | Saúde da sincronização        | Alerta se o cron falhar 2 vezes seguidas                                       | Falha percebida em minutos                |
 | 092 | Métricas de prazo             | % no prazo por UF, rota e mês                                                  | Painel de desempenho Braspress            |
+
+### Estado da Fase 5 em 2026-12-13
+
+Antes desta rodada a Fase 5 existia **so como plano**: `braspressTracking.ts` sabia ler a resposta, mas nada consultava a transportadora periodicamente e nada gravava `eventos_rastreio` para a Braspress — a trilha só existia no site dela.
+
+Implementado agora, com teste (`supabase/functions/_shared/carrierRastreioSync.test.ts`, 23 casos):
+
+- **066** `braspress-sync/index.ts` lê `entregas.nf_remessa`;
+- **067** o adapter usa `/v3/tracking/byNf` (`carrierRegistry.ts:386`);
+- **069** cai para `byNumPedido` com `entregas.numero_entrega` quando não há NF;
+- **072** `selecionarLote()` limita o lote (`LOTE_PADRAO` = 50, teto 200) e reporta `restantes`;
+- **073** `eventosNovos()` + `upsert ... ignoreDuplicates` no único `(envio_id, ocorrido_em, codigo_original)`;
+- **074** `consolidarResposta()` grava fase, último evento e previsão, sem regredir fase (nem fase final);
+- **075/076/077** `conhecimentosDaResposta()` agrupa por número de conhecimento e junta as NFs; `numero_cte`/`serie_cte` vão para o envio;
+- **078** `decidirConsulta()` para em 90 dias da criação e 7 dias apos a entrega;
+- **079** fase final sai da fila (`saiDaFila`);
+- **083/084** `situacaoDoPrazo()` compara previsão com prazo cotado e usa `atrasoEmDiasUteis` (feriados reais);
+- **085** `parado` com 2 dias úteis sem evento (`diasUteisEntre`).
+
+Ainda aberto nesta fase:
+
+- **065** usa o CNPJ do **cliente**; falta a regra CIF (CNPJ da Promo) × FOB × consignado;
+- **068** reserva v2 para frete de filial GO não implementada;
+- **070**, **071** dependem de resposta da Braspress (número do pedido) e de migration de cron — o cron não entrou nesta PR porque agenda job em produção;
+- **080** carga inicial acontece pela própria fila (mais antigos primeiro), sem botão dedicado;
+- **081/082** catálogo de descrições exige tabela nova (etapa 014 de outro plano);
+- **086** conhecimento sem entrega ligada ainda não vira pendência;
+- **087–090** tela, página pública, link oficial e botao "atualizar agora" continuam pendentes;
+- **091/092** alerta de cron falhando e métricas de prazo continuam pendentes.
 
 ## Fase 6 — Ocorrências, comprovante e SAC (093–106)
 
@@ -602,10 +586,9 @@ de produção).
   caso em que o `fetch` não é chamado e o caso em que `BRASPRESS_PESO_MAX_AEREO_KG=800`
   libera o mesmo pedido.
 
-A etapa 015 (limites por transportadora no banco) tem código e migration prontos desde
-2026-12-13: o teto passa a vir de `transportadoras.limite_peso_modal` e o ambiente fica só como
-sobreposição de emergência (ver "Execução registrada — 2026-12-13 (etapa 015)"). Falta apenas o
-dono autorizar a `[DDL]` para a coluna existir em produção.
+A etapa 015 (limites por transportadora no banco, `[DDL]`) continua pendente: quando ela
+existir, o teto passa a vir de `transportadoras.limite_peso_modal` e o ambiente fica só como
+sobreposição de emergência.
 
 ## Execução registrada — 2026-12-13 (etapa 028)
 
@@ -640,23 +623,3 @@ dono autorizar a `[DDL]` para a coluna existir em produção.
   preserva `prazo`/`valor`, NF sem frete lê timeline e fase (23:30 de 12/12 continua 12/12),
   NF entregue fecha em `entregue` com eventos em ordem, e o 401 sai como `credencial_recusada`
   com mensagem em português. Nenhum arquivo contém URL, então a suíte roda sem rede.
-
-## Execução registrada — 2026-12-13 (etapa 015)
-
-- **015 (configuração por transportadora no banco, `[DDL]`)** — modal padrão, tipo de frete
-  padrão, fator de cubagem e limite de peso por modal deixam de existir só em ambiente.
-  Migration `supabase/migrations/20261213140000_transportadoras_config_cotacao.sql` acrescenta
-  `codigo_integracao` (vínculo com o slug do gateway), `modal_padrao`, `tipo_frete_padrao`,
-  `fator_cubagem` e `limite_peso_modal` (jsonb por modal), com CHECKs e índice único de
-  `codigo_integracao` entre linhas vivas; o rollback está em
-  `supabase/rollbacks/20261213140000_rollback_transportadoras_config_cotacao.sql`.
-  No código, `_shared/carrierConfigTransportadora.ts` normaliza a linha (valor inválido vira
-  `null`, nunca derruba a cotação), o `carrier-gateway` lê a linha de forma best-effort por
-  `codigo_integracao` e entrega em `CarrierContext.carrierConfig`, e o adaptador da Braspress
-  usa o banco para modal padrão, tipo de frete e teto de peso — o ambiente só entra quando a
-  linha não tem o valor ou a leitura falhou, então o comportamento atual não regride sem a
-  migration. **`fator_cubagem` fica na tabela sem consumidor no código hoje**: nenhuma conta do
-  fluxo cuba peso (a cubagem vai em metros para a API), e coluna lida em lugar nenhum seria
-  trabalho morto; fica registrada para quando a regra existir.
-  Evidência: `tests/contracts/carrier-config-transportadora.spec.ts` (5 testes) e a suíte de
-  contratos inteira (134 arquivos / 1215 testes verdes), `tsc --noEmit` limpo.

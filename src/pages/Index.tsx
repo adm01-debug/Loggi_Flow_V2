@@ -19,6 +19,7 @@ import { PerformanceChart } from "@/components/dashboard/PerformanceChart";
 import { TransportadoraRanking } from "@/components/dashboard/TransportadoraRanking";
 import { XPProgressBar } from "@/components/dashboard/XPProgressBar";
 import { QuickActions } from "@/components/dashboard/QuickActions";
+import { QuickQuoteWidget } from "@/components/freight/QuickQuoteWidget";
 import { DelayPredictionPanel } from "@/components/predictions/DelayPredictionPanel";
 import {
   IntelligentLogisticsWidget,
@@ -292,6 +293,14 @@ export default function Index() {
         </WidgetErrorBoundary>
       ),
     },
+    "quick-quote": {
+      size: "medium",
+      render: () => (
+        <WidgetErrorBoundary widgetName="Cotação Rápida">
+          <QuickQuoteWidget />
+        </WidgetErrorBoundary>
+      ),
+    },
     "transportadora-ranking": {
       size: "large",
       render: () => (
@@ -341,148 +350,148 @@ export default function Index() {
   if (dashboardHasError) {
     return (
       <MainLayout>
-            <div className="px-4">
-            <ErrorState
-              title="Erro ao carregar o dashboard"
-              description="Não foi possível carregar as métricas do dashboard. Tente novamente."
-              onRetry={() => window.location.reload()}
-            />
-          </div>
-        </MainLayout>
+        <div className="px-4">
+          <ErrorState
+            title="Erro ao carregar o dashboard"
+            description="Não foi possível carregar as métricas do dashboard. Tente novamente."
+            onRetry={() => window.location.reload()}
+          />
+        </div>
+      </MainLayout>
     );
   }
 
   return (
     <MainLayout>
-        <div className="space-y-4 md:space-y-6">
-          {/* Header with responsive layout */}
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
-            <div className="space-y-2">
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white flex items-center gap-4 tracking-tighter uppercase italic">
-                <div className="relative group">
-                  <div className="absolute -inset-1 bg-gradient-to-r from-primary to-primary/50 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-                  <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-white/10 shadow-2xl transition-transform hover:scale-110">
-                    <Truck className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
+      <div className="space-y-4 md:space-y-6">
+        {/* Header with responsive layout */}
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
+          <div className="space-y-2">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white flex items-center gap-4 tracking-tighter uppercase italic">
+              <div className="relative group">
+                <div className="absolute -inset-1 bg-gradient-to-r from-primary to-primary/50 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+                <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-white/10 shadow-2xl transition-transform hover:scale-110">
+                  <Truck className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
+                </div>
+              </div>
+              <div className="flex flex-col">
+                <span className="drop-shadow-2xl italic bg-gradient-to-r from-white via-white to-white/60 bg-clip-text text-transparent">
+                  LogiFlow Command
+                </span>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+                    <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
+                    <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                      {greeting}! Operação em escala.
+                    </span>
                   </div>
                 </div>
-                <div className="flex flex-col">
-                  <span className="drop-shadow-2xl italic bg-gradient-to-r from-white via-white to-white/60 bg-clip-text text-transparent">
-                    LogiFlow Command
-                  </span>
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
-                      <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                      <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
-                        {greeting}! Operação em escala.
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </h1>
-            </div>
+              </div>
+            </h1>
+          </div>
 
-            {/* Actions - Scrollable on mobile */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-none animate-in fade-in duration-500 delay-100">
-              <div className="shrink-0">
-                <DateRangePicker
-                  value={dateRange}
-                  onChange={handleDateRangeChange}
-                />
-              </div>
-              <div className="shrink-0">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={handleRefresh}
-                  className="h-9 w-9 sm:h-10 sm:w-10"
-                  title="Atualizar dados"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                </Button>
-              </div>
-              <div className="shrink-0">
-                <RefreshTimer lastRefresh={lastRefresh} />
-              </div>
-              <div className="shrink-0">
-                <div className="h-6 w-px bg-border hidden sm:block" />
-              </div>
-              {isEditMode && (
-                <>
-                  <div className="shrink-0">
-                    <WidgetPicker
-                      availableWidgets={widgetsParaAdicionar}
-                      onAddWidget={handleAddWidget}
-                    />
-                  </div>
-                  <div className="shrink-0">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleResetOrder}
-                      className="whitespace-nowrap"
-                    >
-                      <RotateCcw className="w-4 h-4 sm:mr-2" />
-                      <span className="hidden sm:inline">Resetar</span>
-                    </Button>
-                  </div>
-                </>
-              )}
-              <div className="shrink-0">
-                <Button
-                  variant={performanceMode ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setPerformanceMode(!performanceMode)}
-                  className={cn(
-                    "whitespace-nowrap transition-all duration-500",
-                    performanceMode
-                      ? "bg-primary shadow-[0_0_20px_rgba(var(--primary-rgb),0.4)]"
-                      : "",
-                  )}
-                >
-                  <Zap
-                    className={cn(
-                      "w-4 h-4 sm:mr-2",
-                      performanceMode && "fill-current animate-pulse",
-                    )}
+          {/* Actions - Scrollable on mobile */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 scrollbar-none animate-in fade-in duration-500 delay-100">
+            <div className="shrink-0">
+              <DateRangePicker
+                value={dateRange}
+                onChange={handleDateRangeChange}
+              />
+            </div>
+            <div className="shrink-0">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={handleRefresh}
+                className="h-9 w-9 sm:h-10 sm:w-10"
+                title="Atualizar dados"
+              >
+                <RefreshCw className="w-4 h-4" />
+              </Button>
+            </div>
+            <div className="shrink-0">
+              <RefreshTimer lastRefresh={lastRefresh} />
+            </div>
+            <div className="shrink-0">
+              <div className="h-6 w-px bg-border hidden sm:block" />
+            </div>
+            {isEditMode && (
+              <>
+                <div className="shrink-0">
+                  <WidgetPicker
+                    availableWidgets={widgetsParaAdicionar}
+                    onAddWidget={handleAddWidget}
                   />
-                  <span className="hidden sm:inline">
-                    {performanceMode ? "Performance ON" : "Modo Performance"}
-                  </span>
-                </Button>
-              </div>
-              <div className="shrink-0">
-                <Button
-                  variant={isEditMode ? "default" : "outline"}
-                  size="sm"
-                  onClick={toggleEditMode}
-                  className="whitespace-nowrap"
-                >
-                  <Settings2 className="w-4 h-4 sm:mr-2" />
-                  <span className="hidden sm:inline">
-                    {isEditMode ? "Salvar" : "Personalizar"}
-                  </span>
-                </Button>
-              </div>
+                </div>
+                <div className="shrink-0">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleResetOrder}
+                    className="whitespace-nowrap"
+                  >
+                    <RotateCcw className="w-4 h-4 sm:mr-2" />
+                    <span className="hidden sm:inline">Resetar</span>
+                  </Button>
+                </div>
+              </>
+            )}
+            <div className="shrink-0">
+              <Button
+                variant={performanceMode ? "default" : "outline"}
+                size="sm"
+                onClick={() => setPerformanceMode(!performanceMode)}
+                className={cn(
+                  "whitespace-nowrap transition-all duration-500",
+                  performanceMode
+                    ? "bg-primary shadow-[0_0_20px_rgba(var(--primary-rgb),0.4)]"
+                    : "",
+                )}
+              >
+                <Zap
+                  className={cn(
+                    "w-4 h-4 sm:mr-2",
+                    performanceMode && "fill-current animate-pulse",
+                  )}
+                />
+                <span className="hidden sm:inline">
+                  {performanceMode ? "Performance ON" : "Modo Performance"}
+                </span>
+              </Button>
             </div>
-          </div>
-
-          <div className="animate-in fade-in duration-500 delay-150">
-            <LiveStatusBar />
-          </div>
-
-          <div className="animate-in fade-in duration-500 delay-200">
-            <FavoriteMetricsBar />
-          </div>
-
-          <div className="animate-in fade-in duration-500 delay-300">
-            <DraggableDashboard
-              widgets={widgets}
-              isEditMode={isEditMode}
-              onReorder={handleReorder}
-              onRemove={handleRemove}
-            />
+            <div className="shrink-0">
+              <Button
+                variant={isEditMode ? "default" : "outline"}
+                size="sm"
+                onClick={toggleEditMode}
+                className="whitespace-nowrap"
+              >
+                <Settings2 className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">
+                  {isEditMode ? "Salvar" : "Personalizar"}
+                </span>
+              </Button>
+            </div>
           </div>
         </div>
+
+        <div className="animate-in fade-in duration-500 delay-150">
+          <LiveStatusBar />
+        </div>
+
+        <div className="animate-in fade-in duration-500 delay-200">
+          <FavoriteMetricsBar />
+        </div>
+
+        <div className="animate-in fade-in duration-500 delay-300">
+          <DraggableDashboard
+            widgets={widgets}
+            isEditMode={isEditMode}
+            onReorder={handleReorder}
+            onRemove={handleRemove}
+          />
+        </div>
+      </div>
     </MainLayout>
   );
 }

@@ -235,21 +235,10 @@ serve(async (req: Request) => {
       })
     ) {
       try {
-        const { data: credenciais } = await supabaseAdmin
-          .from("integracoes_config")
-          .select("configuracoes")
-          .eq("tipo_integracao", "rodonaves")
-          .eq("ativa", true)
-          .limit(1);
-        const configuracoes =
-          (credenciais?.[0]?.configuracoes as { remetentes?: unknown } | null) ??
-            {};
-        const remetentes = configuracoes.remetentes;
-        const primeiro = Array.isArray(remetentes) ? remetentes[0] : null;
-        const cnpj =
-          (primeiro as { cnpj?: string } | null)?.cnpj ||
-          Deno.env.get("RODONAVES_CNPJ_REMETENTE") ||
-          "";
+        // O CNPJ do remetente vem do secret, como em rodonaves-api: a tabela
+        // `integracoes_config` nunca existiu neste banco, entao a consulta
+        // antiga sempre falhava e caia neste mesmo fallback.
+        const cnpj = Deno.env.get("RODONAVES_CNPJ_REMETENTE") || "";
 
         if (cnpj && entrega.nf_remessa) {
           const resultado = await guardarComprovanteDaEntrega(entrega.id, {
@@ -260,7 +249,8 @@ serve(async (req: Request) => {
                   method: "POST",
                   headers: {
                     "Content-Type": "application/json",
-                    "x-internal-secret": Deno.env.get("INTERNAL_FN_SECRET") ?? "",
+                    "x-internal-secret":
+                      Deno.env.get("INTERNAL_FN_SECRET") ?? "",
                   },
                   body: JSON.stringify({
                     action: "delivery-proof",

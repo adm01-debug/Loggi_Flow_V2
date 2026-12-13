@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -78,32 +79,19 @@ export function ActiveSessionsCard() {
           }
           return (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-xs text-muted-foreground">
-                    <th className="p-2">Estado</th>
-                    <th className="p-2">Evento</th>
-                    <th className="p-2">Conexões</th>
-                    <th className="p-2">Query mais antiga</th>
-                    <th className="p-2">Transação mais antiga</th>
-                    <th className="p-2">Severidade</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.map((row, i) => (
-                    <tr key={`${row.state}-${row.wait_event_type}-${i}`} className="border-b">
-                      <td className="p-2">{stateLabel[row.state] ?? row.state}</td>
-                      <td className="p-2 text-xs text-muted-foreground">{row.wait_event_type}</td>
-                      <td className="p-2 tabular-nums font-medium">{row.session_count}</td>
-                      <td className="p-2 tabular-nums">{fmtSec(row.longest_query_seconds)}</td>
-                      <td className="p-2 tabular-nums">{fmtSec(row.longest_xact_seconds)}</td>
-                      <td className="p-2">
-                        <Badge variant={severityVariant(row.severity)}>{row.severity}</Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <ResponsiveTable
+                data={data}
+                keyExtractor={(row, i) => `${row.state}-${row.wait_event_type}-${i}`}
+                ariaLabel="Sessões ativas no banco"
+                columns={[
+                  { key: "estado", header: "Estado", priority: 1, render: (row) => <>{stateLabel[row.state] ?? row.state}</> },
+                  { key: "evento", header: "Evento", priority: 2, mobileLabel: "Evento", className: "text-xs text-muted-foreground", render: (row) => <>{row.wait_event_type}</> },
+                  { key: "conexoes", header: "Conexões", priority: 1, className: "tabular-nums font-medium", render: (row) => <>{row.session_count}</> },
+                  { key: "query", header: "Query mais antiga", priority: 2, mobileLabel: "Query mais antiga", className: "tabular-nums", render: (row) => <>{fmtSec(row.longest_query_seconds)}</> },
+                  { key: "transacao", header: "Transação mais antiga", priority: 3, mobileLabel: "Transação mais antiga", className: "tabular-nums", render: (row) => <>{fmtSec(row.longest_xact_seconds)}</> },
+                  { key: "sev", header: "Severidade", priority: 1, render: (row) => <Badge variant={severityVariant(row.severity)}>{row.severity}</Badge> },
+                ]}
+              />
             </div>
           );
         })()}

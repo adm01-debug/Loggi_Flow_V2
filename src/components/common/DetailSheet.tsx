@@ -12,6 +12,14 @@ interface DetailField {
   fullWidth?: boolean;
 }
 
+type DetailSheetSize = "sm" | "md" | "lg";
+
+const LARGURA: Record<DetailSheetSize, string> = {
+  sm: "sm:max-w-md",
+  md: "sm:max-w-lg",
+  lg: "sm:max-w-2xl",
+};
+
 interface DetailSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -19,6 +27,7 @@ interface DetailSheetProps {
   subtitle?: string;
   badge?: { label: string; variant?: "default" | "secondary" | "destructive" | "outline" };
   fields: DetailField[];
+  size?: DetailSheetSize;
   actions?: {
     onEdit?: () => void;
     onDelete?: () => void;
@@ -35,12 +44,13 @@ export function DetailSheet({
   subtitle,
   badge,
   fields,
+  size = "md",
   actions,
   children,
 }: DetailSheetProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-lg">
+      <SheetContent className={`w-full ${LARGURA[size]}`}>
         <SheetHeader>
           <div className="flex items-start justify-between">
             <div>

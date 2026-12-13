@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -59,56 +60,40 @@ export function ExtensionsAuditCard() {
           }
           return (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-xs text-muted-foreground">
-                    <th className="p-2">Extensão</th>
-                    <th className="p-2">Schema</th>
-                    <th className="p-2">Instalada</th>
-                    <th className="p-2">Disponível</th>
-                    <th className="p-2">Status</th>
-                    <th className="p-2">Ação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.map((row) => (
-                    <tr key={row.extension_name} className="border-b">
-                      <td className="p-2 font-mono text-xs font-medium">
-                        {row.extension_name}
-                      </td>
-                      <td className="p-2 text-xs text-muted-foreground">
-                        {row.schema_name}
-                      </td>
-                      <td className="p-2 tabular-nums">{row.installed_version}</td>
-                      <td className="p-2 tabular-nums">
-                        {row.default_version ?? "-"}
-                      </td>
-                      <td className="p-2">
-                        {row.update_available ? (
-                          <Badge>update</Badge>
-                        ) : (
-                          <Badge variant="secondary">ok</Badge>
-                        )}
-                      </td>
-                      <td className="p-2">
-                        {row.update_available ? (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-7 gap-1"
-                            onClick={() => copy(row.recommendation)}
-                          >
-                            <Copy className="h-3 w-3" />
-                            Copiar
-                          </Button>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <ResponsiveTable
+                data={data}
+                keyExtractor={(row) => row.extension_name}
+                ariaLabel="Auditoria de extensões do banco"
+                columns={[
+                  { key: "ext", header: "Extensão", priority: 1, className: "font-mono text-xs font-medium", render: (row) => <>{row.extension_name}</> },
+                  { key: "schema", header: "Schema", priority: 2, mobileLabel: "Schema", className: "text-xs text-muted-foreground", render: (row) => <>{row.schema_name}</> },
+                  { key: "instalada", header: "Instalada", priority: 2, mobileLabel: "Instalada", className: "tabular-nums", render: (row) => <>{row.installed_version}</> },
+                  { key: "disponivel", header: "Disponível", priority: 3, mobileLabel: "Disponível", className: "tabular-nums", render: (row) => <>{row.default_version ?? "-"}</> },
+                  {
+                    key: "status", header: "Status", priority: 1,
+                    render: (row) =>
+                      row.update_available ? <Badge>update</Badge> : <Badge variant="secondary">ok</Badge>,
+                  },
+                  {
+                    key: "acao", header: "Ação", priority: 1,
+                    render: (row) =>
+                      row.update_available ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 gap-1"
+                          aria-label={`Copiar comando de atualização de ${row.extension_name}`}
+                          onClick={() => copy(row.recommendation)}
+                        >
+                          <Copy className="h-3 w-3" />
+                          Copiar
+                        </Button>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      ),
+                  },
+                ]}
+              />
             </div>
           );
         })()}
