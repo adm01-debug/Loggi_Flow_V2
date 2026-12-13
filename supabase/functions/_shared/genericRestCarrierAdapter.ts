@@ -155,6 +155,24 @@ async function lerCorpo(response: Response): Promise<unknown> {
 }
 
 /**
+ * Espera pedida pela transportadora (`Retry-After`), em ms. A doc manda o valor
+ * em segundos; a data HTTP também é aceita porque é o outro formato da RFC. Sem
+ * header, `undefined` — o backoff calculado localmente continua valendo.
+ */
+function retryAfterMsDaResposta(response: Response): number | undefined {
+  const bruto = response.headers.get("retry-after");
+  if (!bruto) return undefined;
+  const segundos = Number(bruto.trim());
+  if (Number.isFinite(segundos)) {
+    return segundos > 0 ? Math.round(segundos * 1000) : 0;
+  }
+  const data = Date.parse(bruto);
+  if (Number.isNaN(data)) return undefined;
+  const espera = data - Date.now();
+  return espera > 0 ? espera : 0;
+}
+
+/**
  * Constrói um `CarrierAdapter` a partir de configuração declarativa. A
  * transportadora nova vira um objeto de configuração, não uma function nova.
  */
@@ -230,20 +248,27 @@ export function createRestCarrierAdapter(
 
       if (!response.ok) {
         const traduzido = opConfig.parseError?.(json, response) ?? null;
+        const esperaPedida = retryAfterMsDaResposta(response);
+        const code =
+          traduzido?.code ??
+          (response.status === 429 ? "limite_excedido" : "transportadora_indisponivel");
+        const mensagemBase = traduzido?.message ?? `${config.label} respondeu ${response.status}`;
         const erro = new Error(
-          traduzido?.message ?? `${config.label} respondeu ${response.status}`,
+          esperaPedida !== undefined && esperaPedida > 0 && code === "limite_excedido"
+            ? `${mensagemBase} — a transportadora pede ${Math.round(esperaPedida / 1000)} s antes da próxima chamada`
+            : mensagemBase,
         ) as Error & {
           code?: string;
           status?: number;
           detail?: unknown;
           carrierCode?: string;
+          retryAfterMs?: number;
         };
-        erro.code =
-          traduzido?.code ??
-          (response.status === 429 ? "limite_excedido" : "transportadora_indisponivel");
+        erro.code = code;
         erro.status = response.status;
         erro.detail = json;
         if (traduzido?.carrierCode) erro.carrierCode = traduzido.carrierCode;
+        if (esperaPedida !== undefined) erro.retryAfterMs = esperaPedida;
         throw erro;
       }
 

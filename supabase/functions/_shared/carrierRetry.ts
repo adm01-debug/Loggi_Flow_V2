@@ -33,8 +33,9 @@ export interface RetryProfile {
  *   maior evita "tempo esgotado" falso), mas repetir é caro: duas tentativas.
  * - Lalamove responde rápido; duas tentativas bastam.
  * - Braspress não documenta limite de taxa (plano Braspress, achado B7): perfil
- *   como o da Rodonaves, mas sem repetir 429 cego (a doc não define
- *   `Retry-After`; duas tentativas evitam rajada sem resposta).
+ *   como o da Rodonaves, mas com 429 tratado pelo header: quando a API manda
+ *   `Retry-After`, é a espera dele que vale; sem header, vale o backoff daqui.
+ *   Duas tentativas evitam rajada sem resposta (etapa 028).
  * - Total Express e frota não têm edge ainda: perfil neutro.
  */
 export const PERFIS_RETENTATIVA: Readonly<Record<CarrierSlug, RetryProfile>> = {
@@ -99,6 +100,29 @@ export function atrasoMs(tentativa: number, perfil: RetryProfile, semente = 0): 
 export type Sleep = (ms: number) => Promise<void>;
 
 /**
+ * Teto da espera ditada pela transportadora. Acima disso não vale segurar a
+ * resposta do gateway: a chamada volta com `limite_excedido` e quem chamou
+ * decide quando tentar de novo (etapa 028 do plano Braspress).
+ */
+export const TETO_RETRY_AFTER_MS = 5_000;
+
+/**
+ * Intervalo antes da próxima tentativa: quando a transportadora mandou
+ * `Retry-After`, é ela que manda; sem ele, backoff exponencial com jitter.
+ */
+export function atrasoDaProxima(args: {
+  tentativa: number;
+  perfil: RetryProfile;
+  retryAfterMs?: number;
+  semente?: number;
+}): number {
+  if (args.retryAfterMs !== undefined) {
+    return Math.min(args.retryAfterMs, TETO_RETRY_AFTER_MS);
+  }
+  return atrasoMs(args.tentativa, args.perfil, args.semente ?? 0);
+}
+
+/**
  * Executa uma chamada aplicando o perfil: usa o `timeoutMs` do perfil quando o
  * chamador não definiu, repete leitura em instabilidade e devolve o último
  * envelope com `attempts` preenchido e `latency_ms` somando as tentativas.
@@ -121,7 +145,18 @@ export async function executarComPerfil(args: {
   let latenciaTotal = envelope.latency_ms;
 
   while (deveRepetir({ envelope, operation: args.operation, tentativa, perfil })) {
-    await sleep(atrasoMs(tentativa, perfil, semente + tentativa));
+    const pedidaPelaTransportadora = envelope.error?.retryAfterMs;
+    if (pedidaPelaTransportadora !== undefined && pedidaPelaTransportadora > TETO_RETRY_AFTER_MS) {
+      break;
+    }
+    await sleep(
+      atrasoDaProxima({
+        tentativa,
+        perfil,
+        retryAfterMs: pedidaPelaTransportadora,
+        semente: semente + tentativa,
+      }),
+    );
     envelope = await args.execute(timeoutMs);
     tentativa += 1;
     latenciaTotal += envelope.latency_ms;

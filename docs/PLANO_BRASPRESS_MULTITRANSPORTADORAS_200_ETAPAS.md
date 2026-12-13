@@ -550,9 +550,9 @@ traduzidos, distinção 401/403 no health, `BRASPRESS_ENV`, log em `carrier_api_
 `raw` jsonb), 036–039 (normalizador de tracking, fuso horário, fixtures de homologação,
 teste de contrato contra a doc oficial).
 
-**Atualização 2026-12-13** — 025 fechou (limite de peso do modal aéreo recusado localmente,
-com teto configurável por ambiente; detalhe em "Execução registrada — 2026-12-13"). Seguem
-pendentes: 023, 028, 029, 033, 038, 039.
+**Atualização 2026-12-13** — 025 e 028 fecharam (limite de peso do modal aéreo recusado
+localmente, com teto configurável por ambiente, e `Retry-After` obedecido no limite de taxa;
+detalhe em "Execução registrada — 2026-12-13"). Seguem pendentes: 023, 029, 033, 038, 039.
 
 **Nenhuma chamada real à API Braspress foi feita** — sem credencial de produção
 disponível (etapa 001 continua bloqueada, dependendo do dono solicitar nova senha).
@@ -587,6 +587,7 @@ de fora. Tudo dentro de `_shared` + `src/lib` + `tests`: sem DDL, sem segredo, s
 Suíte completa: 557 arquivos / 4496 testes verdes; `lint:budget` com 0 warnings/0 erros;
 `tsc --noEmit` limpo. Continua **sem chamada real** à API (etapa 001 bloqueada pela senha
 de produção).
+
 ## Execução registrada — 2026-12-13 (etapa 025)
 
 - **025 (limite por modal)** — `supabase/functions/_shared/braspressLimites.ts` guarda o
@@ -603,3 +604,14 @@ de produção).
 A etapa 015 (limites por transportadora no banco, `[DDL]`) continua pendente: quando ela
 existir, o teto passa a vir de `transportadoras.limite_peso_modal` e o ambiente fica só como
 sobreposição de emergência.
+
+## Execução registrada — 2026-12-13 (etapa 028)
+
+- **028 (retry com jitter e `Retry-After`)** — o backoff exponencial com jitter já existia
+  (`atrasoMs`); o que faltava era obedecer a transportadora. `genericRestCarrierAdapter` lê
+  `Retry-After` em segundos e em data HTTP, guarda em `CarrierError.retryAfterMs` e, no 429,
+  diz na mensagem quantos segundos a API pede. `carrierRetry.atrasoDaProxima` usa essa espera
+  no lugar do backoff e `executarComPerfil` não repete quando a espera pedida passa do teto
+  do gateway (`TETO_RETRY_AFTER_MS`, 5 s): acima disso o envelope volta com `limite_excedido`
+  e quem chamou decide quando tentar de novo, em vez de segurar a resposta. Evidência:
+  `tests/contracts/retry-after-429.spec.ts` (8 testes).
