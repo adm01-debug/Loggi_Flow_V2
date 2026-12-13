@@ -1967,18 +1967,17 @@ acima dos 4,5:1 exigidos para texto normal. Quem consome o tom: barra inferior, 
 (`contrasteNavegacao.test.ts`, 27 testes verdes junto com os testes de foco e alto contraste), e o
 rótulo da barra inferior subiu de 10 para 11 px.
 
-## Executado parcialmente — etapa 106 · os quatro casos da coleta
+## Executado parcialmente — etapa 106 · testes dos fluxos
 
-`src/components/coletas/PickupDialog.rascunho.test.tsx` (novo) traz os dois casos que faltavam.
-Com o que já existia, o fluxo de agendar coleta tem os quatro casos da etapa:
+A etapa pede quatro casos por fluxo (avançar, voltar sem perder dado, sair com confirmação,
+retomar rascunho). O que já está coberto, verde, e o que resta:
 
-| Caso da etapa 106 | Onde está |
-| --- | --- |
-| avançar (concluir a coleta) | `PickupDialog.test.tsx` — entrada válida, um insert, tela avisada |
-| voltar sem perder o que foi digitado | `PickupDialog.rascunho.test.tsx` — "Continuar de onde parei" devolve o endereço guardado; editar não anuncia rascunho de coleta nova |
-| sair com confirmação | `PickupDialog.cobertura.test.tsx` — Esc com formulário alterado pede confirmação |
-| retomar rascunho | `PickupDialog.rascunho.test.tsx` — aviso com data, "Começar de novo" apaga, retomada não volta sozinha, digitação posterior volta a gravar |
+| Fluxo | Teste | Casos cobertos |
+| --- | --- | --- |
+| Agendar coleta | `src/components/coletas/PickupDialog.rascunho.test.tsx` (novo, 5) + `PickupDialog.test.tsx` + `PickupDialog.cobertura.test.tsx` | avançar (insert), sair com confirmação, retomar rascunho, "Começar de novo", digitação posterior volta a gravar, edição não anuncia rascunho |
+| Cotação multicanal | `src/pages/CotacaoMultiCanal.rascunho.test.tsx` (novo, 4) | digitar grava rascunho por usuário, reabrir avisa sem preencher sozinho, "Continuar de onde parei" repõe origem/destino, "Começar do zero" apaga |
+| Reset de senha | `src/pages/AprovacaoResetSenha.test.tsx` (novo, 3) | etapa atual visível, Rejeitar grava motivo e fecha, Cancelar não grava |
+| Conciliação | `src/pages/conciliacao/ConciliacaoList.test.tsx` | retomada só para rascunho/em andamento |
 
-Falta para fechar a etapa: teste de fluxo de página na **cotação** (`CotacaoMultiCanal`, hoje só os
-hooks `useRascunhoFluxo`/`useConfirmExit` são testados), no **reset de senha**
-(`AprovacaoResetSenha`, sem teste de página) e na **conciliação** (etapa 105, sem teste).
+Falta: conferência de coleta (`PickupConference`) e importação em massa não têm teste de página;
+os fluxos sem rascunho (MFA, onboarding) não precisam dos quatro casos.
