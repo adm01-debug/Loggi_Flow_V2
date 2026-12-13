@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,41 +11,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Search, MapPin, Loader2, Truck } from "lucide-react";
+import { CampoEstado } from "./CampoEstado";
 import {
   FATOR_CUBAGEM_POR_MODAL,
   pesoTaxavel,
   type ModalBraspress,
 } from "@/lib/braspress/cotacaoBraspress";
-
-const ESTADOS_BRASIL = [
-  "AC",
-  "AL",
-  "AP",
-  "AM",
-  "BA",
-  "CE",
-  "DF",
-  "ES",
-  "GO",
-  "MA",
-  "MT",
-  "MS",
-  "MG",
-  "PA",
-  "PB",
-  "PR",
-  "PE",
-  "PI",
-  "RJ",
-  "RN",
-  "RS",
-  "RO",
-  "RR",
-  "SC",
-  "SP",
-  "SE",
-  "TO",
-];
 
 interface CotacaoSearchFormProps {
   origemEstado: string;
@@ -113,6 +85,36 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
     onSearch,
   } = props;
 
+  // Etapa 088 do plano de UX: avancar valida so a etapa atual ("Mapear trecho"),
+  // com o erro no campo em vez de toast generico ao final do fluxo.
+  const [errosTrecho, setErrosTrecho] = useState<{
+    origemEstado?: string;
+    destinoEstado?: string;
+  }>({});
+  const origemEstadoRef = useRef<HTMLButtonElement>(null);
+  const destinoEstadoRef = useRef<HTMLButtonElement>(null);
+
+  const validarTrecho = () => {
+    const novos: { origemEstado?: string; destinoEstado?: string } = {};
+    if (!origemEstado) novos.origemEstado = "Escolha a UF de origem para cotar";
+    if (!destinoEstado)
+      novos.destinoEstado = "Escolha a UF de destino para cotar";
+    setErrosTrecho(novos);
+    if (novos.origemEstado) origemEstadoRef.current?.focus();
+    else if (novos.destinoEstado) destinoEstadoRef.current?.focus();
+    return Object.keys(novos).length === 0;
+  };
+
+  const escolherOrigem = (uf: string) => {
+    setOrigemEstado(uf);
+    setErrosTrecho((atual) => ({ ...atual, origemEstado: undefined }));
+  };
+
+  const escolherDestino = (uf: string) => {
+    setDestinoEstado(uf);
+    setErrosTrecho((atual) => ({ ...atual, destinoEstado: undefined }));
+  };
+
   // Etapa 049: mostrar o peso taxável antes de cotar — sem isto o operador só
   // descobria que pagava volume depois de ver o frete mais caro.
   const modalCotacao: ModalBraspress = modal === "A" ? "A" : "R";
@@ -152,19 +154,13 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Estado</Label>
-                  <Select value={origemEstado} onValueChange={setOrigemEstado}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="UF" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ESTADOS_BRASIL.map((uf) => (
-                        <SelectItem key={uf} value={uf}>
-                          {uf}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <CampoEstado
+                    valor={origemEstado}
+                    onEscolher={escolherOrigem}
+                    triggerRef={origemEstadoRef}
+                    erro={errosTrecho.origemEstado}
+                    erroId="erro-origem-estado"
+                  />
                 </div>
                 <div>
                   <Label>Cidade (opcional)</Label>
@@ -192,22 +188,13 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label>Estado</Label>
-                  <Select
-                    value={destinoEstado}
-                    onValueChange={setDestinoEstado}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="UF" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ESTADOS_BRASIL.map((uf) => (
-                        <SelectItem key={uf} value={uf}>
-                          {uf}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <CampoEstado
+                    valor={destinoEstado}
+                    onEscolher={escolherDestino}
+                    triggerRef={destinoEstadoRef}
+                    erro={errosTrecho.destinoEstado}
+                    erroId="erro-destino-estado"
+                  />
                 </div>
                 <div>
                   <Label>Cidade (opcional)</Label>
@@ -341,7 +328,9 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
           </p>
         </div>
         <Button
-          onClick={onSearch}
+          onClick={() => {
+            if (validarTrecho()) onSearch();
+          }}
           disabled={isSearching}
           size="lg"
           className="w-full md:w-auto"
@@ -358,5 +347,3 @@ export function CotacaoSearchForm(props: CotacaoSearchFormProps) {
   );
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
-export { ESTADOS_BRASIL };

@@ -880,6 +880,7 @@ export default function Envios() {
               return (
                 <div
                   key={e.id}
+                  data-envio-id={e.id}
                   className={cn(
                     "group relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-card to-card/95 border-none shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 animate-in fade-in slide-in-from-bottom-4",
                     isSelected(e.id) ? "ring-2 ring-primary bg-primary/5" : "",
@@ -988,6 +989,7 @@ export default function Envios() {
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label={`Ações da entrega ${e.numero_entrega}`}
                             className="h-12 w-12 rounded-xl hover:bg-white/5"
                           >
                             <MoreVertical className="w-5 h-5 text-white/40" />
