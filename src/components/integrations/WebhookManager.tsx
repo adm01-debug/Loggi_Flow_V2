@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ResponsiveTable } from '@/components/common/ResponsiveTable';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -69,30 +69,48 @@ export function WebhookManager() {
       return <p className="text-center text-muted-foreground py-4">Nenhuma falha registrada</p>;
     }
     return (
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Receptor</TableHead>
-            <TableHead>Provedor</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Mensagem</TableHead>
-            <TableHead>Data</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {inboundFailures.map(f => (
-            <TableRow key={f.id}>
-              <TableCell><Badge variant="outline" className="text-xs">{f.receiver}</Badge></TableCell>
-              <TableCell className="text-xs">{f.provider ?? '-'}</TableCell>
-              <TableCell><Badge variant="outline">{f.response_status}</Badge></TableCell>
-              <TableCell className="text-xs text-destructive max-w-[280px] truncate">{f.error_message}</TableCell>
-              <TableCell className="text-xs text-muted-foreground">
-                {format(new Date(f.created_at), "dd/MM HH:mm:ss", { locale: ptBR })}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <ResponsiveTable
+        ariaLabel="Falhas de webhook de entrada"
+        data={inboundFailures}
+        keyExtractor={(f) => f.id}
+        columns={[
+          {
+            key: "receptor",
+            header: "Receptor",
+            render: (f) => (
+              <Badge variant="outline" className="text-xs">
+                {f.receiver}
+              </Badge>
+            ),
+          },
+          {
+            key: "provedor",
+            header: "Provedor",
+            priority: 2,
+            className: "text-xs",
+            render: (f) => f.provider ?? "-",
+          },
+          {
+            key: "status",
+            header: "Status",
+            render: (f) => <Badge variant="outline">{f.response_status}</Badge>,
+          },
+          {
+            key: "mensagem",
+            header: "Mensagem",
+            priority: 2,
+            className: "text-xs text-destructive max-w-[280px] truncate",
+            render: (f) => f.error_message,
+          },
+          {
+            key: "data",
+            header: "Data",
+            priority: 3,
+            className: "text-xs text-muted-foreground",
+            render: (f) => format(new Date(f.created_at), "dd/MM HH:mm:ss", { locale: ptBR }),
+          },
+        ]}
+      />
     );
   };
 
@@ -169,50 +187,75 @@ export function WebhookManager() {
               {deliveries.length === 0 ? (
                 <p className="text-center text-muted-foreground py-4">Nenhuma entrega registrada</p>
               ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Evento</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Resposta</TableHead>
-                      <TableHead>Data</TableHead>
-                      <TableHead>Ações</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {deliveries.map(d => (
-                      <TableRow key={d.id}>
-                        <TableCell><Badge variant="outline" className="text-xs">{d.event_type}</Badge></TableCell>
-                        <TableCell>
-                          {d.success ? (
-                            <CheckCircle className="w-4 h-4 text-success" />
+                <ResponsiveTable
+                  ariaLabel="Entregas de webhook"
+                  data={deliveries}
+                  keyExtractor={(d) => d.id}
+                  columns={[
+                    {
+                      key: "evento",
+                      header: "Evento",
+                      render: (d) => (
+                        <Badge variant="outline" className="text-xs">
+                          {d.event_type}
+                        </Badge>
+                      ),
+                    },
+                    {
+                      key: "status",
+                      header: "Status",
+                      mobileLabel: "Resultado",
+                      render: (d) =>
+                        d.success ? (
+                          <CheckCircle className="w-4 h-4 text-success" />
+                        ) : (
+                          <XCircle className="w-4 h-4 text-destructive" />
+                        ),
+                    },
+                    {
+                      key: "resposta",
+                      header: "Resposta",
+                      priority: 2,
+                      className: "text-sm",
+                      render: (d) => (
+                        <>
+                          {d.response_status ? (
+                            <Badge variant="outline">{d.response_status}</Badge>
                           ) : (
-                            <XCircle className="w-4 h-4 text-destructive" />
+                            "-"
                           )}
-                        </TableCell>
-                        <TableCell className="text-sm">
-                          {d.response_status ? <Badge variant="outline">{d.response_status}</Badge> : '-'}
-                          {d.error_message && <span className="text-xs text-destructive ml-1">{d.error_message}</span>}
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {format(new Date(d.created_at), "dd/MM HH:mm:ss", { locale: ptBR })}
-                        </TableCell>
-                        <TableCell>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            aria-label={`Reenviar webhook ${d.event_type}`}
-                            disabled={redeliverDelivery.isPending}
-                            onClick={() => redeliverDelivery.mutate(d.id)}
-                          >
-                            <RefreshCw className="w-3 h-3 mr-1" />
-                            Reenviar
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                          {d.error_message && (
+                            <span className="text-xs text-destructive ml-1">{d.error_message}</span>
+                          )}
+                        </>
+                      ),
+                    },
+                    {
+                      key: "data",
+                      header: "Data",
+                      priority: 3,
+                      className: "text-xs text-muted-foreground",
+                      render: (d) => format(new Date(d.created_at), "dd/MM HH:mm:ss", { locale: ptBR }),
+                    },
+                    {
+                      key: "acoes",
+                      header: "Ações",
+                      mobileLabel: "Ações",
+                      render: (d) => (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          aria-label={`Reenviar webhook ${d.event_type}`}
+                          disabled={redeliverDelivery.isPending}
+                          onClick={() => redeliverDelivery.mutate(d.id)}
+                        >
+                          <RefreshCw className="w-3 h-3 mr-1" />
+                          Reenviar
+                        </Button>
+                      ),
+                    },
+                  ]}
+                />
               )}
             </CardContent>
           </Card>

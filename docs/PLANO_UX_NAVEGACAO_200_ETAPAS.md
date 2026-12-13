@@ -366,7 +366,7 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 
 | # | Etapa | O que fazer | Pronto quando |
 | --- | --- | --- | --- |
-| 063 | Regra escrita: modal ou rota | ADR: modal só para tarefa curta (confirmar, editar um campo, filtrar); tudo que se compartilha, imprime ou dura mais que um minuto vira rota | Dono aprova o critério |
+| ✅ 063 | Regra escrita: modal ou rota | ADR: modal só para tarefa curta (confirmar, editar um campo, filtrar); tudo que se compartilha, imprime ou dura mais que um minuto vira rota | Dono aprova o critério |
 | ✅ 064 | Modal no endereço | `useDialogParam('novo-cliente')`: abrir grava `?dialog=`, fechar remove; Voltar fecha o modal e Atualizar reabre | Padrão disponível para as 53 telas |
 | ✅ 065 | Modais principais no endereço — lote 1 | Clientes, Fornecedores, Transportadoras (criar e editar) | Link de "editar cliente X" pode ser colado no chat |
 | ✅ 066 | Lote 2 | Envios, Coletas, Ocorrências | — |
@@ -382,7 +382,7 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 | ✅ 076 | Esc e clique fora conscientes | Não existe **nenhum** `onEscapeKeyDown`/`onInteractOutside`/`onPointerDownOutside` no `src` inteiro: todo modal de formulário descarta o preenchido em silêncio (ex.: `Clientes.tsx:916-941`, `PickupDialog.tsx:201,456`). Formulário sujo passa a pedir confirmação; leitura fecha direto | Ninguém perde um formulário por um clique no fundo |
 | 077 | Modal com nome acessível | 5 `DialogContent` sem `DialogTitle` (entre eles `OnboardingWizard`, `WelcomeModal`, `LevelUpModal`, `ImageUploader`): título visível ou `VisuallyHidden` | Radix para de avisar e o leitor de tela anuncia o diálogo |
 | 078 | Sem modal sobre modal | Mapear os casos de diálogo aninhado e trocar por etapa dentro do mesmo painel | Nenhuma pilha de dois modais |
-| 079 | Painel de detalhe no lugar de modal grande | `DetailSheet` (existe, sem uso) para visualizações longas, com largura confortável e scroll interno | Detalhe deixa de caber mal num modal central |
+| ✅ 079 | Painel de detalhe no lugar de modal grande | `DetailSheet` deixou de ser código morto: ganhou prop `size` (`sm`/`md`/`lg`) e o primeiro consumidor real — `QueryDetailDialog` (detalhe de query do `db-observability`, que era `Dialog` central `max-w-3xl`) agora abre numa gaveta lateral `size="lg"` com scroll interno, preservando copiar SQL, copiar DDL e o botao "Propor". `DetailSheet.test.tsx` cobre 6 casos | Detalhe longo cabe na tela sem modal apertado |
 | ✅ 080 | Modal utilizável no celular | Diálogos em tela cheia abaixo de `sm`, com cabeçalho fixo, rodapé de ações sempre visível e scroll interno | Ações não ficam fora da tela no celular |
 | ✅ 081 | Foco e retorno | Foco inicial no primeiro campo (não no botão de fechar) e retorno ao gatilho ao fechar | Teclado volta de onde saiu |
 | 082 | Ações destrutivas distinguíveis | Botão destrutivo com rótulo que diz a ação ("Excluir cliente"), nunca só "Confirmar"; ação primária à direita, consistente | Usuário lê o que vai acontecer antes de clicar |
@@ -394,6 +394,8 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 > **Etapa 074 — fechada em 2026-12-12.** A contagem (`n de total selecionado(s)`), o verbo no botão e o `ConfirmDialog` das acoes destrutivas ja existiam. Faltava dizer **quais** registros: `BulkActions` ganhou `selectedLabels?: string[]` e passa a mostrar os 3 primeiros nomes + "e mais N" (com a lista completa no `title`), sem mudar o comportamento de quem nao informa a prop. Um consumidor de verdade foi ligado — `AuditTrailViewer` calcula os rotulos a partir dos logs selecionados (`Tabela #id-curto`) e repassa; assim a etapa nao fica com codigo morto. 5 testes em `BulkActions.test.tsx` (2 novos: com nomes e sem nomes) e `tsc --noEmit` limpo.
 
 > **Etapa 034 — fechada em 2026-12-13.** Sem código novo: o requisito já estava atendido pelos dois fluxos existentes. A cotação (fluxo multi-etapa com dados) tem etapas derivadas do estado — `CotacaoMultiCanal.tsx:1095` — e saída barrada por `useConfirmExit` com rascunho de 7 dias (`:320`), então nenhum passo é perdido por engano. O tour de onboarding é o único wizard com botão Voltar e ele recua para as boas-vindas (`OnboardingWizard.tsx:346`, coberto em `OnboardingWizard.cobertura.test.tsx:182`); como não coleta dados, fechar não perde nada e uma confirmação ali só atrapalharia. A auditoria de 2026-11-29 é anterior às etapas 075/090–094.
+> **Etapa 079 fechada em 2026-12-13.** `DetailSheet` tinha 108 linhas prontas, exportado em `components/common/index.ts:37` e **zero** consumidores. Agora ele recebe `size` opcional (`sm:max-w-md`, `sm:max-w-lg` padrao, `sm:max-w-2xl`) e e usado por `features/db-observability/components/QueryDetailDialog.tsx`, que antes era um `Dialog` central `max-w-3xl` com metricas em grade. No lugar da grade, os numeros (chamadas, media, total, max, min, desvio, linhas, cache hit) viraram `fields` do painel e a query fica em bloco proprio com botao de copiar; as sugestoes de indice e o botao "Propor" seguem como conteudo extra. `DetailSheet.test.tsx` cobre aberto/fechado, campos, badge, conteudo extra, Esc e as tres acoes do rodape. Mesmo padrao serve para as demais visualizacoes longas que ainda usam `Dialog` grande.
+
 > **Fase 4 fechada em 2026-12-08.** 073: `useSoftDelete` (Lixeira de clientes, coletas e entregas) e as exclusões lógicas de `Clientes`, `Fornecedores` e `Coletas` agora oferecem "Desfazer" por 10 s; o texto "será excluído permanentemente" saiu do diálogo de cliente, que vai para a lixeira. Exclusões físicas (notificações, ADR, regras de frete, webhooks, alertas de custo, relatórios agendados) ficam com a confirmação da 072 — virar exclusão lógica exige coluna nova e é decisão do dono. 084: `NovoTransportadoraDialogURL.test.tsx` ganhou o quarto caso (Esc sem dados fecha e devolve o foco ao "Nova"). O teste expôs um bug real: como o modal abre pela URL, sem `DialogTrigger` montado, o Radix devolvia o foco ao `<body>`; `Transportadoras.tsx` agora guarda o botão e o devolve em `onCloseAutoFocus`. Também corrigido o mock encadeado do teste (`not` faltando), que gerava 2 rejeições não tratadas. 078 (aninhamento) e 079 (`DetailSheet`) seguem abertas: nenhum diálogo deste lote empilha dois modais e o `DetailDialog` já cobre as visualizações longas.
 > **Executado em 2026-12-12.** Os seis pontos citados já passavam pelo `confirmDelete`
 > (`AlertasCusto.tsx:584`, `Notificacoes.tsx:172` na ação em lote e `:348` na individual,
@@ -560,12 +562,16 @@ A barra inferior já trata a área segura do aparelho, mas `ResponsiveTable` (o 
 | ✅ 149 | Um só `useIsMobile` | Existem dois: `hooks/ui/use-mobile.tsx` (limite 767px) e `hooks/common/useMediaQuery.ts` (limite 768px), usados por arquivos diferentes; manter um e ajustar o limite ao Tailwind | Nenhuma tela se comporta como celular e desktop ao mesmo tempo |
 | ✅ 150 | Tabela vira cartão no celular | `ResponsiveTable` existe, já trata o celular (`:47`) e só é citado pelo próprio barril; 38 arquivos montam tabela crua. Adotar nas listagens principais (lote 1: Central de Rastreamento, Dashboard de Cotações, Painel OTIF) | Tabela deixa de exigir rolagem lateral no celular |
 | ✅ 151 | Tabela vira cartão — lote 2 | Conciliação, Logística Reversa, Exportação, Gerenciamento de Usuários | — |
+> **Lote 7 da 152, 2026-12-13.** Os onze cards de `features/db-observability` (`TempFileStatsCard`, `CacheHitRatioCard`, `DuplicateIndexesCard`, `IndexProposalsCard`, `RegressionsCard`, `ReplicationStatusCard`, `SystemIntegrityLogsCard`, `CronJobsCard`, `LockConflictsCard`, `LongRunningQueriesCard`, `TopQueriesCard`) e mais oito painéis que ainda usavam `<table>` cru (`ActiveSessionsCard`, `AutovacuumHealthCard`, `ExtensionsAuditCard`, `MttrMetricsCard`, `RlsAuditCard`, `SeqScanHotspotsCard`, `TopTablesBySizeCard`, `WraparoundStatusCard`) passaram a usar `ResponsiveTable` com colunas priorizadas (153). `admin/TelemetryViewer.tsx` teve a expansão da linha incorporada à coluna "Mensagem" (o botão de chevron continua expandindo) e `pages/admin-telemetria/TelemetryTable.tsx` deixou a `<table>` crua. Botões só-ícone (copiar DDL, kill/cancel) ganharam `aria-label`. Resultado: **zero** `@/components/ui/table` e **zero** `<table>` em `src` fora de `components/ui`, `ui/skeletons.tsx`, `LabelPreview` (etiqueta de impressão) e testes. Restam `freight/SimuladorReajuste.tsx`, `rodonaves/*` (5 painéis), `security/PermissionMatrix.tsx`, `pages/DashboardExecutivo.tsx` e `pages/InteligenciaFrete.tsx` — tabelas HTML usadas como matriz/planilha, não como listagem.
+
+> **Lote 6 da 152, 2026-12-13.** Mais dez painéis deixaram a tabela crua e usam `ResponsiveTable` com colunas priorizadas (153): `security/GeoBlockingRulesList.tsx`, `integrations/WebhookManager.tsx` (duas tabelas), `integrations/ContractHealthPanel.tsx`, `melhorenvio/METransportadorasPanel.tsx` (três tabelas), `melhorenvio/MELojasPanel.tsx`, `melhorenvio/MEEtiquetasPanel.tsx`, `melhorenvio/MECarrinhoPanel.tsx`, `labels/MaterialLabelPrinter.tsx`, `analytics/DrillDownModal.tsx` e `features/telemetria/ComparacaoPorEtapa.tsx` + `NavegacaoIndicadores.tsx`. Onde a tabela tinha checkbox de "selecionar todas" no cabeçalho, o controle virou uma caixa rotulada acima da lista (mesma função, rótulo acessível). Restam `admin/TelemetryViewer.tsx` (expansão de linha) e os onze cards de `features/db-observability`.
+
 > **Lote 5 da 152 (parcial), 2026-12-08.** `integrations/WebhookEventosProcessadosPanel.tsx`, `predictions/AccuracyMetaAuditPanel.tsx`, `security/IPAccessControl.tsx` e `security/GeoBlockingPanel.tsx` tambem passaram a usar `ResponsiveTable` com colunas priorizadas (153). Faltam `admin/TelemetryViewer.tsx` (expansao de linha) e os paineis de `features/telemetria` e `features/db-observability`.
 
 > **Lote 4 da 152 (parcial), 2026-12-08.** Seis paineis de administracao deixaram a tabela crua e usam `ResponsiveTable` (cartao no celular, tabela no desktop): `security/LoginAttemptsLog.tsx`, `integrations/AutomationAuditLogsPanel.tsx`, `automation/RuleExecutionLogs.tsx`, `security/RateLimitDashboardPanel.tsx`, `security/GeoBlockingAttemptsLog.tsx` e `audit/ReceiptAuditPanel.tsx`. Restam 21 arquivos com `@/components/ui/table` fora de `components/ui` — incluindo `admin/TelemetryViewer.tsx`, que tem expansao de linha (`expandedId`) e por isso precisa de uma coluna de detalhe antes de virar cartao.
 
 | 152 | Tabela vira cartão — lote 3 | Demais telas com tabela crua (38 arquivos no total, 13 deles em `src/pages`), a começar por `GerenciamentoUsuarios.tsx:338-346`, com 6 colunas | Nenhuma tabela crua em tela pequena |
-| 153 | Coluna essencial primeiro | Em cartão, mostrar o que decide a ação (código, cliente, status, prazo) e esconder o resto atrás de "ver detalhes" | Operador decide sem abrir o registro |
+| ✅ 153 | Coluna essencial primeiro | `ResponsiveTable` já implementa: `priority` 1/2/3, colunas 2 e 3 atrás de "Ver detalhes" (`ResponsiveTable.tsx:213`), adotado por todos os lotes da 150-152 | Operador decide sem abrir o registro |
 | ✅ 154 | Teclado numérico certo | `inputMode` aparece em 2 lugares no `src` inteiro; CNPJ, CEP e telefone são texto livre em `Clientes.tsx:439-441,482-484,513-516` e `Fornecedores.tsx:388-390,431-433,462-465`, abrindo teclado alfabético no celular | Cadastro no celular abre o teclado certo |
 | ✅ 155 | Alvos de toque adequados | Revisar botões de ícone e linhas clicáveis para o mínimo de 44px em telas de toque | Nenhum alvo pequeno nas telas de campo |
 | ✅ 156 | Rotação liberada | O manifesto fixa `portrait-primary`; um sistema com tabelas e mapas precisa de paisagem no tablet | Tablet em paisagem usa a tela inteira |
@@ -1967,3 +1973,33 @@ escuro 9,05:1 · claro 8,70:1 · alto contraste escuro 21,0:1 · alto contraste 
 acima dos 4,5:1 exigidos para texto normal. Quem consome o tom: barra inferior, trilha e Voltar
 (`contrasteNavegacao.test.ts`, 27 testes verdes junto com os testes de foco e alto contraste), e o
 rótulo da barra inferior subiu de 10 para 11 px.
+
+## Executado — etapa 063 · a regra do modal e da rota
+
+`docs/adr/0018-modal-ou-rota.md` registra o critério: **diálogo** só para tarefa curta (confirmar, escolher,
+editar um campo, filtrar) e **rota com o identificador no endereço** para o que dura mais de um minuto,
+precisa ser compartilhado por link, é impresso ou tem mais de uma etapa. Diálogo nunca sobre diálogo, e o
+estado do diálogo continua vivendo na URL (`useDialogQueryParam`).
+
+A evidência que motivou a regra está no próprio ADR: `/entregas/:id`, `/coletas/:id` e `/ocorrencias/:id`
+já existem como rota (`src/lib/routes.ts:123,126,127`) enquanto o diálogo da mesma listagem também abre; e
+`MEEtiquetasPanel.tsx:301` e `CotacaoMultiCanal.tsx:1926` mantêm `DialogContent` de `max-w-4xl`, onde o
+operador passa minutos sem poder mandar o link para um colega.
+
+O índice `docs/adr/README.md` estava desatualizado (parava na 0007): passou a listar as 22 decisões do
+diretório, incluindo as duas ADRs 0017 de frentes diferentes.
+
+## Executado parcialmente — etapa 106 · testes dos fluxos
+
+A etapa pede quatro casos por fluxo (avançar, voltar sem perder dado, sair com confirmação,
+retomar rascunho). O que já está coberto, verde, e o que resta:
+
+| Fluxo | Teste | Casos cobertos |
+| --- | --- | --- |
+| Agendar coleta | `src/components/coletas/PickupDialog.rascunho.test.tsx` (novo, 5) + `PickupDialog.test.tsx` + `PickupDialog.cobertura.test.tsx` | avançar (insert), sair com confirmação, retomar rascunho, "Começar de novo", digitação posterior volta a gravar, edição não anuncia rascunho |
+| Cotação multicanal | `src/pages/CotacaoMultiCanal.rascunho.test.tsx` (novo, 4) | digitar grava rascunho por usuário, reabrir avisa sem preencher sozinho, "Continuar de onde parei" repõe origem/destino, "Começar do zero" apaga |
+| Reset de senha | `src/pages/AprovacaoResetSenha.test.tsx` (novo, 3) | etapa atual visível, Rejeitar grava motivo e fecha, Cancelar não grava |
+| Conciliação | `src/pages/conciliacao/ConciliacaoList.test.tsx` | retomada só para rascunho/em andamento |
+
+Falta: conferência de coleta (`PickupConference`) e importação em massa não têm teste de página;
+os fluxos sem rascunho (MFA, onboarding) não precisam dos quatro casos.

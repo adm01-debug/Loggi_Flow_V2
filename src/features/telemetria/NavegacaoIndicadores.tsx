@@ -8,14 +8,7 @@ import { AlertCircle, Loader2, RotateCw, Smartphone } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { FLUXOS } from "./indicadores";
 import {
   calcularIndicadores,
@@ -61,6 +54,12 @@ interface TabelaProps {
   linhas: string[][];
 }
 
+function prioridadeColuna(posicao: number): 1 | 2 | 3 {
+  if (posicao === 0) return 1;
+  if (posicao === 1) return 2;
+  return 3;
+}
+
 function TabelaIndicador({ titulo, pergunta, colunas, linhas }: TabelaProps) {
   return (
     <Card>
@@ -71,29 +70,19 @@ function TabelaIndicador({ titulo, pergunta, colunas, linhas }: TabelaProps) {
       <CardContent>
         <BlocoVazio linhas={linhas.length} />
         {linhas.length > 0 && (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                {colunas.map((coluna) => (
-                  <TableHead key={coluna} className="text-xs">{coluna}</TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {linhas.map((celulas, indice) => (
-                <TableRow key={indice}>
-                  {celulas.map((celula, posicao) => (
-                    <TableCell
-                      key={posicao}
-                      className={"text-xs" + (posicao === 0 ? "" : " tabular-nums")}
-                    >
-                      {celula}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <ResponsiveTable
+            data={linhas.map((celulas, indice) => ({ id: String(indice), celulas }))}
+            keyExtractor={(linha) => linha.id}
+            ariaLabel={titulo}
+            columns={colunas.map((coluna, posicao) => ({
+              key: `c${posicao}`,
+              header: coluna,
+              priority: prioridadeColuna(posicao),
+              mobileLabel: posicao === 0 ? undefined : coluna,
+              className: posicao === 0 ? "text-xs" : "text-xs tabular-nums",
+              render: (linha: { id: string; celulas: string[] }) => linha.celulas[posicao],
+            }))}
+          />
         )}
       </CardContent>
     </Card>

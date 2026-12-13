@@ -1135,6 +1135,48 @@ export type Database = {
         }
         Relationships: []
       }
+      carrier_api_calls: {
+        Row: {
+          carrier: string
+          created_at: string
+          error_code: string | null
+          error_message: string | null
+          id: number
+          latency_ms: number
+          ok: boolean
+          operation: string
+          request_id: string | null
+          status_code: number
+          user_id: string | null
+        }
+        Insert: {
+          carrier: string
+          created_at?: string
+          error_code?: string | null
+          error_message?: string | null
+          id?: number
+          latency_ms: number
+          ok: boolean
+          operation: string
+          request_id?: string | null
+          status_code: number
+          user_id?: string | null
+        }
+        Update: {
+          carrier?: string
+          created_at?: string
+          error_code?: string | null
+          error_message?: string | null
+          id?: number
+          latency_ms?: number
+          ok?: boolean
+          operation?: string
+          request_id?: string | null
+          status_code?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       carrier_rankings: {
         Row: {
           efficiency_score: number | null
@@ -1220,6 +1262,7 @@ export type Database = {
           cep: string | null
           cidade: string | null
           cnpj: string | null
+          cobertura_consultada_em: string | null
           contato_email: string | null
           contato_nome: string | null
           contato_telefone: string | null
@@ -1234,7 +1277,6 @@ export type Database = {
           restricoes_entrega: string | null
           rodonaves_atende: boolean | null
           rodonaves_unidade: string | null
-          cobertura_consultada_em: string | null
           rte_customer_id: number | null
           updated_at: string
         }
@@ -1242,6 +1284,7 @@ export type Database = {
           cep?: string | null
           cidade?: string | null
           cnpj?: string | null
+          cobertura_consultada_em?: string | null
           contato_email?: string | null
           contato_nome?: string | null
           contato_telefone?: string | null
@@ -1256,7 +1299,6 @@ export type Database = {
           restricoes_entrega?: string | null
           rodonaves_atende?: boolean | null
           rodonaves_unidade?: string | null
-          cobertura_consultada_em?: string | null
           rte_customer_id?: number | null
           updated_at?: string
         }
@@ -1264,6 +1306,7 @@ export type Database = {
           cep?: string | null
           cidade?: string | null
           cnpj?: string | null
+          cobertura_consultada_em?: string | null
           contato_email?: string | null
           contato_nome?: string | null
           contato_telefone?: string | null
@@ -1278,7 +1321,6 @@ export type Database = {
           restricoes_entrega?: string | null
           rodonaves_atende?: boolean | null
           rodonaves_unidade?: string | null
-          cobertura_consultada_em?: string | null
           rte_customer_id?: number | null
           updated_at?: string
         }
@@ -2242,103 +2284,6 @@ export type Database = {
           },
           {
             foreignKeyName: "entregas_transportadora_id_fkey"
-            columns: ["transportadora_id"]
-            isOneToOne: false
-            referencedRelation: "transportadoras"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      fretes_sem_pedido: {
-        Row: {
-          chave: string
-          cidade: string | null
-          created_at: string
-          destinatario_documento: string | null
-          destinatario_nome: string | null
-          entrega_id: string | null
-          id: string
-          nf: string | null
-          numero_cte: string | null
-          ocorrido_em: string | null
-          observacao: string | null
-          primeira_deteccao: string
-          protocolo: string | null
-          resolvido_em: string | null
-          resolvido_por: string | null
-          status: string
-          sugestao_entrega_id: string | null
-          sugestao_motivo: string | null
-          transportadora_id: string | null
-          uf: string | null
-          ultima_deteccao: string
-          updated_at: string
-        }
-        Insert: {
-          chave: string
-          cidade?: string | null
-          created_at?: string
-          destinatario_documento?: string | null
-          destinatario_nome?: string | null
-          entrega_id?: string | null
-          id?: string
-          nf?: string | null
-          numero_cte?: string | null
-          ocorrido_em?: string | null
-          observacao?: string | null
-          primeira_deteccao?: string
-          protocolo?: string | null
-          resolvido_em?: string | null
-          resolvido_por?: string | null
-          status?: string
-          sugestao_entrega_id?: string | null
-          sugestao_motivo?: string | null
-          transportadora_id?: string | null
-          uf?: string | null
-          ultima_deteccao?: string
-          updated_at?: string
-        }
-        Update: {
-          chave?: string
-          cidade?: string | null
-          created_at?: string
-          destinatario_documento?: string | null
-          destinatario_nome?: string | null
-          entrega_id?: string | null
-          id?: string
-          nf?: string | null
-          numero_cte?: string | null
-          ocorrido_em?: string | null
-          observacao?: string | null
-          primeira_deteccao?: string
-          protocolo?: string | null
-          resolvido_em?: string | null
-          resolvido_por?: string | null
-          status?: string
-          sugestao_entrega_id?: string | null
-          sugestao_motivo?: string | null
-          transportadora_id?: string | null
-          uf?: string | null
-          ultima_deteccao?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "fretes_sem_pedido_entrega_id_fkey"
-            columns: ["entrega_id"]
-            isOneToOne: false
-            referencedRelation: "entregas"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "fretes_sem_pedido_sugestao_entrega_id_fkey"
-            columns: ["sugestao_entrega_id"]
-            isOneToOne: false
-            referencedRelation: "entregas"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "fretes_sem_pedido_transportadora_id_fkey"
             columns: ["transportadora_id"]
             isOneToOne: false
             referencedRelation: "transportadoras"
@@ -3513,6 +3458,103 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fretes_sem_pedido: {
+        Row: {
+          chave: string
+          cidade: string | null
+          created_at: string
+          destinatario_documento: string | null
+          destinatario_nome: string | null
+          entrega_id: string | null
+          id: string
+          nf: string | null
+          numero_cte: string | null
+          observacao: string | null
+          ocorrido_em: string | null
+          primeira_deteccao: string
+          protocolo: string | null
+          resolvido_em: string | null
+          resolvido_por: string | null
+          status: string
+          sugestao_entrega_id: string | null
+          sugestao_motivo: string | null
+          transportadora_id: string | null
+          uf: string | null
+          ultima_deteccao: string
+          updated_at: string
+        }
+        Insert: {
+          chave: string
+          cidade?: string | null
+          created_at?: string
+          destinatario_documento?: string | null
+          destinatario_nome?: string | null
+          entrega_id?: string | null
+          id?: string
+          nf?: string | null
+          numero_cte?: string | null
+          observacao?: string | null
+          ocorrido_em?: string | null
+          primeira_deteccao?: string
+          protocolo?: string | null
+          resolvido_em?: string | null
+          resolvido_por?: string | null
+          status?: string
+          sugestao_entrega_id?: string | null
+          sugestao_motivo?: string | null
+          transportadora_id?: string | null
+          uf?: string | null
+          ultima_deteccao?: string
+          updated_at?: string
+        }
+        Update: {
+          chave?: string
+          cidade?: string | null
+          created_at?: string
+          destinatario_documento?: string | null
+          destinatario_nome?: string | null
+          entrega_id?: string | null
+          id?: string
+          nf?: string | null
+          numero_cte?: string | null
+          observacao?: string | null
+          ocorrido_em?: string | null
+          primeira_deteccao?: string
+          protocolo?: string | null
+          resolvido_em?: string | null
+          resolvido_por?: string | null
+          status?: string
+          sugestao_entrega_id?: string | null
+          sugestao_motivo?: string | null
+          transportadora_id?: string | null
+          uf?: string | null
+          ultima_deteccao?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fretes_sem_pedido_entrega_id_fkey"
+            columns: ["entrega_id"]
+            isOneToOne: false
+            referencedRelation: "entregas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fretes_sem_pedido_sugestao_entrega_id_fkey"
+            columns: ["sugestao_entrega_id"]
+            isOneToOne: false
+            referencedRelation: "entregas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fretes_sem_pedido_transportadora_id_fkey"
+            columns: ["transportadora_id"]
+            isOneToOne: false
+            referencedRelation: "transportadoras"
             referencedColumns: ["id"]
           },
         ]
@@ -7112,6 +7154,10 @@ export type Database = {
       chave_nfe_valida: { Args: { p_chave: string }; Returns: boolean }
       check_and_alert_health_regression: { Args: never; Returns: Json }
       check_and_alert_rollback_wal: { Args: never; Returns: Json }
+      cleanup_carrier_api_calls: {
+        Args: { days_to_keep?: number }
+        Returns: number
+      }
       cleanup_old_contract_test_logs: {
         Args: { days_to_keep?: number }
         Returns: number
@@ -7807,6 +7853,7 @@ export type Database = {
         Returns: boolean
       }
       is_public_tracking_enabled: { Args: never; Returns: boolean }
+      marca_cotacoes_vencidas: { Args: never; Returns: number }
       mcp_exec: { Args: { max_rows?: number; sql: string }; Returns: Json }
       mcp_exec_many: {
         Args: { max_rows?: number; statements: string[] }

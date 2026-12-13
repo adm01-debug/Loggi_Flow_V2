@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useMelhorEnvio } from "@/hooks/logistics/useMelhorEnvio";
 import { Tag, Printer, Eye, XCircle, Search, Loader2, RefreshCw, FileText, Info, CheckCircle } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ResponsiveTable, type ResponsiveColumn } from '@/components/common/ResponsiveTable';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -17,7 +17,6 @@ import { MEErrorState } from './MEErrorState';
 import { DataExporter } from '@/components/common/DataExporter';
 import { usePagination } from "@/hooks/common/usePagination";
 import { Pagination } from '@/components/common/Pagination';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import type { MEOrder } from './types';
 
 const STATUS_OPTIONS = [
@@ -190,8 +189,7 @@ export function MEEtiquetasPanel() {
         </CardHeader>
         <CardContent>
           {selectedIds.length > 0 && (
-            <div className="flex gap-2 mb-4 flex-wrap">
-              <Button size="sm" onClick={handleGenerate} disabled={gerarEtiquetas.isPending}>
+            <div className="flex gap-2 mb-4 flex-wrap">              <Button size="sm" onClick={handleGenerate} disabled={gerarEtiquetas.isPending}>
                 {gerarEtiquetas.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <FileText className="w-4 h-4 mr-1" />}
                 Gerar ({selectedIds.length})
               </Button>
@@ -216,54 +214,60 @@ export function MEEtiquetasPanel() {
 
           {stateElement ?? (
             <>
-
-              <ScrollArea className="w-full">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-10">
-                        <Checkbox
-                          checked={selectedIds.length === filteredOrders.length && filteredOrders.length > 0}
-                          onCheckedChange={() => setSelectedIds(selectedIds.length === filteredOrders.length ? [] : filteredOrders.map((o) => o.id))}
-                        />
-                      </TableHead>
-                      <TableHead>ID</TableHead>
-                      <TableHead>Serviço</TableHead>
-                      <TableHead>Destino</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Valor</TableHead>
-                      <TableHead>Rastreio</TableHead>
-                      <TableHead className="w-20" />
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {pagination.paginatedData.map((order) => (
-                      <TableRow key={order.id}>
-                        <TableCell>
-                          <Checkbox checked={selectedIds.includes(order.id)} onCheckedChange={() => toggleSelect(order.id)} />
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">{order.id?.substring(0, 8)}...</TableCell>
-                        <TableCell>{order.service || '-'}</TableCell>
-                        <TableCell className="text-xs">{order.to?.postal_code || '-'}</TableCell>
-                        <TableCell><Badge variant={statusColor(order.status || '')}>{order.status || '-'}</Badge></TableCell>
-                        <TableCell className="font-semibold">R$ {order.price || '-'}</TableCell>
-                        <TableCell className="font-mono text-xs">{order.tracking || '-'}</TableCell>
-                        <TableCell>
-                          <div className="flex gap-1">
-                            <Button variant="ghost" size="icon" onClick={() => handleViewDetail(order.id)} disabled={infoEtiqueta.isPending}>
-                              <Info className="w-4 h-4" />
-                            </Button>
-                            <Button variant="ghost" size="icon" onClick={() => handlePrintFile(order.id)} disabled={imprimirEtiquetasArquivo.isPending}>
-                              <Printer className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-                <ScrollBar orientation="horizontal" />
-              </ScrollArea>
+              {filteredOrders.length > 0 && (
+                <div className="flex items-center gap-2 mb-2">
+                  <Checkbox
+                    id="selecionar-todas-etiquetas"
+                    checked={selectedIds.length === filteredOrders.length && filteredOrders.length > 0}
+                    onCheckedChange={() => setSelectedIds(selectedIds.length === filteredOrders.length ? [] : filteredOrders.map((o) => o.id))}
+                  />
+                  <label htmlFor="selecionar-todas-etiquetas" className="text-sm text-muted-foreground cursor-pointer">
+                    Selecionar todas as etiquetas desta página
+                  </label>
+                </div>
+              )}
+              <ResponsiveTable
+                data={pagination.paginatedData}
+                onSelecionar={(o) => toggleSelect(o.id)}
+                selecionado={(o) => selectedIds.includes(o.id)}
+                keyExtractor={(o) => o.id}
+                ariaLabel="Etiquetas do Melhor Envio"
+                columns={[
+                  {
+                    key: 'selecao', header: 'Selecionar', priority: 1, className: 'w-10', headClassName: 'w-10',
+                    mobileLabel: 'Selecionar',
+                    render: (o) => (
+                      <Checkbox
+                        checked={selectedIds.includes(o.id)}
+                        onCheckedChange={() => toggleSelect(o.id)}
+                        aria-label={`Selecionar etiqueta ${o.id?.substring(0, 8)}`}
+                      />
+                    ),
+                  },
+                  { key: 'id', header: 'ID', priority: 3, mobileLabel: 'ID', className: 'font-mono text-xs', render: (o) => `${o.id?.substring(0, 8)}...` },
+                  { key: 'servico', header: 'Serviço', priority: 1, render: (o) => o.service || '-' },
+                  { key: 'destino', header: 'Destino', priority: 2, mobileLabel: 'Destino', className: 'text-xs', render: (o) => o.to?.postal_code || '-' },
+                  {
+                    key: 'status', header: 'Status', priority: 1,
+                    render: (o) => <Badge variant={statusColor(o.status || '')}>{o.status || '-'}</Badge>,
+                  },
+                  { key: 'valor', header: 'Valor', priority: 2, mobileLabel: 'Valor', className: 'font-semibold', render: (o) => `R$ ${o.price || '-'}` },
+                  { key: 'rastreio', header: 'Rastreio', priority: 2, mobileLabel: 'Rastreio', className: 'font-mono text-xs', render: (o) => o.tracking || '-' },
+                  {
+                    key: 'acoes', header: '', priority: 1, className: 'w-20', headClassName: 'w-20', mobileLabel: 'Ações',
+                    render: (o) => (
+                      <div className="flex gap-1">
+                        <Button variant="ghost" size="icon" aria-label="Detalhes da etiqueta" onClick={() => handleViewDetail(o.id)} disabled={infoEtiqueta.isPending}>
+                          <Info className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" aria-label="Imprimir etiqueta" onClick={() => handlePrintFile(o.id)} disabled={imprimirEtiquetasArquivo.isPending}>
+                          <Printer className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ),
+                  },
+                ] as ResponsiveColumn<MEOrder>[]}
+              />
               <Pagination
                 currentPage={pagination.currentPage}
                 totalPages={pagination.totalPages}
