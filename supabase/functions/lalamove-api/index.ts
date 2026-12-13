@@ -3,7 +3,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { getRedisClient } from "../_shared/redis.ts";
-import { log } from "../_shared/logger.ts";
+import { log, LogLevel } from "../_shared/logger.ts";
 import {
   ValidationError,
   validationErrorResponse,
@@ -135,9 +135,9 @@ serve(async (req) => {
           }
         } catch (e) {
           log({
-            level: "WARN",
+            level: LogLevel.WARN,
             message: "Redis cache fail",
-            meta: { error: e.message },
+            meta: { error: e instanceof Error ? e.message : String(e) },
           });
         }
       }
@@ -211,11 +211,11 @@ serve(async (req) => {
       return validationErrorResponse(error, corsHeaders);
     }
 
-    const isBreaker = error.message.includes("Circuit Breaker");
+    const isBreaker = error instanceof Error && error.message.includes("Circuit Breaker");
     log({
-      level: "ERROR",
+      level: LogLevel.ERROR,
       message: `Lalamove function failure`,
-      meta: { error: error.message },
+      meta: { error: error instanceof Error ? error.message : String(error) },
     });
 
     return new Response(

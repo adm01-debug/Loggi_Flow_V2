@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { log } from "../_shared/logger.ts";
+import { log, LogLevel } from "../_shared/logger.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
@@ -37,7 +37,7 @@ export const handler = async (req: Request) => {
     });
 
     if (!allowed) {
-      log("WARN", "Rate limit exceeded for predict-delays", { message });
+      log(LogLevel.WARN, "Rate limit exceeded for predict-delays", { message });
       return new Response(
         JSON.stringify({ error: message || "Rate limit exceeded" }),
         {
@@ -71,7 +71,7 @@ export const handler = async (req: Request) => {
       .eq("key", "ai_predictions_enabled");
 
     if (isFlagDisabled(flagLinhas, "ai_predictions_enabled")) {
-      log("INFO", "Delay prediction skipped — ai_predictions_enabled is off");
+      log(LogLevel.INFO, "Delay prediction skipped — ai_predictions_enabled is off");
       return new Response(
         JSON.stringify({
           predictions: [],
@@ -92,7 +92,7 @@ export const handler = async (req: Request) => {
       .gte("analyzed_at", sixHoursAgo);
 
     if (!force && cachedPredictions && cachedPredictions.length > 0) {
-      log("INFO", "Returning cached predictions", {
+      log(LogLevel.INFO, "Returning cached predictions", {
         count: cachedPredictions.length,
       });
 
@@ -125,7 +125,7 @@ export const handler = async (req: Request) => {
       );
     }
 
-    log("INFO", "Starting new delay prediction analysis");
+    log(LogLevel.INFO, "Starting new delay prediction analysis");
 
     // Fetch active deliveries
     const { data: entregas, error: entregasError } = await supabase
@@ -235,7 +235,7 @@ export const handler = async (req: Request) => {
     // cron de 30 min seguia montando prompt com arrays vazios e pagando a
     // chamada. Resposta vazia e explicita, sem `error`, para nao virar toast.
     if (entregasForAnalysis.length === 0 && coletasForAnalysis.length === 0) {
-      log("INFO", "Delay prediction skipped — nothing in transit");
+      log(LogLevel.INFO, "Delay prediction skipped — nothing in transit");
       return new Response(
         JSON.stringify({
           success: true,
@@ -329,7 +329,7 @@ export const handler = async (req: Request) => {
       const parsed = JSON.parse(cleanContent);
       predictions = Array.isArray(parsed) ? parsed : [];
     } catch {
-      log("WARN", "AI returned non-JSON content for predictions", {
+      log(LogLevel.WARN, "AI returned non-JSON content for predictions", {
         sample: cleanContent.slice(0, 120),
       });
     }
@@ -357,7 +357,7 @@ export const handler = async (req: Request) => {
       const { error: cacheError } = await supabase
         .from("ai_delay_predictions")
         .insert(cacheData);
-      if (cacheError) log("ERROR", "Failed to cache predictions", cacheError);
+      if (cacheError) log(LogLevel.ERROR, "Failed to cache predictions", cacheError);
 
       // Sprint P #1: Persist full history for auditability + Sprint P #2 feedback loop
       const historyRows = predictions.map((p: any) => {
@@ -386,7 +386,7 @@ export const handler = async (req: Request) => {
         .from("delay_predictions_history")
         .insert(historyRows);
       if (histError)
-        log("ERROR", "Failed to persist prediction history", histError);
+        log(LogLevel.ERROR, "Failed to persist prediction history", histError);
     }
 
     const summary = {
@@ -401,7 +401,7 @@ export const handler = async (req: Request) => {
     // 3. Trigger WhatsApp alerts for Critical risks
     const criticals = predictions.filter((p: any) => p.risco === "critico");
     if (criticals.length > 0) {
-      log("INFO", "Triggering WhatsApp alerts for critical delays", {
+      log(LogLevel.INFO, "Triggering WhatsApp alerts for critical delays", {
         count: criticals.length,
       });
 
@@ -454,7 +454,7 @@ export const handler = async (req: Request) => {
         }
 
         if (falhasAlerta > 0) {
-          log("WARN", "Delay alerts not delivered", { falhas: falhasAlerta });
+          log(LogLevel.WARN, "Delay alerts not delivered", { falhas: falhasAlerta });
         }
       }
     }
@@ -472,7 +472,9 @@ export const handler = async (req: Request) => {
       },
     );
   } catch (error) {
-    log("ERROR", "Predict-delays failure", { error: error.message });
+    log(LogLevel.ERROR, "Predict-delays failure", {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return new Response(
       JSON.stringify({ success: false, message: "INTERNAL_ERROR" }),
       {

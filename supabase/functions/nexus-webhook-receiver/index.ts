@@ -295,7 +295,7 @@ serve(async (req) => {
       }
 
       if (!carrier) {
-        log.info("No carrier found for phone:", redact(phone));
+        log.info("No carrier found for phone:", { phone: redact(phone) });
         return new Response(
           JSON.stringify({ success: false, error: "Carrier not found" }),
           { headers },

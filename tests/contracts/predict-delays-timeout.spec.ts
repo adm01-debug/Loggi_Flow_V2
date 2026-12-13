@@ -43,7 +43,7 @@ describe("predict-delays: aviso interno com tempo limite", () => {
 
   it("registra o resumo dos avisos que falharam, sem lancar", () => {
     expect(principal).toMatch(
-      /if \(falhasAlerta > 0\) \{\s*log\("WARN", "Delay alerts not delivered", \{ falhas: falhasAlerta \}\);\s*\}/,
+      /if \(falhasAlerta > 0\) \{\s*log\(LogLevel\.WARN, "Delay alerts not delivered", \{ falhas: falhasAlerta \}\);\s*\}/,
     );
     expect(blocoDoAviso()).not.toContain("throw ");
   });
@@ -57,7 +57,7 @@ describe("predict-delays: aviso interno com tempo limite", () => {
 
   it("a execucao agendada registra a falha com motivo e contagem", () => {
     expect(agendada).toMatch(
-      /log\("ERROR", "Scheduled invocation of predict-delays failed", \{\s*reason: predResp\.reason,\s*status: predResp\.status,\s*falhas: 1,\s*\}\);/,
+      /log\(LogLevel\.ERROR, "Scheduled invocation of predict-delays failed", \{\s*reason: predResp\.reason,\s*status: predResp\.status,\s*falhas: 1,\s*\}\);/,
     );
     expect(agendada).toContain("?.predictions ?? [];");
   });

@@ -2,7 +2,7 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { resolveLalamoveAmbiente } from "../_shared/lalamoveAmbiente.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
-import { log } from "../_shared/logger.ts";
+import { log, LogLevel } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import {
   ValidationError,
@@ -73,7 +73,7 @@ async function lalamoveRequest(
   const bodyStr = body ? JSON.stringify(body) : "";
 
   const signature = await generateSignature(
-    apiSecret,
+    apiSecret!,
     timestamp,
     method,
     path,
@@ -219,7 +219,7 @@ serve(async (req) => {
     const message = error instanceof Error ? error.message : "Unknown error";
     const isCircuitOpen = message.includes("Circuit Breaker");
 
-    log("ERROR", "Lalamove tracking error", { error: message, action });
+    log(LogLevel.ERROR, "Lalamove tracking error", { error: message, action });
 
     return new Response(
       JSON.stringify({

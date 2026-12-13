@@ -54,7 +54,7 @@ async function getCountryFromIP(ip: string): Promise<GeoLocation | null> {
     );
     return null;
   } catch (error) {
-    log.error(`Error getting geolocation for IP ${ip}:`, error);
+    log.error(`Error getting geolocation for IP ${ip}:`, { error: String(error) });
     return null;
   }
 }
@@ -305,7 +305,7 @@ serve(async (req: Request) => {
   } catch (error: unknown) {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown error";
-    log.error("Unexpected error:", error);
+    log.error("Unexpected error:", { error: String(error) });
     return new Response(JSON.stringify({ error: errorMessage }), {
       status: 500,
       headers: { ...headers, "Content-Type": "application/json" },

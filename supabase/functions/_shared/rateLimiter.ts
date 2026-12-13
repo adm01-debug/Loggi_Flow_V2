@@ -21,7 +21,12 @@ export async function checkRateLimit(
   req: Request,
   endpoint: string,
   config?: RateLimitConfig,
-): Promise<{ allowed: boolean; remaining: number; message?: string }> {
+): Promise<{
+  allowed: boolean;
+  remaining: number;
+  message?: string;
+  retryAfter?: number;
+}> {
   const cfg = { ...DEFAULT_CONFIG, ...config };
   // LIMITACAO CONHECIDA, de proposito nao mexida: `x-forwarded-for` e a ponta da
   // cadeia que o cliente controla. Quem rotaciona o header foge da contagem, e
@@ -81,6 +86,7 @@ export async function checkRateLimit(
       allowed: false,
       remaining: 0,
       message: "IP temporariamente bloqueado por excesso de requisições.",
+      retryAfter: Math.ceil(cfg.blockDurationMs / 1000),
     };
   }
 
@@ -126,6 +132,7 @@ export async function checkRateLimit(
     message: isBlocked
       ? "Limite de requisições excedido. IP bloqueado temporariamente."
       : undefined,
+    retryAfter: isBlocked ? Math.ceil(cfg.windowMs / 1000) : undefined,
   };
 }
 

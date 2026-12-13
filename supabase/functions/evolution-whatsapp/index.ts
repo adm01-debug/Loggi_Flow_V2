@@ -2,7 +2,7 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { withCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { log } from "../_shared/logger.ts";
+import { log, LogLevel } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireRole } from "../_shared/auth.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
@@ -293,7 +293,7 @@ serve(async (req) => {
       error instanceof Error ? error.message : "Unknown error";
     const isCircuitOpen = errorMessage.includes("Circuit Breaker");
 
-    log("ERROR", "Evolution WhatsApp error", { error: errorMessage, action });
+    log(LogLevel.ERROR, "Evolution WhatsApp error", { error: errorMessage, action });
 
     return new Response(
       JSON.stringify({

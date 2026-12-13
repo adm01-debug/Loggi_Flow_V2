@@ -48,7 +48,7 @@ serve(async (req: Request) => {
     } = await supabaseAdmin.auth.getUser(token);
 
     if (authError || !user) {
-      log.error("Auth error:", authError);
+      log.error("Auth error:", { error: authError?.message ?? "unknown" });
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...headers, "Content-Type": "application/json" },
@@ -123,7 +123,7 @@ serve(async (req: Request) => {
       .single();
 
     if (fetchError || !resetRequest) {
-      log.error("Error fetching request:", fetchError);
+      log.error("Error fetching request:", { error: fetchError?.message ?? "unknown" });
       return new Response(
         JSON.stringify({ error: "Reset request not found" }),
         {
@@ -167,7 +167,9 @@ serve(async (req: Request) => {
       });
 
     if (resetError || !linkData?.properties?.action_link) {
-      log.error("Error generating reset link:", resetError);
+      log.error("Error generating reset link:", {
+        error: resetError?.message ?? "unknown",
+      });
       return new Response(
         JSON.stringify({
           error: `Failed to generate reset link: ${resetError?.message ?? "no action_link returned"}`,
@@ -226,7 +228,7 @@ serve(async (req: Request) => {
   } catch (error: unknown) {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown error";
-    log.error("Unexpected error:", error);
+    log.error("Unexpected error:", { error: String(error) });
     return new Response(JSON.stringify({ error: errorMessage }), {
       status: 500,
       headers: { ...headers, "Content-Type": "application/json" },

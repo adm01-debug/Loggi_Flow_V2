@@ -2,7 +2,7 @@ import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders, corsResponse } from "../_shared/cors.ts";
 import { getCircuitBreaker } from "../_shared/circuitBreaker.ts";
 import { getRedisClient } from "../_shared/redis.ts";
-import { log } from "../_shared/logger.ts";
+import { log, LogLevel } from "../_shared/logger.ts";
 import { requireRole } from "../_shared/auth.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import {
@@ -130,9 +130,9 @@ Deno.serve(async (req) => {
             }
           } catch (e) {
             log({
-              level: "WARN",
+              level: LogLevel.WARN,
               message: "Redis cache fail",
-              meta: { error: e.message },
+              meta: { error: e instanceof Error ? e.message : String(e) },
             });
           }
         }
@@ -392,7 +392,7 @@ Deno.serve(async (req) => {
 
     if (!response.ok) {
       log({
-        level: "WARN",
+        level: LogLevel.WARN,
         message: `Melhor Envio API error: ${response.status}`,
         meta: { action, data },
       });
@@ -418,7 +418,7 @@ Deno.serve(async (req) => {
 
     const isBreaker = (error as Error).message.includes("Circuit Breaker");
     log({
-      level: "ERROR",
+      level: LogLevel.ERROR,
       message: `Melhor Envio function failure`,
       meta: { error: (error as Error).message },
     });
