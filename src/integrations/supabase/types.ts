@@ -7128,19 +7128,10 @@ export type Database = {
         }
         Returns: undefined
       }
-      alert_slow_queries:
-        | {
-            Args: { threshold_ms?: number }
-            Returns: {
-              error: true
-            } & "Could not choose the best candidate function between: public.alert_slow_queries(threshold_ms => int4), public.alert_slow_queries(threshold_ms => numeric). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
-          }
-        | {
-            Args: { threshold_ms?: number }
-            Returns: {
-              error: true
-            } & "Could not choose the best candidate function between: public.alert_slow_queries(threshold_ms => int4), public.alert_slow_queries(threshold_ms => numeric). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
-          }
+      alert_slow_queries: {
+        Args: { threshold_ms?: number }
+        Returns: number
+      }
       apply_index_proposal: { Args: { p_id: string }; Returns: Json }
       auto_revert_ineffective_indexes: {
         Args: { p_min_hours?: number; p_min_improvement?: number }

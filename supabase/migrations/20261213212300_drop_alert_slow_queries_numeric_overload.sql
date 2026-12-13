@@ -1,0 +1,18 @@
+-- Remove a sobrecarga morta public.alert_slow_queries(numeric).
+--
+-- O banco tem duas versoes da funcao: alert_slow_queries(integer), criada em
+-- 20260831120000_fix_alert_slow_queries_columns.sql e a unica agendada pelo cron
+-- ('nexus_slow_queries', chama alert_slow_queries(500)); e alert_slow_queries(numeric),
+-- recriada por engano em 20260901000001_remediacao_destino.sql depois que a 20260831
+-- ja tinha dropado a versao numeric antiga por estar quebrada.
+--
+-- A versao numeric esta quebrada: insere type = 'SLOW_QUERY' em nexus_tactical_logs,
+-- cuja CHECK (nexus_tactical_logs_type_check) só aceita 'info'|'warn'|'crit' — qualquer
+-- chamada a essa sobrecarga falha com violacao de constraint. Ela tambem deixa o
+-- PostgREST sem conseguir escolher a sobrecarga ao expor a funcao via RPC
+-- ("Could not choose the best candidate function... alert_slow_queries"), erro que
+-- aparece hoje nos types gerados (src/integrations/supabase/types.ts).
+--
+-- Nenhum caller depende da versao numeric: so ha uma REVOKE sobre ela
+-- (20261126140000_revoga_execute_publico_funcoes_internas.sql), sem GRANT nem chamada.
+DROP FUNCTION IF EXISTS public.alert_slow_queries(numeric);
