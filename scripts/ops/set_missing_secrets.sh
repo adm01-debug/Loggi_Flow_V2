@@ -38,6 +38,7 @@ LALAMOVE_API_SECRET|tambem e' o HMAC do lalamove-webhook
 LALAMOVE_BASE_URL|opcional; padrao https://rest.lalamove.com
 LALAMOVE_SANDBOX|opcional; true liga o sandbox fora do projeto de producao
 CARRIER_WEBHOOK_SECRET|HMAC do carrier-webhook-receiver (sem ele o webhook recusa tudo)
+GIFTS_FREIGHT_SERVICE_KEY|x-service-key do freight-quote-for-gifts; o MESMO valor de LOGGI_SERVICE_KEY no Supabase do Promo Gifts (openssl rand -hex 32)
 # ── IA ──
 GOOGLE_API_KEY|predict-delays e ai-logistics-assistant
 OPENAI_API_KEY|normalize-freight-response (sk-...)

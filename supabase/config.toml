@@ -65,6 +65,12 @@ verify_jwt = false
 [functions.secure-store]
 verify_jwt = true
 
+# Chamada servidor-a-servidor pelo Promo Gifts V4 (edge freight-quote de lá), sem JWT
+# deste projeto — auth in-code: x-service-key comparado em tempo constante com
+# GIFTS_FREIGHT_SERVICE_KEY (sem o secret, recusa tudo) + rate limit 60/min
+[functions.freight-quote-for-gifts]
+verify_jwt = false
+
 # Ficha 07-13: sonda de saude chamada pelo cron, sem usuario — auth in-code por
 # x-internal-secret (INTERNAL_FN_SECRET) ou Bearer service_role
 [functions.health-probe]
