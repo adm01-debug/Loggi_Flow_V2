@@ -432,9 +432,17 @@ O app tem um unico componente de etapas (`StepProgress`, em `src/components/comm
 > clique na etapa ja vista volta para a leitura. `MFAEnroll` ja usava `StepProgress`; resta
 > `ConciliacaoDialogs`, um dialogo unico que nao tem etapas a mostrar.
 
+> **Etapa 087 — progresso na cotacao, 2026-12-13.** `CotacaoFrete` era o fluxo multi-etapa mais longo sem
+> indicador: quatro passos (`FlowStep` em `useQuotationFlow.tsx:25` — dados, resultados, comparar, despachar)
+> e o operador so via a aba atual. A tela passou a desenhar o `StepProgress` acima das abas com os quatro
+> passos nomeados (`src/components/freight/passosCotacao.ts`), resumo "Etapa X de 4 - titulo" e clique
+> voltando apenas para etapa ja vista (`voltarParaPasso` em `CotacaoFrete.tsx`). `CotacaoFrete.etapas.test.tsx`
+> cobre "Etapa 1 de 4 - Dados da carga", "Etapa 3 de 4 - Comparar" e os quatro nomes dentro de
+> `role="navigation"` "Progresso do fluxo": 3 testes verdes.
+
 | ✅ 085 | Inventário dos fluxos | Mapear os fluxos de mais de uma etapa (cotação multicanal, importação em massa, coleta, conferência de coleta, onboarding, MFA, reset de senha, conciliação) com etapas, campos e saídas | Documento com os 8 fluxos e seus passos |
 | 086 | Um componente de etapas | Padronizar em `Stepper`: numeração, etapa atual, etapas concluídas, clique para voltar a etapa anterior | Os 8 fluxos usam o mesmo componente |
-| 087 | Progresso sempre visível | Cada fluxo mostra "etapa 2 de 4" e o que falta, inclusive no celular | Usuário sabe quanto falta antes de começar |
+| ✅ 087 | Progresso sempre visível | Cada fluxo mostra "etapa 2 de 4" e o que falta, inclusive no celular | Usuário sabe quanto falta antes de começar |
 | 088 | Validação por etapa | Avançar valida apenas a etapa atual e mostra o erro no campo, não um toast genérico ao final | Erro aparece onde o usuário pode corrigir |
 | 089 | Voltar sem perder dados | Voltar uma etapa preserva o que foi digitado; os 19 campos de `CotacaoMultiCanal` (`useState` individual) passam para um estado de fluxo único | Ir e voltar entre etapas não apaga nada |
 | ✅ 090 | Rascunho da cotação | Estado da cotação salvo em armazenamento que sobrevive ao fechamento da aba (local, por usuário, com validade e limpeza no logout; `sessionStorage` morre com a aba e não serve) e no banco para o que já foi enviado, com retomada ao reabrir | Fechar a aba e voltar depois recupera a cotação |
