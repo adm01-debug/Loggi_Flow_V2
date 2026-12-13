@@ -99,9 +99,9 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - Esse MCP conecta com `service_role` e **aceita DDL**: diagnóstico é só leitura. DDL/migration em produção é
   decisão do dono — arquivo em `supabase/migrations/`, PR, e chame. **Não há staging.**
 - **Não escrever** em `hgicfqjayrjurivtygqf` (Lovable Cloud, origem do cutover — só referência de paridade).
-  `uwbpzfcysppwikfpnzok` é ref morto e **já saiu do código** (medido em 2026-12-13:
-  `grep -rn uwbpzfcysppwikfpnzok index.html src/ supabase/functions/` não devolve nada) — se reaparecer, é regressão.
-- As migrations do repo (hoje **341** em 2026-12-13; confira com `ls supabase/migrations/*.sql | wc -l`) são
+  `uwbpzfcysppwikfpnzok` é ref morto ainda citado em `index.html` e em
+  `supabase/functions/send-password-reset/index.ts` — dívida, não destino.
+- As migrations do repo (hoje **342** em 2026-12-13; confira com `ls supabase/migrations/*.sql | wc -l`) são
   histórico; o estado real é o banco ao vivo (e, quando ela existir, a fonte `supabase/` da branch
   `contexto`). RLS segue o padrão `SECURITY DEFINER` (`docs/adr/0014-security-definer-rls-pattern.md`);
   exclusão é lógica, por `deleted_at` (`docs/SOFT_DELETE_POLICY.md`).
