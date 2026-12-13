@@ -172,6 +172,11 @@ create index if not exists evento_publicacao_falha_vez_idx
 -- argumentos sai antes do create: com as duas no banco, toda chamada de 5
 -- argumentos ficaria ambigua. Reaplicavel: na 2a vez o drop nao acha nada.
 drop function if exists public.eventos_publicar(text, text, jsonb, jsonb, text);
+-- SECURITY DEFINER justificado: chamado por triggers/funcoes do sistema de origem e por
+-- service_role; sem definer o publicador precisaria de INSERT direto em outbox,
+-- outbox_entregas e evento_publicacao_falha. Nao recebe auth.uid: e sempre
+-- service_role/trigger. Chave de negocio obrigatoria (sem ela raise 22023),
+-- search_path vazio e execute revogado de public/anon/authenticated.
 create or replace function public.eventos_publicar(
   p_tipo text,
   p_origem text,
@@ -236,6 +241,10 @@ grant execute on function public.eventos_publicar(text, text, jsonb, jsonb, text
 -- Reservar um lote para o despachante. SKIP LOCKED: dois despachantes ao mesmo
 -- tempo nunca pegam a mesma entrega; reserva parada há 5 min (despachante caiu)
 -- volta para a fila.
+-- SECURITY DEFINER justificado: o despachante roda como service_role e precisa de
+-- UPDATE em outbox_entregas, que nao tem policy para outro papel; sem definer a
+-- fila nao anda. A serializacao entre despachantes vem do FOR UPDATE SKIP LOCKED.
+-- search_path vazio e execute revogado de public/anon/authenticated.
 create or replace function public.eventos_reservar_lote(p_limite int default 25)
 returns jsonb
 language plpgsql
@@ -287,6 +296,11 @@ grant execute on function public.eventos_reservar_lote(int) to service_role;
 -- padrão, ou seja a 7ª falha mata). Linha morta só volta por eventos_reenfileirar.
 -- `p_erro` guarda o corpo da resposta do destino, truncado: sem ele o motivo da
 -- fila parada ficava só no log da edge, que ninguém lê.
+-- SECURITY DEFINER justificado: desfecho da entrega gravado pelo despachante em
+-- service_role; sem definer o UPDATE em outbox_entregas falharia por RLS e a
+-- entrega nunca sairia de 'enviando'. So finaliza a reserva com status
+-- 'enviando' do mesmo destino (quem reservou finaliza). search_path vazio e
+-- execute revogado de public/anon/authenticated.
 create or replace function public.eventos_finalizar(
   p_evento_id uuid,
   p_destino text,
@@ -322,6 +336,11 @@ grant execute on function public.eventos_finalizar(uuid, text, boolean, text) to
 
 -- Receber (edge `eventos-inbox`, depois de conferir a assinatura): true = novo,
 -- false = repetido (responde 200 e não faz nada).
+-- SECURITY DEFINER justificado: a inbox e escrita pela edge eventos-inbox em
+-- service_role depois de conferir a assinatura; sem definer o INSERT em
+-- evento_inbox falharia por RLS e o evento recebido se perderia. Deduplica por
+-- evento_id (on conflict do nothing). search_path vazio e execute revogado de
+-- public/anon/authenticated.
 create or replace function public.eventos_receber(
   p_evento_id uuid,
   p_tipo text,
@@ -351,6 +370,10 @@ grant execute on function public.eventos_receber(uuid, text, text, timestamptz, 
 -- -----------------------------------------------------------------------------
 -- Linha morta (ou com erro) volta para a fila com as tentativas zeradas. Sem
 -- p_destino, vale para todos os destinos daquele evento. Devolve quantas voltaram.
+-- SECURITY DEFINER justificado: caminho de volta da fila morta (E016), chamado pelo
+-- operador: exige UPDATE em outbox_entregas, que o usuario nao tem por RLS. Sem
+-- ele, fila morta so se resolvia com UPDATE a mao em producao. search_path
+-- vazio e execute revogado de public/anon/authenticated.
 create or replace function public.eventos_reenfileirar(
   p_evento_id uuid,
   p_destino text default null
@@ -380,6 +403,10 @@ grant execute on function public.eventos_reenfileirar(uuid, text) to service_rol
 
 -- Evento já recebido volta a ser processado pelo gatilho da inbox (correção de
 -- regra, bug no processador). Não re-recebe nada: só limpa o processado_em.
+-- SECURITY DEFINER justificado: reprocessamento de evento ja recebido (correcao de
+-- regra/bug no processador) precisa de UPDATE em evento_inbox, que o usuario nao
+-- tem por RLS; so limpa processado_em. search_path vazio e execute revogado de
+-- public/anon/authenticated.
 create or replace function public.eventos_reprocessar_entrada(p_evento_id uuid)
 returns boolean
 language plpgsql
@@ -399,6 +426,11 @@ grant execute on function public.eventos_reprocessar_entrada(uuid) to service_ro
 -- origem aquelas entregas estão 'entregue': nada reenvia. Este RPC devolve para a
 -- fila as entregas de uma JANELA de tempo. O destino não duplica nada: a inbox de
 -- lá deduplica por evento_id. Passo escrito em infra/bancos.md.
+-- SECURITY DEFINER justificado: apos restaurar o banco do destino de um dump, o
+-- operador devolve uma janela de entregas para a fila: exige UPDATE em
+-- outbox_entregas, bloqueado por RLS para o usuario. O destino nao duplica
+-- (deduplica por evento_id). search_path vazio e execute revogado de
+-- public/anon/authenticated.
 create or replace function public.eventos_reenviar_janela(
   p_destino text,
   p_de timestamptz,
