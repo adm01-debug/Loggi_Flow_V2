@@ -11,6 +11,7 @@
  */
 import type { BancoTarefas } from './banco.ts';
 import { json, lerPostAssinado, UUID } from './http.ts';
+import { logErroPadrao } from './log.ts';
 
 const STATUS_HTTP: Record<string, number> = {
   nao_encontrada: 404,
@@ -54,7 +55,7 @@ export function criarHandlerApi(opts: {
       }
       return json({ erro: 'acao_desconhecida' }, 400);
     } catch (erro) {
-      (opts.logErro ?? console.error)('tarefas-api: falha', c.acao, erro);
+      (opts.logErro ?? logErroPadrao)('tarefas-api: falha', c.acao, erro);
       return json({ erro: 'falha_interna' }, 500);
     }
   };

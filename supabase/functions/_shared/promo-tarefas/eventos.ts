@@ -21,6 +21,7 @@ import {
 } from './envelope.ts';
 import type { ModoAssinatura } from './assinatura.ts';
 import { json, lerPostAssinado, UUID } from './http.ts';
+import { logErroPadrao } from './log.ts';
 
 export interface Envelope {
   evento_id: string;
@@ -197,7 +198,7 @@ export function criarHandlerDespachante(opts: {
     try {
       return json({ ok: true, ...(await despacharLote({ fila: opts.fila, segredoDe: opts.segredoDe, fetch: opts.fetch })) });
     } catch (erro) {
-      (opts.logErro ?? console.error)('eventos-despachante: falha', erro);
+      (opts.logErro ?? logErroPadrao)('eventos-despachante: falha', erro);
       return json({ erro: 'falha_interna' }, 500);
     }
   };
@@ -248,7 +249,7 @@ export function criarHandlerRecebedor(opts: {
     // conferência do contrato e entra em `ids` só na hora de gravar.
     const modo = opts.modoContrato ?? 'off';
     if (modo !== 'off') {
-      const log = opts.logErro ?? console.error;
+      const log = opts.logErro ?? logErroPadrao;
       const e = r.envelope;
       let conferencia: { ok: boolean; erros: string[] } | null = null;
       try {
@@ -270,7 +271,7 @@ export function criarHandlerRecebedor(opts: {
       const novo = await opts.caixa.receber(r.envelope);
       return json({ ok: true, repetido: !novo });
     } catch (erro) {
-      (opts.logErro ?? console.error)('eventos-inbox: falha', r.envelope.evento_id, erro);
+      (opts.logErro ?? logErroPadrao)('eventos-inbox: falha', r.envelope.evento_id, erro);
       return json({ erro: 'falha_ao_receber' }, 500);
     }
   };
