@@ -1,0 +1,16 @@
+{
+  "conhecimentos": [
+    {
+      "cnpjRemetente": "36835552000167",
+      "cnpjDestinatario": "11222333000181",
+      "notaFiscal": "12346",
+      "statusEntrega": "EM TRANSITO",
+      "dataOcorrencia": "12/12/2026 23:30",
+      "ultimaOcorrencia": "Em Transito",
+      "timeline": [
+        { "descricao": "Encomenda na Origem (Braspress)", "data": "11/12/2026 18:00" },
+        { "descricao": "Em Transito", "data": "12/12/2026 23:30" }
+      ]
+    }
+  ]
+}

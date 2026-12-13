@@ -1,0 +1,6 @@
+{
+  "idCotacao": 987654,
+  "prazo": 3,
+  "valor": 42.5,
+  "mensagem": "Cotacao calculada com sucesso"
+}
