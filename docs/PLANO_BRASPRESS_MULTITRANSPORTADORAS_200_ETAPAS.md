@@ -236,10 +236,10 @@ precisar, executar a etapa RTE correspondente primeiro.
 > Continua aberto e sem código: **019** (edge `braspress-api` própria — decisão de arquitetura do
 > ADR 0017: o adaptador no `carrier-gateway` é o caminho, então a etapa não vira código), **015**
 > (modal e tipo de frete padrão, fator de cubagem e limite de peso por transportadora no banco —
-> `[DDL]`, aguarda o dono), **038** (fixtures de homologação) e **039** (teste contra a doc oficial,
-> que precisa do swagger versionado em `docs/integracoes/braspress/`).
-> Os dois últimos dependem da senha nova da Braspress (etapa 001) e do material oficial; nenhum foi
-> escrito sem consumidor. As etapas **023, 025, 029, 030, 031, 032, 033, 036 e 037** já estão no
+> `[DDL]`, aguarda o dono) e **039** (teste contra a doc oficial, que precisa do swagger versionado
+> em `docs/integracoes/braspress/`).
+> A 039 depende do material oficial; a 038 fechou em 2026-12-13 (ver "Execução registrada — 2026-12-13
+> (etapa 038)"). As etapas **023, 025, 029, 030, 031, 032, 033, 036, 037 e 038** já estão no
 > código (`cubagemEmMetros`, `braspressLimites`, teto por transportadora no gateway, `braspressErros`,
 > health, `BRASPRESS_ENV`, `carrier_api_calls`, `braspressTracking` e datas de Brasília).
 
@@ -269,8 +269,8 @@ precisar, executar a etapa RTE correspondente primeiro.
 >
 > Continua aberto e sem código: **019** (edge `braspress-api` própria — substituída conscientemente
 > pelo adaptador no `carrier-gateway`, ver ADR 0017), **015** (modal/tipo de frete padrão, fator de
-> cubagem e limite de peso por transportadora no banco — `[DDL]`), **038** (fixtures de homologação)
-> e **039** (teste contra a doc oficial). Nenhum foi escrito sem consumidor.
+> cubagem e limite de peso por transportadora no banco — `[DDL]`) e **039** (teste contra a doc
+> oficial). A 038 fechou em 2026-12-13; a 039 depende do material oficial.
 
 ## Fase 4 — Cotação Braspress (041–064)
 
@@ -550,9 +550,10 @@ traduzidos, distinção 401/403 no health, `BRASPRESS_ENV`, log em `carrier_api_
 `raw` jsonb), 036–039 (normalizador de tracking, fuso horário, fixtures de homologação,
 teste de contrato contra a doc oficial).
 
-**Atualização 2026-12-13** — 025 e 028 fecharam (limite de peso do modal aéreo recusado
-localmente, com teto configurável por ambiente, e `Retry-After` obedecido no limite de taxa;
-detalhe em "Execução registrada — 2026-12-13"). Seguem pendentes: 023, 029, 033, 038, 039.
+**Atualização 2026-12-13** — 025, 028 e 029 fecharam (limite de peso do modal aéreo recusado
+localmente, com teto configurável por ambiente, `Retry-After` obedecido no limite de taxa e teto
+próprio por transportadora; detalhe em "Execução registrada — 2026-12-13"). Seguem pendentes
+apenas 039 (teste contra a doc oficial), bloqueada pelo swagger versionado.
 
 **Nenhuma chamada real à API Braspress foi feita** — sem credencial de produção
 disponível (etapa 001 continua bloqueada, dependendo do dono solicitar nova senha).
@@ -626,3 +627,15 @@ sobreposição de emergência.
   e devolve 429 com `Retry-After: 60` e mensagem que nomeia a transportadora. Evidência:
   `tests/contracts/carrier-gateway-teto-transportadora.spec.ts` (5 testes) e grep de 429 em
   `supabase/functions/carrier-gateway/index.ts`.
+## Execução registrada — 2026-12-13 (etapa 038)
+
+- **038 (fixtures de homologação)** — cada resposta do plano virou arquivo versionado em
+  `tests/fixtures/braspress/`: `cotacao.json`, `rastreio-nf-sem-frete.json`,
+  `rastreio-nf-entregue.json` e `erro-credencial.json`. O `README.md` da pasta registra a
+  procedência: são respostas **no formato documentado**, não capturas de produção, porque a
+  credencial da etapa 001 continua ausente; quando a senha nova existir, basta substituir os
+  arquivos pelos reais sem mexer em teste. Evidência: `tests/contracts/braspress-fixtures-homologacao.spec.ts`
+  (5 testes) roda o `braspressAdapter` com `fetch` stubado sobre as quatro fixtures — cotação
+  preserva `prazo`/`valor`, NF sem frete lê timeline e fase (23:30 de 12/12 continua 12/12),
+  NF entregue fecha em `entregue` com eventos em ordem, e o 401 sai como `credencial_recusada`
+  com mensagem em português. Nenhum arquivo contém URL, então a suíte roda sem rede.
