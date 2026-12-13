@@ -10,6 +10,7 @@ import { SecurityOverviewPanel } from "@/components/security/SecurityOverviewPan
 import { SecurityNotificationSettings } from "@/components/security/SecurityNotificationSettings";
 import { PasskeyManager } from "@/components/security/PasskeyManager";
 import { GeoBlockingPanel } from "@/components/security/GeoBlockingPanel";
+import { SecureStorePanel } from "@/components/security/SecureStorePanel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertTriangle,
@@ -24,6 +25,7 @@ import {
   Bell,
   Fingerprint,
   MapPin,
+  KeyRound,
 } from "lucide-react";
 
 export default function Seguranca() {
@@ -121,6 +123,10 @@ export default function Seguranca() {
             <Bell className="h-4 w-4" />
             <span className="hidden sm:inline">Alertas</span>
           </TabsTrigger>
+          <TabsTrigger value="criptografia" className="flex items-center gap-2">
+            <KeyRound className="h-4 w-4" />
+            <span className="hidden sm:inline">Criptografia</span>
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview">
@@ -165,6 +171,10 @@ export default function Seguranca() {
 
         <TabsContent value="notifications">
           <SecurityNotificationSettings />
+        </TabsContent>
+
+        <TabsContent value="criptografia">
+          <SecureStorePanel />
         </TabsContent>
       </Tabs>
     </div>
