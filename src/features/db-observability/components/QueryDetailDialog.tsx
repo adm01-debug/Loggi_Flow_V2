@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { DetailSheet } from "@/components/common/DetailSheet";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,24 +33,16 @@ export function QueryDetailDialog({ queryid, open, onOpenChange }: Props) {
     setTimeout(() => setCopied(null), 2000);
   };
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Detalhes da Query #{queryid}</DialogTitle>
-          <DialogDescription>
-            Estatísticas de execução + sugestão heurística de índice.
-          </DialogDescription>
-        </DialogHeader>
-
-        {isLoading && <Skeleton className="h-40 w-full" />}
-
-        {detail && (
-          <div className="space-y-4">
+  const campos = detail
+    ? [
+        {
+          label: "Query",
+          fullWidth: true,
+          value: (
             <div className="rounded-lg border bg-muted/30 p-3">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-muted-foreground uppercase">Query</span>
-                <Button size="sm" variant="ghost" onClick={() => copy(detail.query_text, "q")}>
+                <span className="text-xs font-semibold text-muted-foreground uppercase">SQL</span>
+                <Button size="sm" variant="ghost" aria-label="Copiar a query" onClick={() => copy(detail.query_text, "q")}>
                   {copied === "q" ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 </Button>
               </div>
@@ -58,22 +50,31 @@ export function QueryDetailDialog({ queryid, open, onOpenChange }: Props) {
                 {detail.query_text}
               </pre>
             </div>
+          ),
+        },
+        { label: "Chamadas", value: <span className="text-sm font-semibold tabular-nums">{detail.calls.toLocaleString("pt-BR")}</span> },
+        { label: "Média", value: <span className="text-sm font-semibold tabular-nums">{`${Number(detail.mean_exec_ms).toFixed(2)} ms`}</span> },
+        { label: "Total", value: <span className="text-sm font-semibold tabular-nums">{`${Number(detail.total_exec_ms).toFixed(0)} ms`}</span> },
+        { label: "Máx", value: <span className="text-sm font-semibold tabular-nums">{`${Number(detail.max_exec_ms).toFixed(2)} ms`}</span> },
+        { label: "Mín", value: <span className="text-sm font-semibold tabular-nums">{`${Number(detail.min_exec_ms).toFixed(2)} ms`}</span> },
+        { label: "Desvio", value: <span className="text-sm font-semibold tabular-nums">{`${Number(detail.stddev_exec_ms).toFixed(2)} ms`}</span> },
+        { label: "Linhas", value: <span className="text-sm font-semibold tabular-nums">{detail.rows_returned.toLocaleString("pt-BR")}</span> },
+        { label: "Cache hit", value: <span className="text-sm font-semibold tabular-nums">{detail.cache_hit_pct !== null ? `${detail.cache_hit_pct}%` : "—"}</span> },
+      ]
+    : [];
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Metric label="Chamadas" value={detail.calls.toLocaleString("pt-BR")} />
-              <Metric label="Média" value={`${Number(detail.mean_exec_ms).toFixed(2)} ms`} />
-              <Metric label="Total" value={`${Number(detail.total_exec_ms).toFixed(0)} ms`} />
-              <Metric label="Máx" value={`${Number(detail.max_exec_ms).toFixed(2)} ms`} />
-              <Metric label="Mín" value={`${Number(detail.min_exec_ms).toFixed(2)} ms`} />
-              <Metric label="Desvio" value={`${Number(detail.stddev_exec_ms).toFixed(2)} ms`} />
-              <Metric label="Linhas" value={detail.rows_returned.toLocaleString("pt-BR")} />
-              <Metric
-                label="Cache hit"
-                value={detail.cache_hit_pct !== null ? `${detail.cache_hit_pct}%` : "—"}
-              />
-            </div>
+  return (
+    <DetailSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`Query #${queryid}`}
+      subtitle="Estatísticas de execução + sugestão heurística de índice."
+      size="lg"
+      fields={campos}
+    >
+        {isLoading && <Skeleton className="h-40 w-full" />}
 
-            {suggestions && suggestions.length > 0 && (
+        {detail && suggestions && suggestions.length > 0 && (
               <div className="space-y-2">
                 <h4 className="text-sm font-semibold flex items-center gap-2">
                   <Lightbulb className="h-4 w-4 text-amber-500" />
@@ -118,19 +119,7 @@ export function QueryDetailDialog({ queryid, open, onOpenChange }: Props) {
                   </div>
                 ))}
               </div>
-            )}
-          </div>
         )}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg border bg-card p-2">
-      <p className="text-[10px] uppercase text-muted-foreground">{label}</p>
-      <p className="text-sm font-semibold tabular-nums">{value}</p>
-    </div>
+    </DetailSheet>
   );
 }
