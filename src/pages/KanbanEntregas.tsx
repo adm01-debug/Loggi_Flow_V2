@@ -11,7 +11,6 @@ import { assertAtualizou } from "@/lib/conflitoVersao";
 import { camposBaixaEntrega } from "@/lib/entregaRecebedor";
 import { RecebedorBaixaDialog } from "@/components/shipping/RecebedorBaixaDialog";
 import { ErrorState } from "@/components/common/ErrorState";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -378,17 +377,17 @@ export default function KanbanEntregas() {
 
   if (isLoading) {
     return (
-      <MainLayout>
+      <>
         <div className="flex min-h-[50vh] items-center justify-center">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
         </div>
-      </MainLayout>
+      </>
     );
   }
 
   if (isError) {
     return (
-      <MainLayout>
+      <>
         <div className="flex min-h-[50vh] items-center justify-center">
           <ErrorState
             title="Erro ao carregar entregas"
@@ -400,12 +399,12 @@ export default function KanbanEntregas() {
             error={error}
           />
         </div>
-      </MainLayout>
+      </>
     );
   }
 
   return (
-    <MainLayout>
+    <>
       <div className="space-y-6 animate-in fade-in duration-700">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -550,6 +549,6 @@ export default function KanbanEntregas() {
           baixa && updateStatus.mutate({ ...baixa, recebedor })
         }
       />
-    </MainLayout>
+    </>
   );
 }

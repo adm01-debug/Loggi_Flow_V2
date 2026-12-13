@@ -18,6 +18,13 @@ vi.mock("@/lib/rotasComElemento", () => {
   };
 });
 
+// O shell tem a propria montagem (ver RotasDoRegistro.layout.test.tsx); aqui o
+// que interessa e o mapa de rotas, entao o layout entra como passagem.
+vi.mock("@/components/layout/MainLayout", async () => {
+  const { Outlet } = await import("react-router-dom");
+  return { MainLayout: () => <Outlet /> };
+});
+
 vi.mock("@/components/auth/ProtectedRoute", () => ({
   ProtectedRoute: ({
     children,

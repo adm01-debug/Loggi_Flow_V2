@@ -1,4 +1,5 @@
 import { ReactNode, Suspense, lazy, useState } from "react";
+import { Outlet } from "react-router-dom";
 import { AppSidebar } from "./AppSidebar";
 import { Header } from "./Header";
 import { MobileBottomNav } from "./MobileBottomNav";
@@ -50,7 +51,12 @@ const UpdatePrompt = lazy(() =>
 );
 
 interface MainLayoutProps {
-  children: ReactNode;
+  /**
+   * Etapas 008-010: o shell virou rota pai e recebe a tela pela `<Outlet />`.
+   * `children` continua aceito para quem monta o layout direto (testes e telas
+   * avulsas) — nesse caso nao ha `<Outlet />` para renderizar.
+   */
+  children?: ReactNode;
 }
 
 export function MainLayout({ children }: MainLayoutProps) {
@@ -101,7 +107,9 @@ export function MainLayout({ children }: MainLayoutProps) {
 
               <div className="flex-1 h-full">
                 <WidgetErrorBoundary widgetName="MainLayout Content">
-                  <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
+                  <Suspense fallback={<PageSkeleton />}>
+                    {children ?? <Outlet />}
+                  </Suspense>
                 </WidgetErrorBoundary>
               </div>
             </div>

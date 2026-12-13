@@ -1,5 +1,4 @@
 import { CloudOff, RefreshCw, Trash2, WifiOff } from "lucide-react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +26,7 @@ export default function Pendencias() {
   };
 
   return (
-    <MainLayout>
+    <>
       <PageHeader
         title="Pendências de conexão"
         description="Operações feitas sem internet que ainda não chegaram ao servidor."
@@ -90,6 +89,6 @@ export default function Pendencias() {
           ))}
         </ul>
       )}
-    </MainLayout>
+    </>
   );
 }

@@ -1,6 +1,5 @@
 ﻿/* eslint-disable max-lines */
 import { useState, useMemo, useRef, useEffect } from "react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { ErrorState } from "@/components/common/ErrorState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -229,8 +228,10 @@ export default function CotacaoMultiCanal() {
   const setDestinoCep = (v: string) => setCampoTrecho("destinoCep", v);
   const setPesoKg = (v: string) => setCampoTrecho("pesoKg", v);
   const setVolumes = (v: string) => setCampoTrecho("volumes", v);
-  const setValorMercadoria = (v: string) => setCampoTrecho("valorMercadoria", v);
-  const setDestinatarioDoc = (v: string) => setCampoTrecho("destinatarioDoc", v);
+  const setValorMercadoria = (v: string) =>
+    setCampoTrecho("valorMercadoria", v);
+  const setDestinatarioDoc = (v: string) =>
+    setCampoTrecho("destinatarioDoc", v);
   const setTipoFreteBraspress = (v: string) => setCampoTrecho("tipoFrete", v);
   const setModalBraspress = (v: string) => setCampoTrecho("modal", v);
   const setMedidasCm = (v: DadosRascunhoCotacao["medidasCm"]) =>
@@ -1114,840 +1115,827 @@ export default function CotacaoMultiCanal() {
   }, [cotacoes, hasSearched, carriers]);
 
   return (
-    <MainLayout>
-      <div className="space-y-8 max-w-[1600px] mx-auto pb-12">
-        {rascunho.pendente && !formularioPreenchido && (
-          <Alert className="border-info/40 bg-info/5">
-            <AlertTitle className="text-info text-sm font-bold uppercase tracking-wider flex items-center gap-2">
-              <History className="w-4 h-4" />
-              Cotação começada
-            </AlertTitle>
-            <AlertDescription className="text-xs text-white/70 space-y-3">
-              <p>
-                Você deixou uma cotação em andamento
-                {rascunho.pendente.dados.origemCidade ||
-                rascunho.pendente.dados.origemCep
-                  ? ` (${[
-                      rascunho.pendente.dados.origemCidade,
-                      rascunho.pendente.dados.destinoCidade,
-                    ]
-                      .filter(Boolean)
-                      .join(" → ")})`
-                  : ""}
-                . Quer continuar de onde parou?
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  size="sm"
-                  onClick={() => rascunho.continuar()}
-                  className="gap-2"
-                >
-                  <PlayCircle className="w-4 h-4" />
-                  Continuar de onde parei
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={descartarRascunho}
-                  className="gap-2"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  Começar do zero
-                </Button>
-              </div>
-            </AlertDescription>
-          </Alert>
-        )}
-        {!melhorEnvio.integracaoAtiva && (
-          <Alert className="border-warning/40 bg-warning/5">
-            <AlertTitle className="text-warning text-sm font-bold uppercase tracking-wider flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4" />
-              Melhor Envio desativado
-            </AlertTitle>
-            <AlertDescription className="text-xs text-white/70">
-              A flag{" "}
+    <div className="space-y-8 max-w-[1600px] mx-auto pb-12">
+      {rascunho.pendente && !formularioPreenchido && (
+        <Alert className="border-info/40 bg-info/5">
+          <AlertTitle className="text-info text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+            <History className="w-4 h-4" />
+            Cotação começada
+          </AlertTitle>
+          <AlertDescription className="text-xs text-white/70 space-y-3">
+            <p>
+              Você deixou uma cotação em andamento
+              {rascunho.pendente.dados.origemCidade ||
+              rascunho.pendente.dados.origemCep
+                ? ` (${[
+                    rascunho.pendente.dados.origemCidade,
+                    rascunho.pendente.dados.destinoCidade,
+                  ]
+                    .filter(Boolean)
+                    .join(" → ")})`
+                : ""}
+              . Quer continuar de onde parou?
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                onClick={() => rascunho.continuar()}
+                className="gap-2"
+              >
+                <PlayCircle className="w-4 h-4" />
+                Continuar de onde parei
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={descartarRascunho}
+                className="gap-2"
+              >
+                <Trash2 className="w-4 h-4" />
+                Começar do zero
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
+      {!melhorEnvio.integracaoAtiva && (
+        <Alert className="border-warning/40 bg-warning/5">
+          <AlertTitle className="text-warning text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4" />
+            Melhor Envio desativado
+          </AlertTitle>
+          <AlertDescription className="text-xs text-white/70">
+            A flag{" "}
+            <code className="text-white/80 bg-white/5 px-1 rounded">
+              melhor_envio_enabled
+            </code>{" "}
+            está desligada em Configurações. Nenhuma cotação é pedida ao Melhor
+            Envio enquanto ela estiver assim; as outras fontes continuam
+            funcionando.
+          </AlertDescription>
+        </Alert>
+      )}
+      {melhorEnvio.integracaoAtiva && !melhorEnvio.meAvailable && (
+        <Alert className="border-warning/40 bg-warning/5">
+          <AlertTitle className="text-warning text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4" />
+            Melhor Envio indisponível
+          </AlertTitle>
+          <AlertDescription className="text-xs text-white/70 space-y-2">
+            <p>
+              O token{" "}
               <code className="text-white/80 bg-white/5 px-1 rounded">
-                melhor_envio_enabled
+                MELHOR_ENVIO_TOKEN
               </code>{" "}
-              está desligada em Configurações. Nenhuma cotação é pedida ao
-              Melhor Envio enquanto ela estiver assim; as outras fontes
-              continuam funcionando.
-            </AlertDescription>
-          </Alert>
-        )}
-        {melhorEnvio.integracaoAtiva && !melhorEnvio.meAvailable && (
-          <Alert className="border-warning/40 bg-warning/5">
-            <AlertTitle className="text-warning text-sm font-bold uppercase tracking-wider flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4" />
-              Melhor Envio indisponível
-            </AlertTitle>
-            <AlertDescription className="text-xs text-white/70 space-y-2">
-              <p>
-                O token{" "}
-                <code className="text-white/80 bg-white/5 px-1 rounded">
-                  MELHOR_ENVIO_TOKEN
-                </code>{" "}
-                não está configurado no Supabase. Configure em{" "}
-                <strong>Edge Functions → Secrets</strong> para ativar cotações
-                via Melhor Envio. Outras fontes (Rodonaves, Lalamove,
-                transportadoras locais) continuam funcionando.
-              </p>
-              <p className="text-white/50">
-                Já configurou?{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    try {
-                      window.sessionStorage.removeItem("me-available");
-                    } catch {
-                      // ignore
-                    }
-                    window.location.reload();
-                  }}
-                  className="text-primary hover:underline font-semibold"
-                >
-                  Re-tentar detecção
-                </button>
-              </p>
-            </AlertDescription>
-          </Alert>
-        )}
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
-          <div className="space-y-2">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white flex items-center gap-4 tracking-tighter uppercase italic">
-              <div className="relative group">
-                <div className="absolute -inset-1 bg-gradient-to-r from-primary to-primary/50 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-                <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-white/10 shadow-2xl transition-transform hover:scale-110">
-                  <Rocket className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
-                </div>
+              não está configurado no Supabase. Configure em{" "}
+              <strong>Edge Functions → Secrets</strong> para ativar cotações via
+              Melhor Envio. Outras fontes (Rodonaves, Lalamove, transportadoras
+              locais) continuam funcionando.
+            </p>
+            <p className="text-white/50">
+              Já configurou?{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    window.sessionStorage.removeItem("me-available");
+                  } catch {
+                    // ignore
+                  }
+                  window.location.reload();
+                }}
+                className="text-primary hover:underline font-semibold"
+              >
+                Re-tentar detecção
+              </button>
+            </p>
+          </AlertDescription>
+        </Alert>
+      )}
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
+        <div className="space-y-2">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white flex items-center gap-4 tracking-tighter uppercase italic">
+            <div className="relative group">
+              <div className="absolute -inset-1 bg-gradient-to-r from-primary to-primary/50 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+              <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-white/10 shadow-2xl transition-transform hover:scale-110">
+                <Rocket className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
               </div>
-              <div className="flex flex-col">
-                <span className="drop-shadow-2xl">Freight Command</span>
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
-                    <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                    <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
-                      Nexus_Blast_Enabled
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
-                    SMART COTAÇÃO • MULTI-CHANNEL
+            </div>
+            <div className="flex flex-col">
+              <span className="drop-shadow-2xl">Freight Command</span>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+                  <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
+                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                    Nexus_Blast_Enabled
                   </span>
                 </div>
+                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                  SMART COTAÇÃO • MULTI-CHANNEL
+                </span>
               </div>
-            </h1>
-            <p className="max-w-md text-[11px] font-bold uppercase tracking-[0.2em] text-white/30">
-              Disparar e responder cotações — o histórico e a comparação ficam
-              no Dashboard de Cotações
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => setCoverageDialog(true)}
-              className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[11px] gap-3 hover:bg-white/5 transition-all group"
-            >
-              <Map className="w-4 h-4 text-primary" />
-              Ver Malha
-            </Button>
-            <Button
-              size="lg"
-              onClick={() => (window.location.href = "/dashboard-cotacoes")}
-              className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
-            >
-              <TrendingDown className="w-4 h-4" />
-              Acompanhar cotações
-            </Button>
-          </div>
-        </div>
-
-        <div className="flex flex-col md:flex-row gap-4 mb-4">
-          <div className="flex-1 space-y-1">
-            <Label className="text-xs font-black uppercase mb-1.5 block text-muted-foreground">
-              Estratégia Nexus (Priorização)
-            </Label>
-            <Select value={nexusStrategy} onValueChange={setNexusStrategy}>
-              <SelectTrigger className="h-10 border-primary/20 bg-primary/5">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Normal">
-                  Operação Normal (Foco: Preço)
-                </SelectItem>
-                <SelectItem value="Urgente">
-                  Entrega Urgente (Foco: Prazo)
-                </SelectItem>
-                <SelectItem value="Evento">
-                  Evento com Data Fixa (Híbrido)
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <div className="flex gap-2 mt-1">
-              <Badge
-                variant="ghost"
-                className="text-[9px] px-1 py-0 h-4 bg-primary/10"
-              >
-                Preço: {Math.round(weights.price * 100)}%
-              </Badge>
-              <Badge
-                variant="ghost"
-                className="text-[9px] px-1 py-0 h-4 bg-primary/10"
-              >
-                Prazo: {Math.round(weights.time * 100)}%
-              </Badge>
-              <Badge
-                variant="ghost"
-                className="text-[9px] px-1 py-0 h-4 bg-primary/10"
-              >
-                Perf: {Math.round(weights.perf * 100)}%
-              </Badge>
             </div>
-          </div>
-          <div className="flex-[3]">
-            <StepProgress
-              steps={[
-                { id: "buscar", title: "Mapear Trecho" },
-                { id: "cotar", title: "Nexus Blast" },
-                { id: "receber", title: "Consolidar Respostas" },
-                { id: "selecionar", title: "Decisão Inteligente" },
-              ]}
-              currentStep={currentStep}
-            />
+          </h1>
+          <p className="max-w-md text-[11px] font-bold uppercase tracking-[0.2em] text-white/30">
+            Disparar e responder cotações — o histórico e a comparação ficam no
+            Dashboard de Cotações
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => setCoverageDialog(true)}
+            className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[11px] gap-3 hover:bg-white/5 transition-all group"
+          >
+            <Map className="w-4 h-4 text-primary" />
+            Ver Malha
+          </Button>
+          <Button
+            size="lg"
+            onClick={() => (window.location.href = "/dashboard-cotacoes")}
+            className="h-14 px-8 rounded-2xl bg-primary text-black hover:bg-primary/90 font-black uppercase tracking-widest text-[11px] gap-3 transition-all shadow-lg shadow-primary/20"
+          >
+            <TrendingDown className="w-4 h-4" />
+            Acompanhar cotações
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-4 mb-4">
+        <div className="flex-1 space-y-1">
+          <Label className="text-xs font-black uppercase mb-1.5 block text-muted-foreground">
+            Estratégia Nexus (Priorização)
+          </Label>
+          <Select value={nexusStrategy} onValueChange={setNexusStrategy}>
+            <SelectTrigger className="h-10 border-primary/20 bg-primary/5">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Normal">
+                Operação Normal (Foco: Preço)
+              </SelectItem>
+              <SelectItem value="Urgente">
+                Entrega Urgente (Foco: Prazo)
+              </SelectItem>
+              <SelectItem value="Evento">
+                Evento com Data Fixa (Híbrido)
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <div className="flex gap-2 mt-1">
+            <Badge
+              variant="ghost"
+              className="text-[9px] px-1 py-0 h-4 bg-primary/10"
+            >
+              Preço: {Math.round(weights.price * 100)}%
+            </Badge>
+            <Badge
+              variant="ghost"
+              className="text-[9px] px-1 py-0 h-4 bg-primary/10"
+            >
+              Prazo: {Math.round(weights.time * 100)}%
+            </Badge>
+            <Badge
+              variant="ghost"
+              className="text-[9px] px-1 py-0 h-4 bg-primary/10"
+            >
+              Perf: {Math.round(weights.perf * 100)}%
+            </Badge>
           </div>
         </div>
+        <div className="flex-[3]">
+          <StepProgress
+            steps={[
+              { id: "buscar", title: "Mapear Trecho" },
+              { id: "cotar", title: "Nexus Blast" },
+              { id: "receber", title: "Consolidar Respostas" },
+              { id: "selecionar", title: "Decisão Inteligente" },
+            ]}
+            currentStep={currentStep}
+          />
+        </div>
+      </div>
 
-        {/* Nexus Blast Control */}
-        <AnimatePresence>
-          {carriers.length > 0 && !isBlasting && currentStep === 1 && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-            >
-              <Alert className="border-primary bg-primary/5">
-                <Rocket className="h-4 w-4 text-primary" />
-                <AlertTitle className="text-primary font-bold flex items-center justify-between">
-                  Trecho Mapeado: {carriers.length} Transportadoras Disponíveis
-                  <Button
-                    onClick={handleNexusBlast}
-                    className="bg-primary hover:bg-primary/90"
-                  >
-                    <Zap className="w-4 h-4 mr-2" /> Iniciar Nexus Blast
-                  </Button>
-                </AlertTitle>
-                <AlertDescription>
-                  O Nexus Blast enviará solicitações automáticas para todas as
-                  transportadoras mapeadas para este trecho.
-                </AlertDescription>
-              </Alert>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {isBlasting && (
-          <Card className="border-primary animate-pulse">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium flex items-center gap-2">
-                  <Rocket className="w-4 h-4 text-primary" />
-                  Nexus Blast em Execução...
-                </span>
-                <span className="text-sm font-bold text-primary">
-                  {blastProgress}%
-                </span>
-              </div>
-              <Progress value={blastProgress} className="h-2" />
-              <div className="mt-2 flex items-end justify-between gap-4">
-                <p className="text-xs text-muted-foreground">
-                  {blastConcluidos} de {carriers.length} processadas
-                  {blastItemAtual ? ` — agora: ${blastItemAtual}` : ""}
-                  {blastCancelado
-                    ? " — cancelando, o que já saiu fica registrado"
-                    : ""}
-                </p>
+      {/* Nexus Blast Control */}
+      <AnimatePresence>
+        {carriers.length > 0 && !isBlasting && currentStep === 1 && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+          >
+            <Alert className="border-primary bg-primary/5">
+              <Rocket className="h-4 w-4 text-primary" />
+              <AlertTitle className="text-primary font-bold flex items-center justify-between">
+                Trecho Mapeado: {carriers.length} Transportadoras Disponíveis
                 <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={cancelarBlast}
-                  disabled={blastCancelado}
+                  onClick={handleNexusBlast}
+                  className="bg-primary hover:bg-primary/90"
                 >
-                  {blastCancelado ? "Cancelando..." : "Cancelar envio"}
+                  <Zap className="w-4 h-4 mr-2" /> Iniciar Nexus Blast
                 </Button>
+              </AlertTitle>
+              <AlertDescription>
+                O Nexus Blast enviará solicitações automáticas para todas as
+                transportadoras mapeadas para este trecho.
+              </AlertDescription>
+            </Alert>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {isBlasting && (
+        <Card className="border-primary animate-pulse">
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium flex items-center gap-2">
+                <Rocket className="w-4 h-4 text-primary" />
+                Nexus Blast em Execução...
+              </span>
+              <span className="text-sm font-bold text-primary">
+                {blastProgress}%
+              </span>
+            </div>
+            <Progress value={blastProgress} className="h-2" />
+            <div className="mt-2 flex items-end justify-between gap-4">
+              <p className="text-xs text-muted-foreground">
+                {blastConcluidos} de {carriers.length} processadas
+                {blastItemAtual ? ` — agora: ${blastItemAtual}` : ""}
+                {blastCancelado
+                  ? " — cancelando, o que já saiu fica registrado"
+                  : ""}
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={cancelarBlast}
+                disabled={blastCancelado}
+              >
+                {blastCancelado ? "Cancelando..." : "Cancelar envio"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {!isBlasting && blastConcluido && (
+        <Card className="border-primary/40 bg-primary/5">
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-sm">
+              <CheckCircle2 className="h-4 w-4 text-primary" />
+              Nexus Blast concluído: {blastConcluido.sucesso} enviada(s) e{" "}
+              {blastConcluido.falhas} com falha
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {blastConcluido.itens.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {blastConcluido.itens.map((item) => (
+                  <Badge
+                    key={`${item.nome}-${item.cotacaoId ?? ""}`}
+                    variant="secondary"
+                    className="gap-1"
+                  >
+                    {item.nome}
+                    {item.cotacaoId && (
+                      <button
+                        type="button"
+                        className="underline underline-offset-2"
+                        onClick={() =>
+                          setSelectedCarrier(
+                            carriers.find(
+                              (c) =>
+                                (c.transportadora?.nome_fantasia ||
+                                  "Transportadora") === item.nome,
+                            ) ?? null,
+                          )
+                        }
+                      >
+                        ver
+                      </button>
+                    )}
+                  </Badge>
+                ))}
               </div>
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {blastConcluido.falhas > 0 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void repetirFalhasDoBlast()}
+                >
+                  <Timer className="mr-2 h-4 w-4" /> Repetir só as{" "}
+                  {blastConcluido.falhas} com falha
+                </Button>
+              )}
+              <Button size="sm" onClick={() => void refetchCotacoes()}>
+                Ver cotações registradas
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setBlastConcluido(null)}
+              >
+                Fechar
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {Object.keys(falhasCanais).length > 0 &&
+        Object.entries(falhasCanais).map(([canal, mensagem]) => (
+          <Card key={canal} className="border-destructive/40 bg-destructive/5">
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div className="text-xs">
+                <span className="font-medium text-destructive">
+                  {canal} não respondeu
+                </span>
+                <span className="text-muted-foreground"> — {mensagem}</span>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={
+                  statusCanais[canal as CanalAutomatico] === "andamento"
+                }
+                onClick={() => void repetirCanal(canal as CanalAutomatico)}
+              >
+                Repetir {canal}
+              </Button>
             </CardContent>
           </Card>
-        )}
+        ))}
 
-        {!isBlasting && blastConcluido && (
-          <Card className="border-primary/40 bg-primary/5">
-            <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-sm">
-                <CheckCircle2 className="h-4 w-4 text-primary" />
-                Nexus Blast concluído: {blastConcluido.sucesso} enviada(s) e{" "}
-                {blastConcluido.falhas} com falha
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-1 space-y-6">
+          <CotacaoSearchForm
+            origemEstado={origemEstado}
+            setOrigemEstado={setOrigemEstado}
+            destinoEstado={destinoEstado}
+            setDestinoEstado={setDestinoEstado}
+            origemCidade={origemCidade}
+            setOrigemCidade={setOrigemCidade}
+            destinoCidade={destinoCidade}
+            setDestinoCidade={setDestinoCidade}
+            origemCep={origemCep}
+            setOrigemCep={setOrigemCep}
+            destinoCep={destinoCep}
+            setDestinoCep={setDestinoCep}
+            pesoKg={pesoKg}
+            setPesoKg={setPesoKg}
+            volumes={volumes}
+            setVolumes={setVolumes}
+            valorMercadoria={valorMercadoria}
+            setValorMercadoria={setValorMercadoria}
+            destinatarioDoc={destinatarioDoc}
+            setDestinatarioDoc={setDestinatarioDoc}
+            tipoFrete={tipoFreteBraspress}
+            setTipoFrete={setTipoFreteBraspress}
+            modal={modalBraspress}
+            setModal={setModalBraspress}
+            medidasCm={medidasCm}
+            setMedidaCm={setMedidaCm}
+            isSearching={isSearching}
+            onSearch={handleSearch}
+          />
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm flex items-center gap-2">
+                <MessageCircle className="w-4 h-4 text-success" />
+                WhatsApp da Empresa
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {blastConcluido.itens.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {blastConcluido.itens.map((item) => (
-                    <Badge
-                      key={`${item.nome}-${item.cotacaoId ?? ""}`}
-                      variant="secondary"
-                      className="gap-1"
-                    >
-                      {item.nome}
-                      {item.cotacaoId && (
-                        <button
-                          type="button"
-                          className="underline underline-offset-2"
-                          onClick={() =>
-                            setSelectedCarrier(
-                              carriers.find(
-                                (c) =>
-                                  (c.transportadora?.nome_fantasia ||
-                                    "Transportadora") === item.nome,
-                              ) ?? null,
-                            )
-                          }
-                        >
-                          ver
-                        </button>
-                      )}
-                    </Badge>
-                  ))}
-                </div>
+              {conexoesWhatsapp.length === 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  Evolution não configurada: a cotação por WhatsApp continua
+                  sendo registrada como pendente, para resposta manual.
+                </p>
+              ) : (
+                <>
+                  {conexoesWhatsapp.length > 1 ? (
+                    <div className="space-y-1.5">
+                      <Label className="text-xs">Conexão usada no envio</Label>
+                      <Select
+                        value={conexaoEscolhida}
+                        onValueChange={setInstanciaWhatsapp}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Escolha a conexão" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {conexoesWhatsapp.map((nome) => (
+                            <SelectItem key={nome} value={nome}>
+                              {nome}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Conexão:</span>
+                      <span className="font-bold">{conexaoEscolhida}</span>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    O botão “Enviar” manda a solicitação de cotação pelo
+                    WhatsApp da empresa e registra a cotação como pendente.
+                  </p>
+                </>
               )}
-              <div className="flex flex-wrap items-center gap-2">
-                {blastConcluido.falhas > 0 && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => void repetirFalhasDoBlast()}
-                  >
-                    <Timer className="mr-2 h-4 w-4" /> Repetir só as{" "}
-                    {blastConcluido.falhas} com falha
-                  </Button>
-                )}
-                <Button size="sm" onClick={() => void refetchCotacoes()}>
-                  Ver cotações registradas
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setBlastConcluido(null)}
-                >
-                  Fechar
-                </Button>
-              </div>
             </CardContent>
           </Card>
-        )}
 
-        {Object.keys(falhasCanais).length > 0 &&
-          Object.entries(falhasCanais).map(([canal, mensagem]) => (
-            <Card
-              key={canal}
-              className="border-destructive/40 bg-destructive/5"
-            >
-              <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div className="text-xs">
-                  <span className="font-medium text-destructive">
-                    {canal} não respondeu
-                  </span>
-                  <span className="text-muted-foreground"> — {mensagem}</span>
-                </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={
-                    statusCanais[canal as CanalAutomatico] === "andamento"
-                  }
-                  onClick={() => void repetirCanal(canal as CanalAutomatico)}
-                >
-                  Repetir {canal}
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-1 space-y-6">
-            <CotacaoSearchForm
-              origemEstado={origemEstado}
-              setOrigemEstado={setOrigemEstado}
-              destinoEstado={destinoEstado}
-              setDestinoEstado={setDestinoEstado}
-              origemCidade={origemCidade}
-              setOrigemCidade={setOrigemCidade}
-              destinoCidade={destinoCidade}
-              setDestinoCidade={setDestinoCidade}
-              origemCep={origemCep}
-              setOrigemCep={setOrigemCep}
-              destinoCep={destinoCep}
-              setDestinoCep={setDestinoCep}
-              pesoKg={pesoKg}
-              setPesoKg={setPesoKg}
-              volumes={volumes}
-              setVolumes={setVolumes}
-              valorMercadoria={valorMercadoria}
-              setValorMercadoria={setValorMercadoria}
-              destinatarioDoc={destinatarioDoc}
-              setDestinatarioDoc={setDestinatarioDoc}
-              tipoFrete={tipoFreteBraspress}
-              setTipoFrete={setTipoFreteBraspress}
-              modal={modalBraspress}
-              setModal={setModalBraspress}
-              medidasCm={medidasCm}
-              setMedidaCm={setMedidaCm}
-              isSearching={isSearching}
-              onSearch={handleSearch}
-            />
-
+          {/* Coverage Summary */}
+          {carriers.length > 0 && (
             <Card>
               <CardHeader>
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <MessageCircle className="w-4 h-4 text-success" />
-                  WhatsApp da Empresa
+                  <ShieldCheck className="w-4 h-4 text-success" />
+                  Cobertura de Malha
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
-                {conexoesWhatsapp.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    Evolution não configurada: a cotação por WhatsApp continua
-                    sendo registrada como pendente, para resposta manual.
-                  </p>
-                ) : (
-                  <>
-                    {conexoesWhatsapp.length > 1 ? (
-                      <div className="space-y-1.5">
-                        <Label className="text-xs">
-                          Conexão usada no envio
-                        </Label>
-                        <Select
-                          value={conexaoEscolhida}
-                          onValueChange={setInstanciaWhatsapp}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Escolha a conexão" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {conexoesWhatsapp.map((nome) => (
-                              <SelectItem key={nome} value={nome}>
-                                {nome}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">Conexão:</span>
-                        <span className="font-bold">{conexaoEscolhida}</span>
-                      </div>
-                    )}
-                    <p className="text-xs text-muted-foreground">
-                      O botão “Enviar” manda a solicitação de cotação pelo
-                      WhatsApp da empresa e registra a cotação como pendente.
-                    </p>
-                  </>
-                )}
+              <CardContent className="space-y-4">
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-muted-foreground">
+                    Transportadoras:
+                  </span>
+                  <span className="font-bold">{carriers.length}</span>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-muted-foreground">
+                    Cotação Instantânea (API):
+                  </span>
+                  <Badge variant="outline" className="text-success">
+                    {carriers.filter((c) => c.canal_cotacao === "api").length}
+                  </Badge>
+                </div>
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-muted-foreground">Prazo Médio:</span>
+                  <span className="font-bold">
+                    {(
+                      carriers.reduce(
+                        (acc, c) => acc + (c.prazo_dias || 0),
+                        0,
+                      ) / carriers.length
+                    ).toFixed(1)}{" "}
+                    dias
+                  </span>
+                </div>
               </CardContent>
             </Card>
+          )}
+        </div>
 
-            {/* Coverage Summary */}
-            {carriers.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-success" />
-                    Cobertura de Malha
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-muted-foreground">
-                      Transportadoras:
-                    </span>
-                    <span className="font-bold">{carriers.length}</span>
-                  </div>
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-muted-foreground">
-                      Cotação Instantânea (API):
-                    </span>
-                    <Badge variant="outline" className="text-success">
-                      {carriers.filter((c) => c.canal_cotacao === "api").length}
-                    </Badge>
-                  </div>
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-muted-foreground">Prazo Médio:</span>
-                    <span className="font-bold">
-                      {(
-                        carriers.reduce(
-                          (acc, c) => acc + (c.prazo_dias || 0),
-                          0,
-                        ) / carriers.length
-                      ).toFixed(1)}{" "}
-                      dias
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
+        <div className="lg:col-span-2 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {savings > 0 && (
+              <motion.div
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="flex items-center gap-3 p-3 rounded-lg bg-success/10 border border-success/20"
+              >
+                <TrendingDown className="w-5 h-5 text-success shrink-0" />
+                <div>
+                  <p className="text-sm font-medium">Economia Detectada</p>
+                  <p className="text-lg font-bold text-success">
+                    R$ {savings.toFixed(2)}
+                  </p>
+                </div>
+              </motion.div>
+            )}
+            {melhorCotacao && (
+              <motion.div
+                initial={{ opacity: 0, x: 8 }}
+                animate={{ opacity: 1, x: 0 }}
+              >
+                <NegotiationAssistant
+                  bestValue={melhorCotacao.valor_cotado}
+                  carrierName={nomeTransportadora(melhorCotacao)}
+                  averageValue={averageValue}
+                  onNegotiate={() => {
+                    const msg = encodeURIComponent(
+                      `Olá! Sobre a cotação com ${nomeTransportadora(melhorCotacao)}: ` +
+                        `o valor de R$ ${(melhorCotacao.valor_cotado ?? 0).toFixed(2)} ` +
+                        `é a melhor oferta desta consulta. Podemos fechar nesse valor?`,
+                    );
+                    window.open(
+                      `https://wa.me/?text=${msg}`,
+                      "_blank",
+                      "noopener,noreferrer",
+                    );
+                    toast.success(
+                      "Argumento aberto no WhatsApp — escolha a transportadora",
+                    );
+                  }}
+                  onAccept={() => {
+                    toast.success(
+                      `Oferta de ${nomeTransportadora(melhorCotacao)} aceita: R$ ${(melhorCotacao.valor_cotado ?? 0).toFixed(2)}`,
+                    );
+                  }}
+                />
+              </motion.div>
             )}
           </div>
 
-          <div className="lg:col-span-2 space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {savings > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, x: -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  className="flex items-center gap-3 p-3 rounded-lg bg-success/10 border border-success/20"
-                >
-                  <TrendingDown className="w-5 h-5 text-success shrink-0" />
-                  <div>
-                    <p className="text-sm font-medium">Economia Detectada</p>
-                    <p className="text-lg font-bold text-success">
-                      R$ {savings.toFixed(2)}
+          {/* Smart Recommendations */}
+          <AnimatePresence>
+            {respondidas.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="grid grid-cols-1 md:grid-cols-3 gap-4"
+              >
+                {/* Cheaper */}
+                <Card className="border-success/50 bg-success/5">
+                  <CardHeader className="p-3">
+                    <CardTitle className="text-xs flex items-center gap-1 text-success">
+                      <Award className="w-3 h-3" /> CAMPEÃO DE PREÇO
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-3 pt-0">
+                    <p className="font-bold text-sm truncate">
+                      {melhorCotacao ? nomeTransportadora(melhorCotacao) : null}
                     </p>
-                  </div>
-                </motion.div>
-              )}
-              {melhorCotacao && (
-                <motion.div
-                  initial={{ opacity: 0, x: 8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                >
-                  <NegotiationAssistant
-                    bestValue={melhorCotacao.valor_cotado}
-                    carrierName={nomeTransportadora(melhorCotacao)}
-                    averageValue={averageValue}
-                    onNegotiate={() => {
-                      const msg = encodeURIComponent(
-                        `Olá! Sobre a cotação com ${nomeTransportadora(melhorCotacao)}: ` +
-                          `o valor de R$ ${(melhorCotacao.valor_cotado ?? 0).toFixed(2)} ` +
-                          `é a melhor oferta desta consulta. Podemos fechar nesse valor?`,
-                      );
-                      window.open(
-                        `https://wa.me/?text=${msg}`,
-                        "_blank",
-                        "noopener,noreferrer",
-                      );
-                      toast.success(
-                        "Argumento aberto no WhatsApp — escolha a transportadora",
-                      );
-                    }}
-                    onAccept={() => {
-                      toast.success(
-                        `Oferta de ${nomeTransportadora(melhorCotacao)} aceita: R$ ${(melhorCotacao.valor_cotado ?? 0).toFixed(2)}`,
-                      );
-                    }}
-                  />
-                </motion.div>
-              )}
-            </div>
+                    <p className="text-xs text-muted-foreground">
+                      R$ {melhorCotacao?.valor_cotado?.toFixed(2)}
+                    </p>
+                  </CardContent>
+                </Card>
 
-            {/* Smart Recommendations */}
-            <AnimatePresence>
-              {respondidas.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="grid grid-cols-1 md:grid-cols-3 gap-4"
-                >
-                  {/* Cheaper */}
-                  <Card className="border-success/50 bg-success/5">
+                {/* Faster */}
+                {respondidas.length > 0 && (
+                  <Card className="border-primary/50 bg-primary/5">
                     <CardHeader className="p-3">
-                      <CardTitle className="text-xs flex items-center gap-1 text-success">
-                        <Award className="w-3 h-3" /> CAMPEÃO DE PREÇO
+                      <CardTitle className="text-xs flex items-center gap-1 text-primary">
+                        <Timer className="w-3 h-3" /> CAMPEÃO DE PRAZO
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="p-3 pt-0">
-                      <p className="font-bold text-sm truncate">
-                        {melhorCotacao
-                          ? nomeTransportadora(melhorCotacao)
-                          : null}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        R$ {melhorCotacao?.valor_cotado?.toFixed(2)}
-                      </p>
+                      {(() => {
+                        const fastest = respondidas.reduce((a, b) =>
+                          a.prazo_dias! < b.prazo_dias! ? a : b,
+                        );
+                        return (
+                          <>
+                            <p className="font-bold text-sm truncate">
+                              {nomeTransportadora(fastest)}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {fastest.prazo_dias} dias
+                            </p>
+                          </>
+                        );
+                      })()}
                     </CardContent>
                   </Card>
+                )}
 
-                  {/* Faster */}
-                  {respondidas.length > 0 && (
-                    <Card className="border-primary/50 bg-primary/5">
-                      <CardHeader className="p-3">
-                        <CardTitle className="text-xs flex items-center gap-1 text-primary">
-                          <Timer className="w-3 h-3" /> CAMPEÃO DE PRAZO
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="p-3 pt-0">
-                        {(() => {
-                          const fastest = respondidas.reduce((a, b) =>
-                            a.prazo_dias! < b.prazo_dias! ? a : b,
-                          );
-                          return (
-                            <>
-                              <p className="font-bold text-sm truncate">
-                                {nomeTransportadora(fastest)}
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                {fastest.prazo_dias} dias
-                              </p>
-                            </>
-                          );
-                        })()}
-                      </CardContent>
-                    </Card>
-                  )}
-
-                  {/* Best Value */}
-                  {respondidas.length > 1 && (
-                    <Card className="border-warning/50 bg-warning/5">
-                      <CardHeader className="p-3">
-                        <CardTitle className="text-xs flex items-center gap-1 text-warning">
-                          <Zap className="w-3 h-3" /> MELHOR CUSTO-BENEFÍCIO
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="p-3 pt-0">
-                        {(() => {
-                          const bestValue = respondidas.reduce((a, b) => {
-                            const scoreA =
-                              (a.valor_cotado ?? 0) * weights.price +
-                              (a.prazo_dias || 0) * 50 * weights.time;
-                            const scoreB =
-                              (b.valor_cotado ?? 0) * weights.price +
-                              (b.prazo_dias || 0) * 50 * weights.time;
-                            return scoreA < scoreB ? a : b;
-                          });
-                          return (
-                            <>
-                              <p className="font-bold text-sm truncate">
-                                {nomeTransportadora(bestValue)}
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                Equilíbrio sugerido pelo Nexus
-                              </p>
-                            </>
-                          );
-                        })()}
-                      </CardContent>
-                    </Card>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {isLoading && cotacoes.length === 0 && (
-              <Card>
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm">
-                    Carregando cotações…
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <SkeletonTable rows={4} cols={5} />
-                </CardContent>
-              </Card>
+                {/* Best Value */}
+                {respondidas.length > 1 && (
+                  <Card className="border-warning/50 bg-warning/5">
+                    <CardHeader className="p-3">
+                      <CardTitle className="text-xs flex items-center gap-1 text-warning">
+                        <Zap className="w-3 h-3" /> MELHOR CUSTO-BENEFÍCIO
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-3 pt-0">
+                      {(() => {
+                        const bestValue = respondidas.reduce((a, b) => {
+                          const scoreA =
+                            (a.valor_cotado ?? 0) * weights.price +
+                            (a.prazo_dias || 0) * 50 * weights.time;
+                          const scoreB =
+                            (b.valor_cotado ?? 0) * weights.price +
+                            (b.prazo_dias || 0) * 50 * weights.time;
+                          return scoreA < scoreB ? a : b;
+                        });
+                        return (
+                          <>
+                            <p className="font-bold text-sm truncate">
+                              {nomeTransportadora(bestValue)}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              Equilíbrio sugerido pelo Nexus
+                            </p>
+                          </>
+                        );
+                      })()}
+                    </CardContent>
+                  </Card>
+                )}
+              </motion.div>
             )}
+          </AnimatePresence>
 
-            {!isLoading && error && (
-              <Card className="border-destructive/40 bg-destructive/5">
-                <CardContent className="p-4 space-y-3">
-                  <p className="text-sm font-medium text-destructive">
-                    Não foi possível carregar as cotações registradas.
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {error.message}
-                  </p>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => void refetchCotacoes()}
-                  >
-                    Tentar novamente
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
+          {isLoading && cotacoes.length === 0 && (
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm">Carregando cotações…</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <SkeletonTable rows={4} cols={5} />
+              </CardContent>
+            </Card>
+          )}
 
-            <AnimatePresence>
-              {hasSearched && erroBusca !== null && (
-                <ErrorState
-                  title="Erro ao buscar transportadoras"
-                  description="Nenhuma transportadora foi carregada para este trecho. Tente de novo; se continuar, avise o suporte com o horário."
-                  error={erroBusca}
-                  onRetry={() => void handleSearch()}
-                />
-              )}
-
-              {hasSearched && erroBusca === null && (
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="space-y-6"
+          {!isLoading && error && (
+            <Card className="border-destructive/40 bg-destructive/5">
+              <CardContent className="p-4 space-y-3">
+                <p className="text-sm font-medium text-destructive">
+                  Não foi possível carregar as cotações registradas.
+                </p>
+                <p className="text-xs text-muted-foreground">{error.message}</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void refetchCotacoes()}
                 >
-                  <CotacaoCarrierList
-                    carriers={carriers}
-                    onCotarAPI={handleCotarAPI}
-                    onCotarWhatsApp={handleCotarWhatsApp}
-                    envioWhatsappPronto={!!conexaoEscolhida}
-                    enviandoWhatsapp={sendCotacao.isPending}
-                    onEnviarWhatsappEmpresa={(c) => {
-                      // `mutateAsync` rejeita para o Nexus Blast contar a falha;
-                      // no clique o proprio hook ja mostra o erro em toast.
-                      void enviarCotacaoWhatsappEmpresa(c).catch(() => {});
-                    }}
-                    onCotarEmail={handleCotarEmail}
-                    onRegistrar={(c) => {
-                      const pendentes = cotacoes.filter(
-                        (x) =>
-                          x.transportadora_id === c.transportadora_id &&
-                          x.status === "pendente",
-                      );
-                      if (pendentes.length === 0) {
-                        toast.error(
-                          `Nenhuma cotação pendente para ${
-                            c.transportadora?.nome_fantasia ||
-                            "esta transportadora"
-                          } — cote antes de registrar a resposta.`,
-                        );
-                        return;
-                      }
-                      if (pendentes.length > 1) {
-                        toast.error(
-                          `Há ${pendentes.length} cotações pendentes para esta transportadora — registre a resposta pela linha desejada na tabela.`,
-                        );
-                        return;
-                      }
-                      setSelectedCarrier(c);
-                      setManualCotacaoId(pendentes[0].id);
-                      setManualDialog(true);
-                    }}
-                  />
-                  {!isLoading && !error && cotacoes.length === 0 && (
-                    <EmptyState
-                      variant="inbox"
-                      size="sm"
-                      title="Nenhuma cotação registrada ainda"
-                      description="Busque rotas e dispare uma cotação para uma transportadora desta busca — a resposta da transportadora aparece aqui."
-                    />
-                  )}
-                  <CotacaoResultsTable
-                    cotacoes={cotacoes}
-                    melhorCotacao={melhorCotacao}
-                    onEscolher={handleEscolherCotacao}
-                    onRegistrar={(cotacaoId) => {
-                      const cot = cotacoes.find((x) => x.id === cotacaoId);
-                      if (!cot) {
-                        toast.error(
-                          "Cotação não encontrada — atualize a lista e tente de novo",
-                        );
-                        return;
-                      }
-                      setSelectedCarrier(
-                        carriers.find(
-                          (x) => x.transportadora_id === cot.transportadora_id,
-                        ) ?? null,
-                      );
-                      setManualCotacaoId(cot.id);
-                      setManualDialog(true);
-                    }}
-                  />
-                  {blastFalhas.length > 0 && (
-                    <Card className="border-destructive/40 bg-destructive/5">
-                      <CardHeader className="pb-2">
-                        <CardTitle className="flex items-center gap-2 text-sm text-destructive">
-                          <AlertTriangle className="h-4 w-4" />
-                          {blastFalhas.length} transportadora(s) falharam no
-                          Nexus Blast
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-1">
-                        {blastFalhas.map((f) => (
-                          <p
-                            key={`${f.transportadora}-${f.mensagem}`}
-                            className="text-xs"
-                          >
-                            <span className="font-medium">
-                              {f.transportadora}
-                            </span>
-                            <span className="text-muted-foreground">
-                              {" — "}
-                              {f.mensagem}
-                            </span>
-                          </p>
-                        ))}
-                      </CardContent>
-                    </Card>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
+                  Tentar novamente
+                </Button>
+              </CardContent>
+            </Card>
+          )}
 
-        <Dialog open={manualDialog} onOpenChange={setManualDialog}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>
-                Registrar Cotação -{" "}
-                {selectedCarrier?.transportadora?.nome_fantasia ??
-                  cotacoes.find((x) => x.id === manualCotacaoId)?.transportadora
-                    ?.nome_fantasia ??
-                  "cotação pendente"}
-              </DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label>Valor do Frete (R$)</Label>
-                <Input
-                  type="number"
-                  value={manualValor}
-                  onChange={(e) => setManualValor(e.target.value)}
-                  placeholder="150.00"
+          <AnimatePresence>
+            {hasSearched && erroBusca !== null && (
+              <ErrorState
+                title="Erro ao buscar transportadoras"
+                description="Nenhuma transportadora foi carregada para este trecho. Tente de novo; se continuar, avise o suporte com o horário."
+                error={erroBusca}
+                onRetry={() => void handleSearch()}
+              />
+            )}
+
+            {hasSearched && erroBusca === null && (
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-6"
+              >
+                <CotacaoCarrierList
+                  carriers={carriers}
+                  onCotarAPI={handleCotarAPI}
+                  onCotarWhatsApp={handleCotarWhatsApp}
+                  envioWhatsappPronto={!!conexaoEscolhida}
+                  enviandoWhatsapp={sendCotacao.isPending}
+                  onEnviarWhatsappEmpresa={(c) => {
+                    // `mutateAsync` rejeita para o Nexus Blast contar a falha;
+                    // no clique o proprio hook ja mostra o erro em toast.
+                    void enviarCotacaoWhatsappEmpresa(c).catch(() => {});
+                  }}
+                  onCotarEmail={handleCotarEmail}
+                  onRegistrar={(c) => {
+                    const pendentes = cotacoes.filter(
+                      (x) =>
+                        x.transportadora_id === c.transportadora_id &&
+                        x.status === "pendente",
+                    );
+                    if (pendentes.length === 0) {
+                      toast.error(
+                        `Nenhuma cotação pendente para ${
+                          c.transportadora?.nome_fantasia ||
+                          "esta transportadora"
+                        } — cote antes de registrar a resposta.`,
+                      );
+                      return;
+                    }
+                    if (pendentes.length > 1) {
+                      toast.error(
+                        `Há ${pendentes.length} cotações pendentes para esta transportadora — registre a resposta pela linha desejada na tabela.`,
+                      );
+                      return;
+                    }
+                    setSelectedCarrier(c);
+                    setManualCotacaoId(pendentes[0].id);
+                    setManualDialog(true);
+                  }}
                 />
-              </div>
-              <div>
-                <Label>Prazo (dias)</Label>
-                <Input
-                  type="number"
-                  value={manualPrazo}
-                  onChange={(e) => setManualPrazo(e.target.value)}
-                  placeholder="5"
+                {!isLoading && !error && cotacoes.length === 0 && (
+                  <EmptyState
+                    variant="inbox"
+                    size="sm"
+                    title="Nenhuma cotação registrada ainda"
+                    description="Busque rotas e dispare uma cotação para uma transportadora desta busca — a resposta da transportadora aparece aqui."
+                  />
+                )}
+                <CotacaoResultsTable
+                  cotacoes={cotacoes}
+                  melhorCotacao={melhorCotacao}
+                  onEscolher={handleEscolherCotacao}
+                  onRegistrar={(cotacaoId) => {
+                    const cot = cotacoes.find((x) => x.id === cotacaoId);
+                    if (!cot) {
+                      toast.error(
+                        "Cotação não encontrada — atualize a lista e tente de novo",
+                      );
+                      return;
+                    }
+                    setSelectedCarrier(
+                      carriers.find(
+                        (x) => x.transportadora_id === cot.transportadora_id,
+                      ) ?? null,
+                    );
+                    setManualCotacaoId(cot.id);
+                    setManualDialog(true);
+                  }}
                 />
-              </div>
-              <div>
-                <Label>Observações</Label>
-                <Textarea
-                  value={manualObs}
-                  onChange={(e) => setManualObs(e.target.value)}
-                  placeholder="Notas..."
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setManualDialog(false)}>
-                Cancelar
-              </Button>
-              <Button onClick={handleRegistrarResposta}>
-                <CheckCircle2 className="w-4 h-4 mr-2" />
-                Registrar
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-        <Dialog open={coverageDialog} onOpenChange={setCoverageDialog}>
-          <DialogContent className="max-w-4xl p-0 overflow-hidden">
-            <DialogTitle className="sr-only">
-              Cobertura da rede LogiFlow
-            </DialogTitle>
-            <NexusCoverageMap />
-          </DialogContent>
-        </Dialog>
+                {blastFalhas.length > 0 && (
+                  <Card className="border-destructive/40 bg-destructive/5">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="flex items-center gap-2 text-sm text-destructive">
+                        <AlertTriangle className="h-4 w-4" />
+                        {blastFalhas.length} transportadora(s) falharam no Nexus
+                        Blast
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-1">
+                      {blastFalhas.map((f) => (
+                        <p
+                          key={`${f.transportadora}-${f.mensagem}`}
+                          className="text-xs"
+                        >
+                          <span className="font-medium">
+                            {f.transportadora}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {" — "}
+                            {f.mensagem}
+                          </span>
+                        </p>
+                      ))}
+                    </CardContent>
+                  </Card>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
-    </MainLayout>
+
+      <Dialog open={manualDialog} onOpenChange={setManualDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              Registrar Cotação -{" "}
+              {selectedCarrier?.transportadora?.nome_fantasia ??
+                cotacoes.find((x) => x.id === manualCotacaoId)?.transportadora
+                  ?.nome_fantasia ??
+                "cotação pendente"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Valor do Frete (R$)</Label>
+              <Input
+                type="number"
+                value={manualValor}
+                onChange={(e) => setManualValor(e.target.value)}
+                placeholder="150.00"
+              />
+            </div>
+            <div>
+              <Label>Prazo (dias)</Label>
+              <Input
+                type="number"
+                value={manualPrazo}
+                onChange={(e) => setManualPrazo(e.target.value)}
+                placeholder="5"
+              />
+            </div>
+            <div>
+              <Label>Observações</Label>
+              <Textarea
+                value={manualObs}
+                onChange={(e) => setManualObs(e.target.value)}
+                placeholder="Notas..."
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setManualDialog(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={handleRegistrarResposta}>
+              <CheckCircle2 className="w-4 h-4 mr-2" />
+              Registrar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={coverageDialog} onOpenChange={setCoverageDialog}>
+        <DialogContent className="max-w-4xl p-0 overflow-hidden">
+          <DialogTitle className="sr-only">
+            Cobertura da rede LogiFlow
+          </DialogTitle>
+          <NexusCoverageMap />
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

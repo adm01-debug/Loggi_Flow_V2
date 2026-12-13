@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useConfirmExit } from "@/hooks/common/useConfirmExit";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -155,159 +154,157 @@ export default function Profile() {
   const unlockedAchievements = (achievements || []).length;
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="Meu Perfil"
-          description="Gerencie suas informações"
-          icon={User}
-          actions={
-            <div className="flex items-center gap-2">
-              {isDirty && (
-                <Badge
-                  variant="outline"
-                  className="text-warning border-warning animate-pulse"
-                >
-                  Alterações não salvas
-                </Badge>
+    <div className="space-y-6">
+      <PageHeader
+        title="Meu Perfil"
+        description="Gerencie suas informações"
+        icon={User}
+        actions={
+          <div className="flex items-center gap-2">
+            {isDirty && (
+              <Badge
+                variant="outline"
+                className="text-warning border-warning animate-pulse"
+              >
+                Alterações não salvas
+              </Badge>
+            )}
+            <Button onClick={handleSave} disabled={saving || !isDirty}>
+              {saving ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4 mr-2" />
               )}
-              <Button onClick={handleSave} disabled={saving || !isDirty}>
-                {saving ? (
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                ) : (
-                  <Save className="w-4 h-4 mr-2" />
-                )}
-                Salvar
-              </Button>
-            </div>
-          }
-        />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="card-base p-6 text-center">
-            <div className="relative inline-block mb-4">
-              <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mx-auto overflow-hidden">
-                {profile?.avatar_url ? (
-                  <img
-                    src={profile.avatar_url}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <User className="w-12 h-12 text-primary" />
-                )}
-              </div>
-              <label className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center cursor-pointer hover:bg-primary/90">
-                <Camera className="w-4 h-4" />
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleAvatarChange}
-                  disabled={uploading}
-                />
-              </label>
-            </div>
-            <h2 className="text-xl font-bold">{form.full_name || "Usuário"}</h2>
-            <p className="text-sm text-muted-foreground">{user?.email}</p>
-            <Badge className="mt-2">Nível {stats.level}</Badge>
+              Salvar
+            </Button>
           </div>
-          <div className="lg:col-span-2">
-            <Tabs defaultValue="info">
-              <TabsList>
-                <TabsTrigger value="info">Informações</TabsTrigger>
-                <TabsTrigger value="gamification">Gamificação</TabsTrigger>
-                <TabsTrigger value="security">Segurança</TabsTrigger>
-              </TabsList>
-              <TabsContent value="info" className="card-base p-6 space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>Nome Completo</Label>
-                    <Input
-                      value={form.full_name}
-                      onChange={(e) =>
-                        setForm({ ...form, full_name: e.target.value })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <Label>Telefone</Label>
-                    <Input
-                      value={form.phone}
-                      onChange={(e) =>
-                        setForm({ ...form, phone: e.target.value })
-                      }
-                      placeholder="(11) 99999-9999"
-                    />
-                  </div>
+        }
+      />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="card-base p-6 text-center">
+          <div className="relative inline-block mb-4">
+            <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mx-auto overflow-hidden">
+              {profile?.avatar_url ? (
+                <img
+                  src={profile.avatar_url}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <User className="w-12 h-12 text-primary" />
+              )}
+            </div>
+            <label className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center cursor-pointer hover:bg-primary/90">
+              <Camera className="w-4 h-4" />
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleAvatarChange}
+                disabled={uploading}
+              />
+            </label>
+          </div>
+          <h2 className="text-xl font-bold">{form.full_name || "Usuário"}</h2>
+          <p className="text-sm text-muted-foreground">{user?.email}</p>
+          <Badge className="mt-2">Nível {stats.level}</Badge>
+        </div>
+        <div className="lg:col-span-2">
+          <Tabs defaultValue="info">
+            <TabsList>
+              <TabsTrigger value="info">Informações</TabsTrigger>
+              <TabsTrigger value="gamification">Gamificação</TabsTrigger>
+              <TabsTrigger value="security">Segurança</TabsTrigger>
+            </TabsList>
+            <TabsContent value="info" className="card-base p-6 space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Nome Completo</Label>
+                  <Input
+                    value={form.full_name}
+                    onChange={(e) =>
+                      setForm({ ...form, full_name: e.target.value })
+                    }
+                  />
                 </div>
                 <div>
-                  <Label>Email</Label>
-                  <Input value={user?.email || ""} disabled />
+                  <Label>Telefone</Label>
+                  <Input
+                    value={form.phone}
+                    onChange={(e) =>
+                      setForm({ ...form, phone: e.target.value })
+                    }
+                    placeholder="(11) 99999-9999"
+                  />
                 </div>
-              </TabsContent>
-              <TabsContent value="gamification" className="card-base p-6">
-                <div className="grid grid-cols-4 gap-4 mb-6">
-                  <div className="text-center">
-                    <Star className="w-6 h-6 text-coins mx-auto mb-1" />
-                    <p className="text-2xl font-bold">{stats.level}</p>
-                    <p className="text-xs text-muted-foreground">Nível</p>
-                  </div>
-                  <div className="text-center">
-                    <Trophy className="w-6 h-6 text-xp mx-auto mb-1" />
-                    <p className="text-2xl font-bold">{stats.total_xp}</p>
-                    <p className="text-xs text-muted-foreground">XP</p>
-                  </div>
-                  <div className="text-center">
-                    <Flame className="w-6 h-6 text-streak mx-auto mb-1" />
-                    <p className="text-2xl font-bold">{stats.streak_days}</p>
-                    <p className="text-xs text-muted-foreground">Streak</p>
-                  </div>
-                  <div className="text-center">
-                    <CheckCircle2 className="w-6 h-6 text-success mx-auto mb-1" />
-                    <p className="text-2xl font-bold">{unlockedAchievements}</p>
-                    <p className="text-xs text-muted-foreground">Conquistas</p>
+              </div>
+              <div>
+                <Label>Email</Label>
+                <Input value={user?.email || ""} disabled />
+              </div>
+            </TabsContent>
+            <TabsContent value="gamification" className="card-base p-6">
+              <div className="grid grid-cols-4 gap-4 mb-6">
+                <div className="text-center">
+                  <Star className="w-6 h-6 text-coins mx-auto mb-1" />
+                  <p className="text-2xl font-bold">{stats.level}</p>
+                  <p className="text-xs text-muted-foreground">Nível</p>
+                </div>
+                <div className="text-center">
+                  <Trophy className="w-6 h-6 text-xp mx-auto mb-1" />
+                  <p className="text-2xl font-bold">{stats.total_xp}</p>
+                  <p className="text-xs text-muted-foreground">XP</p>
+                </div>
+                <div className="text-center">
+                  <Flame className="w-6 h-6 text-streak mx-auto mb-1" />
+                  <p className="text-2xl font-bold">{stats.streak_days}</p>
+                  <p className="text-xs text-muted-foreground">Streak</p>
+                </div>
+                <div className="text-center">
+                  <CheckCircle2 className="w-6 h-6 text-success mx-auto mb-1" />
+                  <p className="text-2xl font-bold">{unlockedAchievements}</p>
+                  <p className="text-xs text-muted-foreground">Conquistas</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 text-coins">
+                <span className="text-2xl">🪙</span>
+                <span className="text-xl font-bold">{stats.coins}</span>
+                <span className="text-sm">moedas</span>
+              </div>
+            </TabsContent>
+            <TabsContent value="security" className="space-y-4">
+              <div className="card-base p-6 space-y-4">
+                <div>
+                  <Label>Alterar Senha</Label>
+                  <div className="flex gap-2 mt-1">
+                    <Input
+                      type="password"
+                      placeholder="Nova senha (mínimo 8 caracteres)"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          void handleChangePassword();
+                        }
+                      }}
+                    />
+                    <Button
+                      variant="outline"
+                      onClick={() => void handleChangePassword()}
+                      disabled={changingPassword || !newPassword}
+                    >
+                      {changingPassword ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : null}
+                      Alterar
+                    </Button>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 text-coins">
-                  <span className="text-2xl">🪙</span>
-                  <span className="text-xl font-bold">{stats.coins}</span>
-                  <span className="text-sm">moedas</span>
-                </div>
-              </TabsContent>
-              <TabsContent value="security" className="space-y-4">
-                <div className="card-base p-6 space-y-4">
-                  <div>
-                    <Label>Alterar Senha</Label>
-                    <div className="flex gap-2 mt-1">
-                      <Input
-                        type="password"
-                        placeholder="Nova senha (mínimo 8 caracteres)"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            void handleChangePassword();
-                          }
-                        }}
-                      />
-                      <Button
-                        variant="outline"
-                        onClick={() => void handleChangePassword()}
-                        disabled={changingPassword || !newPassword}
-                      >
-                        {changingPassword ? (
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        ) : null}
-                        Alterar
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-                <TwoFactorSetup />
-              </TabsContent>
-            </Tabs>
-          </div>
+              </div>
+              <TwoFactorSetup />
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
-    </MainLayout>
+    </div>
   );
 }

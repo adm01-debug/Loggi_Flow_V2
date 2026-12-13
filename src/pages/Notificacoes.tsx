@@ -14,7 +14,6 @@ import {
   Info,
   LucideIcon,
 } from "lucide-react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -78,7 +77,8 @@ export default function Notificacoes() {
   // Etapa 216 (P-02): o agrupamento dos avisos de tempo real vive em src/hooks/data/useNotificacoesRealtime.ts.
   // Manter aqui as ~60 linhas do agrupamento estouraria o orcamento de 400 linhas deste arquivo.
   useNotificacoesRealtime({
-    filtroAtivo: typeFilter !== "all" || readFilter !== "all" || termo.trim() !== "",
+    filtroAtivo:
+      typeFilter !== "all" || readFilter !== "all" || termo.trim() !== "",
   });
 
   const { selectedIds, toggle, selectAll, clearSelection, isSelected } =
@@ -106,7 +106,9 @@ export default function Notificacoes() {
       return { anterior };
     },
     onError: (erro: Error, _id, contexto) => {
-      contexto?.anterior.forEach(([chave, dados]) => qc.setQueryData(chave, dados));
+      contexto?.anterior.forEach(([chave, dados]) =>
+        qc.setQueryData(chave, dados),
+      );
       toast.error(textoDeFalha("marcar a notificação como lida", erro));
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
@@ -159,7 +161,10 @@ export default function Notificacoes() {
       .from("notifications")
       .update({ read: true })
       .in("id", ids);
-    if (error) toast.error(textoDeFalha("marcar as notificações selecionadas como lidas", error));
+    if (error)
+      toast.error(
+        textoDeFalha("marcar as notificações selecionadas como lidas", error),
+      );
     else {
       qc.invalidateQueries({ queryKey: ["notifications"] });
       clearSelection();
@@ -175,7 +180,9 @@ export default function Notificacoes() {
         .delete()
         .in("id", ids);
       if (error) {
-        toast.error(textoDeFalha("excluir as notificações selecionadas", error));
+        toast.error(
+          textoDeFalha("excluir as notificações selecionadas", error),
+        );
         return;
       }
       qc.invalidateQueries({ queryKey: ["notifications"] });
@@ -192,204 +199,203 @@ export default function Notificacoes() {
 
   if (pagination.isError)
     return (
-      <MainLayout>
-        <ErrorState
-          title="Não foi possível carregar as notificações"
-          onRetry={pagination.recarregar}
-          error={pagination.error}
-        />
-      </MainLayout>
+      <ErrorState
+        title="Não foi possível carregar as notificações"
+        onRetry={pagination.recarregar}
+        error={pagination.error}
+      />
     );
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="Notificações"
-          description={`${stats.unread} não lida(s) de ${stats.total}`}
-          icon={Bell}
-          actions={
-            <Button
-              variant="outline"
-              onClick={() => markAllReadMut.mutate()}
-              // Etapa 115: clique repetido nao dispara duas requisicoes.
-              disabled={stats.unread === 0 || markAllReadMut.isPending}
-              loading={markAllReadMut.isPending}
-              loadingText="Marcando..."
-            >
-              {!markAllReadMut.isPending && <CheckCheck className="w-4 h-4 mr-2" />}
-              Marcar todas como lidas
-            </Button>
-          }
-        />
-        <PushNotificationCard />
+    <div className="space-y-6">
+      <PageHeader
+        title="Notificações"
+        description={`${stats.unread} não lida(s) de ${stats.total}`}
+        icon={Bell}
+        actions={
+          <Button
+            variant="outline"
+            onClick={() => markAllReadMut.mutate()}
+            // Etapa 115: clique repetido nao dispara duas requisicoes.
+            disabled={stats.unread === 0 || markAllReadMut.isPending}
+            loading={markAllReadMut.isPending}
+            loadingText="Marcando..."
+          >
+            {!markAllReadMut.isPending && (
+              <CheckCheck className="w-4 h-4 mr-2" />
+            )}
+            Marcar todas como lidas
+          </Button>
+        }
+      />
+      <PushNotificationCard />
 
-        <FilterBar
-          search={searchInput}
-          onSearchChange={setSearchInput}
-          searchPlaceholder="Buscar..."
-          extraFilters={[
+      <FilterBar
+        search={searchInput}
+        onSearchChange={setSearchInput}
+        searchPlaceholder="Buscar..."
+        extraFilters={[
+          {
+            key: "type",
+            label: "Tipo",
+            value: typeFilter,
+            // Enum do banco: opcao fora dele faz o PostgREST recusar a consulta.
+            options: TIPOS_NOTIFICACAO.map((t) => ({ value: t, label: t })),
+            onChange: setTypeFilter,
+          },
+          {
+            key: "read",
+            label: "Status",
+            value: readFilter,
+            options: [
+              { value: "unread", label: "Não lidas" },
+              { value: "read", label: "Lidas" },
+            ],
+            onChange: setReadFilter,
+          },
+        ]}
+        onClearFilters={handleClearFilters}
+        hasActiveFilters={
+          searchInput.trim() !== "" ||
+          typeFilter !== "all" ||
+          readFilter !== "all"
+        }
+        totalFiltered={pagination.total}
+        totalOriginal={stats.total}
+      />
+
+      {selectedIds.length > 0 && (
+        <BulkActions
+          selectedIds={selectedIds}
+          totalCount={rows.length}
+          onClearSelection={clearSelection}
+          onSelectAll={selectAll}
+          actions={[
             {
-              key: "type",
-              label: "Tipo",
-              value: typeFilter,
-              // Enum do banco: opcao fora dele faz o PostgREST recusar a consulta.
-              options: TIPOS_NOTIFICACAO.map((t) => ({ value: t, label: t })),
-              onChange: setTypeFilter,
+              id: "read",
+              label: "Marcar Lidas",
+              icon: Check,
+              onClick: bulkMarkRead,
             },
             {
-              key: "read",
-              label: "Status",
-              value: readFilter,
-              options: [
-                { value: "unread", label: "Não lidas" },
-                { value: "read", label: "Lidas" },
-              ],
-              onChange: setReadFilter,
+              id: "delete",
+              label: "Excluir",
+              icon: Trash2,
+              variant: "destructive",
+              onClick: bulkDelete,
             },
           ]}
-          onClearFilters={handleClearFilters}
-          hasActiveFilters={
-            searchInput.trim() !== "" || typeFilter !== "all" || readFilter !== "all"
-          }
-          totalFiltered={pagination.total}
-          totalOriginal={stats.total}
         />
+      )}
 
-        {selectedIds.length > 0 && (
-          <BulkActions
-            selectedIds={selectedIds}
-            totalCount={rows.length}
-            onClearSelection={clearSelection}
-            onSelectAll={selectAll}
-            actions={[
-              {
-                id: "read",
-                label: "Marcar Lidas",
-                icon: Check,
-                onClick: bulkMarkRead,
-              },
-              {
-                id: "delete",
-                label: "Excluir",
-                icon: Trash2,
-                variant: "destructive",
-                onClick: bulkDelete,
-              },
-            ]}
-          />
-        )}
+      {pagination.isLoading && (
+        <div className="flex justify-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      )}
 
-        {pagination.isLoading && (
-          <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          </div>
-        )}
-
-        {!pagination.isLoading && (
-          <div className="space-y-2">
-            {rows.map((n) => {
-              const config = typeConfig[n.type] || typeConfig.info;
-              const Icon = config.icon;
-              return (
+      {!pagination.isLoading && (
+        <div className="space-y-2">
+          {rows.map((n) => {
+            const config = typeConfig[n.type] || typeConfig.info;
+            const Icon = config.icon;
+            return (
+              <div
+                key={n.id}
+                className={cn(
+                  "card-interactive flex items-start gap-3",
+                  !n.read && "bg-primary/5 border-primary/20",
+                  isSelected(n.id) && "ring-2 ring-primary",
+                )}
+                onClick={() => !n.read && markReadMut.mutate(n.id)}
+              >
+                <Checkbox
+                  checked={isSelected(n.id)}
+                  onCheckedChange={() => toggle(n.id)}
+                  onClick={(e) => e.stopPropagation()}
+                />
                 <div
-                  key={n.id}
                   className={cn(
-                    "card-interactive flex items-start gap-3",
-                    !n.read && "bg-primary/5 border-primary/20",
-                    isSelected(n.id) && "ring-2 ring-primary",
+                    "p-2 rounded-lg",
+                    n.read ? "bg-muted" : "bg-primary/10",
                   )}
-                  onClick={() => !n.read && markReadMut.mutate(n.id)}
                 >
-                  <Checkbox
-                    checked={isSelected(n.id)}
-                    onCheckedChange={() => toggle(n.id)}
-                    onClick={(e) => e.stopPropagation()}
-                  />
-                  <div
-                    className={cn(
-                      "p-2 rounded-lg",
-                      n.read ? "bg-muted" : "bg-primary/10",
-                    )}
-                  >
-                    <Icon className={cn("w-5 h-5", config.color)} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p
-                        className={cn(
-                          "font-medium",
-                          !n.read && "font-semibold",
-                        )}
-                      >
-                        {n.title}
-                      </p>
-                      {!n.read && (
-                        <Badge variant="secondary" className="text-xs">
-                          Nova
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground line-clamp-2">
-                      {n.message}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {formatDistanceToNow(new Date(n.created_at), {
-                        addSuffix: true,
-                        locale: ptBR,
-                      })}
-                    </p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      confirmDelete(n.title, () => deleteMut.mutateAsync(n.id).catch(() => undefined));
-                    }}
-                  >
-                    <Trash2 className="w-4 h-4 text-muted-foreground" />
-                  </Button>
+                  <Icon className={cn("w-5 h-5", config.color)} />
                 </div>
-              );
-            })}
-          </div>
-        )}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p
+                      className={cn("font-medium", !n.read && "font-semibold")}
+                    >
+                      {n.title}
+                    </p>
+                    {!n.read && (
+                      <Badge variant="secondary" className="text-xs">
+                        Nova
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="text-sm text-muted-foreground line-clamp-2">
+                    {n.message}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {formatDistanceToNow(new Date(n.created_at), {
+                      addSuffix: true,
+                      locale: ptBR,
+                    })}
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    confirmDelete(n.title, () =>
+                      deleteMut.mutateAsync(n.id).catch(() => undefined),
+                    );
+                  }}
+                >
+                  <Trash2 className="w-4 h-4 text-muted-foreground" />
+                </Button>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
-        {!pagination.isLoading && rows.length === 0 && (
-          <div className="card-base flex flex-col items-center py-12">
-            <Bell className="w-12 h-12 text-muted-foreground/30 mb-4" />
-            <p className="text-muted-foreground">Nenhuma notificação</p>
-          </div>
-        )}
-        {!pagination.isLoading && rows.length > 0 && (
-          <Pagination
-            currentPage={pagination.currentPage}
-            totalPages={pagination.totalPages}
-            pageSize={pagination.pageSize}
-            // "X de Y" vem do servidor: `rows.length` e sempre o tamanho da pagina.
-            totalItems={pagination.total}
-            startIndex={
-              pagination.total > 0
-                ? (pagination.currentPage - 1) * pagination.pageSize + 1
-                : 0
-            }
-            endIndex={Math.min(
-              pagination.currentPage * pagination.pageSize,
-              pagination.total,
-            )}
-            hasNextPage={pagination.currentPage < pagination.totalPages}
-            hasPrevPage={pagination.currentPage > 1}
-            pageSizeOptions={PAGE_SIZE_OPTIONS}
-            onPageChange={pagination.setPage}
-            onPageSizeChange={pagination.setPageSize}
-            onNextPage={pagination.nextPage}
-            onPrevPage={pagination.prevPage}
-            onFirstPage={() => pagination.setPage(1)}
-            onLastPage={() => pagination.setPage(pagination.totalPages)}
-          />
-        )}
-      </div>
-    </MainLayout>
+      {!pagination.isLoading && rows.length === 0 && (
+        <div className="card-base flex flex-col items-center py-12">
+          <Bell className="w-12 h-12 text-muted-foreground/30 mb-4" />
+          <p className="text-muted-foreground">Nenhuma notificação</p>
+        </div>
+      )}
+      {!pagination.isLoading && rows.length > 0 && (
+        <Pagination
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          pageSize={pagination.pageSize}
+          // "X de Y" vem do servidor: `rows.length` e sempre o tamanho da pagina.
+          totalItems={pagination.total}
+          startIndex={
+            pagination.total > 0
+              ? (pagination.currentPage - 1) * pagination.pageSize + 1
+              : 0
+          }
+          endIndex={Math.min(
+            pagination.currentPage * pagination.pageSize,
+            pagination.total,
+          )}
+          hasNextPage={pagination.currentPage < pagination.totalPages}
+          hasPrevPage={pagination.currentPage > 1}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+          onPageChange={pagination.setPage}
+          onPageSizeChange={pagination.setPageSize}
+          onNextPage={pagination.nextPage}
+          onPrevPage={pagination.prevPage}
+          onFirstPage={() => pagination.setPage(1)}
+          onLastPage={() => pagination.setPage(pagination.totalPages)}
+        />
+      )}
+    </div>
   );
 }

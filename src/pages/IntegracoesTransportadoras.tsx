@@ -11,7 +11,6 @@ import {
   RefreshCw,
   XCircle,
 } from "lucide-react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Badge } from "@/components/ui/badge";
@@ -89,7 +88,9 @@ function CartaoIntegracao({
 }: {
   linha: LinhaIntegracao;
   testando: boolean;
-  resultado: ReturnType<typeof useSaudeTransportadoras>["resultados"][string] | undefined;
+  resultado:
+    | ReturnType<typeof useSaudeTransportadoras>["resultados"][string]
+    | undefined;
   cep: string;
   onCep: (valor: string) => void;
   onTestar: () => void;
@@ -117,7 +118,10 @@ function CartaoIntegracao({
           </div>
           <Badge
             variant="outline"
-            className={cn("shrink-0 text-[10px]", CLASSE_DA_SITUACAO[linha.situacao])}
+            className={cn(
+              "shrink-0 text-[10px]",
+              CLASSE_DA_SITUACAO[linha.situacao],
+            )}
           >
             {linha.situacaoLabel}
           </Badge>
@@ -250,10 +254,18 @@ function CartaoIntegracao({
           {resultado && Icone && (
             <div className="flex items-start gap-2 text-[11px]">
               <Icone
-                className={cn("w-3.5 h-3.5 mt-0.5 shrink-0", CLASSE_DO_TESTE[resultado.estado])}
+                className={cn(
+                  "w-3.5 h-3.5 mt-0.5 shrink-0",
+                  CLASSE_DO_TESTE[resultado.estado],
+                )}
               />
               <div>
-                <p className={cn("font-semibold", CLASSE_DO_TESTE[resultado.estado])}>
+                <p
+                  className={cn(
+                    "font-semibold",
+                    CLASSE_DO_TESTE[resultado.estado],
+                  )}
+                >
                   {resultado.titulo}
                 </p>
                 <p className="text-white/50">{resultado.detalhe}</p>
@@ -262,7 +274,6 @@ function CartaoIntegracao({
           )}
 
           <CarrierCallSummary resumo={resumoChamadas} />
-
         </div>
       </CardContent>
     </Card>
@@ -291,105 +302,98 @@ export default function IntegracoesTransportadoras() {
   }, [linhas]);
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="Integrações de transportadoras"
-          description="Saúde de cada transportadora em uma tela: o que a integração faz, se o cadastro está homologado e se a API responde."
-          icon={Cable}
-          actions={
-            <Button
-              variant="outline"
-              onClick={() => refetch()}
-              disabled={isLoading}
-              className="gap-2"
-            >
-              <RefreshCw className={cn("w-4 h-4", isLoading && "animate-spin")} />
-              Atualizar
+    <div className="space-y-6">
+      <PageHeader
+        title="Integrações de transportadoras"
+        description="Saúde de cada transportadora em uma tela: o que a integração faz, se o cadastro está homologado e se a API responde."
+        icon={Cable}
+        actions={
+          <Button
+            variant="outline"
+            onClick={() => refetch()}
+            disabled={isLoading}
+            className="gap-2"
+          >
+            <RefreshCw className={cn("w-4 h-4", isLoading && "animate-spin")} />
+            Atualizar
+          </Button>
+        }
+      />
+
+      {isError && (
+        <Card className="border-destructive/40 bg-destructive/5">
+          <CardContent className="flex items-start gap-3 py-4">
+            <AlertTriangle className="w-4 h-4 text-destructive mt-0.5" />
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-destructive">
+                Não foi possível carregar as integrações
+              </p>
+              <p className="text-xs text-white/60">{erro}</p>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => refetch()}>
+              Tentar de novo
             </Button>
-          }
+          </CardContent>
+        </Card>
+      )}
+
+      {erroTeste && <p className="text-xs text-destructive">{erroTeste}</p>}
+
+      {isLoading && (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {[0, 1, 2, 3, 4, 5].map((indice) => (
+            <Skeleton key={indice} className="h-64 w-full bg-white/5" />
+          ))}
+        </div>
+      )}
+
+      {!isLoading && linhas.length === 0 && (
+        <EmptyState
+          variant="data"
+          title="Nenhuma transportadora no catálogo"
+          description="O gateway não devolveu nenhuma transportadora. Confira se a função carrier-gateway está publicada."
+          action={{ label: "Atualizar", onClick: () => refetch() }}
         />
+      )}
 
-        {isError && (
-          <Card className="border-destructive/40 bg-destructive/5">
-            <CardContent className="flex items-start gap-3 py-4">
-              <AlertTriangle className="w-4 h-4 text-destructive mt-0.5" />
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-destructive">
-                  Não foi possível carregar as integrações
-                </p>
-                <p className="text-xs text-white/60">{erro}</p>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => refetch()}>
-                Tentar de novo
-              </Button>
-            </CardContent>
-          </Card>
-        )}
+      {!isLoading && linhas.length > 0 && (
+        <>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-white/50">
+            <Badge
+              variant="outline"
+              className="border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+            >
+              {resumo.integradas} integrada(s)
+            </Badge>
+            <Badge variant="outline" className="border-white/15 text-white/60">
+              {resumo.pendentes} pendente(s)
+            </Badge>
+            <span>?ltima carga: {new Date().toLocaleTimeString("pt-BR")}</span>
+          </div>
 
-        {erroTeste && (
-          <p className="text-xs text-destructive">{erroTeste}</p>
-        )}
-
-        {isLoading && (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {[0, 1, 2, 3, 4, 5].map((indice) => (
-              <Skeleton key={indice} className="h-64 w-full bg-white/5" />
+            {linhas.map((linha) => (
+              <CartaoIntegracao
+                key={linha.slug}
+                linha={linha}
+                testando={testando === linha.slug}
+                resultado={resultados[linha.slug]}
+                cep={cep}
+                onCep={setCep}
+                onTestar={() => testarConexao(linha, cep)}
+                resumoChamadas={resumosDeChamadas?.[linha.slug]}
+              />
             ))}
           </div>
-        )}
 
-        {!isLoading && linhas.length === 0 && (
-          <EmptyState
-            variant="data"
-            title="Nenhuma transportadora no catálogo"
-            description="O gateway não devolveu nenhuma transportadora. Confira se a função carrier-gateway está publicada."
-            action={{ label: "Atualizar", onClick: () => refetch() }}
-          />
-        )}
-
-        {!isLoading && linhas.length > 0 && (
-          <>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-white/50">
-              <Badge
-                variant="outline"
-                className="border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-              >
-                {resumo.integradas} integrada(s)
-              </Badge>
-              <Badge variant="outline" className="border-white/15 text-white/60">
-                {resumo.pendentes} pendente(s)
-              </Badge>
-              <span>
-                ?ltima carga:{" "}
-                {new Date().toLocaleTimeString("pt-BR")}
-              </span>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {linhas.map((linha) => (
-                <CartaoIntegracao
-                  key={linha.slug}
-                  linha={linha}
-                  testando={testando === linha.slug}
-                  resultado={resultados[linha.slug]}
-                  cep={cep}
-                  onCep={setCep}
-                  onTestar={() => testarConexao(linha, cep)}
-                  resumoChamadas={resumosDeChamadas?.[linha.slug]}
-                />
-              ))}
-            </div>
-
-            <p className="text-[11px] text-white/40">
-              O teste usa a operação de leitura mais barata de cada integração:
-              resposta 4xx prova que a API respondeu e só recusou o payload de
-              teste. As últimas chamadas e falhas por transportadora vêm do
-              registro de chamadas do gateway (retenção de 30 dias).
-            </p>
-          </>
-        )}
-      </div>
-    </MainLayout>
+          <p className="text-[11px] text-white/40">
+            O teste usa a operação de leitura mais barata de cada integração:
+            resposta 4xx prova que a API respondeu e só recusou o payload de
+            teste. As últimas chamadas e falhas por transportadora vêm do
+            registro de chamadas do gateway (retenção de 30 dias).
+          </p>
+        </>
+      )}
+    </div>
   );
 }

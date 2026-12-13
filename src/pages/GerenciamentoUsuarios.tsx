@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ErrorState } from "@/components/common/ErrorState";
-import { MainLayout } from "@/components/layout/MainLayout";
 import {
   Card,
   CardContent,
@@ -211,323 +210,314 @@ export default function GerenciamentoUsuarios() {
 
   if (!isAdmin) {
     return (
-      <MainLayout>
-        <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
-          <AlertTriangle className="h-16 w-16 text-destructive" />
-          <h1 className="text-2xl font-bold">Acesso Negado</h1>
-          <p className="text-muted-foreground">
-            Você não tem permissão para acessar esta página.
-          </p>
-        </div>
-      </MainLayout>
+      <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
+        <AlertTriangle className="h-16 w-16 text-destructive" />
+        <h1 className="text-2xl font-bold">Acesso Negado</h1>
+        <p className="text-muted-foreground">
+          Você não tem permissão para acessar esta página.
+        </p>
+      </div>
     );
   }
 
   if (isLoading) {
     return (
-      <MainLayout>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      </MainLayout>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
     );
   }
 
   if (isError) {
     return (
-      <MainLayout>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <ErrorState
-            title="Erro ao carregar usuários"
-            description={
-              error?.message ||
-              "Não foi possível carregar os usuários. Tente novamente."
-            }
-            onRetry={() => window.location.reload()}
-            error={error}
-          />
-        </div>
-      </MainLayout>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <ErrorState
+          title="Erro ao carregar usuários"
+          description={
+            error?.message ||
+            "Não foi possível carregar os usuários. Tente novamente."
+          }
+          onRetry={() => window.location.reload()}
+          error={error}
+        />
+      </div>
     );
   }
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
-          <div className="space-y-2">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white flex items-center gap-4 tracking-tighter uppercase italic">
-              <div className="relative group">
-                <div className="absolute -inset-1 bg-gradient-to-r from-primary to-primary/50 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-                <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-white/10 shadow-2xl transition-transform hover:scale-110">
-                  <Users className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
-                </div>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
+        <div className="space-y-2">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white flex items-center gap-4 tracking-tighter uppercase italic">
+            <div className="relative group">
+              <div className="absolute -inset-1 bg-gradient-to-r from-primary to-primary/50 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+              <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-white/10 shadow-2xl transition-transform hover:scale-110">
+                <Users className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
               </div>
-              <div className="flex flex-col">
-                <span className="drop-shadow-2xl">Identity Nexus</span>
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
-                    <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                    <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
-                      Access_Matrix_Online
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
-                    RBAC • GOVERNANÇA • USUÁRIOS
+            </div>
+            <div className="flex flex-col">
+              <span className="drop-shadow-2xl">Identity Nexus</span>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+                  <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
+                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                    Access_Matrix_Online
                   </span>
                 </div>
+                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                  RBAC • GOVERNANÇA • USUÁRIOS
+                </span>
               </div>
-            </h1>
-          </div>
+            </div>
+          </h1>
         </div>
+      </div>
 
-        {/* Stats Cards */}
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Total de Usuários
-              </CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{users?.length || 0}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Administradores
-              </CardTitle>
-              <ShieldCheck className="h-4 w-4 text-primary" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {users?.filter((u) => u.roles.includes("admin")).length || 0}
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Usuários Comuns
-              </CardTitle>
-              <Shield className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {users?.filter((u) => !u.roles.includes("admin")).length || 0}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Users Table */}
+      {/* Stats Cards */}
+      <div className="grid gap-4 md:grid-cols-3">
         <Card>
-          <CardHeader>
-            <CardTitle>Usuários</CardTitle>
-            <CardDescription>
-              Lista de todos os usuários do sistema e suas permissões
-            </CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Total de Usuários
+            </CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {/* Search */}
-            <div className="flex items-center space-x-2 mb-4">
-              <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Buscar por nome ou email..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-
-            {/* Table */}
-            {isLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : (
-              <ResponsiveTable
-                ariaLabel="Usuários do sistema"
-                data={filteredUsers ?? []}
-                keyExtractor={(user) => user.id}
-                emptyState={
-                  <div className="rounded-md border p-8 text-center text-muted-foreground">
-                    Nenhum usuário encontrado
-                  </div>
-                }
-                columns={[
-                  {
-                    key: "nome",
-                    header: "Usuário",
-                    className: "font-medium",
-                    render: (user) => user.full_name || "Sem nome",
-                  },
-                  {
-                    key: "role",
-                    header: "Role",
-                    mobileLabel: "Permissões",
-                    render: (user) => (
-                      <div className="flex flex-wrap gap-1">
-                        {user.roles.length > 0 ? (
-                          user.roles.map((role) => (
-                            <span key={role}>{getRoleBadge(role)}</span>
-                          ))
-                        ) : (
-                          <Badge variant="outline">Sem Role</Badge>
-                        )}
-                      </div>
-                    ),
-                  },
-                  {
-                    key: "email",
-                    header: "Email",
-                    priority: 2,
-                    render: (user) => user.email || "-",
-                  },
-                  {
-                    key: "cargo",
-                    header: "Cargo",
-                    priority: 2,
-                    render: (user) => user.cargo || "-",
-                  },
-                  {
-                    key: "criado",
-                    header: "Criado em",
-                    priority: 3,
-                    render: (user) =>
-                      format(new Date(user.created_at), "dd/MM/yyyy", {
-                        locale: ptBR,
-                      }),
-                  },
-                  {
-                    key: "acoes",
-                    header: "Ações",
-                    headClassName: "text-right",
-                    className: "text-right",
-                    render: (user) => (
-                      <>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleEditRole(user)}
-                        >
-                          <UserCog className="h-4 w-4 mr-1" />
-                          Editar Role
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-destructive hover:text-destructive"
-                          // A edge nao impede o admin de apagar a si
-                          // mesmo, e isso derrubaria o proprio acesso.
-                          disabled={
-                            user.id === usuarioLogado?.id || lgpdErase.isPending
-                          }
-                          title={
-                            user.id === usuarioLogado?.id
-                              ? "Não é possível apagar os seus próprios dados por aqui"
-                              : "Apagar dados do titular (LGPD)"
-                          }
-                          onClick={() => setUsuarioParaApagar(user)}
-                        >
-                          <ShieldOff className="h-4 w-4 mr-1" />
-                          Apagar dados (LGPD)
-                        </Button>
-                      </>
-                    ),
-                  },
-                ]}
-              />
-            )}
+            <div className="text-2xl font-bold">{users?.length || 0}</div>
           </CardContent>
         </Card>
-
-        <ConfirmDialog
-          open={!!usuarioParaApagar}
-          onOpenChange={(aberto) => {
-            if (!aberto) setUsuarioParaApagar(null);
-          }}
-          type="critical"
-          title="Apagar dados do titular (LGPD)"
-          description={
-            usuarioParaApagar
-              ? `Isto apaga o perfil e o acesso de ${usuarioParaApagar.full_name || usuarioParaApagar.email || usuarioParaApagar.id} em definitivo, sem desfazer. A ação fica registrada na auditoria. Digite o e-mail do titular para confirmar.`
-              : ""
-          }
-          requireTyping={usuarioParaApagar?.email || undefined}
-          confirmText="Apagar em definitivo"
-          isLoading={lgpdErase.isPending}
-          onConfirm={handleApagarDadosLgpd}
-        />
-
-        {/* Edit Role Dialog */}
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Editar Role do Usuário</DialogTitle>
-              <DialogDescription>
-                Altere a role de{" "}
-                {selectedUser?.full_name || selectedUser?.email}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label>Role</Label>
-                <Select
-                  value={selectedRole}
-                  onValueChange={(value) => setSelectedRole(value as AppRole)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione uma role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="user">
-                      <div className="flex items-center">
-                        <Shield className="w-4 h-4 mr-2" />
-                        Usuário
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="admin">
-                      <div className="flex items-center">
-                        <ShieldCheck className="w-4 h-4 mr-2" />
-                        Administrador
-                      </div>
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-                <p className="text-sm text-muted-foreground">
-                  {selectedRole === "admin"
-                    ? "Administradores têm acesso total ao sistema"
-                    : "Usuários têm acesso limitado às funcionalidades"}
-                </p>
-              </div>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Administradores
+            </CardTitle>
+            <ShieldCheck className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {users?.filter((u) => u.roles.includes("admin")).length || 0}
             </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
-                Cancelar
-              </Button>
-              <Button
-                onClick={handleSaveRole}
-                disabled={updateRoleMutation.isPending}
-              >
-                {updateRoleMutation.isPending ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Salvando...
-                  </>
-                ) : (
-                  "Salvar"
-                )}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Usuários Comuns
+            </CardTitle>
+            <Shield className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {users?.filter((u) => !u.roles.includes("admin")).length || 0}
+            </div>
+          </CardContent>
+        </Card>
       </div>
-    </MainLayout>
+
+      {/* Users Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Usuários</CardTitle>
+          <CardDescription>
+            Lista de todos os usuários do sistema e suas permissões
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {/* Search */}
+          <div className="flex items-center space-x-2 mb-4">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Buscar por nome ou email..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
+
+          {/* Table */}
+          {isLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          ) : (
+            <ResponsiveTable
+              ariaLabel="Usuários do sistema"
+              data={filteredUsers ?? []}
+              keyExtractor={(user) => user.id}
+              emptyState={
+                <div className="rounded-md border p-8 text-center text-muted-foreground">
+                  Nenhum usuário encontrado
+                </div>
+              }
+              columns={[
+                {
+                  key: "nome",
+                  header: "Usuário",
+                  className: "font-medium",
+                  render: (user) => user.full_name || "Sem nome",
+                },
+                {
+                  key: "role",
+                  header: "Role",
+                  mobileLabel: "Permissões",
+                  render: (user) => (
+                    <div className="flex flex-wrap gap-1">
+                      {user.roles.length > 0 ? (
+                        user.roles.map((role) => (
+                          <span key={role}>{getRoleBadge(role)}</span>
+                        ))
+                      ) : (
+                        <Badge variant="outline">Sem Role</Badge>
+                      )}
+                    </div>
+                  ),
+                },
+                {
+                  key: "email",
+                  header: "Email",
+                  priority: 2,
+                  render: (user) => user.email || "-",
+                },
+                {
+                  key: "cargo",
+                  header: "Cargo",
+                  priority: 2,
+                  render: (user) => user.cargo || "-",
+                },
+                {
+                  key: "criado",
+                  header: "Criado em",
+                  priority: 3,
+                  render: (user) =>
+                    format(new Date(user.created_at), "dd/MM/yyyy", {
+                      locale: ptBR,
+                    }),
+                },
+                {
+                  key: "acoes",
+                  header: "Ações",
+                  headClassName: "text-right",
+                  className: "text-right",
+                  render: (user) => (
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleEditRole(user)}
+                      >
+                        <UserCog className="h-4 w-4 mr-1" />
+                        Editar Role
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:text-destructive"
+                        // A edge nao impede o admin de apagar a si
+                        // mesmo, e isso derrubaria o proprio acesso.
+                        disabled={
+                          user.id === usuarioLogado?.id || lgpdErase.isPending
+                        }
+                        title={
+                          user.id === usuarioLogado?.id
+                            ? "Não é possível apagar os seus próprios dados por aqui"
+                            : "Apagar dados do titular (LGPD)"
+                        }
+                        onClick={() => setUsuarioParaApagar(user)}
+                      >
+                        <ShieldOff className="h-4 w-4 mr-1" />
+                        Apagar dados (LGPD)
+                      </Button>
+                    </>
+                  ),
+                },
+              ]}
+            />
+          )}
+        </CardContent>
+      </Card>
+
+      <ConfirmDialog
+        open={!!usuarioParaApagar}
+        onOpenChange={(aberto) => {
+          if (!aberto) setUsuarioParaApagar(null);
+        }}
+        type="critical"
+        title="Apagar dados do titular (LGPD)"
+        description={
+          usuarioParaApagar
+            ? `Isto apaga o perfil e o acesso de ${usuarioParaApagar.full_name || usuarioParaApagar.email || usuarioParaApagar.id} em definitivo, sem desfazer. A ação fica registrada na auditoria. Digite o e-mail do titular para confirmar.`
+            : ""
+        }
+        requireTyping={usuarioParaApagar?.email || undefined}
+        confirmText="Apagar em definitivo"
+        isLoading={lgpdErase.isPending}
+        onConfirm={handleApagarDadosLgpd}
+      />
+
+      {/* Edit Role Dialog */}
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar Role do Usuário</DialogTitle>
+            <DialogDescription>
+              Altere a role de {selectedUser?.full_name || selectedUser?.email}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Role</Label>
+              <Select
+                value={selectedRole}
+                onValueChange={(value) => setSelectedRole(value as AppRole)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione uma role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="user">
+                    <div className="flex items-center">
+                      <Shield className="w-4 h-4 mr-2" />
+                      Usuário
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="admin">
+                    <div className="flex items-center">
+                      <ShieldCheck className="w-4 h-4 mr-2" />
+                      Administrador
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-sm text-muted-foreground">
+                {selectedRole === "admin"
+                  ? "Administradores têm acesso total ao sistema"
+                  : "Usuários têm acesso limitado às funcionalidades"}
+              </p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleSaveRole}
+              disabled={updateRoleMutation.isPending}
+            >
+              {updateRoleMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Salvando...
+                </>
+              ) : (
+                "Salvar"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

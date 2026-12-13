@@ -1,5 +1,6 @@
 // Etapa 130 — os quatro estados da tela de KanbanEntregas.
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Provedores } from "@/test/estadosDeTela.mock";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
@@ -9,12 +10,6 @@ const estado = vi.hoisted(() => ({
   respostas: {} as Record<string, Resposta | Resposta[]>,
 }));
 
-vi.mock("@/components/layout/MainLayout", async () => {
-  const { Provedores } = await import("@/test/estadosDeTela.mock");
-  // O MainLayout real traz os provedores do app; o duble traz so os que a tela usa.
-  return { MainLayout: Provedores };
-});
-
 vi.mock("@/hooks/auth/useAuth", () => ({
   useAuth: () => ({ user: { id: "u1" }, profile: null, loading: false }),
 }));
@@ -23,7 +18,8 @@ vi.mock("@/integrations/supabase/client", async () => {
   const { dubleDoSupabase } = await import("@/test/estadosDeTela.mock");
   return {
     supabase: dubleDoSupabase(
-      (estado as { respostas: Record<string, Resposta | Resposta[]> }).respostas,
+      (estado as { respostas: Record<string, Resposta | Resposta[]> })
+        .respostas,
     ),
   };
 });
@@ -51,7 +47,9 @@ function renderizar() {
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter>
-        <KanbanEntregas />
+        <Provedores>
+          <KanbanEntregas />
+        </Provedores>
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -77,8 +75,11 @@ const AUXILIARES = {};
 
 describe("KanbanEntregas: os quatro estados (etapa 130)", () => {
   const antes = () => {
-    for (const chave of Object.keys(estado.respostas)) delete estado.respostas[chave];
-    (globalThis as unknown as { __limparFilaDuble?: () => void }).__limparFilaDuble?.();
+    for (const chave of Object.keys(estado.respostas))
+      delete estado.respostas[chave];
+    (
+      globalThis as unknown as { __limparFilaDuble?: () => void }
+    ).__limparFilaDuble?.();
   };
   beforeEach(antes);
 
@@ -98,7 +99,9 @@ describe("KanbanEntregas: os quatro estados (etapa 130)", () => {
       ...AUXILIARES,
     });
     renderizar();
-    expect(await screen.findByRole("button", { name: /tentar novamente/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: /tentar novamente/i }),
+    ).toBeInTheDocument();
   });
 
   it("vazio mostra as colunas sem cartão", async () => {

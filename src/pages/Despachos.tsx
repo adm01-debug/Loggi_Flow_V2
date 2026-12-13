@@ -1,7 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -322,308 +321,305 @@ export default function Despachos() {
 
   if (isError) {
     return (
-      <MainLayout>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <ErrorState
-            title="Erro ao carregar despachos"
-            detail={error?.message ||
-              "Nao foi possivel carregar a fila de despacho. Tente novamente."}
-            onRetry={() => refetch()}
-            error={error}
-          />
-        </div>
-      </MainLayout>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <ErrorState
+          title="Erro ao carregar despachos"
+          detail={
+            error?.message ||
+            "Nao foi possivel carregar a fila de despacho. Tente novamente."
+          }
+          onRetry={() => refetch()}
+          error={error}
+        />
+      </div>
     );
   }
 
   return (
-    <MainLayout>
-      <div className="space-y-8 max-w-[1600px] mx-auto pb-12">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
-          <div className="space-y-2">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white flex items-center gap-4 tracking-tighter uppercase italic">
-              <div className="relative group">
-                <div className="absolute -inset-1 bg-gradient-to-r from-primary to-primary/50 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-                <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-white/10 shadow-2xl transition-transform hover:scale-110">
-                  <Package className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
-                </div>
+    <div className="space-y-8 max-w-[1600px] mx-auto pb-12">
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between px-2">
+        <div className="space-y-2">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-white flex items-center gap-4 tracking-tighter uppercase italic">
+            <div className="relative group">
+              <div className="absolute -inset-1 bg-gradient-to-r from-primary to-primary/50 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+              <div className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-black border border-white/10 shadow-2xl transition-transform hover:scale-110">
+                <Package className="w-8 h-8 sm:w-10 sm:h-10 text-primary animate-pulse" />
               </div>
-              <div className="flex flex-col">
-                <span className="drop-shadow-2xl">Expedição</span>
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
-                    <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                    <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
-                      Live_Nexus
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
-                    BOX → NF → DESPACHO
+            </div>
+            <div className="flex flex-col">
+              <span className="drop-shadow-2xl">Expedição</span>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+                  <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
+                  <span className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">
+                    Live_Nexus
                   </span>
                 </div>
+                <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
+                  BOX → NF → DESPACHO
+                </span>
               </div>
-            </h1>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => refetch()}
-              className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[11px] gap-3 hover:bg-white/5 transition-all group"
-            >
-              <RefreshCw className="w-4 h-4 group-hover:rotate-180 transition-transform duration-700 text-primary" />
-              Sincronizar
-            </Button>
-          </div>
+            </div>
+          </h1>
         </div>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => refetch()}
+            className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[11px] gap-3 hover:bg-white/5 transition-all group"
+          >
+            <RefreshCw className="w-4 h-4 group-hover:rotate-180 transition-transform duration-700 text-primary" />
+            Sincronizar
+          </Button>
+        </div>
+      </div>
 
-        {/* Tactical Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 px-2">
+      {/* Tactical Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 px-2">
+        {columns.map((col) => {
+          const config = statusConfig[col];
+          const statsKeyMap: Record<string, keyof typeof stats> = {
+            pronto_despacho: "prontos",
+            cotacao_frete: "cotacao",
+            nf_emitida: "nfEmitida",
+            despachado: "despachados",
+          };
+          const count = stats[statsKeyMap[col] ?? "despachados"];
+          return (
+            <div
+              key={col}
+              className={cn(
+                "group relative overflow-hidden p-6 rounded-[2rem] border-2 backdrop-blur-3xl transition-all hover:scale-[1.02]",
+                config.color,
+              )}
+            >
+              <div className="absolute top-0 right-0 w-32 h-32 bg-current opacity-5 rounded-full -mr-16 -mt-16 blur-3xl group-hover:opacity-10 transition-opacity" />
+              <div className="relative z-10">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-3 rounded-2xl bg-black/20 backdrop-blur-xl">
+                    <config.icon className="w-6 h-6" />
+                  </div>
+                  <span className="text-4xl font-black tracking-tighter tabular-nums italic">
+                    {count}
+                  </span>
+                </div>
+                <p className="text-[10px] font-black uppercase tracking-[0.4em] opacity-60">
+                  {config.label}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="px-2">
+        <FilterBar
+          search={filters.search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Filtro de protocolo..."
+          status={filters.status}
+          onStatusChange={setStatus}
+          statusOptions={filterConfig.status?.options}
+          hasActiveFilters={hasActiveFilters}
+          onClearFilters={clearFilters}
+          totalFiltered={totalFiltered}
+          totalOriginal={totalOriginal}
+        />
+      </div>
+
+      <div className="flex items-center gap-3 px-6 py-4 rounded-[2rem] bg-amber-500/5 border border-amber-500/10 mx-2 backdrop-blur-sm">
+        <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 animate-pulse" />
+        <p className="text-[10px] font-black uppercase tracking-widest text-amber-500/80">
+          Protocolo de Segurança:{" "}
+          <span className="text-white underline decoration-amber-500/30 underline-offset-4">
+            NF de Remessa obrigatória
+          </span>{" "}
+          para transição final de despacho.
+        </p>
+      </div>
+
+      {isLoading && (
+        <div className="flex flex-col items-center justify-center py-32 space-y-4">
+          <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+          <p className="text-[10px] font-black text-primary uppercase tracking-[0.5em]">
+            Carregando Malha Logística...
+          </p>
+        </div>
+      )}
+      {!isLoading && despachos.length === 0 && (
+        // Etapa 130: tela sem nenhum despacho explica o caminho em vez de mostrar 4 colunas vazias.
+        <div className="px-2">
+          <EmptyStateGuide
+            icon={Send}
+            title="Nenhum despacho aguardando"
+            description="Toda entrega pronta para sair aparece aqui, separada por etapa. Comece registrando uma coleta para ter o que despachar."
+            link={{ label: "Ir para as coletas", to: "/coletas" }}
+          />
+        </div>
+      )}
+      {!isLoading && despachos.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-2">
           {columns.map((col) => {
             const config = statusConfig[col];
-            const statsKeyMap: Record<string, keyof typeof stats> = {
-              pronto_despacho: "prontos",
-              cotacao_frete: "cotacao",
-              nf_emitida: "nfEmitida",
-              despachado: "despachados",
-            };
-            const count = stats[statsKeyMap[col] ?? "despachados"];
+            const items = getColumnItems(col);
             return (
-              <div
-                key={col}
-                className={cn(
-                  "group relative overflow-hidden p-6 rounded-[2rem] border-2 backdrop-blur-3xl transition-all hover:scale-[1.02]",
-                  config.color,
-                )}
-              >
-                <div className="absolute top-0 right-0 w-32 h-32 bg-current opacity-5 rounded-full -mr-16 -mt-16 blur-3xl group-hover:opacity-10 transition-opacity" />
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-3 rounded-2xl bg-black/20 backdrop-blur-xl">
-                      <config.icon className="w-6 h-6" />
+              <div key={col} className="flex flex-col gap-5 min-h-[600px]">
+                <div
+                  className={cn(
+                    "p-5 rounded-[2rem] flex items-center justify-between shadow-2xl border-2 backdrop-blur-xl",
+                    config.color,
+                  )}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-xl bg-black/20">
+                      <config.icon className="w-5 h-5" />
                     </div>
-                    <span className="text-4xl font-black tracking-tighter tabular-nums italic">
-                      {count}
+                    <span className="font-black uppercase tracking-[0.3em] text-[11px] italic">
+                      {config.label}
                     </span>
                   </div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.4em] opacity-60">
-                    {config.label}
-                  </p>
+                  <Badge
+                    variant="outline"
+                    className="bg-black/40 text-white border-white/10 font-black px-3 py-1 rounded-full text-xs"
+                  >
+                    {items.length}
+                  </Badge>
+                </div>
+
+                <div className="flex-1 space-y-4">
+                  <AnimatePresence mode="popLayout">
+                    {items.map((item) => (
+                      <motion.div
+                        key={item.id}
+                        layout
+                        initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.9 }}
+                        whileHover={{ y: -5 }}
+                        className="group relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-card/40 to-card/20 border border-white/5 backdrop-blur-xl shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all cursor-pointer p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Abrir detalhes do despacho ${item.id}`}
+                        onClick={() => handleOpenDetails(item)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            handleOpenDetails(item);
+                          }
+                        }}
+                      >
+                        <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="p-2 rounded-full bg-primary/10 text-primary">
+                            <Activity className="w-4 h-4" />
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 mb-4">
+                          <span className="px-3 py-1 rounded-lg bg-black/40 border border-white/5 text-[10px] font-black text-primary tracking-widest uppercase">
+                            #{item.numero_entrega.slice(-6)}
+                          </span>
+                          {item.box_alocado && (
+                            <span className="text-[10px] font-black text-white/30 uppercase tracking-widest flex items-center gap-1">
+                              <LayoutGrid className="w-3 h-3" /> BOX_
+                              {item.box_alocado}
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="font-black text-lg tracking-tighter uppercase italic text-white group-hover:text-primary transition-colors truncate mb-1">
+                          {item.cliente}
+                        </h3>
+
+                        {item.tags && item.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 mb-3">
+                            {item.tags.map((tag, idx) => (
+                              <span
+                                key={idx}
+                                className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/20 text-[8px] font-black text-primary uppercase tracking-tighter border border-primary/30"
+                              >
+                                <Tag className="w-2 h-2" /> {tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        <p className="text-[11px] font-medium text-white/40 truncate flex items-center gap-2 mb-4">
+                          <MapPin className="w-3 h-3 text-primary/50" />{" "}
+                          {item.destino}
+                        </p>
+
+                        <div className="flex items-center justify-between pt-4 border-t border-white/5">
+                          <div className="flex gap-2">
+                            {item.nf_remessa ? (
+                              <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-[8px] font-black uppercase tracking-widest">
+                                NF_LINKED
+                              </Badge>
+                            ) : (
+                              <Badge className="bg-white/5 text-white/30 border-white/10 text-[8px] font-black uppercase tracking-widest">
+                                NF_PENDING
+                              </Badge>
+                            )}
+                          </div>
+
+                          {col !== "despachado" && proximoDestinoUnico(col) && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              disabled={moveToNextMutation.isPending}
+                              className="h-9 px-4 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all font-black text-[10px] uppercase tracking-widest gap-2 group/btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                moveToNext(item);
+                              }}
+                            >
+                              PROSSEGUIR
+                              <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
+                            </Button>
+                          )}
+                        </div>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+
+                  {items.length === 0 && (
+                    <div className="flex flex-col items-center justify-center py-20 bg-white/5 rounded-[2.5rem] border-2 border-dashed border-white/5">
+                      <History className="w-10 h-10 text-white/10 mb-3" />
+                      <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em]">
+                        Fila Limpa
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             );
           })}
         </div>
+      )}
 
-        <div className="px-2">
-          <FilterBar
-            search={filters.search}
-            onSearchChange={setSearch}
-            searchPlaceholder="Filtro de protocolo..."
-            status={filters.status}
-            onStatusChange={setStatus}
-            statusOptions={filterConfig.status?.options}
-            hasActiveFilters={hasActiveFilters}
-            onClearFilters={clearFilters}
-            totalFiltered={totalFiltered}
-            totalOriginal={totalOriginal}
-          />
-        </div>
+      <ExpeditionDetailsDialog
+        open={detailsOpen}
+        onOpenChange={setDetailsOpen}
+        delivery={selectedItem}
+        statusConfig={
+          statusConfig as unknown as Record<
+            string,
+            { color: string; label: string; icon: LucideIcon }
+          >
+        }
+        onStatusUpdate={() => {
+          refetch();
+        }}
+      />
 
-        <div className="flex items-center gap-3 px-6 py-4 rounded-[2rem] bg-amber-500/5 border border-amber-500/10 mx-2 backdrop-blur-sm">
-          <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 animate-pulse" />
-          <p className="text-[10px] font-black uppercase tracking-widest text-amber-500/80">
-            Protocolo de Segurança:{" "}
-            <span className="text-white underline decoration-amber-500/30 underline-offset-4">
-              NF de Remessa obrigatória
-            </span>{" "}
-            para transição final de despacho.
-          </p>
-        </div>
-
-        {isLoading && (
-          <div className="flex flex-col items-center justify-center py-32 space-y-4">
-            <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-            <p className="text-[10px] font-black text-primary uppercase tracking-[0.5em]">
-              Carregando Malha Logística...
-            </p>
-          </div>
-        )}
-        {!isLoading && despachos.length === 0 && (
-          // Etapa 130: tela sem nenhum despacho explica o caminho em vez de mostrar 4 colunas vazias.
-          <div className="px-2">
-            <EmptyStateGuide
-              icon={Send}
-              title="Nenhum despacho aguardando"
-              description="Toda entrega pronta para sair aparece aqui, separada por etapa. Comece registrando uma coleta para ter o que despachar."
-              link={{ label: "Ir para as coletas", to: "/coletas" }}
-            />
-          </div>
-        )}
-        {!isLoading && despachos.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-2">
-            {columns.map((col) => {
-              const config = statusConfig[col];
-              const items = getColumnItems(col);
-              return (
-                <div key={col} className="flex flex-col gap-5 min-h-[600px]">
-                  <div
-                    className={cn(
-                      "p-5 rounded-[2rem] flex items-center justify-between shadow-2xl border-2 backdrop-blur-xl",
-                      config.color,
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-xl bg-black/20">
-                        <config.icon className="w-5 h-5" />
-                      </div>
-                      <span className="font-black uppercase tracking-[0.3em] text-[11px] italic">
-                        {config.label}
-                      </span>
-                    </div>
-                    <Badge
-                      variant="outline"
-                      className="bg-black/40 text-white border-white/10 font-black px-3 py-1 rounded-full text-xs"
-                    >
-                      {items.length}
-                    </Badge>
-                  </div>
-
-                  <div className="flex-1 space-y-4">
-                    <AnimatePresence mode="popLayout">
-                      {items.map((item) => (
-                        <motion.div
-                          key={item.id}
-                          layout
-                          initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, scale: 0.9 }}
-                          whileHover={{ y: -5 }}
-                          className="group relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-card/40 to-card/20 border border-white/5 backdrop-blur-xl shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all cursor-pointer p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                          role="button"
-                          tabIndex={0}
-                          aria-label={`Abrir detalhes do despacho ${item.id}`}
-                          onClick={() => handleOpenDetails(item)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              handleOpenDetails(item);
-                            }
-                          }}
-                        >
-                          <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <div className="p-2 rounded-full bg-primary/10 text-primary">
-                              <Activity className="w-4 h-4" />
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-3 mb-4">
-                            <span className="px-3 py-1 rounded-lg bg-black/40 border border-white/5 text-[10px] font-black text-primary tracking-widest uppercase">
-                              #{item.numero_entrega.slice(-6)}
-                            </span>
-                            {item.box_alocado && (
-                              <span className="text-[10px] font-black text-white/30 uppercase tracking-widest flex items-center gap-1">
-                                <LayoutGrid className="w-3 h-3" /> BOX_
-                                {item.box_alocado}
-                              </span>
-                            )}
-                          </div>
-
-                          <h3 className="font-black text-lg tracking-tighter uppercase italic text-white group-hover:text-primary transition-colors truncate mb-1">
-                            {item.cliente}
-                          </h3>
-
-                          {item.tags && item.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 mb-3">
-                              {item.tags.map((tag, idx) => (
-                                <span
-                                  key={idx}
-                                  className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/20 text-[8px] font-black text-primary uppercase tracking-tighter border border-primary/30"
-                                >
-                                  <Tag className="w-2 h-2" /> {tag}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-
-                          <p className="text-[11px] font-medium text-white/40 truncate flex items-center gap-2 mb-4">
-                            <MapPin className="w-3 h-3 text-primary/50" />{" "}
-                            {item.destino}
-                          </p>
-
-                          <div className="flex items-center justify-between pt-4 border-t border-white/5">
-                            <div className="flex gap-2">
-                              {item.nf_remessa ? (
-                                <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-[8px] font-black uppercase tracking-widest">
-                                  NF_LINKED
-                                </Badge>
-                              ) : (
-                                <Badge className="bg-white/5 text-white/30 border-white/10 text-[8px] font-black uppercase tracking-widest">
-                                  NF_PENDING
-                                </Badge>
-                              )}
-                            </div>
-
-                            {col !== "despachado" &&
-                              proximoDestinoUnico(col) && (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  disabled={moveToNextMutation.isPending}
-                                  className="h-9 px-4 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all font-black text-[10px] uppercase tracking-widest gap-2 group/btn"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    moveToNext(item);
-                                  }}
-                                >
-                                  PROSSEGUIR
-                                  <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
-                                </Button>
-                              )}
-                          </div>
-                        </motion.div>
-                      ))}
-                    </AnimatePresence>
-
-                    {items.length === 0 && (
-                      <div className="flex flex-col items-center justify-center py-20 bg-white/5 rounded-[2.5rem] border-2 border-dashed border-white/5">
-                        <History className="w-10 h-10 text-white/10 mb-3" />
-                        <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em]">
-                          Fila Limpa
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        <ExpeditionDetailsDialog
-          open={detailsOpen}
-          onOpenChange={setDetailsOpen}
-          delivery={selectedItem}
-          statusConfig={
-            statusConfig as unknown as Record<
-              string,
-              { color: string; label: string; icon: LucideIcon }
-            >
-          }
-          onStatusUpdate={() => {
-            refetch();
-          }}
-        />
-
-        <ConfirmDialog
-          open={!!confirmItem}
-          onOpenChange={(open) => !open && setConfirmItem(null)}
-          title="AUTORIZAR DESPACHO FINAL"
-          description={`Confirmar saída do material ${confirmItem?.numero_entrega}? Esta ação é irreversível e registrará o timestamp de saída na malha logistica.`}
-          onConfirm={confirmDispatch}
-          isLoading={confirmDispatchMutation.isPending}
-        />
-      </div>
-    </MainLayout>
+      <ConfirmDialog
+        open={!!confirmItem}
+        onOpenChange={(open) => !open && setConfirmItem(null)}
+        title="AUTORIZAR DESPACHO FINAL"
+        description={`Confirmar saída do material ${confirmItem?.numero_entrega}? Esta ação é irreversível e registrará o timestamp de saída na malha logistica.`}
+        onConfirm={confirmDispatch}
+        isLoading={confirmDispatchMutation.isPending}
+      />
+    </div>
   );
 }

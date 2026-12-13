@@ -35,7 +35,6 @@ import {
   Copy,
 } from "lucide-react";
 import { z } from "zod";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -315,7 +314,8 @@ export default function Clientes() {
         horario_entrega: d.horario_entrega || null,
         restricoes_entrega: d.restricoes_entrega || null,
         rte_customer_id: d.rte_customer_id ? Number(d.rte_customer_id) : null,
-        rodonaves_atende: d.rodonaves_atende === "" ? null : d.rodonaves_atende === "sim",
+        rodonaves_atende:
+          d.rodonaves_atende === "" ? null : d.rodonaves_atende === "sim",
         rodonaves_unidade: d.rodonaves_unidade || null,
         cobertura_consultada_em: d.cobertura_consultada_em || null,
       });
@@ -508,21 +508,23 @@ export default function Clientes() {
 
   if (error)
     return (
-      <MainLayout>
+      <>
         <div className="flex min-h-[60vh] items-center justify-center">
           <ErrorState
             title="Erro ao carregar clientes"
-            detail={error?.message ||
-              "Não foi possível carregar clientes. Tente novamente."}
+            detail={
+              error?.message ||
+              "Não foi possível carregar clientes. Tente novamente."
+            }
             onRetry={() => refetch()}
             error={error}
           />
         </div>
-      </MainLayout>
+      </>
     );
 
   return (
-    <MainLayout>
+    <>
       <div className="space-y-8 max-w-[1600px] mx-auto pb-12 p-6">
         {showConfetti && (
           <Confetti
@@ -810,7 +812,9 @@ export default function Clientes() {
                           }
                         >
                           <MapPin className="w-3 h-3" />
-                          {c.rodonaves_atende ? "Rodonaves atende" : "Fora da malha RTE"}
+                          {c.rodonaves_atende
+                            ? "Rodonaves atende"
+                            : "Fora da malha RTE"}
                         </div>
                       )}
                     {c.cnpj && (
@@ -962,7 +966,10 @@ export default function Clientes() {
         open={dlgEdit}
         onOpenChange={(open) => (open ? setDlgEdit() : setDlgEditFechar())}
       >
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" {...guardEditar}>
+        <DialogContent
+          className="max-w-2xl max-h-[90vh] overflow-y-auto"
+          {...guardEditar}
+        >
           <DialogHeader>
             <DialogTitle>Editar Cliente</DialogTitle>
           </DialogHeader>
@@ -1124,6 +1131,6 @@ export default function Clientes() {
           />
         </ImportDialogContent>
       </ImportDialog>
-    </MainLayout>
+    </>
   );
 }

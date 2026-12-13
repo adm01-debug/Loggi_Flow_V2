@@ -1,4 +1,3 @@
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -119,104 +118,102 @@ export default function GestaoMelhorEnvio() {
   );
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <Breadcrumbs
-          items={[{ label: "Integrações" }, { label: "Melhor Envio" }]}
-        />
+    <div className="space-y-6">
+      <Breadcrumbs
+        items={[{ label: "Integrações" }, { label: "Melhor Envio" }]}
+      />
 
-        <PageHeader
-          as="h1"
-          title="Melhor Envio"
-          description="Integração completa com a plataforma Melhor Envio — Cotação, Etiquetas, Rastreamento e mais"
-          icon={Package2}
-        />
+      <PageHeader
+        as="h1"
+        title="Melhor Envio"
+        description="Integração completa com a plataforma Melhor Envio — Cotação, Etiquetas, Rastreamento e mais"
+        icon={Package2}
+      />
 
-        <div className="flex items-center gap-3 mb-2">
-          <Badge
-            variant={ambiente === "producao" ? "default" : "outline"}
-            className="text-xs"
-            title="Definido no servidor (MELHOR_ENVIO_SANDBOX)"
-          >
-            {AMBIENTE_BADGE[ambiente]}
-          </Badge>
-          {ambiente === "producao" && (
-            <span className="text-xs text-destructive font-medium">
-              Ações terão efeito real!
-            </span>
-          )}
-        </div>
-
-        <p className="text-xs text-muted-foreground">
-          💡 Dica: Use Alt+1 a Alt+8 para alternar abas rapidamente
-        </p>
-
-        <Tabs
-          value={activeTab}
-          onValueChange={setActiveTab}
-          className="space-y-4"
+      <div className="flex items-center gap-3 mb-2">
+        <Badge
+          variant={ambiente === "producao" ? "default" : "outline"}
+          className="text-xs"
+          title="Definido no servidor (MELHOR_ENVIO_SANDBOX)"
         >
-          <TabsList className="flex-wrap h-auto gap-1">
-            <TabsTrigger value="cotacao">
-              <Calculator className="w-4 h-4 mr-1" />
-              Cotação
-            </TabsTrigger>
-            <TabsTrigger value="carrinho">
-              <ShoppingCart className="w-4 h-4 mr-1" />
-              Carrinho
-            </TabsTrigger>
-            <TabsTrigger value="etiquetas">
-              <Tag className="w-4 h-4 mr-1" />
-              Etiquetas
-            </TabsTrigger>
-            <TabsTrigger value="rastreamento">
-              <MapPin className="w-4 h-4 mr-1" />
-              Rastreamento
-            </TabsTrigger>
-            <TabsTrigger value="transportadoras">
-              <Truck className="w-4 h-4 mr-1" />
-              Transportadoras
-            </TabsTrigger>
-            <TabsTrigger value="usuario">
-              <User className="w-4 h-4 mr-1" />
-              Minha Conta
-            </TabsTrigger>
-            <TabsTrigger value="lojas">
-              <Store className="w-4 h-4 mr-1" />
-              Lojas
-            </TabsTrigger>
-            <TabsTrigger value="webhooks">
-              <Webhook className="w-4 h-4 mr-1" />
-              Webhooks
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="cotacao">
-            <MECotacaoPanel />
-          </TabsContent>
-          <TabsContent value="carrinho">
-            <MECarrinhoPanel />
-          </TabsContent>
-          <TabsContent value="etiquetas">
-            <MEEtiquetasPanel />
-          </TabsContent>
-          <TabsContent value="rastreamento">
-            <MERastreamentoPanel />
-          </TabsContent>
-          <TabsContent value="transportadoras">
-            <METransportadorasPanel />
-          </TabsContent>
-          <TabsContent value="usuario">
-            <MEUsuarioPanel />
-          </TabsContent>
-          <TabsContent value="lojas">
-            <MELojasPanel />
-          </TabsContent>
-          <TabsContent value="webhooks">
-            <MEWebhookPanel />
-          </TabsContent>
-        </Tabs>
+          {AMBIENTE_BADGE[ambiente]}
+        </Badge>
+        {ambiente === "producao" && (
+          <span className="text-xs text-destructive font-medium">
+            Ações terão efeito real!
+          </span>
+        )}
       </div>
-    </MainLayout>
+
+      <p className="text-xs text-muted-foreground">
+        💡 Dica: Use Alt+1 a Alt+8 para alternar abas rapidamente
+      </p>
+
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="space-y-4"
+      >
+        <TabsList className="flex-wrap h-auto gap-1">
+          <TabsTrigger value="cotacao">
+            <Calculator className="w-4 h-4 mr-1" />
+            Cotação
+          </TabsTrigger>
+          <TabsTrigger value="carrinho">
+            <ShoppingCart className="w-4 h-4 mr-1" />
+            Carrinho
+          </TabsTrigger>
+          <TabsTrigger value="etiquetas">
+            <Tag className="w-4 h-4 mr-1" />
+            Etiquetas
+          </TabsTrigger>
+          <TabsTrigger value="rastreamento">
+            <MapPin className="w-4 h-4 mr-1" />
+            Rastreamento
+          </TabsTrigger>
+          <TabsTrigger value="transportadoras">
+            <Truck className="w-4 h-4 mr-1" />
+            Transportadoras
+          </TabsTrigger>
+          <TabsTrigger value="usuario">
+            <User className="w-4 h-4 mr-1" />
+            Minha Conta
+          </TabsTrigger>
+          <TabsTrigger value="lojas">
+            <Store className="w-4 h-4 mr-1" />
+            Lojas
+          </TabsTrigger>
+          <TabsTrigger value="webhooks">
+            <Webhook className="w-4 h-4 mr-1" />
+            Webhooks
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="cotacao">
+          <MECotacaoPanel />
+        </TabsContent>
+        <TabsContent value="carrinho">
+          <MECarrinhoPanel />
+        </TabsContent>
+        <TabsContent value="etiquetas">
+          <MEEtiquetasPanel />
+        </TabsContent>
+        <TabsContent value="rastreamento">
+          <MERastreamentoPanel />
+        </TabsContent>
+        <TabsContent value="transportadoras">
+          <METransportadorasPanel />
+        </TabsContent>
+        <TabsContent value="usuario">
+          <MEUsuarioPanel />
+        </TabsContent>
+        <TabsContent value="lojas">
+          <MELojasPanel />
+        </TabsContent>
+        <TabsContent value="webhooks">
+          <MEWebhookPanel />
+        </TabsContent>
+      </Tabs>
+    </div>
   );
 }
