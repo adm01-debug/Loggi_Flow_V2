@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -114,62 +115,57 @@ export function RTESLOReportPanel({
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="text-muted-foreground">
-                  <tr>
-                    <th scope="col" className="py-2 pr-3 font-medium">
-                      Dia
-                    </th>
-                    <th scope="col" className="py-2 pr-3 font-medium">
-                      Gateway
-                    </th>
-                    <th scope="col" className="py-2 pr-3 font-medium">
-                      Uptime
-                    </th>
-                    <th scope="col" className="py-2 pr-3 font-medium">
-                      P95
-                    </th>
-                    <th scope="col" className="py-2 pr-3 font-medium">
-                      Budget
-                    </th>
-                    <th scope="col" className="py-2 font-medium">
-                      Status
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibleRows.map((row) => (
-                    <tr
-                      key={`${row.day}-${row.gateway}`}
-                      className="border-t border-border"
+            <ResponsiveTable
+              ariaLabel="Conformidade diária de SLO por gateway"
+              data={visibleRows}
+              keyExtractor={(row) => `${row.day}-${row.gateway}`}
+              columns={[
+                { key: "dia", header: "Dia", priority: 1, render: (row) => row.day },
+                {
+                  key: "gateway",
+                  header: "Gateway",
+                  priority: 1,
+                  render: (row) => labels[row.gateway] ?? row.gateway,
+                },
+                {
+                  key: "uptime",
+                  header: "Uptime",
+                  priority: 2,
+                  className: "text-right",
+                  headClassName: "text-right",
+                  render: (row) => `${row.uptimePct.toFixed(1)}%`,
+                },
+                {
+                  key: "p95",
+                  header: "P95",
+                  priority: 2,
+                  className: "text-right",
+                  headClassName: "text-right",
+                  render: (row) => `${row.p95LatencyMs}ms`,
+                },
+                {
+                  key: "budget",
+                  header: "Budget",
+                  priority: 2,
+                  className: "text-right",
+                  headClassName: "text-right",
+                  render: (row) => `${row.errorBudgetUsedPct.toFixed(1)}%`,
+                },
+                {
+                  key: "status",
+                  header: "Status",
+                  priority: 1,
+                  render: (row) => (
+                    <Badge
+                      variant="outline"
+                      className={cn("text-[10px]", STATUS_TONE[row.status])}
                     >
-                      <td className="py-2 pr-3 text-foreground">{row.day}</td>
-                      <td className="py-2 pr-3 text-muted-foreground">
-                        {labels[row.gateway] ?? row.gateway}
-                      </td>
-                      <td className="py-2 pr-3 text-muted-foreground">
-                        {row.uptimePct.toFixed(1)}%
-                      </td>
-                      <td className="py-2 pr-3 text-muted-foreground">
-                        {row.p95LatencyMs}ms
-                      </td>
-                      <td className="py-2 pr-3 text-muted-foreground">
-                        {row.errorBudgetUsedPct.toFixed(1)}%
-                      </td>
-                      <td className="py-2">
-                        <Badge
-                          variant="outline"
-                          className={cn("text-[10px]", STATUS_TONE[row.status])}
-                        >
-                          {STATUS_LABEL[row.status]}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      {STATUS_LABEL[row.status]}
+                    </Badge>
+                  ),
+                },
+              ]}
+            />
 
             {report.rows.length > 12 && (
               <Button

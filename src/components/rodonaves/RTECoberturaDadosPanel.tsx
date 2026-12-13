@@ -4,6 +4,7 @@ import { AlertTriangle, Loader2, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { supabase } from "@/integrations/supabase/client";
 import {
   INDICADORES,
@@ -128,42 +129,43 @@ export function RTECoberturaDadosPanel() {
               })}
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="text-left text-muted-foreground">
-                    <th className="py-2 pr-3 font-medium">Transportadora</th>
-                    <th className="py-2 pr-3 font-medium">Envios</th>
-                    {INDICADORES.map((indicador) => (
-                      <th key={indicador} className="py-2 pr-3 font-medium">
-                        {ROTULO_COBERTURA[indicador]}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {resumo.linhas.map((linha) => (
-                    <tr key={linha.transportadora} className="border-t border-border/40">
-                      <td className="py-2 pr-3">{linha.transportadora}</td>
-                      <td className="py-2 pr-3 tabular-nums">{linha.total}</td>
-                      {INDICADORES.map((indicador) => {
-                        const valor = linha.percentuais[indicador];
-                        return (
-                          <td key={indicador} className="py-2 pr-3">
-                            <Badge
-                              variant="outline"
-                              className={`text-[10px] tabular-nums ${corDoPercentual(valor, indicador)}`}
-                            >
-                              {valor === null ? "—" : `${valor}%`}
-                            </Badge>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ResponsiveTable
+              ariaLabel="Cobertura de dados por transportadora"
+              data={resumo.linhas}
+              keyExtractor={(linha) => linha.transportadora}
+              columns={[
+                {
+                  key: "transportadora",
+                  header: "Transportadora",
+                  priority: 1,
+                  render: (linha) => linha.transportadora,
+                },
+                {
+                  key: "envios",
+                  header: "Envios",
+                  priority: 1,
+                  className: "text-right tabular-nums",
+                  headClassName: "text-right",
+                  render: (linha) => linha.total,
+                },
+                ...INDICADORES.map((indicador) => ({
+                  key: indicador,
+                  header: ROTULO_COBERTURA[indicador],
+                  priority: 2 as const,
+                  render: (linha: (typeof resumo.linhas)[number]) => {
+                    const valor = linha.percentuais[indicador];
+                    return (
+                      <Badge
+                        variant="outline"
+                        className={`text-[10px] tabular-nums ${corDoPercentual(valor, indicador)}`}
+                      >
+                        {valor === null ? "—" : `${valor}%`}
+                      </Badge>
+                    );
+                  },
+                })),
+              ]}
+            />
             <p className="text-[11px] text-muted-foreground">
               Base: envios nao cancelados (ultimos {LIMITE_ENVIOS}). Frete cobrado so conta valor acima de zero.
             </p>
