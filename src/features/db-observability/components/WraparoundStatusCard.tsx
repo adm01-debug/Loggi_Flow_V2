@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -75,65 +76,40 @@ export function WraparoundStatusCard() {
           }
           return (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-xs text-muted-foreground">
-                    <th className="p-2">Tabela</th>
-                    <th className="p-2">Idade XID</th>
-                    <th className="p-2">% do limite</th>
-                    <th className="p-2">Tamanho</th>
-                    <th className="p-2">Último autovacuum</th>
-                    <th className="p-2">Severidade</th>
-                    <th className="p-2">Ação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.map((row) => (
-                    <tr
-                      key={`${row.schema_name}.${row.table_name}`}
-                      className="border-b"
-                    >
-                      <td className="p-2 font-mono text-xs">
-                        {row.schema_name}.{row.table_name}
-                      </td>
-                      <td className="p-2 tabular-nums">
-                        {row.xid_age.toLocaleString("pt-BR")}
-                      </td>
-                      <td className="p-2 tabular-nums">
-                        {row.pct_towards_wraparound}%
-                      </td>
-                      <td className="p-2 tabular-nums">
-                        {formatBytes(row.table_size_bytes)}
-                      </td>
-                      <td className="p-2 text-xs text-muted-foreground">
-                        {row.last_autovacuum
-                          ? new Date(row.last_autovacuum).toLocaleString("pt-BR")
-                          : "nunca"}
-                      </td>
-                      <td className="p-2">
-                        <Badge variant={severityVariant(row.severity)}>
-                          {row.severity}
-                        </Badge>
-                      </td>
-                      <td className="p-2">
-                        {row.severity !== "ok" ? (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="gap-1 h-7"
-                            onClick={() => copy(row.recommendation)}
-                          >
-                            <Copy className="h-3 w-3" />
-                            Copiar
-                          </Button>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <ResponsiveTable
+                data={data}
+                keyExtractor={(row) => `${row.schema_name}.${row.table_name}`}
+                ariaLabel="Risco de wraparound de transação"
+                columns={[
+                  { key: "tabela", header: "Tabela", priority: 1, className: "font-mono text-xs", render: (row) => <>{row.schema_name}.{row.table_name}</> },
+                  { key: "xid", header: "Idade XID", priority: 2, mobileLabel: "Idade XID", className: "tabular-nums", render: (row) => <>{row.xid_age.toLocaleString("pt-BR")}</> },
+                  { key: "pct", header: "% do limite", priority: 1, mobileLabel: "% do limite", className: "tabular-nums", render: (row) => <>{row.pct_towards_wraparound}%</> },
+                  { key: "tamanho", header: "Tamanho", priority: 3, mobileLabel: "Tamanho", className: "tabular-nums", render: (row) => <>{formatBytes(row.table_size_bytes)}</> },
+                  {
+                    key: "vacuum", header: "Último autovacuum", priority: 3, mobileLabel: "Último autovacuum", className: "text-xs text-muted-foreground",
+                    render: (row) => <>{row.last_autovacuum ? new Date(row.last_autovacuum).toLocaleString("pt-BR") : "nunca"}</>,
+                  },
+                  { key: "sev", header: "Severidade", priority: 1, render: (row) => <Badge variant={severityVariant(row.severity)}>{row.severity}</Badge> },
+                  {
+                    key: "acao", header: "Ação", priority: 1,
+                    render: (row) =>
+                      row.severity !== "ok" ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="gap-1 h-7"
+                          aria-label={`Copiar comando recomendado para ${row.table_name}`}
+                          onClick={() => copy(row.recommendation)}
+                        >
+                          <Copy className="h-3 w-3" />
+                          Copiar
+                        </Button>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      ),
+                  },
+                ]}
+              />
             </div>
           );
         })()}

@@ -3,14 +3,8 @@ import { AlertTriangle, CheckCircle2, RefreshCw, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
+import type { ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import {
   useSystemIntegrityLogs,
   type ReparoSistema,
@@ -26,38 +20,65 @@ import { formatDateTime } from "@/lib/formatters";
  * mostrava **quais**: o reparo mudava o dado e não deixava rastro visível.
  */
 
-function LinhaReparo({ reparo }: { reparo: ReparoSistema }) {
-  return (
-    <TableRow>
-      <TableCell className="whitespace-nowrap text-sm">
-        {formatDateTime(reparo.criadoEm)}
-      </TableCell>
-      <TableCell className="text-sm font-medium">
+const COLUNAS: ResponsiveColumn<ReparoSistema>[] = [
+  {
+    key: "quando",
+    header: "Quando",
+    priority: 3,
+    mobileLabel: "Quando",
+    className: "whitespace-nowrap text-sm",
+    render: (reparo) => <>{formatDateTime(reparo.criadoEm)}</>,
+  },
+  {
+    key: "tipo",
+    header: "Tipo",
+    priority: 1,
+    className: "text-sm font-medium",
+    render: (reparo) => (
+      <>
         {reparo.tipo}
         <Badge variant="outline" className="ml-2 text-xs">
           {reparo.severidade}
         </Badge>
-      </TableCell>
-      <TableCell className="text-sm">{reparo.descricao}</TableCell>
-      <TableCell className="text-sm">
+      </>
+    ),
+  },
+  {
+    key: "descricao",
+    header: "O que foi feito",
+    priority: 1,
+    className: "text-sm",
+    render: (reparo) => <>{reparo.descricao}</>,
+  },
+  {
+    key: "entidade",
+    header: "Entidade",
+    priority: 2,
+    mobileLabel: "Entidade",
+    className: "text-sm",
+    render: (reparo) => (
+      <>
         {reparo.entidade ?? <span className="text-muted-foreground">—</span>}
         {reparo.entidadeId && (
-          <span className="block text-xs text-muted-foreground">
-            {reparo.entidadeId}
-          </span>
+          <span className="block text-xs text-muted-foreground">{reparo.entidadeId}</span>
         )}
-      </TableCell>
-      <TableCell>
+      </>
+    ),
+  },
+  {
+    key: "resultado",
+    header: "Resultado",
+    priority: 1,
+    render: (reparo) => (
+      <>
         <Badge variant={reparo.sucesso ? "secondary" : "destructive"}>
           {reparo.sucesso ? "OK" : "Falhou"}
         </Badge>
-        {reparo.erro && (
-          <span className="block text-xs text-destructive">{reparo.erro}</span>
-        )}
-      </TableCell>
-    </TableRow>
-  );
-}
+        {reparo.erro && <span className="block text-xs text-destructive">{reparo.erro}</span>}
+      </>
+    ),
+  },
+];
 
 function Vazio({ filtro }: { filtro: FiltroReparo }) {
   const soFalhas = filtro === "falhas";
@@ -186,22 +207,12 @@ export function SystemIntegrityLogsCard() {
         <>
           <Card>
             <CardContent className="p-0 overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Quando</TableHead>
-                    <TableHead>Tipo</TableHead>
-                    <TableHead>O que foi feito</TableHead>
-                    <TableHead>Entidade</TableHead>
-                    <TableHead>Resultado</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {reparos.map((reparo) => (
-                    <LinhaReparo key={reparo.id} reparo={reparo} />
-                  ))}
-                </TableBody>
-              </Table>
+              <ResponsiveTable
+                data={reparos}
+                keyExtractor={(reparo) => String(reparo.id)}
+                columns={COLUNAS}
+                ariaLabel="Reparos de integridade executados"
+              />
             </CardContent>
           </Card>
 
