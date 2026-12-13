@@ -40,6 +40,7 @@ import {
   Brain,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { estadoDaTela } from "@/lib/estadosDeTela";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useEffect, useMemo, useState } from "react";
@@ -153,7 +154,12 @@ export default function CentralRastreamento() {
     }
   }, [searchParams, shipments, navigate, setSearchParams]);
 
-  if (isError) {
+  // Etapa 130: a regra central decide o estado — espera vence erro, para uma
+  // recarga em andamento nao trocar os envios ja carregados por tela de erro.
+  if (
+    estadoDaTela({ isLoading, isError, temItens: shipments.length > 0 }) ===
+    "erro"
+  ) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <ErrorState
