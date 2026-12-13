@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { useMelhorEnvio } from "@/hooks/logistics/useMelhorEnvio";
 import { Truck, Loader2, MapPin, Building2, Info } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ResponsiveTable, type ResponsiveColumn } from '@/components/common/ResponsiveTable';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { TableSkeleton } from '@/components/ui/skeletons';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -57,6 +57,56 @@ export function METransportadorasPanel() {
 
   const UF_LIST = ['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'];
 
+  const colunasTransportadoras = (onDetail: (id: string) => void): ResponsiveColumn<MECompany>[] => [
+    { key: 'id', header: 'ID', priority: 3, mobileLabel: 'ID', render: (r) => r.id },
+    { key: 'nome', header: 'Nome', priority: 1, className: 'font-medium', render: (c) => c.name },
+    {
+      key: 'imagem', header: 'Imagem', priority: 3, mobileLabel: 'Imagem',
+      render: (c) => (c.picture ? <img src={c.picture} alt={c.name} className="h-8" /> : '-'),
+    },
+    {
+      key: 'acoes', header: '', className: 'w-10', headClassName: 'w-10',
+      render: (c) => (
+        <Button variant="ghost" size="icon" aria-label={`Detalhes de ${c.name}`} onClick={() => onDetail(String(c.id))}>
+          <Info className="w-4 h-4" />
+        </Button>
+      ),
+    },
+  ];
+
+  const colunasServicos = (onDetail: (id: string) => void): ResponsiveColumn<MEService>[] => [
+    { key: 'id', header: 'ID', priority: 3, mobileLabel: 'ID', render: (r) => r.id },
+    { key: 'nome', header: 'Nome', priority: 1, className: 'font-medium', render: (s) => s.name },
+    { key: 'transportadora', header: 'Transportadora', priority: 2, mobileLabel: 'Transportadora', render: (s) => s.company?.name || '-' },
+    {
+      key: 'tipo', header: 'Tipo', priority: 2, mobileLabel: 'Tipo',
+      render: (s) => <Badge variant="outline">{s.type || '-'}</Badge>,
+    },
+    {
+      key: 'acoes', header: '', className: 'w-10', headClassName: 'w-10',
+      render: (s) => (
+        <Button variant="ghost" size="icon" aria-label={`Detalhes de ${s.name}`} onClick={() => onDetail(String(s.id))}>
+          <Info className="w-4 h-4" />
+        </Button>
+      ),
+    },
+  ];
+
+  const colunasAgencias = (onDetail: (id: string) => void): ResponsiveColumn<MEAgency>[] => [
+    { key: 'id', header: 'ID', priority: 3, mobileLabel: 'ID', render: (r) => r.id },
+    { key: 'nome', header: 'Nome', priority: 1, className: 'font-medium', render: (a) => a.name },
+    { key: 'endereco', header: 'Endereço', priority: 2, mobileLabel: 'Endereço', className: 'text-xs', render: (a) => a.address || '-' },
+    { key: 'cidade', header: 'Cidade', priority: 2, mobileLabel: 'Cidade', render: (a) => a.city || '-' },
+    {
+      key: 'acoes', header: '', className: 'w-10', headClassName: 'w-10',
+      render: (a) => (
+        <Button variant="ghost" size="icon" aria-label={`Detalhes de ${a.name}`} onClick={() => onDetail(String(a.id))}>
+          <Info className="w-4 h-4" />
+        </Button>
+      ),
+    },
+  ];
+
   return (
     <Tabs defaultValue="transportadoras" className="space-y-4">
       <TabsList>
@@ -74,30 +124,12 @@ export function METransportadorasPanel() {
               if (listarTransportadoras.isError) return <MEErrorState onRetry={() => listarTransportadoras.refetch()} />;
               if (companies.length === 0) return <EmptyState variant="delivery" title="Nenhuma transportadora" size="sm" />;
               return (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>ID</TableHead>
-                      <TableHead>Nome</TableHead>
-                      <TableHead>Imagem</TableHead>
-                      <TableHead className="w-10" />
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {companies.map((c) => (
-                      <TableRow key={c.id}>
-                        <TableCell>{c.id}</TableCell>
-                        <TableCell className="font-medium">{c.name}</TableCell>
-                        <TableCell>{c.picture ? <img src={c.picture} alt={c.name} className="h-8" /> : '-'}</TableCell>
-                        <TableCell>
-                          <Button variant="ghost" size="icon" onClick={() => showDetail(String(c.id), 'transportadora')}>
-                            <Info className="w-4 h-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <ResponsiveTable
+                  data={companies}
+                  columns={colunasTransportadoras((id) => showDetail(id, 'transportadora'))}
+                  keyExtractor={(c) => String(c.id)}
+                  ariaLabel="Transportadoras do Melhor Envio"
+                />
               );
             })()}
           </CardContent>
@@ -114,32 +146,12 @@ export function METransportadorasPanel() {
               if (listarServicos.isError) return <MEErrorState onRetry={() => listarServicos.refetch()} />;
               if (services.length === 0) return <EmptyState variant="default" title="Nenhum serviço" size="sm" />;
               return (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>ID</TableHead>
-                      <TableHead>Nome</TableHead>
-                      <TableHead>Transportadora</TableHead>
-                      <TableHead>Tipo</TableHead>
-                      <TableHead className="w-10" />
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {services.map((s) => (
-                      <TableRow key={s.id}>
-                        <TableCell>{s.id}</TableCell>
-                        <TableCell className="font-medium">{s.name}</TableCell>
-                        <TableCell>{s.company?.name || '-'}</TableCell>
-                        <TableCell><Badge variant="outline">{s.type || '-'}</Badge></TableCell>
-                        <TableCell>
-                          <Button variant="ghost" size="icon" onClick={() => showDetail(String(s.id), 'servico')}>
-                            <Info className="w-4 h-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <ResponsiveTable
+                  data={services}
+                  columns={colunasServicos((id) => showDetail(id, 'servico'))}
+                  keyExtractor={(s) => String(s.id)}
+                  ariaLabel="Serviços de envio do Melhor Envio"
+                />
               );
             })()}
           </CardContent>
@@ -175,32 +187,12 @@ export function METransportadorasPanel() {
             </Button>
 
             {agencies.length > 0 && (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>ID</TableHead>
-                    <TableHead>Nome</TableHead>
-                    <TableHead>Endereço</TableHead>
-                    <TableHead>Cidade</TableHead>
-                    <TableHead className="w-10" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {agencies.map((a) => (
-                    <TableRow key={a.id}>
-                      <TableCell>{a.id}</TableCell>
-                      <TableCell className="font-medium">{a.name}</TableCell>
-                      <TableCell className="text-xs">{a.address || '-'}</TableCell>
-                      <TableCell>{a.city || '-'}</TableCell>
-                      <TableCell>
-                        <Button variant="ghost" size="icon" onClick={() => showDetail(String(a.id), 'agencia')}>
-                          <Info className="w-4 h-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <ResponsiveTable
+                data={agencies}
+                columns={colunasAgencias((id) => showDetail(id, 'agencia'))}
+                keyExtractor={(a) => String(a.id)}
+                ariaLabel="Agências do Melhor Envio"
+              />
             )}
           </CardContent>
         </Card>

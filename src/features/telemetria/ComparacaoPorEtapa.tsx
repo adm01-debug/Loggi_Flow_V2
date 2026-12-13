@@ -4,14 +4,7 @@
  */
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import type { EventoNavegacaoBruto } from "./calcularIndicadores";
 import { compararEtapas, variacao, type Variacao } from "./comparacaoEtapas";
 import type { MarcoNavegacao } from "./marcos";
@@ -71,27 +64,19 @@ export function ComparacaoPorEtapa({
             da proxima entrega.
           </p>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                {COLUNAS.map((coluna) => (
-                  <TableHead key={coluna} className="text-xs">{coluna}</TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {comparacoes.map((linha) => (
-                <TableRow key={linha.etapa}>
-                  <TableCell className="text-xs font-medium">{linha.etapa}</TableCell>
-                  <TableCell className="text-xs">{formatarDia(linha.marcoEm)}</TableCell>
-                  <TableCell><BadgeVariacao valor={variacao(linha.antes.voltar, linha.depois.voltar)} /></TableCell>
-                  <TableCell><BadgeVariacao valor={variacao(linha.antes.repeticaoDeClique, linha.depois.repeticaoDeClique)} /></TableCell>
-                  <TableCell><BadgeVariacao valor={variacao(linha.antes.erroDeCampo, linha.depois.erroDeCampo)} /></TableCell>
-                  <TableCell><BadgeVariacao valor={variacao(linha.antes.pessoas, linha.depois.pessoas)} /></TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <ResponsiveTable
+            data={comparacoes}
+            keyExtractor={(linha) => linha.etapa}
+            ariaLabel="Comparacao por versao dos indicadores de navegacao"
+            columns={[
+              { key: "etapa", header: COLUNAS[0], priority: 1, className: "text-xs font-medium", render: (linha) => linha.etapa },
+              { key: "marco", header: COLUNAS[1], priority: 2, mobileLabel: COLUNAS[1], className: "text-xs", render: (linha) => formatarDia(linha.marcoEm) },
+              { key: "voltar", header: COLUNAS[2], priority: 1, render: (linha) => <BadgeVariacao valor={variacao(linha.antes.voltar, linha.depois.voltar)} /> },
+              { key: "repeticao", header: COLUNAS[3], priority: 2, mobileLabel: COLUNAS[3], render: (linha) => <BadgeVariacao valor={variacao(linha.antes.repeticaoDeClique, linha.depois.repeticaoDeClique)} /> },
+              { key: "erro", header: COLUNAS[4], priority: 2, mobileLabel: COLUNAS[4], render: (linha) => <BadgeVariacao valor={variacao(linha.antes.erroDeCampo, linha.depois.erroDeCampo)} /> },
+              { key: "pessoas", header: COLUNAS[5], priority: 3, mobileLabel: COLUNAS[5], render: (linha) => <BadgeVariacao valor={variacao(linha.antes.pessoas, linha.depois.pessoas)} /> },
+            ]}
+          />
         )}
         <p className="text-xs text-muted-foreground mt-3">
           Queda em Voltar, clique repetido e erro de campo e o sinal esperado depois da
