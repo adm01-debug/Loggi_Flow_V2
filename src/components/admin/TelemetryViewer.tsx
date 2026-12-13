@@ -12,14 +12,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,7 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 
 export function TelemetryViewer() {
   const [severityFilter, setSeverityFilter] = useState<string | null>(null);
@@ -137,118 +130,111 @@ export function TelemetryViewer() {
         </p>
       </div>
 
-      <div className="border rounded-md">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-[180px]">Data/Hora</TableHead>
-              <TableHead className="w-[100px]">Severidade</TableHead>
-              <TableHead className="w-[150px]">Categoria</TableHead>
-              <TableHead>Mensagem</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading && (
-              <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center">
-                  Carregando logs de telemetria...
-                </TableCell>
-              </TableRow>
-            )}
-            {!isLoading && logs?.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center">
-                  Nenhum log encontrado.
-                </TableCell>
-              </TableRow>
-            )}
-            {!isLoading &&
-              logs &&
-              logs.length > 0 &&
-              logs?.map((log) => (
-                <Fragment key={log.id}>
-                  <TableRow className="group">
-                    <TableCell className="text-xs font-mono text-muted-foreground">
-                      <div className="flex items-center gap-2">
-                        <Clock className="w-3 h-3" />
-                        {format(new Date(log.created_at), "dd/MM HH:mm:ss", {
-                          locale: ptBR,
-                        })}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        {getSeverityIcon(log.severity)}
-                        {getSeverityBadge(log.severity)}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant="outline"
-                        className="font-mono text-[10px] uppercase"
-                      >
-                        {log.category}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div
-                        className={`max-w-[400px] font-medium text-sm ${expandedId === log.id ? "" : "truncate"}`}
-                      >
-                        {log.message}
-                      </div>
-                      {log.url && (
-                        <div className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
-                          <ExternalLink className="w-2.5 h-2.5" />
-                          {log.url}
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() =>
-                          setExpandedId(expandedId === log.id ? null : log.id)
-                        }
-                        aria-label={
-                          expandedId === log.id
-                            ? "Recolher detalhes do log"
-                            : "Expandir detalhes do log"
-                        }
-                      >
-                        <ChevronDown
-                          className={`h-4 w-4 transition-transform ${expandedId === log.id ? "rotate-180" : ""}`}
-                        />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                  {expandedId === log.id && (
-                    <TableRow className="group bg-muted/40 border-b border-border/60">
-                      <TableCell colSpan={5} className="py-3 px-6">
-                        <div className="text-sm font-mono text-foreground whitespace-pre-wrap break-words">
-                          {log.message}
-                        </div>
-                        {log.url && (
-                          <a
-                            href={log.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-primary hover:underline mt-2 inline-flex items-center gap-1"
-                          >
-                            <ExternalLink className="w-3 h-3" />
-                            {log.url}
-                          </a>
-                        )}
-                      </TableCell>
-                    </TableRow>
+      <ResponsiveTable
+        data={logs ?? []}
+        keyExtractor={(log) => log.id}
+        ariaLabel="Logs de telemetria"
+        carregando={isLoading}
+        rowClassName={(log) => (expandedId === log.id ? "bg-muted/40" : "")}
+        emptyState={
+          isLoading ? (
+            <div className="h-24 flex items-center justify-center text-sm text-muted-foreground">
+              Carregando logs de telemetria...
+            </div>
+          ) : (
+            <div className="h-24 flex items-center justify-center text-sm text-muted-foreground">
+              Nenhum log encontrado.
+            </div>
+          )
+        }
+        columns={[
+          {
+            key: "quando",
+            header: "Data/Hora",
+            priority: 2,
+            mobileLabel: "Data/Hora",
+            className: "text-xs font-mono text-muted-foreground",
+            render: (log) => (
+              <div className="flex items-center gap-2">
+                <Clock className="w-3 h-3" />
+                {format(new Date(log.created_at), "dd/MM HH:mm:ss", { locale: ptBR })}
+              </div>
+            ),
+          },
+          {
+            key: "severidade",
+            header: "Severidade",
+            priority: 1,
+            render: (log) => (
+              <div className="flex items-center gap-2">
+                {getSeverityIcon(log.severity)}
+                {getSeverityBadge(log.severity)}
+              </div>
+            ),
+          },
+          {
+            key: "categoria",
+            header: "Categoria",
+            priority: 2,
+            mobileLabel: "Categoria",
+            render: (log) => (
+              <Badge variant="outline" className="font-mono text-[10px] uppercase">
+                {log.category}
+              </Badge>
+            ),
+          },
+          {
+            key: "mensagem",
+            header: "Mensagem",
+            priority: 1,
+            render: (log) => {
+              const aberto = expandedId === log.id;
+              return (
+                <>
+                  <div className={`max-w-[400px] font-medium text-sm ${aberto ? "whitespace-pre-wrap break-words" : "truncate"}`}>
+                    {log.message}
+                  </div>
+                  {log.url && (
+                    <div className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
+                      <ExternalLink className="w-2.5 h-2.5" />
+                      {log.url}
+                    </div>
                   )}
-                </Fragment>
-              ))}
-          </TableBody>
-        </Table>
-      </div>
+                  {aberto && log.url && (
+                    <a
+                      href={log.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline mt-2 inline-flex items-center gap-1"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                      {log.url}
+                    </a>
+                  )}
+                </>
+              );
+            },
+          },
+          {
+            key: "acoes",
+            header: "Ações",
+            priority: 1,
+            headClassName: "text-right",
+            className: "text-right",
+            render: (log) => (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => setExpandedId(expandedId === log.id ? null : log.id)}
+                aria-label={expandedId === log.id ? "Recolher detalhes do log" : "Expandir detalhes do log"}
+              >
+                <ChevronDown className={`h-4 w-4 transition-transform ${expandedId === log.id ? "rotate-180" : ""}`} />
+              </Button>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -66,53 +67,21 @@ export function TopTablesBySizeCard() {
           }
           return (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-xs text-muted-foreground">
-                    <th className="p-2">Tabela</th>
-                    <th className="p-2">Total</th>
-                    <th className="p-2">Dados</th>
-                    <th className="p-2">Índices</th>
-                    <th className="p-2">TOAST</th>
-                    <th className="p-2">Linhas (est.)</th>
-                    <th className="p-2">Severidade</th>
-                    <th className="p-2">Ação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.map((row) => (
-                    <tr
-                      key={`${row.schema_name}.${row.table_name}`}
-                      className="border-b"
-                    >
-                      <td className="p-2 font-mono text-xs">{row.table_name}</td>
-                      <td className="p-2 tabular-nums font-medium">
-                        {formatBytes(row.total_bytes)}
-                      </td>
-                      <td className="p-2 tabular-nums">
-                        {formatBytes(row.table_bytes)}
-                      </td>
-                      <td className="p-2 tabular-nums">
-                        {formatBytes(row.indexes_bytes)}
-                      </td>
-                      <td className="p-2 tabular-nums">
-                        {formatBytes(row.toast_bytes)}
-                      </td>
-                      <td className="p-2 tabular-nums">
-                        {row.estimated_rows.toLocaleString("pt-BR")}
-                      </td>
-                      <td className="p-2">
-                        <Badge variant={severityVariant(row.severity)}>
-                          {row.severity}
-                        </Badge>
-                      </td>
-                      <td className="p-2 text-xs text-muted-foreground max-w-xs">
-                        {row.recommendation}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <ResponsiveTable
+                data={data}
+                keyExtractor={(row) => `${row.schema_name}.${row.table_name}`}
+                ariaLabel="Maiores tabelas do banco"
+                columns={[
+                  { key: "tabela", header: "Tabela", priority: 1, className: "font-mono text-xs", render: (row) => <>{row.table_name}</> },
+                  { key: "total", header: "Total", priority: 1, className: "tabular-nums font-medium", render: (row) => <>{formatBytes(row.total_bytes)}</> },
+                  { key: "dados", header: "Dados", priority: 2, mobileLabel: "Dados", className: "tabular-nums", render: (row) => <>{formatBytes(row.table_bytes)}</> },
+                  { key: "indices", header: "Índices", priority: 2, mobileLabel: "Índices", className: "tabular-nums", render: (row) => <>{formatBytes(row.indexes_bytes)}</> },
+                  { key: "toast", header: "TOAST", priority: 3, mobileLabel: "TOAST", className: "tabular-nums", render: (row) => <>{formatBytes(row.toast_bytes)}</> },
+                  { key: "linhas", header: "Linhas (est.)", priority: 3, mobileLabel: "Linhas (est.)", className: "tabular-nums", render: (row) => <>{row.estimated_rows.toLocaleString("pt-BR")}</> },
+                  { key: "sev", header: "Severidade", priority: 1, render: (row) => <Badge variant={severityVariant(row.severity)}>{row.severity}</Badge> },
+                  { key: "acao", header: "Ação", priority: 1, className: "text-xs text-muted-foreground", render: (row) => <>{row.recommendation}</> },
+                ]}
+              />
             </div>
           );
         })()}
