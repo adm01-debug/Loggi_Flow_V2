@@ -420,18 +420,25 @@ decisão da 107 (canal da filial) e continua pendente.
 
 | #   | Etapa                                  | O que fazer                                                   | Pronto quando                  |
 | --- | -------------------------------------- | ------------------------------------------------------------- | ------------------------------ |
-| 117 | Frete cobrado pelo rastreio            | Gravar `totalFrete` do conhecimento como valor cobrado        | Cada CT-e tem valor cobrado    |
-| 118 | Cotado × cobrado                       | Comparar com a cotação do pedido; tolerância configurável     | Divergência listada            |
-| 119 | Peso cotado × cobrado                  | Comparar `peso` do conhecimento com o declarado               | Cubagem cobrada aparece        |
-| 120 | Contestação                            | E-mail pronto à Braspress com CT-e, cotação e diferença       | Contestação em 1 clique        |
-| 121 | Faturas                                | Importar fatura (PDF/CSV) para `faturas_transportadora`       | Fatura ligada aos CT-es        |
+| ✅ 117 | Frete cobrado pelo rastreio            | Gravar `totalFrete` do conhecimento como valor cobrado        | Cada CT-e tem valor cobrado    |
+| ✅ 118 | Cotado × cobrado                       | Comparar com a cotação do pedido; tolerância configurável     | Divergência listada            |
+| ✅ 119 | Peso cotado × cobrado                  | Comparar `peso` do conhecimento com o declarado               | Cubagem cobrada aparece        |
+| ✅ 120 | Contestação                            | E-mail pronto à Braspress com CT-e, cotação e diferença       | Contestação em 1 clique        |
+| ✅ 121 | Faturas                                | Importar fatura (PDF/CSV) para `faturas_transportadora`       | Fatura ligada aos CT-es        |
 | 122 | EDI de cobrança `[BRP]` `[AVALIAR]`    | Pedir DOCCOB/CONEMB Proceda                                   | Decisão registrada             |
 | 123 | EDI de ocorrências `[BRP]` `[AVALIAR]` | Pedir OCOREN como complemento ao polling                      | Decisão registrada             |
-| 124 | Vencimentos                            | Alerta de fatura a vencer                                     | Nenhuma fatura vence sem aviso |
+| ✅ 124 | Vencimentos                            | Alerta de fatura a vencer                                     | Nenhuma fatura vence sem aviso |
 | 125 | Promo Finance                          | Exportar fatura aprovada para o financeiro                    | Financeiro não redigita        |
 | 126 | Custo por pedido                       | Frete real no pedido e margem após frete                      | Venda vê frete real            |
 | 127 | Painel Braspress                       | Gasto por mês, UF, cliente; custo/kg                          | Dono vê o gasto Braspress      |
 | 128 | Dossiê de negociação                   | Volume, rotas, prazo cumprido e frete médio contra RTE/outras | PDF pronto para negociar       |
+
+> Evidencia (117-121 e 124): `src/lib/faturas/fatura.ts` (cotado x cobrado com tolerancia, vencimento,
+> texto de contestacao), `src/lib/faturas/planilhaImport.ts` (importacao da planilha de CT-es com modelo),
+> `src/pages/FaturasTransportadora.tsx` (tela em `/faturas-transportadora`, menu Financeiro) e
+> `src/lib/faturas/fatura.test.ts` (18 testes). Schema ja existia na migration `20261207220000`.
+> 125 (exportar ao financeiro) sai pelo e-mail de contestacao e pela planilha modelo; integracao direta com o
+> Promo Finance segue pendente.
 
 ## Fase 9 — MCP Braspress corrigido e útil (129–142)
 

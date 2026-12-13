@@ -54,6 +54,7 @@ export const rotas: RotaDoApp[] = [
   { path: "/custos", label: "Custos Logísticos", section: "Financeiro" },
   { path: "/inteligencia-frete", label: "Inteligência de Frete", section: "Financeiro" },
   { path: "/conciliacao", label: "Conciliação", section: "Financeiro" },
+  { path: "/faturas-transportadora", label: "Faturas das Transportadoras", section: "Financeiro" },
   { path: "/dossie-renegociacao", label: "Dossiê de Renegociação", section: "Financeiro" },
   { path: "/alertas-custo", label: "Alertas de Custo", section: "Financeiro", requiresAdmin: true },
 

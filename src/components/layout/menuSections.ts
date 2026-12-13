@@ -23,6 +23,7 @@ import {
   DollarSign,
   Download,
   FileCheck,
+  FileSpreadsheet,
   FileText,
   Gauge,
   History,
@@ -96,6 +97,11 @@ export const menuSections: MenuSection[] = [
         icon: TrendingUp,
       },
       { title: "Conciliação", url: "/conciliacao", icon: FileCheck },
+      {
+        title: "Faturas das Transportadoras",
+        url: "/faturas-transportadora",
+        icon: FileSpreadsheet,
+      },
       {
         title: "Dossiê de Renegociação",
         url: "/dossie-renegociacao",
