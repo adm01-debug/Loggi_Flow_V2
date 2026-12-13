@@ -380,14 +380,28 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 | ✅ 074 | Ações em lote conferem | `BulkActions` mostra quantos e quais registros serão afetados antes de executar | "Excluir 37 selecionados" diz o que são |
 | ✅ 075 | Saída protegida | `useConfirmExit` só registra `beforeunload` (F5 e fechar aba); o trecho de navegação interna é um comentário vazio (`useConfirmExit.ts:21-26`), então clicar no menu descarta o formulário em silêncio. Implementar o bloqueio de navegação interna — e `useBlocker` **não serve** enquanto o app usa `BrowserRouter` (`App.tsx:193`), que não é roteador de dados: ou migrar para `createBrowserRouter` (decisão de arquitetura, `[AVALIAR]`) ou interceptar na saída, cobrindo também os `NavLink` do menu (`AppSidebar.tsx:371,418`) e da barra inferior, não só as chamadas a `navigate` | Clicar no menu ou na barra inferior com formulário sujo pergunta antes |
 | ✅ 076 | Esc e clique fora conscientes | Não existe **nenhum** `onEscapeKeyDown`/`onInteractOutside`/`onPointerDownOutside` no `src` inteiro: todo modal de formulário descarta o preenchido em silêncio (ex.: `Clientes.tsx:916-941`, `PickupDialog.tsx:201,456`). Formulário sujo passa a pedir confirmação; leitura fecha direto | Ninguém perde um formulário por um clique no fundo |
-| 077 | Modal com nome acessível | 5 `DialogContent` sem `DialogTitle` (entre eles `OnboardingWizard`, `WelcomeModal`, `LevelUpModal`, `ImageUploader`): título visível ou `VisuallyHidden` | Radix para de avisar e o leitor de tela anuncia o diálogo |
+| ✅ 077 | Modal com nome acessível | 5 `DialogContent` sem `DialogTitle` (entre eles `OnboardingWizard`, `WelcomeModal`, `LevelUpModal`, `ImageUploader`): título visível ou `VisuallyHidden` | Radix para de avisar e o leitor de tela anuncia o diálogo |
 | 078 | Sem modal sobre modal | Mapear os casos de diálogo aninhado e trocar por etapa dentro do mesmo painel | Nenhuma pilha de dois modais |
 | 079 | Painel de detalhe no lugar de modal grande | `DetailSheet` (existe, sem uso) para visualizações longas, com largura confortável e scroll interno | Detalhe deixa de caber mal num modal central |
 | ✅ 080 | Modal utilizável no celular | Diálogos em tela cheia abaixo de `sm`, com cabeçalho fixo, rodapé de ações sempre visível e scroll interno | Ações não ficam fora da tela no celular |
 | ✅ 081 | Foco e retorno | Foco inicial no primeiro campo (não no botão de fechar) e retorno ao gatilho ao fechar | Teclado volta de onde saiu |
-| 082 | Ações destrutivas distinguíveis | Botão destrutivo com rótulo que diz a ação ("Excluir cliente"), nunca só "Confirmar"; ação primária à direita, consistente | Usuário lê o que vai acontecer antes de clicar |
+| ✅ 082 | Ações destrutivas distinguíveis | Botão destrutivo com rótulo que diz a ação ("Excluir cliente"), nunca só "Confirmar"; ação primária à direita, consistente | Usuário lê o que vai acontecer antes de clicar |
 | ✅ 083 | Erro dentro do modal | Falha de salvamento aparece no próprio modal, preservando o que foi digitado, em vez de só um toast que desaparece | Nenhum formulário perdido por erro de rede |
 | ✅ 084 | Testes de modal | Voltar fecha; Atualizar reabre; Esc com dados pede confirmação; foco retorna ao gatilho | Quatro casos verdes nas telas do lote 1 |
+
+> **Etapas 077 e 082 fechadas em 2026-12-13.** As duas já estavam no código desde a rodada de
+> 2026-12-07 e continuavam sem marcação, então a próxima sessão as trataria como pendentes.
+> **077:** os quatro modais citados na etapa (`OnboardingWizard.tsx:181`, `WelcomeModal.tsx:83`,
+> `LevelUpModal.tsx:35`, `ImageUploader.tsx:145`) já abrem com `DialogTitle` em `sr-only`, e
+> `tests/contracts/modal-titulo-acessivel.spec.ts` reprova qualquer arquivo de `src` com `DialogContent`
+> ou `SheetContent` sem título — é o Radix deixando de avisar, que era o critério.
+> **082:** o `ConfirmProvider` ganhou o campo `verb` e o botão cai nele antes do texto do `type`
+> (`ConfirmProvider.tsx:189`), `confirmDelete` já nasce com `verb: "Excluir"` e não sobrou nenhuma das 5
+> chamadas destrutivas nem dos 19 `AlertDialogAction` com rótulo genérico ("Confirmar", "Sim", "OK").
+> Falta a garantia contra regressão, que é o que esta rodada entrega:
+> `tests/contracts/acao-destrutiva-rotulo.spec.ts` (4 casos: todo `confirm` com `type: "danger"` ou
+> `"critical"` informa verbo; nenhum `AlertDialogAction` se chama só "Confirmar"/"Sim"/"OK"; o provider
+> prefere o verbo ao texto genérico; a exclusão padrão já traz "Excluir"). Verificado: 4/4 verde.
 
 > **Andamento (agente, 2026-12-07).** Feitas: 063 ADR, 064 helper, 065 lotes 1 e 2 na URL, 069 `/coletas/:id`, 070 `/ocorrencias/:id`, 071 `ConfirmProvider` montado, 072 toda exclusao confirma, 074 lote com contagem, 075 `useConfirmExit` com guarda de link, 076 guarda de formulario sujo nos 6 modais que faltavam, 077 todo `DialogContent` com titulo, 082 rotulos com verbo, 083 `FormErrorAlert`. Feitas depois: 080 celular, 081 foco e retorno, 107 aviso unico. Abertas: 073 (so exclusao logica), 078 (aninhamento), 079 (`DetailSheet` sem uso — `DetailDialog` ja cobre o padrao), 084 (`NovoTransportadoraDialogURL.test.tsx` cobre abrir pela URL, nao abrir sem parametro e manter a query em `Transportadoras.tsx`; falta "Esc com dados pede confirmacao" e o retorno do foco nas telas do lote 1).
 
