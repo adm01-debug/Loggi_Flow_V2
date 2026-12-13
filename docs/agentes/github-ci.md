@@ -7,7 +7,7 @@ workflow falhar de forma estranha.
 
 - Repo `adm01-debug/Loggi_Flow_V2`, branch `main`, **publico** (medido na API em
   2026-11-23: `"visibility":"public"`; a linha dizia "privado"), licença MIT, homepage
-  `https://loggi-flow-v2.vercel.app`.
+  `https://loggi-flow-v2-pro.vercel.app` (corrigida em 2026-12-13: apontava para o projeto Vercel morto).
 - **Escrita: MCP `GITHUB - MCP - FOREVER`** (`github_push_files`). Ele sobrescreve o arquivo — mande o
   conteúdo integral com apenas a mudança semântica e confira depois que o arquivo remoto bate com o que você
   testou. Aceita `files` e `delete` no mesmo commit (1 commit atômico). O MCP padrão do GitHub retorna 403 em
