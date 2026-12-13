@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { GitBranch } from "lucide-react";
 import { useReplicationStatus } from "../hooks/useReplicationStatus";
 import { severityVariantDefault as sevVariant } from "./_severityHelpers";
@@ -50,39 +50,27 @@ export function ReplicationStatusCard() {
           }
           return (
             <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Cliente</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead>Sync</TableHead>
-                    <TableHead>Total lag</TableHead>
-                    <TableHead>Replay lag</TableHead>
-                    <TableHead>Severidade</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.map((r) => (
-                    <TableRow key={r.pid}>
-                      <TableCell className="font-mono text-xs">
+              <ResponsiveTable
+                data={data}
+                keyExtractor={(r) => String(r.pid)}
+                ariaLabel="Status da replicação"
+                columns={[
+                  {
+                    key: "cliente", header: "Cliente", priority: 1, className: "font-mono text-xs",
+                    render: (r) => (
+                      <>
                         {r.application_name || r.usename || "—"}
                         <div className="text-muted-foreground">{r.client_addr}</div>
-                      </TableCell>
-                      <TableCell className="text-xs">{r.state}</TableCell>
-                      <TableCell className="text-xs">
-                        <Badge variant="outline">{r.sync_state}</Badge>
-                      </TableCell>
-                      <TableCell className="text-xs font-mono">{fmtBytes(r.total_lag_bytes)}</TableCell>
-                      <TableCell className="text-xs">
-                        {r.replay_lag_seconds.toFixed(1)}s · {fmtBytes(r.replay_lag_bytes)}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={sevVariant(r.severity)}>{r.severity}</Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                      </>
+                    ),
+                  },
+                  { key: "estado", header: "Estado", priority: 2, mobileLabel: "Estado", className: "text-xs", render: (r) => r.state },
+                  { key: "sync", header: "Sync", priority: 2, mobileLabel: "Sync", className: "text-xs", render: (r) => <Badge variant="outline">{r.sync_state}</Badge> },
+                  { key: "total", header: "Total lag", priority: 3, mobileLabel: "Total lag", className: "text-xs font-mono", render: (r) => fmtBytes(r.total_lag_bytes) },
+                  { key: "replay", header: "Replay lag", priority: 2, mobileLabel: "Replay lag", className: "text-xs", render: (r) => `${r.replay_lag_seconds.toFixed(1)}s · ${fmtBytes(r.replay_lag_bytes)}` },
+                  { key: "sev", header: "Severidade", priority: 1, render: (r) => <Badge variant={sevVariant(r.severity)}>{r.severity}</Badge> },
+                ]}
+              />
             </div>
           );
         })()}

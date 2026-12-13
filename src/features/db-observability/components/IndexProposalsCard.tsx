@@ -1,5 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -87,20 +87,15 @@ export function IndexProposalsCard() {
           </p>
         )}
         {data && data.length > 0 && (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>DDL</TableHead>
-                <TableHead>Tabela</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Impacto</TableHead>
-                <TableHead className="text-right">Ações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data.map((p) => (
-                <TableRow key={p.id}>
-                  <TableCell className="max-w-md">
+          <ResponsiveTable
+            data={data}
+            keyExtractor={(p) => String(p.id)}
+            ariaLabel="Propostas de índice"
+            columns={[
+              {
+                key: "ddl", header: "DDL", priority: 1, className: "max-w-md",
+                render: (p) => (
+                  <>
                     <code className="text-xs font-mono block truncate">{p.ddl}</code>
                     {p.error_message && (
                       <p className="text-xs text-destructive mt-1">{p.error_message}</p>
@@ -108,21 +103,32 @@ export function IndexProposalsCard() {
                     {p.revert_reason && (
                       <p className="text-xs text-orange-600 mt-1">↩ {p.revert_reason}</p>
                     )}
-                  </TableCell>
-                  <TableCell className="text-xs">{p.target_table ?? "—"}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className={statusColor[p.status]}>
-                      {statusLabel[p.status]}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <ImpactCell
-                      baseline={p.baseline_mean_ms}
-                      current={p.post_apply_mean_ms}
-                      pct={p.improvement_pct}
-                    />
-                  </TableCell>
-                  <TableCell className="text-right">
+                  </>
+                ),
+              },
+              { key: "tabela", header: "Tabela", priority: 2, mobileLabel: "Tabela", className: "text-xs", render: (p) => p.target_table ?? "—" },
+              {
+                key: "status", header: "Status", priority: 1,
+                render: (p) => (
+                  <Badge variant="outline" className={statusColor[p.status]}>
+                    {statusLabel[p.status]}
+                  </Badge>
+                ),
+              },
+              {
+                key: "impacto", header: "Impacto", priority: 2, mobileLabel: "Impacto",
+                render: (p) => (
+                  <ImpactCell
+                    baseline={p.baseline_mean_ms}
+                    current={p.post_apply_mean_ms}
+                    pct={p.improvement_pct}
+                  />
+                ),
+              },
+              {
+                key: "acoes", header: "Ações", priority: 1, className: "text-right", headClassName: "text-right", mobileLabel: "Ações",
+                render: (p) => (
+                  <>
                     {(p.status === "proposed" || p.status === "approved") && (
                       <div className="flex justify-end gap-1">
                         <Button
@@ -137,6 +143,7 @@ export function IndexProposalsCard() {
                         <Button
                           size="sm"
                           variant="ghost"
+                          aria-label="Rejeitar proposta de índice"
                           onClick={() => reject.mutate({ id: p.id })}
                           disabled={reject.isPending}
                         >
@@ -160,11 +167,11 @@ export function IndexProposalsCard() {
                         )}
                       </div>
                     )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                  </>
+                ),
+              },
+            ]}
+          />
         )}
       </CardContent>
     </Card>
