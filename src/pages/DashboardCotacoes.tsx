@@ -1,6 +1,5 @@
 /* eslint-disable max-lines */
 import { useState, useMemo, useEffect } from "react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -257,432 +256,414 @@ export default function DashboardCotacoes() {
 
   if (isLoading) {
     return (
-      <MainLayout>
-        <div className="flex flex-col items-center justify-center gap-4 min-h-[60vh]">
-          <Loader2 className="w-10 h-10 text-primary animate-spin" />
-          <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
-            Carregando cotações...
-          </p>
-        </div>
-      </MainLayout>
+      <div className="flex flex-col items-center justify-center gap-4 min-h-[60vh]">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+        <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
+          Carregando cotações...
+        </p>
+      </div>
     );
   }
 
   if (error) {
     return (
-      <MainLayout>
-        <div className="px-2">
-          <ErrorState
-            title="Erro ao carregar cotações"
-            detail={String(error.message)}
-            onRetry={() => refetch()}
-            error={error}
-          />
-        </div>
-      </MainLayout>
+      <div className="px-2">
+        <ErrorState
+          title="Erro ao carregar cotações"
+          detail={String(error.message)}
+          onRetry={() => refetch()}
+          error={error}
+        />
+      </div>
     );
   }
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="Dashboard de Cotações"
-          description="Acompanhe todas as cotações em andamento e compare preços"
-          icon={FileText}
-          actions={
-            <div className="flex gap-2">
-              <Button
-                onClick={() => (window.location.href = "/cotacao-multicanal")}
-                size="sm"
-                className="gap-2"
-              >
-                <Zap className="w-4 h-4" /> Nova cotação
-              </Button>
-              <Button
-                onClick={() => refetch()}
-                variant="outline"
-                size="sm"
-                className="gap-2"
-              >
-                <RefreshCw className="w-4 h-4" /> Atualizar
-              </Button>
-            </div>
-          }
+    <div className="space-y-6">
+      <PageHeader
+        title="Dashboard de Cotações"
+        description="Acompanhe todas as cotações em andamento e compare preços"
+        icon={FileText}
+        actions={
+          <div className="flex gap-2">
+            <Button
+              onClick={() => (window.location.href = "/cotacao-multicanal")}
+              size="sm"
+              className="gap-2"
+            >
+              <Zap className="w-4 h-4" /> Nova cotação
+            </Button>
+            <Button
+              onClick={() => refetch()}
+              variant="outline"
+              size="sm"
+              className="gap-2"
+            >
+              <RefreshCw className="w-4 h-4" /> Atualizar
+            </Button>
+          </div>
+        }
+      />
+
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <StatsCard
+          title="Ativas"
+          value={ativas.length}
+          icon={Zap}
+          color="primary"
         />
+        <StatsCard
+          title="Pendentes"
+          value={pendentes.length}
+          icon={Clock}
+          color="warning"
+        />
+        <StatsCard
+          title="Respondidas"
+          value={respondidas.length}
+          icon={CheckCircle2}
+          color="success"
+        />
+        <StatsCard
+          title="Expiradas"
+          value={expiradas.length}
+          icon={AlertTriangle}
+          color="destructive"
+        />
+        <StatsCard
+          title="Economia"
+          value={`R$ ${savings.toFixed(0)}`}
+          icon={TrendingDown}
+          color="success"
+        />
+      </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <StatsCard
-            title="Ativas"
-            value={ativas.length}
-            icon={Zap}
-            color="primary"
-          />
-          <StatsCard
-            title="Pendentes"
-            value={pendentes.length}
-            icon={Clock}
-            color="warning"
-          />
-          <StatsCard
-            title="Respondidas"
-            value={respondidas.length}
-            icon={CheckCircle2}
-            color="success"
-          />
-          <StatsCard
-            title="Expiradas"
-            value={expiradas.length}
-            icon={AlertTriangle}
-            color="destructive"
-          />
-          <StatsCard
-            title="Economia"
-            value={`R$ ${savings.toFixed(0)}`}
-            icon={TrendingDown}
-            color="success"
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <TrechoComparativo
+            trechoGroups={trechoGroups}
+            onSelect={(id) => selectCotacao.mutate(id)}
           />
         </div>
+        <div className="lg:col-span-1">
+          <ResponseConsole />
+        </div>
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <TrechoComparativo
-              trechoGroups={trechoGroups}
-              onSelect={(id) => selectCotacao.mutate(id)}
+      <Card>
+        <CardHeader>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Truck className="w-5 h-5" />
+              Cotações
+            </CardTitle>
+            <Select value={filterCanal} onValueChange={setFilterCanal}>
+              <SelectTrigger className="w-32 h-8 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos canais</SelectItem>
+                <SelectItem value="api">API</SelectItem>
+                <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                <SelectItem value="email">Email</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Tabs value={tab} onValueChange={setTab}>
+            <TabsList className="grid grid-cols-4 w-full max-w-md">
+              <TabsTrigger value="ativas">Ativas ({ativas.length})</TabsTrigger>
+              <TabsTrigger value="pendentes">
+                Pendentes ({pendentes.length})
+              </TabsTrigger>
+              <TabsTrigger value="respondidas">
+                Respondidas ({respondidas.length})
+              </TabsTrigger>
+              <TabsTrigger value="todas">Todas ({cotacoes.length})</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </CardHeader>
+        <CardContent>
+          {filtered.length === 0 ? (
+            <EmptyState
+              icon={FileText}
+              title="Nenhuma cotação encontrada"
+              description="Crie cotações na página Cotação Multi-Canal"
             />
-          </div>
-          <div className="lg:col-span-1">
-            <ResponseConsole />
-          </div>
-        </div>
-
-        <Card>
-          <CardHeader>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Truck className="w-5 h-5" />
-                Cotações
-              </CardTitle>
-              <Select value={filterCanal} onValueChange={setFilterCanal}>
-                <SelectTrigger className="w-32 h-8 text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos canais</SelectItem>
-                  <SelectItem value="api">API</SelectItem>
-                  <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                  <SelectItem value="email">Email</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <Tabs value={tab} onValueChange={setTab}>
-              <TabsList className="grid grid-cols-4 w-full max-w-md">
-                <TabsTrigger value="ativas">
-                  Ativas ({ativas.length})
-                </TabsTrigger>
-                <TabsTrigger value="pendentes">
-                  Pendentes ({pendentes.length})
-                </TabsTrigger>
-                <TabsTrigger value="respondidas">
-                  Respondidas ({respondidas.length})
-                </TabsTrigger>
-                <TabsTrigger value="todas">
-                  Todas ({cotacoes.length})
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </CardHeader>
-          <CardContent>
-            {filtered.length === 0 ? (
-              <EmptyState
-                icon={FileText}
-                title="Nenhuma cotação encontrada"
-                description="Crie cotações na página Cotação Multi-Canal"
-              />
-            ) : (
-              <ResponsiveTable
-                ariaLabel="Cotações"
-                onRecarregar={refetch}
-                data={filtered}
-                keyExtractor={(cotacao) => cotacao.id}
-                columns={[
-                  {
-                    key: "transportadora",
-                    header: "Transportadora",
-                    priority: 1,
-                    className: "font-medium",
-                    render: (cotacao) =>
-                      cotacao.transportadora?.nome_fantasia || "N/A",
-                  },
-                  {
-                    key: "trecho",
-                    header: "Trecho",
-                    priority: 1,
-                    render: (cotacao) => (
-                      <span className="font-mono text-xs">
-                        {cotacao.origem_estado} → {cotacao.destino_estado}
+          ) : (
+            <ResponsiveTable
+              ariaLabel="Cotações"
+              onRecarregar={refetch}
+              data={filtered}
+              keyExtractor={(cotacao) => cotacao.id}
+              columns={[
+                {
+                  key: "transportadora",
+                  header: "Transportadora",
+                  priority: 1,
+                  className: "font-medium",
+                  render: (cotacao) =>
+                    cotacao.transportadora?.nome_fantasia || "N/A",
+                },
+                {
+                  key: "trecho",
+                  header: "Trecho",
+                  priority: 1,
+                  render: (cotacao) => (
+                    <span className="font-mono text-xs">
+                      {cotacao.origem_estado} → {cotacao.destino_estado}
+                    </span>
+                  ),
+                },
+                {
+                  key: "canal",
+                  header: "Canal",
+                  priority: 2,
+                  render: (cotacao) => <CanalBadge canal={cotacao.canal} />,
+                },
+                {
+                  key: "status",
+                  header: "Status",
+                  priority: 1,
+                  render: (cotacao) => (
+                    <StatusBadge
+                      status={cotacao.status}
+                      retryCount={cotacao.retry_count}
+                    />
+                  ),
+                },
+                {
+                  key: "valor",
+                  header: "Valor",
+                  priority: 1,
+                  render: (cotacao) =>
+                    cotacao.valor_cotado ? (
+                      <span className="font-semibold">
+                        R$ {cotacao.valor_cotado.toFixed(2)}
                       </span>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
                     ),
-                  },
-                  {
-                    key: "canal",
-                    header: "Canal",
-                    priority: 2,
-                    render: (cotacao) => <CanalBadge canal={cotacao.canal} />,
-                  },
-                  {
-                    key: "status",
-                    header: "Status",
-                    priority: 1,
-                    render: (cotacao) => (
-                      <StatusBadge
-                        status={cotacao.status}
-                        retryCount={cotacao.retry_count}
-                      />
-                    ),
-                  },
-                  {
-                    key: "valor",
-                    header: "Valor",
-                    priority: 1,
-                    render: (cotacao) =>
-                      cotacao.valor_cotado ? (
-                        <span className="font-semibold">
-                          R$ {cotacao.valor_cotado.toFixed(2)}
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      ),
-                  },
-                  {
-                    key: "prazo",
-                    header: "Prazo",
-                    priority: 2,
-                    render: (cotacao) =>
-                      cotacao.prazo_dias ? `${cotacao.prazo_dias}d` : "—",
-                  },
-                  {
-                    key: "expira",
-                    header: "Expira em",
-                    priority: 2,
-                    render: (cotacao) => (
-                      <TimeRemaining expiresAt={cotacao.expires_at} />
-                    ),
-                  },
-                  {
-                    key: "acoes",
-                    header: "Ações",
-                    priority: 1,
-                    headClassName: "text-right",
-                    render: (cotacao) => (
-                      <div className="flex items-center justify-end gap-1">
+                },
+                {
+                  key: "prazo",
+                  header: "Prazo",
+                  priority: 2,
+                  render: (cotacao) =>
+                    cotacao.prazo_dias ? `${cotacao.prazo_dias}d` : "—",
+                },
+                {
+                  key: "expira",
+                  header: "Expira em",
+                  priority: 2,
+                  render: (cotacao) => (
+                    <TimeRemaining expiresAt={cotacao.expires_at} />
+                  ),
+                },
+                {
+                  key: "acoes",
+                  header: "Ações",
+                  priority: 1,
+                  headClassName: "text-right",
+                  render: (cotacao) => (
+                    <div className="flex items-center justify-end gap-1">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 w-7 p-0"
+                        title="Ver Logs"
+                        aria-label="Ver logs da cotação"
+                        onClick={() => {
+                          setSelectedCotacao(cotacao);
+                          setLogsDialog(true);
+                        }}
+                      >
+                        <History className="w-3.5 h-3.5" />
+                      </Button>
+                      {cotacao.status === "pendente" && (
                         <Button
                           size="sm"
-                          variant="ghost"
-                          className="h-7 w-7 p-0"
-                          title="Ver Logs"
-                          aria-label="Ver logs da cotação"
+                          variant="outline"
+                          className="h-7 text-xs gap-1"
                           onClick={() => {
                             setSelectedCotacao(cotacao);
-                            setLogsDialog(true);
+                            setRespondDialog(true);
                           }}
                         >
-                          <History className="w-3.5 h-3.5" />
+                          <Send className="w-3 h-3" /> Registrar
                         </Button>
-                        {cotacao.status === "pendente" && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-7 text-xs gap-1"
-                            onClick={() => {
-                              setSelectedCotacao(cotacao);
-                              setRespondDialog(true);
-                            }}
-                          >
-                            <Send className="w-3 h-3" /> Registrar
-                          </Button>
-                        )}
-                        {cotacao.status === "respondido" && (
-                          <Button
-                            size="sm"
-                            className="h-7 text-xs gap-1"
-                            onClick={() => selectCotacao.mutate(cotacao.id)}
-                          >
-                            <Award className="w-3 h-3" /> Selecionar
-                          </Button>
-                        )}
-                      </div>
-                    ),
-                  },
-                ]}
-              />
-            )}
-          </CardContent>
-        </Card>
+                      )}
+                      {cotacao.status === "respondido" && (
+                        <Button
+                          size="sm"
+                          className="h-7 text-xs gap-1"
+                          onClick={() => selectCotacao.mutate(cotacao.id)}
+                        >
+                          <Award className="w-3 h-3" /> Selecionar
+                        </Button>
+                      )}
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          )}
+        </CardContent>
+      </Card>
 
-        <Dialog open={respondDialog} onOpenChange={setRespondDialog}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Registrar Resposta da Cotação</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div className="p-3 rounded-lg bg-muted/50 text-sm">
-                <strong>
-                  {selectedCotacao?.transportadora?.nome_fantasia}
-                </strong>
-                <span className="ml-2 text-muted-foreground">
-                  {selectedCotacao?.origem_estado} →{" "}
-                  {selectedCotacao?.destino_estado}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label>Valor (R$) *</Label>
-                  <Input
-                    type="number"
-                    value={respValor}
-                    onChange={(e) => setRespValor(e.target.value)}
-                    placeholder="150.00"
-                  />
-                </div>
-                <div>
-                  <Label>Prazo (dias)</Label>
-                  <Input
-                    type="number"
-                    value={respPrazo}
-                    onChange={(e) => setRespPrazo(e.target.value)}
-                    placeholder="5"
-                  />
-                </div>
+      <Dialog open={respondDialog} onOpenChange={setRespondDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Registrar Resposta da Cotação</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="p-3 rounded-lg bg-muted/50 text-sm">
+              <strong>{selectedCotacao?.transportadora?.nome_fantasia}</strong>
+              <span className="ml-2 text-muted-foreground">
+                {selectedCotacao?.origem_estado} →{" "}
+                {selectedCotacao?.destino_estado}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label>Valor (R$) *</Label>
+                <Input
+                  type="number"
+                  value={respValor}
+                  onChange={(e) => setRespValor(e.target.value)}
+                  placeholder="150.00"
+                />
               </div>
               <div>
-                <Label>Observações</Label>
-                <Textarea
-                  value={respObs}
-                  onChange={(e) => setRespObs(e.target.value)}
-                  placeholder="Detalhes adicionais..."
+                <Label>Prazo (dias)</Label>
+                <Input
+                  type="number"
+                  value={respPrazo}
+                  onChange={(e) => setRespPrazo(e.target.value)}
+                  placeholder="5"
                 />
               </div>
             </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setRespondDialog(false)}>
-                Cancelar
-              </Button>
-              <Button onClick={handleRespond} disabled={!respValor}>
-                Registrar Resposta
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            <div>
+              <Label>Observações</Label>
+              <Textarea
+                value={respObs}
+                onChange={(e) => setRespObs(e.target.value)}
+                placeholder="Detalhes adicionais..."
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRespondDialog(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={handleRespond} disabled={!respValor}>
+              Registrar Resposta
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-        <Dialog open={logsDialog} onOpenChange={setLogsDialog}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <History className="w-5 h-5 text-primary" /> Histórico &
-                Auditoria
-              </DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4 py-2">
-              <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
-                <span className="text-xs font-bold uppercase text-muted-foreground">
-                  Status Atual
-                </span>
-                <StatusBadge
-                  status={selectedCotacao?.status || ""}
-                  retryCount={selectedCotacao?.retry_count}
-                />
+      <Dialog open={logsDialog} onOpenChange={setLogsDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <History className="w-5 h-5 text-primary" /> Histórico & Auditoria
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+              <span className="text-xs font-bold uppercase text-muted-foreground">
+                Status Atual
+              </span>
+              <StatusBadge
+                status={selectedCotacao?.status || ""}
+                retryCount={selectedCotacao?.retry_count}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] uppercase font-black text-muted-foreground">
+                Workflow Logs
+              </Label>
+              <div className="border rounded-lg divide-y bg-black/5">
+                {selectedCotacao?.workflow_logs &&
+                selectedCotacao.workflow_logs.length > 0 ? (
+                  (
+                    selectedCotacao.workflow_logs as Array<{
+                      action?: string;
+                      timestamp?: string;
+                      details?: string;
+                    }>
+                  ).map((log, i) => (
+                    <div key={i} className="p-3 text-xs flex items-start gap-3">
+                      <div className="mt-1 w-1.5 h-1.5 rounded-full bg-primary" />
+                      <div>
+                        <p className="font-bold text-foreground">
+                          {log.action}
+                        </p>
+                        <p className="text-muted-foreground">{log.timestamp}</p>
+                        {log.details && (
+                          <p className="mt-1 text-[10px] font-mono opacity-70">
+                            {log.details}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="p-8 text-center text-muted-foreground italic text-xs">
+                    Cotação registrada via {selectedCotacao?.canal}. Aguardando
+                    resposta da transportadora.
+                  </div>
+                )}
               </div>
+            </div>
+            {selectedCotacao?.normalization_data && (
               <div className="space-y-2">
                 <Label className="text-[10px] uppercase font-black text-muted-foreground">
-                  Workflow Logs
+                  Dados de Normalização (IA/Regex)
                 </Label>
-                <div className="border rounded-lg divide-y bg-black/5">
-                  {selectedCotacao?.workflow_logs &&
-                  selectedCotacao.workflow_logs.length > 0 ? (
-                    (
-                      selectedCotacao.workflow_logs as Array<{
-                        action?: string;
-                        timestamp?: string;
-                        details?: string;
-                      }>
-                    ).map((log, i) => (
-                      <div
-                        key={i}
-                        className="p-3 text-xs flex items-start gap-3"
-                      >
-                        <div className="mt-1 w-1.5 h-1.5 rounded-full bg-primary" />
-                        <div>
-                          <p className="font-bold text-foreground">
-                            {log.action}
-                          </p>
-                          <p className="text-muted-foreground">
-                            {log.timestamp}
-                          </p>
-                          {log.details && (
-                            <p className="mt-1 text-[10px] font-mono opacity-70">
-                              {log.details}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="p-8 text-center text-muted-foreground italic text-xs">
-                      Cotação registrada via {selectedCotacao?.canal}.
-                      Aguardando resposta da transportadora.
-                    </div>
-                  )}
+                <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
+                  <pre className="text-[10px] font-mono whitespace-pre-wrap">
+                    {JSON.stringify(
+                      selectedCotacao.normalization_data,
+                      null,
+                      2,
+                    )}
+                  </pre>
                 </div>
               </div>
-              {selectedCotacao?.normalization_data && (
-                <div className="space-y-2">
-                  <Label className="text-[10px] uppercase font-black text-muted-foreground">
-                    Dados de Normalização (IA/Regex)
-                  </Label>
-                  <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
-                    <pre className="text-[10px] font-mono whitespace-pre-wrap">
-                      {JSON.stringify(
-                        selectedCotacao.normalization_data,
-                        null,
-                        2,
-                      )}
-                    </pre>
-                  </div>
-                </div>
-              )}
-              {selectedCotacao?.status === "pendente" && (
-                // Nada aqui reenvia a cotação a transportadora nenhuma — não existe
-                // chamada de gateway/webhook de saída para isso (ficha 03-20). O botão
-                // só grava uma nota de acompanhamento manual; o rótulo e o texto do log
-                // não podem prometer um reenvio que não acontece.
-                <Button
-                  variant="outline"
-                  className="w-full gap-2 text-xs"
-                  onClick={() => {
-                    if (!selectedCotacao) return;
-                    updateCotacao.mutate({
-                      id: selectedCotacao.id,
-                      retry_count: (selectedCotacao.retry_count ?? 0) + 1,
-                      workflow_logs: [
-                        ...(selectedCotacao.workflow_logs ?? []),
-                        {
-                          action: "nota_acompanhamento_manual",
-                          timestamp: new Date().toISOString(),
-                          details:
-                            "Operador registrou acompanhamento manual (nenhum reenvio automático à transportadora)",
-                        },
-                      ],
-                    });
-                  }}
-                >
-                  <RotateCcw className="w-3.5 h-3.5" /> Registrar Acompanhamento
-                </Button>
-              )}
-            </div>
-          </DialogContent>
-        </Dialog>
-      </div>
-    </MainLayout>
+            )}
+            {selectedCotacao?.status === "pendente" && (
+              // Nada aqui reenvia a cotação a transportadora nenhuma — não existe
+              // chamada de gateway/webhook de saída para isso (ficha 03-20). O botão
+              // só grava uma nota de acompanhamento manual; o rótulo e o texto do log
+              // não podem prometer um reenvio que não acontece.
+              <Button
+                variant="outline"
+                className="w-full gap-2 text-xs"
+                onClick={() => {
+                  if (!selectedCotacao) return;
+                  updateCotacao.mutate({
+                    id: selectedCotacao.id,
+                    retry_count: (selectedCotacao.retry_count ?? 0) + 1,
+                    workflow_logs: [
+                      ...(selectedCotacao.workflow_logs ?? []),
+                      {
+                        action: "nota_acompanhamento_manual",
+                        timestamp: new Date().toISOString(),
+                        details:
+                          "Operador registrou acompanhamento manual (nenhum reenvio automático à transportadora)",
+                      },
+                    ],
+                  });
+                }}
+              >
+                <RotateCcw className="w-3.5 h-3.5" /> Registrar Acompanhamento
+              </Button>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 // Etapa 130 — os quatro estados da tela de CentralRastreamento.
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Provedores } from "@/test/estadosDeTela.mock";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
@@ -9,12 +10,6 @@ const estado = vi.hoisted(() => ({
   respostas: {} as Record<string, Resposta | Resposta[]>,
 }));
 
-vi.mock("@/components/layout/MainLayout", async () => {
-  const { Provedores } = await import("@/test/estadosDeTela.mock");
-  // O MainLayout real traz os provedores do app; o duble traz so os que a tela usa.
-  return { MainLayout: Provedores };
-});
-
 vi.mock("@/hooks/auth/useAuth", () => ({
   useAuth: () => ({ user: { id: "u1" }, profile: null, loading: false }),
 }));
@@ -23,7 +18,8 @@ vi.mock("@/integrations/supabase/client", async () => {
   const { dubleDoSupabase } = await import("@/test/estadosDeTela.mock");
   return {
     supabase: dubleDoSupabase(
-      (estado as { respostas: Record<string, Resposta | Resposta[]> }).respostas,
+      (estado as { respostas: Record<string, Resposta | Resposta[]> })
+        .respostas,
     ),
   };
 });
@@ -49,7 +45,13 @@ const estadoAcompanhamento = vi.hoisted(() => ({
   base: {
     shipments: [] as unknown[],
     // Totais por status usados nos cartoes do topo da tela.
-    summary: { total: 0, emTransito: 0, entregues: 0, atrasadas: 0, pendentes: 0 },
+    summary: {
+      total: 0,
+      emTransito: 0,
+      entregues: 0,
+      atrasadas: 0,
+      pendentes: 0,
+    },
     isLoading: false,
     isError: false,
     filter: "all",
@@ -79,13 +81,15 @@ function renderizar() {
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter>
-        <CentralRastreamento />
+        <Provedores>
+          <CentralRastreamento />
+        </Provedores>
       </MemoryRouter>
     </QueryClientProvider>,
   );
 }
 
-const OBSOLETO = (() => ({
+const OBSOLETO = () => ({
   base: {
     shipments: [] as unknown[],
     summary: null,
@@ -97,7 +101,7 @@ const OBSOLETO = (() => ({
     setSearchTerm: () => {},
     refetch: () => {},
   },
-}));
+});
 
 const UMA_REMESSA = { id: "r1", numero: "ENT-2026-0031", tipo: "entrega" };
 
@@ -121,12 +125,16 @@ describe("CentralRastreamento: os quatro estados (etapa 130)", () => {
   it("erro mostra a falha com a ação de tentar de novo", async () => {
     estadoAcompanhamento.base.isError = true;
     renderizar();
-    expect(await screen.findByText("Erro ao carregar rastreamento")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Erro ao carregar rastreamento"),
+    ).toBeInTheDocument();
   });
 
   it("vazio mostra o caminho para rastrear", async () => {
     renderizar();
-    expect(await screen.findByText("Nenhuma remessa encontrada")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Nenhuma remessa encontrada"),
+    ).toBeInTheDocument();
   });
 
   it("cheio mostra a remessa vinda do banco", async () => {

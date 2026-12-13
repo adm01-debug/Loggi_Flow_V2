@@ -1,6 +1,5 @@
 /* eslint-disable max-lines */
 import { useState } from "react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -196,319 +195,317 @@ export default function ConciliacaoAutomatica() {
 
   if (isLoadingEntregas || isLoadingItens) {
     return (
-      <MainLayout>
-        <div className="flex flex-col items-center justify-center gap-4 min-h-[60vh]">
-          <Loader2 className="w-10 h-10 text-primary animate-spin" />
-          <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
-            Carregando conciliação...
-          </p>
-        </div>
-      </MainLayout>
+      <div className="flex flex-col items-center justify-center gap-4 min-h-[60vh]">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+        <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
+          Carregando conciliação...
+        </p>
+      </div>
     );
   }
 
   if (isErrorEntregas || isErrorItens) {
     return (
-      <MainLayout>
-        <div className="px-2">
-          <ErrorState
-            title="Erro ao carregar conciliação"
-            description={String(
-              errorEntregas?.message ??
-                errorItens?.message ??
-                "Falha na consulta",
-            )}
-          />
-        </div>
-      </MainLayout>
+      <div className="px-2">
+        <ErrorState
+          title="Erro ao carregar conciliação"
+          description={String(
+            errorEntregas?.message ??
+              errorItens?.message ??
+              "Falha na consulta",
+          )}
+        />
+      </div>
     );
   }
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="Conciliação Automática"
-          description="Cruzamento automático de faturas com entregas do sistema"
-          icon={ArrowLeftRight}
-          actions={
-            <Button
-              onClick={runAutoMatch}
-              disabled={isProcessing || !itensImportados?.length}
-              className="gap-2"
-            >
-              {isProcessing ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Processando...
-                </>
-              ) : (
-                <>
-                  <Wand2 className="w-4 h-4" />
-                  Executar Conciliação
-                </>
-              )}
-            </Button>
-          }
-        />
+    <div className="space-y-6">
+      <PageHeader
+        title="Conciliação Automática"
+        description="Cruzamento automático de faturas com entregas do sistema"
+        icon={ArrowLeftRight}
+        actions={
+          <Button
+            onClick={runAutoMatch}
+            disabled={isProcessing || !itensImportados?.length}
+            className="gap-2"
+          >
+            {isProcessing ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Processando...
+              </>
+            ) : (
+              <>
+                <Wand2 className="w-4 h-4" />
+                Executar Conciliação
+              </>
+            )}
+          </Button>
+        }
+      />
 
-        {/* KPIs */}
-        {showResults && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-            >
-              <Card className="overflow-hidden border-emerald-500/20 bg-emerald-500/5 backdrop-blur-xl">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-2 rounded-lg bg-emerald-500/10">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                    </div>
-                    <Badge
-                      variant="outline"
-                      className="text-[10px] font-bold uppercase tracking-widest text-emerald-500 border-emerald-500/20"
-                    >
-                      Audit OK
-                    </Badge>
+      {/* KPIs */}
+      {showResults && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            <Card className="overflow-hidden border-emerald-500/20 bg-emerald-500/5 backdrop-blur-xl">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-2 rounded-lg bg-emerald-500/10">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                   </div>
-                  <p className="text-3xl font-black tracking-tighter italic text-emerald-500">
-                    {conciliados.length}
-                  </p>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                    Conciliados · {pctConciliados}%
-                  </p>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-            >
-              <Card className="overflow-hidden border-amber-500/20 bg-amber-500/5 backdrop-blur-xl">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-2 rounded-lg bg-amber-500/10">
-                      <AlertTriangle className="w-5 h-5 text-amber-500" />
-                    </div>
-                    <Badge
-                      variant="outline"
-                      className="text-[10px] font-bold uppercase tracking-widest text-amber-500 border-amber-500/20"
-                    >
-                      Atenção
-                    </Badge>
-                  </div>
-                  <p className="text-3xl font-black tracking-tighter italic text-amber-500">
-                    {divergencias.length}
-                  </p>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                    Divergências de Valor
-                  </p>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <Card className="overflow-hidden border-rose-500/20 bg-rose-500/5 backdrop-blur-xl">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-2 rounded-lg bg-rose-500/10">
-                      <XCircle className="w-5 h-5 text-rose-500" />
-                    </div>
-                    <Badge
-                      variant="outline"
-                      className="text-[10px] font-bold uppercase tracking-widest text-rose-500 border-rose-500/20"
-                    >
-                      Pendência
-                    </Badge>
-                  </div>
-                  <p className="text-3xl font-black tracking-tighter italic text-rose-500">
-                    {semMatch.length}
-                  </p>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                    Sem Registro no Sistema
-                  </p>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-            >
-              <Card className="overflow-hidden border-primary/20 bg-primary/5 backdrop-blur-xl">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-2 rounded-lg bg-primary/10">
-                      <DollarSign className="w-5 h-5 text-primary" />
-                    </div>
-                    <Badge
-                      variant="outline"
-                      className="text-[10px] font-bold uppercase tracking-widest text-primary border-primary/20"
-                    >
-                      Economia Potencial
-                    </Badge>
-                  </div>
-                  <p className="text-3xl font-black tracking-tighter italic text-primary">
-                    {formatCurrency(valorDivergencia)}
-                  </p>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                    Valor a Reaver (Glosas)
-                  </p>
-                </CardContent>
-              </Card>
-            </motion.div>
-          </div>
-        )}
-
-        {/* Info cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card>
-            <CardContent className="pt-6 flex items-center gap-4">
-              <div className="p-3 rounded-lg bg-primary/10">
-                <Package className="w-6 h-6 text-primary" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{entregas?.length || 0}</p>
-                <p className="text-sm text-muted-foreground">
-                  Entregas com frete cadastrado
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] font-bold uppercase tracking-widest text-emerald-500 border-emerald-500/20"
+                  >
+                    Audit OK
+                  </Badge>
+                </div>
+                <p className="text-3xl font-black tracking-tighter italic text-emerald-500">
+                  {conciliados.length}
                 </p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-6 flex items-center gap-4">
-              <div className="p-3 rounded-lg bg-warning/10">
-                <FileSpreadsheet className="w-6 h-6 text-warning" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">
-                  {itensImportados?.length || 0}
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Conciliados · {pctConciliados}%
                 </p>
-                <p className="text-sm text-muted-foreground">
-                  Itens importados para conciliar
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <Card className="overflow-hidden border-amber-500/20 bg-amber-500/5 backdrop-blur-xl">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-2 rounded-lg bg-amber-500/10">
+                    <AlertTriangle className="w-5 h-5 text-amber-500" />
+                  </div>
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] font-bold uppercase tracking-widest text-amber-500 border-amber-500/20"
+                  >
+                    Atenção
+                  </Badge>
+                </div>
+                <p className="text-3xl font-black tracking-tighter italic text-amber-500">
+                  {divergencias.length}
                 </p>
-              </div>
-            </CardContent>
-          </Card>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Divergências de Valor
+                </p>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <Card className="overflow-hidden border-rose-500/20 bg-rose-500/5 backdrop-blur-xl">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-2 rounded-lg bg-rose-500/10">
+                    <XCircle className="w-5 h-5 text-rose-500" />
+                  </div>
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] font-bold uppercase tracking-widest text-rose-500 border-rose-500/20"
+                  >
+                    Pendência
+                  </Badge>
+                </div>
+                <p className="text-3xl font-black tracking-tighter italic text-rose-500">
+                  {semMatch.length}
+                </p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Sem Registro no Sistema
+                </p>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+          >
+            <Card className="overflow-hidden border-primary/20 bg-primary/5 backdrop-blur-xl">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="p-2 rounded-lg bg-primary/10">
+                    <DollarSign className="w-5 h-5 text-primary" />
+                  </div>
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] font-bold uppercase tracking-widest text-primary border-primary/20"
+                  >
+                    Economia Potencial
+                  </Badge>
+                </div>
+                <p className="text-3xl font-black tracking-tighter italic text-primary">
+                  {formatCurrency(valorDivergencia)}
+                </p>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  Valor a Reaver (Glosas)
+                </p>
+              </CardContent>
+            </Card>
+          </motion.div>
         </div>
+      )}
 
-        {/* Results */}
-        {showResults && matchResults.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Eye className="w-5 h-5" />
-                Resultado da Conciliação ({matchResults.length} itens)
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveTable
-                ariaLabel="Resultado da conciliação"
-                data={matchResults}
-                keyExtractor={(_, i) => String(i)}
-                columns={[
-                  {
-                    key: "status",
-                    header: "Status",
-                    mobileLabel: "Situação",
-                    render: (r) => (
-                      <>
-                        {r.status === "conciliado" && (
-                          <Badge className="bg-primary/10 text-primary border-primary/20 gap-1">
-                            <CheckCircle2 className="w-3 h-3" />
-                            OK
-                          </Badge>
-                        )}
-                        {r.status === "divergencia" && (
-                          <Badge className="bg-warning/10 text-warning border-warning/20 gap-1">
-                            <AlertTriangle className="w-3 h-3" />
-                            Diverg.
-                          </Badge>
-                        )}
-                        {r.status === "sem_match" && (
-                          <Badge variant="destructive" className="gap-1">
-                            <XCircle className="w-3 h-3" />
-                            Sem Match
-                          </Badge>
-                        )}
-                      </>
-                    ),
-                  },
-                  {
-                    key: "transportadora",
-                    header: "Transportadora",
-                    className: "font-medium",
-                    render: (r) => r.fatura.transportadora_nome || "—",
-                  },
-                  {
-                    key: "nf",
-                    header: "NF/Ref",
-                    priority: 2,
-                    className: "font-mono text-xs",
-                    render: (r) => r.fatura.numero_nf || "—",
-                  },
-                  {
-                    key: "fatura",
-                    header: "Valor Fatura",
-                    headClassName: "text-right",
-                    className: "text-right",
-                    render: (r) => `R$ ${r.fatura.valor_fatura.toFixed(2)}`,
-                  },
-                  {
-                    key: "entrega",
-                    header: "Entrega",
-                    priority: 2,
-                    className: "font-mono text-xs",
-                    mobileLabel: "Entrega vinculada",
-                    render: (r) => r.numero_entrega || "—",
-                  },
-                  {
-                    key: "sistema",
-                    header: "Valor Sistema",
-                    headClassName: "text-right",
-                    className: "text-right",
-                    render: (r) =>
-                      r.valor_sistema ? `R$ ${r.valor_sistema.toFixed(2)}` : "—",
-                  },
-                  {
-                    key: "diferenca",
-                    header: "Diferença",
-                    headClassName: "text-right",
-                    className: "text-right font-medium",
-                    render: (r) => (
-                      <span className={r.diferenca > 0.01 ? "text-destructive" : "text-primary"}>
-                        R$ {r.diferenca.toFixed(2)}
-                      </span>
-                    ),
-                  },
-                ]}
-                emptyState={null}
-              />
-            </CardContent>
-          </Card>
-        )}
-
-        {!showResults && (
-          <Card>
-            <CardContent className="pt-8 pb-8">
-              <EmptyState
-                icon={ArrowLeftRight}
-                title="Pronto para conciliar"
-                description="Importe itens na página Conciliação Financeira e clique em 'Executar Conciliação' para cruzar automaticamente com as entregas"
-              />
-            </CardContent>
-          </Card>
-        )}
+      {/* Info cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card>
+          <CardContent className="pt-6 flex items-center gap-4">
+            <div className="p-3 rounded-lg bg-primary/10">
+              <Package className="w-6 h-6 text-primary" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold">{entregas?.length || 0}</p>
+              <p className="text-sm text-muted-foreground">
+                Entregas com frete cadastrado
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6 flex items-center gap-4">
+            <div className="p-3 rounded-lg bg-warning/10">
+              <FileSpreadsheet className="w-6 h-6 text-warning" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold">
+                {itensImportados?.length || 0}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Itens importados para conciliar
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
-    </MainLayout>
+
+      {/* Results */}
+      {showResults && matchResults.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Eye className="w-5 h-5" />
+              Resultado da Conciliação ({matchResults.length} itens)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveTable
+              ariaLabel="Resultado da conciliação"
+              data={matchResults}
+              keyExtractor={(_, i) => String(i)}
+              columns={[
+                {
+                  key: "status",
+                  header: "Status",
+                  mobileLabel: "Situação",
+                  render: (r) => (
+                    <>
+                      {r.status === "conciliado" && (
+                        <Badge className="bg-primary/10 text-primary border-primary/20 gap-1">
+                          <CheckCircle2 className="w-3 h-3" />
+                          OK
+                        </Badge>
+                      )}
+                      {r.status === "divergencia" && (
+                        <Badge className="bg-warning/10 text-warning border-warning/20 gap-1">
+                          <AlertTriangle className="w-3 h-3" />
+                          Diverg.
+                        </Badge>
+                      )}
+                      {r.status === "sem_match" && (
+                        <Badge variant="destructive" className="gap-1">
+                          <XCircle className="w-3 h-3" />
+                          Sem Match
+                        </Badge>
+                      )}
+                    </>
+                  ),
+                },
+                {
+                  key: "transportadora",
+                  header: "Transportadora",
+                  className: "font-medium",
+                  render: (r) => r.fatura.transportadora_nome || "—",
+                },
+                {
+                  key: "nf",
+                  header: "NF/Ref",
+                  priority: 2,
+                  className: "font-mono text-xs",
+                  render: (r) => r.fatura.numero_nf || "—",
+                },
+                {
+                  key: "fatura",
+                  header: "Valor Fatura",
+                  headClassName: "text-right",
+                  className: "text-right",
+                  render: (r) => `R$ ${r.fatura.valor_fatura.toFixed(2)}`,
+                },
+                {
+                  key: "entrega",
+                  header: "Entrega",
+                  priority: 2,
+                  className: "font-mono text-xs",
+                  mobileLabel: "Entrega vinculada",
+                  render: (r) => r.numero_entrega || "—",
+                },
+                {
+                  key: "sistema",
+                  header: "Valor Sistema",
+                  headClassName: "text-right",
+                  className: "text-right",
+                  render: (r) =>
+                    r.valor_sistema ? `R$ ${r.valor_sistema.toFixed(2)}` : "—",
+                },
+                {
+                  key: "diferenca",
+                  header: "Diferença",
+                  headClassName: "text-right",
+                  className: "text-right font-medium",
+                  render: (r) => (
+                    <span
+                      className={
+                        r.diferenca > 0.01 ? "text-destructive" : "text-primary"
+                      }
+                    >
+                      R$ {r.diferenca.toFixed(2)}
+                    </span>
+                  ),
+                },
+              ]}
+              emptyState={null}
+            />
+          </CardContent>
+        </Card>
+      )}
+
+      {!showResults && (
+        <Card>
+          <CardContent className="pt-8 pb-8">
+            <EmptyState
+              icon={ArrowLeftRight}
+              title="Pronto para conciliar"
+              description="Importe itens na página Conciliação Financeira e clique em 'Executar Conciliação' para cruzar automaticamente com as entregas"
+            />
+          </CardContent>
+        </Card>
+      )}
+    </div>
   );
 }

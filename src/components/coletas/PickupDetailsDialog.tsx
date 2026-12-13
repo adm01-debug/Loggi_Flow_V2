@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PedidoDeColeta } from "@/components/coletas/PedidoDeColeta";
 import {
   Truck,
   Package,
@@ -471,6 +472,9 @@ export function PickupDetailsDialog({
 
             <AnimatePresence mode="wait">
               <TabsContent value="detalhes" className="space-y-6">
+                {pickup.tipo_coleta === "transportadora" && (
+                  <PedidoDeColeta coleta={pickup} />
+                )}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Card className="group relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white/5 to-white/[0.02] border-white/10 shadow-2xl">
                     <CardContent className="p-6">

@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { Inbox, RotateCcw, Trash2 } from "lucide-react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
@@ -52,15 +51,17 @@ export default function Lixeira() {
     ["lixeira"],
   ]);
 
-  const restauradores: Record<TabelaLixeira, ReturnType<typeof useSoftDelete>> =
-    {
-      clientes,
-      coletas,
-      entregas,
-      fornecedores,
-      fretes_internos: fretesInternos,
-      transportadoras,
-    };
+  const restauradores: Record<
+    TabelaLixeira,
+    ReturnType<typeof useSoftDelete>
+  > = {
+    clientes,
+    coletas,
+    entregas,
+    fornecedores,
+    fretes_internos: fretesInternos,
+    transportadoras,
+  };
 
   const visiveis = useMemo(
     () =>
@@ -122,7 +123,9 @@ export default function Lixeira() {
           {
             key: "origem",
             header: "Origem",
-            render: (registro) => <Badge variant="secondary">{registro.label}</Badge>,
+            render: (registro) => (
+              <Badge variant="secondary">{registro.label}</Badge>
+            ),
           },
           {
             key: "acao",
@@ -165,43 +168,44 @@ export default function Lixeira() {
   };
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="Lixeira"
-          description="Registros excluídos das tabelas com exclusão lógica. Restaurar devolve o registro para as telas do sistema."
-          icon={Trash2}
-          actions={
-            <Select
-              value={filtro}
-              onValueChange={(valor) =>
-                setFiltro(valor as TabelaLixeira | "todas")
-              }
+    <div className="space-y-6">
+      <PageHeader
+        title="Lixeira"
+        description="Registros excluídos das tabelas com exclusão lógica. Restaurar devolve o registro para as telas do sistema."
+        icon={Trash2}
+        actions={
+          <Select
+            value={filtro}
+            onValueChange={(valor) =>
+              setFiltro(valor as TabelaLixeira | "todas")
+            }
+          >
+            <SelectTrigger
+              className="w-full sm:w-64"
+              aria-label="Filtrar por origem"
             >
-              <SelectTrigger className="w-full sm:w-64" aria-label="Filtrar por origem">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="todas">Todas as origens</SelectItem>
-                {TABELAS_LIXEIRA.map((tabela) => (
-                  <SelectItem key={tabela} value={tabela}>
-                    {CONFIG_LIXEIRA[tabela].label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          }
-        />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todas">Todas as origens</SelectItem>
+              {TABELAS_LIXEIRA.map((tabela) => (
+                <SelectItem key={tabela} value={tabela}>
+                  {CONFIG_LIXEIRA[tabela].label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        }
+      />
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">
-              {visiveis.length} registro(s) na lixeira
-            </CardTitle>
-          </CardHeader>
-          <CardContent>{conteudo()}</CardContent>
-        </Card>
-      </div>
-    </MainLayout>
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base">
+            {visiveis.length} registro(s) na lixeira
+          </CardTitle>
+        </CardHeader>
+        <CardContent>{conteudo()}</CardContent>
+      </Card>
+    </div>
   );
 }

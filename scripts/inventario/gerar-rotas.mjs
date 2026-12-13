@@ -28,6 +28,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const RAIZ_PADRAO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SAIDA_REL = 'inventario/estado/rotas.json';
 const ARQUIVO_ROTAS = 'src/App.tsx';
+// Etapa 002 do plano de UX: as <Route> deixaram de ser escritas no App.tsx e passaram a
+// ser montadas deste registro. Continua lendo codigo, nao documentacao.
+const ARQUIVO_REGISTRO = 'src/lib/rotasComElemento.ts';
 const ARQUIVO_MENU = 'src/components/layout/menuSections.ts';
 // O rodape do menu tem link fixo (`to="/x"`) que nao vive na fonte unica; continua lido de AppSidebar.
 const ARQUIVO_MENU_LINKS = 'src/components/layout/AppSidebar.tsx';
@@ -257,8 +260,68 @@ function tagsRoute(texto) {
 
 const ENVOLTORIOS = ['ProtectedRoute', 'Navigate', 'Route', 'Suspense', 'ErrorBoundary'];
 
+/**
+ * URLs a partir do registro `src/lib/rotasComElemento.ts` (etapa 002).
+ *
+ * O registro tem forma fixa — `{ path, tipo, alvo }` por linha — e o `alvo` e o
+ * nome do componente (que o `lazy` mapeia para o arquivo) ou o destino do
+ * redirecionamento. `devolve null` quando o arquivo nao existe, para o parser
+ * antigo do `App.tsx` continuar valendo em repos que ainda escrevem <Route> a mao.
+ *
+ * O `*` (404) nao esta no registro, e o `RotasDoRegistro` o acrescenta — e o
+ * mesmo tratamento que o parser antigo da ao `*` escrito no `App.tsx`.
+ */
+export function lerUrlsDoRegistro(raiz) {
+  const absRegistro = path.join(raiz, ARQUIVO_REGISTRO);
+  if (!fs.existsSync(absRegistro)) return null;
+  const texto = semComentarios(ler(raiz, ARQUIVO_REGISTRO));
+  const absApp = path.join(raiz, ARQUIVO_ROTAS);
+  // O `lazy` continua no App.tsx? Nao: foi junto para o registro. Le os dois por seguranca.
+  const fonteLazy = texto + '\n' + (fs.existsSync(absApp) ? semComentarios(ler(raiz, ARQUIVO_ROTAS)) : '');
+  // Duas formas: `const X = lazy(...)` (App.tsx, parser antigo) e `X: lazy(...)`
+  // (objeto `telas` do registro da etapa 002). O ancora `(?:const\s+|^\s{2})`
+  // evita casar com `tipo:`/`alvo:` de dentro de uma entrada do array.
+  const lazy = Object.fromEntries([
+    ...fonteLazy.matchAll(/(?:\bconst\s+|^[ \t]+)(\w+)\s*(?:=|:)\s*lazy\w*\(\s*\(\)\s*=>\s*import\(\s*['"]([^'"]+)['"]\s*\)/gm),
+  ].map((m) => [m[1], m[2]]));
+  // `\s*` atravessa quebras de linha e a virgula final opcional: o prettier quebra
+  // entradas longas em varias linhas, e o parser nao pode depender do formato.
+  const entradas = [...texto.matchAll(/\{\s*path:\s*['"]([^'"]+)['"]\s*,\s*tipo:\s*['"](\w+)['"]\s*,\s*alvo:\s*['"]([^'"]+)['"]\s*,?\s*\}/g)];
+  if (entradas.length === 0) return null; // registro ausente ou em outro formato: usa o parser antigo
+
+  // `antigo` e uma pagina real (`RedirecionarAntigo`) que so redireciona no mount,
+  // por isso tem componente e arquivo, ao contrario de `redireciona` (`<Navigate>`).
+  const componenteDoAntigo = 'RedirecionarAntigo';
+  const origemDoAntigo = '@/components/common/RedirecionarAntigo';
+  const arquivoDoAntigo = resolverImport(raiz, absRegistro, origemDoAntigo);
+  const urls = entradas.map(([, caminho, tipo, alvo]) => {
+    const antigo = tipo === 'antigo';
+    const redireciona = tipo === 'redireciona' || antigo ? alvo : null;
+    const componente = tipo === 'redireciona' ? null : antigo ? componenteDoAntigo : alvo;
+    const origem = tipo === 'redireciona' || antigo ? null : lazy[alvo];
+    const destino = antigo ? arquivoDoAntigo : origem ? resolverImport(raiz, absRegistro, origem) : null;
+    return {
+      caminho,
+      componente,
+      arquivo: destino ? rel(raiz, destino) : null,
+      protegida: tipo === 'privada' || tipo === 'admin',
+      papeis: tipo === 'admin' ? ['admin'] : [],
+      redireciona,
+    };
+  });
+  // O fallback 404 e montado pelo componente, nao esta no registro: entra aqui
+  // uma vez so, com o mesmo formato que o parser antigo dava ao `*` do App.tsx.
+  if (!urls.some((u) => u.caminho === '*')) {
+    const nf = resolverImport(raiz, absRegistro, '../pages/NotFound');
+    urls.push({ caminho: '*', componente: 'NotFound', arquivo: nf ? rel(raiz, nf) : null, protegida: false, papeis: [], redireciona: null });
+  }
+  return urls.sort((a, b) => ordem(a.caminho, b.caminho));
+}
+
 /** URLs do react-router em src/App.tsx. */
 export function lerUrls(raiz) {
+  const doRegistro = lerUrlsDoRegistro(raiz);
+  if (doRegistro) return doRegistro;
   const texto = semComentarios(ler(raiz, ARQUIVO_ROTAS));
   const abs = path.join(raiz, ARQUIVO_ROTAS);
   const lazy = Object.fromEntries([...texto.matchAll(/const\s+(\w+)\s*=\s*lazy\w*\(\s*\(\)\s*=>\s*import\(\s*['"]([^'"]+)['"]\s*\)/g)]

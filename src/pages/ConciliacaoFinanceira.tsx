@@ -2,7 +2,6 @@
 import { useState, useRef } from "react";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useUrlState } from "@/hooks/common/useUrlState";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import {
@@ -53,7 +52,12 @@ import { exportToPDF, exportToExcel } from "./conciliacao/ConciliacaoExport";
 
 interface SeloRetomadaProps {
   status: Conciliacao["status"];
-  stats: { total: number; conciliados: number; divergencias: number; pendentes: number };
+  stats: {
+    total: number;
+    conciliados: number;
+    divergencias: number;
+    pendentes: number;
+  };
 }
 
 /** Etapa 105: diz em que ponto a conciliacao retomada parou. */
@@ -188,28 +192,33 @@ export default function ConciliacaoFinanceira() {
 
   if (hasError) {
     return (
-      <MainLayout>
+      <>
         <div className="flex min-h-[50vh] items-center justify-center">
           <ErrorState
             title="Erro ao carregar conciliação financeira"
-            detail={errorMessage ||
-              "Não foi possível carregar os dados. Tente novamente."}
+            detail={
+              errorMessage ||
+              "Não foi possível carregar os dados. Tente novamente."
+            }
             onRetry={() => window.location.reload()}
           />
         </div>
-      </MainLayout>
+      </>
     );
   }
 
   return (
-    <MainLayout>
+    <>
       <div className="space-y-6">
         <PageHeader
           title="Conciliação Financeira"
           description="Compare e reconcilie dados financeiros"
           icon={FileSpreadsheet}
           actions={
-            <Button onClick={() => setDlgNova(true)} disabled={!conciliacaoAtiva}>
+            <Button
+              onClick={() => setDlgNova(true)}
+              disabled={!conciliacaoAtiva}
+            >
               <Plus className="w-4 h-4 mr-2" />
               Nova Conciliação
             </Button>
@@ -497,6 +506,6 @@ export default function ConciliacaoFinanceira() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </MainLayout>
+    </>
   );
 }

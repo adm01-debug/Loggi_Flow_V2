@@ -1,6 +1,5 @@
 /* eslint-disable max-lines */
 import { useState } from "react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -436,190 +435,180 @@ export default function RelatorioPDF() {
 
   if (isLoading) {
     return (
-      <MainLayout>
-        <div className="flex flex-col items-center justify-center gap-4 min-h-[60vh]">
-          <Loader2 className="w-10 h-10 text-primary animate-spin" />
-          <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
-            Gerando relatório...
-          </p>
-        </div>
-      </MainLayout>
+      <div className="flex flex-col items-center justify-center gap-4 min-h-[60vh]">
+        <Loader2 className="w-10 h-10 text-primary animate-spin" />
+        <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
+          Gerando relatório...
+        </p>
+      </div>
     );
   }
 
   if (isError) {
     return (
-      <MainLayout>
-        <div className="px-2">
-          <ErrorState
-            title="Erro ao carregar relatório"
-            description={String(
-              error?.message ?? "Falha na consulta de entregas",
-            )}
-            error={error}
-          />
-        </div>
-      </MainLayout>
+      <div className="px-2">
+        <ErrorState
+          title="Erro ao carregar relatório"
+          description={String(
+            error?.message ?? "Falha na consulta de entregas",
+          )}
+          error={error}
+        />
+      </div>
     );
   }
 
   if (totalEntregas === 0) {
     return (
-      <MainLayout>
-        <div className="px-2">
-          <EmptyState
-            icon={Package}
-            title="Nenhuma entrega no período"
-            description="Ajuste o período ou gere relatório quando houver entregas registradas"
-            action={{
-              label: "Tentar novamente",
-              onClick: () => window.location.reload(),
-            }}
-          />
-        </div>
-      </MainLayout>
+      <div className="px-2">
+        <EmptyState
+          icon={Package}
+          title="Nenhuma entrega no período"
+          description="Ajuste o período ou gere relatório quando houver entregas registradas"
+          action={{
+            label: "Tentar novamente",
+            onClick: () => window.location.reload(),
+          }}
+        />
+      </div>
     );
   }
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="Relatórios PDF"
-          description="Gere relatórios profissionais exportáveis em PDF"
-          icon={FileText}
+    <div className="space-y-6">
+      <PageHeader
+        title="Relatórios PDF"
+        description="Gere relatórios profissionais exportáveis em PDF"
+        icon={FileText}
+      />
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <StatsCard
+          title="Entregas no Período"
+          value={totalEntregas}
+          icon={Package}
+          color="primary"
         />
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <StatsCard
-            title="Entregas no Período"
-            value={totalEntregas}
-            icon={Package}
-            color="primary"
-          />
-          <StatsCard
-            title="Entregues"
-            value={entregas?.filter((e) => e.status === "entregue").length || 0}
-            icon={CheckCircle2}
-            color="success"
-          />
-          <StatsCard
-            title="Em Trânsito"
-            value={
-              entregas?.filter((e) =>
-                ["em_transito", "despachado"].includes(e.status),
-              ).length || 0
-            }
-            icon={Truck}
-            color="warning"
-          />
-          <StatsCard
-            title="Custo Total"
-            value={`R$ ${(entregas?.reduce((s, e) => s + (e.valor_frete || 0), 0) || 0).toFixed(0)}`}
-            icon={DollarSign}
-            color="info"
-          />
-        </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Download className="w-5 h-5 text-primary" />
-              Gerar Relatório
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="text-sm font-medium mb-2 block">
-                  Tipo de Relatório
-                </label>
-                <Select
-                  value={reportType}
-                  onValueChange={(v: ReportType) => setReportType(v)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {REPORT_TYPES.map((t) => (
-                      <SelectItem key={t.value} value={t.value}>
-                        {t.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <label className="text-sm font-medium mb-2 block">
-                  Período
-                </label>
-                <Select value={period} onValueChange={setPeriod}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PERIODS.map((p) => (
-                      <SelectItem key={p.value} value={p.value}>
-                        {p.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="flex items-end">
-                <Button
-                  onClick={generatePDF}
-                  disabled={generating || !entregas?.length}
-                  className="w-full gap-2"
-                >
-                  {generating ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Gerando...
-                    </>
-                  ) : (
-                    <>
-                      <Download className="w-4 h-4" />
-                      Gerar PDF
-                    </>
-                  )}
-                </Button>
-              </div>
-            </div>
-
-            {/* Report type cards */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
-              {REPORT_TYPES.map((t) => {
-                const Icon = t.icon;
-                const isSelected = reportType === t.value;
-                return (
-                  <button
-                    key={t.value}
-                    onClick={() => setReportType(t.value as ReportType)}
-                    className={cn(
-                      "p-4 rounded-lg border text-left transition-all",
-                      isSelected
-                        ? "border-primary bg-primary/5 ring-1 ring-primary"
-                        : "hover:bg-muted/50",
-                    )}
-                  >
-                    <Icon
-                      className={cn(
-                        "w-6 h-6 mb-2",
-                        isSelected ? "text-primary" : "text-muted-foreground",
-                      )}
-                    />
-                    <p className="text-sm font-medium">{t.label}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
+        <StatsCard
+          title="Entregues"
+          value={entregas?.filter((e) => e.status === "entregue").length || 0}
+          icon={CheckCircle2}
+          color="success"
+        />
+        <StatsCard
+          title="Em Trânsito"
+          value={
+            entregas?.filter((e) =>
+              ["em_transito", "despachado"].includes(e.status),
+            ).length || 0
+          }
+          icon={Truck}
+          color="warning"
+        />
+        <StatsCard
+          title="Custo Total"
+          value={`R$ ${(entregas?.reduce((s, e) => s + (e.valor_frete || 0), 0) || 0).toFixed(0)}`}
+          icon={DollarSign}
+          color="info"
+        />
       </div>
-    </MainLayout>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Download className="w-5 h-5 text-primary" />
+            Gerar Relatório
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="text-sm font-medium mb-2 block">
+                Tipo de Relatório
+              </label>
+              <Select
+                value={reportType}
+                onValueChange={(v: ReportType) => setReportType(v)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {REPORT_TYPES.map((t) => (
+                    <SelectItem key={t.value} value={t.value}>
+                      {t.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium mb-2 block">Período</label>
+              <Select value={period} onValueChange={setPeriod}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PERIODS.map((p) => (
+                    <SelectItem key={p.value} value={p.value}>
+                      {p.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex items-end">
+              <Button
+                onClick={generatePDF}
+                disabled={generating || !entregas?.length}
+                className="w-full gap-2"
+              >
+                {generating ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Gerando...
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-4 h-4" />
+                    Gerar PDF
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+
+          {/* Report type cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+            {REPORT_TYPES.map((t) => {
+              const Icon = t.icon;
+              const isSelected = reportType === t.value;
+              return (
+                <button
+                  key={t.value}
+                  onClick={() => setReportType(t.value as ReportType)}
+                  className={cn(
+                    "p-4 rounded-lg border text-left transition-all",
+                    isSelected
+                      ? "border-primary bg-primary/5 ring-1 ring-primary"
+                      : "hover:bg-muted/50",
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "w-6 h-6 mb-2",
+                      isSelected ? "text-primary" : "text-muted-foreground",
+                    )}
+                  />
+                  <p className="text-sm font-medium">{t.label}</p>
+                </button>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

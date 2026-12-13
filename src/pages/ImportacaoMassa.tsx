@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { StepProgress } from "@/components/common/StepProgress";
 import { Progress } from "@/components/ui/progress";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -382,306 +381,301 @@ export default function ImportacaoMassa() {
   ];
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="Importação em Massa"
-          description="Importe dados via CSV ou Excel com validação automática"
-          icon={Upload}
-        />
+    <div className="space-y-6">
+      <PageHeader
+        title="Importação em Massa"
+        description="Importe dados via CSV ou Excel com validação automática"
+        icon={Upload}
+      />
 
-        {importacao.banner && (
-          <Card className="border-destructive/40 bg-destructive/5">
-            <CardContent className="flex items-start gap-3 py-4">
-              <AlertTriangle className="w-5 h-5 text-destructive mt-0.5 shrink-0" />
-              <p className="text-sm font-semibold text-destructive">
-                {importacao.banner}
-              </p>
-            </CardContent>
-          </Card>
-        )}
-
-        <Card className="mb-6 overflow-hidden border-primary/20">
-          <CardContent className="p-0">
-            <StepProgress
-              steps={importSteps.map((step, indice) => ({ ...step, id: `etapa-${indice}` }))}
-              currentStep={currentStep}
-              className="px-6 py-8"
-              onStepClick={(indice) => {
-                if (podeVoltarParaEtapa(indice, currentStep, isImporting)) {
-                  setCurrentStep(indice);
-                }
-              }}
-            />
-
-            {isImporting && (
-              <div className="px-6 pb-6 animate-in fade-in duration-500">
-                <div className="flex justify-between text-sm mb-2 font-medium">
-                  <span className="text-primary">Processando registros...</span>
-                  <span>{importProgress.toFixed(0)}%</span>
-                </div>
-                <Progress value={importProgress} className="h-2" />
-              </div>
-            )}
+      {importacao.banner && (
+        <Card className="border-destructive/40 bg-destructive/5">
+          <CardContent className="flex items-start gap-3 py-4">
+            <AlertTriangle className="w-5 h-5 text-destructive mt-0.5 shrink-0" />
+            <p className="text-sm font-semibold text-destructive">
+              {importacao.banner}
+            </p>
           </CardContent>
         </Card>
+      )}
 
-        <Tabs defaultValue="entregas" onValueChange={() => setCurrentStep(1)}>
-          <TabsList className="grid grid-cols-4 w-full max-w-lg">
-            {entities.map((e) => (
-              <TabsTrigger
-                key={e.id}
-                value={e.id}
-                className="flex items-center gap-2"
-              >
-                <e.icon className="w-4 h-4" />
-                {e.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+      <Card className="mb-6 overflow-hidden border-primary/20">
+        <CardContent className="p-0">
+          <StepProgress
+            steps={importSteps.map((step, indice) => ({
+              ...step,
+              id: `etapa-${indice}`,
+            }))}
+            currentStep={currentStep}
+            className="px-6 py-8"
+            onStepClick={(indice) => {
+              if (podeVoltarParaEtapa(indice, currentStep, isImporting)) {
+                setCurrentStep(indice);
+              }
+            }}
+          />
 
-          <TabsContent value="entregas" className="space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <FileText className="w-4 h-4" />
-                    Importar CSV
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CSVImporter
-                    schema={entregaSchema}
-                    columns={entregaCols}
-                    templateName="entregas"
-                    onImport={(data, rows) =>
-                      handleImport("entregas", data, rows)
-                    }
-                  />
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <FileSpreadsheet className="w-4 h-4" />
-                    Importar Excel
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ExcelImporter
-                    schema={entregaSchema}
-                    templateName="entregas"
-                    onImport={(data, rows) =>
-                      handleImport("entregas", data, rows)
-                    }
-                  />
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="coletas" className="space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <FileText className="w-4 h-4" />
-                    Importar CSV
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CSVImporter
-                    schema={coletaSchema}
-                    columns={coletaCols}
-                    templateName="coletas"
-                    onImport={(data, rows) =>
-                      handleImport("coletas", data, rows)
-                    }
-                  />
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <FileSpreadsheet className="w-4 h-4" />
-                    Importar Excel
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ExcelImporter
-                    schema={coletaSchema}
-                    templateName="coletas"
-                    onImport={(data, rows) =>
-                      handleImport("coletas", data, rows)
-                    }
-                  />
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="fornecedores" className="space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <FileText className="w-4 h-4" />
-                    Importar CSV
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CSVImporter
-                    schema={fornecedorSchema}
-                    columns={fornecedorCols}
-                    templateName="fornecedores"
-                    onImport={(data, rows) =>
-                      handleImport("fornecedores", data, rows)
-                    }
-                  />
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <FileSpreadsheet className="w-4 h-4" />
-                    Importar Excel
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ExcelImporter
-                    schema={fornecedorSchema}
-                    templateName="fornecedores"
-                    onImport={(data, rows) =>
-                      handleImport("fornecedores", data, rows)
-                    }
-                  />
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="clientes" className="space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <FileText className="w-4 h-4" />
-                    Importar CSV
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CSVImporter
-                    schema={clienteSchema}
-                    columns={clienteCols}
-                    templateName="clientes"
-                    onImport={(data, rows) =>
-                      handleImport("clientes", data, rows)
-                    }
-                  />
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <FileSpreadsheet className="w-4 h-4" />
-                    Importar Excel
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ExcelImporter
-                    schema={clienteSchema}
-                    templateName="clientes"
-                    onImport={(data, rows) =>
-                      handleImport("clientes", data, rows)
-                    }
-                  />
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-        </Tabs>
-
-        {/* Falhas da última importação */}
-        {ultimaImportacao && ultimaImportacao.falhas.length > 0 && (
-          <Card className="border-destructive/40">
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2 text-destructive">
-                <AlertTriangle className="w-4 h-4" />
-                {ultimaImportacao.falhas.length} registro(s) não importado(s)
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-xs text-muted-foreground">
-                O número indica a posição do registro entre os{" "}
-                {ultimaImportacao.total} registros válidos enviados. Linhas com
-                erro de formato são recusadas antes desta etapa.
-              </p>
-              <div className="max-h-60 overflow-y-auto space-y-1">
-                {ultimaImportacao.falhas.slice(0, 50).map((f) => (
-                  <p
-                    key={`${f.registro}-${f.motivo}`}
-                    className="text-xs border-b border-destructive/10 py-1 last:border-0"
-                  >
-                    <span className="font-semibold">
-                      Registro {f.registro}:
-                    </span>{" "}
-                    <span className="text-muted-foreground">{f.motivo}</span>
-                  </p>
-                ))}
-                {ultimaImportacao.falhas.length > 50 && (
-                  <p className="text-xs text-muted-foreground italic">
-                    + {ultimaImportacao.falhas.length - 50} registro(s)
-                    oculto(s) — baixe o CSV para ver todos.
-                  </p>
-                )}
+          {isImporting && (
+            <div className="px-6 pb-6 animate-in fade-in duration-500">
+              <div className="flex justify-between text-sm mb-2 font-medium">
+                <span className="text-primary">Processando registros...</span>
+                <span>{importProgress.toFixed(0)}%</span>
               </div>
-              <Button variant="outline" size="sm" onClick={handleExportFalhas}>
-                <Download className="w-4 h-4 mr-2" />
-                Baixar CSV das falhas
-              </Button>
-            </CardContent>
-          </Card>
-        )}
+              <Progress value={importProgress} className="h-2" />
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
-        {/* Import History */}
-        {history.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">
-                Histórico de Importações
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {history.map((h, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between py-2 border-b last:border-0"
+      <Tabs defaultValue="entregas" onValueChange={() => setCurrentStep(1)}>
+        <TabsList className="grid grid-cols-4 w-full max-w-lg">
+          {entities.map((e) => (
+            <TabsTrigger
+              key={e.id}
+              value={e.id}
+              className="flex items-center gap-2"
+            >
+              <e.icon className="w-4 h-4" />
+              {e.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
+        <TabsContent value="entregas" className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <FileText className="w-4 h-4" />
+                  Importar CSV
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CSVImporter
+                  schema={entregaSchema}
+                  columns={entregaCols}
+                  templateName="entregas"
+                  onImport={(data, rows) =>
+                    handleImport("entregas", data, rows)
+                  }
+                />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <FileSpreadsheet className="w-4 h-4" />
+                  Importar Excel
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ExcelImporter
+                  schema={entregaSchema}
+                  templateName="entregas"
+                  onImport={(data, rows) =>
+                    handleImport("entregas", data, rows)
+                  }
+                />
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="coletas" className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <FileText className="w-4 h-4" />
+                  Importar CSV
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CSVImporter
+                  schema={coletaSchema}
+                  columns={coletaCols}
+                  templateName="coletas"
+                  onImport={(data, rows) => handleImport("coletas", data, rows)}
+                />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <FileSpreadsheet className="w-4 h-4" />
+                  Importar Excel
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ExcelImporter
+                  schema={coletaSchema}
+                  templateName="coletas"
+                  onImport={(data, rows) => handleImport("coletas", data, rows)}
+                />
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="fornecedores" className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <FileText className="w-4 h-4" />
+                  Importar CSV
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CSVImporter
+                  schema={fornecedorSchema}
+                  columns={fornecedorCols}
+                  templateName="fornecedores"
+                  onImport={(data, rows) =>
+                    handleImport("fornecedores", data, rows)
+                  }
+                />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <FileSpreadsheet className="w-4 h-4" />
+                  Importar Excel
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ExcelImporter
+                  schema={fornecedorSchema}
+                  templateName="fornecedores"
+                  onImport={(data, rows) =>
+                    handleImport("fornecedores", data, rows)
+                  }
+                />
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="clientes" className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <FileText className="w-4 h-4" />
+                  Importar CSV
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CSVImporter
+                  schema={clienteSchema}
+                  columns={clienteCols}
+                  templateName="clientes"
+                  onImport={(data, rows) =>
+                    handleImport("clientes", data, rows)
+                  }
+                />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <FileSpreadsheet className="w-4 h-4" />
+                  Importar Excel
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ExcelImporter
+                  schema={clienteSchema}
+                  templateName="clientes"
+                  onImport={(data, rows) =>
+                    handleImport("clientes", data, rows)
+                  }
+                />
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      {/* Falhas da última importação */}
+      {ultimaImportacao && ultimaImportacao.falhas.length > 0 && (
+        <Card className="border-destructive/40">
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2 text-destructive">
+              <AlertTriangle className="w-4 h-4" />
+              {ultimaImportacao.falhas.length} registro(s) não importado(s)
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-xs text-muted-foreground">
+              O número indica a posição do registro entre os{" "}
+              {ultimaImportacao.total} registros válidos enviados. Linhas com
+              erro de formato são recusadas antes desta etapa.
+            </p>
+            <div className="max-h-60 overflow-y-auto space-y-1">
+              {ultimaImportacao.falhas.slice(0, 50).map((f) => (
+                <p
+                  key={`${f.registro}-${f.motivo}`}
+                  className="text-xs border-b border-destructive/10 py-1 last:border-0"
                 >
-                  <div className="flex items-center gap-3">
-                    {h.errors === 0 ? (
-                      <CheckCircle2 className="w-4 h-4 text-primary" />
-                    ) : (
-                      <AlertTriangle className="w-4 h-4 text-destructive" />
-                    )}
-                    <div>
-                      <p className="font-medium capitalize">{h.entity}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {h.timestamp.toLocaleString()}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <Badge variant="secondary">{h.success} importados</Badge>
-                    {h.errors > 0 && (
-                      <Badge variant="destructive">{h.errors} erros</Badge>
-                    )}
+                  <span className="font-semibold">Registro {f.registro}:</span>{" "}
+                  <span className="text-muted-foreground">{f.motivo}</span>
+                </p>
+              ))}
+              {ultimaImportacao.falhas.length > 50 && (
+                <p className="text-xs text-muted-foreground italic">
+                  + {ultimaImportacao.falhas.length - 50} registro(s) oculto(s)
+                  — baixe o CSV para ver todos.
+                </p>
+              )}
+            </div>
+            <Button variant="outline" size="sm" onClick={handleExportFalhas}>
+              <Download className="w-4 h-4 mr-2" />
+              Baixar CSV das falhas
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Import History */}
+      {history.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              Histórico de Importações
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {history.map((h, i) => (
+              <div
+                key={i}
+                className="flex items-center justify-between py-2 border-b last:border-0"
+              >
+                <div className="flex items-center gap-3">
+                  {h.errors === 0 ? (
+                    <CheckCircle2 className="w-4 h-4 text-primary" />
+                  ) : (
+                    <AlertTriangle className="w-4 h-4 text-destructive" />
+                  )}
+                  <div>
+                    <p className="font-medium capitalize">{h.entity}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {h.timestamp.toLocaleString()}
+                    </p>
                   </div>
                 </div>
-              ))}
-            </CardContent>
-          </Card>
-        )}
-      </div>
-    </MainLayout>
+                <div className="flex gap-2">
+                  <Badge variant="secondary">{h.success} importados</Badge>
+                  {h.errors > 0 && (
+                    <Badge variant="destructive">{h.errors} erros</Badge>
+                  )}
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+    </div>
   );
 }

@@ -38,7 +38,6 @@ import {
   User,
   Bell,
 } from "lucide-react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -333,308 +332,295 @@ export default function Conquistas() {
 
   if (isErrorGamification) {
     return (
-      <MainLayout>
-        <div className="px-2">
-          <ErrorState
-            title="Erro ao carregar conquistas"
-            description="Não foi possível carregar suas conquistas e progresso. Tente novamente."
-            onRetry={() => window.location.reload()}
-          />
-        </div>
-      </MainLayout>
+      <div className="px-2">
+        <ErrorState
+          title="Erro ao carregar conquistas"
+          description="Não foi possível carregar suas conquistas e progresso. Tente novamente."
+          onRetry={() => window.location.reload()}
+        />
+      </div>
     );
   }
 
   if (isLoadingGamification) {
     return (
-      <MainLayout>
-        <div className="flex flex-col items-center justify-center gap-4 min-h-[60vh]">
-          <Award className="w-10 h-10 text-primary animate-pulse" />
-          <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
-            Carregando conquistas...
-          </p>
-        </div>
-      </MainLayout>
+      <div className="flex flex-col items-center justify-center gap-4 min-h-[60vh]">
+        <Award className="w-10 h-10 text-primary animate-pulse" />
+        <p className="text-sm font-black uppercase tracking-[0.3em] text-white/60">
+          Carregando conquistas...
+        </p>
+      </div>
     );
   }
 
   if (mappedAchievements.length === 0) {
     return (
-      <MainLayout>
-        <div className="px-2">
-          <EmptyState
-            icon={Trophy}
-            title="Nenhuma conquista disponível"
-            description="As conquistas aparecem conforme o uso do sistema pela sua equipe"
-          />
-        </div>
-      </MainLayout>
+      <div className="px-2">
+        <EmptyState
+          icon={Trophy}
+          title="Nenhuma conquista disponível"
+          description="As conquistas aparecem conforme o uso do sistema pela sua equipe"
+        />
+      </div>
     );
   }
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="Galeria de Conquistas"
-          description="Sua jornada rumo à excelência logística"
-          icon={Trophy}
-          iconClassName="bg-gradient-to-br from-warning/20 to-warning/5 border-transparent shadow-inner [&_svg]:text-warning"
-        />
+    <div className="space-y-6">
+      <PageHeader
+        title="Galeria de Conquistas"
+        description="Sua jornada rumo à excelência logística"
+        icon={Trophy}
+        iconClassName="bg-gradient-to-br from-warning/20 to-warning/5 border-transparent shadow-inner [&_svg]:text-warning"
+      />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="stat-card p-6 flex items-center gap-4">
-            <div className="p-3 rounded-xl bg-coins/10">
-              <Medal className="w-6 h-6 text-coins" />
-            </div>
-            <div>
-              <p className="text-2xl font-black">
-                {stats.unlocked}{" "}
-                <span className="text-muted-foreground text-sm font-normal">
-                  / {stats.total}
-                </span>
-              </p>
-              <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-                Medalhas Atuais
-              </p>
-            </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="stat-card p-6 flex items-center gap-4">
+          <div className="p-3 rounded-xl bg-coins/10">
+            <Medal className="w-6 h-6 text-coins" />
           </div>
-          <div className="stat-card p-6 flex items-center gap-4">
-            <div className="p-3 rounded-xl bg-primary/10">
-              <Sparkles className="w-6 h-6 text-primary" />
-            </div>
-            <div>
-              <p className="text-2xl font-black">{stats.totalXp}</p>
-              <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-                XP Acumulado
-              </p>
-            </div>
-          </div>
-          <div className="stat-card p-6 flex items-center gap-4">
-            <div className="p-3 rounded-xl bg-xp/10">
-              <Star className="w-6 h-6 text-xp" />
-            </div>
-            <div>
-              <p className="text-2xl font-black">
-                Nível {userLevel?.level || 1}
-              </p>
-              <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-                Ranking Atual
-              </p>
-            </div>
+          <div>
+            <p className="text-2xl font-black">
+              {stats.unlocked}{" "}
+              <span className="text-muted-foreground text-sm font-normal">
+                / {stats.total}
+              </span>
+            </p>
+            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+              Medalhas Atuais
+            </p>
           </div>
         </div>
-
-        {onboardingAchievements.length > 0 && (
-          <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-card p-8 shadow-xl">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -mr-8 -mt-8" />
-            <div className="relative">
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
-                    <GraduationCap className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-bold">
-                      Certificações Iniciais
-                    </h2>
-                    <p className="text-sm text-muted-foreground">
-                      Conclua o onboarding para desbloquear recursos avançados
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-3xl font-black text-primary">
-                    {Math.round(onboardingStats.progress)}%
-                  </p>
-                  <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-                    Concluído
-                  </p>
-                </div>
-              </div>
-
-              <Progress
-                value={onboardingStats.progress}
-                className="h-3 mb-8 bg-primary/10"
-              />
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {onboardingAchievements.map((a) => {
-                  const Icon = a.icon;
-                  return (
-                    <div
-                      key={a.id}
-                      className={cn(
-                        "p-4 rounded-2xl border transition-all duration-300 flex items-center gap-4",
-                        a.unlocked
-                          ? "bg-success/5 border-success/30 shadow-sm"
-                          : "bg-muted/30 border-dashed opacity-50",
-                      )}
-                    >
-                      <div
-                        className={cn(
-                          "p-2 rounded-lg",
-                          a.unlocked
-                            ? "bg-success text-success-foreground"
-                            : "bg-muted text-muted-foreground",
-                        )}
-                      >
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-bold text-sm truncate">{a.name}</p>
-                        <p className="text-[10px] text-muted-foreground truncate">
-                          {a.description}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+        <div className="stat-card p-6 flex items-center gap-4">
+          <div className="p-3 rounded-xl bg-primary/10">
+            <Sparkles className="w-6 h-6 text-primary" />
           </div>
-        )}
-
-        <div className="flex flex-col gap-6 bg-card rounded-3xl p-8 border border-border/50 shadow-sm">
-          <div className="flex items-center justify-between">
-            <Tabs value={tab} onValueChange={setTab}>
-              <TabsList className="bg-muted/50 p-1">
-                <TabsTrigger value="all">Todas as Medalhas</TabsTrigger>
-                <TabsTrigger value="unlocked">Conquistadas</TabsTrigger>
-                <TabsTrigger value="locked">Em Progresso</TabsTrigger>
-              </TabsList>
-            </Tabs>
+          <div>
+            <p className="text-2xl font-black">{stats.totalXp}</p>
+            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+              XP Acumulado
+            </p>
           </div>
-
-          <FilterBar
-            search={filters.search}
-            onSearchChange={setSearch}
-            searchPlaceholder="Buscar por nome ou descrição..."
-            extraFilters={[
-              {
-                key: "category",
-                label: "Filtrar Categoria",
-                value: (filters.category as string) || "all",
-                options: [
-                  { value: "entregas", label: "Entregas" },
-                  { value: "coletas", label: "Coletas" },
-                  { value: "performance", label: "Performance" },
-                  { value: "streak", label: "Streak" },
-                ],
-                onChange: (v) =>
-                  setFilter("category", v === "all" ? undefined : v),
-              },
-              {
-                key: "rarity",
-                label: "Raridade",
-                value: (filters.rarity as string) || "all",
-                options: [
-                  { value: "common", label: "Comum" },
-                  { value: "rare", label: "Rara" },
-                  { value: "epic", label: "Épica" },
-                  { value: "legendary", label: "Lendária" },
-                ],
-                onChange: (v) =>
-                  setFilter("rarity", v === "all" ? undefined : v),
-              },
-            ]}
-            onClearFilters={clearFilters}
-            hasActiveFilters={hasActiveFilters}
-            totalFiltered={totalFiltered}
-            totalOriginal={totalOriginal}
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {pagination.paginatedData.map((a, i) => {
-              const Icon = a.icon;
-              return (
-                <motion.div
-                  key={a.id}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: i * 0.03 }}
-                  className={cn(
-                    "group relative p-5 rounded-3xl border-2 transition-all duration-300 overflow-hidden",
-                    a.unlocked
-                      ? "bg-background border-primary/20 shadow-md hover:shadow-xl hover:scale-[1.02]"
-                      : "bg-muted/20 border-dashed border-muted-foreground/20 opacity-60 grayscale",
-                  )}
-                >
-                  <div
-                    className={cn(
-                      "absolute inset-0 bg-gradient-to-br opacity-[0.03] transition-opacity group-hover:opacity-[0.08]",
-                      rarityColors[a.rarity],
-                    )}
-                  />
-
-                  <div className="relative z-10">
-                    <div className="flex justify-between items-start mb-4">
-                      <div
-                        className={cn(
-                          "p-3 rounded-2xl bg-gradient-to-br shadow-lg text-white",
-                          rarityColors[a.rarity],
-                        )}
-                      >
-                        <Icon className="w-6 h-6" />
-                      </div>
-                      {a.unlocked ? (
-                        <div className="bg-success/20 text-success p-1 rounded-full">
-                          <CheckCircle2 className="w-4 h-4" />
-                        </div>
-                      ) : (
-                        <div className="bg-muted text-muted-foreground p-1 rounded-full">
-                          <Lock className="w-4 h-4" />
-                        </div>
-                      )}
-                    </div>
-
-                    <h3 className="font-bold text-lg mb-1 leading-tight">
-                      {a.name}
-                    </h3>
-                    <p className="text-xs text-muted-foreground line-clamp-2 min-h-[32px] mb-4">
-                      {a.description}
-                    </p>
-
-                    <div className="flex items-center gap-2">
-                      <Badge
-                        variant="outline"
-                        className="text-[10px] font-bold uppercase border-muted-foreground/20"
-                      >
-                        {a.rarity}
-                      </Badge>
-                      <Badge className="bg-xp/10 text-xp text-[10px] font-bold hover:bg-xp/20">
-                        +{a.xpReward} XP
-                      </Badge>
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
+        </div>
+        <div className="stat-card p-6 flex items-center gap-4">
+          <div className="p-3 rounded-xl bg-xp/10">
+            <Star className="w-6 h-6 text-xp" />
           </div>
-
-          {sortedData.length > 12 && (
-            <div className="mt-8 pt-8 border-t border-border/50">
-              <Pagination
-                currentPage={pagination.currentPage}
-                totalPages={pagination.totalPages}
-                pageSize={pagination.pageSize}
-                totalItems={pagination.totalItems}
-                startIndex={pagination.startIndex}
-                endIndex={pagination.endIndex}
-                hasNextPage={pagination.hasNextPage}
-                hasPrevPage={pagination.hasPrevPage}
-                pageSizeOptions={pagination.pageSizeOptions}
-                onPageChange={pagination.setPage}
-                onPageSizeChange={pagination.setPageSize}
-                onNextPage={pagination.nextPage}
-                onPrevPage={pagination.prevPage}
-                onFirstPage={pagination.firstPage}
-                onLastPage={pagination.lastPage}
-              />
-            </div>
-          )}
+          <div>
+            <p className="text-2xl font-black">Nível {userLevel?.level || 1}</p>
+            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+              Ranking Atual
+            </p>
+          </div>
         </div>
       </div>
-    </MainLayout>
+
+      {onboardingAchievements.length > 0 && (
+        <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-card p-8 shadow-xl">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -mr-8 -mt-8" />
+          <div className="relative">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
+                  <GraduationCap className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold">Certificações Iniciais</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Conclua o onboarding para desbloquear recursos avançados
+                  </p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-3xl font-black text-primary">
+                  {Math.round(onboardingStats.progress)}%
+                </p>
+                <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+                  Concluído
+                </p>
+              </div>
+            </div>
+
+            <Progress
+              value={onboardingStats.progress}
+              className="h-3 mb-8 bg-primary/10"
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {onboardingAchievements.map((a) => {
+                const Icon = a.icon;
+                return (
+                  <div
+                    key={a.id}
+                    className={cn(
+                      "p-4 rounded-2xl border transition-all duration-300 flex items-center gap-4",
+                      a.unlocked
+                        ? "bg-success/5 border-success/30 shadow-sm"
+                        : "bg-muted/30 border-dashed opacity-50",
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        "p-2 rounded-lg",
+                        a.unlocked
+                          ? "bg-success text-success-foreground"
+                          : "bg-muted text-muted-foreground",
+                      )}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm truncate">{a.name}</p>
+                      <p className="text-[10px] text-muted-foreground truncate">
+                        {a.description}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-6 bg-card rounded-3xl p-8 border border-border/50 shadow-sm">
+        <div className="flex items-center justify-between">
+          <Tabs value={tab} onValueChange={setTab}>
+            <TabsList className="bg-muted/50 p-1">
+              <TabsTrigger value="all">Todas as Medalhas</TabsTrigger>
+              <TabsTrigger value="unlocked">Conquistadas</TabsTrigger>
+              <TabsTrigger value="locked">Em Progresso</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+
+        <FilterBar
+          search={filters.search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Buscar por nome ou descrição..."
+          extraFilters={[
+            {
+              key: "category",
+              label: "Filtrar Categoria",
+              value: (filters.category as string) || "all",
+              options: [
+                { value: "entregas", label: "Entregas" },
+                { value: "coletas", label: "Coletas" },
+                { value: "performance", label: "Performance" },
+                { value: "streak", label: "Streak" },
+              ],
+              onChange: (v) =>
+                setFilter("category", v === "all" ? undefined : v),
+            },
+            {
+              key: "rarity",
+              label: "Raridade",
+              value: (filters.rarity as string) || "all",
+              options: [
+                { value: "common", label: "Comum" },
+                { value: "rare", label: "Rara" },
+                { value: "epic", label: "Épica" },
+                { value: "legendary", label: "Lendária" },
+              ],
+              onChange: (v) => setFilter("rarity", v === "all" ? undefined : v),
+            },
+          ]}
+          onClearFilters={clearFilters}
+          hasActiveFilters={hasActiveFilters}
+          totalFiltered={totalFiltered}
+          totalOriginal={totalOriginal}
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {pagination.paginatedData.map((a, i) => {
+            const Icon = a.icon;
+            return (
+              <motion.div
+                key={a.id}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: i * 0.03 }}
+                className={cn(
+                  "group relative p-5 rounded-3xl border-2 transition-all duration-300 overflow-hidden",
+                  a.unlocked
+                    ? "bg-background border-primary/20 shadow-md hover:shadow-xl hover:scale-[1.02]"
+                    : "bg-muted/20 border-dashed border-muted-foreground/20 opacity-60 grayscale",
+                )}
+              >
+                <div
+                  className={cn(
+                    "absolute inset-0 bg-gradient-to-br opacity-[0.03] transition-opacity group-hover:opacity-[0.08]",
+                    rarityColors[a.rarity],
+                  )}
+                />
+
+                <div className="relative z-10">
+                  <div className="flex justify-between items-start mb-4">
+                    <div
+                      className={cn(
+                        "p-3 rounded-2xl bg-gradient-to-br shadow-lg text-white",
+                        rarityColors[a.rarity],
+                      )}
+                    >
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    {a.unlocked ? (
+                      <div className="bg-success/20 text-success p-1 rounded-full">
+                        <CheckCircle2 className="w-4 h-4" />
+                      </div>
+                    ) : (
+                      <div className="bg-muted text-muted-foreground p-1 rounded-full">
+                        <Lock className="w-4 h-4" />
+                      </div>
+                    )}
+                  </div>
+
+                  <h3 className="font-bold text-lg mb-1 leading-tight">
+                    {a.name}
+                  </h3>
+                  <p className="text-xs text-muted-foreground line-clamp-2 min-h-[32px] mb-4">
+                    {a.description}
+                  </p>
+
+                  <div className="flex items-center gap-2">
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] font-bold uppercase border-muted-foreground/20"
+                    >
+                      {a.rarity}
+                    </Badge>
+                    <Badge className="bg-xp/10 text-xp text-[10px] font-bold hover:bg-xp/20">
+                      +{a.xpReward} XP
+                    </Badge>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {sortedData.length > 12 && (
+          <div className="mt-8 pt-8 border-t border-border/50">
+            <Pagination
+              currentPage={pagination.currentPage}
+              totalPages={pagination.totalPages}
+              pageSize={pagination.pageSize}
+              totalItems={pagination.totalItems}
+              startIndex={pagination.startIndex}
+              endIndex={pagination.endIndex}
+              hasNextPage={pagination.hasNextPage}
+              hasPrevPage={pagination.hasPrevPage}
+              pageSizeOptions={pagination.pageSizeOptions}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+              onNextPage={pagination.nextPage}
+              onPrevPage={pagination.prevPage}
+              onFirstPage={pagination.firstPage}
+              onLastPage={pagination.lastPage}
+            />
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

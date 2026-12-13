@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -162,179 +161,186 @@ export default function AprovacaoResetSenha() {
 
   if (!isAdmin) {
     return (
-      <MainLayout>
-        <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
-          <AlertTriangle className="h-16 w-16 text-destructive" />
-          <h1 className="text-2xl font-bold">Acesso Negado</h1>
-          <p className="text-muted-foreground">
-            Você não tem permissão para acessar esta página.
-          </p>
-        </div>
-      </MainLayout>
+      <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
+        <AlertTriangle className="h-16 w-16 text-destructive" />
+        <h1 className="text-2xl font-bold">Acesso Negado</h1>
+        <p className="text-muted-foreground">
+          Você não tem permissão para acessar esta página.
+        </p>
+      </div>
     );
   }
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="Aprovação de Reset de Senha"
-          description="Gerencie as solicitações de recuperação de senha"
-          icon={KeyRound}
-        />
+    <div className="space-y-6">
+      <PageHeader
+        title="Aprovação de Reset de Senha"
+        description="Gerencie as solicitações de recuperação de senha"
+        icon={KeyRound}
+      />
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Pendentes</CardTitle>
-              <Clock className="h-4 w-4 text-warning" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-warning">
-                {pendingCount}
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Aprovadas</CardTitle>
-              <CheckCircle className="h-4 w-4 text-success" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-success">
-                {approvedCount}
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Rejeitadas</CardTitle>
-              <XCircle className="h-4 w-4 text-destructive" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-destructive">
-                {rejectedCount}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <ResetRequestsTable
-          requests={requests}
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          isLoading={isLoading}
-          onApprove={abrirAprovacao}
-          onReject={abrirRejeicao}
-        />
-
-        <AlertDialog
-          open={isApproveDialogOpen}
-          onOpenChange={setIsApproveDialogOpen}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <StepProgress steps={ETAPAS_ANALISE} currentStep={passoAnalise} size="sm" className="mb-2" />
-              <AlertDialogTitle>Aprovar Reset de Senha</AlertDialogTitle>
-              <AlertDialogDescription>
-                Tem certeza que deseja aprovar o reset de senha para{" "}
-                <strong>{selectedRequest?.email}</strong>?<br />
-                <br />
-                Um email será enviado para o usuário com instruções para
-                redefinir a senha.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  if (passoAnalise > 0) setPassoAnalise(0);
-                  else setIsApproveDialogOpen(false);
-                }}
-              >
-                {passoAnalise > 0 ? "Voltar" : "Cancelar"}
-              </Button>
-              <AlertDialogAction
-                onClick={() => {
-                  setPassoAnalise(1);
-                  if (selectedRequest) approveMutation.mutate(selectedRequest.id);
-                }}
-                disabled={approveMutation.isPending}
-                className="bg-success hover:bg-success/90"
-              >
-                {approveMutation.isPending ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Aprovando...
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle className="mr-2 h-4 w-4" />
-                    Aprovar
-                  </>
-                )}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-
-        <Dialog open={isRejectDialogOpen} onOpenChange={setIsRejectDialogOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <StepProgress steps={ETAPAS_ANALISE} currentStep={passoAnalise} size="sm" className="mb-2" />
-              <DialogTitle>Rejeitar Reset de Senha</DialogTitle>
-              <DialogDescription>
-                Informe o motivo da rejeição para {selectedRequest?.email}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label>Motivo da Rejeição</Label>
-                <Textarea
-                  placeholder="Descreva o motivo da rejeição..."
-                  value={rejectionReason}
-                  onChange={(e) => setRejectionReason(e.target.value)}
-                  rows={3}
-                />
-              </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Pendentes</CardTitle>
+            <Clock className="h-4 w-4 text-warning" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-warning">
+              {pendingCount}
             </div>
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  if (passoAnalise > 0) setPassoAnalise(0);
-                  else setIsRejectDialogOpen(false);
-                }}
-              >
-                {passoAnalise > 0 ? "Voltar" : "Cancelar"}
-              </Button>
-              <Button
-                variant="destructive"
-                onClick={() => {
-                  setPassoAnalise(1);
-                  if (selectedRequest) rejectMutation.mutate({
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Aprovadas</CardTitle>
+            <CheckCircle className="h-4 w-4 text-success" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-success">
+              {approvedCount}
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Rejeitadas</CardTitle>
+            <XCircle className="h-4 w-4 text-destructive" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-destructive">
+              {rejectedCount}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <ResetRequestsTable
+        requests={requests}
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        isLoading={isLoading}
+        onApprove={abrirAprovacao}
+        onReject={abrirRejeicao}
+      />
+
+      <AlertDialog
+        open={isApproveDialogOpen}
+        onOpenChange={setIsApproveDialogOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <StepProgress
+              steps={ETAPAS_ANALISE}
+              currentStep={passoAnalise}
+              size="sm"
+              className="mb-2"
+            />
+            <AlertDialogTitle>Aprovar Reset de Senha</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja aprovar o reset de senha para{" "}
+              <strong>{selectedRequest?.email}</strong>?<br />
+              <br />
+              Um email será enviado para o usuário com instruções para redefinir
+              a senha.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                if (passoAnalise > 0) setPassoAnalise(0);
+                else setIsApproveDialogOpen(false);
+              }}
+            >
+              {passoAnalise > 0 ? "Voltar" : "Cancelar"}
+            </Button>
+            <AlertDialogAction
+              onClick={() => {
+                setPassoAnalise(1);
+                if (selectedRequest) approveMutation.mutate(selectedRequest.id);
+              }}
+              disabled={approveMutation.isPending}
+              className="bg-success hover:bg-success/90"
+            >
+              {approveMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Aprovando...
+                </>
+              ) : (
+                <>
+                  <CheckCircle className="mr-2 h-4 w-4" />
+                  Aprovar
+                </>
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Dialog open={isRejectDialogOpen} onOpenChange={setIsRejectDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <StepProgress
+              steps={ETAPAS_ANALISE}
+              currentStep={passoAnalise}
+              size="sm"
+              className="mb-2"
+            />
+            <DialogTitle>Rejeitar Reset de Senha</DialogTitle>
+            <DialogDescription>
+              Informe o motivo da rejeição para {selectedRequest?.email}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Motivo da Rejeição</Label>
+              <Textarea
+                placeholder="Descreva o motivo da rejeição..."
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+                rows={3}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (passoAnalise > 0) setPassoAnalise(0);
+                else setIsRejectDialogOpen(false);
+              }}
+            >
+              {passoAnalise > 0 ? "Voltar" : "Cancelar"}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setPassoAnalise(1);
+                if (selectedRequest)
+                  rejectMutation.mutate({
                     requestId: selectedRequest.id,
                     reason: rejectionReason,
                   });
-                }}
-                disabled={rejectMutation.isPending || !rejectionReason.trim()}
-              >
-                {rejectMutation.isPending ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Rejeitando...
-                  </>
-                ) : (
-                  <>
-                    <XCircle className="mr-2 h-4 w-4" />
-                    Rejeitar
-                  </>
-                )}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
-    </MainLayout>
+              }}
+              disabled={rejectMutation.isPending || !rejectionReason.trim()}
+            >
+              {rejectMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Rejeitando...
+                </>
+              ) : (
+                <>
+                  <XCircle className="mr-2 h-4 w-4" />
+                  Rejeitar
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

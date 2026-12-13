@@ -27,8 +27,9 @@ import {
   MessageSquare,
   Camera,
   Trash2,
+  ArrowRight,
+  Timer,
 } from "lucide-react";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -60,10 +61,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ehCritica } from "@/lib/ocorrencias/criticidade";
+import {
+  MARCA_FECHAMENTO,
+  posicaoDoSac,
+  passoDaOcorrencia,
+} from "@/lib/ocorrencias/acoes";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
+import { ProximoPasso } from "@/components/ocorrencias/ProximoPasso";
+import { AcoesDeContato } from "@/components/ocorrencias/AcoesDeContato";
 import { ScannerButton } from "@/components/scanner/ScannerButton";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
@@ -83,6 +91,9 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useExcluirOcorrencia } from "@/hooks/logistics/useExcluirOcorrencia";
 import { assertGravou } from "@/lib/conflitoVersao";
 
+const SELECT_OCORRENCIA =
+  "*, coleta:coletas(numero_coleta), entrega:entregas(numero_entrega, nf_remessa, chave_nfe, codigo_rastreamento, endereco_entrega, volumes, peso_kg, valor_nf)";
+
 interface Ocorrencia {
   id: string;
   tipo_ocorrencia: string;
@@ -96,7 +107,16 @@ interface Ocorrencia {
   entrega_id: string | null;
   fotos_urls: string[] | null;
   coleta?: { numero_coleta: string } | null;
-  entrega?: { numero_entrega: string } | null;
+  entrega?: {
+    numero_entrega: string;
+    nf_remessa?: string | null;
+    chave_nfe?: string | null;
+    codigo_rastreamento?: string | null;
+    endereco_entrega?: string | null;
+    volumes?: number | null;
+    peso_kg?: number | null;
+    valor_nf?: number | null;
+  } | null;
 }
 
 const TIPOS = [
@@ -110,6 +130,7 @@ const TIPOS = [
   },
   { value: "ausente", label: "Destinatário Ausente", icon: AlertCircle },
   { value: "recusa", label: "Recusa de Recebimento", icon: AlertCircle },
+  { value: "devolucao", label: "Devolução ao Remetente", icon: Send },
   { value: "documentacao", label: "Problema Documentação", icon: FileText },
   { value: "outros", label: "Outros", icon: MessageSquare },
 ];
@@ -173,7 +194,7 @@ export default function Ocorrencias() {
     if (!idOcorrencia || sel?.id === idOcorrencia) return;
     supabase
       .from("ocorrencias")
-      .select("*")
+      .select(SELECT_OCORRENCIA)
       .eq("id", idOcorrencia)
       .maybeSingle()
       .then(({ data }) => {
@@ -191,9 +212,7 @@ export default function Ocorrencias() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("ocorrencias")
-        .select(
-          "*, coleta:coletas(numero_coleta), entrega:entregas(numero_entrega)",
-        )
+        .select(SELECT_OCORRENCIA)
         .order("created_at", { ascending: false })
         .limit(500);
       if (error) throw error;
@@ -352,6 +371,21 @@ export default function Ocorrencias() {
     onError: (e) => toast.error("Erro: " + e.message),
   });
 
+  /**
+   * Etapa 095: o proximo passo do tipo em 1 clique. As acoes que dependem de
+   * outra tela (reagendar, confirmar endereco, reversa, rastreio) navegam para
+   * ela; as que se resolvem na propria ocorrencia abrem a ficha.
+   */
+  const executarProximoPasso = (o: Ocorrencia) => {
+    const passo = passoDaOcorrencia(o.tipo_ocorrencia);
+    if (passo.acao === "tratar_manual" || passo.rota === null) {
+      setSel(o);
+      navigate(`/ocorrencias/${o.id}`);
+      return;
+    }
+    navigate(passo.rota);
+  };
+
   const openEdit = (o: Ocorrencia) => {
     setSel(o);
     setForm({
@@ -392,789 +426,812 @@ export default function Ocorrencias() {
 
   if (error)
     return (
-      <MainLayout>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <ErrorState
-            title="Erro ao carregar ocorrências"
-            description={
-              error?.message ||
-              "Não foi possível carregar ocorrências. Tente novamente."
-            }
-            error={error}
-            onRetry={() => refetch()}
-          />
-        </div>
-      </MainLayout>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <ErrorState
+          title="Erro ao carregar ocorrências"
+          description={
+            error?.message ||
+            "Não foi possível carregar ocorrências. Tente novamente."
+          }
+          error={error}
+          onRetry={() => refetch()}
+        />
+      </div>
     );
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <PageHeader
-          title="Ocorrências"
-          description="Registre e acompanhe ocorrências"
-          icon={AlertTriangle}
-          actions={
-            <Button
-              onClick={() => {
-                setForm(emptyForm);
-                setUploadedPhotos([]);
-                dlgNovo.open();
-              }}
-              className="gap-2"
+    <div className="space-y-6">
+      <PageHeader
+        title="Ocorrências"
+        description="Registre e acompanhe ocorrências"
+        icon={AlertTriangle}
+        actions={
+          <Button
+            onClick={() => {
+              setForm(emptyForm);
+              setUploadedPhotos([]);
+              dlgNovo.open();
+            }}
+            className="gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            Nova
+          </Button>
+        }
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="p-6 rounded-[2.5rem] bg-gradient-to-br from-destructive/10 to-destructive/5 border border-destructive/20 shadow-xl backdrop-blur-xl group hover:scale-[1.02] transition-all"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-3 rounded-2xl bg-destructive/20">
+              <AlertTriangle className="w-6 h-6 text-destructive animate-pulse" />
+            </div>
+            <Badge
+              variant="outline"
+              className="text-[10px] font-black uppercase tracking-widest text-destructive border-destructive/20 italic"
             >
-              <Plus className="w-4 h-4" />
-              Nova
-            </Button>
-          }
-        />
+              Ação Imediata
+            </Badge>
+          </div>
+          <p className="text-4xl font-black tracking-tighter italic text-white">
+            {stats.total}
+          </p>
+          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-destructive/80">
+            Total de Ocorrências
+          </p>
+        </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="p-6 rounded-[2.5rem] bg-gradient-to-br from-destructive/10 to-destructive/5 border border-destructive/20 shadow-xl backdrop-blur-xl group hover:scale-[1.02] transition-all"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-2xl bg-destructive/20">
-                <AlertTriangle className="w-6 h-6 text-destructive animate-pulse" />
-              </div>
-              <Badge
-                variant="outline"
-                className="text-[10px] font-black uppercase tracking-widest text-destructive border-destructive/20 italic"
-              >
-                Ação Imediata
-              </Badge>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.1 }}
+          className="p-6 rounded-[2.5rem] bg-gradient-to-br from-amber-500/10 to-amber-500/5 border border-amber-500/20 shadow-xl backdrop-blur-xl group hover:scale-[1.02] transition-all"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-3 rounded-2xl bg-amber-500/20">
+              <Clock className="w-6 h-6 text-amber-500" />
             </div>
-            <p className="text-4xl font-black tracking-tighter italic text-white">
-              {stats.total}
-            </p>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-destructive/80">
-              Total de Ocorrências
-            </p>
-          </motion.div>
+            <Badge
+              variant="outline"
+              className="text-[10px] font-black uppercase tracking-widest text-amber-500 border-amber-500/20 italic"
+            >
+              SLA em Risco
+            </Badge>
+          </div>
+          <p className="text-4xl font-black tracking-tighter italic text-white">
+            {stats.pendentes}
+          </p>
+          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-500/80">
+            Pendentes de Resolução
+          </p>
+        </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.1 }}
-            className="p-6 rounded-[2.5rem] bg-gradient-to-br from-amber-500/10 to-amber-500/5 border border-amber-500/20 shadow-xl backdrop-blur-xl group hover:scale-[1.02] transition-all"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-2xl bg-amber-500/20">
-                <Clock className="w-6 h-6 text-amber-500" />
-              </div>
-              <Badge
-                variant="outline"
-                className="text-[10px] font-black uppercase tracking-widest text-amber-500 border-amber-500/20 italic"
-              >
-                SLA em Risco
-              </Badge>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.2 }}
+          className="p-6 rounded-[2.5rem] bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 border border-emerald-500/20 shadow-xl backdrop-blur-xl group hover:scale-[1.02] transition-all"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-3 rounded-2xl bg-emerald-500/20">
+              <CheckCircle2 className="w-6 h-6 text-emerald-500" />
             </div>
-            <p className="text-4xl font-black tracking-tighter italic text-white">
-              {stats.pendentes}
-            </p>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-amber-500/80">
-              Pendentes de Resolução
-            </p>
-          </motion.div>
+            <Badge
+              variant="outline"
+              className="text-[10px] font-black uppercase tracking-widest text-emerald-500 border-emerald-500/20 italic"
+            >
+              Eficiência
+            </Badge>
+          </div>
+          <p className="text-4xl font-black tracking-tighter italic text-white">
+            {stats.resolvidas}
+          </p>
+          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500/80">
+            Ocorrências Sanadas
+          </p>
+        </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2 }}
-            className="p-6 rounded-[2.5rem] bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 border border-emerald-500/20 shadow-xl backdrop-blur-xl group hover:scale-[1.02] transition-all"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-2xl bg-emerald-500/20">
-                <CheckCircle2 className="w-6 h-6 text-emerald-500" />
-              </div>
-              <Badge
-                variant="outline"
-                className="text-[10px] font-black uppercase tracking-widest text-emerald-500 border-emerald-500/20 italic"
-              >
-                Eficiência
-              </Badge>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.3 }}
+          className="p-6 rounded-[2.5rem] bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 shadow-xl backdrop-blur-xl group hover:scale-[1.02] transition-all"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-3 rounded-2xl bg-primary/20">
+              <Calendar className="w-6 h-6 text-primary" />
             </div>
-            <p className="text-4xl font-black tracking-tighter italic text-white">
-              {stats.resolvidas}
-            </p>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500/80">
-              Ocorrências Sanadas
-            </p>
-          </motion.div>
+            <Badge
+              variant="outline"
+              className="text-[10px] font-black uppercase tracking-widest text-primary border-primary/20 italic"
+            >
+              New Today
+            </Badge>
+          </div>
+          <p className="text-4xl font-black tracking-tighter italic text-white">
+            {stats.hoje}
+          </p>
+          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/80">
+            Novos Registros
+          </p>
+        </motion.div>
+      </div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.3 }}
-            className="p-6 rounded-[2.5rem] bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 shadow-xl backdrop-blur-xl group hover:scale-[1.02] transition-all"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="p-3 rounded-2xl bg-primary/20">
-                <Calendar className="w-6 h-6 text-primary" />
-              </div>
-              <Badge
-                variant="outline"
-                className="text-[10px] font-black uppercase tracking-widest text-primary border-primary/20 italic"
-              >
-                New Today
-              </Badge>
-            </div>
-            <p className="text-4xl font-black tracking-tighter italic text-white">
-              {stats.hoje}
-            </p>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/80">
-              Novos Registros
-            </p>
-          </motion.div>
-        </div>
+      <FilterBar
+        search={filters.search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Buscar..."
+        extraFilters={[
+          {
+            key: "tipo",
+            label: "Tipo",
+            value: tipoFilter,
+            options: TIPOS.map((t) => ({ value: t.value, label: t.label })),
+            onChange: (v) => setTipoFilter(v),
+          },
+          {
+            key: "status",
+            label: "Status",
+            value: statusFilter,
+            options: [
+              { value: "pendente", label: "Pendentes" },
+              { value: "resolvida", label: "Resolvidas" },
+            ],
+            onChange: (v) => setStatusFilter(v),
+          },
+        ]}
+        onClearFilters={handleClearFilters}
+        /* Etapa 166: ler o QR do romaneio/etiqueta cai direto na busca. */
+        acoes={
+          <ScannerButton
+            size="sm"
+            variant="ghost"
+            showLabel={false}
+            className="h-10 w-10 rounded-xl"
+            onScan={(result) => setSearch(result.text.trim())}
+          />
+        }
+        hasActiveFilters={hasActiveFilters || !!tipoFilter || !!statusFilter}
+        totalFiltered={sortedData.length}
+        totalOriginal={list.length}
+      />
 
-        <FilterBar
-          search={filters.search}
-          onSearchChange={setSearch}
-          searchPlaceholder="Buscar..."
-          extraFilters={[
+      <div className="flex items-center gap-2 text-sm">
+        <span className="text-muted-foreground">Ordenar:</span>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => toggleSort("created_at")}
+          className="gap-1"
+        >
+          Data <SortIcon dir={getSortDirection("created_at")} />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => toggleSort("tipo_ocorrencia")}
+          className="gap-1"
+        >
+          Tipo <SortIcon dir={getSortDirection("tipo_ocorrencia")} />
+        </Button>
+      </div>
+
+      {selectedIds.length > 0 && (
+        <BulkActions
+          selectedIds={selectedIds}
+          totalCount={pagination.paginatedData.length}
+          onClearSelection={clearSelection}
+          onSelectAll={selectAll}
+          actions={[
             {
-              key: "tipo",
-              label: "Tipo",
-              value: tipoFilter,
-              options: TIPOS.map((t) => ({ value: t.value, label: t.label })),
-              onChange: (v) => setTipoFilter(v),
-            },
-            {
-              key: "status",
-              label: "Status",
-              value: statusFilter,
-              options: [
-                { value: "pendente", label: "Pendentes" },
-                { value: "resolvida", label: "Resolvidas" },
-              ],
-              onChange: (v) => setStatusFilter(v),
+              id: "resolve",
+              label: "Resolver",
+              icon: CheckCircle2,
+              onClick: (ids) => bulkResolveMut.mutate(ids),
             },
           ]}
-          onClearFilters={handleClearFilters}
-          /* Etapa 166: ler o QR do romaneio/etiqueta cai direto na busca. */
-          acoes={
-            <ScannerButton
-              size="sm"
-              variant="ghost"
-              showLabel={false}
-              className="h-10 w-10 rounded-xl"
-              onScan={(result) => setSearch(result.text.trim())}
-            />
-          }
-          hasActiveFilters={hasActiveFilters || !!tipoFilter || !!statusFilter}
-          totalFiltered={sortedData.length}
-          totalOriginal={list.length}
         />
+      )}
 
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Ordenar:</span>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => toggleSort("created_at")}
-            className="gap-1"
-          >
-            Data <SortIcon dir={getSortDirection("created_at")} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => toggleSort("tipo_ocorrencia")}
-            className="gap-1"
-          >
-            Tipo <SortIcon dir={getSortDirection("tipo_ocorrencia")} />
-          </Button>
+      {isLoading && (
+        <div className="flex justify-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
+      )}
 
-        {selectedIds.length > 0 && (
-          <BulkActions
-            selectedIds={selectedIds}
-            totalCount={pagination.paginatedData.length}
-            onClearSelection={clearSelection}
-            onSelectAll={selectAll}
-            actions={[
-              {
-                id: "resolve",
-                label: "Resolver",
-                icon: CheckCircle2,
-                onClick: (ids) => bulkResolveMut.mutate(ids),
-              },
-            ]}
-          />
-        )}
-
-        {isLoading && (
-          <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          </div>
-        )}
-
-        {!isLoading && (
-          <div className="space-y-3">
-            {pagination.paginatedData.map((o, i) => {
-              const tipoInfo = getTipoInfo(o.tipo_ocorrencia);
-              const TipoIcon = tipoInfo.icon;
-              return (
-                <div
-                  key={o.id}
-                  className={`card-interactive animate-fade-in ${isSelected(o.id) ? "ring-2 ring-primary" : ""}`}
-                  style={{ animationDelay: `${i * 50}ms` }}
-                >
-                  <div className="flex items-start gap-3">
-                    <Checkbox
-                      checked={isSelected(o.id)}
-                      onCheckedChange={() => toggle(o.id)}
-                      className="mt-1"
-                    />
-                    <div
+      {!isLoading && (
+        <div className="space-y-3">
+          {pagination.paginatedData.map((o, i) => {
+            const tipoInfo = getTipoInfo(o.tipo_ocorrencia);
+            const TipoIcon = tipoInfo.icon;
+            const passo = passoDaOcorrencia(o.tipo_ocorrencia);
+            const sac = posicaoDoSac({
+              tipo: o.tipo_ocorrencia,
+              criadaEm: o.created_at,
+              resolvidaEm: o.data_resolucao,
+            });
+            return (
+              <div
+                key={o.id}
+                className={`card-interactive animate-fade-in ${isSelected(o.id) ? "ring-2 ring-primary" : ""}`}
+                style={{ animationDelay: `${i * 50}ms` }}
+              >
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    checked={isSelected(o.id)}
+                    onCheckedChange={() => toggle(o.id)}
+                    className="mt-1"
+                  />
+                  <div
+                    className={cn(
+                      "p-2 rounded-lg",
+                      o.resolvida ? "bg-success/10" : "bg-warning/10",
+                    )}
+                  >
+                    <TipoIcon
                       className={cn(
-                        "p-2 rounded-lg",
-                        o.resolvida ? "bg-success/10" : "bg-warning/10",
+                        "w-5 h-5",
+                        o.resolvida ? "text-success" : "text-warning",
                       )}
-                    >
-                      <TipoIcon
-                        className={cn(
-                          "w-5 h-5",
-                          o.resolvida ? "text-success" : "text-warning",
-                        )}
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <p className="font-semibold">{tipoInfo.label}</p>
-                        {ehCritica(o.acao_tomada) && !o.resolvida && (
-                          <Badge variant="destructive" className="gap-1">
-                            <AlertTriangle className="w-3 h-3" />
-                            Crítico
-                          </Badge>
-                        )}
-                        <Badge
-                          variant={o.resolvida ? "default" : "secondary"}
-                          className={
-                            o.resolvida ? "bg-success/20 text-success" : ""
-                          }
-                        >
-                          {o.resolvida ? "Resolvida" : "Pendente"}
-                        </Badge>
-                        {o.fotos_urls && o.fotos_urls.length > 0 && (
-                          <Badge variant="outline" className="gap-1">
-                            <Camera className="w-3 h-3" />
-                            {o.fotos_urls.length}
-                          </Badge>
-                        )}
-                      </div>
-                      {o.descricao && (
-                        <p className="text-sm text-muted-foreground line-clamp-2">
-                          {o.descricao}
-                        </p>
-                      )}
-                      <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
-                        <span>
-                          {format(new Date(o.created_at), "dd/MM/yy HH:mm", {
-                            locale: ptBR,
-                          })}
-                        </span>
-                        {o.coleta && (
-                          <span className="flex items-center gap-1">
-                            <Package className="w-3 h-3" />
-                            {o.coleta.numero_coleta}
-                          </span>
-                        )}
-                        {o.entrega && (
-                          <span className="flex items-center gap-1">
-                            <Send className="w-3 h-3" />
-                            {o.entrega.numero_entrega}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical className="w-4 h-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => {
-                            setSel(o);
-                            navigate(`/ocorrencias/${o.id}`);
-                          }}
-                        >
-                          <Eye className="w-4 h-4 mr-2" />
-                          Ver
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => openEdit(o)}>
-                          <Edit className="w-4 h-4 mr-2" />
-                          Editar
-                        </DropdownMenuItem>
-                        {!o.resolvida && (
-                          <>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              onClick={() => resolveMut.mutate(o.id)}
-                            >
-                              <CheckCircle2 className="w-4 h-4 mr-2" />
-                              Resolver
-                            </DropdownMenuItem>
-                          </>
-                        )}
-                        {isAdmin && (
-                          <>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
-                              className="text-destructive focus:text-destructive"
-                              onClick={() =>
-                                confirm({
-                                  type: "danger",
-                                  title: "Excluir ocorrência?",
-                                  description:
-                                    "Isto apaga a ocorrência, sem volta. Use só para registro feito por engano.",
-                                  verb: "Excluir",
-                                  onConfirm: () =>
-                                    excluirMut
-                                      .mutateAsync(o.id)
-                                      .catch(() => undefined),
-                                })
-                              }
-                            >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Excluir
-                            </DropdownMenuItem>
-                          </>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    />
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {!isLoading && sortedData.length === 0 && (
-          <EmptyStateGuide
-            icon={AlertTriangle}
-            title="Nenhuma ocorrência"
-            description="Nenhum problema registrado no período — é o resultado esperado. Acompanhe as entregas em risco na central de rastreamento."
-            link={{
-              label: "Central de rastreamento",
-              to: "/central-rastreamento",
-            }}
-          />
-        )}
-
-        {!isLoading && sortedData.length > 0 && (
-          <Pagination
-            currentPage={pagination.currentPage}
-            totalPages={pagination.totalPages}
-            pageSize={pagination.pageSize}
-            totalItems={sortedData.length}
-            startIndex={(pagination.currentPage - 1) * pagination.pageSize + 1}
-            endIndex={Math.min(
-              pagination.currentPage * pagination.pageSize,
-              sortedData.length,
-            )}
-            pageSizeOptions={[10, 25, 50]}
-            onPageChange={pagination.setPage}
-            onPageSizeChange={pagination.setPageSize}
-            onNextPage={pagination.nextPage}
-            onPrevPage={pagination.prevPage}
-            onFirstPage={pagination.firstPage}
-            onLastPage={pagination.lastPage}
-            hasNextPage={pagination.hasNextPage}
-            hasPrevPage={pagination.hasPrevPage}
-          />
-        )}
-
-        <Dialog
-          open={dlgCreate}
-          onOpenChange={(v) => (v ? dlgNovo.open() : dlgNovo.close())}
-        >
-          <DialogContent
-            className="max-w-lg max-h-[90vh] overflow-y-auto"
-            {...guardNovo}
-          >
-            <DialogHeader>
-              <DialogTitle>Nova Ocorrência</DialogTitle>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid gap-2">
-                <Label>Tipo *</Label>
-                <Select
-                  value={form.tipo_ocorrencia}
-                  onValueChange={(v) =>
-                    setForm({ ...form, tipo_ocorrencia: v })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TIPOS.map((t) => (
-                      <SelectItem key={t.value} value={t.value}>
-                        {t.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid gap-2">
-                <Label>Descrição</Label>
-                <Textarea
-                  value={form.descricao}
-                  onChange={(e) =>
-                    setForm({ ...form, descricao: e.target.value })
-                  }
-                  rows={3}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label>Ação Tomada</Label>
-                <Textarea
-                  value={form.acao_tomada}
-                  onChange={(e) =>
-                    setForm({ ...form, acao_tomada: e.target.value })
-                  }
-                  rows={2}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                  <Label>Coleta</Label>
-                  <Select
-                    value={form.coleta_id}
-                    onValueChange={(v) => setForm({ ...form, coleta_id: v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Opcional" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {coletas.map((c) => (
-                        <SelectItem key={c.id} value={c.id}>
-                          {c.numero_coleta}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid gap-2">
-                  <Label>Entrega</Label>
-                  <Select
-                    value={form.entrega_id}
-                    onValueChange={(v) => setForm({ ...form, entrega_id: v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Opcional" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {entregas.map((e) => (
-                        <SelectItem key={e.id} value={e.id}>
-                          {e.numero_entrega}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="grid gap-2">
-                <Label>Fotos</Label>
-                <ImageUploader
-                  images={uploadedPhotos}
-                  onImagesChange={setUploadedPhotos}
-                  maxImages={5}
-                  disabled={uploading}
-                  bucket="ocorrencias-fotos"
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => dlgNovo.close()}>
-                Cancelar
-              </Button>
-              <Button
-                onClick={() =>
-                  createMut.mutate({ ...form, fotos_urls: uploadedPhotos })
-                }
-                disabled={!form.tipo_ocorrencia || createMut.isPending}
-              >
-                {createMut.isPending && (
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                )}
-                Registrar
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        <Dialog
-          open={dlgEdit}
-          onOpenChange={(v) => (v ? dlgEditar.open() : dlgEditar.close())}
-        >
-          <DialogContent
-            className="max-w-lg max-h-[90vh] overflow-y-auto"
-            {...guardEditar}
-          >
-            <DialogHeader>
-              <DialogTitle>Editar Ocorrência</DialogTitle>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid gap-2">
-                <Label>Tipo *</Label>
-                <Select
-                  value={form.tipo_ocorrencia}
-                  onValueChange={(v) =>
-                    setForm({ ...form, tipo_ocorrencia: v })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TIPOS.map((t) => (
-                      <SelectItem key={t.value} value={t.value}>
-                        {t.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid gap-2">
-                <Label>Descrição</Label>
-                <Textarea
-                  value={form.descricao}
-                  onChange={(e) =>
-                    setForm({ ...form, descricao: e.target.value })
-                  }
-                  rows={3}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label>Ação Tomada</Label>
-                <Textarea
-                  value={form.acao_tomada}
-                  onChange={(e) =>
-                    setForm({ ...form, acao_tomada: e.target.value })
-                  }
-                  rows={2}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                  <Label>Coleta</Label>
-                  <Select
-                    value={form.coleta_id}
-                    onValueChange={(v) => setForm({ ...form, coleta_id: v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Opcional" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {coletas.map((c) => (
-                        <SelectItem key={c.id} value={c.id}>
-                          {c.numero_coleta}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid gap-2">
-                  <Label>Entrega</Label>
-                  <Select
-                    value={form.entrega_id}
-                    onValueChange={(v) => setForm({ ...form, entrega_id: v })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Opcional" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {entregas.map((e) => (
-                        <SelectItem key={e.id} value={e.id}>
-                          {e.numero_entrega}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <p className="font-semibold">{tipoInfo.label}</p>
+                      {ehCritica(o.acao_tomada) && !o.resolvida && (
+                        <Badge variant="destructive" className="gap-1">
+                          <AlertTriangle className="w-3 h-3" />
+                          Crítico
+                        </Badge>
+                      )}
+                      <Badge
+                        variant={o.resolvida ? "default" : "secondary"}
+                        className={
+                          o.resolvida ? "bg-success/20 text-success" : ""
+                        }
+                      >
+                        {o.resolvida ? "Resolvida" : "Pendente"}
+                      </Badge>
+                      {!o.resolvida && sac?.vencida && (
+                        <Badge
+                          variant="outline"
+                          className="gap-1 border-destructive/40 text-destructive"
+                          title="O prazo de resposta da transportadora venceu."
+                        >
+                          <Timer className="w-3 h-3" />
+                          SAC vencido
+                        </Badge>
+                      )}
+                      {o.resolvida &&
+                        (o.acao_tomada ?? "").startsWith(MARCA_FECHAMENTO) && (
+                          <Badge
+                            variant="outline"
+                            className="gap-1"
+                            title="O frete voltou a andar e a ocorrência fechou sozinha."
+                          >
+                            <CheckCircle2 className="w-3 h-3" />
+                            Fechada sozinha
+                          </Badge>
+                        )}
+                      {o.fotos_urls && o.fotos_urls.length > 0 && (
+                        <Badge variant="outline" className="gap-1">
+                          <Camera className="w-3 h-3" />
+                          {o.fotos_urls.length}
+                        </Badge>
+                      )}
+                    </div>
+                    {o.descricao && (
+                      <p className="text-sm text-muted-foreground line-clamp-2">
+                        {o.descricao}
+                      </p>
+                    )}
+                    <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                      <span>
+                        {format(new Date(o.created_at), "dd/MM/yy HH:mm", {
+                          locale: ptBR,
+                        })}
+                      </span>
+                      {o.coleta && (
+                        <span className="flex items-center gap-1">
+                          <Package className="w-3 h-3" />
+                          {o.coleta.numero_coleta}
+                        </span>
+                      )}
+                      {o.entrega && (
+                        <span className="flex items-center gap-1">
+                          <Send className="w-3 h-3" />
+                          {o.entrega.numero_entrega}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {!o.resolvida && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1 shrink-0"
+                      title={passo.motivo}
+                      onClick={() => executarProximoPasso(o)}
+                    >
+                      {passo.rotulo}
+                      <ArrowRight className="w-3 h-3" />
+                    </Button>
+                  )}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreVertical className="w-4 h-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onClick={() => {
+                          setSel(o);
+                          navigate(`/ocorrencias/${o.id}`);
+                        }}
+                      >
+                        <Eye className="w-4 h-4 mr-2" />
+                        Ver
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => openEdit(o)}>
+                        <Edit className="w-4 h-4 mr-2" />
+                        Editar
+                      </DropdownMenuItem>
+                      {!o.resolvida && (
+                        <>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            onClick={() => resolveMut.mutate(o.id)}
+                          >
+                            <CheckCircle2 className="w-4 h-4 mr-2" />
+                            Resolver
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                      {isAdmin && (
+                        <>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            className="text-destructive focus:text-destructive"
+                            onClick={() =>
+                              confirm({
+                                type: "danger",
+                                title: "Excluir ocorrência?",
+                                description:
+                                  "Isto apaga a ocorrência, sem volta. Use só para registro feito por engano.",
+                                verb: "Excluir",
+                                onConfirm: () =>
+                                  excluirMut
+                                    .mutateAsync(o.id)
+                                    .catch(() => undefined),
+                              })
+                            }
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            Excluir
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               </div>
-              <div className="grid gap-2">
-                <Label>Fotos</Label>
-                <ImageUploader
-                  images={uploadedPhotos}
-                  onImagesChange={setUploadedPhotos}
-                  maxImages={5}
-                  disabled={uploading}
-                  bucket="ocorrencias-fotos"
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => dlgEditar.close()}>
-                Cancelar
-              </Button>
-              <Button
-                onClick={() =>
-                  sel &&
-                  updateMut.mutate({
-                    id: sel.id,
-                    d: {
-                      ...form,
-                      fotos_urls: uploadedPhotos,
-                      resolvida: sel.resolvida ?? false,
-                    },
-                  })
-                }
-                disabled={!form.tipo_ocorrencia || updateMut.isPending}
-              >
-                {updateMut.isPending && (
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                )}
-                Salvar
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            );
+          })}
+        </div>
+      )}
 
-        <DetailDialog
-          open={!!idOcorrencia}
-          onOpenChange={(aberto) => {
-            if (!aberto) navigate("/ocorrencias");
+      {!isLoading && sortedData.length === 0 && (
+        <EmptyStateGuide
+          icon={AlertTriangle}
+          title="Nenhuma ocorrência"
+          description="Nenhum problema registrado no período — é o resultado esperado. Acompanhe as entregas em risco na central de rastreamento."
+          link={{
+            label: "Central de rastreamento",
+            to: "/central-rastreamento",
           }}
-          title={sel ? getTipoInfo(sel.tipo_ocorrencia).label : "Ocorrência"}
-          headerExtra={
-            sel && (
-              <Badge
-                variant={sel.resolvida ? "default" : "secondary"}
-                className={sel.resolvida ? "bg-success/20 text-success" : ""}
-              >
-                {sel.resolvida ? "Resolvida" : "Pendente"}
-              </Badge>
-            )
-          }
+        />
+      )}
+
+      {!isLoading && sortedData.length > 0 && (
+        <Pagination
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          pageSize={pagination.pageSize}
+          totalItems={sortedData.length}
+          startIndex={(pagination.currentPage - 1) * pagination.pageSize + 1}
+          endIndex={Math.min(
+            pagination.currentPage * pagination.pageSize,
+            sortedData.length,
+          )}
+          pageSizeOptions={[10, 25, 50]}
+          onPageChange={pagination.setPage}
+          onPageSizeChange={pagination.setPageSize}
+          onNextPage={pagination.nextPage}
+          onPrevPage={pagination.prevPage}
+          onFirstPage={pagination.firstPage}
+          onLastPage={pagination.lastPage}
+          hasNextPage={pagination.hasNextPage}
+          hasPrevPage={pagination.hasPrevPage}
+        />
+      )}
+
+      <Dialog
+        open={dlgCreate}
+        onOpenChange={(v) => (v ? dlgNovo.open() : dlgNovo.close())}
+      >
+        <DialogContent
+          className="max-w-lg max-h-[90vh] overflow-y-auto"
+          {...guardNovo}
         >
-          {sel && (
-            <>
-              <Tabs defaultValue="detalhes">
-                <TabsList>
-                  <TabsTrigger value="detalhes">Detalhes</TabsTrigger>
-                  <TabsTrigger value="comments">Comentários</TabsTrigger>
-                  <TabsTrigger value="historico">Histórico</TabsTrigger>
-                </TabsList>
-                <TabsContent value="detalhes" className="space-y-4">
-                  <div className="grid gap-4">
-                    <div className="grid grid-cols-2 gap-4">
+          <DialogHeader>
+            <DialogTitle>Nova Ocorrência</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label>Tipo *</Label>
+              <Select
+                value={form.tipo_ocorrencia}
+                onValueChange={(v) => setForm({ ...form, tipo_ocorrencia: v })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione" />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIPOS.map((t) => (
+                    <SelectItem key={t.value} value={t.value}>
+                      {t.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-2">
+              <Label>Descrição</Label>
+              <Textarea
+                value={form.descricao}
+                onChange={(e) =>
+                  setForm({ ...form, descricao: e.target.value })
+                }
+                rows={3}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label>Ação Tomada</Label>
+              <Textarea
+                value={form.acao_tomada}
+                onChange={(e) =>
+                  setForm({ ...form, acao_tomada: e.target.value })
+                }
+                rows={2}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label>Coleta</Label>
+                <Select
+                  value={form.coleta_id}
+                  onValueChange={(v) => setForm({ ...form, coleta_id: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Opcional" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {coletas.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.numero_coleta}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-2">
+                <Label>Entrega</Label>
+                <Select
+                  value={form.entrega_id}
+                  onValueChange={(v) => setForm({ ...form, entrega_id: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Opcional" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {entregas.map((e) => (
+                      <SelectItem key={e.id} value={e.id}>
+                        {e.numero_entrega}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <Label>Fotos</Label>
+              <ImageUploader
+                images={uploadedPhotos}
+                onImagesChange={setUploadedPhotos}
+                maxImages={5}
+                disabled={uploading}
+                bucket="ocorrencias-fotos"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => dlgNovo.close()}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={() =>
+                createMut.mutate({ ...form, fotos_urls: uploadedPhotos })
+              }
+              disabled={!form.tipo_ocorrencia || createMut.isPending}
+            >
+              {createMut.isPending && (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              )}
+              Registrar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={dlgEdit}
+        onOpenChange={(v) => (v ? dlgEditar.open() : dlgEditar.close())}
+      >
+        <DialogContent
+          className="max-w-lg max-h-[90vh] overflow-y-auto"
+          {...guardEditar}
+        >
+          <DialogHeader>
+            <DialogTitle>Editar Ocorrência</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label>Tipo *</Label>
+              <Select
+                value={form.tipo_ocorrencia}
+                onValueChange={(v) => setForm({ ...form, tipo_ocorrencia: v })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione" />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIPOS.map((t) => (
+                    <SelectItem key={t.value} value={t.value}>
+                      {t.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-2">
+              <Label>Descrição</Label>
+              <Textarea
+                value={form.descricao}
+                onChange={(e) =>
+                  setForm({ ...form, descricao: e.target.value })
+                }
+                rows={3}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label>Ação Tomada</Label>
+              <Textarea
+                value={form.acao_tomada}
+                onChange={(e) =>
+                  setForm({ ...form, acao_tomada: e.target.value })
+                }
+                rows={2}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label>Coleta</Label>
+                <Select
+                  value={form.coleta_id}
+                  onValueChange={(v) => setForm({ ...form, coleta_id: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Opcional" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {coletas.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.numero_coleta}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-2">
+                <Label>Entrega</Label>
+                <Select
+                  value={form.entrega_id}
+                  onValueChange={(v) => setForm({ ...form, entrega_id: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Opcional" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {entregas.map((e) => (
+                      <SelectItem key={e.id} value={e.id}>
+                        {e.numero_entrega}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <Label>Fotos</Label>
+              <ImageUploader
+                images={uploadedPhotos}
+                onImagesChange={setUploadedPhotos}
+                maxImages={5}
+                disabled={uploading}
+                bucket="ocorrencias-fotos"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => dlgEditar.close()}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={() =>
+                sel &&
+                updateMut.mutate({
+                  id: sel.id,
+                  d: {
+                    ...form,
+                    fotos_urls: uploadedPhotos,
+                    resolvida: sel.resolvida ?? false,
+                  },
+                })
+              }
+              disabled={!form.tipo_ocorrencia || updateMut.isPending}
+            >
+              {updateMut.isPending && (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              )}
+              Salvar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <DetailDialog
+        open={!!idOcorrencia}
+        onOpenChange={(aberto) => {
+          if (!aberto) navigate("/ocorrencias");
+        }}
+        title={sel ? getTipoInfo(sel.tipo_ocorrencia).label : "Ocorrência"}
+        headerExtra={
+          sel && (
+            <Badge
+              variant={sel.resolvida ? "default" : "secondary"}
+              className={sel.resolvida ? "bg-success/20 text-success" : ""}
+            >
+              {sel.resolvida ? "Resolvida" : "Pendente"}
+            </Badge>
+          )
+        }
+      >
+        {sel && (
+          <>
+            <Tabs defaultValue="detalhes">
+              <TabsList>
+                <TabsTrigger value="detalhes">Detalhes</TabsTrigger>
+                <TabsTrigger value="comments">Comentários</TabsTrigger>
+                <TabsTrigger value="historico">Histórico</TabsTrigger>
+              </TabsList>
+              <TabsContent value="detalhes" className="space-y-4">
+                <div className="grid gap-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Criada em</p>
+                      <p>
+                        {format(new Date(sel.created_at), "dd/MM/yyyy HH:mm", {
+                          locale: ptBR,
+                        })}
+                      </p>
+                    </div>
+                    {sel.data_resolucao && (
                       <div>
                         <p className="text-sm text-muted-foreground">
-                          Criada em
+                          Resolvida em
                         </p>
                         <p>
                           {format(
-                            new Date(sel.created_at),
+                            new Date(sel.data_resolucao),
                             "dd/MM/yyyy HH:mm",
                             { locale: ptBR },
                           )}
                         </p>
                       </div>
-                      {sel.data_resolucao && (
-                        <div>
-                          <p className="text-sm text-muted-foreground">
-                            Resolvida em
-                          </p>
-                          <p>
-                            {format(
-                              new Date(sel.data_resolucao),
-                              "dd/MM/yyyy HH:mm",
-                              { locale: ptBR },
-                            )}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                    {sel.descricao && (
-                      <div>
-                        <p className="text-sm text-muted-foreground">
-                          Descrição
-                        </p>
-                        <p className="whitespace-pre-wrap">{sel.descricao}</p>
-                      </div>
-                    )}
-                    {sel.acao_tomada && (
-                      <div>
-                        <p className="text-sm text-muted-foreground">
-                          Ação Tomada
-                        </p>
-                        <p className="whitespace-pre-wrap">{sel.acao_tomada}</p>
-                      </div>
-                    )}
-                    <div className="flex gap-4">
-                      {sel.coleta && (
-                        <Badge variant="outline" className="gap-1">
-                          <Package className="w-3 h-3" />
-                          {sel.coleta.numero_coleta}
-                        </Badge>
-                      )}
-                      {sel.entrega && (
-                        <Badge variant="outline" className="gap-1">
-                          <Send className="w-3 h-3" />
-                          {sel.entrega.numero_entrega}
-                        </Badge>
-                      )}
-                    </div>
-                    {sel.fotos_urls && sel.fotos_urls.length > 0 && (
-                      <div>
-                        <p className="text-sm text-muted-foreground mb-2">
-                          Fotos
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {sel.fotos_urls.map((url, i) => (
-                            <img
-                              key={i}
-                              src={url}
-                              alt={`Foto ${i + 1}`}
-                              className="w-24 h-24 object-cover rounded-lg cursor-pointer hover:opacity-80"
-                              onClick={() =>
-                                window.open(
-                                  url,
-                                  "_blank",
-                                  "noopener,noreferrer",
-                                )
-                              }
-                            />
-                          ))}
-                        </div>
-                      </div>
                     )}
                   </div>
-                </TabsContent>
-                <TabsContent value="comments">
-                  <CommentSection
-                    comments={comments}
-                    isLoading={commentsLoading}
-                    newComment={newComment}
-                    onNewCommentChange={setNewComment}
-                    onSubmit={handleAddComment}
-                    onDelete={(id) => deleteComment(id)}
-                    isAdding={false}
-                    isDeleting={false}
-                  />
-                </TabsContent>
-                <TabsContent value="historico">
-                  {history.length > 0 ? (
-                    <Timeline events={history} />
-                  ) : (
-                    <p className="text-muted-foreground text-center py-4">
-                      Nenhum histórico
-                    </p>
+                  {sel.descricao && (
+                    <div>
+                      <p className="text-sm text-muted-foreground">Descrição</p>
+                      <p className="whitespace-pre-wrap">{sel.descricao}</p>
+                    </div>
                   )}
-                </TabsContent>
-              </Tabs>
-            </>
-          )}
-        </DetailDialog>
-      </div>
-    </MainLayout>
+                  {sel.acao_tomada && (
+                    <div>
+                      <p className="text-sm text-muted-foreground">
+                        Ação Tomada
+                      </p>
+                      <p className="whitespace-pre-wrap">{sel.acao_tomada}</p>
+                    </div>
+                  )}
+                  {!sel.resolvida && <ProximoPasso ocorrencia={sel} />}
+                  {sel.entrega && <AcoesDeContato ocorrencia={sel} />}
+                  <div className="flex gap-4">
+                    {sel.coleta && (
+                      <Badge variant="outline" className="gap-1">
+                        <Package className="w-3 h-3" />
+                        {sel.coleta.numero_coleta}
+                      </Badge>
+                    )}
+                    {sel.entrega && (
+                      <Badge variant="outline" className="gap-1">
+                        <Send className="w-3 h-3" />
+                        {sel.entrega.numero_entrega}
+                      </Badge>
+                    )}
+                  </div>
+                  {sel.fotos_urls && sel.fotos_urls.length > 0 && (
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-2">
+                        Fotos
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {sel.fotos_urls.map((url, i) => (
+                          <img
+                            key={i}
+                            src={url}
+                            alt={`Foto ${i + 1}`}
+                            className="w-24 h-24 object-cover rounded-lg cursor-pointer hover:opacity-80"
+                            onClick={() =>
+                              window.open(url, "_blank", "noopener,noreferrer")
+                            }
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </TabsContent>
+              <TabsContent value="comments">
+                <CommentSection
+                  comments={comments}
+                  isLoading={commentsLoading}
+                  newComment={newComment}
+                  onNewCommentChange={setNewComment}
+                  onSubmit={handleAddComment}
+                  onDelete={(id) => deleteComment(id)}
+                  isAdding={false}
+                  isDeleting={false}
+                />
+              </TabsContent>
+              <TabsContent value="historico">
+                {history.length > 0 ? (
+                  <Timeline events={history} />
+                ) : (
+                  <p className="text-muted-foreground text-center py-4">
+                    Nenhum histórico
+                  </p>
+                )}
+              </TabsContent>
+            </Tabs>
+          </>
+        )}
+      </DetailDialog>
+    </div>
   );
 }

@@ -1,7 +1,6 @@
 /* eslint-disable max-lines */
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -321,334 +320,325 @@ export default function MapaRotas() {
 
   if (deliveryRoutes.isLoading) {
     return (
-      <MainLayout>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-cyan-500 border-t-transparent" />
-        </div>
-      </MainLayout>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-cyan-500 border-t-transparent" />
+      </div>
     );
   }
 
   if (deliveryRoutes.isError) {
     return (
-      <MainLayout>
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <ErrorState
-            title="Erro ao carregar rotas"
-            description="Não foi possível carregar as rotas de entrega. Tente novamente em instantes."
-            onRetry={() => window.location.reload()}
-          />
-        </div>
-      </MainLayout>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <ErrorState
+          title="Erro ao carregar rotas"
+          description="Não foi possível carregar as rotas de entrega. Tente novamente em instantes."
+          onRetry={() => window.location.reload()}
+        />
+      </div>
     );
   }
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between px-4 py-6 bg-black/40 backdrop-blur-3xl rounded-[3rem] border border-white/5 shadow-2xl relative overflow-hidden group">
-          <div className="space-y-4 relative z-10">
-            <h1 className="text-4xl sm:text-5xl md:text-7xl font-black text-white flex flex-col gap-1 tracking-tighter uppercase italic leading-none">
-              <span className="text-cyan-500">Nexus</span>
-              <span className="flex items-center gap-4">Tactical_Grid</span>
-            </h1>
-            <p className="text-white/40 text-xs font-bold uppercase tracking-[0.4em] flex items-center gap-3">
-              <Globe className="w-3.5 h-3.5 text-cyan-500" /> SOBERANIA
-              GEOESPACIAL 10/10
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 font-black uppercase tracking-widest text-[10px] gap-2 hover:bg-cyan-500/10 transition-all hover:scale-105"
-              onClick={() => setTimeTravelValue(100)}
-            >
-              <Zap
-                className={cn(
-                  "h-4 w-4",
-                  isLiveData ? "text-cyan-500 animate-pulse" : "text-white/20",
+    <div className="space-y-6">
+      <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between px-4 py-6 bg-black/40 backdrop-blur-3xl rounded-[3rem] border border-white/5 shadow-2xl relative overflow-hidden group">
+        <div className="space-y-4 relative z-10">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-black text-white flex flex-col gap-1 tracking-tighter uppercase italic leading-none">
+            <span className="text-cyan-500">Nexus</span>
+            <span className="flex items-center gap-4">Tactical_Grid</span>
+          </h1>
+          <p className="text-white/40 text-xs font-bold uppercase tracking-[0.4em] flex items-center gap-3">
+            <Globe className="w-3.5 h-3.5 text-cyan-500" /> SOBERANIA
+            GEOESPACIAL 10/10
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 font-black uppercase tracking-widest text-[10px] gap-2 hover:bg-cyan-500/10 transition-all hover:scale-105"
+            onClick={() => setTimeTravelValue(100)}
+          >
+            <Zap
+              className={cn(
+                "h-4 w-4",
+                isLiveData ? "text-cyan-500 animate-pulse" : "text-white/20",
+              )}
+            />{" "}
+            {isLiveData ? "LIVE_GRID_ACTIVE" : "RESTORE_LIVE_SYNC"}
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[70vh]">
+        <div className="lg:col-span-3 relative rounded-[2.5rem] overflow-hidden border border-white/10 bg-black shadow-2xl group">
+          <MapboxMap
+            markers={mapMarkers}
+            showRouteLines={showRouteLines}
+            riskZones={riskZones}
+            mapStyle={mapStyle}
+            pitch={mapPitch}
+            onMarkerClick={handleMarkerClick}
+          />
+          <CinematicHUD isLiveData={isLiveData} lastSync={lastSync} />
+          {selectedRoute && (
+            <div className="absolute top-4 right-4 z-40 w-72 rounded-2xl bg-black/90 backdrop-blur-xl border border-cyan-500/20 shadow-2xl overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-cyan-500/5">
+                <div className="flex items-center gap-2">
+                  <Navigation className="w-3.5 h-3.5 text-cyan-500" />
+                  <span className="text-[9px] font-black text-cyan-500 uppercase tracking-widest">
+                    Rota Selecionada
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedRouteId(null)}
+                  className="p-1 rounded-lg hover:bg-white/10 transition-colors text-white/40 hover:text-white"
+                  aria-label="Fechar detalhes da rota"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="p-4 space-y-3">
+                <div>
+                  <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                    Protocolo
+                  </p>
+                  <p className="text-sm font-black text-white uppercase italic">
+                    {selectedRoute.numero_entrega}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                    Destino
+                  </p>
+                  <p className="text-[11px] text-white/80 font-bold leading-snug line-clamp-2 uppercase">
+                    {selectedRoute.endereco_entrega}
+                  </p>
+                </div>
+                {selectedRoute.cliente?.razao_social && (
+                  <div>
+                    <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                      Cliente
+                    </p>
+                    <p className="text-[11px] text-white/70 font-bold line-clamp-1 uppercase">
+                      {selectedRoute.cliente.razao_social}
+                      {clienteLocalizacao}
+                    </p>
+                  </div>
                 )}
-              />{" "}
-              {isLiveData ? "LIVE_GRID_ACTIVE" : "RESTORE_LIVE_SYNC"}
-            </Button>
+                <div className="flex items-center justify-between">
+                  <span className="text-[8px] font-black text-white/30 uppercase tracking-widest">
+                    Status
+                  </span>
+                  <Badge
+                    variant="outline"
+                    className="h-6 px-2 rounded-lg text-[8px] font-black uppercase border-white/10"
+                    style={{ color: getStatusColor(selectedRoute.status) }}
+                  >
+                    {getStatusLabel(selectedRoute.status)}
+                  </Badge>
+                </div>
+                {/* Só coordenada persistida: a de fallback é o centro do estado. */}
+                <ClimaAtualCard
+                  lat={
+                    selectedRoute.geocoded
+                      ? selectedRoute.coordinates?.lat
+                      : null
+                  }
+                  lon={
+                    selectedRoute.geocoded
+                      ? selectedRoute.coordinates?.lng
+                      : null
+                  }
+                />
+                <Button
+                  size="sm"
+                  className="w-full h-10 rounded-xl font-black uppercase tracking-widest text-[9px]"
+                  onClick={() => navigate(`/entregas/${selectedRoute.id}`)}
+                >
+                  <Navigation className="w-3.5 h-3.5" /> Abrir Tracking
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={reGeocodingId === selectedRoute.id}
+                  className="w-full h-10 rounded-xl font-black uppercase tracking-widest text-[9px] border-white/10 text-white/80"
+                  onClick={() => void recalcularCoordenadas(selectedRoute.id)}
+                >
+                  {reGeocodingId === selectedRoute.id ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <LocateFixed className="w-3.5 h-3.5" />
+                  )}
+                  {selectedRoute.geocoded
+                    ? "Recalcular Coordenadas"
+                    : "Localizar no Mapa"}
+                </Button>
+              </div>
+            </div>
+          )}
+          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 w-[85%] z-50">
+            <div className="px-10 py-8 bg-black/80 backdrop-blur-3xl rounded-3xl border border-white/10 shadow-2xl space-y-6 relative overflow-hidden">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
+                    <Clock className="w-4 h-4 text-cyan-500" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-black text-cyan-500 uppercase tracking-widest">
+                      Temporal_Shift
+                    </p>
+                    <p className="text-xs text-white/40 font-bold uppercase">
+                      {isLiveData
+                        ? "Tempo Real (Nexus_Prime)"
+                        : "Restore_Point: " +
+                          (lastSync?.toLocaleString() ?? "—")}
+                    </p>
+                  </div>
+                </div>
+                <Badge className="bg-cyan-500/10 text-cyan-500 border-cyan-500/20 font-black px-4 h-8 tracking-widest text-[10px]">
+                  {timeTravelValue}%_SYNC
+                </Badge>
+              </div>
+              <Slider
+                value={[timeTravelValue]}
+                onValueChange={(v) => setTimeTravelValue(v[0])}
+                max={100}
+                step={1}
+                className="[&_[role=slider]]:h-8 [&_[role=slider]]:w-8 [&_[role=slider]]:border-4 [&_[role=slider]]:border-cyan-500 [&_[role=slider]]:bg-black"
+              />
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[70vh]">
-          <div className="lg:col-span-3 relative rounded-[2.5rem] overflow-hidden border border-white/10 bg-black shadow-2xl group">
-            <MapboxMap
-              markers={mapMarkers}
-              showRouteLines={showRouteLines}
-              riskZones={riskZones}
-              mapStyle={mapStyle}
-              pitch={mapPitch}
-              onMarkerClick={handleMarkerClick}
-            />
-            <CinematicHUD isLiveData={isLiveData} lastSync={lastSync} />
-            {selectedRoute && (
-              <div className="absolute top-4 right-4 z-40 w-72 rounded-2xl bg-black/90 backdrop-blur-xl border border-cyan-500/20 shadow-2xl overflow-hidden">
-                <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-cyan-500/5">
-                  <div className="flex items-center gap-2">
-                    <Navigation className="w-3.5 h-3.5 text-cyan-500" />
-                    <span className="text-[9px] font-black text-cyan-500 uppercase tracking-widest">
-                      Rota Selecionada
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedRouteId(null)}
-                    className="p-1 rounded-lg hover:bg-white/10 transition-colors text-white/40 hover:text-white"
-                    aria-label="Fechar detalhes da rota"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
+        <div className="space-y-6 flex flex-col">
+          <Card className="flex-1 bg-black/60 backdrop-blur-xl border-white/10 rounded-[2rem] overflow-hidden flex flex-col">
+            <CardHeader className="border-b border-white/5 bg-white/[0.02] space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <History className="w-5 h-5 text-cyan-500" />
+                  <CardTitle className="text-sm font-black uppercase tracking-widest text-white">
+                    Event_Timeline
+                  </CardTitle>
                 </div>
-                <div className="p-4 space-y-3">
-                  <div>
-                    <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
-                      Protocolo
-                    </p>
-                    <p className="text-sm font-black text-white uppercase italic">
-                      {selectedRoute.numero_entrega}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
-                      Destino
-                    </p>
-                    <p className="text-[11px] text-white/80 font-bold leading-snug line-clamp-2 uppercase">
-                      {selectedRoute.endereco_entrega}
-                    </p>
-                  </div>
-                  {selectedRoute.cliente?.razao_social && (
-                    <div>
-                      <p className="text-[8px] font-black text-white/30 uppercase tracking-widest">
-                        Cliente
-                      </p>
-                      <p className="text-[11px] text-white/70 font-bold line-clamp-1 uppercase">
-                        {selectedRoute.cliente.razao_social}
-                        {clienteLocalizacao}
-                      </p>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between">
-                    <span className="text-[8px] font-black text-white/30 uppercase tracking-widest">
-                      Status
-                    </span>
-                    <Badge
-                      variant="outline"
-                      className="h-6 px-2 rounded-lg text-[8px] font-black uppercase border-white/10"
-                      style={{ color: getStatusColor(selectedRoute.status) }}
-                    >
-                      {getStatusLabel(selectedRoute.status)}
-                    </Badge>
-                  </div>
-                  {/* Só coordenada persistida: a de fallback é o centro do estado. */}
-                  <ClimaAtualCard
-                    lat={
-                      selectedRoute.geocoded
-                        ? selectedRoute.coordinates?.lat
-                        : null
-                    }
-                    lon={
-                      selectedRoute.geocoded
-                        ? selectedRoute.coordinates?.lng
-                        : null
-                    }
-                  />
-                  <Button
-                    size="sm"
-                    className="w-full h-10 rounded-xl font-black uppercase tracking-widest text-[9px]"
-                    onClick={() => navigate(`/entregas/${selectedRoute.id}`)}
-                  >
-                    <Navigation className="w-3.5 h-3.5" /> Abrir Tracking
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={reGeocodingId === selectedRoute.id}
-                    className="w-full h-10 rounded-xl font-black uppercase tracking-widest text-[9px] border-white/10 text-white/80"
-                    onClick={() => void recalcularCoordenadas(selectedRoute.id)}
-                  >
-                    {reGeocodingId === selectedRoute.id ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <LocateFixed className="w-3.5 h-3.5" />
+                <Badge
+                  variant="outline"
+                  className="text-[9px] font-black border-white/10 uppercase"
+                >
+                  {filteredLogs.length} LOGS
+                </Badge>
+              </div>
+
+              <div className="flex gap-2">
+                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                  <SelectTrigger className="h-8 bg-black/40 border-white/10 text-[9px] font-black uppercase tracking-widest">
+                    <SelectValue placeholder="TIPO" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-black border-white/10">
+                    <SelectItem value="all">TODOS</SelectItem>
+                    <SelectItem value="info">INFO</SelectItem>
+                    <SelectItem value="warn">AVISO</SelectItem>
+                    <SelectItem value="crit">CRÍTICO</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <Select value={vehicleFilter} onValueChange={setVehicleFilter}>
+                  <SelectTrigger className="h-8 bg-black/40 border-white/10 text-[9px] font-black uppercase tracking-widest">
+                    <SelectValue placeholder="VEÍCULO" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-black border-white/10">
+                    <SelectItem value="all">FROTA_TOTAL</SelectItem>
+                    {Array.from(
+                      new Set(logs.map((l) => l.vehicle).filter(Boolean)),
+                    ).map((v) => (
+                      <SelectItem key={v} value={v!}>
+                        {v}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0 flex-1 overflow-y-auto">
+              <div className="divide-y divide-white/5">
+                {filteredLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className={cn(
+                      "p-4 hover:bg-white/5 transition-colors cursor-pointer group relative",
+                      selectedLogTime === log.event_time &&
+                        "bg-cyan-500/10 border-l-2 border-l-cyan-500",
                     )}
-                    {selectedRoute.geocoded
-                      ? "Recalcular Coordenadas"
-                      : "Localizar no Mapa"}
-                  </Button>
-                </div>
-              </div>
-            )}
-            <div className="absolute bottom-10 left-1/2 -translate-x-1/2 w-[85%] z-50">
-              <div className="px-10 py-8 bg-black/80 backdrop-blur-3xl rounded-3xl border border-white/10 shadow-2xl space-y-6 relative overflow-hidden">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
-                      <Clock className="w-4 h-4 text-cyan-500" />
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-black text-cyan-500 uppercase tracking-widest">
-                        Temporal_Shift
-                      </p>
-                      <p className="text-xs text-white/40 font-bold uppercase">
-                        {isLiveData
-                          ? "Tempo Real (Nexus_Prime)"
-                          : "Restore_Point: " +
-                            (lastSync?.toLocaleString() ?? "—")}
-                      </p>
-                    </div>
-                  </div>
-                  <Badge className="bg-cyan-500/10 text-cyan-500 border-cyan-500/20 font-black px-4 h-8 tracking-widest text-[10px]">
-                    {timeTravelValue}%_SYNC
-                  </Badge>
-                </div>
-                <Slider
-                  value={[timeTravelValue]}
-                  onValueChange={(v) => setTimeTravelValue(v[0])}
-                  max={100}
-                  step={1}
-                  className="[&_[role=slider]]:h-8 [&_[role=slider]]:w-8 [&_[role=slider]]:border-4 [&_[role=slider]]:border-cyan-500 [&_[role=slider]]:bg-black"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-6 flex flex-col">
-            <Card className="flex-1 bg-black/60 backdrop-blur-xl border-white/10 rounded-[2rem] overflow-hidden flex flex-col">
-              <CardHeader className="border-b border-white/5 bg-white/[0.02] space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <History className="w-5 h-5 text-cyan-500" />
-                    <CardTitle className="text-sm font-black uppercase tracking-widest text-white">
-                      Event_Timeline
-                    </CardTitle>
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className="text-[9px] font-black border-white/10 uppercase"
+                    onClick={() => jumpToTime(log.event_time)}
                   >
-                    {filteredLogs.length} LOGS
-                  </Badge>
-                </div>
-
-                <div className="flex gap-2">
-                  <Select value={typeFilter} onValueChange={setTypeFilter}>
-                    <SelectTrigger className="h-8 bg-black/40 border-white/10 text-[9px] font-black uppercase tracking-widest">
-                      <SelectValue placeholder="TIPO" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-black border-white/10">
-                      <SelectItem value="all">TODOS</SelectItem>
-                      <SelectItem value="info">INFO</SelectItem>
-                      <SelectItem value="warn">AVISO</SelectItem>
-                      <SelectItem value="crit">CRÍTICO</SelectItem>
-                    </SelectContent>
-                  </Select>
-
-                  <Select
-                    value={vehicleFilter}
-                    onValueChange={setVehicleFilter}
-                  >
-                    <SelectTrigger className="h-8 bg-black/40 border-white/10 text-[9px] font-black uppercase tracking-widest">
-                      <SelectValue placeholder="VEÍCULO" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-black border-white/10">
-                      <SelectItem value="all">FROTA_TOTAL</SelectItem>
-                      {Array.from(
-                        new Set(logs.map((l) => l.vehicle).filter(Boolean)),
-                      ).map((v) => (
-                        <SelectItem key={v} value={v!}>
-                          {v}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </CardHeader>
-              <CardContent className="p-0 flex-1 overflow-y-auto">
-                <div className="divide-y divide-white/5">
-                  {filteredLogs.map((log) => (
-                    <div
-                      key={log.id}
-                      className={cn(
-                        "p-4 hover:bg-white/5 transition-colors cursor-pointer group relative",
-                        selectedLogTime === log.event_time &&
-                          "bg-cyan-500/10 border-l-2 border-l-cyan-500",
-                      )}
-                      onClick={() => jumpToTime(log.event_time)}
-                    >
-                      <div className="flex gap-4">
-                        <div
-                          className={cn(
-                            "w-1 h-full absolute left-0 top-0",
-                            (log.type === "crit" && "bg-rose-500") ||
-                              (log.type === "warn" && "bg-amber-500") ||
-                              "bg-cyan-500/20",
-                          )}
-                        />
-                        <div className="flex-1 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-black text-white/40 uppercase tracking-tighter">
-                              {log.time}
-                            </span>
-                            {log.type === "crit" && (
-                              <div className="flex items-center gap-1">
-                                <div className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse shadow-[0_0_8px_#f43f5e]" />
-                                <span className="text-[8px] font-black text-rose-500 uppercase">
-                                  Critical
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                          <p className="text-xs text-white/80 font-bold leading-tight line-clamp-2 uppercase group-hover:text-white transition-colors tracking-tight">
-                            {log.msg}
-                          </p>
-                          <div className="flex items-center gap-2">
-                            <Badge
-                              variant="outline"
-                              className="text-[8px] font-black py-0 px-2 bg-white/5 border-white/10"
-                            >
-                              {log.vehicle || "GLOBAL"}
-                            </Badge>
-                            <div className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
-                              <ChevronRight className="w-3 h-3 text-cyan-500" />
+                    <div className="flex gap-4">
+                      <div
+                        className={cn(
+                          "w-1 h-full absolute left-0 top-0",
+                          (log.type === "crit" && "bg-rose-500") ||
+                            (log.type === "warn" && "bg-amber-500") ||
+                            "bg-cyan-500/20",
+                        )}
+                      />
+                      <div className="flex-1 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-black text-white/40 uppercase tracking-tighter">
+                            {log.time}
+                          </span>
+                          {log.type === "crit" && (
+                            <div className="flex items-center gap-1">
+                              <div className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse shadow-[0_0_8px_#f43f5e]" />
+                              <span className="text-[8px] font-black text-rose-500 uppercase">
+                                Critical
+                              </span>
                             </div>
+                          )}
+                        </div>
+                        <p className="text-xs text-white/80 font-bold leading-tight line-clamp-2 uppercase group-hover:text-white transition-colors tracking-tight">
+                          {log.msg}
+                        </p>
+                        <div className="flex items-center gap-2">
+                          <Badge
+                            variant="outline"
+                            className="text-[8px] font-black py-0 px-2 bg-white/5 border-white/10"
+                          >
+                            {log.vehicle || "GLOBAL"}
+                          </Badge>
+                          <div className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
+                            <ChevronRight className="w-3 h-3 text-cyan-500" />
                           </div>
                         </div>
                       </div>
                     </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
 
-            <div className="grid grid-cols-2 gap-4">
-              <Button
-                variant="outline"
-                className="h-20 rounded-2xl border-white/5 bg-black/40 flex-col gap-2 hover:bg-white/5"
-                onClick={handleExportCSV}
-              >
-                <Download className="w-4 h-4 text-cyan-500" />{" "}
-                <span className="text-[8px] font-black uppercase tracking-[0.2em] text-white/60">
-                  Export_CSV
-                </span>
-              </Button>
-              <Button
-                variant="outline"
-                className="h-20 rounded-2xl border-white/5 bg-black/40 flex-col gap-2 hover:bg-white/5"
-                onClick={handleExportPDF}
-              >
-                <FileText className="w-4 h-4 text-cyan-500" />{" "}
-                <span className="text-[8px] font-black uppercase tracking-[0.2em] text-white/60">
-                  Export_PDF
-                </span>
-              </Button>
-            </div>
+          <div className="grid grid-cols-2 gap-4">
+            <Button
+              variant="outline"
+              className="h-20 rounded-2xl border-white/5 bg-black/40 flex-col gap-2 hover:bg-white/5"
+              onClick={handleExportCSV}
+            >
+              <Download className="w-4 h-4 text-cyan-500" />{" "}
+              <span className="text-[8px] font-black uppercase tracking-[0.2em] text-white/60">
+                Export_CSV
+              </span>
+            </Button>
+            <Button
+              variant="outline"
+              className="h-20 rounded-2xl border-white/5 bg-black/40 flex-col gap-2 hover:bg-white/5"
+              onClick={handleExportPDF}
+            >
+              <FileText className="w-4 h-4 text-cyan-500" />{" "}
+              <span className="text-[8px] font-black uppercase tracking-[0.2em] text-white/60">
+                Export_PDF
+              </span>
+            </Button>
           </div>
         </div>
       </div>
-    </MainLayout>
+    </div>
   );
 }
