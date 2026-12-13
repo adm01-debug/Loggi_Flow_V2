@@ -509,6 +509,12 @@ As etapas **019–063** (infraestrutura de contratos Zod/`withContract`/versão 
 
 ---
 
+## Progresso 2026-12-13
+
+- **128 (parcial) — `CotacaoMultiCanal`.** A busca de transportadoras só avisava a falha por `toast.error` e deixava a área de resultado vazia. Agora a página guarda a falha (`erroBusca`), renderiza `ErrorState` com classificação de rede/timeout/servidor e botão de tentar de novo, e o retry repete a própria busca. Coberto por `src/pages/CotacaoMultiCanal.erroBusca.test.tsx` (2 casos; ambos vermelhos sem o `ErrorState`). **Faltam na etapa**: `DashboardCotacoes`, `ConfiguracoesFrete` e o loading de `GestaoMelhorEnvio`, `GestaoRodonaves`, `GestaoWebhooks`, `ImportacaoMassa`, `RateLimitDashboard`, `Seguranca`, `Configuracoes`, `AutomacaoRegras`, `APIDocumentation`.
+
+---
+
 ## Ordem recomendada
 
 1. **001–018 agora**: exposições abertas em produção (webhooks, senha, auth, `.env`).
