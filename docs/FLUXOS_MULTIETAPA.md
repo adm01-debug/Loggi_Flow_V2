@@ -23,12 +23,16 @@ Levantado lendo o codigo, nao o plano: cada linha aponta arquivo e linha.
 - Usado por `CotacaoMultiCanal`, `AprovacaoResetSenha` e `ImportacaoMassa` (que largou o
   `src/components/ui/stepper.tsx`, agora removido por ser um segundo componente para a mesma tarefa).
 
-## O que falta (etapas 086-089)
+## Etapas 086-089 — fechadas em 2026-12-13
 
-1. `ConciliacaoDialogs` nao desenha etapas, mas e um dialogo unico (nao tem passo a numerar).
-   `PickupConference` foi resolvido em 2026-12-13 (`ConferenciaEtapas.tsx` + `StepProgress`), `MFAEnroll` e
-   `AprovacaoResetSenha` ja usavam. Resta padronizar os fluxos com `useState` solto (etapa 089).
-2. `CotacaoMultiCanal` tem 9 `useState` soltos; voltar uma etapa preserva o que foi digitado porque
-   nada e desmontado, mas o estado nao e unico (etapa 089).
-3. Validacao por etapa (088) so existe onde o `react-hook-form` valida o bloco atual
-   (`PickupDialog`); na cotacao o erro aparece no toast ao final.
+- 086/087: `StepProgress` e o componente unico (numeracao, etapa atual, concluidas, clique de volta
+  so em etapa ja vista e o resumo "Etapa X de Y"), usado por `CotacaoMultiCanal`, `AprovacaoResetSenha`,
+  `ImportacaoMassa` e `PickupConference` (`ConferenciaEtapas.tsx`). O `ui/stepper.tsx` que duplicava isso
+  saiu do codigo.
+- 088: `CotacaoSearchForm` valida a etapa "Mapear trecho" no proprio campo (UF de origem e destino com
+  `role="alert"`, `aria-invalid` e foco no primeiro erro); a busca so dispara com o trecho completo.
+- 089: os 12 `useState` do trecho em `CotacaoMultiCanal` viraram um estado de fluxo unico (`trecho`),
+  com setters nomeados; o rascunho da 090 serializa esse mesmo objeto e a retomada e uma escrita so.
+
+O que ainda nao tem etapa desenhada: `ConciliacaoDialogs` e um dialogo unico (nao ha passo a numerar) e
+`MFAEnroll`/`AprovacaoResetSenha` ja usavam `StepProgress`.
