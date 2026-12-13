@@ -54,7 +54,7 @@ export interface RestOperationConfig {
   /** Caminho relativo à base (ex.: `/v1/cotacao`); recebe o payload do gateway. */
   path: (input: unknown) => string;
   /** Corpo da requisição; omitido quando o método não aceita corpo. */
-  body?: (input: unknown) => unknown;
+  body?: (input: unknown, context: CarrierContext) => unknown;
   /** Parâmetros de query string; `undefined` não entra na URL. */
   query?: (input: unknown) => Record<string, string | undefined>;
   /** Extrai o dado de negócio da resposta já decodificada (200/201/...). */
@@ -212,7 +212,7 @@ export function createRestCarrierAdapter(
         }
       }
 
-      const corpo = opConfig.body ? opConfig.body(input) : undefined;
+      const corpo = opConfig.body ? opConfig.body(input, context) : undefined;
       const timeoutMs =
         context.timeoutMs ?? config.defaultTimeoutMs ?? 10_000;
       const controller = new AbortController();
