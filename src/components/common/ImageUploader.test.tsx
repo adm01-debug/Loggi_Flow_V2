@@ -71,4 +71,17 @@ describe("ImageUploader", () => {
     // So o botao de zoom sobra.
     expect(screen.getAllByRole("button")).toHaveLength(1);
   });
+
+  it("amplia a foto dentro do proprio bloco, sem abrir outro modal", () => {
+    render(<ImageUploader images={[FOTO_A]} onImagesChange={vi.fn()} />);
+
+    // Etapa 078: a previa era um Dialog, que empilhava modal sobre modal.
+    fireEvent.click(screen.getByRole("button", { name: "Ampliar foto 1" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByAltText("Pré-visualização da foto")).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Fechar pré-visualização" }));
+    expect(screen.queryByAltText("Pré-visualização da foto")).toBeNull();
+  });
 });

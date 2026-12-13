@@ -30,6 +30,7 @@ import {
 import { toast } from "sonner";
 import { dadosDaColetaRte } from "@/lib/rodonaves/coletaRte";
 import { RTEPickupOcorrenciaDialog } from "./RTEPickupOcorrenciaDialog";
+import { RTECriarPorCotacaoPanel } from "./RTECriarPorCotacaoPanel";
 
 interface RTEPickupActionsProps {
   coletaId?: string;
@@ -169,30 +170,19 @@ export function RTEPickupActions({
         )}
       </div>
 
-      <Dialog open={showCreate} onOpenChange={setShowCreate}>
-        <DialogContent className="sm:max-w-[420px]">
-          <DialogHeader>
-            <DialogTitle>Criar coleta na RTE pela cotação</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-2 py-2">
-            <Label>ID da cotação (protocolo)</Label>
-            <Input
-              value={quotationId}
-              onChange={(e) => setQuotationId(e.target.value)}
-              placeholder="Ex: QT-12345"
-            />
-            <p className="text-xs text-muted-foreground">
-              O protocolo devolvido pela RTE fica salvo nesta coleta.
-            </p>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowCreate(false)}>
-              Cancelar
-            </Button>
-            <Button onClick={handleCreateByQuotation}>Criar coleta</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Etapa 078: painel dentro do mesmo dialogo. Era um Dialog proprio, que
+          empilhava um modal sobre o detalhe da coleta. */}
+      {showCreate && (
+        <RTECriarPorCotacaoPanel
+          valor={quotationId}
+          onValorChange={setQuotationId}
+          onCancelar={() => {
+            setShowCreate(false);
+            setQuotationId("");
+          }}
+          onCriar={handleCreateByQuotation}
+        />
+      )}
 
       <div className="flex flex-wrap gap-2">
         <Button

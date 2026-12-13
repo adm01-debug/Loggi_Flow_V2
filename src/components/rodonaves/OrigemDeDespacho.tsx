@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Loader2, MapPin } from "lucide-react";
 import {
   lerOrigens,
@@ -149,35 +150,51 @@ export function OrigemDeDespacho({ params, cotar }: Props) {
           </p>
         ) : null}
         {recomendacao ? (
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="text-muted-foreground">
-                <th className="text-left font-normal">Origem</th>
-                <th className="text-right font-normal">Frete</th>
-                <th className="text-right font-normal">Prazo</th>
-                <th className="text-left font-normal">Situação</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recomendacao.origens.map((origem) => (
-                <tr key={origem.id} className="border-t">
-                  <td className="py-1">
+          <ResponsiveTable
+            ariaLabel="Cotação da mesma carga por origem de despacho"
+            data={recomendacao.origens}
+            keyExtractor={(origem) => origem.id}
+            columns={[
+              {
+                key: "origem",
+                header: "Origem",
+                priority: 1,
+                render: (origem) => (
+                  <>
                     {origem.nome}
                     {origem.id === vencedoraId ? (
                       <Badge variant="default" className="ml-2">
                         despachar daqui
                       </Badge>
                     ) : null}
-                  </td>
-                  <td className="py-1 text-right">{reais(origem.custo)}</td>
-                  <td className="py-1 text-right">
-                    {origem.prazoDias === null ? "—" : `${origem.prazoDias} dia(s)`}
-                  </td>
-                  <td className="py-1">{origem.motivo}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </>
+                ),
+              },
+              {
+                key: "frete",
+                header: "Frete",
+                priority: 1,
+                className: "text-right",
+                headClassName: "text-right",
+                render: (origem) => reais(origem.custo),
+              },
+              {
+                key: "prazo",
+                header: "Prazo",
+                priority: 2,
+                className: "text-right",
+                headClassName: "text-right",
+                render: (origem) =>
+                  origem.prazoDias === null ? "—" : `${origem.prazoDias} dia(s)`,
+              },
+              {
+                key: "situacao",
+                header: "Situação",
+                priority: 2,
+                render: (origem) => origem.motivo,
+              },
+            ]}
+          />
         ) : null}
       </CardContent>
     </Card>

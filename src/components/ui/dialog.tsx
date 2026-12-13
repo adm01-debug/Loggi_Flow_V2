@@ -18,12 +18,15 @@ const DialogOverlay = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Overlay>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay> & {
     blur?: boolean;
+    /** Etapa 078: filho de outro dialogo nao escurece o fundo de novo. */
+    transparente?: boolean;
   }
->(({ className, blur = true, ...props }, ref) => (
+>(({ className, blur = true, transparente = false, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-black/60",
+      "fixed inset-0 z-50",
+      transparente ? "bg-transparent" : "bg-black/60",
       blur && "backdrop-blur-sm",
       "data-[state=open]:animate-in data-[state=closed]:animate-out",
       "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
@@ -137,6 +140,10 @@ function focarPrimeiroCampo(conteudo: HTMLElement) {
   alvo?.focus();
 }
 
+// Etapa 078: dialogo aberto dentro do conteudo de outro dialogo. O filho nao
+// escurece o fundo de novo — antes eram duas camadas pretas empilhadas.
+const DialogAninhadoContext = React.createContext(false);
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
@@ -155,9 +162,14 @@ const DialogContent = React.forwardRef<
     ...props
   },
   ref,
-) => (
+) => {
+  const aninhado = React.useContext(DialogAninhadoContext);
+  return (
   <DialogPortal>
-    <DialogOverlay blur={blur} />
+    <DialogOverlay
+      blur={aninhado ? false : blur}
+      transparente={aninhado}
+    />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(dialogContentVariants({ variant, size, rounded, glow }), className)}
@@ -169,7 +181,9 @@ const DialogContent = React.forwardRef<
         focarPrimeiroCampo(event.currentTarget as HTMLElement);
       }}
     >
-      {children}
+      <DialogAninhadoContext.Provider value={true}>
+        {children}
+      </DialogAninhadoContext.Provider>
       {!hideCloseButton && (
         <DialogPrimitive.Close className={cn(
           "absolute right-3 top-3 sm:right-4 sm:top-4 rounded-full p-2",
@@ -186,7 +200,8 @@ const DialogContent = React.forwardRef<
       )}
     </DialogPrimitive.Content>
   </DialogPortal>
-));
+  );
+});
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 // Header with optional icon and gradient title
