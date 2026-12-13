@@ -349,20 +349,32 @@ Ainda aberto nesta fase:
 
 | #   | Etapa                               | O que fazer                                                                                  | Pronto quando                         |
 | --- | ----------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------- |
-| 093 | Ocorrência automática               | Evento de exceção abre registro em `ocorrencias` com tipo e prazo                            | Fila espelha as exceções              |
-| 094 | Fechar sozinho                      | Ocorrência fecha quando o envio volta ao normal                                              | Sem ocorrência órfã                   |
-| 095 | Ações por tipo                      | Ausente → reagendar; endereço → confirmar; recusa → devolução; avaria/extravio → indenização | Próximo passo em 1 clique             |
+| 093 | ✅ Ocorrência automática            | Evento de exceção abre registro em `ocorrencias` com tipo e prazo                            | Fila espelha as exceções              |
+| 094 | ✅ Fechar sozinho                   | Ocorrência fecha quando o envio volta ao normal                                              | Sem ocorrência órfã                   |
+| 095 | ✅ Ações por tipo                   | Ausente → reagendar; endereço → confirmar; recusa → devolução; avaria/extravio → indenização | Próximo passo em 1 clique             |
 | 096 | E-mail ao SAC                       | Gerar e-mail para `sac@` ou `ws.ocorrencias@` com NF, CT-e e pedido                          | Abertura de chamado sem digitar       |
 | 097 | Pedido de comprovante               | Na entrega, enviar pedido de comprovante ao SAC (API não tem)                                | Pedido sai sozinho                    |
 | 098 | Caixa de entrada do SAC `[AVALIAR]` | Ler respostas do SAC (Gmail/IMAP) e anexar comprovante à entrega                             | Comprovante chega sem download manual |
 | 099 | Comprovante no Storage              | Guardar arquivo e recebedor; link assinado                                                   | Entrega mostra comprovante            |
 | 100 | Comprovante via portal `[AVALIAR]`  | Avaliar baixar do portal do cliente Braspress (login)                                        | Decisão registrada                    |
 | 101 | Validação do comprovante            | Reaproveitar `ocr-receipt-processor`                                                         | Divergência de recebedor alerta       |
-| 102 | Devolução                           | Recusa/devolução cria `logistica_reversa`                                                    | Devolução não depende de alguém notar |
-| 103 | Indenização                         | Extravio/avaria abre processo com valor da NF e prazo                                        | Nenhum extravio sem pedido            |
+| 102 | ✅ Devolução                        | Recusa/devolução cria `logistica_reversa`                                                    | Devolução não depende de alguém notar |
+| 103 | ✅ Indenização                      | Extravio/avaria abre processo com valor da NF e prazo                                        | Nenhum extravio sem pedido            |
 | 104 | WhatsApp operacional                | Mensagem pronta para o WhatsApp da Braspress com os dados do frete                           | Contato em 1 clique                   |
-| 105 | Prazo de resposta                   | Cronometrar resposta do SAC por ocorrência                                                   | Indicador de atendimento Braspress    |
+| 105 | ✅ Prazo de resposta                | Cronometrar resposta do SAC por ocorrência                                                   | Indicador de atendimento Braspress    |
 | 106 | Comprovante por API `[BRP]`         | Perguntar se existe API/EDI de comprovante não documentada                                   | Resposta registrada                   |
+
+**Entregue (093, 094, 095, 102, 103, 105).** Regra implementada em
+`supabase/functions/_shared/ocorrenciasAutomaticas.ts` e aplicada pelo plano de
+`supabase/functions/_shared/carrierOcorrenciasSync.ts`, chamado pela
+`supabase/functions/braspress-sync/index.ts` (`aplicarPlanoDeOcorrencias`): a
+fase de exceção abre a ocorrência uma vez só, a volta do frete ao normal fecha as
+abertas preservando o texto anterior, recusa/devolução cria `logistica_reversa` e
+avaria/extravio registram pedido de indenização com valor da NF e prazo de 30
+dias. UI em `src/components/ocorrencias/ProximoPasso.tsx` (próximo passo + prazo
+do SAC por tipo) usado por `src/pages/Ocorrencias.tsx`. Cobertura: 25 testes deno
+(`ocorrenciasAutomaticas.test.ts`, `carrierOcorrenciasSync.test.ts`) + 4 testes do
+componente (`ProximoPasso.test.tsx`).
 
 ## Fase 7 — Coleta Braspress sem API (107–116)
 
