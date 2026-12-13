@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Activity, Ban, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { useCancelQuery, useLongRunningQueries } from "../hooks/useLongRunningQueries";
@@ -62,57 +62,59 @@ export function LongRunningQueriesCard() {
           }
           return (
             <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-
-                  <TableHead>PID</TableHead>
-                  <TableHead>Usuário</TableHead>
-                  <TableHead>Duração</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead>Query</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.map((q) => (
-                  <TableRow key={q.pid}>
-                    <TableCell className="font-mono">{q.pid}</TableCell>
-                    <TableCell className="text-sm">{q.usename ?? "—"}</TableCell>
-                    <TableCell>
-                      <Badge variant={severityVariant(q.severity)}>
-                        {Math.round(q.duration_seconds)}s
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {q.state}
-                      {q.wait_event ? ` · ${q.wait_event}` : ""}
-                    </TableCell>
-                    <TableCell className="max-w-md truncate font-mono text-xs" title={q.query}>
-                      {q.query}
-                    </TableCell>
-                    <TableCell className="text-right space-x-2 whitespace-nowrap">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={cancelMutation.isPending}
-                        onClick={() => handleCancel(q.pid, false)}
-                      >
-                        <Ban className="h-3 w-3 mr-1" /> Cancel
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        disabled={cancelMutation.isPending}
-                        onClick={() => handleCancel(q.pid, true)}
-                      >
-                        <Zap className="h-3 w-3 mr-1" /> Kill
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+              <ResponsiveTable
+                data={data}
+                keyExtractor={(q) => String(q.pid)}
+                ariaLabel="Consultas em execução"
+                columns={[
+                  { key: "pid", header: "PID", priority: 1, className: "font-mono", render: (q) => <>{q.pid}</> },
+                  { key: "usuario", header: "Usuário", priority: 3, mobileLabel: "Usuário", className: "text-sm", render: (q) => <>{q.usename ?? "—"}</> },
+                  {
+                    key: "duracao", header: "Duração", priority: 1,
+                    render: (q) => (
+                      <Badge variant={severityVariant(q.severity)}>{Math.round(q.duration_seconds)}s</Badge>
+                    ),
+                  },
+                  {
+                    key: "estado", header: "Estado", priority: 2, mobileLabel: "Estado", className: "text-xs text-muted-foreground",
+                    render: (q) => (
+                      <>
+                        {q.state}
+                        {q.wait_event ? ` · ${q.wait_event}` : ""}
+                      </>
+                    ),
+                  },
+                  {
+                    key: "query", header: "Query", priority: 1, className: "max-w-md truncate font-mono text-xs",
+                    render: (q) => <span title={q.query}>{q.query}</span>,
+                  },
+                  {
+                    key: "acoes", header: "Ações", priority: 1, headClassName: "text-right", className: "text-right space-x-2 whitespace-nowrap",
+                    render: (q) => (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          aria-label={`Cancelar consulta ${q.pid}`}
+                          disabled={cancelMutation.isPending}
+                          onClick={() => handleCancel(q.pid, false)}
+                        >
+                          <Ban className="h-3 w-3 mr-1" /> Cancel
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          aria-label={`Encerrar consulta ${q.pid}`}
+                          disabled={cancelMutation.isPending}
+                          onClick={() => handleCancel(q.pid, true)}
+                        >
+                          <Zap className="h-3 w-3 mr-1" /> Kill
+                        </Button>
+                      </>
+                    ),
+                  },
+                ]}
+              />
           </div>
           );
         })()}

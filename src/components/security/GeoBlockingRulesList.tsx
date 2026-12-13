@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import {
   ROTULO_TIPO_REGRA,
@@ -38,33 +38,87 @@ function Corpo({ regras, isLoading, error, onEdit, onToggle, onDelete }: {
     );
   }
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>País</TableHead><TableHead>Tipo</TableHead><TableHead>Descrição</TableHead>
-          <TableHead>Ativa</TableHead><TableHead>Criada em</TableHead><TableHead className="text-right">Ações</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {regras.map((r) => (
-          <TableRow key={r.id}>
-            <TableCell className="font-medium">{r.country_name} <Badge variant="outline">{r.country_code}</Badge></TableCell>
-            <TableCell>
-              <Badge variant={r.rule_type === "block" ? "destructive" : "secondary"}>
-                {ROTULO_TIPO_REGRA[r.rule_type as GeoRuleType] ?? r.rule_type}
-              </Badge>
-            </TableCell>
-            <TableCell className="text-muted-foreground max-w-xs truncate">{r.description || "-"}</TableCell>
-            <TableCell><Switch checked={r.is_active} aria-label={`Ativar regra ${r.country_code}`} onCheckedChange={(v) => onToggle(r, v)} /></TableCell>
-            <TableCell className="text-muted-foreground">{format(new Date(r.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}</TableCell>
-            <TableCell className="text-right">
-              <Button variant="ghost" size="icon" aria-label={`Editar regra ${r.country_code}`} onClick={() => onEdit(r)}><Pencil className="h-4 w-4" /></Button>
-              <Button variant="ghost" size="icon" aria-label={`Excluir regra ${r.country_code}`} className="text-destructive hover:text-destructive" onClick={() => onDelete(r)}><Trash2 className="h-4 w-4" /></Button>
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <ResponsiveTable
+      ariaLabel="Regras de geobloqueio"
+      data={regras}
+      keyExtractor={(r) => r.id}
+      columns={[
+        {
+          key: "pais",
+          header: "País",
+          className: "font-medium",
+          render: (r) => (
+            <>
+              {r.country_name} <Badge variant="outline">{r.country_code}</Badge>
+            </>
+          ),
+        },
+        {
+          key: "tipo",
+          header: "Tipo",
+          render: (r) => (
+            <Badge variant={r.rule_type === "block" ? "destructive" : "secondary"}>
+              {ROTULO_TIPO_REGRA[r.rule_type as GeoRuleType] ?? r.rule_type}
+            </Badge>
+          ),
+        },
+        {
+          key: "ativa",
+          header: "Ativa",
+          render: (r) => (
+            <Switch
+              checked={r.is_active}
+              aria-label={`Ativar regra ${r.country_code}`}
+              onCheckedChange={(v) => onToggle(r, v)}
+            />
+          ),
+        },
+        {
+          key: "descricao",
+          header: "Descrição",
+          priority: 2,
+          mobileLabel: "Descrição",
+          className: "text-muted-foreground max-w-xs truncate",
+          render: (r) => r.description || "-",
+        },
+        {
+          key: "criada",
+          header: "Criada em",
+          priority: 3,
+          className: "text-muted-foreground",
+          render: (r) =>
+            format(new Date(r.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR }),
+        },
+        {
+          key: "acoes",
+          header: "Ações",
+          headClassName: "text-right",
+          className: "text-right",
+          mobileLabel: "Ações",
+          render: (r) => (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Editar regra ${r.country_code}`}
+                onClick={() => onEdit(r)}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Excluir regra ${r.country_code}`}
+                className="text-destructive hover:text-destructive"
+                onClick={() => onDelete(r)}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ),
+        },
+      ]}
+    />
   );
 }
 
