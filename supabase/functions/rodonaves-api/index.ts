@@ -482,7 +482,7 @@ async function fetchWithTimeout(
 
 const rodonavesBreaker = getCircuitBreaker("rodonaves", {
   failureThreshold: 10,
-  resetTimeout: 60000, // 1 minute
+  resetTimeoutMs: 60000, // 1 minuto: a interface CircuitOptions usa resetTimeoutMs
 });
 
 // Cache de token por gateway: memoria do isolate + Redis compartilhado.
