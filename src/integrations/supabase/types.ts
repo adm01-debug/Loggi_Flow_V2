@@ -7166,9 +7166,10 @@ export type Database = {
         Args: { retention_days?: number }
         Returns: number
       }
-      cleanup_old_telemetry_logs:
-        | { Args: never; Returns: undefined }
-        | { Args: { days_to_keep?: number }; Returns: number }
+      cleanup_old_telemetry_logs: {
+        Args: { days_to_keep?: number }
+        Returns: number
+      }
       compute_db_slo_for: {
         Args: { p_day: string }
         Returns: {
