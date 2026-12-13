@@ -12,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useAuth } from "@/hooks/auth/useAuth";
 import {
   type FeatureFlag,
   FLAG_COLETA_POS_FATURAMENTO,
@@ -152,11 +151,10 @@ function NumericFlagField({
  * Administração das feature flags (`public.feature_flags`). Até aqui a tabela era
  * semeada por migration e lida só por edge function: nenhuma tela permitia ligar,
  * desligar ou parametrizar uma flag sem novo deploy, que é o que o ADR 0005 promete.
- * RLS da tabela: qualquer autenticado lê, só admin escreve — por isso a tela não
- * aparece para quem não é admin.
+ * RLS da tabela: qualquer autenticado lê, só admin escreve — por isso o portão da
+ * tela é o `PermissionGate permission="settings.edit"` em Configuracoes.tsx.
  */
 export function FeatureFlagsManager() {
-  const { isAdmin } = useAuth();
   const {
     flags,
     isLoading,
@@ -166,8 +164,6 @@ export function FeatureFlagsManager() {
     setMetadataNumber,
     setMetadataString,
   } = useFeatureFlagsAdmin();
-
-  if (!isAdmin) return null;
 
   return (
     <div className="space-y-4">
