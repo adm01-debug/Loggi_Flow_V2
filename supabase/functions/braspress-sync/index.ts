@@ -1,0 +1,414 @@
+// `braspress-sync` — Fase 5 do PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS
+// (etapas 065 a 092).
+//
+// Medido antes desta function: a Fase 5 existia só como plano. O
+// `braspressTracking.ts` sabia ler a resposta da Braspress, mas nenhum processo
+// consultava a transportadora periodicamente, então a trilha do frete só
+// aparecia quando alguém abria o painel — e o painel também não tinha de onde
+// ler, porque ninguém gravava `eventos_rastreio` para a Braspress.
+//
+// Aqui fica só o que depende do runtime (banco, adapter, CORS). A decisão de
+// quem consultar, quando parar e o que gravar está em
+// `_shared/carrierRastreioSync.ts`, com teste próprio.
+//
+// Autenticação: `x-internal-secret` (cron) ou Bearer service_role, igual ao
+// `db-health-snapshot`. A anon key é pública, então não autoriza nada aqui.
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
+import { log } from "../_shared/logger.ts";
+import { braspressAdapter } from "../_shared/carrierRegistry.ts";
+import { normalizarTimelineBraspress } from "../_shared/braspressTracking.ts";
+import type { EventoBraspressNormalizado } from "../_shared/braspressTracking.ts";
+import type { FaseCanonica } from "../_shared/carrierStatusCanonico.ts";
+import { registrarChamadaDeTransportadora } from "../_shared/carrierApiCalls.ts";
+import {
+  bloqueioDeOperacao,
+  mensagemBloqueio,
+  PREFIXO_FLAGS_CARRIER,
+} from "../_shared/carrierFlags.ts";
+import type { FeatureFlagRow } from "../_shared/featureFlags.ts";
+import {
+  chaveDoEvento,
+  conhecimentosCrusDaResposta,
+  conhecimentosDaResposta,
+  consolidarResposta,
+  eventosNovos,
+  LOTE_PADRAO,
+  selecionarLote,
+  situacaoDoPrazo,
+  type EnvioParaSync,
+} from "../_shared/carrierRastreioSync.ts";
+
+const SLUG = "braspress";
+const OPERACAO = "track";
+const FONTE = "braspress-sync";
+
+interface LinhaDaFila {
+  id: string;
+  prazo_previsto: string | null;
+  status_normalizado: string | null;
+  ultimo_evento_em: string | null;
+  cancelado_em: string | null;
+  created_at: string | null;
+  entrega:
+    | {
+      nf_remessa: string | null;
+      numero_entrega: string | null;
+      previsao_entrega: string | null;
+      data_entrega_efetiva: string | null;
+      cliente: { cnpj: string | null } | { cnpj: string | null }[] | null;
+    }
+    | {
+      nf_remessa: string | null;
+      numero_entrega: string | null;
+      previsao_entrega: string | null;
+      data_entrega_efetiva: string | null;
+      cliente: { cnpj: string | null } | { cnpj: string | null }[] | null;
+    }[]
+    | null;
+}
+
+function primeiro<T>(valor: T | T[] | null | undefined): T | null {
+  if (Array.isArray(valor)) return valor.length > 0 ? valor[0] : null;
+  return valor ?? null;
+}
+
+function paraEnvio(linha: LinhaDaFila): EnvioParaSync {
+  const entrega = primeiro(linha.entrega);
+  const cliente = primeiro(entrega?.cliente ?? null);
+  return {
+    id: linha.id,
+    numeroNf: entrega?.nf_remessa ?? null,
+    numeroPedido: entrega?.numero_entrega ?? null,
+    documento: cliente?.cnpj ?? null,
+    criadoEm: linha.created_at,
+    prazoPrevisto: linha.prazo_previsto ?? entrega?.previsao_entrega ?? null,
+    statusNormalizado: (linha.status_normalizado ?? null) as FaseCanonica | null,
+    ultimoEventoEm: linha.ultimo_evento_em,
+    entregueEm: entrega?.data_entrega_efetiva ?? null,
+    canceladoEm: linha.cancelado_em,
+  };
+}
+
+function payloadDoTrack(
+  documento: string,
+  estrategia: string | null,
+  parametro: string | null,
+): Record<string, string> {
+  const base = { cnpj: documento.replace(/\D/g, "") };
+  return estrategia === "porPedido"
+    ? { ...base, numeroPedido: parametro ?? "" }
+    : { ...base, notaFiscal: parametro ?? "" };
+}
+
+/** A v3 devolve a previsão em nomes diferentes conforme a versão da conta. */
+function previsaoDoConhecimento(bruto: unknown): string | null {
+  if (bruto === null || typeof bruto !== "object" || Array.isArray(bruto)) return null;
+  const registro = bruto as Record<string, unknown>;
+  for (const chave of ["previsaoEntrega", "dataPrevisaoEntrega", "previsaoDeEntrega"]) {
+    const valor = registro[chave];
+    if (typeof valor === "string" && valor.trim() !== "") {
+      const data = new Date(valor);
+      if (!Number.isNaN(data.getTime())) return data.toISOString();
+    }
+  }
+  return null;
+}
+
+function chaveGravada(
+  envioId: string,
+  evento: Pick<EventoBraspressNormalizado, "descricao" | "data">,
+): string {
+  return chaveDoEvento(envioId, evento);
+}
+
+async function carregarFlags(
+  // deno-lint-ignore no-explicit-any
+  supabase: any,
+): Promise<FeatureFlagRow[]> {
+  try {
+    const { data, error } = await supabase
+      .from("feature_flags")
+      .select("key, is_enabled, metadata")
+      .like("key", `${PREFIXO_FLAGS_CARRIER}%`);
+    if (error) {
+      log.warn("[braspress-sync] Flags carrier:* indisponíveis", {
+        erro: error.message,
+      });
+      return [];
+    }
+    return (data ?? []) as FeatureFlagRow[];
+  } catch (erro) {
+    log.warn("[braspress-sync] Flags carrier:* indisponíveis", {
+      erro: erro instanceof Error ? erro.message : String(erro),
+    });
+    return [];
+  }
+}
+
+export const handler = async (req: Request): Promise<Response> => {
+  const corsHeaders = getCorsHeaders(req);
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (!requireInternalSecret(req)) {
+    const auth = await requireUser(req);
+    if (!auth.ok || auth.claims.role !== "service_role") {
+      return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 401,
+      });
+    }
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) {
+    return new Response(
+      JSON.stringify({ ok: false, error: "SUPABASE_NAO_CONFIGURADO" }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 500 },
+    );
+  }
+
+  const url = new URL(req.url);
+  const limiteBruto = Number(url.searchParams.get("limite") ?? LOTE_PADRAO);
+  const limite = Number.isFinite(limiteBruto) && limiteBruto > 0
+    ? Math.min(Math.round(limiteBruto), 200)
+    : LOTE_PADRAO;
+  const ensaio = url.searchParams.get("dryRun") === "true";
+
+  try {
+    const supabase = createClient(supabaseUrl, serviceKey);
+
+    // Etapa 034 do plano de transportadoras: flag `carrier:braspress:track`
+    // desliga a automação sem deploy. Flag ausente não bloqueia.
+    const flags = await carregarFlags(supabase);
+    const bloqueio = bloqueioDeOperacao(flags, SLUG, OPERACAO);
+    if (bloqueio !== null) {
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          bloqueado: bloqueio,
+          motivo: mensagemBloqueio(bloqueio, SLUG, OPERACAO),
+          processados: 0,
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    // Etapa 020 do plano de transportadoras: a transportadora é resolvida pelo
+    // código estável (`codigo_integracao`), nunca pelo nome fantasia.
+    const { data: transportadoras, error: erroTransportadora } = await supabase
+      .from("transportadoras")
+      .select("id")
+      .eq("codigo_integracao", SLUG);
+    if (erroTransportadora) throw erroTransportadora;
+
+    const ids = (transportadoras ?? []).map((linha: { id: string }) => linha.id);
+    if (ids.length === 0) {
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error: "TRANSPORTADORA_NAO_CADASTRADA",
+          motivo:
+            "Nenhuma transportadora com codigo_integracao = braspress: rode a migration 20261207221000_transportadoras_cadastro_real.",
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 409 },
+      );
+    }
+
+    const { data: fila, error: erroFila } = await supabase
+      .from("envios_transportadora")
+      .select(
+        "id, prazo_previsto, status_normalizado, ultimo_evento_em, cancelado_em, created_at, entrega:entregas!inner(nf_remessa, numero_entrega, previsao_entrega, data_entrega_efetiva, cliente:clientes(cnpj))",
+      )
+      .in("transportadora_id", ids)
+      .is("deleted_at", null)
+      .order("ultimo_evento_em", { ascending: true, nullsFirst: true })
+      .limit(limite * 4);
+    if (erroFila) throw erroFila;
+
+    const envios = ((fila ?? []) as unknown as LinhaDaFila[]).map(paraEnvio);
+    const lote = selecionarLote(envios, new Date(), limite);
+
+    const resultado = {
+      ok: true,
+      ensaio,
+      consultados: 0,
+      atualizados: 0,
+      eventosNovos: 0,
+      erros: 0,
+      parados: lote.parados.map((decisao) => ({
+        envioId: decisao.envioId,
+        motivo: decisao.motivoParada,
+        detalhe: decisao.motivo,
+      })),
+      restantes: lote.restantes,
+      falhas: [] as Array<{ envioId: string; erro: string }>,
+    };
+
+    for (const decisao of lote.consultar) {
+      const envio = envios.find((item) => item.id === decisao.envioId);
+      if (!envio) continue;
+
+      const documento = envio.documento ?? "";
+      const payload = payloadDoTrack(documento, decisao.estrategia, decisao.parametro);
+
+      if (ensaio) {
+        resultado.consultados += 1;
+        continue;
+      }
+
+      const requestId = crypto.randomUUID();
+      const inicio = Date.now();
+      const envelope = await braspressAdapter.execute(OPERACAO, payload, { requestId });
+      const latencia = Date.now() - inicio;
+
+      await registrarChamadaDeTransportadora({
+        carrier: SLUG,
+        operation: OPERACAO,
+        statusCode: envelope.error?.httpStatus ?? (envelope.ok ? 200 : 0),
+        ok: envelope.ok,
+        latencyMs: envelope.latency_ms ?? latencia,
+        errorCode: envelope.error?.code,
+        errorMessage: envelope.error?.message,
+        requestId,
+      });
+
+      resultado.consultados += 1;
+
+      if (!envelope.ok) {
+        resultado.erros += 1;
+        resultado.falhas.push({
+          envioId: envio.id,
+          erro: envelope.error?.code ?? "erro_desconhecido",
+        });
+        continue;
+      }
+
+      const crus = conhecimentosCrusDaResposta(envelope.raw);
+      const metadados = conhecimentosDaResposta(envelope.raw);
+      const conhecimentoCru = crus.length > 0 ? crus[0] : envelope.data;
+      const timeline = normalizarTimelineBraspress(conhecimentoCru);
+      const previsaoEntrega = previsaoDoConhecimento(conhecimentoCru);
+
+      // Etapa 073: a mesma trilha consultada duas vezes não duplica linha.
+      // `ocorrido_em` é NOT NULL e participa da partição, então evento sem data
+      // não tem onde ser gravado — fica fora, contado em `semData`.
+      const chaves = new Set<string>();
+      if (timeline.eventos.length > 0) {
+        const { data: gravados } = await supabase
+          .from("eventos_rastreio")
+          .select("ocorrido_em, codigo_original, descricao")
+          .eq("envio_id", envio.id);
+        for (const linha of (gravados ?? []) as Array<{
+          ocorrido_em: string;
+          codigo_original: string;
+          descricao: string | null;
+        }>) {
+          chaves.add(
+            chaveGravada(envio.id, {
+              descricao: linha.descricao ?? linha.codigo_original,
+              data: {
+                isoLocal: linha.ocorrido_em,
+                isoUtc: linha.ocorrido_em,
+                diaLocal: linha.ocorrido_em.slice(0, 10),
+              },
+            }),
+          );
+        }
+      }
+
+      const novos = eventosNovos(envio.id, timeline.eventos, chaves).filter(
+        (evento) => evento.data !== null,
+      );
+
+      if (novos.length > 0) {
+        const linhas = novos.map((evento) => ({
+          envio_id: envio.id,
+          ocorrido_em: evento.data!.isoUtc,
+          // A Braspress não devolve código de ocorrência: a descrição é o
+          // identificador estável dentro da mesma data, e é ela que entra no
+          // índice único (envio + data + descrição).
+          codigo_original: evento.descricao.slice(0, 400),
+          codigo_normalizado: evento.fase,
+          fase: evento.fase,
+          descricao: evento.descricao,
+          fonte: FONTE,
+          raw: evento,
+        }));
+        const { error: erroEventos } = await supabase
+          .from("eventos_rastreio")
+          .upsert(linhas, {
+            onConflict: "envio_id,ocorrido_em,codigo_original",
+            ignoreDuplicates: true,
+          });
+        if (erroEventos) {
+          log.warn("[braspress-sync] Falha ao gravar eventos", {
+            envioId: envio.id,
+            erro: erroEventos.message,
+          });
+        } else {
+          resultado.eventosNovos += linhas.length;
+        }
+      }
+
+      const atualizacao = consolidarResposta(envio, timeline, previsaoEntrega);
+      const situacao = situacaoDoPrazo(envio, new Date(), previsaoEntrega);
+      const primeiroConhecimento = metadados.length > 0 ? metadados[0] : null;
+
+      const patch: Record<string, unknown> = {
+        status_normalizado: atualizacao.statusNormalizado,
+        ultimo_evento_em: atualizacao.ultimoEventoEm,
+        ultimo_evento_descricao: atualizacao.ultimoEventoDescricao,
+        updated_at: new Date().toISOString(),
+      };
+      if (primeiroConhecimento?.numero) {
+        patch.numero_cte = primeiroConhecimento.numero;
+      }
+      if (primeiroConhecimento?.serie) {
+        patch.serie_cte = primeiroConhecimento.serie;
+      }
+
+      const { error: erroPatch } = await supabase
+        .from("envios_transportadora")
+        .update(patch)
+        .eq("id", envio.id);
+      if (erroPatch) {
+        log.warn("[braspress-sync] Falha ao atualizar o envio", {
+          envioId: envio.id,
+          erro: erroPatch.message,
+        });
+      } else {
+        resultado.atualizados += 1;
+      }
+
+      log.info("[braspress-sync] Envio sincronizado", {
+        envioId: envio.id,
+        fase: atualizacao.statusNormalizado,
+        eventosNovos: novos.length,
+        situacao,
+        saiDaFila: atualizacao.saiDaFila,
+      });
+    }
+
+    return new Response(JSON.stringify(resultado), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 200,
+    });
+  } catch (erro) {
+    log.error("[braspress-sync] falha inesperada", {
+      erro: erro instanceof Error ? erro.message : String(erro),
+    });
+    return new Response(
+      JSON.stringify({ ok: false, error: "INTERNAL_ERROR" }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 500 },
+    );
+  }
+};
+
+if (import.meta.main) {
+  Deno.serve(handler);
+}

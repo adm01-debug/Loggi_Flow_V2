@@ -288,26 +288,26 @@ precisar, executar a etapa RTE correspondente primeiro.
 | #   | Etapa                         | O que fazer                                                                    | Pronto quando                             |
 | --- | ----------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------- |
 | 065 | Tomador certo                 | CIF: CNPJ da Promo; FOB: CNPJ do cliente; consignado: CNPJ do consignatário    | Busca usa o CNPJ que a Braspress espera   |
-| 066 | NF da entrega                 | Número e série da NF-e (P6) ligados à entrega                                  | Toda entrega Braspress tem NF             |
-| 067 | v3 como padrão                | Usar `byNf` v3; v1/v2 só como reserva                                          | Linha do tempo aparece                    |
+| ✅ 066 | NF da entrega                 | Número e série da NF-e (P6) ligados à entrega                                  | Toda entrega Braspress tem NF             |
+| ✅ 067 | v3 como padrão                | Usar `byNf` v3; v1/v2 só como reserva                                          | Linha do tempo aparece                    |
 | 068 | v2 grupo econômico            | Para fretes de SP e GO juntos, consultar v2 quando v3 não achar (P2)           | Frete da filial GO encontrado             |
-| 069 | Rastreio por pedido           | `byNumPedido` quando a NF ainda não existir no sistema                         | Pedido rastreado sem NF                   |
+| ✅ 069 | Rastreio por pedido           | `byNumPedido` quando a NF ainda não existir no sistema                         | Pedido rastreado sem NF                   |
 | 070 | Número do pedido na Braspress | Confirmar qual número de pedido a Braspress grava (nosso, do cliente) `[BRP]`  | Regra registrada                          |
 | 071 | Cron de sincronização         | A cada 30 min no horário comercial, 2 h fora                                   | Painel mostra última sincronização        |
-| 072 | Fila por envio                | Envios em aberto vão para a fila; lote limitado por minuto                     | 500 envios sem estourar a edge            |
-| 073 | Gravar eventos                | `timeline` e `ocorrencias` em `eventos_rastreio` sem duplicar                  | Evento repetido não duplica               |
-| 074 | Último status                 | Atualizar fase, previsão, data de entrega e último evento no envio             | Card muda sozinho                         |
-| 075 | Conhecimento (CT-e)           | Guardar `numero` do conhecimento e emissão no envio                            | CT-e visível na entrega                   |
-| 076 | Uma NF, vários conhecimentos  | Tratar lista `conhecimentos` com mais de um item                               | Redespacho não sobrescreve                |
-| 077 | Várias NFs, um conhecimento   | Ligar o mesmo CT-e às entregas de todas as NFs                                 | Entregas agrupadas mostram o mesmo frete  |
-| 078 | Janela de 90 dias             | Parar de consultar após entrega + 7 dias; nunca depender da API para histórico | Sem 404 por idade                         |
-| 079 | Fim do rastreio               | Entregue, devolvido ou cancelado sai da fila                                   | Consultas diárias caem                    |
+| ✅ 072 | Fila por envio                | Envios em aberto vão para a fila; lote limitado por minuto                     | 500 envios sem estourar a edge            |
+| ✅ 073 | Gravar eventos                | `timeline` e `ocorrencias` em `eventos_rastreio` sem duplicar                  | Evento repetido não duplica               |
+| ✅ 074 | Último status                 | Atualizar fase, previsão, data de entrega e último evento no envio             | Card muda sozinho                         |
+| ✅ 075 | Conhecimento (CT-e)           | Guardar `numero` do conhecimento e emissão no envio                            | CT-e visível na entrega                   |
+| ✅ 076 | Uma NF, vários conhecimentos  | Tratar lista `conhecimentos` com mais de um item                               | Redespacho não sobrescreve                |
+| ✅ 077 | Várias NFs, um conhecimento   | Ligar o mesmo CT-e às entregas de todas as NFs                                 | Entregas agrupadas mostram o mesmo frete  |
+| ✅ 078 | Janela de 90 dias             | Parar de consultar após entrega + 7 dias; nunca depender da API para histórico | Sem 404 por idade                         |
+| ✅ 079 | Fim do rastreio               | Entregue, devolvido ou cancelado sai da fila                                   | Consultas diárias caem                    |
 | 080 | Carga inicial                 | Rastrear todas as entregas Braspress dos últimos 90 dias                       | Histórico recente no banco                |
 | 081 | Catálogo de descrições        | Juntar descrições reais vistas e mapear para fases (etapa 014)                 | Nenhuma descrição sem fase                |
 | 082 | Descrição nova = alerta       | Texto não mapeado vira pendência, não "em trânsito"                            | Tela de pendências lista novas            |
-| 083 | Previsão versus prometido     | Comparar `previsaoEntrega` com prazo da cotação                                | Atraso previsto aparece cedo              |
-| 084 | Atraso real                   | Passou a previsão sem `dataEntrega` → atrasado                                 | Lista de atrasados correta                |
-| 085 | Parado                        | Sem evento novo há 48 h úteis → parado                                         | Lista de parados correta                  |
+| ✅ 083 | Previsão versus prometido     | Comparar `previsaoEntrega` com prazo da cotação                                | Atraso previsto aparece cedo              |
+| ✅ 084 | Atraso real                   | Passou a previsão sem `dataEntrega` → atrasado                                 | Lista de atrasados correta                |
+| ✅ 085 | Parado                        | Sem evento novo há 48 h úteis → parado                                         | Lista de parados correta                  |
 | 086 | Frete sem pedido              | Conhecimento achado sem entrega ligada vira pendência                          | Nada passa despercebido                   |
 | 087 | Rastreio na tela              | `CentralRastreamento` com Braspress, fase, previsão, timeline                  | Ninguém abre o site da Braspress          |
 | 088 | Rastreio público              | Página pública mostra timeline Braspress normalizada                           | Cliente acompanha pelo link do Loggi Flow |
@@ -315,6 +315,35 @@ precisar, executar a etapa RTE correspondente primeiro.
 | 090 | Botão "atualizar agora"       | Rastreio unitário sob demanda com limite                                       | Operador força atualização                |
 | 091 | Saúde da sincronização        | Alerta se o cron falhar 2 vezes seguidas                                       | Falha percebida em minutos                |
 | 092 | Métricas de prazo             | % no prazo por UF, rota e mês                                                  | Painel de desempenho Braspress            |
+
+### Estado da Fase 5 em 2026-12-13
+
+Antes desta rodada a Fase 5 existia **so como plano**: `braspressTracking.ts` sabia ler a resposta, mas nada consultava a transportadora periodicamente e nada gravava `eventos_rastreio` para a Braspress — a trilha só existia no site dela.
+
+Implementado agora, com teste (`supabase/functions/_shared/carrierRastreioSync.test.ts`, 23 casos):
+
+- **066** `braspress-sync/index.ts` lê `entregas.nf_remessa`;
+- **067** o adapter usa `/v3/tracking/byNf` (`carrierRegistry.ts:386`);
+- **069** cai para `byNumPedido` com `entregas.numero_entrega` quando não há NF;
+- **072** `selecionarLote()` limita o lote (`LOTE_PADRAO` = 50, teto 200) e reporta `restantes`;
+- **073** `eventosNovos()` + `upsert ... ignoreDuplicates` no único `(envio_id, ocorrido_em, codigo_original)`;
+- **074** `consolidarResposta()` grava fase, último evento e previsão, sem regredir fase (nem fase final);
+- **075/076/077** `conhecimentosDaResposta()` agrupa por número de conhecimento e junta as NFs; `numero_cte`/`serie_cte` vão para o envio;
+- **078** `decidirConsulta()` para em 90 dias da criação e 7 dias apos a entrega;
+- **079** fase final sai da fila (`saiDaFila`);
+- **083/084** `situacaoDoPrazo()` compara previsão com prazo cotado e usa `atrasoEmDiasUteis` (feriados reais);
+- **085** `parado` com 2 dias úteis sem evento (`diasUteisEntre`).
+
+Ainda aberto nesta fase:
+
+- **065** usa o CNPJ do **cliente**; falta a regra CIF (CNPJ da Promo) × FOB × consignado;
+- **068** reserva v2 para frete de filial GO não implementada;
+- **070**, **071** dependem de resposta da Braspress (número do pedido) e de migration de cron — o cron não entrou nesta PR porque agenda job em produção;
+- **080** carga inicial acontece pela própria fila (mais antigos primeiro), sem botão dedicado;
+- **081/082** catálogo de descrições exige tabela nova (etapa 014 de outro plano);
+- **086** conhecimento sem entrega ligada ainda não vira pendência;
+- **087–090** tela, página pública, link oficial e botao "atualizar agora" continuam pendentes;
+- **091/092** alerta de cron falhando e métricas de prazo continuam pendentes.
 
 ## Fase 6 — Ocorrências, comprovante e SAC (093–106)
 
