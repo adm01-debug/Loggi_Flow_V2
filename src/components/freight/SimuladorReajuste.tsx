@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { formatCurrency } from "@/lib/formatters";
 import { exportToCSV } from "@/lib/exportUtils";
 import {
@@ -177,54 +178,86 @@ export function SimuladorReajuste({ cotacoes }: SimuladorReajusteProps) {
           </p>
         )}
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-left text-xs text-muted-foreground">
-                <th className="py-2 pr-3 font-medium">Transportadora</th>
-                <th className="py-2 pr-3 font-medium">Hoje</th>
-                <th className="py-2 pr-3 font-medium">Reajuste</th>
-                <th className="py-2 pr-3 font-medium">Simulado</th>
-                <th className="py-2 pr-3 font-medium">Prazo</th>
-                <th className="py-2 font-medium">Escolhida</th>
-              </tr>
-            </thead>
-            <tbody>
-              {resultado.linhas.map((linha) => (
-                <tr key={linha.transportadora_id} className="border-b last:border-0">
-                  <td className="py-2 pr-3 font-medium">{linha.transportadora_nome}</td>
-                  <td className="py-2 pr-3">{formatCurrency(linha.valor_original)}</td>
-                  <td className="py-2 pr-3">
-                    <Label className="sr-only" htmlFor={`reajuste-${linha.transportadora_id}`}>
-                      Reajuste de {linha.transportadora_nome}
-                    </Label>
-                    <Input
-                      id={`reajuste-${linha.transportadora_id}`}
-                      type="number"
-                      inputMode="decimal"
-                      className="h-9 w-24"
-                      placeholder={String(geral)}
-                      value={porTransportadora[linha.transportadora_id] ?? ""}
-                      onChange={(evento) =>
-                        setPorTransportadora((atual) => ({
-                          ...atual,
-                          [linha.transportadora_id]: evento.target.value,
-                        }))
-                      }
-                      min={-100}
-                      step={1}
-                    />
-                  </td>
-                  <td className="py-2 pr-3 font-semibold">
-                    {formatCurrency(linha.valor_simulado)}
-                  </td>
-                  <td className="py-2 pr-3">{linha.prazo_dias} dia(s)</td>
-                  <td className="py-2">{badgeEscolha(linha)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ResponsiveTable
+          ariaLabel="Simulação de reajuste por transportadora"
+          data={resultado.linhas}
+          keyExtractor={(linha) => linha.transportadora_id}
+          columns={[
+            {
+              key: "transportadora",
+              header: "Transportadora",
+              priority: 1,
+              render: (linha) => (
+                <span className="font-medium">{linha.transportadora_nome}</span>
+              ),
+            },
+            {
+              key: "hoje",
+              header: "Hoje",
+              priority: 1,
+              className: "text-right",
+              headClassName: "text-right",
+              render: (linha) => formatCurrency(linha.valor_original),
+            },
+            {
+              key: "reajuste",
+              header: "Reajuste",
+              priority: 1,
+              render: (linha) => (
+                <>
+                  <Label
+                    className="sr-only"
+                    htmlFor={`reajuste-${linha.transportadora_id}`}
+                  >
+                    Reajuste de {linha.transportadora_nome}
+                  </Label>
+                  <Input
+                    id={`reajuste-${linha.transportadora_id}`}
+                    type="number"
+                    inputMode="decimal"
+                    className="h-9 w-24"
+                    placeholder={String(geral)}
+                    value={porTransportadora[linha.transportadora_id] ?? ""}
+                    onChange={(evento) =>
+                      setPorTransportadora((atual) => ({
+                        ...atual,
+                        [linha.transportadora_id]: evento.target.value,
+                      }))
+                    }
+                    min={-100}
+                    step={1}
+                  />
+                </>
+              ),
+            },
+            {
+              key: "simulado",
+              header: "Simulado",
+              priority: 1,
+              className: "text-right",
+              headClassName: "text-right",
+              render: (linha) => (
+                <span className="font-semibold">
+                  {formatCurrency(linha.valor_simulado)}
+                </span>
+              ),
+            },
+            {
+              key: "prazo",
+              header: "Prazo",
+              priority: 2,
+              className: "text-right",
+              headClassName: "text-right",
+              render: (linha) => `${linha.prazo_dias} dia(s)`,
+            },
+            {
+              key: "escolhida",
+              header: "Escolhida",
+              priority: 1,
+              render: (linha) => badgeEscolha(linha),
+            },
+          ]}
+        />
       </CardContent>
     </Card>
   );

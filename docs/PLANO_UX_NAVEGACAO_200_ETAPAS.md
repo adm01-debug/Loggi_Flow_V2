@@ -237,7 +237,7 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | ✅ 030 | Voltar no ErrorBoundary | `ErrorBoundary.tsx:40-45` faz `history.back()` + reset em 100ms e pode voltar ao próprio erro; checar histórico e cair em `/` | "Voltar ao Seguro" nunca repete a tela quebrada |
 | ✅ 031 | Ícone e texto padronizados | `ArrowLeft` para rota (`PageBackButton.tsx:40`, `Header.tsx:112`, `MobileBottomNav.tsx:151`, `NotFound.tsx:125`), `ChevronLeft` só para passo de wizard (hoje em `ErrorBoundary.tsx:93` e `OnboardingWizard.tsx:349`); texto "Voltar para <destino>" legível (hoje há "Voltar para Central_Node", `RastreamentoRealTime.tsx:251`) | Nenhuma variação fora do padrão |
 | ✅ 032 | Voltar em páginas de detalhe | Páginas com pai claro (`/rastreamento/:id`, `admin/*`, `conciliacao/*`, `cotacao-multicanal/*`, `dashboard-cotacoes/*`) declaram `parent` no registro e o Voltar usa esse destino | Voltar leva ao pai, não a uma tela aleatória |
-| ✅ 033 | Voltar com filtro preservado | Filtros, paginação e ordenação das seis listagens (`Envios`, `Coletas`, `Clientes`, `Fornecedores`, `Transportadoras`, `Ocorrencias`) moram no endereço via `useFiltersNaUrl`/`usePaginacaoNaUrl`/`useOrdenacaoNaUrl` (fases 9/171–174); Voltar remonta a URL e a linha volta a ser a mesma. Regressão em `src/test/voltarPreservaFiltro.test.tsx` | Volta para a mesma linha que o usuário estava vendo |
+| 033 | Voltar com filtro preservado | Voltar para uma listagem restaura filtro, página e ordenação (depende da Fase 9) | Volta para a mesma linha que o usuário estava vendo |
 | 034 | Voltar de wizard | Dentro de fluxo multi-etapa, Voltar recua uma etapa, não sai do fluxo; sair pede confirmação (Fase 5) | Nenhum passo perdido por engano |
 | 035 | Voltar fecha modal | Com o estado do modal na URL (Fase 4), Voltar fecha o modal em vez de sair da página | Voltar com modal aberto nunca "pula" a tela |
 | ✅ 036 | Direção da animação | `PageTransition.tsx:36-39` lê `direction`, mas sua instância do hook tem `directionRef` próprio (`useNavigationHistory.tsx:68,144`) e recebe sempre `"none"`; com o provider (013), a animação passa a seguir ir/voltar | Transição comunica o sentido da navegação |
@@ -248,7 +248,7 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | ✅ 041 | Voltar no rastreio público | `/rastrear` (rota pública) oferece retorno coerente para quem não está logado | Cliente final não fica preso na tela |
 | ✅ 042 | Voltar com sessão expirada | `SessionTimeoutWarning` guarda a rota atual; após reautenticar, volta para onde estava | Expirar a sessão não joga o usuário para o início |
 | ✅ 043 | Testes do Voltar | `src/components/layout/__tests__`: Alt+← volta uma vez; deep link + Voltar vai ao pai; raiz desabilita; modal fecha antes de sair | Suíte cobre os 4 cenários |
-| 044 | E2E do Voltar | Playwright: login → listagem → detalhe → Voltar → mesma linha e filtro; mobile: swipe e bottom nav | Cenário verde em chromium e mobile |
+| ✅ 044 | E2E do Voltar | Playwright: login → listagem → detalhe → Voltar → mesma linha e filtro; mobile: swipe e bottom nav | `tests/e2e/voltar-filtro.spec.ts` rodando em chromium, firefox, webkit e mobile-chrome: Voltar desfaz `status` e fica na listagem; Voltar do detalhe devolve o mesmo `[data-envio-id]` com o filtro; filtro sobrevive ao reload |
 > **Etapas 026 e 037 fechadas em 2026-12-10.** ADR 0016 (`docs/adr/0016-navegacao-voltar.md`) foi lido e
 > prevalece: o `PageBackButton` **nao** entra no `MainLayout` — o desktop ja tem o Voltar do `Header`
 > (`hidden md:inline-flex`) e o mobile o da `MobileBottomNav`, entao o componente ficaria como segundo
@@ -381,7 +381,7 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 | ✅ 075 | Saída protegida | `useConfirmExit` só registra `beforeunload` (F5 e fechar aba); o trecho de navegação interna é um comentário vazio (`useConfirmExit.ts:21-26`), então clicar no menu descarta o formulário em silêncio. Implementar o bloqueio de navegação interna — e `useBlocker` **não serve** enquanto o app usa `BrowserRouter` (`App.tsx:193`), que não é roteador de dados: ou migrar para `createBrowserRouter` (decisão de arquitetura, `[AVALIAR]`) ou interceptar na saída, cobrindo também os `NavLink` do menu (`AppSidebar.tsx:371,418`) e da barra inferior, não só as chamadas a `navigate` | Clicar no menu ou na barra inferior com formulário sujo pergunta antes |
 | ✅ 076 | Esc e clique fora conscientes | Não existe **nenhum** `onEscapeKeyDown`/`onInteractOutside`/`onPointerDownOutside` no `src` inteiro: todo modal de formulário descarta o preenchido em silêncio (ex.: `Clientes.tsx:916-941`, `PickupDialog.tsx:201,456`). Formulário sujo passa a pedir confirmação; leitura fecha direto | Ninguém perde um formulário por um clique no fundo |
 | 077 | Modal com nome acessível | 5 `DialogContent` sem `DialogTitle` (entre eles `OnboardingWizard`, `WelcomeModal`, `LevelUpModal`, `ImageUploader`): título visível ou `VisuallyHidden` | Radix para de avisar e o leitor de tela anuncia o diálogo |
-| 078 | Sem modal sobre modal | Mapear os casos de diálogo aninhado e trocar por etapa dentro do mesmo painel | Nenhuma pilha de dois modais |
+| ✅ 078 | Sem modal sobre modal | Mapear os casos de diálogo aninhado e trocar por etapa dentro do mesmo painel | Nenhuma pilha de dois modais |
 | ✅ 079 | Painel de detalhe no lugar de modal grande | `DetailSheet` deixou de ser código morto: ganhou prop `size` (`sm`/`md`/`lg`) e o primeiro consumidor real — `QueryDetailDialog` (detalhe de query do `db-observability`, que era `Dialog` central `max-w-3xl`) agora abre numa gaveta lateral `size="lg"` com scroll interno, preservando copiar SQL, copiar DDL e o botao "Propor". `DetailSheet.test.tsx` cobre 6 casos | Detalhe longo cabe na tela sem modal apertado |
 | ✅ 080 | Modal utilizável no celular | Diálogos em tela cheia abaixo de `sm`, com cabeçalho fixo, rodapé de ações sempre visível e scroll interno | Ações não ficam fora da tela no celular |
 | ✅ 081 | Foco e retorno | Foco inicial no primeiro campo (não no botão de fechar) e retorno ao gatilho ao fechar | Teclado volta de onde saiu |
@@ -389,11 +389,23 @@ Hoje o app tem 53 arquivos com `Dialog`, nenhum estado de modal na URL, 1 única
 | ✅ 083 | Erro dentro do modal | Falha de salvamento aparece no próprio modal, preservando o que foi digitado, em vez de só um toast que desaparece | Nenhum formulário perdido por erro de rede |
 | ✅ 084 | Testes de modal | Voltar fecha; Atualizar reabre; Esc com dados pede confirmação; foco retorna ao gatilho | Quatro casos verdes nas telas do lote 1 |
 
-> **Andamento (agente, 2026-12-07).** Feitas: 063 ADR, 064 helper, 065 lotes 1 e 2 na URL, 069 `/coletas/:id`, 070 `/ocorrencias/:id`, 071 `ConfirmProvider` montado, 072 toda exclusao confirma, 074 lote com contagem, 075 `useConfirmExit` com guarda de link, 076 guarda de formulario sujo nos 6 modais que faltavam, 077 todo `DialogContent` com titulo, 082 rotulos com verbo, 083 `FormErrorAlert`. Feitas depois: 080 celular, 081 foco e retorno, 107 aviso unico. Abertas: 073 (so exclusao logica), 078 (aninhamento), 079 (`DetailSheet` sem uso — `DetailDialog` ja cobre o padrao), 084 (`NovoTransportadoraDialogURL.test.tsx` cobre abrir pela URL, nao abrir sem parametro e manter a query em `Transportadoras.tsx`; falta "Esc com dados pede confirmacao" e o retorno do foco nas telas do lote 1).
+> **Andamento (agente, 2026-12-07).** Feitas: 063 ADR, 064 helper, 065 lotes 1 e 2 na URL, 069 `/coletas/:id`, 070 `/ocorrencias/:id`, 071 `ConfirmProvider` montado, 072 toda exclusao confirma, 074 lote com contagem, 075 `useConfirmExit` com guarda de link, 076 guarda de formulario sujo nos 6 modais que faltavam, 077 todo `DialogContent` com titulo, 082 rotulos com verbo, 083 `FormErrorAlert`. Feitas depois: 080 celular, 081 foco e retorno, 107 aviso unico. Abertas: 073 (so exclusao logica), 079 (`DetailSheet` sem uso — `DetailDialog` ja cobre o padrao), 084 (`NovoTransportadoraDialogURL.test.tsx` cobre abrir pela URL, nao abrir sem parametro e manter a query em `Transportadoras.tsx`; falta "Esc com dados pede confirmacao" e o retorno do foco nas telas do lote 1). 078 fechada em 2026-12-13.
+
+> **Etapa 078 — fechada em 2026-12-13.** O mapeamento achou três casos de diálogo dentro de diálogo, todos
+> em formulário: `ImageUploader` (prévia da foto, usado nos diálogos de Nova e Editar Ocorrência),
+> `RTEPickupActions` (criar coleta RTE pela cotação, dentro do detalhe da coleta) e a ocorrência RTE. Os dois
+> primeiros viraram painel dentro do próprio bloco — a prévia agora abre no lugar do Dialog
+> (`ImageUploader.tsx`), e "criar pela cotação" virou `RTECriarPorCotacaoPanel.tsx`, um painel com borda no
+> mesmo diálogo. O reagendamento e a ocorrência RTE **continuam** como diálogo: eles têm a guarda de saída da
+> etapa 076, que só existe em `DialogContent`, e virar painel faria perder o que foi digitado com Esc. Para
+> esses, `ui/dialog.tsx` ganhou `DialogAninhadoContext`: o diálogo filho não escurece o fundo de novo, então
+> não existe mais a pilha de duas camadas pretas. Testes: `dialog.aninhado.test.tsx` (2 casos, um overlay
+> escuro e um transparente), `ImageUploader.test.tsx` (prévia sem `role="dialog"`) e os 23 casos de
+> `RTEPickupActions.cobertura.test.tsx` seguem verdes.
 
 > **Etapa 074 — fechada em 2026-12-12.** A contagem (`n de total selecionado(s)`), o verbo no botão e o `ConfirmDialog` das acoes destrutivas ja existiam. Faltava dizer **quais** registros: `BulkActions` ganhou `selectedLabels?: string[]` e passa a mostrar os 3 primeiros nomes + "e mais N" (com a lista completa no `title`), sem mudar o comportamento de quem nao informa a prop. Um consumidor de verdade foi ligado — `AuditTrailViewer` calcula os rotulos a partir dos logs selecionados (`Tabela #id-curto`) e repassa; assim a etapa nao fica com codigo morto. 5 testes em `BulkActions.test.tsx` (2 novos: com nomes e sem nomes) e `tsc --noEmit` limpo.
 
-> **Etapa 033 — fechada em 2026-12-13.** O código já existia: as seis listagens guardam busca, status, página e ordem no endereço (`useFiltersNaUrl`/`usePaginacaoNaUrl`/`useOrdenacaoNaUrl`, etapas 171–174), então o Voltar restaura o estado e a mesma linha — faltava apenas a prova e a marcação. `src/test/voltarPreservaFiltro.test.tsx` (novo) navega de verdade para o detalhe e volta, confere que a sonda devolve os mesmos filtros, página e linha, e falha se alguma das seis telas deixar de ler a URL. 3 casos verdes.
+> **Etapas 088 e 089 fechadas em 2026-12-13.** 088: `CotacaoSearchForm` valida a etapa atual ("Mapear trecho") no clique de buscar — a UF de origem e a de destino ganharam erro no proprio campo (`role="alert"`, `aria-invalid`, `aria-describedby`, borda destrutiva, foco no primeiro campo com erro) em vez do toast generico que so aparecia depois de disparar a busca. 089: os 12 `useState` soltos do trecho em `CotacaoMultiCanal` viraram um unico `trecho` (`useState<DadosRascunhoCotacao>`) com derivados e setters nomeados, entao voltar etapa nao remonta nada e o rascunho da 090 le exatamente o mesmo objeto; a retomada do rascunho virou uma escrita so. A lista de UFs saiu para `cotacao-multicanal/estadosBrasil.ts` e o campo de estado para `cotacao-multicanal/CampoEstado.tsx`. Teste novo `CotacaoSearchForm.etapa088.test.tsx` com 4 casos.
 > **Etapa 079 fechada em 2026-12-13.** `DetailSheet` tinha 108 linhas prontas, exportado em `components/common/index.ts:37` e **zero** consumidores. Agora ele recebe `size` opcional (`sm:max-w-md`, `sm:max-w-lg` padrao, `sm:max-w-2xl`) e e usado por `features/db-observability/components/QueryDetailDialog.tsx`, que antes era um `Dialog` central `max-w-3xl` com metricas em grade. No lugar da grade, os numeros (chamadas, media, total, max, min, desvio, linhas, cache hit) viraram `fields` do painel e a query fica em bloco proprio com botao de copiar; as sugestoes de indice e o botao "Propor" seguem como conteudo extra. `DetailSheet.test.tsx` cobre aberto/fechado, campos, badge, conteudo extra, Esc e as tres acoes do rodape. Mesmo padrao serve para as demais visualizacoes longas que ainda usam `Dialog` grande.
 
 > **Fase 4 fechada em 2026-12-08.** 073: `useSoftDelete` (Lixeira de clientes, coletas e entregas) e as exclusões lógicas de `Clientes`, `Fornecedores` e `Coletas` agora oferecem "Desfazer" por 10 s; o texto "será excluído permanentemente" saiu do diálogo de cliente, que vai para a lixeira. Exclusões físicas (notificações, ADR, regras de frete, webhooks, alertas de custo, relatórios agendados) ficam com a confirmação da 072 — virar exclusão lógica exige coluna nova e é decisão do dono. 084: `NovoTransportadoraDialogURL.test.tsx` ganhou o quarto caso (Esc sem dados fecha e devolve o foco ao "Nova"). O teste expôs um bug real: como o modal abre pela URL, sem `DialogTrigger` montado, o Radix devolvia o foco ao `<body>`; `Transportadoras.tsx` agora guarda o botão e o devolve em `onCloseAutoFocus`. Também corrigido o mock encadeado do teste (`not` faltando), que gerava 2 rejeições não tratadas. 078 (aninhamento) e 079 (`DetailSheet`) seguem abertas: nenhum diálogo deste lote empilha dois modais e o `DetailDialog` já cobre as visualizações longas.
@@ -438,8 +450,8 @@ O app tem um unico componente de etapas (`StepProgress`, em `src/components/comm
 | ✅ 085 | Inventário dos fluxos | Mapear os fluxos de mais de uma etapa (cotação multicanal, importação em massa, coleta, conferência de coleta, onboarding, MFA, reset de senha, conciliação) com etapas, campos e saídas | Documento com os 8 fluxos e seus passos |
 | 086 | Um componente de etapas | Padronizar em `Stepper`: numeração, etapa atual, etapas concluídas, clique para voltar a etapa anterior | Os 8 fluxos usam o mesmo componente |
 | 087 | Progresso sempre visível | Cada fluxo mostra "etapa 2 de 4" e o que falta, inclusive no celular | Usuário sabe quanto falta antes de começar |
-| 088 | Validação por etapa | Avançar valida apenas a etapa atual e mostra o erro no campo, não um toast genérico ao final | Erro aparece onde o usuário pode corrigir |
-| 089 | Voltar sem perder dados | Voltar uma etapa preserva o que foi digitado; os 19 campos de `CotacaoMultiCanal` (`useState` individual) passam para um estado de fluxo único | Ir e voltar entre etapas não apaga nada |
+| ✅ 088 | Validação por etapa | Avançar valida apenas a etapa atual e mostra o erro no campo, não um toast genérico ao final | Erro aparece onde o usuário pode corrigir |
+| ✅ 089 | Voltar sem perder dados | Voltar uma etapa preserva o que foi digitado; os 19 campos de `CotacaoMultiCanal` (`useState` individual) passam para um estado de fluxo único | Ir e voltar entre etapas não apaga nada |
 | ✅ 090 | Rascunho da cotação | Estado da cotação salvo em armazenamento que sobrevive ao fechamento da aba (local, por usuário, com validade e limpeza no logout; `sessionStorage` morre com a aba e não serve) e no banco para o que já foi enviado, com retomada ao reabrir | Fechar a aba e voltar depois recupera a cotação |
 | ✅ 091 | Rascunho da coleta | Mesmo tratamento para o agendamento de coleta, sem guardar documento nem telefone no navegador | Rascunho volta sem levar dado pessoal para o aparelho |
 | ✅ 092 | Rascunho da importação | Arquivo e mapeamento de colunas preservados entre etapas e entre sessões | Importação de 2.000 linhas não recomeça do zero |
@@ -570,7 +582,7 @@ A barra inferior já trata a área segura do aparelho, mas `ResponsiveTable` (o 
 
 > **Lote 4 da 152 (parcial), 2026-12-08.** Seis paineis de administracao deixaram a tabela crua e usam `ResponsiveTable` (cartao no celular, tabela no desktop): `security/LoginAttemptsLog.tsx`, `integrations/AutomationAuditLogsPanel.tsx`, `automation/RuleExecutionLogs.tsx`, `security/RateLimitDashboardPanel.tsx`, `security/GeoBlockingAttemptsLog.tsx` e `audit/ReceiptAuditPanel.tsx`. Restam 21 arquivos com `@/components/ui/table` fora de `components/ui` — incluindo `admin/TelemetryViewer.tsx`, que tem expansao de linha (`expandedId`) e por isso precisa de uma coluna de detalhe antes de virar cartao.
 
-| 152 | Tabela vira cartão — lote 3 | Demais telas com tabela crua (38 arquivos no total, 13 deles em `src/pages`), a começar por `GerenciamentoUsuarios.tsx:338-346`, com 6 colunas | Nenhuma tabela crua em tela pequena |
+| ✅ 152 | Tabela vira cartão — lote 3 | Demais telas com tabela crua (38 arquivos no total, 13 deles em `src/pages`), a começar por `GerenciamentoUsuarios.tsx:338-346`, com 6 colunas | Nenhuma tabela crua em tela pequena |
 | ✅ 153 | Coluna essencial primeiro | `ResponsiveTable` já implementa: `priority` 1/2/3, colunas 2 e 3 atrás de "Ver detalhes" (`ResponsiveTable.tsx:213`), adotado por todos os lotes da 150-152 | Operador decide sem abrir o registro |
 | ✅ 154 | Teclado numérico certo | `inputMode` aparece em 2 lugares no `src` inteiro; CNPJ, CEP e telefone são texto livre em `Clientes.tsx:439-441,482-484,513-516` e `Fornecedores.tsx:388-390,431-433,462-465`, abrindo teclado alfabético no celular | Cadastro no celular abre o teclado certo |
 | ✅ 155 | Alvos de toque adequados | Revisar botões de ícone e linhas clicáveis para o mínimo de 44px em telas de toque | Nenhum alvo pequeno nas telas de campo |
@@ -1463,6 +1475,24 @@ O item anterior dizia "depois que o MapLibre sobe, desliga `dragPan`". Ao recupe
 
 ### Executado — etapa 152 (tabela vira cartao — lote 3, telas)
 
+### Executado — etapa 152 (conclusão: painéis internos de `src/components`)
+
+- `src/components/rodonaves/OrigemDeDespacho.tsx` (4 colunas), `RTESLOReportPanel.tsx` (6),
+  `RTELoteCotacao.tsx` (7), `RTEFreightAnomalies.tsx` (6), `RTECoberturaDadosPanel.tsx` (5) e
+  `src/components/freight/SimuladorReajuste.tsx` (6) passaram a usar `ResponsiveTable` com colunas
+  priorizadas: no celular fica à frente o que decide a operação (frete, prazo, referência, severidade,
+  campo de reajuste) e o resto vai para "Ver detalhes".
+- `src/components/security/PermissionMatrix.tsx` continua matriz (não é listagem): o `overflow-hidden`
+  virou `overflow-x-auto`, então as 5 funções deixam de ser cortadas no celular.
+- `src/pages/DashboardExecutivo.tsx` e `src/pages/InteligenciaFrete.tsx` já tinham rolagem horizontal e
+  são planilhas de leitura, não listagens — ficam com contrato registrado.
+- `tests/contracts/tabela-crua-com-rolagem.spec.ts` (novo): qualquer `<table>` cru fora de
+  `components/ui` e de `LabelPreview` (etiqueta de impressão) precisa de rolagem horizontal declarada;
+  2 casos, ambos verdes.
+- `npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0; `npx vitest run src/components/freight
+  src/components/security src/components/rodonaves tests/contracts/tabela-crua-com-rolagem.spec.ts`
+  = 28 arquivos / 140 testes verdes.
+
 - `src/pages/Lixeira.tsx`: registros excluidos viram cartao no celular (registro, origem e "Restaurar" na frente; status e data de exclusao em detalhes) — restaurar deixou de exigir rolagem lateral.
 - `src/pages/conciliacao/ConciliacaoDialogs.tsx`: a lista de entregas para vincular dentro do dialogo tambem vira cartao, mantendo o destaque verde da entrega com valor identico e os botoes Aprovar/Contestar.
 - `src/pages/cotacao-multicanal/CotacaoResultsTable.tsx`: cotacoes recebidas viram cartao (transportadora, valor, status e a acao Registrar/Escolher na frente; prazo, canal e observacao em detalhes), com a melhor cotacao destacada.
@@ -1890,6 +1920,25 @@ Cabeçalhos já eram anunciados por `<th scope="col">` do `TableHeader`; a conta
 | `src/pages/ConciliacaoFinanceira.tsx:120-140` | `SeloRetomada` | mostra em que ponto parou: conciliados, divergências e pendentes |
 | `src/pages/conciliacao/ConciliacaoList.test.tsx` | 3 testes | só rascunho/andamento oferecem retomada; clicar devolve a conciliação certa; rótulo muda com itens |
 
+### Evidência — etapas 090 e 093 na cotação de frete (auditoria desta sessão)
+
+O `QuotationForm` guardava o preenchimento num `localStorage` próprio
+(`freight-quotation-form`) e o devolvia **em silêncio** no primeiro render: sem
+validade, sem limpeza no logout e sem escolha do usuário — o oposto das etapas
+090 e 093, que o restante do sistema já cumpria (`useRascunhoFluxo` +
+`RetomadaRascunho`).
+
+| O que mudou | Onde |
+| --- | --- |
+| O formulário inicia vazio e usa o rascunho padrão (`fluxo: "cotacao-frete"`), com validade de 7 dias, por usuário e limpeza no logout | `src/components/freight/QuotationForm.tsx:30-93` |
+| Retomada explícita com "Continuar de onde parei" / "Começar de novo", mostrando quando o rascunho foi salvo | `src/components/freight/QuotationForm.tsx:161-173` |
+| Modo compacto (dashboard) não anuncia rascunho: são dois campos | `ativo: !compact` em `QuotationForm.tsx:93` |
+| O armazenamento ad-hoc `freight-quotation-form` foi removido | idem |
+| 4 testes: não restaura em silêncio, continuar devolve o preenchido, começar de novo descarta, digitar fica guardado | `src/components/freight/QuotationForm.rascunho.test.tsx` |
+
+`npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0; 25 arquivos / 141 testes
+verdes (`src/components/freight` + rascunho + coletas).
+
 ---
 
 ### Evidência das etapas 159, 160 e 166 (auditoria desta sessão)
@@ -1974,32 +2023,42 @@ acima dos 4,5:1 exigidos para texto normal. Quem consome o tom: barra inferior, 
 (`contrasteNavegacao.test.ts`, 27 testes verdes junto com os testes de foco e alto contraste), e o
 rótulo da barra inferior subiu de 10 para 11 px.
 
-## Executado — etapa 063 · a regra do modal e da rota
+## Executado — etapa 044 · o Voltar exercitado no navegador
 
+`tests/e2e/voltar-filtro.spec.ts`, três casos sobre a listagem de entregas:
+1. **Voltar do navegador desfaz o filtro e fica na tela.** Muda o `status` pela `FilterBar`, confere
+   que a URL ganhou `status=`, dá `goBack` e exige URL sem `status` e a busca ainda na tela. É a
+   etapa 033 vista pelo navegador: `status` grava com `push` (`useFiltersNaUrl.ts`), então o Voltar
+   desfaz em vez de sair da página.
+2. **Voltar do detalhe devolve a mesma linha.** Filtra, guarda o `data-envio-id` do primeiro cartão,
+   abre "Ver Detalhes" e exige `/envios/<id>`; `goBack` e o mesmo `[data-envio-id]` volta a ser
+   visível com o `status` ainda na URL.
+3. **O filtro sobrevive ao reload** — o link que o operador manda por WhatsApp abre com a mesma fila.
+Para o caso 2 ter alvo estável, dois atributos entraram em produção: `data-envio-id` no cartão de
+entrega (`Envios.tsx`) e o `aria-label` do botão de ações do cartão (antes um botão só de ícone, sem
+nome acessível). A `FilterBar` passou a marcar o seletor de status com `data-filtro-status`, usado
+por todas as telas que herdam o componente.
+O spec roda nos quatro projetos do `playwright.config.ts` (chromium, firefox, webkit e
+mobile-chrome), então a mesma garantia vale no celular.
+## Executado — etapa 063 · a regra do modal e da rota
 `docs/adr/0018-modal-ou-rota.md` registra o critério: **diálogo** só para tarefa curta (confirmar, escolher,
 editar um campo, filtrar) e **rota com o identificador no endereço** para o que dura mais de um minuto,
 precisa ser compartilhado por link, é impresso ou tem mais de uma etapa. Diálogo nunca sobre diálogo, e o
 estado do diálogo continua vivendo na URL (`useDialogQueryParam`).
-
 A evidência que motivou a regra está no próprio ADR: `/entregas/:id`, `/coletas/:id` e `/ocorrencias/:id`
 já existem como rota (`src/lib/routes.ts:123,126,127`) enquanto o diálogo da mesma listagem também abre; e
 `MEEtiquetasPanel.tsx:301` e `CotacaoMultiCanal.tsx:1926` mantêm `DialogContent` de `max-w-4xl`, onde o
 operador passa minutos sem poder mandar o link para um colega.
-
 O índice `docs/adr/README.md` estava desatualizado (parava na 0007): passou a listar as 22 decisões do
 diretório, incluindo as duas ADRs 0017 de frentes diferentes.
-
 ## Executado parcialmente — etapa 106 · testes dos fluxos
-
 A etapa pede quatro casos por fluxo (avançar, voltar sem perder dado, sair com confirmação,
 retomar rascunho). O que já está coberto, verde, e o que resta:
-
 | Fluxo | Teste | Casos cobertos |
 | --- | --- | --- |
 | Agendar coleta | `src/components/coletas/PickupDialog.rascunho.test.tsx` (novo, 5) + `PickupDialog.test.tsx` + `PickupDialog.cobertura.test.tsx` | avançar (insert), sair com confirmação, retomar rascunho, "Começar de novo", digitação posterior volta a gravar, edição não anuncia rascunho |
 | Cotação multicanal | `src/pages/CotacaoMultiCanal.rascunho.test.tsx` (novo, 4) | digitar grava rascunho por usuário, reabrir avisa sem preencher sozinho, "Continuar de onde parei" repõe origem/destino, "Começar do zero" apaga |
 | Reset de senha | `src/pages/AprovacaoResetSenha.test.tsx` (novo, 3) | etapa atual visível, Rejeitar grava motivo e fecha, Cancelar não grava |
 | Conciliação | `src/pages/conciliacao/ConciliacaoList.test.tsx` | retomada só para rascunho/em andamento |
-
 Falta: conferência de coleta (`PickupConference`) e importação em massa não têm teste de página;
 os fluxos sem rascunho (MFA, onboarding) não precisam dos quatro casos.

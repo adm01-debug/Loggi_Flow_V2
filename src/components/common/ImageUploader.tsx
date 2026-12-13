@@ -1,7 +1,6 @@
 import { useState, useRef } from "react";
 import { Upload, X, Loader2, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { useImageUpload } from "@/hooks/data/useImageUpload";
 import { pathDoStorage } from "@/lib/storagePath";
@@ -79,6 +78,7 @@ export function ImageUploader({
                 size="icon"
                 variant="ghost"
                 className="h-7 w-7 text-white hover:bg-white/20"
+                aria-label={`Ampliar foto ${index + 1}`}
                 onClick={() => setPreviewImage(url)}
               >
                 <ZoomIn className="h-4 w-4" />
@@ -89,6 +89,7 @@ export function ImageUploader({
                   size="icon"
                   variant="ghost"
                   className="h-7 w-7 text-white hover:bg-red-500/50"
+                  aria-label={`Remover foto ${index + 1}`}
                   onClick={() => void removeImage(index)}
                 >
                   <X className="h-4 w-4" />
@@ -139,19 +140,27 @@ export function ImageUploader({
         </p>
       )}
 
-      {/* Preview Dialog */}
-      <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
-        <DialogContent className="max-w-3xl p-0 overflow-hidden">
-          <DialogTitle className="sr-only">Pré-visualização da imagem</DialogTitle>
-          {previewImage && (
-            <img
-              src={previewImage}
-              alt="Preview"
-              className="w-full h-auto max-h-[80vh] object-contain"
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* Etapa 078: a previa abre dentro do proprio bloco. Antes era um Dialog,
+          que empilhava um modal sobre o modal de Nova/Editar Ocorrencia. */}
+      {previewImage && (
+        <div className="relative rounded-lg overflow-hidden border bg-black/80">
+          <img
+            src={previewImage}
+            alt="Pré-visualização da foto"
+            className="w-full h-auto max-h-[50vh] object-contain mx-auto"
+          />
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            aria-label="Fechar pré-visualização"
+            className="absolute top-2 right-2 h-9 w-9 text-white bg-black/50 hover:bg-black/70"
+            onClick={() => setPreviewImage(null)}
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
