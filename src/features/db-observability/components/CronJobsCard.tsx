@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { AlertTriangle, Clock } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -68,60 +68,52 @@ export function CronJobsCard() {
           </div>
         )}
         {data && data.length > 0 && (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Job</TableHead>
-                <TableHead>Schedule</TableHead>
-                <TableHead>Ativo</TableHead>
-                <TableHead>Última execução</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Situação</TableHead>
-                <TableHead className="text-right">Duração</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {itens.map(({ job: j, situacao }) => (
-                <TableRow
-                  key={j.jobid}
-                  className={situacao === "falha" ? "bg-destructive/5" : undefined}
-                >
-                  <TableCell className="font-mono text-xs">{j.jobname}</TableCell>
-                  <TableCell className="font-mono text-xs">{j.schedule}</TableCell>
-                  <TableCell>
-                    <Badge variant={j.active ? "default" : "outline"}>
-                      {j.active ? "sim" : "não"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-xs">
-                    {j.last_start
-                      ? formatDistanceToNow(new Date(j.last_start), {
-                          addSuffix: true,
-                          locale: ptBR,
-                        })
+          <ResponsiveTable
+            data={itens}
+            keyExtractor={(item) => String(item.job.jobid)}
+            ariaLabel="Cron jobs do banco"
+            rowClassName={(item) => (item.situacao === "falha" ? "bg-destructive/5" : "")}
+            columns={[
+              { key: "job", header: "Job", priority: 1, className: "font-mono text-xs", render: (item) => <>{item.job.jobname}</> },
+              { key: "schedule", header: "Schedule", priority: 3, mobileLabel: "Schedule", className: "font-mono text-xs", render: (item) => <>{item.job.schedule}</> },
+              {
+                key: "ativo", header: "Ativo", priority: 2, mobileLabel: "Ativo",
+                render: (item) => <Badge variant={item.job.active ? "default" : "outline"}>{item.job.active ? "sim" : "não"}</Badge>,
+              },
+              {
+                key: "ultima", header: "Última execução", priority: 2, mobileLabel: "Última execução", className: "text-xs",
+                render: (item) => (
+                  <>
+                    {item.job.last_start
+                      ? formatDistanceToNow(new Date(item.job.last_start), { addSuffix: true, locale: ptBR })
                       : "—"}
-                  </TableCell>
-                  <TableCell>
-                    {(() => {
-                      if (!j.last_status) return "—";
-                      let statusVariant: "default" | "destructive" | "secondary" = "secondary";
-                      if (j.last_status === "succeeded") statusVariant = "default";
-                      else if (j.last_status === "failed") statusVariant = "destructive";
-                      return <Badge variant={statusVariant}>{j.last_status}</Badge>;
-                    })()}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={VARIANTE[situacao]}>{ROTULO[situacao]}</Badge>
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums text-xs">
-                    {j.last_duration_ms != null
-                      ? `${Number(j.last_duration_ms).toFixed(0)} ms`
-                      : "—"}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                  </>
+                ),
+              },
+              {
+                key: "status", header: "Status", priority: 2, mobileLabel: "Status",
+                render: (item) => {
+                  if (!item.job.last_status) return <>—</>;
+                  let statusVariant: "default" | "destructive" | "secondary" = "secondary";
+                  if (item.job.last_status === "succeeded") statusVariant = "default";
+                  else if (item.job.last_status === "failed") statusVariant = "destructive";
+                  return <Badge variant={statusVariant}>{item.job.last_status}</Badge>;
+                },
+              },
+              {
+                key: "situacao", header: "Situação", priority: 1,
+                render: (item) => <Badge variant={VARIANTE[item.situacao]}>{ROTULO[item.situacao]}</Badge>,
+              },
+              {
+                key: "duracao", header: "Duração", priority: 3, mobileLabel: "Duração", className: "text-right tabular-nums text-xs",
+                render: (item) => (
+                  <>
+                    {item.job.last_duration_ms != null ? `${Number(item.job.last_duration_ms).toFixed(0)} ms` : "—"}
+                  </>
+                ),
+              },
+            ]}
+          />
         )}
       </CardContent>
     </Card>

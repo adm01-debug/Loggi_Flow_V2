@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -50,49 +51,35 @@ export function AutovacuumHealthCard() {
           }
           return (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-xs text-muted-foreground">
-                    <th className="py-2 pr-3">Tabela</th>
-                    <th className="py-2 pr-3">Vivas</th>
-                    <th className="py-2 pr-3">Mortas</th>
-                    <th className="py-2 pr-3">% Morta</th>
-                    <th className="py-2 pr-3">Último vacuum</th>
-                    <th className="py-2 pr-3">Dias</th>
-                    <th className="py-2 pr-3">Severidade</th>
-                    <th className="py-2 pr-3">Ação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={`${r.schema_name}.${r.table_name}`} className="border-b last:border-0">
-                      <td className="py-2 pr-3 font-mono text-xs">{r.table_name}</td>
-                      <td className="py-2 pr-3">{r.live_tuples.toLocaleString("pt-BR")}</td>
-                      <td className="py-2 pr-3">{r.dead_tuples.toLocaleString("pt-BR")}</td>
-                      <td className="py-2 pr-3">{r.dead_pct}%</td>
-                      <td className="py-2 pr-3 text-xs">
-                        {fmtDate(r.last_autovacuum ?? r.last_vacuum)}
-                      </td>
-                      <td className="py-2 pr-3">{r.days_since_vacuum ?? "—"}</td>
-                      <td className="py-2 pr-3">
-                        <Badge variant={severityVariant(r.severity)}>{r.severity}</Badge>
-                      </td>
-                      <td className="py-2 pr-3">
-                        {r.recommended_action !== "sem ação" ? (
-                          <button
-                            onClick={() => copyDdl(r.recommended_action)}
-                            className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                          >
-                            <Copy className="h-3 w-3" /> copiar
-                          </button>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <ResponsiveTable
+                data={rows}
+                keyExtractor={(r) => `${r.schema_name}.${r.table_name}`}
+                ariaLabel="Saúde do autovacuum"
+                columns={[
+                  { key: "tabela", header: "Tabela", priority: 1, className: "font-mono text-xs", render: (r) => <>{r.table_name}</> },
+                  { key: "vivas", header: "Vivas", priority: 2, mobileLabel: "Vivas", render: (r) => <>{r.live_tuples.toLocaleString("pt-BR")}</> },
+                  { key: "mortas", header: "Mortas", priority: 1, render: (r) => <>{r.dead_tuples.toLocaleString("pt-BR")}</> },
+                  { key: "pct", header: "% Morta", priority: 1, mobileLabel: "% Morta", render: (r) => <>{r.dead_pct}%</> },
+                  { key: "vacuum", header: "Último vacuum", priority: 3, mobileLabel: "Último vacuum", className: "text-xs", render: (r) => <>{fmtDate(r.last_autovacuum ?? r.last_vacuum)}</> },
+                  { key: "dias", header: "Dias", priority: 2, mobileLabel: "Dias", render: (r) => <>{r.days_since_vacuum ?? "—"}</> },
+                  { key: "sev", header: "Severidade", priority: 1, render: (r) => <Badge variant={severityVariant(r.severity)}>{r.severity}</Badge> },
+                  {
+                    key: "acao", header: "Ação", priority: 1,
+                    render: (r) =>
+                      r.recommended_action !== "sem ação" ? (
+                        <button
+                          onClick={() => copyDdl(r.recommended_action)}
+                          aria-label={`Copiar comando recomendado para ${r.table_name}`}
+                          className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                        >
+                          <Copy className="h-3 w-3" /> copiar
+                        </button>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      ),
+                  },
+                ]}
+              />
             </div>
           );
         })()}

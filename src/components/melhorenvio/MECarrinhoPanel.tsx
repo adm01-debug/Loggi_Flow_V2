@@ -12,14 +12,7 @@ import {
   RotateCcw,
   Eye,
 } from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import { useState } from "react";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
@@ -41,7 +34,6 @@ import { MECepAutoFill } from "./MECepAutoFill";
 import { MEFormField } from "./MEFormField";
 import { usePagination } from "@/hooks/common/usePagination";
 import { Pagination } from "@/components/common/Pagination";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { formatPhone } from "@/lib/validations";
 import type { MECartItem } from "./types";
 
@@ -287,73 +279,68 @@ export function MECarrinhoPanel() {
         <CardContent>
           {stateElement ?? (
             <>
-              <ScrollArea className="w-full">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-10">
-                        <Checkbox
-                          checked={
-                            selectedIds.length === items.length &&
-                            items.length > 0
-                          }
-                          onCheckedChange={selectAll}
-                        />
-                      </TableHead>
-                      <TableHead>Serviço</TableHead>
-                      <TableHead>Transportadora</TableHead>
-                      <TableHead>Destino</TableHead>
-                      <TableHead>Valor</TableHead>
-                      <TableHead>Prazo</TableHead>
-                      <TableHead className="w-20" />
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {pagination.paginatedData.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell>
-                          <Checkbox
-                            checked={selectedIds.includes(item.id)}
-                            onCheckedChange={() => toggleSelect(item.id)}
-                          />
-                        </TableCell>
-                        <TableCell className="font-medium">
-                          {item.service || "-"}
-                        </TableCell>
-                        <TableCell>{item.company?.name || "-"}</TableCell>
-                        <TableCell className="text-xs">
-                          {item.to?.postal_code || "-"}
-                        </TableCell>
-                        <TableCell className="font-semibold text-primary">
-                          R$ {item.price || "-"}
-                        </TableCell>
-                        <TableCell>{item.delivery_time || "-"} dias</TableCell>
-                        <TableCell>
-                          <div className="flex gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleViewItem(item.id)}
-                              disabled={exibirItemCarrinho.isPending}
-                            >
-                              <Eye className="w-4 h-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => setConfirmRemoveId(item.id)}
-                              disabled={removerItemCarrinho.isPending}
-                            >
-                              <Trash2 className="w-4 h-4 text-destructive" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-                <ScrollBar orientation="horizontal" />
-              </ScrollArea>
+              {items.length > 0 && (
+                <div className="flex items-center gap-2 mb-2">
+                  <Checkbox
+                    id="selecionar-todos-carrinho"
+                    checked={selectedIds.length === items.length && items.length > 0}
+                    onCheckedChange={selectAll}
+                  />
+                  <label htmlFor="selecionar-todos-carrinho" className="text-sm text-muted-foreground cursor-pointer">
+                    Selecionar todos os fretes deste carrinho
+                  </label>
+                </div>
+              )}
+              <ResponsiveTable
+                data={pagination.paginatedData}
+                onSelecionar={(item) => toggleSelect(item.id)}
+                selecionado={(item) => selectedIds.includes(item.id)}
+                keyExtractor={(item) => item.id}
+                ariaLabel="Fretes no carrinho do Melhor Envio"
+                columns={[
+                  {
+                    key: "selecao", header: "Selecionar", priority: 1, className: "w-10", headClassName: "w-10",
+                    mobileLabel: "Selecionar",
+                    render: (item) => (
+                      <Checkbox
+                        checked={selectedIds.includes(item.id)}
+                        onCheckedChange={() => toggleSelect(item.id)}
+                        aria-label={`Selecionar frete ${item.service || item.id}`}
+                      />
+                    ),
+                  },
+                  { key: "servico", header: "Serviço", priority: 1, className: "font-medium", render: (item) => item.service || "-" },
+                  { key: "transportadora", header: "Transportadora", priority: 2, mobileLabel: "Transportadora", render: (item) => item.company?.name || "-" },
+                  { key: "destino", header: "Destino", priority: 2, mobileLabel: "Destino", className: "text-xs", render: (item) => item.to?.postal_code || "-" },
+                  { key: "valor", header: "Valor", priority: 1, className: "font-semibold text-primary", render: (item) => `R$ ${item.price || "-"}` },
+                  { key: "prazo", header: "Prazo", priority: 2, mobileLabel: "Prazo", render: (item) => `${item.delivery_time || "-"} dias` },
+                  {
+                    key: "acoes", header: "", priority: 1, className: "w-20", headClassName: "w-20", mobileLabel: "Ações",
+                    render: (item) => (
+                      <div className="flex gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Ver detalhes do frete"
+                          onClick={() => handleViewItem(item.id)}
+                          disabled={exibirItemCarrinho.isPending}
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Remover frete do carrinho"
+                          onClick={() => setConfirmRemoveId(item.id)}
+                          disabled={removerItemCarrinho.isPending}
+                        >
+                          <Trash2 className="w-4 h-4 text-destructive" />
+                        </Button>
+                      </div>
+                    ),
+                  },
+                ] as ResponsiveColumn<(typeof pagination.paginatedData)[number]>[]}
+              />
               <Pagination
                 currentPage={pagination.currentPage}
                 totalPages={pagination.totalPages}

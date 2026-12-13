@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResponsiveTable } from "@/components/common/ResponsiveTable";
 import { Gauge } from "lucide-react";
 import { useCacheHitRatios } from "../hooks/useCacheHitRatios";
 
@@ -58,34 +58,19 @@ export function CacheHitRatioCard() {
           }
           return (
             <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Tabela</TableHead>
-                    <TableHead>Cache Total</TableHead>
-                    <TableHead>Heap</TableHead>
-                    <TableHead>Índice</TableHead>
-                    <TableHead>Tamanho</TableHead>
-                    <TableHead>Recomendação</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.map((r) => (
-                    <TableRow key={`${r.schema_name}.${r.table_name}`}>
-                      <TableCell className="font-mono text-xs">{r.table_name}</TableCell>
-                      <TableCell>
-                        <Badge variant={sevVariant(r.severity)}>{pct(r.combined_hit_ratio)}</Badge>
-                      </TableCell>
-                      <TableCell className="text-xs">{pct(r.heap_hit_ratio)}</TableCell>
-                      <TableCell className="text-xs">{pct(r.idx_hit_ratio)}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {fmtBytes(r.table_size_bytes)}
-                      </TableCell>
-                      <TableCell className="text-xs max-w-sm">{r.recommendation}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <ResponsiveTable
+                data={data}
+                keyExtractor={(r) => `${r.schema_name}.${r.table_name}`}
+                ariaLabel="Taxa de acerto de cache por tabela"
+                columns={[
+                  { key: "tabela", header: "Tabela", priority: 1, className: "font-mono text-xs", render: (r) => r.table_name },
+                  { key: "cache", header: "Cache Total", priority: 1, render: (r) => <Badge variant={sevVariant(r.severity)}>{pct(r.combined_hit_ratio)}</Badge> },
+                  { key: "heap", header: "Heap", priority: 2, mobileLabel: "Heap", className: "text-xs", render: (r) => pct(r.heap_hit_ratio) },
+                  { key: "indice", header: "Índice", priority: 2, mobileLabel: "Índice", className: "text-xs", render: (r) => pct(r.idx_hit_ratio) },
+                  { key: "tamanho", header: "Tamanho", priority: 3, mobileLabel: "Tamanho", className: "text-xs text-muted-foreground", render: (r) => fmtBytes(r.table_size_bytes) },
+                  { key: "recomendacao", header: "Recomendação", priority: 2, mobileLabel: "Recomendação", className: "text-xs max-w-sm", render: (r) => r.recommendation },
+                ]}
+              />
             </div>
           );
         })()}
