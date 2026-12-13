@@ -71,6 +71,10 @@ interface KanbanEntrega {
   version: number;
   created_at: string;
   comprovante_entrega_url: string | null;
+  comprovante_audit_info: {
+    uploaded_at?: string | null;
+    original_name?: string | null;
+  } | null;
   cliente: { razao_social: string; nome_fantasia: string | null } | null;
   transportadora: { nome_fantasia: string } | null;
 }
@@ -194,6 +198,7 @@ function EntregaCard({
                     <DeliveryReceiptUpload
                       entregaId={entrega.id}
                       currentUrl={entrega.comprovante_entrega_url}
+                      auditInfo={entrega.comprovante_audit_info}
                     />
                   </div>
                 </div>
@@ -244,6 +249,7 @@ export default function KanbanEntregas() {
           `
           id, numero_entrega, status, endereco_entrega, previsao_entrega,
           valor_frete, nf_remessa, version, created_at, comprovante_entrega_url,
+          comprovante_audit_info,
           cliente:clientes (razao_social, nome_fantasia),
           transportadora:transportadoras (nome_fantasia)
         `,
