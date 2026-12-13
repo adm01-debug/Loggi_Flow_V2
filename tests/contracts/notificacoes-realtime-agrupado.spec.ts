@@ -117,7 +117,9 @@ describe("Notificacoes: tempo real agrupado (etapa 216 / P-02)", () => {
   });
 
   it("a tela informa o filtro ativo pelos tres filtros da consulta", () => {
-    expect(TELA).toContain(
+    // Sem depender de quebra de linha: os tres filtros precisam entrar na conta.
+    const linha = TELA.replace(/\s+/g, " ");
+    expect(linha).toContain(
       'filtroAtivo: typeFilter !== "all" || readFilter !== "all" || termo.trim() !== "",',
     );
   });

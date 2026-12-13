@@ -102,8 +102,11 @@ describe("Notificacoes: paginacao, filtro e busca no servidor (etapas 213-215)",
     expect(TELA).toContain(
       "(pagination.currentPage - 1) * pagination.pageSize + 1",
     );
-    expect(TELA).toContain(
-      "Math.min(\n              pagination.currentPage * pagination.pageSize,\n              pagination.total,\n            )",
+    // Compara sem depender da indentacao: o recorte do fim da faixa pode ser
+    // reformatado sem deixar de usar o total do servidor.
+    const linha = TELA.replace(/\s+/g, " ");
+    expect(linha).toContain(
+      "Math.min( pagination.currentPage * pagination.pageSize, pagination.total, )",
     );
   });
 
