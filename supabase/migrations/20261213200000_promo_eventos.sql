@@ -11,6 +11,10 @@
 -- nenhuma função eventos_*). Sem ela o Loggi não recebe compra.coleta_autorizada
 -- do Supply nem publica coleta.realizada, pedido.despachado e pedido.entregue.
 -- Nenhuma tabela existente do Loggi é tocada.
+--
+-- SECURITY DEFINER justificado: as 7 funções eventos_* gravam/leem outbox, outbox_entregas e
+-- evento_inbox, que não têm policy para anon/authenticated; cada uma tem SET search_path = '',
+-- REVOKE de public/anon/authenticated e EXECUTE só para service_role (edges e gatilhos).
 -- =============================================================================
 
 -- =============================================================================
