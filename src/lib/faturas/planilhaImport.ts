@@ -170,3 +170,25 @@ export function itensDaPlanilha(
  */
 export const vencimentoDaPlanilha = (valor: unknown): string | null =>
   toISODate(valor);
+
+/** Modelo de planilha em .xls (HTML): abre no Excel sem depender de biblioteca. */
+export function baixarModeloItens() {
+  const celulas = (linha: Record<string, unknown>) =>
+    COLUNAS_PLANILHA_ITENS.map(
+      (coluna) => `<td>${linha[coluna] ?? ""}</td>`,
+    ).join("");
+  const cabecalho = COLUNAS_PLANILHA_ITENS.map((c) => `<th>${c}</th>`).join("");
+  const linhas = LINHAS_MODELO_ITENS.map((linha) =>
+    celulas(linha as unknown as Record<string, unknown>),
+  ).join("");
+  const html = `<table><tr>${cabecalho}</tr>${linhas}</table>`;
+  const blob = new Blob([`\ufeff${html}`], {
+    type: "application/vnd.ms-excel",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "modelo-ctes-fatura.xls";
+  link.click();
+  URL.revokeObjectURL(url);
+}
