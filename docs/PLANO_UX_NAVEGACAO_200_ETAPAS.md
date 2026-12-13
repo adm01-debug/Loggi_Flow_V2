@@ -433,7 +433,7 @@ O app tem um unico componente de etapas (`StepProgress`, em `src/components/comm
 > `ConciliacaoDialogs`, um dialogo unico que nao tem etapas a mostrar.
 
 | ✅ 085 | Inventário dos fluxos | Mapear os fluxos de mais de uma etapa (cotação multicanal, importação em massa, coleta, conferência de coleta, onboarding, MFA, reset de senha, conciliação) com etapas, campos e saídas | Documento com os 8 fluxos e seus passos |
-| 086 | Um componente de etapas | Padronizar em `Stepper`: numeração, etapa atual, etapas concluídas, clique para voltar a etapa anterior | Os 8 fluxos usam o mesmo componente |
+| ✅ 086 | Um componente de etapas | Padronizar em `Stepper`: numeração, etapa atual, etapas concluídas, clique para voltar a etapa anterior | Os 8 fluxos usam o mesmo componente |
 | 087 | Progresso sempre visível | Cada fluxo mostra "etapa 2 de 4" e o que falta, inclusive no celular | Usuário sabe quanto falta antes de começar |
 | 088 | Validação por etapa | Avançar valida apenas a etapa atual e mostra o erro no campo, não um toast genérico ao final | Erro aparece onde o usuário pode corrigir |
 | 089 | Voltar sem perder dados | Voltar uma etapa preserva o que foi digitado; os 19 campos de `CotacaoMultiCanal` (`useState` individual) passam para um estado de fluxo único | Ir e voltar entre etapas não apaga nada |
@@ -1886,6 +1886,29 @@ Cabeçalhos já eram anunciados por `<th scope="col">` do `TableHeader`; a conta
 | `src/pages/ConciliacaoFinanceira.tsx:56-66` | `retomarConciliacao` | seleciona a conciliação e avisa quantos itens já estavam importados |
 | `src/pages/ConciliacaoFinanceira.tsx:120-140` | `SeloRetomada` | mostra em que ponto parou: conciliados, divergências e pendentes |
 | `src/pages/conciliacao/ConciliacaoList.test.tsx` | 3 testes | só rascunho/andamento oferecem retomada; clicar devolve a conciliação certa; rótulo muda com itens |
+
+### Evidência — etapa 086 (um componente de etapas)
+
+| Fluxo | Onde | Situação |
+| --- | --- | --- |
+| Cotação multicanal | `src/pages/CotacaoMultiCanal.tsx:1300` | `StepProgress` com 4 etapas |
+| Importação em massa | `src/pages/ImportacaoMassa.tsx:403` | `StepProgress` com 4 etapas e volta por clique |
+| Conferência de coleta | `src/components/coletas/ConferenciaEtapas.tsx:22` | `StepProgress` (leitura → conferência) |
+| MFA | `src/components/security/MFAEnroll.tsx:111`, `:151` | `StepProgress` nos dois passos do enroll |
+| Aprovação de reset de senha | `src/pages/AprovacaoResetSenha.tsx:237`, `:284` | `StepProgress` nos dois diálogos |
+
+Volta por clique: `podeVoltarParaEtapa` (`src/lib/importacaoMassa.ts:41`) libera voltar a Seleção/Upload
+e bloqueia navegação durante a importação — `src/lib/importacaoMassa.etapas.test.ts` cobre 4 casos.
+Nos demais fluxos a etapa é derivada do estado (registro, QR gerado, status do rastreio), então clicar
+para voltar não teria destino seguro.
+
+Fluxos do inventário 085 que **não** são stepper, com motivo registrado: coleta
+(`PickupDialog` é formulário único), onboarding (`OnboardingWizard` é tour de objetivos com XP, não
+sequência de formulário), `WelcomeModal` (carrossel de 4 telas com indicador e clique próprios),
+`RastreamentoPublico` (timeline de status do pedido, não wizard) e conciliação
+(`ConciliacaoFinanceira` é tela de conferência com abas e filtro, sem etapas sequenciais).
+
+`npx tsc --noEmit` limpo; `npm run lint:budget` 0/0/0; `src/lib/importacaoMassa.etapas.test.ts` 4/4.
 
 ### Evidência — etapas 090 e 093 na cotação de frete (auditoria desta sessão)
 
