@@ -13,10 +13,12 @@
 import {
   defineCarrierAdapter,
   type CarrierAdapter,
+  type CarrierContext,
   type CarrierHandler,
   type CarrierOperation,
   type CarrierSlug,
 } from "./carrierAdapter.ts";
+import { limitePesoDoModal } from "./carrierConfigTransportadora.ts";
 import { invokeFunction } from "./invokeFunction.ts";
 import {
   createRestCarrierAdapter,
@@ -305,7 +307,10 @@ interface BraspressCotacaoInput {
  * como "payload inválido" genérico — aqui cada um vira mensagem em português
  * que o operador entende.
  */
-function corpoCotacaoBraspress(input: unknown): Record<string, unknown> {
+function corpoCotacaoBraspress(
+  input: unknown,
+  context: CarrierContext,
+): Record<string, unknown> {
   const dados = corpo(input) as BraspressCotacaoInput;
   if (!dados.cubagem || dados.cubagem.length === 0) {
     throw erroPayloadInvalido("cotação braspress exige ao menos um item de cubagem");
@@ -326,15 +331,22 @@ function corpoCotacaoBraspress(input: unknown): Record<string, unknown> {
     return digitos;
   };
 
-  const tipoFrete = Number(dados.tipoFrete);
+  const tipoFrete = Number(dados.tipoFrete ?? context.carrierConfig?.tipoFretePadrao);
   if (!Number.isFinite(tipoFrete) || ![1, 2, 3].includes(tipoFrete)) {
     throw erroPayloadInvalido("tipoFrete deve ser 1 (CIF), 2 (FOB) ou 3 (consignado)");
   }
 
+  // Etapa 015: modal vem do pedido; sem ele, o padrão da transportadora no banco.
+  const modal = dados.modal ?? context.carrierConfig?.modalPadrao ?? "R";
+
   const excessoDePeso = validarPesoPorModal({
-    modal: dados.modal,
+    modal,
     pesoKg: dados.peso,
-    limiteAereoKg: lerLimitePesoAereoKg(lerEnv("BRASPRESS_PESO_MAX_AEREO_KG")),
+    limiteAereoKg: limitePesoDoModal(
+      context.carrierConfig,
+      modal,
+      lerLimitePesoAereoKg(lerEnv("BRASPRESS_PESO_MAX_AEREO_KG")),
+    ),
   });
   if (excessoDePeso) throw erroPayloadInvalido(excessoDePeso);
 
@@ -358,7 +370,7 @@ function corpoCotacaoBraspress(input: unknown): Record<string, unknown> {
       dados.cnpjDestinatario,
       tipoFrete === 1 ? "documento do destinatário" : "documento do destinatário (exigido em FOB/consignado)",
     ),
-    modal: dados.modal ?? "R",
+    modal,
     tipoFrete: String(tipoFrete),
     cepOrigem: cep(dados.cepOrigem, "CEP de origem"),
     cepDestino: cep(dados.cepDestino, "CEP de destino"),
