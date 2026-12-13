@@ -1,0 +1,14 @@
+-- Remove a sobrecarga morta public.cleanup_old_telemetry_logs() (sem argumento).
+--
+-- O banco tem duas versoes: cleanup_old_telemetry_logs() (sem args, retorna void,
+-- apaga registros com mais de 30 dias fixos) e cleanup_old_telemetry_logs(days_to_keep
+-- integer DEFAULT 30) (retorna a contagem apagada). Só a versão com parâmetro é chamada
+-- — pelo cron 'cleanup-telemetry-daily' (`SELECT public.cleanup_old_telemetry_logs(30)`)
+-- — e nenhum código em src/ ou supabase/functions/ chama a versão sem argumento.
+--
+-- Diferente de purchase_reward/update_user_streak, cujas sobrecargas sem parâmetro são
+-- wrappers de segurança intencionais (role authenticated chama a versão curta que resolve
+-- o usuário por auth.uid(); role service_role chama a versão completa), as duas versões
+-- de cleanup_old_telemetry_logs têm exatamente o mesmo grant (postgres e service_role) —
+-- não há separação de papel que justifique manter as duas.
+DROP FUNCTION IF EXISTS public.cleanup_old_telemetry_logs();
