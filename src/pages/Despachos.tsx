@@ -24,6 +24,7 @@ import { FilterBar } from "@/components/common/FilterBar";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
 import { cn } from "@/lib/utils";
+import { estadoDaTela } from "@/lib/estadosDeTela";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -319,7 +320,12 @@ export default function Despachos() {
     confirmDispatchMutation.mutate(confirmItem);
   };
 
-  if (isError) {
+  // Etapa 130: a regra central decide o estado — espera vence erro, para uma
+  // recarga em andamento nao trocar a fila ja carregada por tela de erro.
+  if (
+    estadoDaTela({ isLoading, isError, temItens: despachos.length > 0 }) ===
+    "erro"
+  ) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <ErrorState
