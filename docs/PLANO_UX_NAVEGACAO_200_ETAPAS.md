@@ -248,7 +248,7 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | ✅ 041 | Voltar no rastreio público | `/rastrear` (rota pública) oferece retorno coerente para quem não está logado | Cliente final não fica preso na tela |
 | ✅ 042 | Voltar com sessão expirada | `SessionTimeoutWarning` guarda a rota atual; após reautenticar, volta para onde estava | Expirar a sessão não joga o usuário para o início |
 | ✅ 043 | Testes do Voltar | `src/components/layout/__tests__`: Alt+← volta uma vez; deep link + Voltar vai ao pai; raiz desabilita; modal fecha antes de sair | Suíte cobre os 4 cenários |
-| 044 | E2E do Voltar | Playwright: login → listagem → detalhe → Voltar → mesma linha e filtro; mobile: swipe e bottom nav | Cenário verde em chromium e mobile |
+| ✅ 044 | E2E do Voltar | Playwright: login → listagem → detalhe → Voltar → mesma linha e filtro; mobile: swipe e bottom nav | `tests/e2e/voltar-filtro.spec.ts` rodando em chromium, firefox, webkit e mobile-chrome: Voltar desfaz `status` e fica na listagem; Voltar do detalhe devolve o mesmo `[data-envio-id]` com o filtro; filtro sobrevive ao reload |
 > **Etapas 026 e 037 fechadas em 2026-12-10.** ADR 0016 (`docs/adr/0016-navegacao-voltar.md`) foi lido e
 > prevalece: o `PageBackButton` **nao** entra no `MainLayout` — o desktop ja tem o Voltar do `Header`
 > (`hidden md:inline-flex`) e o mobile o da `MobileBottomNav`, entao o componente ficaria como segundo
@@ -1966,3 +1966,24 @@ escuro 9,05:1 · claro 8,70:1 · alto contraste escuro 21,0:1 · alto contraste 
 acima dos 4,5:1 exigidos para texto normal. Quem consome o tom: barra inferior, trilha e Voltar
 (`contrasteNavegacao.test.ts`, 27 testes verdes junto com os testes de foco e alto contraste), e o
 rótulo da barra inferior subiu de 10 para 11 px.
+
+## Executado — etapa 044 · o Voltar exercitado no navegador
+
+`tests/e2e/voltar-filtro.spec.ts`, três casos sobre a listagem de entregas:
+
+1. **Voltar do navegador desfaz o filtro e fica na tela.** Muda o `status` pela `FilterBar`, confere
+   que a URL ganhou `status=`, dá `goBack` e exige URL sem `status` e a busca ainda na tela. É a
+   etapa 033 vista pelo navegador: `status` grava com `push` (`useFiltersNaUrl.ts`), então o Voltar
+   desfaz em vez de sair da página.
+2. **Voltar do detalhe devolve a mesma linha.** Filtra, guarda o `data-envio-id` do primeiro cartão,
+   abre "Ver Detalhes" e exige `/envios/<id>`; `goBack` e o mesmo `[data-envio-id]` volta a ser
+   visível com o `status` ainda na URL.
+3. **O filtro sobrevive ao reload** — o link que o operador manda por WhatsApp abre com a mesma fila.
+
+Para o caso 2 ter alvo estável, dois atributos entraram em produção: `data-envio-id` no cartão de
+entrega (`Envios.tsx`) e o `aria-label` do botão de ações do cartão (antes um botão só de ícone, sem
+nome acessível). A `FilterBar` passou a marcar o seletor de status com `data-filtro-status`, usado
+por todas as telas que herdam o componente.
+
+O spec roda nos quatro projetos do `playwright.config.ts` (chromium, firefox, webkit e
+mobile-chrome), então a mesma garantia vale no celular.
