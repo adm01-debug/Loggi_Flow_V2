@@ -27,6 +27,8 @@ import {
   MessageSquare,
   Camera,
   Trash2,
+  ArrowRight,
+  Timer,
 } from "lucide-react";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -59,10 +61,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ehCritica } from "@/lib/ocorrencias/criticidade";
+import {
+  MARCA_FECHAMENTO,
+  posicaoDoSac,
+  passoDaOcorrencia,
+} from "@/lib/ocorrencias/acoes";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
+import { ProximoPasso } from "@/components/ocorrencias/ProximoPasso";
+import { AcoesDeContato } from "@/components/ocorrencias/AcoesDeContato";
 import { ScannerButton } from "@/components/scanner/ScannerButton";
 import { BulkActions } from "@/components/common/BulkActions";
 import { useSelection } from "@/hooks/common/useSelection";
@@ -82,6 +91,9 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useExcluirOcorrencia } from "@/hooks/logistics/useExcluirOcorrencia";
 import { assertGravou } from "@/lib/conflitoVersao";
 
+const SELECT_OCORRENCIA =
+  "*, coleta:coletas(numero_coleta), entrega:entregas(numero_entrega, nf_remessa, chave_nfe, codigo_rastreamento, endereco_entrega, volumes, peso_kg, valor_nf)";
+
 interface Ocorrencia {
   id: string;
   tipo_ocorrencia: string;
@@ -95,7 +107,16 @@ interface Ocorrencia {
   entrega_id: string | null;
   fotos_urls: string[] | null;
   coleta?: { numero_coleta: string } | null;
-  entrega?: { numero_entrega: string } | null;
+  entrega?: {
+    numero_entrega: string;
+    nf_remessa?: string | null;
+    chave_nfe?: string | null;
+    codigo_rastreamento?: string | null;
+    endereco_entrega?: string | null;
+    volumes?: number | null;
+    peso_kg?: number | null;
+    valor_nf?: number | null;
+  } | null;
 }
 
 const TIPOS = [
@@ -109,6 +130,7 @@ const TIPOS = [
   },
   { value: "ausente", label: "Destinatário Ausente", icon: AlertCircle },
   { value: "recusa", label: "Recusa de Recebimento", icon: AlertCircle },
+  { value: "devolucao", label: "Devolução ao Remetente", icon: Send },
   { value: "documentacao", label: "Problema Documentação", icon: FileText },
   { value: "outros", label: "Outros", icon: MessageSquare },
 ];
@@ -172,7 +194,7 @@ export default function Ocorrencias() {
     if (!idOcorrencia || sel?.id === idOcorrencia) return;
     supabase
       .from("ocorrencias")
-      .select("*")
+      .select(SELECT_OCORRENCIA)
       .eq("id", idOcorrencia)
       .maybeSingle()
       .then(({ data }) => {
@@ -190,9 +212,7 @@ export default function Ocorrencias() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("ocorrencias")
-        .select(
-          "*, coleta:coletas(numero_coleta), entrega:entregas(numero_entrega)",
-        )
+        .select(SELECT_OCORRENCIA)
         .order("created_at", { ascending: false })
         .limit(500);
       if (error) throw error;
@@ -350,6 +370,21 @@ export default function Ocorrencias() {
     },
     onError: (e) => toast.error("Erro: " + e.message),
   });
+
+  /**
+   * Etapa 095: o proximo passo do tipo em 1 clique. As acoes que dependem de
+   * outra tela (reagendar, confirmar endereco, reversa, rastreio) navegam para
+   * ela; as que se resolvem na propria ocorrencia abrem a ficha.
+   */
+  const executarProximoPasso = (o: Ocorrencia) => {
+    const passo = passoDaOcorrencia(o.tipo_ocorrencia);
+    if (passo.acao === "tratar_manual" || passo.rota === null) {
+      setSel(o);
+      navigate(`/ocorrencias/${o.id}`);
+      return;
+    }
+    navigate(passo.rota);
+  };
 
   const openEdit = (o: Ocorrencia) => {
     setSel(o);
@@ -613,6 +648,12 @@ export default function Ocorrencias() {
           {pagination.paginatedData.map((o, i) => {
             const tipoInfo = getTipoInfo(o.tipo_ocorrencia);
             const TipoIcon = tipoInfo.icon;
+            const passo = passoDaOcorrencia(o.tipo_ocorrencia);
+            const sac = posicaoDoSac({
+              tipo: o.tipo_ocorrencia,
+              criadaEm: o.created_at,
+              resolvidaEm: o.data_resolucao,
+            });
             return (
               <div
                 key={o.id}
@@ -655,6 +696,27 @@ export default function Ocorrencias() {
                       >
                         {o.resolvida ? "Resolvida" : "Pendente"}
                       </Badge>
+                      {!o.resolvida && sac?.vencida && (
+                        <Badge
+                          variant="outline"
+                          className="gap-1 border-destructive/40 text-destructive"
+                          title="O prazo de resposta da transportadora venceu."
+                        >
+                          <Timer className="w-3 h-3" />
+                          SAC vencido
+                        </Badge>
+                      )}
+                      {o.resolvida &&
+                        (o.acao_tomada ?? "").startsWith(MARCA_FECHAMENTO) && (
+                          <Badge
+                            variant="outline"
+                            className="gap-1"
+                            title="O frete voltou a andar e a ocorrência fechou sozinha."
+                          >
+                            <CheckCircle2 className="w-3 h-3" />
+                            Fechada sozinha
+                          </Badge>
+                        )}
                       {o.fotos_urls && o.fotos_urls.length > 0 && (
                         <Badge variant="outline" className="gap-1">
                           <Camera className="w-3 h-3" />
@@ -687,6 +749,18 @@ export default function Ocorrencias() {
                       )}
                     </div>
                   </div>
+                  {!o.resolvida && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1 shrink-0"
+                      title={passo.motivo}
+                      onClick={() => executarProximoPasso(o)}
+                    >
+                      {passo.rotulo}
+                      <ArrowRight className="w-3 h-3" />
+                    </Button>
+                  )}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon">
@@ -1095,6 +1169,8 @@ export default function Ocorrencias() {
                       <p className="whitespace-pre-wrap">{sel.acao_tomada}</p>
                     </div>
                   )}
+                  {!sel.resolvida && <ProximoPasso ocorrencia={sel} />}
+                  {sel.entrega && <AcoesDeContato ocorrencia={sel} />}
                   <div className="flex gap-4">
                     {sel.coleta && (
                       <Badge variant="outline" className="gap-1">
