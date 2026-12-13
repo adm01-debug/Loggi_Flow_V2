@@ -20,15 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import { EmptyState } from "@/components/common/EmptyState";
 import { LabelPreview, type LabelData } from "./LabelPreview";
 import { QrCode, Printer, Eye, Download, Loader2 } from "lucide-react";
@@ -336,69 +328,83 @@ export function MaterialLabelPrinter() {
               );
             }
             return (
-              <ScrollArea className="max-h-[500px]">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-10">
-                        <Checkbox
-                          checked={
-                            selectedIds.length === filtered.length &&
-                            filtered.length > 0
-                          }
-                          onCheckedChange={toggleAll}
-                        />
-                      </TableHead>
-                      <TableHead>Entrega</TableHead>
-                      <TableHead>NF Remessa</TableHead>
-                      <TableHead>Cliente</TableHead>
-                      <TableHead>Destino</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="w-16" />
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filtered.map((e) => (
-                      <TableRow key={e.id}>
-                        <TableCell>
+              <>
+                <div className="flex items-center gap-2 mb-2">
+                  <Checkbox
+                    id="selecionar-todas-entregas"
+                    checked={selectedIds.length === filtered.length && filtered.length > 0}
+                    onCheckedChange={toggleAll}
+                  />
+                  <label htmlFor="selecionar-todas-entregas" className="text-sm text-muted-foreground cursor-pointer">
+                    Selecionar todas as entregas listadas
+                  </label>
+                </div>
+                <div className="max-h-[500px] overflow-y-auto">
+                  <ResponsiveTable
+                    data={filtered}
+                    onSelecionar={(e) => toggleSelect(e.id)}
+                    selecionado={(e) => selectedIds.includes(e.id)}
+                    keyExtractor={(e) => e.id}
+                    ariaLabel="Entregas para etiqueta de material"
+                    columns={[
+                      {
+                        key: "selecao", header: "Selecionar", priority: 1, className: "w-10", headClassName: "w-10",
+                        mobileLabel: "Selecionar",
+                        render: (e) => (
                           <Checkbox
                             checked={selectedIds.includes(e.id)}
                             onCheckedChange={() => toggleSelect(e.id)}
+                            aria-label={`Selecionar entrega ${e.numero_entrega}`}
                           />
-                        </TableCell>
-                        <TableCell className="font-mono text-sm font-semibold">
-                          {e.numero_entrega}
-                        </TableCell>
-                        <TableCell className="font-mono text-sm">
-                          {e.nf_remessa || "—"}
-                        </TableCell>
-                        <TableCell className="text-sm">
-                          {e.cliente?.nome_fantasia ||
-                            e.cliente?.razao_social ||
-                            "—"}
-                        </TableCell>
-                        <TableCell className="text-xs max-w-[200px] truncate">
-                          {e.endereco_entrega}
-                        </TableCell>
-                        <TableCell>
+                        ),
+                      },
+                      {
+                        key: "entrega", header: "Entrega", priority: 1,
+                        className: "font-mono text-sm font-semibold",
+                        render: (e) => e.numero_entrega,
+                      },
+                      {
+                        key: "nf", header: "NF Remessa", priority: 2, mobileLabel: "NF Remessa",
+                        className: "font-mono text-sm",
+                        render: (e) => e.nf_remessa || "—",
+                      },
+                      {
+                        key: "cliente", header: "Cliente", priority: 1,
+                        className: "text-sm",
+                        render: (e) =>
+                          e.cliente?.nome_fantasia || e.cliente?.razao_social || "—",
+                      },
+                      {
+                        key: "destino", header: "Destino", priority: 3, mobileLabel: "Destino",
+                        className: "text-xs max-w-[200px] truncate",
+                        render: (e) => e.endereco_entrega,
+                      },
+                      {
+                        key: "status", header: "Status", priority: 2, mobileLabel: "Status",
+                        render: (e) => (
                           <Badge variant="secondary" className="text-xs">
                             {e.status}
                           </Badge>
-                        </TableCell>
-                        <TableCell>
+                        ),
+                      },
+                      {
+                        key: "acoes", header: "", priority: 1, className: "w-16", headClassName: "w-16",
+                        mobileLabel: "Ações",
+                        render: (e) => (
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label={`Pré-visualizar etiqueta da entrega ${e.numero_entrega}`}
                             onClick={() => setPreviewLabel(entregaToLabel(e))}
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </ScrollArea>
+                        ),
+                      },
+                    ] as ResponsiveColumn<(typeof filtered)[number]>[]}
+                  />
+                </div>
+              </>
             );
           })()}
         </CardContent>

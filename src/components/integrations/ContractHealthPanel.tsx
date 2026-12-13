@@ -8,14 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { ResponsiveTable, type ResponsiveColumn } from "@/components/common/ResponsiveTable";
 import {
   useContractHealth,
   type SaudeContrato,
@@ -54,36 +47,59 @@ function subtitulo(semLeitura: boolean, comAlerta: number): string {
   return "Nenhuma integração recusando payload de parceiro";
 }
 
-function LinhaIntegracao({ saude }: { saude: SaudeContrato }) {
-  return (
-    <TableRow>
-      <TableCell className="text-sm font-medium">{saude.integracao}</TableCell>
-      <TableCell>
-        <Situacao saude={saude} />
-      </TableCell>
-      <TableCell className="text-sm">
-        {saude.total}
+const COLUNAS: ResponsiveColumn<SaudeContrato>[] = [
+  {
+    key: "integracao",
+    header: "Integração",
+    priority: 1,
+    render: (l) => <span className="text-sm font-medium">{l.integracao}</span>,
+  },
+  {
+    key: "situacao",
+    header: "Situação",
+    priority: 1,
+    mobileLabel: "Situação",
+    render: (l) => <Situacao saude={l} />,
+  },
+  {
+    key: "validacoes",
+    header: "Validações",
+    priority: 2,
+    mobileLabel: "Validações",
+    render: (l) => (
+      <div className="text-sm">
+        {l.total}
         <span className="block text-xs text-muted-foreground">
-          {saude.invalidosReais} recusado(s)
-          {saude.sondaLegado > 0
-            ? ` · ${saude.sondaLegado} de teste interno`
-            : ""}
+          {l.invalidosReais} recusado(s)
+          {l.sondaLegado > 0 ? ` · ${l.sondaLegado} de teste interno` : ""}
         </span>
-      </TableCell>
-      <TableCell className="text-sm text-muted-foreground">
-        {saude.latenciaMediaMs !== null ? `${saude.latenciaMediaMs} ms` : "—"}
-      </TableCell>
-      <TableCell className="text-sm">
-        {saude.ultimoEm ? formatDateTime(saude.ultimoEm) : "—"}
-        {saude.ultimoErro && (
-          <span className="block text-xs text-destructive">
-            {saude.ultimoErro}
-          </span>
+      </div>
+    ),
+  },
+  {
+    key: "latencia",
+    header: "Latência média",
+    priority: 3,
+    mobileLabel: "Latência média",
+    className: "text-sm text-muted-foreground",
+    render: (l) =>
+      l.latenciaMediaMs !== null ? `${l.latenciaMediaMs} ms` : "—",
+  },
+  {
+    key: "ultimo",
+    header: "Última · último erro",
+    priority: 3,
+    mobileLabel: "Última validação",
+    render: (l) => (
+      <div className="text-sm">
+        {l.ultimoEm ? formatDateTime(l.ultimoEm) : "—"}
+        {l.ultimoErro && (
+          <span className="block text-xs text-destructive">{l.ultimoErro}</span>
         )}
-      </TableCell>
-    </TableRow>
-  );
-}
+      </div>
+    ),
+  },
+];
 
 interface CorpoProps {
   isLoading: boolean;
@@ -126,22 +142,12 @@ function Corpo({ isLoading, isError, mensagemErro, linhas }: CorpoProps) {
   return (
     <Card>
       <CardContent className="p-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Integração</TableHead>
-              <TableHead>Situação</TableHead>
-              <TableHead>Validações</TableHead>
-              <TableHead>Latência média</TableHead>
-              <TableHead>Última · último erro</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {linhas.map((l) => (
-              <LinhaIntegracao key={l.integracao} saude={l} />
-            ))}
-          </TableBody>
-        </Table>
+        <ResponsiveTable
+          data={linhas}
+          columns={COLUNAS}
+          keyExtractor={(l) => l.integracao}
+          ariaLabel="Saúde dos contratos de integração"
+        />
       </CardContent>
     </Card>
   );
