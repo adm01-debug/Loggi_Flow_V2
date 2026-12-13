@@ -248,7 +248,7 @@ Hoje há quatro controles de voltar simultâneos, dois atalhos Alt+← somados e
 | ✅ 041 | Voltar no rastreio público | `/rastrear` (rota pública) oferece retorno coerente para quem não está logado | Cliente final não fica preso na tela |
 | ✅ 042 | Voltar com sessão expirada | `SessionTimeoutWarning` guarda a rota atual; após reautenticar, volta para onde estava | Expirar a sessão não joga o usuário para o início |
 | ✅ 043 | Testes do Voltar | `src/components/layout/__tests__`: Alt+← volta uma vez; deep link + Voltar vai ao pai; raiz desabilita; modal fecha antes de sair | Suíte cobre os 4 cenários |
-| 044 | E2E do Voltar | Playwright: login → listagem → detalhe → Voltar → mesma linha e filtro; mobile: swipe e bottom nav | Cenário verde em chromium e mobile |
+| ✅ 044 | E2E do Voltar | Playwright: login → listagem → detalhe → Voltar → mesma linha e filtro; mobile: swipe e bottom nav | `tests/e2e/voltar-filtro.spec.ts` rodando em chromium, firefox, webkit e mobile-chrome: Voltar desfaz `status` e fica na listagem; Voltar do detalhe devolve o mesmo `[data-envio-id]` com o filtro; filtro sobrevive ao reload |
 > **Etapas 026 e 037 fechadas em 2026-12-10.** ADR 0016 (`docs/adr/0016-navegacao-voltar.md`) foi lido e
 > prevalece: o `PageBackButton` **nao** entra no `MainLayout` — o desktop ja tem o Voltar do `Header`
 > (`hidden md:inline-flex`) e o mobile o da `MobileBottomNav`, entao o componente ficaria como segundo
@@ -1986,32 +1986,42 @@ acima dos 4,5:1 exigidos para texto normal. Quem consome o tom: barra inferior, 
 (`contrasteNavegacao.test.ts`, 27 testes verdes junto com os testes de foco e alto contraste), e o
 rótulo da barra inferior subiu de 10 para 11 px.
 
-## Executado — etapa 063 · a regra do modal e da rota
+## Executado — etapa 044 · o Voltar exercitado no navegador
 
+`tests/e2e/voltar-filtro.spec.ts`, três casos sobre a listagem de entregas:
+1. **Voltar do navegador desfaz o filtro e fica na tela.** Muda o `status` pela `FilterBar`, confere
+   que a URL ganhou `status=`, dá `goBack` e exige URL sem `status` e a busca ainda na tela. É a
+   etapa 033 vista pelo navegador: `status` grava com `push` (`useFiltersNaUrl.ts`), então o Voltar
+   desfaz em vez de sair da página.
+2. **Voltar do detalhe devolve a mesma linha.** Filtra, guarda o `data-envio-id` do primeiro cartão,
+   abre "Ver Detalhes" e exige `/envios/<id>`; `goBack` e o mesmo `[data-envio-id]` volta a ser
+   visível com o `status` ainda na URL.
+3. **O filtro sobrevive ao reload** — o link que o operador manda por WhatsApp abre com a mesma fila.
+Para o caso 2 ter alvo estável, dois atributos entraram em produção: `data-envio-id` no cartão de
+entrega (`Envios.tsx`) e o `aria-label` do botão de ações do cartão (antes um botão só de ícone, sem
+nome acessível). A `FilterBar` passou a marcar o seletor de status com `data-filtro-status`, usado
+por todas as telas que herdam o componente.
+O spec roda nos quatro projetos do `playwright.config.ts` (chromium, firefox, webkit e
+mobile-chrome), então a mesma garantia vale no celular.
+## Executado — etapa 063 · a regra do modal e da rota
 `docs/adr/0018-modal-ou-rota.md` registra o critério: **diálogo** só para tarefa curta (confirmar, escolher,
 editar um campo, filtrar) e **rota com o identificador no endereço** para o que dura mais de um minuto,
 precisa ser compartilhado por link, é impresso ou tem mais de uma etapa. Diálogo nunca sobre diálogo, e o
 estado do diálogo continua vivendo na URL (`useDialogQueryParam`).
-
 A evidência que motivou a regra está no próprio ADR: `/entregas/:id`, `/coletas/:id` e `/ocorrencias/:id`
 já existem como rota (`src/lib/routes.ts:123,126,127`) enquanto o diálogo da mesma listagem também abre; e
 `MEEtiquetasPanel.tsx:301` e `CotacaoMultiCanal.tsx:1926` mantêm `DialogContent` de `max-w-4xl`, onde o
 operador passa minutos sem poder mandar o link para um colega.
-
 O índice `docs/adr/README.md` estava desatualizado (parava na 0007): passou a listar as 22 decisões do
 diretório, incluindo as duas ADRs 0017 de frentes diferentes.
-
 ## Executado parcialmente — etapa 106 · testes dos fluxos
-
 A etapa pede quatro casos por fluxo (avançar, voltar sem perder dado, sair com confirmação,
 retomar rascunho). O que já está coberto, verde, e o que resta:
-
 | Fluxo | Teste | Casos cobertos |
 | --- | --- | --- |
 | Agendar coleta | `src/components/coletas/PickupDialog.rascunho.test.tsx` (novo, 5) + `PickupDialog.test.tsx` + `PickupDialog.cobertura.test.tsx` | avançar (insert), sair com confirmação, retomar rascunho, "Começar de novo", digitação posterior volta a gravar, edição não anuncia rascunho |
 | Cotação multicanal | `src/pages/CotacaoMultiCanal.rascunho.test.tsx` (novo, 4) | digitar grava rascunho por usuário, reabrir avisa sem preencher sozinho, "Continuar de onde parei" repõe origem/destino, "Começar do zero" apaga |
 | Reset de senha | `src/pages/AprovacaoResetSenha.test.tsx` (novo, 3) | etapa atual visível, Rejeitar grava motivo e fecha, Cancelar não grava |
 | Conciliação | `src/pages/conciliacao/ConciliacaoList.test.tsx` | retomada só para rascunho/em andamento |
-
 Falta: conferência de coleta (`PickupConference`) e importação em massa não têm teste de página;
 os fluxos sem rascunho (MFA, onboarding) não precisam dos quatro casos.
