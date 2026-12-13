@@ -75,3 +75,6 @@ verify_jwt = false
 # x-internal-secret (INTERNAL_FN_SECRET) ou Bearer service_role
 [functions.health-probe]
 verify_jwt = false
+
+[functions.eventos-inbox]
+verify_jwt = false
