@@ -90,8 +90,9 @@ export default function RastreamentoRealTime() {
 
   const [originCoords, setOriginCoords] =
     useState<CoordenadaGeocodificada | null>(null);
-  const [destCoords, setDestCoords] =
-    useState<CoordenadaGeocodificada | null>(null);
+  const [destCoords, setDestCoords] = useState<CoordenadaGeocodificada | null>(
+    null,
+  );
   const [activeTab, setActiveTab] = useTabNaUrl(
     ["mapa", "historico"] as const,
     "mapa",
@@ -213,7 +214,6 @@ export default function RastreamentoRealTime() {
         label: "Última posição GPS",
         type: "truck",
         color: "#06b6d4",
-        heading: 45,
         popupHTML: `
           <div class="p-4 bg-black/95 border-2 border-primary/20 rounded-[1.5rem] shadow-2xl min-w-[240px]">
             <div class="flex items-center gap-3 mb-3">

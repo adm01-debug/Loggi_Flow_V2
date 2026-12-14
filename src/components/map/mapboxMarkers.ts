@@ -8,6 +8,16 @@ import type { MapMarker } from "./MapboxMap";
 
 type OrigemMarcador = { lat: number; lng: number; label?: string };
 
+/**
+ * Sem telemetria de rumo nao existe direcao: girar para 0 graus diria "norte"
+ * sem ninguem ter medido. So gira quando o dado vem preenchido e valido.
+ */
+function aplicarRumo(svg: SVGElement, heading: number | undefined) {
+  if (typeof heading === "number" && Number.isFinite(heading)) {
+    svg.style.transform = `rotate(${heading}deg)`;
+  }
+}
+
 export function criarMarcadorOrigem(
   originMarker: OrigemMarcador,
   mapa: maplibregl.Map,
@@ -81,7 +91,7 @@ export function criarElementoMarcador(mk: MapMarker): HTMLDivElement {
     const svgEl = el.querySelector("svg");
     if (svgEl) {
       svgEl.setAttribute("stroke", markerColor);
-      svgEl.style.transform = `rotate(${Number(mk.heading) || 0}deg)`;
+      aplicarRumo(svgEl, mk.heading);
     }
   } else {
     el.className = mk.isAnomaly ? "nexus-anomaly-pulse" : "";
