@@ -31,25 +31,6 @@ export function usePerformanceMonitor() {
       });
     });
 
-    // Observe First Input Delay (FID)
-    const fidObserver = new PerformanceObserver((entryList) => {
-      entryList.getEntries().forEach((entry) => {
-        const delay =
-          (entry as PerformanceEntry & { processingStart: number })
-            .processingStart - entry.startTime;
-        logRef.current({
-          severity: "info",
-          category: "performance_fid",
-          message: `FID detectado: ${delay.toFixed(2)}ms`,
-          metadata: {
-            metric: "FID",
-            value: delay,
-            name: entry.name,
-          },
-        });
-      });
-    });
-
     // Observe Cumulative Layout Shift (CLS)
     const clsObserver = new PerformanceObserver((entryList) => {
       let clsValue = 0;
@@ -113,7 +94,6 @@ export function usePerformanceMonitor() {
 
     try {
       lcpObserver.observe({ type: "largest-contentful-paint", buffered: true });
-      fidObserver.observe({ type: "first-input", buffered: true });
       clsObserver.observe({ type: "layout-shift", buffered: true });
       const opcoesInp: PerformanceObserverInit & {
         durationThreshold?: number;
@@ -129,7 +109,6 @@ export function usePerformanceMonitor() {
 
     return () => {
       lcpObserver.disconnect();
-      fidObserver.disconnect();
       clsObserver.disconnect();
       inpObserver.disconnect();
     };
