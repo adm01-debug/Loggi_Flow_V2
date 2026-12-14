@@ -96,6 +96,22 @@ export default function RastreamentoRealTime() {
     [allShipments, id],
   );
 
+  // MAP-16: a pagina publica (RastreamentoPublico) resolve o `code` por
+  // codigo_rastreamento ou nf_remessa (get_public_tracking). O `numero` e
+  // numero_entrega/numero_coleta e nao casa com essa busca, entao o link
+  // compartilhado abria a pagina publica vazia.
+  const codigoPublico = useMemo(
+    () => shipment?.codigoRastreamento || shipment?.nfRemessa || "",
+    [shipment],
+  );
+  const linkPublico = useMemo(
+    () =>
+      codigoPublico
+        ? `${window.location.origin}/rastrear?code=${encodeURIComponent(codigoPublico)}`
+        : "",
+    [codigoPublico],
+  );
+
   const { data: history, isLoading: loadingHistory } = useRecordHistory(
     shipment?.id || "",
     shipment?.tipo === "entrega" ? "entregas" : "coletas",
@@ -331,39 +347,47 @@ export default function RastreamentoRealTime() {
                 </DialogDescription>
               </DialogHeader>
               <div className="flex flex-col items-center gap-8 py-6">
-                <div className="p-6 bg-white rounded-[2rem] shadow-2xl border-4 border-primary/20 group relative overflow-hidden">
-                  <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <QRCodeSVG
-                    value={`${window.location.origin}/rastrear?code=${shipment.numero}`}
-                    size={200}
-                    level="H"
-                    includeMargin={false}
-                  />
-                </div>
-                <div className="w-full space-y-4">
-                  <div className="relative group">
-                    <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
-                    <div className="relative flex items-center gap-2 bg-muted/30 p-4 rounded-2xl border border-white/5">
-                      <Globe className="w-4 h-4 text-primary shrink-0" />
-                      <span className="flex-1 font-mono text-[10px] text-white/50 truncate">
-                        {window.location.origin}/rastrear?code={shipment.numero}
-                      </span>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8 hover:bg-primary/20"
-                        onClick={() => {
-                          navigator.clipboard.writeText(
-                            `${window.location.origin}/rastrear?code=${shipment.numero}`,
-                          );
-                          toast.success("Link Nexus copiado!");
-                        }}
-                      >
-                        <Copy className="w-4 h-4" />
-                      </Button>
+                {codigoPublico ? (
+                  <>
+                    <div className="p-6 bg-white rounded-[2rem] shadow-2xl border-4 border-primary/20 group relative overflow-hidden">
+                      <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <QRCodeSVG
+                        value={linkPublico}
+                        size={200}
+                        level="H"
+                        includeMargin={false}
+                      />
                     </div>
-                  </div>
-                </div>
+                    <div className="w-full space-y-4">
+                      <div className="relative group">
+                        <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <div className="relative flex items-center gap-2 bg-muted/30 p-4 rounded-2xl border border-white/5">
+                          <Globe className="w-4 h-4 text-primary shrink-0" />
+                          <span className="flex-1 font-mono text-[10px] text-white/50 truncate">
+                            {linkPublico}
+                          </span>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-8 w-8 hover:bg-primary/20"
+                            onClick={() => {
+                              navigator.clipboard.writeText(linkPublico);
+                              toast.success("Link Nexus copiado!");
+                            }}
+                          >
+                            <Copy className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-center text-[11px] font-medium uppercase leading-relaxed tracking-widest text-amber-400">
+                    Este embarque ainda nao tem codigo de rastreamento nem NF de
+                    remessa. A pagina publica procura por um dos dois, entao o
+                    link sairia vazio.
+                  </p>
+                )}
               </div>
             </DialogContent>
           </Dialog>
