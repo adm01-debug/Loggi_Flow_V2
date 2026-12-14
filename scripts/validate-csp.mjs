@@ -15,7 +15,15 @@ const REQUIRED = {
   'font-src': ['https://fonts.gstatic.com', "'self'"],
   'script-src': ["'self'"],
   // wss: Supabase Realtime (`.channel(...)`); cartocdn/arcgisonline/s3: estilos, tiles e relevo do maplibre-gl.
-  'connect-src': ["'self'", 'https://*.supabase.co', 'wss://*.supabase.co', 'https://*.cartocdn.com'],
+  // viacep.com.br: MECepAutoFill e o autofill de CEP da Rodonaves consultam o
+  // ViaCEP pelo navegador; sem o host aqui a CSP bloqueia o preenchimento.
+  'connect-src': [
+    "'self'",
+    'https://*.supabase.co',
+    'wss://*.supabase.co',
+    'https://*.cartocdn.com',
+    'https://viacep.com.br',
+  ],
   'img-src': ["'self'", 'data:', 'blob:', 'https://*.supabase.co', 'https://*.cartocdn.com'],
   'worker-src': ["'self'", 'blob:'],
 };

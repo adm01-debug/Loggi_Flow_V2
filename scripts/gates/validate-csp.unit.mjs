@@ -16,7 +16,7 @@ after(() => limpa(root));
 const BOA = [
   "default-src 'self'",
   "script-src 'self' https://*.supabase.co",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.cartocdn.com https://*.sentry.io",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.cartocdn.com https://*.sentry.io https://viacep.com.br",
   "img-src 'self' data: blob: https://*.supabase.co https://*.cartocdn.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
@@ -85,6 +85,7 @@ for (const [diretiva, token] of [
   ['connect-src', 'https://*.supabase.co'],
   ['connect-src', 'wss://*.supabase.co'],
   ['connect-src', 'https://*.cartocdn.com'],
+  ['connect-src', 'https://viacep.com.br'],
   ['img-src', 'data:'],
   ['img-src', 'blob:'],
   ['img-src', 'https://*.cartocdn.com'],
