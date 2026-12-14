@@ -12,12 +12,40 @@ export interface IntegrationStatus {
 export function useIntegrationValidation() {
   const [isValidating, setIsValidating] = useState(false);
   const [integrations, setIntegrations] = useState<IntegrationStatus[]>([
+    { name: "Supabase", status: "unknown" },
     { name: "Lalamove", status: "not_configured" },
     { name: "Mapa", status: "not_configured" },
     { name: "Bitrix24", status: "not_configured" },
     { name: "Rodonaves", status: "not_configured" },
     { name: "Melhor Envio", status: "not_configured" },
   ]);
+
+  const validateSupabase = useCallback(async (): Promise<IntegrationStatus> => {
+    try {
+      // Consulta real ao PostgREST: sem isso o cartao dizia "Conectado" apenas
+      // porque a tela abriu, sem nenhuma requisicao ter dado certo.
+      const { error } = await supabase
+        .from("user_notification_preferences")
+        .select("user_id", { head: true, count: "exact" });
+
+      if (error) {
+        return { name: "Supabase", status: "error", message: error.message };
+      }
+
+      return {
+        name: "Supabase",
+        status: "connected",
+        message: "Backend respondeu a consulta de verificacao",
+        lastCheck: new Date(),
+      };
+    } catch (e) {
+      return {
+        name: "Supabase",
+        status: "error",
+        message: (e as Error).message,
+      };
+    }
+  }, []);
 
   const validateLalamove = useCallback(async (): Promise<IntegrationStatus> => {
     try {
@@ -151,6 +179,7 @@ export function useIntegrationValidation() {
 
     try {
       const results = await Promise.all([
+        validateSupabase(),
         validateLalamove(),
         validateMapa(),
         validateBitrix24(),
@@ -174,6 +203,7 @@ export function useIntegrationValidation() {
       setIsValidating(false);
     }
   }, [
+    validateSupabase,
     validateLalamove,
     validateMapa,
     validateBitrix24,
@@ -190,16 +220,9 @@ export function useIntegrationValidation() {
 
         switch (name.toLowerCase()) {
           case "supabase":
-            // O cartao do Supabase usa o mesmo botao "Testar". Se a tela
-            // carregou, o cliente ja respondeu — nao existe credencial de
-            // usuario a validar aqui. Sem este case o clique caia no default
-            // e estourava "Unknown integration: supabase".
-            result = {
-              name: "Supabase",
-              status: "connected",
-              message: "Backend conectado (cliente Supabase carregado)",
-              lastCheck: new Date(),
-            };
+            // O cartao do Supabase usa o mesmo botao "Testar". O status agora
+            // vem de uma consulta real, e nao de "a tela abriu".
+            result = await validateSupabase();
             break;
           case "lalamove":
             result = await validateLalamove();
@@ -241,6 +264,7 @@ export function useIntegrationValidation() {
       }
     },
     [
+      validateSupabase,
       validateLalamove,
       validateMapa,
       validateBitrix24,

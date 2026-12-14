@@ -127,11 +127,11 @@ export function useNotificationPreferences() {
     },
   });
 
-  // Save all preferences
+  // Save all preferences — devolve a promessa para a tela só anunciar
+  // "salvo" depois que o banco respondeu.
   const savePreferences = useCallback(
-    (newPrefs: NotificationPreferences) => {
-      updateMutation.mutate(newPrefs);
-    },
+    (newPrefs: NotificationPreferences) =>
+      updateMutation.mutateAsync(newPrefs),
     [updateMutation],
   );
 
