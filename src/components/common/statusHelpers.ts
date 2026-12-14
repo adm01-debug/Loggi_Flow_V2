@@ -5,7 +5,7 @@ export type StatusType =
   | "pending" | "in_progress" | "completed" | "cancelled" | "error" | "warning"
   | "aguardando_producao" | "pronto_despacho" | "despachado" | "em_transito" | "saiu_entrega"
   | "entregue" | "finalizado" | "finalizada" | "ocorrencia" | "divergencia" | "atrasado"
-  | "solicitada" | "agendada" | "coletada" | "cancelada"
+  | "solicitada" | "chegou_expedicao" | "conferencia_ok"
   | "pendente" | "ativo" | "inativo";
 
 export interface StatusConfig {
@@ -34,9 +34,11 @@ export const statusConfigs: Record<StatusType, StatusConfig> = {
   divergencia: { label: "Divergência", variant: "secondary", className: "bg-warning/10 text-warning border-warning/20", icon: AlertTriangle },
   atrasado: { label: "Atrasado", variant: "destructive", className: "bg-destructive/10 text-destructive border-destructive/20", icon: Clock },
   solicitada: { label: "Solicitada", variant: "outline", className: "bg-muted/50 text-muted-foreground", icon: Clock },
-  agendada: { label: "Agendada", variant: "secondary", className: "bg-info/10 text-info border-info/20", icon: Clock },
-  coletada: { label: "Coletada", variant: "secondary", className: "bg-success/10 text-success border-success/20", icon: CheckCircle2 },
-  cancelada: { label: "Cancelada", variant: "secondary", className: "bg-muted text-muted-foreground", icon: XCircle },
+  // Etapa 001 do plano de coleta: os valores abaixo seguem o enum do banco
+  // (`coleta_status`). "Agendada", "Coletada" e "Cancelada" nunca existiram em
+  // `coletas.status` e faziam o badge cair no fallback cru do banco.
+  chegou_expedicao: { label: "Na Expedição", variant: "secondary", className: "bg-info/10 text-info border-info/20", icon: Package },
+  conferencia_ok: { label: "Conferida", variant: "secondary", className: "bg-success/10 text-success border-success/20", icon: CheckCircle2 },
   pendente: { label: "Pendente", variant: "secondary", className: "bg-warning/10 text-warning border-warning/20", icon: Clock },
   ativo: { label: "Ativo", variant: "secondary", className: "bg-success/10 text-success border-success/20", icon: CheckCircle2 },
   inativo: { label: "Inativo", variant: "secondary", className: "bg-muted text-muted-foreground", icon: XCircle },
@@ -61,12 +63,13 @@ export const statusOptions = {
     { value: "ocorrencia", label: "Ocorrência" },
   ],
   coletas: [
+    { value: "aguardando_liberacao", label: "Aguardando Liberação" },
     { value: "solicitada", label: "Solicitada" },
-    { value: "agendada", label: "Agendada" },
     { value: "em_transito", label: "Em Trânsito" },
-    { value: "coletada", label: "Coletada" },
+    { value: "chegou_expedicao", label: "Na Expedição" },
+    { value: "conferencia_ok", label: "Conferida" },
+    { value: "divergencia", label: "Divergência" },
     { value: "finalizada", label: "Finalizada" },
-    { value: "cancelada", label: "Cancelada" },
   ],
   fretesInternos: [
     { value: "pendente", label: "Pendente" },
