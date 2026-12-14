@@ -28,7 +28,7 @@ describe("useGeocoding", () => {
     await act(async () => {
       primeiro = await result.current.geocodeAddress("Av Paulista 1000");
     });
-    expect(primeiro).toEqual(RESPOSTA.data);
+    expect(primeiro).toEqual({ ...RESPOSTA.data, provedor: "openstreetmap" });
     expect(invoke).toHaveBeenCalledTimes(1);
 
     // segunda chamada do mesmo endereco nao vai na edge: vem do cache
@@ -36,7 +36,7 @@ describe("useGeocoding", () => {
     await act(async () => {
       segundo = await result.current.geocodeAddress("  AV PAULISTA 1000 ");
     });
-    expect(segundo).toEqual(RESPOSTA.data);
+    expect(segundo).toEqual({ ...RESPOSTA.data, provedor: "openstreetmap" });
     expect(invoke).toHaveBeenCalledTimes(1);
 
     act(() => result.current.clearCache());
@@ -79,6 +79,26 @@ describe("useGeocoding", () => {
       await result.current.geocodeAddress("Rua Dois 2");
     });
     expect(invoke).toHaveBeenCalledTimes(2);
+    act(() => result.current.clearCache());
+  });
+
+  it("descarta entrada de cache sem a trilha do contrato e refaz a consulta", async () => {
+    // Cache antigo (anterior ao contrato de provedor) nao tem provedor/obtido_em
+    window.localStorage.setItem(
+      "loggi-flow:geocoding-cache-v1",
+      JSON.stringify({
+        "rua sem trilha 9": { dados: { coordinates: { lat: 1, lng: 2 } } },
+      }),
+    );
+    vi.resetModules();
+    const { useGeocoding: useGeocodingNovo } = await import("./useGeocoding");
+    const { result } = renderHook(() => useGeocodingNovo());
+    let r;
+    await act(async () => {
+      r = await result.current.geocodeAddress("Rua Sem Trilha 9");
+    });
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(r).toEqual({ ...RESPOSTA.data, provedor: "openstreetmap" });
     act(() => result.current.clearCache());
   });
 
