@@ -12,6 +12,7 @@ import { PageSkeleton } from "@/components/ui/skeletons";
 import { WidgetErrorBoundary } from "@/components/common/WidgetErrorBoundary";
 import { SkipLinks } from "@/components/accessibility/SkipLinks";
 import { OfflineBanner } from "@/components/pwa/OfflineBanner";
+import { DrenarFilaOffline } from "@/components/pwa/DrenarFilaOffline";
 import { LevelUpModal } from "@/components/gamification/LevelUpModal";
 import { useUserPreferences } from "@/features/preferences";
 import { useTouchGestures } from "@/hooks/ui/useTouchGestures";
@@ -72,6 +73,7 @@ export function MainLayout({ children }: MainLayoutProps) {
     <div className="flex min-h-screen w-full bg-background">
       <SkipLinks />
       <OfflineBanner />
+      <DrenarFilaOffline />
       <ScrollRestoration />
 
       <aside
