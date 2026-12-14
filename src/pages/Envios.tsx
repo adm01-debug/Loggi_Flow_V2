@@ -9,6 +9,10 @@ import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { SortIcon } from "@/components/common/SortIcon";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  dispararWebhooksFrete,
+  EVENTO_ENTREGA_CRIADA,
+} from "@/lib/webhooksFrete";
 import type { Database } from "@/integrations/supabase/types";
 import {
   Send,
@@ -501,10 +505,25 @@ export default function Envios() {
         status: "aguardando_producao",
         numero_entrega: null,
       };
-      const { error } = await supabase
+      const { data: criadas, error } = await supabase
         .from("entregas")
-        .insert(corpo as unknown as EntregasInsert);
+        .insert(corpo as unknown as EntregasInsert)
+        .select("id, numero_entrega, transportadora_id")
+        .limit(1);
       if (error) throw error;
+
+      // Webhook `entrega.criada` da transportadora (aba Webhooks do cadastro).
+      for (const criada of criadas ?? []) {
+        void dispararWebhooksFrete(
+          EVENTO_ENTREGA_CRIADA,
+          {
+            entrega_id: criada.id,
+            numero_entrega: criada.numero_entrega,
+            status: "aguardando_producao",
+          },
+          criada.transportadora_id,
+        );
+      }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["entregas"] });

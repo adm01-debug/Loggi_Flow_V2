@@ -72,6 +72,10 @@ import { bloqueioDaCotacao } from "@/lib/rodonaves/coberturaEstados";
 import { lerOrigens, origemCompleta } from "@/lib/rodonaves/origens";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  dispararWebhooksFrete,
+  EVENTO_COTACAO_SOLICITADA,
+} from "@/lib/webhooksFrete";
+import {
   FATOR_CUBAGEM_POR_MODAL,
   montarPayloadCotacao,
   normalizarRespostaCotacao,
@@ -542,6 +546,18 @@ export default function CotacaoMultiCanal() {
       valor_cotado: cotacao.valor,
       prazo_dias: cotacao.prazoDias,
       observacoes: `Cotação API Braspress — modal ${modal === "A" ? "aéreo" : "rodoviário"}, ${detalhePeso}`,
+    });
+
+    // Webhook `cotacao.solicitada` (aba Webhooks do cadastro de transportadora).
+    void dispararWebhooksFrete(EVENTO_COTACAO_SOLICITADA, {
+      carrier: "braspress",
+      modal,
+      valor_cotado: cotacao.valor,
+      prazo_dias: cotacao.prazoDias,
+      cep_origem: cepOrigem,
+      cep_destino: cepDestino,
+      peso_kg: peso,
+      volumes: vol,
     });
   };
 
