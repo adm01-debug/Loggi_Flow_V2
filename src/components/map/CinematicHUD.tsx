@@ -1,6 +1,16 @@
 import { motion } from "framer-motion";
 import { Satellite, Navigation, Crosshair, Wifi } from "lucide-react";
 import { useIsMobile } from "@/hooks/common/useMediaQuery";
+import { cn } from "@/lib/utils";
+
+const rotuloDeSync = (isLiveData?: boolean, lastSync?: Date) => {
+  const hora = lastSync?.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  if (isLiveData) return hora ? `SYNC ${hora}` : "SEM_SYNC";
+  return hora ? `PARADO ${hora}` : "PARADO";
+};
 
 export function CinematicHUD({
   isLiveData,
@@ -32,36 +42,33 @@ export function CinematicHUD({
         <div className="flex items-center gap-2">
           <Satellite className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-cyan-500 animate-pulse" />
           <span className="text-[8px] sm:text-[9px] font-black text-white uppercase tracking-[0.1em] sm:tracking-[0.2em]">
-            {(() => {
-              if (!isLiveData) {
-                return "RESTORED";
-              }
-              return "GPS_ATIVO";
-            })()}
+            {isLiveData ? "GPS_ATIVO" : "SINAL_PARADO"}
           </span>
         </div>
         <div className="w-px h-3 sm:h-4 bg-white/10" />
         <div className="flex items-center gap-2">
           <Navigation className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-amber-500" />
+          {/*
+            Ficha UI-Index-08: o HUD mostrava "SINAL_OK" e "SIGNAL: NOMINAL"
+            fixos, sem nada medir sinal. Agora ele so informa o que o widget
+            sabe de fato: se ha dado ao vivo e quando foi a ultima sincronia.
+          */}
           <span className="text-[8px] sm:text-[9px] font-black text-white uppercase tracking-[0.1em] sm:tracking-[0.2em]">
-            {(() => {
-              if (!isLiveData) {
-                return lastSync?.toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                });
-              }
-              return "SINAL_OK";
-            })()}
+            {rotuloDeSync(isLiveData, lastSync)}
           </span>
         </div>
         {!isMobile && (
           <>
             <div className="w-px h-4 bg-white/10" />
             <div className="flex items-center gap-2">
-              <Wifi className="w-3.5 h-3.5 text-success" />
+              <Wifi
+                className={cn(
+                  "w-3.5 h-3.5",
+                  isLiveData ? "text-success" : "text-muted-foreground",
+                )}
+              />
               <span className="text-[9px] font-black text-white uppercase tracking-[0.2em]">
-                SIGNAL: NOMINAL
+                {isLiveData ? "DADO AO VIVO" : "SEM DADO AO VIVO"}
               </span>
             </div>
           </>
