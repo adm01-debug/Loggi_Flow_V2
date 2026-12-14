@@ -30,6 +30,11 @@ const OnboardingProgress = lazy(() =>
     default: m.OnboardingProgress,
   })),
 );
+const OnboardingChecklist = lazy(() =>
+  import("@/components/onboarding/OnboardingChecklist").then((m) => ({
+    default: m.OnboardingChecklist,
+  })),
+);
 const BrowserNotificationPrompt = lazy(() =>
   import("@/components/notifications/BrowserNotificationPrompt").then((m) => ({
     default: m.BrowserNotificationPrompt,
@@ -134,6 +139,10 @@ export function MainLayout({ children }: MainLayoutProps) {
         <BrowserNotificationPrompt />
         <KeyboardShortcutsHelp />
         <OnboardingWizard />
+        {/* Etapa 102 do plano de UX: o checklist era o unico passo do
+            onboarding que ficava so como export. Fica ao lado do assistente
+            e some sozinho quando o usuario conclui ou dispensa. */}
+        <OnboardingChecklist />
       </Suspense>
     </div>
   );
