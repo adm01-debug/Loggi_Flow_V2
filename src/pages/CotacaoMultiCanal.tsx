@@ -110,20 +110,67 @@ const CANAIS_AUTOMATICOS: CanalAutomatico[] = [
   // "credencial ausente" na lista de falhas — sem travar os demais canais.
   "Braspress",
 ];
+
+// Ficha UI-CotacaoMultiCanal-01: só estes quatro provedores têm integração
+// automática de preço. Preço de tabela (taxa fixa + valor por kg) não é resposta
+// de transportadora e não pode ser gravado como cotação de API.
+const PROVEDORES_INTEGRADOS: { provedor: CanalAutomatico; trecho: string }[] = [
+  { provedor: "Rodonaves", trecho: "rodonaves" },
+  { provedor: "Melhor Envio", trecho: "melhor envio" },
+  { provedor: "Lalamove", trecho: "lalamove" },
+  { provedor: "Braspress", trecho: "braspress" },
+];
+
+function provedorDaTransportadora(
+  carrier: TransportadoraComCanal,
+): CanalAutomatico | null {
+  const nomes = [
+    carrier.transportadora?.nome_fantasia,
+    carrier.transportadora?.razao_social,
+  ]
+    .filter((n): n is string => typeof n === "string" && n.length > 0)
+    .map((n) => n.toLowerCase());
+  const achado = PROVEDORES_INTEGRADOS.find((p) =>
+    nomes.some((n) => n.includes(p.trecho)),
+  );
+  return achado?.provedor ?? null;
+}
+
+/** Um serviço devolvido pelo Melhor Envio (contrato da API). */
+type CotacaoMelhorEnvio = {
+  name?: string;
+  price?: string | number;
+  delivery_range?: { max?: number };
+  delivery_time?: number;
+  error?: unknown;
+};
+
+/** O que o Blast conseguiu de cada transportadora: preço real ou só pedido. */
+type ResultadoCotacaoBlast = { id?: string; respondido: boolean };
+
 type StatusCanal = "aguardando" | "andamento" | "ok" | "falha";
 
-function notificarFimDoBlast(succeeded: number, total: number, falhas: number) {
-  if (falhas === 0) {
+// Ficha UI-CotacaoMultiCanal-03: registro criado não é resposta recebida. O
+// resumo separa quem mandou preço de quem só recebeu o pedido de cotação.
+function notificarFimDoBlast(
+  respondidas: number,
+  pendentes: number,
+  total: number,
+  falhas: number,
+) {
+  const aguardando =
+    pendentes > 0 ? ` ${pendentes} aguardam resposta por WhatsApp/e-mail.` : "";
+  if (falhas === 0 && respondidas + pendentes === total) {
     toast.success(
-      `Nexus Blast concluído! ${succeeded} de ${total} transportadora(s) responderam. Aguardando respostas das sem API.`,
+      `Nexus Blast concluído: ${respondidas} de ${total} transportadora(s) responderam com preço.${aguardando}`,
     );
-  } else if (succeeded === 0) {
+  } else if (respondidas === 0 && pendentes === 0) {
     toast.error(
       `Nexus Blast sem nenhuma cotação obtida: ${falhas} de ${total} transportadora(s) falharam.`,
     );
   } else {
     toast.warning(
-      `Nexus Blast concluído com falhas: ${succeeded} de ${total} responderam, ${falhas} falharam.`,
+      `Nexus Blast concluído: ${respondidas} de ${total} responderam com preço, ${falhas} falharam.${aguardando}`,
     );
   }
 }
@@ -294,7 +341,8 @@ export default function CotacaoMultiCanal() {
   >([]);
   // Etapa 098: resultado do Blast com os registros criados na cotação.
   const [blastConcluido, setBlastConcluido] = useState<{
-    sucesso: number;
+    respondidas: number;
+    pendentes: number;
     falhas: number;
     itens: { nome: string; cotacaoId?: string }[];
   } | null>(null);
@@ -379,7 +427,7 @@ export default function CotacaoMultiCanal() {
   // persistidas quando o provedor tem transportadora cadastrada: a coluna
   // transportadora_id é UUID NOT NULL com FK para transportadoras(id). Sem
   // transportadora cadastrada, a cotação não entra no banco e o operador é avisado.
-  const registrarCotacaoExterna = (
+  const registrarCotacaoExterna = async (
     disponiveis: TransportadoraComCanal[],
     dados: {
       nome: string;
@@ -387,7 +435,7 @@ export default function CotacaoMultiCanal() {
       prazo_dias: number | null;
       observacoes: string;
     },
-  ) => {
+  ): Promise<string | undefined> => {
     const alvo = disponiveis.find((c) =>
       [c.transportadora?.nome_fantasia, c.transportadora?.razao_social].some(
         (n) => n && n.toLowerCase().includes(dados.nome.toLowerCase()),
@@ -401,9 +449,9 @@ export default function CotacaoMultiCanal() {
             : ""
         } não registrada: nenhuma transportadora cadastrada corresponde a esse provedor.`,
       );
-      return;
+      return undefined;
     }
-    createCotacao.mutate({
+    const criada = await createCotacao.mutateAsync({
       transportadora_id: alvo.transportadora_id,
       canal: "api",
       origem_estado: origemEstado,
@@ -420,6 +468,7 @@ export default function CotacaoMultiCanal() {
       observacoes: dados.observacoes,
       status: "respondido",
     });
+    return (criada as { id?: string } | undefined)?.id;
   };
 
   // Ficha 05-02: ia com lat:0,lng:0 (meio do Atlântico) — a Lalamove cobra por
@@ -430,7 +479,7 @@ export default function CotacaoMultiCanal() {
     cepOrigem: string,
     cepDestino: string,
     disponiveis: TransportadoraComCanal[],
-  ) => {
+  ): Promise<string | undefined> => {
     const [geoOrigem, geoDestino] = await Promise.all([
       geocodeAddress(cepOrigem),
       geocodeAddress(cepDestino),
@@ -457,7 +506,7 @@ export default function CotacaoMultiCanal() {
     if (!res?.priceBreakdown) {
       throw new Error("A Lalamove não retornou preço");
     }
-    registrarCotacaoExterna(disponiveis, {
+    return registrarCotacaoExterna(disponiveis, {
       nome: "Lalamove",
       valor_cotado: parseFloat(res.priceBreakdown.total),
       prazo_dias: 1,
@@ -476,7 +525,7 @@ export default function CotacaoMultiCanal() {
     peso: number,
     valor: number,
     vol: number,
-  ) => {
+  ): Promise<string | undefined> => {
     const modal: ModalBraspress = modalBraspress === "A" ? "A" : "R";
     const origem = origemDaCotacao(origemEstado, lerOrigens());
     if (!origem) {
@@ -542,7 +591,7 @@ export default function CotacaoMultiCanal() {
     const detalhePeso = taxavel.pagaVolume
       ? `peso taxável ${taxavel.taxavel} kg (cubado ${taxavel.cubado} kg)`
       : `peso taxável ${taxavel.taxavel} kg`;
-    registrarCotacaoExterna(disponiveis, {
+    const registro = await registrarCotacaoExterna(disponiveis, {
       nome: "Braspress",
       valor_cotado: cotacao.valor,
       prazo_dias: cotacao.prazoDias,
@@ -560,6 +609,101 @@ export default function CotacaoMultiCanal() {
       peso_kg: peso,
       volumes: vol,
     });
+    return registro;
+  };
+
+  // Ficha UI-CotacaoMultiCanal-01: a cotação de um provedor integrado mora aqui.
+  // O Blast e o botão "cotar via API" da transportadora passam pelo mesmo
+  // caminho, então o valor gravado é sempre resposta da API, nunca tabela.
+  const cotarRodonaves = async (
+    disponiveis: TransportadoraComCanal[],
+    cepOrigem: string,
+    cepDestino: string,
+    peso: number,
+    vol: number,
+    valor: number,
+  ): Promise<string[]> => {
+    // Etapa 093: nao cotar destino que a RTE comprovadamente nao atende.
+    const cobertura = await rodonaves
+      .checkCoverageAsync({ cep: cepDestino })
+      .catch(() => null);
+    const bloqueio = bloqueioDaCotacao(cobertura, cepDestino);
+    if (bloqueio) throw new Error(bloqueio);
+
+    const res = await rodonaves.getQuotationAsync({
+      cepOrigem,
+      cepDestino,
+      peso,
+      volumes: vol,
+      valorMercadoria: valor,
+    });
+    if (!res?.data) throw new Error("A Rodonaves não retornou cotação");
+    const id = await registrarCotacaoExterna(disponiveis, {
+      nome: "Rodonaves",
+      valor_cotado: res.data.Valor ?? null,
+      prazo_dias: res.data.PrazoEntrega ?? null,
+      observacoes: "Cotação automática API Rodonaves",
+    });
+    return id ? [id] : [];
+  };
+
+  const cotarMelhorEnvio = async (
+    disponiveis: TransportadoraComCanal[],
+    cepOrigem: string,
+    cepDestino: string,
+    peso: number,
+  ): Promise<string[]> => {
+    const res: unknown = await melhorEnvio.calcularFrete.mutateAsync({
+      from: { postal_code: cepOrigem },
+      to: { postal_code: cepDestino },
+      volumes: [{ width: 20, height: 20, length: 20, weight: peso }],
+    });
+    if (!Array.isArray(res)) {
+      throw new Error("O Melhor Envio não retornou cotações");
+    }
+    const opcoes = (res as CotacaoMelhorEnvio[]).filter((o) => !o.error);
+    if (opcoes.length === 0) {
+      throw new Error("Nenhum serviço do Melhor Envio respondeu");
+    }
+    const criadas: string[] = [];
+    for (const option of opcoes) {
+      const id = await registrarCotacaoExterna(disponiveis, {
+        nome: "Melhor Envio",
+        valor_cotado: parseFloat(String(option.price ?? "0")),
+        prazo_dias: option.delivery_range?.max ?? option.delivery_time ?? null,
+        observacoes: `Melhor Envio — serviço: ${option.name}`,
+      });
+      if (id) criadas.push(id);
+    }
+    return criadas;
+  };
+
+  const cotarCanalAutomatico = async (
+    canal: CanalAutomatico,
+    disponiveis: TransportadoraComCanal[],
+  ): Promise<string[]> => {
+    const peso = parseFloat(pesoKg);
+    const valor = valorMercadoria ? parseFloat(valorMercadoria) : 0;
+    const vol = parseInt(volumes) || 1;
+    const cepOrigem = origemCep.replace(/\D/g, "");
+    const cepDestino = destinoCep.replace(/\D/g, "");
+    if (canal === "Rodonaves") {
+      return cotarRodonaves(
+        disponiveis,
+        cepOrigem,
+        cepDestino,
+        peso,
+        vol,
+        valor,
+      );
+    }
+    if (canal === "Melhor Envio") {
+      return cotarMelhorEnvio(disponiveis, cepOrigem, cepDestino, peso);
+    }
+    const id = await (canal === "Lalamove"
+      ? cotarLalamove(cepOrigem, cepDestino, disponiveis)
+      : cotarBraspress(cepOrigem, cepDestino, disponiveis, peso, valor, vol));
+    return id ? [id] : [];
   };
 
   // Etapas 095/096: dispara os canais automáticos um a um, guardando status e
@@ -576,12 +720,6 @@ export default function CotacaoMultiCanal() {
           (c !== "Braspress" || braspressPronta),
       );
     if (alvos.length === 0) return;
-
-    const peso = parseFloat(pesoKg);
-    const valor = valorMercadoria ? parseFloat(valorMercadoria) : 0;
-    const vol = parseInt(volumes) || 1;
-    const cepOrigem = origemCep.replace(/\D/g, "");
-    const cepDestino = destinoCep.replace(/\D/g, "");
 
     setStatusCanais((atual) => {
       const proximo = { ...atual };
@@ -601,69 +739,7 @@ export default function CotacaoMultiCanal() {
     await Promise.all(
       alvos.map(async (canal) => {
         try {
-          if (canal === "Rodonaves") {
-            // Etapa 093: nao cotar destino que a RTE comprovadamente nao atende.
-            const cobertura = await rodonaves
-              .checkCoverageAsync({ cep: cepDestino })
-              .catch(() => null);
-            const bloqueio = bloqueioDaCotacao(cobertura, cepDestino);
-            if (bloqueio) throw new Error(bloqueio);
-
-            const res = await rodonaves.getQuotationAsync({
-              cepOrigem,
-              cepDestino,
-              peso,
-              volumes: vol,
-              valorMercadoria: valor,
-            });
-            if (!res?.data) throw new Error("A Rodonaves não retornou cotação");
-            registrarCotacaoExterna(disponiveis, {
-              nome: "Rodonaves",
-              valor_cotado: res.data.Valor ?? null,
-              prazo_dias: res.data.PrazoEntrega ?? null,
-              observacoes: "Cotação automática API Rodonaves",
-            });
-          } else if (canal === "Melhor Envio") {
-            const res: unknown = await melhorEnvio.calcularFrete.mutateAsync({
-              from: { postal_code: cepOrigem },
-              to: { postal_code: cepDestino },
-              volumes: [{ width: 20, height: 20, length: 20, weight: peso }],
-            });
-            if (!Array.isArray(res)) {
-              throw new Error("O Melhor Envio não retornou cotações");
-            }
-            type MEOption = {
-              name?: string;
-              price?: string | number;
-              delivery_range?: { max?: number };
-              delivery_time?: number;
-              error?: unknown;
-            };
-            const opcoes = (res as MEOption[]).filter((o) => !o.error);
-            if (opcoes.length === 0) {
-              throw new Error("Nenhum serviço do Melhor Envio respondeu");
-            }
-            opcoes.forEach((option) => {
-              registrarCotacaoExterna(disponiveis, {
-                nome: "Melhor Envio",
-                valor_cotado: parseFloat(String(option.price ?? "0")),
-                prazo_dias:
-                  option.delivery_range?.max ?? option.delivery_time ?? null,
-                observacoes: `Melhor Envio — serviço: ${option.name}`,
-              });
-            });
-          } else if (canal === "Lalamove") {
-            await cotarLalamove(cepOrigem, cepDestino, disponiveis);
-          } else {
-            await cotarBraspress(
-              cepOrigem,
-              cepDestino,
-              disponiveis,
-              peso,
-              valor,
-              vol,
-            );
-          }
+          await cotarCanalAutomatico(canal, disponiveis);
           setStatusCanais((atual) => ({ ...atual, [canal]: "ok" }));
         } catch (e) {
           const mensagem = e instanceof Error ? e.message : String(e);
@@ -764,7 +840,7 @@ export default function CotacaoMultiCanal() {
   // Devolve o id da cotação criada (etapa 098: a tela de conclusão leva ao registro).
   const registrarCotacaoPendente = async (
     carrier: TransportadoraComCanal,
-    canal: "whatsapp" | "email",
+    canal: "whatsapp" | "email" | "api",
     pesoKgValue: number | undefined,
     observacoes: string,
   ) => {
@@ -846,9 +922,9 @@ export default function CotacaoMultiCanal() {
 
   const cotarOuRegistrar = async (
     carrier: TransportadoraComCanal,
-  ): Promise<string | undefined> => {
+  ): Promise<ResultadoCotacaoBlast> => {
     if (carrier.canal_cotacao === "api") {
-      return handleCotarAPI(carrier);
+      return handleCotarAPI(carrier, false);
     }
 
     if (carrier.canal_cotacao === "whatsapp") {
@@ -856,28 +932,37 @@ export default function CotacaoMultiCanal() {
       // de verdade pela Evolution. Sem isso, mantem o registro honesto: cotacao
       // pendente aguardando resposta manual da transportadora.
       if (conexaoEscolhida && paraWhatsappE164(carrier.whatsapp)) {
-        return enviarCotacaoWhatsappEmpresa(carrier);
+        return {
+          id: await enviarCotacaoWhatsappEmpresa(carrier),
+          respondido: false,
+        };
       }
-      return registrarCotacaoPendente(
-        carrier,
-        "whatsapp",
-        pesoKg ? parseFloat(pesoKg) : undefined,
-        "Nexus Blast: Aguardando RPA/WhatsApp",
-      );
+      return {
+        id: await registrarCotacaoPendente(
+          carrier,
+          "whatsapp",
+          pesoKg ? parseFloat(pesoKg) : undefined,
+          "Nexus Blast: Aguardando RPA/WhatsApp",
+        ),
+        respondido: false,
+      };
     }
 
     // Ficha 03-19: o registro dizia "Email Automático Enviado" sem mandar
     // nada. Com e-mail cadastrado e válido, manda de verdade; sem isso,
     // mantém o registro honesto de cotação pendente, como no WhatsApp acima.
     if (emailValido(carrier.email || "")) {
-      return enviarCotacaoPorEmail(carrier);
+      return { id: await enviarCotacaoPorEmail(carrier), respondido: false };
     }
-    return registrarCotacaoPendente(
-      carrier,
-      "email",
-      pesoKg ? parseFloat(pesoKg) : undefined,
-      "Nexus Blast: aguardando envio manual (sem e-mail cadastrado)",
-    );
+    return {
+      id: await registrarCotacaoPendente(
+        carrier,
+        "email",
+        pesoKg ? parseFloat(pesoKg) : undefined,
+        "Nexus Blast: aguardando envio manual (sem e-mail cadastrado)",
+      ),
+      respondido: false,
+    };
   };
 
   const handleNexusBlast = async () => {
@@ -896,10 +981,12 @@ export default function CotacaoMultiCanal() {
     cancelarBlastRef.current = false;
     toast.info("Iniciando Nexus Blast: Cotação Automatizada em Massa");
 
-    // `completed` mede andamento (a barra precisa chegar a 100%); `succeeded`
-    // mede quantas realmente voltaram. São números diferentes.
+    // `completed` mede andamento (a barra precisa chegar a 100%); `respondidas`
+    // mede quantas voltaram com preço e `pendentes` as que só receberam o
+    // pedido de cotação. São números diferentes.
     let completed = 0;
-    let succeeded = 0;
+    let respondidas = 0;
+    let pendentes = 0;
     const itens: { nome: string; cotacaoId?: string }[] = [];
     const falhas: { transportadora: string; mensagem: string }[] = [];
     const total = carriers.length;
@@ -912,11 +999,12 @@ export default function CotacaoMultiCanal() {
         carrier.transportadora?.nome_fantasia || "Transportadora",
       );
       try {
-        const cotacaoId = await cotarOuRegistrar(carrier);
-        succeeded++;
+        const resultado = await cotarOuRegistrar(carrier);
+        if (resultado.respondido) respondidas++;
+        else pendentes++;
         itens.push({
           nome: carrier.transportadora?.nome_fantasia || "Transportadora",
-          cotacaoId,
+          cotacaoId: resultado.id,
         });
       } catch (e) {
         console.error(
@@ -936,15 +1024,20 @@ export default function CotacaoMultiCanal() {
     setIsBlasting(false);
     setBlastItemAtual("");
     setBlastFalhas(falhas);
-    setBlastConcluido({ sucesso: succeeded, falhas: falhas.length, itens });
+    setBlastConcluido({
+      respondidas,
+      pendentes,
+      falhas: falhas.length,
+      itens,
+    });
 
     if (cancelarBlastRef.current) {
       toast.info(
-        `Nexus Blast cancelado: ${succeeded} de ${completed} enviados antes de parar, ${total - completed} não enviados.`,
+        `Nexus Blast cancelado: ${completed} de ${total} processadas antes de parar — ${respondidas} com preço, ${pendentes} aguardando resposta.`,
       );
       return;
     }
-    notificarFimDoBlast(succeeded, total, falhas.length);
+    notificarFimDoBlast(respondidas, pendentes, total, falhas.length);
   };
 
   const cancelarBlast = () => {
@@ -969,7 +1062,8 @@ export default function CotacaoMultiCanal() {
     cancelarBlastRef.current = false;
 
     let feitos = 0;
-    let ok = 0;
+    let respondidas = 0;
+    let pendentes = 0;
     const novosItens: { nome: string; cotacaoId?: string }[] = [];
     const novasFalhas: { transportadora: string; mensagem: string }[] = [];
     for (const carrier of alvo) {
@@ -978,11 +1072,12 @@ export default function CotacaoMultiCanal() {
         carrier.transportadora?.nome_fantasia || "Transportadora",
       );
       try {
-        const cotacaoId = await cotarOuRegistrar(carrier);
-        ok++;
+        const resultado = await cotarOuRegistrar(carrier);
+        if (resultado.respondido) respondidas++;
+        else pendentes++;
         novosItens.push({
           nome: carrier.transportadora?.nome_fantasia || "Transportadora",
-          cotacaoId,
+          cotacaoId: resultado.id,
         });
       } catch (e) {
         novasFalhas.push({
@@ -998,40 +1093,61 @@ export default function CotacaoMultiCanal() {
     setBlastItemAtual("");
     setBlastFalhas(novasFalhas);
     setBlastConcluido({
-      sucesso: ok,
+      respondidas,
+      pendentes,
       falhas: novasFalhas.length,
       itens: novosItens,
     });
-    notificarFimDoBlast(ok, alvo.length, novasFalhas.length);
+    notificarFimDoBlast(
+      respondidas,
+      pendentes,
+      alvo.length,
+      novasFalhas.length,
+    );
   };
 
-  const handleCotarAPI = async (carrier: TransportadoraComCanal) => {
+  // Ficha UI-CotacaoMultiCanal-01: o botão "cotar via API" não chamava API
+  // nenhuma — gravava `taxa_fixa + preco_por_kg*peso` como se fosse resposta da
+  // transportadora, e o operador negociava em cima de um preço inventado. Quem
+  // tem integração cota de verdade; quem não tem fica pendente, sem valor.
+  const handleCotarAPI = async (
+    carrier: TransportadoraComCanal,
+    avisar = true,
+  ): Promise<ResultadoCotacaoBlast> => {
     if (!pesoKg) {
       toast.error("Informe o peso para cotar via API");
-      return;
+      return { respondido: false };
     }
-    const valorCalculado =
-      (carrier.taxa_fixa || 0) +
-      (carrier.preco_por_kg || 0) * parseFloat(pesoKg);
-    const criada = await createCotacao.mutateAsync({
-      transportadora_id: carrier.transportadora_id,
-      canal: "api",
-      origem_estado: origemEstado,
-      origem_cidade: origemCidade || undefined,
-      destino_estado: destinoEstado,
-      destino_cidade: destinoCidade || undefined,
-      peso_kg: parseFloat(pesoKg),
-      volumes: parseInt(volumes),
-      valor_mercadoria: valorMercadoria
-        ? parseFloat(valorMercadoria)
-        : undefined,
-      valor_cotado: valorCalculado,
-      prazo_dias: carrier.prazo_dias,
-      observacoes:
-        "Cotação via Nexus Blast (API) — aguardando resposta da transportadora",
-      status: "pendente",
+    const provedor = provedorDaTransportadora(carrier);
+    if (provedor) {
+      const criadas = await cotarCanalAutomatico(provedor, carriers);
+      return { id: criadas[0], respondido: criadas.length > 0 };
+    }
+    const nome = carrier.transportadora?.nome_fantasia || "a transportadora";
+    const id = await registrarCotacaoPendente(
+      carrier,
+      "api",
+      parseFloat(pesoKg),
+      `Cotação via API solicitada — ${nome} não tem integração automática de preço`,
+    );
+    if (avisar) {
+      toast.warning(
+        `${nome} não tem integração automática: cotação registrada como pendente. Peça o valor por WhatsApp ou e-mail.`,
+      );
+    }
+    return { id, respondido: false };
+  };
+
+  // O clique no cartão não espera a resposta: falha da API vira aviso, não
+  // promessa rejeitada sem tratamento.
+  const handleCotarAPIDoTicket = (carrier: TransportadoraComCanal) => {
+    void handleCotarAPI(carrier).catch((e: unknown) => {
+      toast.error(
+        e instanceof Error
+          ? e.message
+          : "Falha ao cotar pela API da transportadora",
+      );
     });
-    return (criada as { id?: string } | undefined)?.id;
   };
 
   const handleCotarWhatsApp = (carrier: TransportadoraComCanal) => {
@@ -1432,7 +1548,8 @@ export default function CotacaoMultiCanal() {
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm">
               <CheckCircle2 className="h-4 w-4 text-primary" />
-              Nexus Blast concluído: {blastConcluido.sucesso} enviada(s) e{" "}
+              Nexus Blast concluído: {blastConcluido.respondidas} com preço,{" "}
+              {blastConcluido.pendentes} aguardando resposta e{" "}
               {blastConcluido.falhas} com falha
             </CardTitle>
           </CardHeader>
@@ -1824,7 +1941,7 @@ export default function CotacaoMultiCanal() {
               >
                 <CotacaoCarrierList
                   carriers={carriers}
-                  onCotarAPI={handleCotarAPI}
+                  onCotarAPI={handleCotarAPIDoTicket}
                   onCotarWhatsApp={handleCotarWhatsApp}
                   envioWhatsappPronto={!!conexaoEscolhida}
                   enviandoWhatsapp={sendCotacao.isPending}
