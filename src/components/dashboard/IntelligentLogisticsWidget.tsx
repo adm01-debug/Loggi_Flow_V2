@@ -41,6 +41,9 @@ export function IntelligentLogisticsWidget() {
   const navigate = useNavigate();
   const { healthScore, optimizations } = useLogisticsIntelligence();
   const { nexusScore } = useGamification();
+  // As barras do card seguem o mesmo numero exibido; antes eram 4 de 5 fixas
+  // independentemente do score.
+  const barrasDoScore = Math.round((nexusScore / 100) * 5);
 
   const getScoreColor = (score: number) => {
     if (score >= 90)
@@ -125,7 +128,7 @@ export function IntelligentLogisticsWidget() {
                             key={i}
                             className={cn(
                               "w-1 h-3 rounded-full",
-                              i <= 4
+                              i <= barrasDoScore
                                 ? "bg-primary shadow-[0_0_5px_rgba(234,56,76,0.5)]"
                                 : "bg-white/10",
                             )}
