@@ -131,6 +131,9 @@ export const rotas: RotaDoApp[] = [
   // Fora do shell
   { path: "/auth", label: "Entrar", publica: true },
   { path: "/rastrear", label: "Rastrear entrega", publica: true },
+  // Link direto que o cliente recebe (`/rastrear/<codigo>`): a tela lê o código
+  // do caminho, então o endereço precisa existir aqui para o registro fechar.
+  { path: "/rastrear/:trackingCode", label: "Rastrear entrega", publica: true },
   { path: "/reset-password", label: "Redefinir senha", publica: true },
 
   // Endereços descontinuados (etapa 183) — o mapa vive em src/lib/redirecionamentos.ts
