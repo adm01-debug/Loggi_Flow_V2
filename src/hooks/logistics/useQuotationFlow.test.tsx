@@ -17,6 +17,10 @@ vi.mock("@/hooks/logistics/useSmartCarrierSelection", () => ({
   useSmartCarrierSelection: () => ({ analyzeCarriers: vi.fn() }),
 }));
 
+vi.mock("@/hooks/auth/useAuth", () => ({
+  useAuth: () => ({ user: { id: "u1" } }),
+}));
+
 vi.mock("@/hooks/common/useLocalStorage", () => ({
   useLocalStorage: () => [[], vi.fn()],
 }));

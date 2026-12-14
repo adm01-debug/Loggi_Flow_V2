@@ -21,6 +21,10 @@ vi.mock("sonner", () => ({
   toast: { success: mocks.toastSuccess },
 }));
 
+vi.mock("@/hooks/auth/useAuth", () => ({
+  useAuth: () => ({ user: { id: "u1" } }),
+}));
+
 import { useQuotationFlow } from "@/hooks/logistics/useQuotationFlow";
 import type { CargoData } from "@/hooks/logistics/useQuotationFlow";
 import type { QuotationResult } from "@/hooks/logistics/useFreightQuotation";
@@ -180,7 +184,7 @@ describe("useQuotationFlow.calculate", () => {
     expect(result.current.history[0].data).toMatchObject({
       estado_destino: "SP",
     });
-    expect(window.localStorage.getItem("freight-history")).toContain("SP");
+    expect(window.localStorage.getItem("freight-history:u1")).toContain("SP");
   });
 
   it("nao marca preco anormal com menos de 3 resultados", async () => {
@@ -236,7 +240,7 @@ describe("useQuotationFlow.calculate", () => {
       results: [],
       date: "2026-01-01T00:00:00.000Z",
     }));
-    window.localStorage.setItem("freight-history", JSON.stringify(antigos));
+    window.localStorage.setItem("freight-history:u1", JSON.stringify(antigos));
     mocks.calculateQuotations.mockResolvedValueOnce([resultado("a", "SP", 1)]);
     const { result } = renderHook(() => useQuotationFlow());
 
@@ -302,7 +306,7 @@ describe("useQuotationFlow templates", () => {
     expect(salvo).toMatchObject({ nome: "Caixa padrao", data: carga });
     expect(typeof salvo.id).toBe("string");
     expect(salvo.id.length).toBeGreaterThan(0);
-    expect(window.localStorage.getItem("freight-cargo-templates")).toContain(
+    expect(window.localStorage.getItem("freight-cargo-templates:u1")).toContain(
       "Caixa padrao",
     );
 
