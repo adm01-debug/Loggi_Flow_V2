@@ -5,7 +5,14 @@ import {
 } from "@/hooks/logistics/useFreightQuotation";
 import { useSmartCarrierSelection } from "@/hooks/logistics/useSmartCarrierSelection";
 import { useLocalStorage } from "@/hooks/common/useLocalStorage";
+import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
+
+// Ficha UI-CotacaoFrete-03: templates e historico ficavam no localStorage sem
+// escopo de usuario — em maquina compartilhada, quem entrasse depois via o
+// que o anterior digitou. Agora a chave leva o id do usuario.
+const chaveDoUsuario = (base: string, userId?: string) =>
+  userId ? `${base}:${userId}` : `${base}:anonimo`;
 
 export interface CargoData {
   estado_destino: string;
@@ -38,20 +45,22 @@ export function useQuotationFlow() {
   );
   const [hasSearched, setHasSearched] = useState(false);
 
+  const { user } = useAuth();
+
   // Templates persistence
   const [templates, setTemplates] = useLocalStorage<CargoTemplate[]>(
-    "freight-cargo-templates",
+    chaveDoUsuario("freight-cargo-templates", user?.id),
     [],
   );
   // Favorites persistence
   const [favorites, setFavorites] = useLocalStorage<QuotationResult[]>(
-    "freight-favorites",
+    chaveDoUsuario("freight-favorites", user?.id),
     [],
   );
   // History
   const [history, setHistory] = useLocalStorage<
     Array<{ data: CargoData; results: QuotationResult[]; date: string }>
-  >("freight-history", []);
+  >(chaveDoUsuario("freight-history", user?.id), []);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const tabelasFrete = freightQuotation?.tabelasFrete || [];
