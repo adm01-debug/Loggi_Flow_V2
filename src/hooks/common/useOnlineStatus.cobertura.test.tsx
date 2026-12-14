@@ -7,6 +7,7 @@ import {
   useOfflineSync,
   useOnlineStatus,
 } from "./useOnlineStatus";
+import { enfileirar, removerDaFila } from "@/lib/filaPendencias";
 
 vi.mock("sonner", () => ({
   toast: {
@@ -204,7 +205,7 @@ describe("useOfflineSync", () => {
     window.localStorage.setItem("pendingOperations", "{nao-json");
     const { result } = renderHook(() => useOfflineSync());
     expect(result.current.pendingOperations).toEqual([]);
-    expect(window.localStorage.getItem("pendingOperations")).toBe("[]");
+    expect(window.localStorage.getItem("pendingOperations")).toBeNull();
   });
 
   it("queueOperation enfileira com id, tipo e persiste no localStorage", () => {
@@ -307,6 +308,41 @@ describe("useOfflineSync", () => {
     expect(toast.error).toHaveBeenCalledWith(
       "2 operações falharam na sincronização",
     );
+  });
+});
+
+describe("fila unica entre o hook e lib/filaPendencias", () => {
+  it("enfileirar fora do hook aparece no hook sem perder o que ja estava", () => {
+    mockUuids(["do-hook", "de-fora"]);
+    const { result } = renderHook(() => useOfflineSync());
+    act(() => {
+      result.current.queueOperation("update", "coleta", { n: 1 });
+    });
+    act(() => {
+      enfileirar("create", "ocorrencias", { n: 2 });
+    });
+
+    expect(result.current.pendingOperations.map((o) => o.id)).toEqual([
+      "do-hook",
+      "de-fora",
+    ]);
+    expect(result.current.pendingCount).toBe(2);
+    expect(
+      JSON.parse(window.localStorage.getItem("pendingOperations") ?? "[]"),
+    ).toHaveLength(2);
+  });
+
+  it("descartar pela tela de pendencias some do hook", () => {
+    mockUuids(["a", "b"]);
+    const { result } = renderHook(() => useOfflineSync());
+    act(() => {
+      result.current.queueOperation("create", "coleta", 1);
+      result.current.queueOperation("create", "ocorrencias", 2);
+    });
+    act(() => {
+      removerDaFila("a");
+    });
+    expect(result.current.pendingOperations.map((o) => o.id)).toEqual(["b"]);
   });
 });
 
