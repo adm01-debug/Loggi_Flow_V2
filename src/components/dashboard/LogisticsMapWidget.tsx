@@ -79,7 +79,7 @@ export function LogisticsMapWidget() {
     "all" | "entrega" | "coleta"
   >("all");
   const [showMission, setShowMission] = React.useState(false);
-  const [showHeatmap] = React.useState(false);
+  const [showHeatmap, setShowHeatmap] = React.useState(false);
   const [showPerformance, setShowPerformance] = React.useState(false);
   const [isExporting, setIsExporting] = React.useState(false);
   const [showAnomalies, setShowAnomalies] = React.useState(false);
@@ -592,6 +592,25 @@ export function LogisticsMapWidget() {
                         </button>
                       ))}
                     </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-[8px] font-bold text-white/40 uppercase tracking-widest">
+                      Camadas de Mapa
+                    </p>
+                    <button
+                      onClick={() => setShowHeatmap(!showHeatmap)}
+                      aria-pressed={showHeatmap}
+                      className={cn(
+                        "w-full flex items-center gap-2 p-2 rounded-xl border text-[8px] font-black uppercase transition-all",
+                        showHeatmap
+                          ? "bg-primary/20 border-primary text-primary"
+                          : "bg-white/5 border-white/5 text-white/40 hover:text-white/60",
+                      )}
+                    >
+                      <Activity className="w-3 h-3" />
+                      Mapa de calor
+                    </button>
                   </div>
                 </div>
               </motion.div>
