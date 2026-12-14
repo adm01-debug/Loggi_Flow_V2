@@ -71,6 +71,13 @@ UPSTASH_REDIS_REST_TOKEN|
 VAPID_SUBJECT|mailto: ou URL do site, usado por push-send
 VAPID_PUBLIC_KEY|chave publica VAPID
 VAPID_PRIVATE_KEY|chave privada VAPID (segredo)
+# ── Barramento de eventos ──
+# Contrato e registro: supabase/functions/_shared/promo-tarefas/ (contratos/registro.json)
+PROMO_EVENTOS_CRON_SECRET|x-cron-secret do cron que chama eventos-despachante (openssl rand -hex 32)
+PROMO_EVENTOS_WEBHOOK_SECRETS|HMAC do eventos-inbox; varias chaves separadas por virgula para rotacao
+PROMO_EVENTOS_CONTRATO|opcional; off (padrao) | avisar | exigir contra os contratos registrados
+PROMO_EVENTOS_ENVELOPE|opcional; v1 (padrao) | v2 passa a cobrar correlacao_id
+PROMO_EVENTOS_ASSINATURA|opcional; estrito (padrao) | transicao aceita emissor que assina so o corpo
 # ── Plataforma ──
 INTERNAL_FN_SECRET|header x-internal-secret dos crons; o MESMO valor do vault (ver scripts/ops/pos_deploy_functions.sql)
 ALLOWED_ORIGINS|opcional; origens CORS separadas por virgula (padrao *)
