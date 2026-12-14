@@ -13,7 +13,7 @@ function trechoDoAlerta(): string {
   return src.slice(inicio, src.indexOf("}", fim) + 1);
 }
 
-describe("ingest-biosync: aviso crítico pelo WhatsApp (substitui o Bitrix24)", () => {
+describe("ingest-biosync: aviso crítico pelo WhatsApp interno (Zapp Web V2)", () => {
   it("usa o helper com tempo limite e não tem fetch cru", () => {
     expect(src).not.toMatch(/await fetch\(/);
     expect(src).toContain(
@@ -24,32 +24,24 @@ describe("ingest-biosync: aviso crítico pelo WhatsApp (substitui o Bitrix24)", 
     );
   });
 
-  it("não chama mais a edge do Bitrix24", () => {
-    expect(src).not.toContain("bitrix24-integration");
-    expect(src).not.toContain('action: "notify_alert"');
+  it("não depende mais do Bitrix24", () => {
+    expect(src).not.toMatch(/bitrix/i);
   });
 
-  it("envia a mensagem crítica pela ação send_custom do WhatsApp", () => {
+  it("manda o batimento crítico pelo canal interno", () => {
     const trecho = trechoDoAlerta();
-    expect(trecho).toContain('action: "send_custom"');
-    expect(trecho).toContain("CRITICAL HEART RATE: ${heart_rate} BPM");
-    expect(trecho).toContain("vehicle_id");
-    expect(trecho).toContain("driver_id");
+    expect(trecho).toContain('action: "send_internal_alert"');
+    expect(trecho).toContain('template: "biometria_critica"');
+    expect(trecho).toContain("BPM: *${heart_rate}*");
+    expect(trecho).toContain("Veículo: *${vehicle_id}*");
+    expect(trecho).toContain("Motorista: *${driver_id || \"N/A\"}*");
   });
 
-  it("destino vem do secret OPS_ALERT_WHATSAPP", () => {
-    expect(src).toContain('Deno.env.get("OPS_ALERT_WHATSAPP")');
-    expect(src).toContain("phone: destino");
-    // Sem o secret o alerta não pode virar uma chamada com telefone vazio.
+  it("falha do envio só registra o motivo, sem lançar e sem batimento no log", () => {
     expect(src).toMatch(
-      /if \(!destino\) \{\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*log\.error\("Alerta critico sem destino: OPS_ALERT_WHATSAPP ausente"/,
+      /if \(!aviso\.ok\) \{\s*log\.error\("Failed to send critical biometry alert:", \{\s*reason: aviso\.reason,\s*\}\);\s*\}/,
     );
-  });
-
-  it("falha do envio só registra o motivo, sem lançar", () => {
-    expect(src).toMatch(
-      /if \(!aviso\.ok\) \{\s*log\.error\("Falha ao avisar WhatsApp:", \{ reason: aviso\.reason \}\);\s*\}/,
-    );
+    expect(src).not.toContain("Failed to send critical biometry alert: ${heart_rate}");
   });
 
   it("a resposta de sucesso continua sendo a telemetria gravada", () => {
@@ -58,6 +50,10 @@ describe("ingest-biosync: aviso crítico pelo WhatsApp (substitui o Bitrix24)", 
       "return new Response(JSON.stringify(telemetry)",
     );
     expect(posResposta).toBeGreaterThan(posAlerta);
-    expect(src.slice(posAlerta, posResposta)).not.toContain("throw ");
+    const entreAlertaEResposta = src.slice(posAlerta, posResposta);
+    expect(entreAlertaEResposta).toContain(
+      'log.error("Failed to send critical biometry alert:", {',
+    );
+    expect(entreAlertaEResposta).not.toContain("throw ");
   });
 });

@@ -552,8 +552,9 @@ async function sendReportEmail(
 }
 
 /**
- * Etapa 172: o resumo da expedicao tambem vai por WhatsApp, para o numero
- * operacional em `WHATSAPP_OPERACIONAL_EXPEDICAO` (DDI + DDD, so digitos).
+ * Etapa 172: o resumo da expedicao tambem vai por WhatsApp, para o contato e os
+ * grupos de trabalho configurados no canal interno (`WHATSAPP_INTERNO_DESTINO`,
+ * `WHATSAPP_OPERACIONAL_EXPEDICAO` e `WHATSAPP_INTERNO_GRUPOS`).
  *
  * Sem secret, sem mensagem (dia vazio) ou com a Evolution fora, o envio e
  * pulado: o resumo e conveniencia e nunca pode derrubar o e-mail que ja saiu.
@@ -562,14 +563,18 @@ async function sendReportEmail(
 async function enviarResumoPorWhatsApp(report: any): Promise<boolean> {
   if (report?.type !== "expedicao_diaria") return false;
   const mensagem = typeof report?.mensagem === "string" ? report.mensagem : null;
-  const telefone = Deno.env.get("WHATSAPP_OPERACIONAL_EXPEDICAO");
-  if (!mensagem || !telefone) return false;
+  // O destino agora vem do canal interno do Zapp (`WHATSAPP_INTERNO_DESTINO`
+  // e `WHATSAPP_INTERNO_GRUPOS`), resolvido dentro da whatsapp-notification.
+  if (!mensagem) return false;
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return false;
 
   try {
+    // Etapa 172 + 14/12/2026: o resumo da expedicao vai pelo canal interno do
+    // Zapp Web V2 (contato e grupos de trabalho), o mesmo de todo aviso aos
+    // colaboradores da Promo Brindes.
     const res = await safeFetch(`${supabaseUrl}/functions/v1/whatsapp-notification`, {
       method: "POST",
       headers: {
@@ -577,8 +582,7 @@ async function enviarResumoPorWhatsApp(report: any): Promise<boolean> {
         Authorization: `Bearer ${serviceKey}`,
       },
       body: JSON.stringify({
-        action: "send_custom",
-        phone: telefone,
+        action: "send_internal_alert",
         template: "resumo_expedicao_diario",
         variables: { message: mensagem },
       }),

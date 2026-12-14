@@ -10,6 +10,7 @@ import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
+import { invokeFunction } from "../_shared/invokeFunction.ts";
 
 interface SecurityEventRequest {
   user_id?: string;
@@ -180,6 +181,24 @@ serve(async (req: Request) => {
           if (r.status === "rejected")
             log.error("Alert dispatch failed", { reason: String(r.reason) });
           else void r.value.text();
+        });
+      }
+
+      // Canal unico de aviso aos colaboradores da Promo Brindes (WhatsApp da
+      // empresa / Zapp Web V2): contato operacional e grupos de trabalho.
+      const avisoInterno = await invokeFunction("whatsapp-notification", {
+        action: "send_internal_alert",
+        template: "seguranca_critica",
+        variables: {
+          message:
+            `🚨 *LogiFlow — Evento crítico de segurança*\n\n` +
+            `Tipo: *${event.event_type}*\n${event.description}\n` +
+            `IP: ${ipAddress ?? "n/a"}\nUsuário: ${event.user_id ?? "anônimo"}`,
+        },
+      });
+      if (!avisoInterno.ok) {
+        log.error("Alerta de segurança não enviado ao WhatsApp interno", {
+          reason: avisoInterno.reason,
         });
       }
     }
