@@ -19,7 +19,9 @@ const LINHAS = RUNBOOK.split('\n');
 const PROJ = /project_id = "(\w+)"/.exec(ler('supabase', 'config.toml'))[1];
 
 const POR_SEGREDO = ['resend-email', 'predict-delays-scheduled'];
-const POR_USUARIO = ['evolution-whatsapp', 'melhor-envio-api', 'log-security-event'];
+const POR_USUARIO = ['evolution-whatsapp', 'melhor-envio-api'];
+// Aceita usuário autenticado E x-internal-secret: o segredo interno é o que libera severity = critical.
+const POR_USUARIO_OU_SEGREDO = ['log-security-event'];
 
 describe('pos_deploy_functions.sql confere com o repositório', () => {
   test('é só comentário: colar no SQL editor não executa nada', () => {
@@ -39,7 +41,8 @@ describe('pos_deploy_functions.sql confere com o repositório', () => {
       assert.ok(fs.existsSync(path.join(RAIZ, 'supabase', 'functions', fn, 'index.ts')), `function ${fn} não existe`);
       assert.match(toml, new RegExp(`\\[functions\\.${fn}\\]\\s*\\nverify_jwt = false`), `${fn} sem verify_jwt = false`);
     }
-    for (const fn of [...POR_SEGREDO, ...POR_USUARIO]) assert.ok(RUNBOOK.includes(fn), `runbook não cita ${fn}`);
+    for (const fn of [...POR_SEGREDO, ...POR_USUARIO, ...POR_USUARIO_OU_SEGREDO])
+      assert.ok(RUNBOOK.includes(fn), `runbook não cita ${fn}`);
   });
 
   test('a auth descrita é a do código: segredo interno x usuário', () => {
@@ -52,6 +55,11 @@ describe('pos_deploy_functions.sql confere com o repositório', () => {
       const src = ler('supabase', 'functions', fn, 'index.ts');
       assert.match(src, /require(User|Role)\(req/, `${fn} não autentica usuário (requireUser/requireRole)`);
       assert.ok(!/requireInternalSecret/.test(src), `${fn} passou a aceitar x-internal-secret: atualize o runbook`);
+    }
+    for (const fn of POR_USUARIO_OU_SEGREDO) {
+      const src = ler('supabase', 'functions', fn, 'index.ts');
+      assert.match(src, /require(User|Role)\(req/, `${fn} não autentica usuário (requireUser/requireRole)`);
+      assert.match(src, /requireInternalSecret\(req\)/, `${fn} deixou de aceitar x-internal-secret`);
     }
     const auth = ler('supabase', 'functions', '_shared', 'auth.ts');
     assert.match(auth, /Deno\.env\.get\("INTERNAL_FN_SECRET"\)/);
