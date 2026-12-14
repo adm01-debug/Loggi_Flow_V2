@@ -66,6 +66,16 @@ export function useDashboardMetrics() {
         throw error;
       }
 
+      // Atrasada é coleta pendente com a data prevista já vencida. Antes o painel
+      // calculava 10% das pendentes, número inventado apresentado como medição.
+      const { count: coletasAtrasadas } = await supabase
+        .from("coletas")
+        .select("id", { count: "exact", head: true })
+        .is("deleted_at", null)
+        .in("status", ["aguardando_liberacao", "solicitada"])
+        .not("data_prevista_coleta", "is", null)
+        .lt("data_prevista_coleta", new Date().toISOString());
+
       const data = rpcData as {
         totalColetas: number;
         coletasPendentes: number;
@@ -102,14 +112,11 @@ export function useDashboardMetrics() {
           data.totalEntregas > 0
             ? (data.entregasComOcorrencia / data.totalEntregas) * 100
             : 0,
-        taxaEntregaNoPrazo: data.otifRate || 92, // Use OTIF as proxy or real metric
-        tempoMedioColeta: avgCollectionTime.data || 36, // To be implemented with real historical data
+        taxaEntregaNoPrazo: data.otifRate ?? 0,
+        tempoMedioColeta: avgCollectionTime.data ?? 0,
         alertasCriticos:
           (data.coletasComDivergencia || 0) + (data.entregasComOcorrencia || 0),
-        coletasAtrasadas:
-          data.coletasPendentes > 5
-            ? Math.floor(data.coletasPendentes * 0.1)
-            : 0, // Predictive fallback
+        coletasAtrasadas: coletasAtrasadas ?? 0,
         divergenciasAltas: data.coletasComDivergencia || 0,
       } as DashboardMetrics;
     },
