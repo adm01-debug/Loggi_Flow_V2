@@ -305,16 +305,31 @@ export function useConciliacao() {
         conciliado_por: string | undefined;
       }[] = [];
 
+      // Uma entrega do sistema casa com um item só: reaproveitar a mesma entrega
+      // em dois lançamentos concilia fatura errada e fecha o mês com valor errado.
+      const entregasUsadas = new Set<string>();
+      // Valor só decide quando aponta para uma entrega única: dois lançamentos de
+      // mesmo valor não dizem qual entrega é qual, então o item fica pendente.
+      const casarEntrega = (item: {
+        valor: number;
+        referencia_externa: string | null;
+      }) => {
+        const referencia = (item.referencia_externa || "").trim().toLowerCase();
+        const livres = entregasSistema.filter((e) => !entregasUsadas.has(e.id));
+        const porReferencia = referencia
+          ? livres.filter((e) => e.numero.toLowerCase().includes(referencia))
+          : [];
+        const porValor = livres.filter(
+          (e) => Math.abs(e.valor - item.valor) < 0.01,
+        );
+        const candidatos = porReferencia.length > 0 ? porReferencia : porValor;
+        if (candidatos.length !== 1) return null;
+        entregasUsadas.add(candidatos[0].id);
+        return candidatos[0];
+      };
+
       for (const item of items) {
-        const matchingEntrega = entregasSistema.find((e) => {
-          const refMatch =
-            item.referencia_externa &&
-            e.numero
-              .toLowerCase()
-              .includes(item.referencia_externa.toLowerCase());
-          const valorMatch = Math.abs(e.valor - item.valor) < 0.01;
-          return refMatch || valorMatch;
-        });
+        const matchingEntrega = casarEntrega(item);
 
         if (matchingEntrega) {
           const diferenca = item.valor - matchingEntrega.valor;
