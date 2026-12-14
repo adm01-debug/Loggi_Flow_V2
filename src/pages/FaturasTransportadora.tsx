@@ -59,6 +59,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { formatCurrency } from "@/lib/formatters";
 import { readSheetRows } from "@/lib/conciliacaoImport";
 import { baixarModeloItens } from "@/lib/faturas/planilhaImport";
@@ -355,11 +356,12 @@ export default function FaturasTransportadora() {
 
   const excluirFatura = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("faturas_transportadora")
-        .update({ deleted_at: new Date().toISOString() })
+        .update({ deleted_at: new Date().toISOString() }, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Remover a fatura");
     },
     onSuccess: () => {
       toast.success("Fatura removida");
@@ -378,11 +380,12 @@ export default function FaturasTransportadora() {
       id: string;
       status: StatusFatura;
     }) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("faturas_transportadora")
-        .update({ status })
+        .update({ status }, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Mudar o status da fatura");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["faturas-transportadora"] });
@@ -419,12 +422,13 @@ export default function FaturasTransportadora() {
       const { error } = await supabase.from("itens_fatura").insert(resolvidos);
       if (error) throw error;
 
-      const { error: erroStatus } = await supabase
+      const { error: erroStatus, count } = await supabase
         .from("faturas_transportadora")
-        .update({ status: "em_conferencia" })
+        .update({ status: "em_conferencia" }, { count: "exact" })
         .eq("id", faturaId)
         .in("status", ["recebida", "em_conferencia"]);
       if (erroStatus) throw erroStatus;
+      assertGravou(count, "Importar os CT-es da fatura");
 
       return resolvidos.length;
     },
@@ -473,11 +477,12 @@ export default function FaturasTransportadora() {
 
   const marcarItem = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: StatusItem }) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("itens_fatura")
-        .update({ status })
+        .update({ status }, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Marcar o CT-e");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["faturas-transportadora"] });
