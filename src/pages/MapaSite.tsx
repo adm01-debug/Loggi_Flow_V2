@@ -7,9 +7,11 @@ import { Input } from "@/components/ui/input";
 import {
   adminItems,
   gamificationItems,
+  itensVisiveis,
   menuSections,
   type MenuItem,
 } from "@/components/layout/menuSections";
+import { useAuth } from "@/hooks/auth/useAuth";
 import { cn } from "@/lib/utils";
 
 interface Grupo {
@@ -33,13 +35,23 @@ function normalizar(texto: string): string {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
+// Mesma permissao da sidebar: item adminOnly e a secao Administracao so para admin.
+function gruposDoPapel(isAdmin: boolean): Grupo[] {
+  return gruposBase
+    .filter((g) => isAdmin || g.id !== "admin")
+    .map((g) => ({ ...g, itens: itensVisiveis(g.itens, isAdmin) }))
+    .filter((g) => g.itens.length > 0);
+}
+
 export default function MapaSite() {
+  const { isAdmin } = useAuth();
   const [busca, setBusca] = useState("");
   const termo = normalizar(busca.trim());
 
   const grupos = useMemo(() => {
-    if (!termo) return gruposBase;
-    return gruposBase
+    const visiveis = gruposDoPapel(isAdmin);
+    if (!termo) return visiveis;
+    return visiveis
       .map((g) => ({
         ...g,
         itens: g.itens.filter(
@@ -50,7 +62,7 @@ export default function MapaSite() {
         ),
       }))
       .filter((g) => g.itens.length > 0);
-  }, [termo]);
+  }, [termo, isAdmin]);
 
   const total = grupos.reduce((acc, g) => acc + g.itens.length, 0);
 
