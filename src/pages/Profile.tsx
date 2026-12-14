@@ -21,6 +21,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { useGamification } from "@/hooks/gamification/useGamification";
 import { useImageUpload } from "@/hooks/data/useImageUpload";
 import { supabase } from "@/integrations/supabase/client";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { toast } from "sonner";
 
 export default function Profile() {
@@ -75,11 +76,12 @@ export default function Profile() {
     if (!user) return;
     setSaving(true);
     try {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("profiles")
-        .update({ full_name: form.full_name })
+        .update({ full_name: form.full_name }, { count: "exact" })
         .eq("id", user.id);
       if (error) throw error;
+      assertGravou(count, "Salvar o perfil");
       // Ficha 04-03: telefone nao tem coluna em profiles (so full_name,
       // avatar_url, cargo) — vive em user_metadata, igual full_name ja
       // vivia antes de ganhar a coluna. Sem isto o campo era editavel e
@@ -134,13 +136,20 @@ export default function Profile() {
         pathPrefix: user.id,
         signed: true,
       });
-      if (result) {
-        await supabase
-          .from("profiles")
-          .update({ avatar_url: result.url })
-          .eq("id", user.id);
-        toast.success("Avatar atualizado!");
+      if (!result) {
+        // uploadImage ja avisa o motivo; nao seguir para "Avatar atualizado!"
+        // quando nao houve imagem enviada.
+        return;
       }
+      const { error, count } = await supabase
+        .from("profiles")
+        .update({ avatar_url: result.url }, { count: "exact" })
+        .eq("id", user.id);
+      if (error || count === 0) {
+        toast.error("A imagem foi enviada, mas o avatar nao pode ser gravado no perfil.");
+        return;
+      }
+      toast.success("Avatar atualizado!");
     }
   };
 

@@ -22,6 +22,7 @@ import { GeoBlockingAttemptsLog } from "./GeoBlockingAttemptsLog";
 import { GeoBlockingRulesList } from "./GeoBlockingRulesList";
 import { useGeoBlockingRules } from "@/hooks/security/useGeoBlockingRules";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 const COUNTRIES = [
   { code: "BR", name: "Brasil" }, { code: "US", name: "Estados Unidos" }, { code: "PT", name: "Portugal" },
@@ -127,8 +128,9 @@ export function GeoBlockingPanel() {
   const updateModeMutation = useMutation({
     mutationFn: async (mode: string) => {
       if (blockingSettings?.id) {
-        const { error } = await supabase.from("geo_blocking_settings").update({ mode, default_action: mode === "whitelist" ? "block" : "allow" }).eq("id", blockingSettings.id);
+        const { error, count } = await supabase.from("geo_blocking_settings").update({ mode, default_action: mode === "whitelist" ? "block" : "allow" }, { count: "exact" }).eq("id", blockingSettings.id);
         if (error) throw error;
+        assertGravou(count, "Salvar o modo de bloqueio");
       } else {
         const { error } = await supabase.from("geo_blocking_settings").insert({ mode, default_action: mode === "whitelist" ? "block" : "allow" });
         if (error) throw error;
@@ -175,8 +177,9 @@ export function GeoBlockingPanel() {
 
   const toggleCountryMutation = useMutation({
     mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) => {
-      const { error } = await supabase.from("geo_access_rules").update({ is_active: isActive }).eq("id", id);
+      const { error, count } = await supabase.from("geo_access_rules").update({ is_active: isActive }, { count: "exact" }).eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Mudar o status do país");
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["geo-access-rules"] }); toast.success("Status atualizado"); },
     onError: (error: Error) => toast.error("Erro ao atualizar: " + error.message),
@@ -184,8 +187,9 @@ export function GeoBlockingPanel() {
 
   const deleteCountryMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("geo_access_rules").delete().eq("id", id);
+      const { error, count } = await supabase.from("geo_access_rules").delete({ count: "exact" }).eq("id", id);
       if (error) throw error;
+      assertGravou(count, "Remover o país da whitelist");
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["geo-access-rules"] }); toast.success("País removido da whitelist"); setDeleteConfirmId(null); },
     onError: (error: Error) => toast.error("Erro ao remover: " + error.message),
