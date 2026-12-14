@@ -17,6 +17,20 @@ import { requireUser } from "../_shared/auth.ts";
 const LALAMOVE_SANDBOX_URL = "https://rest.sandbox.lalamove.com";
 const LALAMOVE_PRODUCTION_URL = "https://rest.lalamove.com";
 
+/**
+ * MAP-14: o texto cru da Lalamove era devolvido ao navegador em `error: message`
+ * (a tela so mostra um toast generico, entao nao havia ganho nenhum). Agora o
+ * detalhe do parceiro fica no log do servidor e o cliente recebe uma mensagem
+ * estavel, sem status HTTP, id interno nem mensagem de validacao deles.
+ */
+class ErroDeParceiro extends Error {
+  constructor(
+    message: string,
+    readonly detalhe: string,
+  ) {
+    super(message);
+  }
+}
 // Generate HMAC-SHA256 signature for Lalamove API using Web Crypto API
 async function generateSignature(
   secret: string,
@@ -168,8 +182,13 @@ serve(async (req) => {
           );
 
           if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || "Failed to get order details");
+            const errorData = await response.json().catch(() => ({}));
+            throw new ErroDeParceiro(
+              "Nao foi possivel consultar o pedido na Lalamove",
+              String(
+                (errorData as { message?: unknown }).message ?? response.status,
+              ),
+            );
           }
 
           return await response.json();
@@ -191,9 +210,12 @@ serve(async (req) => {
           );
 
           if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(
-              errorData.message || "Failed to get driver location",
+            const errorData = await response.json().catch(() => ({}));
+            throw new ErroDeParceiro(
+              "Nao foi possivel consultar a posicao do motorista na Lalamove",
+              String(
+                (errorData as { message?: unknown }).message ?? response.status,
+              ),
             );
           }
 
@@ -214,6 +236,18 @@ serve(async (req) => {
   } catch (error: unknown) {
     if (error instanceof ValidationError) {
       return validationErrorResponse(error, corsHeaders);
+    }
+
+    // MAP-14: mensagem do parceiro fica no log; o cliente recebe texto estavel.
+    if (error instanceof ErroDeParceiro) {
+      log(LogLevel.ERROR, "Lalamove recusou a consulta", {
+        action,
+        detalhe: error.detalhe,
+      });
+      return new Response(JSON.stringify({ error: error.message }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const message = error instanceof Error ? error.message : "Unknown error";
