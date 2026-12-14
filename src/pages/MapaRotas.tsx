@@ -23,6 +23,7 @@ import {
   type DeliveryRoute,
 } from "@/hooks/logistics/useDeliveryRoutes";
 import { MapboxMap, MapMarker } from "@/components/map";
+import { escapeHtml } from "@/components/map/MapboxMap.helpers";
 import { ClimaAtualCard } from "@/components/logistics/ClimaAtualCard";
 import { useMapWeatherSync } from "@/hooks/logistics/useMapWeatherSync";
 import { useFilters, FilterConfig } from "@/hooks/common/useFilters";
@@ -310,10 +311,18 @@ export default function MapaRotas() {
           id: p.id,
           lat: p.lat!,
           lng: p.lng!,
-          isAnomaly: p.order % 5 === 0,
+          // Anomalia sai do status real da entrega (`ocorrencia`), nao da
+          // posicao da linha na lista — o `p.order % 5` marcava 20% dos pontos
+          // em vermelho sem nenhum evento.
+          isAnomaly: p.status === "ocorrencia",
           label: `#${p.order} — ${p.address}`,
-          color: p.order % 5 === 0 ? "#ef4444" : getStatusColor(p.status),
-          popupHTML: `<div>UNIT_${p.order}</div>`,
+          color: getStatusColor(p.status),
+          // Balão com endereco e status da entrega. O stub `UNIT_<n>` que
+          // sobrescrevia o popup padrao mostrava so o indice da linha.
+          popupHTML: `<div style="padding:14px;background:#000;border-radius:18px;border:1px solid rgba(255,255,255,0.1);box-shadow:0 16px 32px rgba(0,0,0,0.8);max-width:240px;">
+            <div style="font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:${getStatusColor(p.status)}">${escapeHtml(getStatusLabel(p.status))}</div>
+            <div style="font-size:12px;font-weight:700;color:#fff;margin-top:6px;line-height:1.4">${escapeHtml(p.address || "Endereco nao informado")}</div>
+          </div>`,
         })),
     [filteredData],
   );
