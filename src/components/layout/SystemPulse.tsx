@@ -11,16 +11,29 @@ import { useNexusHealth } from "@/hooks/system/useNexusHealth";
 /**
  * Estado real do ecossistema: cada componente reporta o health-check
  * executado pela edge function `health-check` (banco, storage e auth),
- * e a latência é medida no round-trip real do canal realtime.
+ * e a latência de cada serviço vem da própria rodada do check (OBS-04:
+ * nenhum serviço herda a latência do outro).
  */
 type NexusStatus = "healthy" | "degraded" | "unhealthy" | "unknown";
-type ComponentKey = "database" | "storage" | "auth";
+type ComponentKey = "database" | "storage" | "auth" | "ai";
+
+const LATENCIA_NAO_MEDIDA = "não medida";
+
+function formatLatency(
+  ms: number | null | undefined,
+  measured: boolean,
+): string {
+  if (!measured) return LATENCIA_NAO_MEDIDA;
+  if (ms === null || ms === undefined) return "--";
+  return `ms`;
+}
 
 function checkStatus(
   checks: ReturnType<typeof useNexusHealth>["checks"],
   key: ComponentKey,
 ): string {
   if (checks === null) return "indeterminado";
+  if (key === "ai") return checks.ai ? "online" : "offline";
   return checks[key] ? "online" : "offline";
 }
 
@@ -32,31 +45,31 @@ const pulseColor: Record<NexusStatus, string> = {
 };
 
 export function SystemPulse() {
-  const { status, checks, latency, measuredAt } = useNexusHealth();
+  const { status, checks, latencies, measuredAt } = useNexusHealth();
 
   const components = [
     {
       name: "Base de Dados",
       status: checkStatus(checks, "database"),
-      latency: latency === null ? "—" : `${latency}ms`,
+      latency: formatLatency(latencies.database, checks !== null),
       icon: Database,
     },
     {
       name: "Armazenamento",
       status: checkStatus(checks, "storage"),
-      latency: latency === null ? "—" : `${latency}ms`,
+      latency: formatLatency(latencies.storage, checks !== null),
       icon: Activity,
     },
     {
       name: "Autenticação",
       status: checkStatus(checks, "auth"),
-      latency: latency === null ? "—" : `${latency}ms`,
+      latency: formatLatency(latencies.auth, checks !== null),
       icon: ShieldCheck,
     },
     {
       name: "Motor de IA",
-      status: "indeterminado",
-      latency: latency === null ? "—" : `${latency}ms`,
+      status: checkStatus(checks, "ai"),
+      latency: formatLatency(latencies.ai, checks !== null),
       icon: Zap,
     },
   ];
@@ -90,7 +103,8 @@ export function SystemPulse() {
                   <p className="text-white/60">Status: {s.status}</p>
                   <p className="text-white/40">
                     Latência: {s.latency}
-                    {s.latency !== "—" &&
+                    {s.latency !== LATENCIA_NAO_MEDIDA &&
+                      s.latency !== "--" &&
                       ` · ${new Date(measuredAt ?? "").toLocaleTimeString("pt-BR")}`}
                   </p>
                 </TooltipContent>

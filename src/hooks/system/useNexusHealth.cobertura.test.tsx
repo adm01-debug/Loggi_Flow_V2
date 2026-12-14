@@ -18,7 +18,17 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
-const ok = { database: true, storage: true, auth: true };
+const ok = { database: true, storage: true, auth: true, ai: false };
+const lat = { database: 12, storage: 34, auth: 56, ai: null };
+const resposta = (checks: typeof ok, iaConfigurado = true) => ({
+  data: {
+    status: "healthy",
+    checks,
+    latency: lat,
+    ia_configured: iaConfigurado,
+  },
+  error: null,
+});
 
 async function flush() {
   await act(async () => {
@@ -45,7 +55,7 @@ describe("useNexusHealth", () => {
       };
       return ch;
     });
-    h.invoke.mockResolvedValue({ data: ok, error: null });
+    h.invoke.mockResolvedValue(resposta(ok, false));
   });
 
   afterEach(() => {
@@ -68,9 +78,22 @@ describe("useNexusHealth", () => {
     expect(h.invoke).toHaveBeenCalledWith("health-check", {});
     expect(result.current.status).toBe("healthy");
     expect(result.current.checks).toEqual(ok);
+    expect(result.current.latencies).toEqual(lat);
+    expect(result.current.iaConfigured).toBe(false);
     expect(result.current.latency).toBeGreaterThanOrEqual(1);
     expect(result.current.measuredAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(result.current.isFetching).toBe(false);
+  });
+
+  it("desembrulha o payload { checks, latency } da edge (OBS-04)", async () => {
+    const { result } = renderHook(() => useNexusHealth());
+    await flush();
+    expect(result.current.latencies).toEqual({
+      database: 12,
+      storage: 34,
+      auth: 56,
+      ai: null,
+    });
   });
 
   it("a sonda de latencia usa canal unico e o remove ao confirmar", async () => {
@@ -83,7 +106,11 @@ describe("useNexusHealth", () => {
 
   it("checks parcialmente ok resultam em degraded", async () => {
     h.invoke.mockResolvedValue({
-      data: { database: true, storage: false, auth: true },
+      data: {
+        status: "degraded",
+        checks: { database: true, storage: false, auth: true, ai: false },
+        latency: lat,
+      },
       error: null,
     });
     const { result } = renderHook(() => useNexusHealth());
@@ -93,7 +120,11 @@ describe("useNexusHealth", () => {
 
   it("todos os checks falhando resultam em unhealthy", async () => {
     h.invoke.mockResolvedValue({
-      data: { database: false, storage: false, auth: false },
+      data: {
+        status: "degraded",
+        checks: { database: false, storage: false, auth: false, ai: false },
+        latency: lat,
+      },
       error: null,
     });
     const { result } = renderHook(() => useNexusHealth());

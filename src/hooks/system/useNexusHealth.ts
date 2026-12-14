@@ -6,13 +6,33 @@ export interface NexusHealthChecks {
   database: boolean;
   storage: boolean;
   auth: boolean;
+  ai: boolean;
 }
+
+/** Latencia medida por servico, em ms (OBS-04: cada um mede o seu). */
+export interface NexusHealthLatencies {
+  database: number | null;
+  storage: number | null;
+  auth: number | null;
+  ai: number | null;
+}
+
+const SEM_LATENCIA: NexusHealthLatencies = {
+  database: null,
+  storage: null,
+  auth: null,
+  ai: null,
+};
 
 export interface NexusHealth {
   status: "healthy" | "degraded" | "unhealthy" | "unknown";
   checks: NexusHealthChecks | null;
   latency: number | null;
+  /** Latencia de cada servico, na mesma rodada dos checks. */
+  latencies: NexusHealthLatencies;
   measuredAt: string | null;
+  /** Servicos desligados por falta de configuracao nao contam como falha. */
+  iaConfigured: boolean;
 }
 
 /**
@@ -45,9 +65,13 @@ async function measureLatency(): Promise<number | null> {
 function deriveStatus(
   checks: NexusHealthChecks | null,
   latency: number | null,
+  iaConfigured: boolean,
 ): NexusHealth["status"] {
   if (checks === null && latency === null) return "unknown";
-  if (checks !== null && Object.values(checks).every((v) => v === true)) {
+  const ativos = Object.entries(checks ?? {}).filter(
+    ([key, v]) => key !== "ai" || iaConfigured || v === true,
+  );
+  if (checks !== null && ativos.every(([, v]) => v === true)) {
     return "healthy";
   }
   if (checks !== null && Object.values(checks).some((v) => v === true)) {
@@ -58,7 +82,10 @@ function deriveStatus(
 
 export function useNexusHealth(refreshMs = 30_000) {
   const [latency, setLatency] = useState<number | null>(null);
+  const [latencies, setLatencies] =
+    useState<NexusHealthLatencies>(SEM_LATENCIA);
   const [checks, setChecks] = useState<NexusHealthChecks | null>(null);
+  const [iaConfigured, setIaConfigured] = useState(false);
   const [measuredAt, setMeasuredAt] = useState<string | null>(null);
   const [isFetching, setIsFetching] = useState(false);
 
@@ -69,8 +96,23 @@ export function useNexusHealth(refreshMs = 30_000) {
         measureLatency(),
         supabase.functions
           .invoke("health-check", {})
-          .then((res) => res.data as NexusHealthChecks)
-          .catch(() => null),
+          // A edge responde { status, checks }: sem desembrulhar, o objeto
+          // inteiro era lido como checks e todo servico dava offline (OBS-04).
+          .then((res) => {
+            const payload = res.data as {
+              checks?: NexusHealthChecks;
+              latency?: NexusHealthLatencies;
+              ia_configured?: boolean;
+            } | null;
+            setLatencies(payload?.latency ?? SEM_LATENCIA);
+            setIaConfigured(payload?.ia_configured === true);
+            return payload?.checks ?? null;
+          })
+          .catch(() => {
+            setLatencies(SEM_LATENCIA);
+            setIaConfigured(false);
+            return null;
+          }),
       ]);
       if (ms !== null) {
         setLatency(Math.max(1, Math.round(ms)));
@@ -91,12 +133,18 @@ export function useNexusHealth(refreshMs = 30_000) {
     };
   }, [refresh, refreshMs]);
 
-  const status: NexusHealth["status"] = deriveStatus(checks, latency);
+  const status: NexusHealth["status"] = deriveStatus(
+    checks,
+    latency,
+    iaConfigured,
+  );
 
   return {
     status,
     checks,
+    iaConfigured,
     latency,
+    latencies,
     measuredAt,
     isFetching,
     refresh,
