@@ -57,6 +57,30 @@ export function assinarFila(ouvinte: () => void): () => void {
   };
 }
 
+/**
+ * Guarda uma operacao feita sem conexao. Ate aqui a fila so tinha leitor
+ * (aviso e tela de pendencias): nada era gravado nela, entao a promessa de
+ * "salvar fica em fila" nao acontecia. Devolve o id da operacao.
+ */
+export function enfileirar(
+  type: OperacaoPendente["type"],
+  entity: string,
+  data: unknown,
+): string {
+  const operacao: OperacaoPendente = {
+    id:
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    type,
+    entity,
+    data,
+    timestamp: Date.now(),
+  };
+  gravarFila([...lerFila(), operacao]);
+  return operacao.id;
+}
+
 /** Texto curto do que a operacao faz, para a tela de pendencias. */
 export function descreverOperacao(op: OperacaoPendente): string {
   const acoes = { create: "Criar", update: "Alterar", delete: "Excluir" };

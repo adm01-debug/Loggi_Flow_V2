@@ -10,6 +10,7 @@ import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { enfileirar } from "@/lib/filaPendencias";
 import {
   AlertTriangle,
   Plus,
@@ -276,7 +277,7 @@ export default function Ocorrencias() {
 
   const createMut = useMutation({
     mutationFn: async (d: typeof emptyForm & { fotos_urls?: string[] }) => {
-      const { error } = await supabase.from("ocorrencias").insert({
+      const registro = {
         tipo_ocorrencia: d.tipo_ocorrencia,
         descricao: d.descricao || null,
         acao_tomada: d.acao_tomada || null,
@@ -284,15 +285,29 @@ export default function Ocorrencias() {
         entrega_id: d.entrega_id || null,
         fotos_urls: d.fotos_urls || null,
         resolvida: false,
-      });
+      };
+      // Ocorrencia e registrada na rua: sem internet o texto vai para a fila
+      // do aparelho e e reenviado ao reconectar (DrenarFilaOffline).
+      if (!navigator.onLine) {
+        enfileirar("create", "ocorrencias", registro);
+        return { offline: true };
+      }
+      const { error } = await supabase.from("ocorrencias").insert(registro);
       if (error) throw error;
+      return { offline: false };
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ["ocorrencias"] });
       dlgNovo.close();
       setForm(emptyForm);
       setUploadedPhotos([]);
-      toast.success("Ocorrência registrada!");
+      if (res?.offline) {
+        toast.success(
+          "Ocorrência salva no aparelho. Ela vai ao servidor quando a internet voltar.",
+        );
+      } else {
+        toast.success("Ocorrência registrada!");
+      }
     },
     onError: (e) => toast.error("Erro: " + e.message),
   });

@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { InlineConfirm } from "@/components/common/InlineConfirm";
 import { useFilaPendencias } from "@/hooks/common/useFilaPendencias";
 import { useOnlineStatus } from "@/hooks/common/useOnlineStatus";
+import { EVENTO_DRENAR } from "@/lib/drenarFila";
 import { descreverOperacao } from "@/lib/filaPendencias";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -20,9 +21,9 @@ export default function Pendencias() {
   const { isOnline } = useOnlineStatus();
 
   const reenviar = () => {
-    // O reenvio automatico e feito ao reconectar; aqui a acao recarrega a
-    // pagina, que dispara a sincronizacao do ponto unico de reconexao.
-    window.location.reload();
+    // O reenvio automatico acontece ao reconectar; este botao pede o mesmo
+    // reenvio agora, sem recarregar a pagina.
+    window.dispatchEvent(new Event(EVENTO_DRENAR));
   };
 
   return (
