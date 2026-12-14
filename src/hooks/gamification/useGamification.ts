@@ -268,25 +268,14 @@ export const useGamification = (userIdParam?: string) => {
     unlockAchievement: async (badgeId: string) => {
       exigirGamificacaoAtiva();
       if (!userId) return;
-      // P18: insere em user_achievements (idempotente via catch 23505).
-      const { error } = await supabase
-        .from("user_achievements")
-        .insert({ user_id: userId, achievement_id: badgeId });
-      if (error && (error as { code?: string }).code !== "23505") throw error;
-      // Concede a recompensa da conquista. Nao existe trigger no banco que
-      // pague `xp_reward`/`coins_reward` (o unico em user_achievements apenas
-      // notifica), entao sem este passo o usuario desbloqueava a conquista e
-      // nao recebia nada. So paga quando o insert foi novo (23505 = ja tinha).
-      if (!error) {
-        const badge = (badges || []).find(
-          (b) => (b as { id?: string }).id === badgeId,
-        ) as { xp_reward?: number; coins_reward?: number } | undefined;
-        const xp = badge?.xp_reward ?? 0;
-        const coins = badge?.coins_reward ?? 0;
-        if (xp > 0 || coins > 0) {
-          await awardPointsMutation.mutateAsync({ xp, coins });
-        }
-      }
+      // SEG-04: o insert saiu do cliente. grant_user_achievement registra
+      // a conquista do proprio chamador e paga a recompensa lendo
+      // public.achievements no servidor — valor vindo do cliente nao
+      // concede nada, e o INSERT da tabela ficou restrito ao backend.
+      const { error } = await supabase.rpc("grant_user_achievement", {
+        p_achievement_id: badgeId,
+      });
+      if (error) throw error;
       queryClient.invalidateQueries({
         queryKey: ["user_achievements", userId],
       });
