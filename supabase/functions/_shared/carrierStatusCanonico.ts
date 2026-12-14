@@ -326,6 +326,15 @@ export function faseDeStatusBruto(
 }
 
 /**
+ * Negação antes de uma fase final: "nao entregue", "not delivered", "sem
+ * sucesso na entrega". Sem esta guarda, `DIRETO_NO_ENUM` casava o "entreg" de
+ * dentro de "nao entregue" e gravava `entregue` — entrega que não aconteceu
+ * aparecia como concluída no webhook genérico.
+ */
+const NEGACAO_DE_FASE_FINAL =
+  /\b(?:nao|not|sem|non)(?:\s+\w+){0,2}\s+(?:entreg\w*|deliver\w*|devolv\w*|return\w*|sucesso|success\w*|concluid\w*|complet\w*|finaliz\w*)/;
+
+/**
  * Status bruto -> valor do enum `entrega_status`, pronto para gravar em `entregas`.
  * `null` quando ninguém reconhece o texto: melhor não gravar do que gravar errado.
  */
@@ -335,6 +344,8 @@ export function paraEntregaStatus(
 ): EntregaStatusGravavel | null {
   const chave = normalizar(bruto);
   if (!chave) return null;
+
+  if (NEGACAO_DE_FASE_FINAL.test(chave)) return "ocorrencia";
 
   for (const direto of Object.keys(DIRETO_NO_ENUM).sort((a, b) => b.length - a.length)) {
     if (chave.includes(direto)) return DIRETO_NO_ENUM[direto];
