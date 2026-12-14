@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { makeQueryClient } from "@/test/renderWithQuery";
@@ -9,11 +9,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 // linha responde sucesso com zero linhas e a tela avisava "Coleta movida para
 // lixeira!" (e oferecia "Desfazer") sem ter gravado nada.
 
-const { updateMock, toastSuccess, toastError } = vi.hoisted(() => ({
-  updateMock: vi.fn(),
-  toastSuccess: vi.fn(),
-  toastError: vi.fn(),
-}));
+const { updateMock, toastSuccess, toastError, fromMock, realtimeOpts } =
+  vi.hoisted(() => ({
+    updateMock: vi.fn(),
+    toastSuccess: vi.fn(),
+    toastError: vi.fn(),
+    fromMock: vi.fn(),
+    realtimeOpts: { atual: null as null | { onPoll?: () => void } },
+  }));
 
 const COLETA = {
   id: "c-1",
@@ -38,6 +41,7 @@ const COLETA = {
 
 vi.mock("@/integrations/supabase/client", () => {
   const from = () => {
+    fromMock();
     const leitura: Record<string, unknown> = {};
     for (const m of ["select", "is", "eq", "order", "in"]) {
       leitura[m] = () => leitura;
@@ -70,7 +74,11 @@ vi.mock("@/components/common/VirtualizedList", () => ({
     renderItem: (item: unknown, index: number) => React.ReactNode;
   }) => <div>{items.map((item, i) => renderItem(item, i))}</div>,
 }));
-vi.mock("@/hooks/data/useRealtime", () => ({ useRealtime: () => undefined }));
+vi.mock("@/hooks/data/useRealtime", () => ({
+  useRealtime: (opts: { onPoll?: () => void }) => {
+    realtimeOpts.atual = opts;
+  },
+}));
 vi.mock("@/components/coletas/PickupDialog", () => ({
   PickupDialog: () => null,
 }));
@@ -111,6 +119,21 @@ async function excluirPelaTela() {
 describe("Coletas — escrita sem efeito", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  // `coletas` nao esta na publication supabase_realtime: o canal nunca entrega
+  // evento, entao a lista so se atualiza pelo refetch de reserva do hook.
+  it("assina coletas com refetch de reserva (onPoll)", async () => {
+    renderPagina();
+    await waitFor(() => expect(realtimeOpts.atual?.onPoll).toBeTypeOf("function"));
+
+    const antes = fromMock.mock.calls.length;
+    await act(async () => {
+      realtimeOpts.atual?.onPoll?.();
+    });
+    await waitFor(() =>
+      expect(fromMock.mock.calls.length).toBeGreaterThan(antes),
+    );
   });
 
   it("Excluir com count 1 pede count exact e avisa sucesso", async () => {
