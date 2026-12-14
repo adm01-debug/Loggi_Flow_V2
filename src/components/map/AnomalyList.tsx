@@ -118,32 +118,26 @@ export function AnomalyList({
                     Bio_Sync: Heart_Rate_Telemetry
                   </span>
                 </div>
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart
-                    data={
-                      anomaly.telemetry || [
-                        { bpm: 72 },
-                        { bpm: 75 },
-                        { bpm: 82 },
-                        { bpm: 95 },
-                        { bpm: 108 },
-                        { bpm: 115 },
-                        { bpm: 110 },
-                      ]
-                    }
-                  >
-                    <YAxis hide domain={["dataMin - 10", "dataMax + 10"]} />
-                    <Line
-                      type="monotone"
-                      dataKey="bpm"
-                      stroke={anomaly.level === "crit" ? "#f43f5e" : "#06b6d4"}
-                      strokeWidth={2}
-                      dot={false}
-                      isAnimationActive={true}
-                      animationDuration={2000}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+                {anomaly.telemetry && anomaly.telemetry.length > 1 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={anomaly.telemetry}>
+                      <YAxis hide domain={["dataMin - 10", "dataMax + 10"]} />
+                      <Line
+                        type="monotone"
+                        dataKey="bpm"
+                        stroke={anomaly.level === "crit" ? "#f43f5e" : "#06b6d4"}
+                        strokeWidth={2}
+                        dot={false}
+                        isAnimationActive={true}
+                        animationDuration={2000}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <p className="flex h-full items-center justify-center pt-4 text-[8px] font-black uppercase tracking-widest text-white/25">
+                    Sem serie de batimentos registrada
+                  </p>
+                )}
               </div>
 
               <div className="space-y-4">
