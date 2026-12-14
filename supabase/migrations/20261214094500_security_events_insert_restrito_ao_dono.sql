@@ -1,0 +1,23 @@
+-- security_events: o INSERT volta a ser restrito ao proprio dono.
+--
+-- Policies PERMISSIVE do mesmo comando sao combinadas com OR. Hoje a tabela tem duas
+-- para INSERT em `authenticated`:
+--
+--   "Users can insert their own security events"   (20260314202647)
+--     WITH CHECK (auth.uid() IS NOT NULL AND (user_id IS NULL OR user_id = auth.uid()))
+--   "Strict insert security events"                (20260513192139)
+--     WITH CHECK (auth.uid() IS NOT NULL)
+--
+-- A segunda foi criada por uma varredura generica ("Strict insert <tabela>") que trocou
+-- varias regras por `auth.uid() IS NOT NULL`. Como as duas sao PERMISSIVE, a mais larga
+-- vence: a restricao por dono da primeira nunca e aplicada. Qualquer usuario autenticado
+-- pode inserir um evento com `user_id` de outra pessoa, forjando `event_type`,
+-- `severity` e `description` no historico de seguranca dela — e esse historico alimenta
+-- o painel de admin e as notificacoes push do usuario (useSecurityPushNotifications
+-- filtra por `event.user_id === user.id`).
+--
+-- Derrubar a policy generica devolve a regra original sem trocar nenhuma linha de codigo:
+-- todos os INSERTs do cliente ja mandam `user_id` igual ao proprio usuario ou omitem o
+-- campo (CircuitBreaker.ts:64), e as escritas de sistema usam service_role, que tem
+-- policy propria (`WITH CHECK (true)`).
+DROP POLICY IF EXISTS "Strict insert security events" ON public.security_events;
