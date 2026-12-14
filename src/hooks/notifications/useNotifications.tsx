@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { QUERY_STALE_TIME, QUERY_REFETCH_INTERVAL } from "@/lib/queryConfig";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 export interface Notification {
   id: string;
@@ -44,11 +45,12 @@ export function useNotifications() {
   // Mark as read mutation
   const markAsReadMutation = useMutation({
     mutationFn: async (notificationId: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("notifications")
-        .update({ read: true, read_at: new Date().toISOString() })
+        .update({ read: true, read_at: new Date().toISOString() }, { count: "exact" })
         .eq("id", notificationId);
       if (error) throw error;
+      assertGravou(count, "Marcar a notificação como lida");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications", user?.id] });
@@ -74,11 +76,12 @@ export function useNotifications() {
   // Delete notification mutation
   const deleteNotificationMutation = useMutation({
     mutationFn: async (notificationId: string) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("notifications")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", notificationId);
       if (error) throw error;
+      assertGravou(count, "Excluir a notificação");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications", user?.id] });
