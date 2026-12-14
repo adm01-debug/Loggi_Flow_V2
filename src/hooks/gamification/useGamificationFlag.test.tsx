@@ -114,6 +114,18 @@ describe("useGamification — flag gamification_enabled", () => {
     expect(rpcMock).not.toHaveBeenCalled();
   });
 
+  it("desbloqueia conquista pela RPC do servidor, sem inserir direto (SEG-04)", async () => {
+    rpcMock.mockReset().mockResolvedValue({ error: null });
+    insertMock.mockReset();
+    const { result } = montar();
+    await result.current.unlockAchievement("a1");
+    // O INSERT de user_achievements ficou restrito ao backend. Quem registra
+    // a conquista e paga a recompensa agora e a RPC, lendo o valor no servidor.
+    expect(insertMock).not.toHaveBeenCalled();
+    expect(rpcMock).toHaveBeenCalledWith("grant_user_achievement", {
+      p_achievement_id: "a1",
+    });
+  });
   it("enquanto as flags carregam, nada é pago", async () => {
     flags.carregando = true;
     const { result } = montar();

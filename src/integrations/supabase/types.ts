@@ -7833,6 +7833,10 @@ export type Database = {
           xid_age: number
         }[]
       }
+      grant_user_achievement: {
+        Args: { p_achievement_id: string }
+        Returns: boolean
+      }
       has_permission: {
         Args: { _permission_code: string; _user_id: string }
         Returns: boolean
