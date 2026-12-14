@@ -136,13 +136,17 @@ export default function Notificacoes() {
   });
 
   const bulkMarkRead = async (ids: string[]) => {
-    const { error } = await supabase
+    const { error, count } = await supabase
       .from("notifications")
-      .update({ read: true })
+      .update({ read: true }, { count: "exact" })
       .in("id", ids);
     if (error)
       toast.error(
         textoDeFalha("marcar as notificações selecionadas como lidas", error),
+      );
+    else if (count === 0)
+      toast.error(
+        "Nenhuma notificação foi marcada como lida — recarregue a página e tente de novo.",
       );
     else {
       qc.invalidateQueries({ queryKey: ["notifications"] });
@@ -154,13 +158,19 @@ export default function Notificacoes() {
   const bulkDelete = (ids: string[]) => {
     // Etapa 072: a acao em lote diz quantos registros serao afetados.
     confirmDelete(`${ids.length} notificações selecionadas`, async () => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("notifications")
-        .delete()
+        .delete({ count: "exact" })
         .in("id", ids);
       if (error) {
         toast.error(
           textoDeFalha("excluir as notificações selecionadas", error),
+        );
+        return;
+      }
+      if (count === 0) {
+        toast.error(
+          "Nenhuma notificação foi excluída — recarregue a página e tente de novo.",
         );
         return;
       }
