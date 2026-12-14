@@ -106,14 +106,25 @@ export function useSecurityEvents(filters?: SecurityEventFilters) {
     },
   });
 
-  // Check rate limit status
+  // Check rate limit status.
+  //
+  // A edge `check-rate-limit` exige `ip_address` e `endpoint` no corpo
+  // (supabase/functions/check-rate-limit/index.ts:68-74) e responde
+  // `{ allowed, current_count }` (ou 429 com `blocked`/`retry_after`). Antes o
+  // hook mandava `action`/`identifier`, entao toda chamada morria em 400.
   const checkRateLimit = useMutation({
-    mutationFn: async (params: { action: string; identifier?: string }) => {
+    mutationFn: async (params: { ip_address: string; endpoint: string }) => {
       const { data, error } = await supabase.functions.invoke('check-rate-limit', {
         body: params,
       });
       if (error) throw error;
-      return data as { allowed: boolean; remaining: number; resetAt: string };
+      return data as {
+        allowed: boolean;
+        current_count?: number;
+        blocked?: boolean;
+        message?: string;
+        retry_after?: number;
+      };
     },
   });
 
