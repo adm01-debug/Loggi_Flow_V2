@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Route, Truck, Upload, Loader2 } from "lucide-react";
 import { ErrorState } from "@/components/common/ErrorState";
@@ -18,6 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export default function RotasTransportadoras() {
+  const navigate = useNavigate();
   const [activeFilters, setActiveFilters] = useState<RotaFilter>({
     apenas_ativas: true,
   });
@@ -61,10 +63,12 @@ export default function RotasTransportadoras() {
   };
 
   const handleSelectRota = (rota: TransportadoraRota) => {
-    toast.success(
-      `Transportadora ${rota.transportadora?.nome_fantasia} selecionada!`,
-    );
-    // Here you could emit an event or call a callback to use this carrier
+    // Antes so aparecia um toast e a selecao morria aqui. A tela de
+    // transportadoras ja abre a edicao por `?transportadora=<id>` (etapa 065),
+    // entao e por ali que o operador continua o trabalho.
+    const nome = rota.transportadora?.nome_fantasia ?? "transportadora";
+    toast.success(`Abrindo ${nome}`);
+    navigate(`/transportadoras?transportadora=${rota.transportadora_id}`);
   };
 
   const displayedRotas = searchResults || rotas;
