@@ -15,7 +15,6 @@ export function useIntegrationValidation() {
     { name: "Supabase", status: "unknown" },
     { name: "Lalamove", status: "not_configured" },
     { name: "Mapa", status: "not_configured" },
-    { name: "Bitrix24", status: "not_configured" },
     { name: "Rodonaves", status: "not_configured" },
     { name: "Melhor Envio", status: "not_configured" },
   ]);
@@ -106,26 +105,6 @@ export function useIntegrationValidation() {
     }
   }, []);
 
-  const validateBitrix24 = useCallback(async (): Promise<IntegrationStatus> => {
-    try {
-      const { error } = await supabase.functions.invoke(
-        "bitrix24-integration",
-        {
-          body: { action: "test-connection" },
-        },
-      );
-      if (error)
-        return { name: "Bitrix24", status: "error", message: error.message };
-      return { name: "Bitrix24", status: "connected", lastCheck: new Date() };
-    } catch (e) {
-      return {
-        name: "Bitrix24",
-        status: "error",
-        message: (e as Error).message,
-      };
-    }
-  }, []);
-
   const validateRodonaves =
     useCallback(async (): Promise<IntegrationStatus> => {
       try {
@@ -182,7 +161,6 @@ export function useIntegrationValidation() {
         validateSupabase(),
         validateLalamove(),
         validateMapa(),
-        validateBitrix24(),
         validateRodonaves(),
         validateMelhorEnvio(),
       ]);
@@ -206,7 +184,6 @@ export function useIntegrationValidation() {
     validateSupabase,
     validateLalamove,
     validateMapa,
-    validateBitrix24,
     validateRodonaves,
     validateMelhorEnvio,
   ]);
@@ -229,9 +206,6 @@ export function useIntegrationValidation() {
             break;
           case "mapa":
             result = await validateMapa();
-            break;
-          case "bitrix24":
-            result = await validateBitrix24();
             break;
           case "rodonaves":
             result = await validateRodonaves();
@@ -267,8 +241,7 @@ export function useIntegrationValidation() {
       validateSupabase,
       validateLalamove,
       validateMapa,
-      validateBitrix24,
-      validateRodonaves,
+        validateRodonaves,
       validateMelhorEnvio,
     ],
   );

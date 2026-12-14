@@ -49,13 +49,12 @@ describe("useIntegrationValidation — validateAll", () => {
     respostas();
   });
 
-  it("estado inicial lista as 6 integracoes, Supabase ainda sem medicao", () => {
+  it("estado inicial lista as 5 integracoes, Supabase ainda sem medicao", () => {
     const { result } = renderHook(() => useIntegrationValidation());
     expect(result.current.integrations.map((i) => i.name)).toEqual([
       "Supabase",
       "Lalamove",
       "Mapa",
-      "Bitrix24",
       "Rodonaves",
       "Melhor Envio",
     ]);
@@ -82,9 +81,6 @@ describe("useIntegrationValidation — validateAll", () => {
     expect(m.invoke).toHaveBeenCalledWith("geocode-address", {
       body: { address: "Avenida Paulista, 1000, São Paulo, SP" },
     });
-    expect(m.invoke).toHaveBeenCalledWith("bitrix24-integration", {
-      body: { action: "test-connection" },
-    });
     expect(m.invoke).toHaveBeenCalledWith("rodonaves-api", {
       body: { action: "cubage-factor", cnpjRemetente: "test" },
     });
@@ -96,7 +92,7 @@ describe("useIntegrationValidation — validateAll", () => {
     ).toBe(true);
     expect(m.select).toHaveBeenCalledTimes(1);
     expect(result.current.integrations[0].lastCheck).toBeInstanceOf(Date);
-    expect(m.success).toHaveBeenCalledWith("6 integração(ões) conectada(s)");
+    expect(m.success).toHaveBeenCalledWith("5 integração(ões) conectada(s)");
     expect(m.warning).not.toHaveBeenCalled();
     expect(result.current.isValidating).toBe(false);
   });
@@ -105,7 +101,6 @@ describe("useIntegrationValidation — validateAll", () => {
     respostas({
       "lalamove-tracking": { data: null, error: { message: "401" } },
       "geocode-address": { data: null, error: { message: "sem chave" } },
-      "bitrix24-integration": { data: null, error: { message: "webhook" } },
       "rodonaves-api": { data: null, error: { message: "timeout" } },
       "melhor-envio-api": { data: null, error: { message: "token" } },
     });
@@ -119,12 +114,11 @@ describe("useIntegrationValidation — validateAll", () => {
       ["Supabase", "connected", "Backend respondeu a consulta de verificacao"],
       ["Lalamove", "error", "401"],
       ["Mapa", "error", "sem chave"],
-      ["Bitrix24", "error", "webhook"],
       ["Rodonaves", "error", "timeout"],
       ["Melhor Envio", "error", "token"],
     ]);
     expect(result.current.integrations).toEqual(retorno);
-    expect(m.warning).toHaveBeenCalledWith("5 integração(ões) com erro");
+    expect(m.warning).toHaveBeenCalledWith("4 integração(ões) com erro");
     expect(m.success).not.toHaveBeenCalled();
   });
 
@@ -132,7 +126,6 @@ describe("useIntegrationValidation — validateAll", () => {
     respostas({
       "lalamove-tracking": new Error("rede caiu"),
       "geocode-address": new Error("dns"),
-      "bitrix24-integration": new Error("tls"),
       "rodonaves-api": new Error("reset"),
       "melhor-envio-api": new Error("502"),
     });
@@ -144,11 +137,10 @@ describe("useIntegrationValidation — validateAll", () => {
       "Backend respondeu a consulta de verificacao",
       "rede caiu",
       "dns",
-      "tls",
       "reset",
       "502",
     ]);
-    expect(m.warning).toHaveBeenCalledWith("5 integração(ões) com erro");
+    expect(m.warning).toHaveBeenCalledWith("4 integração(ões) com erro");
   });
 
   it("circuit breaker aberto no Lalamove e tratado como erro", async () => {
@@ -178,7 +170,7 @@ describe("useIntegrationValidation — validateAll", () => {
     expect(mapa.message).toBe("Geocodificação sem resultado");
     expect(
       result.current.integrations.filter((i) => i.status === "connected"),
-    ).toHaveLength(5);
+    ).toHaveLength(4);
   });
 
   it("isValidating fica true durante a validacao", async () => {
@@ -212,7 +204,6 @@ describe("useIntegrationValidation — validateSingle", () => {
   it.each([
     ["Lalamove", "lalamove", "lalamove-tracking"],
     ["Mapa", "mapa", "geocode-address"],
-    ["Bitrix24", "bitrix24", "bitrix24-integration"],
     ["Rodonaves", "rodonaves", "rodonaves-api"],
     ["Melhor Envio", "Melhor Envio", "melhor-envio-api"],
   ])("%s ('%s') chama %s e atualiza so o seu cartao", async (nome, id, fn) => {

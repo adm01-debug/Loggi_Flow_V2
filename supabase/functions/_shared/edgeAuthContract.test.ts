@@ -14,7 +14,6 @@ const EXIGEM_REQUIRE_USER = [
   "carrier-gateway",
   "smart-carrier-selection",
   "check-rate-limit",
-  "bitrix24-integration",
   "whatsapp-notification",
   // Achado #4 da auditoria exaustiva de 2026-12-05 (ficha 07-06, segunda onda):
   // só front (autenticado) e/ou edge→edge (service_role via invokeFunction).
@@ -138,7 +137,7 @@ Deno.test(
 );
 
 Deno.test(
-  "nenhuma das 22 voltou a tratar o Authorization como opcional",
+  "nenhuma das 21 voltou a tratar o Authorization como opcional",
   async () => {
     const todas = [
       ...EXIGEM_REQUIRE_USER,
@@ -146,7 +145,7 @@ Deno.test(
       ...EXIGEM_PAPEL,
       ...EXIGEM_SEGREDO_OU_USUARIO,
     ];
-    assertEquals(todas.length, 22);
+    assertEquals(todas.length, 21);
     for (const nome of todas) {
       const src = await fonte(nome);
       const linhas = src.split("\n");

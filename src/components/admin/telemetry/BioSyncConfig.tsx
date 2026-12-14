@@ -146,7 +146,7 @@ export function BioSyncConfig() {
               className="py-4"
             />
             <p className="text-[10px] text-white/40 italic">
-              Eventos críticos acionam o protocolo de emergência e Bitrix24.
+              Eventos críticos acionam o protocolo de emergência e alerta por WhatsApp.
             </p>
           </div>
         </CardContent>

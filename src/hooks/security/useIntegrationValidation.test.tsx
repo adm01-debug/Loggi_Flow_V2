@@ -110,7 +110,6 @@ describe("useIntegrationValidation — cartões de Configurações", () => {
   it("todo id usado nos cartoes de Configuracoes tem case no switch", async () => {
     const idsDosCartoes = [
       "supabase",
-      "bitrix24",
       "lalamove",
       "rodonaves",
       "melhorenvio",

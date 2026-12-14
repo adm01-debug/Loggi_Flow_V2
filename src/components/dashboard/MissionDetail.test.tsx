@@ -6,10 +6,10 @@
  *  - a formatação de data e o que aparece quando o dado está ausente — campo
  *    vazio aqui vira tela em branco para o dono;
  *  - o badge CRÍTICO/NOMINAL, que é a leitura de atraso da operação;
- *  - o ícone escolhido por status (stepIcon) e o callback do botão Bitrix.
+ *  - o ícone escolhido por status (stepIcon).
  */
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect } from "vitest";
+import { render, screen } from "@testing-library/react";
 import type {
   TrackingEvent,
   UnifiedShipment,
@@ -94,11 +94,11 @@ describe("MissionDetail — cabeçalho e dados da missão", () => {
 
     expect(screen.getByText("AGUARDANDO")).toBeInTheDocument();
     expect(screen.getByText("CLIENTE FINAL")).toBeInTheDocument();
-    // Travessões: previsão + os dois placeholders fixos do bloco Bitrix.
+    // Travessão da previsão ausente.
     const travessoes = Array.from(container.querySelectorAll("p")).filter(
       (p) => p.textContent === SEM_DADO,
     );
-    expect(travessoes.length).toBeGreaterThanOrEqual(3);
+    expect(travessoes.length).toBeGreaterThanOrEqual(1);
   });
 
   it("data em formato inválido é devolvida crua, sem quebrar a tela", () => {
@@ -119,11 +119,6 @@ describe("MissionDetail — cabeçalho e dados da missão", () => {
     expect(screen.queryByText("CRÍTICO")).not.toBeInTheDocument();
   });
 
-  it("SPA ID do Bitrix usa só o primeiro bloco do id", () => {
-    render(<MissionDetail shipment={criarShipment()} />);
-    expect(screen.getByText(/SPA ID: abc12345/)).toBeInTheDocument();
-  });
-
   it("entrega e coleta mostram ícones diferentes no cabeçalho", () => {
     const { container: entrega } = render(
       <MissionDetail shipment={criarShipment({ tipo: "entrega" })} />,
@@ -141,20 +136,6 @@ describe("MissionDetail — cabeçalho e dados da missão", () => {
 
     expect(iconeEntrega).toContain("lucide-package");
     expect(iconeColeta).toContain("lucide-truck");
-  });
-
-  it("clicar no atalho do Bitrix chama onOpenBitrix", () => {
-    const onOpenBitrix = vi.fn();
-    render(
-      <MissionDetail shipment={criarShipment()} onOpenBitrix={onOpenBitrix} />,
-    );
-    fireEvent.click(screen.getByRole("button"));
-    expect(onOpenBitrix).toHaveBeenCalledTimes(1);
-  });
-
-  it("sem onOpenBitrix o clique não quebra", () => {
-    render(<MissionDetail shipment={criarShipment()} />);
-    expect(() => fireEvent.click(screen.getByRole("button"))).not.toThrow();
   });
 });
 

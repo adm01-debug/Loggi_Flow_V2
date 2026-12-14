@@ -126,12 +126,6 @@ export default function Configuracoes() {
       status: "connected" as IntegrationStatus["status"],
     },
     {
-      id: "bitrix24",
-      name: "Bitrix24",
-      icon: Link,
-      status: findStatus("Bitrix24"),
-    },
-    {
       id: "lalamove",
       name: "Lalamove",
       icon: Globe,

@@ -61,15 +61,15 @@ describe("ingest-biosync: dedupe da telemetria (etapa 199, B-08)", () => {
     expect(await chave({ ...corpo, heart_rate: 131 })).not.toBe(await chave(corpo));
   });
 
-  it("reivindica a chave ANTES de gravar telemetria, alerta e Bitrix24", () => {
+  it("reivindica a chave ANTES de gravar telemetria, alerta e WhatsApp", () => {
     const posChave = src.indexOf("await claimIdempotencyKey(");
     const posTelemetria = src.indexOf('from("bio_sync_telemetry")');
     const posTactical = src.indexOf('from("nexus_tactical_logs")');
-    const posBitrix = src.indexOf('invokeFunction("bitrix24-integration"');
-    for (const pos of [posTelemetria, posTactical, posBitrix]) expect(pos).toBeGreaterThan(-1);
+    const posAviso = src.indexOf('invokeFunction("whatsapp-notification"');
+    for (const pos of [posTelemetria, posTactical, posAviso]) expect(pos).toBeGreaterThan(-1);
     expect(posChave).toBeLessThan(posTelemetria);
     expect(posChave).toBeLessThan(posTactical);
-    expect(posChave).toBeLessThan(posBitrix);
+    expect(posChave).toBeLessThan(posAviso);
   });
 
   it("duplicata responde 200 com duplicate:true, para o dispositivo nao reenviar", () => {

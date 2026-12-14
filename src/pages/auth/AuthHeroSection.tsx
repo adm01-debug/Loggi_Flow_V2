@@ -76,7 +76,7 @@ const testimonials = [
     company: "LogiFlow",
     avatar: "I",
     content:
-      "Bitrix24, WhatsApp, Lalamove, Melhor Envio e Rodonaves integrados por edge functions com webhooks e alertas.",
+      "WhatsApp (Zapp Web), Lalamove, Melhor Envio e Rodonaves integrados por edge functions com webhooks e alertas.",
     rating: 5,
   },
 ];
