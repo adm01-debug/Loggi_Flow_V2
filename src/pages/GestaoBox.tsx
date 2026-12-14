@@ -8,6 +8,7 @@ import {
   BoxData,
   DeliveryWithRelations,
 } from "@/hooks/logistics/useBoxManagement";
+import { encontrarEntregaPendente } from "@/lib/boxAlocacao";
 import {
   Box,
   Loader2,
@@ -183,11 +184,7 @@ export default function GestaoBox() {
   const alocarCodigo = async (codigo: string) => {
     if (!codigo.trim()) return;
 
-    const delivery = pendingDeliveries.find(
-      (d) =>
-        d.numero_entrega.toLowerCase() === codigo.toLowerCase() ||
-        d.id.includes(codigo),
-    );
+    const delivery = encontrarEntregaPendente(pendingDeliveries, codigo);
 
     if (delivery) {
       const freeBox = boxes.find((b) => !b.isOccupied);
