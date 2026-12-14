@@ -203,12 +203,21 @@ describe("useNotificationPreferences", () => {
     h.calls = [];
     const all = { ...result.current.preferences, notifications_custos: false };
 
-    act(() => result.current.savePreferences(all));
+    await act(async () => {
+      await result.current.savePreferences(all);
+    });
 
-    await waitFor(() =>
-      expect(h.calls.some((c) => c[0] === "update")).toBe(true),
-    );
     expect(h.calls).toContainEqual(["update", all]);
+  });
+
+  it("savePreferences rejeita quando o banco recusa (a tela nao anuncia salvo)", async () => {
+    const { result } = setup();
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+    h.update = { data: null, error: { message: "rls" } };
+
+    await expect(
+      result.current.savePreferences(result.current.preferences),
+    ).rejects.toBeTruthy();
   });
 
   it("erro ao gravar nao invalida a consulta", async () => {

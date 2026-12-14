@@ -68,20 +68,44 @@ export default function Configuracoes() {
   const validateSingle = integrationValidation?.validateSingle;
 
   const preferences = notificationPrefs?.preferences || {};
-  const updatePreference = notificationPrefs?.updatePreference;
+  const savePreferences = notificationPrefs?.savePreferences;
   const isLoaded = notificationPrefs?.isLoaded ?? true;
 
   useConfirmExit(isDirty);
 
+  // Etapa 177 (ficha UI-Configuracoes-01): o botao existia mas nao gravava
+  // nada — o liga/desliga ja tentava o banco na hora e falhava calado. As
+  // mudancas ficam pendentes na tela e so vao para
+  // `user_notification_preferences` quando o usuario confirma "Salvar".
+  const [pendingPreferences, setPendingPreferences] = useState<
+    Partial<NotificationPreferences>
+  >({});
+  const temPendencia = Object.keys(pendingPreferences).length > 0;
+  const podeSalvar = Boolean(savePreferences) && isLoaded;
+
   const handleSave = async () => {
+    if (!temPendencia) {
+      setIsDirty(false);
+      toast.info("Nenhuma alteração pendente");
+      return;
+    }
+    if (!podeSalvar) {
+      toast.error("Preferências ainda carregando — tente novamente");
+      return;
+    }
+
+    const alteracoes = pendingPreferences;
     setSaving(true);
     try {
-      // Notification preferences are saved automatically via updatePreference.
-      // If additional page-level settings are added, persist them here.
+      await savePreferences({ ...preferences, ...alteracoes });
+      setPendingPreferences({});
       setIsDirty(false);
       toast.success("Configurações salvas!");
-    } catch {
-      toast.error("Erro ao salvar configurações");
+    } catch (e) {
+      // Nada e descartado: o que falhou segue pendente para nova tentativa.
+      toast.error(
+        `Erro ao salvar configurações: ${(e as Error).message ?? "tente novamente"}`,
+      );
     } finally {
       setSaving(false);
     }
@@ -140,25 +164,22 @@ export default function Configuracoes() {
   };
 
   const handleUpdatePreference = (key: string, value: boolean) => {
+    // Map UI keys to actual preference keys
+    const keyMap: Record<string, keyof NotificationPreferences> = {
+      email: "notifications_email",
+      push: "notifications_push",
+      whatsapp: "notifications_whatsapp",
+      sla: "notifications_sla",
+      ocorrencias: "notifications_ocorrencias",
+      coletas: "notifications_coletas",
+      entregas: "notifications_entregas",
+      custos: "notifications_custos",
+      achievements: "notifications_achievements",
+    };
+    const mappedKey = keyMap[key];
+    if (!mappedKey) return;
+    setPendingPreferences((prev) => ({ ...prev, [mappedKey]: value }));
     setIsDirty(true);
-    if (updatePreference) {
-      // Map UI keys to actual preference keys
-      const keyMap: Record<string, keyof NotificationPreferences> = {
-        email: "notifications_email",
-        push: "notifications_push",
-        whatsapp: "notifications_whatsapp",
-        sla: "notifications_sla",
-        ocorrencias: "notifications_ocorrencias",
-        coletas: "notifications_coletas",
-        entregas: "notifications_entregas",
-        custos: "notifications_custos",
-        achievements: "notifications_achievements",
-      };
-      const mappedKey = keyMap[key];
-      if (mappedKey) {
-        updatePreference(mappedKey, value);
-      }
-    }
   };
 
   return (
@@ -397,10 +418,14 @@ export default function Configuracoes() {
                       </div>
                       <Switch
                         checked={
+                          pendingPreferences[
+                            `notifications_${pref.key}` as keyof NotificationPreferences
+                          ] ??
                           (
                             preferences as Partial<NotificationPreferences> &
                               Record<string, boolean | undefined>
-                          )?.[`notifications_${pref.key}`] ?? false
+                          )?.[`notifications_${pref.key}`] ??
+                          false
                         }
                         onCheckedChange={(v) =>
                           handleUpdatePreference(pref.key, v)
