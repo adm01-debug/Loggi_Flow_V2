@@ -31,6 +31,12 @@
 --   UPDATE via add_user_xp, que e SECURITY DEFINER e valida o dono.
 -- - scripts/seed-catalogo.ts usa service_role.
 
+-- SECURITY DEFINER justificado (ADR 0014): a concessao de conquista precisa
+-- escrever em tabelas cujo INSERT foi fechado para service_role e pagar a
+-- recompensa da linha de public.achievements. Rodar com os privilegios do
+-- dono e a unica forma de o cliente nao poder forjar conquista nem inventar
+-- valor de XP/moedas; a autorizacao vem de auth.uid() (dono da conquista) e
+-- o search_path fica fixo em public para nao haver sequestro de schema.
 CREATE OR REPLACE FUNCTION public.grant_user_achievement(p_achievement_id uuid)
 RETURNS boolean
 LANGUAGE plpgsql
