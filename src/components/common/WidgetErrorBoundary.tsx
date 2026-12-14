@@ -1,6 +1,7 @@
 import { Component, ErrorInfo, ReactNode } from "react";
 import { AlertTriangle, RefreshCw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import * as Sentry from "@sentry/react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface Props {
@@ -34,6 +35,16 @@ export class WidgetErrorBoundary extends Component<Props, State> {
   }
 
   async reportError(error: Error, errorInfo: ErrorInfo) {
+    // O ErrorBoundary de pagina ja mandava para o Sentry; este, que envolve cada
+    // widget das telas, so gravava na tabela `error_events` — o erro aparecia no
+    // banco mas ninguem era avisado. Sem DSN configurado a chamada e no-op.
+    Sentry.captureException(error, {
+      tags: { widget: this.props.widgetName || "WidgetErrorBoundary" },
+      contexts: {
+        react: { componentStack: errorInfo.componentStack },
+      },
+    });
+
     try {
       const { data: { user } } = await supabase.auth.getUser();
       
