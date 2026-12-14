@@ -20,7 +20,7 @@ import {
   Eye,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "sonner";
@@ -43,8 +43,41 @@ interface MatchResult {
   status: "conciliado" | "divergencia" | "sem_match";
 }
 
+/**
+ * Persiste o resultado na origem. A tela cruzava as faturas em memória e
+ * jogava fora: a conciliação sumia ao fechar a aba e o item importado
+ * continuava `pendente` para sempre. Aqui cada item recebe `status`,
+ * `item_sistema_id` e `diferenca_valor`. `sem_match` volta como `pendente`
+ * porque é o único valor que o CHECK aceita para "ainda sem registro".
+ */
+async function persistirResultado(
+  results: MatchResult[],
+  conciliadoPor: string | undefined,
+) {
+  const agora = new Date().toISOString();
+  const updates = results.map((r) => ({
+    id: r.fatura.id,
+    status:
+      r.status === "sem_match"
+        ? "pendente"
+        : (r.status as "conciliado" | "divergencia"),
+    item_sistema_id: r.entrega_id,
+    diferenca_valor:
+      r.valor_sistema === null ? null : Number(r.diferenca.toFixed(2)),
+    conciliado_em: r.status === "sem_match" ? null : agora,
+    conciliado_por: r.status === "sem_match" ? null : (conciliadoPor ?? null),
+  }));
+
+  const { error } = await supabase
+    .from("conciliacao_itens_importados")
+    .upsert(updates as never[]);
+  if (error) throw error;
+  return updates.length;
+}
+
 export default function ConciliacaoAutomatica() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   const [showResults, setShowResults] = useState(false);
   const [matchResults, setMatchResults] = useState<MatchResult[]>([]);
@@ -101,6 +134,9 @@ export default function ConciliacaoAutomatica() {
 
     try {
       const results: MatchResult[] = [];
+      // Uma entrega do sistema casa com um item só: reaproveitar a mesma
+      // entrega em dois lançamentos concilia fatura errada (mesma regra do #1101).
+      const entregasUsadas = new Set<string>();
 
       for (const item of itensImportados) {
         const fatura: FaturaItem = {
@@ -114,6 +150,7 @@ export default function ConciliacaoAutomatica() {
         // Try to match by NF number
         let matchedEntrega = entregas.find(
           (e) =>
+            !entregasUsadas.has(e.id) &&
             e.nf_remessa &&
             item.referencia_externa &&
             e.nf_remessa.trim() === item.referencia_externa.trim(),
@@ -125,6 +162,7 @@ export default function ConciliacaoAutomatica() {
             .toLowerCase()
             .substring(0, 5);
           matchedEntrega = entregas.find((e) => {
+            if (entregasUsadas.has(e.id)) return false;
             const entregaTransp = e.transportadora as {
               nome_fantasia: string;
             } | null;
@@ -139,6 +177,7 @@ export default function ConciliacaoAutomatica() {
         }
 
         if (matchedEntrega) {
+          entregasUsadas.add(matchedEntrega.id);
           const diferenca = Math.abs(
             (matchedEntrega.valor_frete || 0) - item.valor,
           );
@@ -163,6 +202,10 @@ export default function ConciliacaoAutomatica() {
         }
       }
 
+      const persistidos = await persistirResultado(results, user?.id);
+      queryClient.invalidateQueries({ queryKey: ["conciliacao-itens"] });
+      queryClient.invalidateQueries({ queryKey: ["conciliacoes"] });
+
       setMatchResults(results);
       setShowResults(true);
 
@@ -175,10 +218,13 @@ export default function ConciliacaoAutomatica() {
       const semMatch = results.filter((r) => r.status === "sem_match").length;
 
       toast.success(
-        `Conciliação concluída: ${conciliados} OK, ${divergencias} divergências, ${semMatch} sem match`,
+        `Conciliação concluída: ${conciliados} OK, ${divergencias} divergências, ${semMatch} sem match · ${persistidos} itens gravados`,
       );
-    } catch {
-      toast.error("Erro na conciliação automática");
+    } catch (erro) {
+      toast.error(
+        "Erro na conciliação automática: " +
+          (erro instanceof Error ? erro.message : String(erro)),
+      );
     } finally {
       setIsProcessing(false);
     }
