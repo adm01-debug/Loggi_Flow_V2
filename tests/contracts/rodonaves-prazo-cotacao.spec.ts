@@ -71,3 +71,22 @@ describe("acao deadline: contrato do edge", () => {
     expect(EDGE).toContain("code: error.code");
   });
 });
+
+describe("acao quotation: envelope que a tela le", () => {
+  const inicioCase = EDGE.indexOf('case "quotation":');
+  const blocoCase = EDGE.slice(
+    inicioCase,
+    EDGE.indexOf('case "generate-quotation":'),
+  );
+
+  it("cache HIT devolve success e data", () => {
+    expect(inicioCase).toBeGreaterThan(-1);
+    expect(blocoCase).toContain("success: true,");
+    expect(blocoCase).toContain("data: cached,");
+  });
+
+  it("cache MISS devolve success e data", () => {
+    expect(blocoCase).toContain("data: result,");
+    expect(blocoCase).toContain('cache: "MISS"');
+  });
+});
