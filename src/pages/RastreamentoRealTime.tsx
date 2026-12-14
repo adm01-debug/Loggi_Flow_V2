@@ -334,7 +334,7 @@ export default function RastreamentoRealTime() {
                 <div className="p-6 bg-white rounded-[2rem] shadow-2xl border-4 border-primary/20 group relative overflow-hidden">
                   <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                   <QRCodeSVG
-                    value={`${window.location.origin}/rastrear?id=${shipment.numero}`}
+                    value={`${window.location.origin}/rastrear?code=${shipment.numero}`}
                     size={200}
                     level="H"
                     includeMargin={false}
@@ -346,7 +346,7 @@ export default function RastreamentoRealTime() {
                     <div className="relative flex items-center gap-2 bg-muted/30 p-4 rounded-2xl border border-white/5">
                       <Globe className="w-4 h-4 text-primary shrink-0" />
                       <span className="flex-1 font-mono text-[10px] text-white/50 truncate">
-                        {window.location.origin}/rastrear?id={shipment.numero}
+                        {window.location.origin}/rastrear?code={shipment.numero}
                       </span>
                       <Button
                         size="icon"
@@ -354,7 +354,7 @@ export default function RastreamentoRealTime() {
                         className="h-8 w-8 hover:bg-primary/20"
                         onClick={() => {
                           navigator.clipboard.writeText(
-                            `${window.location.origin}/rastrear?id=${shipment.numero}`,
+                            `${window.location.origin}/rastrear?code=${shipment.numero}`,
                           );
                           toast.success("Link Nexus copiado!");
                         }}
