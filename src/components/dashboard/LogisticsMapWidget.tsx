@@ -1083,7 +1083,16 @@ export function LogisticsMapWidget() {
             onClose={() => setShowAnomalies(false)}
             onAction={async (id) => {
               const anomaly = anomalies.find((a) => a.id === id);
-              if (anomaly?.vehicle_id) {
+              // Ficha UI-Index-06: o botao existia em toda anomalia, mas sem
+              // placa o protocolo nem era chamado e o erro caia depois de um
+              // spinner. Sem veiculo, a acao fica desabilitada na lista.
+              if (!anomaly?.vehicle_id) {
+                toast.error(
+                  "Anomalia sem veículo associado: protocolo não executado.",
+                );
+                return;
+              }
+              {
                 const { error } = await supabase.functions.invoke(
                   "execute-protocol",
                   {
@@ -1100,10 +1109,6 @@ export function LogisticsMapWidget() {
                     "Protocolo REBOOT_OBD_GATEWAY executado com sucesso!",
                   );
                 }
-              } else {
-                toast.error(
-                  "Anomalia sem veículo associado: protocolo não executado.",
-                );
               }
             }}
           />
