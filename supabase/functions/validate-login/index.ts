@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log, redact } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { decidirGeobloqueio } from "../_shared/geoBloqueio.ts";
 
 interface ValidateLoginRequest {
   email: string;
@@ -168,58 +169,98 @@ serve(async (req: Request) => {
         }
       }
 
-      // Check geographic restrictions
-      const { data: geoRules, error: geoError } = await supabaseAdmin
-        .from("geo_access_rules")
-        .select("country_code")
-        .eq("is_active", true);
+      // Geobloqueio em dois modelos:
+      // - legado: `geo_access_rules` (whitelist simples de paises);
+      // - painel de Seguranca: `geo_blocking_settings` (modo) + `geo_blocking_rules`
+      //   (allow/block). Ate aqui o painel gravava regra que nenhum servidor lia.
+      const [{ data: geoRules, error: geoError }, { data: geoConfig }] =
+        await Promise.all([
+          supabaseAdmin
+            .from("geo_access_rules")
+            .select("country_code")
+            .eq("is_active", true),
+          supabaseAdmin
+            .from("geo_blocking_settings")
+            .select("mode, default_action")
+            .limit(1)
+            .maybeSingle(),
+        ]);
 
-      if (!geoError && geoRules && geoRules.length > 0) {
-        // Geo whitelist is enabled - check user's country
+      const { data: geoRegrasPainel } = await supabaseAdmin
+        .from("geo_blocking_rules")
+        .select("country_code, rule_type, is_active");
+
+      const regrasPainel = geoRegrasPainel ?? [];
+      const temRegrasLegadas = !geoError && !!geoRules && geoRules.length > 0;
+      const temRegrasPainel = regrasPainel.some((r) => r.is_active !== false);
+
+      if (temRegrasLegadas || temRegrasPainel) {
         const geoLocation = await getCountryFromIP(ip_address);
 
-        if (geoLocation) {
-          const allowedCountries = geoRules.map((r) => r.country_code);
+        let motivoUsuario: string | null = null;
+        let motivoLog: string | null = null;
 
-          if (!allowedCountries.includes(geoLocation.country_code)) {
-            // Log the blocked attempt to geo_blocked_attempts
-            await supabaseAdmin.from("geo_blocked_attempts").insert({
-              ip_address,
-              country_code: geoLocation.country_code,
-              country_name: geoLocation.country_name,
-              email,
-              user_agent,
-            });
-
-            // Also log to login_attempts
-            await supabaseAdmin.from("login_attempts").insert({
-              email,
-              ip_address,
-              user_agent,
-              success: false,
-              failure_reason: `País bloqueado: ${geoLocation.country_name}`,
-            });
-
-            log.info(
-              `Access denied for country ${geoLocation.country_name} (${geoLocation.country_code})`,
-            );
-            return new Response(
-              JSON.stringify({
-                allowed: false,
-                reason: `Acesso negado: País não autorizado (${geoLocation.country_name})`,
-              }),
-              {
-                status: 403,
-                headers: { ...headers, "Content-Type": "application/json" },
-              },
-            );
-          }
-
-          log.info(`Country ${geoLocation.country_name} is allowed`);
-        } else {
+        if (!geoLocation) {
           log.info(
             `Could not determine country for IP ${ip_address}, allowing access`,
           );
+        } else {
+          const allowedCountries = (geoRules ?? []).map((r) => r.country_code);
+
+          if (
+            temRegrasLegadas &&
+            !allowedCountries.includes(geoLocation.country_code)
+          ) {
+            motivoUsuario =
+              `País não autorizado (${geoLocation.country_name})`;
+            motivoLog = `País bloqueado: ${geoLocation.country_name}`;
+          } else {
+            const decisao = decidirGeobloqueio({
+              configuracao: geoConfig ?? null,
+              regras: regrasPainel,
+              pais: geoLocation.country_code,
+            });
+            if (decisao.bloquear) {
+              motivoUsuario =
+                `País bloqueado pelo painel de segurança (${geoLocation.country_name})`;
+              motivoLog =
+                `País bloqueado pelo painel: ${geoLocation.country_name} (${decisao.motivo})`;
+            }
+          }
+        }
+
+        if (geoLocation && motivoUsuario) {
+          await supabaseAdmin.from("geo_blocked_attempts").insert({
+            ip_address,
+            country_code: geoLocation.country_code,
+            country_name: geoLocation.country_name,
+            email,
+            user_agent,
+          });
+
+          await supabaseAdmin.from("login_attempts").insert({
+            email,
+            ip_address,
+            user_agent,
+            success: false,
+            failure_reason: motivoLog,
+          });
+
+          log.info(`Access denied for country ${geoLocation.country_name} (${geoLocation.country_code})`);
+          return new Response(
+            JSON.stringify({
+              allowed: false,
+              reason: `Acesso negado: ${motivoUsuario}`,
+            }),
+            {
+              status: 403,
+              headers: { ...headers, "Content-Type": "application/json" },
+            },
+          );
+        }
+
+        if (geoLocation) {
+          log.info(`Country ${geoLocation.country_name} is allowed`);
         }
       }
     }

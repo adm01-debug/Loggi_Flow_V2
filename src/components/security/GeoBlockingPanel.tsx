@@ -244,6 +244,9 @@ export function GeoBlockingPanel() {
               <Badge variant="outline" className="sm:ml-auto">{blockingRules.filter(r => r.is_active).length} regras avançadas ativas</Badge>
             )}
           </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Aplicado no servidor a cada login (edge function <code>validate-login</code>). Regra de bloqueio vale mais que regra de permissão, e uma whitelist vazia não bloqueia ninguém.
+          </p>
         </CardContent>
       </Card>
 
