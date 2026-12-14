@@ -191,6 +191,28 @@ describe("etapa 028 - vocabulario generico (Total Express, webhook livre)", () =
     expect(faseDeStatusBruto("generico", "DELIVERED")).toBe("entregue");
   });
 
+  it("a negacao vale tambem no status que o webhook grava", () => {
+    // `paraEntregaStatus` roda antes do vocabulario e casava "entreg" dentro de
+    // "nao entregue", gravando a entrega como concluida.
+    expect(paraEntregaStatus("generico", "nao entregue - ausente")).toBe(
+      "ocorrencia",
+    );
+    expect(paraEntregaStatus("generico", "NAO ENTREGUE")).toBe("ocorrencia");
+    expect(paraEntregaStatus("generico", "not delivered")).toBe("ocorrencia");
+    expect(paraEntregaStatus("generico", "sem sucesso na entrega")).toBe(
+      "ocorrencia",
+    );
+    expect(paraEntregaStatus("generico", "nao devolvido")).toBe("ocorrencia");
+    expect(paraEntregaStatus("total-express", "nao entregue")).toBe(
+      "ocorrencia",
+    );
+    // O caminho positivo continua igual.
+    expect(paraEntregaStatus("generico", "entregue")).toBe("entregue");
+    expect(paraEntregaStatus("generico", "ENTREGUE AO DESTINATARIO")).toBe(
+      "entregue",
+    );
+  });
+
   it("mantem o mapeamento que o webhook generico ja provava", () => {
     expect(paraEntregaStatus("generico", "DELIVERED")).toBe("entregue");
     expect(paraEntregaStatus("generico", "entregue")).toBe("entregue");
