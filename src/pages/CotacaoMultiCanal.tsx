@@ -65,6 +65,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useConfirmExit } from "@/hooks/common/useConfirmExit";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useRascunhoFluxo } from "@/hooks/common/useRascunhoFluxo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TransportadoraComCanal } from "./cotacao-multicanal/types";
@@ -676,7 +677,12 @@ export default function CotacaoMultiCanal() {
   const repetirCanal = (canal: CanalAutomatico) =>
     consultarCanaisAutomaticos(carriers, [canal]);
 
-  const handleSearch = async () => {
+  /**
+   * Busca que apaga a lista e as cotacoes em tela. Nova busca troca o trecho, entao
+   * os precos recebidos deixam de valer — mas some-los num clique sem aviso perdia
+   * trabalho de negociacao (auditoria 2026-12-14).
+   */
+  const executarBusca = async () => {
     if (!origemEstado || !destinoEstado) {
       toast.error("Selecione os estados de origem e destino");
       return;
@@ -737,6 +743,22 @@ export default function CotacaoMultiCanal() {
     } finally {
       setIsSearching(false);
     }
+  };
+
+  const { confirm } = useConfirm();
+  const temCotacaoEmTela = cotacoes.length > 0 || carriers.length > 0;
+
+  const handleSearch = () => {
+    if (!temCotacaoEmTela) return executarBusca();
+    confirm({
+      title: "Nova busca apaga as cotações desta?",
+      description: `Já existem ${cotacoes.length} cotação(ões) e ${carriers.length} transportadora(s) para o trecho atual. Buscar de novo troca o trecho e descarta esses resultados — o que já foi respondido e não foi escolhido some da tela.`,
+      confirmText: "Buscar de novo",
+      cancelText: "Manter atual",
+      type: "warning",
+      verb: "Buscar",
+      onConfirm: () => void executarBusca(),
+    });
   };
 
   // Devolve o id da cotação criada (etapa 098: a tela de conclusão leva ao registro).
