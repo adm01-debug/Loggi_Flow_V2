@@ -834,6 +834,12 @@ A fila de operações sem conexão existia só dentro de `useOfflineSync`, **sem
 - Nova tela `/pendencias` no menu ("Pendências"): lista o que espera, desde quando, com **Reenviar agora** e **Descartar** (com confirmação embutida).
 - Testes: `filaPendencias.test.ts` (4), `useFilaPendencias.test.ts` (2), `OfflineBanner.test.tsx` (3).
 
+**Fechado em 261214 (#1070)**: o `useOfflineSync` em si continuava com estado próprio e regravava a chave
+inteira, então o que entrava por `enfileirar` (ex.: `Ocorrencias.tsx`) ficava invisível para ele e o próximo
+`queueOperation` do hook apagava do aparelho a operação enfileirada por fora — duas filas concorrentes na mesma
+chave `pendingOperations`. O hook virou fachada de `lib/filaPendencias` (mesma API pública), com aviso entre
+abas; teste novo (`useOnlineStatus.cobertura.test.tsx`) cobre hook + `enfileirar` na mesma fila.
+
 ### Executado — etapa 200
 
 - `docs/ROTEIRO_REVISAO_200.md` — roteiro dos cinco operadores nos fluxos de coleta, cotação e ocorrência (três
