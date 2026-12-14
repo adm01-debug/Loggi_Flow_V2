@@ -1,7 +1,11 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log } from "../_shared/logger.ts";
-import { requireUser } from "../_shared/auth.ts";
+import {
+  requireInternalSecret,
+  requireRole,
+  requireUser,
+} from "../_shared/auth.ts";
 import { checkRateLimit } from "../_shared/rateLimiter.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -72,6 +76,29 @@ serve(async (req: Request) => {
       );
     }
 
+    // SEG-06 (ficha H2): `critical` e o unico nivel que dispara e-mail e Slack
+    // para o dono. A severidade pedida pelo cliente so pode rebaixar: para
+    // gravar `critical` o chamador precisa ser admin ou chamada interna com
+    // x-internal-secret. Sem isso qualquer usuario logado inunda o alerta.
+    const severidadePedida = event.severity;
+    let severity: "info" | "warning" | "critical" =
+      severidadePedida === "warning" || severidadePedida === "critical"
+        ? severidadePedida
+        : "info";
+    if (severity === "critical") {
+      const podeAlertar =
+        requireInternalSecret(req) || (await requireRole(req, ["admin"])).ok;
+      if (!podeAlertar) {
+        severity = "warning";
+        log.warn(
+          "Severidade critical rebaixada para warning: chamador nao e admin",
+          {
+            event_type: event.event_type,
+          },
+        );
+      }
+    }
+
     // Get IP from request headers if not provided
     const ipAddress =
       event.ip_address ||
@@ -91,7 +118,7 @@ serve(async (req: Request) => {
         {
           user_id: event.user_id || null,
           event_type: event.event_type,
-          severity: event.severity || "info",
+          severity,
           description: event.description,
           ip_address: ipAddress,
           user_agent: userAgent,
@@ -107,7 +134,7 @@ serve(async (req: Request) => {
     }
 
     // P24: send real alert on critical events via Resend + Slack webhook
-    if (event.severity === "critical") {
+    if (severity === "critical") {
       log.warn("CRITICAL SECURITY EVENT:", { description: event.description });
       const resendKey = Deno.env.get("RESEND_API_KEY");
       const alertEmail = Deno.env.get("SECURITY_ALERT_EMAIL");
