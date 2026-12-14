@@ -291,7 +291,9 @@ export const useGamification = (userIdParam?: string) => {
         queryKey: ["user_achievements", userId],
       });
     },
-    nexusScore: (profile?.nexus_score as number | null) ?? 85,
+    // `user_levels.nexus_score` nasce em 0 (default da coluna). O `?? 85` que
+    // existia aqui mostrava 85% de eficiencia para conta sem nenhum calculo.
+    nexusScore: Number(profile?.nexus_score ?? 0),
     /** `false` quando `gamification_enabled` esta desligada no banco. */
     gamificacaoAtiva,
   };
