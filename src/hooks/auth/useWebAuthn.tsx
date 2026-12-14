@@ -5,6 +5,7 @@
 import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { toast } from "sonner";
 
 interface WebAuthnCredential {
@@ -378,13 +379,14 @@ export function useWebAuthn() {
       setIsLoading(true);
 
       try {
-        const { error } = await supabase
+        const { error, count } = await supabase
           .from("webauthn_credentials")
-          .delete()
+          .delete({ count: "exact" })
           .eq("id", credentialId)
           .eq("user_id", user.id);
 
         if (error) throw error;
+        assertGravou(count, "Remover a passkey");
 
         // Log security event
         await supabase.from("security_events").insert({
@@ -413,13 +415,14 @@ export function useWebAuthn() {
       if (!user) return false;
 
       try {
-        const { error } = await supabase
+        const { error, count } = await supabase
           .from("webauthn_credentials")
-          .update({ friendly_name: newName })
+          .update({ friendly_name: newName }, { count: "exact" })
           .eq("id", credentialId)
           .eq("user_id", user.id);
 
         if (error) throw error;
+        assertGravou(count, "Renomear a passkey");
 
         toast.success("Nome atualizado");
         await fetchCredentials();

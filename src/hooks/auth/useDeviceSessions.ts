@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { toast } from "sonner";
 
 interface UserSession {
@@ -186,13 +187,14 @@ export function useDeviceSessions() {
         if (erroSignOut) throw erroSignOut;
       }
 
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("user_sessions")
-        .delete()
+        .delete({ count: "exact" })
         .eq("id", sessionId)
         .eq("user_id", user?.id || "");
 
       if (error) throw error;
+      assertGravou(count, "Remover o aparelho da lista");
       return { ehEstaSessao };
     },
     onSuccess: ({ ehEstaSessao }) => {
