@@ -4,10 +4,12 @@
 -- As 5 functions fechadas rodam com verify_jwt = false e autenticam no código (_shared/auth.ts):
 --   resend-email, predict-delays-scheduled ......... header x-internal-secret (= env INTERNAL_FN_SECRET)
 --                                                     ou Bearer service_role. JWT de usuário NÃO passa.
---   evolution-whatsapp, melhor-envio-api,
---   log-security-event ............................. Bearer de usuário logado ou service_role.
+--   evolution-whatsapp, melhor-envio-api ........... Bearer de usuário logado ou service_role.
 --                                                     evolution-whatsapp exige papel admin ou user.
 --                                                     x-internal-secret e anon key NÃO passam.
+--   log-security-event ............................. Bearer de usuário logado ou service_role, MAIS
+--                                                     x-internal-secret — é o que permite gravar
+--                                                     severity = critical (SEG-06). anon key NÃO passa.
 -- Os crons mandam x-internal-secret lido do vault ('internal_fn_secret'); ele só autentica se a env
 -- INTERNAL_FN_SECRET das functions tiver o MESMO valor.
 --
