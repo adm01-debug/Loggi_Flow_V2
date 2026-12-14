@@ -46,6 +46,14 @@ describe("rotasComElemento", () => {
     }
   });
 
+  it("abre o rastreio público pelo código no caminho", () => {
+    const rota = rotasComElemento.find(
+      (elemento) => elemento.path === "/rastrear/:trackingCode",
+    );
+    expect(rota?.tipo).toBe("publica");
+    expect(rota?.alvo).toBe("RastreamentoPublico");
+  });
+
   it("todo caminho privado do registro também existe na lista de rotas", () => {
     const doRegistro = new Set(
       rotasComElemento

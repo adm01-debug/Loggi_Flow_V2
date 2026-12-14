@@ -210,6 +210,13 @@ export const rotasComElemento: ElementoDaRota[] = [
   { path: "/config-frete", tipo: "privada", alvo: "ConfiguracoesFrete" },
   { path: "/exportacao", tipo: "privada", alvo: "ExportacaoDados" },
   { path: "/rastrear", tipo: "publica", alvo: "RastreamentoPublico" },
+  // A tela lê `useParams().trackingCode`; sem este caminho o código só entrava
+  // por `?code=`, e o link direto que o cliente recebe não abria o rastreio.
+  {
+    path: "/rastrear/:trackingCode",
+    tipo: "publica",
+    alvo: "RastreamentoPublico",
+  },
   { path: "/reset-password", tipo: "publica", alvo: "ResetPassword" },
   { path: "/dashboard", tipo: "redireciona", alvo: "/" },
   { path: "/visao-geral", tipo: "redireciona", alvo: "/" },
