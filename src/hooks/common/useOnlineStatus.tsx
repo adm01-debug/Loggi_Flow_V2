@@ -1,5 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { toast } from "sonner";
+import {
+  assinarFila,
+  enfileirar,
+  gravarFila,
+  lerFila,
+  removerDaFila,
+  type OperacaoPendente,
+} from "@/lib/filaPendencias";
 
 /**
  * Hook para detectar status de conexão online/offline
@@ -97,69 +105,51 @@ export function useApiStatus(healthCheckUrl?: string) {
 /**
  * Hook para sincronização offline
  * Armazena operações pendentes quando offline
+ *
+ * A chave `pendingOperations` e a forma da operação vivem em
+ * `lib/filaPendencias.ts`: aviso de offline, tela /pendencias e reenvio leem a
+ * MESMA fila. Antes este hook gravava a chave por conta própria, sem avisar a
+ * tela — o que entrava por aqui ficava invisível até um recarregamento.
  */
-interface PendingOperation {
-  id: string;
-  type: "create" | "update" | "delete";
-  entity: string;
-  data: unknown;
-  timestamp: number;
-}
+type PendingOperation = OperacaoPendente;
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function useOfflineSync() {
   const { isOnline } = useOnlineStatus();
   const [isSyncing, setIsSyncing] = useState(false);
 
-  // Load pending operations from localStorage (sincrono, no inicializador)
   const [pendingOperations, setPendingOperations] = useState<
     PendingOperation[]
-  >(() => {
-    if (typeof window === "undefined") return [];
-    const stored = localStorage.getItem("pendingOperations");
-    if (!stored) return [];
-    try {
-      return JSON.parse(stored) as PendingOperation[];
-    } catch {
-      localStorage.removeItem("pendingOperations");
-      return [];
-    }
-  });
+  >(() => lerFila());
 
-  // Save pending operations to localStorage
-  useEffect(() => {
-    localStorage.setItem(
-      "pendingOperations",
-      JSON.stringify(pendingOperations),
-    );
-  }, [pendingOperations]);
+  // A fila é a fonte da verdade: qualquer escrita (aqui, em /pendencias ou em
+  // outra aba) chega por aviso e recarrega o estado.
+  useEffect(() => assinarFila(() => setPendingOperations(lerFila())), []);
+
+  const gravarOperacoes = useCallback((operacoes: PendingOperation[]) => {
+    gravarFila(operacoes);
+    setPendingOperations(operacoes);
+  }, []);
 
   // Add operation to queue
   const queueOperation = useCallback(
     (type: PendingOperation["type"], entity: string, data: unknown) => {
-      const operation: PendingOperation = {
-        id: crypto.randomUUID(),
-        type,
-        entity,
-        data,
-        timestamp: Date.now(),
-      };
-      setPendingOperations((prev) => [...prev, operation]);
-      return operation.id;
+      const id = enfileirar(type, entity, data);
+      setPendingOperations(lerFila());
+      return id;
     },
     [],
   );
 
   // Remove operation from queue
   const removeOperation = useCallback((id: string) => {
-    setPendingOperations((prev) => prev.filter((op) => op.id !== id));
+    setPendingOperations(removerDaFila(id));
   }, []);
 
   // Clear all pending operations
   const clearOperations = useCallback(() => {
-    setPendingOperations([]);
-    localStorage.removeItem("pendingOperations");
-  }, []);
+    gravarOperacoes([]);
+  }, [gravarOperacoes]);
 
   // Sync when back online
   const syncOperations = useCallback(
