@@ -68,7 +68,13 @@ export default function PainelOTIF() {
         `,
         )
         .is("deleted_at", null)
-        .in("status", ["entregue", "despachado", "em_transito", "saiu_entrega"])
+        .in("status", [
+          "entregue",
+          "finalizado",
+          "despachado",
+          "em_transito",
+          "saiu_entrega",
+        ])
         .limit(2000);
 
       if (error) throw error;
