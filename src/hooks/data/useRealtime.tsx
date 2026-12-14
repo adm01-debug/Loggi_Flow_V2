@@ -165,11 +165,6 @@ export function useRealtime<T = Record<string, unknown>>({
       // Force refresh for core dashboard components if relevant
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
 
-      // Update Bitrix24 state if tracking changes
-      if (keys.some((k) => ["entregas", "coletas"].includes(k))) {
-        queryClient.invalidateQueries({ queryKey: ["bitrix-logs"] });
-      }
-
       // Sync Gamification XP/Score on critical updates
       if (
         keys.some((k) => ["entregas", "coletas", "ocorrencias"].includes(k))

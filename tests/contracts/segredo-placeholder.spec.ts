@@ -24,16 +24,12 @@ describe("segredo com placeholder nao conta como configurado", () => {
   it("aceita valor real do parceiro", () => {
     expect(isSecretConfigured("abc123")).toBe(true);
     expect(
-      isSecretConfigured("https://portal.bitrix24.com.br/rest/1/xyz/"),
+      isSecretConfigured("https://api.rodonaves.com.br/rest/1/xyz/"),
     ).toBe(true);
   });
 
   it("toda funcao que depende de credencial usa o guard", () => {
     const casos: Array<[string, string]> = [
-      [
-        "supabase/functions/bitrix24-integration/index.ts",
-        "isSecretConfigured(bitrixWebhookUrl)",
-      ],
       [
         "supabase/functions/melhor-envio-api/index.ts",
         "isSecretConfigured(token)",
@@ -64,11 +60,5 @@ describe("segredo com placeholder nao conta como configurado", () => {
     for (const [arquivo, trecho] of casos) {
       expect(fonte(arquivo), arquivo).toContain(trecho);
     }
-  });
-
-  it("o painel do Bitrix mostra a mensagem que a funcao devolveu", () => {
-    const painel = fonte("src/pages/IntegracaoBitrix.tsx");
-    expect(painel).toContain("mensagemDaFuncao");
-    expect(painel).toContain("await mensagemDaFuncao(error, error.message)");
   });
 });

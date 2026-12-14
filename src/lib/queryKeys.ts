@@ -60,10 +60,6 @@ export const QUERY_KEYS = {
         ["integrations", "rodonaves", "tracking", id] as const,
       quotations: ["integrations", "rodonaves", "quotations"] as const,
     },
-    bitrix: {
-      sync: ["integrations", "bitrix", "sync"] as const,
-      deals: ["integrations", "bitrix", "deals"] as const,
-    },
   },
   gamification: {
     stats: (userId: string) => ["gamification", "stats", userId] as const,

@@ -1,3 +1,6 @@
+> **Descomissionado em 14/12/2026.** A integracao Bitrix24 (tela `/bitrix24`, hook de sync e edge function de CRM)
+> foi removida do codigo. As linhas abaixo que a citam ficam como registro historico do inventario de novembro.
+
 # 01 — INVENTÁRIO DO SISTEMA E REGISTRO DE COBERTURA
 
 > Auditoria de QA somente-leitura · repositório `adm01-debug/Loggi_Flow_V2` · `main` em `d37ba30`

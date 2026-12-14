@@ -138,20 +138,31 @@ serve(async (req) => {
         event_time: new Date().toISOString()
       });
 
-      // 4. Proactive Bitrix24 Integration (only for critical)
+      // 4. Aviso critico pelo WhatsApp (Zapp Web) — substitui o Bitrix24.
       if (severity === "crit") {
-        const aviso = await invokeFunction("bitrix24-integration", {
-          action: "notify_alert",
-          deal_data: {
-            message: `CRITICAL HEART RATE DETECTED: ${heart_rate} BPM`,
-            severity: "crit",
+        const destino = Deno.env.get("OPS_ALERT_WHATSAPP");
+        if (!destino) {
+          // Sem destino configurado o alerta continua no nexus_tactical_logs;
+          // registrar aqui evita que a falta do numero passe em silencio.
+          log.error("Alerta critico sem destino: OPS_ALERT_WHATSAPP ausente", {
             vehicle_id,
             driver_id,
-          },
-        });
+          });
+        } else {
+          const aviso = await invokeFunction("whatsapp-notification", {
+            action: "send_custom",
+            phone: destino,
+            template: "critical_biometry",
+            variables: {
+              message:
+                `🚨 CRITICAL HEART RATE: ${heart_rate} BPM\n` +
+                `Veiculo: ${vehicle_id || "N/A"} | Motorista: ${driver_id || "N/A"}`,
+            },
+          });
 
-        if (!aviso.ok) {
-          log.error("Failed to notify Bitrix24:", { reason: aviso.reason });
+          if (!aviso.ok) {
+            log.error("Falha ao avisar WhatsApp:", { reason: aviso.reason });
+          }
         }
       }
     }

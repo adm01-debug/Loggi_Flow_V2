@@ -53,10 +53,10 @@ EVOLUTION_API_KEY|WhatsApp Evolution
 EVOLUTION_INSTANCE_NAME|conexao usada por whatsapp-notification (padrao PRINCIPAL)
 EVOLUTION_ALLOWED_INSTANCES|opcional; conexoes extras aceitas por evolution-whatsapp (virgula)
 WHATSAPP_OPERACIONAL_EXPEDICAO|numero operacional de expedicao, DDI+DDD so digitos (scheduled-reports e whatsapp-notification)
+OPS_ALERT_WHATSAPP|destino do alerta critico de biometria do ingest-biosync, DDI+DDD so digitos
 APP_URL|URL publica do app, usada nos links dos e-mails de SLA
 SITE_URL|opcional; fallback de APP_URL em whatsapp-notification
 # ── CRM / integracao ──
-BITRIX24_WEBHOOK_URL|https://promobrindes.bitrix24.com.br/rest/1/...
 NEXUS_WEBHOOK_SECRET|HMAC do nexus-webhook-receiver (obrigatorio quando definido)
 EXTERNAL_SUPABASE_URL|external-db-bridge: OUTRO projeto Supabase, nunca o oficial
 EXTERNAL_SUPABASE_SERVICE_KEY|external-db-bridge

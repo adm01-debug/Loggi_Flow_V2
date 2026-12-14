@@ -143,7 +143,6 @@ export * from "./logistics/useMapWeatherSync";
 // Integrations
 // ============================================
 export * from "./integrations/useEvolutionWhatsApp";
-export * from "./integrations/useBitrixEntregaSync";
 export * from "./integrations/useClientWebhooks";
 export * from "./integrations/useExternalDbBridge";
 export * from "./integrations/useGeocoding";

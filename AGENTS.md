@@ -126,7 +126,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   `deploy-functions.yml`. Exige o secret `SUPABASE_ACCESS_TOKEN`. Merge em edge function **e deploy em producao**:
   confirme o run e registre o horario. Nunca `supabase functions deploy` direto.
   `verify_jwt = false` só onde a auth está no código (HMAC ou `x-internal-secret`) — ver `supabase/config.toml`.
-- **Integrações externas** — Lalamove, Rodonaves, Melhor Envio, Bitrix24, Evolution/A-Ticket (WhatsApp),
+- **Integrações externas** — Lalamove, Rodonaves, Melhor Envio, Evolution/Zapp Web (WhatsApp),
   Mapbox, OpenWeather, Resend, OpenAI, Upstash Redis. Chave só em secret de edge function:
   `docs/agentes/integracoes.md`.
 - **Lovable** — o repo nasceu no Lovable e ainda carrega `lovable-tagger` no build e `.lovable/`; o que você
