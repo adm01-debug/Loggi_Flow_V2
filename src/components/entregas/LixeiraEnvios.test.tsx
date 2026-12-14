@@ -105,7 +105,7 @@ describe("Lixeira de envios", () => {
     fireEvent.click(
       screen.getByRole("button", { name: /Restaurar todos \(2\)/ }),
     );
-    await waitFor(() => expect(updates.length).toBe(1));
+    await waitFor(() => expect(updates).toHaveLength(1));
     expect(updates[0]).toEqual({ deleted_at: null });
   });
 });
