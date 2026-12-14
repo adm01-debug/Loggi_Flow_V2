@@ -50,7 +50,6 @@ import {
 import { useDashboardData } from "@/hooks/analytics/useDashboardData";
 import { usePeriodoNaUrl } from "@/hooks/common/usePeriodoNaUrl";
 import { useDashboardWidgets } from "@/hooks/analytics/useDashboardWidgets";
-import { usePerformanceMonitor } from "@/hooks/analytics/usePerformanceMonitor";
 import { useRealtime } from "@/hooks/data/useRealtime";
 import { useGamification } from "@/hooks/gamification/useGamification";
 import { useLocalStorage } from "@/hooks/common/useLocalStorage";
@@ -87,7 +86,9 @@ const DASHBOARD_COLETAS_QUERY_KEY = ["dashboard-metrics"];
 
 export default function Index() {
   const [performanceMode, setPerformanceMode] = useState(false);
-  usePerformanceMonitor();
+  // O `usePerformanceMonitor` roda no `MainLayout`, que envolve toda tela
+  // privada. Chamar aqui tambem montava dois observers e cada metrica virava
+  // dois registros no painel.
   const { refetch: refetchMetrics, isError: isErrorMetrics } =
     useDashboardMetrics();
   const {
