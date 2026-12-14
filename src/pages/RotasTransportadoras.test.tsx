@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { makeQueryClient } from "@/test/renderWithQuery";
 import { ConfirmProvider } from "@/components/common/ConfirmProvider";
 
@@ -72,14 +73,23 @@ vi.mock("@/components/transportadoras/BulkRouteImport", () => ({
 
 import RotasTransportadoras from "./RotasTransportadoras";
 
+// A tela navega para a transportadora selecionada, entao precisa de router.
+function SondaDeRota() {
+  const { pathname, search } = useLocation();
+  return <output data-testid="rota-atual">{pathname + search}</output>;
+}
+
 function renderPagina() {
   return render(
-    <QueryClientProvider client={makeQueryClient()}>
-      {/* O formulario de rota pede confirmacao ao fechar sujo (etapa 076). */}
-      <ConfirmProvider>
-        <RotasTransportadoras />
-      </ConfirmProvider>
-    </QueryClientProvider>,
+    <MemoryRouter initialEntries={["/rotas-transportadoras"]}>
+      <QueryClientProvider client={makeQueryClient()}>
+        {/* O formulario de rota pede confirmacao ao fechar sujo (etapa 076). */}
+        <ConfirmProvider>
+          <RotasTransportadoras />
+          <SondaDeRota />
+        </ConfirmProvider>
+      </QueryClientProvider>
+    </MemoryRouter>,
   );
 }
 
@@ -145,7 +155,9 @@ describe("RotasTransportadoras", () => {
     fireEvent.change(screen.getByPlaceholderText("Ex: 01000-000"), {
       target: { value: "01310-000" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /buscar transportadoras/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /buscar transportadoras/i }),
+    );
 
     const limpar = await screen.findByRole("button", { name: /^limpar$/i });
     fireEvent.click(limpar);
@@ -162,16 +174,47 @@ describe("RotasTransportadoras", () => {
     renderPagina();
     await abrirAbaGerenciar();
 
-    expect(screen.getAllByText(/Transportadora Teste/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Transportadora Teste/).length).toBeGreaterThan(
+      0,
+    );
     expect(screen.getByText(/3d/)).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: /editar/i }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("button", { name: /excluir/i }).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("button", { name: /editar/i }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("button", { name: /excluir/i }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("Selecionar transportadora abre a transportadora escolhida", async () => {
+    renderPagina();
+
+    // A aba de busca lista as transportadoras recolhidas; o botao de
+    // selecionar so existe com o card aberto.
+    const abrir = await screen.findAllByRole("button", {
+      name: /ver rotas desta transportadora/i,
+    });
+    fireEvent.click(abrir[0]);
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /selecionar esta transportadora/i,
+      }),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId("rota-atual")).toHaveTextContent(
+        "/transportadoras?transportadora=t-1",
+      ),
+    );
   });
 
   it("filtro sem resultado mostra o estado vazio e a pagina segue funcional", async () => {
     renderPagina();
 
-    fireEvent.click(screen.getByRole("button", { name: /buscar transportadoras/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /buscar transportadoras/i }),
+    );
 
     fireEvent.mouseDown(screen.getByRole("tab", { name: /gerenciar rotas/i }));
     expect(
