@@ -81,10 +81,48 @@ export function usePerformanceMonitor() {
       }
     });
 
+    // Observe Interaction to Next Paint (INP) — sucessor do FID, que o Chrome
+    // parou de reportar. A entrada "event" vem uma por evento (pointerdown,
+    // pointerup, keydown) da mesma interacao; agrupar por `interactionId` evita
+    // registrar o mesmo toque tres vezes.
+    const interacoesRegistradas = new Set<string>();
+    const inpObserver = new PerformanceObserver((entryList) => {
+      entryList.getEntries().forEach((entry) => {
+        const evento = entry as PerformanceEntry & {
+          interactionId?: number;
+          duration: number;
+        };
+        // Scroll e hover nao tem interactionId: nao contam para INP.
+        if (!evento.interactionId) return;
+        const chave = String(evento.interactionId);
+        if (interacoesRegistradas.has(chave)) return;
+        if (evento.duration < 200) return;
+        interacoesRegistradas.add(chave);
+        logRef.current({
+          severity: "warning",
+          category: "performance_inp",
+          message: `INP alto detectado: ${evento.duration.toFixed(2)}ms`,
+          metadata: {
+            metric: "INP",
+            value: evento.duration,
+            name: entry.name,
+          },
+        });
+      });
+    });
+
     try {
       lcpObserver.observe({ type: "largest-contentful-paint", buffered: true });
       fidObserver.observe({ type: "first-input", buffered: true });
       clsObserver.observe({ type: "layout-shift", buffered: true });
+      const opcoesInp: PerformanceObserverInit & {
+        durationThreshold?: number;
+      } = {
+        type: "event",
+        buffered: true,
+        durationThreshold: 200,
+      };
+      inpObserver.observe(opcoesInp);
     } catch (e) {
       console.warn("PerformanceObserver observation failed:", e);
     }
@@ -93,6 +131,7 @@ export function usePerformanceMonitor() {
       lcpObserver.disconnect();
       fidObserver.disconnect();
       clsObserver.disconnect();
+      inpObserver.disconnect();
     };
   }, []);
 }
