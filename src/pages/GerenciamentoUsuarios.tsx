@@ -121,12 +121,23 @@ export default function GerenciamentoUsuarios() {
       userId: string;
       newRole: AppRole;
     }) => {
-      // Upsert avoids non-atomic delete+insert which can strand users with no role on insert failure
-      const { error } = await supabase
+      // user_roles tem UNIQUE (user_id, role) e nenhum unique em user_id sozinho:
+      // upsert com onConflict: "user_id" falha (42P10) e a troca nunca acontecia.
+      // Insere o novo papel primeiro (falhou, nada mudou) e remove os antigos depois.
+      const { error: insertError } = await supabase
         .from("user_roles")
-        .upsert({ user_id: userId, role: newRole }, { onConflict: "user_id" });
+        .insert({ user_id: userId, role: newRole });
 
-      if (error) throw error;
+      // 23505 = usuário já tinha esse papel; só falta limpar os outros
+      if (insertError && insertError.code !== "23505") throw insertError;
+
+      const { error: deleteError } = await supabase
+        .from("user_roles")
+        .delete()
+        .eq("user_id", userId)
+        .neq("role", newRole);
+
+      if (deleteError) throw deleteError;
 
       return { userId, newRole };
     },
