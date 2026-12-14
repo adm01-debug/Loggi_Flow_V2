@@ -29,11 +29,24 @@ describe("CotacaoMultiCanal: criacao e resposta passam pelo banco (etapas 039 e 
   });
 
   it("o Nexus Blast aguarda a gravacao de cada transportadora", () => {
+    // O #1115 fez o Blast gravar pela mesma funcao das outras cotacoes: o
+    // await da gravacao continua, so nao e mais o literal da mutation aqui.
     const corpo = recorte(
       "const handleNexusBlast",
       "const handleCotarWhatsApp",
     );
-    expect(corpo).toContain("await createCotacao.mutateAsync(");
+    expect(corpo).toContain("await cotarOuRegistrar(carrier)");
+    const roteador = recorte(
+      "const cotarOuRegistrar",
+      "const handleNexusBlast",
+    );
+    expect(roteador).toContain("await registrarCotacaoPendente(");
+    expect(roteador).toContain("handleCotarAPI(carrier, false)");
+    const helper = recorte(
+      "const registrarCotacaoExterna",
+      "const handleNexusBlast",
+    );
+    expect(helper).toContain("await createCotacao.mutateAsync(");
   });
 
   it("os envios por WhatsApp e por e-mail criam a cotacao no banco", () => {
