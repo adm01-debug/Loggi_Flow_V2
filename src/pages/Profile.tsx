@@ -29,6 +29,7 @@ export default function Profile() {
   const { userLevel, achievements } = useGamification();
   const { uploadImage, uploading } = useImageUpload("avatars");
   const [saving, setSaving] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [changingPassword, setChangingPassword] = useState(false);
 
@@ -108,23 +109,40 @@ export default function Profile() {
 
   const handleChangePassword = async () => {
     if (!user) return;
+    if (!currentPassword) {
+      toast.error("Informe a senha atual para trocar a senha");
+      return;
+    }
     if (newPassword.length < 8) {
       toast.error("A nova senha precisa ter pelo menos 8 caracteres");
       return;
     }
     setChangingPassword(true);
     try {
+      // Sem esta conferencia, quem chegasse numa sessao ja aberta (maquina
+      // destravada, aba esquecida) trocava a senha sem saber a atual e
+      // trancava o dono para fora. A senha antiga e conferida no servidor.
+      const { error: conferencia } = await supabase.auth.signInWithPassword({
+        email: user.email ?? "",
+        password: currentPassword,
+      });
+      if (conferencia) {
+        toast.error("Senha atual incorreta.");
+        return;
+      }
       const { error } = await supabase.auth.updateUser({
         password: newPassword,
       });
       if (error) throw error;
       setNewPassword("");
+      setCurrentPassword("");
       toast.success("Senha alterada com sucesso!");
     } catch (e) {
       const message = e instanceof Error ? e.message : "Erro desconhecido";
       toast.error("Erro: " + message);
+    } finally {
+      setChangingPassword(false);
     }
-    setChangingPassword(false);
   };
 
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -146,7 +164,9 @@ export default function Profile() {
         .update({ avatar_url: result.url }, { count: "exact" })
         .eq("id", user.id);
       if (error || count === 0) {
-        toast.error("A imagem foi enviada, mas o avatar nao pode ser gravado no perfil.");
+        toast.error(
+          "A imagem foi enviada, mas o avatar nao pode ser gravado no perfil.",
+        );
         return;
       }
       toast.success("Avatar atualizado!");
@@ -284,7 +304,14 @@ export default function Profile() {
               <div className="card-base p-6 space-y-4">
                 <div>
                   <Label>Alterar Senha</Label>
-                  <div className="flex gap-2 mt-1">
+                  <div className="flex flex-col gap-2 mt-1">
+                    <Input
+                      type="password"
+                      placeholder="Senha atual"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      autoComplete="current-password"
+                    />
                     <Input
                       type="password"
                       placeholder="Nova senha (mínimo 8 caracteres)"
@@ -299,7 +326,9 @@ export default function Profile() {
                     <Button
                       variant="outline"
                       onClick={() => void handleChangePassword()}
-                      disabled={changingPassword || !newPassword}
+                      disabled={
+                        changingPassword || !newPassword || !currentPassword
+                      }
                     >
                       {changingPassword ? (
                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
