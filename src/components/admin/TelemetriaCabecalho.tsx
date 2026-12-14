@@ -105,7 +105,7 @@ export function TelemetriaCabecalho({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={onLimpar}>Apagar</AlertDialogAction>
+          <AlertDialogAction onClick={onLimpar}>Apagar telemetria</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

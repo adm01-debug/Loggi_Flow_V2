@@ -68,7 +68,7 @@ describe("TelemetriaCabecalho", () => {
   it("confirmar apaga uma vez", () => {
     const props = renderizar();
     fireEvent.click(screen.getByRole("button", { name: /limpar/i }));
-    fireEvent.click(screen.getByRole("button", { name: /^apagar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^apagar telemetria$/i }));
     expect(props.onLimpar).toHaveBeenCalledTimes(1);
   });
 });
