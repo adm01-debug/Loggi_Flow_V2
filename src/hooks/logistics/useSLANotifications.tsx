@@ -210,7 +210,13 @@ export function useSLANotifications() {
       numero_entrega?: string;
     }) => {
       if (!entrega.previsao_entrega) return null;
-      if (entrega.status && ["entregue", "cancelada"].includes(entrega.status))
+      // O enum de entregas nao tem "cancelada"; o estado encerrado pos-entrega
+      // e "finalizado". Sem ele aqui o alerta critico continuava tocando toda
+      // vez que uma entrega ja concluida era atualizada.
+      if (
+        entrega.status &&
+        ["entregue", "finalizado", "cancelada"].includes(entrega.status)
+      )
         return null;
 
       const prazo = parseISO(entrega.previsao_entrega);

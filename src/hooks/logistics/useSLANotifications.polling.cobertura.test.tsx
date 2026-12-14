@@ -160,6 +160,28 @@ describe("useSLANotifications polling de SLA", () => {
     expect(audio.contextos[0].oscillator.frequency.value).toBe(880);
   });
 
+  it("entrega ja finalizada nao gera alerta mesmo com previsao vencida", async () => {
+    instalarNotification("granted");
+    dadosPolling(
+      [
+        {
+          id: "1",
+          numero_entrega: "E-2",
+          status: "finalizado",
+          previsao_entrega: "2026-12-05T10:00:00.000Z",
+        },
+      ],
+      [],
+    );
+    renderHook(() => useSLANotifications());
+
+    await avancarPolling();
+
+    expect(mocks.toast).not.toHaveBeenCalled();
+    expect(notificacoes).toHaveLength(0);
+    expect(audio.contextos).toHaveLength(0);
+  });
+
   it("o som critico muda de frequencia e fecha o contexto ao terminar", async () => {
     instalarNotification("default");
     dadosPolling(
