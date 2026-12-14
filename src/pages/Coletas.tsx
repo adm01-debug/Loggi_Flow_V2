@@ -330,7 +330,13 @@ export default function Coletas() {
   }, [refetch]);
 
   // Constante de modulo pela mesma razao do Index (contrato no hook).
-  useRealtime({ table: "coletas", queryKey: COLETAS_QUERY_KEY });
+  // `coletas` saiu da publication `supabase_realtime` (migration de 2026-04-03),
+  // entao o canal nao entrega evento: sem `onPoll` a lista nunca se atualizava.
+  useRealtime({
+    table: "coletas",
+    queryKey: COLETAS_QUERY_KEY,
+    onPoll: refetch,
+  });
 
   // Etapa 085: coleta do dia sem baixa de recebimento e com o expediente
   // vencido. O alerta nao bloqueia nada; e aviso para a expedicao.
