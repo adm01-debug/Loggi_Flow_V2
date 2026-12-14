@@ -34,6 +34,21 @@ perda de trabalho), e as outras quatro do item original continuam com consumo re
   transportadora salva, a aba explica que é preciso salvar primeiro; com transportadora existente,
   gerencia direto.
 
+**Despacho de `freight_webhooks`** (2026-12-22) — o cadastro não disparava nada:
+
+- `supabase/functions/_shared/freightWebhookDispatch.ts`: `urlPermitida` (só HTTPS público, recusa
+  loopback/privado/credencial na URL — SSRF), `destinosElegiveis` (evento + transportadora ou cadastro
+  global), `assinarCorpo` (HMAC-SHA256 hex) e `despacharEvento` (POST por endpoint, 10 s de timeout,
+  nunca lança). 7 testes em `freightWebhookDispatch.test.ts`.
+- `supabase/functions/freight-webhook-dispatch/index.ts`: edge autenticada (`requireUser`) que lê os
+  webhooks ativos do evento, despacha e grava `last_called_at` nos que responderam 2xx. Assina o corpo
+  quando há `secret_key`: headers `x-loggi-signature: sha256=<hmac>` e `x-loggi-event`.
+- Produtores: `src/lib/webhooksFrete.ts` (`dispararWebhooksFrete`, falha silenciosa) chamado por
+  `useRuleTriggers.onStatusChange` (`entrega.status_alterado`), `Envios.tsx` (`entrega.criada`) e
+  `CotacaoMultiCanal.tsx` (`cotacao.solicitada`).
+- `FreightWebhooks.tsx`: campo **Segredo (opcional)** no cadastro — antes a coluna `secret_key` não
+  tinha como ser preenchida pela tela.
+
 Validado com `npx tsc --noEmit` (sem erros), `npx vitest run` (157 arquivos / 1555 testes) e
 `npm run lint:budget`.
 

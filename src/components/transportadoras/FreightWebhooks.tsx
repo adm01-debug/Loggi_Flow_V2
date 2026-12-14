@@ -60,6 +60,7 @@ export function FreightWebhooksTab({
   const queryClient = useQueryClient();
   const [endpointUrl, setEndpointUrl] = useState("");
   const [evento, setEvento] = useState(EVENTOS[0].value);
+  const [segredo, setSegredo] = useState("");
 
   const {
     data: webhooks = [],
@@ -86,6 +87,9 @@ export function FreightWebhooksTab({
         transportadora_id: transportadoraId!,
         endpoint_url: endpointUrl.trim(),
         event_type: evento,
+        // Sem segredo o endpoint recebe o evento sem assinatura; com segredo, o
+        // despacho manda `x-loggi-signature: sha256=<hmac>` do corpo.
+        secret_key: segredo.trim() || null,
         is_active: true,
       });
       if (error) throw error;
@@ -93,6 +97,7 @@ export function FreightWebhooksTab({
     onSuccess: () => {
       toast({ title: "Webhook cadastrado" });
       setEndpointUrl("");
+      setSegredo("");
       setEvento(EVENTOS[0].value);
       queryClient.invalidateQueries({
         queryKey: ["freight-webhooks", transportadoraId],
@@ -214,13 +219,18 @@ export function FreightWebhooksTab({
       <div className="flex items-start gap-2 text-xs text-muted-foreground">
         <Webhook className="w-4 h-4 shrink-0 mt-0.5" />
         <p>
-          Cadastro do endpoint da transportadora. A URL precisa ser HTTPS. O
-          envio automático de eventos para este endpoint ainda não foi
-          implementado — nenhum evento é disparado hoje.
+          Endpoint que recebe os eventos desta transportadora. A URL precisa ser
+          HTTPS pública. Quando há segredo, o corpo é assinado e o header{" "}
+          <code className="text-[10px]">x-loggi-signature</code> traz{" "}
+          <code className="text-[10px]">
+            sha256=&lt;hmac-sha256 do corpo&gt;
+          </code>
+          . O evento também vem no header{" "}
+          <code className="text-[10px]">x-loggi-event</code>.
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-[1fr_200px_auto] items-end">
+      <div className="grid gap-3 sm:grid-cols-[1fr_160px_1fr_auto] items-end">
         <div className="grid gap-2">
           <Label>URL do endpoint</Label>
           <Input
@@ -243,6 +253,15 @@ export function FreightWebhooksTab({
               ))}
             </SelectContent>
           </Select>
+        </div>
+        <div className="grid gap-2">
+          <Label>Segredo (opcional)</Label>
+          <Input
+            type="password"
+            placeholder="usado para assinar o corpo"
+            value={segredo}
+            onChange={(e) => setSegredo(e.target.value)}
+          />
         </div>
         <Button
           type="button"
