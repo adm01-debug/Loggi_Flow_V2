@@ -1,4 +1,15 @@
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import {
   Activity,
@@ -72,15 +83,32 @@ export function TelemetriaCabecalho({
       <FileText className="h-4 w-4 text-primary" />
       PDF
     </Button>
-    <Button
-      variant="outline"
-      size="lg"
-      onClick={onLimpar}
-      className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[10px] gap-2 hover:bg-rose-500/10 hover:border-rose-500/20 transition-all text-rose-500"
-    >
-      <Trash2 className="h-4 w-4" />
-      Limpar +7d
-    </Button>
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button
+          variant="outline"
+          size="lg"
+          className="h-14 px-6 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[10px] gap-2 hover:bg-rose-500/10 hover:border-rose-500/20 transition-all text-rose-500"
+        >
+          <Trash2 className="h-4 w-4" />
+          Limpar +7d
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Apagar telemetria com mais de 7 dias?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Isso apaga definitivamente os registros de telemetria mais antigos que
+            7 dias. Não há como recuperar depois — se precisar do histórico para
+            auditoria, exporte o CSV antes.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction onClick={onLimpar}>Apagar</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
     <Button
       variant="outline"
       size="lg"

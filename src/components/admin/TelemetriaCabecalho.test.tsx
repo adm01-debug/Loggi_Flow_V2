@@ -43,11 +43,32 @@ describe("TelemetriaCabecalho", () => {
     const props = renderizar();
     fireEvent.click(screen.getByRole("button", { name: /csv/i }));
     fireEvent.click(screen.getByRole("button", { name: /pdf/i }));
-    fireEvent.click(screen.getByRole("button", { name: /limpar/i }));
     fireEvent.click(screen.getByRole("button", { name: /sync/i }));
     expect(props.onExportCSV).toHaveBeenCalledTimes(1);
     expect(props.onExportPDF).toHaveBeenCalledTimes(1);
-    expect(props.onLimpar).toHaveBeenCalledTimes(1);
     expect(props.onAtualizar).toHaveBeenCalledTimes(1);
+  });
+
+  it("limpar não apaga no clique: pede confirmação antes", () => {
+    const props = renderizar();
+    fireEvent.click(screen.getByRole("button", { name: /limpar/i }));
+    expect(props.onLimpar).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(/apagar telemetria com mais de 7 dias/i),
+    ).toBeInTheDocument();
+  });
+
+  it("cancelar a confirmação não apaga nada", () => {
+    const props = renderizar();
+    fireEvent.click(screen.getByRole("button", { name: /limpar/i }));
+    fireEvent.click(screen.getByRole("button", { name: /cancelar/i }));
+    expect(props.onLimpar).not.toHaveBeenCalled();
+  });
+
+  it("confirmar apaga uma vez", () => {
+    const props = renderizar();
+    fireEvent.click(screen.getByRole("button", { name: /limpar/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^apagar$/i }));
+    expect(props.onLimpar).toHaveBeenCalledTimes(1);
   });
 });
