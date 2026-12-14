@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { QUERY_STALE_TIME } from "@/lib/queryConfig";
+import { assertGravou } from "@/lib/conflitoVersao";
 
 export interface SLAMetas {
   criticoHoras: number;
@@ -85,16 +86,20 @@ export function useSLAMetas() {
   const updateMutation = useMutation({
     mutationFn: async (newMetas: SLAMetas) => {
       if (!user?.id) throw new Error("Not authenticated");
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("user_panel_preferences")
-        .update({
-          sla_critico_horas: newMetas.criticoHoras,
-          sla_alto_horas: newMetas.altoHoras,
-          sla_medio_horas: newMetas.medioHoras,
-          sla_meta_on_time_pct: newMetas.metaOnTimePct,
-        })
+        .update(
+          {
+            sla_critico_horas: newMetas.criticoHoras,
+            sla_alto_horas: newMetas.altoHoras,
+            sla_medio_horas: newMetas.medioHoras,
+            sla_meta_on_time_pct: newMetas.metaOnTimePct,
+          },
+          { count: "exact" },
+        )
         .eq("user_id", user.id);
       if (error) throw error;
+      assertGravou(count, "Salvar as metas de SLA");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
