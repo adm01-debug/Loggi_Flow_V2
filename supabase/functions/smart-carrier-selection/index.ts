@@ -460,7 +460,7 @@ serve(async (req) => {
     log({
       level: LogLevel.ERROR,
       message: "Smart carrier selection function error",
-      meta: { error: error.message },
+      meta: { error: error instanceof Error ? error.message : String(error) },
     });
     return internalErrorResponse(error, corsHeaders, "smart-carrier-selection");
   }

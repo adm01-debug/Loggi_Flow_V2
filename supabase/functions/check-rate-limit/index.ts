@@ -240,7 +240,9 @@ export async function handler(req: Request): Promise<Response> {
       },
     );
   } catch (error) {
-    log.error("Rate limit function error", { error: error.message });
+    log.error("Rate limit function error", {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },

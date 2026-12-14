@@ -6,7 +6,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
-import { log } from "../_shared/logger.ts";
+import { log, LogLevel } from "../_shared/logger.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { getWeather } from "../_shared/weather.ts";
 import { avaliarClima } from "../_shared/riskZoneFromWeather.ts";
@@ -61,7 +61,7 @@ serve(async (req) => {
       .eq("key", "weather_risk_enabled");
 
     if (isFlagDisabled(flagLinhas, "weather_risk_enabled")) {
-      log("INFO", "Risk zone sync skipped — weather_risk_enabled is off");
+      log(LogLevel.INFO, "Risk zone sync skipped — weather_risk_enabled is off");
       return new Response(
         JSON.stringify({
           success: true,

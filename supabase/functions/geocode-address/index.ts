@@ -46,7 +46,7 @@ async function viaNominatim(address: string): Promise<GeocodeHit | null> {
   });
 
   if (!res.ok) {
-    log.error("Nominatim respondeu", res.status);
+    log.error("Nominatim respondeu", { status: res.status });
     return null;
   }
 
@@ -164,7 +164,7 @@ serve(async (req) => {
     }
 
     if (!hit) {
-      log.info("No results found for address:", address);
+      log.info("No results found for address:", { address });
       return json({ coordinates: null, message: "Address not found" });
     }
 
@@ -180,7 +180,7 @@ serve(async (req) => {
   } catch (error: unknown) {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown error";
-    log.error("Geocoding error:", errorMessage);
+    log.error("Geocoding error:", { error: errorMessage });
     return json({ error: errorMessage }, 500);
   }
 });

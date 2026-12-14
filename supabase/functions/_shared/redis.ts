@@ -20,7 +20,7 @@ export const getRedisClient = () => {
     redisClient = new Redis({
       url: UPSTASH_REDIS_REST_URL,
       token: UPSTASH_REDIS_REST_TOKEN,
-    });
+    } as unknown as ConstructorParameters<typeof Redis>[0]);
   }
 
   return redisClient;

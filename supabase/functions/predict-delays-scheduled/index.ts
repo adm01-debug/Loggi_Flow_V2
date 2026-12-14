@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { log } from "../_shared/logger.ts";
+import { log, LogLevel } from "../_shared/logger.ts";
 import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { isFlagEnabled } from "../_shared/featureFlags.ts";
@@ -58,8 +58,7 @@ export const handler = async (req: Request): Promise<Response> => {
       .limit(1);
 
     if (recent && recent.length > 0) {
-      log(
-        "INFO",
+      log(LogLevel.INFO,
         "Scheduled prediction skipped — recent run within 2min window",
       );
       return new Response(
@@ -97,7 +96,7 @@ export const handler = async (req: Request): Promise<Response> => {
     );
 
     if (!predResp.ok) {
-      log("ERROR", "Scheduled invocation of predict-delays failed", {
+      log(LogLevel.ERROR, "Scheduled invocation of predict-delays failed", {
         reason: predResp.reason,
         status: predResp.status,
         falhas: 1,
@@ -124,7 +123,7 @@ export const handler = async (req: Request): Promise<Response> => {
     );
 
     if (newAlerts.length === 0) {
-      log("INFO", "Scheduled prediction complete — no new high-risk alerts", {
+      log(LogLevel.INFO, "Scheduled prediction complete — no new high-risk alerts", {
         total: predictions.length,
       });
       return new Response(
@@ -164,10 +163,10 @@ export const handler = async (req: Request): Promise<Response> => {
       const { error: notifErr } = await supabase
         .from("notifications")
         .insert(notifRows);
-      if (notifErr) log("ERROR", "Failed to insert notifications", notifErr);
+      if (notifErr) log(LogLevel.ERROR, "Failed to insert notifications", notifErr);
     }
 
-    log("INFO", "Scheduled prediction complete", {
+    log(LogLevel.INFO, "Scheduled prediction complete", {
       total: predictions.length,
       new_alerts: newAlerts.length,
       notifications_created: notifRows.length,
@@ -187,7 +186,7 @@ export const handler = async (req: Request): Promise<Response> => {
     // `message` fica no log; o corpo devolve so o codigo, para nao expor
     // detalhe interno ao chamador.
     const erroId = crypto.randomUUID();
-    log("ERROR", "predict-delays-scheduled failure", {
+    log(LogLevel.ERROR, "predict-delays-scheduled failure", {
       error: message,
       erroId,
     });

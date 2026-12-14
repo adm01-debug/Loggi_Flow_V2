@@ -26,14 +26,14 @@ Deno.test({
     try {
       await withCircuitBreaker('fail-service', fn, options);
     } catch (e) {
-      assertEquals(e.message, 'service down');
+      assertEquals((e as Error).message, 'service down');
     }
     
     // Failure 2 -> Should transition to OPEN
     try {
       await withCircuitBreaker('fail-service', fn, options);
     } catch (e) {
-      assertEquals(e.message, 'service down');
+      assertEquals((e as Error).message, 'service down');
     }
 
     // Call 3 -> Should be blocked immediately without calling fn
@@ -41,7 +41,7 @@ Deno.test({
       await withCircuitBreaker('fail-service', fn, options);
       throw new Error('Should have failed');
     } catch (e) {
-      assertEquals(e.message.includes('is OPEN'), true);
+      assertEquals((e as Error).message.includes('is OPEN'), true);
     }
     
     assertEquals(callCount, 2);

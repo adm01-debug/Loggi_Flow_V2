@@ -210,7 +210,7 @@ describe("evolution-whatsapp/index.ts", () => {
     );
     expect(trecho).toContain("status: 400");
     expect(trecho.indexOf("field: error.field")).toBeLessThan(
-      trecho.indexOf('log("ERROR"'),
+      trecho.indexOf("log(LogLevel.ERROR"),
     );
   });
 });

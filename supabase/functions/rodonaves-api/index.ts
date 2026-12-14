@@ -518,8 +518,8 @@ async function pedeToken(gateway: string): Promise<string> {
     body: new URLSearchParams({
       auth_type: "DEV",
       grant_type: "password",
-      username,
-      password,
+      username: username!,
+      password: password!,
     }).toString(),
   });
 
@@ -1169,12 +1169,14 @@ async function persistHealth(
       })),
     );
     if (error) {
-      log.error("[rodonaves-api] persistHealth failed:", error.message);
+      log.error("[rodonaves-api] persistHealth failed:", { error: error.message });
       return false;
     }
     return true;
   } catch (error) {
-    log.error("[rodonaves-api] persistHealth exception:", error);
+    log.error("[rodonaves-api] persistHealth exception:", {
+      error: error instanceof Error ? error.message : String(error),
+    });
     return false;
   }
 }
@@ -4154,7 +4156,7 @@ Deno.serve(async (req) => {
           } catch (trackErr) {
             log.error(
               `[rodonaves-api] Error tracking entrega ${entrega.id}:`,
-              trackErr,
+              { error: String(trackErr) },
             );
           }
         }

@@ -102,7 +102,7 @@ serve(async (req: Request) => {
       .single();
 
     if (error) {
-      log.error("Error logging security event:", error);
+      log.error("Error logging security event:", { error: String(error) });
       throw error;
     }
 
@@ -138,7 +138,7 @@ serve(async (req: Request) => {
       }
       if (isSecretConfigured(slackWebhook)) {
         tasks.push(
-          safeFetch(slackWebhook, {
+          safeFetch(slackWebhook!, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -164,7 +164,7 @@ serve(async (req: Request) => {
   } catch (error: unknown) {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown error";
-    log.error("Security event logging error:", error);
+    log.error("Security event logging error:", { error: String(error) });
     return new Response(JSON.stringify({ error: errorMessage }), {
       status: 500,
       headers: { ...headers, "Content-Type": "application/json" },

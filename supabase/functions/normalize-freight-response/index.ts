@@ -229,7 +229,7 @@ serve(async (req) => {
         }
       }
     } catch (alertError) {
-      log.error("Failed to send failure alert:", alertError);
+      log.error("Failed to send failure alert:", { error: String(alertError) });
     }
 
     return new Response(JSON.stringify({ error: "INTERNAL_ERROR" }), {

@@ -257,7 +257,7 @@ Deno.serve(async (req) => {
     // Handle different operations
     if (action === "select") {
       const start = performance.now();
-      let query = externalClient.from(table).select(selectColumns, {
+      let query: any = externalClient.from(table).select(selectColumns, {
         count:
           countMode === "none"
             ? undefined
@@ -352,7 +352,7 @@ Deno.serve(async (req) => {
 
     if (action === "update") {
       const start = performance.now();
-      let query = externalClient.from(table).update(payload);
+      let query: any = externalClient.from(table).update(payload);
       for (const f of filters) {
         if (f.operator === "eq") query = query.eq(f.column, f.value);
       }
@@ -386,7 +386,7 @@ Deno.serve(async (req) => {
 
     if (action === "delete") {
       const start = performance.now();
-      let query = externalClient.from(table).delete();
+      let query: any = externalClient.from(table).delete();
       for (const f of filters) {
         if (f.operator === "eq") query = query.eq(f.column, f.value);
       }
