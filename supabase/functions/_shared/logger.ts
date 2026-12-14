@@ -64,6 +64,18 @@ log.error = (message: string, meta?: Record<string, any>) =>
 log.debug = (message: string, meta?: Record<string, any>) =>
   log(LogLevel.DEBUG, message, meta);
 
+/**
+ * Assinatura `(...args) => void` para quem recebe um logger de erro por opção
+ * (ex.: `opts.logErro` do kit promo-tarefas). Passa pelo `log.error` estruturado
+ * e mascara PII dos detalhes — em vez do `console.error` cru.
+ */
+export const logErro = (...args: unknown[]) =>
+  log.error(String(args[0] ?? ""), {
+    detalhes: redact(
+      args.slice(1).map((a) => (a instanceof Error ? a.message : a)),
+    ),
+  });
+
 const MASK = "***";
 
 function maskPII(value: string): string {
