@@ -13,10 +13,14 @@ const m = vi.hoisted(() => ({
   error: vi.fn(),
   info: vi.fn(),
   warning: vi.fn(),
+  select: vi.fn(),
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { functions: { invoke: m.invoke } },
+  supabase: {
+    functions: { invoke: m.invoke },
+    from: () => ({ select: m.select }),
+  },
 }));
 vi.mock("sonner", () => ({
   toast: {
@@ -41,12 +45,14 @@ function respostas(over: Record<string, unknown> = {}) {
 describe("useIntegrationValidation — validateAll", () => {
   beforeEach(() => {
     Object.values(m).forEach((f) => f.mockReset());
+    m.select.mockResolvedValue({ error: null });
     respostas();
   });
 
-  it("estado inicial lista as 5 integracoes como nao configuradas", () => {
+  it("estado inicial lista as 6 integracoes, Supabase ainda sem medicao", () => {
     const { result } = renderHook(() => useIntegrationValidation());
     expect(result.current.integrations.map((i) => i.name)).toEqual([
+      "Supabase",
       "Lalamove",
       "Mapa",
       "Bitrix24",
@@ -54,8 +60,13 @@ describe("useIntegrationValidation — validateAll", () => {
       "Melhor Envio",
     ]);
     expect(
-      result.current.integrations.every((i) => i.status === "not_configured"),
+      result.current.integrations
+        .filter((i) => i.name !== "Supabase")
+        .every((i) => i.status === "not_configured"),
     ).toBe(true);
+    expect(
+      result.current.integrations.find((i) => i.name === "Supabase")?.status,
+    ).toBe("unknown");
     expect(result.current.isValidating).toBe(false);
   });
 
@@ -83,8 +94,9 @@ describe("useIntegrationValidation — validateAll", () => {
     expect(
       result.current.integrations.every((i) => i.status === "connected"),
     ).toBe(true);
+    expect(m.select).toHaveBeenCalledTimes(1);
     expect(result.current.integrations[0].lastCheck).toBeInstanceOf(Date);
-    expect(m.success).toHaveBeenCalledWith("5 integração(ões) conectada(s)");
+    expect(m.success).toHaveBeenCalledWith("6 integração(ões) conectada(s)");
     expect(m.warning).not.toHaveBeenCalled();
     expect(result.current.isValidating).toBe(false);
   });
@@ -104,6 +116,7 @@ describe("useIntegrationValidation — validateAll", () => {
     });
 
     expect(retorno?.map((r) => [r.name, r.status, r.message])).toEqual([
+      ["Supabase", "connected", "Backend respondeu a consulta de verificacao"],
       ["Lalamove", "error", "401"],
       ["Mapa", "error", "sem chave"],
       ["Bitrix24", "error", "webhook"],
@@ -128,6 +141,7 @@ describe("useIntegrationValidation — validateAll", () => {
       await result.current.validateAll();
     });
     expect(result.current.integrations.map((i) => i.message)).toEqual([
+      "Backend respondeu a consulta de verificacao",
       "rede caiu",
       "dns",
       "tls",
@@ -145,7 +159,9 @@ describe("useIntegrationValidation — validateAll", () => {
     await act(async () => {
       await result.current.validateAll();
     });
-    const lalamove = result.current.integrations[0];
+    const lalamove = result.current.integrations.find(
+      (i) => i.name === "Lalamove",
+    )!;
     expect(lalamove.status).toBe("error");
     expect(lalamove.message).toContain("Circuit Breaker Ativo");
     expect(m.warning).toHaveBeenCalledWith("1 integração(ões) com erro");
@@ -157,12 +173,12 @@ describe("useIntegrationValidation — validateAll", () => {
     await act(async () => {
       await result.current.validateAll();
     });
-    const mapa = result.current.integrations[1];
+    const mapa = result.current.integrations.find((i) => i.name === "Mapa")!;
     expect(mapa.status).toBe("error");
     expect(mapa.message).toBe("Geocodificação sem resultado");
     expect(
       result.current.integrations.filter((i) => i.status === "connected"),
-    ).toHaveLength(4);
+    ).toHaveLength(5);
   });
 
   it("isValidating fica true durante a validacao", async () => {
@@ -189,6 +205,7 @@ describe("useIntegrationValidation — validateAll", () => {
 describe("useIntegrationValidation — validateSingle", () => {
   beforeEach(() => {
     Object.values(m).forEach((f) => f.mockReset());
+    m.select.mockResolvedValue({ error: null });
     respostas();
   });
 
@@ -243,16 +260,31 @@ describe("useIntegrationValidation — validateSingle", () => {
     ).toBe("error");
   });
 
-  it("supabase e conectado localmente, com toast de sucesso e sem chamada de rede", async () => {
+  it("supabase e medido por consulta real ao banco, sem chamar edge function", async () => {
     const { result } = renderHook(() => useIntegrationValidation());
     await act(async () => {
       await result.current.validateSingle("supabase");
     });
     expect(m.invoke).not.toHaveBeenCalled();
+    expect(m.select).toHaveBeenCalledTimes(1);
     expect(m.success).toHaveBeenCalledWith("Supabase conectado com sucesso!");
     expect(
-      result.current.integrations.every((i) => i.status === "not_configured"),
-    ).toBe(true);
+      result.current.integrations.find((i) => i.name === "Supabase")?.status,
+    ).toBe("connected");
+  });
+
+  it("supabase fica em erro quando o banco recusa a consulta", async () => {
+    m.select.mockResolvedValue({ error: { message: "permission denied" } });
+    const { result } = renderHook(() => useIntegrationValidation());
+    await act(async () => {
+      await result.current.validateSingle("supabase");
+    });
+    expect(m.error).toHaveBeenCalledWith(
+      "Erro ao conectar Supabase: permission denied",
+    );
+    expect(
+      result.current.integrations.find((i) => i.name === "Supabase")?.status,
+    ).toBe("error");
   });
 
   it("integracao desconhecida rejeita e desliga isValidating", async () => {
