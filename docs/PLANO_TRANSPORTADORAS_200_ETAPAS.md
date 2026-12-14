@@ -3277,6 +3277,27 @@ não alertam sobre si mesmos) e **não há Sentry** — nenhum arquivo em `src/`
 `supabase/functions/` importa `@sentry/*`. Os dois primeiros dependem de DDL ou
 de escolher o fornecedor de erro; nada disso foi inventado.
 
+**Correção (261214) — a premissa de `carrier_api_calls` estava errada:**
+
+- a tabela **tem** produtor e consumidor: escrita em
+  `supabase/functions/_shared/carrierApiCalls.ts` (chamada por
+  `carrier-gateway/index.ts:343`), leitura em
+  `src/hooks/logistics/useCarrierApiCalls.ts` e tela em
+  `src/components/logistics/CarrierCallSummary.tsx`, montada em
+  `src/pages/IntegracoesTransportadoras.tsx:276`. Então **latência e erro por
+  transportadora × operação já existem** (a tabela guarda `operation`,
+  `status_code`, `ok`, `latency_ms`; retenção de 30 dias por
+  `cleanup_carrier_api_calls()`): o primeiro item da etapa está atendido e não
+  precisa de coluna nova.
+- O alerta de sincronização parada virou código na **PR #1068**
+  (`supabase/migrations/20261214025000_produtor_sla_alerts.sql`): o produtor
+  `rebuild_sla_alerts()` gera `near_deadline` (prazo em 24h), `violated` (prazo
+  vencido) e **`status_stuck`** (envio parado em `aguardando_producao` por 3 dias
+  ou 7 dias), com cron de 30 min; o painel já lê `sla_alerts`. Falta só o merge
+  `[DDL]` (decisão do dono).
+- Continua faltando: **Sentry** (nenhum fornecedor de erro de front escolhido —
+  decisão de produto, não implementação).
+
 ### 195 — Painel de cobertura de dados
 
 - [x] % de entregas com protocolo, com chave NF-e, com comprovante, com frete cobrado
@@ -3339,7 +3360,7 @@ sem medir não prova nada. A medição também depende do volume real da central
 
 ### 198 — Guia de incidente
 
-- [ ] Transportadora fora do ar, 403 novo, token inválido, cotação divergente, sincronização parada
+- [x] Transportadora fora do ar, 403 novo, token inválido, cotação divergente, sincronização parada
 - [x] Passos de desligar flag e operar manualmente
 - [x] Em `docs/INCIDENT_PLAYBOOK.md`
 
@@ -3360,6 +3381,39 @@ comportamento que `tests/contracts/carrier-retry.spec.ts` cobre.
 Pendente: **403 novo, token inválido, cotação divergente e sincronização parada**
 não têm seção própria no playbook — só "falha de integração" genérica. E
 nenhum dos passos foi executado num incidente real.
+
+**Feito (261214):** os quatro cenários que faltavam ganharam seção própria no
+`docs/INCIDENT_PLAYBOOK.md`, no bloco **Nível 3.5 — Incidentes de transportadora**,
+cada um com o nome real da tabela/arquivo/flag:
+
+- **Transportadora fora do ar** — `carrier_api_calls` (`ok = false`, 5xx,
+  `transportadora_indisponivel`), circuit breaker de 5 falhas / 30 s
+  (`CIRCUIT` em `carrier-gateway/index.ts:52`), resposta `circuito_aberto` com HTTP 503
+  (`_shared/carrierGateway.ts:128,268`) e o aviso de que o breaker vive na memória do
+  isolate (instância nova começa fechada — o estado real está em `carrier_api_calls`).
+- **403 novo** — onde ler a mensagem crua (`error_message`), por que 403 sem tradução cai
+  como `transportadora_indisponivel` (`_shared/genericRestCarrierAdapter.ts:254`) e como
+  distinguir bloqueio do parceiro de payload novo.
+- **Token inválido** — cache OAuth de 4h50 no Redis (`_shared/rodonaves-token.ts`,
+  chave `rte:token:<host>`), credencial em `transportadoras.codigo_integracao` + secrets da
+  edge, e a ligação com a causa já achada dos crons RTE (PR #1058).
+- **Cotação divergente** — `diferenca` como coluna gerada em `itens_fatura`
+  (`20261207220000_faturas_transportadora.sql:67-68`), `divergenciasCte`
+  (`src/lib/xmlCte.ts:181`) e a distinção entre divergência e recotação de cotação vencida.
+- **Sincronização parada** — os três jobs reais do rastreio
+  (`rte-sync-tracking-comercial`, `-fora-comercial`, `-fim-de-semana`, migration
+  `20261212220000_rte_cron_sync_ocorrencia.sql`), `cron.job_run_details` para provar
+  execução, a causa conhecida (cron sem `Authorization`/`x-internal-secret`, PR #1058) e a
+  rodada forçada via `rodonaves-api` com o corpo do cron.
+
+O bloco fecha com "Desligar tudo (reserva testada)": as flags `carrier:<slug>` e
+`carrier:<slug>:<operacao>` das linhas semeadas em
+`20261210005000_flags_transportadora.sql`, desligáveis em `Configurações → Automação`
+sem deploy.
+
+Ressalva que continua verdadeira: **nenhum dos passos foi executado num incidente real** —
+o playbook está correto no código que cita, mas "testado" exige o primeiro incidente (ou um
+simulado em homologação).
 
 ### 199 — Entrada em produção por etapas
 
