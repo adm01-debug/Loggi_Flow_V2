@@ -80,6 +80,12 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
           return Zap;
         case "ia_previsao":
           return Brain;
+        case "near_deadline":
+          return Clock;
+        case "violated":
+          return ShieldAlert;
+        case "status_stuck":
+          return Activity;
         default:
           return Info;
       }
@@ -126,6 +132,12 @@ const AlertsPanel = React.forwardRef<HTMLDivElement, AlertsPanelProps>(
           return "PRAZO ESGOTADO";
         case "ia_previsao":
           return "IA PREVENTIVA";
+        case "near_deadline":
+          return "PRAZO PRÓXIMO";
+        case "violated":
+          return "PRAZO VENCIDO";
+        case "status_stuck":
+          return "SEM MOVIMENTAÇÃO";
         default:
           return "ALERTA";
       }
