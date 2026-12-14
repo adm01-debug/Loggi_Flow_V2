@@ -4,6 +4,7 @@ import { log, redact } from "../_shared/logger.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimitSafe } from "../_shared/rateLimiter.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
+import { ipDoRequest } from "../_shared/ipCliente.ts";
 
 interface LogAttemptRequest {
   email: string;
@@ -91,7 +92,8 @@ serve(async (req: Request) => {
 
     const { error } = await supabaseAdmin.from("login_attempts").insert({
       email,
-      ip_address: texto(corpo?.ip_address),
+      // IP dos headers, nao do corpo: o cliente escrevia o proprio IP aqui.
+      ip_address: ipDoRequest(req),
       user_agent: texto(corpo?.user_agent),
       success,
       failure_reason: texto(corpo?.failure_reason),

@@ -4,6 +4,7 @@ import { log, redact } from "../_shared/logger.ts";
 import { safeFetch } from "../_shared/safeFetch.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { decidirGeobloqueio } from "../_shared/geoBloqueio.ts";
+import { ipDoRequest } from "../_shared/ipCliente.ts";
 
 interface ValidateLoginRequest {
   email: string;
@@ -55,7 +56,9 @@ async function getCountryFromIP(ip: string): Promise<GeoLocation | null> {
     );
     return null;
   } catch (error) {
-    log.error(`Error getting geolocation for IP ${ip}:`, { error: String(error) });
+    log.error(`Error getting geolocation for IP ${ip}:`, {
+      error: String(error),
+    });
     return null;
   }
 }
@@ -79,8 +82,10 @@ serve(async (req: Request) => {
       },
     });
 
-    const { email, ip_address, user_agent }: ValidateLoginRequest =
-      await req.json();
+    const { email, user_agent }: ValidateLoginRequest = await req.json();
+    // O IP vem dos headers da plataforma, nunca do corpo: o corpo e escrito pelo
+    // cliente e escolher o proprio IP furava geobloqueio e listas de acesso.
+    const ip_address = ipDoRequest(req);
 
     if (!email) {
       return new Response(JSON.stringify({ error: "Email is required" }), {
@@ -211,8 +216,7 @@ serve(async (req: Request) => {
             temRegrasLegadas &&
             !allowedCountries.includes(geoLocation.country_code)
           ) {
-            motivoUsuario =
-              `País não autorizado (${geoLocation.country_name})`;
+            motivoUsuario = `País não autorizado (${geoLocation.country_name})`;
             motivoLog = `País bloqueado: ${geoLocation.country_name}`;
           } else {
             const decisao = decidirGeobloqueio({
@@ -221,10 +225,8 @@ serve(async (req: Request) => {
               pais: geoLocation.country_code,
             });
             if (decisao.bloquear) {
-              motivoUsuario =
-                `País bloqueado pelo painel de segurança (${geoLocation.country_name})`;
-              motivoLog =
-                `País bloqueado pelo painel: ${geoLocation.country_name} (${decisao.motivo})`;
+              motivoUsuario = `País bloqueado pelo painel de segurança (${geoLocation.country_name})`;
+              motivoLog = `País bloqueado pelo painel: ${geoLocation.country_name} (${decisao.motivo})`;
             }
           }
         }
@@ -246,7 +248,9 @@ serve(async (req: Request) => {
             failure_reason: motivoLog,
           });
 
-          log.info(`Access denied for country ${geoLocation.country_name} (${geoLocation.country_code})`);
+          log.info(
+            `Access denied for country ${geoLocation.country_name} (${geoLocation.country_code})`,
+          );
           return new Response(
             JSON.stringify({
               allowed: false,

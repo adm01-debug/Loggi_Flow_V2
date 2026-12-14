@@ -11,7 +11,6 @@ import { AnimatedBackground, AuthHeroSection } from "./auth/AuthHeroSection";
 import { AuthFormPanel } from "./auth/AuthFormPanel";
 import { AuthForgotPassword } from "./auth/AuthForgotPassword";
 import {
-  getClientIP,
   validateLoginIP,
   logLoginAttempt,
   loginSchema,
@@ -30,7 +29,6 @@ export default function Auth() {
   const [ipBlocked, setIpBlocked] = useState<string | null>(null);
   const [lockoutEndsAt, setLockoutEndsAt] = useState<Date | null>(null);
   const [lockoutRemaining, setLockoutRemaining] = useState<number>(0);
-  const [clientIP, setClientIP] = useState<string | null>(null);
   const [isPasswordPwned, setIsPasswordPwned] = useState(false);
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
@@ -40,10 +38,6 @@ export default function Auth() {
   const navigate = useNavigate();
   const destinoPosLogin = useDestinoPosLogin();
   const { toast } = useToast();
-
-  useEffect(() => {
-    getClientIP().then(setClientIP);
-  }, []);
 
   useEffect(() => {
     if (!lockoutEndsAt) return;
@@ -70,8 +64,7 @@ export default function Auth() {
   // o estado vazio, a tela de codigo do login nunca renderizava e seu onSuccess
   // era codigo morto. Entra-se em "/" e la o portao pede o codigo.
   useEffect(() => {
-    if (!authLoading && user)
-      navigate(destinoPosLogin(), { replace: true });
+    if (!authLoading && user) navigate(destinoPosLogin(), { replace: true });
   }, [user, authLoading, navigate, destinoPosLogin]);
 
   // Etapa 178: quem caiu por tempo precisa saber por que voltou ao login.
@@ -101,7 +94,7 @@ export default function Auth() {
       return;
     }
     setIsLoading(true);
-    const ipValidation = await validateLoginIP(loginEmail, clientIP);
+    const ipValidation = await validateLoginIP(loginEmail);
     if (!ipValidation.allowed) {
       setIsLoading(false);
       setIpBlocked(ipValidation.reason || "Acesso bloqueado");
@@ -116,7 +109,7 @@ export default function Auth() {
     }
     const { error } = await signIn(loginEmail, loginPassword);
     if (error) {
-      await logLoginAttempt(loginEmail, clientIP, false, error.message);
+      await logLoginAttempt(loginEmail, false, error.message);
       setIsLoading(false);
       toast({
         title: "Credenciais inválidas",
@@ -131,7 +124,7 @@ export default function Auth() {
     // nivel aqui tambem, como se fazia antes, so produzia dano: qualquer falha
     // de rede no caminho marcava duvida, chamava signOut e a conta nao
     // entrava — e quando o fator verificado nao era TOTP, nunca mais entraria.
-    await logLoginAttempt(loginEmail, clientIP, true);
+    await logLoginAttempt(loginEmail, true);
     setIsLoading(false);
     toast({ title: "Login realizado com sucesso!" });
     // Etapa 024: com `replace`, o Voltar depois de entrar nao cai no login.
