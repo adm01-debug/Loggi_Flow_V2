@@ -320,68 +320,101 @@ export default function Ocorrencias() {
       id: string;
       d: typeof emptyForm & { resolvida?: boolean; fotos_urls?: string[] };
     }) => {
+      const campos = {
+        tipo_ocorrencia: d.tipo_ocorrencia,
+        descricao: d.descricao || null,
+        acao_tomada: d.acao_tomada || null,
+        coleta_id: d.coleta_id || null,
+        entrega_id: d.entrega_id || null,
+        fotos_urls: d.fotos_urls || null,
+        resolvida: d.resolvida,
+        data_resolucao: d.resolvida ? new Date().toISOString() : null,
+      };
+      // Edicao feita na rua: sem internet a alteracao vai para a fila do
+      // aparelho e e reenviada ao reconectar (DrenarFilaOffline).
+      if (!navigator.onLine) {
+        enfileirar("update", "ocorrencias", { id, ...campos });
+        return { offline: true };
+      }
       const { error, count } = await supabase
         .from("ocorrencias")
-        .update(
-          {
-            tipo_ocorrencia: d.tipo_ocorrencia,
-            descricao: d.descricao || null,
-            acao_tomada: d.acao_tomada || null,
-            coleta_id: d.coleta_id || null,
-            entrega_id: d.entrega_id || null,
-            fotos_urls: d.fotos_urls || null,
-            resolvida: d.resolvida,
-            data_resolucao: d.resolvida ? new Date().toISOString() : null,
-          },
-          { count: "exact" },
-        )
+        .update(campos, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
       assertGravou(count, "Atualizar a ocorrência");
+      return { offline: false };
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ["ocorrencias"] });
       dlgEditar.close();
       setSel(null);
-      toast.success("Ocorrência atualizada!");
+      toast.success(
+        res?.offline
+          ? "Alteração salva no aparelho. Ela vai ao servidor quando a internet voltar."
+          : "Ocorrência atualizada!",
+      );
     },
     onError: (e) => toast.error("Erro: " + e.message),
   });
 
   const resolveMut = useMutation({
     mutationFn: async (id: string) => {
+      const alteracao = {
+        resolvida: true,
+        data_resolucao: new Date().toISOString(),
+      };
+      // Resolver na rua sem internet: a fila guarda a alteracao por id.
+      if (!navigator.onLine) {
+        enfileirar("update", "ocorrencias", { id, ...alteracao });
+        return { offline: true };
+      }
       const { error, count } = await supabase
         .from("ocorrencias")
-        .update(
-          { resolvida: true, data_resolucao: new Date().toISOString() },
-          { count: "exact" },
-        )
+        .update(alteracao, { count: "exact" })
         .eq("id", id);
       if (error) throw error;
       assertGravou(count, "Resolver a ocorrência");
+      return { offline: false };
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ["ocorrencias"] });
-      toast.success("Resolvida!");
+      toast.success(
+        res?.offline
+          ? "Resolução salva no aparelho. Ela vai ao servidor quando a internet voltar."
+          : "Resolvida!",
+      );
     },
     onError: (e) => toast.error("Erro: " + e.message),
   });
   const bulkResolveMut = useMutation({
     mutationFn: async (ids: string[]) => {
+      const alteracao = {
+        resolvida: true,
+        data_resolucao: new Date().toISOString(),
+      };
+      // O dreno reenvia update por id, entao cada ocorrencia vira uma operacao.
+      if (!navigator.onLine) {
+        ids.forEach((id) =>
+          enfileirar("update", "ocorrencias", { id, ...alteracao }),
+        );
+        return { offline: true };
+      }
       const { error, count } = await supabase
         .from("ocorrencias")
-        .update(
-          { resolvida: true, data_resolucao: new Date().toISOString() },
-          { count: "exact" },
-        )
+        .update(alteracao, { count: "exact" })
         .in("id", ids);
       if (error) throw error;
       assertGravou(count, "Resolver as ocorrências");
+      return { offline: false };
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ["ocorrencias"] });
       clearSelection();
-      toast.success(`${selectedIds.length} resolvida(s)!`);
+      toast.success(
+        res?.offline
+          ? "Resoluções salvas no aparelho. Elas vão ao servidor quando a internet voltar."
+          : `${selectedIds.length} resolvida(s)!`,
+      );
     },
     onError: (e) => toast.error("Erro: " + e.message),
   });
@@ -819,10 +852,11 @@ export default function Ocorrencias() {
                                 description:
                                   "Isto apaga a ocorrência, sem volta. Use só para registro feito por engano.",
                                 verb: "Excluir",
-                                onConfirm: () =>
-                                  excluirMut
+                                onConfirm: async () => {
+                                  await excluirMut
                                     .mutateAsync(o.id)
-                                    .catch(() => undefined),
+                                    .catch(() => undefined);
+                                },
                               })
                             }
                           >
