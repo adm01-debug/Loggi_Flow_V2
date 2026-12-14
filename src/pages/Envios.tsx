@@ -105,6 +105,7 @@ import { Pagination } from "@/components/common/Pagination";
 import { FilterBar } from "@/components/common/FilterBar";
 import { useAcoesDeListagem } from "@/hooks/ui/useAcoesDeListagem";
 import { BulkActions } from "@/components/common/BulkActions";
+import { LixeiraEnvios } from "@/components/entregas/LixeiraEnvios";
 import { useSelection } from "@/hooks/common/useSelection";
 import { OnboardingTooltip } from "@/components/onboarding/OnboardingTooltip";
 import { usePaginacaoNaUrl } from "@/hooks/common/usePaginacaoNaUrl";
@@ -362,6 +363,7 @@ export default function Envios() {
     close: fecharEnvio,
   } = useDialogQueryParam("envio");
   const [showLabels, setShowLabels] = useState(false);
+  const [lixeiraAberta, setLixeiraAberta] = useState(false);
   const [dlgDel, setDlgDel] = useState(false);
   const [baixaId, setBaixaId] = useState<string | null>(null);
   const [baixaLote, setBaixaLote] = useState<string[] | null>(null);
@@ -738,6 +740,16 @@ export default function Envios() {
             >
               <QrCode className="w-4 h-4 text-primary" />
               Etiquetas
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => setLixeiraAberta(true)}
+              title="Envios excluídos que ainda podem ser restaurados"
+              className="h-14 px-8 rounded-2xl border-white/10 bg-black/40 backdrop-blur-xl font-black uppercase tracking-widest text-[11px] gap-3 hover:bg-white/5 transition-all"
+            >
+              <Trash2 className="w-4 h-4 text-primary" />
+              Lixeira
             </Button>
             <ScannerButton
               onScan={(result: ScanResult) => {
@@ -1363,6 +1375,8 @@ export default function Envios() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <LixeiraEnvios open={lixeiraAberta} onOpenChange={setLixeiraAberta} />
 
       {/* Modal de Impressão de Etiqueta Individual */}
       <Dialog open={!!previewLabel} onOpenChange={() => setPreviewLabel(null)}>
