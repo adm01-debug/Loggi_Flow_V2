@@ -1003,6 +1003,21 @@
       "manual": ["node", "scripts/e2e/preview-sem-service-worker.mjs"],
       "triggers": ["manual"],
       "reason": "Servidor do build usado pelo E2E em playwright.config.ts (webServer com CI). O dispatcher nao executa esta operacao."
+    },
+    {
+        "id": "legacy-ad999fbcccd6a113",
+        "kind": "legacy",
+        "files": [
+          "scripts/ci/vercel-ignore.sh"
+        ],
+        "manual": [
+          "bash",
+          "scripts/ci/vercel-ignore.sh"
+        ],
+        "triggers": [
+          "manual"
+        ],
+        "reason": "Legado mantido no fluxo existente; referências literais: vercel.json. O dispatcher não executa esta operação."
     }
   ],
   "ci": [
