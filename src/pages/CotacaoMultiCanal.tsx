@@ -1659,11 +1659,7 @@ export default function CotacaoMultiCanal() {
                       "Argumento aberto no WhatsApp — escolha a transportadora",
                     );
                   }}
-                  onAccept={() => {
-                    toast.success(
-                      `Oferta de ${nomeTransportadora(melhorCotacao)} aceita: R$ ${(melhorCotacao.valor_cotado ?? 0).toFixed(2)}`,
-                    );
-                  }}
+                  onAccept={() => handleEscolherCotacao(melhorCotacao.id)}
                 />
               </motion.div>
             )}
