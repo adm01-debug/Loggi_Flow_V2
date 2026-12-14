@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/ui/use-toast";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { assertGravou } from "@/lib/conflitoVersao";
 import {
   KeyRound,
   CheckCircle,
@@ -126,16 +127,20 @@ export default function AprovacaoResetSenha() {
       requestId: string;
       reason: string;
     }) => {
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from("password_reset_requests")
-        .update({
-          status: "rejected",
-          reviewed_at: new Date().toISOString(),
-          reviewed_by: session?.user?.id,
-          rejection_reason: reason,
-        })
+        .update(
+          {
+            status: "rejected",
+            reviewed_at: new Date().toISOString(),
+            reviewed_by: session?.user?.id,
+            rejection_reason: reason,
+          },
+          { count: "exact" },
+        )
         .eq("id", requestId);
       if (error) throw error;
+      assertGravou(count, "Rejeitar a solicitação");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["password-reset-requests"] });

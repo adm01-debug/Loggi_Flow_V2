@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import { useFeatureFlags } from '@/hooks/security/useFeatureFlags';
 import { isFlagDisabled, type FeatureFlagRow } from '@/lib/featureFlagValue';
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { assertGravou } from "@/lib/conflitoVersao";
 import { canDispatch, dispatchBlockReason } from "@/lib/rodonaves";
 
 // ==========================================
@@ -429,16 +430,20 @@ export function useRodonavesTracking() {
         throw new Error('Informe a entrega ou marque como ignorado');
       }
       const { data: sessao } = await supabase.auth.getUser();
-      const { error } = await supabase
+      const { error, count } = await supabase
         .from('fretes_sem_pedido')
-        .update({
-          status: ignorar ? 'ignorado' : 'vinculado',
-          entrega_id: ignorar ? null : p.entregaId ?? null,
-          resolvido_em: new Date().toISOString(),
-          resolvido_por: sessao.user?.id ?? null,
-        })
+        .update(
+          {
+            status: ignorar ? 'ignorado' : 'vinculado',
+            entrega_id: ignorar ? null : p.entregaId ?? null,
+            resolvido_em: new Date().toISOString(),
+            resolvido_por: sessao.user?.id ?? null,
+          },
+          { count: 'exact' },
+        )
         .eq('id', p.id);
       if (error) throw error;
+      assertGravou(count, 'Atualizar a pendência de frete');
     },
     onSuccess: () => {
       toast.success('Pendência de frete atualizada!');
