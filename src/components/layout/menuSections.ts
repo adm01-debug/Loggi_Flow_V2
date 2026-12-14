@@ -31,6 +31,7 @@ import {
   LayoutDashboard,
   Map,
   Navigation,
+  Network,
   Package,
   PackageSearch,
   RotateCcw,
@@ -215,4 +216,5 @@ export const adminItems = [
   { title: "Limite de Requisições", url: "/limite-requisicoes", icon: Gauge },
   { title: "ADR", url: "/admin/adr", icon: Database },
   { title: "Portão de Qualidade", url: "/admin/portao-qualidade", icon: Shield },
+  { title: "Mapa do Site", url: "/mapa", icon: Network },
 ];

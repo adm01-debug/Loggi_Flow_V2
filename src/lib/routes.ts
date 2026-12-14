@@ -113,11 +113,11 @@ export const rotas: RotaDoApp[] = [
   { path: "/limite-requisicoes", label: "Limite de Requisições", section: "Administração", requiresAdmin: true },
   { path: "/admin/adr", label: "ADR", section: "Administração", requiresAdmin: true },
   { path: "/admin/portao-qualidade", label: "Portão de Qualidade", section: "Administração", requiresAdmin: true },
+  { path: "/mapa", label: "Mapa do Site", section: "Administração" },
 
   // Fora do menu, dentro do shell autenticado
   { path: "/perfil", label: "Perfil" },
   { path: "/configuracoes", label: "Configurações" },
-  { path: "/mapa", label: "Mapa do Site" },
   { path: "/entregas", label: "Central de Rastreamento", section: "Rede Logística" },
   { path: "/rastreamento", label: "Central de Rastreamento", section: "Rede Logística" },
   // A secao vale tambem para a pagina de detalhe: o breadcrumb dela precisa da
