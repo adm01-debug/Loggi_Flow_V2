@@ -31,7 +31,7 @@
 -- - webhook_deliveries: cliente so faz SELECT
 --   (useClientWebhooks.tsx:62). Escrita: webhook-status:166/187 com o cliente
 --   admin da edge.
--- - Funcoes SECURITY DEFINER e triggers nao passam por RLS.
+-- - Funcoes que rodam como dono e triggers nao passam por RLS.
 
 DROP POLICY IF EXISTS "Authenticated can log login attempts" ON public.login_attempts;
 CREATE POLICY "System can insert login attempts" ON public.login_attempts
