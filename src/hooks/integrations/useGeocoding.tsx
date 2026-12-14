@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   criarResultado,
   resultadoExpirado,
+  resultadoTemTrilha,
+  type ProvedorDeMapa,
   type ResultadoDoProvedor,
 } from "@/lib/maps/contrato";
 
@@ -10,6 +12,12 @@ interface GeocodingResult {
   coordinates: { lat: number; lng: number } | null;
   placeName?: string;
   confidence?: number;
+  /**
+   * Origem da coordenada. Viaja junto porque coordenada nao carrega a origem
+   * sozinha: quem desenha no mapa precisa dela para a guarda de licenca
+   * (`podeDesenharNoMapa`, src/lib/maps/licenca.ts).
+   */
+  provedor?: ProvedorDeMapa;
 }
 
 interface GeocodingCache {
@@ -23,6 +31,8 @@ interface GeocodingCache {
 // sem isso o cache em memória some a cada recarga e a app reconsulta o geocoder.
 const CHAVE_STORAGE = "loggi-flow:geocoding-cache-v1";
 const VALIDADE_DIAS = 180;
+// A edge `geocode-address` responde por OpenStreetMap (Nominatim/ViaCEP/Photon).
+const PROVEDOR_DO_GEOCODER: ProvedorDeMapa = "openstreetmap";
 
 function lerCacheDoStorage(): GeocodingCache {
   try {
@@ -56,8 +66,10 @@ export const useGeocoding = () => {
       // Check cache first
       const cacheKey = address.toLowerCase().trim();
       const emCache = geocodingCache[cacheKey];
-      if (emCache && !resultadoExpirado(emCache)) {
-        return emCache.dados;
+      // Entrada sem a trilha do contrato (cache antigo ou adulterado no
+      // localStorage) nao vale como verdade: cai na consulta a edge.
+      if (emCache && resultadoTemTrilha(emCache) && !resultadoExpirado(emCache)) {
+        return { ...emCache.dados, provedor: emCache.provedor };
       }
 
       try {
@@ -76,11 +88,12 @@ export const useGeocoding = () => {
           coordinates: data.coordinates,
           placeName: data.placeName,
           confidence: data.confidence,
+          provedor: PROVEDOR_DO_GEOCODER,
         };
 
         // Cache the result
         geocodingCache[cacheKey] = criarResultado(result, {
-          provedor: "openstreetmap",
+          provedor: PROVEDOR_DO_GEOCODER,
           validadeDias: VALIDADE_DIAS,
         });
         salvarCacheNoStorage(geocodingCache);

@@ -48,6 +48,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { MapboxMap, MapMarker } from "@/components/map/MapboxMap";
+import { podeDesenharNoMapa } from "@/lib/maps/licenca";
+import type { ProvedorDeMapa } from "@/lib/maps/contrato";
+
+// Basemap do app: CartoCDN sobre OpenStreetMap (src/lib/mapStyles.ts), sem token Mapbox.
+const PROVEDOR_DO_MAPA: ProvedorDeMapa = "openstreetmap";
+
+type CoordenadaGeocodificada = {
+  lat: number;
+  lng: number;
+  provedor?: ProvedorDeMapa;
+};
 import { TrackingPredictiveInsights } from "@/components/logistics/TrackingPredictiveInsights";
 
 function formatDate(date: string | null): string {
@@ -77,14 +88,10 @@ export default function RastreamentoRealTime() {
     isLoading: isLoadingPredictions,
   } = useDelayPrediction();
 
-  const [originCoords, setOriginCoords] = useState<{
-    lat: number;
-    lng: number;
-  } | null>(null);
-  const [destCoords, setDestCoords] = useState<{
-    lat: number;
-    lng: number;
-  } | null>(null);
+  const [originCoords, setOriginCoords] =
+    useState<CoordenadaGeocodificada | null>(null);
+  const [destCoords, setDestCoords] =
+    useState<CoordenadaGeocodificada | null>(null);
   const [activeTab, setActiveTab] = useTabNaUrl(
     ["mapa", "historico"] as const,
     "mapa",
@@ -131,11 +138,15 @@ export default function RastreamentoRealTime() {
       const fetchCoords = async () => {
         if (shipment.origem) {
           const res = await geocodeAddress(shipment.origem);
-          if (res.coordinates) setOriginCoords(res.coordinates);
+          if (res.coordinates) {
+            setOriginCoords({ ...res.coordinates, provedor: res.provedor });
+          }
         }
         if (shipment.destino) {
           const res = await geocodeAddress(shipment.destino);
-          if (res.coordinates) setDestCoords(res.coordinates);
+          if (res.coordinates) {
+            setDestCoords({ ...res.coordinates, provedor: res.provedor });
+          }
         }
       };
       fetchCoords();
@@ -143,11 +154,30 @@ export default function RastreamentoRealTime() {
     }
   }, [shipment, geocodeAddress, analyzeDelays]);
 
+  // Guarda de licenca: coordenada sem origem conhecida nao e recusada, mas a
+  // que declara vir do Google so pode ser desenhada em mapa Google.
+  const origemLiberada = useMemo(
+    () =>
+      !originCoords ||
+      !originCoords.provedor ||
+      !podeDesenharNoMapa({ provedor: originCoords.provedor }, PROVEDOR_DO_MAPA)
+        .recusado,
+    [originCoords],
+  );
+  const destinoLiberado = useMemo(
+    () =>
+      !destCoords ||
+      !destCoords.provedor ||
+      !podeDesenharNoMapa({ provedor: destCoords.provedor }, PROVEDOR_DO_MAPA)
+        .recusado,
+    [destCoords],
+  );
+
   const mapMarkers: MapMarker[] = useMemo(() => {
     const markers: MapMarker[] = [];
 
     // Add destination
-    if (destCoords) {
+    if (destCoords && destinoLiberado) {
       markers.push({
         id: "dest",
         lat: destCoords.lat,
@@ -215,7 +245,7 @@ export default function RastreamentoRealTime() {
     }
 
     return markers;
-  }, [destCoords, shipment]);
+  }, [destCoords, destinoLiberado, shipment]);
 
   if (isErrorTracking) {
     return (
@@ -513,7 +543,7 @@ export default function RastreamentoRealTime() {
                   className="h-[500px] w-full"
                   markers={mapMarkers}
                   originMarker={
-                    originCoords
+                    originCoords && origemLiberada
                       ? {
                           lat: originCoords.lat,
                           lng: originCoords.lng,
