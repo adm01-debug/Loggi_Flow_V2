@@ -65,3 +65,41 @@ foi resolvido em 2026-12-02 conforme a seção acima.
 
 **Status**: RESOLVIDO — produtor `rebuild_performance_metrics` agendado (`performance-metrics-weekly`)
 e aplicado em produção; front corrigido.
+
+## sla_alerts — o produtor que faltava (2026-12-14)
+
+A ficha acima fechou `performance_metrics`. `sla_alerts` ficou de fora por escrito na própria
+migration (`20261202150000`, cabeçalho): a tabela tinha **dois leitores e nenhum escritor** —
+`useSLAMetrics.tsx:18` e o bloco `slaAlertsRes` de `useDashboardMetrics.tsx` consultam
+`resolved_at IS NULL`, e desde a criação da tabela (`20260519115243`) ninguém grava linha.
+
+**O que entrou:**
+
+- `supabase/migrations/20261214025000_produtor_sla_alerts.sql` (+ rollback) — `public.rebuild_sla_alerts()`,
+  varredura de estado (sem trigger):
+  - `near_deadline` (warning): entrega não concluída com `previsao_entrega` nas próximas 24h;
+  - `violated` (critical): entrega não concluída com `previsao_entrega` vencida;
+  - `status_stuck` (warning): entrega não concluída sem `updated_at` há 3 dias
+    (7 dias em `aguardando_producao`, etapa longa por natureza);
+  - **fecha** o alerta que deixou de ser verdade: entrega entregue/finalizada/apagada, prazo
+    remarcado para frente ou entrega que voltou a se movimentar. Prazo próximo que venceu fecha
+    e o `violated` nasce na mesma rodada;
+  - idempotente por `NOT EXISTS` (a tabela não tem UNIQUE em `freight_id, alert_type`);
+    alerta de tipo desconhecido, criado à mão, nunca é fechado pelo produtor.
+- `supabase/migrations/20261214025100_cron_sla_alerts.sql` (+ rollback) — job `sla-alerts-30m`
+  (`7,37 * * * *`; minutos 7/37 para não cair no minuto 0, onde a fila do pg_cron acumula) + uma
+  rodada imediata para a tabela não nascer vazia. **Não** reagenda `performance-metrics-weekly`,
+  que já está em produção desde 2026-12-03.
+- Front: `RecentAlert["type"]` passou a conhecer `near_deadline`, `violated` e `status_stuck`, e o
+  `AlertsPanel` ganhou ícone e rótulo para os três. `sla_alerts.severity` fala `info|warning|critical`
+  e o painel fala `info|warning|error` — sem tradução, um alerta `critical` caía no estilo `info`
+  (azul). `useDashboardMetrics.tsx` agora traduz.
+
+**Verificado** (Postgres 16 descartável em Docker, schema mínimo de `entregas`/`sla_alerts`):
+
+- 6 entregas de cenário (prazo próximo, vencido, parado 5 dias, `aguardando_producao` parado 5 dias,
+  entregue, apagada) → 1 alerta de cada tipo, nenhum para entregue/apagada/aguardando_producao;
+- rodada seguinte: `{"resolved":0,...}` e contagem de linhas igual — idempotência;
+- transição (prazo venceu, entrega finalizada, entrega voltou a se mover): `{"resolved":3,"violated":1}`
+  e o `near_deadline` antigo fechado com `violated` aberto no lugar;
+- os dois rollbacks aplicam e removem job + função.

@@ -35,13 +35,27 @@ export interface RecentAlert {
     | "divergencia"
     | "ocorrencia"
     | "prazo_critico"
-    | "ia_previsao";
+    | "ia_previsao"
+    // Tipos gravados por `public.rebuild_sla_alerts()` em `sla_alerts.alert_type`.
+    | "near_deadline"
+    | "violated"
+    | "status_stuck";
   message: string;
   severity: "warning" | "error" | "info";
   createdAt: string;
   entityId?: string;
   entityType?: "coleta" | "entrega";
   delta?: number;
+}
+
+/**
+ * `sla_alerts.severity` fala `info|warning|critical`; o painel fala `info|warning|error`.
+ * Sem tradução, um alerta `critical` caía no estilo `info` (azul) do AlertsPanel.
+ */
+export function severidadeSla(valor: string | null): RecentAlert["severity"] {
+  if (valor === "critical" || valor === "error") return "error";
+  if (valor === "warning") return "warning";
+  return "info";
 }
 
 interface PredictionData {
@@ -239,7 +253,9 @@ export function useRecentAlerts() {
           id: `sla-${alert.id}`,
           type: alert.alert_type as RecentAlert["type"],
           message: alert.message || `Violação de SLA detectada`,
-          severity: alert.severity as RecentAlert["severity"],
+          // `sla_alerts.severity` usa o vocabulário do banco (info/warning/critical);
+          // o painel só conhece info/warning/error.
+          severity: severidadeSla(alert.severity),
           createdAt: alert.created_at || now.toISOString(),
           entityId: alert.freight_id,
           entityType: "entrega",
