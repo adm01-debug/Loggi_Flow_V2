@@ -3387,7 +3387,12 @@ Deno.serve(async (req) => {
           const cached = await redis.get(cacheKey);
           if (cached) {
             log.info(`[Cache] Cache hit for ${cacheKey}`);
-            const corpo = { ...(cached as Record<string, unknown>), cache: "HIT" };
+            // Envelope padrão do gateway: a tela lê data.Valor/data.PrazoEntrega.
+            const corpo = {
+              success: true,
+              data: cached,
+              cache: "HIT",
+            };
             return corsResponse(corpo, { "X-Cache": "HIT" });
           }
         }
@@ -3439,7 +3444,13 @@ Deno.serve(async (req) => {
 
         // Return with cache miss header if we have result
         if (result) {
-          const corpo = { ...(result as Record<string, unknown>), cache: "MISS" };
+          // Mesmo envelope do resto do gateway: sem success/data a tela descarta
+          // a cotação como erro.
+          const corpo = {
+            success: true,
+            data: result,
+            cache: "MISS",
+          };
           return corsResponse(corpo, { "X-Cache": "MISS" });
         }
         break;
