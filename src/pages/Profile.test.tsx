@@ -1,3 +1,5 @@
+// As senhas abaixo sao valores de teste da troca de senha, nao credencial.
+/* eslint-disable sonarjs/no-hardcoded-passwords */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -9,9 +11,10 @@ import { makeQueryClient } from "@/test/renderWithQuery";
 // chamava auth.updateUser para gravar em user_metadata, de onde o campo e
 // lido. O usuario digitava e a troca de tela apagava o dado.
 
-const { updateUserMock, profilesUpdateMock } = vi.hoisted(() => ({
+const { updateUserMock, profilesUpdateMock, signInMock } = vi.hoisted(() => ({
   updateUserMock: vi.fn().mockResolvedValue({ data: {}, error: null }),
   profilesUpdateMock: vi.fn().mockResolvedValue({ error: null }),
+  signInMock: vi.fn().mockResolvedValue({ data: {}, error: null }),
 }));
 
 vi.mock("@/integrations/supabase/client", () => ({
@@ -22,7 +25,7 @@ vi.mock("@/integrations/supabase/client", () => ({
         return { eq: () => Promise.resolve({ error: null }) };
       },
     }),
-    auth: { updateUser: updateUserMock },
+    auth: { updateUser: updateUserMock, signInWithPassword: signInMock },
   },
 }));
 
@@ -112,5 +115,76 @@ describe("Profile — telefone persiste ao salvar", () => {
       });
     });
     expect(updateUserMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("Profile — troca de senha pede a senha atual", () => {
+  // Antes o botao Alterar trocava a senha so com a nova: quem chegasse numa
+  // sessao aberta trancava o dono para fora.
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  async function abrirAbaSeguranca() {
+    renderPagina();
+    // Radix Tabs troca de aba no mousedown, nao no click.
+    fireEvent.mouseDown(screen.getByRole("tab", { name: /segurança/i }));
+    return screen.findByPlaceholderText(/senha atual/i);
+  }
+
+  it("nao troca a senha com a senha atual errada", async () => {
+    signInMock.mockResolvedValueOnce({
+      data: {},
+      error: new Error("Invalid login credentials"),
+    });
+    const campoSenhaAtual = await abrirAbaSeguranca();
+
+    fireEvent.change(campoSenhaAtual, { target: { value: "errada" } });
+    fireEvent.change(screen.getByPlaceholderText(/nova senha/i), {
+      target: { value: "senha-nova-123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^alterar$/i }));
+
+    await waitFor(() =>
+      expect(signInMock).toHaveBeenCalledWith({
+        email: "titular@exemplo.com",
+        password: "errada",
+      }),
+    );
+    expect(updateUserMock).not.toHaveBeenCalled();
+  });
+
+  it("troca a senha depois de conferir a senha atual", async () => {
+    const campoSenhaAtual = await abrirAbaSeguranca();
+
+    fireEvent.change(campoSenhaAtual, { target: { value: "atual-123" } });
+    fireEvent.change(screen.getByPlaceholderText(/nova senha/i), {
+      target: { value: "senha-nova-123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^alterar$/i }));
+
+    await waitFor(() =>
+      expect(updateUserMock).toHaveBeenCalledWith({
+        password: "senha-nova-123",
+      }),
+    );
+    expect(signInMock).toHaveBeenCalledWith({
+      email: "titular@exemplo.com",
+      password: "atual-123",
+    });
+  });
+
+  it("mantem o Alterar desabilitado sem a senha atual", async () => {
+    const campoSenhaAtual = await abrirAbaSeguranca();
+
+    fireEvent.change(screen.getByPlaceholderText(/nova senha/i), {
+      target: { value: "senha-nova-123" },
+    });
+    expect(screen.getByRole("button", { name: /^alterar$/i })).toBeDisabled();
+
+    fireEvent.change(campoSenhaAtual, { target: { value: "atual-123" } });
+    expect(
+      screen.getByRole("button", { name: /^alterar$/i }),
+    ).not.toBeDisabled();
   });
 });
