@@ -114,6 +114,20 @@
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto-ia.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "auditoria-consolidar-itens",
+      "kind": "legacy",
+      "files": ["scripts/auditoria/consolidar-itens.mjs"],
+      "manual": [
+        "node",
+        "scripts/auditoria/consolidar-itens.mjs",
+        "docs/audit/2026-12-05_auditoria_exaustiva",
+        "docs/audit/2026-12-14_o_que_falta/itens.csv",
+        "docs/audit/2026-12-14_o_que_falta/resumo.json"
+      ],
+      "triggers": ["manual"],
+      "reason": "Ferramenta manual de relatório: regenera a lista consolidada da auditoria a partir dos anexos em markdown; não roda em hook nem em CI (ver scripts/auditoria/README.md)."
+    },
+    {
       "id": "legacy-fc93b63e6504c189",
       "kind": "legacy",
       "files": ["scripts/audit-gate.mjs"],
