@@ -13,6 +13,10 @@
 
 BEGIN;
 
+-- SECURITY DEFINER justificado: o consumidor da malha roda no recebimento do
+-- evento (service_role, sem sessao de usuario) e precisa INSERIR em coletas, que
+-- o usuario comum so escreve por fluxo proprio com RLS; so cria/atualiza a coleta
+-- da OC que o evento traz. search_path vazio.
 create or replace function public.loggi_planejar_coleta_autorizada(p_evento_id uuid)
 returns boolean
 language plpgsql
@@ -69,7 +73,7 @@ begin
     update public.coletas c
        set data_prevista_coleta = coalesce(v_disponivel, c.data_prevista_coleta),
            tipo_coleta          = case when v_tipo_coleta is not null
-                                       then case when v_tipo_coleta = 'interna' then 'lalamove' else 'transportadora' end
+                                       then (case when v_tipo_coleta = 'interna' then 'lalamove' else 'transportadora' end)::public.coleta_tipo
                                        else c.tipo_coleta end,
            peso_estimado_kg     = coalesce(v_peso, c.peso_estimado_kg),
            qtd_volumes          = coalesce(v_volumes, c.qtd_volumes),
@@ -86,7 +90,7 @@ begin
   ) values (
     'AUTO-' || substr(replace(v_oc, '-', ''), 1, 12),
     'solicitada',
-    case when v_tipo_coleta = 'interna' then 'lalamove' else 'transportadora' end,
+    (case when v_tipo_coleta = 'interna' then 'lalamove' else 'transportadora' end)::public.coleta_tipo,
     v_fornecedor,
     -- O endereco e do cadastro do Singu, nao do evento: o operador completa no
     -- painel quando o fornecedor ainda nao tem endereco de coleta cadastrado.
