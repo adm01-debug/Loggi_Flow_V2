@@ -32,12 +32,9 @@ import {
 } from "../_shared/marcosDoCliente.ts";
 import {
   destinatarioDaAcao,
-  FLAG_AVISO_CLIENTE,
-  FLAG_AVISO_TRANSPORTADORA,
   janelaDoDia,
   requestIdEstavel,
 } from "../_shared/avisoAoCliente.ts";
-import { isFlagEnabled } from "../_shared/featureFlags.ts";
 
 const MARCOS_VALIDOS: readonly MarcoDoCliente[] = [
   "coletado",
@@ -717,39 +714,27 @@ serve(async (req) => {
 
     // A porta unica do Zapp endereca colaborador (id/e-mail no DP) e grupo de
     // trabalho (chave cadastrada). Cliente final e transportadora ainda nao tem
-    // contrato de mensagem la: cada um falha fechado pela sua flag, ate o
-    // contrato existir (mural 2026-12-15).
+    // contrato de mensagem la: os dois RECUSAM sempre, sem depender de flag —
+    // com a flag ligada o codigo antigo mandava `audience:"client"` com telefone
+    // para a mesma porta de colaborador, que nao endereca esse destinatario
+    // (CORRIGIR do coordenador em 15/12). Ligar so quando o contrato existir.
     const destinatario = destinatarioDaAcao(body.action, body.destinatario);
-    const flagDoDestinatario = destinatario === "cliente"
-      ? FLAG_AVISO_CLIENTE
-      : destinatario === "transportadora"
-      ? FLAG_AVISO_TRANSPORTADORA
-      : null;
-    if (flagDoDestinatario) {
-      const { data: flagAviso } = await supabase
-        .from("feature_flags")
-        .select("key, is_enabled")
-        .eq("key", flagDoDestinatario)
-        .maybeSingle();
-      const linhas = flagAviso ? [flagAviso] : [];
-      if (!isFlagEnabled(linhas, flagDoDestinatario)) {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            error: destinatario === "cliente"
-              ? "mensagem_ao_cliente_desligada"
-              : "mensagem_a_transportadora_desligada",
-            detalhe:
-              `A porta unica do Zapp nao endereca ${destinatario}: falta o ` +
-              `contrato de mensagem. Ligar a flag ${flagDoDestinatario} apenas ` +
-              `depois do contrato publicado.`,
-          }),
-          {
-            status: 409,
-            headers: { ...headers, "Content-Type": "application/json" },
-          },
-        );
-      }
+    if (destinatario === "cliente" || destinatario === "transportadora") {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: destinatario === "cliente"
+            ? "mensagem_ao_cliente_desligada"
+            : "mensagem_a_transportadora_desligada",
+          detalhe:
+            `A porta unica do Zapp nao endereca ${destinatario}: falta o ` +
+            `contrato de mensagem. O canal de colaborador nao pode ser usado.`,
+        }),
+        {
+          status: 409,
+          headers: { ...headers, "Content-Type": "application/json" },
+        },
+      );
     }
 
     const telefone = telefoneEntregavel(normalizedPhone);
