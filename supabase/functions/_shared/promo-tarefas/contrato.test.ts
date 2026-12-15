@@ -15,9 +15,9 @@ function erro(r: { erros: string[] }): string {
   return r.erros.join(' | ');
 }
 
-Deno.test('o registro tem os 47 contratos da espinha e dos acrescimos', () => {
+Deno.test('o registro tem os 48 contratos da espinha e dos acrescimos', () => {
   const tipos = tiposRegistrados();
-  assertEquals(tipos.length, 47);   // 35 v1 + concluida v2, cancelada v2, reaberta v1, atrasada v1, compra.emitida v2, singu.carteira.transferida v1, tarefa.aviso v1, tarefa.solicitada v1
+  assertEquals(tipos.length, 48);   // 35 v1 + concluida v2, cancelada v2, reaberta v1, atrasada v1, compra.emitida v2, singu.carteira.transferida v1, tarefa.aviso v1, tarefa.solicitada v1
   for (
     const t of [
       'orcamento.criado', 'pedido.criado', 'os.aberta', 'os.fechada', 'compra.emitida',
@@ -779,4 +779,26 @@ Deno.test('cliente.sinalizou_fechamento: so ids e gatilho; texto, telefone ou no
     ...sinal, ids: { zapp_mensagem_id: UUID_A, zapp_conversa_id: UUID_B },
   });
   assertEquals(semConexao.ok, false);
+});
+
+// --- 0.19.9: frete final (politica de frete ao cliente) ---
+Deno.test('frete_final.apurado: Loggi avisa o Champions do estimado x real por pedido, em numero', () => {
+  assertEquals(registroDo('frete_final.apurado', 1)!.dono, 'Loggi_Flow_V2');
+  assertEquals(registroDo('frete_final.apurado', 1)!.destinos, ['Promo_Champions_V2.1']);
+  const frete = {
+    ids: { champions_pedido_id: UUID_A },
+    dados: { frete_estimado: 180, frete_real: 152.4, diferenca: -27.6, apurado_em: AGORA },
+  };
+  const r = validarContrato('frete_final.apurado', 1, frete);
+  assertEquals(r.ok, true, erro(r));
+  const semPedido = validarContrato('frete_final.apurado', 1, { ...frete, ids: { loggi_entrega_id: UUID_B } });
+  assertEquals(semPedido.ok, false);
+  const semDiferenca = validarContrato('frete_final.apurado', 1, {
+    ...frete, dados: { frete_estimado: 180, frete_real: 152.4, apurado_em: AGORA },
+  });
+  assertEquals(semDiferenca.ok, false);
+  const texto = validarContrato('frete_final.apurado', 1, { ...frete, dados: { ...frete.dados, frete_real: 'R$ 152,40' } });
+  assertEquals(texto.ok, false);
+  const idSolto = validarContrato('frete_final.apurado', 1, { ...frete, ids: { ...frete.ids, endereco: 'x' } });
+  assertEquals(idSolto.ok, false);
 });
