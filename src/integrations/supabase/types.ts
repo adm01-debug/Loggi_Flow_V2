@@ -7872,7 +7872,7 @@ export type Database = {
         Args: {
           p_chave: string
           p_transportadora_id: string
-          p_valor: string | null
+          p_valor: string
         }
         Returns: boolean
       }
