@@ -46,6 +46,10 @@ keywords = ["access", "api", "auth", "key", "credential", "creds", "passwd", "pa
 [rules.allowlist]
 description = "Falsos positivos de entropia, não credenciais"
 regexTarget = "line"
+# Só o manifesto de checksums `.promo-tarefas.lock`: pares "arquivo": "<sha256>" (64 hex),
+# em que o nome do arquivo ("api.ts") faz a regra ler o par como chave: valor. Restrito ao
+# ARQUIVO: qualquer chave real em qualquer outro arquivo continua sendo barrada.
+paths = ['''(^|/)\.promo-tarefas\.lock$''']
 regexes = [
   # Rótulo de série/atributo de gráfico: dataKey="p95LatencyMs".
   '''dataKey="[A-Za-z0-9_]+"''',
