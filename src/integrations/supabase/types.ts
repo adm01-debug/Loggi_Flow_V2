@@ -2161,6 +2161,16 @@ export type Database = {
           data_despacho: string | null
           data_entrega_efetiva: string | null
           deleted_at: string | null
+          despacho_limite: string | null
+          despacho_limite_confirmado_em: string | null
+          despacho_limite_motivo: string | null
+          despacho_limite_sugerido: string | null
+          dias_uteis_prometidos: number | null
+          entrega_prometida_ate: string | null
+          frete_estimado: number | null
+          frete_final_apurado_em: string | null
+          prazo_iniciado_em: string | null
+          prioridade_prazo: string | null
           dimensoes: Json | null
           endereco_entrega: string
           geocoded_at: string | null
@@ -2203,6 +2213,16 @@ export type Database = {
           data_despacho?: string | null
           data_entrega_efetiva?: string | null
           deleted_at?: string | null
+          despacho_limite?: string | null
+          despacho_limite_confirmado_em?: string | null
+          despacho_limite_motivo?: string | null
+          despacho_limite_sugerido?: string | null
+          dias_uteis_prometidos?: number | null
+          entrega_prometida_ate?: string | null
+          frete_estimado?: number | null
+          frete_final_apurado_em?: string | null
+          prazo_iniciado_em?: string | null
+          prioridade_prazo?: string | null
           dimensoes?: Json | null
           endereco_entrega: string
           geocoded_at?: string | null
@@ -2245,6 +2265,16 @@ export type Database = {
           data_despacho?: string | null
           data_entrega_efetiva?: string | null
           deleted_at?: string | null
+          despacho_limite?: string | null
+          despacho_limite_confirmado_em?: string | null
+          despacho_limite_motivo?: string | null
+          despacho_limite_sugerido?: string | null
+          dias_uteis_prometidos?: number | null
+          entrega_prometida_ate?: string | null
+          frete_estimado?: number | null
+          frete_final_apurado_em?: string | null
+          prazo_iniciado_em?: string | null
+          prioridade_prazo?: string | null
           dimensoes?: Json | null
           endereco_entrega?: string
           geocoded_at?: string | null

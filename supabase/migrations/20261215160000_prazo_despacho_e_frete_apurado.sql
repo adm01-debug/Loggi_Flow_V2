@@ -65,6 +65,12 @@ CREATE INDEX IF NOT EXISTS entregas_champions_pedido_idx
   WHERE champions_pedido_id IS NOT NULL;
 
 -- 2. Entrada: pedido.prazo_iniciado -------------------------------------------
+-- SECURITY DEFINER justificado (ADR 0014): as funcoes abaixo sao chamadas por
+-- gatilho da malha e por service_role; sem definer o consumidor precisaria de
+-- UPDATE direto em entregas/evento_inbox, que e exatamente o que as policies de
+-- UPDATE admin-only proibem. Search_path vazio e execute revogado de anon/authenticated
+-- nas que nao sao de operador (loggi_confirmar_despacho libera authenticated de
+-- proposito: e o botao do operador na fila de despachos).
 create or replace function public.loggi_aplicar_prazo_iniciado(p_evento_id uuid)
 returns boolean
 language plpgsql
