@@ -140,9 +140,6 @@ declare
   v_chave     text;
   v_remessa   text := new.id::text;
 begin
-  if tg_op = 'UPDATE' and new.status is not distinct from old.status then
-    return new;                       -- nada mudou de status: nao e fato novo
-  end if;
   if new.status = 'despachado' then
     v_tipo := 'pedido.despachado';
   elsif new.status = 'entregue' then
@@ -166,6 +163,13 @@ begin
   end if;
 
   v_chave := 'pedido:' || new.champions_pedido_id || ':remessa:' || v_remessa;
+
+  -- Ja publicado? (o vinculo e os itens podem chegar depois do status: nesse
+  -- caso o fato volta a ser tentado por tr_eventos_loggi_entrega_toque)
+  if exists (select 1 from public.outbox o
+              where o.tipo = v_tipo and o.chave_unica = v_chave) then
+    return new;
+  end if;
 
   if v_motivo is not null then
     insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
@@ -216,8 +220,29 @@ comment on function public.eventos_loggi_entrega() is
 
 drop trigger if exists tr_eventos_loggi_entrega on public.entregas;
 create trigger tr_eventos_loggi_entrega
-  after insert or update of status on public.entregas
+  after insert or update of status, champions_pedido_id on public.entregas
   for each row execute function public.eventos_loggi_entrega();
+
+-- Itens que chegam depois do status (romaneio consumido tarde) reabrem a
+-- tentativa: o toque reescreve o vinculo e o gatilho acima volta a rodar.
+create or replace function public.eventos_loggi_entrega_toque()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.entregas
+     set champions_pedido_id = champions_pedido_id
+   where id = new.entrega_id;
+  return null;
+end;
+$$;
+
+drop trigger if exists tr_eventos_loggi_entrega_toque on public.entrega_itens;
+create trigger tr_eventos_loggi_entrega_toque
+  after insert or update on public.entrega_itens
+  for each row execute function public.eventos_loggi_entrega_toque();
 
 create or replace function public.eventos_loggi_coleta()
 returns trigger
@@ -237,11 +262,15 @@ begin
   if new.data_efetiva_coleta is null then
     return new;
   end if;
-  if tg_op = 'UPDATE' and old.data_efetiva_coleta is not null then
-    return new;                       -- ja era fato: a coleta realizada nao repete
-  end if;
 
   v_chave := 'coleta:' || new.id::text;
+
+  -- Ja publicado? (vinculo e itens podem chegar depois da efetivacao: o fato
+  -- volta a ser tentado por tr_eventos_loggi_coleta_toque)
+  if exists (select 1 from public.outbox o
+              where o.tipo = 'coleta.realizada' and o.chave_unica = v_chave) then
+    return new;
+  end if;
 
   if new.supply_pedido_compra_id is null then
     v_motivo := 'sem_pedido_de_compra_do_supply';
@@ -295,5 +324,24 @@ comment on function public.eventos_loggi_coleta() is
 
 drop trigger if exists tr_eventos_loggi_coleta on public.coletas;
 create trigger tr_eventos_loggi_coleta
-  after insert or update of data_efetiva_coleta on public.coletas
+  after insert or update of data_efetiva_coleta, supply_pedido_compra_id on public.coletas
   for each row execute function public.eventos_loggi_coleta();
+
+create or replace function public.eventos_loggi_coleta_toque()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.coletas
+     set supply_pedido_compra_id = supply_pedido_compra_id
+   where id = new.coleta_id;
+  return null;
+end;
+$$;
+
+drop trigger if exists tr_eventos_loggi_coleta_toque on public.coleta_itens;
+create trigger tr_eventos_loggi_coleta_toque
+  after insert or update on public.coleta_itens
+  for each row execute function public.eventos_loggi_coleta_toque();
