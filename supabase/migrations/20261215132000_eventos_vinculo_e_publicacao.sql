@@ -3,31 +3,29 @@
 -- pedido.entregue na malha do promo-tarefas (kit de eventos, migration
 -- 20261213200000_promo_eventos.sql).
 --
--- Por que existe: a adoÃƒÂ§ÃƒÂ£o do kit criou outbox/inbox/eventos_publicar, mas nenhum
--- ponto do Loggi publica nada Ã¢â‚¬â€ o coordenador mediu "hoje nÃƒÂ£o emite nem consome
--- nada". A entrega entregue ÃƒÂ© o que dispara pÃƒÂ³s-venda, faturamento e cliente ativo
--- do outro lado; hoje ninguÃƒÂ©m fica sabendo.
+-- Por que existe: a adocao do kit criou outbox/inbox/eventos_publicar, mas nenhum
+-- ponto do Loggi publica nada - o coordenador mediu "hoje nao emite nem consome
+-- nada". A entrega entregue e o que dispara pos-venda, faturamento e cliente ativo
+-- do outro lado; hoje ninguem fica sabendo.
 --
--- Publicar no GATILHO, e nÃƒÂ£o numa edge, ÃƒÂ© o que o modelo do kit manda: "o evento
--- nasce na MESMA transaÃƒÂ§ÃƒÂ£o do fato". Assim vale para qualquer caminho que mude o
--- status (tela, edge, sync do rastreio) e nÃƒÂ£o existe janela de fato sem evento.
+-- Publicar no GATILHO, e nao numa edge, e o que o modelo do kit manda: "o evento
+-- nasce na MESMA transacao do fato". Assim vale para qualquer caminho que mude o
+-- status (tela, edge, sync do rastreio) e nao existe janela de fato sem evento.
 --
--- Os contratos exigem ids universais que o Loggi nÃƒÂ£o tinha onde guardar
+-- Os contratos exigem ids universais que o Loggi nao tinha onde guardar
 -- (champions_pedido_id, supply_pedido_compra_id) e itens por remessa
 -- (champions_item_id/quantidade/peso_kg). Medido no banco em 15/12/2026: nenhuma
--- tabela ou coluna do publico tem 'pedido' no nome e nÃƒÂ£o existe tabela de itens de
--- entrega/coleta. Sem isso o evento nÃƒÂ£o passa no contrato do recebedor, entÃƒÂ£o este
--- migration tambÃƒÂ©m cria o lugar de guardar.
+-- tabela ou coluna do publico tem 'pedido' no nome e nao existe tabela de itens de
+-- entrega/coleta. Sem isso o evento nao passa no contrato do recebedor, entao esta
+-- migration tambem cria o lugar de guardar.
 --
--- O QUE ESTE MIGRATION NÃƒÆ’O FAZ: preencher esses vÃƒÂ­nculos. `champions_pedido_id` e
--- `champions_item_id` vÃƒÂªm do Champions e o peso real do romaneio (evento 28,
--- `romaneio.pronto`); `supply_pedido_compra_id` vem do Supply. Quem escreve essas
--- colunas ÃƒÂ© o consumo desses eventos, que entra em PR seguinte. Enquanto elas
--- estiverem nulas, o gatilho NÃƒÆ’O publica e registra o motivo em
--- evento_publicacao_falha (visÃƒÂ­vel em evento_fila_saude) Ã¢â‚¬â€ silÃƒÂªncio ÃƒÂ© o que fazia
--- o dado se perder.
+-- Quem preenche os vinculos: `romaneio.pronto` (evento 28, dono Estoki) chega em
+-- evento_inbox e o gatilho desta migration grava champions_pedido_id + itens na
+-- entrega casada pela NF; `supply_pedido_compra_id` vem do Supply e pode ser
+-- gravado depois em coletas (o gatilho retenta). Enquanto o vinculo estiver nulo o
+-- gatilho NAO publica e registra o motivo em evento_publicacao_falha (visivel em
+-- evento_fila_saude) - silencio e o que fazia o dado se perder.
 -- =============================================================================
-
 -- -----------------------------------------------------------------------------
 -- 1. Onde guardar os ids universais (Parte 2.5 do kit).
 -- -----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ revoke all on public.coleta_itens  from anon;
 --
 -- Regra comum aos tres:
 --   * so publica quando o vinculo e os itens existem (o contrato do recebedor
---     recusaria o resto) Ã¢â‚¬â€ sem isso, registra o motivo e SAI SEM ERRO, porque um
+--     recusaria o resto) - sem isso, registra o motivo e SAI SEM ERRO, porque um
 --     erro aqui derrubaria a atualizacao da entrega/coleta, que e o dado de valor;
 --   * a chave de negocio vem do kit (chavePedidoRemessa = pedido:{id}:remessa:{id}),
 --     entao o mesmo fato publicado de novo nao duplica evento.
@@ -345,3 +343,75 @@ drop trigger if exists tr_eventos_loggi_coleta_toque on public.coleta_itens;
 create trigger tr_eventos_loggi_coleta_toque
   after insert or update on public.coleta_itens
   for each row execute function public.eventos_loggi_coleta_toque();
+
+-- -----------------------------------------------------------------------------
+-- 4. Entrada da malha: romaneio pronto preenche o vinculo da entrega.
+--
+-- O contrato romaneio.pronto@1 (dono Estoki) traz champions_pedido_id em `ids`,
+-- finance_nf_id e os itens com peso real. O unico elo determinista com a entrega
+-- do Loggi e a NF (`entregas.nf_remessa`): sem ela o evento e guardado em
+-- evento_inbox e nada e vinculado, porque adivinhar a remessa ligaria itens ao
+-- pedido errado. Assim que o vinculo entra, os gatilhos acima voltam a rodar e
+-- publicam o que faltava.
+-- -----------------------------------------------------------------------------
+create or replace function public.eventos_loggi_vinculo()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_nf       text;
+  v_pedido   text;
+  v_entrega  uuid;
+begin
+  if new.tipo not like 'romaneio.pronto%' then
+    return null;
+  end if;
+
+  v_nf     := new.ids->>'finance_nf_id';
+  v_pedido := new.ids->>'champions_pedido_id';
+  if v_nf is null or v_pedido is null then
+    return null;
+  end if;
+
+  select e.id into v_entrega
+    from public.entregas e
+   where e.nf_remessa = v_nf
+     and e.deleted_at is null
+   order by e.created_at
+   limit 1;
+
+  if v_entrega is null then
+    return null;
+  end if;
+
+  update public.entregas
+     set champions_pedido_id = coalesce(champions_pedido_id, v_pedido),
+         volumes             = coalesce(volumes, nullif(new.dados->>'volumes', '')::integer),
+         peso_kg             = coalesce(peso_kg, nullif(new.dados->>'peso_total_kg', '')::numeric)
+   where id = v_entrega;
+
+  insert into public.entrega_itens (entrega_id, champions_item_id, quantidade)
+  select v_entrega, i->>'champions_item_id', (i->>'quantidade')::numeric
+    from jsonb_array_elements(coalesce(new.dados->'itens', '[]'::jsonb)) i
+   where nullif(i->>'champions_item_id', '') is not null
+     and nullif(i->>'quantidade', '') is not null
+  on conflict (entrega_id, champions_item_id)
+  do update set quantidade = excluded.quantidade;
+
+  update public.evento_inbox
+     set processado_em = now()
+   where evento_id = new.evento_id;
+
+  return null;
+end;
+$$;
+
+comment on function public.eventos_loggi_vinculo() is
+  'Consome romaneio.pronto@1 da malha: casa a entrega pela NF (entregas.nf_remessa), grava champions_pedido_id e os itens, e deixa os gatilhos de publicacao concluirem pedido.despachado/pedido.entregue. Sem NF correspondente nao vincula nada.';
+
+drop trigger if exists tr_eventos_loggi_vinculo on public.evento_inbox;
+create trigger tr_eventos_loggi_vinculo
+  after insert on public.evento_inbox
+  for each row execute function public.eventos_loggi_vinculo();
