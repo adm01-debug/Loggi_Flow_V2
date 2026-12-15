@@ -1,4 +1,9 @@
-import { safeFetch } from "../_shared/safeFetch.ts";
+import {
+  configuracaoZapp,
+  destinoDe,
+  enviarPeloZapp,
+  type Destino,
+} from "../_shared/zappMensagens.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log } from "../_shared/logger.ts";
@@ -109,19 +114,18 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const evolutionApiUrl = Deno.env.get("EVOLUTION_API_URL");
-    const evolutionApiKey = Deno.env.get("EVOLUTION_API_KEY");
-    const evolutionInstance =
-      Deno.env.get("EVOLUTION_INSTANCE_NAME") || "PRINCIPAL";
-
-    if (!evolutionApiUrl || !evolutionApiKey) {
+    if (configuracaoZapp() === null) {
+      // A porta unica do ecossistema (`external-send-message`) nao esta
+      // configurada. Falha fechado: nao existe caminho alternativo para a
+      // Evolution — a instancia e do Zapp.
       return new Response(
         JSON.stringify({
           success: false,
-          error: "EVOLUTION_API_URL/EVOLUTION_API_KEY not configured",
+          error: "canal_zapp_nao_configurado",
+          detalhe: "Configure ZAPP_MENSAGENS_URL e ZAPP_MENSAGENS_SECRET.",
         }),
         {
-          status: 500,
+          status: 503,
           headers: { ...headers, "Content-Type": "application/json" },
         },
       );
@@ -707,11 +711,14 @@ serve(async (req) => {
       );
     }
 
-    const destinos = body.action === "send_internal_alert"
+    const destinosBrutos = body.action === "send_internal_alert"
       ? [...new Set([...(normalizedPhone ? [normalizedPhone] : []), ...destinosDoAviso()])]
       : normalizedPhone
       ? [normalizedPhone]
       : [];
+    const destinos: Destino[] = destinosBrutos
+      .map((bruto) => destinoDe(bruto))
+      .filter((destino): destino is Destino => destino !== null);
     if (destinos.length === 0) {
       return new Response(
         JSON.stringify({
@@ -726,63 +733,40 @@ serve(async (req) => {
       );
     }
 
-    // Send via Evolution API (EVO) — nosso proprio sistema WhatsApp, compartilhado
-    // com o Zapp Web V2 (mesma instancia da empresa).
-    const evolutionResponse = await safeFetch(
-      `${evolutionApiUrl}/message/sendText/${evolutionInstance}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: evolutionApiKey,
-        },
-        body: JSON.stringify({
-          number: destinos[0],
-          text: message,
-        }),
-      },
-    );
+    // Envio pela porta unica do Zapp: registro, idempotencia e auditoria do
+    // envio ficam la. Nome do destino e motivo da falha entram no log; telefone
+    // completo nao.
+    let entregues = 0;
+    const falhas: { alvo: "contato" | "grupo"; indice: number; motivo: string }[] = [];
+    for (let indice = 0; indice < destinos.length; indice++) {
+      const destino = destinos[indice];
+      const resultado = await enviarPeloZapp(destino, message);
+      if (resultado.ok) {
+        entregues += resultado.entregues ?? 1;
+        continue;
+      }
+      const motivo = resultado.motivo ?? resultado.aguardando ?? "falha";
+      falhas.push({ alvo: "telefone" in destino ? "contato" : "grupo", indice, motivo });
+      log.warn("whatsapp-notification: destino recusou o aviso", {
+        alvo: "telefone" in destino ? "contato" : "grupo",
+        indice,
+        motivo,
+      });
+    }
 
-    const evolutionData = await evolutionResponse.json();
-
-    if (!evolutionResponse.ok) {
-      log.error("Evolution API error:", evolutionData);
+    if (entregues === 0) {
       return new Response(
         JSON.stringify({
           success: false,
           error: "Failed to send WhatsApp message",
-          details: evolutionData,
+          canal: "zapp",
+          falhas,
         }),
         {
           status: 502,
           headers: { ...headers, "Content-Type": "application/json" },
         },
       );
-    }
-
-    // Aviso interno: o primeiro destino e o contato operacional; os demais sao
-    // grupos (@g.us). Falha em um grupo nao desfaz os anteriores — devolve a
-    // lista de entregues e de falhas.
-    const falhasGrupo: string[] = [];
-    for (const grupo of destinos.slice(1)) {
-      const resposta = await safeFetch(
-        `${evolutionApiUrl}/message/sendText/${evolutionInstance}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: evolutionApiKey,
-          },
-          body: JSON.stringify({ number: grupo, text: message }),
-        },
-      );
-      if (!resposta.ok) {
-        falhasGrupo.push(grupo);
-        log.warn("whatsapp-notification: grupo recusou o aviso", {
-          grupo,
-          status: resposta.status,
-        });
-      }
     }
 
     // Etapa 085: trilha do aviso enviado a transportadora (sem numero).
@@ -867,9 +851,10 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: true,
-        messageId: evolutionData.key?.id || evolutionData.key?.remoteJid,
+        canal: "zapp",
         destinos: destinos.length,
-        gruposComFalha: falhasGrupo,
+        entregues,
+        falhas,
       }),
       { headers: { ...headers, "Content-Type": "application/json" } },
     );
