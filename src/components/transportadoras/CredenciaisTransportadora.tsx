@@ -46,7 +46,7 @@ export function CredenciaisTransportadora({
   });
 
   const gravar = useMutation({
-    mutationFn: async ({ chave, valor }: { chave: string; valor: string | null }) => {
+    mutationFn: async ({ chave, valor }: { chave: string; valor: string }) => {
       const { error } = await supabase.rpc("transportadora_credenciais_gravar", {
         p_transportadora_id: transportadoraId,
         p_chave: chave,
@@ -126,7 +126,7 @@ export function CredenciaisTransportadora({
             size="sm"
             variant="outline"
             disabled={gravar.isPending}
-            onClick={() => gravar.mutate({ chave, valor: null })}
+            onClick={() => gravar.mutate({ chave, valor: "" })}
             aria-label={`Remover credencial ${chave}`}
           >
             <Trash2 className="h-3.5 w-3.5" />
