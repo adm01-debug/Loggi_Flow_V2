@@ -53,6 +53,9 @@ regexes = [
   '''vapidKey = 'BEl62[^']*''',
   # Relatório de auditoria que apenas cita NOMES de secrets, sem valor.
   '''rodonaves-api, src/lib/rodonaves''',
+  # Manifesto de checksums `.promo-tarefas.lock`: pares "arquivo": "<sha256>"
+  # (64 hex). O nome do arquivo contem "api" e a regra le o par como chave: valor.
+  '''"(?:[A-Za-z0-9_.-]+\.(?:ts|tsx|js|mjs|json|sql|md))": "[a-f0-9]{64}"''',
 ]
 
 # --- Placeholder do exemplo curl da API pública -----------------------------
