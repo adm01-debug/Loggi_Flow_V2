@@ -136,6 +136,22 @@ describe("useKeyboardShortcut", () => {
     expect(acao).toHaveBeenCalledTimes(1);
   });
 
+  it("Alt+tecla não troca de tela enquanto a pessoa digita num campo", () => {
+    // Ficha #60: Alt+1..8 das abas de Melhor Envio disparavam com o foco no
+    // formulário e a pessoa perdia o que estava escrevendo.
+    const acao = vi.fn();
+    renderHook(() => useKeyboardShortcut("1", acao, { alt: true }));
+    press("1", document.createElement("input"), { altKey: true });
+    expect(acao).not.toHaveBeenCalled();
+  });
+
+  it("Ctrl+tecla continua valendo dentro de campo de texto", () => {
+    const acao = vi.fn();
+    renderHook(() => useKeyboardShortcut("k", acao, { ctrl: true }));
+    press("k", document.createElement("input"), { ctrlKey: true });
+    expect(acao).toHaveBeenCalledTimes(1);
+  });
+
   it("não dispara se faltar o modificador exigido", () => {
     const acao = vi.fn();
     renderHook(() => useKeyboardShortcut("h", acao, { alt: true }));
