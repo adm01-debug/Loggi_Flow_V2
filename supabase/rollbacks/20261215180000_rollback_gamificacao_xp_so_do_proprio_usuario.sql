@@ -45,8 +45,7 @@ begin
      where user_id = p_user_id;
   end if;
 end;
-$$ language plpgsql security definer;
-
+$$;
 grant execute on function public.add_user_xp(uuid, integer, integer) to authenticated;
 
 COMMIT;

@@ -17,6 +17,10 @@
 
 BEGIN;
 
+-- SECURITY DEFINER justificado: a funcao escreve XP em user_levels, que o usuario
+-- comum nao edita por RLS, e e chamada pelos gatilhos de coleta/entrega alem do
+-- front. A autorizacao fica explicita no corpo (so o proprio usuario ou
+-- service_role). search_path vazio.
 create or replace function public.add_user_xp(
   p_user_id uuid,
   p_xp_amount integer,
