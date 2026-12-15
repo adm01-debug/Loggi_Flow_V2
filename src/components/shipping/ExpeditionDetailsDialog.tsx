@@ -39,6 +39,7 @@ import { Database } from "@/integrations/supabase/types";
 import { normalizarLinkRastreio } from "@/lib/linkRastreio";
 import { ImportarXmlNfe } from "@/components/shipping/ImportarXmlNfe";
 import { ImportarXmlCte } from "@/components/shipping/ImportarXmlCte";
+import { DespachoLimitePanel } from "@/components/shipping/DespachoLimitePanel";
 import { assertGravou } from "@/lib/conflitoVersao";
 import { TAGS_ENTREGA, alternarTag, normalizarTags } from "@/lib/tagsEntrega";
 
@@ -94,6 +95,15 @@ export interface ExpeditionDelivery {
   valor_frete?: number | null;
   peso_kg?: number | null;
   transportadora_id?: string | null;
+  /** Prazo vindo do Champions (`pedido.prazo_iniciado`): base do despacho-limite. */
+  despacho_limite?: string | null;
+  despacho_limite_sugerido?: string | null;
+  despacho_limite_confirmado_em?: string | null;
+  despacho_limite_motivo?: string | null;
+  entrega_prometida_ate?: string | null;
+  prazo_iniciado_em?: string | null;
+  prioridade_prazo?: string | null;
+  dias_uteis_prometidos?: number | null;
 }
 
 interface ExpeditionDetailsDialogProps {
@@ -442,6 +452,8 @@ export function ExpeditionDetailsDialog({
                   </p>
                 </div>
               </div>
+
+              <DespachoLimitePanel entrega={delivery} onConfirmado={onStatusUpdate} />
 
               <ImportarXmlNfe
                 entregaId={delivery.id}
