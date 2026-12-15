@@ -66,13 +66,14 @@ import {
 } from "@/components/transportadoras/NormalizationMapping";
 import { Slider } from "@/components/ui/slider";
 import { textoDeFalha } from "@/lib/mensagensErro";
-import { CredenciaisTransportadora } from "@/components/transportadoras/CredenciaisTransportadora";
+import { CredenciaisTransportadora } from "@/components/transportadoras";
 
 interface CarrierConfig {
   id: string;
   nome_fantasia: string;
   /** So as CHAVES cadastradas (o valor fica cifrado no servidor). */
   credentials_chaves?: string[];
+  prazo_medio_dias?: number | null;
   regioes_atendidas: string[];
   non_api_config: Record<string, unknown> | null;
   coverage_details?: Record<string, unknown> | null;

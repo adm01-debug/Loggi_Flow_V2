@@ -100,12 +100,11 @@ function abrirAba(nome: RegExp) {
 
 async function editarCredencial() {
   fireEvent.click(await screen.findByRole("button", { name: /rodo teste/i }));
-  const campo = await waitFor(() => {
-    const el = document.querySelector('input[type="password"]');
-    if (!el) throw new Error("credenciais ainda nao renderizaram");
-    return el;
-  });
-  fireEvent.change(campo, { target: { value: "nova-chave" } });
+  // A credencial em si agora so vai ao servidor cifrada por RPC; a escrita direta
+  // que este teste cobre e a da configuracao da transportadora (prazo medio).
+  const campo = await screen.findByLabelText(/prazo m/i);
+  fireEvent.change(campo, { target: { value: "4" } });
+  fireEvent.click(screen.getByRole("button", { name: /salvar prazo/i }));
 }
 
 async function excluirRegra() {

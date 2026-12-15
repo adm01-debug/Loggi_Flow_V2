@@ -118,6 +118,7 @@ export function CredenciaisTransportadora({
             variant="outline"
             disabled={!edicao[chave] || gravar.isPending}
             onClick={() => gravar.mutate({ chave, valor: edicao[chave] })}
+            aria-label={`Salvar credencial ${chave}`}
           >
             <Save className="h-3.5 w-3.5" />
           </Button>
@@ -152,6 +153,7 @@ export function CredenciaisTransportadora({
         </div>
         <Button
           size="sm"
+          aria-label="Salvar nova credencial"
           disabled={!novaChave.trim() || !novoValor || gravar.isPending}
           onClick={() => {
             gravar.mutate(
