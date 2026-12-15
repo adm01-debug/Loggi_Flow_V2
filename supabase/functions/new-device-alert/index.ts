@@ -199,8 +199,19 @@ const handler = async (req: Request): Promise<Response> => {
       }),
     });
 
-    const emailResult = await emailResponse.json();
-    log.info("Email sent successfully:", emailResult);
+    const emailResult = await emailResponse.json().catch(() => ({}));
+    // O Resend responde 4xx/5xx com corpo de erro: sem checar `ok` o log dizia
+    // "enviado" e o security_event gravava email_sent: true mesmo quando nada
+    // saiu, escondendo do usuário que o alerta de novo dispositivo falhou.
+    const emailEnviado = emailResponse.ok;
+    if (emailEnviado) {
+      log.info("Email sent successfully:", emailResult);
+    } else {
+      log.error(
+        `Resend recusou o alerta (HTTP ${emailResponse.status}):`,
+        emailResult,
+      );
+    }
 
     // Log security event
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -213,10 +224,14 @@ const handler = async (req: Request): Promise<Response> => {
       severity: "warning",
       description: `Novo dispositivo detectado: ${device_info.browser} em ${device_info.os}`,
       ip_address: device_info.ip_address,
-      metadata: { device_info, email_sent: true },
+      metadata: {
+        device_info,
+        email_sent: emailEnviado,
+        ...(emailEnviado ? {} : { email_erro_http: emailResponse.status }),
+      },
     });
 
-    return new Response(JSON.stringify({ success: true, emailResult }), {
+    return new Response(JSON.stringify({ success: emailEnviado, email_sent: emailEnviado, emailResult }), {
       status: 200,
       headers: { "Content-Type": "application/json", ...headers },
     });
