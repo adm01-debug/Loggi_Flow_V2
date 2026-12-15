@@ -111,7 +111,9 @@ describe("whatsapp-notification: aviso interno (Zapp Web V2)", () => {
     expect(envio).toContain("...destinosDoAviso()");
     // Um destino por vez, sempre pela porta unica (registro/idempotencia no Zapp).
     expect(envio).toContain("for (let indice = 0; indice < destinos.length; indice++)");
-    expect(envio).toContain("await enviarPeloZapp(destino, message)");
+    // A chamada carrega o `request_id` estavel do fato (retentativa do cron nao
+    // duplica), entao o terceiro argumento acompanha a chamada.
+    expect(envio).toMatch(/await enviarPeloZapp\(destino, message\b/);
     // Falha de um destino nao cala os outros; o resumo diz qual recusou e por que.
     expect(envio).toContain('"telefone" in destino ? "contato" : "grupo"');
     expect(envio).toContain("falhas.push(");
