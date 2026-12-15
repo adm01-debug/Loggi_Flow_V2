@@ -48,10 +48,34 @@ describe("rodonaves-api: erro de login nao carrega dado do parceiro", () => {
 
   it("o fluxo de token nao mudou: cache, validade e credencial obrigatoria", () => {
     expect(src).toContain(
-      'throw new Error("RODONAVES credentials not configured");',
+      '  if (!isSecretConfigured(username) || !isSecretConfigured(password))',
     );
     expect(src).toContain("expiresAt: Date.now() + TOKEN_TTL_SECONDS * 1000,");
     expect(src).toContain("tokenCache[gateway] = {");
     expect(src).toContain("if (cached && validadeDoToken(cached.expiresAt)) return cached.token;");
+  });
+});
+
+describe("rodonaves-api: credencial ausente e' 503 de configuracao, nao 500", () => {
+  const blocoCredencial = entre(
+    "async function pedeToken(gateway: string): Promise<string> {",
+    "const response = await fetchWithTimeout",
+  );
+
+  it("pedeToken lanca erro de contrato com codigo estavel", () => {
+    expect(blocoCredencial).toContain('"RTE_NOT_CONFIGURED",');
+    expect(blocoCredencial).toContain("503,");
+    expect(blocoCredencial).not.toContain("throw new Error(");
+  });
+
+  it("o codigo novo esta na uniao de codigos e na mensagem publica", () => {
+    expect(src).toContain('      | "RTE_NOT_CONFIGURED",');
+    expect(src).toContain(
+      'RTE_NOT_CONFIGURED: "Credenciais da transportadora nao configuradas",',
+    );
+  });
+
+  it("o handler devolve 503 para RTE_NOT_CONFIGURED", () => {
+    expect(src).toContain('error.code === "RTE_NOT_CONFIGURED"\n                ? 503');
   });
 });
