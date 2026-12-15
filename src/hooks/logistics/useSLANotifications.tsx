@@ -2,6 +2,7 @@ import { useEffect, useCallback, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/ui/use-toast";
 import { differenceInHours, parseISO } from "date-fns";
+import { enviarAlertaSLAPush } from "@/hooks/notifications/slaPushEnvio";
 
 export type NotificationPermissionState = "default" | "granted" | "denied";
 
@@ -10,13 +11,29 @@ interface SLANotificationConfig {
   criticalAlerts: boolean;
   warningAlerts: boolean;
   soundEnabled: boolean;
+  /** Manda o alerta tambem como push do navegador (`push-send`). */
+  pushEnabled: boolean;
 }
+
+/**
+ * Aviso de que a configuracao mudou, escutado por **todas** as instancias do
+ * hook na mesma aba.
+ *
+ * Existem dois lugares que usam este hook: o painel de configuracao no cabecalho
+ * (`SLANotificationSettings`) e o monitor que roda o tempo todo
+ * (`SLAMonitorProvider`). O evento `storage` do navegador so dispara em OUTRA
+ * aba — sem este aviso, desligar "Alertas ativos" no painel nao parava o
+ * monitor que ja estava rodando, e o usuario continuava recebendo alerta de
+ * algo que ele acabou de desligar.
+ */
+const CONFIG_EVENT = "sla-notification-config-changed";
 
 const DEFAULT_CONFIG: SLANotificationConfig = {
   enabled: true,
   criticalAlerts: true,
   warningAlerts: false,
   soundEnabled: true,
+  pushEnabled: true,
 };
 
 // Check if the browser supports notifications
@@ -147,7 +164,7 @@ function playAlertSound(type: "critical" | "warning"): () => void {
   return cancelar;
 }
 
-export function useSLANotifications() {
+export function useSLANotifications(options: { monitorar?: boolean } = {}) {
   const { toast } = useToast();
   const [permission, setPermission] = useState<NotificationPermissionState>(
     () =>
@@ -158,7 +175,10 @@ export function useSLANotifications() {
   const [config, setConfig] = useState<SLANotificationConfig>(() => {
     try {
       const saved = localStorage.getItem("sla-notification-config");
-      return saved ? JSON.parse(saved) : DEFAULT_CONFIG;
+      if (!saved) return DEFAULT_CONFIG;
+      // Configuracao gravada antes de existir `pushEnabled` nao pode virar
+      // "sem push": o alerta no celular passa a valer por padrao (ficha O-01).
+      return { ...DEFAULT_CONFIG, ...(JSON.parse(saved) as object) };
     } catch {
       return DEFAULT_CONFIG;
     }
@@ -175,10 +195,31 @@ export function useSLANotifications() {
     };
   }, []);
 
-  // Save config to localStorage
+  // Save config to localStorage e avisa as outras instancias da mesma aba
   useEffect(() => {
-    localStorage.setItem("sla-notification-config", JSON.stringify(config));
+    const serializado = JSON.stringify(config);
+    if (localStorage.getItem("sla-notification-config") === serializado) return;
+    localStorage.setItem("sla-notification-config", serializado);
+    window.dispatchEvent(new CustomEvent(CONFIG_EVENT));
   }, [config]);
+
+  // Painel e monitor compartilham a mesma configuracao
+  useEffect(() => {
+    const aoMudar = () => {
+      try {
+        const salvo = localStorage.getItem("sla-notification-config");
+        if (salvo) setConfig(JSON.parse(salvo) as SLANotificationConfig);
+      } catch {
+        // config corrompida: mantem a que esta em memoria
+      }
+    };
+    window.addEventListener(CONFIG_EVENT, aoMudar);
+    window.addEventListener("storage", aoMudar);
+    return () => {
+      window.removeEventListener(CONFIG_EVENT, aoMudar);
+      window.removeEventListener("storage", aoMudar);
+    };
+  }, []);
 
   // Request permission
   const requestPermission = useCallback(async () => {
@@ -318,6 +359,20 @@ export function useSLANotifications() {
         if (cancelarAviso) cancelamentosRef.current.push(cancelarAviso);
       }
 
+      // Alerta com a aba fechada: o `new Notification` acima so aparece com o
+      // navegador aberto. O push cobre quem esta na rua e precisa saber do
+      // atraso antes de o cliente ligar (ficha O-01).
+      if (config.pushEnabled) {
+        void enviarAlertaSLAPush({
+          title:
+            alertType === "critical"
+              ? "\U0001F6A8 Alerta Crítico de SLA"
+              : "\u26A0\uFE0F Aviso de SLA",
+          message,
+          tag: alertKey,
+        });
+      }
+
       // Also show in-app toast
       toast({
         title:
@@ -334,6 +389,9 @@ export function useSLANotifications() {
   // Poll for SLA changes instead of Realtime (tables removed from publication for security)
   useEffect(() => {
     if (!config.enabled) return;
+    // O painel do cabecalho monta este hook so para ler/gravar a configuracao:
+    // dois lacos de polling ao mesmo tempo duplicariam os alertas.
+    if (options.monitorar === false) return;
 
     let lastCheckedAt = new Date().toISOString();
 
@@ -376,7 +434,13 @@ export function useSLANotifications() {
     }, 60000); // Check every 60s
 
     return () => clearInterval(interval);
-  }, [config.enabled, checkEntregaSLA, checkColetaSLA, handleSLAAlert]);
+  }, [
+    config.enabled,
+    options.monitorar,
+    checkEntregaSLA,
+    checkColetaSLA,
+    handleSLAAlert,
+  ]);
 
   // Clear processed IDs periodically (every hour)
   useEffect(() => {

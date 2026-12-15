@@ -15,8 +15,8 @@ import { supabase } from "@/integrations/supabase/client";
  * - vai para o proprio usuario (`userId` ausente = "so para mim"): o `push-send`
  *   recusa usuario mandando para outro;
  * - falha aqui nunca derruba o alerta da tela: devolve `false` e segue;
- * - `action: "public-key"` sem VAPID devolve 503 — tratado como "push
- *   indisponivel", nao como erro.
+ * - sem as chaves VAPID o `push-send` responde 503: isso e "push indisponivel",
+ *   nao erro de codigo — o alerta da tela continua valendo.
  */
 export async function enviarAlertaSLAPush(params: {
   title: string;
