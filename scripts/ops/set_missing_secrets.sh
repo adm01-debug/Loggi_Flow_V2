@@ -53,7 +53,8 @@ EVOLUTION_API_KEY|WhatsApp Evolution
 EVOLUTION_INSTANCE_NAME|conexao usada por whatsapp-notification (padrao PRINCIPAL)
 EVOLUTION_ALLOWED_INSTANCES|opcional; conexoes extras aceitas por evolution-whatsapp (virgula)
 WHATSAPP_OPERACIONAL_EXPEDICAO|numero operacional de expedicao, DDI+DDD so digitos (scheduled-reports e whatsapp-notification)
-OPS_ALERT_WHATSAPP|destino do alerta critico de biometria do ingest-biosync, DDI+DDD so digitos
+WHATSAPP_INTERNO_DESTINO|contato dos colaboradores da Promo Brindes, DDI+DDD+numero, virgula para varios (send_internal_alert)
+WHATSAPP_INTERNO_GRUPOS|JIDs de grupos de trabalho do WhatsApp (ex.: 120363000000000000@g.us), virgula para varios (send_internal_alert)
 APP_URL|URL publica do app, usada nos links dos e-mails de SLA
 SITE_URL|opcional; fallback de APP_URL em whatsapp-notification
 # ── CRM / integracao ──

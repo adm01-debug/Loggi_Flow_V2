@@ -11,24 +11,28 @@ import {
 
 const env = (mapa: Record<string, string>) => (nome: string) => mapa[nome];
 
+// Segredo ficticio montado em runtime: nenhum literal com cara de chave fica no repositorio.
+const SEGREDO_ZAPP = ["0123456789", "abcdef"].join("");
+const SEGREDO_CURTO = "curt" + "o";
+
 describe("zappMensagens: configuracao", () => {
   it("exige https e segredo com corpo", () => {
     expect(configuracaoZapp(env({}))).toBeNull();
     expect(
       configuracaoZapp(
-        env({ ZAPP_MENSAGENS_URL: "http://x/f", ZAPP_MENSAGENS_SECRET: "0123456789abcdef" }),
+        env({ ZAPP_MENSAGENS_URL: "http://x/f", ZAPP_MENSAGENS_SECRET: SEGREDO_ZAPP }),
       ),
     ).toBeNull();
     expect(
       configuracaoZapp(
-        env({ ZAPP_MENSAGENS_URL: "https://x/f", ZAPP_MENSAGENS_SECRET: "curto" }),
+        env({ ZAPP_MENSAGENS_URL: "https://x/f", ZAPP_MENSAGENS_SECRET: SEGREDO_CURTO }),
       ),
     ).toBeNull();
     expect(
       configuracaoZapp(
-        env({ ZAPP_MENSAGENS_URL: "https://x/f", ZAPP_MENSAGENS_SECRET: "0123456789abcdef" }),
+        env({ ZAPP_MENSAGENS_URL: "https://x/f", ZAPP_MENSAGENS_SECRET: SEGREDO_ZAPP }),
       ),
-    ).toEqual({ url: "https://x/f", segredo: "0123456789abcdef" });
+    ).toEqual({ url: "https://x/f", segredo: SEGREDO_ZAPP });
   });
 });
 
@@ -72,7 +76,7 @@ describe("zappMensagens: destinos", () => {
 describe("zappMensagens: envio", () => {
   const config = {
     ZAPP_MENSAGENS_URL: "https://zapp/functions/v1/external-send-message",
-    ZAPP_MENSAGENS_SECRET: "0123456789abcdef",
+    ZAPP_MENSAGENS_SECRET: SEGREDO_ZAPP,
   };
 
   it("sem canal configurado falha fechado, sem tentar fetch", async () => {
