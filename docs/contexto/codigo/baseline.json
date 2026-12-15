@@ -1,0 +1,842 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "git": {
+  "commit": "abee76bbc507fca5cab118d1f2dce0719a435280",
+  "branch": "main",
+  "data_commit": "2026-12-15T15:49:41-03:00",
+  "remote": "https://github.com/adm01-debug/Loggi_Flow_V2",
+  "ultimos_commits": [
+   {
+    "sha": "abee76b",
+    "data": "2026-12-15",
+    "assunto": "feat(rastreio): timeline do MissionDetail mostra o historico real de status (#1157)"
+   },
+   {
+    "sha": "1ef4934",
+    "data": "2026-12-15",
+    "assunto": "chore(doc): contador de migrations vai para 363 (#1156)"
+   },
+   {
+    "sha": "3ef1d39",
+    "data": "2026-12-15",
+    "assunto": "fix(banco): auditoria, rastreio e notificacoes deixam de ser apagados por idade (#1155)"
+   },
+   {
+    "sha": "1bf31e5",
+    "data": "2026-12-15",
+    "assunto": "fix(zapp): tira os dois wa.me que abriam o WhatsApp pessoal (#1154)"
+   },
+   {
+    "sha": "e7b847d",
+    "data": "2026-12-15",
+    "assunto": "feat(eventos): publica coleta.realizada, pedido.despachado e pedido.entregue (#1138)"
+   },
+   {
+    "sha": "737cf4d",
+    "data": "2026-12-15",
+    "assunto": "feat(prazo): consome pedido.prazo_iniciado e publica despacho.data_confirmada e frete_final.apurado (#1147)"
+   },
+   {
+    "sha": "aad4425",
+    "data": "2026-12-15",
+    "assunto": "infra(ci): merge na main cancela o run anterior em vez de esperar a fila (#1127)"
+   },
+   {
+    "sha": "0e080e2",
+    "data": "2026-12-15",
+    "assunto": "fix(doc): timeout do service_role e 120s, nao 60s (#1150)"
+   },
+   {
+    "sha": "b5945ca",
+    "data": "2026-12-15",
+    "assunto": "fix(seguranca): cifra e restringe as credenciais das transportadoras (#1151)"
+   },
+   {
+    "sha": "408ef4a",
+    "data": "2026-12-15",
+    "assunto": "chore(bitrix): descomissiona o Bitrix24 no banco e nos tipos (#1153)"
+   },
+   {
+    "sha": "76d6ddf",
+    "data": "2026-12-15",
+    "assunto": "fix(seguranca): alerta de novo dispositivo nao mente quando o Resend recusa (#1152)"
+   },
+   {
+    "sha": "6b2eea3",
+    "data": "2026-12-15",
+    "assunto": "feat: alerta de SLA por push e monitor ligado no app inteiro (#1149)"
+   },
+   {
+    "sha": "25db23d",
+    "data": "2026-12-15",
+    "assunto": "chore(promo-tarefas): sincroniza o kit 0.19.12 (format date) (#1148)"
+   },
+   {
+    "sha": "9c21ef7",
+    "data": "2026-12-15",
+    "assunto": "fix(db-observability): monitor de regressao grava log, cria a flag e para de spammar (#1142)"
+   },
+   {
+    "sha": "2f36662",
+    "data": "2026-12-15",
+    "assunto": "chore(kit): ressincroniza o promo-tarefas na 0.19.10 e retira o fix local (#1144)"
+   },
+   {
+    "sha": "3ee3416",
+    "data": "2026-12-15",
+    "assunto": "chore: inventario do estado real [auto] (#1146)"
+   },
+   {
+    "sha": "bcb53ec",
+    "data": "2026-12-15",
+    "assunto": "fix(ui): pino sem coordenada real avisa posicao aproximada e Alt+tecla nao dispara ao digitar (#1143)"
+   },
+   {
+    "sha": "5512655",
+    "data": "2026-12-15",
+    "assunto": "fix(conciliacao): nao anunciar resultado que nao foi gravado (#1145)"
+   },
+   {
+    "sha": "20fee14",
+    "data": "2026-12-15",
+    "assunto": "fix(zapp): fecha o aviso ao cliente na porta unica e usa request_id estavel (#1141)"
+   },
+   {
+    "sha": "7cea77c",
+    "data": "2026-12-15",
+    "assunto": "chore(docs): encerra a ficha 05-12 como OBSOLETO apos o descomissionamento do Bitrix24 (#1140)"
+   },
+   {
+    "sha": "46c4957",
+    "data": "2026-12-15",
+    "assunto": "fix(ui): cotacao por WhatsApp abre o Zapp Web V2 em vez do wa.me (#1139)"
+   },
+   {
+    "sha": "1bf724a",
+    "data": "2026-12-15",
+    "assunto": "feat(rastreio): avisa cliente e colaboradores quando o prazo vence ou o frete para (#1137)"
+   },
+   {
+    "sha": "70fb075",
+    "data": "2026-12-14",
+    "assunto": "fix(rte): credencial ausente vira 503 RTE_NOT_CONFIGURED em vez de 500 (#1135)"
+   },
+   {
+    "sha": "4e4e27c",
+    "data": "2026-12-14",
+    "assunto": "fix(whatsapp): envia pela porta unica do Zapp e tira dado pessoal do grupo (#1132)"
+   },
+   {
+    "sha": "63fa35b",
+    "data": "2026-12-14",
+    "assunto": "fix(testes): destrava o lint da main no spec do aviso interno (#1133)"
+   }
+  ],
+  "arquivos_mudados_7d": 1122,
+  "pastas_mais_mudadas_30d": [
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 223
+   },
+   {
+    "pasta": "src/hooks/logistics",
+    "mudancas": 142
+   },
+   {
+    "pasta": "src/features/db-observability",
+    "mudancas": 112
+   },
+   {
+    "pasta": "src/components/common",
+    "mudancas": 106
+   },
+   {
+    "pasta": "src/hooks/common",
+    "mudancas": 100
+   },
+   {
+    "pasta": "src/lib/rodonaves",
+    "mudancas": 79
+   },
+   {
+    "pasta": "src/components/ui",
+    "mudancas": 66
+   },
+   {
+    "pasta": "src/components/rodonaves",
+    "mudancas": 64
+   },
+   {
+    "pasta": "src/components/security",
+    "mudancas": 49
+   },
+   {
+    "pasta": "docs/audit/2026-12-05_auditoria_exaustiva",
+    "mudancas": 48
+   },
+   {
+    "pasta": "src/components/layout",
+    "mudancas": 47
+   },
+   {
+    "pasta": "src/components/freight",
+    "mudancas": 46
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 39
+   },
+   {
+    "pasta": "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md",
+    "mudancas": 38
+   },
+   {
+    "pasta": "docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md",
+    "mudancas": 31
+   }
+  ],
+  "arquivos_mais_mudados_90d": [
+   {
+    "arquivo": "docs/PLANO_UX_NAVEGACAO_200_ETAPAS.md",
+    "mudancas": 38
+   },
+   {
+    "arquivo": "docs/PLANO_TRANSPORTADORAS_200_ETAPAS.md",
+    "mudancas": 31
+   },
+   {
+    "arquivo": "AGENTS.md",
+    "mudancas": 28
+   },
+   {
+    "arquivo": "docs/audit/2026-12-05_auditoria_exaustiva/B_fichas_pendencias.md",
+    "mudancas": 28
+   },
+   {
+    "arquivo": "supabase/functions/rodonaves-api/index.ts",
+    "mudancas": 22
+   },
+   {
+    "arquivo": "src/pages/CotacaoMultiCanal.tsx",
+    "mudancas": 15
+   },
+   {
+    "arquivo": "docs/PLANO_BRASPRESS_MULTITRANSPORTADORAS_200_ETAPAS.md",
+    "mudancas": 14
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 13
+   },
+   {
+    "arquivo": "src/components/layout/menuSections.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/pages/RastreamentoRealTime.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/carrier-gateway/index.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/pages/CotacaoFrete.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/pages/Envios.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/pages/Ocorrencias.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/_shared/carrierAdapter.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/Coletas.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/MapaRotas.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/_shared/carrierRegistry.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "scripts/ops/set_missing_secrets.sh",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/hooks/common/useNavigationHistory.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/lib/routes.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/lib/saudeTransportadoras.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/pages/ConciliacaoAutomatica.tsx",
+    "mudancas": 6
+   }
+  ],
+  "autores_30d": [
+   {
+    "autor": "adm01-debug",
+    "commits": 287
+   },
+   {
+    "autor": "github-actions[bot]",
+    "commits": 7
+   },
+   {
+    "autor": "dependabot[bot]",
+    "commits": 6
+   }
+  ]
+ },
+ "contagens": {
+  "arquivos_total": 2915,
+  "arquivos_codigo": 1950,
+  "linhas_codigo": 332450,
+  "rotas": 1,
+  "rotas_http_backend": 0,
+  "vistas_por_id": 0,
+  "itens_menu": 76,
+  "modulos": 85,
+  "componentes": 462,
+  "hooks": 226,
+  "edge_functions": 52,
+  "tabelas": 171,
+  "migrations": 363,
+  "cron_jobs": 41,
+  "testes": 803,
+  "workflows": 18,
+  "scripts": 81,
+  "docs_md": 388
+ },
+ "por_pasta": {
+  "eslint.config.js": {
+   "arquivos": 1,
+   "linhas": 147
+  },
+  "playwright.config.ts": {
+   "arquivos": 1,
+   "linhas": 56
+  },
+  "postcss.config.js": {
+   "arquivos": 1,
+   "linhas": 7
+  },
+  "public/push-sw.js": {
+   "arquivos": 1,
+   "linhas": 41
+  },
+  "scripts/ai-context": {
+   "arquivos": 3,
+   "linhas": 1931
+  },
+  "scripts/audit": {
+   "arquivos": 2,
+   "linhas": 887
+  },
+  "scripts/audit-gate.mjs": {
+   "arquivos": 1,
+   "linhas": 126
+  },
+  "scripts/auditoria": {
+   "arquivos": 1,
+   "linhas": 219
+  },
+  "scripts/automation.mjs": {
+   "arquivos": 1,
+   "linhas": 1170
+  },
+  "scripts/automation.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 689
+  },
+  "scripts/check-migrations.mjs": {
+   "arquivos": 1,
+   "linhas": 193
+  },
+  "scripts/check-promo-tarefas.mjs": {
+   "arquivos": 1,
+   "linhas": 177
+  },
+  "scripts/check-quality-report-fresh.mjs": {
+   "arquivos": 1,
+   "linhas": 124
+  },
+  "scripts/check-warning-budget.mjs": {
+   "arquivos": 1,
+   "linhas": 154
+  },
+  "scripts/ci": {
+   "arquivos": 33,
+   "linhas": 9068
+  },
+  "scripts/db-audit": {
+   "arquivos": 19,
+   "linhas": 3755
+  },
+  "scripts/e2e": {
+   "arquivos": 1,
+   "linhas": 31
+  },
+  "scripts/gates": {
+   "arquivos": 8,
+   "linhas": 951
+  },
+  "scripts/generate-quality-report.mjs": {
+   "arquivos": 1,
+   "linhas": 143
+  },
+  "scripts/graphify": {
+   "arquivos": 1,
+   "linhas": 234
+  },
+  "scripts/graphify-local.mjs": {
+   "arquivos": 1,
+   "linhas": 1247
+  },
+  "scripts/graphify-local.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 577
+  },
+  "scripts/inventario": {
+   "arquivos": 8,
+   "linhas": 3057
+  },
+  "scripts/lib": {
+   "arquivos": 2,
+   "linhas": 411
+  },
+  "scripts/maintenance": {
+   "arquivos": 4,
+   "linhas": 3044
+  },
+  "scripts/ops": {
+   "arquivos": 3,
+   "linhas": 757
+  },
+  "scripts/ratchet-warning-budget.mjs": {
+   "arquivos": 1,
+   "linhas": 110
+  },
+  "scripts/regras_negocio": {
+   "arquivos": 5,
+   "linhas": 3702
+  },
+  "scripts/seed": {
+   "arquivos": 1,
+   "linhas": 669
+  },
+  "scripts/seed-catalogo.ts": {
+   "arquivos": 1,
+   "linhas": 266
+  },
+  "scripts/seed-database.ts": {
+   "arquivos": 1,
+   "linhas": 263
+  },
+  "scripts/seed-fixtures.ts": {
+   "arquivos": 1,
+   "linhas": 112
+  },
+  "scripts/seed-gameificacao.ts": {
+   "arquivos": 1,
+   "linhas": 177
+  },
+  "scripts/seed-infra.ts": {
+   "arquivos": 1,
+   "linhas": 155
+  },
+  "scripts/seed-operacional.ts": {
+   "arquivos": 1,
+   "linhas": 137
+  },
+  "scripts/supabase_snapshot": {
+   "arquivos": 3,
+   "linhas": 3525
+  },
+  "scripts/validate-csp.mjs": {
+   "arquivos": 1,
+   "linhas": 158
+  },
+  "scripts/validate-no-console.mjs": {
+   "arquivos": 1,
+   "linhas": 75
+  },
+  "src/App.tsx": {
+   "arquivos": 1,
+   "linhas": 155
+  },
+  "src/components": {
+   "arquivos": 515,
+   "linhas": 85997
+  },
+  "src/features": {
+   "arquivos": 122,
+   "linhas": 10252
+  },
+  "src/hooks": {
+   "arquivos": 314,
+   "linhas": 47713
+  },
+  "src/integrations": {
+   "arquivos": 3,
+   "linhas": 8201
+  },
+  "src/lib": {
+   "arquivos": 239,
+   "linhas": 22667
+  },
+  "src/main.tsx": {
+   "arquivos": 1,
+   "linhas": 73
+  },
+  "src/pages": {
+   "arquivos": 152,
+   "linhas": 50678
+  },
+  "src/services": {
+   "arquivos": 8,
+   "linhas": 902
+  },
+  "src/test": {
+   "arquivos": 8,
+   "linhas": 795
+  },
+  "src/utils": {
+   "arquivos": 6,
+   "linhas": 817
+  },
+  "supabase/functions": {
+   "arquivos": 297,
+   "linhas": 47730
+  },
+  "tailwind.config.ts": {
+   "arquivos": 1,
+   "linhas": 300
+  },
+  "tests/contracts": {
+   "arquivos": 150,
+   "linhas": 16027
+  },
+  "tests/e2e": {
+   "arquivos": 7,
+   "linhas": 660
+  },
+  "tests/fuzzing": {
+   "arquivos": 1,
+   "linhas": 151
+  },
+  "tests/integration": {
+   "arquivos": 3,
+   "linhas": 219
+  },
+  "tests/load": {
+   "arquivos": 1,
+   "linhas": 76
+  },
+  "tests/security": {
+   "arquivos": 2,
+   "linhas": 306
+  },
+  "vite.config.ts": {
+   "arquivos": 1,
+   "linhas": 136
+  },
+  "vitest.config.ts": {
+   "arquivos": 1,
+   "linhas": 50
+  }
+ },
+ "maiores_arquivos": [
+  {
+   "arquivo": "src/integrations/supabase/types.ts",
+   "linhas": 8128
+  },
+  {
+   "arquivo": "supabase/functions/rodonaves-api/index.ts",
+   "linhas": 4484
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linhas": 2253
+  },
+  {
+   "arquivo": "src/pages/CotacaoMultiCanal.tsx",
+   "linhas": 2111
+  },
+  {
+   "arquivo": "scripts/supabase_snapshot/snapshot.py",
+   "linhas": 1909
+  },
+  {
+   "arquivo": "src/pages/ConfiguracoesFrete.tsx",
+   "linhas": 1423
+  },
+  {
+   "arquivo": "src/pages/Envios.tsx",
+   "linhas": 1410
+  },
+  {
+   "arquivo": "src/pages/FaturasTransportadora.tsx",
+   "linhas": 1408
+  },
+  {
+   "arquivo": "src/pages/Ocorrencias.tsx",
+   "linhas": 1287
+  },
+  {
+   "arquivo": "scripts/graphify-local.mjs",
+   "linhas": 1247
+  },
+  {
+   "arquivo": "src/pages/Coletas.tsx",
+   "linhas": 1208
+  },
+  {
+   "arquivo": "scripts/automation.mjs",
+   "linhas": 1170
+  },
+  {
+   "arquivo": "src/components/dashboard/LogisticsMapWidget.tsx",
+   "linhas": 1162
+  },
+  {
+   "arquivo": "src/pages/Clientes.tsx",
+   "linhas": 1137
+  },
+  {
+   "arquivo": "src/pages/DashboardExecutivo.tsx",
+   "linhas": 1059
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linhas": 1024
+  },
+  {
+   "arquivo": "src/pages/Transportadoras.tsx",
+   "linhas": 1024
+  },
+  {
+   "arquivo": "supabase/functions/whatsapp-notification/index.ts",
+   "linhas": 980
+  },
+  {
+   "arquivo": "src/components/coletas/PickupDetailsDialog.tsx",
+   "linhas": 947
+  },
+  {
+   "arquivo": "scripts/maintenance/lib.mjs",
+   "linhas": 937
+  },
+  {
+   "arquivo": "supabase/functions/scheduled-reports/index.ts",
+   "linhas": 905
+  },
+  {
+   "arquivo": "scripts/maintenance/run.mjs",
+   "linhas": 899
+  },
+  {
+   "arquivo": "src/pages/Fornecedores.tsx",
+   "linhas": 877
+  },
+  {
+   "arquivo": "src/pages/RastreamentoRealTime.tsx",
+   "linhas": 877
+  },
+  {
+   "arquivo": "src/components/rodonaves/RTEAdvancedQuotation.tsx",
+   "linhas": 869
+  }
+ ],
+ "qualidade": {
+  "any": 94,
+  "console_log": 169,
+  "ts_ignore": 0,
+  "eslint_disable": 3,
+  "todos": 3,
+  "arquivos_acima_500_linhas": 69
+ },
+ "todos": [
+  {
+   "arquivo": "scripts/ai-context/cenarios.mjs",
+   "linha": 154,
+   "tipo": "FIXME",
+   "texto": "rever\\nexport const A = () => <div role=\\\"alert\\\">{supabase.rpc('get_seq_scan_x')}</div>;\"); }, (J)"
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.unit.mjs",
+   "linha": 617,
+   "tipo": "TODO",
+   "texto": "trocar a API\\nconst re = /\\\\b(TODO|FIXME)\\\\b/;\\nconst s = 'TODO';\\nexport const A = () => <p>\\n  {/*"
+  },
+  {
+   "arquivo": "supabase/functions/scheduled-reports/index.ts",
+   "linha": 44,
+   "tipo": "TODO",
+   "texto": "mundo. Por isso aceita `x-internal-secret`"
+  }
+ ],
+ "alertas": {
+  "rotas_sem_arquivo": [],
+  "componentes_ambiguos": [],
+  "menu_sem_destino": [
+   "ADR -> /admin/adr",
+   "Alertas de Custo -> /alertas-custo",
+   "Análises -> /analises",
+   "Atrasados -> atrasado",
+   "Auditoria -> /auditoria",
+   "Automação de Regras -> /automacao-regras",
+   "Buscar -> __busca__",
+   "Calendário -> /calendario",
+   "Central de rastreamento -> /central-rastreamento",
+   "Central de Rastreamento -> /central-rastreamento",
+   "Clientes -> /clientes",
+   "Coletas -> /coletas",
+   "Com exceção -> excecao",
+   "Conciliação -> /conciliacao",
+   "Conciliação Automática -> /conciliacao-automatica",
+   "Configuração de Frete -> /config-frete",
+   "Conquistas -> /conquistas",
+   "Cotação e Despacho -> /despachos",
+   "Cotação Frete -> /cotacao-frete",
+   "Cotação Multicanal -> /cotacao-multicanal",
+   "Custos Logísticos -> /custos",
+   "Dashboard -> /",
+   "Dashboard de Cotações -> /dashboard-cotacoes",
+   "Dashboard Executivo -> /dashboard-executivo",
+   "Dashboard SLA -> /sla-dashboard",
+   "Documentação da API -> /documentacao-api",
+   "Dossiê de Renegociação -> /dossie-renegociacao",
+   "Entregues -> entregue",
+   "Envios -> /envios",
+   "Exportação de Dados -> /exportacao",
+   "Faturas das Transportadoras -> /faturas-transportadora",
+   "Fornecedores -> /fornecedores",
+   "Fretes Internos -> /fretes-internos",
+   "Gestão de BOX -> /gestao-box",
+   "Importação em Massa -> /importacao-massa",
+   "Importar em massa -> /importacao-massa",
+   "Início -> /",
+   "Integrações de Transportadoras -> /integracoes-transportadoras",
+   "Inteligência de Frete -> /inteligencia-frete",
+   "Ir para coletas -> /coletas",
+   "Kanban de Entregas -> /kanban-entregas",
+   "Limite de Requisições -> /limite-requisicoes",
+   "Lixeira -> /lixeira",
+   "Logística Reversa -> /logistica-reversa",
+   "Loja de Recompensas -> /loja",
+   "Mapa de Rotas -> /mapa-rotas",
+   "Mapa do Site -> /mapa",
+   "Marcar Entregue -> entregue",
+   "Matriz de Capacidades -> /matriz-capacidades",
+   "Melhor Envio -> /melhor-envio",
+   "Notificações -> /notificacoes",
+   "Ocorrências -> /ocorrencias",
+   "Painel OTIF -> /painel-otif",
+   "Painel SLA -> /painel-sla",
+   "Parados -> parado",
+   "Pendências -> /pendencias",
+   "Portão de Qualidade -> /admin/portao-qualidade",
+   "Ranking -> /ranking",
+   "Rastreamento de Motorista -> /rastreamento-motorista",
+   "Relatório PDF -> /relatorio-pdf",
+   "Relatórios -> /relatorios",
+   "Reset de Senha -> /aprovacao-reset-senha",
+   "Resolver -> resolve",
+   "Rodonaves RTE -> /gestao-rodonaves",
+   "Rotas -> /rotas-transportadoras",
+   "Rotas por transportadora -> /rotas-transportadoras",
+   "Saúde do Banco -> /admin/saude-banco",
+   "Segurança -> /seguranca",
+   "Só com anomalia -> risco",
+   "Telemetria -> /admin/telemetria",
+   "Todos -> todos",
+   "Transportadoras -> /transportadoras",
+   "Usuários -> /gerenciamento-usuarios",
+   "Webhooks -> /webhooks",
+   "Atalhos -> __atalhos__",
+   "Configurações -> /configuracoes"
+  ],
+  "edges_orfas": [
+   "ingest-biosync"
+  ],
+  "edges_chamadas_sem_pasta": [],
+  "tabelas_sem_rls": [],
+  "tabelas_rls_indeterminado": [
+   "audit_logs_y2026m01",
+   "audit_logs_y2026m02",
+   "audit_logs_y2026m03",
+   "audit_logs_y2026m04",
+   "audit_logs_y2026m05",
+   "audit_logs_y2026m06",
+   "audit_logs_y2026m07",
+   "audit_logs_y2026m08",
+   "audit_logs_y2026m09",
+   "audit_logs_y2026m10",
+   "audit_logs_y2026m11",
+   "audit_logs_y2026m12"
+  ],
+  "tabelas_usadas_sem_definicao": [],
+  "tabelas_com_drift_migration_vs_types": [
+   "business_rules_config",
+   "coletas",
+   "entregas",
+   "feature_flags",
+   "freight_integration_mappings",
+   "transportadoras"
+  ],
+  "rpcs_sem_definicao": [
+   "tarefas_api_atualizar",
+   "tarefas_api_listar",
+   "tarefas_processar_evento"
+  ],
+  "componentes_orfaos": [
+   "src/components/ui/toast.tsx"
+  ],
+  "componentes_com_nome_duplicado": [
+   "ConfirmProvider",
+   "FormFields",
+   "InlineConfirm",
+   "Pagination",
+   "PerformanceChart",
+   "SearchInput",
+   "Skeleton"
+  ],
+  "scripts_orfaos": [],
+  "env_usadas_nao_declaradas": [
+   "MODE",
+   "NODE_ENV"
+  ],
+  "ciclos_de_import": 2,
+  "possiveis_segredos_no_codigo": [
+   "tests/security/integrations-access.spec.ts:12",
+   "tests/security/rls-access.spec.ts:13"
+  ]
+ },
+ "erros_do_gerador": []
+}

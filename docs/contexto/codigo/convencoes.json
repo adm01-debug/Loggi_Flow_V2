@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (1)"
+  ],
+  "componentes": [
+   "src/components (316)",
+   "src/pages (89)",
+   "src/features (47)"
+  ],
+  "hooks": [
+   "src/hooks (165)",
+   "src/features (47)",
+   "src/components (14)"
+  ],
+  "servicos_logica": [
+   "src/lib (133)",
+   "src/services (6)",
+   "src/utils (4)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (565)",
+   "tests/ (164)",
+   "outro (58)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (20)",
+   "scripts/db-audit (15)",
+   "scripts/audit (5)"
+  ],
+  "docs": [
+   "docs (46)",
+   "(raiz) (9)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (87%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (99%)",
+  "edge_functions": "kebab-case (98%)",
+  "tabelas": "snake_case (89%)"
+ },
+ "barrels_index": 26,
+ "extensao_componentes": [
+  ".tsx (462)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "feat(rastreio): timeline do MissionDetail mostra o historico real de status (#1157)",
+   "chore(doc): contador de migrations vai para 363 (#1156)",
+   "fix(banco): auditoria, rastreio e notificacoes deixam de ser apagados por idade (#1155)",
+   "fix(zapp): tira os dois wa.me que abriam o WhatsApp pessoal (#1154)",
+   "feat(eventos): publica coleta.realizada, pedido.despachado e pedido.entregue (#1138)"
+  ]
+ },
+ "pr_template": ".github/pull_request_template.md",
+ "codeowners": ".github/CODEOWNERS",
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
