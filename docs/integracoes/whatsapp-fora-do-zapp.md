@@ -1,15 +1,15 @@
 # WhatsApp fora do Zapp Web V2 — inventario e plano de migracao
 
-Levantado em 2026-12-14 (ordem do coordenador no mural) e ampliado em 2026-12-17 com o diagnostico de producao.
-Objetivo: toda mensagem aos colaboradores da Promo Brindes deve sair pelo **Zapp Web V2**. Este documento lista
-o que ainda envia por fora, prova o que ja foi migrado e explica por que a migracao final esta bloqueada.
+Levantado em 2026-12-14 (ordem do coordenador no mural), ampliado em 2026-12-17 com o diagnostico de producao
+e fechado no Loggi em 2026-12-17: `whatsapp-notification` passou a consumir a **porta unica** do Zapp.
+Objetivo: toda mensagem aos colaboradores da Promo Brindes sai pelo **Zapp Web V2**.
 
 ## 1. Estado atual: quem envia hoje
 
 | Camada | Ponto de envio | Situacao |
 | --- | --- | --- |
-| Servidor (unico) | `supabase/functions/whatsapp-notification/index.ts:732` e `:769` | Envia direto na Evolution API (`POST {EVOLUTION_API_URL}/message/sendText/{instancia}`) |
-| Administracao | `supabase/functions/evolution-whatsapp/index.ts:100` e `:181` | Envio manual/administrativo e estado da conexao (mesma Evolution) |
+| Servidor (unico) | `supabase/functions/whatsapp-notification/index.ts` | **Migrado**: toda a saida passa por `_shared/zappMensagens.ts` (porta unica). Nao fala mais com a Evolution |
+| Administracao | `supabase/functions/evolution-whatsapp/index.ts:100` e `:181` | Envio manual/administrativo e estado da conexao (segue na Evolution; nao e mensagem a colaborador) |
 | Navegador (link) | `src/pages/RastreamentoPublico.tsx:194,539`, `src/pages/CotacaoMultiCanal.tsx:1158,1793`, `src/components/coletas/PickupDetailsDialog.tsx:258` | Abre `wa.me` no WhatsApp Web — nao passa por servidor |
 | Deep link Zapp | `src/lib/zappWeb.ts:14-25` | Ja aponta para o Zapp (inbox com telefone, origem e texto) |
 
@@ -18,53 +18,52 @@ Edges que ja delegam a `whatsapp-notification` (nenhuma fala com a Evolution dir
 `accuracy-meta-monitor`, `normalize-freight-response`.
 
 Canal interno com grupos de trabalho (aviso a colaboradores): action `send_internal_alert` de
-`whatsapp-notification`, destinos em `WHATSAPP_INTERNO_DESTINO` e `WHATSAPP_INTERNO_GRUPOS` (#1130).
+`whatsapp-notification`, destinos em `WHATSAPP_INTERNO_DESTINO` (contato) e `WHATSAPP_INTERNO_GRUPOS`
+(grupos). `WHATSAPP_OPERACIONAL_EXPEDICAO` continua valendo como contato.
 
-## 2. Bloqueio de producao (2026-12-17)
+## 2. Contrato consumido (porta unica, Zapp Web V2)
 
-Teste real contra a funcao publicada, autenticado com a secret key do projeto:
+`POST {ZAPP_MENSAGENS_URL}` com `x-cron-secret: ZAPP_MENSAGENS_SECRET` e corpo:
 
+```json
+{
+  "action": "send",
+  "project": "loggi_flow",
+  "audience": "collaborator",
+  "text": "texto ate 4096 caracteres",
+  "request_id": "uuid de idempotencia",
+  "recipients": [{ "phone": "5511988887777" }]
+}
 ```
-POST /functions/v1/whatsapp-notification  { action: "send_custom", ... }
-HTTP 502  {"error":"Evolution API retornou 502","details":"The \"PRINCIPAL\" instance does not exist"}
-```
 
-Fatos apurados:
+Grupo de trabalho usa `audience: "group"` com `group_keys: ["chave registrada no Zapp"]` ou
+`group_jids: ["120363...@g.us"]`. Envio direto para telefone usa `audience: "collaborator"`.
+Resposta esperada: `{ "delivered": n, "duplicate": n }`. O cliente do Loggi esta em
+`supabase/functions/_shared/zappMensagens.ts` (timeout de 10 s, teto de 4096, nunca lanca: devolve
+`motivo`/`aguardando`).
 
-1. O Loggi **nao tem** o secret `EVOLUTION_INSTANCE_NAME`; o codigo cai no padrao `"PRINCIPAL"`
-   (`whatsapp-notification/index.ts:111`, `evolution-whatsapp/index.ts:25`).
-2. A conexao oficial da empresa no Zapp **e** a instancia `PRINCIPAL` (tabela `whatsapp_connections` do Zapp:
-   `instance_id = PRINCIPAL`, `status = connected`, ultimo health check 2026-12-14T23:32Z).
-3. O `EVOLUTION_API_URL` do Loggi **nao e** o host Evolution que o Zapp usa
-   (`https://evolution-go-rxj2.srv1481814.hstgr.cloud` — conferido por hash do secret, sem expor o valor).
-   Ou seja: o Loggi aponta para um servidor Evolution onde a instancia `PRINCIPAL` nao existe.
+O registro de envio, a idempotencia e a auditoria ficam **no Zapp** — o Loggi nao reimplementa nada disso
+e nao possui cliente Evolution proprio.
 
-Consequencia de negocio: hoje **nenhuma** mensagem de WhatsApp do Loggi sai — nem ao cliente, nem ao
-colaborador, nem aos grupos de trabalho. Nao e efeito do descomissionamento do Bitrix24 nem do canal interno;
-o envio ja falhava antes.
+## 3. Regras de dado pessoal
 
-## 3. Por que nao basta trocar a URL
+`log-security-event` deixou de enviar IP e identificacao do usuario no texto do aviso: grupo de WhatsApp
+nao e lugar para dado pessoal. O evento completo continua em `security_events` e no painel.
 
-O host oficial roda **Evolution GO**, nao a Evolution v2. O GO muda rota e autenticacao: envio e
-`POST /send/text` (nao `/message/sendText/{instancia}`) e exige **token da instancia** (`auth: instance`),
-que o Loggi nao provisiona nem possui. O Zapp ja tem esse mapeamento (`_shared/evolution-go-routes.ts`) e o
-gerencia os tokens (`_shared/evolution-instance-token.ts`). Criar um cliente GO dentro do Loggi duplicaria a
-porta de mensageria — proibido pela decisao do coordenador (mural, 2026-12-14 20:20: porta unica).
+## 4. Por que a migracao final ainda depende do Zapp
 
-## 4. Plano
-
-1. Consumir a porta unica do Zapp (`external-send-message`, PR #4017) em vez de falar com a Evolution.
-   Contrato: `project` do sistema chamador, `audience` colaborador|grupo, autenticacao por segredo de
-   integracao, registro de envio e idempotencia. Nada disso deve ser reimplementado aqui.
-2. Enquanto a #4017 nao estiver na `main` do Zapp, `whatsapp-notification` continua sendo o unico ponto de
-   envio do Loggi — mas ele so funciona quando o servidor Evolution apontado tiver a instancia configurada.
-3. O que **nao** fazer: cliente Evolution GO proprio, envio paralelo por outro provedor, copia do mapa de
-   rotas do Zapp.
+1. A porta unica (`external-send-message`, PR #4017) ainda **nao esta na `main`** do Zapp.
+2. O allowlist de projetos da porta hoje e `promo_gifts | promo_champions | promo_zapp | promo_supply`;
+   `loggi_flow` precisa entrar (correcao ja pedida na #4017: lista de sistemas como **dado**).
+3. O host oficial roda **Evolution GO**: envio e `POST /send/text` com token da instancia (`auth: instance`).
+   Quem tem esse token e o Zapp (`_shared/evolution-instance-token.ts`) — criar cliente GO aqui duplicaria
+   a porta, o que a decisao do coordenador proibe.
 
 ## 5. Pendencias que dependem do dono
 
 | Pendencia | Efeito |
 | --- | --- |
+| `ZAPP_MENSAGENS_URL` / `ZAPP_MENSAGENS_SECRET` inexistentes no Loggi | `whatsapp-notification` responde **503 `canal_zapp_nao_configurado`** (falha fechada, sem caminho alternativo) |
 | `WHATSAPP_INTERNO_DESTINO` / `WHATSAPP_INTERNO_GRUPOS` inexistentes | `send_internal_alert` responde 503; alerta fica so em `nexus_tactical_logs` |
-| Servidor Evolution do Loggi sem a instancia `PRINCIPAL` | todo envio responde 502 |
-| Chave/URL da porta do Zapp para o Loggi | sem ela o Loggi nao consegue consumir `external-send-message` |
+| `loggi_flow` fora do allowlist da porta | 400 `project invalido` mesmo com a porta publicada |
+| Grupos de trabalho nao cadastrados no Zapp para `loggi_flow` | `group_keys`/`group_jids` nao resolvem; aviso sai so para o contato |

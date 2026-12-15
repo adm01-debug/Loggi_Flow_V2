@@ -91,16 +91,20 @@ describe("whatsapp-notification: aviso interno (Zapp Web V2)", () => {
     expect(helpers({}).destinosDoAviso()).toEqual([]);
   });
 
-  it("a action envia para o contato e depois para cada grupo", () => {
+  it("a action envia pela porta unica do Zapp e nao fala com a Evolution", () => {
     expect(src).toContain('| "send_internal_alert"');
     expect(src).toContain('case "send_internal_alert": {');
     const envio = src.slice(
-      src.indexOf("const destinos ="),
+      src.indexOf("const destinosBrutos ="),
       src.indexOf("// Etapa 085: trilha do aviso enviado"),
     );
     expect(envio).toContain('body.action === "send_internal_alert"');
-    expect(envio).toContain("for (const grupo of destinos.slice(1))");
-    expect(envio).toContain("falhasGrupo.push(grupo)");
-    expect(src).toContain("gruposComFalha: falhasGrupo");
+    expect(envio).toContain("for (let indice = 0; indice < destinos.length; indice++)");
+    expect(envio).toContain("enviarPeloZapp(destino, message)");
+    expect(envio).toContain("falhas.push(");
+    expect(envio).not.toContain("/message/sendText/");
+    expect(envio).not.toContain("EVOLUTION_API_");
+    expect(src).toContain("canal_zapp_nao_configurado");
+    expect(src).toContain("entregues,");
   });
 });
