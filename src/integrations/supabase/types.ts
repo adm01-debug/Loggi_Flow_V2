@@ -7879,6 +7879,22 @@ export type Database = {
         Returns: boolean
       }
       is_public_tracking_enabled: { Args: never; Returns: boolean }
+      loggi_apurar_frete_final: {
+        Args: {
+          p_entrega_id: string
+          p_frete_estimado?: number
+          p_frete_real?: number
+        }
+        Returns: boolean
+      }
+      loggi_confirmar_despacho: {
+        Args: {
+          p_despacho_limite: string
+          p_entrega_id: string
+          p_motivo_codigo?: string
+        }
+        Returns: boolean
+      }
       marca_cotacoes_vencidas: { Args: never; Returns: number }
       mcp_exec: { Args: { max_rows?: number; sql: string }; Returns: Json }
       mcp_exec_many: {
