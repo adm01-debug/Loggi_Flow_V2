@@ -82,11 +82,13 @@ describe("whatsapp-notification: aviso interno pela porta unica", () => {
     expect(src).toContain("if (entregues === 0 && duplicados === 0) {");
   });
 
-  it("cliente e transportadora falham fechado pela flag do destinatario", () => {
+  it("cliente e transportadora sao recusados sempre, sem flag que libere", () => {
     expect(src).toContain("const destinatario = destinatarioDaAcao(body.action, body.destinatario);");
-    expect(src).toContain("FLAG_AVISO_CLIENTE");
-    expect(src).toContain("FLAG_AVISO_TRANSPORTADORA");
+    expect(src).toContain('if (destinatario === "cliente" || destinatario === "transportadora") {');
     expect(src).toContain("mensagem_ao_cliente_desligada");
     expect(src).toContain("mensagem_a_transportadora_desligada");
+    // Nao existe flag que faca o canal de colaborador enderecar cliente.
+    expect(src).not.toContain("FLAG_AVISO_CLIENTE");
+    expect(src).not.toContain("client_whatsapp_notices_enabled");
   });
 });
