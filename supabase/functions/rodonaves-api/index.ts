@@ -155,6 +155,15 @@ import {
 import { log } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { telefoneValido } from "../_shared/telefone.ts";
+import {
+  deveEscalarPrazo,
+  gatilhoDoPrazo,
+  grauDaSituacao,
+  mensagemDePrazoAoCliente,
+  mensagemDePrazoAoInterno,
+  situacaoDoPrazoCliente,
+  type SituacaoPrazoCliente,
+} from "../_shared/prazoDoCliente.ts";
 import { internalErrorResponse } from "../_shared/httpError.ts";
 import { isSecretConfigured } from "../_shared/secretConfig.ts";
 import { mapWithLimit, withFallback } from "./fallback.ts";
@@ -2957,6 +2966,155 @@ async function validateCustomerForQuotation(p: Record<string, unknown>) {
  * Etapa 061/166: telefone do cliente para avisar o reagendamento. O embed de
  * `clientes` pode voltar como objeto ou array, dependendo da relacao.
  */
+function nomeDaTransportadora(entrega: unknown): string | null {
+  const bruto = (entrega as { transportadoras?: unknown } | null)?.transportadoras;
+  const transportadora = Array.isArray(bruto) ? bruto[0] : bruto;
+  const nome = (transportadora as { nome_fantasia?: string | null } | undefined)
+    ?.nome_fantasia;
+  return nome ?? null;
+}
+
+/**
+ * Etapa 19 (coordenacao) — o prazo do frete vira aviso.
+ *
+ * `situacaoDoPrazoCliente` decide entre normal, em risco e atrasado; aqui so
+ * comparamos com a trilha para saber o que ja foi avisado e disparamos o que
+ * falta. O cliente recebe apenas atraso (risco antes do prazo e alarme sem
+ * acao); os colaboradores recebem os dois pelo canal interno — o WhatsApp da
+ * empresa via Zapp Web V2, que e a regra do dono para mensagem a colaborador.
+ *
+ * A trilha em `notificacoes_envio` e gravada so depois do envio dar certo, para
+ * que uma falha seja tentada de novo na proxima rodada do cron em vez de ficar
+ * registrada como avisada.
+ */
+async function avisarPrazoDoEnvio(
+  supabase: SupabaseAdmin,
+  dados: {
+    entrega: {
+      id: string;
+      numero_entrega?: string | null;
+      previsao_entrega?: string | null;
+      codigo_rastreamento?: string | null;
+    };
+    status: string | null;
+    ultimoEventoEm: string | null;
+    previsaoEntrega: string | null;
+    transportadora: string | null;
+    telefone: string | null;
+    podeAvisarCliente: boolean;
+  },
+): Promise<SituacaoPrazoCliente | null> {
+  const situacao = situacaoDoPrazoCliente(
+    { statusNormalizado: dados.status, ultimoEventoEm: dados.ultimoEventoEm },
+    dados.previsaoEntrega,
+  );
+  if (!situacao || situacao === "normal") return situacao;
+
+  const { data: avisos } = await supabase
+    .from("notificacoes_envio")
+    .select("gatilho, destinatario")
+    .eq("entrega_id", dados.entrega.id)
+    .like("gatilho", "prazo-%");
+
+  const linhas = (avisos ?? []) as Array<{
+    gatilho?: string | null;
+    destinatario?: string | null;
+  }>;
+  const anteriorDe = (destinatario: string): SituacaoPrazoCliente | null => {
+    let grau = -1;
+    let achado: SituacaoPrazoCliente | null = null;
+    for (const linha of linhas) {
+      if (linha.destinatario !== destinatario) continue;
+      const estado = linha.gatilho === "prazo-atrasado"
+        ? "atrasado" as const
+        : linha.gatilho === "prazo-em-risco"
+        ? "em_risco" as const
+        : null;
+      if (!estado) continue;
+      if (grauDaSituacao(estado) > grau) {
+        grau = grauDaSituacao(estado);
+        achado = estado;
+      }
+    }
+    return achado;
+  };
+
+  const base = {
+    numeroEntrega: dados.entrega.numero_entrega ?? null,
+    previsaoEntrega: dados.previsaoEntrega,
+    transportadora: dados.transportadora,
+    codigoRastreamento: dados.entrega.codigo_rastreamento ?? null,
+  };
+  const gatilho = gatilhoDoPrazo(situacao);
+
+  const trilha = async (
+    destinatario: "cliente" | "operacao",
+    tipo: "cliente" | "interno",
+  ) => {
+    const { error } = await supabase.from("notificacoes_envio").insert({
+      entrega_id: dados.entrega.id,
+      canal: destinatario === "cliente" ? "whatsapp" : "interna",
+      gatilho,
+      destinatario,
+      destinatario_tipo: tipo,
+      status: "enviado",
+      enviado_em: new Date().toISOString(),
+      payload: { situacao, previsao_entrega: dados.previsaoEntrega ?? null },
+    });
+    // 23505 = a mesma situacao ja estava na trilha; nao e erro.
+    if (error && error.code !== "23505") {
+      log.warn("[rodonaves-api] Trilha do aviso de prazo nao gravada", {
+        entrega: dados.entrega.id,
+        erro: error.message,
+      });
+    }
+  };
+
+  const textoAoCliente = mensagemDePrazoAoCliente(situacao, base);
+  if (
+    textoAoCliente &&
+    dados.podeAvisarCliente &&
+    dados.telefone &&
+    telefoneValido(dados.telefone) &&
+    deveEscalarPrazo(situacao, anteriorDe("cliente"))
+  ) {
+    const aviso = await invokeFunction("whatsapp-notification", {
+      action: "send_custom",
+      template: "prazo_cliente",
+      phone: dados.telefone,
+      entrega_id: dados.entrega.id,
+      variables: { message: textoAoCliente },
+    });
+    if (aviso.ok) {
+      await trilha("cliente", "cliente");
+    } else {
+      log.warn("[rodonaves-api] Aviso de prazo ao cliente nao enviado", {
+        entrega: dados.entrega.id,
+        motivo: aviso.reason ?? aviso.error ?? "desconhecido",
+      });
+    }
+  }
+
+  if (deveEscalarPrazo(situacao, anteriorDe("operacao"))) {
+    const avisoInterno = await invokeFunction("whatsapp-notification", {
+      action: "send_internal_alert",
+      template: "prazo_entrega",
+      entrega_id: dados.entrega.id,
+      variables: { message: mensagemDePrazoAoInterno(situacao, base) },
+    });
+    if (avisoInterno.ok) {
+      await trilha("operacao", "interno");
+    } else {
+      log.warn("[rodonaves-api] Aviso de prazo interno nao enviado", {
+        entrega: dados.entrega.id,
+        motivo: avisoInterno.reason ?? avisoInterno.error ?? "desconhecido",
+      });
+    }
+  }
+
+  return situacao;
+}
+
 function telefoneDoCliente(entrega: unknown): string | null {
   const bruto = (entrega as { cliente?: unknown } | null)?.cliente;
   const cliente = Array.isArray(bruto) ? bruto[0] : bruto;
@@ -3831,6 +3989,15 @@ Deno.serve(async (req) => {
           motivo: string | null;
         }> = [];
 
+        // Etapa 19 (coordenacao): a flag e global (nao por cliente) e vale para
+        // todo aviso ao cliente final, inclusive o de prazo.
+        const { data: flagWhatsapp } = await supabase
+          .from("feature_flags")
+          .select("is_enabled")
+          .eq("key", "whatsapp_notifications_enabled")
+          .maybeSingle();
+        const podeAvisarCliente = flagWhatsapp?.is_enabled === true;
+
         for (const entrega of entregasDoSync) {
           try {
             const trackingData = await trackShipment({
@@ -4172,6 +4339,29 @@ Deno.serve(async (req) => {
                   }
                 }
               }
+            }
+
+            // Etapa 19 (coordenacao): depois de gravar a trilha e a previsao,
+            // o prazo do envio e reavaliado. A previsao nova do reagendamento
+            // acima vale para esta conta; a antiga marcaria atraso falso.
+            try {
+              await avisarPrazoDoEnvio(supabase, {
+                entrega,
+                status: newStatus ?? entrega.status ?? null,
+                ultimoEventoEm: ultimo?.data ?? null,
+                previsaoEntrega:
+                  reagendamento?.novaData ?? entrega.previsao_entrega ?? null,
+                transportadora: nomeDaTransportadora(entrega),
+                telefone: telefoneDoCliente(entrega),
+                podeAvisarCliente,
+              });
+            } catch (prazoErro) {
+              log.warn("[rodonaves-api] Falha ao avaliar o prazo do envio", {
+                entrega: entrega.id,
+                erro: prazoErro instanceof Error
+                  ? prazoErro.message
+                  : String(prazoErro),
+              });
             }
           } catch (trackErr) {
             log.error(
