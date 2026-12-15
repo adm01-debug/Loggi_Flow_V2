@@ -17,7 +17,10 @@ const SOURCE = /\.(?:[cm]?[jt]s|[jt]sx)$/;
 // Mesma semântica dos globs antigos: exclui *.test.* (não *_test.ts),
 // _shared/logger.ts e _shared/redis.ts.
 const TEST_FILE = /\.test\.(?:[cm]?[jt]s|[jt]sx)$/;
-const EXCLUDED = new Set(["_shared/logger.ts", "_shared/redis.ts"]);
+// `http.ts` da copia vendor do promo-tarefas: e a UNICA chamada a `console` do kit
+// (`registradorDe` cai em `console.error` so quando a edge nao injeta `logErro`; as
+// duas edges do Loggi injetam o `logErro` de _shared/logger.ts, que redige PII).
+const EXCLUDED = new Set(["_shared/logger.ts", "_shared/redis.ts", "_shared/promo-tarefas/http.ts"]);
 
 function* walk(dir) {
   const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1));

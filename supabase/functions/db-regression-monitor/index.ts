@@ -49,9 +49,15 @@ export const handler = async (req: Request): Promise<Response> => {
       .in("key", [FLAG_ENABLED, FLAG_THRESHOLD]);
 
     if (isFlagDisabled(flags, FLAG_ENABLED)) {
-      return new Response(JSON.stringify({ ok: true, skipped: "disabled" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      // Flag ausente conta como desligada. A migration que cria a flag é do
+      // dono (regra 8), então sem isto o monitor morreria calado enquanto
+      // ela não for aplicada.
+      const existe = (flags ?? []).some((f) => f.key === FLAG_ENABLED);
+      if (existe) {
+        return new Response(JSON.stringify({ ok: true, skipped: "disabled" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     // % de regressao a partir do qual alerta. Guardado em
@@ -79,12 +85,19 @@ export const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    // Log tático
+    // Log tático — as colunas reais de nexus_tactical_logs são type/message
+    // (antes vinham module/level e o insert era rejeitado, então nada era registrado).
     await admin.from("nexus_tactical_logs").insert(
       critical.slice(0, 20).map((r) => ({
-        module: "DB_REGRESSION",
-        level: "crit",
-        message: `Regressão ${Number(r.regression_pct).toFixed(1)}% em queryid=${r.queryid}: ${String(r.query_text).slice(0, 200)}`,
+        type: "db_regression",
+        message:
+          `Regressão ${Number(r.regression_pct).toFixed(1)}% em queryid=${r.queryid}: ${String(r.query_text).slice(0, 200)}`,
+        metadata: {
+          module: "DB_REGRESSION",
+          level: "crit",
+          queryid: r.queryid,
+          regression_pct: r.regression_pct,
+        },
       })),
     );
 
@@ -95,21 +108,41 @@ export const handler = async (req: Request): Promise<Response> => {
       .eq("role", "admin");
 
     if (admins && admins.length > 0) {
-      const rows = admins.flatMap((a) =>
-        critical.slice(0, 5).map((r) => ({
-          user_id: a.user_id,
-          title: "Regressão de Query Detectada 🚨",
-          message: `Query ${r.queryid} está ${Number(r.regression_pct).toFixed(1)}% mais lenta que o baseline.`,
-          type: "error",
-          action_url: "/admin/db-health",
-          metadata: {
-            queryid: r.queryid,
-            regression_pct: r.regression_pct,
-            event: "db_regression",
-          },
-        })),
+      // Deduplica: o cron roda a cada 15min e a mesma regressão continuaria
+      // notificando toda vez. Só entra o queid que ainda não foi avisado nas
+      // últimas 24h para aquele admin.
+      const desde = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { data: jaAvisados } = await admin
+        .from("notifications")
+        .select("user_id, metadata")
+        .eq("type", "error")
+        .gte("created_at", desde)
+        .contains("metadata", { event: "db_regression" });
+
+      const chave = (userId: string, queryid: number) => `${userId}:${queryid}`;
+      const vistas = new Set(
+        ((jaAvisados as { user_id: string; metadata: { queryid?: number } }[] | null) ?? [])
+          .map((n) => chave(n.user_id, Number(n.metadata?.queryid))),
       );
-      await admin.from("notifications").insert(rows);
+
+      const rows = admins.flatMap((a) =>
+        critical
+          .slice(0, 5)
+          .filter((r) => !vistas.has(chave(a.user_id, r.queryid)))
+          .map((r) => ({
+            user_id: a.user_id,
+            title: "Regressão de Query Detectada 🚨",
+            message: `Query ${r.queryid} está ${Number(r.regression_pct).toFixed(1)}% mais lenta que o baseline.`,
+            type: "error",
+            action_url: "/admin/db-health",
+            metadata: {
+              queryid: r.queryid,
+              regression_pct: r.regression_pct,
+              event: "db_regression",
+            },
+          })),
+      );
+      if (rows.length > 0) await admin.from("notifications").insert(rows);
     }
 
     return new Response(

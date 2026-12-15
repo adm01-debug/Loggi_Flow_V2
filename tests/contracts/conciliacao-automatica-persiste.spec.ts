@@ -44,8 +44,12 @@ describe("conciliacao automatica grava o resultado", () => {
     expect(colado).toContain("if(entregasUsadas.has(e.id))returnfalse;");
   });
 
-  it("o erro de gravacao aparece para o usuario", () => {
-    expect(fonte).toContain("Erro na conciliação automática");
+  // Item #35 da auditoria: com a gravacao falhando, a tela mostrava os KPIs da
+  // rodada como se estivessem salvos. O aviso precisa dizer que NAO salvou.
+  it("o erro de gravacao diz que o resultado nao foi salvo", () => {
+    expect(fonte).toContain("A conciliação NÃO foi salva");
     expect(fonte).toContain("itens gravados");
+    expect(colado).toContain("setResultadoNaoGravado(results)");
+    expect(fonte).toContain("Cruzamento NÃO salvo");
   });
 });

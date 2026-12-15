@@ -15,9 +15,9 @@ function erro(r: { erros: string[] }): string {
   return r.erros.join(' | ');
 }
 
-Deno.test('o registro tem os 39 contratos da espinha e dos acrescimos', () => {
+Deno.test('o registro tem os 53 contratos da espinha e dos acrescimos', () => {
   const tipos = tiposRegistrados();
-  assertEquals(tipos.length, 39);   // 35 v1 + concluida v2, cancelada v2, reaberta v1, atrasada v1
+  assertEquals(tipos.length, 53);   // 35 v1 + concluida v2, cancelada v2, reaberta v1, atrasada v1, compra.emitida v2, singu.carteira.transferida v1, tarefa.aviso v1, tarefa.solicitada v1
   for (
     const t of [
       'orcamento.criado', 'pedido.criado', 'os.aberta', 'os.fechada', 'compra.emitida',
@@ -724,4 +724,241 @@ Deno.test('tarefa.atrasada v1: sem prazo, sem dia ou com dias_uteis_atraso 0 ou 
   }
   const data = validarContrato('tarefa.atrasada', 1, { ids: TAREFA_IDS, dados: { ...TAREFA_ATRASADA.dados, dia: '28/12/2026' } });
   assertEquals(data.ok, false);
+});
+
+// --- 0.19.7: Fator X nos pedidos, item estruturado, feriado alterado e sinal de fechamento ---
+Deno.test('pedido.formalizado e pedido.cancelado vao tambem ao Fator X; SDR de origem e opcional', () => {
+  for (const tipo of ['pedido.formalizado', 'pedido.cancelado']) {
+    assert(registroDo(tipo, 1)!.destinos.includes('Fator_X_V2'), tipo);
+  }
+  const base = {
+    ids: { champions_pedido_id: UUID_A, singu_empresa_id: UUID_A, singu_contato_id: UUID_B, dp_colaborador_id: UUID_A },
+    dados: { numero: 'PED-1001', formalizado_em: AGORA, meio: 'email_link' },
+  };
+  assertEquals(validarContrato('pedido.formalizado', 1, base).ok, true);
+  const comSdr = validarContrato('pedido.formalizado', 1, { ...base, ids: { ...base.ids, dp_sdr_colaborador_id: UUID_B } });
+  assertEquals(comSdr.ok, true, erro(comSdr));
+});
+
+Deno.test('pedido.criado: item com gifts_item_id e personalizacoes passa; sem eles continua passando', () => {
+  assertEquals(validarContrato('pedido.criado', 1, PEDIDO_CRIADO).ok, true);
+  const item = {
+    ...PEDIDO_CRIADO.dados.item, gifts_item_id: UUID_A, gifts_variante_id: UUID_B,
+    personalizacoes: [{ gifts_tecnica_id: UUID_A, gifts_area_id: UUID_A, quantidade: 100 }],
+  };
+  const r = validarContrato('pedido.criado', 1, { ...PEDIDO_CRIADO, dados: { ...PEDIDO_CRIADO.dados, item } });
+  assertEquals(r.ok, true, erro(r));
+  const texto = validarContrato('pedido.criado', 1, {
+    ...PEDIDO_CRIADO, dados: { ...PEDIDO_CRIADO.dados, item: { ...item, personalizacoes: ['laser + silk'] } },
+  });
+  assertEquals(texto.ok, false);
+});
+
+Deno.test('calendario.feriado.alterado: mesmo formato do criado, do DP para os mesmos destinos', () => {
+  assertEquals(registroDo('calendario.feriado.alterado', 1)!.destinos, registroDo('calendario.feriado.criado', 1)!.destinos);
+  const ok = validarContrato('calendario.feriado.alterado', 1, {
+    ids: { dp_feriado_id: UUID_A }, dados: { data: '2026-12-25', nome: 'Natal', origem: 'nacional' },
+  });
+  assertEquals(ok.ok, true, erro(ok));
+  assertEquals(validarContrato('calendario.feriado.alterado', 1, { ids: {}, dados: { data: '2026-12-25' } }).ok, false);
+});
+
+Deno.test('cliente.sinalizou_fechamento: so ids e gatilho; texto, telefone ou nome reprovam', () => {
+  const sinal = {
+    ids: { zapp_mensagem_id: UUID_A, zapp_conversa_id: UUID_B, zapp_conexao_id: UUID_A },
+    dados: { gatilho: 'quero_fechar', recebido_em: AGORA },
+  };
+  const r = validarContrato('cliente.sinalizou_fechamento', 1, sinal);
+  assertEquals(r.ok, true, erro(r));
+  assertEquals(registroDo('cliente.sinalizou_fechamento', 1)!.destinos, ['Promo_Champions_V2.1']);
+  for (const extra of ['texto', 'telefone', 'nome']) {
+    const ruim = validarContrato('cliente.sinalizou_fechamento', 1, { ...sinal, dados: { ...sinal.dados, [extra]: 'x' } });
+    assertEquals(ruim.ok, false, extra);
+  }
+  const semConexao = validarContrato('cliente.sinalizou_fechamento', 1, {
+    ...sinal, ids: { zapp_mensagem_id: UUID_A, zapp_conversa_id: UUID_B },
+  });
+  assertEquals(semConexao.ok, false);
+});
+
+// --- 0.19.9: frete final (politica de frete ao cliente) ---
+Deno.test('frete_final.apurado: Loggi avisa o Champions do estimado x real por pedido, em numero', () => {
+  assertEquals(registroDo('frete_final.apurado', 1)!.dono, 'Loggi_Flow_V2');
+  assertEquals(registroDo('frete_final.apurado', 1)!.destinos, ['Promo_Champions_V2.1']);
+  const frete = {
+    ids: { champions_pedido_id: UUID_A },
+    dados: { frete_estimado: 180, frete_real: 152.4, diferenca: -27.6, apurado_em: AGORA },
+  };
+  const r = validarContrato('frete_final.apurado', 1, frete);
+  assertEquals(r.ok, true, erro(r));
+  const semPedido = validarContrato('frete_final.apurado', 1, { ...frete, ids: { loggi_entrega_id: UUID_B } });
+  assertEquals(semPedido.ok, false);
+  const semDiferenca = validarContrato('frete_final.apurado', 1, {
+    ...frete, dados: { frete_estimado: 180, frete_real: 152.4, apurado_em: AGORA },
+  });
+  assertEquals(semDiferenca.ok, false);
+  const texto = validarContrato('frete_final.apurado', 1, { ...frete, dados: { ...frete.dados, frete_real: 'R$ 152,40' } });
+  assertEquals(texto.ok, false);
+  const idSolto = validarContrato('frete_final.apurado', 1, { ...frete, ids: { ...frete.ids, endereco: 'x' } });
+  assertEquals(idSolto.ok, false);
+});
+
+// --- 0.19.11: frete e prazo no orcamento, inicio do prazo, data de despacho e excecao comercial ---
+Deno.test('orcamento.enviado: frete e prazo sao opcionais, em numero, e nao aceitam campo solto', () => {
+  const orcamento = {
+    ids: { gifts_orcamento_id: UUID_A, singu_empresa_id: UUID_B },
+    dados: { numero: 'ORC-1001', canais: ['email'], enviado_em: AGORA },
+  };
+  const semNada = validarContrato('orcamento.enviado', 1, orcamento);
+  assertEquals(semNada.ok, true, erro(semNada));
+  const completo = validarContrato('orcamento.enviado', 1, {
+    ...orcamento,
+    dados: {
+      ...orcamento.dados,
+      frete: { estimado: 180, cobrado: 120, assumido: 60, champions_frete_avaliacao_id: UUID_A },
+      prazo: { dias_uteis_min: 8, dias_uteis_max: 12, champions_prazo_avaliacao_id: UUID_B },
+    },
+  });
+  assertEquals(completo.ok, true, erro(completo));
+  const negativo = validarContrato('orcamento.enviado', 1, { ...orcamento, dados: { ...orcamento.dados, frete: { assumido: -1 } } });
+  assertEquals(negativo.ok, false);
+  const quebrado = validarContrato('orcamento.enviado', 1, { ...orcamento, dados: { ...orcamento.dados, prazo: { dias_uteis_min: 8.5 } } });
+  assertEquals(quebrado.ok, false);
+  const solto = validarContrato('orcamento.enviado', 1, { ...orcamento, dados: { ...orcamento.dados, frete: { estimado: 180, observacao: 'x' } } });
+  assertEquals(solto.ok, false);
+});
+
+Deno.test('pedido.prazo_iniciado: Champions avisa Loggi, Supply e Gifts da data prometida', () => {
+  const reg = registroDo('pedido.prazo_iniciado', 1)!;
+  assertEquals(reg.dono, 'Promo_Champions_V2.1');
+  assertEquals(reg.destinos, ['Loggi_Flow_V2', 'Promo_Supply_V2', 'Promo_Gifts_V4']);
+  assertEquals(reg.chave_negocio, 'pedido:{champions_pedido_id}:prazo_iniciado');
+  const prazo = {
+    ids: { champions_pedido_id: UUID_A, gifts_orcamento_id: UUID_B },
+    dados: {
+      contagem_iniciada_em: AGORA, entrega_prometida_ate: '2026-12-30', despacho_limite_sugerido: '2026-12-23',
+      prioridade: 'normal', dias_uteis_prometidos: 12,
+    },
+  };
+  const r = validarContrato('pedido.prazo_iniciado', 1, prazo);
+  assertEquals(r.ok, true, erro(r));
+  const semPedido = validarContrato('pedido.prazo_iniciado', 1, { ...prazo, ids: { gifts_orcamento_id: UUID_B } });
+  assertEquals(semPedido.ok, false);
+  const prioridadeSolta = validarContrato('pedido.prazo_iniciado', 1, { ...prazo, dados: { ...prazo.dados, prioridade: 'para ontem' } });
+  assertEquals(prioridadeSolta.ok, false);
+  const texto = validarContrato('pedido.prazo_iniciado', 1, { ...prazo, dados: { ...prazo.dados, observacao: 'cliente pediu urgencia' } });
+  assertEquals(texto.ok, false);
+});
+
+Deno.test('despacho.data_confirmada: Loggi confirma ou ajusta o despacho-limite, sem chave de negocio', () => {
+  const reg = registroDo('despacho.data_confirmada', 1)!;
+  assertEquals(reg.dono, 'Loggi_Flow_V2');
+  assertEquals(reg.destinos, ['Promo_Champions_V2.1']);
+  assertEquals(reg.chave_negocio, undefined);
+  const despacho = {
+    ids: { champions_pedido_id: UUID_A, loggi_entrega_id: UUID_B },
+    dados: { despacho_limite: '2026-12-22', ajustada: true, confirmado_em: AGORA, motivo_codigo: 'transportadora_sem_coleta' },
+  };
+  const r = validarContrato('despacho.data_confirmada', 1, despacho);
+  assertEquals(r.ok, true, erro(r));
+  const semAjustada = validarContrato('despacho.data_confirmada', 1, {
+    ...despacho, dados: { despacho_limite: '2026-12-22', confirmado_em: AGORA },
+  });
+  assertEquals(semAjustada.ok, false);
+  const ajustadaTexto = validarContrato('despacho.data_confirmada', 1, { ...despacho, dados: { ...despacho.dados, ajustada: 'sim' } });
+  assertEquals(ajustadaTexto.ok, false);
+});
+
+Deno.test('excecao_comercial.solicitada: Gifts pede a excecao de frete ou prazo ao Champions', () => {
+  const reg = registroDo('excecao_comercial.solicitada', 1)!;
+  assertEquals(reg.dono, 'Promo_Gifts_V4');
+  assertEquals(reg.destinos, ['Promo_Champions_V2.1']);
+  assertEquals(reg.chave_negocio, 'excecao:{gifts_excecao_id}:solicitada');
+  const pedido = {
+    ids: { gifts_orcamento_id: UUID_A, gifts_excecao_id: UUID_B, dp_colaborador_id: UUID_A },
+    dados: { tipo: 'frete', solicitado_em: AGORA, valor_solicitado: 90, motivo_codigo: 'cliente_recorrente' },
+  };
+  const r = validarContrato('excecao_comercial.solicitada', 1, pedido);
+  assertEquals(r.ok, true, erro(r));
+  const semSolicitante = validarContrato('excecao_comercial.solicitada', 1, {
+    ...pedido, ids: { gifts_orcamento_id: UUID_A, gifts_excecao_id: UUID_B },
+  });
+  assertEquals(semSolicitante.ok, false);
+  const tipoSolto = validarContrato('excecao_comercial.solicitada', 1, { ...pedido, dados: { ...pedido.dados, tipo: 'desconto' } });
+  assertEquals(tipoSolto.ok, false);
+  const justificativa = validarContrato('excecao_comercial.solicitada', 1, { ...pedido, dados: { ...pedido.dados, justificativa: 'texto livre' } });
+  assertEquals(justificativa.ok, false);
+});
+
+Deno.test('excecao_comercial.decidida: Champions devolve ao Gifts a decisao da alcada', () => {
+  const reg = registroDo('excecao_comercial.decidida', 1)!;
+  assertEquals(reg.dono, 'Promo_Champions_V2.1');
+  assertEquals(reg.destinos, ['Promo_Gifts_V4']);
+  assertEquals(reg.chave_negocio, 'excecao:{gifts_excecao_id}:decidida');
+  const decisao = {
+    ids: { gifts_orcamento_id: UUID_A, gifts_excecao_id: UUID_B, dp_colaborador_id: UUID_B },
+    dados: { tipo: 'prazo', decisao: 'aprovada', decidido_em: AGORA, valor_aprovado: 6 },
+  };
+  const r = validarContrato('excecao_comercial.decidida', 1, decisao);
+  assertEquals(r.ok, true, erro(r));
+  const semDecisao = validarContrato('excecao_comercial.decidida', 1, { ...decisao, dados: { tipo: 'prazo', decidido_em: AGORA } });
+  assertEquals(semDecisao.ok, false);
+  const decisaoSolta = validarContrato('excecao_comercial.decidida', 1, { ...decisao, dados: { ...decisao.dados, decisao: 'talvez' } });
+  assertEquals(decisaoSolta.ok, false);
+});
+
+// --- 0.19.12: formato de data simples e cliente.respondeu ---
+Deno.test("format 'date': so AAAA-MM-DD que existe no calendario passa", () => {
+  const prazo = {
+    ids: { champions_pedido_id: UUID_A },
+    dados: {
+      contagem_iniciada_em: AGORA, entrega_prometida_ate: '2028-02-29', despacho_limite_sugerido: '2026-12-23',
+      prioridade: 'normal',
+    },
+  };
+  const r = validarContrato('pedido.prazo_iniciado', 1, prazo);
+  assertEquals(r.ok, true, erro(r));
+  for (const ruim of ['2026-02-30', '2027-02-29', '2026-13-01', '2026-00-10', '30/12/2026', '2026-12-30T00:00:00Z', '2026-1-05', '0000000000']) {
+    const entrega = validarContrato('pedido.prazo_iniciado', 1, { ...prazo, dados: { ...prazo.dados, entrega_prometida_ate: ruim } });
+    assertEquals(entrega.ok, false, ruim);
+    assert(erro(entrega).includes('entrega_prometida_ate: nao e data'), erro(entrega));
+    const sugerido = validarContrato('pedido.prazo_iniciado', 1, { ...prazo, dados: { ...prazo.dados, despacho_limite_sugerido: ruim } });
+    assertEquals(sugerido.ok, false, ruim);
+    const despacho = validarContrato('despacho.data_confirmada', 1, {
+      ids: { champions_pedido_id: UUID_A }, dados: { despacho_limite: ruim, ajustada: false, confirmado_em: AGORA },
+    });
+    assertEquals(despacho.ok, false, ruim);
+    assert(erro(despacho).includes('despacho_limite: nao e data'), erro(despacho));
+  }
+});
+
+Deno.test('cliente.respondeu: Zapp avisa Champions e Gifts para parar a cadencia; texto, telefone ou nome reprovam', () => {
+  const reg = registroDo('cliente.respondeu', 1)!;
+  assertEquals(reg.dono, 'Zapp_Web_V2');
+  assertEquals(reg.destinos, ['Promo_Champions_V2.1', 'Promo_Gifts_V4']);
+  assertEquals(reg.chave_negocio, 'resposta:{zapp_mensagem_id}');
+  assertEquals(reg.evento_matriz, 0);
+  const resposta = {
+    ids: { zapp_mensagem_id: UUID_A, zapp_conversa_id: UUID_B },
+    dados: { recebido_em: AGORA },
+  };
+  const minimo = validarContrato('cliente.respondeu', 1, resposta);
+  assertEquals(minimo.ok, true, erro(minimo));
+  const completo = validarContrato('cliente.respondeu', 1, {
+    ids: {
+      ...resposta.ids, zapp_conexao_id: UUID_A, singu_empresa_id: UUID_B, singu_contato_id: UUID_A, gifts_orcamento_id: UUID_B,
+    },
+    dados: { recebido_em: AGORA, canal: 'whatsapp' },
+  });
+  assertEquals(completo.ok, true, erro(completo));
+  for (const extra of ['texto', 'telefone', 'nome']) {
+    const ruim = validarContrato('cliente.respondeu', 1, { ...resposta, dados: { ...resposta.dados, [extra]: 'x' } });
+    assertEquals(ruim.ok, false, extra);
+  }
+  const semConversa = validarContrato('cliente.respondeu', 1, { ...resposta, ids: { zapp_mensagem_id: UUID_A } });
+  assertEquals(semConversa.ok, false);
+  const semHora = validarContrato('cliente.respondeu', 1, { ...resposta, dados: { canal: 'whatsapp' } });
+  assertEquals(semHora.ok, false);
+  const idSolto = validarContrato('cliente.respondeu', 1, { ...resposta, ids: { ...resposta.ids, telefone: 'x' } });
+  assertEquals(idSolto.ok, false);
 });
