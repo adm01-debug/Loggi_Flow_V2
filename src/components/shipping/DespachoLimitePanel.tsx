@@ -70,7 +70,7 @@ export function DespachoLimitePanel({
       {
         p_entrega_id: entrega.id,
         p_despacho_limite: data,
-        p_motivo_codigo: exigeMotivo ? motivo : null,
+        p_motivo_codigo: exigeMotivo ? motivo : undefined,
       },
     );
     setSalvando(false);
