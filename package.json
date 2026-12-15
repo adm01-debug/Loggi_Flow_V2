@@ -16,7 +16,6 @@
     "validate:dedupe-keys": "node scripts/ci/check-dedupe-keys.mjs",
     "validate:no-console": "node scripts/validate-no-console.mjs",
     "validate:promo-tarefas": "node scripts/check-promo-tarefas.mjs",
-    "kit:overlay": "node scripts/promo-tarefas-overlay.mjs",
     "validate:query-limits": "node scripts/ci/validate-query-limits.mjs",
     "validate:soft-delete": "node scripts/ci/check-soft-delete.mjs",
     "validate:rollbacks": "node scripts/ci/check-rollbacks.mjs",

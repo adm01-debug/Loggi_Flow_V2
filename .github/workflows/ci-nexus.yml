@@ -39,9 +39,24 @@ jobs:
       - name: Validate No Console (edge functions)
         run: npm run validate:no-console
 
-      # 🔒 Cópia vendor do promo-tarefas (inclui o desvio de log do Loggi) tem de bater com `.promo-tarefas.lock`
+      # 🔒 Cópia vendor do promo-tarefas tem de bater com `.promo-tarefas.lock`
       - name: Validate Promo Tarefas (copia vendor + lock)
         run: npm run validate:promo-tarefas
+
+      # 🔒 Kit atrasado: compara a cópia com o manifesto publicado pelo kit (`--kit`).
+      # O kit é privado: sem o secret KIT_PROMO_TAREFAS_TOKEN (contents:read em
+      # adm01-debug/promo-tarefas) o passo avisa em vez de fingir conferência.
+      - name: Check Promo Tarefas kit drift
+        env:
+          KIT_TOKEN: ${{ secrets.KIT_PROMO_TAREFAS_TOKEN }}
+        run: |
+          if [ -z "${KIT_TOKEN}" ]; then
+            echo "::warning::kit drift não verificado: secret KIT_PROMO_TAREFAS_TOKEN ausente"
+            exit 0
+          fi
+          git clone --depth 1 --branch main \
+            "https://x-access-token:${KIT_TOKEN}@github.com/adm01-debug/promo-tarefas.git" "$RUNNER_TEMP/promo-tarefas"
+          node scripts/check-promo-tarefas.mjs --kit "$RUNNER_TEMP/promo-tarefas"
 
       # 🔒 Consulta de listagem sem teto (.select() sem .limit/.range/.single) reprova a CI
       - name: Validate Query Limits (listing caps)

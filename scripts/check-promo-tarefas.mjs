@@ -99,8 +99,17 @@ export function conferirContraManifesto(raizDoSistema, raizDoKit) {
   const daVersaoDoLock = doManifesto(lock.versao);
   if (!daVersaoDoLock) problemas.push(`manifesto_ausente ${lock.versao}`);
 
+  // Só as pastas que ESTE sistema recebeu (`--pastas` do vendor-sync): o kit publica
+  // todas, e comparar as que não foram copiadas acusaria "apagado na cópia" para
+  // `src/`, `sql/` e as edges do kit que o sistema não usa.
+  const escopo = Object.keys(lock.pastas ?? {});
   // A cópia tem de bater com o manifesto da versão que ela mesma declara.
-  for (const [origemRel, registro] of Object.entries(daVersaoDoLock?.pastas ?? {})) {
+  for (const origemRel of escopo) {
+    const registro = daVersaoDoLock?.pastas?.[origemRel];
+    if (!registro) {
+      problemas.push(`pasta_ausente_no_manifesto ${origemRel}`);
+      continue;
+    }
     const pasta = path.join(raizDoSistema, registro.destino);
     const atual = hashDaPasta(pasta);
     for (const [rel, h] of Object.entries(registro.arquivos ?? {})) {
@@ -116,7 +125,9 @@ export function conferirContraManifesto(raizDoSistema, raizDoKit) {
   if (lock.versao !== versaoDoKit) {
     const atrasados = [];
     const novo = doManifesto(versaoDoKit);
-    for (const [origemRel, registro] of Object.entries(novo?.pastas ?? {})) {
+    for (const origemRel of escopo) {
+      const registro = novo?.pastas?.[origemRel];
+      if (!registro) continue;
       const antigo = daVersaoDoLock?.pastas?.[origemRel]?.arquivos ?? {};
       for (const [rel, h] of Object.entries(registro.arquivos ?? {})) {
         if (antigo[rel] !== h) atrasados.push(`${origemRel}/${rel}`);
