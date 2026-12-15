@@ -45,7 +45,7 @@ Estado de **Perfeição Técnica Absoluta (10/10)** atingido, **sustentado** e *
 - **LZ4** em colunas grandes (descompressão 2-3x)
 - **Planner** com estatísticas multivariadas
 - **Baseline diário** de queries com detecção automática de regressões
-- **Timeouts defensivos** por role (anon 5s / auth 15s / service 60s)
+- **Timeouts defensivos** por role (anon 5s / auth 15s / service 120s)
 - **0 warnings críticos** (14 restantes = SECURITY DEFINER RPCs por design)
 
 ## Assinatura
