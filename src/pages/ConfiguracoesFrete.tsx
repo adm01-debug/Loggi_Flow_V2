@@ -66,11 +66,14 @@ import {
 } from "@/components/transportadoras/NormalizationMapping";
 import { Slider } from "@/components/ui/slider";
 import { textoDeFalha } from "@/lib/mensagensErro";
+import { CredenciaisTransportadora } from "@/components/transportadoras";
 
 interface CarrierConfig {
   id: string;
   nome_fantasia: string;
-  credentials: Record<string, string> | null;
+  /** So as CHAVES cadastradas (o valor fica cifrado no servidor). */
+  credentials_chaves?: string[];
+  prazo_medio_dias?: number | null;
   regioes_atendidas: string[];
   non_api_config: Record<string, unknown> | null;
   coverage_details?: Record<string, unknown> | null;
@@ -209,7 +212,9 @@ export default function FreightConfig() {
     queryFn: async (): Promise<CarrierConfig[]> => {
       const { data, error } = await supabase
         .from("transportadoras")
-        .select("*")
+        .select(
+          "id, nome_fantasia, regioes_atendidas, non_api_config, coverage_details",
+        )
         .is("deleted_at", null)
         .order("nome_fantasia")
         .limit(200);
@@ -508,117 +513,45 @@ export default function FreightConfig() {
                       </TabsList>
 
                       <TabsContent value="credenciais" className="space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="space-y-2">
-                            <Label>API Key / Token</Label>
+                        <div className="space-y-2">
+                          <Label htmlFor="prazo-medio">Prazo médio (dias)</Label>
+                          <div className="flex gap-2">
                             <Input
-                              type="password"
-                              value={
-                                (
-                                  selectedCarrier.credentials as Record<
-                                    string,
-                                    string
-                                  >
-                                )?.api_key || ""
+                              id="prazo-medio"
+                              type="number"
+                              min="0"
+                              max="120"
+                              defaultValue={
+                                selectedCarrier.prazo_medio_dias ?? ""
                               }
-                              onChange={(e) => {
-                                const creds = {
-                                  ...(selectedCarrier.credentials as Record<
-                                    string,
-                                    string
-                                  >),
-                                  api_key: e.target.value,
-                                };
+                              key={`prazo-${selectedCarrier.id}`}
+                            />
+                            <Button
+                              variant="outline"
+                              onClick={() => {
+                                const campo = document.getElementById(
+                                  "prazo-medio",
+                                ) as HTMLInputElement | null;
+                                const bruto = campo?.value?.trim() ?? "";
+                                const prazo = bruto === "" ? null : Number(bruto);
+                                if (prazo !== null && (!Number.isFinite(prazo) || prazo < 0)) {
+                                  toast.error("Informe um prazo em dias válido.");
+                                  return;
+                                }
                                 updateCarrier.mutate({
                                   id: selectedCarrier.id,
-                                  credentials: creds,
+                                  prazo_medio_dias: prazo,
                                 });
                               }}
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <Label>Endpoint URL</Label>
-                            <Input
-                              placeholder="https://api..."
-                              value={
-                                (
-                                  selectedCarrier.credentials as Record<
-                                    string,
-                                    string
-                                  >
-                                )?.endpoint || ""
-                              }
-                              onChange={(e) => {
-                                const creds = {
-                                  ...(selectedCarrier.credentials as Record<
-                                    string,
-                                    string
-                                  >),
-                                  endpoint: e.target.value,
-                                };
-                                updateCarrier.mutate({
-                                  id: selectedCarrier.id,
-                                  credentials: creds,
-                                });
-                              }}
-                            />
+                            >
+                              Salvar prazo
+                            </Button>
                           </div>
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="space-y-2">
-                            <Label>Usuário Portal</Label>
-                            <Input
-                              value={
-                                (
-                                  selectedCarrier.credentials as Record<
-                                    string,
-                                    string
-                                  >
-                                )?.username || ""
-                              }
-                              onChange={(e) => {
-                                const creds = {
-                                  ...(selectedCarrier.credentials as Record<
-                                    string,
-                                    string
-                                  >),
-                                  username: e.target.value,
-                                };
-                                updateCarrier.mutate({
-                                  id: selectedCarrier.id,
-                                  credentials: creds,
-                                });
-                              }}
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <Label>Senha Portal</Label>
-                            <Input
-                              type="password"
-                              value={
-                                (
-                                  selectedCarrier.credentials as Record<
-                                    string,
-                                    string
-                                  >
-                                )?.password || ""
-                              }
-                              onChange={(e) => {
-                                const creds = {
-                                  ...(selectedCarrier.credentials as Record<
-                                    string,
-                                    string
-                                  >),
-                                  password: e.target.value,
-                                };
-                                updateCarrier.mutate({
-                                  id: selectedCarrier.id,
-                                  credentials: creds,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
+                        <CredenciaisTransportadora
+                          transportadoraId={selectedCarrier.id}
+                          transportadoraNome={selectedCarrier.nome_fantasia}
+                        />
                       </TabsContent>
 
                       <TabsContent value="malha" className="space-y-4">

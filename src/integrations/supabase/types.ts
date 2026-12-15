@@ -7818,6 +7818,18 @@ export type Database = {
           last_error: string
         }[]
       }
+      transportadora_credenciais_chaves: {
+        Args: { p_transportadora_id: string }
+        Returns: string[]
+      }
+      transportadora_credenciais_gravar: {
+        Args: {
+          p_chave: string
+          p_transportadora_id: string
+          p_valor: string | null
+        }
+        Returns: boolean
+      }
       rte_rollup_slo_daily: { Args: { target_day?: string }; Returns: number }
       update_user_streak:
         | { Args: never; Returns: undefined }

@@ -29,6 +29,7 @@ vi.mock("@/integrations/supabase/client", async () => {
             nome_fantasia: "Rodo Teste",
             credentials: {},
             regioes_atendidas: [],
+            prazo_medio_dias: 3,
             non_api_config: null,
             deleted_at: null,
           },
@@ -62,6 +63,9 @@ vi.mock("@/integrations/supabase/client", async () => {
 });
 
 vi.mock("sonner", () => ({ toast: toastMock }));
+vi.mock("@/hooks/auth/useAuth", () => ({
+  useAuth: () => ({ isAdmin: true, user: { id: "u-1" }, roles: ["admin"] }),
+}));
 vi.mock("@/components/layout/MainLayout", () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
@@ -96,12 +100,11 @@ function abrirAba(nome: RegExp) {
 
 async function editarCredencial() {
   fireEvent.click(await screen.findByRole("button", { name: /rodo teste/i }));
-  const campo = await waitFor(() => {
-    const el = document.querySelector('input[type="password"]');
-    if (!el) throw new Error("credenciais ainda nao renderizaram");
-    return el;
-  });
-  fireEvent.change(campo, { target: { value: "nova-chave" } });
+  // A credencial em si agora so vai ao servidor cifrada por RPC; a escrita direta
+  // que este teste cobre e a da configuracao da transportadora (prazo medio).
+  const campo = await screen.findByLabelText(/prazo m/i);
+  fireEvent.change(campo, { target: { value: "4" } });
+  fireEvent.click(screen.getByRole("button", { name: /salvar prazo/i }));
 }
 
 async function excluirRegra() {
