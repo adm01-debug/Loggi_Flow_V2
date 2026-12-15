@@ -189,6 +189,63 @@ export function useUnifiedTracking(opcoes: UseUnifiedTrackingOptions = {}) {
     enabled: !!user?.id,
   });
 
+  // Ficha 03-06: a timeline do MissionDetail devolvia `events: []` sempre, porque
+  // nada lia o historico de status. O trigger `entregas_audita_status` grava cada
+  // transicao em `audit_logs` (`old_data.status` -> `new_data.status`,
+  // `changed_fields = ['status']`), entao essa e a fonte real dos eventos.
+  const entregaIds = useMemo(
+    () => ((entregas as { id: string }[] | undefined) || []).map((e) => e.id),
+    [entregas],
+  );
+  const { data: historicoStatus } = useQuery({
+    queryKey: ["unified-tracking-historico-status", entregaIds],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("audit_logs")
+        .select("id, record_id, old_data, new_data, created_at")
+        .eq("table_name", "entregas")
+        .eq("action", "UPDATE")
+        .contains("changed_fields", ["status"])
+        .in("record_id", entregaIds)
+        .order("created_at", { ascending: true })
+        .limit(2000);
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user?.id && entregaIds.length > 0,
+  });
+
+  // id da entrega -> eventos, ja ordenados do mais antigo para o mais novo.
+  const eventosPorEntrega = useMemo(() => {
+    interface HistoricoRow {
+      id: string;
+      record_id: string;
+      old_data: { status?: string } | null;
+      new_data: { status?: string; origem?: string } | null;
+      created_at: string;
+    }
+    const mapa = new Map<string, TrackingEvent[]>();
+    ((historicoStatus as HistoricoRow[] | undefined) || []).forEach((h) => {
+      const de = h.old_data?.status;
+      const para = h.new_data?.status;
+      if (!para) return;
+      const lista = mapa.get(h.record_id) || [];
+      lista.push({
+        id: h.id,
+        timestamp: h.created_at,
+        status: para,
+        statusLabel: getStatusLabel(para),
+        description: de
+          ? `Status alterado de ${getStatusLabel(de)} para ${getStatusLabel(para)}`
+          : `Status definido como ${getStatusLabel(para)}`,
+        source: h.new_data?.origem === "usuario" ? "manual" : "interno",
+        severity: para === "ocorrencia" ? "warning" : "info",
+      });
+      mapa.set(h.record_id, lista);
+    });
+    return mapa;
+  }, [historicoStatus]);
+
   // Stable realtime callbacks — inline arrows would cause infinite re-subscription
   const onEntregaChange = useCallback(() => {
     refetchEntregas();
@@ -271,7 +328,7 @@ export function useUnifiedTracking(opcoes: UseUnifiedTrackingOptions = {}) {
         cliente: c?.razao_social || null,
         atrasado,
         diasAtraso: calcDiasAtraso(e.previsao_entrega, e.status),
-        events: [],
+        events: eventosPorEntrega.get(e.id) || [],
         coordinates:
           e.latitude && e.longitude
             ? { lat: e.latitude, lng: e.longitude }
@@ -329,7 +386,7 @@ export function useUnifiedTracking(opcoes: UseUnifiedTrackingOptions = {}) {
     });
 
     return result;
-  }, [entregas, coletas]);
+  }, [entregas, coletas, eventosPorEntrega]);
 
   // Apply filters
   const filteredShipments = useMemo(() => {
