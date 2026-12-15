@@ -37,14 +37,28 @@ describe("AcoesDeContato", () => {
     expect(href).toContain("canhoto assinado");
   });
 
-  it("abre WhatsApp com a mensagem pronta", () => {
+  it("abre a conversa no Zapp Web V2, nao no WhatsApp pessoal", () => {
+    render(
+      <AcoesDeContato
+        ocorrencia={ocorrencia}
+        whatsappTransportadora="(11) 98888-7777"
+        transportadoraId="tr-1"
+      />,
+    );
+    const link = screen
+      .getAllByRole("link")
+      .find((a) => (a.getAttribute("href") ?? "").includes("view=inbox"));
+    const href = link?.getAttribute("href") ?? "";
+    expect(href).not.toContain("wa.me");
+    expect(href).toContain("telefone=5511988887777");
+    expect(href).toContain("origem=loggi");
+    expect(href).toContain("ref=tr-1");
+    const texto = new URL(href).searchParams.get("texto") ?? "";
+    expect(texto).toContain("Pedido: ENT-2026-0500");
+  });
+
+  it("sem WhatsApp da transportadora, nao oferece o botao", () => {
     renderizar();
-    const link = screen.getAllByRole("link").find((a) =>
-      (a.getAttribute("href") ?? "").startsWith("https://wa.me/"),
-    );
-    expect(link?.getAttribute("href")).toContain("https://wa.me/?text=");
-    expect(decodeURIComponent(link?.getAttribute("href") ?? "")).toContain(
-      "Pedido: ENT-2026-0500",
-    );
+    expect(screen.queryByText(/^WhatsApp$/i)).toBeNull();
   });
 });

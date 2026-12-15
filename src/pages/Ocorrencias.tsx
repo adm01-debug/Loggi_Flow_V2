@@ -93,7 +93,7 @@ import { useExcluirOcorrencia } from "@/hooks/logistics/useExcluirOcorrencia";
 import { assertGravou } from "@/lib/conflitoVersao";
 
 const SELECT_OCORRENCIA =
-  "*, coleta:coletas(numero_coleta), entrega:entregas(numero_entrega, nf_remessa, chave_nfe, codigo_rastreamento, endereco_entrega, volumes, peso_kg, valor_nf)";
+  "*, coleta:coletas(numero_coleta), entrega:entregas(numero_entrega, nf_remessa, chave_nfe, codigo_rastreamento, endereco_entrega, volumes, peso_kg, valor_nf, transportadora_id, transportadoras(whatsapp_operacional))";
 
 interface Ocorrencia {
   id: string;
@@ -117,6 +117,8 @@ interface Ocorrencia {
     volumes?: number | null;
     peso_kg?: number | null;
     valor_nf?: number | null;
+    transportadora_id?: string | null;
+    transportadoras?: { whatsapp_operacional?: string | null } | null;
   } | null;
 }
 
@@ -1219,7 +1221,16 @@ export default function Ocorrencias() {
                     </div>
                   )}
                   {!sel.resolvida && <ProximoPasso ocorrencia={sel} />}
-                  {sel.entrega && <AcoesDeContato ocorrencia={sel} />}
+                  {sel.entrega && (
+                    <AcoesDeContato
+                      ocorrencia={sel}
+                      whatsappTransportadora={
+                        sel.entrega.transportadoras?.whatsapp_operacional ??
+                        null
+                      }
+                      transportadoraId={sel.entrega.transportadora_id ?? null}
+                    />
+                  )}
                   <div className="flex gap-4">
                     {sel.coleta && (
                       <Badge variant="outline" className="gap-1">
