@@ -148,6 +148,7 @@ describe("useSLANotifications estado e configuracao", () => {
       criticalAlerts: true,
       warningAlerts: false,
       soundEnabled: true,
+      pushEnabled: true,
     });
   });
 
