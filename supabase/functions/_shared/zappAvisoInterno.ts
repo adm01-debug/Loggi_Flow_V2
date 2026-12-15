@@ -37,12 +37,12 @@ export function destinosInternos(
   const grupos = lista(lerEnv(ENV_GRUPOS))
     .map((item) => grupoPorChave(item))
     .filter((destino): destino is Destino => destino !== null);
-  const chave = (destino: Destino) =>
-    "colaboradorId" in destino
-      ? `id:${destino.colaboradorId}`
-      : "emailColaborador" in destino
-        ? `email:${destino.emailColaborador}`
-        : `grupo:${destino.grupoKey}`;
+  const chave = (destino: Destino): string => {
+    if ("colaboradorId" in destino) return `id:${destino.colaboradorId}`;
+    if ("emailColaborador" in destino) return `email:${destino.emailColaborador}`;
+    if ("grupoKey" in destino) return `grupo:${destino.grupoKey}`;
+    return `telefone:${destino.telefone}`;
+  };
   const vistos = new Set<string>();
   return [...colaboradores, ...grupos].filter((destino) => {
     const identificacao = chave(destino);
