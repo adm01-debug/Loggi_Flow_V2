@@ -137,8 +137,10 @@ export default function ConciliacaoAutomatica() {
     if (!entregas || !itensImportados) return;
     setIsProcessing(true);
 
+    // Declarado fora do try: se a gravacao falhar, o cruzamento ja feito ainda
+    // vale para o operador ver — so nao foi para o banco.
+    const results: MatchResult[] = [];
     try {
-      const results: MatchResult[] = [];
       // Uma entrega do sistema casa com um item só: reaproveitar a mesma
       // entrega em dois lançamentos concilia fatura errada (mesma regra do #1101).
       const entregasUsadas = new Set<string>();
