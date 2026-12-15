@@ -185,7 +185,9 @@ serve(async (req: Request) => {
       }
 
       // Canal unico de aviso aos colaboradores da Promo Brindes (WhatsApp da
-      // empresa / Zapp Web V2): contato operacional e grupos de trabalho.
+      // empresa / Zapp Web V2): contato operacional e grupos de trabalho. Grupo
+      // de WhatsApp nao e lugar para dado pessoal: IP e identificacao do usuario
+      // ficam no evento e no painel, fora da mensagem.
       const avisoInterno = await invokeFunction("whatsapp-notification", {
         action: "send_internal_alert",
         template: "seguranca_critica",
@@ -193,7 +195,7 @@ serve(async (req: Request) => {
           message:
             `🚨 *LogiFlow — Evento crítico de segurança*\n\n` +
             `Tipo: *${event.event_type}*\n${event.description}\n` +
-            `IP: ${ipAddress ?? "n/a"}\nUsuário: ${event.user_id ?? "anônimo"}`,
+            `_IP e usuário no painel de segurança._`,
         },
       });
       if (!avisoInterno.ok) {
