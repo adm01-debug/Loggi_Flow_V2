@@ -400,7 +400,8 @@ class RTEError extends Error {
       | "RTE_UPSTREAM_ERROR"
       | "RTE_TIMEOUT"
       | "RTE_AUTH_FAILED"
-      | "RTE_BAD_REQUEST",
+      | "RTE_BAD_REQUEST"
+      | "RTE_NOT_CONFIGURED",
     readonly httpStatus: number,
     readonly gateway: string,
     readonly detalhe?: { publica: string; campos: CampoInvalido[] },
@@ -420,6 +421,7 @@ const MENSAGEM_POR_CODIGO: Record<RTEError["code"], string> = {
   RTE_TIMEOUT: "A transportadora demorou demais para responder",
   RTE_BAD_REQUEST: "A transportadora recusou a solicitacao",
   RTE_UPSTREAM_ERROR: "Falha ao chamar a transportadora",
+  RTE_NOT_CONFIGURED: "Credenciais da transportadora nao configuradas",
 };
 
 function classifyStatus(status: number): RTEError["code"] {
@@ -509,8 +511,15 @@ async function esqueceToken(gateway: string): Promise<void> {
 async function pedeToken(gateway: string): Promise<string> {
   const username = Deno.env.get("RODONAVES_USERNAME");
   const password = Deno.env.get("RODONAVES_PASSWORD");
+  // Sem credencial e' configuracao pendente, nao falha interna: o cron e o
+  // painel recebem 503 com codigo estavel em vez de um 500 generico.
   if (!isSecretConfigured(username) || !isSecretConfigured(password))
-    throw new Error("RODONAVES credentials not configured");
+    throw new RTEError(
+      "Credenciais da RTE nao configuradas",
+      "RTE_NOT_CONFIGURED",
+      503,
+      gateway,
+    );
 
   const response = await fetchWithTimeout(gateway, `${gateway}/token`, {
     method: "POST",
@@ -4254,7 +4263,9 @@ Deno.serve(async (req) => {
             ? 504
             : error.code === "RTE_BAD_REQUEST"
               ? 422
-              : 502;
+              : error.code === "RTE_NOT_CONFIGURED"
+                ? 503
+                : 502;
       return new Response(
         JSON.stringify({
           success: false,
