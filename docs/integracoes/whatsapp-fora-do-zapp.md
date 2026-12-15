@@ -43,7 +43,9 @@ Resposta esperada: `{ "delivered": n, "duplicate": n }`. O cliente do Loggi esta
 `motivo`/`aguardando`).
 
 O registro de envio, a idempotencia e a auditoria ficam **no Zapp** — o Loggi nao reimplementa nada disso
-e nao possui cliente Evolution proprio.
+e nao possui cliente Evolution proprio. A outra porta do ecossistema (`integration-messages`, #4014) e a
+camada de transporte sem endereco/auditoria: o Loggi consome a #4017 porque precisa de registro por
+colaborador/grupo e de idempotencia, conforme a decisao do coordenador.
 
 ## 3. Regras de dado pessoal
 
@@ -54,7 +56,8 @@ nao e lugar para dado pessoal. O evento completo continua em `security_events` e
 
 1. A porta unica (`external-send-message`, PR #4017) ainda **nao esta na `main`** do Zapp.
 2. O allowlist de projetos da porta hoje e `promo_gifts | promo_champions | promo_zapp | promo_supply`;
-   `loggi_flow` precisa entrar (correcao ja pedida na #4017: lista de sistemas como **dado**).
+   a #4027 (empilhada na #4017) leva os 10 slugs do ecossistema para o codigo **e** para os tres `CHECK`
+   da migration, incluindo `loggi_flow`. Sem ela a porta responde 400 `project invalido`.
 3. O host oficial roda **Evolution GO**: envio e `POST /send/text` com token da instancia (`auth: instance`).
    Quem tem esse token e o Zapp (`_shared/evolution-instance-token.ts`) — criar cliente GO aqui duplicaria
    a porta, o que a decisao do coordenador proibe.
