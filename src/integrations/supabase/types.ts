@@ -2078,6 +2078,16 @@ export type Database = {
           data_despacho: string | null
           data_entrega_efetiva: string | null
           deleted_at: string | null
+          despacho_limite: string | null
+          despacho_limite_confirmado_em: string | null
+          despacho_limite_motivo: string | null
+          despacho_limite_sugerido: string | null
+          dias_uteis_prometidos: number | null
+          entrega_prometida_ate: string | null
+          frete_estimado: number | null
+          frete_final_apurado_em: string | null
+          prazo_iniciado_em: string | null
+          prioridade_prazo: string | null
           dimensoes: Json | null
           endereco_entrega: string
           geocoded_at: string | null
@@ -2120,6 +2130,16 @@ export type Database = {
           data_despacho?: string | null
           data_entrega_efetiva?: string | null
           deleted_at?: string | null
+          despacho_limite?: string | null
+          despacho_limite_confirmado_em?: string | null
+          despacho_limite_motivo?: string | null
+          despacho_limite_sugerido?: string | null
+          dias_uteis_prometidos?: number | null
+          entrega_prometida_ate?: string | null
+          frete_estimado?: number | null
+          frete_final_apurado_em?: string | null
+          prazo_iniciado_em?: string | null
+          prioridade_prazo?: string | null
           dimensoes?: Json | null
           endereco_entrega: string
           geocoded_at?: string | null
@@ -2162,6 +2182,16 @@ export type Database = {
           data_despacho?: string | null
           data_entrega_efetiva?: string | null
           deleted_at?: string | null
+          despacho_limite?: string | null
+          despacho_limite_confirmado_em?: string | null
+          despacho_limite_motivo?: string | null
+          despacho_limite_sugerido?: string | null
+          dias_uteis_prometidos?: number | null
+          entrega_prometida_ate?: string | null
+          frete_estimado?: number | null
+          frete_final_apurado_em?: string | null
+          prazo_iniciado_em?: string | null
+          prioridade_prazo?: string | null
           dimensoes?: Json | null
           endereco_entrega?: string
           geocoded_at?: string | null
@@ -7766,6 +7796,22 @@ export type Database = {
         Returns: boolean
       }
       is_public_tracking_enabled: { Args: never; Returns: boolean }
+      loggi_apurar_frete_final: {
+        Args: {
+          p_entrega_id: string
+          p_frete_estimado?: number
+          p_frete_real?: number
+        }
+        Returns: boolean
+      }
+      loggi_confirmar_despacho: {
+        Args: {
+          p_despacho_limite: string
+          p_entrega_id: string
+          p_motivo_codigo?: string
+        }
+        Returns: boolean
+      }
       marca_cotacoes_vencidas: { Args: never; Returns: number }
       mcp_exec: { Args: { max_rows?: number; sql: string }; Returns: Json }
       mcp_exec_many: {
