@@ -87,12 +87,12 @@ export function DespachoLimitePanel({
     onConfirmado?.();
   };
 
-  const corDaSituacao =
-    situacao === "vencido"
-      ? "text-red-400"
-      : situacao === "pendente"
-        ? "text-amber-400"
-        : "text-emerald-400";
+  const CORES_SITUACAO: Record<string, string> = {
+    vencido: "text-red-400",
+    pendente: "text-amber-400",
+    confirmado: "text-emerald-400",
+  };
+  const corDaSituacao = CORES_SITUACAO[situacao] ?? "text-emerald-400";
 
   return (
     <div

@@ -113,6 +113,13 @@ const statusConfig: Record<
   },
 };
 
+/** Cor do selo de despacho-limite no card (verde confirmado, ambar a confirmar, vermelho vencido). */
+const CORES_PRAZO: Record<string, string> = {
+  vencido: "bg-red-500/15 text-red-400 border-red-500/30",
+  pendente: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  confirmado: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+};
+
 /**
  * Proximo destino de avanco automatico. Retorna so quando existe exatamente um
  * destino valido: em bifurcacao (ex.: saiu_entrega -> entregue|ocorrencia) quem
@@ -563,11 +570,9 @@ export default function Despachos() {
                             <span
                               className={cn(
                                 "ml-auto flex items-center gap-1 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-tight",
-                                situacaoPrazo(item, item.status) === "vencido"
-                                  ? "bg-red-500/15 text-red-400 border-red-500/30"
-                                  : situacaoPrazo(item, item.status) === "pendente"
-                                    ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
-                                    : "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+                                CORES_PRAZO[
+                                  situacaoPrazo(item, item.status)
+                                ] ?? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
                               )}
                               title={`Despacho-limite: ${item.despacho_limite ?? item.despacho_limite_sugerido}`}
                             >
