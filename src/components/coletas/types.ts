@@ -53,5 +53,6 @@ export interface Coleta {
   } | null;
   transportadoras?: {
     nome_fantasia: string;
+    whatsapp_operacional?: string | null;
   } | null;
 }

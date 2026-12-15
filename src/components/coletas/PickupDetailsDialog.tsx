@@ -4,6 +4,7 @@ import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { ColetaStatus } from "./types";
 import { toast } from "sonner";
+import { buildZappConversaUrl } from "@/lib/zappWeb";
 import {
   Dialog,
   DialogContent,
@@ -250,15 +251,22 @@ export function PickupDetailsDialog({
     setActiveTab(value);
   };
 
+  // Zapp Web V2 e o canal oficial: a conversa abre la dentro, com o telefone
+  // operacional da transportadora e o numero da coleta como referencia.
+  const zappUrl = buildZappConversaUrl(pickup.transportadoras?.whatsapp_operacional, {
+    ref: pickup.transportadora_id,
+    texto: `Olá, gostaria de tratar sobre a coleta ${pickup.numero_coleta}.`,
+  });
+
   const contactProvider = (method: "whatsapp" | "email") => {
     playAction();
     const message = `Olá, gostaria de tratar sobre a coleta ${pickup.numero_coleta}.`;
     if (method === "whatsapp") {
-      window.open(
-        `https://wa.me/?text=${encodeURIComponent(message)}`,
-        "_blank",
-        "noopener,noreferrer",
-      );
+      if (!zappUrl) {
+        toast.error("A transportadora não tem WhatsApp operacional cadastrado.");
+        return;
+      }
+      window.open(zappUrl, "_blank", "noopener,noreferrer");
     } else {
       window.location.href = `mailto:?subject=Coleta ${pickup.numero_coleta}&body=${encodeURIComponent(message)}`;
     }
