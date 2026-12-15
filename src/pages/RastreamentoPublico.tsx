@@ -34,6 +34,7 @@ import {
 } from "@/lib/rodonaves/comprovantePublico";
 import { cn } from "@/lib/utils";
 import { avisoRastreioPublico } from "@/lib/rastreioPublico";
+import { zappBaseUrl } from "@/lib/zappWeb";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
@@ -191,7 +192,11 @@ export default function RastreamentoPublico() {
       ? `Previsão: ${format(new Date(tracking.previsao_entrega), "dd/MM/yyyy")}`
       : "";
     const msg = `📦 *Rastreamento da sua entrega*\n\nStatus: *${statusLabel}*\nCódigo: \`${tracking?.codigo_rastreamento || tracking?.nf_remessa}\`\n${previsaoLine}\n\nAcompanhe em tempo real: ${trackingUrl}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    window.open(
+      `${zappBaseUrl()}/?view=inbox&origem=loggi&texto=${encodeURIComponent(msg)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
   };
 
   const copyLink = () => {
@@ -536,7 +541,7 @@ export default function RastreamentoPublico() {
                             : "";
                           const msg = `Olá! Preciso de ajuda com minha entrega${codigo}.`;
                           window.open(
-                            `https://wa.me/?text=${encodeURIComponent(msg)}`,
+                            `${zappBaseUrl()}/?view=inbox&origem=loggi&texto=${encodeURIComponent(msg)}`,
                             "_blank",
                             "noopener,noreferrer",
                           );

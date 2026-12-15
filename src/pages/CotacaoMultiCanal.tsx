@@ -47,7 +47,7 @@ import { useEvolutionWhatsApp } from "@/hooks/integrations/useEvolutionWhatsApp"
 import { useCotacaoEmail } from "@/hooks/integrations/useCotacaoEmail";
 import { useGeocoding } from "@/hooks/integrations/useGeocoding";
 import { paraWhatsappE164 } from "@/lib/telefoneWhatsapp";
-import { buildZappConversaUrl } from "@/lib/zappWeb";
+import { buildZappConversaUrl, zappBaseUrl } from "@/lib/zappWeb";
 import { useFeatureFlags } from "@/hooks/security/useFeatureFlags";
 import {
   isFlagDisabled,
@@ -1793,18 +1793,17 @@ export default function CotacaoMultiCanal() {
                   carrierName={nomeTransportadora(melhorCotacao)}
                   averageValue={averageValue}
                   onNegotiate={() => {
-                    const msg = encodeURIComponent(
+                    const msg =
                       `Olá! Sobre a cotação com ${nomeTransportadora(melhorCotacao)}: ` +
-                        `o valor de R$ ${(melhorCotacao.valor_cotado ?? 0).toFixed(2)} ` +
-                        `é a melhor oferta desta consulta. Podemos fechar nesse valor?`,
-                    );
+                      `o valor de R$ ${(melhorCotacao.valor_cotado ?? 0).toFixed(2)} ` +
+                      `é a melhor oferta desta consulta. Podemos fechar nesse valor?`;
                     window.open(
-                      `https://wa.me/?text=${msg}`,
+                      `${zappBaseUrl()}/?view=inbox&origem=loggi&texto=${encodeURIComponent(msg)}`,
                       "_blank",
                       "noopener,noreferrer",
                     );
                     toast.success(
-                      "Argumento aberto no WhatsApp — escolha a transportadora",
+                      "Argumento aberto no Zapp Web — escolha a transportadora",
                     );
                   }}
                   onAccept={() => handleEscolherCotacao(melhorCotacao.id)}
