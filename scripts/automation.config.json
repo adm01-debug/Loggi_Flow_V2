@@ -90,6 +90,30 @@
       "reason": "Hook original preservado; acionado pelo Git conforme hooksPath local. Registro manual limita apenas o dispatcher novo, que encadeia o original pela ponte."
     },
     {
+      "id": "kit-promo-tarefas",
+      "kind": "legacy",
+      "files": ["scripts/check-promo-tarefas.mjs"],
+      "manual": ["node", "scripts/check-promo-tarefas.mjs"],
+      "triggers": ["manual"],
+      "reason": "Conferencia do kit promo-tarefas chamada por npm run validate:promo-tarefas. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "kit-promo-tarefas-overlay",
+      "kind": "legacy",
+      "files": ["scripts/promo-tarefas-overlay.mjs"],
+      "manual": ["node", "scripts/promo-tarefas-overlay.mjs", "--help"],
+      "triggers": ["manual"],
+      "reason": "Gera a camada local do kit (npm run kit:overlay) a partir de .promo-tarefas.lock. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "check-migrations",
+      "kind": "legacy",
+      "files": ["scripts/check-migrations.mjs"],
+      "manual": ["node", "scripts/check-migrations.mjs"],
+      "triggers": ["manual"],
+      "reason": "Trava versao duplicada e ordem das migrations; roda no job de contratos. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-cac78e0a4578fcbb",
       "kind": "legacy",
       "files": ["scripts/ai-context/cenarios.mjs"],
