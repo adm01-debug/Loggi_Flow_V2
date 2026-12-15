@@ -1326,6 +1326,7 @@ export type Database = {
           qtd_recebida: number | null
           qtd_volumes: number | null
           responsavel_recebimento: string | null
+          supply_pedido_compra_id: string | null
           status: Database["public"]["Enums"]["coleta_status"]
           tipo_coleta: Database["public"]["Enums"]["coleta_tipo"]
           transportadora_id: string | null
@@ -1367,6 +1368,7 @@ export type Database = {
           qtd_recebida?: number | null
           qtd_volumes?: number | null
           responsavel_recebimento?: string | null
+          supply_pedido_compra_id?: string | null
           status?: Database["public"]["Enums"]["coleta_status"]
           tipo_coleta?: Database["public"]["Enums"]["coleta_tipo"]
           transportadora_id?: string | null
@@ -1408,6 +1410,7 @@ export type Database = {
           qtd_recebida?: number | null
           qtd_volumes?: number | null
           responsavel_recebimento?: string | null
+          supply_pedido_compra_id?: string | null
           status?: Database["public"]["Enums"]["coleta_status"]
           tipo_coleta?: Database["public"]["Enums"]["coleta_tipo"]
           transportadora_id?: string | null
@@ -2064,6 +2067,108 @@ export type Database = {
           },
         ]
       }
+      entrega_itens: {
+        Row: {
+          champions_item_id: string
+          criado_em: string
+          entrega_id: string
+          id: string
+          peso_kg: number | null
+          quantidade: number
+        }
+        Insert: {
+          champions_item_id: string
+          criado_em?: string
+          entrega_id: string
+          id?: string
+          peso_kg?: number | null
+          quantidade: number
+        }
+        Update: {
+          champions_item_id?: string
+          criado_em?: string
+          entrega_id?: string
+          id?: string
+          peso_kg?: number | null
+          quantidade?: number
+        }
+        Relationships: []
+      }
+      coleta_itens: {
+        Row: {
+          champions_item_id: string | null
+          coleta_id: string | null
+          criado_em: string | null
+          id: string
+          peso_kg: number | null
+          quantidade: number | null
+        }
+        Insert: {
+          champions_item_id?: string | null
+          coleta_id?: string | null
+          criado_em?: string | null
+          id?: string
+          peso_kg?: number | null
+          quantidade?: number | null
+        }
+        Update: {
+          champions_item_id?: string | null
+          coleta_id?: string | null
+          criado_em?: string | null
+          id?: string
+          peso_kg?: number | null
+          quantidade?: number | null
+        }
+        Relationships: []
+      }
+      app_config: {
+        Row: {
+          chave: string
+          created_at: string | null
+          valor: string
+        }
+        Insert: {
+          chave: string
+          created_at?: string | null
+          valor: string
+        }
+        Update: {
+          chave?: string
+          created_at?: string | null
+          valor?: string
+        }
+        Relationships: []
+      }
+      transportadora_credenciais_trilha: {
+        Row: {
+          acao: string
+          ator_email: string | null
+          ator_id: string | null
+          chave_alterada: string
+          criado_em: string
+          id: number
+          transportadora_id: string
+        }
+        Insert: {
+          acao: string
+          ator_email?: string | null
+          ator_id?: string | null
+          chave_alterada: string
+          criado_em?: string
+          id?: number
+          transportadora_id: string
+        }
+        Update: {
+          acao?: string
+          ator_email?: string | null
+          ator_id?: string | null
+          chave_alterada?: string
+          criado_em?: string
+          id?: number
+          transportadora_id?: string
+        }
+        Relationships: []
+      }
       entregas: {
         Row: {
           box_alocado: string | null
@@ -2088,6 +2193,8 @@ export type Database = {
           frete_final_apurado_em: string | null
           prazo_iniciado_em: string | null
           prioridade_prazo: string | null
+          champions_pedido_id: string | null
+          finance_nf_id: string | null
           dimensoes: Json | null
           endereco_entrega: string
           geocoded_at: string | null
@@ -2140,6 +2247,8 @@ export type Database = {
           frete_final_apurado_em?: string | null
           prazo_iniciado_em?: string | null
           prioridade_prazo?: string | null
+          champions_pedido_id?: string | null
+          finance_nf_id?: string | null
           dimensoes?: Json | null
           endereco_entrega: string
           geocoded_at?: string | null
@@ -2192,6 +2301,8 @@ export type Database = {
           frete_final_apurado_em?: string | null
           prazo_iniciado_em?: string | null
           prioridade_prazo?: string | null
+          champions_pedido_id?: string | null
+          finance_nf_id?: string | null
           dimensoes?: Json | null
           endereco_entrega?: string
           geocoded_at?: string | null
@@ -6403,6 +6514,7 @@ export type Database = {
           coverage_details: Json | null
           created_at: string
           credentials: Json | null
+          credentials_cifradas: string | null
           data_homologacao: string | null
           deleted_at: string | null
           email_comercial: string
@@ -6433,6 +6545,7 @@ export type Database = {
           coverage_details?: Json | null
           created_at?: string
           credentials?: Json | null
+          credentials_cifradas?: string | null
           data_homologacao?: string | null
           deleted_at?: string | null
           email_comercial: string
@@ -6463,6 +6576,7 @@ export type Database = {
           coverage_details?: Json | null
           created_at?: string
           credentials?: Json | null
+          credentials_cifradas?: string | null
           data_homologacao?: string | null
           deleted_at?: string | null
           email_comercial?: string
@@ -7812,6 +7926,23 @@ export type Database = {
         }
         Returns: boolean
       }
+      loggi_planejar_coleta_autorizada: {
+        Args: { p_evento_id: string }
+        Returns: boolean
+      }
+      loggi_processar_inbox: { Args: { p_evento_id: string }; Returns: boolean }
+      loggi_vincular_coleta: {
+        Args: {
+          p_coleta_id: string
+          p_itens?: Json
+          p_supply_pedido_compra_id: string
+        }
+        Returns: boolean
+      }
+      loggi_vincular_romaneio: {
+        Args: { p_evento_id: string }
+        Returns: boolean
+      }
       marca_cotacoes_vencidas: { Args: never; Returns: number }
       mcp_exec: { Args: { max_rows?: number; sql: string }; Returns: Json }
       mcp_exec_many: {
@@ -7872,7 +8003,7 @@ export type Database = {
         Args: {
           p_chave: string
           p_transportadora_id: string
-          p_valor: string | null
+          p_valor: string
         }
         Returns: boolean
       }
