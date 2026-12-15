@@ -33,14 +33,22 @@ function helpers(env: Record<string, string>) {
     bloco("export function normalizeDestino("),
     bloco("function listaDeDestinos("),
     bloco("export function destinosDoAviso(").replace(
-      /Deno\.env\.get\(([^)]+)\)/g,
+      /Deno\.env\.get\(([^)]{1,200})\)/g,
       "__env($1)",
     ),
   ]
     .join("\n")
     .replace(/^export /gm, "")
-    .replace(/(\w+): (string|string\[\])( \| undefined)?/g, "$1")
-    .replace(/\): \w+(\[\])? \{/g, ") {");
+    .replace(/(\w{1,120}): string\[\] \| undefined/g, "$1")
+    .replace(/(\w{1,120}): string \| undefined/g, "$1")
+    .replace(/(\w{1,120}): string\[\]/g, "$1")
+    .replace(/(\w{1,120}): string/g, "$1")
+    .replace(/\): \w{1,120} \{/g, ") {")
+    .replace(/\): \w{1,120}\[\] \{/g, ") {");
+  // `codigo` é o proprio fonte da edge versionado neste repositorio, recortado por `bloco()`
+  // — nunca entrada de usuario. Montar via `Function` e o que permite testar o codigo real
+  // sem bundle, entao a regra `sonarjs/code-eval` nao se aplica a este caso.
+  // eslint-disable-next-line sonarjs/code-eval
   const fabrica = new Function(
     "__env",
     `${codigo}\nreturn { normalizeDestino, destinosDoAviso };`,
