@@ -12,9 +12,11 @@ permissions:
 
 # Um push novo no mesmo ref cancela o run anterior em vez de empilhar.
 # Sem isto, cada push cria 7 jobs novos e a fila cresce linearmente.
+# Vale tambem para push na main: um run cancelado por outro push fica coberto pelo run seguinte,
+# e antes o merge esperava ate 1h pela fila e o commit ficava sem CI verde.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   security:
