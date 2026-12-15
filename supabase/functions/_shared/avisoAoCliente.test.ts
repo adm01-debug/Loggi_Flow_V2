@@ -35,7 +35,10 @@ Deno.test("requestIdEstavel: situacao nova muda o id e destino muda o id", () =>
     template: "prazo_cliente",
     texto: "Seu envio esta atrasado",
   };
-  const outroTexto = requestIdEstavel({ ...base, texto: "Seu envio esta em risco" });
+  const outroTexto = requestIdEstavel({
+    ...base,
+    texto: "Seu envio esta em risco",
+  });
   const outroIndice = requestIdEstavel({ ...base, indice: 1 });
   assertEquals(outroTexto === requestIdEstavel(base), false);
   assertEquals(outroIndice === requestIdEstavel(base), false);
