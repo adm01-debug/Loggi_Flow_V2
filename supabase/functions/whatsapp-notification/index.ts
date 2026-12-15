@@ -1,9 +1,10 @@
 import {
   configuracaoZapp,
-  destinoDe,
   enviarPeloZapp,
+  telefoneEntregavel,
   type Destino,
 } from "../_shared/zappMensagens.ts";
+import { destinosInternos } from "../_shared/zappAvisoInterno.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log } from "../_shared/logger.ts";
@@ -30,8 +31,10 @@ import {
   type MarcoDoCliente,
 } from "../_shared/marcosDoCliente.ts";
 import {
-  enderecaCliente,
+  destinatarioDaAcao,
   FLAG_AVISO_CLIENTE,
+  FLAG_AVISO_TRANSPORTADORA,
+  janelaDoDia,
   requestIdEstavel,
 } from "../_shared/avisoAoCliente.ts";
 import { isFlagEnabled } from "../_shared/featureFlags.ts";
