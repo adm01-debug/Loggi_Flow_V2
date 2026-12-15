@@ -267,7 +267,7 @@ export default function Coletas() {
            observacoes, is_reverse, is_urgent, custo_estimado, custo_real,
            created_at, version,
            fornecedores!fk_coletas_fornecedor(razao_social, nome_fantasia),
-           transportadoras!fk_coletas_transportadora(nome_fantasia)`,
+           transportadoras!fk_coletas_transportadora(nome_fantasia, whatsapp_operacional)`,
         )
         .is("deleted_at", null)
         .order("created_at", { ascending: false })
@@ -312,7 +312,7 @@ export default function Coletas() {
          observacoes, is_reverse, is_urgent, custo_estimado, custo_real,
          created_at, version,
          fornecedores!fk_coletas_fornecedor(razao_social, nome_fantasia),
-         transportadoras!fk_coletas_transportadora(nome_fantasia)`,
+         transportadoras!fk_coletas_transportadora(nome_fantasia, whatsapp_operacional)`,
       )
       .eq("id", idColeta)
       .is("deleted_at", null)
