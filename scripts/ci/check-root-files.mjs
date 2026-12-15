@@ -26,6 +26,7 @@ export const PERMITIDOS = new Set([
   ".hermes.md",
   ".lintstagedrc.json",
   ".prettierignore",
+  ".promo-tarefas.lock",
   ".warning-budget.json",
   "AGENTS.md",
   "CHANGELOG.md",
