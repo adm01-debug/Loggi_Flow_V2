@@ -29,6 +29,12 @@ import {
   mensagemDoMarco,
   type MarcoDoCliente,
 } from "../_shared/marcosDoCliente.ts";
+import {
+  enderecaCliente,
+  FLAG_AVISO_CLIENTE,
+  requestIdEstavel,
+} from "../_shared/avisoAoCliente.ts";
+import { isFlagEnabled } from "../_shared/featureFlags.ts";
 
 const MARCOS_VALIDOS: readonly MarcoDoCliente[] = [
   "coletado",
@@ -701,6 +707,35 @@ serve(async (req) => {
         );
     }
 
+    // A porta unica do Zapp endereca colaborador e grupo de trabalho, nao o
+    // cliente final. Enquanto o contrato de mensagem a cliente nao existir
+    // (mural 2026-12-15), aviso ao cliente falha fechado aqui — nem a flag do
+    // WhatsApp do sistema libera o destinatario.
+    if (enderecaCliente(body.action)) {
+      const { data: flagCliente } = await supabase
+        .from("feature_flags")
+        .select("key, is_enabled")
+        .eq("key", FLAG_AVISO_CLIENTE)
+        .maybeSingle();
+      const linhas = flagCliente ? [flagCliente] : [];
+      if (!isFlagEnabled(linhas, FLAG_AVISO_CLIENTE)) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "mensagem_ao_cliente_desligada",
+            detalhe:
+              `A porta unica do Zapp nao endereca cliente: falta o contrato de ` +
+              `mensagem a cliente. Ligar a flag ${FLAG_AVISO_CLIENTE} apenas ` +
+              `depois do contrato publicado.`,
+          }),
+          {
+            status: 409,
+            headers: { ...headers, "Content-Type": "application/json" },
+          },
+        );
+      }
+    }
+
     if (!normalizedPhone && body.action !== "send_internal_alert") {
       return new Response(
         JSON.stringify({ success: false, error: "Phone number is required" }),
@@ -740,7 +775,17 @@ serve(async (req) => {
     const falhas: { alvo: "contato" | "grupo"; indice: number; motivo: string }[] = [];
     for (let indice = 0; indice < destinos.length; indice++) {
       const destino = destinos[indice];
-      const resultado = await enviarPeloZapp(destino, message);
+      // `request_id` estavel pelo fato: retentativa do cron nao duplica, mas
+      // situacao nova (risco -> atraso) vira id novo e nao e suprimida.
+      const resultado = await enviarPeloZapp(destino, message, {
+        requestId: requestIdEstavel({
+          acao: body.action,
+          referencia: body.entrega_id ?? body.coleta_id ?? null,
+          template: templateName,
+          texto: message,
+          indice,
+        }),
+      });
       if (resultado.ok) {
         entregues += resultado.entregues ?? 1;
         continue;

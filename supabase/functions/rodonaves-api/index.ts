@@ -155,6 +155,8 @@ import {
 import { log } from "../_shared/logger.ts";
 import { invokeFunction } from "../_shared/invokeFunction.ts";
 import { telefoneValido } from "../_shared/telefone.ts";
+import { FLAG_AVISO_CLIENTE } from "../_shared/avisoAoCliente.ts";
+import { isFlagEnabled, type FeatureFlagRow } from "../_shared/featureFlags.ts";
 import {
   deveEscalarPrazo,
   gatilhoDoPrazo,
@@ -3990,13 +3992,17 @@ Deno.serve(async (req) => {
         }> = [];
 
         // Etapa 19 (coordenacao): a flag e global (nao por cliente) e vale para
-        // todo aviso ao cliente final, inclusive o de prazo.
-        const { data: flagWhatsapp } = await supabase
+        // todo aviso ao cliente final, inclusive o de prazo. A segunda flag e a
+        // trava do destinatario: a porta unica do Zapp nao endereca cliente
+        // enquanto o contrato de mensagem a cliente nao existir (mural
+        // 2026-12-15). Flag ausente = desligada, entao o aviso nasce fechado.
+        const { data: flagsAviso } = await supabase
           .from("feature_flags")
-          .select("is_enabled")
-          .eq("key", "whatsapp_notifications_enabled")
-          .maybeSingle();
-        const podeAvisarCliente = flagWhatsapp?.is_enabled === true;
+          .select("key, is_enabled")
+          .in("key", ["whatsapp_notifications_enabled", FLAG_AVISO_CLIENTE]);
+        const flags = (flagsAviso ?? []) as FeatureFlagRow[];
+        const podeAvisarCliente = isFlagEnabled(flags, "whatsapp_notifications_enabled") &&
+          isFlagEnabled(flags, FLAG_AVISO_CLIENTE);
 
         for (const entrega of entregasDoSync) {
           try {
@@ -4317,7 +4323,7 @@ Deno.serve(async (req) => {
                 // por envio e a validacao da data ficam na edge; aqui so
                 // decidimos se existe telefone para chamar.
                 const telefoneDoAviso = telefoneDoCliente(entrega);
-                if (telefoneValido(telefoneDoAviso)) {
+                if (podeAvisarCliente && telefoneValido(telefoneDoAviso)) {
                   const aviso = await invokeFunction("whatsapp-notification", {
                     action: "send_reschedule_notice",
                     phone: telefoneDoAviso,
