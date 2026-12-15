@@ -99,16 +99,23 @@ describe("whatsapp-notification: aviso interno (Zapp Web V2)", () => {
     expect(helpers({}).destinosDoAviso()).toEqual([]);
   });
 
-  it("a action envia para o contato e depois para cada grupo", () => {
+  it("a action envia para cada destino pela porta unica e reporta quem recusou", () => {
     expect(src).toContain('| "send_internal_alert"');
     expect(src).toContain('case "send_internal_alert": {');
     const envio = src.slice(
-      src.indexOf("const destinos ="),
+      src.indexOf("const destinosBrutos ="),
       src.indexOf("// Etapa 085: trilha do aviso enviado"),
     );
+    // Contato primeiro, grupos depois: a ordem vem de `destinosDoAviso()`.
     expect(envio).toContain('body.action === "send_internal_alert"');
-    expect(envio).toContain("for (const grupo of destinos.slice(1))");
-    expect(envio).toContain("falhasGrupo.push(grupo)");
-    expect(src).toContain("gruposComFalha: falhasGrupo");
+    expect(envio).toContain("...destinosDoAviso()");
+    // Um destino por vez, sempre pela porta unica (registro/idempotencia no Zapp).
+    expect(envio).toContain("for (let indice = 0; indice < destinos.length; indice++)");
+    expect(envio).toContain("await enviarPeloZapp(destino, message)");
+    // Falha de um destino nao cala os outros; o resumo diz qual recusou e por que.
+    expect(envio).toContain('"telefone" in destino ? "contato" : "grupo"');
+    expect(envio).toContain("falhas.push(");
+    expect(envio).toContain("falhas,");
+    expect(envio).toContain("status: 502");
   });
 });
