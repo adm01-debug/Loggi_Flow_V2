@@ -172,3 +172,34 @@ correção.
 **O que continua igual**: o mapa de `ufCrm_*` (endereço, peso, NF, status reais) segue
 bloqueado por `BITRIX24_WEBHOOK_URL` ter valor placeholder — decisão/ação do dono, descrita
 nas seções acima.
+
+## Fechamento (2026-12-15) — a fonte Bitrix foi descomissionada; a ficha vira OBSOLETO
+
+O dono decidiu encerrar o Bitrix24 de vez, e a PR #1126 (`c252a24f9`, mergeada em 2026-12-14)
+executou a decisão: `supabase/functions/bitrix24-integration/index.ts` (1002 linhas, onde vivia
+o `sync_deals`), seus testes, os dois contratos de webhook, a tela `/bitrix24`
+(`src/pages/IntegracaoBitrix.tsx`, 701 linhas), `useBitrixConfig`, `useBitrixEntregaSync`,
+`BitrixFieldMapping` e `bitrixFieldMapping` foram **removidos**. Consequência medida no main de hoje:
+
+- `ls supabase/functions | grep -i bitrix` → vazio; `grep -rln "sync_deals|bitrix24-integration"
+  supabase/functions src` → vazio;
+- com isso **não existe mais nenhuma edge que faça `insert`/`upsert` em `entregas` ou `coletas`**
+  (confirmado: os `from("entregas")`/`from("coletas")` das edges são só `select`/`update`);
+- as linhas novas de `entregas` e `coletas` passam a nascer na UI do próprio Loggi —
+  `src/pages/Envios.tsx:512` (`.from("entregas").insert`) e
+  `src/components/coletas/PickupDialog.tsx:266` (`.from("coletas").insert`) —, e as transportadoras
+  atualizam por `carrier-webhook-receiver` / `rodonaves-webhook`.
+
+Ou seja: **o Loggi passou a ser a fonte oficial dos pedidos**; não há mais integração externa de
+ingestão a construir, e o "mapa de `ufCrm_*`" deixou de ter objeto (aqueles campos só existiam no
+Bitrix do dono). A pendência que restava era 100% dependente daquela credencial, então ela se
+encerra junto com o CRM.
+
+**O que continua de pé, por decisão explícita da #1126**: as tabelas `bitrix_sync_config` e
+`bitrix_sync_logs` permanecem no schema (histórico + testes de RLS), sem consumidor no código.
+
+**Não verificado nesta ficha**: se a edge `bitrix24-integration` já foi apagada do projeto Supabase
+em produção — o corpo da #1126 registra que ela seguia publicada e seria apagada depois do merge;
+isso é deploy (regra 8) e continua como item do dono.
+
+- **Status**: OBSOLETO — fonte Bitrix24 descomissionada pela #1126; `entregas`/`coletas` nascem na UI do Loggi e são atualizadas pelos webhooks das transportadoras. Nada a implementar; resta apagar a edge já publicada em produção (deploy, regra 8).
