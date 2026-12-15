@@ -10,8 +10,9 @@ Objetivo: toda mensagem aos colaboradores da Promo Brindes sai pelo **Zapp Web V
 | --- | --- | --- |
 | Servidor (unico) | `supabase/functions/whatsapp-notification/index.ts` | **Migrado**: toda a saida passa por `_shared/zappMensagens.ts` (porta unica). Nao fala mais com a Evolution |
 | Administracao | `supabase/functions/evolution-whatsapp/index.ts:100` e `:181` | Envio manual/administrativo e estado da conexao (segue na Evolution; nao e mensagem a colaborador) |
-| Navegador (link) | `src/pages/RastreamentoPublico.tsx:194,539`, `src/pages/CotacaoMultiCanal.tsx:1158,1793`, `src/components/coletas/PickupDetailsDialog.tsx:258` | Abre `wa.me` no WhatsApp Web — nao passa por servidor |
+| Navegador (link) | `src/pages/RastreamentoPublico.tsx:194,539`, `src/pages/CotacaoMultiCanal.tsx:1793`, `src/components/coletas/PickupDetailsDialog.tsx:258` | Abre `wa.me` no WhatsApp Web — nao passa por servidor. Sao **compartilhamentos** que o cliente faz para o proprio WhatsApp (o link de rastreio ou o texto da coleta), nao mensagem da empresa |
 | Deep link Zapp | `src/lib/zappWeb.ts:14-25` | Ja aponta para o Zapp (inbox com telefone, origem e texto) |
+| Cotacao por WhatsApp da transportadora | `src/pages/CotacaoMultiCanal.tsx` (`handleCotarWhatsApp`) e `src/components/transportadoras/RotaResultsList.tsx` | **Migrado** para o deep link do Zapp: a conversa sai pelo numero da empresa e fica no atendimento. Telefone incompleto nao abre nada nem registra a cotacao |
 
 Edges que ja delegam a `whatsapp-notification` (nenhuma fala com a Evolution direto): `ingest-biosync`,
 `log-security-event`, `notify-client-status`, `predict-delays`, `rodonaves-api`, `scheduled-reports`,
