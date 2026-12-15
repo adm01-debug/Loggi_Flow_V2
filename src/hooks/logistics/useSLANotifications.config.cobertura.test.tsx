@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   tabelas: {} as Record<string, unknown[] | null>,
   from: vi.fn(),
   gt: vi.fn(),
+  push: vi.fn(),
 }));
 
 vi.mock("@/hooks/ui/use-toast", () => ({
@@ -14,6 +15,10 @@ vi.mock("@/hooks/ui/use-toast", () => ({
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { from: mocks.from },
+}));
+
+vi.mock("@/hooks/notifications/slaPushEnvio", () => ({
+  enviarAlertaSLAPush: mocks.push,
 }));
 
 import { useSLANotifications } from "@/hooks/logistics/useSLANotifications";
@@ -250,5 +255,64 @@ describe("useSLANotifications polling e configuracao", () => {
     await avancarPolling();
     expect(mocks.toast).toHaveBeenCalledTimes(1);
     expect(audio.contextos).toHaveLength(0);
+  });
+
+  it("com monitorar: false (painel do cabecalho) nao consulta o banco", async () => {
+    instalarNotification("default");
+    dadosPolling([], []);
+    renderHook(() => useSLANotifications({ monitorar: false }));
+    await avancarPolling();
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+
+  it("alerta critico tambem sai como push (aba fechada)", async () => {
+    instalarNotification("default");
+    dadosPolling(
+      [
+        {
+          id: "1",
+          numero_entrega: "E-11",
+          status: "pendente",
+          previsao_entrega: "2026-12-05T10:00:00.000Z",
+        },
+      ],
+      [],
+    );
+    renderHook(() => useSLANotifications());
+    await avancarPolling();
+    expect(mocks.push).toHaveBeenCalledTimes(1);
+    expect(mocks.push.mock.calls[0][0]).toMatchObject({
+      message: expect.stringContaining("E-11"),
+      tag: "entrega-E-11",
+    });
+  });
+
+  it("pushEnabled desligado nao manda push, mas o toast continua", async () => {
+    instalarNotification("default");
+    window.localStorage.setItem(
+      "sla-notification-config",
+      JSON.stringify({
+        enabled: true,
+        criticalAlerts: true,
+        warningAlerts: false,
+        soundEnabled: false,
+        pushEnabled: false,
+      }),
+    );
+    dadosPolling(
+      [
+        {
+          id: "1",
+          numero_entrega: "E-12",
+          status: "pendente",
+          previsao_entrega: "2026-12-05T10:00:00.000Z",
+        },
+      ],
+      [],
+    );
+    renderHook(() => useSLANotifications());
+    await avancarPolling();
+    expect(mocks.push).not.toHaveBeenCalled();
+    expect(mocks.toast).toHaveBeenCalledTimes(1);
   });
 });

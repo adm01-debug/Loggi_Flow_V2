@@ -81,6 +81,11 @@ export default function ConciliacaoAutomatica() {
 
   const [showResults, setShowResults] = useState(false);
   const [matchResults, setMatchResults] = useState<MatchResult[]>([]);
+  // Resultado da ultima rodada que NAO chegou a ser gravado; o que aparece na
+  // tela e o estado do banco, nao a intencao do cruzamento.
+  const [resultadoNaoGravado, setResultadoNaoGravado] = useState<
+    MatchResult[] | null
+  >(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const {
@@ -132,8 +137,10 @@ export default function ConciliacaoAutomatica() {
     if (!entregas || !itensImportados) return;
     setIsProcessing(true);
 
+    // Declarado fora do try: se a gravacao falhar, o cruzamento ja feito ainda
+    // vale para o operador ver — so nao foi para o banco.
+    const results: MatchResult[] = [];
     try {
-      const results: MatchResult[] = [];
       // Uma entrega do sistema casa com um item só: reaproveitar a mesma
       // entrega em dois lançamentos concilia fatura errada (mesma regra do #1101).
       const entregasUsadas = new Set<string>();
@@ -207,6 +214,7 @@ export default function ConciliacaoAutomatica() {
       queryClient.invalidateQueries({ queryKey: ["conciliacoes"] });
 
       setMatchResults(results);
+      setResultadoNaoGravado(null);
       setShowResults(true);
 
       const conciliados = results.filter(
@@ -221,18 +229,34 @@ export default function ConciliacaoAutomatica() {
         `Conciliação concluída: ${conciliados} OK, ${divergencias} divergências, ${semMatch} sem match · ${persistidos} itens gravados`,
       );
     } catch (erro) {
+      // O cruzamento ate pode ter rodado, mas se a gravacao falhou (RLS
+      // esconde a linha, banco fora) o resultado nao existe para ninguem.
+      // Antes a tela dizia so "Erro na conciliacao automatica" e deixava os
+      // numeros da rodada anterior, como se tivessem sido salvos.
+      setMatchResults([]);
+      setResultadoNaoGravado(results);
+      setShowResults(true);
       toast.error(
-        "Erro na conciliação automática: " +
-          (erro instanceof Error ? erro.message : String(erro)),
+        "A conciliação NÃO foi salva: " +
+          (erro instanceof Error ? erro.message : String(erro)) +
+          ". Nenhum resultado anterior foi alterado.",
+        { duration: 12000 },
       );
     } finally {
       setIsProcessing(false);
     }
   };
 
-  const conciliados = matchResults.filter((r) => r.status === "conciliado");
-  const divergencias = matchResults.filter((r) => r.status === "divergencia");
-  const semMatch = matchResults.filter((r) => r.status === "sem_match");
+  // O que esta na tela: a rodada gravada, ou a que falhou ao gravar (rotulada
+  // como nao salva) quando nao existe nada gravado.
+  const resultadosExibidos = resultadoNaoGravado ?? matchResults;
+  const conciliados = resultadosExibidos.filter(
+    (r) => r.status === "conciliado",
+  );
+  const divergencias = resultadosExibidos.filter(
+    (r) => r.status === "divergencia",
+  );
+  const semMatch = resultadosExibidos.filter((r) => r.status === "sem_match");
   const valorDivergencia = divergencias.reduce((s, r) => s + r.diferenca, 0);
   const pctConciliados =
     matchResults.length > 0
@@ -442,18 +466,28 @@ export default function ConciliacaoAutomatica() {
       </div>
 
       {/* Results */}
-      {showResults && matchResults.length > 0 && (
+      {showResults && resultadosExibidos.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Eye className="w-5 h-5" />
-              Resultado da Conciliação ({matchResults.length} itens)
+              {resultadoNaoGravado
+                ? "Cruzamento NÃO salvo"
+                : "Resultado da Conciliação"}{" "}
+              ({resultadosExibidos.length} itens)
             </CardTitle>
+            {resultadoNaoGravado && (
+              <p className="text-sm text-destructive">
+                Este cruzamento não foi gravado no banco — os números acima são
+                o que a rodada encontrou, não o que o sistema tem. Rode de novo
+                depois de resolver o erro para valer.
+              </p>
+            )}
           </CardHeader>
           <CardContent>
             <ResponsiveTable
               ariaLabel="Resultado da conciliação"
-              data={matchResults}
+              data={resultadosExibidos}
               keyExtractor={(_, i) => String(i)}
               columns={[
                 {

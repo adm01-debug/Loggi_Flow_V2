@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   configuracaoZapp,
+  colaboradorEntregavel,
   corpoDoEnvio,
-  destinoDe,
   enviarParaGrupo,
+  grupoPorChave,
   enviarPeloZapp,
   PROJETO,
   telefoneEntregavel,
@@ -44,31 +45,46 @@ describe("zappMensagens: destinos", () => {
     expect(telefoneEntregavel(null)).toBeNull();
   });
 
-  it("JID de grupo vira grupo, numero vira telefone", () => {
-    expect(destinoDe("120363000000000001@g.us")).toEqual({
-      grupoJid: "120363000000000001@g.us",
+  it("colaborador vem por id do DP e cai para e-mail; e-mail invalido e recusado", () => {
+    expect(colaboradorEntregavel({ id: "usr_01J8ZK", email: "ana@promo.com" })).toEqual({
+      colaboradorId: "usr_01J8ZK",
     });
-    expect(destinoDe("11988887777")).toEqual({ telefone: "5511988887777" });
-    expect(destinoDe("")).toBeNull();
+    expect(colaboradorEntregavel({ email: " Ana@Promo.com " })).toEqual({
+      emailColaborador: "ana@promo.com",
+    });
+    expect(colaboradorEntregavel({ id: "  ", email: "sem-arroba" })).toBeNull();
+    expect(colaboradorEntregavel({})).toBeNull();
+  });
+
+  it("grupo vem por chave cadastrada; JID cru e recusado", () => {
+    expect(grupoPorChave(" operacao ")).toEqual({ grupoKey: "operacao" });
+    expect(grupoPorChave("120363000000000001@g.us")).toBeNull();
+    expect(grupoPorChave("")).toBeNull();
   });
 
   it("corpo do envio segue o contrato da porta unica", () => {
-    const contato = corpoDoEnvio({ telefone: "5511988887777" }, "oi", "req-1");
-    expect(contato).toEqual({
+    expect(
+      corpoDoEnvio({ colaboradorId: "usr_01J8ZK" }, "oi", "req-1"),
+    ).toEqual({
       action: "send",
       project: PROJETO,
       text: "oi",
       request_id: "req-1",
       audience: "collaborator",
-      recipients: [{ phone: "5511988887777" }],
+      recipients: [{ collaborator_id: "usr_01J8ZK" }],
     });
+    expect(
+      corpoDoEnvio({ emailColaborador: "ana@promo.com" }, "oi", "req-1b"),
+    ).toMatchObject({ audience: "collaborator", recipients: [{ email: "ana@promo.com" }] });
     expect(corpoDoEnvio({ grupoKey: "operacao" }, "oi", "req-2")).toMatchObject({
       audience: "group",
       group_keys: ["operacao"],
     });
-    expect(
-      corpoDoEnvio({ grupoJid: "120363000000000001@g.us" }, "oi", "req-3"),
-    ).toMatchObject({ audience: "group", group_jids: ["120363000000000001@g.us"] });
+    // Cliente/transportadora: unico destino que ainda aceita telefone.
+    expect(corpoDoEnvio({ telefone: "5511988887777" }, "oi", "req-3")).toMatchObject({
+      audience: "client",
+      recipients: [{ phone: "5511988887777" }],
+    });
     expect(PROJETO).toBe("loggi_flow");
   });
 });
