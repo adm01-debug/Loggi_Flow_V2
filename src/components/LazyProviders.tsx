@@ -5,6 +5,7 @@ import { TimezoneProvider } from "@/hooks/common/useTimezone";
 import { SessionTimeoutWarning } from "@/components/security/SessionTimeoutWarning";
 import { NewDeviceDetector } from "@/components/security/NewDeviceDetector";
 import { SecurityPushNotificationProvider } from "@/components/security/SecurityPushNotificationProvider";
+import { SLAMonitorProvider } from "@/components/notifications/SLAMonitorProvider";
 import { DbRegressionAlerts } from "@/features/db-observability";
 import { LiveRegionProvider } from "@/components/accessibility/LiveRegion";
 import { ReducedMotionProvider } from "@/components/accessibility/ReducedMotion";
@@ -25,6 +26,7 @@ function LazyProviders({ children }: Props) {
               <SessionTimeoutWarning />
               <NewDeviceDetector />
               <SecurityPushNotificationProvider />
+              <SLAMonitorProvider />
               <DbRegressionAlerts />
               {children}
             </AchievementProvider>
