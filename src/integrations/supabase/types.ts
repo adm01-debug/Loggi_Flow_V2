@@ -6379,18 +6379,6 @@ export type Database = {
         }
         Relationships: []
       }
-      transportadora_credenciais_chaves: {
-        Args: { p_transportadora_id: string }
-        Returns: string[]
-      }
-      transportadora_credenciais_gravar: {
-        Args: {
-          p_chave: string
-          p_transportadora_id: string
-          p_valor: string | null
-        }
-        Returns: boolean
-      }
       transportadora_rotas: {
         Row: {
           ativo: boolean | null
@@ -6468,7 +6456,6 @@ export type Database = {
           coverage_details: Json | null
           created_at: string
           credentials: Json | null
-          credentials_cifradas: string | null
           data_homologacao: string | null
           deleted_at: string | null
           email_comercial: string
@@ -6499,7 +6486,6 @@ export type Database = {
           coverage_details?: Json | null
           created_at?: string
           credentials?: Json | null
-          credentials_cifradas?: string | null
           data_homologacao?: string | null
           deleted_at?: string | null
           email_comercial: string
