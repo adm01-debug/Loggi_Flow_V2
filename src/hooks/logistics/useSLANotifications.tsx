@@ -2,152 +2,53 @@ import { useEffect, useCallback, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/ui/use-toast";
 import { differenceInHours, parseISO } from "date-fns";
-
-export type NotificationPermissionState = "default" | "granted" | "denied";
+import { enviarAlertaSLAPush } from "@/hooks/notifications/slaPushEnvio";
+import {
+  isNotificationSupported,
+  playAlertSound,
+  requestNotificationPermission,
+  showBrowserNotification,
+} from "@/hooks/logistics/slaAvisosBrowser";
+import type { NotificationPermissionState } from "@/hooks/logistics/slaTipos";
 
 interface SLANotificationConfig {
   enabled: boolean;
   criticalAlerts: boolean;
   warningAlerts: boolean;
   soundEnabled: boolean;
+  /** Manda o alerta tambem como push do navegador (`push-send`). */
+  pushEnabled: boolean;
 }
+
+/**
+ * Aviso de que a configuracao mudou, escutado por **todas** as instancias do
+ * hook na mesma aba.
+ *
+ * Existem dois lugares que usam este hook: o painel de configuracao no cabecalho
+ * (`SLANotificationSettings`) e o monitor que roda o tempo todo
+ * (`SLAMonitorProvider`). O evento `storage` do navegador so dispara em OUTRA
+ * aba — sem este aviso, desligar "Alertas ativos" no painel nao parava o
+ * monitor que ja estava rodando, e o usuario continuava recebendo alerta de
+ * algo que ele acabou de desligar.
+ */
+const CONFIG_EVENT = "sla-notification-config-changed";
+
+const tituloDoAlerta = (alertType: "critical" | "warning") =>
+  alertType === "critical" ? "🚨 Alerta Crítico de SLA" : "⚠️ Aviso de SLA";
 
 const DEFAULT_CONFIG: SLANotificationConfig = {
   enabled: true,
   criticalAlerts: true,
   warningAlerts: false,
   soundEnabled: true,
+  pushEnabled: true,
 };
 
-// Check if the browser supports notifications
-const isNotificationSupported = () => {
-  return "Notification" in window && "serviceWorker" in navigator;
-};
+// Som, aviso do navegador e pedido de permissao sairam para `slaAvisosBrowser.ts`:
+// este arquivo e o laco + a configuracao, e o teto de linhas do eslint e 400.
+export { requestNotificationPermission } from "@/hooks/logistics/slaAvisosBrowser";
 
-// Request notification permission
-export async function requestNotificationPermission(): Promise<NotificationPermissionState> {
-  if (!isNotificationSupported()) {
-    return "denied";
-  }
-
-  try {
-    const permission = await Notification.requestPermission();
-    return permission as NotificationPermissionState;
-  } catch {
-    return "denied";
-  }
-}
-
-// Show a browser notification
-function showBrowserNotification(
-  title: string,
-  options: NotificationOptions & { onClick?: () => void },
-) {
-  if (!isNotificationSupported() || Notification.permission !== "granted") {
-    return null;
-  }
-
-  try {
-    const notification = new Notification(title, {
-      icon: "/favicon.ico",
-      badge: "/favicon.ico",
-      tag: options.tag || "sla-alert",
-      requireInteraction: true,
-      ...options,
-    });
-
-    notification.onclick = () => {
-      window.focus();
-      notification.close();
-      options.onClick?.();
-    };
-
-    // Auto-close after 30 seconds
-    const autoCloseTimer = setTimeout(() => notification.close(), 30000);
-
-    return () => {
-      clearTimeout(autoCloseTimer);
-      notification.close();
-    };
-  } catch {
-    return null;
-  }
-}
-
-// Play alert sound
-// Type for webkit audio context
-interface WindowWithWebkit extends Window {
-  webkitAudioContext?: typeof AudioContext;
-}
-
-function playAlertSound(type: "critical" | "warning"): () => void {
-  let cancelar = () => undefined;
-
-  try {
-    const AudioContextClass =
-      window.AudioContext || (window as WindowWithWebkit).webkitAudioContext;
-    if (!AudioContextClass) return cancelar;
-    const audioContext = new AudioContextClass();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    let encerrado = false;
-
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-
-    // Fecha o AudioContext: so parar o timer deixaria o contexto aberto
-    const encerrarSom = () => {
-      if (encerrado) return;
-      encerrado = true;
-      try {
-        oscillator.stop();
-      } catch {
-        // ja parado pelo temporizador que encerra o som
-      }
-      void audioContext.close().catch(() => undefined);
-    };
-
-    if (type === "critical") {
-      // Urgent beep pattern
-      oscillator.frequency.value = 880;
-      gainNode.gain.value = 0.3;
-      oscillator.start();
-
-      timers.push(
-        setTimeout(() => {
-          oscillator.frequency.value = 660;
-        }, 150),
-      );
-
-      timers.push(
-        setTimeout(() => {
-          oscillator.frequency.value = 880;
-        }, 300),
-      );
-
-      timers.push(setTimeout(encerrarSom, 450));
-    } else {
-      // Gentle notification
-      oscillator.frequency.value = 523;
-      gainNode.gain.value = 0.2;
-      oscillator.start();
-
-      timers.push(setTimeout(encerrarSom, 200));
-    }
-
-    cancelar = () => {
-      timers.forEach(clearTimeout);
-      encerrarSom();
-    };
-  } catch {
-    // Silent fail on sound playback error
-  }
-
-  return cancelar;
-}
-
-export function useSLANotifications() {
+export function useSLANotifications(options: { monitorar?: boolean } = {}) {
   const { toast } = useToast();
   const [permission, setPermission] = useState<NotificationPermissionState>(
     () =>
@@ -158,7 +59,10 @@ export function useSLANotifications() {
   const [config, setConfig] = useState<SLANotificationConfig>(() => {
     try {
       const saved = localStorage.getItem("sla-notification-config");
-      return saved ? JSON.parse(saved) : DEFAULT_CONFIG;
+      if (!saved) return DEFAULT_CONFIG;
+      // Configuracao gravada antes de existir `pushEnabled` nao pode virar
+      // "sem push": o alerta no celular passa a valer por padrao (ficha O-01).
+      return { ...DEFAULT_CONFIG, ...(JSON.parse(saved) as object) };
     } catch {
       return DEFAULT_CONFIG;
     }
@@ -175,10 +79,31 @@ export function useSLANotifications() {
     };
   }, []);
 
-  // Save config to localStorage
+  // Save config to localStorage e avisa as outras instancias da mesma aba
   useEffect(() => {
-    localStorage.setItem("sla-notification-config", JSON.stringify(config));
+    const serializado = JSON.stringify(config);
+    if (localStorage.getItem("sla-notification-config") === serializado) return;
+    localStorage.setItem("sla-notification-config", serializado);
+    window.dispatchEvent(new CustomEvent(CONFIG_EVENT));
   }, [config]);
+
+  // Painel e monitor compartilham a mesma configuracao
+  useEffect(() => {
+    const aoMudar = () => {
+      try {
+        const salvo = localStorage.getItem("sla-notification-config");
+        if (salvo) setConfig(JSON.parse(salvo) as SLANotificationConfig);
+      } catch {
+        // config corrompida: mantem a que esta em memoria
+      }
+    };
+    window.addEventListener(CONFIG_EVENT, aoMudar);
+    window.addEventListener("storage", aoMudar);
+    return () => {
+      window.removeEventListener(CONFIG_EVENT, aoMudar);
+      window.removeEventListener("storage", aoMudar);
+    };
+  }, []);
 
   // Request permission
   const requestPermission = useCallback(async () => {
@@ -276,6 +201,37 @@ export function useSLANotifications() {
     [],
   );
 
+  // Som, aviso do navegador e push do mesmo alerta.
+  const avisarUsuario = useCallback(
+    (alertType: "critical" | "warning", message: string, alertKey: string) => {
+      if (config.soundEnabled) {
+        cancelamentosRef.current.push(playAlertSound(alertType));
+      }
+
+      const title = tituloDoAlerta(alertType);
+
+      // Aviso com a aba aberta.
+      if (permission === "granted") {
+        const cancelarAviso = showBrowserNotification(title, {
+          body: message,
+          tag: alertKey,
+          onClick: () => {
+            window.location.href = "/sla-dashboard";
+          },
+        });
+        if (cancelarAviso) cancelamentosRef.current.push(cancelarAviso);
+      }
+
+      // Alerta com a aba fechada: o aviso acima so aparece com o navegador
+      // aberto. O push cobre quem esta na rua e precisa saber do atraso antes
+      // de o cliente ligar (ficha O-01).
+      if (config.pushEnabled) {
+        void enviarAlertaSLAPush({ title, message, tag: alertKey });
+      }
+    },
+    [config, permission],
+  );
+
   // Handle SLA alert
   const handleSLAAlert = useCallback(
     (
@@ -295,45 +251,24 @@ export function useSLANotifications() {
       if (!config.enabled) return;
 
       processedIds.current.add(alertKey);
-
-      // Play sound
-      if (config.soundEnabled) {
-        cancelamentosRef.current.push(playAlertSound(alertType));
-      }
-
-      // Show browser notification
-      if (permission === "granted") {
-        const cancelarAviso = showBrowserNotification(
-          alertType === "critical"
-            ? "🚨 Alerta Crítico de SLA"
-            : "⚠️ Aviso de SLA",
-          {
-            body: message,
-            tag: alertKey,
-            onClick: () => {
-              window.location.href = "/sla-dashboard";
-            },
-          },
-        );
-        if (cancelarAviso) cancelamentosRef.current.push(cancelarAviso);
-      }
+      avisarUsuario(alertType, message, alertKey);
 
       // Also show in-app toast
       toast({
-        title:
-          alertType === "critical"
-            ? "🚨 Alerta Crítico de SLA"
-            : "⚠️ Aviso de SLA",
+        title: tituloDoAlerta(alertType),
         description: message,
         variant: alertType === "critical" ? "destructive" : "default",
       });
     },
-    [config, permission, toast],
+    [config, avisarUsuario, toast],
   );
 
   // Poll for SLA changes instead of Realtime (tables removed from publication for security)
   useEffect(() => {
     if (!config.enabled) return;
+    // O painel do cabecalho monta este hook so para ler/gravar a configuracao:
+    // dois lacos de polling ao mesmo tempo duplicariam os alertas.
+    if (options.monitorar === false) return;
 
     let lastCheckedAt = new Date().toISOString();
 
@@ -376,7 +311,13 @@ export function useSLANotifications() {
     }, 60000); // Check every 60s
 
     return () => clearInterval(interval);
-  }, [config.enabled, checkEntregaSLA, checkColetaSLA, handleSLAAlert]);
+  }, [
+    config.enabled,
+    options.monitorar,
+    checkEntregaSLA,
+    checkColetaSLA,
+    handleSLAAlert,
+  ]);
 
   // Clear processed IDs periodically (every hour)
   useEffect(() => {
