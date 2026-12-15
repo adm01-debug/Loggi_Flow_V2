@@ -29,6 +29,7 @@ vi.mock("@/integrations/supabase/client", async () => {
             nome_fantasia: "Rodo Teste",
             credentials: {},
             regioes_atendidas: [],
+            prazo_medio_dias: 3,
             non_api_config: null,
             deleted_at: null,
           },
@@ -62,6 +63,9 @@ vi.mock("@/integrations/supabase/client", async () => {
 });
 
 vi.mock("sonner", () => ({ toast: toastMock }));
+vi.mock("@/hooks/auth/useAuth", () => ({
+  useAuth: () => ({ isAdmin: true, user: { id: "u-1" }, roles: ["admin"] }),
+}));
 vi.mock("@/components/layout/MainLayout", () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>

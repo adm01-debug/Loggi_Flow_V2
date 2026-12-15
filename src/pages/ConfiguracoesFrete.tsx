@@ -512,6 +512,41 @@ export default function FreightConfig() {
                       </TabsList>
 
                       <TabsContent value="credenciais" className="space-y-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="prazo-medio">Prazo médio (dias)</Label>
+                          <div className="flex gap-2">
+                            <Input
+                              id="prazo-medio"
+                              type="number"
+                              min="0"
+                              max="120"
+                              defaultValue={
+                                selectedCarrier.prazo_medio_dias ?? ""
+                              }
+                              key={`prazo-${selectedCarrier.id}`}
+                            />
+                            <Button
+                              variant="outline"
+                              onClick={() => {
+                                const campo = document.getElementById(
+                                  "prazo-medio",
+                                ) as HTMLInputElement | null;
+                                const bruto = campo?.value?.trim() ?? "";
+                                const prazo = bruto === "" ? null : Number(bruto);
+                                if (prazo !== null && (!Number.isFinite(prazo) || prazo < 0)) {
+                                  toast.error("Informe um prazo em dias válido.");
+                                  return;
+                                }
+                                updateCarrier.mutate({
+                                  id: selectedCarrier.id,
+                                  prazo_medio_dias: prazo,
+                                });
+                              }}
+                            >
+                              Salvar prazo
+                            </Button>
+                          </div>
+                        </div>
                         <CredenciaisTransportadora
                           transportadoraId={selectedCarrier.id}
                           transportadoraNome={selectedCarrier.nome_fantasia}
