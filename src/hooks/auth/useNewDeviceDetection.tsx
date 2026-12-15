@@ -139,9 +139,8 @@ export function useNewDeviceDetection() {
 
       // If not first device, send email alert
       if (!isFirstDevice) {
-        const { error: emailError } = await supabase.functions.invoke(
-          "new-device-alert",
-          {
+        const { data: respostaAlerta, error: emailError } =
+          await supabase.functions.invoke("new-device-alert", {
             headers: { Authorization: `Bearer ${accessToken ?? ""}` },
             body: {
               device_info: {
@@ -152,12 +151,17 @@ export function useNewDeviceDetection() {
               },
               login_time: new Date().toISOString(),
             },
-          },
-        );
+          });
 
         if (!emailError) {
+          // A edge devolve email_sent=false quando o provedor recusa o envio.
+          const enviado =
+            (respostaAlerta as { email_sent?: boolean } | null)?.email_sent ===
+            true;
           toast.info("Novo dispositivo detectado", {
-            description: "Um email de alerta foi enviado para sua conta.",
+            description: enviado
+              ? "Um email de alerta foi enviado para sua conta."
+              : "Não foi possível enviar o email de alerta para sua conta.",
           });
         }
       }
