@@ -68,7 +68,7 @@ export function CredenciaisTransportadora({
       );
     },
     onError: (e: unknown) =>
-      toast.error(`Não foi possível gravar a credencial: ${textoDeFalha(e)}`),
+      toast.error(textoDeFalha("gravar a credencial", e)),
   });
 
   if (!isAdmin) {
