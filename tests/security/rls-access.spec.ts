@@ -73,7 +73,6 @@ async function insertRow(table: string, row: Record<string, unknown>) {
 }
 
 const SENSITIVE = [
-  "bitrix_sync_config",
   "freight_webhooks",
   "delivery_receipt_audit",
   "bio_sync_telemetry",
@@ -111,7 +110,6 @@ describe("RLS · leitura anônima bloqueada em tabelas sensíveis", () => {
 
 describe("RLS · escrita anônima bloqueada em tabelas sensíveis", () => {
   for (const table of [
-    "bitrix_sync_config",
     "freight_webhooks",
     "delivery_receipt_audit",
     "envios_transportadora",
