@@ -14,10 +14,22 @@ export const PROJETO = "loggi_flow";
 export const TEXTO_MAX = 4096;
 const TIMEOUT_MS = 10_000;
 
+/**
+ * Destino aceito pela porta unica. Aviso INTERNO (colaborador e grupo de
+ * trabalho) usa identificador: colaborador pelo id/e-mail no DP, grupo pela
+ * chave cadastrada no Zapp — a porta recusa telefone e JID cru (mural
+ * 2026-12-15, regra 1).
+ *
+ * `{ telefone }` existe so para cliente/transportadora, que ainda nao tem
+ * contrato com o Zapp: essas acoes ficam fechadas por flag em
+ * `avisoAoCliente.ts` e este destino so chega a porta quando o contrato de
+ * mensagem a cliente existir.
+ */
 export type Destino =
-  | { telefone: string }
+  | { colaboradorId: string }
+  | { emailColaborador: string }
   | { grupoKey: string }
-  | { grupoJid: string };
+  | { telefone: string };
 
 export interface ResultadoZapp {
   ok: boolean;
@@ -29,8 +41,8 @@ export interface ResultadoZapp {
 
 /**
  * Telefone entregavel: so digitos em E.164. Numero local de 10 ou 11 digitos
- * ganha o DDI 55 — a porta tambem normaliza, mas mandar cru reduz a chance de
- * dois formatos para o mesmo colaborador no registro de envio.
+ * ganha o DDI 55. Usado apenas no caminho cliente/transportadora, que ainda nao
+ * tem contrato com o Zapp.
  */
 export function telefoneEntregavel(bruto: string | null | undefined): string | null {
   if (!bruto) return null;
@@ -40,14 +52,26 @@ export function telefoneEntregavel(bruto: string | null | undefined): string | n
 }
 
 /**
- * Destino de uma string vinda de secret: JID de grupo (`...@g.us`) vira grupo;
- * qualquer outra coisa e tentada como telefone.
+ * Colaborador por id ou e-mail: a porta identifica a pessoa no DP. Id e tratado
+ * como opaco (o DP decide o formato); o e-mail precisa ter cara de e-mail.
  */
-export function destinoDe(bruto: string): Destino | null {
-  const limpo = bruto.trim();
-  if (limpo.endsWith("@g.us")) return { grupoJid: limpo };
-  const telefone = telefoneEntregavel(limpo);
-  return telefone === null ? null : { telefone };
+export function colaboradorEntregavel(
+  entrada: { id?: string | null; email?: string | null },
+): Destino | null {
+  const id = (entrada.id ?? "").trim();
+  if (id !== "") return { colaboradorId: id };
+  const email = (entrada.email ?? "").trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? { emailColaborador: email } : null;
+}
+
+/**
+ * Chave de grupo de trabalho cadastrada no Zapp (`group_keys`). JID cru
+ * (`...@g.us`) e recusado: a porta resolve o grupo pela chave, nao pelo JID.
+ */
+export function grupoPorChave(bruto: string | null | undefined): Destino | null {
+  const limpo = (bruto ?? "").trim();
+  if (limpo === "" || limpo.includes("@")) return null;
+  return { grupoKey: limpo };
 }
 
 /**
@@ -77,13 +101,24 @@ export function corpoDoEnvio(
   requestId: string,
 ): Record<string, unknown> {
   const base = { action: "send", project: PROJETO, text: texto, request_id: requestId };
-  if ("telefone" in destino) {
-    return { ...base, audience: "collaborator", recipients: [{ phone: destino.telefone }] };
+  if ("colaboradorId" in destino) {
+    return {
+      ...base,
+      audience: "collaborator",
+      recipients: [{ collaborator_id: destino.colaboradorId }],
+    };
   }
-  if ("grupoJid" in destino) {
-    return { ...base, audience: "group", group_jids: [destino.grupoJid] };
+  if ("emailColaborador" in destino) {
+    return {
+      ...base,
+      audience: "collaborator",
+      recipients: [{ email: destino.emailColaborador }],
+    };
   }
-  return { ...base, audience: "group", group_keys: [destino.grupoKey] };
+  if ("grupoKey" in destino) {
+    return { ...base, audience: "group", group_keys: [destino.grupoKey] };
+  }
+  return { ...base, audience: "client", recipients: [{ phone: destino.telefone }] };
 }
 
 export interface OpcoesEnvio {
@@ -107,6 +142,15 @@ export async function enviarPeloZapp(
 
   const limpo = texto.trim();
   if (limpo.length === 0 || limpo.length > TEXTO_MAX) return { ok: false, motivo: "texto_invalido" };
+  if ("colaboradorId" in destino && destino.colaboradorId.trim() === "") {
+    return { ok: false, motivo: "destino_invalido" };
+  }
+  if ("emailColaborador" in destino && colaboradorEntregavel({ email: destino.emailColaborador }) === null) {
+    return { ok: false, motivo: "destino_invalido" };
+  }
+  if ("grupoKey" in destino && grupoPorChave(destino.grupoKey) === null) {
+    return { ok: false, motivo: "destino_invalido" };
+  }
   if ("telefone" in destino && telefoneEntregavel(destino.telefone) === null) {
     return { ok: false, motivo: "telefone_invalido" };
   }

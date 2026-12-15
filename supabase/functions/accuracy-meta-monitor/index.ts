@@ -252,6 +252,7 @@ export const handler = async (req: Request): Promise<Response> => {
           "whatsapp-notification",
           {
             action: "send_custom",
+            destinatario: "interno",
             phone: whatsappTarget,
             template: "accuracy_meta_alert",
             variables: {

@@ -1,9 +1,10 @@
 import {
   configuracaoZapp,
-  destinoDe,
   enviarPeloZapp,
+  telefoneEntregavel,
   type Destino,
 } from "../_shared/zappMensagens.ts";
+import { destinosInternos } from "../_shared/zappAvisoInterno.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log } from "../_shared/logger.ts";
@@ -29,6 +30,11 @@ import {
   mensagemDoMarco,
   type MarcoDoCliente,
 } from "../_shared/marcosDoCliente.ts";
+import {
+  destinatarioDaAcao,
+  janelaDoDia,
+  requestIdEstavel,
+} from "../_shared/avisoAoCliente.ts";
 
 const MARCOS_VALIDOS: readonly MarcoDoCliente[] = [
   "coletado",
@@ -52,10 +58,18 @@ interface WhatsAppRequest {
     | "send_custom"
     | "send_internal_alert";
   /**
-   * Obrigatorio, exceto em `send_carrier_pickup_alert` (numero vem da flag) e em
-   * `send_internal_alert` (destino vem do secret).
+   * Telefone do destinatario. So vale para quem a porta unica ainda nao
+   * endereca por identificador (cliente e transportadora, fechados por flag).
+   * Aviso interno (colaborador e grupo de trabalho) vem de secret, por id/e-mail
+   * no DP e por chave de grupo — nunca por telefone.
    */
   phone?: string;
+  /**
+   * Quem a acao endereca, para o unico nome ambiguo do canal: `send_custom`
+   * serve ao prazo do cliente e ao alerta interno do gestor. Sem declaracao, a
+   * acao e tratada como cliente (falha fechado).
+   */
+  destinatario?: "interno" | "cliente" | "transportadora";
   entrega_id?: string;
   coleta_id?: string;
   /** Etapa 165: marco do cliente (`send_status_marco`). */
@@ -677,14 +691,11 @@ serve(async (req) => {
 
       case "send_internal_alert": {
         // Canal unico de aviso aos colaboradores da Promo Brindes, operado pelo
-        // WhatsApp da empresa (o mesmo numero do Zapp Web V2). Vai para o
-        // contato operacional e para todos os grupos de trabalho configurados,
-        // sem exigir `phone` no chamador.
+        // WhatsApp da empresa (o mesmo numero do Zapp Web V2). Vai para os
+        // colaboradores e para todos os grupos de trabalho configurados, sem
+        // exigir `phone`: o destino e identificador do DP/chave de grupo.
         templateName = body.template || "alerta_interno";
         message = body.variables?.message || "Alerta do LogiFlow";
-        if (body.phone) {
-          normalizedPhone = normalizeDestino(body.phone);
-        }
         break;
       }
 
@@ -701,7 +712,33 @@ serve(async (req) => {
         );
     }
 
-    if (!normalizedPhone && body.action !== "send_internal_alert") {
+    // A porta unica do Zapp endereca colaborador (id/e-mail no DP) e grupo de
+    // trabalho (chave cadastrada). Cliente final e transportadora ainda nao tem
+    // contrato de mensagem la: os dois RECUSAM sempre, sem depender de flag —
+    // com a flag ligada o codigo antigo mandava `audience:"client"` com telefone
+    // para a mesma porta de colaborador, que nao endereca esse destinatario
+    // (CORRIGIR do coordenador em 15/12). Ligar so quando o contrato existir.
+    const destinatario = destinatarioDaAcao(body.action, body.destinatario);
+    if (destinatario === "cliente" || destinatario === "transportadora") {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: destinatario === "cliente"
+            ? "mensagem_ao_cliente_desligada"
+            : "mensagem_a_transportadora_desligada",
+          detalhe:
+            `A porta unica do Zapp nao endereca ${destinatario}: falta o ` +
+            `contrato de mensagem. O canal de colaborador nao pode ser usado.`,
+        }),
+        {
+          status: 409,
+          headers: { ...headers, "Content-Type": "application/json" },
+        },
+      );
+    }
+
+    const telefone = telefoneEntregavel(normalizedPhone);
+    if (destinatario !== "interno" && !telefone) {
       return new Response(
         JSON.stringify({ success: false, error: "Phone number is required" }),
         {
@@ -711,20 +748,21 @@ serve(async (req) => {
       );
     }
 
-    const destinosBrutos = body.action === "send_internal_alert"
-      ? [...new Set([...(normalizedPhone ? [normalizedPhone] : []), ...destinosDoAviso()])]
-      : normalizedPhone
-      ? [normalizedPhone]
+    // Destino interno vem por identificador (colaborador do DP, grupo do Zapp),
+    // nunca por numero guardado aqui; cliente e transportadora seguem por
+    // telefone operacional enquanto nao houver contrato.
+    const destinos: Destino[] = destinatario === "interno"
+      ? destinosInternos((nome) => Deno.env.get(nome))
+      : telefone
+      ? [{ telefone }]
       : [];
-    const destinos: Destino[] = destinosBrutos
-      .map((bruto) => destinoDe(bruto))
-      .filter((destino): destino is Destino => destino !== null);
     if (destinos.length === 0) {
       return new Response(
         JSON.stringify({
           success: false,
-          error:
-            "Nenhum destino configurado (WHATSAPP_INTERNO_DESTINO, WHATSAPP_OPERACIONAL_EXPEDICAO ou WHATSAPP_INTERNO_GRUPOS)",
+          error: destinatario === "interno"
+            ? "Nenhum destino interno configurado (WHATSAPP_INTERNO_COLABORADORES ou ZAPP_GRUPOS_INTERNOS)"
+            : "Numero do destinatario nao configurado",
         }),
         {
           status: 503,
@@ -736,25 +774,56 @@ serve(async (req) => {
     // Envio pela porta unica do Zapp: registro, idempotencia e auditoria do
     // envio ficam la. Nome do destino e motivo da falha entram no log; telefone
     // completo nao.
+    //
+    // Aviso recorrente (alerta de atraso, normalizacao, interno) muda de texto a
+    // cada ciclo: o id estavel leva a janela do dia para o alerta de hoje nao ser
+    // suprimido como duplicata do de ontem.
+    const janela = destinatario === "interno"
+      ? janelaDoDia()
+      : null;
     let entregues = 0;
-    const falhas: { alvo: "contato" | "grupo"; indice: number; motivo: string }[] = [];
+    let duplicados = 0;
+    const falhas: {
+      alvo: "colaborador" | "grupo" | "telefone";
+      indice: number;
+      motivo: string;
+    }[] = [];
     for (let indice = 0; indice < destinos.length; indice++) {
       const destino = destinos[indice];
-      const resultado = await enviarPeloZapp(destino, message);
+      const alvo = "grupoKey" in destino
+        ? "grupo"
+        : "telefone" in destino
+        ? "telefone"
+        : "colaborador";
+      // `request_id` estavel pelo fato: retentativa do cron nao duplica, mas
+      // situacao nova (risco -> atraso) vira id novo e nao e suprimida.
+      const resultado = await enviarPeloZapp(destino, message, {
+        requestId: requestIdEstavel({
+          acao: body.action,
+          referencia: body.entrega_id ?? body.coleta_id ?? null,
+          template: templateName,
+          texto: message,
+          indice,
+          janela,
+        }),
+      });
       if (resultado.ok) {
-        entregues += resultado.entregues ?? 1;
+        // Duplicata nao e falha: a porta ja tem a mensagem, o que evita o cron
+        // repetir o mesmo alerta a cada rodada.
+        if (resultado.duplicado) duplicados += 1;
+        else entregues += resultado.entregues ?? 1;
         continue;
       }
       const motivo = resultado.motivo ?? resultado.aguardando ?? "falha";
-      falhas.push({ alvo: "telefone" in destino ? "contato" : "grupo", indice, motivo });
+      falhas.push({ alvo, indice, motivo });
       log.warn("whatsapp-notification: destino recusou o aviso", {
-        alvo: "telefone" in destino ? "contato" : "grupo",
+        alvo,
         indice,
         motivo,
       });
     }
 
-    if (entregues === 0) {
+    if (entregues === 0 && duplicados === 0) {
       return new Response(
         JSON.stringify({
           success: false,
@@ -842,7 +911,8 @@ serve(async (req) => {
       record_id: body.entrega_id || body.coleta_id || "custom",
       action: "SEND",
       new_data: {
-        phone: normalizedPhone,
+        destinatario,
+        telefone_informado: telefone !== null,
         template: templateName,
         action: body.action,
       },
@@ -852,8 +922,10 @@ serve(async (req) => {
       JSON.stringify({
         success: true,
         canal: "zapp",
+        destinatario,
         destinos: destinos.length,
         entregues,
+        duplicados,
         falhas,
       }),
       { headers: { ...headers, "Content-Type": "application/json" } },
@@ -892,30 +964,6 @@ export function normalizeDestino(destino: string): string {
 }
 
 /** Lista separada por virgula, ponto-e-virgula ou espaco, sem vazios. */
-function listaDeDestinos(bruto: string | undefined): string[] {
-  if (!bruto) return [];
-  return bruto
-    .split(/[,;\s]+/)
-    .map((d) => d.trim())
-    .filter((d) => d !== "");
-}
-
-/**
- * Destinos do aviso interno, sem repetir e numa ordem determinada: contato
- * operacional primeiro, grupos depois. `WHATSAPP_INTERNO_DESTINO` e o numero
- * dos colaboradores; `WHATSAPP_OPERACIONAL_EXPEDICAO` continua valendo como
- * destino para nao derrubar quem ja configurou.
- */
-export function destinosDoAviso(): string[] {
-  const contatos = [
-    ...listaDeDestinos(Deno.env.get("WHATSAPP_INTERNO_DESTINO")),
-    ...listaDeDestinos(Deno.env.get("WHATSAPP_OPERACIONAL_EXPEDICAO")),
-  ].map(normalizeDestino);
-  const grupos = listaDeDestinos(Deno.env.get("WHATSAPP_INTERNO_GRUPOS"))
-    .map(normalizeDestino);
-  return [...new Set([...contatos, ...grupos])];
-}
-
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return "N/A";
   try {
