@@ -34,6 +34,7 @@ type EntregaStatus = Database["public"]["Enums"]["entrega_status"];
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { EmptyStateGuide } from "@/components/common/EmptyStateGuide";
 import { ExpeditionDetailsDialog } from "@/components/shipping/ExpeditionDetailsDialog";
+import { situacaoPrazo } from "@/lib/prazoDespacho";
 import { useAudioFeedback } from "@/hooks/notifications/useAudioFeedback";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useRuleTriggers } from "@/hooks/logistics/useRuleTriggers";
@@ -57,6 +58,17 @@ interface Despacho {
   link_rastreamento?: string | null;
   version: number;
   created_at: string;
+  valor_frete?: number | null;
+  peso_kg?: number | null;
+  transportadora_id?: string | null;
+  despacho_limite?: string | null;
+  despacho_limite_sugerido?: string | null;
+  despacho_limite_confirmado_em?: string | null;
+  despacho_limite_motivo?: string | null;
+  entrega_prometida_ate?: string | null;
+  prazo_iniciado_em?: string | null;
+  prioridade_prazo?: string | null;
+  dias_uteis_prometidos?: number | null;
 }
 
 const filterConfig: FilterConfig<Despacho> = {
@@ -101,6 +113,13 @@ const statusConfig: Record<
   },
 };
 
+/** Cor do selo de despacho-limite no card (verde confirmado, ambar a confirmar, vermelho vencido). */
+const CORES_PRAZO: Record<string, string> = {
+  vencido: "bg-red-500/15 text-red-400 border-red-500/30",
+  pendente: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  confirmado: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+};
+
 /**
  * Proximo destino de avanco automatico. Retorna so quando existe exatamente um
  * destino valido: em bifurcacao (ex.: saiu_entrega -> entregue|ocorrencia) quem
@@ -132,7 +151,7 @@ export default function Despachos() {
       const { data, error } = await supabase
         .from("entregas")
         .select(
-          "id, numero_entrega, status, nf_remessa, box_alocado, tags, version, link_rastreamento, endereco_entrega, created_at, cliente:clientes(razao_social, nome_fantasia), transportadora:transportadoras(nome_fantasia)",
+          "id, numero_entrega, status, nf_remessa, box_alocado, tags, version, link_rastreamento, endereco_entrega, created_at, valor_frete, peso_kg, transportadora_id, despacho_limite, despacho_limite_sugerido, despacho_limite_confirmado_em, despacho_limite_motivo, entrega_prometida_ate, prazo_iniciado_em, prioridade_prazo, dias_uteis_prometidos, cliente:clientes(razao_social, nome_fantasia), transportadora:transportadoras(nome_fantasia)",
         )
         .in("status", [
           "pronto_despacho",
@@ -164,6 +183,22 @@ export default function Despachos() {
         link_rastreamento: d.link_rastreamento as string | null,
         version: d.version as number,
         created_at: d.created_at as string,
+        valor_frete: (d.valor_frete as number | null) ?? null,
+        peso_kg: (d.peso_kg as number | null) ?? null,
+        transportadora_id: (d.transportadora_id as string | null) ?? null,
+        despacho_limite: (d.despacho_limite as string | null) ?? null,
+        despacho_limite_sugerido:
+          (d.despacho_limite_sugerido as string | null) ?? null,
+        despacho_limite_confirmado_em:
+          (d.despacho_limite_confirmado_em as string | null) ?? null,
+        despacho_limite_motivo:
+          (d.despacho_limite_motivo as string | null) ?? null,
+        entrega_prometida_ate:
+          (d.entrega_prometida_ate as string | null) ?? null,
+        prazo_iniciado_em: (d.prazo_iniciado_em as string | null) ?? null,
+        prioridade_prazo: (d.prioridade_prazo as string | null) ?? null,
+        dias_uteis_prometidos:
+          (d.dias_uteis_prometidos as number | null) ?? null,
       })) as Despacho[];
     },
   });
@@ -529,6 +564,24 @@ export default function Despachos() {
                             <span className="text-[10px] font-black text-white/30 uppercase tracking-widest flex items-center gap-1">
                               <LayoutGrid className="w-3 h-3" /> BOX_
                               {item.box_alocado}
+                            </span>
+                          )}
+                          {situacaoPrazo(item, item.status) !== "sem_prazo" && (
+                            <span
+                              className={cn(
+                                "ml-auto flex items-center gap-1 px-2 py-0.5 rounded-md border text-[9px] font-black uppercase tracking-tight",
+                                CORES_PRAZO[situacaoPrazo(item, item.status)] ??
+                                  "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+                              )}
+                              title={`Despacho-limite: ${item.despacho_limite ?? item.despacho_limite_sugerido}`}
+                            >
+                              <Clock className="w-2.5 h-2.5" />
+                              {new Date(
+                                `${item.despacho_limite ?? item.despacho_limite_sugerido}T12:00:00`,
+                              ).toLocaleDateString("pt-BR", {
+                                day: "2-digit",
+                                month: "2-digit",
+                              })}
                             </span>
                           )}
                         </div>
