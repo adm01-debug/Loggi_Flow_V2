@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Settings2,
+  Smartphone,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useSLANotifications } from "@/hooks/logistics/useSLANotifications";
+import { usePushNotifications } from "@/hooks/notifications/usePushNotifications";
 
 export function SLANotificationSettings() {
   const [open, setOpen] = useState(false);
@@ -27,6 +29,8 @@ export function SLANotificationSettings() {
   // montado no app inteiro. Aqui so lemos e gravamos a configuracao.
   const { permission, config, setConfig, requestPermission, isSupported } =
     useSLANotifications({ monitorar: false });
+  const { subscribe: inscreverPush, isSubscribed: pushInscrito } =
+    usePushNotifications();
 
   if (!isSupported) {
     return null;
@@ -34,6 +38,18 @@ export function SLANotificationSettings() {
 
   const handleRequestPermission = async () => {
     await requestPermission();
+  };
+
+  // Ligar "Alerta no celular" so vale com uma inscricao push gravada no banco:
+  // sem `push_subscriptions` o `push-send` nao tem para quem enviar e o alerta
+  // morre no servidor.
+  const handlePushChange = async (ativado: boolean) => {
+    if (!ativado) {
+      setConfig({ ...config, pushEnabled: false });
+      return;
+    }
+    const inscrito = await inscreverPush();
+    setConfig({ ...config, pushEnabled: inscrito });
   };
 
   return (
@@ -169,6 +185,21 @@ export function SLANotificationSettings() {
                       onCheckedChange={(checked) =>
                         setConfig({ ...config, warningAlerts: checked })
                       }
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <Label
+                      htmlFor="push-enabled"
+                      className="flex items-center gap-2"
+                    >
+                      <Smartphone className="w-4 h-4 text-info" />
+                      Alerta no celular
+                    </Label>
+                    <Switch
+                      id="push-enabled"
+                      checked={config.pushEnabled}
+                      onCheckedChange={handlePushChange}
                     />
                   </div>
 
