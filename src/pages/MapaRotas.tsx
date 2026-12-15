@@ -49,6 +49,7 @@ interface DeliveryPoint {
   status: string;
   lat?: number;
   lng?: number;
+  geocoded?: boolean;
   order: number;
 }
 
@@ -204,6 +205,7 @@ export default function MapaRotas() {
         status: r.status,
         lat: r.coordinates?.lat ?? r.latitude ?? undefined,
         lng: r.coordinates?.lng ?? r.longitude ?? undefined,
+        geocoded: r.geocoded,
         order: i + 1,
       })),
     [routes],
@@ -319,9 +321,13 @@ export default function MapaRotas() {
           color: getStatusColor(p.status),
           // Balão com endereco e status da entrega. O stub `UNIT_<n>` que
           // sobrescrevia o popup padrao mostrava so o indice da linha.
+          // Ficha #46: pino sem coordenada persistida fica no centro do estado
+          // (`geocoded:false` em useDeliveryRoutes) — o balão precisa dizer que
+          // a posição é aproximada, senão o pino parece o endereço real.
           popupHTML: `<div style="padding:14px;background:#000;border-radius:18px;border:1px solid rgba(255,255,255,0.1);box-shadow:0 16px 32px rgba(0,0,0,0.8);max-width:240px;">
             <div style="font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:${getStatusColor(p.status)}">${escapeHtml(getStatusLabel(p.status))}</div>
             <div style="font-size:12px;font-weight:700;color:#fff;margin-top:6px;line-height:1.4">${escapeHtml(p.address || "Endereco nao informado")}</div>
+            ${p.geocoded ? "" : `<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#f59e0b;margin-top:6px">Posição aproximada — endereço ainda não localizado</div>`}
           </div>`,
         })),
     [filteredData],
