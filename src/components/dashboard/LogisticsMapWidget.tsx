@@ -1147,14 +1147,6 @@ export function LogisticsMapWidget() {
               {selectedShipment && (
                 <MissionDetail
                   shipment={selectedShipment}
-                  onOpenBitrix={() => {
-                    toast.info("Sincronizando com Bitrix24...");
-                    window.open(
-                      "https://bitrix24.com",
-                      "_blank",
-                      "noopener,noreferrer",
-                    );
-                  }}
                 />
               )}
             </div>

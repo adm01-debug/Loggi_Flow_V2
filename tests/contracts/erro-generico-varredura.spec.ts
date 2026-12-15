@@ -12,11 +12,6 @@ const CASOS = [
     corpo: 'JSON.stringify({ success: false, error: "INTERNAL_ERROR" })',
   },
   {
-    fn: "bitrix24-integration",
-    status: 500,
-    corpo: 'JSON.stringify({ success: false, error: "INTERNAL_ERROR" })',
-  },
-  {
     fn: "predict-delays",
     status: 500,
     corpo: 'JSON.stringify({ success: false, message: "INTERNAL_ERROR" })',
@@ -116,7 +111,6 @@ describe("etapa 178: nenhuma funcao devolve a mensagem interna do erro", () => {
 
   it("as chaves de estado consumidas por quem chama continuam no corpo", () => {
     expect(fonte("whatsapp-notification")).toContain("success: false, error:");
-    expect(fonte("bitrix24-integration")).toContain("success: false, error:");
     expect(fonte("predict-delays")).toContain("success: false, message:");
     expect(fonte("accuracy-weekly-digest")).toContain("ok: false,");
   });

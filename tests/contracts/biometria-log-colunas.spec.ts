@@ -16,7 +16,7 @@ const fix = readFileSync(join(dirMigrations, CORRECAO), "utf8");
 const COLUNAS_INEXISTENTES = ["module", "level"];
 
 describe("log_biometric_anomaly: grava nas colunas que existem", () => {
-  it("a correcao usa type='crit', que e o que o trigger do Bitrix le", () => {
+  it("a correcao usa type='crit', valor aceito pelo CHECK da coluna", () => {
     expect(fix).toContain("INSERT INTO public.nexus_tactical_logs");
     expect(fix).toContain("type,");
     expect(fix).toContain("'crit'");

@@ -69,7 +69,6 @@ export const telas = {
   GestaoWebhooks: lazy(() => import("../pages/GestaoWebhooks")),
   ImportacaoMassa: lazy(() => import("../pages/ImportacaoMassa")),
   Index: lazy(() => import("../pages/Index")),
-  IntegracaoBitrix: lazy(() => import("../pages/IntegracaoBitrix")),
   IntegracoesTransportadoras: lazy(
     () => import("../pages/IntegracoesTransportadoras"),
   ),
@@ -203,7 +202,6 @@ export const rotasComElemento: ElementoDaRota[] = [
   { path: "/limite-requisicoes", tipo: "admin", alvo: "RateLimitDashboard" },
   { path: "/admin/telemetria", tipo: "admin", alvo: "AdminTelemetria" },
   { path: "/webhooks", tipo: "admin", alvo: "GestaoWebhooks" },
-  { path: "/bitrix24", tipo: "admin", alvo: "IntegracaoBitrix" },
   { path: "/admin/adr", tipo: "admin", alvo: "AdminADR" },
   { path: "/admin/saude-banco", tipo: "admin", alvo: "AdminDbHealth" },
   { path: "/admin/portao-qualidade", tipo: "admin", alvo: "AdminQualityGate" },

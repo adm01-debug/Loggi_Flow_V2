@@ -16,7 +16,7 @@ const FUNCOES: Record<string, number> = {
   // +4: aviso de reagendamento (etapa 166): 400 sem entrega_id, 404 sem
   // entrega, 200 quando o teto de avisos por envio ja estourou e 409 sem data
   // nova valida.
-  "whatsapp-notification": 32, // +1: 401 do requireUser (07-06) / +1: 429 do rate limit (07-09) / +3: aviso de coleta a transportadora (etapa 085 item 2) / +3: acoes send_reschedule_notice e send_status_marco (etapa 166)
+  "whatsapp-notification": 33, // +1: 401 do requireUser (07-06) / +1: 429 do rate limit (07-09) / +3: aviso de coleta a transportadora (etapa 085 item 2) / +3: acoes send_reschedule_notice e send_status_marco (etapa 166) / +1: canal interno send_internal_alert (503 sem destino configurado)
   "push-send": 12, // +2: as duas respostas da acao public-key (ficha 05-06)
   "new-device-alert": 5, // +1: o 429 do rate limit (07-09)
   "send-password-reset": 11, // +1: o 429 do rate limit (07-09)
@@ -26,11 +26,6 @@ const FUNCOES: Record<string, number> = {
   "log-login-attempt": 4, // +1: o 429 do rate limit (07-09)
   "log-security-event": 6,
   "check-password-breach": 6, // +1: o 429 do rate limit (07-09)
-  // test-connection passou a explicar a falha do webhook (inalcancavel, corpo nao-JSON
-  // e HTTP sem detalhe): 3 respostas novas, todas com os headers resolvidos.
-  // +3: o webhook do Bitrix (ficha 05-01 item 2): 400 sem dados, 503 sem
-  // application_token e 401 de assinatura — todas com os headers resolvidos.
-  "bitrix24-integration": 29, // +4: fila PENDING_ALERT consumida (05-01 item 5)
   "execute-protocol": 4, // -1: os dois 401 viraram um, com requireRole (07-06)
   "ingest-biosync": 5, // guard de papel (etapa 073) acrescentou 1 resposta
   "ocr-receipt-processor": 5, // +1: 401 do requireUser (07-06)

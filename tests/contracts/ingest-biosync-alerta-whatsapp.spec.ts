@@ -6,52 +6,53 @@ const EDGE = join(process.cwd(), "supabase/functions/ingest-biosync/index.ts");
 const src = readFileSync(EDGE, "utf8");
 
 function trechoDoAlerta(): string {
-  const inicio = src.indexOf('await invokeFunction("bitrix24-integration"');
+  const inicio = src.indexOf('await invokeFunction("whatsapp-notification"');
   expect(inicio).toBeGreaterThan(-1);
   const fim = src.indexOf("if (!aviso.ok)", inicio);
   expect(fim).toBeGreaterThan(inicio);
   return src.slice(inicio, src.indexOf("}", fim) + 1);
 }
 
-describe("ingest-biosync: aviso crítico ao Bitrix24", () => {
+describe("ingest-biosync: aviso crítico pelo WhatsApp interno (Zapp Web V2)", () => {
   it("usa o helper com tempo limite e não tem fetch cru", () => {
     expect(src).not.toMatch(/await fetch\(/);
     expect(src).toContain(
       'import { invokeFunction } from "../_shared/invokeFunction.ts";',
     );
     expect(trechoDoAlerta()).toContain(
-      'await invokeFunction("bitrix24-integration", {',
+      'await invokeFunction("whatsapp-notification", {',
     );
   });
 
-  it("mantém o corpo que o CRM já recebia", () => {
+  it("não depende mais do Bitrix24", () => {
+    expect(src).not.toMatch(/bitrix/i);
+  });
+
+  it("manda o batimento crítico pelo canal interno", () => {
     const trecho = trechoDoAlerta();
-    expect(trecho).toContain('action: "notify_alert"');
-    expect(trecho).toContain("CRITICAL HEART RATE DETECTED: ${heart_rate} BPM");
-    expect(trecho).toContain('severity: "crit"');
-    expect(trecho).toContain("vehicle_id,");
-    expect(trecho).toContain("driver_id,");
+    expect(trecho).toContain('action: "send_internal_alert"');
+    expect(trecho).toContain('template: "biometria_critica"');
+    expect(trecho).toContain("BPM: *${heart_rate}*");
+    expect(trecho).toContain("Veículo: *${vehicle_id}*");
+    expect(trecho).toContain("Motorista: *${driver_id || \"N/A\"}*");
   });
 
-  it("falha do CRM só registra o motivo, sem lançar e sem batimento no log", () => {
+  it("falha do envio só registra o motivo, sem lançar e sem batimento no log", () => {
     expect(src).toMatch(
-      /if \(!aviso\.ok\) \{\s*log\.error\("Failed to notify Bitrix24:", \{ reason: aviso\.reason \}\);\s*\}/,
+      /if \(!aviso\.ok\) \{\s*log\.error\("Failed to send critical biometry alert:", \{\s*reason: aviso\.reason,\s*\}\);\s*\}/,
     );
-    expect(src).not.toContain("Failed to notify Bitrix24: ${heart_rate}");
-    expect(src).not.toContain(
-      'log.error("Failed to notify Bitrix24:", heart_rate',
-    );
+    expect(src).not.toContain("Failed to send critical biometry alert: ${heart_rate}");
   });
 
   it("a resposta de sucesso continua sendo a telemetria gravada", () => {
-    const posAlerta = src.indexOf('invokeFunction("bitrix24-integration"');
+    const posAlerta = src.indexOf('invokeFunction("whatsapp-notification"');
     const posResposta = src.indexOf(
       "return new Response(JSON.stringify(telemetry)",
     );
     expect(posResposta).toBeGreaterThan(posAlerta);
     const entreAlertaEResposta = src.slice(posAlerta, posResposta);
     expect(entreAlertaEResposta).toContain(
-      'log.error("Failed to notify Bitrix24:", { reason: aviso.reason });',
+      'log.error("Failed to send critical biometry alert:", {',
     );
     expect(entreAlertaEResposta).not.toContain("throw ");
   });

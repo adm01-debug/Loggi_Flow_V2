@@ -138,20 +138,22 @@ serve(async (req) => {
         event_time: new Date().toISOString()
       });
 
-      // 4. Proactive Bitrix24 Integration (only for critical)
+      // 4. Aviso interno aos colaboradores (WhatsApp da empresa / Zapp Web V2)
       if (severity === "crit") {
-        const aviso = await invokeFunction("bitrix24-integration", {
-          action: "notify_alert",
-          deal_data: {
-            message: `CRITICAL HEART RATE DETECTED: ${heart_rate} BPM`,
-            severity: "crit",
-            vehicle_id,
-            driver_id,
+        const aviso = await invokeFunction("whatsapp-notification", {
+          action: "send_internal_alert",
+          template: "biometria_critica",
+          variables: {
+            message:
+              `🚨 *LogiFlow — Batimento crítico*\n\n` +
+              `BPM: *${heart_rate}*\nVeículo: *${vehicle_id}*\nMotorista: *${driver_id || "N/A"}*`,
           },
         });
 
         if (!aviso.ok) {
-          log.error("Failed to notify Bitrix24:", { reason: aviso.reason });
+          log.error("Failed to send critical biometry alert:", {
+            reason: aviso.reason,
+          });
         }
       }
     }

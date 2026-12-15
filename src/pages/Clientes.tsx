@@ -555,7 +555,7 @@ export default function Clientes() {
                     </span>
                   </div>
                   <span className="text-[10px] font-black text-white/20 uppercase tracking-[0.5em]">
-                    CRM LOGÍSTICO • SYNC BITRIX24
+                    CRM LOGÍSTICO • ZAPP WEB
                   </span>
                 </div>
               </div>

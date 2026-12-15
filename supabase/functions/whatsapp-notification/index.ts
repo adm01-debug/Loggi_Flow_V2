@@ -1,4 +1,9 @@
-import { safeFetch } from "../_shared/safeFetch.ts";
+import {
+  configuracaoZapp,
+  destinoDe,
+  enviarPeloZapp,
+  type Destino,
+} from "../_shared/zappMensagens.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { log } from "../_shared/logger.ts";
@@ -44,8 +49,12 @@ interface WhatsAppRequest {
     | "send_delay_alert"
     | "send_normalization_alert"
     | "send_status_marco"
-    | "send_custom";
-  /** Obrigatorio, exceto em `send_carrier_pickup_alert` (numero vem da flag). */
+    | "send_custom"
+    | "send_internal_alert";
+  /**
+   * Obrigatorio, exceto em `send_carrier_pickup_alert` (numero vem da flag) e em
+   * `send_internal_alert` (destino vem do secret).
+   */
   phone?: string;
   entrega_id?: string;
   coleta_id?: string;
@@ -105,19 +114,18 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const evolutionApiUrl = Deno.env.get("EVOLUTION_API_URL");
-    const evolutionApiKey = Deno.env.get("EVOLUTION_API_KEY");
-    const evolutionInstance =
-      Deno.env.get("EVOLUTION_INSTANCE_NAME") || "PRINCIPAL";
-
-    if (!evolutionApiUrl || !evolutionApiKey) {
+    if (configuracaoZapp() === null) {
+      // A porta unica do ecossistema (`external-send-message`) nao esta
+      // configurada. Falha fechado: nao existe caminho alternativo para a
+      // Evolution — a instancia e do Zapp.
       return new Response(
         JSON.stringify({
           success: false,
-          error: "EVOLUTION_API_URL/EVOLUTION_API_KEY not configured",
+          error: "canal_zapp_nao_configurado",
+          detalhe: "Configure ZAPP_MENSAGENS_URL e ZAPP_MENSAGENS_SECRET.",
         }),
         {
-          status: 500,
+          status: 503,
           headers: { ...headers, "Content-Type": "application/json" },
         },
       );
@@ -129,7 +137,7 @@ serve(async (req) => {
     // Normalize phone number to Brazilian format. A acao de alerta a
     // transportadora (etapa 085) resolve o numero operacional no servidor, por
     // isso a exigencia de `phone` e feita depois do switch.
-    let normalizedPhone = body.phone ? normalizePhone(body.phone) : "";
+    let normalizedPhone = body.phone ? normalizeDestino(body.phone) : "";
 
     let message = "";
     let templateName = "";
@@ -543,7 +551,7 @@ serve(async (req) => {
             },
           );
         }
-        normalizedPhone = normalizePhone(numero);
+        normalizedPhone = normalizeDestino(numero);
 
         const agora = new Date();
         const hoje = `${agora.getFullYear()}-${
@@ -667,6 +675,19 @@ serve(async (req) => {
         break;
       }
 
+      case "send_internal_alert": {
+        // Canal unico de aviso aos colaboradores da Promo Brindes, operado pelo
+        // WhatsApp da empresa (o mesmo numero do Zapp Web V2). Vai para o
+        // contato operacional e para todos os grupos de trabalho configurados,
+        // sem exigir `phone` no chamador.
+        templateName = body.template || "alerta_interno";
+        message = body.variables?.message || "Alerta do LogiFlow";
+        if (body.phone) {
+          normalizedPhone = normalizeDestino(body.phone);
+        }
+        break;
+      }
+
       default:
         return new Response(
           JSON.stringify({
@@ -680,7 +701,7 @@ serve(async (req) => {
         );
     }
 
-    if (!normalizedPhone) {
+    if (!normalizedPhone && body.action !== "send_internal_alert") {
       return new Response(
         JSON.stringify({ success: false, error: "Phone number is required" }),
         {
@@ -690,31 +711,56 @@ serve(async (req) => {
       );
     }
 
-    // Send via Evolution API (EVO) — nosso próprio sistema WhatsApp
-    const evolutionResponse = await safeFetch(
-      `${evolutionApiUrl}/message/sendText/${evolutionInstance}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: evolutionApiKey,
-        },
-        body: JSON.stringify({
-          number: normalizedPhone,
-          text: message,
+    const destinosBrutos = body.action === "send_internal_alert"
+      ? [...new Set([...(normalizedPhone ? [normalizedPhone] : []), ...destinosDoAviso()])]
+      : normalizedPhone
+      ? [normalizedPhone]
+      : [];
+    const destinos: Destino[] = destinosBrutos
+      .map((bruto) => destinoDe(bruto))
+      .filter((destino): destino is Destino => destino !== null);
+    if (destinos.length === 0) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error:
+            "Nenhum destino configurado (WHATSAPP_INTERNO_DESTINO, WHATSAPP_OPERACIONAL_EXPEDICAO ou WHATSAPP_INTERNO_GRUPOS)",
         }),
-      },
-    );
+        {
+          status: 503,
+          headers: { ...headers, "Content-Type": "application/json" },
+        },
+      );
+    }
 
-    const evolutionData = await evolutionResponse.json();
+    // Envio pela porta unica do Zapp: registro, idempotencia e auditoria do
+    // envio ficam la. Nome do destino e motivo da falha entram no log; telefone
+    // completo nao.
+    let entregues = 0;
+    const falhas: { alvo: "contato" | "grupo"; indice: number; motivo: string }[] = [];
+    for (let indice = 0; indice < destinos.length; indice++) {
+      const destino = destinos[indice];
+      const resultado = await enviarPeloZapp(destino, message);
+      if (resultado.ok) {
+        entregues += resultado.entregues ?? 1;
+        continue;
+      }
+      const motivo = resultado.motivo ?? resultado.aguardando ?? "falha";
+      falhas.push({ alvo: "telefone" in destino ? "contato" : "grupo", indice, motivo });
+      log.warn("whatsapp-notification: destino recusou o aviso", {
+        alvo: "telefone" in destino ? "contato" : "grupo",
+        indice,
+        motivo,
+      });
+    }
 
-    if (!evolutionResponse.ok) {
-      log.error("Evolution API error:", evolutionData);
+    if (entregues === 0) {
       return new Response(
         JSON.stringify({
           success: false,
           error: "Failed to send WhatsApp message",
-          details: evolutionData,
+          canal: "zapp",
+          falhas,
         }),
         {
           status: 502,
@@ -805,7 +851,10 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: true,
-        messageId: evolutionData.key?.id || evolutionData.key?.remoteJid,
+        canal: "zapp",
+        destinos: destinos.length,
+        entregues,
+        falhas,
       }),
       { headers: { ...headers, "Content-Type": "application/json" } },
     );
@@ -829,6 +878,42 @@ function normalizePhone(phone: string): string {
   if (digits.length === 11) return `55${digits}`;
   if (digits.length === 10) return `55${digits}`;
   return `55${digits}`;
+}
+
+/**
+ * Destino do Evolution. Grupo chega como JID (`1203...@g.us`) e precisa passar
+ * intacto — `normalizePhone` transformaria o JID em `551203...`. Numero segue
+ * a regra brasileira antiga.
+ */
+export function normalizeDestino(destino: string): string {
+  const limpo = destino.trim();
+  if (limpo.includes("@")) return limpo;
+  return normalizePhone(limpo);
+}
+
+/** Lista separada por virgula, ponto-e-virgula ou espaco, sem vazios. */
+function listaDeDestinos(bruto: string | undefined): string[] {
+  if (!bruto) return [];
+  return bruto
+    .split(/[,;\s]+/)
+    .map((d) => d.trim())
+    .filter((d) => d !== "");
+}
+
+/**
+ * Destinos do aviso interno, sem repetir e numa ordem determinada: contato
+ * operacional primeiro, grupos depois. `WHATSAPP_INTERNO_DESTINO` e o numero
+ * dos colaboradores; `WHATSAPP_OPERACIONAL_EXPEDICAO` continua valendo como
+ * destino para nao derrubar quem ja configurou.
+ */
+export function destinosDoAviso(): string[] {
+  const contatos = [
+    ...listaDeDestinos(Deno.env.get("WHATSAPP_INTERNO_DESTINO")),
+    ...listaDeDestinos(Deno.env.get("WHATSAPP_OPERACIONAL_EXPEDICAO")),
+  ].map(normalizeDestino);
+  const grupos = listaDeDestinos(Deno.env.get("WHATSAPP_INTERNO_GRUPOS"))
+    .map(normalizeDestino);
+  return [...new Set([...contatos, ...grupos])];
 }
 
 function formatDate(dateStr: string | null): string {

@@ -169,7 +169,6 @@ export const menuSections: MenuSection[] = [
       },
       { title: "Rodonaves RTE", url: "/gestao-rodonaves", icon: Truck },
       { title: "Melhor Envio", url: "/melhor-envio", icon: Package },
-      { title: "Bitrix24 CRM", url: "/bitrix24", icon: Building2 },
       { title: "Configuração de Frete", url: "/config-frete", icon: Cog },
     ],
   },

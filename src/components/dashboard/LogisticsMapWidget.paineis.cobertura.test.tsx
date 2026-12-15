@@ -53,16 +53,9 @@ vi.mock("../map/AnomalyList", () => ({
 }));
 
 vi.mock("./MissionDetail", () => ({
-  MissionDetail: ({
-    shipment,
-    onOpenBitrix,
-  }: {
-    shipment: { numero: string };
-    onOpenBitrix: () => void;
-  }) => (
+  MissionDetail: ({ shipment }: { shipment: { numero: string } }) => (
     <div data-testid="missao">
       <span>{`detalhe ${shipment.numero}`}</span>
-      <button onClick={onOpenBitrix}>abrir-bitrix</button>
     </div>
   ),
 }));
@@ -380,20 +373,5 @@ describe("LogisticsMapWidget - missão e marcadores", () => {
     expect(screen.getByText("Dossiê de Missão")).toBeInTheDocument();
     expect(screen.getByText("detalhe N-2")).toBeInTheDocument();
     expect(screen.getByText(/Protocolo\s+N-2/)).toBeInTheDocument();
-  });
-
-  it("Bitrix avisa e abre o site em nova aba sem opener", () => {
-    const abrir = vi.spyOn(window, "open").mockImplementation(() => null);
-    render(<LogisticsMapWidget />);
-    const item = screen.getAllByRole("button", { name: /N-2/ })[0];
-    fireEvent.click(within(item).getAllByRole("button")[0]);
-    fireEvent.click(screen.getByText("abrir-bitrix"));
-    expect(h.toastInfo).toHaveBeenCalledWith("Sincronizando com Bitrix24...");
-    expect(abrir).toHaveBeenCalledWith(
-      "https://bitrix24.com",
-      "_blank",
-      "noopener,noreferrer",
-    );
-    abrir.mockRestore();
   });
 });

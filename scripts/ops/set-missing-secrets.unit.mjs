@@ -159,7 +159,7 @@ for (const shell of SHELLS) {
         RODONAVES_PASSWORD: 'se nha com espaço',
         LALAMOVE_API_SECRET: 'a"b\'c',
         OPENAI_API_KEY: 'sk-$HOME-${PATH}-$(id)-`id`',
-        BITRIX24_WEBHOOK_URL: 'https://x.bitrix24.com.br/rest/1/abc=def==/?a=1&b=2',
+        EXTERNAL_SUPABASE_URL: 'https://x.supabase.co/rest/1/abc=def==/?a=1&b=2',
         RESEND_API_KEY: '* ? [a] ~ ! ; | > < \\n \\\\ #nao-e-comentario',
         EVOLUTION_API_KEY: '--parece-flag',
         CARRIER_WEBHOOK_SECRET: 'çãõ-ünïcödé',

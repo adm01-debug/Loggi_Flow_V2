@@ -81,7 +81,6 @@ export const rotas: RotaDoApp[] = [
   { path: "/matriz-capacidades", label: "Matriz de Capacidades", section: "Rede Logística", requiresAdmin: true },
   { path: "/gestao-rodonaves", label: "Rodonaves RTE", section: "Rede Logística" },
   { path: "/melhor-envio", label: "Melhor Envio", section: "Rede Logística" },
-  { path: "/bitrix24", label: "Bitrix24 CRM", section: "Rede Logística", requiresAdmin: true },
   { path: "/config-frete", label: "Configuração de Frete", section: "Rede Logística" },
 
   // Cadastros
