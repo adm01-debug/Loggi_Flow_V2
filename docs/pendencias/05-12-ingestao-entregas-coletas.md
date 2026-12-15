@@ -1,6 +1,6 @@
 # 5.12 — Ingestão de entregas/coletas parcial
 
-- **Status**: PARCIAL — `entregas` e `coletas` ingeridas com chave estável; falta o mapa de `ufCrm_*` para os campos de negócio, que exige `BITRIX24_WEBHOOK_URL` válido.
+- **Status**: ENCERRADO na parte do Bitrix (2026-12-15) — o Bitrix24 foi descomissionado, então o mapa de `ufCrm_*` e a credencial `BITRIX24_WEBHOOK_URL` deixaram de existir como pendência. O que sobra é a pergunta de produto que já estava aberta: qual é hoje a fonte oficial dos pedidos para alimentar `entregas`/`coletas` automaticamente (hoje entram por cadastro manual em `Envios.tsx` / `PickupDialog.tsx`). A ligação por evento com o Champions/Finance já existe e foi aplicada em produção: `champions_pedido_id`, `finance_nf_id` e `supply_pedido_compra_id` em `entregas`/`coletas`, mais `entrega_itens`/`coleta_itens` e as funções `loggi_vincular_*` (`supabase/migrations/20261215132000_eventos_vinculo_e_publicacao.sql`). Escolher a fonte é decisão do dono.
 - **Origem**: seção 5 (INTEGRAÇÕES PARCIAIS) da auditoria 2026-11-20.
 - **Estado real**: ABERTO — nenhuma edge function faz `insert`/`upsert` em `entregas` ou `coletas`: as 10
   que tocam essas tabelas (`carrier-webhook-receiver`, `lalamove-webhook`, `rodonaves-webhook`,
