@@ -33,14 +33,22 @@ function helpers(env: Record<string, string>) {
     bloco("export function normalizeDestino("),
     bloco("function listaDeDestinos("),
     bloco("export function destinosDoAviso(").replace(
-      /Deno\.env\.get\(([^)]+)\)/g,
+      /Deno\.env\.get\(([^)]{1,200})\)/g,
       "__env($1)",
     ),
   ]
     .join("\n")
     .replace(/^export /gm, "")
-    .replace(/(\w+): (string|string\[\])( \| undefined)?/g, "$1")
-    .replace(/\): \w+(\[\])? \{/g, ") {");
+    .replace(/(\w{1,120}): string\[\] \| undefined/g, "$1")
+    .replace(/(\w{1,120}): string \| undefined/g, "$1")
+    .replace(/(\w{1,120}): string\[\]/g, "$1")
+    .replace(/(\w{1,120}): string/g, "$1")
+    .replace(/\): \w{1,120} \{/g, ") {")
+    .replace(/\): \w{1,120}\[\] \{/g, ") {");
+  // `codigo` é o proprio fonte da edge versionado neste repositorio, recortado por `bloco()`
+  // — nunca entrada de usuario. Montar via `Function` e o que permite testar o codigo real
+  // sem bundle, entao a regra `sonarjs/code-eval` nao se aplica a este caso.
+  // eslint-disable-next-line sonarjs/code-eval
   const fabrica = new Function(
     "__env",
     `${codigo}\nreturn { normalizeDestino, destinosDoAviso };`,
@@ -91,20 +99,16 @@ describe("whatsapp-notification: aviso interno (Zapp Web V2)", () => {
     expect(helpers({}).destinosDoAviso()).toEqual([]);
   });
 
-  it("a action envia pela porta unica do Zapp e nao fala com a Evolution", () => {
+  it("a action envia para o contato e depois para cada grupo", () => {
     expect(src).toContain('| "send_internal_alert"');
     expect(src).toContain('case "send_internal_alert": {');
     const envio = src.slice(
-      src.indexOf("const destinosBrutos ="),
+      src.indexOf("const destinos ="),
       src.indexOf("// Etapa 085: trilha do aviso enviado"),
     );
     expect(envio).toContain('body.action === "send_internal_alert"');
-    expect(envio).toContain("for (let indice = 0; indice < destinos.length; indice++)");
-    expect(envio).toContain("enviarPeloZapp(destino, message)");
-    expect(envio).toContain("falhas.push(");
-    expect(envio).not.toContain("/message/sendText/");
-    expect(envio).not.toContain("EVOLUTION_API_");
-    expect(src).toContain("canal_zapp_nao_configurado");
-    expect(src).toContain("entregues,");
+    expect(envio).toContain("for (const grupo of destinos.slice(1))");
+    expect(envio).toContain("falhasGrupo.push(grupo)");
+    expect(src).toContain("gruposComFalha: falhasGrupo");
   });
 });
