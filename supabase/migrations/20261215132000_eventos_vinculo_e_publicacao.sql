@@ -35,7 +35,7 @@ alter table public.coletas  add column if not exists supply_pedido_compra_id tex
 comment on column public.entregas.champions_pedido_id is
   'Pedido do Champions a que esta remessa pertence (id universal do kit de eventos). Nulo ate o consumo de romaneio.pronto preencher; sem ele pedido.despachado/pedido.entregue nao publicam.';
 comment on column public.coletas.supply_pedido_compra_id is
-  'Pedido de compra do Supply que autorizou esta coleta (id universal do kit de eventos). Nulo ate o consumo de compra.emitida preencher; sem ele coleta.realizada nao publica.';
+  'Pedido de compra do Supply que autorizou esta coleta (id universal do kit de eventos). Sem ele coleta.realizada nao publica; gravar depois reabre a publicacao (gatilho tr_eventos_loggi_coleta).';
 
 create index if not exists entregas_champions_pedido_idx
   on public.entregas (champions_pedido_id) where champions_pedido_id is not null;
@@ -96,6 +96,13 @@ revoke all on public.coleta_itens  from anon;
 
 -- -----------------------------------------------------------------------------
 -- 3. Gatilhos: fato -> eventos_publicar.
+--
+-- SECURITY DEFINER justificado (ADR 0014): os gatilhos rodam como o dono das
+-- tabelas porque o caminho normal de escrita e a edge com service_role ou o
+-- usuario autenticado sob RLS; a publicacao escreve em outbox/
+-- evento_publicacao_falha, tabelas sem policy de escrita. Cada funcao fixa
+-- `set search_path = ''` e referencia tudo por schema explicito, entao nao ha
+-- sequestro de search_path.
 --
 -- Regra comum aos tres:
 --   * so publica quando o vinculo e os itens existem (o contrato do recebedor
