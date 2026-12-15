@@ -8,7 +8,7 @@ O Loggi usa o módulo `promo-tarefas` do `adm01-debug/promo-tarefas` para recebe
 
 | Peça | Para quê |
 | --- | --- |
-| `.promo-tarefas.lock` | versão (hoje `0.19.8`), commit de origem e hash de cada arquivo copiado |
+| `.promo-tarefas.lock` | versão (hoje `0.19.12`), commit de origem e hash de cada arquivo copiado |
 | `scripts/check-promo-tarefas.mjs` | recalcula os hashes e reprova edição local na cópia; com `--kit <raiz>` compara com o manifesto do kit e acusa `kit_atrasado` |
 | `npm run validate:promo-tarefas` | roda a checagem local (passo do `ci-nexus.yml`) |
 

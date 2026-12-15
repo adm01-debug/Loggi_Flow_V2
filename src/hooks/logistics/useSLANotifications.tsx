@@ -3,7 +3,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/ui/use-toast";
 import { differenceInHours, parseISO } from "date-fns";
 import { enviarAlertaSLAPush } from "@/hooks/notifications/slaPushEnvio";
-
+import {
+  isNotificationSupported,
+  playAlertSound,
+  requestNotificationPermission,
+  showBrowserNotification,
+} from "@/hooks/logistics/slaAvisosBrowser";
+import type { NotificationPermissionState } from "@/hooks/logistics/slaTipos";
 
 interface SLANotificationConfig {
   enabled: boolean;
@@ -27,6 +33,9 @@ interface SLANotificationConfig {
  */
 const CONFIG_EVENT = "sla-notification-config-changed";
 
+const tituloDoAlerta = (alertType: "critical" | "warning") =>
+  alertType === "critical" ? "🚨 Alerta Crítico de SLA" : "⚠️ Aviso de SLA";
+
 const DEFAULT_CONFIG: SLANotificationConfig = {
   enabled: true,
   criticalAlerts: true,
@@ -38,7 +47,6 @@ const DEFAULT_CONFIG: SLANotificationConfig = {
 // Som, aviso do navegador e pedido de permissao sairam para `slaAvisosBrowser.ts`:
 // este arquivo e o laco + a configuracao, e o teto de linhas do eslint e 400.
 export { requestNotificationPermission } from "@/hooks/logistics/slaAvisosBrowser";
-export type { NotificationPermissionState } from "@/hooks/logistics/slaTipos";
 
 export function useSLANotifications(options: { monitorar?: boolean } = {}) {
   const { toast } = useToast();
@@ -193,6 +201,37 @@ export function useSLANotifications(options: { monitorar?: boolean } = {}) {
     [],
   );
 
+  // Som, aviso do navegador e push do mesmo alerta.
+  const avisarUsuario = useCallback(
+    (alertType: "critical" | "warning", message: string, alertKey: string) => {
+      if (config.soundEnabled) {
+        cancelamentosRef.current.push(playAlertSound(alertType));
+      }
+
+      const title = tituloDoAlerta(alertType);
+
+      // Aviso com a aba aberta.
+      if (permission === "granted") {
+        const cancelarAviso = showBrowserNotification(title, {
+          body: message,
+          tag: alertKey,
+          onClick: () => {
+            window.location.href = "/sla-dashboard";
+          },
+        });
+        if (cancelarAviso) cancelamentosRef.current.push(cancelarAviso);
+      }
+
+      // Alerta com a aba fechada: o aviso acima so aparece com o navegador
+      // aberto. O push cobre quem esta na rua e precisa saber do atraso antes
+      // de o cliente ligar (ficha O-01).
+      if (config.pushEnabled) {
+        void enviarAlertaSLAPush({ title, message, tag: alertKey });
+      }
+    },
+    [config, permission],
+  );
+
   // Handle SLA alert
   const handleSLAAlert = useCallback(
     (
@@ -212,54 +251,16 @@ export function useSLANotifications(options: { monitorar?: boolean } = {}) {
       if (!config.enabled) return;
 
       processedIds.current.add(alertKey);
-
-      // Play sound
-      if (config.soundEnabled) {
-        cancelamentosRef.current.push(playAlertSound(alertType));
-      }
-
-      // Show browser notification
-      if (permission === "granted") {
-        const cancelarAviso = showBrowserNotification(
-          alertType === "critical"
-            ? "🚨 Alerta Crítico de SLA"
-            : "⚠️ Aviso de SLA",
-          {
-            body: message,
-            tag: alertKey,
-            onClick: () => {
-              window.location.href = "/sla-dashboard";
-            },
-          },
-        );
-        if (cancelarAviso) cancelamentosRef.current.push(cancelarAviso);
-      }
-
-      // Alerta com a aba fechada: o `new Notification` acima so aparece com o
-      // navegador aberto. O push cobre quem esta na rua e precisa saber do
-      // atraso antes de o cliente ligar (ficha O-01).
-      if (config.pushEnabled) {
-        void enviarAlertaSLAPush({
-          title:
-            alertType === "critical"
-              ? "\U0001F6A8 Alerta Crítico de SLA"
-              : "\u26A0\uFE0F Aviso de SLA",
-          message,
-          tag: alertKey,
-        });
-      }
+      avisarUsuario(alertType, message, alertKey);
 
       // Also show in-app toast
       toast({
-        title:
-          alertType === "critical"
-            ? "🚨 Alerta Crítico de SLA"
-            : "⚠️ Aviso de SLA",
+        title: tituloDoAlerta(alertType),
         description: message,
         variant: alertType === "critical" ? "destructive" : "default",
       });
     },
-    [config, permission, toast],
+    [config, avisarUsuario, toast],
   );
 
   // Poll for SLA changes instead of Realtime (tables removed from publication for security)

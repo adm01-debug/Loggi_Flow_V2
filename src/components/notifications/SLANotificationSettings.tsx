@@ -229,8 +229,9 @@ export function SLANotificationSettings() {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Você receberá notificações quando entregas ou coletas estiverem
-            atrasadas ou próximas do prazo.
+            {config.pushEnabled && !pushInscrito
+              ? 'Alerta no celular ligado, mas este aparelho ainda não está registrado: toque em "Alerta no celular" para registrar.'
+              : "Você receberá notificações quando entregas ou coletas estiverem atrasadas ou próximas do prazo."}
           </p>
         </div>
       </PopoverContent>

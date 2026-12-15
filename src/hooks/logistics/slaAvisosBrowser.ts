@@ -1,7 +1,7 @@
 import type { NotificationPermissionState } from "@/hooks/logistics/slaTipos";
 
 // Check if the browser supports notifications
-const isNotificationSupported = () => {
+export const isNotificationSupported = () => {
   return "Notification" in window && "serviceWorker" in navigator;
 };
 
@@ -20,7 +20,7 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
 }
 
 // Show a browser notification
-function showBrowserNotification(
+export function showBrowserNotification(
   title: string,
   options: NotificationOptions & { onClick?: () => void },
 ) {
@@ -61,7 +61,7 @@ interface WindowWithWebkit extends Window {
   webkitAudioContext?: typeof AudioContext;
 }
 
-function playAlertSound(type: "critical" | "warning"): () => void {
+export function playAlertSound(type: "critical" | "warning"): () => void {
   let cancelar = () => undefined;
 
   try {
