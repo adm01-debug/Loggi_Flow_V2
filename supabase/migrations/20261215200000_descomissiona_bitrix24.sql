@@ -13,8 +13,13 @@
 --
 -- Remove os três objetos. Nada é lido por outro objeto do banco.
 
--- O trigger precisa sair antes da função e antes da tabela de configuração.
+-- Os triggers precisam sair antes da função e antes da tabela de configuração.
+-- `trg_bitrix_sync_config_updated_at` vive na própria bitrix_sync_config e, se
+-- ficasse, o DROP TABLE seria recusado por dependência (foi o que travou a
+-- aplicação em produção em 2026-12-15: o ledger registrou a migration e as
+-- tabelas continuaram de pé).
 DROP TRIGGER IF EXISTS on_critical_alert_bitrix_sync ON public.nexus_tactical_logs;
+DROP TRIGGER IF EXISTS trg_bitrix_sync_config_updated_at ON public.bitrix_sync_config;
 DROP FUNCTION IF EXISTS public.trigger_bitrix_alert_notification();
 
 -- bitrix_sync_logs tem FK para bitrix_sync_config: sai primeiro.
