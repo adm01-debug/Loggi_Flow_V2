@@ -57,7 +57,7 @@ npx tsc --noEmit          → exit 0, 0 erros          [EXECUTADO]
 
 | Ambiente | Existe?             | Observação                                                                 |
 | -------- | ------------------- | -------------------------------------------------------------------------- |
-| Produção | Sim                 | `https://loggi-flow-v2.vercel.app` + Supabase `jvfhclubfpxrtrrazrgr`       |
+| Produção | Sim                 | `https://loggi.gift.app.br` + Supabase `jvfhclubfpxrtrrazrgr`       |
 | Preview  | Sim (Vercel por PR) | Aponta para o **mesmo** Supabase de produção — não há banco de preview     |
 | Staging  | **Não**             | Declarado em `AGENTS.md`. Toda migration vai direto a produção             |
 | Local    | Parcial             | `supabase/config.toml` existe, mas o fluxo documentado não usa stack local |
