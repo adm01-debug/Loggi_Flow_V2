@@ -121,11 +121,16 @@ function dataCurta(iso: string | null | undefined): string {
   return data.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 }
 
+// Domínio oficial de produção. O host antigo `loggi-flow-v2.vercel.app`
+// aponta para um projeto Vercel que não existe mais e responde 503 — todo
+// link enviado ao cliente caía em erro. Fonte: docs/agentes/deploy.md.
+const URL_PUBLICA = "https://loggi.gift.app.br";
+
 function linkDoRastreio(dados: DadosDoPrazo): string {
   const codigo = dados.codigoRastreamento?.trim();
   return codigo
-    ? `https://loggi-flow-v2.vercel.app/rastrear?code=${encodeURIComponent(codigo)}`
-    : "https://loggi-flow-v2.vercel.app/rastrear";
+    ? `${URL_PUBLICA}/rastrear?code=${encodeURIComponent(codigo)}`
+    : `${URL_PUBLICA}/rastrear`;
 }
 
 /**

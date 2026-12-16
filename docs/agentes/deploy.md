@@ -6,7 +6,7 @@ Ler quando for confirmar um deploy, mexer em env vars do Vercel, domínio ou dep
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Projeto Vercel             | `loggi-flow-v2-pro` (`prj_bmLuMYfMFAvodCrfUdD4LXs5iEi0`) — medido na API em 2026-12-13; o antigo `loggi-flow-v2` nao existe mais                                                                                                                                                                                                                                    |
 | Team                       | `promo-brindes-2027` (`team_MhzzrRgj5WOTw9VgJ1lmV9HD`) — o antigo `tipromos-projects` responde 404                                                                                                                                                                                                                                               |
-| URL de produção            | `https://loggi-flow-v2-pro.vercel.app` — `ssoProtection` em `all_except_custom_domains` e sem domínio próprio: a URL pede login do time, confirme deploy pela API                                                                                                                                                                                                            |
+| URL de produção            | `https://loggi.gift.app.br` — domínio próprio verificado (HTTP 200, medido em 2026-12-16); os aliases `.vercel.app` (`loggi-flow-v2-pro.vercel.app`) exigem login do time (`ssoProtection`), confirme deploy pela API                                                                                                                                                                                                            |
 | Aliases                    | `loggi-flow-v2-pro-promo-brindes-2027.vercel.app`, `loggi-flow-v2-pro-git-main-promo-brindes-2027.vercel.app`                                                                                                                                                                                                             |
 | Framework / build / output | Vite + React · `npm run build` (roda `prebuild` = `validate-csp`) · `dist/` · Node **24.x** no Vercel (a CI do GitHub usa Node 20)                                                                                                                                                      |
 | Proteção                   | `ssoProtection` ligada para tudo que não é domínio próprio — preview só abre logado no time; `passwordProtection` desligada                                                                                                                                                             |
@@ -23,7 +23,7 @@ isso:
 
 ```sh
 # último deploy de produção, com o SHA que foi publicado
-mcp__Vercel__list_deployments(projectId="prj_nlhANvvSlulm7XwtN46kKeMhEKdw", target="production", limit=1)
+mcp__Vercel__list_deployments(projectId="prj_bmLuMYfMFAvodCrfUdD4LXs5iEi0", target="production", limit=1)
 ```
 
 Verificado em 2026-11-08: `dpl_HWTLWGB7yTen4FgNKNG24KHscykv` · `state: READY` · `githubCommitRef: main` ·

@@ -146,7 +146,7 @@ serve(async (req: Request) => {
     // Get the origin from the request headers or use the production domain.
     // (AGENTS.md:88, docs/agentes/deploy.md:9)
     const origin =
-      req.headers.get("origin") || "https://loggi-flow-v2.vercel.app";
+      req.headers.get("origin") || "https://loggi.gift.app.br";
     const redirectTo = `${origin}/reset-password`;
 
     log.info(
