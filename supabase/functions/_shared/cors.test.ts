@@ -45,3 +45,58 @@ Deno.test("o preflight 204 já volta com o x-request-id", () => {
   assertEquals(resposta.status, 204);
   assertEquals(resposta.headers.get(REQUEST_ID_HEADER), id);
 });
+
+const comEnv = <T>(valor: string | undefined, fn: () => T): T => {
+  const anterior = Deno.env.get("ALLOWED_ORIGINS");
+  try {
+    if (valor === undefined) Deno.env.delete("ALLOWED_ORIGINS");
+    else Deno.env.set("ALLOWED_ORIGINS", valor);
+    return fn();
+  } finally {
+    if (anterior === undefined) Deno.env.delete("ALLOWED_ORIGINS");
+    else Deno.env.set("ALLOWED_ORIGINS", anterior);
+  }
+};
+
+Deno.test("origem autorizada recebe a própria origem e Vary: Origin", () => {
+  comEnv("https://app.test,https://outro.test", () => {
+    const headers = getCorsHeaders(
+      req({ origin: "https://app.test" }),
+    );
+    assertEquals(headers["Access-Control-Allow-Origin"], "https://app.test");
+    assertEquals(headers.Vary, "Origin");
+  });
+});
+
+Deno.test("origem fora da lista não é anunciada", () => {
+  comEnv("https://app.test", () => {
+    const headers = getCorsHeaders(
+      req({ origin: "https://malicioso.test" }),
+    );
+    assertEquals(headers["Access-Control-Allow-Origin"], undefined);
+    assertEquals(headers.Vary, "Origin");
+    // o preflight continua respondendo método/header, só sem liberar a origem
+    assert(headers["Access-Control-Allow-Methods"].includes("POST"));
+  });
+});
+
+Deno.test("requisição sem origem não é anunciada", () => {
+  comEnv("https://app.test", () => {
+    assertEquals(
+      getCorsHeaders(req())["Access-Control-Allow-Origin"],
+      undefined,
+    );
+  });
+});
+
+Deno.test("corsHeaders estático não anuncia a origem quando a lista é finita", () => {
+  comEnv("https://app.test", () => {
+    assertEquals(corsHeaders["Access-Control-Allow-Origin"], undefined);
+  });
+});
+
+Deno.test("corsHeaders estático libera tudo quando a lista é *", () => {
+  comEnv("*", () => {
+    assertEquals(corsHeaders["Access-Control-Allow-Origin"], "*");
+  });
+});

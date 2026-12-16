@@ -2,11 +2,10 @@
  * Utilitários de CORS compartilhados pelas edge functions.
  *
  * `ALLOWED_ORIGINS` aceita uma lista separada por vírgula. Quando a origem da
- * requisição estiver na lista, ela é ecoada (permitindo credenciais); caso
- * contrário cai no primeiro item configurado. Sem `ALLOWED_ORIGINS` configurada
- * (variável ausente ou vazia), a lista fica vazia e nenhum `Access-Control-
- * Allow-Origin` é emitido — falha fechada, em vez do antigo padrão `*`. Não
- * afeta chamadas servidor-a-servidor nem cron (o navegador é quem aplica CORS).
+ * requisição estiver na lista, ela é ecoada (permitindo credenciais). Fora da
+ * lista — e sem `ALLOWED_ORIGINS` configurada — nenhum `Access-Control-Allow-
+ * Origin` é emitido: falha fechada, em vez do antigo padrão `*`. Não afeta
+ * chamadas servidor-a-servidor nem cron (o navegador é quem aplica CORS).
  */
 
 import { REQUEST_ID_HEADER, registrarRequestId } from "./requestId.ts";
@@ -28,11 +27,18 @@ function allowedOrigins(): string[] {
     .filter(Boolean);
 }
 
-/** Headers CORS estáticos (compatibilidade com funções antigas). */
+/**
+ * Headers CORS estáticos, para as funções que não têm acesso ao `Request`.
+ *
+ * Sem `req` não dá para conferir a origem, então o header só sai quando a
+ * lista libera tudo (`*`). Prefira `getCorsHeaders(req)`: o estático devolve
+ * a mesma origem para todo mundo e, com credenciais, é o navegador quem
+ * bloqueia — mas é melhor não anunciar a origem do app a quem não pediu.
+ */
 export const corsHeaders: Record<string, string> = {
   ...BASE_HEADERS,
-  ...(allowedOrigins()[0]
-    ? { "Access-Control-Allow-Origin": allowedOrigins()[0] }
+  ...(allowedOrigins().includes("*")
+    ? { "Access-Control-Allow-Origin": "*" }
     : {}),
 };
 
@@ -65,10 +71,13 @@ export function getCorsHeaders(req?: Request): Record<string, string> {
       Vary: "Origin",
     };
   }
+  // Origem fora da lista: devolve os headers base para o preflight não falhar
+  // por falta de método/header permitido, mas **sem** `Allow-Origin`. O
+  // navegador bloqueia a resposta e a origem do app não é anunciada a sites
+  // terceiros (antes o `list[0]` era ecoado para qualquer um).
   return {
     ...BASE_HEADERS,
     ...correlacao,
-    ...(list[0] ? { "Access-Control-Allow-Origin": list[0] } : {}),
     Vary: "Origin",
   };
 }
