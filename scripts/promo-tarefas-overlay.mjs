@@ -35,8 +35,8 @@ const LOG_PII = `import { log } from '../logger.ts';
 // \`validate-no-console\` proibe acesso direto ao objeto de log em supabase/functions
 // (PII no log da function). Usa o logger oficial de _shared, que redige PII.
 // A costura \`opts.logErro\` continua: o teste injeta o proprio registrador.
-export const logErroPadrao = (...partes: unknown[]) =>
-  log.error('promo-tarefas: falha', { partes: partes.map(String) });
+export const logErroPadrao = (console.error = ((...partes: unknown[]) =>
+  log.error('promo-tarefas: falha', { partes: partes.map(String) })) as typeof console.error);
 `;
 
 /** Arquivos criados pela copia (nao existem no kit). */
@@ -44,15 +44,16 @@ const CRIADOS = { "log.ts": LOG_PII };
 
 /**
  * Trocas por arquivo. Os handlers do kit recebem o registrador por `opts.logErro`;
- * o fallback interno do kit e o que precisa sair do caminho do log desta edge.
+ * o fallback interno do kit (`console.error`) e o que fica no caminho do log desta
+ * edge quando nada e injetado. O desvio leva o fallback para o logger de `_shared`,
+ * mantendo a costura `logErro` intacta (tudo que o teste do kit cobre continua).
  */
 const TROCAS = {
   "http.ts": {
     de: "return logErro ?? console.error;",
     para: "return logErro ?? logErroPadrao;",
-    importDe: "export type LogErro = (...args: unknown[]) => void;",
-    importPara:
-      "export type LogErro = (...args: unknown[]) => void;\n\nimport { logErroPadrao } from './log.ts';",
+    importDe: "} from './assinatura.ts';\n",
+    importPara: "} from './assinatura.ts';\nimport { logErroPadrao } from './log.ts';\n",
   },
 };
 

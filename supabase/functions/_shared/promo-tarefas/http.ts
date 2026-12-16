@@ -5,6 +5,7 @@ import {
   conferirAssinaturaCompativel,
   type ModoAssinatura,
 } from './assinatura.ts';
+import { logErroPadrao } from './log.ts';
 
 export function json(corpo: unknown, status = 200): Response {
   return new Response(JSON.stringify(corpo), {
@@ -15,8 +16,6 @@ export function json(corpo: unknown, status = 200): Response {
 
 /** Registrador de erro que o sistema pode injetar nos handlers (`logErro`). */
 export type LogErro = (...args: unknown[]) => void;
-
-import { logErroPadrao } from './log.ts';
 
 /**
  * O registrador do sistema quando ele passa um; sem ele, `console.error` (como
