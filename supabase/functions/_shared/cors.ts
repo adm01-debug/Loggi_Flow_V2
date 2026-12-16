@@ -35,12 +35,16 @@ function allowedOrigins(): string[] {
  * a mesma origem para todo mundo e, com credenciais, é o navegador quem
  * bloqueia — mas é melhor não anunciar a origem do app a quem não pediu.
  */
-export const corsHeaders: Record<string, string> = {
-  ...BASE_HEADERS,
-  ...(allowedOrigins().includes("*")
-    ? { "Access-Control-Allow-Origin": "*" }
-    : {}),
-};
+export function corsHeadersEstaticos(
+  list: string[] = allowedOrigins(),
+): Record<string, string> {
+  return {
+    ...BASE_HEADERS,
+    ...(list.includes("*") ? { "Access-Control-Allow-Origin": "*" } : {}),
+  };
+}
+
+export const corsHeaders: Record<string, string> = corsHeadersEstaticos();
 
 /**
  * Headers CORS resolvidos a partir da origem da requisição.

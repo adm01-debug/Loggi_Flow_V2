@@ -2,7 +2,12 @@ import {
   assert,
   assertEquals,
 } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { corsHeaders, corsResponse, getCorsHeaders } from "./cors.ts";
+import {
+  corsHeaders,
+  corsHeadersEstaticos,
+  corsResponse,
+  getCorsHeaders,
+} from "./cors.ts";
 import { REQUEST_ID_HEADER } from "./requestId.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -90,13 +95,18 @@ Deno.test("requisição sem origem não é anunciada", () => {
 });
 
 Deno.test("corsHeaders estático não anuncia a origem quando a lista é finita", () => {
+  assertEquals(
+    corsHeadersEstaticos(["https://app.test"])["Access-Control-Allow-Origin"],
+    undefined,
+  );
   comEnv("https://app.test", () => {
     assertEquals(corsHeaders["Access-Control-Allow-Origin"], undefined);
   });
 });
 
 Deno.test("corsHeaders estático libera tudo quando a lista é *", () => {
-  comEnv("*", () => {
-    assertEquals(corsHeaders["Access-Control-Allow-Origin"], "*");
-  });
+  assertEquals(
+    corsHeadersEstaticos(["*"])["Access-Control-Allow-Origin"],
+    "*",
+  );
 });
