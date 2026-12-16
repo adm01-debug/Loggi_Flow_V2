@@ -6,10 +6,15 @@
  * pessoa, a equipe nao ve o historico e o atendimento nao entra em fila.
  * Apontando para o Zapp, a conversa sai do numero da empresa e fica registrada.
  *
- * O Zapp resolve o telefone para o contato na rota
- * `?view=inbox&telefone=<numero>&origem=<sistema>&ref=<id>&texto=<mensagem>`
- * (Zapp_Web_V2, src/hooks/system/useDeepLinkTelefone.ts). `texto` apenas
- * pre-preenche o campo da mensagem — o envio continua sendo um clique humano.
+ * O link e montado como
+ * `?view=inbox&telefone=<numero>&origem=<sistema>&ref=<id>&texto=<mensagem>`,
+ * no formato que o Loggi propoe ao Zapp. ATENCAO: ate 16/12/2026 o Zapp_Web_V2
+ * NAO le esses parametros — `src/hooks/ui/useDeepLinks.ts` so interpreta o hash
+ * (`#inbox`), e nao existe leitor de `?telefone`/`?texto` na main nem nas
+ * branches. Enquanto o Zapp nao implementar (pedido registrado no mural,
+ * 2026-12-16 07:50), o botao abre o Zapp na inbox inicial, sem o contato e sem o
+ * rascunho. Quando implementar, `texto` pre-preenche o campo e o envio continua
+ * sendo um clique humano.
  */
 
 /**
