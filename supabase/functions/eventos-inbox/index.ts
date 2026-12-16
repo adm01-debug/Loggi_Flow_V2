@@ -32,6 +32,6 @@ if (import.meta.main) {
     // tambem o dialeto sem carimbo, que e o que os emissores de hoje mandam).
     modoAssinatura: lerModoAssinatura(Deno.env.get('PROMO_EVENTOS_ASSINATURA')),
     // Sem injecao o kit cai no registrador global cru; o logErro redige PII (logger.ts).
-    logErro: logErroPadrao,
+    logErro,
   }));
 }
