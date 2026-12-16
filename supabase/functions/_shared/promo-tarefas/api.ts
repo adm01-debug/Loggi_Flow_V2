@@ -14,6 +14,7 @@
  */
 import type { BancoTarefas } from './banco.ts';
 import { json, lerPostAssinado, type LogErro, motivoDoErro, registradorDe, UUID } from './http.ts';
+import { logErroPadrao } from './log.ts';
 
 const STATUS_HTTP: Record<string, number> = {
   nao_encontrada: 404,
