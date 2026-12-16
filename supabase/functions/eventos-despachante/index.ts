@@ -7,6 +7,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { criarFilaSupabase, criarHandlerDespachante } from '../_shared/promo-tarefas/eventos.ts';
 import { logErro } from '../_shared/logger.ts';
+import { logErroPadrao } from '../_shared/promo-tarefas/log.ts';
 
 // Só variáveis com o prefixo do kit podem ser lidas como segredo de destino.
 const segredoDe = (nome: string) => (nome.startsWith('PROMO_EVENTOS_') ? Deno.env.get(nome) : undefined);
@@ -23,6 +24,6 @@ if (import.meta.main) {
     fila: criarFilaSupabase(supabase),
     segredoDe,
     // Sem injecao o kit cai no registrador global cru; o logErro redige PII (logger.ts).
-    logErro,
+    logErro: logErroPadrao,
   }));
 }

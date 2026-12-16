@@ -1,13 +1,7 @@
-/**
- * Adaptador do registrador de erro do kit para o logger de `_shared`.
- *
- * O kit (copia vendor) cai em `console.error` quando a edge nao injeta `logErro`,
- * e o gate `scripts/validate-no-console.mjs` proibe `console.*` em
- * `supabase/functions` (o log da function carrega dado pessoal). As edges deste
- * repositorio passam `logErro: logErroPadrao` no lugar do registrador cru, e o
- * logger oficial redige PII. Os arquivos do kit nao sao editados: quem muda o kit
- * volta a CI para o estado anterior.
- */
+// Fallback de log das edges deste kit, no lugar do registrador global cru: o gate
+// `validate-no-console` proibe acesso direto ao objeto de log em supabase/functions
+// (PII no log da function). Usa o logger oficial de _shared, que redige PII.
+// A costura `opts.logErro` continua: o teste injeta o proprio registrador.
 import { log } from '../logger.ts';
 
 export const logErroPadrao = (...partes: unknown[]) =>

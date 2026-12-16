@@ -12,6 +12,7 @@ import { lerModoAssinatura } from '../_shared/promo-tarefas/assinatura.ts';
 import { lerChaves, lerModoEnvelope, todasAsChaves } from '../_shared/promo-tarefas/envelope.ts';
 import { criarCaixaSupabase, criarHandlerRecebedor, lerModoContrato } from '../_shared/promo-tarefas/eventos.ts';
 import { logErro } from '../_shared/logger.ts';
+import { logErroPadrao } from '../_shared/promo-tarefas/log.ts';
 
 // Dentro do guarda: assim o módulo pode ser importado em teste sem subir porta
 // nem exigir SUPABASE_URL (EX-03).
@@ -31,6 +32,6 @@ if (import.meta.main) {
     // tambem o dialeto sem carimbo, que e o que os emissores de hoje mandam).
     modoAssinatura: lerModoAssinatura(Deno.env.get('PROMO_EVENTOS_ASSINATURA')),
     // Sem injecao o kit cai no registrador global cru; o logErro redige PII (logger.ts).
-    logErro,
+    logErro: logErroPadrao,
   }));
 }
