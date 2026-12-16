@@ -144,6 +144,22 @@
       "reason": "Conferencia do kit promo-tarefas chamada por npm run validate:promo-tarefas. O dispatcher nao executa esta operacao."
     },
     {
+      "id": "promo-tarefas-overlay",
+      "kind": "legacy",
+      "files": [
+        "scripts/promo-tarefas-overlay.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/promo-tarefas-overlay.mjs",
+        "--check"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Reaplica nos callers o desvio de log com redacao de PII e regrava o lock do kit. Verificacao seca por --check; o dispatcher nao executa esta operacao."
+    },
+    {
       "id": "check-migrations",
       "kind": "legacy",
       "files": [
