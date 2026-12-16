@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 /**
- * promo-tarefas-overlay ? reaplica o desvio local da copia vendor do promo-tarefas
+ * promo-tarefas-overlay — reaplica o desvio local da copia vendor do promo-tarefas
  * e reescreve os hashes do `.promo-tarefas.lock`.
  *
- * Por que existe: o kit cai no registrador global cru (`registradorDe()` em
- * `_shared/promo-tarefas/http.ts` faz `logErro ?? console.error`) e o gate
- * `scripts/validate-no-console.mjs` deste repositorio proibe acesso ao objeto de
- * log em `supabase/functions` (o log da function carrega dado pessoal). O Loggi
- * mantem o fallback apontando para `_shared/logger.ts`, que redige PII.
- * Sem este script, cada `vendor-sync` reintroduz o registrador cru e o gate
+ * Por que existe: o kit usa `console.error` como fallback dos `opts.logErro` das
+ * edges e o gate `scripts/validate-no-console.mjs` deste repositorio proibe
+ * `console.*` em `supabase/functions` (o log da function carrega dado pessoal).
+ * O Loggi mantem o fallback apontando para `_shared/logger.ts`, que redige PII.
+ * Sem este script, cada `vendor-sync` reintroduz o `console.error` e o gate
  * derruba a CI.
  *
  * Fluxo de atualizacao do kit:
@@ -35,26 +34,24 @@ const LOG_PII = `import { log } from '../logger.ts';
 // \`validate-no-console\` proibe acesso direto ao objeto de log em supabase/functions
 // (PII no log da function). Usa o logger oficial de _shared, que redige PII.
 // A costura \`opts.logErro\` continua: o teste injeta o proprio registrador.
-export const logErroPadrao = (console.error = ((...partes: unknown[]) =>
-  log.error('promo-tarefas: falha', { partes: partes.map(String) })) as typeof console.error);
+export const logErroPadrao = (...partes: unknown[]) =>
+  log.error('promo-tarefas: falha', { partes: partes.map(String) });
 `;
+
+const IMPORT_LOG = "import { logErroPadrao } from './log.ts';";
+const CRU = "(opts.logErro ?? console.error)";
 
 /** Arquivos criados pela copia (nao existem no kit). */
 const CRIADOS = { "log.ts": LOG_PII };
 
 /**
- * Trocas por arquivo. Os handlers do kit recebem o registrador por `opts.logErro`;
- * o fallback interno do kit (`console.error`) e o que fica no caminho do log desta
- * edge quando nada e injetado. O desvio leva o fallback para o logger de `_shared`,
- * mantendo a costura `logErro` intacta (tudo que o teste do kit cobre continua).
+ * Trocas por arquivo, em ordem. O kit tem duas formas de fallback (`(...)` inline
+ * e `const log = ...`), entao a troca e por ocorrencia de `console.error`.
  */
 const TROCAS = {
-  "http.ts": {
-    de: "return logErro ?? console.error;",
-    para: "return logErro ?? logErroPadrao;",
-    importDe: "} from './assinatura.ts';\n",
-    importPara: "} from './assinatura.ts';\nimport { logErroPadrao } from './log.ts';\n",
-  },
+  "api.ts": { importDe: "import { json, lerPostAssinado, UUID } from './http.ts';" },
+  "eventos.ts": { importDe: "import { json, lerPostAssinado, type LogErro, motivoDoErro, registradorDe, UUID } from './http.ts';" },
+  "inbox.ts": { importDe: "import { json, lerPostAssinado, type LogErro, motivoDoErro, registradorDe } from './http.ts';" },
 };
 
 const hashDoArquivo = (caminho) =>
@@ -81,27 +78,30 @@ const ocorrencias = (texto, trecho) => texto.split(trecho).length - 1;
 
 /** Aplica o desvio no texto do kit. Devolve `{ texto, problemas }`. */
 const aplicar = (nome, texto) => {
-  const { de, para, importDe, importPara } = TROCAS[nome];
+  const { importDe } = TROCAS[nome];
   const problemas = [];
-  if (!texto.includes(para)) {
-    if (ocorrencias(texto, importDe) !== 1) {
-      problemas.push(`${nome}: o kit mudou a linha de import (${JSON.stringify(importDe)})`);
-    }
-    if (ocorrencias(texto, de) !== 1) {
-      problemas.push(`${nome}: o kit mudou o fallback (${JSON.stringify(de)})`);
-    }
-    if (problemas.length) return { texto, problemas };
-    texto = texto.replace(importDe, importPara).replace(de, para);
+  // Ja desviado (o import existe): aplicar de novo seria no-op. E o estado normal
+  // quando o `vendor-sync` nao mudou estes arquivos, entao nao e problema.
+  if (ocorrencias(texto, IMPORT_LOG) === 1) return { texto, problemas };
+  if (ocorrencias(texto, importDe) !== 1) {
+    problemas.push(`${nome}: o kit mudou a linha de import (${JSON.stringify(importDe)})`);
   }
-  return { texto, problemas };
+  const crus = ocorrencias(texto, "console.error");
+  if (crus === 0) problemas.push(`${nome}: o kit nao tem mais console.error para trocar (desvio obsoleto?)`);
+  if (problemas.length) return { texto, problemas };
+  const saida = texto
+    .replace(importDe, `${importDe}\n${IMPORT_LOG}`)
+    .replaceAll(CRU, "(opts.logErro ?? logErroPadrao)")
+    .replaceAll("const log = opts.logErro ?? console.error;", "const log = opts.logErro ?? logErroPadrao;");
+  return { texto: saida, problemas };
 };
 
-/** Confere se o desvio esta aplicado e se nao sobrou registrador cru. */
+/** Confere se o desvio esta aplicado e se nao sobrou `console.error`. */
 const conferir = (nome, texto) => {
   const problemas = [];
-  if (!texto.includes(TROCAS[nome].para)) problemas.push(`${nome}: desvio nao aplicado`);
+  if (ocorrencias(texto, IMPORT_LOG) !== 1) problemas.push(`${nome}: import de logErroPadrao ausente`);
   const crus = ocorrencias(texto, "console.error");
-  if (crus !== 0) problemas.push(`${nome}: ${crus} registrador cru(s) restantes`);
+  if (crus !== 0) problemas.push(`${nome}: ${crus} console.error cru(s) — desvio nao aplicado`);
   return problemas;
 };
 
@@ -125,11 +125,12 @@ for (const nome of Object.keys(TROCAS)) {
     problemas.push(`${PASTA}/${nome}: arquivo do kit sumiu`);
     continue;
   }
-  const texto = fs.readFileSync(caminho, "utf8");
+  let texto = fs.readFileSync(caminho, "utf8");
   if (somenteConferencia) {
     problemas.push(...conferir(nome, texto));
     continue;
   }
+  if (ocorrencias(texto, "console.error") === 0) continue; // ja aplicado
   const resultado = aplicar(nome, texto);
   problemas.push(...resultado.problemas);
   if (!resultado.problemas.length && resultado.texto !== texto) fs.writeFileSync(caminho, resultado.texto, "utf8");
@@ -165,7 +166,7 @@ if (somenteConferencia) {
     {
       pasta: PASTA,
       motivo:
-        "gate validate-no-console: fallback do kit aponta para logErroPadrao (_shared/logger.ts, que redige PII)",
+        "gate validate-no-console: console.error do kit trocado por logErroPadrao (_shared/logger.ts, que redige PII)",
       arquivos: Object.keys(TROCAS).concat(Object.keys(CRIADOS)),
     },
   ];

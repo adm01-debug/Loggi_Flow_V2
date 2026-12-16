@@ -5,7 +5,6 @@ import {
   conferirAssinaturaCompativel,
   type ModoAssinatura,
 } from './assinatura.ts';
-import { logErroPadrao } from './log.ts';
 
 export function json(corpo: unknown, status = 200): Response {
   return new Response(JSON.stringify(corpo), {
@@ -23,7 +22,7 @@ export type LogErro = (...args: unknown[]) => void;
  * injeta `logErro` não tem nenhuma chamada a `console` no caminho de erro.
  */
 export function registradorDe(logErro?: LogErro): LogErro {
-  return logErro ?? logErroPadrao;
+  return logErro ?? console.error;
 }
 
 const NOME_DE_ERRO = /^[A-Za-z]{1,40}$/;
