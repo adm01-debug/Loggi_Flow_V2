@@ -27,7 +27,7 @@
 | Teste de ponta a ponta (283)                              | PR #523 mergeada: suítes reescritas para as telas reais                              | 6/6 no Chromium local; contrato de persistência com 5 casos                             |
 | E2E na CI                                                 | PR #524 aberta com `.github/workflows/e2e.yml`                                       | job `E2E (chromium)` verde em runner limpo do GitHub                                    |
 
-Não há regressão conhecida nessas frentes: `main` em `9bf8bac6a` com o site `loggi-flow-v2.vercel.app`
+Não há regressão conhecida nessas frentes: `main` em `9bf8bac6a` com o site `loggi.gift.app.br`
 respondendo 200 e o deploy de Production criado a partir desse commit.
 
 ## 3. O que ainda é risco, por ordem de dano

@@ -20,7 +20,7 @@ Rotas: /auth / /fretes-internos /fornecedores /clientes /ocorrencias /envios /co
 /admin/telemetria /webhooks /bitrix24 /admin/adr /admin/db-health /admin/quality-gate
 /config-frete /exportacao /rastrear /reset-password *
 **OK** Provas: `len(routes)=61`, `len(lazy)=62`, 60 páginas únicas (extração App.tsx);
-front deployado responde 200 (`https://loggi-flow-v2.vercel.app/`, domínio verificado).
+front deployado responde 200 (`https://loggi.gift.app.br/`, domínio próprio verificado).
 
 ### Edge Functions — 43 deployadas + `_shared`
 
