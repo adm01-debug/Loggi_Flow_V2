@@ -1,11 +1,11 @@
 {
-  "aviso": "Gerado pelo vendor-sync do adm01-debug/promo-tarefas. Não edite a cópia nem este arquivo.",
+  "aviso": "Gerado pelo vendor-sync do adm01-debug/promo-tarefas e ajustado por scripts/promo-tarefas-overlay.mjs (desvio do Loggi em `desvios`).",
   "versao": "0.19.12",
   "commit": "64f5260d504786c9d4ddb97ee1cede0d010971e6",
   "pastas": {
     "edge/_shared/promo-tarefas": {
       "destino": "supabase/functions/_shared/promo-tarefas",
-      "hash": "102158c94f7933ddbcac52d06d9aeb371e76f956dd7b6bf56c3bfff475155ae7",
+      "hash": "3e83c94b5496c2e42d971427481d548b73d73a891ab5963f397cfc36ce6e9cda",
       "arquivos": {
         "api.ts": "60edcf34dee299e17a14acacc8612a6bc2e4f68586ec76f93e45b78513376576",
         "assinatura.compativel.test.ts": "c8c9b11787eb89cd1a0a6feb87b350ccb90a23fc435779f4de732d221048c3b2",
@@ -25,9 +25,22 @@
         "horasUteis.ts": "4cb79050c5a8d0f88942cf801432e53375bbda79b8d1d343749bd5cd23d994a5",
         "http.ts": "2e8cc4abb3aac7050d1d8d56ec8b68b66b72ba4f71e17c9c2f8ad808900fe766",
         "inbox.ts": "f9522dac7a88e2b1c4a4814a511f131e557d1b42d7a501b6468cc1f4b2c1250a",
+        "log.ts": "47ed42c817f93c81c05a6481dcd495189c111b97b6d3ab8bfd4a46e1da156691",
         "recebedor.dialeto.test.ts": "76585ee5ace22ebd41ad83440b4d8c2c4279902b34ec7b45dd42742e1b0b0868",
         "registrador.test.ts": "dd9cedc3b48292f0b9bcc3e0bc61fc5195d908c22bc9bb53ceb65f345da26de7"
       }
     }
-  }
+  },
+  "desvios": [
+    {
+      "pasta": "supabase/functions/_shared/promo-tarefas",
+      "motivo": "gate validate-no-console: console.error do kit trocado por logErroPadrao (_shared/logger.ts, que redige PII)",
+      "arquivos": [
+        "api.ts",
+        "eventos.ts",
+        "inbox.ts",
+        "log.ts"
+      ]
+    }
+  ]
 }
