@@ -1,17 +1,15 @@
 #!/usr/bin/env node
 /**
- * promo-tarefas-overlay ? injeta o logger do Loggi nas edges que montam os
- * handlers do kit promo-tarefas.
+ * promo-tarefas-overlay ? reaplica o desvio local da copia vendor do promo-tarefas
+ * e reescreve os hashes do `.promo-tarefas.lock`.
  *
- * Por que existe: o kit cai em `console.error` quando a edge nao injeta `logErro`
- * (`registradorDe()` em `_shared/promo-tarefas/http.ts`) e o gate
- * `scripts/validate-no-console.mjs` deste repositorio proibe `console.*` em
- * `supabase/functions` (o log da function carrega dado pessoal). As edges deste
- * repositorio injetam `log.error` de `_shared/logger.ts`, que redige PII.
- *
- * Os arquivos do kit (`supabase/functions/_shared/promo-tarefas/**`) NAO sao
- * editados: o `vendor-sync` os sobrescreve. O desvio fica nas edges, que o
- * vendor-sync nao toca; o `.promo-tarefas.lock` registra isso em `desvios`.
+ * Por que existe: o kit cai no registrador global cru (`registradorDe()` em
+ * `_shared/promo-tarefas/http.ts` faz `logErro ?? console.error`) e o gate
+ * `scripts/validate-no-console.mjs` deste repositorio proibe acesso ao objeto de
+ * log em `supabase/functions` (o log da function carrega dado pessoal). O Loggi
+ * mantem o fallback apontando para `_shared/logger.ts`, que redige PII.
+ * Sem este script, cada `vendor-sync` reintroduz o registrador cru e o gate
+ * derruba a CI.
  *
  * Fluxo de atualizacao do kit:
  *   node <kit>/scripts/vendor-sync.mjs . --pastas=edge/_shared/promo-tarefas
@@ -29,16 +27,33 @@ import { fileURLToPath } from "node:url";
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const LOCK = path.join(RAIZ, ".promo-tarefas.lock");
 const PASTA = "supabase/functions/_shared/promo-tarefas";
-const FUNCOES = "supabase/functions";
 const CHAVE = "edge/_shared/promo-tarefas";
 
-const LOG_PADRAO = "    logErro: logErroPadrao,\n";
-const IMPORT_LOG = "import { logErroPadrao } from '../_shared/promo-tarefas/log.ts';";
+const LOG_PII = `import { log } from '../logger.ts';
 
-/** Edges que injetam o registrador cru (`logErro,`) no handler do kit. */
-const EDGES = {
-  "eventos-despachante/index.ts": { cru: "    logErro,\n", importDe: "import { logErro } from '../_shared/logger.ts';" },
-  "eventos-inbox/index.ts": { cru: "    logErro,\n", importDe: "import { logErro } from '../_shared/logger.ts';" },
+// Fallback de log das edges deste kit, no lugar do registrador global cru: o gate
+// \`validate-no-console\` proibe acesso direto ao objeto de log em supabase/functions
+// (PII no log da function). Usa o logger oficial de _shared, que redige PII.
+// A costura \`opts.logErro\` continua: o teste injeta o proprio registrador.
+export const logErroPadrao = (...partes: unknown[]) =>
+  log.error('promo-tarefas: falha', { partes: partes.map(String) });
+`;
+
+/** Arquivos criados pela copia (nao existem no kit). */
+const CRIADOS = { "log.ts": LOG_PII };
+
+/**
+ * Trocas por arquivo. Os handlers do kit recebem o registrador por `opts.logErro`;
+ * o fallback interno do kit e o que precisa sair do caminho do log desta edge.
+ */
+const TROCAS = {
+  "http.ts": {
+    de: "return logErro ?? console.error;",
+    para: "return logErro ?? logErroPadrao;",
+    importDe: "export type LogErro = (...args: unknown[]) => void;",
+    importPara:
+      "export type LogErro = (...args: unknown[]) => void;\n\nimport { logErroPadrao } from './log.ts';",
+  },
 };
 
 const hashDoArquivo = (caminho) =>
@@ -63,40 +78,50 @@ const listar = (pasta) => {
 /** Quantas vezes `trecho` aparece em `texto`. */
 const ocorrencias = (texto, trecho) => texto.split(trecho).length - 1;
 
-/** Aplica o desvio no texto da edge. Devolve `{ texto, problemas }`. */
+/** Aplica o desvio no texto do kit. Devolve `{ texto, problemas }`. */
 const aplicar = (nome, texto) => {
-  const { cru, importDe } = EDGES[nome];
+  const { de, para, importDe, importPara } = TROCAS[nome];
   const problemas = [];
-  if (!texto.includes("logErroPadrao")) {
+  if (!texto.includes(para)) {
     if (ocorrencias(texto, importDe) !== 1) {
-      problemas.push(`${nome}: a edge mudou o import do logger (${JSON.stringify(importDe)})`);
+      problemas.push(`${nome}: o kit mudou a linha de import (${JSON.stringify(importDe)})`);
     }
-    if (ocorrencias(texto, cru) !== 1) {
-      problemas.push(`${nome}: a edge nao passa mais \`logErro\` cru ao handler do kit (${JSON.stringify(cru)})`);
+    if (ocorrencias(texto, de) !== 1) {
+      problemas.push(`${nome}: o kit mudou o fallback (${JSON.stringify(de)})`);
     }
     if (problemas.length) return { texto, problemas };
-    texto = texto
-      .replace(importDe, importDe + "\n" + IMPORT_LOG)
-      .replace(cru, LOG_PADRAO);
+    texto = texto.replace(importDe, importPara).replace(de, para);
   }
   return { texto, problemas };
 };
 
-/** Confere se o desvio esta aplicado na edge. */
+/** Confere se o desvio esta aplicado e se nao sobrou registrador cru. */
 const conferir = (nome, texto) => {
   const problemas = [];
-  if (ocorrencias(texto, IMPORT_LOG) !== 1) problemas.push(`${nome}: import de logErroPadrao ausente`);
-  if (ocorrencias(texto, LOG_PADRAO) !== 1) problemas.push(`${nome}: handler do kit sem \`logErroPadrao\``);
+  if (!texto.includes(TROCAS[nome].para)) problemas.push(`${nome}: desvio nao aplicado`);
+  const crus = ocorrencias(texto, "console.error");
+  if (crus !== 0) problemas.push(`${nome}: ${crus} registrador cru(s) restantes`);
   return problemas;
 };
 
 const somenteConferencia = process.argv.includes("--check");
+const raizDaCopia = path.join(RAIZ, PASTA);
 const problemas = [];
 
-for (const nome of Object.keys(EDGES)) {
-  const caminho = path.join(RAIZ, FUNCOES, nome);
+for (const [nome, texto] of Object.entries(CRIADOS)) {
+  const caminho = path.join(raizDaCopia, nome);
+  const atual = fs.existsSync(caminho) ? fs.readFileSync(caminho, "utf8") : null;
+  if (somenteConferencia) {
+    if (atual !== texto) problemas.push(`${PASTA}/${nome}: desvio do Loggi ausente ou alterado`);
+  } else if (atual !== texto) {
+    fs.writeFileSync(caminho, texto, "utf8");
+  }
+}
+
+for (const nome of Object.keys(TROCAS)) {
+  const caminho = path.join(raizDaCopia, nome);
   if (!fs.existsSync(caminho)) {
-    problemas.push(`${FUNCOES}/${nome}: edge sumiu`);
+    problemas.push(`${PASTA}/${nome}: arquivo do kit sumiu`);
     continue;
   }
   const texto = fs.readFileSync(caminho, "utf8");
@@ -111,7 +136,7 @@ for (const nome of Object.keys(EDGES)) {
 
 if (problemas.length) {
   for (const p of problemas) console.error("promo-tarefas-overlay: " + p);
-  console.error("promo-tarefas-overlay: ajuste EDGES as edges novas antes de gravar o lock.");
+  console.error("promo-tarefas-overlay: ajuste TROCAS a copia nova do kit antes de gravar o lock.");
   process.exit(1);
 }
 
@@ -122,7 +147,6 @@ if (!registro) {
   process.exit(1);
 }
 
-const raizDaCopia = path.join(RAIZ, PASTA);
 const arquivos = {};
 for (const rel of listar(raizDaCopia)) arquivos[rel] = hashDoArquivo(path.join(raizDaCopia, rel));
 const divergentes = Object.entries(registro.arquivos ?? {}).filter(([rel, h]) => arquivos[rel] !== h);
@@ -140,9 +164,8 @@ if (somenteConferencia) {
     {
       pasta: PASTA,
       motivo:
-        "gate validate-no-console: as edges injetam logErroPadrao (_shared/logger.ts, que redige PII) no lugar do " +
-        "registrador cru do kit, que cai em console.error. Os arquivos do kit ficam identicos ao vendor.",
-      arquivos: listar(raizDaCopia).map((rel) => `${PASTA}/${rel}`).concat(Object.keys(EDGES).map((n) => `${FUNCOES}/${n}`)),
+        "gate validate-no-console: fallback do kit aponta para logErroPadrao (_shared/logger.ts, que redige PII)",
+      arquivos: Object.keys(TROCAS).concat(Object.keys(CRIADOS)),
     },
   ];
   lock.aviso =
@@ -151,5 +174,5 @@ if (somenteConferencia) {
 }
 
 console.log(
-  `promo-tarefas-overlay: ok (versao ${lock.versao}, desvio em ${Object.keys(EDGES).length} arquivo(s))`,
+  `promo-tarefas-overlay: ok (versao ${lock.versao}, desvio em ${Object.keys(TROCAS).length + Object.keys(CRIADOS).length} arquivo(s))`,
 );

@@ -5,7 +5,7 @@
   "pastas": {
     "edge/_shared/promo-tarefas": {
       "destino": "supabase/functions/_shared/promo-tarefas",
-      "hash": "38db96d38fffc6bb6e9cf9ed9592bfbe9170fe956baefc9412bdf971f83b84db",
+      "hash": "c9d3385994b240d4ea489fbe808ce24d8d9d4381a34e2b9e540b251a3e4a07c0",
       "arquivos": {
         "api.ts": "7821840d39651be7197b0dbb5a119c8d7fe6e331da4e9571a2d6a5e97ecb094d",
         "assinatura.compativel.test.ts": "c8c9b11787eb89cd1a0a6feb87b350ccb90a23fc435779f4de732d221048c3b2",
@@ -23,9 +23,9 @@
         "eventos.ts": "87e1e87ecb6a7b85d731c3d3eba8ac92032708a2c8081738d6141079cd8f4baf",
         "horasUteis.test.ts": "894400c89602e31f29e708faf4d883d783e773b7a4588d168b595544546298d0",
         "horasUteis.ts": "4cb79050c5a8d0f88942cf801432e53375bbda79b8d1d343749bd5cd23d994a5",
-        "http.ts": "2e8cc4abb3aac7050d1d8d56ec8b68b66b72ba4f71e17c9c2f8ad808900fe766",
+        "http.ts": "9c5b390f634b9ebc580b337a3a8c88271db8556530d09dc453ac7ab1ed377ee8",
         "inbox.ts": "7176f67e0e60538b4c22b80c681cb9526920ee8bce534d6de82091253d52ae10",
-        "log.ts": "3680174cda04c91d4d2fc684be8f21917490e7e2abf2990f69e4e9d9ff9aa267",
+        "log.ts": "47ed42c817f93c81c05a6481dcd495189c111b97b6d3ab8bfd4a46e1da156691",
         "recebedor.dialeto.test.ts": "76585ee5ace22ebd41ad83440b4d8c2c4279902b34ec7b45dd42742e1b0b0868",
         "registrador.test.ts": "dd9cedc3b48292f0b9bcc3e0bc61fc5195d908c22bc9bb53ceb65f345da26de7"
       }
@@ -34,31 +34,10 @@
   "desvios": [
     {
       "pasta": "supabase/functions/_shared/promo-tarefas",
-      "motivo": "gate validate-no-console: as edges injetam logErroPadrao (_shared/logger.ts, que redige PII) no lugar do registrador cru do kit, que cai em console.error. Os arquivos do kit ficam identicos ao vendor.",
+      "motivo": "gate validate-no-console: fallback do kit aponta para logErroPadrao (_shared/logger.ts, que redige PII)",
       "arquivos": [
-        "supabase/functions/_shared/promo-tarefas/api.ts",
-        "supabase/functions/_shared/promo-tarefas/assinatura.compativel.test.ts",
-        "supabase/functions/_shared/promo-tarefas/assinatura.ts",
-        "supabase/functions/_shared/promo-tarefas/banco.ts",
-        "supabase/functions/_shared/promo-tarefas/bancoSupabase.ts",
-        "supabase/functions/_shared/promo-tarefas/chaveNegocio.test.ts",
-        "supabase/functions/_shared/promo-tarefas/chaveNegocio.ts",
-        "supabase/functions/_shared/promo-tarefas/contrato.receptor.test.ts",
-        "supabase/functions/_shared/promo-tarefas/contrato.test.ts",
-        "supabase/functions/_shared/promo-tarefas/contrato.ts",
-        "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
-        "supabase/functions/_shared/promo-tarefas/envelope.test.ts",
-        "supabase/functions/_shared/promo-tarefas/envelope.ts",
-        "supabase/functions/_shared/promo-tarefas/eventos.ts",
-        "supabase/functions/_shared/promo-tarefas/horasUteis.test.ts",
-        "supabase/functions/_shared/promo-tarefas/horasUteis.ts",
-        "supabase/functions/_shared/promo-tarefas/http.ts",
-        "supabase/functions/_shared/promo-tarefas/inbox.ts",
-        "supabase/functions/_shared/promo-tarefas/log.ts",
-        "supabase/functions/_shared/promo-tarefas/recebedor.dialeto.test.ts",
-        "supabase/functions/_shared/promo-tarefas/registrador.test.ts",
-        "supabase/functions/eventos-despachante/index.ts",
-        "supabase/functions/eventos-inbox/index.ts"
+        "http.ts",
+        "log.ts"
       ]
     }
   ]

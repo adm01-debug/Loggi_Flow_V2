@@ -16,13 +16,15 @@ export function json(corpo: unknown, status = 200): Response {
 /** Registrador de erro que o sistema pode injetar nos handlers (`logErro`). */
 export type LogErro = (...args: unknown[]) => void;
 
+import { logErroPadrao } from './log.ts';
+
 /**
  * O registrador do sistema quando ele passa um; sem ele, `console.error` (como
  * sempre foi). É o único `console.*` das funções de servidor do kit: quem
  * injeta `logErro` não tem nenhuma chamada a `console` no caminho de erro.
  */
 export function registradorDe(logErro?: LogErro): LogErro {
-  return logErro ?? console.error;
+  return logErro ?? logErroPadrao;
 }
 
 const NOME_DE_ERRO = /^[A-Za-z]{1,40}$/;
