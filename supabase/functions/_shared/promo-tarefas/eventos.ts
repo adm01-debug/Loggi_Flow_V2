@@ -21,7 +21,6 @@ import {
 } from './envelope.ts';
 import type { ModoAssinatura } from './assinatura.ts';
 import { json, lerPostAssinado, type LogErro, motivoDoErro, registradorDe, UUID } from './http.ts';
-import { logErroPadrao } from './log.ts';
 
 export interface Envelope {
   evento_id: string;

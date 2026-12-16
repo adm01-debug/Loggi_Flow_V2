@@ -38,8 +38,6 @@ export const logErroPadrao = (...partes: unknown[]) =>
   log.error('promo-tarefas: falha', { partes: partes.map(String) });
 `;
 
-const IMPORT_LOG = "import { logErroPadrao } from './log.ts';";
-const CRU = "(opts.logErro ?? console.error)";
 
 /** Arquivos criados pela copia (nao existem no kit). */
 const CRIADOS = { "log.ts": LOG_PII };
@@ -49,9 +47,14 @@ const CRIADOS = { "log.ts": LOG_PII };
  * e `const log = ...`), entao a troca e por ocorrencia de `console.error`.
  */
 const TROCAS = {
-  "api.ts": { importDe: "import { json, lerPostAssinado, UUID } from './http.ts';" },
-  "eventos.ts": { importDe: "import { json, lerPostAssinado, type LogErro, motivoDoErro, registradorDe, UUID } from './http.ts';" },
-  "inbox.ts": { importDe: "import { json, lerPostAssinado, type LogErro, motivoDoErro, registradorDe } from './http.ts';" },
+  // O kit trocou o fallback inline por `registradorDe()` dentro de `http.ts` (0.19.10).
+  // O desvio passa a ser UMA troca nesse arquivo: o fallback vira `logErroPadrao`.
+  "http.ts": {
+    de: "return logErro ?? console.error;",
+    para: "return logErro ?? logErroPadrao;",
+    importDe: "export type LogErro = (...args: unknown[]) => void;",
+    importPara: "export type LogErro = (...args: unknown[]) => void;\n\nimport { logErroPadrao } from './log.ts';",
+  },
 };
 
 const hashDoArquivo = (caminho) =>
@@ -78,30 +81,27 @@ const ocorrencias = (texto, trecho) => texto.split(trecho).length - 1;
 
 /** Aplica o desvio no texto do kit. Devolve `{ texto, problemas }`. */
 const aplicar = (nome, texto) => {
-  const { importDe } = TROCAS[nome];
+  const { de, para, importDe, importPara } = TROCAS[nome];
   const problemas = [];
-  if (ocorrencias(texto, importDe) !== 1) {
-    problemas.push(`${nome}: o kit mudou a linha de import (${JSON.stringify(importDe)})`);
+  if (!texto.includes(para)) {
+    if (ocorrencias(texto, importDe) !== 1) {
+      problemas.push(`${nome}: o kit mudou a linha de import (${JSON.stringify(importDe)})`);
+    }
+    if (ocorrencias(texto, de) !== 1) {
+      problemas.push(`${nome}: o kit mudou o fallback (${JSON.stringify(de)})`);
+    }
+    if (problemas.length) return { texto, problemas };
+    texto = texto.replace(importDe, importPara).replace(de, para);
   }
-  if (ocorrencias(texto, IMPORT_LOG) !== 0) {
-    problemas.push(`${nome}: ja importa logErroPadrao antes do desvio`);
-  }
-  const crus = ocorrencias(texto, "console.error");
-  if (crus === 0) problemas.push(`${nome}: o kit nao tem mais console.error para trocar (desvio obsoleto?)`);
-  if (problemas.length) return { texto, problemas };
-  const saida = texto
-    .replace(importDe, `${importDe}\n${IMPORT_LOG}`)
-    .replaceAll(CRU, "(opts.logErro ?? logErroPadrao)")
-    .replaceAll("const log = opts.logErro ?? console.error;", "const log = opts.logErro ?? logErroPadrao;");
-  return { texto: saida, problemas };
+  return { texto, problemas };
 };
 
 /** Confere se o desvio esta aplicado e se nao sobrou `console.error`. */
 const conferir = (nome, texto) => {
   const problemas = [];
-  if (ocorrencias(texto, IMPORT_LOG) !== 1) problemas.push(`${nome}: import de logErroPadrao ausente`);
+  if (!texto.includes(TROCAS[nome].para)) problemas.push(`${nome}: desvio nao aplicado`);
   const crus = ocorrencias(texto, "console.error");
-  if (crus !== 0) problemas.push(`${nome}: ${crus} console.error cru(s) — desvio nao aplicado`);
+  if (crus !== 0) problemas.push(`${nome}: ${crus} console.error cru(s) - desvio nao aplicado`);
   return problemas;
 };
 

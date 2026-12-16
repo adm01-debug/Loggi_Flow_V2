@@ -5,7 +5,7 @@
   "pastas": {
     "edge/_shared/promo-tarefas": {
       "destino": "supabase/functions/_shared/promo-tarefas",
-      "hash": "3e83c94b5496c2e42d971427481d548b73d73a891ab5963f397cfc36ce6e9cda",
+      "hash": "d2e63f7dc6ac0531c9e862bdfb1e084de3b2813febf7c3bffd9354be0d26f2d2",
       "arquivos": {
         "api.ts": "60edcf34dee299e17a14acacc8612a6bc2e4f68586ec76f93e45b78513376576",
         "assinatura.compativel.test.ts": "c8c9b11787eb89cd1a0a6feb87b350ccb90a23fc435779f4de732d221048c3b2",
@@ -23,7 +23,7 @@
         "eventos.ts": "b9f76fcd546c6a596816818e8450faeeea981094cfb228ecb52bd25c1fd512f5",
         "horasUteis.test.ts": "894400c89602e31f29e708faf4d883d783e773b7a4588d168b595544546298d0",
         "horasUteis.ts": "4cb79050c5a8d0f88942cf801432e53375bbda79b8d1d343749bd5cd23d994a5",
-        "http.ts": "2e8cc4abb3aac7050d1d8d56ec8b68b66b72ba4f71e17c9c2f8ad808900fe766",
+        "http.ts": "c424242084f9edb0367e2304d4f793ae189d6705e59e985801825a0a169a0a05",
         "inbox.ts": "f9522dac7a88e2b1c4a4814a511f131e557d1b42d7a501b6468cc1f4b2c1250a",
         "log.ts": "47ed42c817f93c81c05a6481dcd495189c111b97b6d3ab8bfd4a46e1da156691",
         "recebedor.dialeto.test.ts": "76585ee5ace22ebd41ad83440b4d8c2c4279902b34ec7b45dd42742e1b0b0868",
@@ -36,9 +36,7 @@
       "pasta": "supabase/functions/_shared/promo-tarefas",
       "motivo": "gate validate-no-console: console.error do kit trocado por logErroPadrao (_shared/logger.ts, que redige PII)",
       "arquivos": [
-        "api.ts",
-        "eventos.ts",
-        "inbox.ts",
+        "http.ts",
         "log.ts"
       ]
     }
