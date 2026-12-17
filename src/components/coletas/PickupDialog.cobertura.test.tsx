@@ -116,7 +116,9 @@ const coleta: Coleta = {
 
 /** Abre o Radix Select pelo teclado e clica na opção (jsdom não tem ponteiro real). */
 async function escolher(trigger: HTMLElement, opcao: string | RegExp) {
+  console.log("DEBUG antes keydown");
   fireEvent.keyDown(trigger, { key: "Enter" });
+  console.log("DEBUG depois keydown");
   const item = await screen.findByRole("option", { name: opcao });
   console.log("DEBUG passo1 ok", opcao);
   fireEvent.click(item);
@@ -181,6 +183,7 @@ describe("PickupDialog — listas de apoio e selects", () => {
     const p = props();
     render(<PickupDialog {...p} />);
     await waitFor(() => expect(mocks.consultasApoio).toHaveLength(2));
+    console.log("DEBUG consultas ok", screen.getByRole("dialog") ? "dialogo" : "sem");
 
     await escolher(triggerDe("Fornecedor_Target"), "Só Razão Ltda");
     await escolher(triggerDe("Transportadora_Node"), "Transp Beta");
