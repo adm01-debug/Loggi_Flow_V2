@@ -6,7 +6,7 @@ import { requireInternalSecret, requireUser } from "../_shared/auth.ts";
 export const handler = async (req: Request): Promise<Response> => {
   const headers = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers });
+    return new Response(null, { status: 204, headers });
   }
   // Esta função grava reparos. Só POST (app e pg_cron); GET não pode disparar
   // escrita, é o que qualquer varredura, prefetch ou link aberto manda.

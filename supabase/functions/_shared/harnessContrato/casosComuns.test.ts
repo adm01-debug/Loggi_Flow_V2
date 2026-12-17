@@ -19,6 +19,13 @@ import { HANDLERS } from "./registroHandlers.ts";
 
 const UM_MEGA = 1024 * 1024;
 
+// Ambiente minimo para o handler nao morrer por configuracao ausente: o caso
+// comum mede a FORMA da resposta (corpo/metodo/CORS), nao a credencial.
+Deno.env.set("ALLOWED_ORIGINS", "https://loggi.gift.app.br");
+Deno.env.set("SUPABASE_URL", "https://teste.supabase.co");
+Deno.env.set("SUPABASE_ANON_KEY", "anon-de-teste");
+Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "service-de-teste");
+
 /** Diretorios de funcao com `index.ts` no disco. */
 function funcoesNoDisco(): string[] {
   const nomes: string[] = [];
@@ -83,10 +90,9 @@ for (const entrada of HANDLERS) {
     Deno.test(`${entrada.nome}: OPTIONS responde 204 com CORS`, async () => {
       const res = await invoke(entrada.handler, {
         method: "OPTIONS",
-        semiCorpo: true,
         semCorpo: true,
         headers: { Origin: "https://loggi.gift.app.br" },
-      } as never);
+      });
       assertEquals(res.status, 204, `${entrada.nome} OPTIONS: ${res.texto.slice(0, 200)}`);
       assertEquals(res.texto, "");
       assert(
