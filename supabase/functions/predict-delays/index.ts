@@ -12,6 +12,36 @@ import { atrasoEmDiasUteis } from "../_shared/diasUteis.ts";
 
 const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY")!;
 
+/**
+ * Corpo aceito: `{}`, ausente ou `{ "force": boolean }`. Qualquer outra chave
+ * e recusada — o painel que chamar com nome errado passa a ver o erro em vez
+ * de receber previsao em cache e achar que forcou.
+ */
+export function interpretarCorpo(
+  corpo: unknown,
+): { force: boolean; erroCorpo: string | null } {
+  if (corpo === null || corpo === undefined) {
+    return { force: false, erroCorpo: null };
+  }
+  if (typeof corpo !== "object" || Array.isArray(corpo)) {
+    return { force: false, erroCorpo: "corpo precisa ser um objeto JSON" };
+  }
+  const chaves = Object.keys(corpo as Record<string, unknown>);
+  const desconhecidas = chaves.filter((k) => k !== "force");
+  if (desconhecidas.length > 0) {
+    return {
+      force: false,
+      erroCorpo: `campo desconhecido: ${desconhecidas.join(", ")}`,
+    };
+  }
+  const bruto = (corpo as Record<string, unknown>).force;
+  if (bruto === undefined) return { force: false, erroCorpo: null };
+  if (typeof bruto !== "boolean") {
+    return { force: false, erroCorpo: "force precisa ser booleano" };
+  }
+  return { force: bruto, erroCorpo: null };
+}
+
 export const handler = async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -50,8 +80,26 @@ export const handler = async (req: Request) => {
     // isto, 11 de 12 execucoes so devolviam o cache — a previsao era, na
     // pratica, de 6 em 6 horas. Quem decide forcar e o predict-delays-scheduled,
     // por feature flag, porque gerar previsao nova custa chamada de IA.
-    const body = await req.json().catch(() => null);
-    const force = (body as { force?: unknown } | null)?.force === true;
+    // Etapa 062: o corpo nunca foi validado. `force` so vale quando e booleano
+    // de verdade (`"false"` virava `false` por coincidencia; `"true"` virava
+    // `false` sem aviso) e um campo desconhecido — erro de digitacao do painel —
+    // era ignorado em silencio. Corpo vazio continua valido: o hook chama sem
+    // corpo (`useDelayPrediction.tsx:93`).
+    const corpo = await req.json().catch(() => null);
+    const { force, erroCorpo } = interpretarCorpo(corpo);
+    if (erroCorpo) {
+      return new Response(
+        JSON.stringify({
+          code: "VALIDATION_FAILED",
+          message: erroCorpo,
+          fields: [{ path: "force", code: "invalid_type" }],
+        }),
+        {
+          status: 422,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
+    }
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
