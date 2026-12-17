@@ -88,7 +88,8 @@ export const handler = async (req: Request): Promise<Response> => {
           fields: [{ path: validado.campo, code: validado.codigo, message: validado.erro }],
         }),
         {
-          status: 400,
+          // O catalogo mapeia VALIDATION_FAILED para 422; 400 contradizia o codigo.
+          status: 422,
           headers: { ...headers, "Content-Type": "application/json" },
         },
       );
