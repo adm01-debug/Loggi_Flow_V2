@@ -4,6 +4,13 @@ import { useNavigate, useParams } from "react-router-dom";
 import { DetailDialog } from "@/components/common/DetailDialog";
 import { ErrorState } from "@/components/common/ErrorState";
 import { useDialogQueryParam } from "@/hooks/common/useDialogQueryParam";
+import { useFocoPrimeiraFalha } from "@/hooks/common/useFocoPrimeiraFalha";
+import { FormErrorAlert } from "@/components/common/FormErrorAlert";
+import {
+  entregaSchema,
+  validateForm,
+  mensagemDeValidacao,
+} from "@/lib/validations";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { useDirtyDialogGuard } from "@/hooks/common/useDirtyDialogGuard";
 import { SortIcon } from "@/components/common/SortIcon";
@@ -352,6 +359,15 @@ const emptyForm = {
   observacoes: "",
 };
 
+// Os selects de cliente e transportadora guardam "" enquanto ninguem escolhe, e
+// cliente e transportadora sao opcionais no envio. O schema espera ausencia, nao
+// string vazia, entao "" vira `undefined` antes da conferencia.
+const semSelecaoVazia = (f: typeof emptyForm) => ({
+  ...f,
+  cliente_id: f.cliente_id || undefined,
+  transportadora_id: f.transportadora_id || undefined,
+});
+
 export default function Envios() {
   const qc = useQueryClient();
   const { onStatusChange } = useRuleTriggers();
@@ -392,6 +408,26 @@ export default function Envios() {
     onConfirmClose: fecharEnvio,
   });
   const { playSuccess, playError, playWhoosh } = useAudioFeedback();
+
+  // `entregaSchema` existe em src/lib/validations.ts e nenhuma tela o chamava:
+  // endereco de 3 letras entrava no envio e so aparecia para o motorista. Agora
+  // o envio passa por ele antes de gravar.
+  const focarPrimeiraFalha = useFocoPrimeiraFalha();
+  const [erroValidacao, setErroValidacao] = useState<{
+    message: string;
+  } | null>(null);
+
+  const salvarNovoEnvio = () => {
+    const conferido = validateForm(entregaSchema, semSelecaoVazia(form));
+    if (!conferido.success) {
+      setErroValidacao({ message: mensagemDeValidacao(conferido.errors) });
+      const caixa = document.getElementById("form-novo-envio");
+      if (!focarPrimeiraFalha(caixa)) caixa?.querySelector("textarea")?.focus();
+      return;
+    }
+    setErroValidacao(null);
+    createMut.mutate(form);
+  };
 
   const {
     data: list = [],
@@ -1134,12 +1170,23 @@ export default function Envios() {
         onOpenChange={(open) => (open ? abrirEnvio() : fecharEnvio())}
       >
         <DialogContent
+          id="form-novo-envio"
           className="max-w-lg max-h-[90vh] overflow-y-auto"
           {...guardEnvio}
         >
           <DialogHeader>
             <DialogTitle>Nova Entrega</DialogTitle>
           </DialogHeader>
+          <FormErrorAlert
+            error={erroValidacao}
+            title="Corrija os campos antes de criar a entrega"
+          />
+          <FormErrorAlert
+            error={createMut.error}
+            title="Não foi possível criar a entrega"
+            onRetry={() => createMut.mutate(form)}
+            retrying={createMut.isPending}
+          />
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label>Cliente</Label>
@@ -1244,7 +1291,7 @@ export default function Envios() {
               Cancelar
             </Button>
             <Button
-              onClick={() => createMut.mutate(form)}
+              onClick={salvarNovoEnvio}
               disabled={!form.endereco_entrega || createMut.isPending}
             >
               {createMut.isPending && (
