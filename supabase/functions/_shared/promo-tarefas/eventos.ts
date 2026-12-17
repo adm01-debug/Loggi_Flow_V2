@@ -1,12 +1,12 @@
 /**
- * Kit de eventos (RB-004): despachante assinado da outbox e recebedor genérico.
+ * Kit de eventos (RB-004): despachante assinado da outbox e recebedor genÃƒÂ©rico.
  *
- * Envelope único: { evento_id, tipo, versao, origem, ocorrido_em, ids, dados }.
- * `ids` são os identificadores universais da Parte 2.5 (`champions_pedido_id`,
+ * Envelope ÃƒÂºnico: { evento_id, tipo, versao, origem, ocorrido_em, ids, dados }.
+ * `ids` sÃƒÂ£o os identificadores universais da Parte 2.5 (`champions_pedido_id`,
  * `supply_pedido_compra_id`, ...). Toda entrega sai assinada (assinatura.ts) e
- * todo recebedor recusa evento sem assinatura válida.
+ * todo recebedor recusa evento sem assinatura vÃƒÂ¡lida.
  */
-import { z, type ZodError } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
+import { z, type ZodError } from 'zod';
 import { cabecalhosAssinados } from './assinatura.ts';
 import { validarContrato } from './contrato.ts';
 import {
@@ -31,7 +31,7 @@ export interface Envelope {
   ocorrido_em?: string | null;
   ids: Record<string, string>;
   dados: Record<string, unknown>;
-  /** Correlação de ponta a ponta (v2). Aceita no topo ou dentro de `ids`. */
+  /** CorrelaÃƒÂ§ÃƒÂ£o de ponta a ponta (v2). Aceita no topo ou dentro de `ids`. */
   correlacao_id?: string;
 }
 
@@ -39,9 +39,9 @@ const TIPO = /^[a-z0-9_]+(\.[a-z0-9_]+)+$/;
 const NOME_ID = /^[a-z][a-z0-9]*(_[a-z0-9]+)*_id$/;
 
 /**
- * Contrato do envelope em zod. Normaliza como a checagem manual fazia — `versao`
+ * Contrato do envelope em zod. Normaliza como a checagem manual fazia Ã¢â‚¬â€ `versao`
  * ausente ou nao numerica vira 1, `origem` nao textual vira null, `dados` e `ids`
- * ausentes viram `{}` — e descarta chaves fora do contrato, entao o envelope
+ * ausentes viram `{}` Ã¢â‚¬â€ e descarta chaves fora do contrato, entao o envelope
  * devolvido tem sempre os mesmos sete campos.
  */
 export const EnvelopeSchema = z.object({
@@ -49,11 +49,11 @@ export const EnvelopeSchema = z.object({
   tipo: z.string().regex(TIPO),
   dados: z.unknown()
     .transform((v) => v ?? {})
-    .pipe(z.record(z.unknown())),
+    .pipe(z.record(z.string(), z.unknown())),
   ids: z.unknown()
     .transform((v) => v ?? {})
     .pipe(
-      z.record(z.string()).superRefine((ids, ctx) => {
+      z.record(z.string(), z.string()).superRefine((ids, ctx) => {
         for (const chave of Object.keys(ids)) {
           if (!NOME_ID.test(chave)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: chave });
         }
@@ -139,7 +139,7 @@ export async function despacharLote(opts: {
     if (Object.keys(chaves).length === 0) {
       erro = `sem_segredo:${e.segredo_env}`;
     } else if (!segredo) {
-      // O segredo existe, mas não tem a chave desse nome: rotação pela metade.
+      // O segredo existe, mas nÃƒÂ£o tem a chave desse nome: rotaÃƒÂ§ÃƒÂ£o pela metade.
       erro = `sem_chave:${e.segredo_env}#${e.nome_chave}`;
     } else {
       const corpo = JSON.stringify(e.envelope);
@@ -148,7 +148,7 @@ export async function despacharLote(opts: {
           method: 'POST',
           headers: {
             ...await cabecalhosAssinados(segredo, corpo, opts.agoraMs?.() ?? Date.now()),
-            // Informativo (log do destino). Não assinado: ninguém confere.
+            // Informativo (log do destino). NÃƒÂ£o assinado: ninguÃƒÂ©m confere.
             [CABECALHO_CONTRATO]: `${e.envelope.tipo}@${e.envelope.versao ?? 1}`,
           },
           body: corpo,
@@ -158,8 +158,8 @@ export async function despacharLote(opts: {
         if (ok) {
           await res.body?.cancel();
         } else {
-          // O CORPO da resposta é o motivo (ex.: {"erro":"assinatura_invalida"}).
-          // Sem ele a fila para e o porquê fica só no log da edge, que ninguém lê.
+          // O CORPO da resposta ÃƒÂ© o motivo (ex.: {"erro":"assinatura_invalida"}).
+          // Sem ele a fila para e o porquÃƒÂª fica sÃƒÂ³ no log da edge, que ninguÃƒÂ©m lÃƒÂª.
           const resposta = (await res.text().catch(() => '')).replace(/\s+/g, ' ').trim();
           erro = resposta ? `http_${res.status}:${resposta.slice(0, 500)}` : `http_${res.status}`;
         }
@@ -205,7 +205,7 @@ export function criarHandlerDespachante(opts: {
 }
 
 // -----------------------------------------------------------------------------
-// Recebedor genérico
+// Recebedor genÃƒÂ©rico
 // -----------------------------------------------------------------------------
 export interface CaixaDeEntrada {
   /** true = novo; false = repetido. */
@@ -228,7 +228,7 @@ export function criarHandlerRecebedor(opts: {
   caixa: CaixaDeEntrada;
   modoContrato?: ModoContrato;
   modoEnvelope?: ModoEnvelope;
-  /** 'transicao' aceita também quem assina só o corpo, sem carimbo; padrão 'estrito'. */
+  /** 'transicao' aceita tambÃƒÂ©m quem assina sÃƒÂ³ o corpo, sem carimbo; padrÃƒÂ£o 'estrito'. */
   modoAssinatura?: ModoAssinatura;
   agoraMs?: () => number;
   logErro?: LogErro;
@@ -245,8 +245,8 @@ export function criarHandlerRecebedor(opts: {
       const falta = conferirEnvelopeV2({ corpo: lido.corpo, ids: r.envelope.ids, correlacao_id: correlacao });
       if (falta) return json({ erro: falta }, 422);
     }
-    // A correlação é metadado do envelope, não id de negócio: fica fora da
-    // conferência do contrato e entra em `ids` só na hora de gravar.
+    // A correlaÃƒÂ§ÃƒÂ£o ÃƒÂ© metadado do envelope, nÃƒÂ£o id de negÃƒÂ³cio: fica fora da
+    // conferÃƒÂªncia do contrato e entra em `ids` sÃƒÂ³ na hora de gravar.
     const modo = opts.modoContrato ?? 'off';
     if (modo !== 'off') {
       const log = registradorDe(opts.logErro);
@@ -278,7 +278,7 @@ export function criarHandlerRecebedor(opts: {
 }
 
 // -----------------------------------------------------------------------------
-// Sobre o supabase-js do sistema (service_role, só na edge)
+// Sobre o supabase-js do sistema (service_role, sÃƒÂ³ na edge)
 // -----------------------------------------------------------------------------
 export interface ClienteRpcEventos {
   // deno-lint-ignore no-explicit-any
