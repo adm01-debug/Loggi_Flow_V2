@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   fireEvent,
   render as rtlRender,
@@ -122,12 +122,6 @@ async function escolher(trigger: HTMLElement, opcao: string | RegExp) {
 
 const triggerDe = (rotulo: string) =>
   screen.getByText(rotulo).closest("div")!.querySelector("button")!;
-
-beforeAll(() => {
-  Element.prototype.scrollIntoView = vi.fn();
-  Element.prototype.hasPointerCapture = vi.fn(() => false);
-  Element.prototype.releasePointerCapture = vi.fn();
-});
 
 beforeEach(() => {
   vi.clearAllMocks();
