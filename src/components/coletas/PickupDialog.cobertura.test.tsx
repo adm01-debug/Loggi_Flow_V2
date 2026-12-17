@@ -117,7 +117,12 @@ const coleta: Coleta = {
 /** Abre o Radix Select pelo teclado e clica na opção (jsdom não tem ponteiro real). */
 async function escolher(trigger: HTMLElement, opcao: string | RegExp) {
   fireEvent.keyDown(trigger, { key: "Enter" });
-  fireEvent.click(await screen.findByRole("option", { name: opcao }));
+  const item = await screen.findByRole("option", { name: opcao });
+  console.log("DEBUG passo1 ok", opcao);
+  fireEvent.click(item);
+  console.log("DEBUG passo2 ok", opcao);
+  await new Promise((r) => setTimeout(r, 20));
+  console.log("DEBUG passo3 ok", opcao);
 }
 
 const triggerDe = (rotulo: string) =>

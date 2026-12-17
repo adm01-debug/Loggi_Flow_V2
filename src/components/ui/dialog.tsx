@@ -177,8 +177,13 @@ const DialogContent = React.forwardRef<
       onOpenAutoFocus={(event) => {
         onOpenAutoFocus?.(event);
         if (event.defaultPrevented || !autoFocusFirstField) return;
+        const conteudo = event.currentTarget as HTMLElement;
         event.preventDefault();
-        focarPrimeiroCampo(event.currentTarget as HTMLElement);
+        // O foco precisa acontecer depois do ciclo automatico do Radix. Movido
+        // no mesmo ciclo, o `handleFocusIn` do FocusScope via o alvo ainda fora
+        // do conteudo, chamava `.focus()` no container e reabria o ciclo — o
+        // estouro de pilha derrubava a suite (PickupDialog.cobertura).
+        setTimeout(() => focarPrimeiroCampo(conteudo), 0);
       }}
     >
       <DialogAninhadoContext.Provider value={true}>
