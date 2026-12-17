@@ -17,12 +17,10 @@ export * from "./sloReport";
 export * from "./taxableWeight";
 export * from "./coberturaDados";
 
-export * from "./coletaCriada";
 export * from "./coletaFrustrada";
 export * from "./coletaAutomatica";
 export * from "./destinatarioRte";
 export * from "./contaRte";
 export * from "./cadastroDestinatario";
-export * from "./malhaCep";
 export * from "./coberturaEstados";
 export * from "./prazoRealista";
